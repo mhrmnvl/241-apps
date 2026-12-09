@@ -76,7 +76,7 @@ async fn update_from_row(
             .map_or(PatchField::Unchanged, PatchField::Set),
         employment_type_id: Some(employment_type_id),
     };
-    super::update::execute(state, existing_id, emp_input).await?;
+    let validated_emp = super::update::validate_and_check(state, existing_id, emp_input).await?;
     let profile_input = UpdateEmployeeProfileInput {
         name: Some(data.name.trim().to_owned()),
         nik: Some(data.nik.trim().to_owned()),
@@ -87,6 +87,7 @@ async fn update_from_row(
         phone: normalize_optional(data.phone.as_deref()),
     };
     super::profile::execute(state, existing_id, profile_input).await?;
+    super::update::apply_without_enrich(state, existing_id, &validated_emp).await?;
     Ok(())
 }
 

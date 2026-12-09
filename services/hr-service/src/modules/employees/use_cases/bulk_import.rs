@@ -19,45 +19,44 @@ struct SeenKeys {
     nik: HashMap<String, usize>,
 }
 
-struct FileDuplicates {
-    identifier_row: Option<usize>,
-    conflict: Option<(&'static str, String, usize)>,
+fn find_key(map: &HashMap<String, usize>, raw: Option<&str>) -> Option<(String, usize)> {
+    let key = normalize_optional(raw)?;
+    let &first_row = map.get(&key)?;
+    Some((key, first_row))
 }
 
-fn record_key(
-    map: &mut HashMap<String, usize>,
-    raw: Option<&str>,
-    row_num: usize,
-) -> Option<usize> {
-    let key = normalize_optional(raw)?;
-    if let Some(&first_row) = map.get(&key) {
-        return Some(first_row);
+fn insert_if_absent(map: &mut HashMap<String, usize>, raw: Option<&str>, row_num: usize) {
+    if let Some(key) = normalize_optional(raw) {
+        map.entry(key).or_insert(row_num);
     }
-    map.insert(key, row_num);
-    None
 }
 
 impl SeenKeys {
-    fn record_row(&mut self, dto: &BulkImportEmployeeRowDto, row_num: usize) -> FileDuplicates {
-        let identifier_row = record_key(&mut self.identifier, Some(&dto.identifier), row_num);
-        let conflict = [
-            ("NIP", dto.nip.as_deref(), &mut self.nip),
-            ("NUPTK", dto.nuptk.as_deref(), &mut self.nuptk),
-            ("NIK", Some(dto.nik.as_str()), &mut self.nik),
+    fn find_identifier(&self, raw: &str) -> Option<usize> {
+        find_key(&self.identifier, Some(raw)).map(|(_, row)| row)
+    }
+
+    fn find_conflict(
+        &self,
+        dto: &BulkImportEmployeeRowDto,
+    ) -> Option<(&'static str, String, usize)> {
+        [
+            ("NIP", dto.nip.as_deref(), &self.nip),
+            ("NUPTK", dto.nuptk.as_deref(), &self.nuptk),
+            ("NIK", Some(dto.nik.as_str()), &self.nik),
         ]
         .into_iter()
-        .fold(None, |found, (label, raw, map)| {
-            let dup = record_key(map, raw, row_num);
-            found.or_else(|| {
-                let first = dup?;
-                let val = normalize_optional(raw)?;
-                Some((label, val, first))
-            })
-        });
-        FileDuplicates {
-            identifier_row,
-            conflict,
-        }
+        .find_map(|(label, raw, map)| {
+            let (val, first_row) = find_key(map, raw)?;
+            Some((label, val, first_row))
+        })
+    }
+
+    fn record(&mut self, dto: &BulkImportEmployeeRowDto, row_num: usize) {
+        insert_if_absent(&mut self.identifier, Some(&dto.identifier), row_num);
+        insert_if_absent(&mut self.nip, dto.nip.as_deref(), row_num);
+        insert_if_absent(&mut self.nuptk, dto.nuptk.as_deref(), row_num);
+        insert_if_absent(&mut self.nik, Some(&dto.nik), row_num);
     }
 }
 
@@ -91,31 +90,40 @@ async fn evaluate_row(
     row_num: usize,
     dto: BulkImportEmployeeRowDto,
 ) -> Result<BulkImportEmployeeRowResultDto, AppError> {
-    let dups = seen.record_row(&dto, row_num);
     let validation_errors = validate_import_row(&dto);
     if !validation_errors.is_empty() {
         let msg = format!("Validation failed: {}", validation_errors.join("; "));
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }
-    if let Some(first_row) = dups.identifier_row {
+    let code = dto.employment_type_code.trim();
+    if !et_map.contains_key(&code.to_lowercase()) {
+        let msg = format!("Employment type with code \"{code}\" not found");
+        return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
+    }
+    if let Some(first_row) = seen.find_identifier(&dto.identifier) {
         let msg = format!(
             "Username \"{}\" is duplicated in this file (row {first_row})",
             dto.identifier
         );
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }
-    if let Some((label, value, first_row)) = dups.conflict {
+    if let Some((label, value, first_row)) = seen.find_conflict(&dto) {
         let msg = format!("{label} \"{value}\" is duplicated in this file (row {first_row})");
         return Ok(BulkImportEmployeeRowResultDto::conflict(
             row_num, dto, None, msg,
         ));
     }
-    evaluate_against_stores(state, et_map, row_num, dto).await
+    let result = evaluate_against_stores(state, row_num, dto).await?;
+    if result.status != BulkImportRowStatus::Failed
+        && let Some(ref accepted) = result.data
+    {
+        seen.record(accepted, row_num);
+    }
+    Ok(result)
 }
 
 async fn evaluate_against_stores(
     state: &HrState,
-    et_map: &HashMap<String, Uuid>,
     row_num: usize,
     dto: BulkImportEmployeeRowDto,
 ) -> Result<BulkImportEmployeeRowResultDto, AppError> {
@@ -144,11 +152,6 @@ async fn evaluate_against_stores(
             "NIK \"{}\" is already registered to another account",
             dto.nik
         );
-        return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
-    }
-    let code = dto.employment_type_code.trim();
-    if !et_map.contains_key(&code.to_lowercase()) {
-        let msg = format!("Employment type with code \"{code}\" not found");
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }
     Ok(BulkImportEmployeeRowResultDto::success(row_num, dto))

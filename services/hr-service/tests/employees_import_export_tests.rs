@@ -1066,7 +1066,7 @@ async fn resolve_bulk_import_requires_both_permissions_and_validates_request_upf
     let valid_payload = json!({
         "conflicts": [{
             "action": "skip",
-            "data": sample_row_json("u1", "3205010101900001", "PNS")
+            "data": sample_row_json("user001", "3205010101900001", "PNS")
         }]
     });
 
@@ -1141,6 +1141,11 @@ async fn resolve_bulk_import_requires_both_permissions_and_validates_request_upf
             "phone": "0812-abc", "employmentTypeCode": "PNS"
         }}]}),
         json!({ "conflicts": [{ "action": "delete", "data": sample_row_json("ok1", "123", "PNS") }]}),
+        json!({ "conflicts": [{ "action": "update", "data": {
+            "identifier": "ab", "password": "Password123!", "name": "A", "nik": "123",
+            "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
+            "employmentTypeCode": "PNS"
+        }}]}),
         json!({ "conflicts": [{ "action": "update", "data": {
             "identifier": "ok1", "password": "Password123!", "name": "A", "nik": "123",
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
@@ -1693,5 +1698,366 @@ async fn bulk_router_applies_bulk_timeout_and_body_limits_independently(
     .await?;
     assert_eq!(st_large_resolve, StatusCode::CREATED);
     assert_eq!(body_large_resolve["data"]["skipped"], 1000);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn bulk_import_rejects_short_identifier_under_3_chars(pool: PgPool) -> TestResult {
+    let mock = MockServer::start().await;
+    let app = make_app(pool, &mock.uri())?;
+    mount_identity(&mock, &["employees.create"]).await;
+
+    let xlsx = build_xlsx(
+        &TEMPLATE_HEADERS,
+        &[vec![
+            "Short Id",
+            "3205010101900021",
+            "",
+            "",
+            "PNS",
+            "L",
+            "Garut",
+            "1990-01-01",
+            "",
+            "",
+            "ab",
+            "Password123!",
+        ]],
+    )?;
+
+    let (status, body) = post_multipart(
+        &app,
+        "/employees/bulk-import",
+        "tok",
+        "file",
+        "short_id.xlsx",
+        &xlsx,
+    )
+    .await?;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(body["data"]["failed"], 1);
+    assert_eq!(body["data"]["success"], 0);
+    assert_eq!(body["data"]["results"][0]["status"], "FAILED");
+    assert!(
+        body["data"]["results"][0]["error"]
+            .as_str()
+            .is_some_and(|e| e.contains("Validation failed"))
+    );
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn bulk_import_fails_unknown_employment_type_even_when_nip_collides_without_upstream_lookup(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let app = make_app(pool.clone(), &mock.uri())?;
+    mount_identity(&mock, &["employees.create"]).await;
+
+    let pns_id = seeded_et_id(&pool, "PNS").await?;
+    insert_employee_row(&pool, Uuid::new_v4(), Some("19809999"), None, pns_id).await?;
+
+    let lookup_hits = Arc::new(AtomicUsize::new(0));
+    Mock::given(method("GET"))
+        .and(path("/accounts/lookup"))
+        .respond_with(CountingFailResponder {
+            hits: Arc::clone(&lookup_hits),
+        })
+        .mount(&mock)
+        .await;
+
+    let xlsx = build_xlsx(
+        &TEMPLATE_HEADERS,
+        &[vec![
+            "Collide Unknown ET",
+            "3205010101900022",
+            "19809999",
+            "",
+            "UNKNOWN_X",
+            "L",
+            "Garut",
+            "1990-01-01",
+            "",
+            "",
+            "collide.unknown",
+            "Password123!",
+        ]],
+    )?;
+
+    let (status, body) = post_multipart(
+        &app,
+        "/employees/bulk-import",
+        "tok",
+        "file",
+        "unknown_collide.xlsx",
+        &xlsx,
+    )
+    .await?;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(body["data"]["failed"], 1);
+    assert_eq!(body["data"]["conflict"], 0);
+    assert_eq!(body["data"]["results"][0]["status"], "FAILED");
+    assert!(
+        body["data"]["results"][0]["error"]
+            .as_str()
+            .is_some_and(|e| e.contains("Employment type with code \"UNKNOWN_X\" not found"))
+    );
+    assert_eq!(lookup_hits.load(Ordering::SeqCst), 0);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn bulk_import_invalid_or_failed_rows_do_not_poison_duplicate_detection(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let app = make_app(pool, &mock.uri())?;
+    mount_identity(&mock, &["employees.create"]).await;
+
+    Mock::given(method("GET"))
+        .and(path("/accounts/lookup"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": { "identifierTaken": false, "nikOwnerId": null }
+        })))
+        .mount(&mock)
+        .await;
+
+    let xlsx = build_xlsx(
+        &TEMPLATE_HEADERS,
+        &[
+            vec![
+                "Invalid Date Row",
+                "3205010101910001",
+                "19910001",
+                "",
+                "PNS",
+                "L",
+                "Garut",
+                "2025-02-30",
+                "",
+                "",
+                "clean.emp",
+                "Password123!",
+            ],
+            vec![
+                "Unknown ET Row",
+                "3205010101910001",
+                "19910001",
+                "",
+                "NO_SUCH_ET",
+                "L",
+                "Garut",
+                "1991-01-01",
+                "",
+                "",
+                "clean.emp",
+                "Password123!",
+            ],
+            vec![
+                "Valid Claiming Row",
+                "3205010101910001",
+                "19910001",
+                "",
+                "PNS",
+                "L",
+                "Garut",
+                "1991-01-01",
+                "",
+                "",
+                "clean.emp",
+                "Password123!",
+            ],
+            vec![
+                "Dup Identifier Failed Row",
+                "3205010101910002",
+                "19910002",
+                "",
+                "PNS",
+                "L",
+                "Garut",
+                "1991-01-02",
+                "",
+                "",
+                "clean.emp",
+                "Password123!",
+            ],
+            vec![
+                "Valid After Dup Identifier",
+                "3205010101910002",
+                "19910002",
+                "",
+                "PNS",
+                "P",
+                "Garut",
+                "1991-01-02",
+                "",
+                "",
+                "other.emp",
+                "Password123!",
+            ],
+        ],
+    )?;
+
+    let (status, body) = post_multipart(
+        &app,
+        "/employees/bulk-import",
+        "tok",
+        "file",
+        "no_poison.xlsx",
+        &xlsx,
+    )
+    .await?;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(body["data"]["total"], 5);
+    assert_eq!(body["data"]["failed"], 3);
+    assert_eq!(body["data"]["conflict"], 0);
+    assert_eq!(body["data"]["success"], 2);
+    let results = body["data"]["results"].as_array().ok_or("results array")?;
+    assert_eq!(results[0]["status"], "FAILED");
+    assert_eq!(results[1]["status"], "FAILED");
+    assert_eq!(results[2]["status"], "SUCCESS");
+    assert_eq!(results[3]["status"], "FAILED");
+    assert_eq!(results[4]["status"], "SUCCESS");
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn resolve_bulk_import_nik_conflict_leaves_local_db_unchanged_and_skips_profile_batch(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let app = make_app(pool.clone(), &mock.uri())?;
+    mount_identity(&mock, &["employees.create", "employees.update"]).await;
+
+    let pns_id = seeded_et_id(&pool, "PNS").await?;
+    let gty_id = seeded_et_id(&pool, "GTY").await?;
+    let emp_user = Uuid::new_v4();
+    let other_user = Uuid::new_v4();
+    let emp_id = insert_employee_row(&pool, emp_user, Some("19860001"), None, pns_id).await?;
+
+    let batch_hits = Arc::new(AtomicUsize::new(0));
+    Mock::given(method("POST"))
+        .and(path("/profiles/batch"))
+        .respond_with(CountingFailResponder {
+            hits: Arc::clone(&batch_hits),
+        })
+        .mount(&mock)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/accounts/lookup"))
+        .and(query_param("nik", "3205010101999999"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": { "identifierTaken": false, "nikOwnerId": other_user.to_string() }
+        })))
+        .mount(&mock)
+        .await;
+
+    let conflict_payload = json!({
+        "conflicts": [{
+            "existingId": emp_id.to_string(),
+            "action": "update",
+            "data": {
+                "identifier": "19860001",
+                "password": "Password123!",
+                "name": "Should Not Mutate",
+                "nik": "3205010101999999",
+                "gender": "MALE",
+                "birthPlace": "Garut",
+                "birthDate": "1986-01-01",
+                "nip": "19869999",
+                "employmentTypeCode": "GTY"
+            }
+        }]
+    });
+
+    let (st_conflict, body_conflict) = send_json(
+        &app,
+        Method::POST,
+        "/employees/bulk-import/resolve",
+        Some("tok"),
+        Some(conflict_payload),
+    )
+    .await?;
+    assert_eq!(st_conflict, StatusCode::CREATED);
+    assert_eq!(body_conflict["data"]["updated"], 0);
+    assert_eq!(body_conflict["data"]["failed"], 1);
+    assert_eq!(
+        body_conflict["data"]["errors"][0]["existingId"],
+        emp_id.to_string()
+    );
+
+    let (db_nip, db_et): (Option<String>, Uuid) =
+        sqlx::query_as("SELECT nip, employment_type_id FROM employees WHERE id = $1")
+            .bind(emp_id)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(db_nip.as_deref(), Some("19860001"));
+    assert_eq!(db_et, pns_id);
+    assert_eq!(batch_hits.load(Ordering::SeqCst), 0);
+
+    Mock::given(method("GET"))
+        .and(path("/accounts/lookup"))
+        .and(query_param("nik", "3205010101860001"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": { "identifierTaken": false, "nikOwnerId": emp_user.to_string() }
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("PATCH"))
+        .and(path(format!("/accounts/{emp_user}/profile")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": {
+                "id": Uuid::new_v4().to_string(),
+                "userId": emp_user.to_string(),
+                "name": "Updated Cleanly",
+                "nik": "3205010101860001",
+                "gender": "MALE",
+                "birthPlace": "Garut",
+                "birthDate": "1986-01-01",
+                "email": null,
+                "phone": null
+            }
+        })))
+        .mount(&mock)
+        .await;
+
+    let ok_payload = json!({
+        "conflicts": [{
+            "existingId": emp_id.to_string(),
+            "action": "update",
+            "data": {
+                "identifier": "19860001",
+                "password": "Password123!",
+                "name": "Updated Cleanly",
+                "nik": "3205010101860001",
+                "gender": "MALE",
+                "birthPlace": "Garut",
+                "birthDate": "1986-01-01",
+                "nip": "19860002",
+                "employmentTypeCode": "GTY"
+            }
+        }]
+    });
+
+    let (st_ok, body_ok) = send_json(
+        &app,
+        Method::POST,
+        "/employees/bulk-import/resolve",
+        Some("tok"),
+        Some(ok_payload),
+    )
+    .await?;
+    assert_eq!(st_ok, StatusCode::CREATED);
+    assert_eq!(body_ok["data"]["updated"], 1);
+    assert_eq!(body_ok["data"]["failed"], 0);
+
+    let (db_nip_after, db_et_after): (Option<String>, Uuid) =
+        sqlx::query_as("SELECT nip, employment_type_id FROM employees WHERE id = $1")
+            .bind(emp_id)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(db_nip_after.as_deref(), Some("19860002"));
+    assert_eq!(db_et_after, gty_id);
+    assert_eq!(batch_hits.load(Ordering::SeqCst), 0);
     Ok(())
 }

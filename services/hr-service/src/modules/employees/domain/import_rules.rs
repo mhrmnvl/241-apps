@@ -6,6 +6,7 @@ use crate::shared::date::parse_flexible_date;
 use crate::shared::excel::parser::MAX_IMPORT_ROWS;
 use crate::shared::excel::writer::EmployeeExportRow;
 
+const MIN_IDENTIFIER_LEN: usize = 3;
 const MAX_IDENTIFIER_LEN: usize = 50;
 const MIN_PASSWORD_LEN: usize = 8;
 const MAX_PASSWORD_LEN: usize = 255;
@@ -56,6 +57,18 @@ fn is_valid_phone(phone: &str) -> bool {
     phone.chars().all(|ch| ch.is_ascii_digit() || ch == '+')
 }
 
+fn check_identifier(raw: &str, errors: &mut Vec<String>) {
+    let trimmed = raw.trim();
+    let len = trimmed.chars().count();
+    if trimmed.is_empty() {
+        errors.push("identifier must not be empty".to_owned());
+    } else if !(MIN_IDENTIFIER_LEN..=MAX_IDENTIFIER_LEN).contains(&len) {
+        errors.push(format!(
+            "identifier must be between {MIN_IDENTIFIER_LEN} and {MAX_IDENTIFIER_LEN} characters"
+        ));
+    }
+}
+
 fn check_password(password: &str, errors: &mut Vec<String>) {
     let len = password.chars().count();
     if password.trim().is_empty() {
@@ -89,12 +102,7 @@ fn check_optional_fields(row: &BulkImportEmployeeRowDto, errors: &mut Vec<String
 
 pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<String> {
     let mut errors = Vec::new();
-    check_required(
-        &row.identifier,
-        "identifier",
-        MAX_IDENTIFIER_LEN,
-        &mut errors,
-    );
+    check_identifier(&row.identifier, &mut errors);
     check_password(&row.password, &mut errors);
     check_required(&row.name, "name", MAX_NAME_LEN, &mut errors);
     check_required(&row.nik, "nik", MAX_NIK_LEN, &mut errors);
@@ -182,6 +190,7 @@ mod tests {
         assert_eq!(validate_import_row(&valid_row()), Vec::<String>::new());
 
         let mut bad = valid_row();
+        bad.identifier = "ab".to_owned();
         bad.password = "short".to_owned();
         bad.gender = "OTHER".to_owned();
         bad.birth_date = "2025-02-30".to_owned();
@@ -189,6 +198,6 @@ mod tests {
         bad.phone = Some("0812-345".to_owned());
         bad.employment_type_code = "  ".to_owned();
         let errs = validate_import_row(&bad);
-        assert_eq!(errs.len(), 6);
+        assert_eq!(errs.len(), 7);
     }
 }
