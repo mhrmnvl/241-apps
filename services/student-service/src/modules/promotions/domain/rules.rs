@@ -32,7 +32,11 @@ pub fn build_recommendations(
             .then_with(|| a.student_id.cmp(&b.student_id))
     });
 
-    let mut sorted_levels: Vec<i32> = target_classrooms.iter().map(|c| c.grade_level).collect();
+    let mut sorted_levels: Vec<i32> = enrollments
+        .iter()
+        .map(|enrollment| enrollment.source_grade_level)
+        .chain(target_classrooms.iter().map(|c| c.grade_level))
+        .collect();
     sorted_levels.sort_unstable();
     sorted_levels.dedup();
     let max_level = sorted_levels.last().copied();

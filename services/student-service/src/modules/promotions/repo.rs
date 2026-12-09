@@ -25,11 +25,14 @@ pub(crate) async fn list_enrolled_semester_ids(
         return Ok(HashSet::new());
     }
     let rows: Vec<Uuid> = sqlx::query_scalar(
-        "SELECT DISTINCT semester_id \
-         FROM student_enrollments \
-         WHERE semester_id = ANY($1) \
-           AND status = 'ACTIVE' \
-           AND deleted_at IS NULL",
+        "SELECT DISTINCT e.semester_id \
+         FROM student_enrollments e \
+         JOIN students s ON s.id = e.student_id \
+         WHERE e.semester_id = ANY($1) \
+           AND e.status = 'ACTIVE' \
+           AND e.deleted_at IS NULL \
+           AND s.status = 'ACTIVE' \
+           AND s.deleted_at IS NULL",
     )
     .bind(semester_ids)
     .fetch_all(pool)
@@ -65,12 +68,15 @@ pub(crate) async fn execute_promotion(
     students: &[PromotionStudentInput],
     grade_id_by_classroom: &HashMap<Uuid, Uuid>,
 ) -> Result<PromotionResultDto, AppError> {
+    let mut ordered: Vec<&PromotionStudentInput> = students.iter().collect();
+    ordered.sort_by_key(|student| student.student_id);
+
     let mut tx = pool.begin().await?;
     let mut promoted = 0usize;
     let mut repeated = 0usize;
     let mut skipped = 0usize;
 
-    for student in students {
+    for student in ordered {
         match move_student_in_tx(
             &mut tx,
             source_semester_id,
@@ -108,11 +114,13 @@ async fn move_student_in_tx(
     grade_id_by_classroom: &HashMap<Uuid, Uuid>,
 ) -> Result<MoveOutcome, AppError> {
     let source_enrollment: Option<Uuid> = sqlx::query_scalar(
-        "SELECT id \
-         FROM student_enrollments \
-         WHERE student_id = $1 AND semester_id = $2 AND classroom_id = $3 \
-           AND status = 'ACTIVE' AND deleted_at IS NULL \
-         FOR UPDATE",
+        "SELECT e.id \
+         FROM student_enrollments e \
+         JOIN students s ON s.id = e.student_id \
+         WHERE e.student_id = $1 AND e.semester_id = $2 AND e.classroom_id = $3 \
+           AND e.status = 'ACTIVE' AND e.deleted_at IS NULL \
+           AND s.status = 'ACTIVE' AND s.deleted_at IS NULL \
+         FOR UPDATE OF e",
     )
     .bind(student.student_id)
     .bind(source_semester_id)
@@ -158,18 +166,23 @@ async fn apply_move_in_tx(
     student: &PromotionStudentInput,
     target_grade_id: Option<Uuid>,
 ) -> Result<MoveOutcome, AppError> {
-    let (new_status, outcome) = match student.action {
-        PromotionAction::Promote => ("PROMOTED", MoveOutcome::Promoted),
-        PromotionAction::Repeat => ("REPEATED", MoveOutcome::Repeated),
+    let (new_status, outcome, note) = match student.action {
+        PromotionAction::Promote => ("PROMOTED", MoveOutcome::Promoted, None),
+        PromotionAction::Repeat => (
+            "REPEATED",
+            MoveOutcome::Repeated,
+            student
+                .decline_reason
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty()),
+        ),
     };
-    let note = student
-        .decline_reason
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty());
 
     sqlx::query(
-        "UPDATE student_enrollments SET status = $2, ended_at = now(), note = $3 WHERE id = $1",
+        "UPDATE student_enrollments \
+         SET status = $2, ended_at = now(), note = COALESCE($3, note) \
+         WHERE id = $1",
     )
     .bind(enrollment_id)
     .bind(new_status)

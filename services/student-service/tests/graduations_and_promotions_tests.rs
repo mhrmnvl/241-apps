@@ -8,7 +8,9 @@ use axum::http::{Method, Request, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use student_service::modules::graduations::{self, GraduationsApi};
-use student_service::modules::promotions::domain::{is_same_section, section_of};
+use student_service::modules::promotions::domain::{
+    PromotableEnrollment, TargetClassroom, build_recommendations, is_same_section, section_of,
+};
 use student_service::modules::promotions::{self, PromotionsApi};
 use tower::ServiceExt;
 use utoipa::OpenApi;
@@ -1311,6 +1313,296 @@ async fn promotion_execute_validates_levels_and_repeat_decline_reason_and_moves_
         .map(serde_json::Map::len)
         .sum();
     assert_eq!(promo_ops, 3);
+
+    Ok(())
+}
+
+fn sample_promotable(
+    nis: &str,
+    name: &str,
+    code: &str,
+    level: i32,
+    grade: &str,
+) -> PromotableEnrollment {
+    PromotableEnrollment {
+        student_id: Uuid::new_v4(),
+        student_name: name.to_owned(),
+        nis: nis.to_owned(),
+        source_classroom_id: Uuid::new_v4(),
+        source_classroom_code: code.to_owned(),
+        source_grade_level: level,
+        source_grade_name: grade.to_owned(),
+        average_score: Some(85.0),
+    }
+}
+
+fn target_room(id: Uuid, code: &str, level: i32, grade: &str) -> TargetClassroom {
+    TargetClassroom {
+        id,
+        code: code.to_owned(),
+        grade_level: level,
+        grade_name: grade.to_owned(),
+    }
+}
+
+#[test]
+fn promotion_recommend_handles_partial_and_empty_target_classrooms_correctly() {
+    let tgt_7a = Uuid::new_v4();
+    let tgt_8a = Uuid::new_v4();
+    let tgt_9a = Uuid::new_v4();
+    let enrollments = vec![
+        sample_promotable("241101", "Ali", "VII-A", 7, "VII"),
+        sample_promotable("241102", "Budi", "VIII-A", 8, "VIII"),
+        sample_promotable("241103", "Citra", "IX-A", 9, "IX"),
+    ];
+
+    let missing_grade_7 = build_recommendations(
+        enrollments.clone(),
+        &[
+            target_room(tgt_8a, "VIII-A", 8, "VIII"),
+            target_room(tgt_9a, "IX-A", 9, "IX"),
+        ],
+    );
+    assert_eq!(missing_grade_7.excluded_graduating_count, 1);
+    assert_eq!(missing_grade_7.total_students, 2);
+    assert_eq!(missing_grade_7.items[0].target_classroom_id, Some(tgt_8a));
+    assert_eq!(missing_grade_7.items[1].target_classroom_id, Some(tgt_9a));
+
+    let missing_grade_9 = build_recommendations(
+        enrollments.clone(),
+        &[
+            target_room(tgt_7a, "VII-A", 7, "VII"),
+            target_room(tgt_8a, "VIII-A", 8, "VIII"),
+        ],
+    );
+    assert_eq!(missing_grade_9.excluded_graduating_count, 1);
+    assert_eq!(missing_grade_9.total_students, 2);
+    assert_eq!(missing_grade_9.items[0].target_classroom_id, Some(tgt_8a));
+    assert_eq!(missing_grade_9.items[1].target_classroom_id, None);
+
+    let empty_targets = build_recommendations(enrollments, &[]);
+    assert_eq!(empty_targets.excluded_graduating_count, 1);
+    assert_eq!(empty_targets.total_students, 2);
+    assert_eq!(empty_targets.items[0].target_classroom_id, None);
+    assert_eq!(empty_targets.items[1].target_classroom_id, None);
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn promotion_execute_skips_soft_deleted_students_and_preserves_enrollment_note_on_promote(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let src_ay = Uuid::new_v4();
+    let tgt_ay = Uuid::new_v4();
+    let src_sem_only_deleted = Uuid::new_v4();
+    let src_sem_live = Uuid::new_v4();
+    let tgt_sem = Uuid::new_v4();
+    let grade_7 = Uuid::new_v4();
+    let grade_8 = Uuid::new_v4();
+    let src_7a = Uuid::new_v4();
+    let tgt_8a = Uuid::new_v4();
+
+    let (stu_active, _) =
+        insert_student(&pool, "241201", "100201", "ACTIVE", Some(grade_7)).await?;
+    let (stu_deleted, _) =
+        insert_student(&pool, "241202", "100202", "ACTIVE", Some(grade_7)).await?;
+    let (stu_dropped, _) =
+        insert_student(&pool, "241203", "100203", "DROPPED", Some(grade_7)).await?;
+
+    sqlx::query("UPDATE students SET deleted_at = now() WHERE id = $1")
+        .bind(stu_deleted)
+        .execute(&pool)
+        .await?;
+
+    let enr_active = insert_enrollment(&pool, stu_active, src_7a, src_sem_live, "ACTIVE").await?;
+    sqlx::query("UPDATE student_enrollments SET note = 'Catatan wali kelas' WHERE id = $1")
+        .bind(enr_active)
+        .execute(&pool)
+        .await?;
+    insert_enrollment(&pool, stu_deleted, src_7a, src_sem_live, "ACTIVE").await?;
+    insert_enrollment(&pool, stu_deleted, src_7a, src_sem_only_deleted, "ACTIVE").await?;
+    insert_enrollment(&pool, stu_dropped, src_7a, src_sem_live, "ACTIVE").await?;
+
+    Mock::given(method("GET"))
+        .and(path(format!("/semesters/by-academic-year/{src_ay}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [
+                semester_json(src_sem_only_deleted, src_ay, "2025/2026", 2),
+                semester_json(src_sem_live, src_ay, "2025/2026", 1)
+            ]
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("GET"))
+        .and(path(format!("/semesters/by-academic-year/{tgt_ay}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [semester_json(tgt_sem, tgt_ay, "2026/2027", 1)]
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/classrooms/by-ids"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [
+                classroom_detail_json(src_7a, "VII-A", grade_7, src_ay, 7, "VII"),
+                classroom_detail_json(tgt_8a, "VIII-A", grade_8, tgt_ay, 8, "VIII")
+            ]
+        })))
+        .mount(&mock)
+        .await;
+
+    let identity =
+        Arc::new(MockIdentityPort::new().with_user("admin", Uuid::new_v4(), &["semesters.create"]));
+    let app = build_app(pool.clone(), &mock.uri(), identity)?;
+
+    let (status, body) = send_json(
+        &app,
+        Method::POST,
+        "/student-promotions",
+        Some("admin"),
+        Some(json!({
+            "sourceAcademicYearId": src_ay,
+            "targetAcademicYearId": tgt_ay,
+            "students": [
+                {
+                    "studentId": stu_active,
+                    "sourceClassroomId": src_7a,
+                    "targetClassroomId": tgt_8a,
+                    "action": "PROMOTE",
+                    "declineReason": "Harus diabaikan saat PROMOTE"
+                },
+                {
+                    "studentId": stu_deleted,
+                    "sourceClassroomId": src_7a,
+                    "targetClassroomId": tgt_8a,
+                    "action": "PROMOTE"
+                },
+                {
+                    "studentId": stu_dropped,
+                    "sourceClassroomId": src_7a,
+                    "targetClassroomId": tgt_8a,
+                    "action": "PROMOTE"
+                }
+            ]
+        })),
+    )
+    .await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["data"]["promoted"], 1);
+    assert_eq!(body["data"]["repeated"], 0);
+    assert_eq!(body["data"]["skipped"], 2);
+
+    let preserved_note: Option<String> =
+        sqlx::query_scalar("SELECT note FROM student_enrollments WHERE id = $1")
+            .bind(enr_active)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(preserved_note.as_deref(), Some("Catatan wali kelas"));
+
+    let inactive_target_count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM student_enrollments \
+         WHERE semester_id = $1 AND student_id = ANY($2)",
+    )
+    .bind(tgt_sem)
+    .bind(vec![stu_deleted, stu_dropped])
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(inactive_target_count, 0);
+
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn bulk_graduate_skips_soft_deleted_graduation_row_and_concurrent_duplicates_without_409(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let active_ay_id = Uuid::new_v4();
+
+    let (stu_soft_grad, _) = insert_student(&pool, "241301", "100301", "ACTIVE", None).await?;
+    let (stu_fresh, _) = insert_student(&pool, "241302", "100302", "ACTIVE", None).await?;
+    let (stu_race, _) = insert_student(&pool, "241303", "100303", "ACTIVE", None).await?;
+
+    sqlx::query(
+        "INSERT INTO student_graduations (student_id, academic_year_id, deleted_at) \
+         VALUES ($1, $2, now())",
+    )
+    .bind(stu_soft_grad)
+    .bind(active_ay_id)
+    .execute(&pool)
+    .await?;
+
+    Mock::given(method("GET"))
+        .and(path("/academic-years/active"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": { "id": active_ay_id, "name": "2026/2027" }
+        })))
+        .mount(&mock)
+        .await;
+
+    let identity = Arc::new(MockIdentityPort::new().with_user(
+        "admin",
+        Uuid::new_v4(),
+        &["graduations.create"],
+    ));
+    let app = build_app(pool.clone(), &mock.uri(), identity)?;
+
+    let (status, body) = send_json(
+        &app,
+        Method::POST,
+        "/student-graduations/bulk",
+        Some("admin"),
+        Some(json!({
+            "students": [
+                { "studentId": stu_soft_grad },
+                { "studentId": stu_fresh }
+            ]
+        })),
+    )
+    .await?;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(body["data"]["graduated"], 1);
+    assert_eq!(body["data"]["skipped"], 1);
+    assert_eq!(body["data"]["held"], 0);
+
+    let soft_grad_status: String = sqlx::query_scalar("SELECT status FROM students WHERE id = $1")
+        .bind(stu_soft_grad)
+        .fetch_one(&pool)
+        .await?;
+    assert_eq!(soft_grad_status, "ACTIVE");
+
+    let payload = json!({ "students": [{ "studentId": stu_race }] });
+    let (res_a, res_b) = tokio::join!(
+        send_json(
+            &app,
+            Method::POST,
+            "/student-graduations/bulk",
+            Some("admin"),
+            Some(payload.clone()),
+        ),
+        send_json(
+            &app,
+            Method::POST,
+            "/student-graduations/bulk",
+            Some("admin"),
+            Some(payload),
+        ),
+    );
+    let (status_a, body_a) = res_a?;
+    let (status_b, body_b) = res_b?;
+    assert_eq!(status_a, StatusCode::CREATED);
+    assert_eq!(status_b, StatusCode::CREATED);
+
+    let total_graduated = body_a["data"]["graduated"].as_u64().ok_or("graduated a")?
+        + body_b["data"]["graduated"].as_u64().ok_or("graduated b")?;
+    let total_skipped = body_a["data"]["skipped"].as_u64().ok_or("skipped a")?
+        + body_b["data"]["skipped"].as_u64().ok_or("skipped b")?;
+    assert_eq!(total_graduated, 1);
+    assert_eq!(total_skipped, 1);
 
     Ok(())
 }

@@ -1,12 +1,12 @@
 use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::GraduationRow;
 use super::steps::{
-    GraduateRowParams, ensure_student_exists_in_tx, graduate_student_in_tx,
-    has_live_graduation_in_tx, map_graduation_db_err,
+    GraduateRowParams, ensure_student_exists, ensure_student_exists_in_tx,
+    graduate_student_if_absent_in_tx, graduate_student_in_tx, has_live_graduation_in_tx,
+    map_graduation_db_err, patch_copy_parts, patch_str_parts,
 };
 use crate::modules::graduations::domain::{
     BulkGraduationResultDto, ValidatedBulkGraduate, ValidatedCreateGraduation,
@@ -52,12 +52,8 @@ pub(crate) async fn bulk_graduate(
     let mut held = 0usize;
 
     for student in &input.students {
-        if has_live_graduation_in_tx(&mut tx, student.student_id).await? {
-            skipped += 1;
-            continue;
-        }
         ensure_student_exists_in_tx(&mut tx, student.student_id).await?;
-        graduate_student_in_tx(
+        let inserted = graduate_student_if_absent_in_tx(
             &mut tx,
             &GraduateRowParams {
                 student_id: student.student_id,
@@ -68,7 +64,11 @@ pub(crate) async fn bulk_graduate(
             },
         )
         .await?;
-        graduated += 1;
+        if inserted {
+            graduated += 1;
+        } else {
+            skipped += 1;
+        }
     }
 
     for hold in &input.held {
@@ -181,35 +181,4 @@ async fn upsert_hold_in_tx(
     .execute(&mut **tx)
     .await?;
     Ok(())
-}
-
-async fn ensure_student_exists(pool: &PgPool, student_id: Uuid) -> Result<(), AppError> {
-    let exists: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM students WHERE id = $1 AND deleted_at IS NULL)",
-    )
-    .bind(student_id)
-    .fetch_one(pool)
-    .await?;
-    if !exists {
-        return Err(AppError::not_found(format!(
-            "Student {student_id} not found"
-        )));
-    }
-    Ok(())
-}
-
-fn patch_copy_parts<T: Copy>(field: &PatchField<T>) -> (bool, Option<T>) {
-    match field {
-        PatchField::Unchanged => (false, None),
-        PatchField::Clear => (true, None),
-        PatchField::Set(value) => (true, Some(*value)),
-    }
-}
-
-fn patch_str_parts(field: &PatchField<String>) -> (bool, Option<&str>) {
-    match field {
-        PatchField::Unchanged => (false, None),
-        PatchField::Clear => (true, None),
-        PatchField::Set(value) => (true, Some(value.as_str())),
-    }
 }
