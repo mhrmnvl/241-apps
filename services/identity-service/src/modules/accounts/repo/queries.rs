@@ -1,0 +1,125 @@
+use chrono::{DateTime, NaiveDate, Utc};
+use platform_core::error::AppError;
+use sqlx::{FromRow, PgPool};
+use uuid::Uuid;
+
+use crate::modules::accounts::domain::{
+    AccountProfileResponseDto, AccountSummaryResponseDto, UserPublicResponseDto,
+};
+
+#[derive(FromRow)]
+struct AccountSummaryRow {
+    id: Uuid,
+    identifier: String,
+    last_login_at: Option<DateTime<Utc>>,
+}
+
+#[derive(FromRow)]
+pub struct AccountProfileRow {
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub name: String,
+    pub nik: String,
+    pub gender: String,
+    pub birth_place: String,
+    pub birth_date: NaiveDate,
+    pub email: Option<String>,
+    pub phone: Option<String>,
+}
+
+impl From<AccountProfileRow> for AccountProfileResponseDto {
+    fn from(r: AccountProfileRow) -> Self {
+        Self {
+            id: r.id.to_string(),
+            user_id: r.user_id.to_string(),
+            name: r.name,
+            nik: r.nik,
+            gender: r.gender,
+            birth_place: r.birth_place,
+            birth_date: r.birth_date,
+            email: r.email,
+            phone: r.phone,
+        }
+    }
+}
+
+#[derive(FromRow)]
+pub struct UserPublicRow {
+    pub id: Uuid,
+    pub identifier: String,
+    pub is_active: bool,
+    pub last_login_at: Option<DateTime<Utc>>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+impl From<UserPublicRow> for UserPublicResponseDto {
+    fn from(r: UserPublicRow) -> Self {
+        Self {
+            id: r.id.to_string(),
+            identifier: r.identifier,
+            is_active: r.is_active,
+            last_login_at: r.last_login_at,
+            created_at: r.created_at,
+            updated_at: r.updated_at,
+        }
+    }
+}
+
+pub async fn identifier_exists(pool: &PgPool, identifier: &str) -> Result<bool, AppError> {
+    let exists: bool =
+        sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM users WHERE identifier = $1)")
+            .bind(identifier)
+            .fetch_one(pool)
+            .await?;
+    Ok(exists)
+}
+
+pub async fn find_nik_owner(pool: &PgPool, nik: &str) -> Result<Option<Uuid>, AppError> {
+    let owner: Option<Uuid> = sqlx::query_scalar("SELECT user_id FROM profiles WHERE nik = $1")
+        .bind(nik)
+        .fetch_optional(pool)
+        .await?;
+    Ok(owner)
+}
+
+pub async fn user_exists(pool: &PgPool, user_id: Uuid) -> Result<bool, AppError> {
+    let exists: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM users WHERE id = $1 AND deleted_at IS NULL)",
+    )
+    .bind(user_id)
+    .fetch_one(pool)
+    .await?;
+    Ok(exists)
+}
+
+pub async fn find_account_summary(
+    pool: &PgPool,
+    user_id: Uuid,
+) -> Result<Option<AccountSummaryResponseDto>, AppError> {
+    let row: Option<AccountSummaryRow> = sqlx::query_as(
+        "SELECT id, identifier, last_login_at FROM users WHERE id = $1 AND deleted_at IS NULL",
+    )
+    .bind(user_id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(row.map(|r| AccountSummaryResponseDto {
+        id: r.id.to_string(),
+        identifier: r.identifier,
+        last_login_at: r.last_login_at,
+    }))
+}
+
+pub async fn find_account_profile(
+    pool: &PgPool,
+    user_id: Uuid,
+) -> Result<Option<AccountProfileResponseDto>, AppError> {
+    let row: Option<AccountProfileRow> = sqlx::query_as(
+        "SELECT id, user_id, name, nik, gender, birth_place, birth_date, email, phone
+         FROM profiles WHERE user_id = $1",
+    )
+    .bind(user_id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(row.map(Into::into))
+}

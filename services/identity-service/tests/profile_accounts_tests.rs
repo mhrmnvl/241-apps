@@ -8,7 +8,7 @@ use axum::http::{Method, Request, StatusCode};
 use chrono::{Duration as ChronoDuration, Utc};
 use identity_service::catalog;
 use identity_service::config::{IdentityConfig, S3PresignConfig};
-use identity_service::modules::{profiles, reference_data, school_units};
+use identity_service::modules::{accounts, profiles, reference_data, school_units, sso};
 use identity_service::state::IdentityState;
 use platform_core::storage::{HttpS3Storage, S3StorageConfig};
 use serde_json::{Value, json};
@@ -412,5 +412,198 @@ async fn batch_profiles_reference_pickers_and_school_profile(pool: PgPool) -> Te
     .await?;
     assert_eq!(sst, StatusCode::OK);
     assert!(sbody["data"].is_null());
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn accounts_provision_bcrypt_lookup_and_sso_upgrade(pool: PgPool) -> TestResult {
+    use axum::http::header::{HOST, ORIGIN};
+    catalog::sync::sync_catalog(&pool).await?;
+    let state = IdentityState::from_config(pool.clone(), base_cfg()?, reqwest::Client::new());
+    let app = accounts::router().merge(sso::router()).with_state(state);
+    let prov = [("x-provisioning-token", PROV_TOKEN)];
+
+    let plain = json!({ "identifier": "bad.plain", "passwordHash": "plaintext123" });
+    assert_eq!(
+        send_json(&app, Method::POST, "/accounts", Some(&plain), &prov)
+            .await?
+            .0,
+        StatusCode::BAD_REQUEST
+    );
+
+    let bhash = bcrypt::hash("LegacyStaff123!", 4)?;
+    let req_body = json!({
+        "identifier": "guru.prov",
+        "passwordHash": bhash,
+        "roleCode": "TEACHER",
+        "profile": {
+            "name": "Budi Santoso", "nik": "3204010101800099", "gender": "MALE",
+            "birthPlace": "Bandung", "birthDate": "1980-06-15T00:00:00.000Z",
+            "address": { "street": "Jl Guru", "rt": "01", "rw": "02", "village": "Cibiru", "district": "Cileunyi", "city": "Bandung", "province": "Jawa Barat", "postalCode": "40625" }
+        }
+    });
+    let (st, created) = send_json(&app, Method::POST, "/accounts", Some(&req_body), &prov).await?;
+    assert_eq!(st, StatusCode::CREATED);
+    let uid = created["data"]["id"].as_str().ok_or("no id")?;
+
+    let (dup, _) = send_json(&app, Method::POST, "/accounts", Some(&req_body), &prov).await?;
+    assert_eq!(dup, StatusCode::CONFLICT);
+
+    let (lst, lbody) = send_json(
+        &app,
+        Method::GET,
+        "/accounts/lookup?identifier=guru.prov&nik=3204010101800099",
+        None,
+        &prov,
+    )
+    .await?;
+    assert_eq!(lst, StatusCode::OK);
+    assert_eq!(lbody["data"]["identifierTaken"], true);
+    assert_eq!(lbody["data"]["nikOwnerId"], uid);
+
+    let login = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/sso/login")
+                .header(CONTENT_TYPE, "application/json")
+                .header(HOST, "localhost:3000")
+                .header(ORIGIN, "http://localhost:5180")
+                .body(Body::from(
+                    json!({ "identifier": "guru.prov", "password": "LegacyStaff123!" }).to_string(),
+                ))?,
+        )
+        .await?;
+    assert_eq!(login.status(), StatusCode::NO_CONTENT);
+    let upgraded: String =
+        sqlx::query_scalar("SELECT password_hash FROM users WHERE identifier = 'guru.prov'")
+            .fetch_one(&pool)
+            .await?;
+    assert!(upgraded.starts_with("$argon2id$"));
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn accounts_profile_upsert_roles_lifecycle_and_batch_password_reset(
+    pool: PgPool,
+) -> TestResult {
+    use axum::http::header::CACHE_CONTROL;
+    catalog::sync::sync_catalog(&pool).await?;
+    let state = IdentityState::from_config(pool.clone(), base_cfg()?, reqwest::Client::new());
+    let app = accounts::router().with_state(state.clone());
+    let prov = [("x-provisioning-token", PROV_TOKEN)];
+
+    let hash = state.password.hash("InitPass123!").await?;
+    let (_, created) = send_json(
+        &app,
+        Method::POST,
+        "/accounts",
+        Some(&json!({ "identifier": "no.prof", "passwordHash": hash })),
+        &prov,
+    )
+    .await?;
+    let uid = created["data"]["id"].as_str().ok_or("no id")?;
+
+    assert_eq!(
+        send_json(
+            &app,
+            Method::PATCH,
+            &format!("/accounts/{uid}/profile"),
+            Some(&json!({ "name": "Only Name" })),
+            &prov
+        )
+        .await?
+        .0,
+        StatusCode::BAD_REQUEST
+    );
+    let full_prof = json!({ "name": "Siti Aminah", "nik": "3204010101880077", "gender": "FEMALE", "birthPlace": "Garut", "birthDate": "1988-02-14" });
+    let (up_st, up_b) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/accounts/{uid}/profile"),
+        Some(&full_prof),
+        &prov,
+    )
+    .await?;
+    assert_eq!(up_st, StatusCode::OK);
+    assert_eq!(up_b["data"]["name"], "Siti Aminah");
+
+    assert_eq!(
+        send_json(
+            &app,
+            Method::POST,
+            &format!("/accounts/{uid}/roles"),
+            Some(&json!({ "roleCode": "LIBRARIAN" })),
+            &prov
+        )
+        .await?
+        .0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        send_json(&app, Method::GET, &format!("/accounts/{uid}"), None, &prov)
+            .await?
+            .0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        send_json(
+            &app,
+            Method::PATCH,
+            &format!("/accounts/{uid}"),
+            Some(&json!({ "isActive": false })),
+            &prov
+        )
+        .await?
+        .0,
+        StatusCode::OK
+    );
+
+    let reset_resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/accounts/passwords/reset")
+                .header(CONTENT_TYPE, "application/json")
+                .header("x-provisioning-token", PROV_TOKEN)
+                .body(Body::from(json!({ "userIds": [uid] }).to_string()))?,
+        )
+        .await?;
+    assert_eq!(reset_resp.status(), StatusCode::OK);
+    assert_eq!(
+        reset_resp
+            .headers()
+            .get(CACHE_CONTROL)
+            .and_then(|v| v.to_str().ok()),
+        Some("no-store")
+    );
+    let rjson: Value =
+        serde_json::from_slice(&to_bytes(reset_resp.into_body(), usize::MAX).await?)?;
+    assert_eq!(
+        rjson["data"][0]["password"].as_str().ok_or("pwd")?.len(),
+        10
+    );
+
+    let audit_cnt: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM audit_logs WHERE action = 'account.passwords.reset'",
+    )
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(audit_cnt, 1);
+
+    assert_eq!(
+        send_json(
+            &app,
+            Method::DELETE,
+            &format!("/accounts/{uid}"),
+            None,
+            &prov
+        )
+        .await?
+        .0,
+        StatusCode::NO_CONTENT
+    );
     Ok(())
 }
