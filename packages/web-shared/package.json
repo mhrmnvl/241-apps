@@ -1,0 +1,37 @@
+{
+  "name": "@mts241alikhlash/web-shared",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./env.d.ts": "./src/env.d.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "check": "bun run typecheck",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "clsx": "catalog:",
+    "openapi-fetch": "catalog:",
+    "tailwind-merge": "catalog:",
+    "vue-sonner": "catalog:"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.44",
+    "vue-router": "^5.1.0"
+  },
+  "devDependencies": {
+    "@mts241alikhlash/typescript-config": "workspace:*",
+    "@vue/test-utils": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

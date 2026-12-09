@@ -1,0 +1,40 @@
+<script setup lang="ts">
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
+import { useAuthenticatedAsset } from '@/shared/api/useAuthenticatedAsset'
+
+const props = withDefaults(
+  defineProps<{
+    attachmentId: string | null | undefined
+    alt: string
+    imgClass?: string
+    fallbackText?: string
+    showLoading?: boolean
+  }>(),
+  {
+    imgClass: 'max-h-20 w-auto object-contain',
+    fallbackText: '',
+    showLoading: false,
+  },
+)
+
+const { url, loading, error } = useAuthenticatedAsset(() => props.attachmentId)
+</script>
+
+<template>
+  <Skeleton
+    v-if="showLoading && loading"
+    :class="imgClass"
+  />
+  <img
+    v-else-if="url"
+    :src="url"
+    :alt="alt"
+    :class="imgClass"
+  />
+  <span
+    v-else-if="error && fallbackText"
+    class="text-xs text-muted-foreground"
+  >
+    {{ fallbackText }}
+  </span>
+</template>

@@ -1,0 +1,119 @@
+import importlib.util
+import pathlib
+import tempfile
+import unittest
+
+
+SCRIPT_PATH = pathlib.Path(__file__).with_name("check-guardrails.py")
+
+
+def load_module():
+    spec = importlib.util.spec_from_file_location("check_guardrails", SCRIPT_PATH)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load {SCRIPT_PATH}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class GuardrailsTest(unittest.TestCase):
+    def setUp(self):
+        self.mod = load_module()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, rel: str, content: str) -> pathlib.Path:
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        return path
+
+    def test_rejects_line_block_and_doc_comments(self):
+        self.write("services/a/src/line.rs", "pub fn a() {\n    // bad\n}\n")
+        self.write("services/a/src/block.rs", "pub fn b() { /* bad */ }\n")
+        self.write("services/a/src/doc.rs", "/// doc\npub fn c() {}\n")
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 3)
+        self.assertTrue(all("comment" in e.lower() for e in errors))
+
+    def test_ignores_comment_tokens_inside_string_and_raw_string_literals(self):
+        code = (
+            'pub fn urls() -> (&\'static str, &\'static str, &\'static str) {\n'
+            '    ("https://example.com/a", r#"// not a comment /* nope */"#, "/* ok */")\n'
+            '}\n'
+        )
+        self.write("services/a/src/ok.rs", code)
+        self.assertEqual(self.mod.check_workspace(self.root), [])
+
+    def test_rejects_production_file_over_200_non_empty_lines(self):
+        lines = ["pub fn f() {"] + ["    let _x = 1;"] * 200 + ["}"]
+        self.write("services/a/src/big.rs", "\n".join(lines) + "\n")
+        errors = self.mod.check_workspace(self.root)
+        self.assertTrue(any("200" in e for e in errors))
+
+    def test_excludes_cfg_test_module_from_200_line_production_budget(self):
+        prod = ["pub fn f() -> i32 { 1 }"] * 10
+        tests = ["#[cfg(test)]", "mod tests {"] + ["    const X: i32 = 1;"] * 210 + ["}"]
+        self.write("services/a/src/with_tests.rs", "\n".join(prod + tests) + "\n")
+        self.assertEqual(self.mod.check_workspace(self.root), [])
+
+    def test_allows_super_admin_only_in_platform_core_access_control(self):
+        self.write(
+            "crates/platform-core/src/access_control.rs",
+            'pub fn is_super(role: &str) -> bool { role == "SUPER_ADMIN" }\n',
+        )
+        self.assertEqual(self.mod.check_workspace(self.root), [])
+
+        self.write(
+            "services/library-service/src/bad_auth.rs",
+            'pub fn check(role: &str) -> bool { role == "SUPER_ADMIN" }\n',
+        )
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("role", errors[0].lower())
+
+    def test_rejects_role_name_branching_in_services(self):
+        self.write(
+            "services/library-service/src/bad_role.rs",
+            'pub fn check(roles: &[String]) -> bool { roles.iter().any(|r| r == "LIBRARIAN") }\n',
+        )
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("role", errors[0].lower())
+
+    def test_rejects_dot_roles_access_for_student_or_employee_outside_platform_core(self):
+        self.write(
+            "services/library-service/src/policy_domain.rs",
+            'pub fn as_db(student: bool) -> &\'static str { if student { "STUDENT" } else { "EMPLOYEE" } }\n',
+        )
+        self.assertEqual(self.mod.check_workspace(self.root), [])
+
+        self.write(
+            "services/library-service/src/bad_student_role.rs",
+            'pub fn is_student(user: &User) -> bool { user.roles.iter().any(|r| r == "STUDENT") }\n',
+        )
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("roles", errors[0].lower())
+
+    def test_rejects_counseling_role_literals_in_services(self):
+        for role in (
+            "COUNSELOR",
+            "STUDENT_AFFAIRS_STAFF",
+            "VICE_PRINCIPAL_STUDENT_AFFAIRS",
+            "OPERATOR",
+        ):
+            self.write(
+                f"services/counseling-service/src/bad_{role.lower()}.rs",
+                f'pub fn check(role: &str) -> bool {{ role == "{role}" }}\n',
+            )
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 4)
+        self.assertTrue(all("role" in e.lower() for e in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()

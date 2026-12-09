@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@mts241alikhlash/ui/theme.css';
+
+@source '../node_modules/@mts241alikhlash/ui/src';
+@source '../node_modules/@mts241alikhlash/platform/src';
+@source '../node_modules/@mts241alikhlash/web-shared/src';
+
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Amiri-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/Amiri-Bold.woff2') format('woff2');
+}
+
+@layer base {
+  :root {
+    --sidebar: var(--background);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+.font-arabic {
+  font-family: 'Amiri', 'Noto Sans Arabic', serif;
+}
+
+@media screen {
+  .print-only {
+    display: none;
+  }
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  [data-slot='sidebar'],
+  [data-app-topbar],
+  [data-slot='dialog-overlay'],
+  [data-slot='dialog-close'],
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  [data-slot='sidebar-wrapper'],
+  [data-slot='sidebar-inset'],
+  [data-app-scroll] {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .letter-appendix {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 18mm 20mm 20mm 20mm;
+  }
+}

@@ -1,0 +1,450 @@
+.letter-document {
+  width: 100%;
+  max-width: 210mm;
+  margin-inline: auto;
+  color: #000;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 11pt;
+  line-height: 1.45;
+}
+
+.letter-page,
+.letter-appendix {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16mm 18mm 18mm 18mm;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.letter-appendix {
+  margin-top: 16px;
+  break-before: page;
+  page-break-before: always;
+}
+
+.letter-watermark {
+  position: absolute;
+  right: 16mm;
+  bottom: 16mm;
+  width: 44mm;
+  height: 44mm;
+  object-fit: contain;
+  opacity: 0.07;
+  pointer-events: none;
+  user-select: none;
+}
+
+.letter-kop {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 10px;
+}
+
+.letter-kop-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.letter-kop-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.letter-kop-text {
+  flex: 1;
+  text-align: center;
+}
+
+.letter-kop-arabic {
+  margin: 0;
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.letter-kop-title {
+  margin: 2px 0 0;
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.letter-kop-accreditation {
+  margin: 2px 0 0;
+  font-size: 9pt;
+  font-weight: 600;
+}
+
+.letter-kop-address,
+.letter-kop-contact {
+  margin: 1px 0 0;
+  font-size: 9pt;
+}
+
+.letter-double-rule {
+  margin-top: 8px;
+  height: 4px;
+  border-top: 2.5px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+.letter-void-banner {
+  margin: 8px 0;
+  padding: 4px 8px;
+  border: 1.5px solid #b91c1c;
+  color: #b91c1c;
+  font-family: inherit;
+  font-size: 10pt;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+
+.letter-basmalah {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin: 10px 0 8px;
+}
+
+.letter-basmalah-img {
+  height: 28px;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+.letter-basmalah-text {
+  margin: 0;
+  font-size: 14pt;
+  font-weight: 700;
+}
+
+.letter-meta-grid {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.letter-meta-table {
+  border-collapse: collapse;
+}
+
+.letter-meta-table td {
+  vertical-align: top;
+  padding: 1px 4px 1px 0;
+}
+
+.letter-meta-label {
+  width: 68px;
+}
+
+.letter-meta-colon {
+  width: 10px;
+}
+
+.letter-meta-subject {
+  font-weight: 600;
+}
+
+.letter-date-block {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.letter-date-block p {
+  margin: 0;
+}
+
+.letter-hijri-date {
+  margin: 1px 0 0;
+  font-size: 10pt;
+}
+
+.letter-recipient {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+}
+
+.letter-recipient p {
+  margin: 0 0 4px;
+}
+
+.letter-body {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+}
+
+.letter-body p {
+  margin: 0 0 8px;
+}
+
+.letter-body h2,
+.letter-body h3 {
+  margin: 10px 0 6px;
+  font-weight: 700;
+}
+
+.letter-body ol {
+  margin: 6px 0 8px;
+  padding-left: 20px;
+  list-style-type: decimal;
+}
+
+.letter-body ul {
+  margin: 6px 0 8px;
+  padding-left: 20px;
+  list-style-type: disc;
+}
+
+.letter-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+
+.letter-body table:has(thead) th,
+.letter-body table:has(thead) td {
+  border: 1px solid #000;
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.letter-body table:has(thead) th {
+  font-weight: 700;
+}
+
+.letter-body table:not(:has(thead)) td {
+  padding: 2px 6px 2px 0;
+  vertical-align: top;
+}
+
+.letter-decree-heading {
+  position: relative;
+  z-index: 1;
+  margin: 10px 0 12px;
+  text-align: center;
+}
+
+.letter-decree-title {
+  margin: 0;
+  font-size: 12pt;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.letter-decree-number {
+  margin: 2px 0 8px;
+  font-weight: 600;
+}
+
+.letter-decree-tentang {
+  margin: 0;
+  font-weight: 700;
+}
+
+.letter-decree-about {
+  margin: 2px 0 0;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.letter-decree-sections {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.letter-decree-row {
+  display: grid;
+  grid-template-columns: 112px 12px 1fr;
+  align-items: start;
+}
+
+.letter-decree-key {
+  font-weight: 700;
+}
+
+.letter-decree-colon {
+  text-align: center;
+}
+
+.letter-decree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.letter-decree-item {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: start;
+}
+
+.letter-decree-idx {
+  font-weight: 400;
+}
+
+.letter-decree-decide {
+  margin: 6px 0 2px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+
+.letter-decree-decision {
+  display: grid;
+  grid-template-columns: 78px 12px 1fr;
+  align-items: start;
+}
+
+.letter-decree-ordinal {
+  font-weight: 600;
+}
+
+.letter-closing-motto {
+  position: relative;
+  z-index: 1;
+  margin: 14px 0 8px;
+  text-align: center;
+  font-size: 12pt;
+  font-weight: 700;
+}
+
+.letter-signature-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.letter-signature-block {
+  min-width: 210px;
+  text-align: left;
+}
+
+.letter-decree-place,
+.letter-decree-date,
+.letter-signer-title,
+.letter-signer-name,
+.letter-signer-nip {
+  margin: 0;
+}
+
+.letter-signer-title {
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.letter-sign-box {
+  position: relative;
+  height: 68px;
+  margin: 4px 0;
+}
+
+.letter-stamp-img {
+  position: absolute;
+  left: -18px;
+  top: 2px;
+  height: 64px;
+  width: 64px;
+  object-fit: contain;
+  opacity: 0.85;
+}
+
+.letter-signature-img {
+  position: relative;
+  z-index: 1;
+  height: 60px;
+  max-width: 170px;
+  object-fit: contain;
+}
+
+.letter-signer-name {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.letter-signer-nip {
+  font-size: 10pt;
+}
+
+.letter-copies {
+  position: relative;
+  z-index: 1;
+  margin-top: 14px;
+  font-size: 10pt;
+}
+
+.letter-copies-title {
+  margin: 0 0 2px;
+  font-weight: 600;
+}
+
+.letter-copies-list {
+  margin: 0;
+  padding-left: 18px;
+  list-style-type: decimal;
+}
+
+.letter-appendix-header {
+  margin-bottom: 12px;
+  border-bottom: 1px solid #000;
+  padding-bottom: 6px;
+}
+
+.letter-appendix-label {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.letter-appendix-meta {
+  margin: 1px 0 0;
+  font-size: 10pt;
+}
+
+.letter-appendix-title {
+  margin: 8px 0 0;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media print {
+  .letter-document {
+    max-width: none;
+  }
+
+  .letter-page,
+  .letter-appendix {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    padding: 0;
+    margin-top: 0;
+  }
+
+  .letter-appendix {
+    break-before: page;
+    page-break-before: always;
+  }
+}

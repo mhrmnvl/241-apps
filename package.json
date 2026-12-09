@@ -1,0 +1,67 @@
+{
+  "name": "241-apps",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "bun@1.4.4",
+  "type": "module",
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "@eslint/js": "^10.0.1",
+      "@internationalized/date": "^3.12.3",
+      "@lucide/vue": "^1.66.0",
+      "@tailwindcss/vite": "^4.3.4",
+      "@tanstack/vue-query": "^5.108.7",
+      "@tanstack/vue-table": "^9.3.1",
+      "@types/node": "^26.6.11",
+      "@vitejs/plugin-vue": "^6.0.9",
+      "@vue/test-utils": "^2.5.1",
+      "@vue/tsconfig": "^0.9.1",
+      "@vueuse/core": "^15.1.0",
+      "class-variance-authority": "^0.7.1",
+      "clsx": "^2.1.1",
+      "eslint": "^10.8.1",
+      "eslint-config-prettier": "^10.1.8",
+      "eslint-plugin-vue": "^10.12.0",
+      "globals": "^17.11.0",
+      "happy-dom": "^21.0.4",
+      "openapi-fetch": "^0.17.0",
+      "openapi-typescript": "^7.13.0",
+      "pinia": "^4.1.0",
+      "prettier": "^3.10.2",
+      "reka-ui": "^2.11.0",
+      "tailwind-merge": "^3.6.0",
+      "tailwindcss": "^4.3.4",
+      "tw-animate-css": "^1.4.0",
+      "typescript": "~6.0.3",
+      "typescript-eslint": "^8.72.1",
+      "vite": "^8.3.5",
+      "vitest": "^5.1.0",
+      "vue": "^3.5.44",
+      "vue-router": "^5.1.0",
+      "vue-sonner": "^2.0.9",
+      "vue-tsc": "3.4.1",
+      "zod": "^4.6.7"
+    }
+  },
+  "scripts": {
+    "api:generate": "bun scripts/generate-api-clients.mjs",
+    "api:check": "bun scripts/generate-api-clients.mjs --check",
+    "api:typecheck": "bun run --filter '@mts241alikhlash/*-api' typecheck",
+    "format": "bunx prettier --write apps packages scripts/*.mjs",
+    "format:check": "bunx prettier --check apps packages scripts/*.mjs",
+    "fe:check": "bun run --filter '@mts241alikhlash/web-shared' check && bun run --filter '@mts241alikhlash/ui' check && bun run --filter '@mts241alikhlash/platform' check && bun run api:typecheck",
+    "fe:test": "bun run --filter '@mts241alikhlash/web-shared' test && bun run --filter '@mts241alikhlash/ui' test && bun run --filter '@mts241alikhlash/platform' test",
+    "fe:apps": "bun run --filter '*-web' validate",
+    "fe:validate": "bun run api:check && bun run format:check && bun run fe:check && bun run fe:test && bun run fe:apps"
+  },
+  "devDependencies": {
+    "openapi-typescript": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

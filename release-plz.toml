@@ -1,0 +1,24 @@
+[workspace]
+publish = false
+changelog_update = true
+git_release_enable = true
+semver_check = false
+
+[[package]]
+name = "platform-core"
+release = false
+
+[[package]]
+name = "library-service"
+release = true
+git_tag_name = "library-service-v{{ version }}"
+
+[[package]]
+name = "counseling-service"
+release = true
+git_tag_name = "counseling-service-v{{ version }}"
+
+[[package]]
+name = "correspondence-service"
+release = true
+git_tag_name = "correspondence-service-v{{ version }}"

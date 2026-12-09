@@ -1,0 +1,105 @@
+import { computed, type Ref } from 'vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
+import { extractLibraryError } from '@/shared/format'
+import { catalogService } from '../services/catalogService'
+import type {
+  CreateCopyInput,
+  UpdateCopyInput,
+  UpdateTitleInput,
+} from '../types'
+
+export function useTitleDetail(titleId: Ref<string>) {
+  const queryClient = useQueryClient()
+
+  const titleQuery = useQuery({
+    queryKey: ['library', 'title', titleId],
+    queryFn: () => catalogService.getTitle(titleId.value),
+    enabled: computed(() => Boolean(titleId.value)),
+  })
+
+  const copiesQuery = useQuery({
+    queryKey: ['library', 'title-copies', titleId],
+    queryFn: () => catalogService.listCopies(titleId.value),
+    enabled: computed(() => Boolean(titleId.value)),
+  })
+
+  const categoriesQuery = useQuery({
+    queryKey: ['library', 'categories'],
+    queryFn: () => catalogService.listCategories(),
+  })
+
+  async function invalidateAll() {
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: ['library', 'title', titleId.value],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ['library', 'title-copies', titleId.value],
+      }),
+      queryClient.invalidateQueries({ queryKey: ['library', 'titles'] }),
+      queryClient.invalidateQueries({ queryKey: ['library', 'dashboard'] }),
+    ])
+  }
+
+  const updateTitleMutation = useMutation({
+    mutationFn: (data: UpdateTitleInput) =>
+      catalogService.updateTitle(titleId.value, data),
+    onSuccess: async (updated) => {
+      toast.success(`Judul "${updated.title}" berhasil diperbarui.`)
+      await invalidateAll()
+    },
+    onError: (error: unknown) => {
+      toast.error(extractLibraryError(error, 'Gagal memperbarui judul buku.'))
+    },
+  })
+
+  const createCopyMutation = useMutation({
+    mutationFn: (payload: CreateCopyInput) =>
+      catalogService.createCopy(titleId.value, payload),
+    onSuccess: async (created) => {
+      toast.success(`Eksemplar "${created.copyCode}" berhasil ditambahkan.`)
+      await invalidateAll()
+    },
+    onError: (error: unknown) => {
+      toast.error(extractLibraryError(error, 'Gagal menambahkan eksemplar.'))
+    },
+  })
+
+  const updateCopyMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateCopyInput }) =>
+      catalogService.updateCopy(id, data),
+    onSuccess: async (updated) => {
+      toast.success(`Eksemplar "${updated.copyCode}" berhasil diperbarui.`)
+      await invalidateAll()
+    },
+    onError: (error: unknown) => {
+      toast.error(extractLibraryError(error, 'Gagal memperbarui eksemplar.'))
+    },
+  })
+
+  const deleteCopyMutation = useMutation({
+    mutationFn: (id: string) => catalogService.deleteCopy(id),
+    onSuccess: async () => {
+      toast.success('Eksemplar berhasil dihapus.')
+      await invalidateAll()
+    },
+    onError: (error: unknown) => {
+      toast.error(extractLibraryError(error, 'Gagal menghapus eksemplar.'))
+    },
+  })
+
+  return {
+    title: computed(() => titleQuery.data.value ?? null),
+    titlePending: titleQuery.isPending,
+    titleError: titleQuery.isError,
+    refetchTitle: titleQuery.refetch,
+    copies: computed(() => copiesQuery.data.value ?? []),
+    copiesPending: copiesQuery.isPending,
+    categories: computed(() => categoriesQuery.data.value ?? []),
+    updateTitleMutation,
+    createCopyMutation,
+    updateCopyMutation,
+    deleteCopyMutation,
+  }
+}

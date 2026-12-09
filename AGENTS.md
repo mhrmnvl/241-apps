@@ -1,0 +1,33 @@
+# AGENTS.md
+
+This repository holds the next-generation monorepo for MTs Persis 241 Al-Ikhlash: Rust microservices (`crates/platform-core`, `services/*`), deterministic OpenAPI contracts (`contracts/*`), and Bun-managed Vue 3 + Vite 8 web apps (`packages/*`, `apps/*`).
+
+## Standards to read before editing
+
+- [backend](docs/standards/backend.md)
+- [api](docs/standards/api.md)
+- [security](docs/standards/security.md)
+- [testing](docs/standards/testing.md)
+- [GLOSSARY.md](GLOSSARY.md)
+
+## Non-negotiable working rules
+
+### Rust (`crates/**`, `services/**`)
+- **Zero comments in Rust source:** no `//`, `/* */`, or `///` in `crates/**/*.rs` or `services/**/*.rs`. This overrides external skill defaults (such as `BeautifulRust` rustdoc recommendations). Use `#[expect(lint_name, reason = "...")]` for lint exceptions and `utoipa` attributes without doc comments.
+- **File size budget:** every production `.rs` file (`**/src/**/*.rs`, excluding `#[cfg(test)]`) must stay at or below 200 non-empty lines. Split by domain responsibility or one operation per file, never artificial `helpers_1.rs` splits.
+- **Strict workspace lints:** `unsafe_code = "forbid"`, `unwrap_used = "deny"`, `expect_used = "deny"`, `panic = "deny"`, `todo = "deny"`, `unimplemented = "deny"`, `too_many_lines = "deny"` (50), `cognitive_complexity = "deny"` (15).
+- **Single role bypass:** `"SUPER_ADMIN"` is checked ONLY in `crates/platform-core/src/access_control.rs`. Never compare role codes in services.
+- **VPS constraints:** default `TOKIO_WORKER_THREADS=1`, DB pool `min_connections=0`, `max_connections=5`, `rustls` only, no `features = ["full"]`. Never compile Rust on the production VPS.
+
+### Frontend (`apps/**`, `packages/**`)
+- **Package manager & runtime:** Bun (`bunfig.toml` with `linker = "isolated"`, shared versions in root `package.json` `workspaces.catalog`). Build & test stay on Vite 8 (Rolldown), Vitest, and `vue-tsc`.
+- **Zero legacy bloat:** all HTTP uses native `fetch` / `openapi-fetch` (`createServiceClient`), forms use the internal Standard Schema / Zod engine in `@mts241alikhlash/ui/form` (`useForm`, `FloatingField`), UI labels are Indonesian directly, and `cn` has a single source of truth in `@mts241alikhlash/web-shared/utils/utils`. Do not add `axios`, `vee-validate`, `vue-i18n`, `date-fns`, `shiki`, `@unovis/vue`, or `embla-carousel-vue`.
+- **State management:** server state in `@tanstack/vue-query`, global auth/profile state in Pinia (`packages/platform`), page filters/pagination/tabs in URL query (`useQueryState`), and ephemeral modal/UI state in local `ref()`.
+- **Strict typing & clean structure:** `@mts241alikhlash/eslint-config` forbids `any`, `as unknown`, `as never`, `Promise<unknown>`, and non-error/parser/type-guard `unknown` parameters by default. Feature modules split `types.ts` (aliases of generated `components['schemas']`), `api/`, `services/`, `schemas/` (Zod `z.infer`), `composables/` (`@tanstack/vue-query`), `components/` (inline `defineProps`/`defineEmits`), `views/`, `routes.ts`.
+- **Zero comments, zero role branching, file size budget:** app `src/**/*.{ts,vue}` files have zero code comments, zero role-name branching (permission codes only), and at most 220 non-empty lines.
+
+### Contracts, naming & gates
+- **Naming conventions:** root markdown `UPPERCASE`; `docs/**` lowercase `kebab-case`; Cargo crates and web packages `kebab-case`; `.rs` files/modules/SQL `snake_case`; Rust/TS types `PascalCase`; HTTP JSON `camelCase`; API enums & error codes `SCREAMING_SNAKE_CASE`.
+- **Never edit generated files by hand:** edit DTOs/handlers and re-run `emit-openapi`, then `bun run api:generate`.
+- **Gate before claiming done:** `bash scripts/gate.sh` must exit 0 (runs both Rust and Bun frontend validation).
+- **Git & GitHub:** Conventional Commits, zero AI attribution or `Co-Authored-By`, stage by path, and commit/push/touch GitHub only when the owner asks.

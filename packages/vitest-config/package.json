@@ -1,0 +1,26 @@
+{
+  "name": "@mts241alikhlash/vitest-config",
+  "version": "0.2.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "peerDependencies": {
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "catalog:"
+  },
+  "devDependencies": {
+    "vitest": "catalog:"
+  }
+}

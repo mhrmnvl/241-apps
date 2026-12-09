@@ -1,0 +1,7 @@
+{
+  "extends": "@mts241alikhlash/typescript-config/vue.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue"]
+}

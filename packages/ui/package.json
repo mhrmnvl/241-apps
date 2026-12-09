@@ -1,0 +1,50 @@
+{
+  "name": "@mts241alikhlash/ui",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "check-card-overrides": "./src/tools/check-card-overrides.mjs",
+    "check-field-style": "./src/tools/check-field-style.mjs"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/components/ui/*/index.ts",
+    "./utils": "./src/utils/index.ts",
+    "./theme.css": "./src/theme.css"
+  },
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "check": "bun run typecheck",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@internationalized/date": "catalog:",
+    "@lucide/vue": "catalog:",
+    "@mts241alikhlash/web-shared": "workspace:*",
+    "@tanstack/vue-table": "catalog:",
+    "@vueuse/core": "catalog:",
+    "class-variance-authority": "catalog:",
+    "reka-ui": "catalog:",
+    "vue-sonner": "catalog:"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "@mts241alikhlash/typescript-config": "workspace:*",
+    "@mts241alikhlash/vitest-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
+    "vue-tsc": "catalog:",
+    "zod": "catalog:"
+  }
+}

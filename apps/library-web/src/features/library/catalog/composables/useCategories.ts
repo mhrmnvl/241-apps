@@ -1,0 +1,67 @@
+import { computed } from 'vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
+import { extractLibraryError } from '@/shared/format'
+import { catalogService } from '../services/catalogService'
+import type { CreateCategoryInput, UpdateCategoryInput } from '../types'
+
+export function useCategories() {
+  const queryClient = useQueryClient()
+
+  const query = useQuery({
+    queryKey: ['library', 'categories'],
+    queryFn: () => catalogService.listCategories(),
+  })
+
+  async function invalidate() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['library', 'categories'] }),
+      queryClient.invalidateQueries({ queryKey: ['library', 'titles'] }),
+    ])
+  }
+
+  const createMutation = useMutation({
+    mutationFn: (payload: CreateCategoryInput) =>
+      catalogService.createCategory(payload),
+    onSuccess: async (created) => {
+      toast.success(`Kategori "${created.name}" berhasil ditambahkan.`)
+      await invalidate()
+    },
+    onError: (error: unknown) => {
+      toast.error(extractLibraryError(error, 'Gagal menambahkan kategori.'))
+    },
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateCategoryInput }) =>
+      catalogService.updateCategory(id, data),
+    onSuccess: async (updated) => {
+      toast.success(`Kategori "${updated.name}" berhasil diperbarui.`)
+      await invalidate()
+    },
+    onError: (error: unknown) => {
+      toast.error(extractLibraryError(error, 'Gagal memperbarui kategori.'))
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => catalogService.deleteCategory(id),
+    onSuccess: async () => {
+      toast.success('Kategori berhasil dihapus.')
+      await invalidate()
+    },
+    onError: (error: unknown) => {
+      toast.error(extractLibraryError(error, 'Gagal menghapus kategori.'))
+    },
+  })
+
+  return {
+    categories: computed(() => query.data.value ?? []),
+    isPending: query.isPending,
+    isError: query.isError,
+    refetch: query.refetch,
+    createMutation,
+    updateMutation,
+    deleteMutation,
+  }
+}

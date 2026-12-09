@@ -1,0 +1,52 @@
+{
+  "name": "@mts241alikhlash/platform",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./auth": "./src/features/auth/index.ts",
+    "./profile": "./src/features/profile/index.ts",
+    "./address": "./src/features/address/index.ts",
+    "./reference-data": "./src/features/reference-data/index.ts",
+    "./layout": "./src/features/layout/index.ts"
+  },
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "lint": "eslint \"src/**/*.{ts,vue}\" --max-warnings=0",
+    "test": "vitest run",
+    "check": "bun run typecheck && bun run lint"
+  },
+  "dependencies": {
+    "@mts241alikhlash/ui": "workspace:*",
+    "@mts241alikhlash/web-shared": "workspace:*"
+  },
+  "peerDependencies": {
+    "@lucide/vue": "^1.66.0",
+    "@tanstack/vue-query": "^5.108.7",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.44",
+    "vue-router": "^5.1.0",
+    "vue-sonner": "^2.0.9",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@lucide/vue": "catalog:",
+    "@mts241alikhlash/eslint-config": "workspace:*",
+    "@mts241alikhlash/typescript-config": "workspace:*",
+    "@mts241alikhlash/vitest-config": "workspace:*",
+    "@tanstack/vue-query": "catalog:",
+    "@types/node": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "eslint": "catalog:",
+    "happy-dom": "catalog:",
+    "pinia": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
+    "vue-sonner": "catalog:",
+    "vue-tsc": "catalog:",
+    "zod": "catalog:"
+  }
+}

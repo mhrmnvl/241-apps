@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+export PATH="$HOME/.cargo/bin:$HOME/.bun/bin:$PATH"
+export DATABASE_URL="${DATABASE_URL:-postgresql://mts241:mts241@127.0.0.1:5433/postgres}"
+
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+python3 scripts/test_check_guardrails.py
+python3 scripts/check-guardrails.py
+
+if command -v cargo-nextest >/dev/null 2>&1; then
+  cargo nextest run --workspace
+else
+  cargo test --workspace
+fi
+
+cargo run --quiet --package library-service --bin library-emit-openapi -- --check
+cargo run --quiet --package counseling-service --bin counseling-emit-openapi -- --check
+cargo run --quiet --package correspondence-service --bin correspondence-emit-openapi -- --check
+
+if command -v cargo-deny >/dev/null 2>&1; then
+  cargo deny check
+fi
+
+if command -v cargo-machete >/dev/null 2>&1; then
+  cargo machete
+fi
+
+if [ -f package.json ]; then
+  bun run fe:validate
+fi

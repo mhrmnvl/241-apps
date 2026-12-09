@@ -1,0 +1,142 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-plz:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      releases_created: ${{ steps.release.outputs.releases_created }}
+      releases: ${{ steps.release.outputs.releases }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
+      - uses: Swatinem/rust-cache@v2
+      - id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          owner: mts241alikhlash
+          repositories: 241-services
+      - id: release
+        uses: release-plz/action@v0.5
+        with:
+          command: release
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+      - id: release_pr
+        uses: release-plz/action@v0.5
+        with:
+          command: release-pr
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+      - name: Refresh emitted OpenAPI version on Release PR
+        if: steps.release_pr.outputs.pr_branch != ''
+        env:
+          PR_BRANCH: ${{ steps.release_pr.outputs.pr_branch }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git config user.name "241-apps-bot[bot]"
+          git config user.email "241-apps-bot[bot]@users.noreply.github.com"
+          git fetch origin "$PR_BRANCH"
+          git checkout "$PR_BRANCH"
+          cargo run --quiet --package library-service --bin library-emit-openapi -- --write contracts/library/openapi.json
+          if ! git diff --quiet contracts/; then
+            git add contracts/library/openapi.json
+            git commit -m "chore(library): sync OpenAPI contract version"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$PR_BRANCH"
+          fi
+
+  publish-image:
+    needs: release-plz
+    if: needs.release-plz.outputs.releases_created == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.release-plz.outputs.releases) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.release.tag }}
+      - id: meta
+        run: |
+          pkg="${{ matrix.release.package_name }}"
+          svc="${pkg%-service}"
+          echo "service=$svc" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/${{ matrix.release.package_name }}/Dockerfile
+          push: true
+          tags: ghcr.io/mts241alikhlash/${{ matrix.release.package_name }}:${{ matrix.release.version }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ matrix.release.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=${{ matrix.release.package_name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.release.package_name }}
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ghcr.io/mts241alikhlash/${{ matrix.release.package_name }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+      - id: dispatch-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          owner: mts241alikhlash
+          repositories: 241-apps
+      - name: Dispatch sync to 241-apps
+        env:
+          GH_TOKEN: ${{ steps.dispatch-token.outputs.token }}
+          SERVICE: ${{ steps.meta.outputs.service }}
+          PACKAGE: ${{ matrix.release.package_name }}
+          VERSION: ${{ matrix.release.version }}
+          TAG: ${{ matrix.release.tag }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SOURCE_REPO: ${{ github.repository }}
+        run: |
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/mts241alikhlash/241-apps/dispatches" \
+            -d "$(jq -n \
+              --arg service "$SERVICE" \
+              --arg package "$PACKAGE" \
+              --arg version "$VERSION" \
+              --arg tag "$TAG" \
+              --arg image "ghcr.io/mts241alikhlash/$PACKAGE@$DIGEST" \
+              --arg sourceRepo "$SOURCE_REPO" \
+              '{event_type:"rust-service-released",client_payload:{service:$service,package:$package,version:$version,tag:$tag,image:$image,sourceRepo:$sourceRepo}}')"

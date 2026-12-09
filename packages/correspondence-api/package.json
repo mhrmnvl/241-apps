@@ -1,0 +1,23 @@
+{
+  "name": "@mts241alikhlash/correspondence-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "openapi-fetch": "catalog:"
+  },
+  "devDependencies": {
+    "@mts241alikhlash/typescript-config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

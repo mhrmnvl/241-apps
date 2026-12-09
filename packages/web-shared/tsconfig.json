@@ -1,0 +1,10 @@
+{
+  "extends": "@mts241alikhlash/typescript-config/vue.json",
+  "compilerOptions": {
+    "paths": {
+      "@mts241alikhlash/web-shared": ["./src/index.ts"],
+      "@mts241alikhlash/web-shared/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue"]
+}

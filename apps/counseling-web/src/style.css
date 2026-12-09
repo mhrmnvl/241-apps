@@ -1,0 +1,133 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@mts241alikhlash/ui/theme.css';
+
+@source '../node_modules/@mts241alikhlash/ui/src';
+@source '../node_modules/@mts241alikhlash/platform/src';
+@source '../node_modules/@mts241alikhlash/web-shared/src';
+
+@layer base {
+  :root {
+    --sidebar: var(--background);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@media print {
+  html:has([data-tardiness-slip-dialog]),
+  body:has([data-tardiness-slip-dialog]) {
+    height: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+
+  body:has([data-tardiness-slip-dialog])
+    > :not(:has([data-tardiness-slip-dialog])) {
+    display: none !important;
+  }
+
+  body:has([data-tardiness-slip-dialog]) [data-slot='dialog-overlay'],
+  body:has([data-tardiness-slip-dialog])
+    [data-tardiness-slip-dialog]
+    [data-slot='dialog-close'] {
+    display: none !important;
+  }
+
+  [data-tardiness-slip-dialog] {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  [data-tardiness-slip-dialog] [data-slot='dialog-body'] {
+    overflow: visible !important;
+    max-height: none !important;
+    padding: 0 !important;
+  }
+
+  html:has([data-gate-pass-slip-dialog]),
+  body:has([data-gate-pass-slip-dialog]) {
+    height: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+
+  body:has([data-gate-pass-slip-dialog])
+    > :not(:has([data-gate-pass-slip-dialog])) {
+    display: none !important;
+  }
+
+  body:has([data-gate-pass-slip-dialog]) [data-slot='dialog-overlay'],
+  body:has([data-gate-pass-slip-dialog])
+    [data-gate-pass-slip-dialog]
+    [data-slot='dialog-close'] {
+    display: none !important;
+  }
+
+  [data-gate-pass-slip-dialog] {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  [data-gate-pass-slip-dialog] [data-slot='dialog-body'] {
+    overflow: visible !important;
+    max-height: none !important;
+    padding: 0 !important;
+  }
+
+  html:has([data-counseling-letter-print-root]),
+  body:has([data-counseling-letter-print-root]),
+  body:has([data-counseling-letter-print-root]) #app,
+  body:has([data-counseling-letter-print-root]) [data-slot='sidebar-wrapper'],
+  body:has([data-counseling-letter-print-root]) [data-slot='sidebar-inset'],
+  body:has([data-counseling-letter-print-root]) [data-app-scroll] {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    display: block !important;
+  }
+
+  body:has([data-counseling-letter-print-root]) [data-slot='sidebar'],
+  body:has([data-counseling-letter-print-root]) [data-slot='sidebar-gap'],
+  body:has([data-counseling-letter-print-root]) [data-slot='sidebar-container'],
+  body:has([data-counseling-letter-print-root]) [data-app-topbar],
+  body:has([data-counseling-letter-print-root]) [data-print-hide] {
+    display: none !important;
+  }
+
+  body:has([data-counseling-letter-print-root]) [data-print-shell] {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    display: block !important;
+  }
+}

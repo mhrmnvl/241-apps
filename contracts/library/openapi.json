@@ -1,0 +1,4225 @@
+{
+  "components": {
+    "schemas": {
+      "AcquisitionSource": {
+        "enum": [
+          "BOS",
+          "GRANT",
+          "PURCHASE",
+          "OTHER"
+        ],
+        "type": "string"
+      },
+      "ApiResponse_BookCategory": {
+        "properties": {
+          "data": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "createdAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "code",
+              "name",
+              "createdAt",
+              "updatedAt"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_BookCopy": {
+        "properties": {
+          "data": {
+            "properties": {
+              "acquiredAt": {
+                "format": "date",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "acquisitionSource": {
+                "$ref": "#/components/schemas/AcquisitionSource"
+              },
+              "condition": {
+                "$ref": "#/components/schemas/CopyCondition"
+              },
+              "copyCode": {
+                "type": "string"
+              },
+              "createdAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "$ref": "#/components/schemas/CopyStatus"
+              },
+              "titleId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "updatedAt": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "titleId",
+              "copyCode",
+              "condition",
+              "status",
+              "acquisitionSource",
+              "createdAt",
+              "updatedAt"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_BookLoan": {
+        "properties": {
+          "data": {
+            "properties": {
+              "author": {
+                "type": "string"
+              },
+              "borrowedAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "borrowerType": {
+                "$ref": "#/components/schemas/BorrowerType"
+              },
+              "borrowerUserId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "copyCode": {
+                "type": "string"
+              },
+              "copyId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "dueDate": {
+                "format": "date",
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "isOverdue": {
+                "type": "boolean"
+              },
+              "issuedByUserId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "renewalCount": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "returnCondition": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReturnCondition"
+                  }
+                ]
+              },
+              "returnedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "returnedByUserId": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "$ref": "#/components/schemas/LoanStatus"
+              },
+              "title": {
+                "type": "string"
+              },
+              "titleId": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "copyId",
+              "copyCode",
+              "titleId",
+              "title",
+              "author",
+              "borrowerUserId",
+              "borrowerType",
+              "status",
+              "isOverdue",
+              "borrowedAt",
+              "dueDate",
+              "renewalCount",
+              "issuedByUserId"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_BookTitle": {
+        "properties": {
+          "data": {
+            "properties": {
+              "author": {
+                "type": "string"
+              },
+              "availableCopies": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "categoryId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "categoryName": {
+                "type": "string"
+              },
+              "createdAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "ddcCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "isbn": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "language": {
+                "type": "string"
+              },
+              "publishYear": {
+                "format": "int32",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "publisher": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "shelfLocation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "totalCopies": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "updatedAt": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "categoryId",
+              "categoryName",
+              "title",
+              "author",
+              "language",
+              "totalCopies",
+              "availableCopies",
+              "createdAt",
+              "updatedAt"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_BorrowerClearance": {
+        "properties": {
+          "data": {
+            "properties": {
+              "activeLoanCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "borrowerUserId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "overdueLoanCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "status": {
+                "$ref": "#/components/schemas/ClearanceStatus"
+              },
+              "unpaidFineCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "unpaidFineTotalRupiah": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "borrowerUserId",
+              "status",
+              "activeLoanCount",
+              "overdueLoanCount",
+              "unpaidFineCount",
+              "unpaidFineTotalRupiah"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_ClassroomClearanceReport": {
+        "properties": {
+          "data": {
+            "properties": {
+              "blockedCount": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "classroomId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "clearCount": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "semesterId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "students": {
+                "items": {
+                  "$ref": "#/components/schemas/ClassroomStudentClearance"
+                },
+                "type": "array"
+              },
+              "totalStudents": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "classroomId",
+              "semesterId",
+              "totalStudents",
+              "clearCount",
+              "blockedCount",
+              "students"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_LibraryDashboard": {
+        "properties": {
+          "data": {
+            "properties": {
+              "activeLoans": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "availableCopies": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "borrowedCopies": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "maintenanceCopies": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "overdueLoans": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "topBorrowedTitles": {
+                "items": {
+                  "$ref": "#/components/schemas/TopBorrowedTitle"
+                },
+                "type": "array"
+              },
+              "totalCopies": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "totalTitles": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "unpaidFinesCount": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "unpaidFinesRupiah": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalTitles",
+              "totalCopies",
+              "availableCopies",
+              "borrowedCopies",
+              "maintenanceCopies",
+              "activeLoans",
+              "overdueLoans",
+              "unpaidFinesCount",
+              "unpaidFinesRupiah",
+              "topBorrowedTitles"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_LibraryPolicy": {
+        "properties": {
+          "data": {
+            "properties": {
+              "blockBorrowOnOverdue": {
+                "type": "boolean"
+              },
+              "blockBorrowOnUnpaidFine": {
+                "type": "boolean"
+              },
+              "borrowerType": {
+                "$ref": "#/components/schemas/BorrowerType"
+              },
+              "dailyFineRupiah": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "loanDurationDays": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "maxActiveLoans": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "maxRenewals": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "renewalDurationDays": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "updatedAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "updatedByUserId": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "borrowerType",
+              "maxActiveLoans",
+              "loanDurationDays",
+              "maxRenewals",
+              "renewalDurationDays",
+              "dailyFineRupiah",
+              "blockBorrowOnOverdue",
+              "blockBorrowOnUnpaidFine",
+              "updatedAt"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_LoanFine": {
+        "properties": {
+          "data": {
+            "properties": {
+              "amountRupiah": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "borrowerUserId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "createdAt": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "handledByUserId": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "loanId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "overdueDays": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "paidAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FineReason"
+              },
+              "status": {
+                "$ref": "#/components/schemas/FineStatus"
+              },
+              "waiveReason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "waivedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "loanId",
+              "borrowerUserId",
+              "reason",
+              "overdueDays",
+              "amountRupiah",
+              "status",
+              "createdAt"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_LoanSettlement": {
+        "properties": {
+          "data": {
+            "properties": {
+              "fines": {
+                "items": {
+                  "$ref": "#/components/schemas/LoanFine"
+                },
+                "type": "array"
+              },
+              "loan": {
+                "$ref": "#/components/schemas/BookLoan"
+              }
+            },
+            "required": [
+              "loan",
+              "fines"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_BookCategory": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "name",
+                "createdAt",
+                "updatedAt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_BookCopy": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "acquiredAt": {
+                  "format": "date",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "acquisitionSource": {
+                  "$ref": "#/components/schemas/AcquisitionSource"
+                },
+                "condition": {
+                  "$ref": "#/components/schemas/CopyCondition"
+                },
+                "copyCode": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "notes": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "$ref": "#/components/schemas/CopyStatus"
+                },
+                "titleId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "titleId",
+                "copyCode",
+                "condition",
+                "status",
+                "acquisitionSource",
+                "createdAt",
+                "updatedAt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_BorrowerClearance": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "activeLoanCount": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "borrowerUserId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "overdueLoanCount": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/ClearanceStatus"
+                },
+                "unpaidFineCount": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "unpaidFineTotalRupiah": {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "borrowerUserId",
+                "status",
+                "activeLoanCount",
+                "overdueLoanCount",
+                "unpaidFineCount",
+                "unpaidFineTotalRupiah"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_BorrowerSearchItem": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "borrowerType": {
+                  "$ref": "#/components/schemas/BorrowerType"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "identifier": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "borrowerType",
+                "displayName"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_ClassroomRef": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "gradeName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "name"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_LibraryPolicy": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "blockBorrowOnOverdue": {
+                  "type": "boolean"
+                },
+                "blockBorrowOnUnpaidFine": {
+                  "type": "boolean"
+                },
+                "borrowerType": {
+                  "$ref": "#/components/schemas/BorrowerType"
+                },
+                "dailyFineRupiah": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "loanDurationDays": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "maxActiveLoans": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "maxRenewals": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "renewalDurationDays": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "updatedAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "updatedByUserId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "borrowerType",
+                "maxActiveLoans",
+                "loanDurationDays",
+                "maxRenewals",
+                "renewalDurationDays",
+                "dailyFineRupiah",
+                "blockBorrowOnOverdue",
+                "blockBorrowOnUnpaidFine",
+                "updatedAt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_SemesterRef": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "academicYearName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "isActive": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "typeName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "isActive"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_bool": {
+        "properties": {
+          "data": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "BatchClearanceInput": {
+        "properties": {
+          "userIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "userIds"
+        ],
+        "type": "object"
+      },
+      "BookCategory": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "BookCopy": {
+        "properties": {
+          "acquiredAt": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acquisitionSource": {
+            "$ref": "#/components/schemas/AcquisitionSource"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/CopyCondition"
+          },
+          "copyCode": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CopyStatus"
+          },
+          "titleId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titleId",
+          "copyCode",
+          "condition",
+          "status",
+          "acquisitionSource",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "BookLoan": {
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "borrowedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "borrowerType": {
+            "$ref": "#/components/schemas/BorrowerType"
+          },
+          "borrowerUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "copyCode": {
+            "type": "string"
+          },
+          "copyId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "dueDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "issuedByUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "renewalCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "returnCondition": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReturnCondition"
+              }
+            ]
+          },
+          "returnedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "returnedByUserId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/LoanStatus"
+          },
+          "title": {
+            "type": "string"
+          },
+          "titleId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "copyId",
+          "copyCode",
+          "titleId",
+          "title",
+          "author",
+          "borrowerUserId",
+          "borrowerType",
+          "status",
+          "isOverdue",
+          "borrowedAt",
+          "dueDate",
+          "renewalCount",
+          "issuedByUserId"
+        ],
+        "type": "object"
+      },
+      "BookTitle": {
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "availableCopies": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "categoryId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ddcCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isbn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "publishYear": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shelfLocation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "totalCopies": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "categoryId",
+          "categoryName",
+          "title",
+          "author",
+          "language",
+          "totalCopies",
+          "availableCopies",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "BorrowCopyInput": {
+        "properties": {
+          "borrowerType": {
+            "$ref": "#/components/schemas/BorrowerType"
+          },
+          "borrowerUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "copyCode": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "copyCode",
+          "borrowerUserId",
+          "borrowerType"
+        ],
+        "type": "object"
+      },
+      "BorrowerClearance": {
+        "properties": {
+          "activeLoanCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "borrowerUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "overdueLoanCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ClearanceStatus"
+          },
+          "unpaidFineCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unpaidFineTotalRupiah": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "borrowerUserId",
+          "status",
+          "activeLoanCount",
+          "overdueLoanCount",
+          "unpaidFineCount",
+          "unpaidFineTotalRupiah"
+        ],
+        "type": "object"
+      },
+      "BorrowerSearchItem": {
+        "properties": {
+          "borrowerType": {
+            "$ref": "#/components/schemas/BorrowerType"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "borrowerType",
+          "displayName"
+        ],
+        "type": "object"
+      },
+      "BorrowerType": {
+        "enum": [
+          "STUDENT",
+          "EMPLOYEE"
+        ],
+        "type": "string"
+      },
+      "ClassroomClearanceReport": {
+        "properties": {
+          "blockedCount": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "classroomId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "clearCount": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "semesterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "students": {
+            "items": {
+              "$ref": "#/components/schemas/ClassroomStudentClearance"
+            },
+            "type": "array"
+          },
+          "totalStudents": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "classroomId",
+          "semesterId",
+          "totalStudents",
+          "clearCount",
+          "blockedCount",
+          "students"
+        ],
+        "type": "object"
+      },
+      "ClassroomRef": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "gradeName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "ClassroomStudentClearance": {
+        "properties": {
+          "activeLoanCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "overdueLoanCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ClearanceStatus"
+          },
+          "studentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "unpaidFineCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unpaidFineTotalRupiah": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "userId",
+          "status",
+          "activeLoanCount",
+          "overdueLoanCount",
+          "unpaidFineCount",
+          "unpaidFineTotalRupiah"
+        ],
+        "type": "object"
+      },
+      "ClearanceStatus": {
+        "enum": [
+          "CLEAR",
+          "BLOCKED"
+        ],
+        "type": "string"
+      },
+      "CopyCondition": {
+        "enum": [
+          "GOOD",
+          "DAMAGED",
+          "LOST"
+        ],
+        "type": "string"
+      },
+      "CopyStatus": {
+        "enum": [
+          "AVAILABLE",
+          "BORROWED",
+          "MAINTENANCE",
+          "RETIRED"
+        ],
+        "type": "string"
+      },
+      "CreateCategoryInput": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreateCopyInput": {
+        "properties": {
+          "acquiredAt": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acquisitionSource": {
+            "$ref": "#/components/schemas/AcquisitionSource"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/CopyCondition"
+          },
+          "copyCode": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "copyCode",
+          "condition",
+          "acquisitionSource"
+        ],
+        "type": "object"
+      },
+      "CreateTitleInput": {
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "categoryId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ddcCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isbn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publishYear": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shelfLocation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoryId",
+          "title",
+          "author"
+        ],
+        "type": "object"
+      },
+      "ErrorEnvelope": {
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {},
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message"
+        ],
+        "type": "object"
+      },
+      "FineReason": {
+        "enum": [
+          "OVERDUE",
+          "LOST_BOOK",
+          "DAMAGED_BOOK"
+        ],
+        "type": "string"
+      },
+      "FineStatus": {
+        "enum": [
+          "UNPAID",
+          "PAID",
+          "WAIVED"
+        ],
+        "type": "string"
+      },
+      "HealthInfo": {
+        "properties": {
+          "database": {
+            "$ref": "#/components/schemas/HealthStatusDetail"
+          }
+        },
+        "required": [
+          "database"
+        ],
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "info": {
+            "$ref": "#/components/schemas/HealthInfo"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "info"
+        ],
+        "type": "object"
+      },
+      "HealthStatusDetail": {
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "LibraryDashboard": {
+        "properties": {
+          "activeLoans": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "availableCopies": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "borrowedCopies": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "maintenanceCopies": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "overdueLoans": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "topBorrowedTitles": {
+            "items": {
+              "$ref": "#/components/schemas/TopBorrowedTitle"
+            },
+            "type": "array"
+          },
+          "totalCopies": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalTitles": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unpaidFinesCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unpaidFinesRupiah": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "totalTitles",
+          "totalCopies",
+          "availableCopies",
+          "borrowedCopies",
+          "maintenanceCopies",
+          "activeLoans",
+          "overdueLoans",
+          "unpaidFinesCount",
+          "unpaidFinesRupiah",
+          "topBorrowedTitles"
+        ],
+        "type": "object"
+      },
+      "LibraryPolicy": {
+        "properties": {
+          "blockBorrowOnOverdue": {
+            "type": "boolean"
+          },
+          "blockBorrowOnUnpaidFine": {
+            "type": "boolean"
+          },
+          "borrowerType": {
+            "$ref": "#/components/schemas/BorrowerType"
+          },
+          "dailyFineRupiah": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "loanDurationDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "maxActiveLoans": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "maxRenewals": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "renewalDurationDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedByUserId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "borrowerType",
+          "maxActiveLoans",
+          "loanDurationDays",
+          "maxRenewals",
+          "renewalDurationDays",
+          "dailyFineRupiah",
+          "blockBorrowOnOverdue",
+          "blockBorrowOnUnpaidFine",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "LoanFine": {
+        "properties": {
+          "amountRupiah": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "borrowerUserId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "handledByUserId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "loanId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "overdueDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "paidAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/FineReason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FineStatus"
+          },
+          "waiveReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "waivedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "loanId",
+          "borrowerUserId",
+          "reason",
+          "overdueDays",
+          "amountRupiah",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "LoanSettlement": {
+        "properties": {
+          "fines": {
+            "items": {
+              "$ref": "#/components/schemas/LoanFine"
+            },
+            "type": "array"
+          },
+          "loan": {
+            "$ref": "#/components/schemas/BookLoan"
+          }
+        },
+        "required": [
+          "loan",
+          "fines"
+        ],
+        "type": "object"
+      },
+      "LoanSortBy": {
+        "enum": [
+          "BORROWED_AT",
+          "DUE_DATE",
+          "STATUS"
+        ],
+        "type": "string"
+      },
+      "LoanStatus": {
+        "enum": [
+          "ACTIVE",
+          "RETURNED",
+          "LOST"
+        ],
+        "type": "string"
+      },
+      "MarkLostInput": {
+        "properties": {
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "replacementAmountRupiah": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "PaginatedResponse_BookLoan": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "author": {
+                  "type": "string"
+                },
+                "borrowedAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "borrowerType": {
+                  "$ref": "#/components/schemas/BorrowerType"
+                },
+                "borrowerUserId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "copyCode": {
+                  "type": "string"
+                },
+                "copyId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "dueDate": {
+                  "format": "date",
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "isOverdue": {
+                  "type": "boolean"
+                },
+                "issuedByUserId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "notes": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "renewalCount": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "returnCondition": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReturnCondition"
+                    }
+                  ]
+                },
+                "returnedAt": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "returnedByUserId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "$ref": "#/components/schemas/LoanStatus"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "titleId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "copyId",
+                "copyCode",
+                "titleId",
+                "title",
+                "author",
+                "borrowerUserId",
+                "borrowerType",
+                "status",
+                "isOverdue",
+                "borrowedAt",
+                "dueDate",
+                "renewalCount",
+                "issuedByUserId"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "PaginatedResponse_BookTitle": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "author": {
+                  "type": "string"
+                },
+                "availableCopies": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "categoryId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "categoryName": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "ddcCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "isbn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "language": {
+                  "type": "string"
+                },
+                "publishYear": {
+                  "format": "int32",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "publisher": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "shelfLocation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "totalCopies": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "updatedAt": {
+                  "format": "date-time",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "categoryId",
+                "categoryName",
+                "title",
+                "author",
+                "language",
+                "totalCopies",
+                "availableCopies",
+                "createdAt",
+                "updatedAt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "PaginatedResponse_LoanFine": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "amountRupiah": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "borrowerUserId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "createdAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "handledByUserId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "loanId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "overdueDays": {
+                  "format": "int32",
+                  "type": "integer"
+                },
+                "paidAt": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "$ref": "#/components/schemas/FineReason"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/FineStatus"
+                },
+                "waiveReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "waivedAt": {
+                  "format": "date-time",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "loanId",
+                "borrowerUserId",
+                "reason",
+                "overdueDays",
+                "amountRupiah",
+                "status",
+                "createdAt"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "PaginationMeta": {
+        "properties": {
+          "limit": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "page": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "page",
+          "limit"
+        ],
+        "type": "object"
+      },
+      "ReturnByCodeInput": {
+        "properties": {
+          "copyCode": {
+            "type": "string"
+          },
+          "damageFeeRupiah": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "returnCondition": {
+            "$ref": "#/components/schemas/ReturnCondition"
+          }
+        },
+        "required": [
+          "copyCode",
+          "returnCondition"
+        ],
+        "type": "object"
+      },
+      "ReturnCondition": {
+        "enum": [
+          "GOOD",
+          "DAMAGED"
+        ],
+        "type": "string"
+      },
+      "ReturnLoanInput": {
+        "properties": {
+          "damageFeeRupiah": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "returnCondition": {
+            "$ref": "#/components/schemas/ReturnCondition"
+          }
+        },
+        "required": [
+          "returnCondition"
+        ],
+        "type": "object"
+      },
+      "SemesterRef": {
+        "properties": {
+          "academicYearName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "typeName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "SortOrder": {
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "type": "string"
+      },
+      "TitleSortBy": {
+        "enum": [
+          "TITLE",
+          "AUTHOR",
+          "PUBLISH_YEAR",
+          "CREATED_AT"
+        ],
+        "type": "string"
+      },
+      "TopBorrowedTitle": {
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "borrowCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "titleId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "titleId",
+          "title",
+          "author",
+          "borrowCount"
+        ],
+        "type": "object"
+      },
+      "UpdateCategoryInput": {
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "UpdateCopyInput": {
+        "properties": {
+          "condition": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CopyCondition"
+              }
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CopyStatus"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "UpdatePolicyInput": {
+        "properties": {
+          "blockBorrowOnOverdue": {
+            "type": "boolean"
+          },
+          "blockBorrowOnUnpaidFine": {
+            "type": "boolean"
+          },
+          "dailyFineRupiah": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "loanDurationDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "maxActiveLoans": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "maxRenewals": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "renewalDurationDays": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "maxActiveLoans",
+          "loanDurationDays",
+          "maxRenewals",
+          "renewalDurationDays",
+          "dailyFineRupiah",
+          "blockBorrowOnOverdue",
+          "blockBorrowOnUnpaidFine"
+        ],
+        "type": "object"
+      },
+      "UpdateTitleInput": {
+        "properties": {
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "categoryId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ddcCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isbn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publishYear": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "publisher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shelfLocation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "WaiveFineInput": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "",
+    "license": {
+      "identifier": "MIT",
+      "name": "MIT"
+    },
+    "title": "241 Library Service API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/internal/library/clearance/check": {
+      "post": {
+        "operationId": "handle_internal_batch_clearance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchClearanceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_BorrowerClearance"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Internal"
+        ]
+      }
+    },
+    "/library/categories": {
+      "get": {
+        "operationId": "handle_list_categories",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_BookCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      },
+      "post": {
+        "operationId": "handle_create_category",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      }
+    },
+    "/library/categories/{id}": {
+      "delete": {
+        "operationId": "handle_delete_category",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_bool"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      },
+      "patch": {
+        "operationId": "handle_update_category",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookCategory"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      }
+    },
+    "/library/clearance/borrowers/{userId}": {
+      "get": {
+        "operationId": "handle_borrower_clearance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BorrowerClearance"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Clearance"
+        ]
+      }
+    },
+    "/library/clearance/classrooms/{classroomId}": {
+      "get": {
+        "operationId": "handle_classroom_clearance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classroomId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ClassroomClearanceReport"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Clearance"
+        ]
+      }
+    },
+    "/library/copies/by-code/{copyCode}": {
+      "get": {
+        "operationId": "handle_find_copy_by_code",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "copyCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookCopy"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      }
+    },
+    "/library/copies/{id}": {
+      "delete": {
+        "operationId": "handle_delete_copy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_bool"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      },
+      "patch": {
+        "operationId": "handle_update_copy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCopyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookCopy"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      }
+    },
+    "/library/dashboard": {
+      "get": {
+        "operationId": "handle_dashboard",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LibraryDashboard"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Dashboard"
+        ]
+      }
+    },
+    "/library/fines": {
+      "get": {
+        "operationId": "handle_list_fines",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/FineStatus"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "borrowerUserId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_LoanFine"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Fines"
+        ]
+      }
+    },
+    "/library/fines/{id}/pay": {
+      "post": {
+        "operationId": "handle_pay_fine",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LoanFine"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Fines"
+        ]
+      }
+    },
+    "/library/fines/{id}/waive": {
+      "post": {
+        "operationId": "handle_waive_fine",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaiveFineInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LoanFine"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Fines"
+        ]
+      }
+    },
+    "/library/loans": {
+      "get": {
+        "operationId": "handle_list_loans",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/LoanStatus"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "overdueOnly",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "borrowerUserId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "borrowerType",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/BorrowerType"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/LoanSortBy"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/SortOrder"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_BookLoan"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Circulation"
+        ]
+      },
+      "post": {
+        "operationId": "handle_borrow",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BorrowCopyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookLoan"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Circulation"
+        ]
+      }
+    },
+    "/library/loans/return-by-code": {
+      "post": {
+        "operationId": "handle_return_by_code",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnByCodeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LoanSettlement"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Circulation"
+        ]
+      }
+    },
+    "/library/loans/{id}": {
+      "get": {
+        "operationId": "handle_get_loan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookLoan"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Circulation"
+        ]
+      }
+    },
+    "/library/loans/{id}/mark-lost": {
+      "post": {
+        "operationId": "handle_mark_lost",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkLostInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LoanSettlement"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Circulation"
+        ]
+      }
+    },
+    "/library/loans/{id}/renew": {
+      "post": {
+        "operationId": "handle_renew",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookLoan"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Circulation"
+        ]
+      }
+    },
+    "/library/loans/{id}/return": {
+      "post": {
+        "operationId": "handle_return",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnLoanInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LoanSettlement"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Circulation"
+        ]
+      }
+    },
+    "/library/policies": {
+      "get": {
+        "operationId": "handle_list_policies",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_LibraryPolicy"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Policies"
+        ]
+      }
+    },
+    "/library/policies/{borrowerType}": {
+      "patch": {
+        "operationId": "handle_update_policy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "borrowerType",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BorrowerType"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePolicyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LibraryPolicy"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Policies"
+        ]
+      }
+    },
+    "/library/references/borrowers": {
+      "get": {
+        "operationId": "handle_search_borrowers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "borrowerType",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BorrowerType"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_BorrowerSearchItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library References"
+        ]
+      }
+    },
+    "/library/references/classrooms": {
+      "get": {
+        "operationId": "handle_list_classrooms",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_ClassroomRef"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library References"
+        ]
+      }
+    },
+    "/library/references/semesters": {
+      "get": {
+        "operationId": "handle_list_semesters",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_SemesterRef"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library References"
+        ]
+      }
+    },
+    "/library/titles": {
+      "get": {
+        "operationId": "handle_list_titles",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "categoryId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "availableOnly",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/TitleSortBy"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/SortOrder"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_BookTitle"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      },
+      "post": {
+        "operationId": "handle_create_title",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTitleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookTitle"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      }
+    },
+    "/library/titles/{id}": {
+      "delete": {
+        "operationId": "handle_delete_title",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_bool"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      },
+      "get": {
+        "operationId": "handle_get_title",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookTitle"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      },
+      "patch": {
+        "operationId": "handle_update_title",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTitleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookTitle"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      }
+    },
+    "/library/titles/{titleId}/copies": {
+      "get": {
+        "operationId": "handle_list_copies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "titleId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_BookCopy"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      },
+      "post": {
+        "operationId": "handle_create_copy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "titleId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCopyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookCopy"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "Library Catalog"
+        ]
+      }
+    },
+    "/me/library/fines": {
+      "get": {
+        "operationId": "handle_my_fines",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/FineStatus"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_LoanFine"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "My Library"
+        ]
+      }
+    },
+    "/me/library/loans": {
+      "get": {
+        "operationId": "handle_my_loans",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/LoanStatus"
+                }
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_BookLoan"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "tags": [
+          "My Library"
+        ]
+      }
+    }
+  }
+}

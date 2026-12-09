@@ -1,0 +1,55 @@
+use platform_core::error::AppError;
+use sqlx::PgPool;
+use uuid::Uuid;
+
+use crate::modules::letters::domain::{
+    LetterSignerSnapshotDto, LetterStatus, LetterheadDto, SignerPosition,
+};
+use crate::modules::letters::repo::{self, LetterRecord};
+
+async fn resolve_live_signer(
+    pool: &PgPool,
+    signer_id: Option<Uuid>,
+    position: SignerPosition,
+) -> Option<LetterSignerSnapshotDto> {
+    let id = signer_id?;
+    let s = repo::signers::find_active_signer_by_id(pool, id)
+        .await
+        .ok()?;
+    Some(LetterSignerSnapshotDto {
+        position,
+        id: s.id,
+        name: s.name,
+        title: s.title,
+        nip: s.nip,
+        role_slot: s.role_slot,
+        signature_attachment_id: s.signature_attachment_id,
+    })
+}
+
+pub(super) async fn resolve_letterhead_and_signers(
+    pool: &PgPool,
+    r: &LetterRecord,
+) -> Result<(LetterheadDto, Vec<LetterSignerSnapshotDto>), AppError> {
+    if r.status != LetterStatus::Draft
+        && let (Some(lh_val), Some(sg_val)) = (&r.letterhead_snapshot, &r.signers_snapshot)
+    {
+        let lh: LetterheadDto = serde_json::from_value(lh_val.clone())
+            .map_err(|e| AppError::internal(format!("invalid letterhead_snapshot: {e}")))?;
+        let sg: Vec<LetterSignerSnapshotDto> = serde_json::from_value(sg_val.clone())
+            .map_err(|e| AppError::internal(format!("invalid signers_snapshot: {e}")))?;
+        return Ok((lh, sg));
+    }
+    let settings = repo::settings::get_settings(pool).await?;
+    let letterhead = LetterheadDto::from(&settings);
+    let mut signers = Vec::new();
+    if let Some(p) = resolve_live_signer(pool, r.primary_signer_id, SignerPosition::Primary).await {
+        signers.push(p);
+    }
+    if let Some(s) =
+        resolve_live_signer(pool, r.secondary_signer_id, SignerPosition::Secondary).await
+    {
+        signers.push(s);
+    }
+    Ok((letterhead, signers))
+}
