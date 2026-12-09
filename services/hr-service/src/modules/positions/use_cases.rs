@@ -31,9 +31,6 @@ pub(super) async fn create(
     input: CreatePositionInput,
 ) -> Result<PositionDto, AppError> {
     let name = validate_name(&input.name)?;
-    if !repo::category_exists_active(pool, input.category_id).await? {
-        return Err(AppError::not_found("Kategori jabatan tidak ditemukan"));
-    }
     let is_active = input.is_active.unwrap_or(true);
     repo::insert(pool, &name, input.category_id, is_active).await
 }
@@ -44,11 +41,6 @@ pub(super) async fn update(
     input: UpdatePositionInput,
 ) -> Result<PositionDto, AppError> {
     let name = input.name.as_deref().map(validate_name).transpose()?;
-    if let Some(category_id) = input.category_id
-        && !repo::category_exists_active(pool, category_id).await?
-    {
-        return Err(AppError::not_found("Kategori jabatan tidak ditemukan"));
-    }
     repo::update(
         pool,
         id,

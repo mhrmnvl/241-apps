@@ -480,6 +480,12 @@ async fn position_categories_create_update_delete_and_recreate(pool: PgPool) -> 
     assert_eq!(updated["data"]["code"], "SUPPORT");
     assert_eq!(updated["data"]["name"], "Tim Pendukung");
 
+    let (st_get, fetched) = send_json(&app, Method::GET, &uri, Some("t"), None).await?;
+    assert_eq!(st_get, StatusCode::OK);
+    assert_eq!(fetched["data"]["id"], id);
+    assert_eq!(fetched["data"]["code"], "SUPPORT");
+    assert_eq!(fetched["data"]["name"], "Tim Pendukung");
+
     let (st_del, _) = send_json(&app, Method::DELETE, &uri, Some("t"), None).await?;
     assert_eq!(st_del, StatusCode::NO_CONTENT);
     let (st_404, _) = send_json(&app, Method::GET, &uri, Some("t"), None).await?;
@@ -653,6 +659,34 @@ async fn positions_create_update_and_is_active_filter(pool: PgPool) -> TestResul
     Ok(())
 }
 
+async fn insert_active_assignment(
+    pool: &PgPool,
+    position_id: Uuid,
+) -> Result<Uuid, Box<dyn std::error::Error>> {
+    let emp_type_id: Uuid = sqlx::query_scalar(
+        "SELECT id FROM employment_types WHERE code = 'PNS' AND deleted_at IS NULL",
+    )
+    .fetch_one(pool)
+    .await?;
+    let emp_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO employees (user_id, employment_type_id) VALUES ($1, $2) RETURNING id",
+    )
+    .bind(Uuid::new_v4())
+    .bind(emp_type_id)
+    .fetch_one(pool)
+    .await?;
+    let link_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO employee_positions (employee_id, position_id, hire_date, is_primary) \
+         VALUES ($1, $2, $3, true) RETURNING id",
+    )
+    .bind(emp_id)
+    .bind(position_id)
+    .bind(NaiveDate::from_ymd_opt(2025, 7, 1).ok_or("valid date")?)
+    .fetch_one(pool)
+    .await?;
+    Ok(link_id)
+}
+
 #[sqlx::test(migrations = "./migrations")]
 async fn positions_delete_in_use_guard_and_recreate(pool: PgPool) -> TestResult {
     let mock = MockServer::start().await;
@@ -678,30 +712,18 @@ async fn positions_delete_in_use_guard_and_recreate(pool: PgPool) -> TestResult 
     .await?;
     assert_eq!(st_c, StatusCode::CREATED);
     let pos_id = created["data"]["id"].as_str().ok_or("missing pos id")?;
-
-    let pns_id: Uuid = sqlx::query_scalar(
-        "SELECT id FROM employment_types WHERE code = 'PNS' AND deleted_at IS NULL",
-    )
-    .fetch_one(&pool)
-    .await?;
-    let emp_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO employees (user_id, employment_type_id) VALUES ($1, $2) RETURNING id",
-    )
-    .bind(Uuid::new_v4())
-    .bind(pns_id)
-    .fetch_one(&pool)
-    .await?;
-    let link_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO employee_positions (employee_id, position_id, hire_date, is_primary) \
-         VALUES ($1, $2, $3, true) RETURNING id",
-    )
-    .bind(emp_id)
-    .bind(Uuid::parse_str(pos_id)?)
-    .bind(NaiveDate::from_ymd_opt(2025, 7, 1).ok_or("valid date")?)
-    .fetch_one(&pool)
-    .await?;
-
     let uri = format!("/positions/{pos_id}");
+
+    let (st_get, fetched) = send_json(&app, Method::GET, &uri, Some("t"), None).await?;
+    assert_eq!(st_get, StatusCode::OK);
+    assert_eq!(fetched["data"]["id"], pos_id);
+    assert_eq!(fetched["data"]["name"], "Pembina OSIS");
+    assert_eq!(fetched["data"]["isActive"], true);
+    assert_eq!(fetched["data"]["category"]["id"], educator_id.to_string());
+    assert_eq!(fetched["data"]["category"]["code"], "EDUCATOR");
+    assert_eq!(fetched["data"]["category"]["name"], "Pendidik");
+
+    let link_id = insert_active_assignment(&pool, Uuid::parse_str(pos_id)?).await?;
     let (st_409, _) = send_json(&app, Method::DELETE, &uri, Some("t"), None).await?;
     assert_eq!(st_409, StatusCode::CONFLICT);
 
@@ -724,5 +746,105 @@ async fn positions_delete_in_use_guard_and_recreate(pool: PgPool) -> TestResult 
     )
     .await?;
     assert_eq!(st_re, StatusCode::CREATED);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn positions_and_category_soft_delete_serialize_without_orphans(pool: PgPool) -> TestResult {
+    let mock = MockServer::start().await;
+    mount_identity(
+        &mock,
+        &[
+            "positions.read",
+            "positions.create",
+            "positions.update",
+            "positions.delete",
+        ],
+    )
+    .await;
+    let app = make_app(pool.clone(), &mock.uri())?;
+
+    for idx in 0..8 {
+        let code = format!("RACE_CAT_{idx}");
+        let (st_cat, cat) = send_json(
+            &app,
+            Method::POST,
+            "/position-categories",
+            Some("t"),
+            Some(json!({ "code": code, "name": format!("Race Cat {idx}") })),
+        )
+        .await?;
+        assert_eq!(st_cat, StatusCode::CREATED);
+        let cat_id = cat["data"]["id"].as_str().ok_or("missing cat id")?;
+        let del_uri = format!("/position-categories/{cat_id}");
+        let pos_body = json!({ "name": format!("Race Pos {idx}"), "categoryId": cat_id });
+
+        let (create_res, del_res) = tokio::join!(
+            send_json(&app, Method::POST, "/positions", Some("t"), Some(pos_body)),
+            send_json(&app, Method::DELETE, &del_uri, Some("t"), None),
+        );
+        let (st_pos, _) = create_res?;
+        let (st_del, _) = del_res?;
+        assert!(
+            (st_pos == StatusCode::CREATED && st_del == StatusCode::CONFLICT)
+                || (st_pos == StatusCode::NOT_FOUND && st_del == StatusCode::NO_CONTENT),
+            "unexpected race outcome: create={st_pos}, delete={st_del}"
+        );
+    }
+
+    let orphans: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM positions p
+         JOIN position_categories c ON c.id = p.category_id
+         WHERE p.deleted_at IS NULL AND c.deleted_at IS NOT NULL",
+    )
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(orphans, 0);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn positions_patch_rejects_soft_deleted_category(pool: PgPool) -> TestResult {
+    let mock = MockServer::start().await;
+    mount_identity(
+        &mock,
+        &["positions.create", "positions.update", "positions.delete"],
+    )
+    .await;
+    let app = make_app(pool.clone(), &mock.uri())?;
+
+    let (st_cat, cat) = send_json(
+        &app,
+        Method::POST,
+        "/position-categories",
+        Some("t"),
+        Some(json!({ "code": "DEL_TARGET", "name": "Del Target" })),
+    )
+    .await?;
+    assert_eq!(st_cat, StatusCode::CREATED);
+    let del_cat_id = cat["data"]["id"].as_str().ok_or("missing cat id")?;
+    let (st_del, _) = send_json(
+        &app,
+        Method::DELETE,
+        &format!("/position-categories/{del_cat_id}"),
+        Some("t"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del, StatusCode::NO_CONTENT);
+
+    let guru_id: Uuid =
+        sqlx::query_scalar("SELECT id FROM positions WHERE name = 'Guru' AND deleted_at IS NULL")
+            .fetch_one(&pool)
+            .await?;
+    let (st_patch, _) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/positions/{guru_id}"),
+        Some("t"),
+        Some(json!({ "categoryId": del_cat_id })),
+    )
+    .await?;
+    assert_eq!(st_patch, StatusCode::NOT_FOUND);
     Ok(())
 }

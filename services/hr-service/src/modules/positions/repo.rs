@@ -1,10 +1,11 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
-use sqlx::{FromRow, PgPool};
+use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::domain::{ListPositionsFilter, PositionDto};
 use crate::modules::position_categories::domain::PositionCategoryDto;
+use crate::shared::sql::ilike_pattern;
 
 const POSITION_SELECT: &str = "
     SELECT p.id, p.name, p.is_active,
@@ -45,18 +46,6 @@ impl From<PositionRow> for PositionDto {
     }
 }
 
-fn ilike_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| {
-            let escaped = value
-                .replace('\\', "\\\\")
-                .replace('%', "\\%")
-                .replace('_', "\\_");
-            format!("%{escaped}%")
-        })
-}
-
 fn map_unique_error(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
@@ -66,17 +55,20 @@ fn map_unique_error(err: sqlx::Error) -> AppError {
     AppError::from(err)
 }
 
-pub(super) async fn category_exists_active(
-    pool: &PgPool,
+async fn lock_active_category(
+    tx: &mut Transaction<'_, Postgres>,
     category_id: Uuid,
-) -> Result<bool, AppError> {
-    let exists: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM position_categories WHERE id = $1 AND deleted_at IS NULL)",
+) -> Result<(), AppError> {
+    let locked: Option<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM position_categories WHERE id = $1 AND deleted_at IS NULL FOR SHARE",
     )
     .bind(category_id)
-    .fetch_one(pool)
+    .fetch_optional(&mut **tx)
     .await?;
-    Ok(exists)
+    if locked.is_none() {
+        return Err(AppError::not_found("Kategori jabatan tidak ditemukan"));
+    }
+    Ok(())
 }
 
 pub(super) async fn list_paged(
@@ -124,6 +116,8 @@ pub(super) async fn insert(
     category_id: Uuid,
     is_active: bool,
 ) -> Result<PositionDto, AppError> {
+    let mut tx = pool.begin().await?;
+    lock_active_category(&mut tx, category_id).await?;
     let row: PositionRow = sqlx::query_as(
         "WITH inserted AS (
              INSERT INTO positions (name, category_id, is_active) VALUES ($1, $2, $3)
@@ -131,14 +125,16 @@ pub(super) async fn insert(
          )
          SELECT i.id, i.name, i.is_active,
                 c.id AS category_id, c.code AS category_code, c.name AS category_name
-         FROM inserted i JOIN position_categories c ON c.id = i.category_id",
+         FROM inserted i
+         JOIN position_categories c ON c.id = i.category_id AND c.deleted_at IS NULL",
     )
     .bind(name)
     .bind(category_id)
     .bind(is_active)
-    .fetch_one(pool)
+    .fetch_one(&mut *tx)
     .await
     .map_err(map_unique_error)?;
+    tx.commit().await?;
     Ok(PositionDto::from(row))
 }
 
@@ -149,6 +145,10 @@ pub(super) async fn update(
     category_id: Option<Uuid>,
     is_active: Option<bool>,
 ) -> Result<PositionDto, AppError> {
+    let mut tx = pool.begin().await?;
+    if let Some(cat_id) = category_id {
+        lock_active_category(&mut tx, cat_id).await?;
+    }
     let row: Option<PositionRow> = sqlx::query_as(
         "WITH updated AS (
              UPDATE positions
@@ -160,17 +160,19 @@ pub(super) async fn update(
          )
          SELECT u.id, u.name, u.is_active,
                 c.id AS category_id, c.code AS category_code, c.name AS category_name
-         FROM updated u JOIN position_categories c ON c.id = u.category_id",
+         FROM updated u
+         JOIN position_categories c ON c.id = u.category_id AND c.deleted_at IS NULL",
     )
     .bind(id)
     .bind(name)
     .bind(category_id)
     .bind(is_active)
-    .fetch_optional(pool)
+    .fetch_optional(&mut *tx)
     .await
     .map_err(map_unique_error)?;
-    row.map(PositionDto::from)
-        .ok_or_else(|| AppError::not_found("Jabatan tidak ditemukan"))
+    let row = row.ok_or_else(|| AppError::not_found("Jabatan tidak ditemukan"))?;
+    tx.commit().await?;
+    Ok(PositionDto::from(row))
 }
 
 pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {

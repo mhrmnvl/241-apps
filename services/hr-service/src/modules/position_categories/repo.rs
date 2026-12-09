@@ -4,6 +4,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use super::domain::PositionCategoryDto;
+use crate::shared::sql::ilike_pattern;
 
 #[derive(FromRow)]
 struct PositionCategoryRow {
@@ -20,18 +21,6 @@ impl From<PositionCategoryRow> for PositionCategoryDto {
             name: row.name,
         }
     }
-}
-
-fn ilike_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| {
-            let escaped = value
-                .replace('\\', "\\\\")
-                .replace('%', "\\%")
-                .replace('_', "\\_");
-            format!("%{escaped}%")
-        })
 }
 
 fn map_insert_error(err: sqlx::Error) -> AppError {
@@ -136,35 +125,42 @@ pub(super) async fn update_name(
 }
 
 pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
-    let affected = sqlx::query(
-        "UPDATE position_categories
-         SET deleted_at = now()
-         WHERE id = $1
-           AND deleted_at IS NULL
-           AND NOT EXISTS (
-               SELECT 1 FROM positions
-               WHERE category_id = $1 AND deleted_at IS NULL
-           )",
+    let mut tx = pool.begin().await?;
+    let locked: Option<Uuid> = sqlx::query_scalar(
+        "SELECT id
+         FROM position_categories
+         WHERE id = $1 AND deleted_at IS NULL
+         FOR UPDATE",
     )
     .bind(id)
-    .execute(pool)
-    .await?
-    .rows_affected();
+    .fetch_optional(&mut *tx)
+    .await?;
 
-    if affected == 0 {
-        let exists: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM position_categories WHERE id = $1 AND deleted_at IS NULL)",
-        )
-        .bind(id)
-        .fetch_one(pool)
-        .await?;
-        if exists {
-            return Err(AppError::conflict(
-                "POSITION_CATEGORY_IN_USE",
-                "Kategori jabatan masih digunakan oleh jabatan aktif",
-            ));
-        }
+    if locked.is_none() {
         return Err(AppError::not_found("Kategori jabatan tidak ditemukan"));
     }
+
+    let in_use: bool = sqlx::query_scalar(
+        "SELECT EXISTS(
+             SELECT 1 FROM positions
+             WHERE category_id = $1 AND deleted_at IS NULL
+         )",
+    )
+    .bind(id)
+    .fetch_one(&mut *tx)
+    .await?;
+
+    if in_use {
+        return Err(AppError::conflict(
+            "POSITION_CATEGORY_IN_USE",
+            "Kategori jabatan masih digunakan oleh jabatan aktif",
+        ));
+    }
+
+    sqlx::query("UPDATE position_categories SET deleted_at = now() WHERE id = $1")
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
     Ok(())
 }

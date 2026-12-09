@@ -4,6 +4,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use super::domain::EmploymentTypeDto;
+use crate::shared::sql::ilike_pattern;
 
 #[derive(FromRow)]
 struct EmploymentTypeRow {
@@ -20,18 +21,6 @@ impl From<EmploymentTypeRow> for EmploymentTypeDto {
             name: row.name,
         }
     }
-}
-
-fn ilike_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| {
-            let escaped = value
-                .replace('\\', "\\\\")
-                .replace('%', "\\%")
-                .replace('_', "\\_");
-            format!("%{escaped}%")
-        })
 }
 
 fn map_insert_error(err: sqlx::Error) -> AppError {
