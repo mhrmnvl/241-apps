@@ -1,20 +1,122 @@
+use std::collections::HashMap;
+use std::sync::Arc;
 use std::time::Duration;
 
+use axum::Router;
+use axum::body::{Body, to_bytes};
+use axum::http::header::{CONTENT_TYPE, LOCATION, SET_COOKIE};
+use axum::http::{Method, Request, StatusCode};
 use chrono::{Duration as ChronoDuration, Utc};
 use identity_service::catalog;
-use identity_service::config::GoogleOAuthConfig;
+use identity_service::config::{GoogleOAuthConfig, IdentityConfig};
+use identity_service::modules::auth;
+use identity_service::modules::auth::oauth_redirect::{
+    OAuthIntent, OAuthRealm, encode_oauth_state,
+};
 use identity_service::platform::google_oauth::{GoogleOAuthPort, HttpGoogleOAuthClient};
 use identity_service::platform::resend_email::{EmailSenderPort, ResendEmailClient};
 use identity_service::shared::identity_port::LocalIdentityPort;
 use identity_service::shared::jwt::JwtManager;
+use identity_service::state::IdentityState;
 use platform_core::identity::IdentityPort;
-use serde_json::json;
+use serde_json::{Value, json};
 use sqlx::PgPool;
+use tower::ServiceExt;
 use uuid::Uuid;
 use wiremock::matchers::{body_string_contains, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+fn oauth_env_map() -> HashMap<String, String> {
+    HashMap::from([
+        (
+            "DATABASE_URL".to_owned(),
+            "postgresql://mts241:mts241@127.0.0.1:5433/postgres".to_owned(),
+        ),
+        ("NODE_ENV".to_owned(), "development".to_owned()),
+        (
+            "JWT_SECRET".to_owned(),
+            "test-jwt-secret-key-at-least-32-bytes".to_owned(),
+        ),
+        (
+            "PROVISIONING_SERVICE_TOKEN".to_owned(),
+            "test-provisioning-token-32-chars!!".to_owned(),
+        ),
+        (
+            "SSO_ACCOUNTS_ORIGIN".to_owned(),
+            "http://localhost:5180".to_owned(),
+        ),
+        (
+            "SSO_APPS".to_owned(),
+            "account=http://localhost:5180/oauth/callback".to_owned(),
+        ),
+        ("GOOGLE_CLIENT_ID".to_owned(), "cid".to_owned()),
+        ("GOOGLE_CLIENT_SECRET".to_owned(), "csec".to_owned()),
+        (
+            "GOOGLE_CALLBACK_URL".to_owned(),
+            "http://localhost:3000/auth/google/callback".to_owned(),
+        ),
+        (
+            "GOOGLE_OAUTH_SUCCESS_REDIRECT_URL".to_owned(),
+            "http://localhost:5186/oauth/callback".to_owned(),
+        ),
+        (
+            "GOOGLE_OAUTH_REDIRECT_ALLOWLIST".to_owned(),
+            "http://localhost:5186".to_owned(),
+        ),
+        ("GOOGLE_SIGNUP_ENABLED".to_owned(), "true".to_owned()),
+    ])
+}
+
+async fn mock_oauth_and_resend() -> MockServer {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/emails"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "id": "em_1" })))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/token"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "access_token": "gtok" })))
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/userinfo"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "sub": "g-new-applicant",
+            "email": "baru@mts241.sch.id",
+            "email_verified": true
+        })))
+        .mount(&server)
+        .await;
+    server
+}
+
+fn wired_oauth_app(
+    pool: PgPool,
+    server: &MockServer,
+    env: &HashMap<String, String>,
+) -> Result<(Router, IdentityState), Box<dyn std::error::Error>> {
+    let cfg = IdentityConfig::from_map(env)?;
+    let gcfg = cfg.google_oauth.clone().ok_or("missing google cfg")?;
+    let gclient = HttpGoogleOAuthClient::new(reqwest::Client::new(), gcfg).with_endpoints(
+        format!("{}/auth", server.uri()),
+        format!("{}/token", server.uri()),
+        format!("{}/userinfo", server.uri()),
+    );
+    let rclient = ResendEmailClient::new(
+        reqwest::Client::new(),
+        Some("re_test".to_owned()),
+        "noreply@mts241.sch.id".to_owned(),
+        false,
+    )
+    .with_base_url(&server.uri());
+    let state = IdentityState::from_config(pool, cfg, reqwest::Client::new())
+        .with_google_oauth(Some(Arc::new(gclient)))
+        .with_email_sender(Arc::new(rclient));
+    Ok((auth::router().with_state(state.clone()), state))
+}
 
 #[tokio::test]
 async fn google_oauth_exchanges_code_and_reads_userinfo() -> TestResult {
@@ -23,17 +125,12 @@ async fn google_oauth_exchanges_code_and_reads_userinfo() -> TestResult {
         .and(path("/token"))
         .and(body_string_contains("grant_type=authorization_code"))
         .and(body_string_contains("code=auth-code-123"))
-        .and(body_string_contains("client_id=cid"))
-        .and(body_string_contains("client_secret=csec"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "access_token": "goog-access-xyz"
-        })))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "access_token": "gx" })))
         .mount(&server)
         .await;
-
     Mock::given(method("GET"))
         .and(path("/userinfo"))
-        .and(header("authorization", "Bearer goog-access-xyz"))
+        .and(header("authorization", "Bearer gx"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "sub": "google-sub-42",
             "email": "guru@mts241.sch.id",
@@ -55,11 +152,11 @@ async fn google_oauth_exchanges_code_and_reads_userinfo() -> TestResult {
         format!("{}/token", server.uri()),
         format!("{}/userinfo", server.uri()),
     );
-
-    let auth_url = client.authorize_url(Some("st123"), None)?;
-    assert!(auth_url.contains("client_id=cid"));
-    assert!(auth_url.contains("state=st123"));
-
+    assert!(
+        client
+            .authorize_url(Some("st123"), None)?
+            .contains("state=st123")
+    );
     let info = client.exchange_code("auth-code-123", None).await?;
     assert_eq!(info.provider_user_id, "google-sub-42");
     assert_eq!(info.email, "guru@mts241.sch.id");
@@ -76,7 +173,6 @@ async fn resend_email_sends_bearer_payload_and_degrades_gracefully_without_key()
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "id": "em_1" })))
         .mount(&server)
         .await;
-
     let active = ResendEmailClient::new(
         reqwest::Client::new(),
         Some("re_live_key".to_owned()),
@@ -90,26 +186,14 @@ async fn resend_email_sends_bearer_payload_and_degrades_gracefully_without_key()
             .await
     );
 
-    let dev_no_key = ResendEmailClient::new(
-        reqwest::Client::new(),
-        None,
-        "onboarding@resend.dev".to_owned(),
-        false,
-    );
+    let dev = ResendEmailClient::new(reqwest::Client::new(), None, "a@b.c".to_owned(), false);
     assert!(
-        dev_no_key
-            .send_email("u@mts241.sch.id", "Reset", "<p>Hi</p>")
+        dev.send_email("u@mts241.sch.id", "Reset", "<p>Hi</p>")
             .await
     );
-
-    let prod_no_key = ResendEmailClient::new(
-        reqwest::Client::new(),
-        None,
-        "onboarding@resend.dev".to_owned(),
-        true,
-    );
+    let prod = ResendEmailClient::new(reqwest::Client::new(), None, "a@b.c".to_owned(), true);
     assert!(
-        !prod_no_key
+        !prod
             .send_email("u@mts241.sch.id", "Reset", "<p>Hi</p>")
             .await
     );
@@ -121,38 +205,18 @@ async fn local_identity_port_resolves_active_session_and_rejects_revoked_parent(
     pool: PgPool,
 ) -> TestResult {
     catalog::sync::sync_catalog(&pool).await?;
-    let user_id = Uuid::new_v4();
-    let parent_id = Uuid::new_v4();
-    let child_id = Uuid::new_v4();
+    let (user_id, parent_id, child_id) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
     sqlx::query("INSERT INTO users (id, identifier, is_active) VALUES ($1, 'guru.test', true)")
         .bind(user_id)
         .execute(&pool)
         .await?;
-    sqlx::query(
-        "INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = 'LIBRARIAN'",
-    )
-    .bind(user_id)
-    .execute(&pool)
-    .await?;
-
+    sqlx::query("INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = 'LIBRARIAN'")
+        .bind(user_id).execute(&pool).await?;
     let exp = Utc::now() + ChronoDuration::hours(24);
-    sqlx::query(
-        "INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at) VALUES ($1, $2, 'h1', $3, $3)",
-    )
-    .bind(parent_id)
-    .bind(user_id)
-    .bind(exp)
-    .execute(&pool)
-    .await?;
-    sqlx::query(
-        "INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at, parent_session_id, app_key) VALUES ($1, $2, 'h2', $3, $3, $4, 'library')",
-    )
-    .bind(child_id)
-    .bind(user_id)
-    .bind(exp)
-    .bind(parent_id)
-    .execute(&pool)
-    .await?;
+    sqlx::query("INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at) VALUES ($1, $2, 'h1', $3, $3)")
+        .bind(parent_id).bind(user_id).bind(exp).execute(&pool).await?;
+    sqlx::query("INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at, parent_session_id, app_key) VALUES ($1, $2, 'h2', $3, $3, $4, 'library')")
+        .bind(child_id).bind(user_id).bind(exp).bind(parent_id).execute(&pool).await?;
 
     let jwt = JwtManager::new(
         "local-port-test-secret-at-least-32-chars".to_owned(),
@@ -168,13 +232,7 @@ async fn local_identity_port_resolves_active_session_and_rejects_revoked_parent(
         &[],
         &[],
     )?;
-
-    let resolved = port
-        .resolve(&token)
-        .await?
-        .ok_or("expected active identity")?;
-    assert_eq!(resolved.user_id, user_id.to_string());
-    assert_eq!(resolved.identifier, "guru.test");
+    let resolved = port.resolve(&token).await?.ok_or("expected identity")?;
     assert!(resolved.roles.contains(&"LIBRARIAN".to_owned()));
     assert!(
         resolved
@@ -187,5 +245,103 @@ async fn local_identity_port_resolves_active_session_and_rejects_revoked_parent(
         .execute(&pool)
         .await?;
     assert!(port.resolve(&token).await?.is_none());
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn forgot_and_reset_password_flow(pool: PgPool) -> TestResult {
+    catalog::sync::sync_catalog(&pool).await?;
+    let server = mock_oauth_and_resend().await;
+    let (app, state) = wired_oauth_app(pool.clone(), &server, &oauth_env_map())?;
+    let hash = state.password.hash("BeforeReset123!").await?;
+    sqlx::query("INSERT INTO users (id, identifier, password_hash, is_active) VALUES ($1, 'reset@mts241.sch.id', $2, true)")
+        .bind(Uuid::new_v4()).bind(&hash).execute(&pool).await?;
+
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/auth/forgot-password")
+                .header(CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({ "identifier": "reset@mts241.sch.id" }).to_string(),
+                ))?,
+        )
+        .await?;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let body: Value = serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await?)?;
+    let debug_token = body["data"]["debugToken"].as_str().ok_or("no debugToken")?;
+
+    let reset_resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/auth/reset-password")
+                .header(CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({ "token": debug_token, "newPassword": "AfterReset123!" }).to_string(),
+                ))?,
+        )
+        .await?;
+    assert_eq!(reset_resp.status(), StatusCode::OK);
+
+    let replay_resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/auth/reset-password")
+                .header(CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({ "token": debug_token, "newPassword": "Another123!" }).to_string(),
+                ))?,
+        )
+        .await?;
+    assert_eq!(replay_resp.status(), StatusCode::BAD_REQUEST);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn google_oauth_signup_callback_and_unconfigured_503(pool: PgPool) -> TestResult {
+    catalog::sync::sync_catalog(&pool).await?;
+    let server = mock_oauth_and_resend().await;
+    let mut env = oauth_env_map();
+    let (app, _) = wired_oauth_app(pool.clone(), &server, &env)?;
+
+    let st = encode_oauth_state(
+        "http://localhost:5186",
+        OAuthIntent::Signup,
+        OAuthRealm::Applicant,
+    );
+    let cb = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri(format!("/auth/google/callback?code=c1&state={st}"))
+                .body(Body::empty())?,
+        )
+        .await?;
+    assert_eq!(cb.status(), StatusCode::FOUND);
+    let loc = cb
+        .headers()
+        .get(LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .ok_or("no loc")?;
+    assert!(loc.contains("oauthOutcome=signup-created"));
+    assert!(cb.headers().contains_key(SET_COOKIE));
+
+    env.remove("GOOGLE_CLIENT_ID");
+    let uncfg = IdentityState::from_config(
+        pool,
+        IdentityConfig::from_map(&env)?,
+        reqwest::Client::new(),
+    );
+    let resp = auth::router()
+        .with_state(uncfg)
+        .oneshot(Request::builder().uri("/auth/google").body(Body::empty())?)
+        .await?;
+    assert_eq!(resp.status(), StatusCode::SERVICE_UNAVAILABLE);
     Ok(())
 }

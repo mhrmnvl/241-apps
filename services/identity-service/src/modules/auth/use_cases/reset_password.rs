@@ -1,0 +1,26 @@
+use chrono::Utc;
+use platform_core::error::AppError;
+
+use crate::modules::auth::domain::ResetPasswordDto;
+use crate::modules::auth::repo::{commands, queries};
+use crate::shared::sha256_hex;
+use crate::state::IdentityState;
+
+pub async fn execute(state: &IdentityState, dto: &ResetPasswordDto) -> Result<(), AppError> {
+    if dto.new_password.len() < 8 {
+        return Err(AppError::bad_request("Kata sandi baru minimal 8 karakter"));
+    }
+    let token_hash = sha256_hex(&dto.token);
+    let (token_id, user_id) =
+        queries::find_active_password_reset_token(&state.pool, &token_hash, Utc::now())
+            .await?
+            .ok_or_else(|| {
+                AppError::bad_request("Password reset link is invalid or has expired")
+            })?;
+
+    let new_hash = state.password.hash(&dto.new_password).await?;
+    commands::update_user_password(&state.pool, user_id, &new_hash).await?;
+    commands::mark_password_reset_token_used(&state.pool, token_id).await?;
+    commands::revoke_all_other_sessions(&state.pool, user_id, None).await?;
+    Ok(())
+}

@@ -151,3 +151,20 @@ pub fn auth_secret_subject(raw: &str) -> String {
     let digest = sha256_hex(raw);
     digest.get(..32).unwrap_or(&digest).to_owned()
 }
+
+pub struct OptionalPeerIp(pub Option<IpAddr>);
+
+impl<S: Send + Sync> axum::extract::FromRequestParts<S> for OptionalPeerIp {
+    type Rejection = std::convert::Infallible;
+
+    fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        _state: &S,
+    ) -> impl std::future::Future<Output = Result<Self, Self::Rejection>> + Send {
+        let ip = parts
+            .extensions
+            .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
+            .map(|ci| ci.0.ip());
+        std::future::ready(Ok(Self(ip)))
+    }
+}

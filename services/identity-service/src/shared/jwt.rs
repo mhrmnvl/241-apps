@@ -7,6 +7,7 @@ use hmac::{Hmac, Mac};
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
+use uuid::Uuid;
 
 pub use crate::shared::{constant_time_eq, sha256_hex};
 
@@ -38,6 +39,8 @@ pub struct JwtClaims {
     pub exp: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nbf: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jti: Option<String>,
 }
 
 #[derive(Clone)]
@@ -94,6 +97,7 @@ impl JwtManager {
             iat: now,
             exp: now.saturating_add(self.access_ttl_secs()),
             nbf: None,
+            jti: None,
         })
     }
 
@@ -115,6 +119,7 @@ impl JwtManager {
             iat: now,
             exp: now.saturating_add(ttl),
             nbf: None,
+            jti: Some(Uuid::new_v4().to_string()),
         })
     }
 
