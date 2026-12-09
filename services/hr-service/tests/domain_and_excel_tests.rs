@@ -1,10 +1,29 @@
+use std::collections::HashMap;
 use std::io::Cursor;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use argon2::password_hash::PasswordHash;
 use argon2::{Argon2, PasswordVerifier};
+use async_trait::async_trait;
+use axum::body::to_bytes;
+use axum::extract::OriginalUri;
+use axum::http::{Method, Uri};
+use axum::response::IntoResponse;
 use calamine::{Data, DataType, Reader, SheetVisible, Xlsx};
 use chrono::NaiveDate;
+use hr_service::modules::payroll::audit::{
+    ACTION_PAYSLIP_DENIED, ACTION_RUN_CREATE, PAYROLL_AUDIT_RESOURCE, assert_payroll_permission,
+    record_payroll_audit,
+};
+use hr_service::modules::payroll::domain::{
+    AttendanceDriver, EffectiveAssignment, MAX_MONEY_AMOUNT, PayrollRunStatus, PayslipNetSnapshot,
+    SalaryComponentType, assert_approve_allowed, assert_recalculate_allowed, assert_submit_allowed,
+    blank_presence_summary, compare_previous_draft, compose_payslip, period_end,
+    validate_assignment_value, validate_component_code, validate_component_driver,
+    validate_component_name,
+};
+use hr_service::modules::payroll::error::PayrollHttpError;
+use hr_service::platform::presence_lookup::MonthlyPresenceSummary;
 use hr_service::shared::date::parse_flexible_date;
 use hr_service::shared::excel::parser::{
     MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, ParsedEmployeeRow, parse_employees_xlsx,
@@ -14,8 +33,12 @@ use hr_service::shared::excel::writer::{
 };
 use hr_service::shared::password::{PasswordHasher, random_password};
 use http::StatusCode;
+use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
+use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use rust_xlsxwriter::{ExcelDateTime, Format, Workbook};
+use serde_json::{Value, json};
+use uuid::Uuid;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -534,5 +557,541 @@ fn build_employees_export_empty_slice_writes_header_row() -> TestResult {
         .collect();
     assert_eq!(collected.len(), 1);
     assert_eq!(collected[0], EXPECTED_EXPORT_HEADERS);
+    Ok(())
+}
+
+struct RecordingAuditClient {
+    entries: Mutex<Vec<AuditLogEntry>>,
+    fail: bool,
+}
+
+impl RecordingAuditClient {
+    fn new(fail: bool) -> Self {
+        Self {
+            entries: Mutex::new(Vec::new()),
+            fail,
+        }
+    }
+
+    fn take(&self) -> Result<Vec<AuditLogEntry>, Box<dyn std::error::Error>> {
+        let guard = self
+            .entries
+            .lock()
+            .map_err(|_| "audit lock poisoned".to_owned())?;
+        Ok(guard.clone())
+    }
+}
+
+#[async_trait]
+impl AuditLogClient for RecordingAuditClient {
+    async fn create(&self, entry: AuditLogEntry) -> Result<(), AppError> {
+        if let Ok(mut guard) = self.entries.lock() {
+            guard.push(entry);
+        }
+        if self.fail {
+            return Err(AppError::service_unavailable("audit down"));
+        }
+        Ok(())
+    }
+}
+
+fn effective_row(
+    user_id: Uuid,
+    code: &str,
+    comp_type: SalaryComponentType,
+    driver: Option<AttendanceDriver>,
+    amount: Option<i64>,
+    rate: Option<i64>,
+) -> Result<EffectiveAssignment, Box<dyn std::error::Error>> {
+    Ok(EffectiveAssignment {
+        user_id,
+        component_id: Uuid::new_v4(),
+        component_code: code.to_owned(),
+        component_name: format!("Comp {code}"),
+        component_type: comp_type,
+        driver,
+        amount,
+        rate,
+        effective_from: NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("valid date")?,
+    })
+}
+
+fn full_presence_summary(user_id: Uuid) -> MonthlyPresenceSummary {
+    MonthlyPresenceSummary {
+        user_id,
+        present_days: 20,
+        absent_days: 2,
+        late_count: 3,
+        late_minutes: 45,
+        early_leave_count: 1,
+        leave_days: 4,
+        official_duty_days: 5,
+    }
+}
+
+#[test]
+fn payroll_period_end_handles_leap_and_common_years() -> TestResult {
+    assert_eq!(
+        period_end(2026, 2)?,
+        NaiveDate::from_ymd_opt(2026, 2, 28).ok_or("valid")?
+    );
+    assert_eq!(
+        period_end(2028, 2)?,
+        NaiveDate::from_ymd_opt(2028, 2, 29).ok_or("valid")?
+    );
+    assert_eq!(
+        period_end(2000, 2)?,
+        NaiveDate::from_ymd_opt(2000, 2, 29).ok_or("valid")?
+    );
+    assert_eq!(
+        period_end(2100, 2)?,
+        NaiveDate::from_ymd_opt(2100, 2, 28).ok_or("valid")?
+    );
+    assert_eq!(
+        period_end(2026, 12)?,
+        NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("valid")?
+    );
+    for invalid_month in [0, 13] {
+        let err = period_end(2026, invalid_month)
+            .err()
+            .ok_or("expected invalid month to fail")?;
+        assert_bad_request(&err);
+    }
+    Ok(())
+}
+
+#[test]
+fn payroll_component_code_and_name_validation() -> TestResult {
+    for valid in ["AB", "GAPOK", "POT_ALPA_1", &"A".repeat(30)] {
+        assert_eq!(validate_component_code(valid)?, valid);
+    }
+    for invalid in [
+        "",
+        "A",
+        "1ABC",
+        "gapok",
+        "POT-ALPA",
+        " GAPOK",
+        &"A".repeat(31),
+    ] {
+        let err = validate_component_code(invalid)
+            .err()
+            .ok_or_else(|| format!("expected '{invalid}' to fail"))?;
+        assert_bad_request(&err);
+    }
+    assert_eq!(validate_component_name("  Gaji Pokok  ")?, "Gaji Pokok");
+    assert_eq!(validate_component_name(&"x".repeat(100))?.len(), 100);
+    for bad_name in ["", " ", "A", &"x".repeat(101)] {
+        let err = validate_component_name(bad_name)
+            .err()
+            .ok_or("expected bad name to fail")?;
+        assert_bad_request(&err);
+    }
+    Ok(())
+}
+
+#[test]
+fn payroll_validate_component_driver_enforces_coherence() -> TestResult {
+    assert!(
+        validate_component_driver(
+            SalaryComponentType::AttendanceDriven,
+            Some(AttendanceDriver::PresentDays)
+        )
+        .is_ok()
+    );
+    assert!(validate_component_driver(SalaryComponentType::Deduction, None).is_ok());
+    assert!(
+        validate_component_driver(
+            SalaryComponentType::Deduction,
+            Some(AttendanceDriver::AbsentDays)
+        )
+        .is_ok()
+    );
+    assert!(validate_component_driver(SalaryComponentType::Base, None).is_ok());
+    assert!(validate_component_driver(SalaryComponentType::Allowance, None).is_ok());
+
+    for (comp_type, driver) in [
+        (SalaryComponentType::AttendanceDriven, None),
+        (
+            SalaryComponentType::Base,
+            Some(AttendanceDriver::PresentDays),
+        ),
+        (
+            SalaryComponentType::Allowance,
+            Some(AttendanceDriver::LateCount),
+        ),
+    ] {
+        let err = validate_component_driver(comp_type, driver)
+            .err()
+            .ok_or("expected incoherent driver to fail")?;
+        assert_eq!(err.status_code(), StatusCode::UNPROCESSABLE_ENTITY);
+    }
+    Ok(())
+}
+
+#[test]
+fn payroll_validate_assignment_value_enforces_driver_and_bounds() -> TestResult {
+    assert!(validate_assignment_value(true, None, Some(0)).is_ok());
+    assert!(validate_assignment_value(true, None, Some(MAX_MONEY_AMOUNT)).is_ok());
+    assert!(validate_assignment_value(false, Some(0), None).is_ok());
+    assert!(validate_assignment_value(false, Some(MAX_MONEY_AMOUNT), None).is_ok());
+
+    for (has_driver, amount, rate) in [
+        (true, None, None),
+        (true, Some(100), None),
+        (true, Some(100), Some(100)),
+        (true, None, Some(-1)),
+        (true, None, Some(MAX_MONEY_AMOUNT + 1)),
+        (false, None, None),
+        (false, None, Some(100)),
+        (false, Some(100), Some(100)),
+        (false, Some(-1), None),
+        (false, Some(MAX_MONEY_AMOUNT + 1), None),
+    ] {
+        let err = validate_assignment_value(has_driver, amount, rate)
+            .err()
+            .ok_or("expected invalid assignment value to fail")?;
+        assert_eq!(err.status_code(), StatusCode::UNPROCESSABLE_ENTITY);
+    }
+    Ok(())
+}
+
+fn fixed_row(
+    uid: Uuid,
+    code: &str,
+    comp_type: SalaryComponentType,
+    amount: Option<i64>,
+) -> Result<EffectiveAssignment, Box<dyn std::error::Error>> {
+    effective_row(uid, code, comp_type, None, amount, None)
+}
+
+fn driven_row(
+    uid: Uuid,
+    code: &str,
+    comp_type: SalaryComponentType,
+    driver: AttendanceDriver,
+    rate: Option<i64>,
+) -> Result<EffectiveAssignment, Box<dyn std::error::Error>> {
+    effective_row(uid, code, comp_type, Some(driver), None, rate)
+}
+
+fn base_slip(
+    uid: Uuid,
+    amount: i64,
+) -> Result<hr_service::modules::payroll::domain::ComposedPayslip, Box<dyn std::error::Error>> {
+    let row = fixed_row(uid, "GAPOK", SalaryComponentType::Base, Some(amount))?;
+    Ok(compose_payslip(uid, &[row], &blank_presence_summary(uid))?)
+}
+
+#[test]
+fn payroll_compose_payslip_computes_exact_i64_reconciliation() -> TestResult {
+    let uid = Uuid::new_v4();
+    let summary = full_presence_summary(uid);
+    let assignments = vec![
+        fixed_row(uid, "GAPOK", SalaryComponentType::Base, Some(3_000_000))?,
+        fixed_row(uid, "TUNJ", SalaryComponentType::Allowance, Some(500_000))?,
+        driven_row(
+            uid,
+            "HADIR",
+            SalaryComponentType::AttendanceDriven,
+            AttendanceDriver::PresentDays,
+            Some(25_000),
+        )?,
+        driven_row(
+            uid,
+            "DINAS",
+            SalaryComponentType::AttendanceDriven,
+            AttendanceDriver::OfficialDutyDays,
+            Some(40_000),
+        )?,
+        fixed_row(uid, "BPJS", SalaryComponentType::Deduction, Some(150_000))?,
+        driven_row(
+            uid,
+            "POT_ALPA",
+            SalaryComponentType::Deduction,
+            AttendanceDriver::AbsentDays,
+            Some(100_000),
+        )?,
+        driven_row(
+            uid,
+            "POT_TELAT_MNT",
+            SalaryComponentType::Deduction,
+            AttendanceDriver::LateMinutes,
+            Some(1_000),
+        )?,
+    ];
+    let slip = compose_payslip(uid, &assignments, &summary)?;
+    assert_eq!(slip.gross, 4_200_000);
+    assert_eq!(slip.deductions, 395_000);
+    assert_eq!(slip.net, 3_805_000);
+    assert_eq!(slip.gross - slip.deductions, slip.net);
+    assert_eq!(slip.lines.len(), 7);
+    assert_eq!(slip.lines[2].driver_count, Some(20));
+    assert_eq!(slip.lines[2].amount, 500_000);
+    Ok(())
+}
+
+#[test]
+fn payroll_compose_payslip_allows_negative_net_and_covers_all_drivers() -> TestResult {
+    let uid = Uuid::new_v4();
+    let summary = full_presence_summary(uid);
+    let assignments = vec![
+        fixed_row(uid, "GAPOK", SalaryComponentType::Base, Some(100_000))?,
+        driven_row(
+            uid,
+            "POT_TELAT",
+            SalaryComponentType::Deduction,
+            AttendanceDriver::LateCount,
+            Some(50_000),
+        )?,
+        driven_row(
+            uid,
+            "POT_PULANG",
+            SalaryComponentType::Deduction,
+            AttendanceDriver::EarlyLeaveCount,
+            Some(25_000),
+        )?,
+        driven_row(
+            uid,
+            "POT_CUTI",
+            SalaryComponentType::Deduction,
+            AttendanceDriver::LeaveDays,
+            Some(10_000),
+        )?,
+    ];
+    let slip = compose_payslip(uid, &assignments, &summary)?;
+    assert_eq!(slip.gross, 100_000);
+    assert_eq!(slip.deductions, 215_000);
+    assert_eq!(slip.net, -115_000);
+    assert_eq!(slip.gross - slip.deductions, slip.net);
+    Ok(())
+}
+
+#[test]
+fn payroll_compose_payslip_rejects_missing_values_and_overflow() -> TestResult {
+    let uid = Uuid::new_v4();
+    let summary = full_presence_summary(uid);
+    let cases = [
+        vec![driven_row(
+            uid,
+            "HADIR",
+            SalaryComponentType::AttendanceDriven,
+            AttendanceDriver::PresentDays,
+            None,
+        )?],
+        vec![fixed_row(uid, "GAPOK", SalaryComponentType::Base, None)?],
+        vec![driven_row(
+            uid,
+            "HUGE",
+            SalaryComponentType::AttendanceDriven,
+            AttendanceDriver::PresentDays,
+            Some(i64::MAX),
+        )?],
+        vec![
+            fixed_row(uid, "G1", SalaryComponentType::Base, Some(i64::MAX))?,
+            fixed_row(uid, "G2", SalaryComponentType::Allowance, Some(1))?,
+        ],
+    ];
+    for rows in cases {
+        let err = compose_payslip(uid, &rows, &summary)
+            .err()
+            .ok_or("expected compose_payslip 422 error")?;
+        assert_eq!(err.status_code(), StatusCode::UNPROCESSABLE_ENTITY);
+    }
+    Ok(())
+}
+
+#[test]
+fn payroll_compare_previous_draft_reports_only_changed_nets() -> TestResult {
+    let alice = Uuid::new_v4();
+    let bob = Uuid::new_v4();
+    let charlie = Uuid::new_v4();
+    let before = vec![
+        PayslipNetSnapshot {
+            user_id: alice,
+            display_name: Some("Alice Old".to_owned()),
+            net: 3_000_000,
+        },
+        PayslipNetSnapshot {
+            user_id: bob,
+            display_name: Some("Bob Snapshot".to_owned()),
+            net: 2_000_000,
+        },
+    ];
+    let after = vec![
+        base_slip(alice, 3_000_000)?,
+        base_slip(bob, 2_500_000)?,
+        base_slip(charlie, 1_000_000)?,
+    ];
+    let mut names = HashMap::new();
+    names.insert(charlie, "Charlie New".to_owned());
+
+    let diff = compare_previous_draft(&before, &after, &names);
+    assert_eq!(diff.net, 5_000_000);
+    assert_eq!(diff.changed_payslips.len(), 2);
+    assert_eq!(diff.changed_payslips[0].user_id, bob);
+    assert_eq!(
+        diff.changed_payslips[0].display_name.as_deref(),
+        Some("Bob Snapshot")
+    );
+    assert_eq!(diff.changed_payslips[0].previous_net, 2_000_000);
+    assert_eq!(diff.changed_payslips[0].current_net, 2_500_000);
+    assert_eq!(diff.changed_payslips[1].user_id, charlie);
+    assert_eq!(
+        diff.changed_payslips[1].display_name.as_deref(),
+        Some("Charlie New")
+    );
+    assert_eq!(diff.changed_payslips[1].previous_net, 0);
+    assert_eq!(diff.changed_payslips[1].current_net, 1_000_000);
+    Ok(())
+}
+
+#[test]
+fn payroll_run_status_transition_guards_enforce_lifecycle_and_maker_checker() -> TestResult {
+    let maker = Uuid::new_v4();
+    let checker = Uuid::new_v4();
+
+    assert!(assert_recalculate_allowed(PayrollRunStatus::Draft).is_ok());
+    assert_eq!(
+        assert_recalculate_allowed(PayrollRunStatus::Submitted)
+            .err()
+            .ok_or("expected conflict")?
+            .status_code(),
+        StatusCode::CONFLICT
+    );
+    let recalc_approved = assert_recalculate_allowed(PayrollRunStatus::Approved)
+        .err()
+        .ok_or("expected conflict")?;
+    assert_eq!(recalc_approved.status_code(), StatusCode::CONFLICT);
+    assert!(recalc_approved.to_string().contains("adjustment"));
+
+    assert!(assert_submit_allowed(PayrollRunStatus::Draft).is_ok());
+    assert_eq!(
+        assert_submit_allowed(PayrollRunStatus::Submitted)
+            .err()
+            .ok_or("expected conflict")?
+            .status_code(),
+        StatusCode::CONFLICT
+    );
+    let submit_approved = assert_submit_allowed(PayrollRunStatus::Approved)
+        .err()
+        .ok_or("expected conflict")?;
+    assert_eq!(submit_approved.status_code(), StatusCode::CONFLICT);
+    assert!(submit_approved.to_string().contains("adjustment"));
+
+    assert_eq!(
+        assert_approve_allowed(PayrollRunStatus::Draft, maker, checker)
+            .err()
+            .ok_or("expected conflict")?
+            .status_code(),
+        StatusCode::CONFLICT
+    );
+    let approve_approved = assert_approve_allowed(PayrollRunStatus::Approved, maker, checker)
+        .err()
+        .ok_or("expected conflict")?;
+    assert_eq!(approve_approved.status_code(), StatusCode::CONFLICT);
+    assert!(approve_approved.to_string().contains("adjustment"));
+
+    let self_approve = assert_approve_allowed(PayrollRunStatus::Submitted, maker, maker)
+        .err()
+        .ok_or("expected 403")?;
+    assert_eq!(self_approve.status_code(), StatusCode::FORBIDDEN);
+    assert!(assert_approve_allowed(PayrollRunStatus::Submitted, maker, checker).is_ok());
+    Ok(())
+}
+
+#[tokio::test]
+async fn payroll_http_error_renders_422_envelope_and_transparent_app_errors() -> TestResult {
+    let plain = PayrollHttpError::unprocessable("DRIVER_REQUIRED", "Need driver").into_response();
+    assert_eq!(plain.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    let plain_body: Value = serde_json::from_slice(&to_bytes(plain.into_body(), 1024).await?)?;
+    assert_eq!(
+        plain_body,
+        json!({
+            "statusCode": 422,
+            "code": "DRIVER_REQUIRED",
+            "message": "Need driver",
+            "data": null
+        })
+    );
+
+    let with_emps = PayrollHttpError::unprocessable_with_employees(
+        "UNCONFIGURED_EMPLOYEES",
+        "The following employees have no salary components",
+        vec!["Budi".to_owned(), "Siti".to_owned()],
+    )
+    .into_response();
+    assert_eq!(with_emps.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    let emps_body: Value = serde_json::from_slice(&to_bytes(with_emps.into_body(), 1024).await?)?;
+    assert_eq!(
+        emps_body,
+        json!({
+            "statusCode": 422,
+            "code": "UNCONFIGURED_EMPLOYEES",
+            "message": "The following employees have no salary components",
+            "employees": ["Budi", "Siti"],
+            "data": null
+        })
+    );
+
+    let conflict = PayrollHttpError::from(AppError::conflict("DUP", "Conflict")).into_response();
+    assert_eq!(conflict.status(), StatusCode::CONFLICT);
+    Ok(())
+}
+
+#[tokio::test]
+async fn payroll_audit_records_denied_on_403_and_swallows_upstream_errors() -> TestResult {
+    let client = RecordingAuditClient::new(false);
+    let uri = OriginalUri(Uri::from_static("/payroll/runs/abc?year=2026"));
+    let method = Method::GET;
+    let user = AuthenticatedUser {
+        user_id: "user-1".to_owned(),
+        identifier: "u1".to_owned(),
+        session_id: "s1".to_owned(),
+        roles: vec![],
+        permissions: vec!["payroll-runs.read".to_owned()],
+    };
+
+    assert!(
+        assert_payroll_permission(&client, &user, &["payroll-runs.read"], None, &uri, &method)
+            .await
+            .is_ok()
+    );
+    assert!(client.take()?.is_empty());
+
+    let err = assert_payroll_permission(
+        &client,
+        &user,
+        &["payroll-runs.approve"],
+        Some("run-9"),
+        &uri,
+        &method,
+    )
+    .await
+    .err()
+    .ok_or("expected 403")?;
+    assert_eq!(err.status_code(), StatusCode::FORBIDDEN);
+
+    let entries = client.take()?;
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].resource, PAYROLL_AUDIT_RESOURCE);
+    assert_eq!(entries[0].action, ACTION_PAYSLIP_DENIED);
+    assert_eq!(entries[0].user_id.as_deref(), Some("user-1"));
+    assert_eq!(entries[0].resource_id.as_deref(), Some("run-9"));
+    assert_eq!(
+        entries[0].metadata,
+        Some(json!({ "path": "/payroll/runs/abc?year=2026", "method": "GET" }))
+    );
+
+    let failing_client = RecordingAuditClient::new(true);
+    record_payroll_audit(
+        &failing_client,
+        ACTION_RUN_CREATE,
+        Some("user-1"),
+        Some("run-1"),
+        json!({ "net": 100 }),
+    )
+    .await;
+    assert_eq!(failing_client.take()?.len(), 1);
     Ok(())
 }

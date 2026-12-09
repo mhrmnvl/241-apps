@@ -12,7 +12,7 @@ use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 
 use crate::modules::{
-    employee_positions, employees, employment_types, position_categories, positions,
+    employee_positions, employees, employment_types, payroll, position_categories, positions,
 };
 use crate::state::HrState;
 
@@ -26,6 +26,7 @@ pub fn build_router(state: HrState) -> Router {
         .merge(employees::router())
         .merge(employees::import_export_router())
         .merge(employee_positions::router())
+        .merge(payroll::router())
         .with_state(state.clone())
         .merge(health)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
