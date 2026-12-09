@@ -8,6 +8,10 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
+use crate::platform::academic_lookup::AcademicLookupPort;
+use crate::platform::account_provisioning::AccountProvisioningPort;
+use crate::platform::presence_lookup::PresenceLookupPort;
+use crate::platform::profile_lookup::ProfileLookupPort;
 use crate::shared::password::PasswordHasher;
 
 #[derive(Clone)]
@@ -19,6 +23,10 @@ pub struct HrState {
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,
     pub password_hasher: Arc<PasswordHasher>,
+    pub account_provisioning: Arc<dyn AccountProvisioningPort>,
+    pub profile_lookup: Arc<dyn ProfileLookupPort>,
+    pub academic_lookup: Arc<dyn AcademicLookupPort>,
+    pub presence_lookup: Arc<dyn PresenceLookupPort>,
 }
 
 impl HasIdentityPort for HrState {

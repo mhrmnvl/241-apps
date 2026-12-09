@@ -5,6 +5,10 @@ use std::time::Duration;
 use chrono::NaiveDate;
 use chrono_tz::Asia::Jakarta;
 use hr_service::config::HrConfig;
+use hr_service::platform::academic_lookup::HttpAcademicLookup;
+use hr_service::platform::account_provisioning::HttpAccountProvisioning;
+use hr_service::platform::presence_lookup::HttpPresenceLookup;
+use hr_service::platform::profile_lookup::HttpProfileLookup;
 use hr_service::shared::password::PasswordHasher;
 use hr_service::state::HrState;
 use platform_core::audit_log::HttpAuditLogClient;
@@ -490,11 +494,16 @@ async fn hr_state_implements_platform_port_traits(pool: PgPool) -> TestResult {
         },
     ));
     let audit_log = Arc::new(HttpAuditLogClient::new(
-        http,
+        http.clone(),
         "http://127.0.0.1:3000",
         "prov-token".to_owned(),
         Duration::from_secs(3),
     ));
+    let service_client = ServiceClient::new(
+        http.clone(),
+        "prov-token".to_owned(),
+        Duration::from_secs(3),
+    );
     let state = HrState {
         pool,
         tz: Jakarta,
@@ -503,6 +512,26 @@ async fn hr_state_implements_platform_port_traits(pool: PgPool) -> TestResult {
         identity,
         audit_log,
         password_hasher: Arc::new(PasswordHasher::new(2)),
+        account_provisioning: Arc::new(HttpAccountProvisioning::new(
+            http,
+            "http://127.0.0.1:3000",
+            "prov-token",
+            Duration::from_secs(3),
+        )),
+        profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
+            service_client.clone(),
+            "http://127.0.0.1:3000".to_owned(),
+            Duration::from_secs(60),
+            2000,
+        )),
+        academic_lookup: Arc::new(HttpAcademicLookup::new(
+            service_client.clone(),
+            "http://127.0.0.1:3200",
+        )),
+        presence_lookup: Arc::new(HttpPresenceLookup::new(
+            service_client,
+            "http://127.0.0.1:3600",
+        )),
     };
     let cloned = state.clone();
     assert_eq!(cloned.provisioning_token(), "prov-token");

@@ -3,6 +3,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use hr_service::config::{DEFAULT_PORT, HrConfig};
+use hr_service::platform::academic_lookup::HttpAcademicLookup;
+use hr_service::platform::account_provisioning::HttpAccountProvisioning;
+use hr_service::platform::presence_lookup::HttpPresenceLookup;
+use hr_service::platform::profile_lookup::HttpProfileLookup;
 use hr_service::shared::password::PasswordHasher;
 use hr_service::state::HrState;
 use platform_core::audit_log::HttpAuditLogClient;
@@ -84,6 +88,7 @@ async fn build_state(cfg: HrConfig) -> Result<HrState, Box<dyn std::error::Error
     let http = ServiceClient::build_http_client()?;
     let token = cfg.platform.provisioning_service_token.clone();
     let id_url = &cfg.platform.identity_service_url;
+    let service_client = ServiceClient::new(http.clone(), token.clone(), cfg.upstream_timeout);
 
     Ok(HrState {
         pool,
@@ -97,11 +102,31 @@ async fn build_state(cfg: HrConfig) -> Result<HrState, Box<dyn std::error::Error
             identity_cache_config(&cfg.platform),
         )),
         audit_log: Arc::new(HttpAuditLogClient::new(
-            http,
+            http.clone(),
             id_url,
-            token,
+            token.clone(),
             cfg.platform.identity_timeout,
         )),
         password_hasher: Arc::new(PasswordHasher::new(cfg.password_hash_concurrency)),
+        account_provisioning: Arc::new(HttpAccountProvisioning::new(
+            http,
+            id_url.clone(),
+            token,
+            cfg.upstream_timeout,
+        )),
+        profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
+            service_client.clone(),
+            id_url.clone(),
+            cfg.profile_cache_ttl,
+            cfg.profile_cache_max_entries,
+        )),
+        academic_lookup: Arc::new(HttpAcademicLookup::new(
+            service_client.clone(),
+            cfg.academic_service_url,
+        )),
+        presence_lookup: Arc::new(HttpPresenceLookup::new(
+            service_client,
+            cfg.presence_service_url,
+        )),
     })
 }
