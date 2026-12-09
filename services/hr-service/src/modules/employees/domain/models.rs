@@ -1,3 +1,4 @@
+use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -16,6 +17,10 @@ pub struct EmployeeProfileRefDto {
     pub name: String,
     pub nik: String,
     pub gender: String,
+    pub birth_place: String,
+    pub birth_date: NaiveDate,
+    pub email: Option<String>,
+    pub phone: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -135,6 +140,10 @@ pub(crate) fn user_from_profile(profile: ProfileSummary) -> EmployeeUserDto {
             name: profile.name,
             nik: profile.nik,
             gender: profile.gender,
+            birth_place: profile.birth_place,
+            birth_date: profile.birth_date,
+            email: profile.email,
+            phone: profile.phone,
         }),
     }
 }

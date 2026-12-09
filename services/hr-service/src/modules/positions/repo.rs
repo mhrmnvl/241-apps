@@ -188,7 +188,9 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     }
     let in_use: bool = sqlx::query_scalar(
         "SELECT EXISTS(
-             SELECT 1 FROM employee_positions WHERE position_id = $1 AND deleted_at IS NULL
+             SELECT 1 FROM employee_positions ep
+             JOIN employees e ON e.id = ep.employee_id AND e.deleted_at IS NULL
+             WHERE ep.position_id = $1 AND ep.deleted_at IS NULL
          )",
     )
     .bind(id)

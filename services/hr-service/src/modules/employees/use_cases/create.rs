@@ -143,6 +143,10 @@ pub(crate) async fn execute(
             name: v.name,
             nik: v.nik,
             gender: v.gender,
+            birth_place: v.birth_place,
+            birth_date: v.birth_date,
+            email: v.email,
+            phone: v.phone,
         }),
     };
     Ok(attach_user(record, Some(user)))

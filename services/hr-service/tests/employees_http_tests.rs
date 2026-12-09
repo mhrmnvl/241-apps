@@ -2,6 +2,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
+use argon2::{Argon2, PasswordHash, PasswordVerifier};
 use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
@@ -420,6 +421,13 @@ async fn create_employee_defaults_identifier_hashes_argon2id_and_assigns_primary
     assert_eq!(body["data"]["employmentType"]["code"], "PNS");
     assert_eq!(body["data"]["user"]["identifier"], "198006152005011001");
     assert_eq!(body["data"]["user"]["profile"]["name"], "Budi Santoso");
+    assert_eq!(body["data"]["user"]["profile"]["birthPlace"], "Surabaya");
+    assert_eq!(body["data"]["user"]["profile"]["birthDate"], "1980-06-15");
+    assert_eq!(
+        body["data"]["user"]["profile"]["email"],
+        "budi@mts241.sch.id"
+    );
+    assert_eq!(body["data"]["user"]["profile"]["phone"], "081234567890");
     let positions = body["data"]["positions"].as_array().ok_or("positions")?;
     assert_eq!(positions.len(), 1);
     assert_eq!(positions[0]["isPrimary"], true);
@@ -489,6 +497,42 @@ async fn create_employee_identifier_fallback_and_validation_errors(pool: PgPool)
     .await?;
     assert_eq!(st_short, StatusCode::BAD_REQUEST);
 
+    let (st_short_pw, _) = send_json(
+        &app,
+        Method::POST,
+        "/employees",
+        Some("tok"),
+        Some(json!({
+            "password": "short77",
+            "name": "Short Pw",
+            "nik": "3201011505800008",
+            "gender": "FEMALE",
+            "birthPlace": "Garut",
+            "birthDate": "1990-01-01",
+            "employmentTypeId": et_id
+        })),
+    )
+    .await?;
+    assert_eq!(st_short_pw, StatusCode::BAD_REQUEST);
+
+    let (st_ws_pw, _) = send_json(
+        &app,
+        Method::POST,
+        "/employees",
+        Some("tok"),
+        Some(json!({
+            "password": "   ",
+            "name": "Whitespace Pw",
+            "nik": "3201011505800009",
+            "gender": "FEMALE",
+            "birthPlace": "Garut",
+            "birthDate": "1990-01-01",
+            "employmentTypeId": et_id
+        })),
+    )
+    .await?;
+    assert_eq!(st_ws_pw, StatusCode::BAD_REQUEST);
+
     let (st_inact, _) = send_json(
         &app,
         Method::POST,
@@ -532,6 +576,7 @@ async fn create_employee_identifier_fallback_and_validation_errors(pool: PgPool)
         "/employees",
         Some("tok"),
         Some(json!({
+            "password": "  Pass1234  ",
             "name": "Dedi",
             "nik": "3201011505800005",
             "gender": "MALE",
@@ -543,6 +588,25 @@ async fn create_employee_identifier_fallback_and_validation_errors(pool: PgPool)
     .await?;
     assert_eq!(st_nik, StatusCode::CREATED);
     assert_eq!(body_nik["data"]["user"]["identifier"], "3201011505800005");
+    let reqs = mock.received_requests().await.ok_or("reqs")?;
+    let last_post = reqs
+        .iter()
+        .rev()
+        .find(|r| r.method == Method::POST && r.url.path() == "/accounts")
+        .ok_or("missing POST /accounts")?;
+    let sent: Value = serde_json::from_slice(&last_post.body)?;
+    let hash_str = sent["passwordHash"].as_str().ok_or("passwordHash")?;
+    let parsed_hash = PasswordHash::new(hash_str).map_err(|e| e.to_string())?;
+    assert!(
+        Argon2::default()
+            .verify_password(b"  Pass1234  ", &parsed_hash)
+            .is_ok()
+    );
+    assert!(
+        Argon2::default()
+            .verify_password(b"Pass1234", &parsed_hash)
+            .is_err()
+    );
     Ok(())
 }
 
@@ -997,6 +1061,16 @@ async fn get_by_id_me_and_summary_respect_scoping_and_local_db_only(pool: PgPool
         Some(2)
     );
     assert_eq!(me_body["data"]["positions"][0]["isPrimary"], true);
+    assert_eq!(me_body["data"]["user"]["profile"]["birthPlace"], "Bandung");
+    assert_eq!(
+        me_body["data"]["user"]["profile"]["birthDate"],
+        "1985-04-10"
+    );
+    assert_eq!(
+        me_body["data"]["user"]["profile"]["email"],
+        "emp@mts241.sch.id"
+    );
+    assert_eq!(me_body["data"]["user"]["profile"]["phone"], "08123456789");
 
     let (st_by_id, id_body) = send_json(
         &app,
@@ -1007,6 +1081,16 @@ async fn get_by_id_me_and_summary_respect_scoping_and_local_db_only(pool: PgPool
     )
     .await?;
     assert_eq!(st_by_id, StatusCode::OK);
+    assert_eq!(id_body["data"]["user"]["profile"]["birthPlace"], "Bandung");
+    assert_eq!(
+        id_body["data"]["user"]["profile"]["birthDate"],
+        "1985-04-10"
+    );
+    assert_eq!(
+        id_body["data"]["user"]["profile"]["email"],
+        "emp@mts241.sch.id"
+    );
+    assert_eq!(id_body["data"]["user"]["profile"]["phone"], "08123456789");
     assert_eq!(
         id_body["data"]["positions"].as_array().map(Vec::len),
         Some(2)
@@ -1824,5 +1908,59 @@ async fn reference_soft_deletes_serialize_with_employee_and_position_writes(
     .await?;
     assert_eq!(orphan_emps, 0);
     assert_eq!(orphan_links, 0);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn delete_position_succeeds_after_assigned_employee_soft_deleted(pool: PgPool) -> TestResult {
+    let mock = MockServer::start().await;
+    mount_identity(
+        &mock,
+        &["positions.create", "positions.delete", "employees.delete"],
+    )
+    .await;
+    let pns = seeded_et_id(&pool, "PNS").await?;
+    let cat = seeded_cat_id(&pool, "EDUCATOR").await?;
+    let u1 = Uuid::new_v4();
+    let e1 = insert_employee_row(&pool, u1, None, None, pns).await?;
+
+    Mock::given(method("DELETE"))
+        .and(path(format!("/accounts/{u1}")))
+        .respond_with(ResponseTemplate::new(204))
+        .expect(1)
+        .mount(&mock)
+        .await;
+
+    let app = make_app(pool.clone(), &mock.uri())?;
+    let (st_pos, pos_body) = send_json(
+        &app,
+        Method::POST,
+        "/positions",
+        Some("tok"),
+        Some(json!({ "name": "Temporary Role", "categoryId": cat })),
+    )
+    .await?;
+    assert_eq!(st_pos, StatusCode::CREATED);
+    let pos_id_str = pos_body["data"]["id"].as_str().ok_or("pos id")?;
+    let pos_id = Uuid::parse_str(pos_id_str)?;
+    let d = NaiveDate::from_ymd_opt(2025, 1, 1).ok_or("date")?;
+    insert_emp_pos_row(&pool, e1, pos_id, d, true).await?;
+
+    let pos_uri = format!("/positions/{pos_id}");
+    let (st_in_use, _) = send_json(&app, Method::DELETE, &pos_uri, Some("tok"), None).await?;
+    assert_eq!(st_in_use, StatusCode::CONFLICT);
+
+    let (st_del_emp, _) = send_json(
+        &app,
+        Method::DELETE,
+        &format!("/employees/{e1}"),
+        Some("tok"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del_emp, StatusCode::NO_CONTENT);
+
+    let (st_del_pos, _) = send_json(&app, Method::DELETE, &pos_uri, Some("tok"), None).await?;
+    assert_eq!(st_del_pos, StatusCode::NO_CONTENT);
     Ok(())
 }

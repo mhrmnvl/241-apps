@@ -12,10 +12,11 @@ use crate::shared::password::random_password;
 
 const MIN_IDENTIFIER_LEN: usize = 3;
 const MAX_IDENTIFIER_LEN: usize = 50;
+const MIN_PASSWORD_LEN: usize = 8;
 const MAX_PASSWORD_LEN: usize = 255;
 const MAX_NAME_LEN: usize = 100;
 const MAX_NIK_LEN: usize = 16;
-const MAX_BIRTH_PLACE_LEN: usize = 100;
+const MAX_PLACE_LEN: usize = 100;
 const MAX_EMAIL_LEN: usize = 255;
 const MAX_PHONE_LEN: usize = 15;
 const MAX_NIP_LEN: usize = 20;
@@ -94,6 +95,27 @@ fn validate_identifier(raw: String) -> Result<String, AppError> {
     Ok(raw)
 }
 
+fn validate_optional_password(raw: Option<String>) -> Result<String, AppError> {
+    let Some(value) = raw.filter(|s| !s.is_empty()) else {
+        return Ok(random_password());
+    };
+    let len = value.chars().count();
+    if !(MIN_PASSWORD_LEN..=MAX_PASSWORD_LEN).contains(&len) {
+        return Err(AppError::bad_request(format!(
+            "Password harus antara {MIN_PASSWORD_LEN} sampai {MAX_PASSWORD_LEN} karakter"
+        )));
+    }
+    Ok(value)
+}
+
+fn validate_opt_req(
+    raw: Option<&str>,
+    label: &str,
+    max: usize,
+) -> Result<Option<String>, AppError> {
+    raw.map(|v| validate_required(v, label, max)).transpose()
+}
+
 fn validate_patch_code(
     field: PatchField<String>,
     label: &str,
@@ -116,24 +138,21 @@ pub(crate) fn validate_create(
     let name = validate_required(&input.name, "Nama", MAX_NAME_LEN)?;
     let nik = validate_required(&input.nik, "NIK", MAX_NIK_LEN)?;
     let gender = validate_gender(&input.gender)?;
-    let birth_place = validate_required(&input.birth_place, "Tempat lahir", MAX_BIRTH_PLACE_LEN)?;
+    let birth_place = validate_required(&input.birth_place, "Tempat lahir", MAX_PLACE_LEN)?;
     let birth_date = parse_flexible_date(&input.birth_date)?;
     let email = validate_email(input.email)?;
     let phone = validate_optional(input.phone, "Telepon", MAX_PHONE_LEN)?;
     let nip = validate_optional(input.nip, "NIP", MAX_NIP_LEN)?;
     let nuptk = validate_optional(input.nuptk, "NUPTK", MAX_NUPTK_LEN)?;
-    let fallback = nip
-        .clone()
-        .or_else(|| nuptk.clone())
-        .unwrap_or_else(|| nik.clone());
     let chosen_id = input
         .identifier
         .map(|s| s.trim().to_owned())
         .filter(|s| !s.is_empty())
-        .unwrap_or(fallback);
+        .or_else(|| nip.clone())
+        .or_else(|| nuptk.clone())
+        .unwrap_or_else(|| nik.clone());
     let identifier = validate_identifier(chosen_id)?;
-    let password = validate_optional(input.password, "Password", MAX_PASSWORD_LEN)?
-        .unwrap_or_else(random_password);
+    let password = validate_optional_password(input.password)?;
     Ok(ValidatedCreateEmployee {
         identifier,
         password,
@@ -165,22 +184,10 @@ pub(crate) fn validate_update_profile(
     input: UpdateEmployeeProfileInput,
 ) -> Result<UpdateAccountProfileInput, AppError> {
     Ok(UpdateAccountProfileInput {
-        name: input
-            .name
-            .as_deref()
-            .map(|v| validate_required(v, "Nama", MAX_NAME_LEN))
-            .transpose()?,
-        nik: input
-            .nik
-            .as_deref()
-            .map(|v| validate_required(v, "NIK", MAX_NIK_LEN))
-            .transpose()?,
+        name: validate_opt_req(input.name.as_deref(), "Nama", MAX_NAME_LEN)?,
+        nik: validate_opt_req(input.nik.as_deref(), "NIK", MAX_NIK_LEN)?,
         gender: input.gender.as_deref().map(validate_gender).transpose()?,
-        birth_place: input
-            .birth_place
-            .as_deref()
-            .map(|v| validate_required(v, "Tempat lahir", MAX_BIRTH_PLACE_LEN))
-            .transpose()?,
+        birth_place: validate_opt_req(input.birth_place.as_deref(), "Tempat lahir", MAX_PLACE_LEN)?,
         birth_date: input
             .birth_date
             .as_deref()
@@ -217,5 +224,25 @@ mod tests {
         let ids: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
         assert!(validate_by_ids(&ids).is_err());
         assert!(validate_by_ids(&ids[..500]).is_ok());
+    }
+
+    #[test]
+    fn validate_optional_password_enforces_length_and_preserves_whitespace() {
+        assert_eq!(
+            validate_optional_password(None).ok().map(|p| p.len()),
+            Some(32)
+        );
+        assert_eq!(
+            validate_optional_password(Some(String::new()))
+                .ok()
+                .map(|p| p.len()),
+            Some(32)
+        );
+        assert!(validate_optional_password(Some("   ".to_owned())).is_err());
+        assert!(validate_optional_password(Some("1234567".to_owned())).is_err());
+        assert_eq!(
+            validate_optional_password(Some("  pass12  ".to_owned())).ok(),
+            Some("  pass12  ".to_owned())
+        );
     }
 }
