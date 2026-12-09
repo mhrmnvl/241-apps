@@ -1,0 +1,160 @@
+use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
+use axum::routing::get;
+use axum::{Json, Router};
+use platform_core::access_control::assert_permissions;
+use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
+use platform_core::response::{ApiResponse, PaginatedResponse};
+use uuid::Uuid;
+
+use crate::modules::users::domain::{
+    CreateUserDto, ListUsersQuery, UpdateUserDto, UserPublicResponseDto, UserStatsResponseDto,
+};
+use crate::modules::users::use_cases;
+use crate::state::IdentityState;
+
+pub fn router() -> Router<IdentityState> {
+    Router::new()
+        .route("/users", get(list_users).post(create_user))
+        .route("/users/summary", get(get_users_summary))
+        .route(
+            "/users/{id}",
+            get(get_user).patch(update_user).delete(delete_user),
+        )
+}
+
+#[utoipa::path(
+    get,
+    path = "/users",
+    operation_id = "list_users",
+    tag = "Users",
+    security(("bearer_auth" = [])),
+    params(ListUsersQuery),
+    responses((status = 200, body = PaginatedResponse<UserPublicResponseDto>), (status = 401), (status = 403))
+)]
+pub async fn list_users(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Query(query): Query<ListUsersQuery>,
+) -> Result<PaginatedResponse<UserPublicResponseDto>, AppError> {
+    assert_permissions(&user, &["users.read"])?;
+    let paging = query.pagination().normalize();
+    let (items, total) = use_cases::list_users::execute(&state.pool, &query).await?;
+    Ok(PaginatedResponse::new(
+        items,
+        total,
+        paging.page,
+        paging.limit,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/users/summary",
+    operation_id = "get_users_summary",
+    tag = "Users",
+    security(("bearer_auth" = [])),
+    responses((status = 200, body = ApiResponse<UserStatsResponseDto>), (status = 401), (status = 403))
+)]
+pub async fn get_users_summary(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+) -> Result<ApiResponse<UserStatsResponseDto>, AppError> {
+    assert_permissions(&user, &["users.read"])?;
+    Ok(ApiResponse::ok(
+        use_cases::get_summary::execute(&state.pool).await?,
+    ))
+}
+
+#[utoipa::path(
+    post,
+    path = "/users",
+    operation_id = "create_user",
+    tag = "Users",
+    security(("bearer_auth" = [])),
+    request_body = CreateUserDto,
+    responses(
+        (status = 201, body = ApiResponse<UserPublicResponseDto>),
+        (status = 401),
+        (status = 403),
+        (status = 409)
+    )
+)]
+pub async fn create_user(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Json(dto): Json<CreateUserDto>,
+) -> Result<ApiResponse<UserPublicResponseDto>, AppError> {
+    assert_permissions(&user, &["users.create"])?;
+    Ok(ApiResponse::created(
+        use_cases::create_user::execute(&state, &dto).await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/users/{id}",
+    operation_id = "get_user",
+    tag = "Users",
+    security(("bearer_auth" = [])),
+    params(("id" = Uuid, Path, description = "User UUID")),
+    responses((status = 200, body = ApiResponse<UserPublicResponseDto>), (status = 401), (status = 403), (status = 404))
+)]
+pub async fn get_user(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Path(id): Path<Uuid>,
+) -> Result<ApiResponse<UserPublicResponseDto>, AppError> {
+    assert_permissions(&user, &["users.read"])?;
+    Ok(ApiResponse::ok(
+        use_cases::get_user::execute(&state.pool, id).await?,
+    ))
+}
+
+#[utoipa::path(
+    patch,
+    path = "/users/{id}",
+    operation_id = "update_user",
+    tag = "Users",
+    security(("bearer_auth" = [])),
+    params(("id" = Uuid, Path, description = "User UUID")),
+    request_body = UpdateUserDto,
+    responses(
+        (status = 200, body = ApiResponse<UserPublicResponseDto>),
+        (status = 401),
+        (status = 403),
+        (status = 404),
+        (status = 409)
+    )
+)]
+pub async fn update_user(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Path(id): Path<Uuid>,
+    Json(dto): Json<UpdateUserDto>,
+) -> Result<ApiResponse<UserPublicResponseDto>, AppError> {
+    assert_permissions(&user, &["users.update"])?;
+    Ok(ApiResponse::ok(
+        use_cases::update_user::execute(&state, id, &dto).await?,
+    ))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/users/{id}",
+    operation_id = "delete_user",
+    tag = "Users",
+    security(("bearer_auth" = [])),
+    params(("id" = Uuid, Path, description = "User UUID")),
+    responses((status = 204), (status = 401), (status = 403), (status = 404))
+)]
+pub async fn delete_user(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, AppError> {
+    assert_permissions(&user, &["users.delete"])?;
+    use_cases::delete_user::execute(&state.pool, id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
