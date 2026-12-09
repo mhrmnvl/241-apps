@@ -1,5 +1,6 @@
 pub mod address_handlers;
 pub mod batch_handlers;
+pub mod internal_address_handlers;
 pub mod profile_handlers;
 
 use axum::Router;
@@ -32,5 +33,29 @@ pub fn router() -> Router<IdentityState> {
             patch(address_handlers::update_mine).delete(address_handlers::remove_mine),
         )
         .route("/profiles/batch", post(batch_handlers::batch_profiles))
+        .route(
+            "/profiles/by-role/{roleCode}",
+            get(internal_address_handlers::list_by_role),
+        )
+        .route(
+            "/profiles/{userId}",
+            get(profile_handlers::get_by_user).patch(profile_handlers::update_by_user),
+        )
+        .route(
+            "/profiles/{userId}/addresses",
+            get(address_handlers::list_for_user).post(address_handlers::add_for_user),
+        )
+        .route(
+            "/profiles/{userId}/addresses/{addressId}",
+            patch(address_handlers::update_for_user).delete(address_handlers::remove_for_user),
+        )
+        .route(
+            "/addresses",
+            post(internal_address_handlers::record_address),
+        )
+        .route(
+            "/addresses/by-user-ids",
+            post(internal_address_handlers::batch_addresses),
+        )
         .merge(photo_route)
 }

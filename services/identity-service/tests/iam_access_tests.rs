@@ -7,7 +7,7 @@ use axum::http::{Method, Request, StatusCode};
 use chrono::{Duration as ChronoDuration, Utc};
 use identity_service::catalog;
 use identity_service::config::IdentityConfig;
-use identity_service::modules::{permissions, roles, users};
+use identity_service::modules::{audit_logs, auth, permissions, profiles, roles, sessions, users};
 use identity_service::state::IdentityState;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -47,7 +47,40 @@ fn build_app(state: IdentityState) -> Router {
     users::router()
         .merge(roles::router())
         .merge(permissions::router())
+        .merge(sessions::router())
+        .merge(audit_logs::router())
+        .merge(profiles::router())
+        .merge(auth::router())
         .with_state(state)
+}
+
+const PROV_TOKEN: &str = "test-provisioning-token-32-chars!!";
+
+async fn send_prov(
+    app: &Router,
+    method: Method,
+    uri: &str,
+    body: Option<Value>,
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    let mut builder = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("x-provisioning-token", PROV_TOKEN);
+    let req = if let Some(val) = body {
+        builder = builder.header(CONTENT_TYPE, "application/json");
+        builder.body(Body::from(val.to_string()))?
+    } else {
+        builder.body(Body::empty())?
+    };
+    let resp = app.clone().oneshot(req).await?;
+    let status = resp.status();
+    let bytes = to_bytes(resp.into_body(), 2 * 1024 * 1024).await?;
+    let parsed = if bytes.is_empty() {
+        Value::Null
+    } else {
+        serde_json::from_slice(&bytes)?
+    };
+    Ok((status, parsed))
 }
 
 async fn seed_actor(
@@ -526,5 +559,202 @@ async fn permissions_catalog_crud_sync_and_role_assignment(pool: PgPool) -> Test
     )
     .await?;
     assert_eq!(st_del, StatusCode::NO_CONTENT);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn sessions_list_revoke_family_and_revoke_all(pool: PgPool) -> TestResult {
+    catalog::sync::sync_catalog(&pool).await?;
+    let state = IdentityState::from_config(pool.clone(), base_cfg()?, reqwest::Client::new());
+    let app = build_app(state.clone());
+    let (_, admin_tok) = seed_actor(&pool, &state, "sess_admin", "SUPER_ADMIN").await?;
+    let (target_uid, target_tok) = seed_actor(&pool, &state, "sess_target", "TEACHER").await?;
+
+    let extra_sid = Uuid::new_v4();
+    let exp = Utc::now() + ChronoDuration::hours(24);
+    sqlx::query(
+        "INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at)
+         VALUES ($1, $2, 'h2', $3, $3)",
+    )
+    .bind(extra_sid)
+    .bind(target_uid)
+    .bind(exp)
+    .execute(&pool)
+    .await?;
+
+    let (st_l, listed) = send_json(
+        &app,
+        Method::GET,
+        &format!("/sessions/users/{target_uid}"),
+        &admin_tok,
+        None,
+    )
+    .await?;
+    assert_eq!(st_l, StatusCode::OK);
+    assert_eq!(listed["data"].as_array().ok_or("arr")?.len(), 2);
+
+    let (st_r1, _) = send_json(
+        &app,
+        Method::POST,
+        &format!("/sessions/{extra_sid}/revoke"),
+        &admin_tok,
+        None,
+    )
+    .await?;
+    assert_eq!(st_r1, StatusCode::OK);
+
+    let (st_rall, _) = send_json(
+        &app,
+        Method::POST,
+        &format!("/sessions/users/{target_uid}/revoke-all"),
+        &admin_tok,
+        None,
+    )
+    .await?;
+    assert_eq!(st_rall, StatusCode::OK);
+
+    let (st_intro, intro) = send_prov(
+        &app,
+        Method::POST,
+        "/auth/introspect",
+        Some(json!({ "token": target_tok })),
+    )
+    .await?;
+    assert_eq!(st_intro, StatusCode::OK);
+    assert_eq!(intro["data"]["active"], false);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn audit_logs_list_filters_and_summary_window(pool: PgPool) -> TestResult {
+    catalog::sync::sync_catalog(&pool).await?;
+    let state = IdentityState::from_config(pool.clone(), base_cfg()?, reqwest::Client::new());
+    let app = build_app(state.clone());
+    let (admin_uid, admin_tok) = seed_actor(&pool, &state, "audit_admin", "SUPER_ADMIN").await?;
+
+    sqlx::query(
+        "INSERT INTO audit_logs (user_id, action, resource, ip_address, created_at)
+         VALUES ($1, 'user.login', 'auth', '10.0.0.1', now()),
+                ($1, 'user.delete', 'users', '10.0.0.2', now() - interval '48 hours')",
+    )
+    .bind(admin_uid)
+    .execute(&pool)
+    .await?;
+
+    let (st_list, body) = send_json(
+        &app,
+        Method::GET,
+        &format!("/audit-logs?userId={admin_uid}&action=user.login&search=10.0.0.1"),
+        &admin_tok,
+        None,
+    )
+    .await?;
+    assert_eq!(st_list, StatusCode::OK);
+    assert_eq!(body["meta"]["total"], 1);
+    assert_eq!(body["data"][0]["resource"], "auth");
+
+    let (st_sum, sum) =
+        send_json(&app, Method::GET, "/audit-logs/summary", &admin_tok, None).await?;
+    assert_eq!(st_sum, StatusCode::OK);
+    assert_eq!(sum["data"]["total"], 2);
+    assert_eq!(sum["data"]["since"], 1);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn profiles_admin_and_internal_addresses_batch(pool: PgPool) -> TestResult {
+    catalog::sync::sync_catalog(&pool).await?;
+    let state = IdentityState::from_config(pool.clone(), base_cfg()?, reqwest::Client::new());
+    let app = build_app(state.clone());
+    let (_, admin_tok) = seed_actor(&pool, &state, "prof_admin", "SUPER_ADMIN").await?;
+    let (target_uid, plain_tok) = seed_actor(&pool, &state, "guru_01", "TEACHER").await?;
+    let (no_prof_uid, _) = seed_actor(&pool, &state, "guru_02", "TEACHER").await?;
+
+    sqlx::query(
+        "INSERT INTO profiles (user_id, name, nik, gender, birth_place, birth_date)
+         VALUES ($1, 'Guru Satu', '3204010101910002', 'MALE', 'Garut', '1991-02-02')",
+    )
+    .bind(target_uid)
+    .execute(&pool)
+    .await?;
+
+    let (st_forb, _) = send_json(
+        &app,
+        Method::GET,
+        &format!("/profiles/{target_uid}"),
+        &plain_tok,
+        None,
+    )
+    .await?;
+    assert_eq!(st_forb, StatusCode::FORBIDDEN);
+
+    let (st_adm, adm_prof) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/profiles/{target_uid}"),
+        &admin_tok,
+        Some(json!({ "name": "Guru Satu Revisi" })),
+    )
+    .await?;
+    assert_eq!(st_adm, StatusCode::OK);
+    assert_eq!(adm_prof["data"]["name"], "Guru Satu Revisi");
+
+    verify_internal_role_and_address_batch(&app, target_uid, no_prof_uid).await
+}
+
+async fn verify_internal_role_and_address_batch(
+    app: &Router,
+    target_uid: Uuid,
+    no_prof_uid: Uuid,
+) -> TestResult {
+    let (st_role, by_role) = send_prov(app, Method::GET, "/profiles/by-role/TEACHER", None).await?;
+    assert_eq!(st_role, StatusCode::OK);
+    let ids = by_role["data"].as_array().ok_or("arr")?;
+    assert_eq!(ids.len(), 2);
+    assert_eq!(ids[0], target_uid.to_string());
+
+    let (st_rec, rec) = send_prov(
+        app,
+        Method::POST,
+        "/addresses",
+        Some(json!({
+            "userId": target_uid,
+            "street": "Jl. Madrasah 1",
+            "rt": "001",
+            "rw": "002",
+            "village": "Ciparay",
+            "district": "Ciparay",
+            "city": "Kab. Bandung",
+            "province": "Jawa Barat",
+            "postalCode": "40381",
+            "isPrimary": true
+        })),
+    )
+    .await?;
+    assert_eq!(st_rec, StatusCode::CREATED);
+    assert_eq!(rec["data"]["street"], "Jl. Madrasah 1");
+
+    let (st_b, batch) = send_prov(
+        app,
+        Method::POST,
+        "/addresses/by-user-ids",
+        Some(json!({ "userIds": [target_uid, no_prof_uid] })),
+    )
+    .await?;
+    assert_eq!(st_b, StatusCode::OK);
+    let entries = batch["data"].as_array().ok_or("arr")?;
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["userId"], target_uid.to_string());
+    assert_eq!(entries[0]["addresses"].as_array().ok_or("arr")?.len(), 1);
+
+    let too_many: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
+    let (st_over, _) = send_prov(
+        app,
+        Method::POST,
+        "/addresses/by-user-ids",
+        Some(json!({ "userIds": too_many })),
+    )
+    .await?;
+    assert_eq!(st_over, StatusCode::BAD_REQUEST);
     Ok(())
 }
