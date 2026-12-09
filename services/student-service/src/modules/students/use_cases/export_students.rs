@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
+use tokio::task::spawn_blocking;
 use uuid::Uuid;
 
 use crate::modules::students::domain::sort::sort_students;
@@ -32,7 +33,9 @@ pub(crate) async fn execute(
     let mut filtered = filter_students(decorated, filter.search.as_deref(), filter.is_active);
     sort_students(&mut filtered, Some(StudentSortKey::Name), SortOrder::Asc);
     let export_rows: Vec<ExportStudentRow> = filtered.into_iter().map(to_export_row).collect();
-    build_students_export(&export_rows)
+    spawn_blocking(move || build_students_export(&export_rows))
+        .await
+        .map_err(|err| AppError::internal(format!("excel export task failed: {err}")))?
 }
 
 fn to_export_row(student: StudentDto) -> ExportStudentRow {

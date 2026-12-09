@@ -1,6 +1,7 @@
 use std::collections::{BTreeSet, HashMap};
 
 use platform_core::error::AppError;
+use tokio::task::spawn_blocking;
 use uuid::Uuid;
 
 use crate::modules::students::domain::bulk_import_validation::validate_import_row;
@@ -17,43 +18,73 @@ pub(crate) struct ResolvedAcademicRefs {
     pub classrooms: HashMap<String, Uuid>,
 }
 
-struct FileDuplicate {
-    label: &'static str,
-    value: String,
-    first_row: usize,
+struct ExistingStudentLookup {
+    by_nis: HashMap<String, Uuid>,
+    by_nisn: HashMap<String, Uuid>,
 }
 
 pub(crate) async fn execute(
     state: &StudentState,
-    bytes: &[u8],
+    bytes: Vec<u8>,
 ) -> Result<BulkImportStudentsResponseDto, AppError> {
-    let parsed = parse_students_xlsx(bytes)?;
+    let parsed = spawn_blocking(move || parse_students_xlsx(&bytes))
+        .await
+        .map_err(|err| AppError::internal(format!("excel parse task failed: {err}")))??;
     let dtos: Vec<BulkImportStudentRowDto> = parsed
         .into_iter()
         .map(BulkImportStudentRowDto::from)
         .collect();
     let refs = resolve_academic_refs(state, dtos.iter()).await?;
+    let existing = load_existing_students(state, &dtos).await?;
 
     let mut seen = HashMap::new();
-    let mut results = Vec::with_capacity(dtos.len());
-    for (idx, dto) in dtos.into_iter().enumerate() {
-        results.push(evaluate_row(state, idx + 2, dto, &refs, &mut seen).await?);
-    }
+    let results: Vec<BulkImportRowResultDto> = dtos
+        .into_iter()
+        .enumerate()
+        .map(|(idx, dto)| evaluate_row(idx + 2, dto, &refs, &existing, &mut seen))
+        .collect();
 
-    let success = count_status(&results, BulkImportRowStatus::Success);
-    let failed = count_status(&results, BulkImportRowStatus::Failed);
-    let conflict = count_status(&results, BulkImportRowStatus::Conflict);
     Ok(BulkImportStudentsResponseDto {
         total: results.len(),
-        success,
-        failed,
-        conflict,
+        success: count_status(&results, BulkImportRowStatus::Success),
+        failed: count_status(&results, BulkImportRowStatus::Failed),
+        conflict: count_status(&results, BulkImportRowStatus::Conflict),
         results,
     })
 }
 
 fn count_status(results: &[BulkImportRowResultDto], target: BulkImportRowStatus) -> usize {
     results.iter().filter(|r| r.status == target).count()
+}
+
+fn unique_non_empty<'a>(values: impl Iterator<Item = &'a str>) -> Vec<String> {
+    values
+        .filter(|s| !s.is_empty())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
+}
+
+async fn load_existing_students(
+    state: &StudentState,
+    dtos: &[BulkImportStudentRowDto],
+) -> Result<ExistingStudentLookup, AppError> {
+    let nis_codes = unique_non_empty(dtos.iter().map(|d| d.nis.as_str()));
+    let nisn_values = unique_non_empty(dtos.iter().map(|d| d.nisn.as_str()));
+    let rows =
+        queries::find_existing_ids_by_nis_or_nisn(&state.pool, &nis_codes, &nisn_values).await?;
+    let mut by_nis = HashMap::with_capacity(rows.len());
+    let mut by_nisn = HashMap::with_capacity(rows.len());
+    for row in rows {
+        if !row.nis.is_empty() {
+            by_nis.entry(row.nis).or_insert(row.id);
+        }
+        if !row.nisn.is_empty() {
+            by_nisn.entry(row.nisn).or_insert(row.id);
+        }
+    }
+    Ok(ExistingStudentLookup { by_nis, by_nisn })
 }
 
 pub(crate) async fn resolve_academic_refs<'a>(
@@ -72,7 +103,6 @@ pub(crate) async fn resolve_academic_refs<'a>(
             code_set.insert(code.to_owned());
         }
     }
-
     let mut grades = HashMap::with_capacity(level_set.len());
     for level in level_set {
         if let Some(grade) = state.academic_lookup.find_grade_by_level(level).await? {
@@ -88,67 +118,22 @@ pub(crate) async fn resolve_academic_refs<'a>(
     Ok(ResolvedAcademicRefs { grades, classrooms })
 }
 
-async fn evaluate_row(
-    state: &StudentState,
-    row_number: usize,
-    dto: BulkImportStudentRowDto,
-    refs: &ResolvedAcademicRefs,
-    seen: &mut HashMap<String, usize>,
-) -> Result<BulkImportRowResultDto, AppError> {
-    let duplicate = track_file_duplicate(&dto, row_number, seen);
-    let dup_nis = queries::find_id_by_nis(&state.pool, &dto.nis).await?;
-    let dup_nisn = queries::find_id_by_nisn(&state.pool, &dto.nisn).await?;
-    let existing = dup_nis.or(dup_nisn);
-    let errors = validate_import_row(&dto);
-    Ok(classify_row(
-        row_number,
-        dto,
-        &errors,
-        refs,
-        existing,
-        dup_nis.is_some(),
-        duplicate,
-    ))
-}
-
-fn track_file_duplicate(
-    dto: &BulkImportStudentRowDto,
-    row_number: usize,
-    seen: &mut HashMap<String, usize>,
-) -> Option<FileDuplicate> {
-    let mut duplicate = None;
-    for (label, value) in [("NIS", dto.nis.as_str()), ("NISN", dto.nisn.as_str())] {
-        if value.is_empty() {
-            continue;
-        }
-        let key = format!("{label}:{value}");
-        if let Some(&first_row) = seen.get(&key) {
-            if duplicate.is_none() {
-                duplicate = Some(FileDuplicate {
-                    label,
-                    value: value.to_owned(),
-                    first_row,
-                });
-            }
-        } else {
-            seen.insert(key, row_number);
-        }
-    }
-    duplicate
-}
-
-fn classify_row(
+fn evaluate_row(
     row: usize,
     dto: BulkImportStudentRowDto,
-    errors: &[String],
     refs: &ResolvedAcademicRefs,
-    existing: Option<Uuid>,
-    dup_nis: bool,
-    duplicate: Option<FileDuplicate>,
+    existing_lookup: &ExistingStudentLookup,
+    seen: &mut HashMap<String, usize>,
 ) -> BulkImportRowResultDto {
+    let dup_error = track_file_duplicate(&dto, row, seen);
+    let dup_nis = existing_lookup.by_nis.get(&dto.nis).copied();
+    let dup_nisn = existing_lookup.by_nisn.get(&dto.nisn).copied();
+    let existing = dup_nis.or(dup_nisn);
+    let errors = validate_import_row(&dto);
+
     if !errors.is_empty() {
         let suffix = existing.map_or_else(String::new, |_| {
-            format!("; {}", existing_conflict_message(&dto, dup_nis))
+            format!("; {}", existing_conflict_message(&dto, dup_nis.is_some()))
         });
         let msg = format!("Validation failed: {}{suffix}", errors.join("; "));
         return build_result(row, BulkImportRowStatus::Failed, Some(msg), existing, dto);
@@ -157,17 +142,35 @@ fn classify_row(
         return build_result(row, BulkImportRowStatus::Failed, Some(msg), None, dto);
     }
     if existing.is_some() {
-        let msg = existing_conflict_message(&dto, dup_nis);
+        let msg = existing_conflict_message(&dto, dup_nis.is_some());
         return build_result(row, BulkImportRowStatus::Conflict, Some(msg), existing, dto);
     }
-    if let Some(dup) = duplicate {
-        let msg = format!(
-            "{} \"{}\" is duplicated in this file (row {})",
-            dup.label, dup.value, dup.first_row
-        );
+    if let Some(msg) = dup_error {
         return build_result(row, BulkImportRowStatus::Conflict, Some(msg), None, dto);
     }
     build_result(row, BulkImportRowStatus::Success, None, None, dto)
+}
+
+fn track_file_duplicate(
+    dto: &BulkImportStudentRowDto,
+    row_number: usize,
+    seen: &mut HashMap<String, usize>,
+) -> Option<String> {
+    let mut duplicate = None;
+    for (label, value) in [("NIS", dto.nis.as_str()), ("NISN", dto.nisn.as_str())] {
+        if value.is_empty() {
+            continue;
+        }
+        let key = format!("{label}:{value}");
+        if let Some(&first_row) = seen.get(&key) {
+            duplicate.get_or_insert_with(|| {
+                format!("{label} \"{value}\" is duplicated in this file (row {first_row})")
+            });
+        } else {
+            seen.insert(key, row_number);
+        }
+    }
+    duplicate
 }
 
 fn missing_academic_ref_error(

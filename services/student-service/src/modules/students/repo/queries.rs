@@ -149,6 +149,13 @@ pub(crate) async fn find_id_by_nis(pool: &PgPool, nis: &str) -> Result<Option<Uu
     Ok(id)
 }
 
+#[derive(FromRow)]
+pub(crate) struct ExistingStudentCodes {
+    pub id: Uuid,
+    pub nis: String,
+    pub nisn: String,
+}
+
 pub(crate) async fn find_id_by_nisn(pool: &PgPool, nisn: &str) -> Result<Option<Uuid>, AppError> {
     if nisn.is_empty() {
         return Ok(None);
@@ -160,4 +167,25 @@ pub(crate) async fn find_id_by_nisn(pool: &PgPool, nisn: &str) -> Result<Option<
     .fetch_optional(pool)
     .await?;
     Ok(id)
+}
+
+pub(crate) async fn find_existing_ids_by_nis_or_nisn(
+    pool: &PgPool,
+    nis_codes: &[String],
+    nisn_values: &[String],
+) -> Result<Vec<ExistingStudentCodes>, AppError> {
+    if nis_codes.is_empty() && nisn_values.is_empty() {
+        return Ok(Vec::new());
+    }
+    let rows = sqlx::query_as::<_, ExistingStudentCodes>(
+        "SELECT id, nis, nisn \
+         FROM students \
+         WHERE deleted_at IS NULL \
+           AND ((nis <> '' AND nis = ANY($1)) OR (nisn <> '' AND nisn = ANY($2)))",
+    )
+    .bind(nis_codes)
+    .bind(nisn_values)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows)
 }

@@ -92,7 +92,7 @@ pub(crate) async fn handle_bulk_import(
 ) -> Result<ApiResponse<BulkImportStudentsResponseDto>, AppError> {
     assert_permissions(&user, &["students.create"])?;
     let bytes = extract_import_file(multipart).await?;
-    let result = bulk_import::execute(&state, &bytes).await?;
+    let result = bulk_import::execute(&state, bytes).await?;
     Ok(ApiResponse::created(result))
 }
 

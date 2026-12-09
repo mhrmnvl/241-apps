@@ -27,7 +27,7 @@ use common::{MockIdentityPort, TestResult, build_single_server_state};
 const XLSX_MIME: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const MULTIPART_BOUNDARY: &str = "----mts241BoundaryTest";
 
-const ROUND_TRIP_ROWS: [&[&str]; 6] = [
+const ROUND_TRIP_ROWS: [&[&str]; 7] = [
     &[
         "2410002",
         "0001000002",
@@ -116,6 +116,21 @@ const ROUND_TRIP_ROWS: [&[&str]; 6] = [
         "7",
         "NO-CLASS",
         "kelas.hilang",
+        "Pass1234!",
+    ],
+    &[
+        "2410008",
+        "0001000001",
+        "Konflik NISN",
+        "3204010101100008",
+        "P",
+        "Bogor",
+        "2011-03-22",
+        "",
+        "",
+        "7",
+        "IX-A20",
+        "konflik.nisn",
         "Pass1234!",
     ],
 ];
@@ -415,15 +430,18 @@ async fn mount_round_trip_mocks(
 
 fn assert_dry_run_results(body: &Value, existing_id: Uuid) -> TestResult {
     let data = &body["data"];
-    assert_eq!(data["total"], 6);
+    assert_eq!(data["total"], 7);
     assert_eq!(data["success"], 2);
-    assert_eq!(data["conflict"], 2);
+    assert_eq!(data["conflict"], 3);
     assert_eq!(data["failed"], 2);
     let results = data["results"].as_array().ok_or("results must be array")?;
     assert_eq!(results[0]["row"], 2);
     assert_eq!(results[0]["status"], "SUCCESS");
     assert_eq!(results[0]["data"]["classroomCode"], "IX-A20");
     assert_dry_run_conflicts_and_failures(results, existing_id);
+    assert_eq!(results[6]["status"], "CONFLICT");
+    assert_eq!(results[6]["existingId"], json!(existing_id));
+    assert!(results[6]["error"].as_str().unwrap_or("").contains("NISN"));
     Ok(())
 }
 
