@@ -18,8 +18,15 @@ name = "student-emit-openapi"
 path = "src/bin/emit_openapi.rs"
 
 [dependencies]
+argon2.workspace = true
+base64.workspace = true
+calamine.workspace = true
+chrono.workspace = true
 chrono-tz.workspace = true
 platform-core = { path = "../../crates/platform-core" }
+rand.workspace = true
+rust_xlsxwriter.workspace = true
+tokio.workspace = true
 
 [dev-dependencies]
 sqlx.workspace = true
