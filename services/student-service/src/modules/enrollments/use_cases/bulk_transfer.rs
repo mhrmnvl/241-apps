@@ -7,13 +7,20 @@ use crate::modules::enrollments::domain::{
     BulkTransferEnrollmentInput, BulkTransferItemResultDto, BulkTransferResultDto, EnrollmentStatus,
 };
 use crate::modules::enrollments::repo::{self, RawEnrollmentRow, commands, queries, tx_queries};
-use crate::modules::enrollments::use_cases::check_capacity_in_tx;
+use crate::modules::enrollments::use_cases::{
+    CapacityRetry, capacity_retry_needed, check_capacity_in_tx, fetch_classroom_capacity,
+};
 use crate::state::StudentState;
 
 struct TransferCandidate {
     id: Uuid,
     semester_id: Uuid,
     moving: bool,
+}
+
+enum BulkTransferAttempt {
+    Done(Vec<BulkTransferItemResultDto>),
+    Retry(CapacityRetry),
 }
 
 pub(crate) async fn execute(
@@ -27,43 +34,49 @@ pub(crate) async fn execute(
     }
 
     let pre_rows = queries::find_raw_by_ids(&state.pool, &input.enrollment_ids).await?;
-    let (pre_semester, has_moving) = inspect_pre_rows(&pre_rows, input.target_classroom_id)?;
-    let capacity = fetch_capacity(state, input.target_classroom_id, has_moving).await?;
-    let results = apply_bulk_transfer_in_tx(state, pre_semester, capacity, &input).await?;
+    let (mut lock_semester, has_moving) = inspect_pre_rows(&pre_rows, input.target_classroom_id)?;
+    let mut capacity = if has_moving {
+        Some(fetch_classroom_capacity(state, input.target_classroom_id).await?)
+    } else {
+        None
+    };
 
-    let success_count = results.iter().filter(|r| r.success).count();
-    let fail_count = results.len() - success_count;
-    Ok(BulkTransferResultDto {
-        results,
-        success_count,
-        fail_count,
-    })
-}
-
-async fn fetch_capacity(
-    state: &StudentState,
-    target_classroom_id: Uuid,
-    has_moving: bool,
-) -> Result<i32, AppError> {
-    if !has_moving {
-        return Ok(0);
+    for _ in 0..2 {
+        match try_bulk_transfer_in_tx(state, lock_semester, capacity, &input).await? {
+            BulkTransferAttempt::Done(results) => {
+                let success_count = results.iter().filter(|r| r.success).count();
+                let fail_count = results.len() - success_count;
+                return Ok(BulkTransferResultDto {
+                    results,
+                    success_count,
+                    fail_count,
+                });
+            }
+            BulkTransferAttempt::Retry(retry) => {
+                lock_semester = Some(retry.semester_id);
+                if retry.need_capacity {
+                    capacity =
+                        Some(fetch_classroom_capacity(state, input.target_classroom_id).await?);
+                }
+            }
+        }
     }
-    Ok(state
-        .academic_lookup
-        .find_classroom_detail(target_classroom_id)
-        .await?
-        .map_or(0, |detail| detail.capacity))
+
+    Err(AppError::conflict(
+        "CONCURRENT_MODIFICATION",
+        "Enrollments changed concurrently, please retry",
+    ))
 }
 
-async fn apply_bulk_transfer_in_tx(
+async fn try_bulk_transfer_in_tx(
     state: &StudentState,
-    pre_semester: Option<Uuid>,
-    capacity: i32,
+    lock_semester: Option<Uuid>,
+    capacity: Option<i32>,
     input: &BulkTransferEnrollmentInput,
-) -> Result<Vec<BulkTransferItemResultDto>, AppError> {
+) -> Result<BulkTransferAttempt, AppError> {
     let mut tx = state.pool.begin().await?;
-    if let Some(sem_id) = pre_semester
-        && capacity > 0
+    if let Some(sem_id) = lock_semester
+        && capacity.unwrap_or(0) > 0
     {
         repo::acquire_capacity_lock(&mut tx, input.target_classroom_id, sem_id).await?;
     }
@@ -76,17 +89,20 @@ async fn apply_bulk_transfer_in_tx(
 
     if let Some(semester_id) = single_semester(&transferable)? {
         let moving_count = unique_moving_count(&transferable);
-        if moving_count > 0 && capacity > 0 && pre_semester != Some(semester_id) {
-            repo::acquire_capacity_lock(&mut tx, input.target_classroom_id, semester_id).await?;
+        if moving_count > 0 {
+            if let Some(retry) = capacity_retry_needed(capacity, lock_semester, semester_id) {
+                tx.rollback().await?;
+                return Ok(BulkTransferAttempt::Retry(retry));
+            }
+            check_capacity_in_tx(
+                &mut tx,
+                input.target_classroom_id,
+                semester_id,
+                capacity.unwrap_or(0),
+                moving_count,
+            )
+            .await?;
         }
-        check_capacity_in_tx(
-            &mut tx,
-            input.target_classroom_id,
-            semester_id,
-            capacity,
-            moving_count,
-        )
-        .await?;
     }
 
     for item in transferable {
@@ -104,7 +120,7 @@ async fn apply_bulk_transfer_in_tx(
         });
     }
     tx.commit().await?;
-    Ok(results)
+    Ok(BulkTransferAttempt::Done(results))
 }
 
 fn inspect_pre_rows(

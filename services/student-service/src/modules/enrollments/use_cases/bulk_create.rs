@@ -33,13 +33,19 @@ pub(crate) async fn execute(
     let mut tx = state.pool.begin().await?;
     repo::acquire_capacity_locks(&mut tx, &lock_keys).await?;
 
-    let batch = classify_items(&mut tx, input.enrollments).await?;
+    let mut batch = classify_items(&mut tx, input.enrollments).await?;
     assert_batch_capacities(&mut tx, &batch, &capacities).await?;
 
     let mut created = 0usize;
     for (id, item) in batch.to_restore {
-        commands::restore_in_tx(&mut tx, id, item.classroom_id).await?;
-        created += 1;
+        if commands::restore_in_tx(&mut tx, id, item.classroom_id)
+            .await?
+            .is_some()
+        {
+            created += 1;
+        } else {
+            batch.skipped.push(item.student_id);
+        }
     }
     for item in batch.to_create {
         if commands::insert_if_absent_in_tx(
@@ -51,6 +57,8 @@ pub(crate) async fn execute(
         .await?
         {
             created += 1;
+        } else {
+            batch.skipped.push(item.student_id);
         }
     }
 

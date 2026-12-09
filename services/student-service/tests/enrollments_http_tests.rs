@@ -1329,7 +1329,7 @@ async fn cross_module_helpers_ensure_active_semester_and_list_active_for_semeste
         Arc::new(MockIdentityPort::new()),
     )?;
 
-    let (student_id, student_user_id) = insert_student(&pool, "241701", "0098000001").await?;
+    let (student_id, _student_user_id) = insert_student(&pool, "241701", "0098000001").await?;
     let cls1 = Uuid::new_v4();
     let cls2 = Uuid::new_v4();
     let grade_id = Uuid::new_v4();
@@ -1382,19 +1382,6 @@ async fn cross_module_helpers_ensure_active_semester_and_list_active_for_semeste
         Some("Kelas 7"),
     )
     .await;
-    mount_enrichment_mocks(
-        &server,
-        vec![serde_json::to_value(sample_profile_summary(
-            student_user_id,
-            "Hasan Ali",
-        ))?],
-        vec![
-            classroom_json(cls1, grade_id, ay_id, 30, Some("A"), Some("Kelas 7")),
-            classroom_json(cls2, grade_id, ay_id, 30, Some("B"), Some("Kelas 7")),
-        ],
-        vec![semester_json(sem_id, ay_id, true)],
-    )
-    .await;
 
     ensure_enrollment(&state, student_id, cls1).await?;
     assert_eq!(
@@ -1437,5 +1424,142 @@ async fn cross_module_helpers_ensure_active_semester_and_list_active_for_semeste
         Vec::<(Uuid, Uuid)>::new()
     );
     assert!(ensure_enrollment(&state, student_id, cls1).await.is_err());
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn concurrent_soft_delete_restore_grants_single_201_and_rejects_second_409_without_overwrite(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let admin_id = Uuid::new_v4();
+    let identity = Arc::new(MockIdentityPort::new().with_user(
+        "admin-token",
+        admin_id,
+        &["enrollments.create"],
+    ));
+    let app = build_app(pool.clone(), &server.uri(), identity)?;
+
+    let grade_id = Uuid::new_v4();
+    let ay_id = Uuid::new_v4();
+    let sem_id = Uuid::new_v4();
+    let cls_orig = Uuid::new_v4();
+    let cls_a = Uuid::new_v4();
+    let cls_b = Uuid::new_v4();
+
+    mount_classroom_detail(
+        &server,
+        cls_a,
+        grade_id,
+        ay_id,
+        0,
+        Some("A"),
+        Some("Kelas 7"),
+    )
+    .await;
+    mount_classroom_detail(
+        &server,
+        cls_b,
+        grade_id,
+        ay_id,
+        0,
+        Some("B"),
+        Some("Kelas 7"),
+    )
+    .await;
+
+    let mut profiles = Vec::new();
+    let mut students = Vec::new();
+    for idx in 0..8 {
+        let (sid, uid) =
+            insert_student(&pool, &format!("24180{idx}"), &format!("009900000{idx}")).await?;
+        let eid: Uuid = sqlx::query_scalar(
+            "INSERT INTO student_enrollments (student_id, classroom_id, semester_id, status, deleted_at) \
+             VALUES ($1, $2, $3, 'ACTIVE', now()) RETURNING id",
+        )
+        .bind(sid)
+        .bind(cls_orig)
+        .bind(sem_id)
+        .fetch_one(&pool)
+        .await?;
+        profiles.push(serde_json::to_value(sample_profile_summary(
+            uid,
+            &format!("Restored {idx}"),
+        ))?);
+        students.push((sid, eid));
+    }
+
+    mount_enrichment_mocks(
+        &server,
+        profiles,
+        vec![
+            classroom_json(cls_a, grade_id, ay_id, 0, Some("A"), Some("Kelas 7")),
+            classroom_json(cls_b, grade_id, ay_id, 0, Some("B"), Some("Kelas 7")),
+        ],
+        vec![semester_json(sem_id, ay_id, true)],
+    )
+    .await;
+
+    for (sid, eid) in students {
+        let app_a = app.clone();
+        let app_b = app.clone();
+        let task_a = tokio::spawn(async move {
+            send_json(
+                &app_a,
+                Method::POST,
+                "/student-enrollments",
+                Some("admin-token"),
+                None,
+                Some(json!({
+                    "studentId": sid,
+                    "classroomId": cls_a,
+                    "semesterId": sem_id
+                })),
+            )
+            .await
+            .unwrap_or((StatusCode::INTERNAL_SERVER_ERROR, Value::Null))
+        });
+        let task_b = tokio::spawn(async move {
+            send_json(
+                &app_b,
+                Method::POST,
+                "/student-enrollments",
+                Some("admin-token"),
+                None,
+                Some(json!({
+                    "studentId": sid,
+                    "classroomId": cls_b,
+                    "semesterId": sem_id
+                })),
+            )
+            .await
+            .unwrap_or((StatusCode::INTERNAL_SERVER_ERROR, Value::Null))
+        });
+
+        let (res_a, res_b) = tokio::join!(task_a, task_b);
+        let (status_a, body_a) = res_a?;
+        let (status_b, body_b) = res_b?;
+
+        let (winner_classroom, winner_body) = match (status_a, status_b) {
+            (StatusCode::CREATED, StatusCode::CONFLICT) => (cls_a, body_a),
+            (StatusCode::CONFLICT, StatusCode::CREATED) => (cls_b, body_b),
+            other => {
+                return Err(format!("expected (201, 409) or (409, 201), got {other:?}").into());
+            }
+        };
+        assert_eq!(winner_body["data"]["id"], eid.to_string());
+        assert_eq!(
+            winner_body["data"]["classroomId"],
+            winner_classroom.to_string()
+        );
+
+        let db_classroom: Uuid = sqlx::query_scalar(
+            "SELECT classroom_id FROM student_enrollments WHERE id = $1 AND deleted_at IS NULL",
+        )
+        .bind(eid)
+        .fetch_one(&pool)
+        .await?;
+        assert_eq!(db_classroom, winner_classroom);
+    }
     Ok(())
 }

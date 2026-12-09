@@ -49,16 +49,16 @@ pub(crate) async fn restore_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     classroom_id: Uuid,
-) -> Result<Uuid, AppError> {
-    let restored: Uuid = sqlx::query_scalar(
+) -> Result<Option<Uuid>, AppError> {
+    let restored: Option<Uuid> = sqlx::query_scalar(
         "UPDATE student_enrollments \
          SET classroom_id = $2, deleted_at = NULL, status = 'ACTIVE' \
-         WHERE id = $1 \
+         WHERE id = $1 AND deleted_at IS NOT NULL \
          RETURNING id",
     )
     .bind(id)
     .bind(classroom_id)
-    .fetch_one(&mut **tx)
+    .fetch_optional(&mut **tx)
     .await?;
     Ok(restored)
 }

@@ -17,6 +17,41 @@ use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use super::repo;
+use crate::state::StudentState;
+
+pub(crate) struct CapacityRetry {
+    pub semester_id: Uuid,
+    pub need_capacity: bool,
+}
+
+pub(crate) async fn fetch_classroom_capacity(
+    state: &StudentState,
+    classroom_id: Uuid,
+) -> Result<i32, AppError> {
+    Ok(state
+        .academic_lookup
+        .find_classroom_detail(classroom_id)
+        .await?
+        .map_or(0, |detail| detail.capacity))
+}
+
+pub(crate) fn capacity_retry_needed(
+    capacity: Option<i32>,
+    lock_semester: Option<Uuid>,
+    actual_semester: Uuid,
+) -> Option<CapacityRetry> {
+    match capacity {
+        None => Some(CapacityRetry {
+            semester_id: actual_semester,
+            need_capacity: true,
+        }),
+        Some(cap) if cap > 0 && lock_semester != Some(actual_semester) => Some(CapacityRetry {
+            semester_id: actual_semester,
+            need_capacity: false,
+        }),
+        Some(_) => None,
+    }
+}
 
 pub(crate) async fn check_capacity_in_tx(
     tx: &mut Transaction<'_, Postgres>,

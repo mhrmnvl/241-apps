@@ -30,7 +30,7 @@ async fn enroll_in_semester(
     classroom_id: Uuid,
     semester_id: Uuid,
 ) -> Result<(), AppError> {
-    create::execute(
+    create::create_raw(
         state,
         CreateEnrollmentInput {
             student_id,
@@ -47,7 +47,7 @@ async fn transfer_to_classroom(
     enrollment_id: Uuid,
     target_classroom_id: Uuid,
 ) -> Result<(), AppError> {
-    transfer::execute(
+    transfer::transfer_raw(
         state,
         enrollment_id,
         TransferEnrollmentInput {
