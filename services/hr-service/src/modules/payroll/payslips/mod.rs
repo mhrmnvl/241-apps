@@ -74,6 +74,7 @@ pub struct LatestPayslipPeriodDto {
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 #[serde(rename_all = "camelCase")]
 pub struct MyPayslipQuery {
     pub year: Option<i32>,

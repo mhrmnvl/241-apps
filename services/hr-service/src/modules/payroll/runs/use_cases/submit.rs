@@ -14,7 +14,6 @@ pub(crate) async fn execute(
     actor_id: Uuid,
 ) -> Result<PayrollRunDto, AppError> {
     let record = repo::transition_to_submitted(&state.pool, run_id, actor_id).await?;
-    let dto = enrich_one_run(state, record).await?;
     let actor_str = actor_id.to_string();
     let run_id_str = run_id.to_string();
     record_payroll_audit(
@@ -22,8 +21,8 @@ pub(crate) async fn execute(
         ACTION_RUN_SUBMIT,
         Some(&actor_str),
         Some(&run_id_str),
-        json!({ "net": dto.totals.net }),
+        json!({ "net": record.totals.net }),
     )
     .await;
-    Ok(dto)
+    enrich_one_run(state, record).await
 }

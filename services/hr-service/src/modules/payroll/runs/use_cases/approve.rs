@@ -36,17 +36,16 @@ pub(crate) async fn execute(
         }
         Err(err) => return Err(err),
     };
-    let dto = enrich_one_run(state, record).await?;
     record_payroll_audit(
         state.audit_log.as_ref(),
         ACTION_RUN_APPROVE,
         Some(&actor_str),
         Some(&run_id_str),
         json!({
-            "net": dto.totals.net,
-            "employees": dto.totals.employee_count,
+            "net": record.totals.net,
+            "employees": record.totals.employee_count,
         }),
     )
     .await;
-    Ok(dto)
+    enrich_one_run(state, record).await
 }

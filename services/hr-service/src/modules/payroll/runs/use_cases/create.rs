@@ -83,21 +83,20 @@ pub(crate) async fn execute(
     )
     .await?;
 
-    let dto = enrich_one_run(state, record).await?;
     let actor_str = created_by.to_string();
-    let run_id_str = dto.id.to_string();
+    let run_id_str = record.id.to_string();
     record_payroll_audit(
         state.audit_log.as_ref(),
         ACTION_RUN_CREATE,
         Some(&actor_str),
         Some(&run_id_str),
         json!({
-            "year": dto.year,
-            "month": dto.month,
-            "kind": dto.kind,
-            "net": dto.totals.net,
+            "year": record.year,
+            "month": record.month,
+            "kind": record.kind,
+            "net": record.totals.net,
         }),
     )
     .await;
-    Ok(dto)
+    Ok(enrich_one_run(state, record).await?)
 }

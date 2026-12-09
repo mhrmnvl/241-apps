@@ -9,6 +9,8 @@ use chrono_tz::Asia::Jakarta;
 use hr_service::app::build_router;
 use hr_service::modules::payroll::assignments::find_effective_on;
 use hr_service::modules::payroll::domain::MAX_MONEY_AMOUNT;
+use hr_service::modules::payroll::payslips::MyPayslipQuery;
+use hr_service::modules::payroll::runs::PayrollRunQuery;
 use hr_service::platform::academic_lookup::HttpAcademicLookup;
 use hr_service::platform::account_provisioning::HttpAccountProvisioning;
 use hr_service::platform::presence_lookup::HttpPresenceLookup;
@@ -2051,5 +2053,191 @@ async fn payslips_enforce_approved_only_adjustment_precedence_line_sort_and_audi
             && e["metadata"]["year"] == 2026
             && e["metadata"]["month"] == 7
     }));
+    Ok(())
+}
+
+#[test]
+fn payroll_raw_query_dtos_emit_openapi_parameter_in_query() -> TestResult {
+    use utoipa::IntoParams;
+
+    let run_params = PayrollRunQuery::into_params(|| None);
+    assert_eq!(run_params.len(), 2);
+    for p in &run_params {
+        assert_eq!(serde_json::to_value(p)?["in"], "query");
+    }
+
+    let payslip_params = MyPayslipQuery::into_params(|| None);
+    assert_eq!(payslip_params.len(), 2);
+    for p in &payslip_params {
+        assert_eq!(serde_json::to_value(p)?["in"], "query");
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn run_payslips_returns_empty_when_parent_run_is_soft_deleted(pool: PgPool) -> TestResult {
+    let mock = MockServer::start().await;
+    let maker = Uuid::new_v4();
+    let emp = Uuid::new_v4();
+    mount_audit(&mock).await;
+    mount_token_identity(&mock, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_period_closed(&mock, 2026, 7, true).await;
+    mount_monthly_summary(&mock, json!([])).await;
+    mount_profiles_with_status(
+        &mock,
+        &[(maker, "Maker", "maker", true), (emp, "Ahmad", "emp", true)],
+    )
+    .await;
+    seed_employee(&pool, emp).await?;
+    let app = make_app(pool.clone(), &mock.uri())?;
+
+    let (_, comp_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/components",
+        Some("maker"),
+        Some(json!({ "code": "GAPOK", "name": "Gaji Pokok", "type": "BASE" })),
+    )
+    .await?;
+    let comp_id = Uuid::parse_str(comp_resp["data"]["id"].as_str().ok_or("missing id")?)?;
+    assign_fixed(&app, "maker", emp, comp_id, 3_000_000, "2026-01-01").await?;
+
+    let (_, run_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7 })),
+    )
+    .await?;
+    let run_id_str = run_resp["data"]["id"].as_str().ok_or("missing run id")?;
+    let run_id = Uuid::parse_str(run_id_str)?;
+
+    sqlx::query("UPDATE payroll_runs SET deleted_at = now() WHERE id = $1")
+        .bind(run_id)
+        .execute(&pool)
+        .await?;
+
+    let (st, body) = send_json(
+        &app,
+        Method::GET,
+        &format!("/payroll/runs/{run_id_str}/payslips"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(body["data"], json!([]));
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn run_mutations_emit_audit_even_when_post_commit_profile_lookup_fails(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let maker = Uuid::new_v4();
+    let checker = Uuid::new_v4();
+    let emp = Uuid::new_v4();
+    mount_audit(&mock).await;
+    mount_token_identity(&mock, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_token_identity(&mock, "checker", checker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_period_closed(&mock, 2026, 7, true).await;
+    mount_monthly_summary(&mock, json!([])).await;
+
+    Mock::given(method("POST"))
+        .and(path("/profiles/batch"))
+        .and(body_partial_json(json!({ "userIds": [emp] })))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": [{
+                "userId": emp.to_string(),
+                "identifier": "emp-1",
+                "isActive": true,
+                "name": "Ahmad",
+                "nik": "3205010101900001",
+                "gender": "MALE",
+                "birthPlace": "Garut",
+                "birthDate": "1990-01-01"
+            }]
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/batch"))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&mock)
+        .await;
+
+    seed_employee(&pool, emp).await?;
+    let app = make_app(pool.clone(), &mock.uri())?;
+    let comp_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO salary_components (code, name, type) VALUES ('GAPOK', 'Gaji Pokok', 'BASE') RETURNING id",
+    )
+    .fetch_one(&pool)
+    .await?;
+    sqlx::query(
+        "INSERT INTO salary_assignments (user_id, component_id, amount, effective_from, created_by) \
+         VALUES ($1, $2, 3000000, '2026-01-01', $3)",
+    )
+    .bind(emp)
+    .bind(comp_id)
+    .bind(maker)
+    .execute(&pool)
+    .await?;
+
+    let (st_create, _) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7 })),
+    )
+    .await?;
+    assert_eq!(st_create, StatusCode::SERVICE_UNAVAILABLE);
+    let run_id: Uuid = sqlx::query_scalar("SELECT id FROM payroll_runs LIMIT 1")
+        .fetch_one(&pool)
+        .await?;
+
+    let (st_recalc, _) = send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{run_id}/recalculate"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_recalc, StatusCode::SERVICE_UNAVAILABLE);
+
+    let (st_sub, _) = send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{run_id}/submit"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_sub, StatusCode::SERVICE_UNAVAILABLE);
+
+    let (st_app, _) = send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{run_id}/approve"),
+        Some("checker"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_app, StatusCode::SERVICE_UNAVAILABLE);
+
+    let audits = audit_events(&mock).await?;
+    let actions: Vec<&str> = audits.iter().filter_map(|e| e["action"].as_str()).collect();
+    assert_eq!(
+        actions,
+        vec![
+            "payroll.run.create",
+            "payroll.run.recalculate",
+            "payroll.run.submit",
+            "payroll.run.approve",
+        ]
+    );
     Ok(())
 }

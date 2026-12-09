@@ -60,15 +60,18 @@ pub(crate) async fn execute(
     let (record, before_nets) =
         repo::replace_draft_payslips(&state.pool, run_id, &composed.payslips).await?;
 
-    let before_snapshots =
-        build_before_snapshots(state, before_nets, &composed.roster_names).await?;
-    let previous_draft = compare_previous_draft(
-        &before_snapshots,
-        &composed.payslips,
-        &composed.roster_names,
-    );
-    let run_dto = enrich_one_run(state, record).await?;
-    let changed_count = previous_draft.changed_payslips.len();
+    let raw_before: Vec<PayslipNetSnapshot> = before_nets
+        .iter()
+        .map(|&(user_id, net)| PayslipNetSnapshot {
+            user_id,
+            display_name: None,
+            net,
+        })
+        .collect();
+    let changed_count =
+        compare_previous_draft(&raw_before, &composed.payslips, &composed.roster_names)
+            .changed_payslips
+            .len();
     let actor_str = actor_id.to_string();
     let run_id_str = run_id.to_string();
     record_payroll_audit(
@@ -78,9 +81,18 @@ pub(crate) async fn execute(
         Some(&run_id_str),
         json!({
             "changed": changed_count,
-            "net": run_dto.totals.net,
+            "net": record.totals.net,
         }),
     )
     .await;
+
+    let before_snapshots =
+        build_before_snapshots(state, before_nets, &composed.roster_names).await?;
+    let previous_draft = compare_previous_draft(
+        &before_snapshots,
+        &composed.payslips,
+        &composed.roster_names,
+    );
+    let run_dto = enrich_one_run(state, record).await?;
     Ok(RecalculatedPayrollRunDto::from_run(run_dto, previous_draft))
 }

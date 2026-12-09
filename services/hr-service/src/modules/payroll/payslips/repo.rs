@@ -187,8 +187,10 @@ pub(super) async fn find_by_run(
     run_id: Uuid,
 ) -> Result<Vec<PayslipSummaryRow>, AppError> {
     Ok(sqlx::query_as(
-        "SELECT id, user_id, gross_amount, deduction_amount, net_amount \
-         FROM payslips WHERE payroll_run_id = $1 AND deleted_at IS NULL ORDER BY id ASC",
+        "SELECT p.id, p.user_id, p.gross_amount, p.deduction_amount, p.net_amount \
+         FROM payslips p JOIN payroll_runs r ON r.id = p.payroll_run_id \
+         WHERE p.payroll_run_id = $1 AND p.deleted_at IS NULL AND r.deleted_at IS NULL \
+         ORDER BY p.id ASC",
     )
     .bind(run_id)
     .fetch_all(pool)
