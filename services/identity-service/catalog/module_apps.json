@@ -1,0 +1,293 @@
+{
+  "permissionApps": [
+    {
+      "key": "academic",
+      "label": "Akademik"
+    },
+    {
+      "key": "exam",
+      "label": "Istiqra"
+    },
+    {
+      "key": "presence",
+      "label": "Presensi"
+    },
+    {
+      "key": "hr",
+      "label": "Kepegawaian"
+    },
+    {
+      "key": "payroll",
+      "label": "Penggajian"
+    },
+    {
+      "key": "finance",
+      "label": "Keuangan"
+    },
+    {
+      "key": "admission",
+      "label": "PPDB"
+    },
+    {
+      "key": "inventory",
+      "label": "Inventaris"
+    },
+    {
+      "key": "correspondence",
+      "label": "Persuratan"
+    },
+    {
+      "key": "counseling",
+      "label": "BK & Kesantrian"
+    },
+    {
+      "key": "portal",
+      "label": "Portal"
+    },
+    {
+      "key": "platform",
+      "label": "Sistem"
+    },
+    {
+      "key": "library",
+      "label": "Perpustakaan"
+    }
+  ],
+  "moduleApp": {
+    "academic-calendar-types": "academic",
+    "academic-calendars": "academic",
+    "academic-settings": "academic",
+    "academic-years": "academic",
+    "achievement-types": "platform",
+    "achievements": "platform",
+    "admission-announcements": "admission",
+    "admission-bank-accounts": "admission",
+    "admission-decisions": "admission",
+    "admission-document-types": "admission",
+    "admission-documents": "admission",
+    "admission-downloads": "admission",
+    "admission-enrollments": "admission",
+    "admission-landing": "admission",
+    "admission-late-documents": "admission",
+    "admission-payments": "admission",
+    "admission-waves": "admission",
+    "admissions": "admission",
+    "announcements": "platform",
+    "assessment-items": "academic",
+    "assessment-settings": "academic",
+    "attendances": "academic",
+    "audit-logs": "platform",
+    "blood-types": "platform",
+    "classrooms": "academic",
+    "cocurricular-scores": "academic",
+    "competition-fields": "academic",
+    "competition-levels": "academic",
+    "correspondence-categories": "correspondence",
+    "correspondence-dispositions": "correspondence",
+    "correspondence-incoming": "correspondence",
+    "correspondence-letters": "correspondence",
+    "correspondence-settings": "correspondence",
+    "counseling-activities": "counseling",
+    "counseling-cases": "counseling",
+    "counseling-dashboard": "counseling",
+    "counseling-ethics": "counseling",
+    "counseling-gate-passes": "counseling",
+    "counseling-incidents": "counseling",
+    "counseling-letters": "counseling",
+    "counseling-sessions": "counseling",
+    "curricula": "academic",
+    "curriculum-subjects": "academic",
+    "dashboards": "platform",
+    "disability-types": "academic",
+    "domiciles": "academic",
+    "educational-histories": "platform",
+    "educations": "academic",
+    "employees": "hr",
+    "employment-types": "hr",
+    "enrollments": "academic",
+    "exam-events": "exam",
+    "exam-grading": "exam",
+    "exam-packages": "exam",
+    "exam-questions": "exam",
+    "exam-rooms": "exam",
+    "exam-schedules": "exam",
+    "exam-scores": "academic",
+    "exam-sessions": "exam",
+    "exam-settings": "exam",
+    "extracurricular-members": "academic",
+    "extracurricular-scores": "academic",
+    "extracurriculars": "academic",
+    "files": "platform",
+    "finance-accounts": "finance",
+    "finance-bills": "finance",
+    "finance-budgets": "finance",
+    "finance-dashboards": "finance",
+    "finance-fee-configs": "finance",
+    "finance-fund-transfers": "finance",
+    "finance-funds": "finance",
+    "finance-integrations": "finance",
+    "finance-journals": "finance",
+    "finance-payments": "finance",
+    "finance-periods": "finance",
+    "finance-reports": "finance",
+    "finance-savings": "finance",
+    "finance-transactions": "finance",
+    "financing-sources": "academic",
+    "graduations": "academic",
+    "homeroom-records": "academic",
+    "income-ranges": "academic",
+    "inventory-approvals": "inventory",
+    "inventory-assets": "inventory",
+    "inventory-loans": "inventory",
+    "inventory-reference-data": "inventory",
+    "leave-requests": "presence",
+    "leave-types": "presence",
+    "library-catalog": "library",
+    "library-clearance": "library",
+    "library-dashboards": "library",
+    "library-fines": "library",
+    "library-loans": "library",
+    "library-policies": "library",
+    "non-working-days": "presence",
+    "occupations": "academic",
+    "parent-life-statuses": "academic",
+    "parent-residences": "academic",
+    "parents": "academic",
+    "payroll-components": "payroll",
+    "payroll-payslips": "payroll",
+    "payroll-runs": "payroll",
+    "payroll-salaries": "payroll",
+    "permissions": "platform",
+    "portal-agendas": "portal",
+    "portal-albums": "portal",
+    "portal-categories": "portal",
+    "portal-pages": "portal",
+    "portal-posts": "portal",
+    "portal-settings": "portal",
+    "portal-tags": "portal",
+    "positions": "hr",
+    "presence-credentials": "presence",
+    "presence-devices": "presence",
+    "presence-periods": "presence",
+    "presence-records": "presence",
+    "presence-scans": "presence",
+    "profiles": "platform",
+    "religions": "platform",
+    "report-cards": "academic",
+    "roles": "platform",
+    "schedules": "academic",
+    "scholarship-categories": "academic",
+    "scholarship-provider-types": "academic",
+    "scholarships": "platform",
+    "school-units": "platform",
+    "semesters": "academic",
+    "sessions": "platform",
+    "settings": "platform",
+    "social-media": "platform",
+    "special-needs": "academic",
+    "student-residences": "academic",
+    "student-scores": "academic",
+    "students": "academic",
+    "subjects": "academic",
+    "teaching-assignments": "academic",
+    "time-slots": "academic",
+    "transportations": "academic",
+    "travel-distances": "academic",
+    "travel-times": "academic",
+    "users": "platform",
+    "work-patterns": "presence"
+  },
+  "ssoApps": [
+    {
+      "key": "account",
+      "label": "Akun",
+      "permissionApps": []
+    },
+    {
+      "key": "academic",
+      "label": "Akademik",
+      "permissionApps": [
+        "academic"
+      ]
+    },
+    {
+      "key": "admin",
+      "label": "Administrasi",
+      "permissionApps": [
+        "platform"
+      ]
+    },
+    {
+      "key": "admission",
+      "label": "PPDB",
+      "permissionApps": [
+        "admission"
+      ]
+    },
+    {
+      "key": "assessment",
+      "label": "Penilaian",
+      "permissionApps": [
+        "academic"
+      ]
+    },
+    {
+      "key": "correspondence",
+      "label": "Persuratan",
+      "permissionApps": [
+        "correspondence"
+      ]
+    },
+    {
+      "key": "counseling",
+      "label": "BK & Kesantrian",
+      "permissionApps": [
+        "counseling"
+      ]
+    },
+    {
+      "key": "exam",
+      "label": "Istiqra",
+      "permissionApps": [
+        "exam"
+      ]
+    },
+    {
+      "key": "finance",
+      "label": "Keuangan",
+      "permissionApps": [
+        "finance"
+      ]
+    },
+    {
+      "key": "hr",
+      "label": "Kepegawaian",
+      "permissionApps": [
+        "hr",
+        "presence",
+        "payroll"
+      ]
+    },
+    {
+      "key": "inventory",
+      "label": "Inventaris",
+      "permissionApps": [
+        "inventory"
+      ]
+    },
+    {
+      "key": "library",
+      "label": "Perpustakaan",
+      "permissionApps": [
+        "library"
+      ]
+    },
+    {
+      "key": "portal",
+      "label": "Portal",
+      "permissionApps": [
+        "portal"
+      ]
+    }
+  ]
+}

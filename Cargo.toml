@@ -5,6 +5,7 @@ members = [
   "services/library-service",
   "services/counseling-service",
   "services/correspondence-service",
+  "services/identity-service",
 ]
 
 [workspace.package]
@@ -34,12 +35,17 @@ must_use_candidate = "allow"
 
 [workspace.dependencies]
 ammonia = "4"
+argon2 = "0.5"
 async-trait = "0.1"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "matched-path", "multipart", "original-uri", "query", "tokio"] }
+base64 = "0.22"
+bcrypt = "0.19.3"
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
 chrono-tz = "0.10"
+cookie = { version = "0.18.3", default-features = false }
 hmac = "0.12"
 http = "1"
+rand = { version = "0.8", default-features = false, features = ["std", "std_rng", "getrandom"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
