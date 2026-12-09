@@ -39,3 +39,12 @@ Indonesian domain terms for MTs Persis 241 Al-Ikhlash Rust services, the English
 - **Surat Masuk** — `IncomingLetter` (`incoming_letters`) — logged external correspondence with sender, origin letter number, `urgency` (`NORMAL`, `IMPORTANT`, `URGENT`), summary, and optional scanned PDF/image file.
 - **Agenda Masuk** — `incoming_agenda_counters` (`agendaYear`, `agendaNumber`) — sequential per-year incoming mail registry number allocated atomically in PostgreSQL.
 - **Disposisi** — `DispositionDto` / `MyDisposition` (`letter_dispositions`) — staff follow-up assignment on an incoming letter (`PENDING`, `IN_PROGRESS`, `DONE`) with assignee snapshot, instruction, due date, completion note, and self-service `/correspondence/me/dispositions` routes.
+
+## Student (`student-service`)
+
+- **Santri** — `StudentDto` (`students`) — core student identity and admission biodata record (`nis`, `nisn`, `gradeId`, `familyStatus`, `previousSchool*`, `admittedAt`) linked 1:1 to a `userId` in `identity-service`, with `status` (`ACTIVE`, `TRANSFERRED`, `DROPPED`, `GRADUATED`).
+- **Nomor Peserta Ujian** — `ParticipantNumberDto` (`student_participant_numbers`) — deterministic per-semester exam participant number formatted `241-{YY}{seq}-{gradeLevel:02}-{ordinal:03}` issued atomically per semester.
+- **Orang Tua / Wali** — `ParentDto` (`parents`) & `StudentParentDto` (`student_parents`) — parent or guardian record identified by unique active `nik` (with `occupationId`, optional `educationId`, and `income` range) linked to students via `relation` (`FATHER`, `MOTHER`, `GUARDIAN`) and `isPrimary`.
+- **Penempatan Rombel** — `EnrollmentDto` (`student_enrollments`) — student placement in a `classroomId` for a `semesterId` with `status` (`ACTIVE`, `PROMOTED`, `REPEATED`, `TRANSFERRED`, `DROPPED`, `GRADUATED`), enforcing classroom capacity and supporting transfer, drop, and semester rollover.
+- **Kelulusan & Penahanan Kelulusan** — `StudentGraduationDto` (`student_graduations`) & `GraduationHoldDto` (`student_graduation_holds`) — graduation record (`graduationDate`, `certificateNo`, `note`) transitioning a student and active enrollments to `GRADUATED`, alongside per-year hold decisions with documented `reason`.
+- **Kenaikan Kelas** — `PromotionRecommendationDto` & `PromotionResultDto` (`/student-promotions/*`) — cross-academic-year progression (`PROMOTE` to higher grade level or `REPEAT` at same grade level with `declineReason`), recommending target classrooms by section suffix and report-card averages.
