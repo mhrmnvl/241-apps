@@ -16,10 +16,10 @@ use hr_service::modules::payroll::audit::{
     record_payroll_audit,
 };
 use hr_service::modules::payroll::domain::{
-    AttendanceDriver, EffectiveAssignment, MAX_MONEY_AMOUNT, PayrollRunStatus, PayslipNetSnapshot,
-    SalaryComponentType, assert_approve_allowed, assert_recalculate_allowed, assert_submit_allowed,
-    blank_presence_summary, compare_previous_draft, compose_payslip, period_end,
-    validate_assignment_value, validate_component_code, validate_component_driver,
+    AttendanceDriver, EffectiveAssignment, MAX_MONEY_AMOUNT, PayrollRunStatus, PayslipNetChange,
+    PayslipNetSnapshot, SalaryComponentType, assert_approve_allowed, assert_recalculate_allowed,
+    assert_submit_allowed, blank_presence_summary, compare_previous_draft, compose_payslip,
+    period_end, validate_assignment_value, validate_component_code, validate_component_driver,
     validate_component_name,
 };
 use hr_service::modules::payroll::error::PayrollHttpError;
@@ -901,48 +901,67 @@ fn payroll_compose_payslip_rejects_missing_values_and_overflow() -> TestResult {
     Ok(())
 }
 
+fn snapshot(user_id: Uuid, name: Option<&str>, net: i64) -> PayslipNetSnapshot {
+    PayslipNetSnapshot {
+        user_id,
+        display_name: name.map(str::to_owned),
+        net,
+    }
+}
+
+fn net_change(
+    user_id: Uuid,
+    name: Option<&str>,
+    previous_net: i64,
+    current_net: i64,
+) -> PayslipNetChange {
+    PayslipNetChange {
+        user_id,
+        display_name: name.map(str::to_owned),
+        previous_net,
+        current_net,
+    }
+}
+
 #[test]
 fn payroll_compare_previous_draft_reports_only_changed_nets() -> TestResult {
-    let alice = Uuid::new_v4();
-    let bob = Uuid::new_v4();
-    let charlie = Uuid::new_v4();
+    let (alice, bob, charlie, diana, evan) = (
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+    );
     let before = vec![
-        PayslipNetSnapshot {
-            user_id: alice,
-            display_name: Some("Alice Old".to_owned()),
-            net: 3_000_000,
-        },
-        PayslipNetSnapshot {
-            user_id: bob,
-            display_name: Some("Bob Snapshot".to_owned()),
-            net: 2_000_000,
-        },
+        snapshot(alice, Some("Alice Old"), 3_000_000),
+        snapshot(bob, Some("Bob Snapshot"), 2_000_000),
+        snapshot(diana, Some("Diana Departed"), 1_500_000),
+        snapshot(evan, Some("Evan Zero"), 0),
     ];
     let after = vec![
         base_slip(alice, 3_000_000)?,
         base_slip(bob, 2_500_000)?,
         base_slip(charlie, 1_000_000)?,
     ];
-    let mut names = HashMap::new();
-    names.insert(charlie, "Charlie New".to_owned());
+    let names = HashMap::from([(charlie, "Charlie New".to_owned())]);
 
     let diff = compare_previous_draft(&before, &after, &names);
-    assert_eq!(diff.net, 5_000_000);
-    assert_eq!(diff.changed_payslips.len(), 2);
-    assert_eq!(diff.changed_payslips[0].user_id, bob);
+    let after_total: i64 = after.iter().map(|s| s.net).sum();
+    let delta_sum: i64 = diff
+        .changed_payslips
+        .iter()
+        .map(|c| c.current_net - c.previous_net)
+        .sum();
+    assert_eq!(diff.net, 6_500_000);
+    assert_eq!(after_total - diff.net, delta_sum);
     assert_eq!(
-        diff.changed_payslips[0].display_name.as_deref(),
-        Some("Bob Snapshot")
+        diff.changed_payslips,
+        vec![
+            net_change(bob, Some("Bob Snapshot"), 2_000_000, 2_500_000),
+            net_change(charlie, Some("Charlie New"), 0, 1_000_000),
+            net_change(diana, Some("Diana Departed"), 1_500_000, 0),
+        ]
     );
-    assert_eq!(diff.changed_payslips[0].previous_net, 2_000_000);
-    assert_eq!(diff.changed_payslips[0].current_net, 2_500_000);
-    assert_eq!(diff.changed_payslips[1].user_id, charlie);
-    assert_eq!(
-        diff.changed_payslips[1].display_name.as_deref(),
-        Some("Charlie New")
-    );
-    assert_eq!(diff.changed_payslips[1].previous_net, 0);
-    assert_eq!(diff.changed_payslips[1].current_net, 1_000_000);
     Ok(())
 }
 

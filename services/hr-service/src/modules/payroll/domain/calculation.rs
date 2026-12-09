@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::hash::BuildHasher;
 
 use uuid::Uuid;
@@ -131,6 +131,7 @@ pub fn compare_previous_draft<S: BuildHasher>(
 ) -> PreviousDraftComparison {
     let previous_by_user: HashMap<Uuid, &PayslipNetSnapshot> =
         before.iter().map(|row| (row.user_id, row)).collect();
+    let after_users: HashSet<Uuid> = after.iter().map(|p| p.user_id).collect();
     let previous_total = before
         .iter()
         .fold(0_i64, |acc, row| acc.saturating_add(row.net));
@@ -150,6 +151,21 @@ pub fn compare_previous_draft<S: BuildHasher>(
             display_name,
             previous_net,
             current_net: payslip.net,
+        });
+    }
+    for row in before {
+        if after_users.contains(&row.user_id) || row.net == 0 {
+            continue;
+        }
+        let display_name = roster_names
+            .get(&row.user_id)
+            .cloned()
+            .or_else(|| row.display_name.clone());
+        changed_payslips.push(PayslipNetChange {
+            user_id: row.user_id,
+            display_name,
+            previous_net: row.net,
+            current_net: 0,
         });
     }
     PreviousDraftComparison {
