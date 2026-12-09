@@ -5,6 +5,7 @@ use std::time::Duration;
 use chrono::NaiveDate;
 use chrono_tz::Asia::Jakarta;
 use hr_service::config::HrConfig;
+use hr_service::shared::password::PasswordHasher;
 use hr_service::state::HrState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::auth::HasIdentityPort;
@@ -501,6 +502,7 @@ async fn hr_state_implements_platform_port_traits(pool: PgPool) -> TestResult {
         bulk_request_timeout: Duration::from_secs(60),
         identity,
         audit_log,
+        password_hasher: Arc::new(PasswordHasher::new(2)),
     };
     let cloned = state.clone();
     assert_eq!(cloned.provisioning_token(), "prov-token");

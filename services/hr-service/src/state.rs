@@ -8,6 +8,8 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
+use crate::shared::password::PasswordHasher;
+
 #[derive(Clone)]
 pub struct HrState {
     pub pool: PgPool,
@@ -16,6 +18,7 @@ pub struct HrState {
     pub bulk_request_timeout: Duration,
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,
+    pub password_hasher: Arc<PasswordHasher>,
 }
 
 impl HasIdentityPort for HrState {

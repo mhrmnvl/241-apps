@@ -3,6 +3,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use hr_service::config::{DEFAULT_PORT, HrConfig};
+use hr_service::shared::password::PasswordHasher;
 use hr_service::state::HrState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::config::{DbConfig, PlatformConfig, optional_parsed};
@@ -101,5 +102,6 @@ async fn build_state(cfg: HrConfig) -> Result<HrState, Box<dyn std::error::Error
             token,
             cfg.platform.identity_timeout,
         )),
+        password_hasher: Arc::new(PasswordHasher::new(cfg.password_hash_concurrency)),
     })
 }
