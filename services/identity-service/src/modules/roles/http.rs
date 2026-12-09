@@ -129,7 +129,7 @@ pub async fn delete_role(
 #[utoipa::path(
     post,
     path = "/roles/{id}/assign",
-    operation_id = "assign_role",
+    operation_id = "assign_role_to_user",
     tag = "Roles",
     security(("bearer_auth" = [])),
     params(("id" = Uuid, Path, description = "Role UUID")),

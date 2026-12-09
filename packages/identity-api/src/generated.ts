@@ -100,7 +100,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/audit-logs": {
+    "/addresses": {
         parameters: {
             query?: never;
             header?: never;
@@ -109,7 +109,55 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["ingest"];
+        post: operations["record_address"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/addresses/by-user-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["batch_addresses_by_user_ids"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_audit_logs"];
+        put?: never;
+        post: operations["ingest_audit_log"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-logs/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_audit_logs_summary"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -244,6 +292,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/native/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["native_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/native/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["native_logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/native/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["native_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/refresh": {
         parameters: {
             query?: never;
@@ -283,9 +379,41 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_blood_types"];
+        get: operations["list_blood_types"];
+        put?: never;
+        post: operations["create_blood_type"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/blood-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_blood_type"];
         put?: never;
         post?: never;
+        delete: operations["delete_blood_type"];
+        options?: never;
+        head?: never;
+        patch: operations["update_blood_type"];
+        trace?: never;
+    };
+    "/blood-types/by-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["batch_blood_types_by_ids"];
         delete?: never;
         options?: never;
         head?: never;
@@ -308,6 +436,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_permissions"];
+        put?: never;
+        post: operations["create_permission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/permissions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_permission"];
+        options?: never;
+        head?: never;
+        patch: operations["update_permission"];
+        trace?: never;
+    };
+    "/permissions/roles/{roleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["assign_permission_to_role"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/permissions/roles/{roleId}/permissions/{permissionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove_permission_from_role"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/permissions/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sync_permissions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profiles/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_user_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_user_profile"];
+        trace?: never;
+    };
+    "/profiles/{userId}/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_user_addresses"];
+        put?: never;
+        post: operations["add_user_address"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profiles/{userId}/addresses/{addressId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove_user_address"];
+        options?: never;
+        head?: never;
+        patch: operations["update_user_address"];
+        trace?: never;
+    };
     "/profiles/batch": {
         parameters: {
             query?: never;
@@ -324,6 +580,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profiles/by-role/{roleCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_user_ids_by_role"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/profiles/me": {
         parameters: {
             query?: never;
@@ -331,13 +603,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_mine"];
+        get: operations["get_my_profile"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_mine"];
+        patch: operations["update_my_profile"];
         trace?: never;
     };
     "/profiles/me/addresses": {
@@ -347,9 +619,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_mine"];
+        get: operations["list_my_addresses"];
         put?: never;
-        post: operations["add_mine"];
+        post: operations["add_my_address"];
         delete?: never;
         options?: never;
         head?: never;
@@ -366,7 +638,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["remove_mine"];
+        delete: operations["remove_my_address"];
         options?: never;
         head?: never;
         patch: operations["update_my_address"];
@@ -395,9 +667,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_region_children"];
+        get: operations["list_region_children"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/regions/by-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["batch_regions_by_codes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -411,7 +699,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_provinces"];
+        get: operations["list_region_provinces"];
         put?: never;
         post?: never;
         delete?: never;
@@ -427,7 +715,231 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_religions"];
+        get: operations["list_religions"];
+        put?: never;
+        post: operations["create_religion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/religions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_religion"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_religion"];
+        options?: never;
+        head?: never;
+        patch: operations["update_religion"];
+        trace?: never;
+    };
+    "/religions/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_active_religions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/religions/by-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["batch_religions_by_ids"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_roles"];
+        put?: never;
+        post: operations["create_role"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_role"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_role"];
+        options?: never;
+        head?: never;
+        patch: operations["update_role"];
+        trace?: never;
+    };
+    "/roles/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["assign_role_to_user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/roles/{id}/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["unassign_role"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/school-unit-addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_school_unit_address"];
+        put?: never;
+        post: operations["create_school_unit_address"];
+        delete: operations["delete_school_unit_address"];
+        options?: never;
+        head?: never;
+        patch: operations["update_school_unit_address"];
+        trace?: never;
+    };
+    "/school-unit-social-medias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_school_unit_social_medias"];
+        put?: never;
+        post: operations["create_school_unit_social_media"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/school-unit-social-medias/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_school_unit_social_media"];
+        options?: never;
+        head?: never;
+        patch: operations["update_school_unit_social_media"];
+        trace?: never;
+    };
+    "/school-unit-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_school_unit_types"];
+        put?: never;
+        post: operations["create_school_unit_type"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/school-unit-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_school_unit_type"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_school_unit_type"];
+        options?: never;
+        head?: never;
+        patch: operations["update_school_unit_type"];
+        trace?: never;
+    };
+    "/school-units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_school_unit"];
+        put?: never;
+        post: operations["create_school_unit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_school_unit"];
+        trace?: never;
+    };
+    "/school-units/letterhead": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_school_unit_letterhead"];
         put?: never;
         post?: never;
         delete?: never;
@@ -443,9 +955,57 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_profile"];
+        get: operations["get_school_unit_profile"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revoke_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_user_sessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/users/{userId}/revoke-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revoke_all_user_sessions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -564,6 +1124,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_users"];
+        put?: never;
+        post: operations["create_user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_user"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_user"];
+        options?: never;
+        head?: never;
+        patch: operations["update_user"];
+        trace?: never;
+    };
+    "/users/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_users_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -592,6 +1200,10 @@ export interface components {
             identifier: string;
             /** Format: date-time */
             lastLoginAt?: string | null;
+        };
+        AddressesForUserDto: {
+            addresses: components["schemas"]["ProfileAddressResponseDto"][];
+            userId: string;
         };
         ApiResponse_AccountLookupResponseDto: {
             data: {
@@ -650,6 +1262,17 @@ export interface components {
                 resourceId?: string | null;
                 userAgent?: string | null;
                 userId?: string | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_AuditLogStatsResponseDto: {
+            data: {
+                /** Format: int64 */
+                since: number;
+                /** Format: int64 */
+                total: number;
             };
             message: string;
             /** Format: int32 */
@@ -726,6 +1349,56 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_BloodTypeResponseDto: {
+            data: {
+                id: string;
+                isActive: boolean;
+                name: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_NativeAuthResponseDto: {
+            data: {
+                accessToken: string;
+                /** Format: int64 */
+                expiresIn: number;
+                refreshToken?: string | null;
+                user: components["schemas"]["NativeUserDto"];
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Option_SchoolUnitAddressResponseDto: {
+            data: null | {
+                city: string;
+                country: string;
+                district: string;
+                districtCode?: string | null;
+                id: string;
+                isPrimary: boolean;
+                /** Format: double */
+                latitude?: number | null;
+                /** Format: double */
+                longitude?: number | null;
+                postalCode: string;
+                profileId?: string | null;
+                province: string;
+                provinceCode?: string | null;
+                regencyCode?: string | null;
+                rt: string;
+                rw: string;
+                schoolUnitId?: string | null;
+                street: string;
+                village: string;
+                villageCode?: string | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Option_SchoolUnitProfileResponseDto: {
             data: null | {
                 address?: string | null;
@@ -744,6 +1417,30 @@ export interface components {
                 surname?: string | null;
                 typeName?: string | null;
                 website?: string | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_PermissionItemResponseDto: {
+            data: {
+                action: string;
+                code: string;
+                /** Format: date-time */
+                createdAt: string;
+                description?: string | null;
+                id: string;
+                module: string;
+                /** Format: date-time */
+                updatedAt: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_PermissionSyncResponseDto: {
+            data: {
+                message: string;
             };
             message: string;
             /** Format: int32 */
@@ -801,6 +1498,124 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_ReligionResponseDto: {
+            data: {
+                id: string;
+                isActive: boolean;
+                name: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_RoleWithPermissionsResponseDto: {
+            data: {
+                code: string;
+                /** Format: date-time */
+                createdAt: string;
+                description?: string | null;
+                id: string;
+                isSystem: boolean;
+                name: string;
+                permissions: components["schemas"]["RolePermissionResponseDto"][];
+                /** Format: date-time */
+                updatedAt: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_SchoolUnitAddressResponseDto: {
+            data: {
+                city: string;
+                country: string;
+                district: string;
+                districtCode?: string | null;
+                id: string;
+                isPrimary: boolean;
+                /** Format: double */
+                latitude?: number | null;
+                /** Format: double */
+                longitude?: number | null;
+                postalCode: string;
+                profileId?: string | null;
+                province: string;
+                provinceCode?: string | null;
+                regencyCode?: string | null;
+                rt: string;
+                rw: string;
+                schoolUnitId?: string | null;
+                street: string;
+                village: string;
+                villageCode?: string | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_SchoolUnitDetailResponseDto: {
+            data: {
+                addresses: components["schemas"]["SchoolUnitAddressResponseDto"][];
+                email: string;
+                id: string;
+                isActive: boolean;
+                name: string;
+                npsn: string;
+                npwp: string;
+                nsm: string;
+                phone: string;
+                socialMedias: components["schemas"]["SchoolUnitSocialMediaDetailDto"][];
+                status: string;
+                surname: string;
+                type?: null | components["schemas"]["SchoolUnitTypeSummaryDto"];
+                typeId?: string | null;
+                website: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_SchoolUnitLetterheadResponseDto: {
+            data: {
+                address: string;
+                name: string;
+                npsn?: string | null;
+                nsm?: string | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_SchoolUnitSocialMediaItemResponseDto: {
+            data: {
+                id: string;
+                schoolUnitId: string;
+                socialMediaId: string;
+                username?: string | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_SchoolUnitTypeDeletedResponseDto: {
+            data: {
+                success: boolean;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_SchoolUnitTypeItemResponseDto: {
+            data: {
+                code: string;
+                id: string;
+                isActive: boolean;
+                name: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_SsoExchangeResponseDto: {
             data: {
                 accessToken: string;
@@ -821,6 +1636,76 @@ export interface components {
                 /** Format: date-time */
                 updatedAt: string;
             };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_UserStatsResponseDto: {
+            data: {
+                /** Format: int64 */
+                active: number;
+                /** Format: int64 */
+                inactive: number;
+                /** Format: int64 */
+                total: number;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_AddressesForUserDto: {
+            data: {
+                addresses: components["schemas"]["ProfileAddressResponseDto"][];
+                userId: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_AuthSessionResponseDto: {
+            data: {
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                expiresAt: string;
+                id: string;
+                ipAddress?: string | null;
+                /** Format: date-time */
+                lastUsedAt: string;
+                /** Format: date-time */
+                revokedAt?: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+                userAgent?: string | null;
+                userId: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_BloodTypeResponseDto: {
+            data: {
+                id: string;
+                isActive: boolean;
+                name: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_PermissionCatalogItemResponseDto: {
+            data: {
+                action: string;
+                app: string;
+                code: string;
+                /** Format: date-time */
+                createdAt: string;
+                description?: string | null;
+                id: string;
+                module: string;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -882,11 +1767,60 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_ReligionResponseDto: {
+            data: {
+                id: string;
+                isActive: boolean;
+                name: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_ResetPasswordEntryDto: {
             data: {
                 identifier: string;
                 password: string;
                 userId: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_RoleWithPermissionsResponseDto: {
+            data: {
+                code: string;
+                /** Format: date-time */
+                createdAt: string;
+                description?: string | null;
+                id: string;
+                isSystem: boolean;
+                name: string;
+                permissions: components["schemas"]["RolePermissionResponseDto"][];
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_SchoolUnitSocialMediaItemResponseDto: {
+            data: {
+                id: string;
+                schoolUnitId: string;
+                socialMediaId: string;
+                username?: string | null;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_SchoolUnitTypeItemResponseDto: {
+            data: {
+                code: string;
+                id: string;
+                isActive: boolean;
+                name: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -902,8 +1836,22 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_String: {
+            data: string[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         AssignAccountRoleDto: {
             roleCode: string;
+        };
+        AssignPermissionDto: {
+            /** Format: uuid */
+            permissionId: string;
+        };
+        AssignRoleDto: {
+            /** Format: uuid */
+            userId: string;
         };
         AuditLogEntryResponseDto: {
             action: string;
@@ -916,6 +1864,12 @@ export interface components {
             resourceId?: string | null;
             userAgent?: string | null;
             userId?: string | null;
+        };
+        AuditLogStatsResponseDto: {
+            /** Format: int64 */
+            since: number;
+            /** Format: int64 */
+            total: number;
         };
         AuthIntrospectionResponseDto: {
             active: boolean;
@@ -959,10 +1913,32 @@ export interface components {
             message: string;
             success: boolean;
         };
+        AuthSessionResponseDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            id: string;
+            ipAddress?: string | null;
+            /** Format: date-time */
+            lastUsedAt: string;
+            /** Format: date-time */
+            revokedAt?: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            userAgent?: string | null;
+            userId: string;
+        };
         AuthSessionUserResponseDto: {
             id: string;
             identifier: string;
             isActive: boolean;
+        };
+        BatchAddressLookupDto: {
+            userIds: string[];
+        };
+        BatchIdsDto: {
+            ids: string[];
         };
         BatchProfileLookupDto: {
             userIds: string[];
@@ -995,6 +1971,53 @@ export interface components {
             street: string;
             village: string;
             villageCode?: string | null;
+        };
+        CreateBloodTypeDto: {
+            isActive?: boolean;
+            name: string;
+        };
+        CreatePermissionDto: {
+            action: string;
+            description?: string | null;
+            module: string;
+        };
+        CreateReligionDto: {
+            isActive?: boolean;
+            name: string;
+        };
+        CreateRoleDto: {
+            code: string;
+            description?: string | null;
+            name: string;
+            permissionIds?: string[] | null;
+        };
+        CreateSchoolUnitDto: {
+            email: string;
+            name: string;
+            npsn: string;
+            npwp: string;
+            nsm: string;
+            phone: string;
+            status: string;
+            surname: string;
+            /** Format: uuid */
+            typeId?: string | null;
+            website: string;
+        };
+        CreateSchoolUnitSocialMediaDto: {
+            /** Format: uuid */
+            socialMediaId: string;
+            url?: string | null;
+            username?: string | null;
+        };
+        CreateSchoolUnitTypeDto: {
+            code: string;
+            isActive?: boolean;
+            name: string;
+        };
+        CreateUserDto: {
+            identifier: string;
+            password: string;
         };
         ErrorEnvelope: {
             code?: string | null;
@@ -1035,6 +2058,48 @@ export interface components {
             identifier: string;
             password: string;
         };
+        NativeAuthResponseDto: {
+            accessToken: string;
+            /** Format: int64 */
+            expiresIn: number;
+            refreshToken?: string | null;
+            user: components["schemas"]["NativeUserDto"];
+        };
+        NativeLoginDto: {
+            deviceId: string;
+            identifier: string;
+            password: string;
+        };
+        NativeLogoutDto: {
+            refreshToken: string;
+        };
+        NativeRefreshDto: {
+            deviceId: string;
+            refreshToken: string;
+        };
+        NativeUserDto: {
+            id: string;
+            name: string;
+            roles: string[];
+        };
+        PaginatedResponse_AuditLogEntryResponseDto: {
+            data: {
+                action: string;
+                /** Format: date-time */
+                createdAt: string;
+                id: string;
+                ipAddress?: string | null;
+                metadata?: unknown;
+                resource: string;
+                resourceId?: string | null;
+                userAgent?: string | null;
+                userId?: string | null;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
         PaginatedResponse_BloodTypeResponseDto: {
             data: {
                 id: string;
@@ -1057,6 +2122,23 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        PaginatedResponse_UserPublicResponseDto: {
+            data: {
+                /** Format: date-time */
+                createdAt: string;
+                id: string;
+                identifier: string;
+                isActive: boolean;
+                /** Format: date-time */
+                lastLoginAt?: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
         PaginationMeta: {
             /** Format: int64 */
             limit: number;
@@ -1064,6 +2146,32 @@ export interface components {
             page: number;
             /** Format: int64 */
             total: number;
+        };
+        PermissionCatalogItemResponseDto: {
+            action: string;
+            app: string;
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            description?: string | null;
+            id: string;
+            module: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PermissionItemResponseDto: {
+            action: string;
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            description?: string | null;
+            id: string;
+            module: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PermissionSyncResponseDto: {
+            message: string;
         };
         ProfileAddressResponseDto: {
             city: string;
@@ -1162,6 +2270,13 @@ export interface components {
             nik: string;
             phone?: string | null;
         };
+        RecordAddressDto: components["schemas"]["CreateAddressDto"] & {
+            /** Format: uuid */
+            userId: string;
+        };
+        RegionCodesDto: {
+            codes: string[];
+        };
         RegionNodeResponseDto: {
             code: string;
             level: string;
@@ -1185,6 +2300,29 @@ export interface components {
         ResetPasswordsDto: {
             userIds: string[];
         };
+        RolePermissionResponseDto: {
+            action: string;
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            description?: string | null;
+            id: string;
+            module: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RoleWithPermissionsResponseDto: {
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            description?: string | null;
+            id: string;
+            isSystem: boolean;
+            name: string;
+            permissions: components["schemas"]["RolePermissionResponseDto"][];
+            /** Format: date-time */
+            updatedAt: string;
+        };
         SchoolUnitAddressPartsDto: {
             city: string;
             district: string;
@@ -1194,6 +2332,52 @@ export interface components {
             rw: string;
             street: string;
             village: string;
+        };
+        SchoolUnitAddressResponseDto: {
+            city: string;
+            country: string;
+            district: string;
+            districtCode?: string | null;
+            id: string;
+            isPrimary: boolean;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            postalCode: string;
+            profileId?: string | null;
+            province: string;
+            provinceCode?: string | null;
+            regencyCode?: string | null;
+            rt: string;
+            rw: string;
+            schoolUnitId?: string | null;
+            street: string;
+            village: string;
+            villageCode?: string | null;
+        };
+        SchoolUnitDetailResponseDto: {
+            addresses: components["schemas"]["SchoolUnitAddressResponseDto"][];
+            email: string;
+            id: string;
+            isActive: boolean;
+            name: string;
+            npsn: string;
+            npwp: string;
+            nsm: string;
+            phone: string;
+            socialMedias: components["schemas"]["SchoolUnitSocialMediaDetailDto"][];
+            status: string;
+            surname: string;
+            type?: null | components["schemas"]["SchoolUnitTypeSummaryDto"];
+            typeId?: string | null;
+            website: string;
+        };
+        SchoolUnitLetterheadResponseDto: {
+            address: string;
+            name: string;
+            npsn?: string | null;
+            nsm?: string | null;
         };
         SchoolUnitProfileResponseDto: {
             address?: string | null;
@@ -1213,13 +2397,43 @@ export interface components {
             typeName?: string | null;
             website?: string | null;
         };
+        SchoolUnitSocialMediaDetailDto: {
+            id: string;
+            socialMedia: components["schemas"]["SocialMediaPlatformDto"];
+            socialMediaId: string;
+            username?: string | null;
+        };
         SchoolUnitSocialMediaItemDto: {
             baseUrl: string;
             name: string;
             username: string;
         };
+        SchoolUnitSocialMediaItemResponseDto: {
+            id: string;
+            schoolUnitId: string;
+            socialMediaId: string;
+            username?: string | null;
+        };
+        SchoolUnitTypeDeletedResponseDto: {
+            success: boolean;
+        };
+        SchoolUnitTypeItemResponseDto: {
+            code: string;
+            id: string;
+            isActive: boolean;
+            name: string;
+        };
+        SchoolUnitTypeSummaryDto: {
+            id: string;
+            name: string;
+        };
         SetAccountActiveDto: {
             isActive: boolean;
+        };
+        SocialMediaPlatformDto: {
+            baseUrl: string;
+            id: string;
+            name: string;
         };
         SsoAppResponseDto: {
             key: string;
@@ -1263,6 +2477,13 @@ export interface components {
             village?: string | null;
             villageCode?: string | null;
         };
+        UpdateBloodTypeDto: {
+            isActive?: boolean | null;
+            name?: string | null;
+        };
+        UpdatePermissionDto: {
+            description?: string | null;
+        };
         UpdateProfileDto: {
             birthDate?: string | null;
             birthPlace?: string | null;
@@ -1279,6 +2500,42 @@ export interface components {
             /** Format: uuid */
             religionId?: string | null;
         };
+        UpdateReligionDto: {
+            isActive?: boolean | null;
+            name?: string | null;
+        };
+        UpdateRoleDto: {
+            description?: string | null;
+            name?: string | null;
+            permissionIds?: string[] | null;
+        };
+        UpdateSchoolUnitDto: {
+            email?: string | null;
+            name?: string | null;
+            npsn?: string | null;
+            npwp?: string | null;
+            nsm?: string | null;
+            phone?: string | null;
+            status?: string | null;
+            surname?: string | null;
+            /** Format: uuid */
+            typeId?: string | null;
+            website?: string | null;
+        };
+        UpdateSchoolUnitSocialMediaDto: {
+            /** Format: uuid */
+            socialMediaId?: string | null;
+            url?: string | null;
+            username?: string | null;
+        };
+        UpdateSchoolUnitTypeDto: {
+            isActive?: boolean | null;
+            name: string;
+        };
+        UpdateUserDto: {
+            identifier?: string | null;
+            password?: string | null;
+        };
         UserPublicResponseDto: {
             /** Format: date-time */
             createdAt: string;
@@ -1289,6 +2546,14 @@ export interface components {
             lastLoginAt?: string | null;
             /** Format: date-time */
             updatedAt: string;
+        };
+        UserStatsResponseDto: {
+            /** Format: int64 */
+            active: number;
+            /** Format: int64 */
+            inactive: number;
+            /** Format: int64 */
+            total: number;
         };
     };
     responses: never;
@@ -1593,7 +2858,121 @@ export interface operations {
             };
         };
     };
-    ingest: {
+    record_address: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordAddressDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ProfileAddressResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    batch_addresses_by_user_ids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchAddressLookupDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_AddressesForUserDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_audit_logs: {
+        parameters: {
+            query?: {
+                action?: string | null;
+                limit?: number | null;
+                page?: number | null;
+                resource?: string | null;
+                search?: string | null;
+                userId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_AuditLogEntryResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ingest_audit_log: {
         parameters: {
             query?: never;
             header?: never;
@@ -1615,6 +2994,37 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_audit_logs_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AuditLogStatsResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1866,6 +3276,121 @@ export interface operations {
             };
         };
     };
+    native_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NativeLoginDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NativeAuthResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    native_logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NativeLogoutDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    native_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NativeRefreshDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NativeAuthResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     refresh: {
         parameters: {
             query?: never;
@@ -1926,7 +3451,7 @@ export interface operations {
             };
         };
     };
-    get_blood_types: {
+    list_blood_types: {
         parameters: {
             query?: {
                 isActive?: boolean | null;
@@ -1962,6 +3487,216 @@ export interface operations {
             };
         };
     };
+    create_blood_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBloodTypeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_BloodTypeResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_blood_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Blood type UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_BloodTypeResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_blood_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Blood type UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_blood_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Blood type UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBloodTypeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_BloodTypeResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    batch_blood_types_by_ids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchIdsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_BloodTypeResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     health_spec: {
         parameters: {
             query?: never;
@@ -1978,6 +3713,557 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
                 };
+            };
+        };
+    };
+    list_permissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_PermissionCatalogItemResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePermissionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PermissionItemResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Permission UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_permission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Permission UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePermissionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PermissionItemResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    assign_permission_to_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Role UUID */
+                roleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignPermissionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_permission_from_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Permission UUID */
+                permissionId: string;
+                /** @description Role UUID */
+                roleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sync_permissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PermissionSyncResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_user_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUID */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ProfileWithAvatarResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_user_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUID */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ProfileWithAvatarResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_user_addresses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUID */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_ProfileAddressResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_user_address: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUID */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAddressDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ProfileAddressResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_user_address: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Address UUID */
+                addressId: string;
+                /** @description User UUID */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_user_address: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Address UUID */
+                addressId: string;
+                /** @description User UUID */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAddressDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ProfileAddressResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2016,7 +4302,35 @@ export interface operations {
             };
         };
     };
-    get_mine: {
+    list_user_ids_by_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Role code */
+                roleCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_String"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_my_profile: {
         parameters: {
             query?: never;
             header?: never;
@@ -2041,7 +4355,7 @@ export interface operations {
             };
         };
     };
-    update_mine: {
+    update_my_profile: {
         parameters: {
             query?: never;
             header?: never;
@@ -2082,7 +4396,7 @@ export interface operations {
             };
         };
     };
-    list_mine: {
+    list_my_addresses: {
         parameters: {
             query?: never;
             header?: never;
@@ -2101,7 +4415,7 @@ export interface operations {
             };
         };
     };
-    add_mine: {
+    add_my_address: {
         parameters: {
             query?: never;
             header?: never;
@@ -2130,7 +4444,7 @@ export interface operations {
             };
         };
     };
-    remove_mine: {
+    remove_my_address: {
         parameters: {
             query?: never;
             header?: never;
@@ -2250,7 +4564,7 @@ export interface operations {
             };
         };
     };
-    get_region_children: {
+    list_region_children: {
         parameters: {
             query?: never;
             header?: never;
@@ -2278,7 +4592,42 @@ export interface operations {
             };
         };
     };
-    get_provinces: {
+    batch_regions_by_codes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegionCodesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_RegionNodeResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_region_provinces: {
         parameters: {
             query?: never;
             header?: never;
@@ -2303,7 +4652,7 @@ export interface operations {
             };
         };
     };
-    get_religions: {
+    list_religions: {
         parameters: {
             query?: {
                 isActive?: boolean | null;
@@ -2339,7 +4688,1184 @@ export interface operations {
             };
         };
     };
-    get_profile: {
+    create_religion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReligionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ReligionResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_religion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Religion UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ReligionResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_religion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Religion UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_religion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Religion UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReligionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ReligionResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_active_religions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_ReligionResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    batch_religions_by_ids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchIdsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_ReligionResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_roles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_RoleWithPermissionsResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRoleDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RoleWithPermissionsResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Role UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RoleWithPermissionsResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Role UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Role UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RoleWithPermissionsResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    assign_role_to_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Role UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignRoleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unassign_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Role UUID */
+                id: string;
+                /** @description User UUID */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_school_unit_address: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Option_SchoolUnitAddressResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_school_unit_address: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAddressDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitAddressResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_school_unit_address: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_school_unit_address: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAddressDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitAddressResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_school_unit_social_medias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_SchoolUnitSocialMediaItemResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_school_unit_social_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSchoolUnitSocialMediaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitSocialMediaItemResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_school_unit_social_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Social media link UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_school_unit_social_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Social media link UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSchoolUnitSocialMediaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitSocialMediaItemResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_school_unit_types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_SchoolUnitTypeItemResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_school_unit_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSchoolUnitTypeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitTypeItemResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_school_unit_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description School unit type UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitTypeItemResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_school_unit_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description School unit type UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitTypeDeletedResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_school_unit_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description School unit type UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSchoolUnitTypeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitTypeItemResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_school_unit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitDetailResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_school_unit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSchoolUnitDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitDetailResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_school_unit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSchoolUnitDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitDetailResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_school_unit_letterhead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SchoolUnitLetterheadResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_school_unit_profile: {
         parameters: {
             query?: never;
             header?: never;
@@ -2357,6 +5883,122 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revoke_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Session UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_user_sessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUID */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_AuthSessionResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revoke_all_user_sessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUID */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2542,6 +6184,242 @@ export interface operations {
         requestBody?: never;
         responses: {
             302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_users: {
+        parameters: {
+            query?: {
+                limit?: number | null;
+                page?: number | null;
+                roleCode?: string | null;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_UserPublicResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUserDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserPublicResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserPublicResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserPublicResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_users_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserStatsResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

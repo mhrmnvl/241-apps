@@ -1,3 +1,5 @@
+mod iam_docs;
+
 use platform_core::error::ErrorEnvelope;
 use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
 use platform_core::response::PaginationMeta;
@@ -132,6 +134,7 @@ pub struct IdentityOpenApi;
 
 pub fn build_openapi_document() -> utoipa::openapi::OpenApi {
     let mut doc = IdentityOpenApi::openapi();
+    doc.merge(iam_docs::iam_openapi());
     env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
     doc
 }

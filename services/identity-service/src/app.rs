@@ -16,7 +16,10 @@ use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
 };
 
-use crate::modules::{accounts, audit_logs, auth, profiles, reference_data, school_units, sso};
+use crate::modules::{
+    accounts, audit_logs, auth, permissions, profiles, reference_data, roles, school_units,
+    sessions, sso, users,
+};
 use crate::state::IdentityState;
 
 #[derive(Clone)]
@@ -66,6 +69,10 @@ pub fn build_router(state: IdentityState) -> Router {
         .merge(reference_data::router())
         .merge(school_units::router())
         .merge(accounts::router())
+        .merge(users::router())
+        .merge(roles::router())
+        .merge(permissions::router())
+        .merge(sessions::router())
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
 
     let api = json_routes
@@ -81,11 +88,18 @@ pub fn build_router(state: IdentityState) -> Router {
     apply_standard_layers_without_body_limit(api)
 }
 
-fn should_skip_default_rate_limit(path: &str) -> bool {
+fn should_skip_default_rate_limit(method: &Method, path: &str) -> bool {
     path == "/health"
         || path == "/auth/introspect"
-        || path == "/audit-logs"
+        || (method == Method::POST && path == "/audit-logs")
         || path == "/profiles/batch"
+        || path.starts_with("/profiles/by-role/")
+        || path == "/addresses"
+        || path == "/addresses/by-user-ids"
+        || path == "/religions/active"
+        || path == "/religions/by-ids"
+        || path == "/blood-types/by-ids"
+        || path == "/regions/by-codes"
         || path == "/school-units/profile"
         || path == "/accounts"
         || path.starts_with("/accounts/")
@@ -96,7 +110,7 @@ async fn default_rate_limit_mw(
     req: Request,
     next: Next,
 ) -> Response {
-    if should_skip_default_rate_limit(req.uri().path()) {
+    if should_skip_default_rate_limit(req.method(), req.uri().path()) {
         return next.run(req).await;
     }
     let peer_ip = req
