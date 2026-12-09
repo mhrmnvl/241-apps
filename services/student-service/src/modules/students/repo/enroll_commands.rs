@@ -24,7 +24,7 @@ pub(crate) async fn enroll_existing_account_tx(
     let student_id = match insert_enrolled_student(&mut tx, input, admitted_at).await {
         Ok(id) => id,
         Err(err) => {
-            drop(tx);
+            let _ = tx.rollback().await;
             return recover_race_or_error(pool, input, err).await;
         }
     };

@@ -20,15 +20,19 @@ pub(crate) async fn execute(
     if let Some(student_id) =
         identity_read::find_student_id_by_user(&state.pool, data.user_id).await?
     {
-        return Ok(EnrollExistingAccountResultDto {
-            student_id,
-            parents_linked: 0,
-            enrollment_created: false,
-            already_enrolled: true,
-        });
+        return Ok(already_enrolled_dto(student_id));
     }
 
-    ensure_unique_nis_nisn(&state.pool, Some(&data.nis), Some(&data.nisn), None).await?;
+    if let Err(err) =
+        ensure_unique_nis_nisn(&state.pool, Some(&data.nis), Some(&data.nisn), None).await
+    {
+        if let Some(student_id) =
+            identity_read::find_student_id_by_user(&state.pool, data.user_id).await?
+        {
+            return Ok(already_enrolled_dto(student_id));
+        }
+        return Err(err);
+    }
     let active_semester_id = resolve_active_semester(state, data.classroom_id).await?;
     sync_identity_before_commit(state, &data).await?;
 
@@ -49,6 +53,15 @@ pub(crate) async fn execute(
         "student enrollment handover completed"
     );
     Ok(result)
+}
+
+fn already_enrolled_dto(student_id: Uuid) -> EnrollExistingAccountResultDto {
+    EnrollExistingAccountResultDto {
+        student_id,
+        parents_linked: 0,
+        enrollment_created: false,
+        already_enrolled: true,
+    }
 }
 
 async fn resolve_active_semester(

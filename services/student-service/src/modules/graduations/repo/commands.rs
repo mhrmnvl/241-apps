@@ -4,9 +4,9 @@ use uuid::Uuid;
 
 use super::GraduationRow;
 use super::steps::{
-    GraduateRowParams, ensure_student_exists, ensure_student_exists_in_tx,
-    graduate_student_if_absent_in_tx, graduate_student_in_tx, has_live_graduation_in_tx,
-    map_graduation_db_err, patch_copy_parts, patch_str_parts,
+    GraduateRowParams, ensure_student_exists_in_tx, graduate_student_if_absent_in_tx,
+    graduate_student_in_tx, has_live_graduation_in_tx, map_graduation_db_err, patch_copy_parts,
+    patch_str_parts,
 };
 use crate::modules::graduations::domain::{
     BulkGraduationResultDto, ValidatedBulkGraduate, ValidatedCreateGraduation,
@@ -46,12 +46,17 @@ pub(crate) async fn bulk_graduate(
     academic_year_id: Uuid,
     input: &ValidatedBulkGraduate,
 ) -> Result<BulkGraduationResultDto, AppError> {
+    let mut students: Vec<_> = input.students.iter().collect();
+    students.sort_by_key(|student| student.student_id);
+    let mut holds: Vec<_> = input.held.iter().collect();
+    holds.sort_by_key(|hold| hold.student_id);
+
     let mut tx = pool.begin().await?;
     let mut graduated = 0usize;
     let mut skipped = 0usize;
     let mut held = 0usize;
 
-    for student in &input.students {
+    for student in students {
         ensure_student_exists_in_tx(&mut tx, student.student_id).await?;
         let inserted = graduate_student_if_absent_in_tx(
             &mut tx,
@@ -71,7 +76,7 @@ pub(crate) async fn bulk_graduate(
         }
     }
 
-    for hold in &input.held {
+    for hold in holds {
         upsert_hold_in_tx(&mut tx, hold.student_id, academic_year_id, &hold.reason).await?;
         held += 1;
     }
@@ -89,10 +94,6 @@ pub(crate) async fn update_graduation(
     id: Uuid,
     input: &ValidatedUpdateGraduation,
 ) -> Result<Option<GraduationRow>, AppError> {
-    if let Some(student_id) = input.student_id {
-        ensure_student_exists(pool, student_id).await?;
-    }
-
     let (date_changed, date_val) = patch_copy_parts(&input.graduation_date);
     let (cert_changed, cert_val) = patch_str_parts(&input.certificate_no);
     let (note_changed, note_val) = patch_str_parts(&input.note);
@@ -100,11 +101,10 @@ pub(crate) async fn update_graduation(
     let row = sqlx::query_as::<_, GraduationRow>(
         "WITH updated AS ( \
            UPDATE student_graduations \
-           SET student_id = COALESCE($2, student_id), \
-               academic_year_id = COALESCE($3, academic_year_id), \
-               graduation_date = CASE WHEN $4 THEN $5 ELSE graduation_date END, \
-               certificate_no = CASE WHEN $6 THEN $7 ELSE certificate_no END, \
-               note = CASE WHEN $8 THEN $9 ELSE note END, \
+           SET academic_year_id = COALESCE($2, academic_year_id), \
+               graduation_date = CASE WHEN $3 THEN $4 ELSE graduation_date END, \
+               certificate_no = CASE WHEN $5 THEN $6 ELSE certificate_no END, \
+               note = CASE WHEN $7 THEN $8 ELSE note END, \
                updated_at = now() \
            WHERE id = $1 AND deleted_at IS NULL \
            RETURNING * \
@@ -116,7 +116,6 @@ pub(crate) async fn update_graduation(
          JOIN students s ON s.id = u.student_id",
     )
     .bind(id)
-    .bind(input.student_id)
     .bind(input.academic_year_id)
     .bind(date_changed)
     .bind(date_val)

@@ -2517,8 +2517,6 @@ export interface components {
             certificateNo?: string | null;
             graduationDate?: string | null;
             note?: string | null;
-            /** Format: uuid */
-            studentId?: string | null;
         };
         UpdateStudentInput: {
             admittedAt?: string | null;

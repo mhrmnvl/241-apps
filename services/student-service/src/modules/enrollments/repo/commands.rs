@@ -6,6 +6,24 @@ use uuid::Uuid;
 use super::EnrollmentRow;
 use crate::modules::enrollments::domain::{EnrollmentStatus, ValidatedUpdateEnrollment};
 
+fn map_enrollment_db_err(err: sqlx::Error) -> AppError {
+    if let sqlx::Error::Database(ref db_err) = err {
+        match (db_err.code().as_deref(), db_err.constraint()) {
+            (Some("23505"), Some("student_enrollments_student_semester_active_key")) => {
+                return AppError::conflict(
+                    "DUPLICATE_ENROLLMENT",
+                    "Student is already enrolled in this semester",
+                );
+            }
+            (Some("23503"), Some("student_enrollments_student_id_fkey")) => {
+                return AppError::not_found("Student not found");
+            }
+            _ => {}
+        }
+    }
+    AppError::from(err)
+}
+
 pub(crate) async fn insert_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     student_id: Uuid,
@@ -21,7 +39,8 @@ pub(crate) async fn insert_in_tx(
     .bind(classroom_id)
     .bind(semester_id)
     .fetch_one(&mut **tx)
-    .await?;
+    .await
+    .map_err(map_enrollment_db_err)?;
     Ok(id)
 }
 
@@ -41,7 +60,8 @@ pub(crate) async fn insert_if_absent_in_tx(
     .bind(classroom_id)
     .bind(semester_id)
     .fetch_optional(&mut **tx)
-    .await?;
+    .await
+    .map_err(map_enrollment_db_err)?;
     Ok(inserted.is_some())
 }
 
@@ -59,7 +79,8 @@ pub(crate) async fn restore_in_tx(
     .bind(id)
     .bind(classroom_id)
     .fetch_optional(&mut **tx)
-    .await?;
+    .await
+    .map_err(map_enrollment_db_err)?;
     Ok(restored)
 }
 
@@ -106,7 +127,8 @@ pub(crate) async fn update_enrollment(
     .bind(note_changed)
     .bind(note_val)
     .fetch_optional(pool)
-    .await?;
+    .await
+    .map_err(map_enrollment_db_err)?;
     Ok(row)
 }
 

@@ -55,7 +55,6 @@ impl UpdateStudentGraduationInput {
             }
         };
         Ok(ValidatedUpdateGraduation {
-            student_id: self.student_id,
             academic_year_id: self.academic_year_id,
             graduation_date,
             certificate_no,

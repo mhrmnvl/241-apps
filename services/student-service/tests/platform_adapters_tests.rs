@@ -798,3 +798,39 @@ async fn student_state_exposes_identity_and_provisioning_token() -> TestResult {
     assert_eq!(profile.name, "Ahmad");
     Ok(())
 }
+
+#[tokio::test]
+async fn academic_lookup_rejects_dot_segment_classroom_codes_without_network_call() -> TestResult {
+    let server = MockServer::start().await;
+    let classroom_id = Uuid::new_v4();
+    Mock::given(method("GET"))
+        .and(path("/classrooms/"))
+        .respond_with(ResponseTemplate::new(500))
+        .expect(0)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/classrooms/by-code/"))
+        .respond_with(ResponseTemplate::new(500))
+        .expect(0)
+        .mount(&server)
+        .await;
+    mount_json_data(
+        &server,
+        "GET",
+        "/classrooms/by-code/7%2EA",
+        json!({ "id": classroom_id, "code": "7.A", "name": "Kelas 7.A" }),
+    )
+    .await;
+
+    let acad = HttpAcademicLookup::new(make_client(Duration::from_secs(3))?, server.uri());
+    assert!(acad.find_classroom_by_code("..").await?.is_none());
+    assert!(acad.find_classroom_by_code(".").await?.is_none());
+    assert!(acad.find_classroom_by_code("  ..  ").await?.is_none());
+    assert!(acad.find_classroom_by_code("   ").await?.is_none());
+
+    let dotted = acad.find_classroom_by_code("7.A").await?;
+    assert_eq!(dotted.map(|c| c.id), Some(classroom_id));
+    server.verify().await;
+    Ok(())
+}

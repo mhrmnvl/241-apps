@@ -29,7 +29,7 @@ fn handle_health() {}
 
 #[derive(OpenApi)]
 #[openapi(
-    info(title = "Student Service API"),
+    info(title = "241 Student Service API"),
     paths(handle_health),
     components(schemas(
         ErrorEnvelope,

@@ -1068,3 +1068,160 @@ async fn bulk_import_resolve_fails_fast_503_immediately_when_identity_service_is
     assert_eq!(student_count, 0);
     Ok(())
 }
+
+fn build_single_row_workbook(row: &[&str]) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    let headers = [
+        "NIS",
+        "NISN",
+        "Nama",
+        "NIK",
+        "Jenis Kelamin",
+        "Tempat Lahir",
+        "Tanggal Lahir",
+        "Email",
+        "Telepon",
+        "Tingkat",
+        "Kelas",
+        "Identifier",
+        "Password",
+    ];
+    let mut wb = Workbook::new();
+    let sheet = wb.add_worksheet().set_name("Template Import Siswa")?;
+    for (col, header) in headers.iter().enumerate() {
+        sheet.write_string(0, u16::try_from(col)?, *header)?;
+    }
+    for (col, value) in row.iter().enumerate() {
+        sheet.write_string(1, u16::try_from(col)?, *value)?;
+    }
+    Ok(wb.save_to_buffer()?)
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn bulk_import_classifies_dot_segment_classroom_code_as_failed_row_not_503(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let grade_id = Uuid::new_v4();
+    mount_get_once(
+        &mock,
+        "/grades/by-level/7",
+        json!({ "id": grade_id, "name": "Kelas 7", "level": 7 }),
+    )
+    .await;
+    Mock::given(method("GET"))
+        .and(path("/classrooms/"))
+        .respond_with(ResponseTemplate::new(500))
+        .expect(0)
+        .mount(&mock)
+        .await;
+
+    let xlsx = build_single_row_workbook(&[
+        "2410901",
+        "0001090001",
+        "Siswa Traversal",
+        "3204010101100901",
+        "L",
+        "Bandung",
+        "2010-05-17",
+        "",
+        "",
+        "7",
+        "..",
+        "siswa.dot",
+        "Pass1234!",
+    ])?;
+
+    let app = build_app(pool, &mock.uri(), test_identities())?;
+    let (status, body) = send_upload(&app, "create-token", "file", Some("dot.xlsx"), &xlsx).await?;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(body["data"]["total"], 1);
+    assert_eq!(body["data"]["failed"], 1);
+    assert_eq!(body["data"]["results"][0]["status"], "FAILED");
+    assert!(
+        body["data"]["results"][0]["error"]
+            .as_str()
+            .unwrap_or("")
+            .contains("..")
+    );
+    mock.verify().await;
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn bulk_import_resolve_update_leaves_postgres_untouched_when_identity_update_profile_returns_409(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let old_grade_id = Uuid::new_v4();
+    let new_grade_id = Uuid::new_v4();
+    let existing_user = Uuid::new_v4();
+    let existing_id = insert_student(
+        &pool,
+        existing_user,
+        "2410777",
+        "0010777001",
+        Some(old_grade_id),
+    )
+    .await?;
+
+    mount_get_once(
+        &mock,
+        "/grades/by-level/8",
+        json!({ "id": new_grade_id, "name": "Kelas 8", "level": 8 }),
+    )
+    .await;
+    Mock::given(method("PATCH"))
+        .and(path(format!("/accounts/{existing_user}/profile")))
+        .respond_with(ResponseTemplate::new(409).set_body_json(json!({
+            "code": "NIK_EXISTS",
+            "message": "NIK sudah digunakan"
+        })))
+        .expect(1)
+        .mount(&mock)
+        .await;
+
+    let app = build_app(pool.clone(), &mock.uri(), test_identities())?;
+    let payload = json!({
+        "conflicts": [{
+            "existingId": existing_id,
+            "action": "update",
+            "data": sample_row_json(
+                "2410888",
+                "0010888001",
+                "existing.conflict",
+                Some(json!({ "grade": 8 }))
+            )
+        }]
+    });
+    let (status, body) = send_json(
+        &app,
+        Method::POST,
+        "/students/bulk-import/resolve",
+        "admin-token",
+        Some(payload),
+    )
+    .await?;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(body["data"]["updated"], 0);
+    assert_eq!(body["data"]["failed"], 1);
+    assert_eq!(
+        body["data"]["errors"][0]["existingId"],
+        existing_id.to_string()
+    );
+
+    let row: (String, String, Option<Uuid>) =
+        sqlx::query_as("SELECT nis, nisn, grade_id FROM students WHERE id = $1")
+            .bind(existing_id)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(
+        row,
+        (
+            "2410777".to_owned(),
+            "0010777001".to_owned(),
+            Some(old_grade_id)
+        )
+    );
+    mock.verify().await;
+    Ok(())
+}

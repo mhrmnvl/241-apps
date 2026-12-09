@@ -18,7 +18,7 @@ use crate::modules::students::repo::queries;
 use crate::modules::students::use_cases::bulk_import::{
     ResolvedAcademicRefs, resolve_academic_refs,
 };
-use crate::modules::students::use_cases::{create, update};
+use crate::modules::students::use_cases::{create, ensure_unique_nis_nisn, update};
 use crate::platform::account_provisioning::UpdateAccountProfileInput;
 use crate::shared::date::parse_flexible_date;
 use crate::state::StudentState;
@@ -148,17 +148,22 @@ async fn update_existing_student(
     classroom_id: Option<Uuid>,
 ) -> Result<(), AppError> {
     let (nis, nisn, profile) = build_profile_update(data)?;
+    let user_id = queries::find_user_id_by_student_id(&state.pool, existing_id)
+        .await?
+        .ok_or_else(|| AppError::not_found("Data siswa tidak ditemukan"))?;
+    ensure_unique_nis_nisn(&state.pool, Some(&nis), Some(&nisn), Some(existing_id)).await?;
+    state
+        .account_provisioning
+        .update_profile(user_id, &profile)
+        .await?;
+
     let update_input = UpdateStudentInput {
         nis: Some(nis),
         nisn: Some(nisn),
         grade_id: grade_id.map_or(PatchField::Unchanged, PatchField::Set),
         ..Default::default()
     };
-    let updated = update::update_raw(state, existing_id, update_input).await?;
-    state
-        .account_provisioning
-        .update_profile(updated.user_id, &profile)
-        .await?;
+    update::update_raw(state, existing_id, update_input).await?;
     if let Some(cid) = classroom_id {
         enrollments::ensure_enrollment(state, existing_id, cid).await?;
     }

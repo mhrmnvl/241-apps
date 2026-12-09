@@ -1563,3 +1563,176 @@ async fn concurrent_soft_delete_restore_grants_single_201_and_rejects_second_409
     }
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn enrollment_writes_map_missing_student_fk_to_404_and_duplicate_active_key_to_409(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let identity = Arc::new(MockIdentityPort::new().with_user(
+        "admin-token",
+        Uuid::new_v4(),
+        &["enrollments.create", "enrollments.update"],
+    ));
+    let app = build_app(pool.clone(), &server.uri(), identity)?;
+
+    let grade_id = Uuid::new_v4();
+    let ay_id = Uuid::new_v4();
+    let sem_1 = Uuid::new_v4();
+    let sem_2 = Uuid::new_v4();
+    let sem_race = Uuid::new_v4();
+    let cls_unbounded = Uuid::new_v4();
+
+    mount_classroom_detail(
+        &server,
+        cls_unbounded,
+        grade_id,
+        ay_id,
+        0,
+        Some("A"),
+        Some("Kelas 7"),
+    )
+    .await;
+
+    let (missing_status, _) = send_json(
+        &app,
+        Method::POST,
+        "/student-enrollments",
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "studentId": Uuid::new_v4(),
+            "classroomId": cls_unbounded,
+            "semesterId": sem_1
+        })),
+    )
+    .await?;
+    assert_eq!(missing_status, StatusCode::NOT_FOUND);
+
+    let (student_id, user_id) = insert_student(&pool, "241910", "0099100001").await?;
+    let mut race_students = Vec::new();
+    let mut profiles = vec![serde_json::to_value(sample_profile_summary(
+        user_id,
+        "Patch Target",
+    ))?];
+    for idx in 0..6 {
+        let (sid, uid) =
+            insert_student(&pool, &format!("24192{idx}"), &format!("009920000{idx}")).await?;
+        profiles.push(serde_json::to_value(sample_profile_summary(
+            uid,
+            &format!("Race {idx}"),
+        ))?);
+        race_students.push(sid);
+    }
+    mount_enrichment_mocks(
+        &server,
+        profiles,
+        vec![classroom_json(
+            cls_unbounded,
+            grade_id,
+            ay_id,
+            0,
+            Some("A"),
+            Some("Kelas 7"),
+        )],
+        vec![
+            semester_json(sem_1, ay_id, true),
+            semester_json(sem_2, ay_id, false),
+            semester_json(sem_race, ay_id, false),
+        ],
+    )
+    .await;
+
+    let (c1, _) = send_json(
+        &app,
+        Method::POST,
+        "/student-enrollments",
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "studentId": student_id,
+            "classroomId": cls_unbounded,
+            "semesterId": sem_1
+        })),
+    )
+    .await?;
+    assert_eq!(c1, StatusCode::CREATED);
+
+    let (c2, b2) = send_json(
+        &app,
+        Method::POST,
+        "/student-enrollments",
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "studentId": student_id,
+            "classroomId": cls_unbounded,
+            "semesterId": sem_2
+        })),
+    )
+    .await?;
+    assert_eq!(c2, StatusCode::CREATED);
+    let enr_2 = b2["data"]["id"].as_str().ok_or("missing enr_2 id")?;
+
+    let (patch_dup_status, patch_dup_body) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/student-enrollments/{enr_2}"),
+        Some("admin-token"),
+        None,
+        Some(json!({ "semesterId": sem_1 })),
+    )
+    .await?;
+    assert_eq!(patch_dup_status, StatusCode::CONFLICT);
+    assert_eq!(patch_dup_body["code"], "DUPLICATE_ENROLLMENT");
+
+    assert_unbounded_concurrent_create_returns_201_and_409(
+        &app,
+        &race_students,
+        cls_unbounded,
+        sem_race,
+    )
+    .await
+}
+
+async fn assert_unbounded_concurrent_create_returns_201_and_409(
+    app: &Router,
+    students: &[Uuid],
+    classroom_id: Uuid,
+    semester_id: Uuid,
+) -> TestResult {
+    for &sid in students {
+        let payload = json!({
+            "studentId": sid,
+            "classroomId": classroom_id,
+            "semesterId": semester_id
+        });
+        let (r1, r2) = tokio::join!(
+            send_json(
+                app,
+                Method::POST,
+                "/student-enrollments",
+                Some("admin-token"),
+                None,
+                Some(payload.clone()),
+            ),
+            send_json(
+                app,
+                Method::POST,
+                "/student-enrollments",
+                Some("admin-token"),
+                None,
+                Some(payload),
+            ),
+        );
+        let (s1, b1) = r1?;
+        let (s2, b2) = r2?;
+        let conflict_body = match (s1, s2) {
+            (StatusCode::CREATED, StatusCode::CONFLICT) => b2,
+            (StatusCode::CONFLICT, StatusCode::CREATED) => b1,
+            other => return Err(format!("expected (201, 409) pair, got {other:?}").into()),
+        };
+        assert_eq!(conflict_body["code"], "DUPLICATE_ENROLLMENT");
+    }
+    Ok(())
+}

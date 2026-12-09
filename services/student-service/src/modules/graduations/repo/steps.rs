@@ -1,7 +1,7 @@
 use chrono::NaiveDate;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
-use sqlx::{PgPool, Postgres, Transaction};
+use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::modules::graduations::domain::graduation_date_to_utc;
@@ -24,21 +24,6 @@ pub(crate) fn map_graduation_db_err(err: sqlx::Error) -> AppError {
         );
     }
     AppError::from(err)
-}
-
-pub(crate) async fn ensure_student_exists(pool: &PgPool, student_id: Uuid) -> Result<(), AppError> {
-    let exists: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM students WHERE id = $1 AND deleted_at IS NULL)",
-    )
-    .bind(student_id)
-    .fetch_one(pool)
-    .await?;
-    if !exists {
-        return Err(AppError::not_found(format!(
-            "Student {student_id} not found"
-        )));
-    }
-    Ok(())
 }
 
 pub(crate) async fn ensure_student_exists_in_tx(
@@ -129,11 +114,6 @@ async fn mark_student_graduated_in_tx(
     student_id: Uuid,
     graduation_date: Option<NaiveDate>,
 ) -> Result<(), AppError> {
-    sqlx::query("UPDATE students SET status = 'GRADUATED' WHERE id = $1 AND deleted_at IS NULL")
-        .bind(student_id)
-        .execute(&mut **tx)
-        .await?;
-
     let ended_at = graduation_date_to_utc(graduation_date);
     sqlx::query(
         "UPDATE student_enrollments \
@@ -144,6 +124,11 @@ async fn mark_student_graduated_in_tx(
     .bind(ended_at)
     .execute(&mut **tx)
     .await?;
+
+    sqlx::query("UPDATE students SET status = 'GRADUATED' WHERE id = $1 AND deleted_at IS NULL")
+        .bind(student_id)
+        .execute(&mut **tx)
+        .await?;
     Ok(())
 }
 

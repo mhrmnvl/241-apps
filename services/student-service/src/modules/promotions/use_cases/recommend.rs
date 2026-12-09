@@ -53,11 +53,13 @@ pub(crate) async fn execute(
     let promotables = assemble_promotables(rows, &profiles, source_classrooms, averages);
     let targets: Vec<TargetClassroom> = target_classrooms
         .into_iter()
-        .map(|classroom| TargetClassroom {
-            id: classroom.id,
-            code: classroom.code,
-            grade_level: classroom.grade_level.unwrap_or(0),
-            grade_name: classroom.grade_name.unwrap_or_default(),
+        .filter_map(|classroom| {
+            Some(TargetClassroom {
+                id: classroom.id,
+                code: classroom.code,
+                grade_level: classroom.grade_level?,
+                grade_name: classroom.grade_name.unwrap_or_default(),
+            })
         })
         .collect();
 
@@ -90,6 +92,7 @@ fn assemble_promotables(
     rows.into_iter()
         .filter_map(|row| {
             let classroom = source_by_id.get(&row.classroom_id)?;
+            let source_grade_level = classroom.grade_level?;
             let student_name = profiles
                 .get(&row.student_user_id)
                 .map_or_else(|| "-".to_owned(), |profile| profile.name.clone());
@@ -99,7 +102,7 @@ fn assemble_promotables(
                 nis: row.student_nis,
                 source_classroom_id: classroom.id,
                 source_classroom_code: classroom.code.clone(),
-                source_grade_level: classroom.grade_level.unwrap_or(0),
+                source_grade_level,
                 source_grade_name: classroom.grade_name.clone().unwrap_or_default(),
                 average_score: average_by_enrollment.get(&row.id).copied().flatten(),
             })

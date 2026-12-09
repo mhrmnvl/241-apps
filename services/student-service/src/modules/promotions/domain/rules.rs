@@ -160,8 +160,8 @@ pub fn validate_student_decision(
         )));
     }
 
-    let source_level = source_classroom.grade_level.unwrap_or(0);
-    let target_level = target_classroom.grade_level.unwrap_or(0);
+    let source_level = require_grade_level(source_classroom, "Source")?;
+    let target_level = require_grade_level(target_classroom, "Target")?;
 
     match student.action {
         PromotionAction::Promote => {
@@ -191,4 +191,13 @@ pub fn validate_student_decision(
     }
 
     Ok(())
+}
+
+fn require_grade_level(classroom: &ClassroomDetail, role: &str) -> Result<i32, AppError> {
+    classroom.grade_level.ok_or_else(|| {
+        AppError::bad_request(format!(
+            "{role} classroom \"{}\" has no grade level",
+            classroom.code
+        ))
+    })
 }

@@ -6733,13 +6733,6 @@
               "string",
               "null"
             ]
-          },
-          "studentId": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
           }
         },
         "type": "object"
@@ -6869,7 +6862,7 @@
       "identifier": "MIT",
       "name": "MIT"
     },
-    "title": "Student Service API",
+    "title": "241 Student Service API",
     "version": "0.1.0"
   },
   "openapi": "3.1.0",

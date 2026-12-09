@@ -22,7 +22,6 @@ pub struct CreateStudentGraduationInput {
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct UpdateStudentGraduationInput {
-    pub student_id: Option<Uuid>,
     pub academic_year_id: Option<Uuid>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]
@@ -76,7 +75,6 @@ pub(crate) struct ValidatedCreateGraduation {
 
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedUpdateGraduation {
-    pub student_id: Option<Uuid>,
     pub academic_year_id: Option<Uuid>,
     pub graduation_date: PatchField<NaiveDate>,
     pub certificate_no: PatchField<String>,

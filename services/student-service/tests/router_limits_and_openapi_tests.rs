@@ -86,6 +86,7 @@ fn collect_schema_refs(value: &Value, refs: &mut Vec<String>) {
 fn openapi_document_contains_all_68_operations_across_53_paths_and_matches_crate_version()
 -> TestResult {
     let doc = build_openapi_document();
+    assert_eq!(doc.info.title, "241 Student Service API");
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
 
     let raw = serde_json::to_value(&doc)?;

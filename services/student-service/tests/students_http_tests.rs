@@ -1838,3 +1838,179 @@ async fn cross_module_helpers_and_openapi_register_all_20_operations(pool: PgPoo
     assert_eq!(op_count, 20);
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn enroll_repeated_concurrent_same_user_race_always_returns_201_and_distinct_user_gets_409(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let app = build_app(pool.clone(), &server.uri(), admin_identities())?;
+    let grade_id = Uuid::new_v4();
+    let occ_id = Uuid::new_v4();
+    let mut last_nis = String::new();
+
+    for round in 0..8 {
+        let user_id = Uuid::new_v4();
+        let nis = format!("20269{round:02}");
+        let nisn = format!("01090000{round:02}");
+        last_nis.clone_from(&nis);
+        mount_enroll_identity_mocks(&server, user_id).await;
+        let payload = enroll_payload(user_id, &nis, &nisn, grade_id, None, occ_id, false);
+        assert_concurrent_enroll_round(&app, &payload).await?;
+    }
+
+    let other_user = Uuid::new_v4();
+    mount_enroll_identity_mocks(&server, other_user).await;
+    let conflict_payload = enroll_payload(
+        other_user,
+        &last_nis,
+        "0109999999",
+        grade_id,
+        None,
+        occ_id,
+        false,
+    );
+    let (conflict_status, conflict_body) = send_json(
+        &app,
+        Method::POST,
+        "/students/enroll",
+        Some("admin-token"),
+        None,
+        Some(conflict_payload),
+    )
+    .await?;
+    assert_eq!(conflict_status, StatusCode::CONFLICT);
+    assert_eq!(conflict_body["code"], "STUDENT_NIS_EXISTS");
+    Ok(())
+}
+
+async fn assert_concurrent_enroll_round(app: &Router, payload: &Value) -> TestResult {
+    let mut tasks = Vec::with_capacity(8);
+    for idx in 0..8u64 {
+        let app_clone = app.clone();
+        let body_clone = payload.clone();
+        tasks.push(tokio::spawn(async move {
+            if idx >= 4 {
+                tokio::time::sleep(std::time::Duration::from_micros((idx - 3) * 500)).await;
+            }
+            send_json(
+                &app_clone,
+                Method::POST,
+                "/students/enroll",
+                Some("admin-token"),
+                None,
+                Some(body_clone),
+            )
+            .await
+            .map_err(|e| e.to_string())
+        }));
+    }
+    let mut responses = Vec::with_capacity(8);
+    for task in tasks {
+        responses.push(task.await??);
+    }
+    let first_id = responses[0].1["data"]["studentId"].clone();
+    let mut created_fresh = 0usize;
+    let mut already_count = 0usize;
+    for (status, body) in responses {
+        assert_eq!(status, StatusCode::CREATED, "unexpected response: {body}");
+        assert_eq!(body["data"]["studentId"], first_id);
+        match body["data"]["alreadyEnrolled"].as_bool() {
+            Some(false) => created_fresh += 1,
+            Some(true) => already_count += 1,
+            None => return Err("missing alreadyEnrolled boolean".into()),
+        }
+    }
+    assert_eq!(created_fresh, 1);
+    assert_eq!(already_count, 7);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn create_with_relations_enrolls_student_when_classroom_id_is_provided(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let app = build_app(pool.clone(), &server.uri(), admin_identities())?;
+    let user_id = Uuid::new_v4();
+    let grade_id = Uuid::new_v4();
+    let classroom_id = Uuid::new_v4();
+    let semester_id = Uuid::new_v4();
+    let ay_id = Uuid::new_v4();
+    let occ_id = Uuid::new_v4();
+
+    Mock::given(method("POST"))
+        .and(path("/accounts"))
+        .respond_with(ResponseTemplate::new(201).set_body_json(json!({
+            "statusCode": 201,
+            "data": { "id": user_id }
+        })))
+        .mount(&server)
+        .await;
+    mount_active_semester(&server, semester_id, ay_id).await;
+    mount_classroom_detail(&server, classroom_id, grade_id, ay_id).await;
+    mount_json_post(
+        &server,
+        "/profiles/batch",
+        json!([sample_profile_summary(user_id, "Nadia Putri")]),
+    )
+    .await;
+    mount_json_post(
+        &server,
+        "/grades/by-ids",
+        json!([{ "id": grade_id, "name": "Kelas 7", "level": 7 }]),
+    )
+    .await;
+    mount_json_post(
+        &server,
+        "/classrooms/by-ids",
+        json!([{
+            "id": classroom_id,
+            "code": "7A",
+            "name": "A",
+            "gradeId": grade_id,
+            "academicYearId": ay_id,
+            "capacity": 32,
+            "gradeLevel": 7,
+            "gradeName": "Kelas 7"
+        }]),
+    )
+    .await;
+
+    let (status, body) = send_json(
+        &app,
+        Method::POST,
+        "/students/with-relations",
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "nis": "2026701",
+            "nisn": "0107000001",
+            "name": "Nadia Putri",
+            "nik": "3204014504100701",
+            "gender": "FEMALE",
+            "birthPlace": "Bandung",
+            "birthDate": "2010-07-01",
+            "gradeId": grade_id,
+            "classroomId": classroom_id,
+            "parents": [sample_parent_json("3204010101800701", occ_id, "FATHER", true)]
+        })),
+    )
+    .await?;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(body["data"]["enrollments"][0]["classroom"]["code"], "7A");
+
+    let student_id = body["data"]["id"].as_str().ok_or("missing student id")?;
+    let enrolled: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM student_enrollments \
+         WHERE student_id = $1::uuid AND classroom_id = $2 AND semester_id = $3 \
+           AND status = 'ACTIVE' AND deleted_at IS NULL",
+    )
+    .bind(student_id)
+    .bind(classroom_id)
+    .bind(semester_id)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(enrolled, 1);
+    Ok(())
+}

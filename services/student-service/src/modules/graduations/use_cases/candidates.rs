@@ -68,14 +68,9 @@ pub(crate) async fn execute(state: &StudentState) -> Result<GraduationCandidateL
 fn select_final_classrooms(
     classrooms: &[ClassroomDetail],
 ) -> (HashMap<Uuid, &ClassroomDetail>, Option<String>) {
-    if classrooms.is_empty() {
+    let Some(final_level) = classrooms.iter().filter_map(|c| c.grade_level).max() else {
         return (HashMap::new(), None);
-    }
-    let final_level = classrooms
-        .iter()
-        .map(|classroom| classroom.grade_level.unwrap_or(0))
-        .max()
-        .unwrap_or(0);
+    };
 
     let mut final_grade_name = None;
     let mut map = HashMap::new();

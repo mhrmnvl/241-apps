@@ -1606,3 +1606,470 @@ async fn bulk_graduate_skips_soft_deleted_graduation_row_and_concurrent_duplicat
 
     Ok(())
 }
+
+fn nullable_grade_classroom_json(
+    id: Uuid,
+    code: &str,
+    grade_id: Uuid,
+    academic_year_id: Uuid,
+    grade_level: Option<i32>,
+    grade_name: Option<&str>,
+) -> Value {
+    json!({
+        "id": id,
+        "code": code,
+        "name": code,
+        "gradeId": grade_id,
+        "academicYearId": academic_year_id,
+        "capacity": 32,
+        "gradeLevel": grade_level,
+        "gradeName": grade_name
+    })
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn graduation_patch_cannot_reassign_student_id_and_bulk_graduate_handles_reversed_concurrent_batches(
+    pool: PgPool,
+) -> TestResult {
+    let grad_doc = serde_json::to_value(GraduationsApi::openapi())?;
+    let update_props = grad_doc
+        .pointer("/components/schemas/UpdateStudentGraduationInput/properties")
+        .and_then(Value::as_object)
+        .ok_or("missing UpdateStudentGraduationInput properties")?;
+    assert!(!update_props.contains_key("studentId"));
+    assert!(update_props.contains_key("graduationDate"));
+    assert!(update_props.contains_key("certificateNo"));
+    assert!(update_props.contains_key("note"));
+
+    let mock = MockServer::start().await;
+    let ay_id = Uuid::new_v4();
+    let (stu_1, user_1) = insert_student(&pool, "241401", "100401", "ACTIVE", None).await?;
+    let (stu_2, user_2) = insert_student(&pool, "241402", "100402", "ACTIVE", None).await?;
+    let (stu_a, _) = insert_student(&pool, "241403", "100403", "ACTIVE", None).await?;
+    let (stu_b, _) = insert_student(&pool, "241404", "100404", "ACTIVE", None).await?;
+    let (stu_c, _) = insert_student(&pool, "241405", "100405", "ACTIVE", None).await?;
+    let (stu_d, _) = insert_student(&pool, "241406", "100406", "ACTIVE", None).await?;
+
+    Mock::given(method("GET"))
+        .and(path("/academic-years/active"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": { "id": ay_id, "name": "2026/2027" }
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/batch"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [
+                sample_profile_summary(user_1, "Owner Student"),
+                sample_profile_summary(user_2, "Other Student")
+            ]
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/academic-years/by-ids"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [{ "id": ay_id, "name": "2026/2027" }]
+        })))
+        .mount(&mock)
+        .await;
+
+    let identity = Arc::new(MockIdentityPort::new().with_user(
+        "admin",
+        Uuid::new_v4(),
+        &["graduations.create", "graduations.update"],
+    ));
+    let app = build_app(pool.clone(), &mock.uri(), identity)?;
+
+    let (create_status, created) = send_json(
+        &app,
+        Method::POST,
+        "/student-graduations",
+        Some("admin"),
+        Some(json!({ "studentId": stu_1, "academicYearId": ay_id })),
+    )
+    .await?;
+    assert_eq!(create_status, StatusCode::CREATED);
+    let grad_id = created["data"]["id"].as_str().ok_or("missing grad_id")?;
+
+    let (patch_status, patched) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/student-graduations/{grad_id}"),
+        Some("admin"),
+        Some(json!({ "studentId": stu_2, "note": "Keep owner" })),
+    )
+    .await?;
+    assert_eq!(patch_status, StatusCode::OK);
+    assert_eq!(patched["data"]["studentId"], stu_1.to_string());
+    assert_eq!(patched["data"]["note"], "Keep owner");
+
+    let db_owner: Uuid =
+        sqlx::query_scalar("SELECT student_id FROM student_graduations WHERE id = $1::uuid")
+            .bind(grad_id)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(db_owner, stu_1);
+    let stu_2_status: String = sqlx::query_scalar("SELECT status FROM students WHERE id = $1")
+        .bind(stu_2)
+        .fetch_one(&pool)
+        .await?;
+    assert_eq!(stu_2_status, "ACTIVE");
+
+    let batch_ab = json!({
+        "students": [{ "studentId": stu_a }, { "studentId": stu_b }],
+        "held": [
+            { "studentId": stu_c, "reason": "Reason C1" },
+            { "studentId": stu_d, "reason": "Reason D1" }
+        ]
+    });
+    let batch_ba = json!({
+        "students": [{ "studentId": stu_b }, { "studentId": stu_a }],
+        "held": [
+            { "studentId": stu_d, "reason": "Reason D2" },
+            { "studentId": stu_c, "reason": "Reason C2" }
+        ]
+    });
+    let (res_ab, res_ba) = tokio::join!(
+        send_json(
+            &app,
+            Method::POST,
+            "/student-graduations/bulk",
+            Some("admin"),
+            Some(batch_ab),
+        ),
+        send_json(
+            &app,
+            Method::POST,
+            "/student-graduations/bulk",
+            Some("admin"),
+            Some(batch_ba),
+        ),
+    );
+    let (s_ab, b_ab) = res_ab?;
+    let (s_ba, b_ba) = res_ba?;
+    assert_eq!(s_ab, StatusCode::CREATED);
+    assert_eq!(s_ba, StatusCode::CREATED);
+    let total_grad = b_ab["data"]["graduated"].as_u64().ok_or("grad ab")?
+        + b_ba["data"]["graduated"].as_u64().ok_or("grad ba")?;
+    assert_eq!(total_grad, 2);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn promotions_and_graduations_reject_or_skip_classrooms_with_null_grade_level(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let src_ay = Uuid::new_v4();
+    let tgt_ay = Uuid::new_v4();
+    let src_sem = Uuid::new_v4();
+    let tgt_sem = Uuid::new_v4();
+    let grade_7 = Uuid::new_v4();
+    let grade_8 = Uuid::new_v4();
+    let grade_9 = Uuid::new_v4();
+    let grade_unassigned = Uuid::new_v4();
+    let cls_src_null = Uuid::new_v4();
+    let cls_src_7 = Uuid::new_v4();
+    let cls_src_9 = Uuid::new_v4();
+    let cls_tgt_null = Uuid::new_v4();
+    let cls_tgt_8 = Uuid::new_v4();
+
+    let (stu_null, user_null) = insert_student(&pool, "241501", "100501", "ACTIVE", None).await?;
+    let (stu_7, user_7) =
+        insert_student(&pool, "241502", "100502", "ACTIVE", Some(grade_7)).await?;
+    let (stu_9, user_9) =
+        insert_student(&pool, "241503", "100503", "ACTIVE", Some(grade_9)).await?;
+    insert_enrollment(&pool, stu_null, cls_src_null, src_sem, "ACTIVE").await?;
+    insert_enrollment(&pool, stu_7, cls_src_7, src_sem, "ACTIVE").await?;
+    insert_enrollment(&pool, stu_9, cls_src_9, src_sem, "ACTIVE").await?;
+
+    Mock::given(method("GET"))
+        .and(path(format!("/semesters/by-academic-year/{src_ay}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [semester_json(src_sem, src_ay, "2025/2026", 2)]
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("GET"))
+        .and(path(format!("/semesters/by-academic-year/{tgt_ay}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [semester_json(tgt_sem, tgt_ay, "2026/2027", 1)]
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/classrooms/by-ids"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [
+                nullable_grade_classroom_json(cls_src_null, "NULL-A", grade_unassigned, src_ay, None, None),
+                nullable_grade_classroom_json(cls_tgt_null, "NULL-B", grade_unassigned, tgt_ay, None, None),
+                classroom_detail_json(cls_tgt_8, "VIII-A", grade_8, tgt_ay, 8, "VIII")
+            ]
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("GET"))
+        .and(path(format!("/classrooms/by-academic-year/{src_ay}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [
+                nullable_grade_classroom_json(cls_src_null, "NULL-A", grade_unassigned, src_ay, None, None),
+                classroom_detail_json(cls_src_7, "VII-A", grade_7, src_ay, 7, "VII"),
+                classroom_detail_json(cls_src_9, "IX-A", grade_9, src_ay, 9, "IX")
+            ]
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("GET"))
+        .and(path(format!("/classrooms/by-academic-year/{tgt_ay}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [
+                nullable_grade_classroom_json(cls_tgt_null, "NULL-B", grade_unassigned, tgt_ay, None, None),
+                classroom_detail_json(cls_tgt_8, "VIII-A", grade_8, tgt_ay, 8, "VIII")
+            ]
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/batch"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [
+                sample_profile_summary(user_null, "Unassigned"),
+                sample_profile_summary(user_7, "Tujuh"),
+                sample_profile_summary(user_9, "Sembilan")
+            ]
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/report-cards/averages"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": []
+        })))
+        .mount(&mock)
+        .await;
+
+    let identity = Arc::new(MockIdentityPort::new().with_user(
+        "admin",
+        Uuid::new_v4(),
+        &["semesters.create", "graduations.read"],
+    ));
+    let app = build_app(pool.clone(), &mock.uri(), identity)?;
+
+    let (repeat_null_status, _) = send_json(
+        &app,
+        Method::POST,
+        "/student-promotions",
+        Some("admin"),
+        Some(json!({
+            "sourceAcademicYearId": src_ay,
+            "targetAcademicYearId": tgt_ay,
+            "students": [{
+                "studentId": stu_null,
+                "sourceClassroomId": cls_src_null,
+                "targetClassroomId": cls_tgt_null,
+                "action": "REPEAT",
+                "declineReason": "No grade level"
+            }]
+        })),
+    )
+    .await?;
+    assert_eq!(repeat_null_status, StatusCode::BAD_REQUEST);
+
+    let (promote_null_status, _) = send_json(
+        &app,
+        Method::POST,
+        "/student-promotions",
+        Some("admin"),
+        Some(json!({
+            "sourceAcademicYearId": src_ay,
+            "targetAcademicYearId": tgt_ay,
+            "students": [{
+                "studentId": stu_null,
+                "sourceClassroomId": cls_src_null,
+                "targetClassroomId": cls_tgt_8,
+                "action": "PROMOTE"
+            }]
+        })),
+    )
+    .await?;
+    assert_eq!(promote_null_status, StatusCode::BAD_REQUEST);
+
+    let (rec_status, rec_body) = send_json(
+        &app,
+        Method::POST,
+        "/student-promotions/recommend",
+        Some("admin"),
+        Some(json!({
+            "sourceAcademicYearId": src_ay,
+            "targetAcademicYearId": tgt_ay
+        })),
+    )
+    .await?;
+    assert_eq!(rec_status, StatusCode::OK);
+    assert_eq!(rec_body["data"]["totalStudents"], 1);
+    assert_eq!(rec_body["data"]["excludedGraduatingCount"], 1);
+    assert_eq!(rec_body["data"]["items"][0]["studentId"], stu_7.to_string());
+    assert_eq!(
+        rec_body["data"]["items"][0]["targetClassroomId"],
+        cls_tgt_8.to_string()
+    );
+
+    assert_graduation_candidates_skip_null_grade_classrooms(&pool, cls_src_null, src_sem).await?;
+    assert_graduation_candidates_all_null_grade_returns_empty(&pool, cls_src_null, src_sem).await
+}
+
+async fn mount_candidates_mocks(
+    mock: &MockServer,
+    active_ay: Uuid,
+    src_sem: Uuid,
+    classrooms: Value,
+    profiles: Option<Value>,
+) {
+    Mock::given(method("GET"))
+        .and(path("/academic-years/active"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": { "id": active_ay, "name": "2026/2027" }
+        })))
+        .mount(mock)
+        .await;
+    Mock::given(method("GET"))
+        .and(path(format!("/semesters/by-academic-year/{active_ay}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": [semester_json(src_sem, active_ay, "2026/2027", 2)]
+        })))
+        .mount(mock)
+        .await;
+    Mock::given(method("GET"))
+        .and(path(format!("/classrooms/by-academic-year/{active_ay}")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": classrooms
+        })))
+        .mount(mock)
+        .await;
+    if let Some(profile_rows) = profiles {
+        Mock::given(method("POST"))
+            .and(path("/profiles/batch"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "statusCode": 200,
+                "data": profile_rows
+            })))
+            .mount(mock)
+            .await;
+    }
+}
+
+async fn fetch_graduation_candidates(
+    pool: &PgPool,
+    mock_uri: &str,
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    let app = build_app(
+        pool.clone(),
+        mock_uri,
+        Arc::new(MockIdentityPort::new().with_user(
+            "reader",
+            Uuid::new_v4(),
+            &["graduations.read"],
+        )),
+    )?;
+    send_json(
+        &app,
+        Method::GET,
+        "/student-graduations/candidates",
+        Some("reader"),
+        None,
+    )
+    .await
+}
+
+async fn assert_graduation_candidates_skip_null_grade_classrooms(
+    pool: &PgPool,
+    cls_src_null: Uuid,
+    src_sem: Uuid,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let active_ay = Uuid::new_v4();
+    let cls_neg = Uuid::new_v4();
+    let (stu_neg, user_neg) = insert_student(pool, "241509", "100509", "ACTIVE", None).await?;
+    insert_enrollment(pool, stu_neg, cls_neg, src_sem, "ACTIVE").await?;
+
+    mount_candidates_mocks(
+        &mock,
+        active_ay,
+        src_sem,
+        json!([
+            nullable_grade_classroom_json(
+                cls_src_null,
+                "NULL-A",
+                Uuid::new_v4(),
+                active_ay,
+                None,
+                None
+            ),
+            nullable_grade_classroom_json(
+                cls_neg,
+                "NEG-A",
+                Uuid::new_v4(),
+                active_ay,
+                Some(-1),
+                Some("Pra")
+            )
+        ]),
+        Some(json!([sample_profile_summary(user_neg, "Neg Level")])),
+    )
+    .await;
+
+    let (status, body) = fetch_graduation_candidates(pool, &mock.uri()).await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["data"]["finalGradeName"], "Pra");
+    let students = body["data"]["students"]
+        .as_array()
+        .ok_or("missing students array")?;
+    assert_eq!(students.len(), 1);
+    assert_eq!(students[0]["studentId"], stu_neg.to_string());
+    Ok(())
+}
+
+async fn assert_graduation_candidates_all_null_grade_returns_empty(
+    pool: &PgPool,
+    cls_src_null: Uuid,
+    src_sem: Uuid,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let active_ay = Uuid::new_v4();
+    mount_candidates_mocks(
+        &mock,
+        active_ay,
+        src_sem,
+        json!([nullable_grade_classroom_json(
+            cls_src_null,
+            "NULL-A",
+            Uuid::new_v4(),
+            active_ay,
+            None,
+            None
+        )]),
+        None,
+    )
+    .await;
+
+    let (status, body) = fetch_graduation_candidates(pool, &mock.uri()).await?;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body["data"]["finalGradeName"].is_null());
+    assert_eq!(body["data"]["students"], json!([]));
+    Ok(())
+}

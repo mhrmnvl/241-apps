@@ -68,7 +68,7 @@ impl HttpAcademicLookup {
 fn encode_path_segment(value: &str) -> String {
     let mut out = String::with_capacity(value.len());
     for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'~') {
             out.push(char::from(byte));
         } else {
             let _ = write!(out, "%{byte:02X}");
@@ -159,7 +159,11 @@ impl AcademicLookupPort for HttpAcademicLookup {
         &self,
         code: &str,
     ) -> Result<Option<ClassroomSummary>, AppError> {
-        let encoded = encode_path_segment(code);
+        let trimmed = code.trim();
+        if trimmed.is_empty() || trimmed == "." || trimmed == ".." {
+            return Ok(None);
+        }
+        let encoded = encode_path_segment(trimmed);
         self.get_nullable(&format!("/classrooms/by-code/{encoded}"))
             .await
     }
