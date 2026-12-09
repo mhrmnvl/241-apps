@@ -1,4 +1,5 @@
 pub mod auth_handlers;
+pub mod native_handlers;
 pub mod oauth_handlers;
 pub mod password_handlers;
 
@@ -31,4 +32,10 @@ pub fn router() -> Router<IdentityState> {
             "/auth/google/callback",
             get(oauth_handlers::google_callback),
         )
+        .route("/auth/native/login", post(native_handlers::native_login))
+        .route(
+            "/auth/native/refresh",
+            post(native_handlers::native_refresh),
+        )
+        .route("/auth/native/logout", post(native_handlers::native_logout))
 }

@@ -6,6 +6,7 @@ pub mod get_me;
 pub mod introspect;
 pub mod login;
 pub mod logout;
+pub mod native_auth;
 pub mod oauth_login;
 pub mod refresh;
 pub mod reset_password;
