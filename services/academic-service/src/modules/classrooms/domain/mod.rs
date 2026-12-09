@@ -1,5 +1,6 @@
 pub(crate) mod context;
 pub(crate) mod inputs;
+pub(crate) mod roles;
 
 use serde::Serialize;
 use utoipa::ToSchema;

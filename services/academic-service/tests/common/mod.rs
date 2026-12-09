@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
-use academic_service::modules;
+use academic_service::app::build_router;
 use academic_service::platform::hr_lookup::{EmployeeRef, HrLookupPort};
 use academic_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
 use academic_service::platform::student_lookup::{RolloverCounts, StudentLookupPort, StudentRef};
@@ -182,6 +182,13 @@ impl HrLookupPort for MockHrLookup {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RolloverCall {
+    pub source_semester_id: Uuid,
+    pub target_semester_id: Uuid,
+    pub classroom_id_map: HashMap<Uuid, Uuid>,
+}
+
 pub struct MockStudentLookup {
     by_user: RwLock<HashMap<Uuid, Uuid>>,
     students: RwLock<HashMap<Uuid, StudentRef>>,
@@ -190,6 +197,7 @@ pub struct MockStudentLookup {
     semester_counts: RwLock<HashMap<Uuid, i64>>,
     occupation_counts: RwLock<HashMap<Uuid, i64>>,
     rollover: RwLock<RolloverCounts>,
+    rollover_calls: RwLock<Vec<RolloverCall>>,
     fail_503: AtomicBool,
     calls: AtomicUsize,
 }
@@ -207,6 +215,7 @@ impl Default for MockStudentLookup {
                 created: 0,
                 skipped: 0,
             }),
+            rollover_calls: RwLock::new(Vec::new()),
             fail_503: AtomicBool::new(false),
             calls: AtomicUsize::new(0),
         }
@@ -224,6 +233,13 @@ impl MockStudentLookup {
             .await
             .insert(student.user_id, student.id);
         self.students.write().await.insert(student.id, student);
+    }
+
+    pub async fn set_active_classroom(&self, student_id: Uuid, classroom_id: Uuid) {
+        self.active_classrooms
+            .write()
+            .await
+            .insert(student_id, classroom_id);
     }
 
     pub async fn set_semester_enrollments(&self, semester_id: Uuid, count: i64) {
@@ -245,6 +261,14 @@ impl MockStudentLookup {
             .write()
             .await
             .insert(occupation_id, count);
+    }
+
+    pub async fn set_rollover_counts(&self, counts: RolloverCounts) {
+        *self.rollover.write().await = counts;
+    }
+
+    pub async fn rollover_calls(&self) -> Vec<RolloverCall> {
+        self.rollover_calls.read().await.clone()
     }
 
     pub fn call_count(&self) -> usize {
@@ -329,10 +353,15 @@ impl StudentLookupPort for MockStudentLookup {
 
     async fn rollover_enrollments(
         &self,
-        _source_semester_id: Uuid,
-        _target_semester_id: Uuid,
-        _classroom_id_map: &HashMap<Uuid, Uuid>,
+        source_semester_id: Uuid,
+        target_semester_id: Uuid,
+        classroom_id_map: &HashMap<Uuid, Uuid>,
     ) -> Result<RolloverCounts, AppError> {
+        self.rollover_calls.write().await.push(RolloverCall {
+            source_semester_id,
+            target_semester_id,
+            classroom_id_map: classroom_id_map.clone(),
+        });
         self.record_call()?;
         Ok(*self.rollover.read().await)
     }
@@ -373,7 +402,7 @@ impl TestApp {
             hr_lookup: Arc::clone(&hr_lookup) as Arc<dyn HrLookupPort>,
             student_lookup: Arc::clone(&student_lookup) as Arc<dyn StudentLookupPort>,
         };
-        let router = modules::router().with_state(state);
+        let router = build_router(state);
         Self {
             router,
             identity,

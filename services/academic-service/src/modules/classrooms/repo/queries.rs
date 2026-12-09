@@ -155,3 +155,37 @@ pub(crate) async fn count_teaching_assignments(
     .await?;
     Ok(count)
 }
+
+pub(crate) async fn live_classroom_exists(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
+    let exists: bool = sqlx::query_scalar(
+        "SELECT EXISTS(
+            SELECT 1
+            FROM classrooms c
+            JOIN academic_years ay ON ay.id = c.academic_year_id
+            WHERE c.id = $1
+              AND c.deleted_at IS NULL
+              AND ay.deleted_at IS NULL
+        )",
+    )
+    .bind(id)
+    .fetch_one(pool)
+    .await?;
+    Ok(exists)
+}
+
+pub(crate) async fn live_semester_exists(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
+    let exists: bool = sqlx::query_scalar(
+        "SELECT EXISTS(
+            SELECT 1
+            FROM semesters s
+            JOIN academic_years ay ON ay.id = s.academic_year_id
+            WHERE s.id = $1
+              AND s.deleted_at IS NULL
+              AND ay.deleted_at IS NULL
+        )",
+    )
+    .bind(id)
+    .fetch_one(pool)
+    .await?;
+    Ok(exists)
+}

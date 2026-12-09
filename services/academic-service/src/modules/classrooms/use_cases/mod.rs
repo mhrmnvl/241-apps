@@ -3,6 +3,8 @@ mod context_map;
 pub(crate) mod copy;
 pub(crate) mod crud;
 pub(crate) mod internal;
+pub(crate) mod structures_uc;
+pub(crate) mod supervisors_uc;
 
 use std::collections::HashMap;
 

@@ -103,3 +103,22 @@ pub(crate) struct ClassroomContextQuery {
 pub(crate) struct ClassroomIdsRequest {
     pub ids: Vec<Uuid>,
 }
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ListClassroomSupervisorsQuery {
+    pub classroom_id: Option<Uuid>,
+    pub employee_id: Option<Uuid>,
+    pub semester_id: Option<Uuid>,
+    pub page: Option<i64>,
+    pub limit: Option<i64>,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ListClassroomStructuresQuery {
+    pub classroom_id: Option<Uuid>,
+    pub semester_id: Option<Uuid>,
+    pub page: Option<i64>,
+    pub limit: Option<i64>,
+}

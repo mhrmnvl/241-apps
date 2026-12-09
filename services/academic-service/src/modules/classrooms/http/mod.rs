@@ -2,6 +2,8 @@ mod crud;
 mod dto;
 mod internal;
 mod internal_lookups;
+mod structures;
+mod supervisors;
 
 use axum::Router;
 use axum::routing::{get, post};
@@ -11,6 +13,10 @@ use crate::modules::classrooms::domain::context::{
     ClassroomBasicRefDto, ClassroomContextClassroomRefDto, ClassroomContextDto,
     ClassroomContextSemesterRefDto, ClassroomContextStructureDto, ClassroomContextSubjectDto,
     ClassroomContextSubjectRefDto, ClassroomContextSupervisorDto,
+};
+use crate::modules::classrooms::domain::roles::{
+    CreateClassroomStructureInput, CreateClassroomSupervisorInput, UpdateClassroomStructureInput,
+    UpdateClassroomSupervisorInput,
 };
 use crate::modules::classrooms::domain::{
     ClassroomAcademicYearRefDto, ClassroomDetailDto, ClassroomDto, ClassroomGradeRefDto,
@@ -44,6 +50,15 @@ use crate::state::AcademicState;
         internal_lookups::handle_get_classroom_context,
         internal_lookups::handle_get_classroom_detail,
         internal_lookups::handle_get_classroom_summary,
+        supervisors::handle_list_classroom_supervisors,
+        supervisors::handle_get_classroom_supervisor,
+        supervisors::handle_create_classroom_supervisor,
+        supervisors::handle_update_classroom_supervisor,
+        supervisors::handle_delete_classroom_supervisor,
+        structures::handle_list_classroom_structures,
+        structures::handle_create_classroom_structure,
+        structures::handle_update_classroom_structure,
+        structures::handle_delete_classroom_structure,
     ),
     components(schemas(
         ClassroomDto,
@@ -59,6 +74,10 @@ use crate::state::AcademicState;
         CreateClassroomInput,
         UpdateClassroomInput,
         CopyClassroomsInput,
+        CreateClassroomSupervisorInput,
+        UpdateClassroomSupervisorInput,
+        CreateClassroomStructureInput,
+        UpdateClassroomStructureInput,
         ClassroomIdsRequest,
         ClassroomBasicRefDto,
         ClassroomContextSemesterRefDto,
@@ -140,5 +159,8 @@ fn internal_router() -> Router<AcademicState> {
 }
 
 pub(crate) fn router() -> Router<AcademicState> {
-    public_router().merge(internal_router())
+    public_router()
+        .merge(internal_router())
+        .merge(supervisors::router())
+        .merge(structures::router())
 }

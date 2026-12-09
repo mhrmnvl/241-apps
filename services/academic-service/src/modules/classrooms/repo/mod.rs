@@ -2,7 +2,9 @@ pub(crate) mod commands;
 pub(crate) mod context_queries;
 pub(crate) mod internal_queries;
 pub(crate) mod queries;
+pub(crate) mod structures_repo;
 pub(crate) mod supervisor_queries;
+pub(crate) mod supervisors_repo;
 
 use sqlx::FromRow;
 use uuid::Uuid;
