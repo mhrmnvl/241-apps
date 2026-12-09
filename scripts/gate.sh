@@ -21,6 +21,7 @@ fi
 cargo run --quiet --package library-service --bin library-emit-openapi -- --check
 cargo run --quiet --package counseling-service --bin counseling-emit-openapi -- --check
 cargo run --quiet --package correspondence-service --bin correspondence-emit-openapi -- --check
+cargo run --quiet --package academic-service --bin academic-emit-openapi -- --check
 
 if command -v cargo-deny >/dev/null 2>&1; then
   cargo deny check

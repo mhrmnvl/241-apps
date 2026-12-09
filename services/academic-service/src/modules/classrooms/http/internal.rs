@@ -54,6 +54,7 @@ pub(crate) async fn handle_list_classroom_codes(
 #[utoipa::path(
     get,
     path = "/classrooms/grade-levels",
+    operation_id = "handle_list_classroom_grade_levels",
     tag = "Classrooms Internal",
     params(InternalGradeLevelsQuery),
     responses(

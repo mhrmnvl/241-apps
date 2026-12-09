@@ -86,36 +86,6 @@
         "vue-tsc": "catalog:",
       },
     },
-    "apps/games-web": {
-      "name": "games-web",
-      "version": "0.1.0",
-      "dependencies": {
-        "@lucide/vue": "catalog:",
-        "@mts241alikhlash/ui": "workspace:*",
-        "@mts241alikhlash/web-shared": "workspace:*",
-        "@tailwindcss/vite": "catalog:",
-        "tailwindcss": "catalog:",
-        "tw-animate-css": "catalog:",
-        "vue": "catalog:",
-        "vue-router": "catalog:",
-        "vue-sonner": "catalog:",
-        "zod": "catalog:",
-      },
-      "devDependencies": {
-        "@mts241alikhlash/eslint-config": "workspace:*",
-        "@mts241alikhlash/typescript-config": "workspace:*",
-        "@mts241alikhlash/vitest-config": "workspace:*",
-        "@types/node": "catalog:",
-        "@vitejs/plugin-vue": "catalog:",
-        "@vue/test-utils": "catalog:",
-        "eslint": "catalog:",
-        "happy-dom": "catalog:",
-        "typescript": "catalog:",
-        "vite": "catalog:",
-        "vitest": "catalog:",
-        "vue-tsc": "catalog:",
-      },
-    },
     "apps/library-web": {
       "name": "library-web",
       "version": "0.1.0",
@@ -148,6 +118,17 @@
         "vite": "catalog:",
         "vitest": "catalog:",
         "vue-tsc": "catalog:",
+      },
+    },
+    "packages/academic-api": {
+      "name": "@mts241alikhlash/academic-api",
+      "version": "0.1.0",
+      "dependencies": {
+        "openapi-fetch": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "typescript": "catalog:",
       },
     },
     "packages/correspondence-api": {
@@ -447,6 +428,8 @@
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
 
     "@lucide/vue": ["@lucide/vue@1.89.0", "", { "peerDependencies": { "vue": ">=3.0.1" } }, "sha512-UxuR7PqY6VHi5VW6BqmavX6Eh0yeG9GvrQf0r6zhsOYu9mNbJXs83NGKPMmIpZvL4+Jzz4K6WZEY9bKAy8n6rA=="],
+
+    "@mts241alikhlash/academic-api": ["@mts241alikhlash/academic-api@workspace:packages/academic-api"],
 
     "@mts241alikhlash/correspondence-api": ["@mts241alikhlash/correspondence-api@workspace:packages/correspondence-api"],
 
@@ -841,8 +824,6 @@
     "flatted": ["flatted@3.6.1", "", {}, "sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg=="],
 
     "fsevents": ["fsevents@2.3.3", "", { "os": "darwin", "hasInstallScript": true }, "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw=="],
-
-    "games-web": ["games-web@workspace:apps/games-web"],
 
     "glob": ["glob@13.0.7", "", { "dependencies": { "minimatch": "^10.2.2", "minipass": "^7.1.3", "path-scurry": "^2.0.2" } }, "sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g=="],
 

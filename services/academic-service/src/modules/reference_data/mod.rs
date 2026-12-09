@@ -17,4 +17,5 @@ pub(crate) fn router() -> Router<AcademicState> {
 pub(crate) fn merge_openapi(doc: &mut utoipa::openapi::OpenApi) {
     doc.merge(calendar_types::CalendarTypesApi::openapi());
     doc.merge(semester_types::SemesterTypesApi::openapi());
+    simple_lists::openapi::merge_openapi(doc);
 }

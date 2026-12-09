@@ -19,6 +19,7 @@ use crate::state::AcademicState;
 #[utoipa::path(
     post,
     path = "/teaching-assignments/by-ids",
+    operation_id = "handle_list_teaching_assignments_by_ids",
     tag = "Teaching Assignments Internal",
     request_body = TeachingAssignmentIdsRequest,
     responses(

@@ -69,10 +69,6 @@ impl SimpleListKind {
         self.meta().path
     }
 
-    #[allow(
-        dead_code,
-        reason = "used by Phase 3 programmatic OpenAPI registration and unit tests"
-    )]
     pub(crate) const fn permission_prefix(self) -> &'static str {
         self.meta().path
     }
@@ -97,10 +93,6 @@ impl SimpleListKind {
         self.meta().label
     }
 
-    #[allow(
-        dead_code,
-        reason = "used by Phase 3 programmatic OpenAPI registration and unit tests"
-    )]
     pub(crate) const fn tag(self) -> &'static str {
         self.meta().tag
     }

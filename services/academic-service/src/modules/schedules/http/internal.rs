@@ -12,6 +12,7 @@ use crate::state::AcademicState;
 #[utoipa::path(
     post,
     path = "/schedules/by-ids",
+    operation_id = "handle_list_schedules_by_ids",
     tag = "Schedules Internal",
     request_body = ScheduleIdsRequest,
     responses(
