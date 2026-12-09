@@ -1,8 +1,19 @@
+mod import_models;
+mod import_rules;
 mod inputs;
 mod models;
 mod projections;
 mod validation;
 
+pub(crate) use import_models::{
+    BulkImportEmployeeRowDto, BulkImportEmployeeRowResultDto, BulkImportEmployeesResponseDto,
+    BulkImportRowStatus, ExportEmployeesFilter, ResolveBulkImportAction,
+    ResolveBulkImportConflictDto, ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto,
+    ResolveBulkImportResponseDto,
+};
+pub(crate) use import_rules::{
+    normalize_optional, to_export_row, validate_import_row, validate_resolve_request,
+};
 pub(crate) use inputs::{
     CreateEmployeeInput, EmployeeIdsInput, ListEmployeesFilter, UpdateEmployeeInput,
     UpdateEmployeeProfileInput, ValidatedCreateEmployee, ValidatedUpdateEmployee,

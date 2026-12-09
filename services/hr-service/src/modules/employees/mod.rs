@@ -14,6 +14,14 @@ pub(crate) fn router() -> Router<HrState> {
     http::router()
 }
 
+pub(crate) fn import_export_router() -> Router<HrState> {
+    http::import_export_router()
+}
+
+pub(crate) fn bulk_router() -> Router<HrState> {
+    http::bulk_router()
+}
+
 pub(crate) async fn list_roster_user_ids(pool: &PgPool) -> Result<Vec<Uuid>, AppError> {
     repo::internal_queries::list_roster_user_ids(pool).await
 }

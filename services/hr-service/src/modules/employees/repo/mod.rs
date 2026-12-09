@@ -1,4 +1,5 @@
 pub(in crate::modules::employees) mod commands;
+pub(in crate::modules::employees) mod import_queries;
 pub(in crate::modules::employees) mod internal_queries;
 pub(in crate::modules::employees) mod queries;
 

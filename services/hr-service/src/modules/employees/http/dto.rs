@@ -2,7 +2,7 @@ use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
 
-use super::super::domain::ListEmployeesFilter;
+use super::super::domain::{ExportEmployeesFilter, ListEmployeesFilter};
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
@@ -23,6 +23,24 @@ impl From<ListEmployeesQuery> for ListEmployeesFilter {
             employment_type_id: query.employment_type_id,
             academic_year_id: query.academic_year_id,
             position_category_id: query.position_category_id,
+            is_active: query.is_active,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ExportEmployeesQuery {
+    pub search: Option<String>,
+    pub employment_type_id: Option<Uuid>,
+    pub is_active: Option<bool>,
+}
+
+impl From<ExportEmployeesQuery> for ExportEmployeesFilter {
+    fn from(query: ExportEmployeesQuery) -> Self {
+        Self {
+            search: query.search,
+            employment_type_id: query.employment_type_id,
             is_active: query.is_active,
         }
     }

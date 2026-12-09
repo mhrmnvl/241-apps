@@ -1,12 +1,18 @@
 pub(crate) mod crud;
 pub(crate) mod dto;
+pub(crate) mod import_export;
 pub(crate) mod internal;
 pub(crate) mod me;
 
 use axum::Router;
+use axum::extract::DefaultBodyLimit;
 use axum::routing::{get, patch, post};
+use platform_core::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer};
 
 use crate::state::HrState;
+
+const BULK_IMPORT_BODY_LIMIT_BYTES: usize = 6 * 1024 * 1024;
+const BULK_RESOLVE_BODY_LIMIT_BYTES: usize = 2 * 1024 * 1024;
 
 pub(super) fn router() -> Router<HrState> {
     Router::new()
@@ -46,4 +52,38 @@ pub(super) fn router() -> Router<HrState> {
             patch(me::handle_toggle_employee_active),
         )
         .route("/employees/{id}/exists", get(internal::handle_exists))
+}
+
+pub(super) fn import_export_router() -> Router<HrState> {
+    Router::new().route(
+        "/employees/import-template",
+        get(import_export::handle_import_template),
+    )
+}
+
+pub(super) fn bulk_router() -> Router<HrState> {
+    let export_route = Router::new()
+        .route(
+            "/employees/export",
+            get(import_export::handle_export_employees),
+        )
+        .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
+    let import_route = Router::new()
+        .route(
+            "/employees/bulk-import",
+            post(import_export::handle_bulk_import),
+        )
+        .layer(DefaultBodyLimit::max(BULK_IMPORT_BODY_LIMIT_BYTES))
+        .layer(body_limit_layer(BULK_IMPORT_BODY_LIMIT_BYTES));
+    let resolve_route = Router::new()
+        .route(
+            "/employees/bulk-import/resolve",
+            post(import_export::handle_resolve_bulk_import),
+        )
+        .layer(DefaultBodyLimit::max(BULK_RESOLVE_BODY_LIMIT_BYTES))
+        .layer(body_limit_layer(BULK_RESOLVE_BODY_LIMIT_BYTES));
+    Router::new()
+        .merge(export_route)
+        .merge(import_route)
+        .merge(resolve_route)
 }

@@ -24,18 +24,22 @@ pub fn build_router(state: HrState) -> Router {
         .merge(position_categories::router())
         .merge(positions::router())
         .merge(employees::router())
+        .merge(employees::import_export_router())
         .merge(employee_positions::router())
-        .with_state(state)
+        .with_state(state.clone())
         .merge(health)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
         .layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             Duration::from_secs(DEFAULT_REQUEST_TIMEOUT_SECS),
         ));
-    let bulk_routes = Router::new().layer(TimeoutLayer::with_status_code(
-        StatusCode::REQUEST_TIMEOUT,
-        bulk_timeout,
-    ));
+    let bulk_routes = Router::new()
+        .merge(employees::bulk_router())
+        .with_state(state)
+        .layer(TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            bulk_timeout,
+        ));
     let x_request_id = http::HeaderName::from_static("x-request-id");
     standard_routes
         .merge(bulk_routes)
