@@ -1772,7 +1772,7 @@ fn assert_biodata_entries(rows: &[Value], seeded: &InternalSeed) -> TestResult {
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn cross_module_helpers_and_openapi_register_all_16_operations(pool: PgPool) -> TestResult {
+async fn cross_module_helpers_and_openapi_register_all_20_operations(pool: PgPool) -> TestResult {
     let user_id = Uuid::new_v4();
     let grade_id = Uuid::new_v4();
     let student_id =
@@ -1803,6 +1803,10 @@ async fn cross_module_helpers_and_openapi_register_all_16_operations(pool: PgPoo
         "/students/me/classroom",
         "/students/with-relations",
         "/students/enroll",
+        "/students/export",
+        "/students/import-template",
+        "/students/bulk-import",
+        "/students/bulk-import/resolve",
         "/students/{id}",
         "/students/{id}/toggle-active",
         "/students/internal/search",
@@ -1831,6 +1835,6 @@ async fn cross_module_helpers_and_openapi_register_all_16_operations(pool: PgPoo
             .count()
         })
         .sum();
-    assert_eq!(op_count, 16);
+    assert_eq!(op_count, 20);
     Ok(())
 }

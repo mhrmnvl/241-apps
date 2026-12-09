@@ -1,5 +1,7 @@
 pub(crate) mod crud_handlers;
 pub(crate) mod dto;
+pub(crate) mod import_export_dto;
+pub(crate) mod import_export_handlers;
 pub(crate) mod internal_dto;
 pub(crate) mod internal_handlers;
 pub(crate) mod lifecycle_handlers;
@@ -17,6 +19,11 @@ use crate::modules::students::domain::{
     StudentEnrollmentClassroomDto, StudentEnrollmentItemDto, StudentGradeDto, StudentIdsInput,
     StudentInternalSearchItemDto, StudentPublicSummaryDto, StudentRefDto, StudentSortKey,
     StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput, UserGender,
+};
+use crate::modules::students::http::import_export_dto::{
+    BulkImportResolveAction, BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
+    BulkImportStudentsResponseDto, BulkImportUploadForm, ResolveBulkImportConflictDto,
+    ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,
 };
 use crate::platform::academic_types::{
     ContextAcademicYearRef, ContextClassroomItem, ContextClassroomRef, ContextEmployeeRef,
@@ -40,6 +47,10 @@ use crate::state::StudentState;
         crud_handlers::handle_update_student,
         crud_handlers::handle_delete_student,
         lifecycle_handlers::handle_toggle_active,
+        import_export_handlers::handle_export_students,
+        import_export_handlers::handle_import_template,
+        import_export_handlers::handle_bulk_import,
+        import_export_handlers::handle_resolve_bulk_import,
         internal_handlers::handle_internal_search,
         internal_handlers::handle_public_summary,
         internal_handlers::handle_directory,
@@ -92,12 +103,41 @@ use crate::state::StudentState;
         ContextStructureItem,
         ContextSubjectRef,
         ContextTeachingAssignment,
+        BulkImportUploadForm,
+        BulkImportRowStatus,
+        BulkImportStudentRowDto,
+        BulkImportRowResultDto,
+        BulkImportStudentsResponseDto,
+        BulkImportResolveAction,
+        ResolveBulkImportConflictDto,
+        ResolveBulkImportConflictsDto,
+        ResolveBulkImportErrorDto,
+        ResolveBulkImportResponseDto,
     ))
 )]
 pub struct StudentsApi;
 
 pub(crate) fn router() -> Router<StudentState> {
     public_router().merge(internal_router())
+}
+
+pub(crate) fn upload_router() -> Router<StudentState> {
+    Router::new().route(
+        "/students/bulk-import",
+        post(import_export_handlers::handle_bulk_import),
+    )
+}
+
+pub(crate) fn bulk_router() -> Router<StudentState> {
+    Router::new()
+        .route(
+            "/students/export",
+            get(import_export_handlers::handle_export_students),
+        )
+        .route(
+            "/students/bulk-import/resolve",
+            post(import_export_handlers::handle_resolve_bulk_import),
+        )
 }
 
 fn public_router() -> Router<StudentState> {
@@ -118,6 +158,10 @@ fn public_router() -> Router<StudentState> {
         .route(
             "/students/enroll",
             post(lifecycle_handlers::handle_enroll_student),
+        )
+        .route(
+            "/students/import-template",
+            get(import_export_handlers::handle_import_template),
         )
         .route(
             "/students/{id}",

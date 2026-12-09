@@ -1,15 +1,19 @@
 pub(crate) mod biodata;
+pub(crate) mod bulk_import;
 pub(crate) mod create;
 pub(crate) mod create_with_relations;
 pub(crate) mod delete;
 pub(crate) mod enrich;
 pub(crate) mod enroll;
+pub(crate) mod export_students;
 pub(crate) mod get;
 pub(crate) mod get_me;
 pub(crate) mod get_my_classroom;
+pub(crate) mod import_template;
 pub(crate) mod internal_reads;
 pub(crate) mod internal_search;
 pub(crate) mod list;
+pub(crate) mod resolve_bulk_import;
 pub(crate) mod toggle_active;
 pub(crate) mod update;
 

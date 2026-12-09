@@ -17,6 +17,14 @@ pub fn router() -> Router<StudentState> {
     http::router()
 }
 
+pub fn upload_router() -> Router<StudentState> {
+    http::upload_router()
+}
+
+pub fn bulk_router() -> Router<StudentState> {
+    http::bulk_router()
+}
+
 pub async fn find_student_id_by_user(
     pool: &PgPool,
     user_id: Uuid,
