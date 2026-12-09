@@ -11,6 +11,40 @@
         "vue-tsc": "catalog:",
       },
     },
+    "apps/account-web": {
+      "name": "account-web",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lucide/vue": "catalog:",
+        "@mts241alikhlash/identity-api": "workspace:*",
+        "@mts241alikhlash/platform": "workspace:*",
+        "@mts241alikhlash/ui": "workspace:*",
+        "@mts241alikhlash/web-shared": "workspace:*",
+        "@tailwindcss/vite": "catalog:",
+        "@tanstack/vue-query": "catalog:",
+        "pinia": "catalog:",
+        "tailwindcss": "catalog:",
+        "tw-animate-css": "catalog:",
+        "vue": "catalog:",
+        "vue-router": "catalog:",
+        "vue-sonner": "catalog:",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/eslint-config": "workspace:*",
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "@mts241alikhlash/vitest-config": "workspace:*",
+        "@types/node": "catalog:",
+        "@vitejs/plugin-vue": "catalog:",
+        "@vue/test-utils": "catalog:",
+        "eslint": "catalog:",
+        "happy-dom": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:",
+        "vitest": "catalog:",
+        "vue-tsc": "catalog:",
+      },
+    },
     "apps/correspondence-web": {
       "name": "correspondence-web",
       "version": "0.1.0",
@@ -692,6 +726,8 @@
     "@vueuse/shared": ["@vueuse/shared@15.1.0", "", { "peerDependencies": { "vue": "^3.5.0" } }, "sha512-JAbQLO+vOULt8MPR4oRbvstBuztTTMIX4LOfCGeBvp9JSgj5OppZDing3gKDrmlyUQvYYFSPIX4dxkfJgdsxWQ=="],
 
     "abbrev": ["abbrev@5.0.0", "", {}, "sha512-/XrFJgzQQQHpti1raDJC6m4ws6aNktmjBlhk8Fdlk7LwCEuDoieEJJY9OFHjfiFJFFRM2tK+Ky/IsfbbmlMu1w=="],
+
+    "account-web": ["account-web@workspace:apps/account-web"],
 
     "acorn": ["acorn@8.19.0", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw=="],
 

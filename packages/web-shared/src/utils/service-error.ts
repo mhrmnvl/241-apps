@@ -28,6 +28,7 @@ const SERVICE_BY_PREFIX: Record<string, string> = {
   '/school-unit-types': 'identity',
   '/school-units': 'identity',
   '/sessions': 'identity',
+  '/sso': 'identity',
   '/users': 'identity',
 
   '/academic-calendar-types': 'academic',
