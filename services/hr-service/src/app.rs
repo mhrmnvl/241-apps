@@ -11,7 +11,9 @@ use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetReques
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 
-use crate::modules::{employment_types, position_categories, positions};
+use crate::modules::{
+    employee_positions, employees, employment_types, position_categories, positions,
+};
 use crate::state::HrState;
 
 pub fn build_router(state: HrState) -> Router {
@@ -21,6 +23,8 @@ pub fn build_router(state: HrState) -> Router {
         .merge(employment_types::router())
         .merge(position_categories::router())
         .merge(positions::router())
+        .merge(employees::router())
+        .merge(employee_positions::router())
         .with_state(state)
         .merge(health)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))

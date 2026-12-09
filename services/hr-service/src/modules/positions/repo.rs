@@ -176,32 +176,34 @@ pub(super) async fn update(
 }
 
 pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
-    let affected = sqlx::query(
-        "UPDATE positions SET deleted_at = now()
-         WHERE id = $1 AND deleted_at IS NULL
-           AND NOT EXISTS (
-               SELECT 1 FROM employee_positions WHERE position_id = $1 AND deleted_at IS NULL
-           )",
+    let mut tx = pool.begin().await?;
+    let locked: Option<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM positions WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
     )
     .bind(id)
-    .execute(pool)
-    .await?
-    .rows_affected();
-
-    if affected == 0 {
-        let exists: bool = sqlx::query_scalar(
-            "SELECT EXISTS(SELECT 1 FROM positions WHERE id = $1 AND deleted_at IS NULL)",
-        )
-        .bind(id)
-        .fetch_one(pool)
-        .await?;
-        if exists {
-            return Err(AppError::conflict(
-                "POSITION_IN_USE",
-                "Jabatan masih digunakan oleh penugasan pegawai aktif",
-            ));
-        }
+    .fetch_optional(&mut *tx)
+    .await?;
+    if locked.is_none() {
         return Err(AppError::not_found("Jabatan tidak ditemukan"));
     }
+    let in_use: bool = sqlx::query_scalar(
+        "SELECT EXISTS(
+             SELECT 1 FROM employee_positions WHERE position_id = $1 AND deleted_at IS NULL
+         )",
+    )
+    .bind(id)
+    .fetch_one(&mut *tx)
+    .await?;
+    if in_use {
+        return Err(AppError::conflict(
+            "POSITION_IN_USE",
+            "Jabatan masih digunakan oleh penugasan pegawai aktif",
+        ));
+    }
+    sqlx::query("UPDATE positions SET deleted_at = now() WHERE id = $1")
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
     Ok(())
 }

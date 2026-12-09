@@ -1,0 +1,19 @@
+pub(crate) mod domain;
+pub(crate) mod http;
+mod repo;
+mod use_cases;
+
+use axum::Router;
+use platform_core::error::AppError;
+use sqlx::PgPool;
+use uuid::Uuid;
+
+use crate::state::HrState;
+
+pub(crate) fn router() -> Router<HrState> {
+    http::router()
+}
+
+pub(crate) async fn list_roster_user_ids(pool: &PgPool) -> Result<Vec<Uuid>, AppError> {
+    repo::internal_queries::list_roster_user_ids(pool).await
+}
