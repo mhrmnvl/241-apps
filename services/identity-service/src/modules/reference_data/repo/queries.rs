@@ -2,32 +2,33 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, QueryBuilder};
 use uuid::Uuid;
 
-use super::domain::{
-    BloodTypeResponseDto, ReferenceListQuery, RegionNodeResponseDto, ReligionResponseDto,
+use crate::modules::reference_data::domain::{
+    BloodTypeResponseDto, ReferenceListQuery, ReligionResponseDto,
 };
 
 #[derive(FromRow)]
-struct NamedRefRow {
-    id: Uuid,
-    name: String,
-    is_active: bool,
+pub struct NamedRefRow {
+    pub id: Uuid,
+    pub name: String,
+    pub is_active: bool,
 }
 
-#[derive(FromRow)]
-struct RegionRow {
-    code: String,
-    name: String,
-    level: String,
-    parent_code: Option<String>,
-}
-
-impl From<RegionRow> for RegionNodeResponseDto {
-    fn from(r: RegionRow) -> Self {
+impl From<NamedRefRow> for ReligionResponseDto {
+    fn from(r: NamedRefRow) -> Self {
         Self {
-            code: r.code,
+            id: r.id.to_string(),
             name: r.name,
-            level: r.level,
-            parent_code: r.parent_code,
+            is_active: r.is_active,
+        }
+    }
+}
+
+impl From<NamedRefRow> for BloodTypeResponseDto {
+    fn from(r: NamedRefRow) -> Self {
+        Self {
+            id: r.id.to_string(),
+            name: r.name,
+            is_active: r.is_active,
         }
     }
 }
@@ -81,15 +82,7 @@ pub async fn list_religions(
     query: &ReferenceListQuery,
 ) -> Result<(Vec<ReligionResponseDto>, i64), AppError> {
     let (rows, total) = query_named_table(pool, "religions", query).await?;
-    let items = rows
-        .into_iter()
-        .map(|r| ReligionResponseDto {
-            id: r.id.to_string(),
-            name: r.name,
-            is_active: r.is_active,
-        })
-        .collect();
-    Ok((items, total))
+    Ok((rows.into_iter().map(Into::into).collect(), total))
 }
 
 pub async fn list_blood_types(
@@ -97,50 +90,77 @@ pub async fn list_blood_types(
     query: &ReferenceListQuery,
 ) -> Result<(Vec<BloodTypeResponseDto>, i64), AppError> {
     let (rows, total) = query_named_table(pool, "blood_types", query).await?;
-    let items = rows
-        .into_iter()
-        .map(|r| BloodTypeResponseDto {
-            id: r.id.to_string(),
-            name: r.name,
-            is_active: r.is_active,
-        })
-        .collect();
-    Ok((items, total))
+    Ok((rows.into_iter().map(Into::into).collect(), total))
 }
 
-pub async fn list_provinces(pool: &PgPool) -> Result<Vec<RegionNodeResponseDto>, AppError> {
-    let rows: Vec<RegionRow> = sqlx::query_as(
-        "SELECT code, name, level, parent_code FROM regions WHERE level = 'PROVINCE' ORDER BY name ASC, code ASC",
+pub async fn find_religion_by_id(
+    pool: &PgPool,
+    id: Uuid,
+) -> Result<Option<ReligionResponseDto>, AppError> {
+    let row: Option<NamedRefRow> = sqlx::query_as(
+        "SELECT id, name, is_active FROM religions WHERE id = $1 AND deleted_at IS NULL",
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(row.map(Into::into))
+}
+
+pub async fn find_blood_type_by_id(
+    pool: &PgPool,
+    id: Uuid,
+) -> Result<Option<BloodTypeResponseDto>, AppError> {
+    let row: Option<NamedRefRow> = sqlx::query_as(
+        "SELECT id, name, is_active FROM blood_types WHERE id = $1 AND deleted_at IS NULL",
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(row.map(Into::into))
+}
+
+pub async fn list_active_religions(pool: &PgPool) -> Result<Vec<ReligionResponseDto>, AppError> {
+    let rows: Vec<NamedRefRow> = sqlx::query_as(
+        "SELECT id, name, is_active FROM religions
+         WHERE is_active = true AND deleted_at IS NULL
+         ORDER BY name ASC, id ASC",
     )
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(Into::into).collect())
 }
 
-pub async fn list_region_children(
+pub async fn find_religions_by_ids(
     pool: &PgPool,
-    parent_code: &str,
-) -> Result<Vec<RegionNodeResponseDto>, AppError> {
-    let rows: Vec<RegionRow> = sqlx::query_as(
-        "SELECT code, name, level, parent_code FROM regions WHERE parent_code = $1 ORDER BY name ASC, code ASC",
-    )
-    .bind(parent_code)
-    .fetch_all(pool)
-    .await?;
-    Ok(rows.into_iter().map(Into::into).collect())
-}
-
-pub async fn find_regions_by_codes(
-    pool: &PgPool,
-    codes: &[String],
-) -> Result<Vec<RegionNodeResponseDto>, AppError> {
-    if codes.is_empty() {
+    ids: &[Uuid],
+) -> Result<Vec<ReligionResponseDto>, AppError> {
+    if ids.is_empty() {
         return Ok(Vec::new());
     }
-    let rows: Vec<RegionRow> = sqlx::query_as(
-        "SELECT code, name, level, parent_code FROM regions WHERE code = ANY($1) ORDER BY code ASC",
+    let rows: Vec<NamedRefRow> = sqlx::query_as(
+        "SELECT id, name, is_active FROM religions
+         WHERE id = ANY($1) AND deleted_at IS NULL
+         ORDER BY name ASC, id ASC",
     )
-    .bind(codes)
+    .bind(ids)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.into_iter().map(Into::into).collect())
+}
+
+pub async fn find_blood_types_by_ids(
+    pool: &PgPool,
+    ids: &[Uuid],
+) -> Result<Vec<BloodTypeResponseDto>, AppError> {
+    if ids.is_empty() {
+        return Ok(Vec::new());
+    }
+    let rows: Vec<NamedRefRow> = sqlx::query_as(
+        "SELECT id, name, is_active FROM blood_types
+         WHERE id = ANY($1) AND deleted_at IS NULL
+         ORDER BY name ASC, id ASC",
+    )
+    .bind(ids)
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(Into::into).collect())
