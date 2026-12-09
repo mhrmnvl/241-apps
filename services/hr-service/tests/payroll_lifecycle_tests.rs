@@ -22,7 +22,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;
-use wiremock::matchers::{method, path};
+use wiremock::matchers::{body_partial_json, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -905,5 +905,1151 @@ async fn assignments_enforce_i64_bounds_and_reject_invalid_dates(pool: PgPool) -
     .await?;
     assert_eq!(st_zero, StatusCode::CREATED);
     assert_eq!(zero_resp["data"]["amount"], 0);
+    Ok(())
+}
+
+const FULL_PAYROLL_PERMS: &[&str] = &[
+    "payroll-components.read",
+    "payroll-components.create",
+    "payroll-components.update",
+    "payroll-components.delete",
+    "payroll-salaries.read",
+    "payroll-salaries.update",
+    "payroll-runs.read",
+    "payroll-runs.create",
+    "payroll-runs.update",
+    "payroll-runs.approve",
+    "payroll-payslips.read",
+    "payroll-payslips.read-own",
+];
+
+async fn mount_audit(server: &MockServer) {
+    Mock::given(method("POST"))
+        .and(path("/audit-logs"))
+        .respond_with(ResponseTemplate::new(201).set_body_json(json!({ "data": { "ok": true } })))
+        .mount(server)
+        .await;
+}
+
+async fn mount_token_identity(
+    server: &MockServer,
+    token: &str,
+    actor_id: Uuid,
+    roles: &[&str],
+    perms: &[&str],
+) {
+    Mock::given(method("POST"))
+        .and(path("/auth/introspect"))
+        .and(body_partial_json(json!({ "token": token })))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": {
+                "active": true,
+                "userId": actor_id.to_string(),
+                "identifier": format!("id-{actor_id}"),
+                "sessionId": format!("sess-{token}"),
+                "roles": roles,
+                "permissions": perms
+            }
+        })))
+        .mount(server)
+        .await;
+}
+
+async fn mount_profiles_with_status(server: &MockServer, entries: &[(Uuid, &str, &str, bool)]) {
+    let data: Vec<Value> = entries
+        .iter()
+        .map(|(uid, name, identifier, is_active)| {
+            json!({
+                "userId": uid.to_string(),
+                "identifier": identifier,
+                "isActive": is_active,
+                "name": name,
+                "nik": "3205010101900001",
+                "gender": "MALE",
+                "birthPlace": "Garut",
+                "birthDate": "1990-01-01"
+            })
+        })
+        .collect();
+    Mock::given(method("POST"))
+        .and(path("/profiles/batch"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": data })))
+        .mount(server)
+        .await;
+}
+
+async fn mount_period_closed(server: &MockServer, year: i32, month: i32, closed: bool) {
+    Mock::given(method("GET"))
+        .and(path(format!("/presence/periods/{year}/{month}/closed")))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": { "closed": closed }
+        })))
+        .mount(server)
+        .await;
+}
+
+async fn mount_monthly_summary(server: &MockServer, summaries: Value) {
+    Mock::given(method("POST"))
+        .and(path("/daily-presences/monthly-summary"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": summaries
+        })))
+        .mount(server)
+        .await;
+}
+
+async fn seed_employee(pool: &PgPool, user_id: Uuid) -> Result<(), Box<dyn std::error::Error>> {
+    let emp_type_id: Uuid = sqlx::query_scalar(
+        "SELECT id FROM employment_types WHERE code = 'PNS' AND deleted_at IS NULL LIMIT 1",
+    )
+    .fetch_one(pool)
+    .await?;
+    sqlx::query("INSERT INTO employees (user_id, employment_type_id) VALUES ($1, $2)")
+        .bind(user_id)
+        .bind(emp_type_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+async fn send_internal(
+    app: &Router,
+    uri: &str,
+    token: Option<&str>,
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    let mut req = Request::builder().method(Method::GET).uri(uri);
+    if let Some(tok) = token {
+        req = req.header("x-provisioning-token", tok);
+    }
+    let resp = app.clone().oneshot(req.body(Body::empty())?).await?;
+    let status = resp.status();
+    let bytes = to_bytes(resp.into_body(), 1024 * 1024).await?;
+    let parsed: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    Ok((status, parsed))
+}
+
+async fn audit_events(server: &MockServer) -> Result<Vec<Value>, Box<dyn std::error::Error>> {
+    let received = server
+        .received_requests()
+        .await
+        .ok_or("wiremock request recording disabled")?;
+    let mut out = Vec::new();
+    for req in received {
+        if req.url.path() == "/audit-logs" && req.method.as_str() == "POST" {
+            out.push(serde_json::from_slice(&req.body)?);
+        }
+    }
+    Ok(out)
+}
+
+async fn count_requests_to(
+    server: &MockServer,
+    target_path: &str,
+) -> Result<usize, Box<dyn std::error::Error>> {
+    let received = server
+        .received_requests()
+        .await
+        .ok_or("wiremock request recording disabled")?;
+    Ok(received
+        .iter()
+        .filter(|req| req.url.path() == target_path)
+        .count())
+}
+
+async fn assign_fixed(
+    app: &Router,
+    token: &str,
+    user_id: Uuid,
+    component_id: Uuid,
+    amount: i64,
+    effective_from: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let (st, resp) = send_json(
+        app,
+        Method::POST,
+        "/payroll/assignments",
+        Some(token),
+        Some(json!({
+            "userId": user_id,
+            "componentId": component_id,
+            "amount": amount,
+            "effectiveFrom": effective_from
+        })),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::CREATED, "assign_fixed failed: {resp}");
+    Ok(())
+}
+
+async fn assign_driven(
+    app: &Router,
+    token: &str,
+    user_id: Uuid,
+    component_id: Uuid,
+    rate: i64,
+    effective_from: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let (st, resp) = send_json(
+        app,
+        Method::POST,
+        "/payroll/assignments",
+        Some(token),
+        Some(json!({
+            "userId": user_id,
+            "componentId": component_id,
+            "rate": rate,
+            "effectiveFrom": effective_from
+        })),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::CREATED, "assign_driven failed: {resp}");
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn runs_create_enforces_closed_period_active_roster_unconfigured_and_kind_rules(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let maker = Uuid::new_v4();
+    let emp_a = Uuid::new_v4();
+    let emp_b = Uuid::new_v4();
+    let emp_inactive = Uuid::new_v4();
+    mount_audit(&mock).await;
+    mount_token_identity(&mock, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_period_closed(&mock, 2026, 6, false).await;
+    mount_period_closed(&mock, 2026, 7, true).await;
+    mount_period_closed(&mock, 2026, 8, true).await;
+    mount_monthly_summary(&mock, json!([])).await;
+
+    seed_employee(&pool, emp_inactive).await?;
+    mount_profiles_with_status(&mock, &[(emp_inactive, "Nonaktif", "emp-inactive", false)]).await;
+    let app = make_app(pool.clone(), &mock.uri())?;
+
+    let (st_open, _) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 6 })),
+    )
+    .await?;
+    assert_eq!(st_open, StatusCode::CONFLICT);
+
+    let (st_empty, empty_body) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7 })),
+    )
+    .await?;
+    assert_eq!(st_empty, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(empty_body["message"], "No active employees for this period");
+
+    let (st_no_orig, _) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 8, "kind": "ADJUSTMENT" })),
+    )
+    .await?;
+    assert_eq!(st_no_orig, StatusCode::CONFLICT);
+
+    let mock2 = MockServer::start().await;
+    mount_audit(&mock2).await;
+    mount_token_identity(&mock2, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_period_closed(&mock2, 2026, 7, true).await;
+    mount_monthly_summary(
+        &mock2,
+        json!([
+            {
+                "userId": emp_a,
+                "presentDays": 20,
+                "absentDays": 0,
+                "lateCount": 0,
+                "lateMinutes": 0,
+                "earlyLeaveCount": 0,
+                "leaveDays": 0,
+                "officialDutyDays": 0
+            },
+            {
+                "userId": emp_b,
+                "presentDays": 18,
+                "absentDays": 1,
+                "lateCount": 2,
+                "lateMinutes": 15,
+                "earlyLeaveCount": 0,
+                "leaveDays": 1,
+                "officialDutyDays": 0
+            }
+        ]),
+    )
+    .await;
+    mount_profiles_with_status(
+        &mock2,
+        &[
+            (maker, "Admin Pembuat", "admin-maker", true),
+            (emp_a, "Ahmad", "emp-a", true),
+            (emp_b, "Budi", "emp-b", true),
+            (emp_inactive, "Nonaktif", "emp-inactive", false),
+        ],
+    )
+    .await;
+    seed_employee(&pool, emp_a).await?;
+    seed_employee(&pool, emp_b).await?;
+    let app2 = make_app(pool, &mock2.uri())?;
+
+    let (st_comp, comp_resp) = send_json(
+        &app2,
+        Method::POST,
+        "/payroll/components",
+        Some("maker"),
+        Some(json!({ "code": "GAPOK", "name": "Gaji Pokok", "type": "BASE" })),
+    )
+    .await?;
+    assert_eq!(st_comp, StatusCode::CREATED);
+    let gapok_id = Uuid::parse_str(comp_resp["data"]["id"].as_str().ok_or("missing comp id")?)?;
+    assign_fixed(&app2, "maker", emp_b, gapok_id, 4_000_000, "2026-01-01").await?;
+
+    let (st_unconf, unconf_body) = send_json(
+        &app2,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7 })),
+    )
+    .await?;
+    assert_eq!(st_unconf, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        unconf_body["message"],
+        "The following employees have no salary components"
+    );
+    assert_eq!(unconf_body["employees"], json!(["Ahmad"]));
+    assert_eq!(
+        count_requests_to(&mock2, "/daily-presences/monthly-summary").await?,
+        0
+    );
+
+    assign_fixed(&app2, "maker", emp_a, gapok_id, 3_500_000, "2026-01-01").await?;
+    let (st_created, created) = send_json(
+        &app2,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7, "note": "Gaji Juli" })),
+    )
+    .await?;
+    assert_eq!(st_created, StatusCode::CREATED, "create failed: {created}");
+    assert_eq!(created["data"]["kind"], "ORIGINAL");
+    assert_eq!(created["data"]["sequence"], 1);
+    assert_eq!(created["data"]["status"], "DRAFT");
+    assert_eq!(created["data"]["note"], "Gaji Juli");
+    assert_eq!(created["data"]["totals"]["employeeCount"], 2);
+    assert_eq!(created["data"]["totals"]["gross"], 7_500_000);
+    assert_eq!(created["data"]["totals"]["deductions"], 0);
+    assert_eq!(created["data"]["totals"]["net"], 7_500_000);
+    assert!(created["data"]["totals"]["net"].is_i64());
+    assert_eq!(created["data"]["createdBy"]["displayName"], "Admin Pembuat");
+
+    let audits = audit_events(&mock2).await?;
+    assert_eq!(audits.len(), 1);
+    assert_eq!(audits[0]["action"], "payroll.run.create");
+    assert_eq!(audits[0]["resource"], "payroll");
+    assert_eq!(audits[0]["metadata"]["year"], 2026);
+    assert_eq!(audits[0]["metadata"]["month"], 7);
+    assert_eq!(audits[0]["metadata"]["kind"], "ORIGINAL");
+    assert_eq!(audits[0]["metadata"]["net"], 7_500_000);
+
+    let (st_dup, dup_body) = send_json(
+        &app2,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7 })),
+    )
+    .await?;
+    assert_eq!(st_dup, StatusCode::CONFLICT);
+    let dup_msg = dup_body["message"]
+        .as_str()
+        .ok_or("missing dup message")?
+        .to_lowercase();
+    assert!(dup_msg.contains("adjustment"), "got: {dup_msg}");
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn runs_create_parallel_original_and_adjustment_race_with_advisory_lock(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let maker = Uuid::new_v4();
+    let emp = Uuid::new_v4();
+    mount_audit(&mock).await;
+    mount_token_identity(&mock, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_period_closed(&mock, 2026, 7, true).await;
+    mount_monthly_summary(&mock, json!([])).await;
+    mount_profiles_with_status(
+        &mock,
+        &[(maker, "Maker", "maker", true), (emp, "Ahmad", "emp", true)],
+    )
+    .await;
+    seed_employee(&pool, emp).await?;
+    let app = make_app(pool.clone(), &mock.uri())?;
+
+    let (st_c, comp_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/components",
+        Some("maker"),
+        Some(json!({ "code": "GAPOK", "name": "Gaji Pokok", "type": "BASE" })),
+    )
+    .await?;
+    assert_eq!(st_c, StatusCode::CREATED);
+    let comp_id = Uuid::parse_str(comp_resp["data"]["id"].as_str().ok_or("missing id")?)?;
+    assign_fixed(&app, "maker", emp, comp_id, 3_000_000, "2026-01-01").await?;
+
+    let payload_orig = json!({ "year": 2026, "month": 7 });
+    let (o1, o2) = tokio::join!(
+        send_json(
+            &app,
+            Method::POST,
+            "/payroll/runs",
+            Some("maker"),
+            Some(payload_orig.clone())
+        ),
+        send_json(
+            &app,
+            Method::POST,
+            "/payroll/runs",
+            Some("maker"),
+            Some(payload_orig)
+        ),
+    );
+    let mut orig_statuses = vec![o1?.0, o2?.0];
+    orig_statuses.sort_by_key(StatusCode::as_u16);
+    assert_eq!(
+        orig_statuses,
+        vec![StatusCode::CREATED, StatusCode::CONFLICT]
+    );
+
+    let payload_adj = json!({ "year": 2026, "month": 7, "kind": "ADJUSTMENT" });
+    let (a1, a2, a3) = tokio::join!(
+        send_json(
+            &app,
+            Method::POST,
+            "/payroll/runs",
+            Some("maker"),
+            Some(payload_adj.clone())
+        ),
+        send_json(
+            &app,
+            Method::POST,
+            "/payroll/runs",
+            Some("maker"),
+            Some(payload_adj.clone())
+        ),
+        send_json(
+            &app,
+            Method::POST,
+            "/payroll/runs",
+            Some("maker"),
+            Some(payload_adj.clone())
+        ),
+    );
+    let mut seqs = Vec::new();
+    for res in [a1?, a2?, a3?] {
+        assert_eq!(res.0, StatusCode::CREATED, "adj race failed: {}", res.1);
+        seqs.push(res.1["data"]["sequence"].as_i64().ok_or("missing seq")?);
+    }
+    seqs.sort_unstable();
+    assert_eq!(seqs, vec![1, 2, 3]);
+
+    sqlx::query(
+        "UPDATE payroll_runs SET deleted_at = now() \
+         WHERE year = 2026 AND month = 7 AND kind = 'ADJUSTMENT' AND sequence = 3",
+    )
+    .execute(&pool)
+    .await?;
+    let (st_a4, a4) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(payload_adj),
+    )
+    .await?;
+    assert_eq!(st_a4, StatusCode::CREATED);
+    assert_eq!(a4["data"]["sequence"], 4);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn runs_recalculate_reports_changed_only_emits_audit_and_races_safely_with_submit(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let maker = Uuid::new_v4();
+    let emp_a = Uuid::new_v4();
+    let emp_b = Uuid::new_v4();
+    mount_audit(&mock).await;
+    mount_token_identity(&mock, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_period_closed(&mock, 2026, 7, true).await;
+    mount_monthly_summary(&mock, json!([])).await;
+    mount_profiles_with_status(
+        &mock,
+        &[
+            (maker, "Maker", "maker", true),
+            (emp_a, "Ahmad", "emp-a", true),
+            (emp_b, "Budi", "emp-b", true),
+        ],
+    )
+    .await;
+    seed_employee(&pool, emp_a).await?;
+    seed_employee(&pool, emp_b).await?;
+    let app = make_app(pool.clone(), &mock.uri())?;
+
+    let (st_c, comp_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/components",
+        Some("maker"),
+        Some(json!({ "code": "GAPOK", "name": "Gaji Pokok", "type": "BASE" })),
+    )
+    .await?;
+    assert_eq!(st_c, StatusCode::CREATED);
+    let comp_id = Uuid::parse_str(comp_resp["data"]["id"].as_str().ok_or("missing id")?)?;
+    assign_fixed(&app, "maker", emp_a, comp_id, 3_000_000, "2026-01-01").await?;
+    assign_fixed(&app, "maker", emp_b, comp_id, 4_000_000, "2026-01-01").await?;
+
+    let (st_run, run_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7 })),
+    )
+    .await?;
+    assert_eq!(st_run, StatusCode::CREATED);
+    let run_id = run_resp["data"]["id"].as_str().ok_or("missing run id")?;
+
+    assign_fixed(&app, "maker", emp_a, comp_id, 3_400_000, "2026-07-01").await?;
+    let (st_recalc, recalc) = send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{run_id}/recalculate"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_recalc, StatusCode::OK, "recalc failed: {recalc}");
+    assert_eq!(recalc["data"]["totals"]["net"], 7_400_000);
+    assert_eq!(recalc["data"]["previousDraft"]["net"], 7_000_000);
+    let changed = recalc["data"]["previousDraft"]["changedPayslips"]
+        .as_array()
+        .ok_or("missing changedPayslips")?;
+    assert_eq!(changed.len(), 1);
+    assert_eq!(changed[0]["userId"], emp_a.to_string());
+    assert_eq!(changed[0]["displayName"], "Ahmad");
+    assert_eq!(changed[0]["previousNet"], 3_000_000);
+    assert_eq!(changed[0]["currentNet"], 3_400_000);
+
+    let audits = audit_events(&mock).await?;
+    let recalc_audit = audits
+        .iter()
+        .find(|e| e["action"] == "payroll.run.recalculate")
+        .ok_or("missing recalculate audit")?;
+    assert_eq!(recalc_audit["metadata"]["changed"], 1);
+    assert_eq!(recalc_audit["metadata"]["net"], 7_400_000);
+
+    assign_fixed(&app, "maker", emp_a, comp_id, 3_600_000, "2026-07-15").await?;
+    let recalc_uri = format!("/payroll/runs/{run_id}/recalculate");
+    let submit_uri = format!("/payroll/runs/{run_id}/submit");
+    let (r_res, s_res) = tokio::join!(
+        send_json(&app, Method::POST, &recalc_uri, Some("maker"), None),
+        send_json(&app, Method::POST, &submit_uri, Some("maker"), None),
+    );
+    let (r_status, _) = r_res?;
+    let (s_status, _) = s_res?;
+    assert_eq!(s_status, StatusCode::OK);
+    assert!(
+        r_status == StatusCode::OK || r_status == StatusCode::CONFLICT,
+        "unexpected race status: {r_status}"
+    );
+    let (st_after, after_run) = send_json(
+        &app,
+        Method::GET,
+        &format!("/payroll/runs/{run_id}"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_after, StatusCode::OK);
+    assert_eq!(after_run["data"]["status"], "SUBMITTED");
+    if r_status == StatusCode::CONFLICT {
+        assert_eq!(after_run["data"]["totals"]["net"], 7_400_000);
+    } else {
+        assert_eq!(after_run["data"]["totals"]["net"], 7_600_000);
+    }
+
+    let (st_sub_recalc, _) =
+        send_json(&app, Method::POST, &recalc_uri, Some("maker"), None).await?;
+    assert_eq!(st_sub_recalc, StatusCode::CONFLICT);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn runs_submit_approve_lifecycle_enforces_maker_checker_and_terminal_approved(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let maker = Uuid::new_v4();
+    let checker = Uuid::new_v4();
+    let emp = Uuid::new_v4();
+    mount_audit(&mock).await;
+    mount_token_identity(&mock, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_token_identity(&mock, "checker", checker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_period_closed(&mock, 2026, 7, true).await;
+    mount_monthly_summary(&mock, json!([])).await;
+    mount_profiles_with_status(
+        &mock,
+        &[
+            (maker, "Pembuat", "maker", true),
+            (checker, "Penyetuju", "checker", true),
+            (emp, "Ahmad", "emp", true),
+        ],
+    )
+    .await;
+    seed_employee(&pool, emp).await?;
+    let app = make_app(pool.clone(), &mock.uri())?;
+
+    let (_, comp_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/components",
+        Some("maker"),
+        Some(json!({ "code": "GAPOK", "name": "Gaji Pokok", "type": "BASE" })),
+    )
+    .await?;
+    let comp_id = Uuid::parse_str(comp_resp["data"]["id"].as_str().ok_or("missing id")?)?;
+    assign_fixed(&app, "maker", emp, comp_id, 3_500_000, "2026-01-01").await?;
+
+    let (_, run_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7 })),
+    )
+    .await?;
+    let run_id = run_resp["data"]["id"].as_str().ok_or("missing run id")?;
+    let submit_uri = format!("/payroll/runs/{run_id}/submit");
+    let approve_uri = format!("/payroll/runs/{run_id}/approve");
+    let recalc_uri = format!("/payroll/runs/{run_id}/recalculate");
+
+    let (st_app_draft, _) =
+        send_json(&app, Method::POST, &approve_uri, Some("checker"), None).await?;
+    assert_eq!(st_app_draft, StatusCode::CONFLICT);
+
+    let (st_sub, sub_resp) =
+        send_json(&app, Method::POST, &submit_uri, Some("maker"), None).await?;
+    assert_eq!(st_sub, StatusCode::OK);
+    assert_eq!(sub_resp["data"]["status"], "SUBMITTED");
+    assert_eq!(sub_resp["data"]["submittedBy"]["displayName"], "Pembuat");
+    assert!(sub_resp["data"]["submittedAt"].is_string());
+
+    let (st_self, _) = send_json(&app, Method::POST, &approve_uri, Some("maker"), None).await?;
+    assert_eq!(st_self, StatusCode::FORBIDDEN);
+
+    let (st_app, app_resp) =
+        send_json(&app, Method::POST, &approve_uri, Some("checker"), None).await?;
+    assert_eq!(st_app, StatusCode::OK);
+    assert_eq!(app_resp["data"]["status"], "APPROVED");
+    assert_eq!(app_resp["data"]["approvedBy"]["displayName"], "Penyetuju");
+    assert!(app_resp["data"]["approvedAt"].is_string());
+
+    for uri in [&recalc_uri, &submit_uri, &approve_uri] {
+        let (st, body) = send_json(&app, Method::POST, uri, Some("checker"), None).await?;
+        assert_eq!(st, StatusCode::CONFLICT);
+        let msg = body["message"]
+            .as_str()
+            .ok_or("missing conflict msg")?
+            .to_lowercase();
+        assert!(msg.contains("adjustment"), "got: {msg}");
+    }
+
+    let audits = audit_events(&mock).await?;
+    let actions: Vec<&str> = audits.iter().filter_map(|e| e["action"].as_str()).collect();
+    assert!(actions.contains(&"payroll.run.submit"));
+    assert!(actions.contains(&"payroll.payslip.denied"));
+    assert!(actions.contains(&"payroll.run.approve"));
+    let approve_audit = audits
+        .iter()
+        .find(|e| e["action"] == "payroll.run.approve")
+        .ok_or("missing approve audit")?;
+    assert_eq!(approve_audit["metadata"]["net"], 3_500_000);
+    assert_eq!(approve_audit["metadata"]["employees"], 1);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn runs_list_and_internal_runs_enforce_token_i64_and_adjustment_ordering(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let maker = Uuid::new_v4();
+    let checker = Uuid::new_v4();
+    let emp = Uuid::new_v4();
+    mount_audit(&mock).await;
+    mount_token_identity(&mock, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_token_identity(&mock, "checker", checker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_period_closed(&mock, 2026, 6, true).await;
+    mount_period_closed(&mock, 2026, 7, true).await;
+    mount_monthly_summary(&mock, json!([])).await;
+    mount_profiles_with_status(
+        &mock,
+        &[
+            (maker, "Maker", "maker", true),
+            (checker, "Checker", "checker", true),
+            (emp, "Ahmad", "emp", true),
+        ],
+    )
+    .await;
+    seed_employee(&pool, emp).await?;
+    let app = make_app(pool.clone(), &mock.uri())?;
+
+    let (_, comp_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/components",
+        Some("maker"),
+        Some(json!({ "code": "GAPOK", "name": "Gaji Pokok", "type": "BASE" })),
+    )
+    .await?;
+    let comp_id = Uuid::parse_str(comp_resp["data"]["id"].as_str().ok_or("missing id")?)?;
+    assign_fixed(&app, "maker", emp, comp_id, 3_500_000, "2026-01-01").await?;
+
+    let (_, jun_orig) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 6 })),
+    )
+    .await?;
+    let (_, jul_orig) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7 })),
+    )
+    .await?;
+    let (_, jul_adj1) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7, "kind": "ADJUSTMENT" })),
+    )
+    .await?;
+    let (_, jul_adj2) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7, "kind": "ADJUSTMENT" })),
+    )
+    .await?;
+
+    let jul_adj1_id = jul_adj1["data"]["id"].as_str().ok_or("missing id")?;
+    send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{jul_adj1_id}/submit"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{jul_adj1_id}/approve"),
+        Some("checker"),
+        None,
+    )
+    .await?;
+
+    let (st_pub, pub_list) = send_json(
+        &app,
+        Method::GET,
+        "/payroll/runs?year=2026",
+        Some("maker"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_pub, StatusCode::OK);
+    let ids: Vec<&str> = pub_list["data"]
+        .as_array()
+        .ok_or("expected array")?
+        .iter()
+        .filter_map(|r| r["id"].as_str())
+        .collect();
+    assert_eq!(
+        ids,
+        vec![
+            jul_adj2["data"]["id"].as_str().ok_or("missing")?,
+            jul_adj1_id,
+            jul_orig["data"]["id"].as_str().ok_or("missing")?,
+            jun_orig["data"]["id"].as_str().ok_or("missing")?,
+        ]
+    );
+
+    let (st_401_missing, _) = send_internal(&app, "/payroll/internal/runs", None).await?;
+    let (st_401_wrong, _) = send_internal(&app, "/payroll/internal/runs", Some("bad")).await?;
+    assert_eq!(st_401_missing, StatusCode::UNAUTHORIZED);
+    assert_eq!(st_401_wrong, StatusCode::UNAUTHORIZED);
+
+    let (st_int, int_body) = send_internal(
+        &app,
+        "/payroll/internal/runs?status=APPROVED&year=",
+        Some("prov-123"),
+    )
+    .await?;
+    assert_eq!(st_int, StatusCode::OK);
+    let int_arr = int_body["data"].as_array().ok_or("expected array")?;
+    assert_eq!(int_arr.len(), 1);
+    assert_eq!(int_arr[0]["id"], jul_adj1_id);
+    assert_eq!(int_arr[0]["totals"]["gross"], 3_500_000);
+    assert_eq!(int_arr[0]["totals"]["deductions"], 0);
+    assert_eq!(int_arr[0]["totals"]["net"], 3_500_000);
+    assert!(int_arr[0]["totals"]["net"].is_i64());
+
+    for bad_q in [
+        "/payroll/internal/runs?status=BOGUS",
+        "/payroll/internal/runs?year=abc",
+        "/payroll/internal/runs?year[]=2026",
+    ] {
+        let (st_bad, _) = send_internal(&app, bad_q, Some("prov-123")).await?;
+        assert_eq!(st_bad, StatusCode::BAD_REQUEST, "expected 400 on {bad_q}");
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn payslips_enforce_approved_only_adjustment_precedence_line_sort_and_audit(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let maker = Uuid::new_v4();
+    let checker = Uuid::new_v4();
+    let emp_a = Uuid::new_v4();
+    let emp_z = Uuid::new_v4();
+    mount_audit(&mock).await;
+    mount_token_identity(&mock, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_token_identity(&mock, "checker", checker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_token_identity(
+        &mock,
+        "emp-a",
+        emp_a,
+        &["EMPLOYEE"],
+        &["payroll-payslips.read-own"],
+    )
+    .await;
+    mount_period_closed(&mock, 2026, 7, true).await;
+    mount_monthly_summary(
+        &mock,
+        json!([
+            {
+                "userId": emp_a,
+                "presentDays": 20,
+                "absentDays": 1,
+                "lateCount": 0,
+                "lateMinutes": 0,
+                "earlyLeaveCount": 0,
+                "leaveDays": 0,
+                "officialDutyDays": 0
+            },
+            {
+                "userId": emp_z,
+                "presentDays": 22,
+                "absentDays": 0,
+                "lateCount": 0,
+                "lateMinutes": 0,
+                "earlyLeaveCount": 0,
+                "leaveDays": 0,
+                "officialDutyDays": 0
+            }
+        ]),
+    )
+    .await;
+    mount_profiles_with_status(
+        &mock,
+        &[
+            (maker, "Maker", "maker", true),
+            (checker, "Checker", "checker", true),
+            (emp_a, "Ahmad", "19800101", true),
+            (emp_z, "Zahra", "19800102", true),
+        ],
+    )
+    .await;
+    seed_employee(&pool, emp_z).await?;
+    seed_employee(&pool, emp_a).await?;
+    let app = make_app(pool.clone(), &mock.uri())?;
+
+    let c_ded = Uuid::parse_str(
+        send_json(
+            &app,
+            Method::POST,
+            "/payroll/components",
+            Some("maker"),
+            Some(json!({ "code": "POT_ABSEN", "name": "Potongan Absen", "type": "DEDUCTION", "driver": "ABSENT_DAYS" })),
+        )
+        .await?
+        .1["data"]["id"]
+            .as_str()
+            .ok_or("missing")?,
+    )?;
+    let c_att = Uuid::parse_str(
+        send_json(
+            &app,
+            Method::POST,
+            "/payroll/components",
+            Some("maker"),
+            Some(json!({ "code": "UANG_HADIR", "name": "Uang Hadir", "type": "ATTENDANCE_DRIVEN", "driver": "PRESENT_DAYS" })),
+        )
+        .await?
+        .1["data"]["id"]
+            .as_str()
+            .ok_or("missing")?,
+    )?;
+    let c_allow = Uuid::parse_str(
+        send_json(
+            &app,
+            Method::POST,
+            "/payroll/components",
+            Some("maker"),
+            Some(json!({ "code": "TUNJ_JAB", "name": "Tunjangan Jabatan", "type": "ALLOWANCE" })),
+        )
+        .await?
+        .1["data"]["id"]
+            .as_str()
+            .ok_or("missing")?,
+    )?;
+    let c_base = Uuid::parse_str(
+        send_json(
+            &app,
+            Method::POST,
+            "/payroll/components",
+            Some("maker"),
+            Some(json!({ "code": "GAPOK", "name": "Gaji Pokok", "type": "BASE" })),
+        )
+        .await?
+        .1["data"]["id"]
+            .as_str()
+            .ok_or("missing")?,
+    )?;
+
+    assign_fixed(&app, "maker", emp_a, c_base, 3_000_000, "2026-01-01").await?;
+    assign_fixed(&app, "maker", emp_a, c_allow, 500_000, "2026-01-01").await?;
+    assign_driven(&app, "maker", emp_a, c_att, 50_000, "2026-01-01").await?;
+    assign_driven(&app, "maker", emp_a, c_ded, 100_000, "2026-01-01").await?;
+    assign_fixed(&app, "maker", emp_z, c_base, 4_000_000, "2026-01-01").await?;
+
+    let (_, orig_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7 })),
+    )
+    .await?;
+    let orig_id = orig_resp["data"]["id"].as_str().ok_or("missing orig id")?;
+
+    let (st_me_draft, _) = send_json(
+        &app,
+        Method::GET,
+        "/payroll/payslips/me",
+        Some("emp-a"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_me_draft, StatusCode::NOT_FOUND);
+
+    let audits_before_latest = audit_events(&mock).await?.len();
+    let (st_latest_none, latest_none) = send_json(
+        &app,
+        Method::GET,
+        "/payroll/payslips/me/latest-period",
+        Some("emp-a"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_latest_none, StatusCode::OK);
+    assert_eq!(latest_none["data"], Value::Null);
+    assert_eq!(audit_events(&mock).await?.len(), audits_before_latest);
+
+    let (st_run_slips, run_slips) = send_json(
+        &app,
+        Method::GET,
+        &format!("/payroll/runs/{orig_id}/payslips"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_run_slips, StatusCode::OK);
+    let slips_arr = run_slips["data"].as_array().ok_or("expected array")?;
+    assert_eq!(slips_arr.len(), 2);
+    assert_eq!(slips_arr[0]["employee"]["displayName"], "Ahmad");
+    assert_eq!(slips_arr[1]["employee"]["displayName"], "Zahra");
+    assert_eq!(slips_arr[0]["gross"], 4_500_000);
+    assert_eq!(slips_arr[0]["deductions"], 100_000);
+    assert_eq!(slips_arr[0]["net"], 4_400_000);
+
+    let ahmad_slip_id = slips_arr[0]["id"].as_str().ok_or("missing slip id")?;
+    let (st_detail, detail) = send_json(
+        &app,
+        Method::GET,
+        &format!("/payroll/payslips/{ahmad_slip_id}"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_detail, StatusCode::OK);
+    let line_types: Vec<&str> = detail["data"]["lines"]
+        .as_array()
+        .ok_or("expected lines")?
+        .iter()
+        .filter_map(|l| l["componentType"].as_str())
+        .collect();
+    assert_eq!(
+        line_types,
+        vec!["BASE", "ALLOWANCE", "ATTENDANCE_DRIVEN", "DEDUCTION"]
+    );
+
+    send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{orig_id}/submit"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    let (st_me_sub, _) = send_json(
+        &app,
+        Method::GET,
+        "/payroll/payslips/me",
+        Some("emp-a"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_me_sub, StatusCode::NOT_FOUND);
+
+    send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{orig_id}/approve"),
+        Some("checker"),
+        None,
+    )
+    .await?;
+
+    let audits_before_latest2 = audit_events(&mock).await?.len();
+    let (st_latest, latest) = send_json(
+        &app,
+        Method::GET,
+        "/payroll/payslips/me/latest-period",
+        Some("emp-a"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_latest, StatusCode::OK);
+    assert_eq!(latest["data"], json!({ "year": 2026, "month": 7 }));
+    assert_eq!(audit_events(&mock).await?.len(), audits_before_latest2);
+
+    let (st_me_orig, me_orig) = send_json(
+        &app,
+        Method::GET,
+        "/payroll/payslips/me?year=2026&month=7",
+        Some("emp-a"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_me_orig, StatusCode::OK);
+    assert_eq!(me_orig["data"]["run"]["id"], orig_id);
+    assert_eq!(me_orig["data"]["run"]["kind"], "ORIGINAL");
+    assert_eq!(me_orig["data"]["net"], 4_400_000);
+
+    assign_fixed(&app, "maker", emp_a, c_base, 3_250_000, "2026-07-01").await?;
+    let (_, adj_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7, "kind": "ADJUSTMENT" })),
+    )
+    .await?;
+    let adj_id = adj_resp["data"]["id"].as_str().ok_or("missing adj id")?;
+    assert_eq!(adj_resp["data"]["sequence"], 1);
+    send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{adj_id}/submit"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{adj_id}/approve"),
+        Some("checker"),
+        None,
+    )
+    .await?;
+
+    let (st_me_adj, me_adj) = send_json(
+        &app,
+        Method::GET,
+        "/payroll/payslips/me?year=2026&month=7",
+        Some("emp-a"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_me_adj, StatusCode::OK);
+    assert_eq!(me_adj["data"]["run"]["id"], adj_id);
+    assert_eq!(me_adj["data"]["run"]["kind"], "ADJUSTMENT");
+    assert_eq!(me_adj["data"]["net"], 4_650_000);
+
+    let (st_me_default, me_default) = send_json(
+        &app,
+        Method::GET,
+        "/payroll/payslips/me",
+        Some("emp-a"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_me_default, StatusCode::OK);
+    assert_eq!(me_default["data"]["run"]["id"], adj_id);
+    assert_eq!(me_default["data"]["run"]["kind"], "ADJUSTMENT");
+
+    let audits = audit_events(&mock).await?;
+    assert!(audits.iter().any(|e| {
+        e["action"] == "payroll.payslip.read"
+            && e["metadata"]["scope"] == "run"
+            && e["metadata"]["count"] == 2
+    }));
+    assert!(audits.iter().any(|e| {
+        e["action"] == "payroll.payslip.read"
+            && e["metadata"]["owner"] == emp_a.to_string()
+            && e["metadata"]["runId"] == orig_id
+    }));
+    assert!(audits.iter().any(|e| {
+        e["action"] == "payroll.payslip.read-own"
+            && e["metadata"]["runId"] == adj_id
+            && e["metadata"]["year"] == 2026
+            && e["metadata"]["month"] == 7
+    }));
     Ok(())
 }

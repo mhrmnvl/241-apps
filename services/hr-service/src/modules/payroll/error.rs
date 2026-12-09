@@ -96,3 +96,8 @@ pub(super) fn parse_json_body<T: DeserializeOwned>(body: &[u8]) -> Result<T, App
         )
     })
 }
+
+pub(super) fn parse_uuid_param(raw: &str) -> Result<uuid::Uuid, AppError> {
+    uuid::Uuid::parse_str(raw)
+        .map_err(|_| AppError::bad_request_code("INVALID_UUID", "Parameter UUID tidak valid"))
+}
