@@ -9,13 +9,20 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use student_service::modules::parents::domain::IncomeRange;
 use student_service::modules::parents::{ParentsApi, router};
+use student_service::modules::student_parents::domain::ParentRelation;
+use student_service::modules::student_parents::{
+    StudentParentsApi, router as student_parents_router,
+};
 use tower::ServiceExt;
 use utoipa::OpenApi;
 use uuid::Uuid;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-use common::{MockIdentityPort, PROVISIONING_TOKEN, TestResult, build_single_server_state};
+use common::{
+    MockIdentityPort, PROVISIONING_TOKEN, TestResult, build_single_server_state,
+    sample_profile_summary,
+};
 
 fn build_app(
     pool: PgPool,
@@ -933,5 +940,945 @@ async fn soft_delete_parent_excludes_from_reads_and_internal_count_by_occupation
     )
     .await?;
     assert_eq!(recreate_status, StatusCode::CREATED);
+    Ok(())
+}
+
+fn build_links_app(
+    pool: PgPool,
+    mock_uri: &str,
+    identity: Arc<MockIdentityPort>,
+) -> Result<Router, Box<dyn std::error::Error>> {
+    let state = build_single_server_state(pool, mock_uri, identity)?;
+    Ok(student_parents_router().with_state(state))
+}
+
+fn student_identities() -> Arc<MockIdentityPort> {
+    Arc::new(
+        MockIdentityPort::new()
+            .with_user(
+                "admin-token",
+                Uuid::new_v4(),
+                &[
+                    "students.read",
+                    "students.create",
+                    "students.update",
+                    "students.delete",
+                ],
+            )
+            .with_user("read-token", Uuid::new_v4(), &["students.read"]),
+    )
+}
+
+async fn mount_profiles_batch(server: &MockServer, profiles: Vec<Value>) {
+    Mock::given(method("POST"))
+        .and(path("/profiles/batch"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "data": profiles
+        })))
+        .mount(server)
+        .await;
+}
+
+async fn insert_student_full(
+    pool: &PgPool,
+    user_id: Uuid,
+    nis: &str,
+    nisn: &str,
+    deleted: bool,
+) -> Result<Uuid, sqlx::Error> {
+    sqlx::query_scalar(
+        "INSERT INTO students (user_id, nis, nisn, status, deleted_at) \
+         VALUES ($1, $2, $3, 'ACTIVE', CASE WHEN $4 THEN now() ELSE NULL END) \
+         RETURNING id",
+    )
+    .bind(user_id)
+    .bind(nis)
+    .bind(nisn)
+    .bind(deleted)
+    .fetch_one(pool)
+    .await
+}
+
+async fn insert_parent_full(
+    pool: &PgPool,
+    name: &str,
+    nik: &str,
+    occupation_id: Uuid,
+    education_id: Option<Uuid>,
+    deleted: bool,
+) -> Result<Uuid, sqlx::Error> {
+    sqlx::query_scalar(
+        "INSERT INTO parents (name, nik, birth_place, birth_date, email, phone, occupation_id, education_id, deleted_at) \
+         VALUES ($1, $2, 'Bandung', DATE '1978-05-14', 'ortu@example.com', '081234567890', $3, $4, CASE WHEN $5 THEN now() ELSE NULL END) \
+         RETURNING id",
+    )
+    .bind(name)
+    .bind(nik)
+    .bind(occupation_id)
+    .bind(education_id)
+    .bind(deleted)
+    .fetch_one(pool)
+    .await
+}
+
+#[test]
+fn parent_relation_serializes_exact_screaming_snake_case_and_openapi_exposes_all_five_operations()
+-> TestResult {
+    let expected = [
+        (ParentRelation::Father, "\"FATHER\""),
+        (ParentRelation::Mother, "\"MOTHER\""),
+        (ParentRelation::Guardian, "\"GUARDIAN\""),
+    ];
+    for (variant, wire) in expected {
+        assert_eq!(serde_json::to_string(&variant)?, wire);
+        assert_eq!(serde_json::from_str::<ParentRelation>(wire)?, variant);
+    }
+
+    let doc = serde_json::to_value(StudentParentsApi::openapi())?;
+    let paths = doc["paths"]
+        .as_object()
+        .ok_or("openapi paths object missing")?;
+    assert!(paths["/student-parents"]["get"].is_object());
+    assert!(paths["/student-parents"]["post"].is_object());
+    assert!(paths["/student-parents/{id}"]["get"].is_object());
+    assert!(paths["/student-parents/{id}"]["patch"].is_object());
+    assert!(paths["/student-parents/{id}"]["delete"].is_object());
+    assert_eq!(
+        doc["components"]["schemas"]["ParentRelation"]["enum"],
+        json!(["FATHER", "MOTHER", "GUARDIAN"])
+    );
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn create_and_update_student_parent_toggle_single_primary_atomically_and_reject_duplicate_pair_409(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let app = build_links_app(pool.clone(), &server.uri(), student_identities())?;
+
+    let occ_id = Uuid::new_v4();
+    let edu_id = Uuid::new_v4();
+    let student_user_id = Uuid::new_v4();
+
+    let mut profile = sample_profile_summary(student_user_id, "Ahmad Fauzi");
+    profile.identifier = "241010".to_owned();
+    mount_profiles_batch(&server, vec![serde_json::to_value(&profile)?]).await;
+    mount_reference_batches(
+        &server,
+        vec![json!({ "id": occ_id, "name": "Guru", "isActive": true })],
+        vec![json!({ "id": edu_id, "name": "S1" })],
+    )
+    .await;
+
+    let student_id =
+        insert_student_full(&pool, student_user_id, "241010", "0010101010", false).await?;
+    let other_student_id =
+        insert_student_full(&pool, Uuid::new_v4(), "241011", "0010101011", false).await?;
+    let deleted_student_id =
+        insert_student_full(&pool, Uuid::new_v4(), "241099", "0010101099", true).await?;
+    let parent_a = insert_parent_full(
+        &pool,
+        "Hasan Basri",
+        "3204010000010001",
+        occ_id,
+        Some(edu_id),
+        false,
+    )
+    .await?;
+    let parent_b =
+        insert_parent_full(&pool, "Siti Rahma", "3204010000010002", occ_id, None, false).await?;
+    let parent_c =
+        insert_parent_full(&pool, "Pak Wali", "3204010000010003", occ_id, None, false).await?;
+    let parent_race =
+        insert_parent_full(&pool, "Race Wali", "3204010000010004", occ_id, None, false).await?;
+    let deleted_parent = insert_parent_full(
+        &pool,
+        "Ghost Parent",
+        "3204010000010099",
+        occ_id,
+        None,
+        true,
+    )
+    .await?;
+    let other_student_link_id =
+        insert_parent_link(&pool, other_student_id, parent_a, "FATHER", true, false).await?;
+
+    let (unauth, _) = send_json(
+        &app,
+        Method::POST,
+        "/student-parents",
+        None,
+        None,
+        Some(json!({})),
+    )
+    .await?;
+    assert_eq!(unauth, StatusCode::UNAUTHORIZED);
+
+    let (forbid, _) = send_json(
+        &app,
+        Method::POST,
+        "/student-parents",
+        Some("read-token"),
+        None,
+        Some(json!({
+            "studentId": student_id,
+            "parentId": parent_a,
+            "relation": "FATHER",
+            "isPrimary": true
+        })),
+    )
+    .await?;
+    assert_eq!(forbid, StatusCode::FORBIDDEN);
+
+    for (sid, pid) in [
+        (Uuid::new_v4(), parent_a),
+        (deleted_student_id, parent_a),
+        (student_id, Uuid::new_v4()),
+        (student_id, deleted_parent),
+    ] {
+        let (not_found, _) = send_json(
+            &app,
+            Method::POST,
+            "/student-parents",
+            Some("admin-token"),
+            None,
+            Some(json!({
+                "studentId": sid,
+                "parentId": pid,
+                "relation": "FATHER",
+                "isPrimary": true
+            })),
+        )
+        .await?;
+        assert_eq!(not_found, StatusCode::NOT_FOUND);
+    }
+
+    let (s1, link1_body) = send_json(
+        &app,
+        Method::POST,
+        "/student-parents",
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "studentId": student_id,
+            "parentId": parent_a,
+            "relation": "FATHER",
+            "isPrimary": true
+        })),
+    )
+    .await?;
+    assert_eq!(s1, StatusCode::CREATED);
+    assert_eq!(link1_body["data"]["studentId"], student_id.to_string());
+    assert_eq!(link1_body["data"]["parentId"], parent_a.to_string());
+    assert_eq!(link1_body["data"]["relation"], "FATHER");
+    assert_eq!(link1_body["data"]["isPrimary"], true);
+    assert_eq!(link1_body["data"]["parent"]["occupation"]["name"], "Guru");
+    assert_eq!(link1_body["data"]["parent"]["education"]["name"], "S1");
+    assert_eq!(
+        link1_body["data"]["student"]["user"]["profile"]["name"],
+        "Ahmad Fauzi"
+    );
+    let link1_id = Uuid::parse_str(
+        link1_body["data"]["id"]
+            .as_str()
+            .ok_or("link1 id missing")?,
+    )?;
+
+    let (dup_status, _) = send_json(
+        &app,
+        Method::POST,
+        "/student-parents",
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "studentId": student_id,
+            "parentId": parent_a,
+            "relation": "GUARDIAN",
+            "isPrimary": true
+        })),
+    )
+    .await?;
+    assert_eq!(dup_status, StatusCode::CONFLICT);
+    let link1_after_dup: bool =
+        sqlx::query_scalar("SELECT is_primary FROM student_parents WHERE id = $1")
+            .bind(link1_id)
+            .fetch_one(&pool)
+            .await?;
+    assert!(link1_after_dup);
+
+    let (s2, link2_body) = send_json(
+        &app,
+        Method::POST,
+        "/student-parents",
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "studentId": student_id,
+            "parentId": parent_b,
+            "relation": "MOTHER",
+            "isPrimary": true
+        })),
+    )
+    .await?;
+    assert_eq!(s2, StatusCode::CREATED);
+    assert_eq!(link2_body["data"]["isPrimary"], true);
+    let link2_id = Uuid::parse_str(
+        link2_body["data"]["id"]
+            .as_str()
+            .ok_or("link2 id missing")?,
+    )?;
+
+    let link1_primary: bool =
+        sqlx::query_scalar("SELECT is_primary FROM student_parents WHERE id = $1")
+            .bind(link1_id)
+            .fetch_one(&pool)
+            .await?;
+    assert!(!link1_primary);
+
+    let (s3, link3_body) = send_json(
+        &app,
+        Method::POST,
+        "/student-parents",
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "studentId": student_id,
+            "parentId": parent_c,
+            "relation": "GUARDIAN"
+        })),
+    )
+    .await?;
+    assert_eq!(s3, StatusCode::CREATED);
+    assert_eq!(link3_body["data"]["isPrimary"], false);
+
+    let link2_still_primary: bool =
+        sqlx::query_scalar("SELECT is_primary FROM student_parents WHERE id = $1")
+            .bind(link2_id)
+            .fetch_one(&pool)
+            .await?;
+    assert!(link2_still_primary);
+
+    let (forbid_patch, _) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/student-parents/{link1_id}"),
+        Some("read-token"),
+        None,
+        Some(json!({ "isPrimary": true })),
+    )
+    .await?;
+    assert_eq!(forbid_patch, StatusCode::FORBIDDEN);
+
+    let (patch_status, patched) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/student-parents/{link1_id}"),
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "relation": "GUARDIAN",
+            "isPrimary": true
+        })),
+    )
+    .await?;
+    assert_eq!(patch_status, StatusCode::OK);
+    assert_eq!(patched["data"]["relation"], "GUARDIAN");
+    assert_eq!(patched["data"]["isPrimary"], true);
+
+    let link2_cleared: bool =
+        sqlx::query_scalar("SELECT is_primary FROM student_parents WHERE id = $1")
+            .bind(link2_id)
+            .fetch_one(&pool)
+            .await?;
+    assert!(!link2_cleared);
+
+    let (preserve_status, preserved) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/student-parents/{link1_id}"),
+        Some("admin-token"),
+        None,
+        Some(json!({ "relation": "FATHER" })),
+    )
+    .await?;
+    assert_eq!(preserve_status, StatusCode::OK);
+    assert_eq!(preserved["data"]["relation"], "FATHER");
+    assert_eq!(preserved["data"]["isPrimary"], true);
+
+    let (missing_patch, _) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/student-parents/{}", Uuid::new_v4()),
+        Some("admin-token"),
+        None,
+        Some(json!({ "isPrimary": true })),
+    )
+    .await?;
+    assert_eq!(missing_patch, StatusCode::NOT_FOUND);
+
+    let app_a = app.clone();
+    let app_b = app.clone();
+    let (toggle_a, toggle_b) = tokio::join!(
+        tokio::spawn(async move {
+            send_json(
+                &app_a,
+                Method::PATCH,
+                &format!("/student-parents/{link1_id}"),
+                Some("admin-token"),
+                None,
+                Some(json!({ "isPrimary": true })),
+            )
+            .await
+            .map_or(StatusCode::INTERNAL_SERVER_ERROR, |(status, _)| status)
+        }),
+        tokio::spawn(async move {
+            send_json(
+                &app_b,
+                Method::PATCH,
+                &format!("/student-parents/{link2_id}"),
+                Some("admin-token"),
+                None,
+                Some(json!({ "isPrimary": true })),
+            )
+            .await
+            .map_or(StatusCode::INTERNAL_SERVER_ERROR, |(status, _)| status)
+        }),
+    );
+    assert_eq!(toggle_a?, StatusCode::OK);
+    assert_eq!(toggle_b?, StatusCode::OK);
+
+    let primary_count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM student_parents \
+         WHERE student_id = $1 AND is_primary = true AND deleted_at IS NULL",
+    )
+    .bind(student_id)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(primary_count, 1);
+
+    let other_student_primary: bool =
+        sqlx::query_scalar("SELECT is_primary FROM student_parents WHERE id = $1")
+            .bind(other_student_link_id)
+            .fetch_one(&pool)
+            .await?;
+    assert!(other_student_primary);
+
+    let race_payload = json!({
+        "studentId": student_id,
+        "parentId": parent_race,
+        "relation": "GUARDIAN",
+        "isPrimary": false
+    });
+    let app_c = app.clone();
+    let app_d = app.clone();
+    let payload_c = race_payload.clone();
+    let payload_d = race_payload;
+    let (dup_a, dup_b) = tokio::join!(
+        tokio::spawn(async move {
+            send_json(
+                &app_c,
+                Method::POST,
+                "/student-parents",
+                Some("admin-token"),
+                None,
+                Some(payload_c),
+            )
+            .await
+            .map_or(StatusCode::INTERNAL_SERVER_ERROR, |(status, _)| status)
+        }),
+        tokio::spawn(async move {
+            send_json(
+                &app_d,
+                Method::POST,
+                "/student-parents",
+                Some("admin-token"),
+                None,
+                Some(payload_d),
+            )
+            .await
+            .map_or(StatusCode::INTERNAL_SERVER_ERROR, |(status, _)| status)
+        }),
+    );
+    let pair = (dup_a?, dup_b?);
+    assert!(
+        matches!(
+            pair,
+            (StatusCode::CREATED, StatusCode::CONFLICT)
+                | (StatusCode::CONFLICT, StatusCode::CREATED)
+        ),
+        "expected one 201 and one 409, got {pair:?}"
+    );
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn list_student_parents_works_without_student_id_enriches_student_name_and_filters_by_student_name_search(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let app = build_links_app(pool.clone(), &server.uri(), student_identities())?;
+
+    let occ_a = Uuid::new_v4();
+    let occ_b = Uuid::new_v4();
+    let edu_s1 = Uuid::new_v4();
+
+    let user_ahmad = Uuid::new_v4();
+    let user_zainab = Uuid::new_v4();
+    let user_deleted = Uuid::new_v4();
+
+    let mut p_ahmad = sample_profile_summary(user_ahmad, "Ahmad Syarif");
+    p_ahmad.identifier = "241201".to_owned();
+    let mut p_zainab = sample_profile_summary(user_zainab, "Zainab Putri");
+    p_zainab.identifier = "241202".to_owned();
+    p_zainab.is_active = false;
+    let p_deleted = sample_profile_summary(user_deleted, "Deleted Ahmad");
+
+    mount_profiles_batch(
+        &server,
+        vec![
+            serde_json::to_value(&p_ahmad)?,
+            serde_json::to_value(&p_zainab)?,
+            serde_json::to_value(&p_deleted)?,
+        ],
+    )
+    .await;
+    mount_reference_batches(
+        &server,
+        vec![
+            json!({ "id": occ_a, "name": "Petani", "isActive": true }),
+            json!({ "id": occ_b, "name": "Pedagang", "isActive": true }),
+        ],
+        vec![json!({ "id": edu_s1, "name": "S1" })],
+    )
+    .await;
+
+    let s_ahmad = insert_student_full(&pool, user_ahmad, "NIS201", "0099887701", false).await?;
+    let s_zainab = insert_student_full(&pool, user_zainab, "NIS202", "0099887702", false).await?;
+    let s_deleted = insert_student_full(&pool, user_deleted, "NIS299", "0099887799", true).await?;
+
+    let parent_1 = insert_parent_full(
+        &pool,
+        "Budi Hartono",
+        "3204010000020001",
+        occ_a,
+        Some(edu_s1),
+        false,
+    )
+    .await?;
+    let parent_2 =
+        insert_parent_full(&pool, "Siti Aminah", "3204010000020002", occ_b, None, false).await?;
+    let parent_deleted =
+        insert_parent_full(&pool, "Ghost Wali", "3204010000020099", occ_a, None, true).await?;
+
+    let link_primary_mother =
+        insert_parent_link(&pool, s_zainab, parent_2, "MOTHER", true, false).await?;
+    let link_primary_father =
+        insert_parent_link(&pool, s_ahmad, parent_1, "FATHER", true, false).await?;
+    let link_secondary_guardian =
+        insert_parent_link(&pool, s_ahmad, parent_2, "GUARDIAN", false, false).await?;
+    insert_parent_link(&pool, s_deleted, parent_1, "FATHER", true, false).await?;
+    insert_parent_link(&pool, s_ahmad, parent_deleted, "GUARDIAN", false, false).await?;
+    insert_parent_link(&pool, s_zainab, parent_1, "FATHER", false, true).await?;
+
+    let (status, body) = send_json(
+        &app,
+        Method::GET,
+        "/student-parents?page=0&limit=500",
+        Some("read-token"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["meta"]["page"], 1);
+    assert_eq!(body["meta"]["limit"], 100);
+    assert_eq!(body["meta"]["total"], 3);
+
+    let items = body["data"].as_array().ok_or("data array missing")?;
+    assert_eq!(items.len(), 3);
+    assert_eq!(items[0]["id"], link_primary_father.to_string());
+    assert_eq!(items[1]["id"], link_primary_mother.to_string());
+    assert_eq!(items[2]["id"], link_secondary_guardian.to_string());
+
+    assert_eq!(items[0]["student"]["id"], s_ahmad.to_string());
+    assert_eq!(items[0]["student"]["userId"], user_ahmad.to_string());
+    assert_eq!(items[0]["student"]["user"]["id"], user_ahmad.to_string());
+    assert_eq!(items[0]["student"]["user"]["identifier"], "241201");
+    assert_eq!(items[0]["student"]["user"]["isActive"], true);
+    assert_eq!(
+        items[0]["student"]["user"]["profile"]["name"],
+        "Ahmad Syarif"
+    );
+    assert_eq!(items[0]["parent"]["occupation"]["name"], "Petani");
+    assert_eq!(items[0]["parent"]["education"]["name"], "S1");
+    assert_eq!(items[1]["student"]["user"]["isActive"], false);
+    assert!(items[1]["parent"]["education"].is_null());
+
+    let before_page2 = server
+        .received_requests()
+        .await
+        .ok_or("received_requests unavailable")?
+        .len();
+    let (page2_status, page2_body) = send_json(
+        &app,
+        Method::GET,
+        "/student-parents?page=2&limit=1&search=%20%20",
+        Some("read-token"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(page2_status, StatusCode::OK);
+    assert_eq!(page2_body["meta"]["total"], 3);
+    let page2_items = page2_body["data"].as_array().ok_or("page2 data missing")?;
+    assert_eq!(page2_items.len(), 1);
+    assert_eq!(page2_items[0]["id"], link_primary_mother.to_string());
+
+    let page2_requests = server
+        .received_requests()
+        .await
+        .ok_or("received_requests unavailable")?;
+    let page2_profile_req = page2_requests[before_page2..]
+        .iter()
+        .find(|req| req.url.path() == "/profiles/batch")
+        .ok_or("missing /profiles/batch request for page 2")?;
+    let page2_profile_body: Value = serde_json::from_slice(&page2_profile_req.body)?;
+    assert_eq!(page2_profile_body["userIds"], json!([user_zainab]));
+
+    let (ahmad_status, ahmad_body) = send_json(
+        &app,
+        Method::GET,
+        "/student-parents?search=Ahmad",
+        Some("read-token"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(ahmad_status, StatusCode::OK);
+    assert_eq!(ahmad_body["meta"]["total"], 2);
+    let ahmad_items = ahmad_body["data"].as_array().ok_or("ahmad data missing")?;
+    assert_eq!(ahmad_items.len(), 2);
+    assert_eq!(ahmad_items[0]["id"], link_primary_father.to_string());
+    assert_eq!(ahmad_items[1]["id"], link_secondary_guardian.to_string());
+
+    let before_ahmad_p2 = server
+        .received_requests()
+        .await
+        .ok_or("received_requests unavailable")?
+        .len();
+    let (ahmad_p2_status, ahmad_p2_body) = send_json(
+        &app,
+        Method::GET,
+        "/student-parents?search=ahmad&page=2&limit=1",
+        Some("read-token"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(ahmad_p2_status, StatusCode::OK);
+    assert_eq!(ahmad_p2_body["meta"]["total"], 2);
+    let ahmad_p2_items = ahmad_p2_body["data"]
+        .as_array()
+        .ok_or("ahmad page 2 data missing")?;
+    assert_eq!(ahmad_p2_items.len(), 1);
+    assert_eq!(ahmad_p2_items[0]["id"], link_secondary_guardian.to_string());
+
+    let ahmad_p2_requests = server
+        .received_requests()
+        .await
+        .ok_or("received_requests unavailable")?;
+    let ahmad_p2_occ_req = ahmad_p2_requests[before_ahmad_p2..]
+        .iter()
+        .find(|req| req.url.path() == "/occupations/by-ids")
+        .ok_or("missing /occupations/by-ids request for search page 2")?;
+    let ahmad_p2_occ_body: Value = serde_json::from_slice(&ahmad_p2_occ_req.body)?;
+    assert_eq!(ahmad_p2_occ_body["ids"], json!([occ_b]));
+
+    for (query, expected_total, expected_first) in [
+        ("search=nis202", 1, link_primary_mother),
+        ("search=0099887702", 1, link_primary_mother),
+        ("search=HARTONO", 1, link_primary_father),
+        ("search=0000020001", 1, link_primary_father),
+        (&format!("studentId={s_zainab}"), 1, link_primary_mother),
+        (&format!("parentId={parent_1}"), 1, link_primary_father),
+        ("relation=GUARDIAN", 1, link_secondary_guardian),
+        ("isPrimary=false", 1, link_secondary_guardian),
+        ("isPrimary=true", 2, link_primary_father),
+    ] {
+        let (s, b) = send_json(
+            &app,
+            Method::GET,
+            &format!("/student-parents?{query}"),
+            Some("read-token"),
+            None,
+            None,
+        )
+        .await?;
+        assert_eq!(s, StatusCode::OK, "failed query {query}");
+        assert_eq!(
+            b["meta"]["total"], expected_total,
+            "unexpected total for {query}"
+        );
+        assert_eq!(
+            b["data"][0]["id"],
+            expected_first.to_string(),
+            "unexpected first item for {query}"
+        );
+    }
+
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn get_student_parent_by_id_returns_parent_occupation_and_student_profile_name(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let app = build_links_app(pool.clone(), &server.uri(), student_identities())?;
+
+    let occ_id = Uuid::new_v4();
+    let edu_id = Uuid::new_v4();
+    let student_user_id = Uuid::new_v4();
+    let mut profile = sample_profile_summary(student_user_id, "Fulanah Az-Zahra");
+    profile.identifier = "241301".to_owned();
+
+    mount_profiles_batch(&server, vec![serde_json::to_value(&profile)?]).await;
+    mount_reference_batches(
+        &server,
+        vec![json!({ "id": occ_id, "name": "Wiraswasta", "isActive": true })],
+        vec![json!({ "id": edu_id, "name": "S2" })],
+    )
+    .await;
+
+    let student_id =
+        insert_student_full(&pool, student_user_id, "241301", "0033445566", false).await?;
+    let parent_id = insert_parent_full(
+        &pool,
+        "Ustadz Mahmud",
+        "3204010000030001",
+        occ_id,
+        Some(edu_id),
+        false,
+    )
+    .await?;
+    let link_id = insert_parent_link(&pool, student_id, parent_id, "FATHER", true, false).await?;
+
+    let deleted_student =
+        insert_student_full(&pool, Uuid::new_v4(), "241398", "0033445598", true).await?;
+    let deleted_parent = insert_parent_full(
+        &pool,
+        "Deleted Parent",
+        "3204010000030099",
+        occ_id,
+        None,
+        true,
+    )
+    .await?;
+    let link_deleted_student =
+        insert_parent_link(&pool, deleted_student, parent_id, "FATHER", false, false).await?;
+    let link_deleted_parent =
+        insert_parent_link(&pool, student_id, deleted_parent, "MOTHER", false, false).await?;
+    let link_soft_deleted =
+        insert_parent_link(&pool, student_id, parent_id, "GUARDIAN", false, true).await?;
+
+    let (status, body) = send_json(
+        &app,
+        Method::GET,
+        &format!("/student-parents/{link_id}"),
+        Some("read-token"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["data"]["id"], link_id.to_string());
+    assert_eq!(body["data"]["studentId"], student_id.to_string());
+    assert_eq!(body["data"]["parentId"], parent_id.to_string());
+    assert_eq!(body["data"]["relation"], "FATHER");
+    assert_eq!(body["data"]["isPrimary"], true);
+    assert_eq!(body["data"]["parent"]["id"], parent_id.to_string());
+    assert_eq!(body["data"]["parent"]["name"], "Ustadz Mahmud");
+    assert_eq!(body["data"]["parent"]["nik"], "3204010000030001");
+    assert_eq!(body["data"]["parent"]["birthPlace"], "Bandung");
+    assert_eq!(body["data"]["parent"]["birthDate"], "1978-05-14");
+    assert_eq!(body["data"]["parent"]["email"], "ortu@example.com");
+    assert_eq!(body["data"]["parent"]["phone"], "081234567890");
+    assert_eq!(body["data"]["parent"]["occupationId"], occ_id.to_string());
+    assert_eq!(body["data"]["parent"]["educationId"], edu_id.to_string());
+    assert_eq!(
+        body["data"]["parent"]["occupation"]["id"],
+        occ_id.to_string()
+    );
+    assert_eq!(body["data"]["parent"]["occupation"]["name"], "Wiraswasta");
+    assert_eq!(
+        body["data"]["parent"]["education"]["id"],
+        edu_id.to_string()
+    );
+    assert_eq!(body["data"]["parent"]["education"]["name"], "S2");
+    assert_eq!(body["data"]["student"]["id"], student_id.to_string());
+    assert_eq!(
+        body["data"]["student"]["userId"],
+        student_user_id.to_string()
+    );
+    assert_eq!(
+        body["data"]["student"]["user"]["id"],
+        student_user_id.to_string()
+    );
+    assert_eq!(body["data"]["student"]["user"]["identifier"], "241301");
+    assert_eq!(body["data"]["student"]["user"]["isActive"], true);
+    assert_eq!(
+        body["data"]["student"]["user"]["profile"]["name"],
+        "Fulanah Az-Zahra"
+    );
+
+    for hidden_id in [
+        Uuid::new_v4(),
+        link_deleted_student,
+        link_deleted_parent,
+        link_soft_deleted,
+    ] {
+        let (not_found, _) = send_json(
+            &app,
+            Method::GET,
+            &format!("/student-parents/{hidden_id}"),
+            Some("read-token"),
+            None,
+            None,
+        )
+        .await?;
+        assert_eq!(not_found, StatusCode::NOT_FOUND);
+    }
+
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn soft_delete_student_parent_returns_204_hides_from_reads_and_allows_relinking(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let app = build_links_app(pool.clone(), &server.uri(), student_identities())?;
+
+    let occ_id = Uuid::new_v4();
+    let student_user_id = Uuid::new_v4();
+    let profile = sample_profile_summary(student_user_id, "Salman Al-Farisi");
+
+    mount_profiles_batch(&server, vec![serde_json::to_value(&profile)?]).await;
+    mount_reference_batches(
+        &server,
+        vec![json!({ "id": occ_id, "name": "PNS", "isActive": true })],
+        vec![],
+    )
+    .await;
+
+    let student_id =
+        insert_student_full(&pool, student_user_id, "241401", "0044556677", false).await?;
+    let parent_id =
+        insert_parent_full(&pool, "Ibu Salma", "3204010000040001", occ_id, None, false).await?;
+
+    let (created_status, created) = send_json(
+        &app,
+        Method::POST,
+        "/student-parents",
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "studentId": student_id,
+            "parentId": parent_id,
+            "relation": "MOTHER",
+            "isPrimary": true
+        })),
+    )
+    .await?;
+    assert_eq!(created_status, StatusCode::CREATED);
+    let link_id = created["data"]["id"].as_str().ok_or("link id missing")?;
+
+    let (forbid_del, _) = send_json(
+        &app,
+        Method::DELETE,
+        &format!("/student-parents/{link_id}"),
+        Some("read-token"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(forbid_del, StatusCode::FORBIDDEN);
+
+    let (del_status, del_body) = send_json(
+        &app,
+        Method::DELETE,
+        &format!("/student-parents/{link_id}"),
+        Some("admin-token"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(del_status, StatusCode::NO_CONTENT);
+    assert_eq!(del_body, Value::Null);
+
+    let (del_again, _) = send_json(
+        &app,
+        Method::DELETE,
+        &format!("/student-parents/{link_id}"),
+        Some("admin-token"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(del_again, StatusCode::NOT_FOUND);
+
+    let (get_deleted, _) = send_json(
+        &app,
+        Method::GET,
+        &format!("/student-parents/{link_id}"),
+        Some("read-token"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(get_deleted, StatusCode::NOT_FOUND);
+
+    let (patch_deleted, _) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/student-parents/{link_id}"),
+        Some("admin-token"),
+        None,
+        Some(json!({ "isPrimary": false })),
+    )
+    .await?;
+    assert_eq!(patch_deleted, StatusCode::NOT_FOUND);
+
+    let (list_status, list_body) = send_json(
+        &app,
+        Method::GET,
+        "/student-parents",
+        Some("read-token"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(list_status, StatusCode::OK);
+    assert_eq!(list_body["meta"]["total"], 0);
+
+    let (recreate_status, recreated) = send_json(
+        &app,
+        Method::POST,
+        "/student-parents",
+        Some("admin-token"),
+        None,
+        Some(json!({
+            "studentId": student_id,
+            "parentId": parent_id,
+            "relation": "GUARDIAN",
+            "isPrimary": true
+        })),
+    )
+    .await?;
+    assert_eq!(recreate_status, StatusCode::CREATED);
+    assert_eq!(recreated["data"]["relation"], "GUARDIAN");
+    assert_ne!(recreated["data"]["id"].as_str(), Some(link_id));
     Ok(())
 }
