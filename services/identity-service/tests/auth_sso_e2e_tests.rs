@@ -7,7 +7,7 @@ use axum::http::{HeaderMap, Method, Request, StatusCode};
 use chrono::{Duration as ChronoDuration, Utc};
 use identity_service::catalog;
 use identity_service::config::IdentityConfig;
-use identity_service::modules::auth;
+use identity_service::modules::{audit_logs, auth, sso};
 use identity_service::state::IdentityState;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -327,5 +327,214 @@ async fn auth_introspect_me_and_change_password(pool: PgPool) -> TestResult {
     .await?;
     assert_eq!(ia["data"]["active"], true);
     assert_eq!(ib2["data"]["active"], false);
+    Ok(())
+}
+
+fn build_auth_sso_app(pool: PgPool) -> Result<(Router, IdentityState), Box<dyn std::error::Error>> {
+    let state = IdentityState::from_config(pool, test_config()?, reqwest::Client::new());
+    let app = auth::router()
+        .merge(sso::router())
+        .merge(audit_logs::router())
+        .with_state(state.clone());
+    Ok((app, state))
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn sso_login_rejects_applicant_and_upgrades_staff_bcrypt(pool: PgPool) -> TestResult {
+    catalog::sync::sync_catalog(&pool).await?;
+    let (app, _) = build_auth_sso_app(pool.clone())?;
+    let app_hash = bcrypt::hash("ApplicantPass123!", 4)?;
+    seed_user(&pool, "only.applicant", Some(&app_hash), "APPLICANT").await?;
+    let (rej, _, _) = post_json(
+        &app,
+        "/sso/login",
+        &json!({ "identifier": "only.applicant", "password": "ApplicantPass123!" }),
+        &[],
+    )
+    .await?;
+    assert_eq!(rej, StatusCode::FORBIDDEN);
+
+    let lib_hash = bcrypt::hash("LibPass123!", 4)?;
+    let lib_uid = seed_user(&pool, "pustakawan", Some(&lib_hash), "LIBRARIAN").await?;
+    let (ok, lh, _) = post_json(
+        &app,
+        "/sso/login",
+        &json!({ "identifier": "pustakawan", "password": "LibPass123!" }),
+        &[],
+    )
+    .await?;
+    assert_eq!(ok, StatusCode::NO_CONTENT);
+    assert!(cookie_pair(&lh, "sso_session").is_some());
+    let upgraded: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = $1")
+        .bind(lib_uid)
+        .fetch_one(&pool)
+        .await?;
+    assert!(upgraded.starts_with("$argon2id$"));
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn sso_pkce_authorize_exchange_and_replay_revokes_family(pool: PgPool) -> TestResult {
+    use axum::http::header::LOCATION;
+    catalog::sync::sync_catalog(&pool).await?;
+    let (app, state) = build_auth_sso_app(pool.clone())?;
+    let lib_hash = state.password.hash("LibPass123!").await?;
+    seed_user(&pool, "pustakawan.pkce", Some(&lib_hash), "LIBRARIAN").await?;
+    let (_, lh, _) = post_json(
+        &app,
+        "/sso/login",
+        &json!({ "identifier": "pustakawan.pkce", "password": "LibPass123!" }),
+        &[],
+    )
+    .await?;
+    let sso_cookie = cookie_pair(&lh, "sso_session").ok_or("missing sso_session")?;
+    let verifier = "pkce-verifier-secret-string-at-least-43-chars-1234567890";
+    let challenge = sso::policy::pkce_s256_challenge(verifier);
+
+    let denied_uri = format!(
+        "/sso/authorize?app=counseling&redirect_uri=http%3A%2F%2Flocalhost%3A5185%2Foauth%2Fcallback&code_challenge={challenge}&state=st1"
+    );
+    let denied = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri(denied_uri)
+                .header(COOKIE, &sso_cookie)
+                .body(Body::empty())?,
+        )
+        .await?;
+    assert!(
+        denied
+            .headers()
+            .get(LOCATION)
+            .and_then(|v| v.to_str().ok())
+            .ok_or("loc")?
+            .contains("?denied=counseling")
+    );
+
+    let ok_uri = format!(
+        "/sso/authorize?app=library&redirect_uri=http%3A%2F%2Flocalhost%3A5183%2Foauth%2Fcallback&code_challenge={challenge}&state=st2"
+    );
+    let authz = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri(ok_uri)
+                .header(COOKIE, &sso_cookie)
+                .body(Body::empty())?,
+        )
+        .await?;
+    let loc = authz
+        .headers()
+        .get(LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .ok_or("loc2")?;
+    let code = reqwest::Url::parse(loc)?
+        .query_pairs()
+        .find(|(k, _)| k == "code")
+        .map(|(_, v)| v.into_owned())
+        .ok_or("no code")?;
+
+    let ex_body = json!({ "code": code, "code_verifier": verifier, "redirect_uri": "http://localhost:5183/oauth/callback" });
+    let (ex_st, ex_h, ex_j) = post_json(
+        &app,
+        "/sso/exchange",
+        &ex_body,
+        &[(ORIGIN.as_str(), "http://localhost:5183")],
+    )
+    .await?;
+    assert_eq!(ex_st, StatusCode::OK);
+    assert!(cookie_pair(&ex_h, "refresh_token").is_some());
+    let access = ex_j["data"]["accessToken"].as_str().ok_or("no access")?;
+
+    let (replay, _, _) = post_json(
+        &app,
+        "/sso/exchange",
+        &ex_body,
+        &[(ORIGIN.as_str(), "http://localhost:5183")],
+    )
+    .await?;
+    assert_eq!(replay, StatusCode::BAD_REQUEST);
+    let (_, _, intr) = post_json(
+        &app,
+        "/auth/introspect",
+        &json!({ "token": access }),
+        &[("x-provisioning-token", PROV_TOKEN)],
+    )
+    .await?;
+    assert_eq!(intr["data"]["active"], false);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn sso_apps_accounts_redirect_and_audit_ingest(pool: PgPool) -> TestResult {
+    use axum::http::header::LOCATION;
+    catalog::sync::sync_catalog(&pool).await?;
+    let (app, state) = build_auth_sso_app(pool.clone())?;
+    let hash = state.password.hash("AdminPass123!").await?;
+    let uid = seed_user(&pool, "super.test", Some(&hash), "SUPER_ADMIN").await?;
+    let sid = Uuid::new_v4();
+    let exp = Utc::now() + ChronoDuration::hours(24);
+    sqlx::query("INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at) VALUES ($1, $2, 'h', $3, $3)")
+        .bind(sid).bind(uid).bind(exp).execute(&pool).await?;
+    let tok = state
+        .jwt
+        .sign_access(&uid.to_string(), &sid.to_string(), "super.test", &[], &[])?;
+
+    let apps_resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/sso/apps")
+                .header(AUTHORIZATION, format!("Bearer {tok}"))
+                .body(Body::empty())?,
+        )
+        .await?;
+    let apps_json: Value =
+        serde_json::from_slice(&to_bytes(apps_resp.into_body(), usize::MAX).await?)?;
+    let keys: Vec<&str> = apps_json["data"]
+        .as_array()
+        .ok_or("arr")?
+        .iter()
+        .filter_map(|v| v["key"].as_str())
+        .collect();
+    assert!(
+        !keys.contains(&"account")
+            && keys.contains(&"library")
+            && keys.contains(&"counseling")
+            && keys.contains(&"correspondence")
+    );
+
+    let safe = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/sso/accounts?path=%2Fprofile%3Ffrom%3Dlibrary")
+                .body(Body::empty())?,
+        )
+        .await?;
+    assert_eq!(
+        safe.headers().get(LOCATION).and_then(|v| v.to_str().ok()),
+        Some("http://localhost:5180/profile?from=library")
+    );
+    let bad = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/sso/accounts?path=%2F%2Fevil.com")
+                .body(Body::empty())?,
+        )
+        .await?;
+    assert_eq!(
+        bad.headers().get(LOCATION).and_then(|v| v.to_str().ok()),
+        Some("http://localhost:5180/")
+    );
+
+    let (aud_st, _, aud_b) = post_json(
+        &app, "/audit-logs", &json!({ "userId": uid, "action": "library.borrow", "resource": "loans", "metadata": { "ok": true } }),
+        &[("x-provisioning-token", PROV_TOKEN)],
+    ).await?;
+    assert_eq!(aud_st, StatusCode::CREATED);
+    assert_eq!(aud_b["data"]["action"], "library.borrow");
     Ok(())
 }
