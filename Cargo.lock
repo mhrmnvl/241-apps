@@ -2386,16 +2386,23 @@ name = "student-service"
 version = "0.1.0"
 dependencies = [
  "argon2",
+ "async-trait",
  "base64 0.22.1",
  "calamine",
  "chrono",
  "chrono-tz",
  "platform-core",
  "rand 0.8.8",
+ "reqwest",
  "rust_xlsxwriter",
+ "serde",
+ "serde_json",
  "sqlx",
  "tokio",
+ "tracing",
+ "utoipa",
  "uuid",
+ "wiremock",
 ]
 
 [[package]]
