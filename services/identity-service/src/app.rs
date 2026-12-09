@@ -1,0 +1,145 @@
+use std::collections::HashSet;
+use std::net::SocketAddr;
+use std::sync::Arc;
+
+use axum::Router;
+use axum::extract::{ConnectInfo, Request, State};
+use axum::http::header::{
+    ACCESS_CONTROL_ALLOW_CREDENTIALS, ACCESS_CONTROL_ALLOW_HEADERS, ACCESS_CONTROL_ALLOW_METHODS,
+    ACCESS_CONTROL_ALLOW_ORIGIN, ORIGIN, VARY,
+};
+use axum::http::{HeaderValue, Method, StatusCode};
+use axum::middleware::{self, Next};
+use axum::response::{IntoResponse, Response};
+use platform_core::health::health_router;
+use platform_core::middleware::{
+    DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
+};
+
+use crate::modules::{accounts, audit_logs, auth, profiles, reference_data, school_units, sso};
+use crate::state::IdentityState;
+
+#[derive(Clone)]
+struct CorsOrigins {
+    allow_any: bool,
+    allowed: Arc<HashSet<String>>,
+}
+
+impl CorsOrigins {
+    fn from_state(state: &IdentityState) -> Self {
+        let mut set = HashSet::new();
+        let mut allow_any = false;
+        for raw in &state.config.frontend_urls {
+            if raw == "*" && !state.config.is_production() {
+                allow_any = true;
+            } else if let Ok(url) = reqwest::Url::parse(raw) {
+                set.insert(url.origin().ascii_serialization());
+            }
+        }
+        if !state.config.is_production() {
+            if let Ok(url) = reqwest::Url::parse(&state.config.sso_accounts_origin) {
+                set.insert(url.origin().ascii_serialization());
+            }
+            for origin in state.config.sso_app_origins() {
+                set.insert(origin);
+            }
+        }
+        Self {
+            allow_any,
+            allowed: Arc::new(set),
+        }
+    }
+
+    fn is_allowed(&self, origin: &str) -> bool {
+        self.allow_any || self.allowed.contains(origin)
+    }
+}
+
+pub fn build_router(state: IdentityState) -> Router {
+    let health = health_router(state.pool.clone());
+    let cors = CorsOrigins::from_state(&state);
+
+    let json_routes = Router::new()
+        .merge(auth::router())
+        .merge(sso::router())
+        .merge(audit_logs::router())
+        .merge(reference_data::router())
+        .merge(school_units::router())
+        .merge(accounts::router())
+        .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
+
+    let api = json_routes
+        .merge(profiles::router())
+        .layer(middleware::from_fn_with_state(
+            state.clone(),
+            default_rate_limit_mw,
+        ))
+        .with_state(state)
+        .merge(health)
+        .layer(middleware::from_fn_with_state(cors, cors_mw));
+
+    apply_standard_layers_without_body_limit(api)
+}
+
+fn should_skip_default_rate_limit(path: &str) -> bool {
+    path == "/health"
+        || path == "/auth/introspect"
+        || path == "/audit-logs"
+        || path == "/profiles/batch"
+        || path == "/school-units/profile"
+        || path == "/accounts"
+        || path.starts_with("/accounts/")
+}
+
+async fn default_rate_limit_mw(
+    State(state): State<IdentityState>,
+    req: Request,
+    next: Next,
+) -> Response {
+    if should_skip_default_rate_limit(req.uri().path()) {
+        return next.run(req).await;
+    }
+    let peer_ip = req
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|ci| ci.0.ip());
+    if let Err(resp) = state.rate_limiter.check_default(req.headers(), peer_ip) {
+        return resp;
+    }
+    next.run(req).await
+}
+
+async fn cors_mw(State(cors): State<CorsOrigins>, req: Request, next: Next) -> Response {
+    let origin_header = req
+        .headers()
+        .get(ORIGIN)
+        .and_then(|v| v.to_str().ok())
+        .map(ToOwned::to_owned);
+    let is_preflight = req.method() == Method::OPTIONS;
+    let mut resp = if is_preflight {
+        StatusCode::NO_CONTENT.into_response()
+    } else {
+        next.run(req).await
+    };
+    if let Some(origin) = origin_header
+        && cors.is_allowed(&origin)
+        && let Ok(val) = HeaderValue::from_str(&origin)
+    {
+        let headers = resp.headers_mut();
+        headers.insert(ACCESS_CONTROL_ALLOW_ORIGIN, val);
+        headers.insert(VARY, HeaderValue::from_static("Origin"));
+        headers.insert(
+            ACCESS_CONTROL_ALLOW_CREDENTIALS,
+            HeaderValue::from_static("true"),
+        );
+        headers.insert(
+            ACCESS_CONTROL_ALLOW_METHODS,
+            HeaderValue::from_static("GET, POST, PUT, PATCH, DELETE, OPTIONS"),
+        );
+        headers.insert(
+            ACCESS_CONTROL_ALLOW_HEADERS,
+            HeaderValue::from_static("Content-Type, Authorization"),
+        );
+    }
+    resp
+}

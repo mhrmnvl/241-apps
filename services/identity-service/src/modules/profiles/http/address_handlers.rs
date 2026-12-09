@@ -51,6 +51,7 @@ pub async fn add_mine(
 #[utoipa::path(
     patch,
     path = "/profiles/me/addresses/{addressId}",
+    operation_id = "update_my_address",
     tag = "Profiles",
     security(("bearer_auth" = [])),
     params(("addressId" = Uuid, Path, description = "Address UUID")),

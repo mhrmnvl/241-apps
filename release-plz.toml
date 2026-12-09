@@ -22,3 +22,8 @@ git_tag_name = "counseling-service-v{{ version }}"
 name = "correspondence-service"
 release = true
 git_tag_name = "correspondence-service-v{{ version }}"
+
+[[package]]
+name = "identity-service"
+release = true
+git_tag_name = "identity-service-v{{ version }}"
