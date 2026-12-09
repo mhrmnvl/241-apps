@@ -2,17 +2,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 
-use platform_core::error::ErrorEnvelope;
-use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
+use hr_service::openapi::build_openapi_document;
 use serde_json::{Map, Value};
-use utoipa::OpenApi;
-
-#[derive(OpenApi)]
-#[openapi(
-    info(title = "241 HR Service API"),
-    components(schemas(ErrorEnvelope, HealthResponse, HealthInfo, HealthStatusDetail))
-)]
-struct HrOpenApi;
 
 fn canonicalize(value: Value) -> Value {
     match value {
@@ -38,8 +29,7 @@ fn default_contract_path() -> PathBuf {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
-    let mut doc = HrOpenApi::openapi();
-    env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
+    let doc = build_openapi_document();
     let value = canonicalize(serde_json::to_value(doc)?);
     let rendered = format!("{}\n", serde_json::to_string_pretty(&value)?);
 

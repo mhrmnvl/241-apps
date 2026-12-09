@@ -2,6 +2,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
+use hr_service::app::build_router;
 use hr_service::config::{DEFAULT_PORT, HrConfig};
 use hr_service::platform::academic_lookup::HttpAcademicLookup;
 use hr_service::platform::account_provisioning::HttpAccountProvisioning;
@@ -12,11 +13,8 @@ use hr_service::state::HrState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::config::{DbConfig, PlatformConfig, optional_parsed};
 use platform_core::db::create_pool;
-use platform_core::health::health_router;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
-use platform_core::middleware::{
-    apply_standard_layers, build_runtime, init_tracing, shutdown_signal,
-};
+use platform_core::middleware::{build_runtime, init_tracing, shutdown_signal};
 use platform_core::service_client::ServiceClient;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -67,8 +65,7 @@ async fn run_server(cfg: HrConfig) -> Result<(), Box<dyn std::error::Error>> {
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
     let listener = tokio::net::TcpListener::bind(addr).await?;
     tracing::info!(port, "hr-service listening");
-    let router = apply_standard_layers(health_router(state.pool));
-    axum::serve(listener, router)
+    axum::serve(listener, build_router(state))
         .with_graceful_shutdown(shutdown_signal())
         .await?;
     Ok(())

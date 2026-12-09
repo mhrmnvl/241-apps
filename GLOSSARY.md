@@ -39,3 +39,16 @@ Indonesian domain terms for MTs Persis 241 Al-Ikhlash Rust services, the English
 - **Surat Masuk** — `IncomingLetter` (`incoming_letters`) — logged external correspondence with sender, origin letter number, `urgency` (`NORMAL`, `IMPORTANT`, `URGENT`), summary, and optional scanned PDF/image file.
 - **Agenda Masuk** — `incoming_agenda_counters` (`agendaYear`, `agendaNumber`) — sequential per-year incoming mail registry number allocated atomically in PostgreSQL.
 - **Disposisi** — `DispositionDto` / `MyDisposition` (`letter_dispositions`) — staff follow-up assignment on an incoming letter (`PENDING`, `IN_PROGRESS`, `DONE`) with assignee snapshot, instruction, due date, completion note, and self-service `/correspondence/me/dispositions` routes.
+
+## HR & Payroll (`hr-service`)
+
+- **Jenis Kepegawaian** — `EmploymentTypeDto` (`employment_types`) — madrasah employment status classification (`PNS`, `PPPK`, `GTY`, `GTT`, `PTY`, `PTT`).
+- **Kategori Jabatan** — `PositionCategoryDto` (`position_categories`) — organizational grouping for staff roles (`LEADERSHIP` / Pimpinan, `EDUCATOR` / Pendidik, `EDUCATION_STAFF` / Tenaga Kependidikan).
+- **Jabatan** — `PositionDto` (`positions`) — madrasah structural or functional role belonging to a `PositionCategory` (e.g., Kepala Madrasah, Guru, Bendahara, Operator).
+- **Pegawai** — `EmployeeDto` (`employees`) — madrasah staff record linked by `userId` to identity profiles, carrying optional unique `nip` (Nomor Induk Pegawai) and `nuptk` (Nomor Unik Pendidik dan Tenaga Kependidikan), `employmentType`, and assigned positions.
+- **Penugasan Jabatan** — `EmployeePositionDto` (`employee_positions`) — assignment of a `Position` to an `Employee` with `hireDate` and at most one active `isPrimary` position per employee.
+- **Impor Massal Pegawai** — `BulkImportEmployeesResponseDto` & `ResolveBulkImportConflictsDto` — two-phase `.xlsx` employee import (`POST /employees/bulk-import` read-only preview + conflict detection, followed by `POST /employees/bulk-import/resolve` for skip/update resolution).
+- **Komponen Gaji** — `SalaryComponentDto` (`salary_components`) — payroll line-item master (`BASE`, `ALLOWANCE`, `ATTENDANCE_DRIVEN`, `DEDUCTION`) with optional `AttendanceDriver` (`PRESENT_DAYS`, `ABSENT_DAYS`, `LATE_COUNT`, `LATE_MINUTES`, `EARLY_LEAVE_COUNT`, `LEAVE_DAYS`, `OFFICIAL_DUTY_DAYS`).
+- **Penetapan Gaji** — `SalaryAssignmentDto` (`salary_assignments`) — effective-dated (`effectiveFrom`–`effectiveTo`) per-employee compensation rule storing either fixed `amount` or attendance-driven `rate` in integer Rupiah (`BIGINT`).
+- **Periode Penggajian** — `PayrollRunDto` (`payroll_runs`) — monthly payroll batch (`ORIGINAL` or `ADJUSTMENT` with `sequence`) moving strictly through `DRAFT`, `SUBMITTED`, and `APPROVED` (`HALF_UP_RUPIAH` rounding), enforcing maker-checker separation of duties (`submittedBy != approvedBy`).
+- **Slip Gaji** — `PayslipDetailDto` (`payslips`, `payslip_lines`) — per-employee monthly payroll snapshot freezing attendance metrics, line items, and integer Rupiah `gross`, `deductions`, and `net` totals, with self-service `/payroll/payslips/me` routes for approved runs.

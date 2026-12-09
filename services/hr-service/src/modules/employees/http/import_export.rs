@@ -26,7 +26,6 @@ const XLSX_MIME: &str = "application/vnd.openxmlformats-officedocument.spreadshe
 
 #[derive(ToSchema)]
 #[serde(rename_all = "camelCase")]
-#[expect(dead_code, reason = "used for OpenAPI multipart schema generation")]
 pub struct BulkImportEmployeesForm {
     #[schema(value_type = String, format = Binary)]
     pub file: Vec<u8>,
