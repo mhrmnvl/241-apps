@@ -1,0 +1,152 @@
+pub(super) mod commands;
+pub(super) mod queries;
+
+use chrono::NaiveDate;
+use platform_core::error::AppError;
+use sqlx::{FromRow, PgPool, Postgres, Transaction};
+use uuid::Uuid;
+
+use super::domain::{
+    SemesterAcademicYearRefDto, SemesterContextDto, SemesterDto, SemesterSummaryDto,
+    SemesterTypeRefDto,
+};
+
+const ACTIVE_PERIOD_LOCK_KEY: &str = "academic_active_period";
+
+pub(super) const SEMESTER_DETAIL_SELECT: &str = "SELECT s.id,
+            s.academic_year_id,
+            ay.name AS academic_year_name,
+            s.type_id,
+            st.name AS type_name,
+            st.sequence AS type_sequence,
+            s.is_active,
+            s.start_date,
+            s.end_date
+     FROM semesters s
+     JOIN academic_years ay ON ay.id = s.academic_year_id
+     JOIN semester_types st ON st.id = s.type_id";
+
+pub(super) async fn acquire_active_period_lock(
+    tx: &mut Transaction<'_, Postgres>,
+) -> Result<(), AppError> {
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")
+        .bind(ACTIVE_PERIOD_LOCK_KEY)
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
+}
+
+pub(super) async fn fetch_detail_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    id: Uuid,
+) -> Result<SemesterDto, AppError> {
+    let sql = format!("{SEMESTER_DETAIL_SELECT} WHERE s.id = $1 AND s.deleted_at IS NULL");
+    let row: Option<SemesterDetailRow> = sqlx::query_as(&sql)
+        .bind(id)
+        .fetch_optional(&mut **tx)
+        .await?;
+    let row = row.ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))?;
+    Ok(SemesterDto::from(row))
+}
+
+#[derive(FromRow)]
+pub(super) struct SemesterDetailRow {
+    pub id: Uuid,
+    pub academic_year_id: Uuid,
+    pub academic_year_name: String,
+    pub type_id: Uuid,
+    pub type_name: String,
+    pub type_sequence: i32,
+    pub is_active: bool,
+    pub start_date: Option<NaiveDate>,
+    pub end_date: Option<NaiveDate>,
+}
+
+impl From<SemesterDetailRow> for SemesterDto {
+    fn from(row: SemesterDetailRow) -> Self {
+        Self {
+            id: row.id,
+            academic_year_id: row.academic_year_id,
+            type_id: row.type_id,
+            semester_type: SemesterTypeRefDto {
+                id: row.type_id,
+                name: row.type_name,
+                sequence: row.type_sequence,
+            },
+            is_active: row.is_active,
+            academic_year: SemesterAcademicYearRefDto {
+                id: row.academic_year_id,
+                name: row.academic_year_name,
+            },
+            start_date: row.start_date,
+            end_date: row.end_date,
+            count: None,
+        }
+    }
+}
+
+impl From<SemesterDetailRow> for SemesterContextDto {
+    fn from(row: SemesterDetailRow) -> Self {
+        Self {
+            id: row.id,
+            academic_year_id: row.academic_year_id,
+            academic_year_name: row.academic_year_name,
+            type_id: row.type_id,
+            type_name: row.type_name,
+            is_active: row.is_active,
+            start_date: row.start_date,
+            end_date: row.end_date,
+            sequence: row.type_sequence,
+        }
+    }
+}
+
+impl From<SemesterDetailRow> for SemesterSummaryDto {
+    fn from(row: SemesterDetailRow) -> Self {
+        Self {
+            id: row.id,
+            type_name: row.type_name,
+            academic_year_name: row.academic_year_name,
+        }
+    }
+}
+
+#[derive(FromRow)]
+pub(super) struct SemesterCountRow {
+    pub semester_id: Uuid,
+    pub count: i64,
+}
+
+pub(crate) async fn find_first_local_dependent(
+    pool: &PgPool,
+    semester_id: Uuid,
+) -> Result<Option<&'static str>, AppError> {
+    let checks = [
+        (
+            "teaching assignments",
+            "SELECT EXISTS (SELECT 1 FROM teaching_assignments WHERE semester_id = $1 AND deleted_at IS NULL)",
+        ),
+        (
+            "homeroom teachers",
+            "SELECT EXISTS (SELECT 1 FROM classroom_supervisors WHERE semester_id = $1 AND deleted_at IS NULL)",
+        ),
+        (
+            "class structures",
+            "SELECT EXISTS (SELECT 1 FROM classroom_structures WHERE semester_id = $1 AND deleted_at IS NULL)",
+        ),
+        (
+            "academic calendar entries",
+            "SELECT EXISTS (SELECT 1 FROM academic_calendars WHERE semester_id = $1 AND deleted_at IS NULL)",
+        ),
+    ];
+    for (label, sql) in checks {
+        let exists: bool = sqlx::query_scalar(sql)
+            .bind(semester_id)
+            .fetch_one(pool)
+            .await?;
+        if exists {
+            return Ok(Some(label));
+        }
+    }
+    Ok(None)
+}
