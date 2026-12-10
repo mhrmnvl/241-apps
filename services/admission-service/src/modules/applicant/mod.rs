@@ -12,6 +12,7 @@ pub use domain::dto::{
     FormOptionsDto, PublicRegisterApplicantRequest, RegisterApplicantInput, RegisteredApplicantDto,
     UploadPaymentProofInput,
 };
+pub(crate) use domain::dto::{DocumentUploadForm, UploadPaymentProofForm};
 pub use domain::dto_detail::{ApplicationDetailDto, MyApplicationDto};
 pub use domain::dto_parts::{
     AdmissionDocumentDto, AdmissionPaymentDto, ApplicationAchievementDto, ApplicationParentDto,
@@ -22,6 +23,8 @@ pub use domain::dto_request::{
     UpdateApplicationScholarshipRequest, UpdateMyApplicationRequest,
 };
 pub(crate) use http::ApplicantApi;
+pub use repo::reader::find_application_detail_by_id;
+pub use repo::reader_queries::{load_document_by_id, load_payment_by_id};
 pub use use_cases::late_due_dates::with_late_due_dates;
 pub use use_cases::register::register_applicant;
 pub use use_cases::submit::submit_application_by_id;

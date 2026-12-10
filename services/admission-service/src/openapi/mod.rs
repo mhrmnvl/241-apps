@@ -1,6 +1,8 @@
 mod applicant;
+mod applications;
 mod catalog;
 mod content;
+mod payments;
 
 use platform_core::error::ErrorEnvelope;
 use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
@@ -91,6 +93,8 @@ pub fn build_openapi_document() -> OpenApiDoc {
     catalog::merge_catalog(&mut doc);
     content::merge_content(&mut doc);
     applicant::merge_applicant(&mut doc);
+    applications::merge_applications(&mut doc);
+    payments::merge_payments(&mut doc);
     env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
     doc
 }

@@ -13,8 +13,8 @@ use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 
 use crate::modules::{
-    announcements, applicant, bank_accounts, document_types, downloads, files, landing,
-    notifications, waves,
+    announcements, applicant, applications, bank_accounts, document_types, downloads, files,
+    landing, notifications, payments, waves,
 };
 use crate::state::AdmissionState;
 
@@ -36,6 +36,8 @@ fn standard_router(state: AdmissionState) -> Router {
     let health = health_router(state.pool.clone());
     Router::new()
         .merge(applicant::router())
+        .merge(applications::router())
+        .merge(payments::router())
         .merge(files::router())
         .merge(notifications::router())
         .merge(waves::router())
@@ -56,6 +58,8 @@ fn standard_router(state: AdmissionState) -> Router {
 fn upload_router(state: AdmissionState) -> Router {
     Router::new()
         .merge(applicant::upload_router())
+        .merge(applications::upload_router())
+        .merge(payments::upload_router())
         .merge(downloads::upload_router())
         .merge(landing::upload_router())
         .with_state(state)
