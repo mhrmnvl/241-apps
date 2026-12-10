@@ -90,10 +90,13 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "axum",
+ "base64 0.22.1",
+ "calamine",
  "chrono",
  "chrono-tz",
  "platform-core",
  "reqwest",
+ "rust_xlsxwriter",
  "serde",
  "serde_json",
  "sqlx",
@@ -104,6 +107,7 @@ dependencies = [
  "utoipa",
  "uuid",
  "wiremock",
+ "zip",
 ]
 
 [[package]]

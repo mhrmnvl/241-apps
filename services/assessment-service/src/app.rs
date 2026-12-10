@@ -41,7 +41,7 @@ pub fn build_router(state: AssessmentState) -> Router {
             bulk_timeout,
         ));
 
-    let upload_routes = Router::<AssessmentState>::new()
+    let upload_routes = modules::upload_router()
         .layer(DefaultBodyLimit::max(MAX_UPLOAD_BODY_BYTES))
         .layer(body_limit_layer(MAX_UPLOAD_BODY_BYTES))
         .layer(TimeoutLayer::with_status_code(
