@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 pub use super::domain_match::{RosterStudent, StudentMatchResult, StudentMatchRow, match_students};
+pub use super::domain_naming::{build_filled_file_name, has_xlsx_extension};
 use crate::shared::types::AssessmentType;
 
 pub const RDM_MAX_UPLOAD_BYTES: usize = 2 * 1024 * 1024;

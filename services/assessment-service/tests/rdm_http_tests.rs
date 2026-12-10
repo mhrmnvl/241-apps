@@ -6,8 +6,9 @@ mod rdm_http_tests {
 use std::io::Cursor;
 
 use assessment_service::modules::rdm::domain::{
-    RdmKind, RosterStudent, StudentMatchRow, detect_rdm_kind, from_rdm_value, is_rdm_no_op,
-    match_students, normalize_student_id_f64, same_name, to_rdm_value,
+    RdmKind, RosterStudent, StudentMatchRow, build_filled_file_name, detect_rdm_kind,
+    from_rdm_value, has_xlsx_extension, is_rdm_no_op, match_students, normalize_student_id_f64,
+    same_name, to_rdm_value,
 };
 use axum::http::{Method, StatusCode};
 use base64::Engine as _;
@@ -16,8 +17,9 @@ use calamine::{Data, DataType, Reader, Xlsx};
 use common::{TestResult, send_json};
 use rdm_http_tests::helpers::{
     NO_EMP_TOKEN, OTHER_TOKEN, SETTINGS_TOKEN, TEACHER_TOKEN, XLSX_MIME, build_styled_template,
-    make_enrollment, read_zip_entry_string, replace_zip_entry, seed_item, seed_score,
-    send_multipart, send_raw, setup_rdm_env,
+    extract_cell_style_attr, make_enrollment, read_zip_entry_string, replace_zip_entry, seed_item,
+    seed_score, send_multipart, send_multipart_chunked, send_raw, setup_rdm_env,
+    upsert_zip_entries,
 };
 use serde_json::json;
 use sqlx::PgPool;
@@ -556,10 +558,9 @@ async fn import_preview_and_confirm_preserves_adjusted_score_and_long_numeric_ni
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn review_focus_zip_bomb_and_upload_limit_rejected(pool: PgPool) -> TestResult {
+async fn review_focus_single_entry_zip_bomb_rejected(pool: PgPool) -> TestResult {
     let env = setup_rdm_env(pool, "IX.A", "Informatika", &[]).await?;
     let ta_str = env.ta_id.to_string();
-
     let template = build_styled_template("sas", "IX.A/Informatika", &[])?;
     let big_payload = "A".repeat(31 * 1024 * 1024);
     let bomb_xml = format!(
@@ -568,29 +569,32 @@ async fn review_focus_zip_bomb_and_upload_limit_rejected(pool: PgPool) -> TestRe
     let bomb = replace_zip_entry(&template, "xl/worksheets/sheet1.xml", bomb_xml.as_bytes())?;
     assert!(bomb.len() < 2 * 1024 * 1024);
 
-    let (bomb_fill, bomb_body) = send_multipart(
-        &env.app,
+    for uri in [
         "/assessment-items/rdm/fill",
-        TEACHER_TOKEN,
-        &[("teachingAssignmentId", &ta_str)],
-        Some(("file", "bomb.xlsx", XLSX_MIME, &bomb)),
-    )
-    .await?;
-    assert_eq!(bomb_fill, StatusCode::BAD_REQUEST);
-    assert_eq!(bomb_body["message"], "File terlalu besar setelah diekstrak");
-
-    let (bomb_import, _) = send_multipart(
-        &env.app,
         "/assessment-items/rdm/import/preview",
-        TEACHER_TOKEN,
-        &[("teachingAssignmentId", &ta_str)],
-        Some(("file", "bomb.xlsx", XLSX_MIME, &bomb)),
-    )
-    .await?;
-    assert_eq!(bomb_import, StatusCode::BAD_REQUEST);
+        "/assessment-items/rdm/import",
+    ] {
+        let (status, body) = send_multipart(
+            &env.app,
+            uri,
+            TEACHER_TOKEN,
+            &[("teachingAssignmentId", &ta_str)],
+            Some(("file", "bomb.xlsx", XLSX_MIME, &bomb)),
+        )
+        .await?;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(body["message"], "File terlalu besar setelah diekstrak");
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn review_focus_upload_limits_and_utf8_filename_rejected(pool: PgPool) -> TestResult {
+    let env = setup_rdm_env(pool, "IX.A", "Informatika", &[]).await?;
+    let ta_str = env.ta_id.to_string();
 
     let over_2mib = vec![0_u8; 2 * 1024 * 1024 + 1];
-    let (status_2mib, _) = send_multipart(
+    let (status_2mib, body_2mib) = send_multipart(
         &env.app,
         "/assessment-items/rdm/fill",
         TEACHER_TOKEN,
@@ -598,7 +602,8 @@ async fn review_focus_zip_bomb_and_upload_limit_rejected(pool: PgPool) -> TestRe
         Some(("file", "too-big.xlsx", XLSX_MIME, &over_2mib)),
     )
     .await?;
-    assert!(status_2mib == StatusCode::BAD_REQUEST || status_2mib == StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(status_2mib, StatusCode::BAD_REQUEST);
+    assert_eq!(body_2mib["message"], "Ukuran file maksimal 2 MB");
 
     let over_3mib = vec![0_u8; 3 * 1024 * 1024 + 1];
     let (status_3mib, _) = send_multipart(
@@ -611,25 +616,203 @@ async fn review_focus_zip_bomb_and_upload_limit_rejected(pool: PgPool) -> TestRe
     .await?;
     assert_eq!(status_3mib, StatusCode::PAYLOAD_TOO_LARGE);
 
-    let (bad_ext, _) = send_multipart(
+    let (status_chunked_3mib, chunked_body) = send_multipart_chunked(
         &env.app,
         "/assessment-items/rdm/fill",
         TEACHER_TOKEN,
         &[("teachingAssignmentId", &ta_str)],
-        Some(("file", "notes.csv", XLSX_MIME, b"a,b")),
+        Some(("file", "huge-chunked.xlsx", XLSX_MIME, &over_3mib)),
     )
     .await?;
-    assert_eq!(bad_ext, StatusCode::BAD_REQUEST);
+    assert_eq!(status_chunked_3mib, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(chunked_body["statusCode"], 413);
 
-    let (bad_mime, _) = send_multipart(
+    for (uri, filename, mime) in [
+        ("/assessment-items/rdm/fill", "Qur’.xls", XLSX_MIME),
+        (
+            "/assessment-items/rdm/import/preview",
+            "Qur’.xls",
+            XLSX_MIME,
+        ),
+        (
+            "/assessment-items/rdm/import/preview",
+            "notes.xlsx",
+            "text/csv",
+        ),
+    ] {
+        let (status, _) = send_multipart(
+            &env.app,
+            uri,
+            TEACHER_TOKEN,
+            &[("teachingAssignmentId", &ta_str)],
+            Some(("file", filename, mime, b"a,b")),
+        )
+        .await?;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+    Ok(())
+}
+
+#[test]
+fn domain_utf8_multibyte_filename_does_not_panic() {
+    assert!(!has_xlsx_extension("Qur’.xls"));
+    assert!(has_xlsx_extension("Qur’.XLSX"));
+    assert_eq!(build_filled_file_name("Qur’.xls"), "Qur’.xls - terisi.xlsx");
+    assert_eq!(build_filled_file_name("Qur’.XLSX"), "Qur’ - terisi.xlsx");
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn review_focus_cumulative_zip_bomb_and_import_endpoint_rejected(pool: PgPool) -> TestResult {
+    let env = setup_rdm_env(pool, "IX.A", "Informatika", &[]).await?;
+    let ta_str = env.ta_id.to_string();
+    let template = build_styled_template("sumatif", "IX.A/Informatika", &[])?;
+
+    let chunk = "A".repeat(11 * 1024 * 1024);
+    let shared = format!("<sst><si><t>{chunk}</t></si></sst>");
+    let sheet = format!(
+        "<worksheet><sheetData><row r=\"2\"><c r=\"B2\" t=\"inlineStr\"><is><t>{chunk}</t></is></c></row></sheetData></worksheet>"
+    );
+    let cumulative = upsert_zip_entries(
+        &template,
+        &[
+            ("xl/sharedStrings.xml", shared.as_bytes()),
+            ("xl/worksheets/sheet1.xml", sheet.as_bytes()),
+            ("xl/worksheets/sheet2.xml", sheet.as_bytes()),
+        ],
+    )?;
+    assert!(cumulative.len() < 2 * 1024 * 1024);
+
+    let (status_import, body_import) = send_multipart(
         &env.app,
-        "/assessment-items/rdm/import/preview",
+        "/assessment-items/rdm/import",
         TEACHER_TOKEN,
         &[("teachingAssignmentId", &ta_str)],
-        Some(("file", "notes.xlsx", "text/csv", b"a,b")),
+        Some(("file", "cumulative.xlsx", XLSX_MIME, &cumulative)),
     )
     .await?;
-    assert_eq!(bad_mime, StatusCode::BAD_REQUEST);
+    assert_eq!(status_import, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        body_import["message"],
+        "File terlalu besar setelah diekstrak"
+    );
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn all_rdm_endpoints_enforce_strict_assert_teaches(pool: PgPool) -> TestResult {
+    let env = setup_rdm_env(pool, "IX.A", "Informatika", &[]).await?;
+    let ta_str = env.ta_id.to_string();
+    let tpl = build_styled_template("sas", "IX.A/Informatika", &[])?;
+
+    for token in [OTHER_TOKEN, NO_EMP_TOKEN] {
+        let wb_uri =
+            format!("/assessment-items/rdm/workbook?teachingAssignmentId={ta_str}&kind=sas");
+        let (wb_status, _, _) = send_raw(&env.app, &wb_uri, token).await?;
+        assert_eq!(wb_status, StatusCode::FORBIDDEN);
+
+        for uri in [
+            "/assessment-items/rdm/fill",
+            "/assessment-items/rdm/import/preview",
+            "/assessment-items/rdm/import",
+        ] {
+            let (status, _) = send_multipart(
+                &env.app,
+                uri,
+                token,
+                &[("teachingAssignmentId", &ta_str)],
+                Some(("file", "sas.xlsx", XLSX_MIME, &tpl)),
+            )
+            .await?;
+            assert_eq!(status, StatusCode::FORBIDDEN);
+        }
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn fill_repatch_keeps_single_cell_and_preserves_original_style(pool: PgPool) -> TestResult {
+    let cls_id = Uuid::new_v4();
+    let sem_id = Uuid::new_v4();
+    let enr_a = make_enrollment(
+        cls_id,
+        sem_id,
+        Some("260001"),
+        Some("0143909888"),
+        "Ahmad",
+        "ACTIVE",
+    );
+    let env = setup_rdm_env(
+        pool.clone(),
+        "IX.A",
+        "Informatika",
+        std::slice::from_ref(&enr_a),
+    )
+    .await?;
+    let item_id = seed_item(
+        &pool,
+        env.ta_id,
+        "PH 1",
+        "DAILY",
+        100.0,
+        Some("Bab 1"),
+        Some(70),
+    )
+    .await?;
+    seed_score(&pool, enr_a.id, item_id, Some(71.0), None).await?;
+
+    let tpl = build_styled_template(
+        "sumatif",
+        "IX.A/Informatika",
+        &[("260001", "0143909888", "Ahmad")],
+    )?;
+    let orig_xml = read_zip_entry_string(&tpl, "xl/worksheets/sheet1.xml")?;
+    let orig_f7_style = extract_cell_style_attr(&orig_xml, "F7").ok_or("missing orig F7 style")?;
+    let ta_str = env.ta_id.to_string();
+
+    let (s1, b1) = send_multipart(
+        &env.app,
+        "/assessment-items/rdm/fill",
+        TEACHER_TOKEN,
+        &[("teachingAssignmentId", &ta_str)],
+        Some(("file", "t.xlsx", XLSX_MIME, &tpl)),
+    )
+    .await?;
+    assert_eq!(s1, StatusCode::OK);
+    let first_bytes = BASE64.decode(b1["data"]["fileBase64"].as_str().ok_or("missing b64")?)?;
+
+    sqlx::query("UPDATE assessment_items SET name = 'PH 1 Baru' WHERE id = $1")
+        .bind(item_id)
+        .execute(&pool)
+        .await?;
+    sqlx::query("UPDATE student_scores SET score = 88 WHERE assessment_item_id = $1")
+        .bind(item_id)
+        .execute(&pool)
+        .await?;
+
+    let (s2, b2) = send_multipart(
+        &env.app,
+        "/assessment-items/rdm/fill",
+        TEACHER_TOKEN,
+        &[("teachingAssignmentId", &ta_str)],
+        Some(("file", "t.xlsx", XLSX_MIME, &first_bytes)),
+    )
+    .await?;
+    assert_eq!(s2, StatusCode::OK);
+    let second_bytes = BASE64.decode(b2["data"]["fileBase64"].as_str().ok_or("missing b64")?)?;
+    let patched_xml = read_zip_entry_string(&second_bytes, "xl/worksheets/sheet1.xml")?;
+    assert_eq!(patched_xml.matches("r=\"F7\"").count(), 1);
+    assert_eq!(
+        extract_cell_style_attr(&patched_xml, "F7"),
+        Some(orig_f7_style)
+    );
+
+    let mut xlsx: Xlsx<_> = Xlsx::new(Cursor::new(second_bytes))?;
+    let range = xlsx.worksheet_range("SUM 1")?;
+    assert_eq!(
+        range.get_value((1, 1)),
+        Some(&Data::String("PH 1 Baru".to_owned()))
+    );
+    assert_eq!(range.get_value((6, 5)).and_then(DataType::as_i64), Some(88));
     Ok(())
 }
 

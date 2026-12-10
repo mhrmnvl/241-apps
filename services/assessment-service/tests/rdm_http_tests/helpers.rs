@@ -322,19 +322,41 @@ pub async fn send_multipart(
     text_fields: &[(&str, &str)],
     file: Option<(&str, &str, &str, &[u8])>,
 ) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    send_multipart_inner(app, uri, bearer, text_fields, file, true).await
+}
+
+pub async fn send_multipart_chunked(
+    app: &Router,
+    uri: &str,
+    bearer: &str,
+    text_fields: &[(&str, &str)],
+    file: Option<(&str, &str, &str, &[u8])>,
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    send_multipart_inner(app, uri, bearer, text_fields, file, false).await
+}
+
+async fn send_multipart_inner(
+    app: &Router,
+    uri: &str,
+    bearer: &str,
+    text_fields: &[(&str, &str)],
+    file: Option<(&str, &str, &str, &[u8])>,
+    with_content_length: bool,
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
     let boundary = "----RdmTestBoundary7MA4YWxkTrZu0gW";
     let payload = build_multipart_body(boundary, text_fields, file);
-    let content_len = payload.len().to_string();
-    let req = Request::builder()
+    let mut builder = Request::builder()
         .method(Method::POST)
         .uri(uri)
         .header("authorization", format!("Bearer {bearer}"))
-        .header("content-length", content_len)
         .header(
             "content-type",
             format!("multipart/form-data; boundary={boundary}"),
-        )
-        .body(Body::from(payload))?;
+        );
+    if with_content_length {
+        builder = builder.header("content-length", payload.len().to_string());
+    }
+    let req = builder.body(Body::from(payload))?;
     let resp = app.clone().oneshot(req).await?;
     let status = resp.status();
     let bytes = to_bytes(resp.into_body(), 4 * 1024 * 1024).await?;
@@ -427,28 +449,55 @@ pub fn build_styled_template(
     Ok(wb.save_to_buffer()?)
 }
 
-pub fn replace_zip_entry(
+pub fn upsert_zip_entries(
     zip_bytes: &[u8],
-    entry_name: &str,
-    new_content: &[u8],
+    replacements: &[(&str, &[u8])],
 ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     let mut archive = ZipArchive::new(Cursor::new(zip_bytes))?;
     let mut out = Cursor::new(Vec::new());
+    let mut written = std::collections::HashSet::new();
     {
         let mut writer = ZipWriter::new(&mut out);
         let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
         for idx in 0..archive.len() {
             let name = archive.by_index_raw(idx)?.name()?.into_owned();
-            if name == entry_name {
+            if let Some((_, content)) = replacements.iter().find(|(k, _)| *k == name) {
                 writer.start_file(&name, opts)?;
-                writer.write_all(new_content)?;
+                writer.write_all(content)?;
+                written.insert(name);
             } else {
                 writer.raw_copy_file(archive.by_index_raw(idx)?)?;
+            }
+        }
+        for (name, content) in replacements {
+            if !written.contains(*name) {
+                writer.start_file(*name, opts)?;
+                writer.write_all(content)?;
             }
         }
         writer.finish()?;
     }
     Ok(out.into_inner())
+}
+
+pub fn extract_cell_style_attr(sheet_xml: &str, cell_ref: &str) -> Option<String> {
+    let needle = format!("r=\"{cell_ref}\"");
+    let start = sheet_xml.find(&needle)?;
+    let tail = &sheet_xml[start..];
+    let gt = tail.find('>')?;
+    let tag = &tail[..gt];
+    let s_pos = tag.find("s=\"")?;
+    let rest = &tag[s_pos + 3..];
+    let end = rest.find('"')?;
+    Some(rest[..end].to_owned())
+}
+
+pub fn replace_zip_entry(
+    zip_bytes: &[u8],
+    entry_name: &str,
+    new_content: &[u8],
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    upsert_zip_entries(zip_bytes, &[(entry_name, new_content)])
 }
 
 pub fn read_zip_entry_string(

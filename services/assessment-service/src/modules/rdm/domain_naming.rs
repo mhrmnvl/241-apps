@@ -33,11 +33,17 @@ pub(super) fn build_workbook_file_name(
     format!("{prefix}-{safe_classroom}-{safe_subject}.xlsx")
 }
 
-pub(super) fn build_filled_file_name(original_name: &str) -> String {
-    let base = if original_name.len() >= 5
-        && original_name[original_name.len() - 5..].eq_ignore_ascii_case(".xlsx")
-    {
-        &original_name[..original_name.len() - 5]
+pub fn has_xlsx_extension(name: &str) -> bool {
+    name.as_bytes()
+        .last_chunk::<5>()
+        .is_some_and(|tail| tail.eq_ignore_ascii_case(b".xlsx"))
+}
+
+pub fn build_filled_file_name(original_name: &str) -> String {
+    let base = if has_xlsx_extension(original_name) {
+        original_name
+            .get(..original_name.len() - 5)
+            .unwrap_or(original_name)
     } else {
         original_name
     };
