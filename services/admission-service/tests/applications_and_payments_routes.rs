@@ -770,6 +770,109 @@ async fn concurrent_payment_verify_and_full_wave_add_work(pool: PgPool) -> TestR
     Ok(())
 }
 
+#[sqlx::test(migrations = "./migrations")]
+async fn concurrent_verify_and_reject_routes_serialize_without_double_win(
+    pool: PgPool,
+) -> TestResult {
+    let upstream = MockServer::start().await;
+    let ay_id = Uuid::new_v4();
+    let w1 = seed_wave(&pool, ay_id, "RACE", -5, 10, 100_000).await?;
+    let h = build_harness(pool.clone(), &upstream.uri(), None, None);
+
+    for idx in 0..5 {
+        let reg = format!("RACE-{idx:04}");
+        let (app_id, _) =
+            seed_app_with_payment(&pool, w1, &reg, "Calon", "SUBMITTED", "PENDING", true).await?;
+        let uri = format!("/admissions/payments/{app_id}/verify");
+        let r_approve = send_json(
+            &h.router,
+            Method::PATCH,
+            &uri,
+            Some("admin-token"),
+            Some(json!({ "status": "VERIFIED" })),
+        );
+        let r_reject = send_json(
+            &h.router,
+            Method::PATCH,
+            &uri,
+            Some("admin-token"),
+            Some(json!({ "status": "REJECTED", "note": "Buram" })),
+        );
+        let (a_res, r_res) = tokio::join!(r_approve, r_reject);
+        let mut statuses = [a_res?.0, r_res?.0];
+        statuses.sort_by_key(StatusCode::as_u16);
+        assert_eq!(statuses, [StatusCode::OK, StatusCode::CONFLICT]);
+
+        let final_status: String =
+            sqlx::query_scalar("SELECT status FROM admission_payments WHERE application_id = $1")
+                .bind(app_id)
+                .fetch_one(&pool)
+                .await?;
+        assert!(final_status == "VERIFIED" || final_status == "REJECTED");
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn concurrent_verify_and_reupload_serialize_without_lost_update(pool: PgPool) -> TestResult {
+    let upstream = MockServer::start().await;
+    let s3 = MockServer::start().await;
+    mount_s3_put_ok(&s3).await;
+    Mock::given(method("DELETE"))
+        .and(path_regex("^/admission-test/.*"))
+        .respond_with(ResponseTemplate::new(204))
+        .mount(&s3)
+        .await;
+    let ay_id = Uuid::new_v4();
+    let w1 = seed_wave(&pool, ay_id, "REUP", -5, 10, 100_000).await?;
+    let bank_id = seed_bank_account(&pool).await?;
+    let today = admission_today(Jakarta).format("%Y-%m-%d").to_string();
+    let h = build_harness(pool.clone(), &upstream.uri(), None, Some(&s3.uri()));
+
+    let bank_str = bank_id.to_string();
+    let pdf = valid_pdf();
+    let fields = [
+        ("bankName", "BSI"),
+        ("bankAccountId", bank_str.as_str()),
+        ("senderAccountName", "Baru"),
+        ("transferDate", today.as_str()),
+    ];
+
+    for idx in 0..4 {
+        let reg = format!("REUP-{idx:04}");
+        let (app_id, _) =
+            seed_app_with_payment(&pool, w1, &reg, "Calon", "SUBMITTED", "PENDING", true).await?;
+        let u_ver = format!("/admissions/payments/{app_id}/verify");
+        let u_reup = format!("/admissions/applications/{app_id}/payment");
+        let r_verify = send_json(
+            &h.router,
+            Method::PATCH,
+            &u_ver,
+            Some("admin-token"),
+            Some(json!({ "status": "VERIFIED" })),
+        );
+        let r_reup = send_multipart(
+            &h.router,
+            Method::PUT,
+            &u_reup,
+            Some("admin-token"),
+            &fields,
+            Some(("baru.pdf", "application/pdf", &pdf)),
+        );
+        let (v_res, u_res) = tokio::join!(r_verify, r_reup);
+        let (vs, us) = (v_res?.0, u_res?.0);
+        assert_eq!(vs, StatusCode::OK);
+        assert!(us == StatusCode::CONFLICT || us == StatusCode::OK);
+        let final_st: String =
+            sqlx::query_scalar("SELECT status FROM admission_payments WHERE application_id = $1")
+                .bind(app_id)
+                .fetch_one(&pool)
+                .await?;
+        assert_eq!(final_st, "VERIFIED");
+    }
+    Ok(())
+}
+
 async fn assert_enroll_payloads(
     student_srv: &MockServer,
     user_id: Uuid,

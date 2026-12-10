@@ -5,7 +5,7 @@ use super::verify_notify::{finish_payment_rejected, finish_payment_verified};
 use crate::modules::applicant::AdmissionPaymentDto;
 use crate::modules::payments::domain::dto::{VerifyPaymentInput, VerifyPaymentStatus};
 use crate::modules::payments::repo::commands::{
-    PaymentSummary, find_payment_summary, reject_payment,
+    PaymentSummary, RejectOutcome, find_payment_summary, reject_payment,
 };
 use crate::modules::payments::repo::verify_tx::{VerifyQuotaOutcome, verify_within_quota};
 use crate::shared::enums::AdmissionPaymentStatus;
@@ -33,6 +33,10 @@ fn map_quota_failure(outcome: VerifyQuotaOutcome) -> Result<AdmissionPaymentDto,
             "PAYMENT_ALREADY_VERIFIED",
             "Pembayaran sudah diverifikasi",
         )),
+        VerifyQuotaOutcome::InvalidStatus => Err(AppError::conflict(
+            "PAYMENT_NOT_PENDING",
+            "Status pembayaran sudah berubah, hanya pembayaran menunggu verifikasi yang dapat diverifikasi",
+        )),
         VerifyQuotaOutcome::Full => Err(AppError::conflict("WAVE_FULL", "Gelombang penuh")),
         VerifyQuotaOutcome::Verified { payment, .. } => Ok(*payment),
     }
@@ -51,14 +55,32 @@ async fn reject_flow(
             "Pembayaran sudah diverifikasi, batalkan verifikasi terlebih dahulu",
         ));
     }
-    let updated = reject_payment(&state.pool, summary.id, reason, input.admin_id)
-        .await?
-        .ok_or_else(|| {
-            AppError::conflict(
+    let updated = match reject_payment(
+        &state.pool,
+        input.application_id,
+        summary.id,
+        reason,
+        input.admin_id,
+    )
+    .await?
+    {
+        RejectOutcome::NotFound => {
+            return Err(AppError::not_found("Data pembayaran tidak ditemukan"));
+        }
+        RejectOutcome::AlreadyVerified => {
+            return Err(AppError::conflict(
                 "PAYMENT_ALREADY_VERIFIED",
                 "Pembayaran sudah diverifikasi, batalkan verifikasi terlebih dahulu",
-            )
-        })?;
+            ));
+        }
+        RejectOutcome::InvalidStatus => {
+            return Err(AppError::conflict(
+                "PAYMENT_NOT_PENDING",
+                "Status pembayaran sudah berubah, hanya pembayaran menunggu verifikasi yang dapat ditolak",
+            ));
+        }
+        RejectOutcome::Rejected(payment) => *payment,
+    };
     finish_payment_rejected(
         state,
         input.application_id,

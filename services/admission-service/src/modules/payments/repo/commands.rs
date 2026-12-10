@@ -21,6 +21,14 @@ struct PaymentSummaryRow {
 }
 
 #[derive(Debug)]
+pub(in crate::modules::payments) enum RejectOutcome {
+    NotFound,
+    AlreadyVerified,
+    InvalidStatus,
+    Rejected(Box<AdmissionPaymentDto>),
+}
+
+#[derive(Debug)]
 pub(in crate::modules::payments) enum CancelOutcome {
     NotFound,
     NotVerified,
@@ -60,25 +68,35 @@ pub(in crate::modules::payments) async fn find_payment_summary(
 
 pub(in crate::modules::payments) async fn reject_payment(
     pool: &PgPool,
+    application_id: Uuid,
     payment_id: Uuid,
     note: &str,
     admin_id: Uuid,
-) -> Result<Option<AdmissionPaymentDto>, AppError> {
-    let updated_id: Option<Uuid> = sqlx::query_scalar(
+) -> Result<RejectOutcome, AppError> {
+    let mut tx = pool.begin().await?;
+    let Some((_, pay_status)) = fetch_cancel_statuses(&mut tx, application_id, payment_id).await?
+    else {
+        return Ok(RejectOutcome::NotFound);
+    };
+    if pay_status == AdmissionPaymentStatus::Verified {
+        return Ok(RejectOutcome::AlreadyVerified);
+    }
+    if pay_status != AdmissionPaymentStatus::Pending {
+        return Ok(RejectOutcome::InvalidStatus);
+    }
+    sqlx::query(
         "UPDATE admission_payments \
          SET status = 'REJECTED', note = $2, verified_by_id = $3, verified_at = NOW(), updated_at = NOW() \
-         WHERE id = $1 AND status <> 'VERIFIED' \
-         RETURNING id",
+         WHERE id = $1",
     )
     .bind(payment_id)
     .bind(note)
     .bind(admin_id)
-    .fetch_optional(pool)
+    .execute(&mut *tx)
     .await?;
-    let Some(id) = updated_id else {
-        return Ok(None);
-    };
-    Ok(Some(load_payment_by_id(pool, id).await?))
+    let payment = load_payment_by_id(&mut *tx, payment_id).await?;
+    tx.commit().await?;
+    Ok(RejectOutcome::Rejected(Box::new(payment)))
 }
 
 async fn fetch_cancel_statuses(
@@ -100,7 +118,7 @@ async fn fetch_cancel_statuses(
         .map_err(|e| AppError::internal(e.to_string()))?;
 
     let pay_status_raw: Option<String> = sqlx::query_scalar(
-        "SELECT status FROM admission_payments WHERE id = $1 AND application_id = $2",
+        "SELECT status FROM admission_payments WHERE id = $1 AND application_id = $2 FOR UPDATE",
     )
     .bind(payment_id)
     .bind(application_id)

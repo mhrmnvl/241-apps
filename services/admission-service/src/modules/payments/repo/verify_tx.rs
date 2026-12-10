@@ -14,6 +14,7 @@ pub(in crate::modules::payments) enum VerifyQuotaOutcome {
     NoProof,
     WaveChanged,
     AlreadyVerified,
+    InvalidStatus,
     Full,
     Verified {
         payment: Box<AdmissionPaymentDto>,
@@ -34,7 +35,6 @@ struct LockedWaveRow {
 struct PaymentLockCheckRow {
     status: String,
     proof_file_id: Option<Uuid>,
-    wave_id: Uuid,
 }
 
 async fn lock_wave(
@@ -51,37 +51,60 @@ async fn lock_wave(
     Ok(row)
 }
 
+async fn lock_app_and_payment(
+    tx: &mut Transaction<'_, Postgres>,
+    application_id: Uuid,
+    payment_id: Uuid,
+) -> Result<Option<(Uuid, AdmissionPaymentStatus, Option<Uuid>)>, AppError> {
+    let app_wave_id: Option<Uuid> = sqlx::query_scalar(
+        "SELECT wave_id FROM admission_applications WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
+    )
+    .bind(application_id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let Some(app_wave_id) = app_wave_id else {
+        return Ok(None);
+    };
+    let row: Option<PaymentLockCheckRow> = sqlx::query_as(
+        "SELECT status, proof_file_id FROM admission_payments \
+         WHERE id = $1 AND application_id = $2 FOR UPDATE",
+    )
+    .bind(payment_id)
+    .bind(application_id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let Some(curr) = row else {
+        return Ok(None);
+    };
+    let status = curr
+        .status
+        .parse::<AdmissionPaymentStatus>()
+        .map_err(|e| AppError::internal(e.to_string()))?;
+    Ok(Some((app_wave_id, status, curr.proof_file_id)))
+}
+
 async fn check_locked_payment(
     tx: &mut Transaction<'_, Postgres>,
     application_id: Uuid,
     payment_id: Uuid,
     wave: &LockedWaveRow,
 ) -> Result<Option<VerifyQuotaOutcome>, AppError> {
-    let current: Option<PaymentLockCheckRow> = sqlx::query_as(
-        "SELECT p.status, p.proof_file_id, a.wave_id \
-         FROM admission_payments p \
-         JOIN admission_applications a ON a.id = p.application_id \
-         WHERE p.id = $1 AND p.application_id = $2 AND a.deleted_at IS NULL",
-    )
-    .bind(payment_id)
-    .bind(application_id)
-    .fetch_optional(&mut **tx)
-    .await?;
-    let Some(curr) = current else {
+    let Some((app_wave_id, status, proof_file_id)) =
+        lock_app_and_payment(tx, application_id, payment_id).await?
+    else {
         return Ok(Some(VerifyQuotaOutcome::NoProof));
     };
-    let status = curr
-        .status
-        .parse::<AdmissionPaymentStatus>()
-        .map_err(|e| AppError::internal(e.to_string()))?;
-    if status == AdmissionPaymentStatus::Unpaid || curr.proof_file_id.is_none() {
+    if status == AdmissionPaymentStatus::Unpaid || proof_file_id.is_none() {
         return Ok(Some(VerifyQuotaOutcome::NoProof));
     }
-    if curr.wave_id != wave.id {
+    if app_wave_id != wave.id {
         return Ok(Some(VerifyQuotaOutcome::WaveChanged));
     }
     if status == AdmissionPaymentStatus::Verified {
         return Ok(Some(VerifyQuotaOutcome::AlreadyVerified));
+    }
+    if status != AdmissionPaymentStatus::Pending {
+        return Ok(Some(VerifyQuotaOutcome::InvalidStatus));
     }
     let filled_before = count_filled_by_wave(&mut **tx, &[wave.id])
         .await?
@@ -175,6 +198,7 @@ mod tests {
     use sqlx::PgPool;
     use uuid::Uuid;
 
+    use super::super::commands::{RejectOutcome, reject_payment};
     use super::*;
     use crate::shared::time::admission_today;
 
@@ -314,6 +338,43 @@ mod tests {
         .await?;
         assert_eq!(wid, w2);
         assert_eq!(amt, 220_000);
+        Ok(())
+    }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn concurrent_verify_and_reject_produces_single_winner(pool: PgPool) -> TestResult {
+        let ay = Uuid::new_v4();
+        let today = admission_today(Jakarta);
+        let w1 = seed_w(&pool, ay, "VR", -5, 10, 100_000).await?;
+        let admin = Uuid::new_v4();
+
+        for idx in 0..8 {
+            let (aid, pid) =
+                seed_ap(&pool, w1, &format!("VR-{idx:04}"), "SUBMITTED", "PENDING").await?;
+            let (v_res, r_res) = tokio::join!(
+                verify_within_quota(&pool, today, aid, pid, None, admin),
+                reject_payment(&pool, aid, pid, "Bukti buram", admin)
+            );
+            match (v_res?, r_res?) {
+                (VerifyQuotaOutcome::Verified { .. }, RejectOutcome::AlreadyVerified) => {
+                    let st: String =
+                        sqlx::query_scalar("SELECT status FROM admission_payments WHERE id = $1")
+                            .bind(pid)
+                            .fetch_one(&pool)
+                            .await?;
+                    assert_eq!(st, "VERIFIED");
+                }
+                (VerifyQuotaOutcome::InvalidStatus, RejectOutcome::Rejected(_)) => {
+                    let st: String =
+                        sqlx::query_scalar("SELECT status FROM admission_payments WHERE id = $1")
+                            .bind(pid)
+                            .fetch_one(&pool)
+                            .await?;
+                    assert_eq!(st, "REJECTED");
+                }
+                other => return Err(format!("unexpected concurrent outcome: {other:?}").into()),
+            }
+        }
         Ok(())
     }
 }
