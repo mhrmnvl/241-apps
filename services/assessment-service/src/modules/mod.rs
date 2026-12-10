@@ -1,6 +1,7 @@
 pub(crate) mod assessment;
 pub(crate) mod attendance;
 pub(crate) mod cocurricular;
+pub(crate) mod dashboards;
 pub(crate) mod exam_scores;
 pub(crate) mod extracurricular;
 pub(crate) mod homeroom;
@@ -20,6 +21,7 @@ pub(crate) fn standard_router() -> Router<AssessmentState> {
         .merge(exam_scores::router())
         .merge(extracurricular::router())
         .merge(cocurricular::router())
+        .merge(dashboards::router())
         .merge(homeroom::router())
         .merge(rapor_format::router())
         .merge(rdm::router())
@@ -32,6 +34,7 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
         .merge(attendance::bulk_router())
         .merge(extracurricular::bulk_router())
         .merge(cocurricular::bulk_router())
+        .merge(dashboards::bulk_router())
         .merge(homeroom::bulk_router())
         .merge(rapor_format::bulk_router())
         .merge(rdm::bulk_router())
@@ -48,6 +51,7 @@ pub(crate) fn merge_openapi(doc: &mut utoipa::openapi::OpenApi) {
     doc.merge(exam_scores::ExamScoresApi::openapi());
     doc.merge(extracurricular::ExtracurricularApi::openapi());
     doc.merge(cocurricular::CocurricularApi::openapi());
+    doc.merge(dashboards::DashboardsApi::openapi());
     doc.merge(homeroom::HomeroomApi::openapi());
     doc.merge(rapor_format::RaporFormatApi::openapi());
     doc.merge(rdm::RdmApi::openapi());
