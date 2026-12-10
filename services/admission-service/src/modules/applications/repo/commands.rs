@@ -1,5 +1,5 @@
 use platform_core::error::AppError;
-use sqlx::{FromRow, PgPool};
+use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::modules::applicant::{AdmissionDocumentDto, load_document_by_id};
@@ -37,6 +37,22 @@ fn doc_verify_notice(
     }
 }
 
+async fn lock_active_application_for_doc(
+    tx: &mut Transaction<'_, Postgres>,
+    application_id: Uuid,
+) -> Result<(), AppError> {
+    let locked: Option<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM admission_applications WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
+    )
+    .bind(application_id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    if locked.is_none() {
+        return Err(AppError::not_found("Berkas tidak ditemukan"));
+    }
+    Ok(())
+}
+
 pub(in crate::modules::applications) async fn verify_doc_tx(
     pool: &PgPool,
     application_id: Uuid,
@@ -46,12 +62,12 @@ pub(in crate::modules::applications) async fn verify_doc_tx(
     admin_id: Uuid,
 ) -> Result<AdmissionDocumentDto, AppError> {
     let mut tx = pool.begin().await?;
+    lock_active_application_for_doc(&mut tx, application_id).await?;
     let target: Option<DocVerifyTargetRow> = sqlx::query_as(
         "SELECT d.id, dt.requirement, dt.name AS doc_type_name \
          FROM admission_documents d \
          JOIN admission_document_types dt ON dt.id = d.document_type_id \
-         JOIN admission_applications a ON a.id = d.application_id \
-         WHERE d.id = $1 AND d.application_id = $2 AND a.deleted_at IS NULL \
+         WHERE d.id = $1 AND d.application_id = $2 \
          FOR UPDATE OF d",
     )
     .bind(doc_id)
