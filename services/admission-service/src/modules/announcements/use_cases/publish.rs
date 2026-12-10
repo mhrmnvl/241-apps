@@ -13,17 +13,11 @@ pub(in crate::modules::announcements) async fn execute(
     actor_id: Uuid,
     id: Uuid,
 ) -> Result<AnnouncementDto, AppError> {
-    let existing = repo::reader::find_active_by_id(&state.pool, id)
-        .await?
-        .ok_or_else(|| AppError::not_found("Announcement not found"))?;
-    let updated = repo::writer::publish_announcement(&state.pool, existing.id).await?;
-    notifications::notify_scope(
-        &state.pool,
-        updated.wave_id,
-        &updated.title,
-        &updated.content,
-    )
-    .await?;
+    let mut tx = state.pool.begin().await?;
+    let updated = repo::writer::publish_announcement_in_tx(&mut tx, id).await?;
+    notifications::notify_scope_in_tx(&mut tx, updated.wave_id, &updated.title, &updated.content)
+        .await?;
+    tx.commit().await?;
 
     let actor_str = actor_id.to_string();
     let res_id = updated.id.to_string();

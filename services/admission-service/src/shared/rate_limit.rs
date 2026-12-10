@@ -48,11 +48,12 @@ impl RegisterRateLimiter {
     }
 
     pub fn client_ip(&self, headers: &HeaderMap, peer_ip: Option<IpAddr>) -> String {
-        if self.trust_proxy > 0
-            && let Some(raw_xff) = headers.get("x-forwarded-for").and_then(|v| v.to_str().ok())
-        {
-            let hops: Vec<&str> = raw_xff
-                .split(',')
+        if self.trust_proxy > 0 {
+            let hops: Vec<&str> = headers
+                .get_all("x-forwarded-for")
+                .iter()
+                .filter_map(|v| v.to_str().ok())
+                .flat_map(|raw| raw.split(','))
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
                 .collect();
@@ -210,5 +211,31 @@ mod tests {
 
         let two_hops = RegisterRateLimiter::new(Duration::from_secs(60), 5, 2);
         assert_eq!(two_hops.client_ip(&headers, peer), "203.0.113.9");
+    }
+
+    #[test]
+    fn resolves_last_xff_header_preventing_multi_header_spoof_bypass() {
+        let mut headers = HeaderMap::new();
+        headers.append("x-forwarded-for", HeaderValue::from_static("198.51.100.1"));
+        headers.append("x-forwarded-for", HeaderValue::from_static("203.0.113.44"));
+        let peer = Some(IpAddr::V4(Ipv4Addr::LOCALHOST));
+
+        let limiter = RegisterRateLimiter::new(Duration::from_secs(60), 2, 1);
+        assert_eq!(limiter.client_ip(&headers, peer), "203.0.113.44");
+        assert!(limiter.check(&headers, peer).is_ok());
+
+        let mut forged_again = HeaderMap::new();
+        forged_again.append(
+            "x-forwarded-for",
+            HeaderValue::from_static("198.51.100.99, 198.51.100.100"),
+        );
+        forged_again.append("x-forwarded-for", HeaderValue::from_static("203.0.113.44"));
+        assert!(limiter.check(&forged_again, peer).is_ok());
+
+        let mut forged_third = HeaderMap::new();
+        forged_third.append("x-forwarded-for", HeaderValue::from_static("198.51.100.77"));
+        forged_third.append("x-forwarded-for", HeaderValue::from_static("203.0.113.44"));
+        let blocked = limiter.check(&forged_third, peer);
+        assert!(blocked.is_err());
     }
 }

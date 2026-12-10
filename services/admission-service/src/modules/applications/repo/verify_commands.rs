@@ -2,9 +2,14 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::modules::verification::{ReadinessDocument, unapproved_required_type_ids};
+use crate::modules::notifications::create_notification_in_tx;
+use crate::modules::verification::{
+    APPLICATION_VERIFIED_MESSAGE, APPLICATION_VERIFIED_TITLE, ReadinessDocument,
+    unapproved_required_type_ids,
+};
 use crate::shared::enums::{
-    AdmissionDocumentStatus, AdmissionPaymentStatus, AdmissionStatus, assert_transition,
+    AdmissionDocumentStatus, AdmissionNotificationType, AdmissionPaymentStatus, AdmissionStatus,
+    assert_transition,
 };
 
 #[derive(Debug, FromRow)]
@@ -115,6 +120,14 @@ pub(in crate::modules::applications) async fn set_verified_tx(
     .bind(application_id)
     .bind(admin_id)
     .execute(&mut *tx)
+    .await?;
+    create_notification_in_tx(
+        &mut tx,
+        application_id,
+        AdmissionNotificationType::StatusChange,
+        APPLICATION_VERIFIED_TITLE,
+        APPLICATION_VERIFIED_MESSAGE,
+    )
     .await?;
     tx.commit().await?;
     Ok(())

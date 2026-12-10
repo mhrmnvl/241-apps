@@ -1,6 +1,6 @@
 use chrono::Utc;
 use platform_core::error::AppError;
-use sqlx::PgPool;
+use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::domain::{NotificationDto, NotificationListMeta, NotificationsReadDto};
@@ -19,6 +19,23 @@ pub async fn notify(
     Ok(())
 }
 
+pub async fn notify_best_effort(
+    pool: &PgPool,
+    application_id: Uuid,
+    kind: AdmissionNotificationType,
+    title: &str,
+    message: &str,
+) {
+    if let Err(err) = notify(pool, application_id, kind, title, message).await {
+        tracing::warn!(
+            application_id = %application_id,
+            kind = kind.as_str(),
+            error = %err,
+            "best-effort admission notification failed"
+        );
+    }
+}
+
 pub async fn notify_scope(
     pool: &PgPool,
     wave_id: Option<Uuid>,
@@ -26,6 +43,15 @@ pub async fn notify_scope(
     message: &str,
 ) -> Result<u64, AppError> {
     repo::create_for_scope(pool, wave_id, title, message).await
+}
+
+pub async fn notify_scope_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    wave_id: Option<Uuid>,
+    title: &str,
+    message: &str,
+) -> Result<u64, AppError> {
+    repo::create_for_scope(&mut **tx, wave_id, title, message).await
 }
 
 pub(super) async fn get_my_notifications(
@@ -65,4 +91,25 @@ pub(super) async fn mark_all_read(
         success: true,
         updated_count: i64::try_from(updated).unwrap_or(i64::MAX),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use sqlx::PgPool;
+    use uuid::Uuid;
+
+    use super::*;
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn notify_best_effort_swallows_db_errors_without_propagating(pool: PgPool) {
+        let missing_app_id = Uuid::new_v4();
+        notify_best_effort(
+            &pool,
+            missing_app_id,
+            AdmissionNotificationType::StatusChange,
+            "Judul",
+            "Isi pesan",
+        )
+        .await;
+    }
 }

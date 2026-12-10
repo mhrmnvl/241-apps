@@ -63,27 +63,20 @@ async fn attach_refs(
 }
 
 async fn hydrate_detail(
-    pool: &PgPool,
+    mut conn: sqlx::pool::PoolConnection<sqlx::Postgres>,
     lookup: &dyn ReferenceLookupPort,
     row: AppDbRow,
 ) -> Result<ApplicationDetailDto, AppError> {
     let app_id = row.id;
     let wave_id = row.wave_id;
     let mut detail = build_detail_base(row)?;
-    let (wave, parents, achievements, scholarships, documents, payment) = tokio::try_join!(
-        load_wave(pool, wave_id),
-        load_parents(pool, app_id),
-        load_achievements(pool, app_id),
-        load_scholarships(pool, app_id),
-        load_documents(pool, app_id),
-        load_payment_by_app(pool, app_id),
-    )?;
-    detail.wave = wave;
-    detail.parents = parents;
-    detail.achievements = achievements;
-    detail.scholarships = scholarships;
-    detail.documents = documents;
-    detail.payment = payment;
+    detail.wave = load_wave(&mut *conn, wave_id).await?;
+    detail.parents = load_parents(&mut *conn, app_id).await?;
+    detail.achievements = load_achievements(&mut *conn, app_id).await?;
+    detail.scholarships = load_scholarships(&mut *conn, app_id).await?;
+    detail.documents = load_documents(&mut *conn, app_id).await?;
+    detail.payment = load_payment_by_app(&mut *conn, app_id).await?;
+    drop(conn);
     attach_refs(&mut detail, lookup).await?;
     Ok(detail)
 }
@@ -93,17 +86,19 @@ pub async fn find_application_detail_by_user(
     lookup: &dyn ReferenceLookupPort,
     user_id: Uuid,
 ) -> Result<Option<ApplicationDetailDto>, AppError> {
+    let mut conn = pool.acquire().await?;
     let sql = format!(
         "SELECT {APP_SELECT_COLS} FROM admission_applications WHERE user_id = $1 AND deleted_at IS NULL"
     );
     let Some(row) = sqlx::query_as::<_, AppDbRow>(&sql)
         .bind(user_id)
-        .fetch_optional(pool)
+        .fetch_optional(&mut *conn)
         .await?
     else {
         return Ok(None);
     };
-    Ok(Some(hydrate_detail(pool, lookup, row).await?))
+    let detail = hydrate_detail(conn, lookup, row).await?;
+    Ok(Some(detail))
 }
 
 pub async fn find_application_detail_by_id(
@@ -111,15 +106,17 @@ pub async fn find_application_detail_by_id(
     lookup: &dyn ReferenceLookupPort,
     application_id: Uuid,
 ) -> Result<Option<ApplicationDetailDto>, AppError> {
+    let mut conn = pool.acquire().await?;
     let sql = format!(
         "SELECT {APP_SELECT_COLS} FROM admission_applications WHERE id = $1 AND deleted_at IS NULL"
     );
     let Some(row) = sqlx::query_as::<_, AppDbRow>(&sql)
         .bind(application_id)
-        .fetch_optional(pool)
+        .fetch_optional(&mut *conn)
         .await?
     else {
         return Ok(None);
     };
-    Ok(Some(hydrate_detail(pool, lookup, row).await?))
+    let detail = hydrate_detail(conn, lookup, row).await?;
+    Ok(Some(detail))
 }

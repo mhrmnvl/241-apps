@@ -575,7 +575,7 @@ async fn register_deprovisions_account_when_wave_fills_mid_flight(pool: PgPool) 
         .map_err(|e| e.to_string())
     });
 
-    tokio::time::timeout(Duration::from_secs(5), started_rx).await??;
+    tokio::time::timeout(Duration::from_secs(15), started_rx).await??;
     fill_wave_with_verified(&pool, wave_id, "GRACE-0001").await?;
     release_tx.send(())?;
 

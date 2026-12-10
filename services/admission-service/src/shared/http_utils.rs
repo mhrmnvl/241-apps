@@ -30,17 +30,21 @@ pub fn content_disposition(disposition_type: &str, filename: &str) -> String {
     } else {
         "inline"
     };
-    let fallback: String = filename
+    let sanitized = filename.replace(['/', '\\'], "_");
+    let fallback: String = sanitized
         .chars()
         .map(|ch| {
-            if ch.is_ascii() && (0x20..=0x7E).contains(&(ch as u32)) && !matches!(ch, '"' | '\\') {
+            if ch.is_ascii()
+                && (0x20..=0x7E).contains(&(ch as u32))
+                && !matches!(ch, '"' | '\\' | '/')
+            {
                 ch
             } else {
                 '_'
             }
         })
         .collect();
-    let encoded = percent_encode_rfc5987(filename);
+    let encoded = percent_encode_rfc5987(&sanitized);
     format!("{kind}; filename=\"{fallback}\"; filename*=UTF-8''{encoded}")
 }
 
@@ -242,6 +246,20 @@ mod tests {
         assert!(!injected.contains('\n'));
         assert_eq!(injected.matches('"').count(), 2);
         assert!(injected.contains("%0D%0A"));
+
+        let traversal = content_disposition("attachment", "../../etc/passwd.pdf");
+        assert!(!traversal.contains('/'));
+        assert!(!traversal.contains('\\'));
+        assert!(!traversal.contains("%2F"));
+        assert!(!traversal.contains("%5C"));
+
+        let mixed = content_disposition("inline", "a/b\\c.pdf");
+        assert!(!mixed.contains('/'));
+        assert!(!mixed.contains('\\'));
+        assert_eq!(
+            mixed,
+            "inline; filename=\"a_b_c.pdf\"; filename*=UTF-8''a_b_c.pdf"
+        );
     }
 
     #[test]

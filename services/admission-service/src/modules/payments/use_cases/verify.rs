@@ -89,7 +89,7 @@ async fn reject_flow(
         reason,
         audit_action,
     )
-    .await?;
+    .await;
     Ok(updated)
 }
 
@@ -129,7 +129,7 @@ async fn approve_flow(
         target_wave.as_ref(),
         audit_action,
     )
-    .await?;
+    .await;
     Ok(payment)
 }
 

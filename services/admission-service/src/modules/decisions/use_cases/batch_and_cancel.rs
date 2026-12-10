@@ -11,10 +11,9 @@ use crate::modules::decisions::domain::{
     CancelDecisionRequest, DecisionOutcomeDto,
 };
 use crate::modules::decisions::repo::{self, CancelAcceptanceOutcome, CancelRejectionOutcome};
-use crate::modules::notifications;
 use crate::modules::verification;
 use crate::shared::audit::record_audit;
-use crate::shared::enums::{AdmissionNotificationType, AdmissionStatus};
+use crate::shared::enums::AdmissionStatus;
 use crate::shared::http_utils::require_trimmed_non_empty;
 use crate::shared::response::normalize_optional_note;
 use crate::state::AdmissionState;
@@ -86,8 +85,12 @@ pub(in crate::modules::decisions) async fn accept_many(
     Ok(AcceptManyResponseDto { results })
 }
 
-async fn run_cancel_acceptance_repo(pool: &PgPool, application_id: Uuid) -> Result<(), AppError> {
-    match repo::cancel_acceptance(pool, application_id).await? {
+async fn run_cancel_acceptance_repo(
+    pool: &PgPool,
+    application_id: Uuid,
+    reason: &str,
+) -> Result<(), AppError> {
+    match repo::cancel_acceptance(pool, application_id, reason).await? {
         CancelAcceptanceOutcome::NotFound => Err(AppError::not_found("Pendaftar tidak ditemukan")),
         CancelAcceptanceOutcome::AlreadyEnrollingOrEnrolled => Err(AppError::conflict(
             "ENROLLMENT_ALREADY_STARTED",
@@ -113,17 +116,7 @@ pub(in crate::modules::decisions) async fn cancel_acceptance(
         "Alasan pembatalan wajib diisi",
         "Alasan pembatalan maksimal 1000 karakter",
     )?;
-    run_cancel_acceptance_repo(&state.pool, application_id).await?;
-    notifications::notify(
-        &state.pool,
-        application_id,
-        AdmissionNotificationType::StatusChange,
-        "Keputusan penerimaan ditinjau ulang",
-        &format!(
-            "Panitia meninjau ulang keputusan penerimaan Anda dan akan menyampaikan keputusan berikutnya melalui akun ini. Catatan panitia: {reason}."
-        ),
-    )
-    .await?;
+    run_cancel_acceptance_repo(&state.pool, application_id, &reason).await?;
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();
     record_audit(
@@ -144,8 +137,12 @@ pub(in crate::modules::decisions) async fn cancel_acceptance(
     })
 }
 
-async fn run_cancel_rejection_repo(pool: &PgPool, application_id: Uuid) -> Result<(), AppError> {
-    match repo::cancel_rejection(pool, application_id).await? {
+async fn run_cancel_rejection_repo(
+    pool: &PgPool,
+    application_id: Uuid,
+    reason: &str,
+) -> Result<(), AppError> {
+    match repo::cancel_rejection(pool, application_id, reason).await? {
         CancelRejectionOutcome::NotFound => Err(AppError::not_found("Pendaftar tidak ditemukan")),
         CancelRejectionOutcome::NotRejected => Err(AppError::conflict(
             "APPLICATION_NOT_REJECTED",
@@ -167,17 +164,7 @@ pub(in crate::modules::decisions) async fn cancel_rejection(
         "Alasan pembatalan wajib diisi",
         "Alasan pembatalan maksimal 1000 karakter",
     )?;
-    run_cancel_rejection_repo(&state.pool, application_id).await?;
-    notifications::notify(
-        &state.pool,
-        application_id,
-        AdmissionNotificationType::StatusChange,
-        "Keputusan penolakan ditinjau ulang",
-        &format!(
-            "Panitia meninjau ulang keputusan penolakan pendaftaran Anda dan akan menyampaikan keputusan berikutnya melalui akun ini. Catatan panitia: {reason}."
-        ),
-    )
-    .await?;
+    run_cancel_rejection_repo(&state.pool, application_id, &reason).await?;
     let verified = verification::verify_when_ready(state, application_id, Some(admin_id)).await;
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();

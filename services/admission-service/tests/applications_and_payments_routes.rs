@@ -1057,6 +1057,100 @@ async fn enroll_timeout_leaves_enrolling_and_recovers_on_retry(pool: PgPool) -> 
     Ok(())
 }
 
+#[sqlx::test(migrations = "./migrations")]
+async fn enroll_rejects_mismatched_nis_on_enrolling_retry_and_preserves_verified_nis(
+    pool: PgPool,
+) -> TestResult {
+    let upstream = MockServer::start().await;
+    let student_srv = MockServer::start().await;
+    let (ay_id, occ_id, edu_id, sid) = (
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+    );
+    mount_enroll_upstream_mocks(&upstream, ay_id, occ_id, edu_id).await;
+    let w1 = seed_wave(&pool, ay_id, "ERM", -5, 10, 100_000).await?;
+    let (app_enr, _, _) =
+        seed_accepted_for_enroll(&pool, w1, "ERM-0001", "262707011", occ_id, edu_id, None).await?;
+    let (app_ver, _, _) =
+        seed_accepted_for_enroll(&pool, w1, "ERM-0002", "262707012", occ_id, edu_id, None).await?;
+    sqlx::query("UPDATE admission_applications SET status = 'VERIFIED', nis = NULL WHERE id = $1")
+        .bind(app_ver)
+        .execute(&pool)
+        .await?;
+
+    Mock::given(method("POST"))
+        .and(path("/students/enroll"))
+        .respond_with(ResponseTemplate::new(503))
+        .up_to_n_times(1)
+        .mount(&student_srv)
+        .await;
+    let h = build_harness(
+        pool.clone(),
+        &upstream.uri(),
+        Some(&student_srv.uri()),
+        None,
+    );
+
+    let (s_ver, _) = send_json(
+        &h.router,
+        Method::POST,
+        &format!("/admissions/applications/{app_ver}/enroll"),
+        Some("admin-token"),
+        Some(json!({ "nis": "262707888" })),
+    )
+    .await?;
+    assert_eq!(s_ver, StatusCode::CONFLICT);
+    let ver_nis: Option<String> =
+        sqlx::query_scalar("SELECT nis FROM admission_applications WHERE id = $1")
+            .bind(app_ver)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(ver_nis, None);
+
+    let (s_503, _) = send_json(
+        &h.router,
+        Method::POST,
+        &format!("/admissions/applications/{app_enr}/enroll"),
+        Some("admin-token"),
+        Some(json!({})),
+    )
+    .await?;
+    assert_eq!(s_503, StatusCode::SERVICE_UNAVAILABLE);
+
+    let (s_mismatch, mismatch_json) = send_json(
+        &h.router,
+        Method::POST,
+        &format!("/admissions/applications/{app_enr}/enroll"),
+        Some("admin-token"),
+        Some(json!({ "nis": "262707999" })),
+    )
+    .await?;
+    assert_eq!(s_mismatch, StatusCode::CONFLICT);
+    assert_eq!(mismatch_json["code"], "NIS_CONFLICT");
+    let kept_nis: Option<String> =
+        sqlx::query_scalar("SELECT nis FROM admission_applications WHERE id = $1")
+            .bind(app_enr)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(kept_nis.as_deref(), Some("262707011"));
+
+    mount_enroll_ok(&student_srv, sid).await;
+    let (s_ok, ok_json) = send_json(
+        &h.router,
+        Method::POST,
+        &format!("/admissions/applications/{app_enr}/enroll"),
+        Some("admin-token"),
+        Some(json!({ "nis": "262707011" })),
+    )
+    .await?;
+    assert_eq!(s_ok, StatusCode::CREATED);
+    assert_eq!(ok_json["data"]["status"], "ENROLLED");
+    assert_eq!(ok_json["data"]["nis"], "262707011");
+    Ok(())
+}
+
 async fn mount_admin_detail_mocks(
     upstream: &MockServer,
     ay_id: Uuid,

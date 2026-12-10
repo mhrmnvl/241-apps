@@ -29,17 +29,14 @@ pub async fn accept_application(
         ),
         None => "Berdasarkan hasil seleksi, Anda dinyatakan diterima sebagai calon santri baru. Informasi daftar ulang akan disampaikan melalui akun ini.".to_owned(),
     };
-    if let Err(err) = notifications::notify(
+    notifications::notify_best_effort(
         &state.pool,
         application_id,
         AdmissionNotificationType::StatusChange,
         "Selamat, Anda dinyatakan diterima",
         &msg,
     )
-    .await
-    {
-        tracing::error!(application_id = %application_id, error = %err, "failed to send acceptance notification");
-    }
+    .await;
 
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();

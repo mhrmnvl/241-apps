@@ -54,6 +54,34 @@ pub fn summarize_documents(
     }
 }
 
+pub fn format_revision_note(
+    rejected: &[(String, Option<String>)],
+    data_note: Option<&str>,
+) -> Option<String> {
+    let clean_note = normalize_optional_note(data_note);
+    if rejected.is_empty() && clean_note.is_none() {
+        return None;
+    }
+    let mut parts = Vec::new();
+    if !rejected.is_empty() {
+        let lines: Vec<String> = rejected
+            .iter()
+            .map(|(name, note)| {
+                let reason = note.as_deref().unwrap_or("-");
+                format!("- {name}: {reason}")
+            })
+            .collect();
+        parts.push(format!(
+            "Berkas yang perlu diunggah ulang:\n{}",
+            lines.join("\n")
+        ));
+    }
+    if let Some(clean) = clean_note {
+        parts.push(format!("Catatan data: {clean}"));
+    }
+    Some(parts.join("\n\n"))
+}
+
 pub fn plan_send(types: &[SendType], documents: &[SendDoc], data_note: Option<&str>) -> SendPlan {
     let note = normalize_optional_note(data_note);
     let doc_of = |type_id: Uuid| documents.iter().find(|d| d.document_type_id == type_id);
@@ -64,35 +92,21 @@ pub fn plan_send(types: &[SendType], documents: &[SendDoc], data_note: Option<&s
         return SendPlan::Blocked;
     }
 
-    let rejected_lines: Vec<String> = types
+    let rejected: Vec<(String, Option<String>)> = types
         .iter()
         .filter_map(|t| {
             let doc = doc_of(t.id)?;
             if doc.status == AdmissionDocumentStatus::Rejected {
-                let reason = doc.note.as_deref().unwrap_or("-");
-                Some(format!("- {}: {reason}", t.name))
+                Some((t.name.clone(), doc.note.clone()))
             } else {
                 None
             }
         })
         .collect();
 
-    if rejected_lines.is_empty() && note.is_none() {
-        return SendPlan::Approved;
-    }
-
-    let mut parts = Vec::new();
-    if !rejected_lines.is_empty() {
-        parts.push(format!(
-            "Berkas yang perlu diunggah ulang:\n{}",
-            rejected_lines.join("\n")
-        ));
-    }
-    if let Some(clean) = note {
-        parts.push(format!("Catatan data: {clean}"));
-    }
-    SendPlan::Revision {
-        revision_note: parts.join("\n\n"),
+    match format_revision_note(&rejected, note.as_deref()) {
+        Some(revision_note) => SendPlan::Revision { revision_note },
+        None => SendPlan::Approved,
     }
 }
 

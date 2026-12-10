@@ -2,7 +2,10 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::shared::enums::{APPLICATION_CHANGED_MESSAGE, AdmissionPaymentStatus, AdmissionStatus};
+use crate::modules::notifications::create_notification_in_tx;
+use crate::shared::enums::{
+    APPLICATION_CHANGED_MESSAGE, AdmissionNotificationType, AdmissionPaymentStatus, AdmissionStatus,
+};
 
 #[derive(Debug, FromRow)]
 struct LockedDecisionRow {
@@ -120,60 +123,17 @@ pub(in crate::modules::applications) async fn set_rejected_tx(
     .bind(reason)
     .execute(&mut *tx)
     .await?;
+    create_notification_in_tx(
+        &mut tx,
+        application_id,
+        AdmissionNotificationType::StatusChange,
+        "Hasil seleksi pendaftaran",
+        &format!(
+            "Mohon maaf, berdasarkan hasil seleksi, pendaftaran Anda belum dapat kami terima. Alasan: {reason}. Terima kasih atas minat Anda mendaftar."
+        ),
+    )
+    .await?;
     tx.commit().await?;
-    Ok(())
-}
-
-pub(in crate::modules::applications) async fn set_nis(
-    pool: &PgPool,
-    application_id: Uuid,
-    nis: &str,
-) -> Result<(), AppError> {
-    sqlx::query(
-        "UPDATE admission_applications SET nis = $2, updated_at = NOW() \
-         WHERE id = $1 AND deleted_at IS NULL",
-    )
-    .bind(application_id)
-    .bind(nis)
-    .execute(pool)
-    .await?;
-    Ok(())
-}
-
-pub(in crate::modules::applications) async fn set_enrolling(
-    pool: &PgPool,
-    application_id: Uuid,
-) -> Result<(), AppError> {
-    let res = sqlx::query(
-        "UPDATE admission_applications SET status = 'ENROLLING', updated_at = NOW() \
-         WHERE id = $1 AND status = 'ACCEPTED' AND deleted_at IS NULL",
-    )
-    .bind(application_id)
-    .execute(pool)
-    .await?;
-    if res.rows_affected() != 1 {
-        return Err(app_changed_err());
-    }
-    Ok(())
-}
-
-pub(in crate::modules::applications) async fn mark_enrolled(
-    pool: &PgPool,
-    application_id: Uuid,
-    enrolled_student_id: Uuid,
-) -> Result<(), AppError> {
-    let res = sqlx::query(
-        "UPDATE admission_applications \
-         SET status = 'ENROLLED', enrolled_student_id = $2, enrolled_at = NOW(), updated_at = NOW() \
-         WHERE id = $1 AND status = 'ENROLLING' AND deleted_at IS NULL",
-    )
-    .bind(application_id)
-    .bind(enrolled_student_id)
-    .execute(pool)
-    .await?;
-    if res.rows_affected() != 1 {
-        return Err(app_changed_err());
-    }
     Ok(())
 }
 
@@ -246,39 +206,6 @@ mod tests {
             Err(AppError::Conflict { .. })
         ));
         set_rejected_tx(&pool, sub_id, admin, "Alasan", false).await?;
-        Ok(())
-    }
-
-    #[sqlx::test(migrations = "./migrations")]
-    async fn enrolling_and_mark_enrolled_set_student_id_and_enrolled_at_atomically(
-        pool: PgPool,
-    ) -> TestResult {
-        let app_id = seed_app(&pool, "ACCEPTED", "VERIFIED").await?;
-        set_enrolling(&pool, app_id).await?;
-        assert!(matches!(
-            set_enrolling(&pool, app_id).await,
-            Err(AppError::Conflict { .. })
-        ));
-
-        let s1 = Uuid::new_v4();
-        let s2 = Uuid::new_v4();
-        let (m1, m2) = tokio::join!(
-            mark_enrolled(&pool, app_id, s1),
-            mark_enrolled(&pool, app_id, s2)
-        );
-        let wins = [&m1, &m2].into_iter().filter(|r| r.is_ok()).count();
-        assert_eq!(wins, 1);
-
-        let (st, sid, enrolled_at): (String, Option<Uuid>, Option<chrono::DateTime<chrono::Utc>>) =
-            sqlx::query_as(
-                "SELECT status, enrolled_student_id, enrolled_at FROM admission_applications WHERE id = $1",
-            )
-            .bind(app_id)
-            .fetch_one(&pool)
-            .await?;
-        assert_eq!(st, "ENROLLED");
-        assert!(sid == Some(s1) || sid == Some(s2));
-        assert!(enrolled_at.is_some());
         Ok(())
     }
 }

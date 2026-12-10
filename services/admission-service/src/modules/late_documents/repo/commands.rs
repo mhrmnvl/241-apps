@@ -11,6 +11,31 @@ use crate::shared::enums::{
     AdmissionDocumentRequirement, AdmissionDocumentStatus, AdmissionStatus,
 };
 
+async fn check_late_document_type(
+    tx: &mut Transaction<'_, Postgres>,
+    document_type_id: Uuid,
+) -> Result<(), AppError> {
+    let doc_type: Option<(bool, String)> = sqlx::query_as(
+        "SELECT is_active, requirement FROM admission_document_types WHERE id = $1 FOR SHARE",
+    )
+    .bind(document_type_id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let Some((is_active, req_raw)) = doc_type else {
+        return Err(AppError::not_found("Berkas susulan tidak ditemukan"));
+    };
+    let req = req_raw
+        .parse::<AdmissionDocumentRequirement>()
+        .map_err(|e| AppError::internal(e.to_string()))?;
+    if !is_active || req != AdmissionDocumentRequirement::Later {
+        return Err(AppError::conflict(
+            "NOT_LATE_DOCUMENT",
+            "Jenis berkas ini tidak lagi aktif sebagai berkas susulan",
+        ));
+    }
+    Ok(())
+}
+
 async fn check_upload_preconditions(
     tx: &mut Transaction<'_, Postgres>,
     application_id: Uuid,
@@ -34,6 +59,7 @@ async fn check_upload_preconditions(
             "Pendaftaran ini belum bisa menerima berkas susulan",
         ));
     }
+    check_late_document_type(tx, document_type_id).await?;
     let existing_status: Option<String> = sqlx::query_scalar(
         "SELECT status FROM admission_documents \
          WHERE application_id = $1 AND document_type_id = $2 FOR UPDATE",

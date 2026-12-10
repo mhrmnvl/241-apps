@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::patch::PatchField;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
@@ -15,13 +16,17 @@ pub(in crate::modules::downloads) struct CreateDownloadRecord<'a> {
     pub is_active: bool,
 }
 
-pub(in crate::modules::downloads) struct UpdateDownloadRecord<'a> {
-    pub title: &'a str,
-    pub description: Option<&'a str>,
+pub(in crate::modules::downloads) struct ReplacementFile<'a> {
     pub file_key: &'a str,
     pub file_name: &'a str,
     pub size_bytes: i32,
-    pub is_active: bool,
+}
+
+pub(in crate::modules::downloads) struct UpdateDownloadPatch<'a> {
+    pub title: Option<&'a str>,
+    pub description: &'a PatchField<String>,
+    pub is_active: Option<bool>,
+    pub file: Option<ReplacementFile<'a>>,
 }
 
 async fn lock_title_and_check(
@@ -82,31 +87,58 @@ pub(in crate::modules::downloads) async fn create_download(
 pub(in crate::modules::downloads) async fn update_download(
     pool: &PgPool,
     id: Uuid,
-    check_title: bool,
-    input: &UpdateDownloadRecord<'_>,
-) -> Result<DownloadRow, AppError> {
+    patch: &UpdateDownloadPatch<'_>,
+) -> Result<(DownloadRow, Option<String>), AppError> {
     let mut tx = pool.begin().await?;
-    if check_title {
-        lock_title_and_check(&mut tx, input.title, Some(id)).await?;
+    if let Some(title) = patch.title {
+        lock_title_and_check(&mut tx, title, Some(id)).await?;
     }
-    let row: Option<DownloadDbRow> = sqlx::query_as(
+    let lock_sql = format!("{SELECT_COLUMNS} WHERE id = $1 FOR UPDATE");
+    let current: DownloadDbRow = sqlx::query_as(&lock_sql)
+        .bind(id)
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(|| AppError::not_found("Berkas tidak ditemukan"))?;
+
+    let next_title = patch.title.unwrap_or(&current.title);
+    let next_description = match patch.description {
+        PatchField::Unchanged => current.description.as_deref(),
+        PatchField::Clear => None,
+        PatchField::Set(value) => Some(value.as_str()),
+    };
+    let next_is_active = patch.is_active.unwrap_or(current.is_active);
+    let (next_key, next_name, next_size, superseded_key) = match patch.file {
+        Some(ref file) => (
+            file.file_key,
+            file.file_name,
+            file.size_bytes,
+            Some(current.file_key.clone()),
+        ),
+        None => (
+            current.file_key.as_str(),
+            current.file_name.as_str(),
+            current.size_bytes,
+            None,
+        ),
+    };
+
+    let updated: DownloadDbRow = sqlx::query_as(
         "UPDATE admission_downloads \
          SET title = $2, description = $3, file_key = $4, file_name = $5, size_bytes = $6, is_active = $7, updated_at = NOW() \
          WHERE id = $1 \
          RETURNING id, title, description, file_key, file_name, size_bytes, sort_order, is_active, created_at, updated_at",
     )
     .bind(id)
-    .bind(input.title)
-    .bind(input.description)
-    .bind(input.file_key)
-    .bind(input.file_name)
-    .bind(input.size_bytes)
-    .bind(input.is_active)
-    .fetch_optional(&mut *tx)
+    .bind(next_title)
+    .bind(next_description)
+    .bind(next_key)
+    .bind(next_name)
+    .bind(next_size)
+    .bind(next_is_active)
+    .fetch_one(&mut *tx)
     .await?;
-    let updated = row.ok_or_else(|| AppError::not_found("Berkas tidak ditemukan"))?;
     tx.commit().await?;
-    Ok(DownloadRow::from(updated))
+    Ok((DownloadRow::from(updated), superseded_key))
 }
 
 pub(in crate::modules::downloads) async fn reorder_downloads(
@@ -212,25 +244,91 @@ mod tests {
         assert_eq!(reordered[0].id, second.id);
         assert_eq!(reordered[0].sort_order, 1);
 
-        let updated = update_download(
+        let (updated, superseded) = update_download(
             &pool,
             first.id,
-            true,
-            &UpdateDownloadRecord {
-                title: "Brosur Baru",
-                description: None,
-                file_key: "admission-downloads/1b.pdf",
-                file_name: "brosur-v2.pdf",
-                size_bytes: 200,
-                is_active: true,
+            &UpdateDownloadPatch {
+                title: Some("Brosur Baru"),
+                description: &PatchField::Clear,
+                is_active: Some(true),
+                file: Some(ReplacementFile {
+                    file_key: "admission-downloads/1b.pdf",
+                    file_name: "brosur-v2.pdf",
+                    size_bytes: 200,
+                }),
             },
         )
         .await?;
         assert_eq!(updated.title, "Brosur Baru");
+        assert_eq!(superseded.as_deref(), Some("admission-downloads/1.pdf"));
 
         let removed = delete_download(&pool, second.id).await?;
         assert_eq!(removed.file_key, "admission-downloads/2.pdf");
         assert_eq!(find_all(&pool).await?.len(), 1);
+        Ok(())
+    }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn concurrent_metadata_and_file_updates_preserve_new_file_key(
+        pool: PgPool,
+    ) -> TestResult {
+        let initial = create_download(
+            &pool,
+            &CreateDownloadRecord {
+                title: "Panduan",
+                description: Some("Lama"),
+                file_key: "admission-downloads/old.pdf",
+                file_name: "old.pdf",
+                size_bytes: 100,
+                sort_order: 1,
+                is_active: true,
+            },
+        )
+        .await?;
+
+        let (meta_res, file_res) = tokio::join!(
+            update_download(
+                &pool,
+                initial.id,
+                &UpdateDownloadPatch {
+                    title: Some("Panduan Revisi"),
+                    description: &PatchField::Unchanged,
+                    is_active: Some(false),
+                    file: None,
+                },
+            ),
+            update_download(
+                &pool,
+                initial.id,
+                &UpdateDownloadPatch {
+                    title: None,
+                    description: &PatchField::Unchanged,
+                    is_active: None,
+                    file: Some(ReplacementFile {
+                        file_key: "admission-downloads/new.pdf",
+                        file_name: "new.pdf",
+                        size_bytes: 250,
+                    }),
+                },
+            ),
+        );
+
+        let (_, meta_superseded) = meta_res?;
+        let (_, file_superseded) = file_res?;
+        assert_eq!(meta_superseded, None);
+        assert_eq!(
+            file_superseded.as_deref(),
+            Some("admission-downloads/old.pdf")
+        );
+
+        let final_row = crate::modules::downloads::repo::reader::find_by_id(&pool, initial.id)
+            .await?
+            .ok_or("missing download")?;
+        assert_eq!(final_row.title, "Panduan Revisi");
+        assert!(!final_row.is_active);
+        assert_eq!(final_row.file_key, "admission-downloads/new.pdf");
+        assert_eq!(final_row.file_name, "new.pdf");
+        assert_eq!(final_row.size_bytes, 250);
         Ok(())
     }
 }

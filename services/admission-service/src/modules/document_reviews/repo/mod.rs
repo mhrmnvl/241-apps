@@ -1,6 +1,7 @@
 mod commands;
 mod context;
 mod queries;
+mod send_commands;
 
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
@@ -10,11 +11,12 @@ use crate::modules::document_reviews::domain::dto::{
 };
 use crate::shared::enums::AdmissionDocumentStatus;
 
-pub(in crate::modules::document_reviews) use commands::{
-    mark_revision_needed, record_approval, save_decision,
-};
+pub(in crate::modules::document_reviews) use commands::save_decision;
 pub(in crate::modules::document_reviews) use context::find_context;
 pub(in crate::modules::document_reviews) use queries::find_queue;
+pub(in crate::modules::document_reviews) use send_commands::{
+    mark_revision_needed, record_approval,
+};
 
 #[derive(Debug, Clone)]
 pub(in crate::modules::document_reviews) struct ReviewQueueRecord {
@@ -238,6 +240,58 @@ mod tests {
 
         assert!(record_approval(&pool, app_id).await?);
         assert!(!record_approval(&pool, app_id).await?);
+        Ok(())
+    }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn mark_revision_needed_rechecks_rejected_docs_in_tx_and_inserts_notification(
+        pool: PgPool,
+    ) -> TestResult {
+        sqlx::query(
+            "INSERT INTO admission_document_types (code, name, is_required, requirement, late_due_months, sort_order) \
+             VALUES ('LATE_REV', 'Susulan', false, 'LATER', 3, 25)",
+        )
+        .execute(&pool)
+        .await?;
+        let wave_id = seed_wave(&pool).await?;
+        let app_id = seed_app(&pool, wave_id, "DR-020", "Zaid", "SUBMITTED").await?;
+        let _late_rejected = seed_doc(&pool, app_id, "LATE_REV", "REJECTED").await?;
+
+        assert!(!mark_revision_needed(&pool, app_id, None).await?);
+        let status_after_noop: String =
+            sqlx::query_scalar("SELECT status FROM admission_applications WHERE id = $1")
+                .bind(app_id)
+                .fetch_one(&pool)
+                .await?;
+        assert_eq!(status_after_noop, "SUBMITTED");
+
+        let kk_doc = seed_doc(&pool, app_id, "FAMILY_CARD", "REJECTED").await?;
+        sqlx::query("UPDATE admission_documents SET note = 'Foto terpotong' WHERE id = $1")
+            .bind(kk_doc)
+            .execute(&pool)
+            .await?;
+
+        assert!(mark_revision_needed(&pool, app_id, Some("NIK kurang 1 digit")).await?);
+        let (st, rev_note): (String, Option<String>) = sqlx::query_as(
+            "SELECT status, revision_note FROM admission_applications WHERE id = $1",
+        )
+        .bind(app_id)
+        .fetch_one(&pool)
+        .await?;
+        assert_eq!(st, "REVISION_NEEDED");
+        let note_text = rev_note.ok_or("missing revision_note")?;
+        assert!(note_text.contains("Kartu Keluarga: Foto terpotong"));
+        assert!(note_text.contains("Catatan data: NIK kurang 1 digit"));
+
+        let notif_msg: String = sqlx::query_scalar(
+            "SELECT message FROM admission_notifications WHERE application_id = $1 ORDER BY created_at DESC LIMIT 1",
+        )
+        .bind(app_id)
+        .fetch_one(&pool)
+        .await?;
+        assert!(notif_msg.contains("Kartu Keluarga: Foto terpotong"));
+
+        assert!(!mark_revision_needed(&pool, app_id, Some("lagi")).await?);
         Ok(())
     }
 }

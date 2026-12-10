@@ -1,5 +1,5 @@
 use platform_core::error::AppError;
-use sqlx::PgPool;
+use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
 
 use super::{AnnouncementDbRow, BASE_SELECT};
@@ -77,12 +77,18 @@ pub(in crate::modules::announcements) async fn find_published_for_user(
     Ok(rows.into_iter().map(AnnouncementRow::from).collect())
 }
 
-pub(in crate::modules::announcements) async fn find_active_by_id(
-    pool: &PgPool,
+pub(in crate::modules::announcements) async fn find_active_by_id<'e, E>(
+    executor: E,
     id: Uuid,
-) -> Result<Option<AnnouncementRow>, AppError> {
+) -> Result<Option<AnnouncementRow>, AppError>
+where
+    E: PgExecutor<'e>,
+{
     let sql = format!("{BASE_SELECT} WHERE a.id = $1 AND a.deleted_at IS NULL");
-    let row: Option<AnnouncementDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<AnnouncementDbRow> = sqlx::query_as(&sql)
+        .bind(id)
+        .fetch_optional(executor)
+        .await?;
     Ok(row.map(AnnouncementRow::from))
 }
 

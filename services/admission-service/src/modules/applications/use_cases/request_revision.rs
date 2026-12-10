@@ -5,9 +5,7 @@ use uuid::Uuid;
 use super::detail_enrich::load_admin_detail;
 use crate::modules::applicant::ApplicationDetailDto;
 use crate::modules::applications::repo::commands::set_revision_needed_tx;
-use crate::modules::notifications;
 use crate::shared::audit::record_audit;
-use crate::shared::enums::AdmissionNotificationType;
 use crate::state::AdmissionState;
 
 pub(in crate::modules::applications) async fn execute(
@@ -22,17 +20,6 @@ pub(in crate::modules::applications) async fn execute(
     }
 
     set_revision_needed_tx(&state.pool, application_id, note).await?;
-
-    notifications::notify(
-        &state.pool,
-        application_id,
-        AdmissionNotificationType::StatusChange,
-        "Formulir perlu diperbaiki",
-        &format!(
-            "Panitia mengembalikan formulir Anda untuk diperbaiki. Catatan panitia: {note}. Setelah diperbaiki, kirim kembali formulir Anda."
-        ),
-    )
-    .await?;
 
     let actor = actor_id.to_string();
     let res_id = application_id.to_string();

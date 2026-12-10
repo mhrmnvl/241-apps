@@ -3,13 +3,11 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::applicant::AdmissionPaymentDto;
-use crate::modules::notifications;
 use crate::modules::payments::domain::dto::PaymentDecisionDto;
 use crate::modules::payments::repo::commands::{
     CancelOutcome, cancel_verification, find_payment_summary,
 };
 use crate::shared::audit::record_audit;
-use crate::shared::enums::AdmissionNotificationType;
 use crate::state::AdmissionState;
 
 fn map_cancel_outcome(outcome: CancelOutcome) -> Result<(AdmissionPaymentDto, bool), AppError> {
@@ -44,17 +42,6 @@ pub(in crate::modules::payments) async fn execute(
 
     let outcome = cancel_verification(&state.pool, application_id, summary.id, note).await?;
     let (payment, reopened) = map_cancel_outcome(outcome)?;
-
-    notifications::notify(
-        &state.pool,
-        application_id,
-        AdmissionNotificationType::Payment,
-        "Verifikasi pembayaran dibatalkan",
-        &format!(
-            "Verifikasi pembayaran Anda dibatalkan panitia. Catatan: {note}. Panitia akan memeriksa kembali."
-        ),
-    )
-    .await?;
 
     let actor = actor_id.to_string();
     let res_id = payment.id.to_string();

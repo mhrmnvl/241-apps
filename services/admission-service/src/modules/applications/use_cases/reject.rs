@@ -5,9 +5,7 @@ use uuid::Uuid;
 use super::detail_enrich::load_admin_detail;
 use crate::modules::applicant::ApplicationDetailDto;
 use crate::modules::applications::repo::decision_commands::set_rejected_tx;
-use crate::modules::notifications;
 use crate::shared::audit::record_audit;
-use crate::shared::enums::AdmissionNotificationType;
 use crate::state::AdmissionState;
 
 pub async fn reject_application(
@@ -23,17 +21,6 @@ pub async fn reject_application(
     }
 
     set_rejected_tx(&state.pool, application_id, admin_id, reason, only_verified).await?;
-
-    notifications::notify(
-        &state.pool,
-        application_id,
-        AdmissionNotificationType::StatusChange,
-        "Hasil seleksi pendaftaran",
-        &format!(
-            "Mohon maaf, berdasarkan hasil seleksi, pendaftaran Anda belum dapat kami terima. Alasan: {reason}. Terima kasih atas minat Anda mendaftar."
-        ),
-    )
-    .await?;
 
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();

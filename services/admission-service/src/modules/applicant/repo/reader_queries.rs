@@ -1,5 +1,5 @@
 use platform_core::error::AppError;
-use sqlx::{PgExecutor, PgPool};
+use sqlx::PgExecutor;
 use uuid::Uuid;
 
 use super::row_children::{AchievementDbRow, ScholarshipDbRow};
@@ -10,25 +10,31 @@ use crate::modules::applicant::domain::dto_parts::{
     ApplicationScholarshipDto, ApplicationWaveDto,
 };
 
-pub async fn load_wave(
-    pool: &PgPool,
+pub async fn load_wave<'e, E>(
+    executor: E,
     wave_id: Uuid,
-) -> Result<Option<ApplicationWaveDto>, AppError> {
+) -> Result<Option<ApplicationWaveDto>, AppError>
+where
+    E: PgExecutor<'e>,
+{
     let row: Option<WaveDbRow> = sqlx::query_as(
         "SELECT id, academic_year_id, code, name, start_date, end_date, quota, registration_fee, \
                 description, is_active, last_registration_seq, created_at, updated_at \
          FROM admission_waves WHERE id = $1",
     )
     .bind(wave_id)
-    .fetch_optional(pool)
+    .fetch_optional(executor)
     .await?;
     Ok(row.map(ApplicationWaveDto::from))
 }
 
-pub async fn load_parents(
-    pool: &PgPool,
+pub async fn load_parents<'e, E>(
+    executor: E,
     application_id: Uuid,
-) -> Result<Vec<ApplicationParentDto>, AppError> {
+) -> Result<Vec<ApplicationParentDto>, AppError>
+where
+    E: PgExecutor<'e>,
+{
     let rows: Vec<ParentDbRow> = sqlx::query_as(
         "SELECT id, application_id, relation, name, nik, birth_place, birth_date, phone, \
                 occupation_id, education_id, income_range_id, life_status_id, domicile_id, \
@@ -38,17 +44,20 @@ pub async fn load_parents(
          FROM admission_application_parents WHERE application_id = $1 ORDER BY relation ASC",
     )
     .bind(application_id)
-    .fetch_all(pool)
+    .fetch_all(executor)
     .await?;
     rows.into_iter()
         .map(ApplicationParentDto::try_from)
         .collect()
 }
 
-pub async fn load_achievements(
-    pool: &PgPool,
+pub async fn load_achievements<'e, E>(
+    executor: E,
     application_id: Uuid,
-) -> Result<Vec<ApplicationAchievementDto>, AppError> {
+) -> Result<Vec<ApplicationAchievementDto>, AppError>
+where
+    E: PgExecutor<'e>,
+{
     let rows: Vec<AchievementDbRow> = sqlx::query_as(
         "SELECT a.id, a.sort_order, a.year, a.competition_name, a.competition_field_id, \
                 a.organizer, a.competition_level_id, a.rank, a.file_id, \
@@ -59,7 +68,7 @@ pub async fn load_achievements(
          WHERE a.application_id = $1 ORDER BY a.sort_order ASC, a.id ASC",
     )
     .bind(application_id)
-    .fetch_all(pool)
+    .fetch_all(executor)
     .await?;
     Ok(rows
         .into_iter()
@@ -67,10 +76,13 @@ pub async fn load_achievements(
         .collect())
 }
 
-pub async fn load_scholarships(
-    pool: &PgPool,
+pub async fn load_scholarships<'e, E>(
+    executor: E,
     application_id: Uuid,
-) -> Result<Vec<ApplicationScholarshipDto>, AppError> {
+) -> Result<Vec<ApplicationScholarshipDto>, AppError>
+where
+    E: PgExecutor<'e>,
+{
     let rows: Vec<ScholarshipDbRow> = sqlx::query_as(
         "SELECT s.id, s.sort_order, s.year, s.category_id, s.scholarship_name, s.provider_name, \
                 s.provider_type_id, s.duration, s.kip_number, s.amount, s.file_id, \
@@ -81,7 +93,7 @@ pub async fn load_scholarships(
          WHERE s.application_id = $1 ORDER BY s.sort_order ASC, s.id ASC",
     )
     .bind(application_id)
-    .fetch_all(pool)
+    .fetch_all(executor)
     .await?;
     Ok(rows
         .into_iter()
@@ -101,15 +113,18 @@ const DOC_SELECT: &str = "\
     JOIN admission_document_types dt ON dt.id = d.document_type_id \
     LEFT JOIN files f ON f.id = d.file_id AND f.deleted_at IS NULL";
 
-pub async fn load_documents(
-    pool: &PgPool,
+pub async fn load_documents<'e, E>(
+    executor: E,
     application_id: Uuid,
-) -> Result<Vec<AdmissionDocumentDto>, AppError> {
+) -> Result<Vec<AdmissionDocumentDto>, AppError>
+where
+    E: PgExecutor<'e>,
+{
     let sql =
         format!("{DOC_SELECT} WHERE d.application_id = $1 ORDER BY dt.sort_order ASC, d.id ASC");
     let rows: Vec<DocumentDbRow> = sqlx::query_as(&sql)
         .bind(application_id)
-        .fetch_all(pool)
+        .fetch_all(executor)
         .await?;
     rows.into_iter()
         .map(AdmissionDocumentDto::try_from)
@@ -143,14 +158,17 @@ const PAY_SELECT: &str = "\
     LEFT JOIN admission_bank_accounts ba ON ba.id = p.bank_account_id \
     LEFT JOIN files f ON f.id = p.proof_file_id AND f.deleted_at IS NULL";
 
-pub async fn load_payment_by_app(
-    pool: &PgPool,
+pub async fn load_payment_by_app<'e, E>(
+    executor: E,
     application_id: Uuid,
-) -> Result<Option<AdmissionPaymentDto>, AppError> {
+) -> Result<Option<AdmissionPaymentDto>, AppError>
+where
+    E: PgExecutor<'e>,
+{
     let sql = format!("{PAY_SELECT} WHERE p.application_id = $1");
     let row: Option<PaymentDbRow> = sqlx::query_as(&sql)
         .bind(application_id)
-        .fetch_optional(pool)
+        .fetch_optional(executor)
         .await?;
     row.map(AdmissionPaymentDto::try_from).transpose()
 }

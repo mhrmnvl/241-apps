@@ -3,16 +3,11 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use crate::modules::applicant::{AdmissionDocumentDto, load_document_by_id};
+use crate::modules::notifications::create_notification_in_tx;
 use crate::shared::enums::{
-    AdmissionDocumentRequirement, AdmissionDocumentStatus, AdmissionStatus, assert_transition,
+    AdmissionDocumentRequirement, AdmissionDocumentStatus, AdmissionNotificationType,
+    AdmissionStatus, assert_transition,
 };
-
-#[derive(Debug, Clone)]
-pub(in crate::modules::applications) struct DocVerifyTarget {
-    pub id: Uuid,
-    pub requirement: AdmissionDocumentRequirement,
-    pub doc_type_name: String,
-}
 
 #[derive(Debug, FromRow)]
 struct DocVerifyTargetRow {
@@ -21,55 +16,85 @@ struct DocVerifyTargetRow {
     doc_type_name: String,
 }
 
-pub(in crate::modules::applications) async fn find_doc_for_verify(
-    pool: &PgPool,
-    application_id: Uuid,
-    doc_id: Uuid,
-) -> Result<Option<DocVerifyTarget>, AppError> {
-    let row: Option<DocVerifyTargetRow> = sqlx::query_as(
-        "SELECT d.id, dt.requirement, dt.name AS doc_type_name \
-         FROM admission_documents d \
-         JOIN admission_document_types dt ON dt.id = d.document_type_id \
-         JOIN admission_applications a ON a.id = d.application_id \
-         WHERE d.id = $1 AND d.application_id = $2 AND a.deleted_at IS NULL",
-    )
-    .bind(doc_id)
-    .bind(application_id)
-    .fetch_optional(pool)
-    .await?;
-    row.map(|r| {
-        let requirement = r
-            .requirement
-            .parse::<AdmissionDocumentRequirement>()
-            .map_err(|e| AppError::internal(e.to_string()))?;
-        Ok(DocVerifyTarget {
-            id: r.id,
-            requirement,
-            doc_type_name: r.doc_type_name,
-        })
-    })
-    .transpose()
+fn doc_verify_notice(
+    doc_name: &str,
+    status: AdmissionDocumentStatus,
+    note: Option<&str>,
+) -> (String, String) {
+    if status == AdmissionDocumentStatus::Approved {
+        (
+            format!("Berkas {doc_name} disetujui"),
+            format!("Berkas {doc_name} Anda telah diperiksa dan disetujui panitia."),
+        )
+    } else {
+        let reason = note.unwrap_or("");
+        (
+            format!("Berkas {doc_name} perlu diunggah ulang"),
+            format!(
+                "Berkas {doc_name} belum dapat kami terima. Catatan panitia: {reason}. Silakan unggah ulang berkas yang sesuai."
+            ),
+        )
+    }
 }
 
-pub(in crate::modules::applications) async fn update_doc_verification(
+pub(in crate::modules::applications) async fn verify_doc_tx(
     pool: &PgPool,
+    application_id: Uuid,
     doc_id: Uuid,
     status: AdmissionDocumentStatus,
     note: Option<&str>,
     admin_id: Uuid,
 ) -> Result<AdmissionDocumentDto, AppError> {
+    let mut tx = pool.begin().await?;
+    let target: Option<DocVerifyTargetRow> = sqlx::query_as(
+        "SELECT d.id, dt.requirement, dt.name AS doc_type_name \
+         FROM admission_documents d \
+         JOIN admission_document_types dt ON dt.id = d.document_type_id \
+         JOIN admission_applications a ON a.id = d.application_id \
+         WHERE d.id = $1 AND d.application_id = $2 AND a.deleted_at IS NULL \
+         FOR UPDATE OF d",
+    )
+    .bind(doc_id)
+    .bind(application_id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let target = target.ok_or_else(|| AppError::not_found("Berkas tidak ditemukan"))?;
+    let requirement = target
+        .requirement
+        .parse::<AdmissionDocumentRequirement>()
+        .map_err(|e| AppError::internal(e.to_string()))?;
+    if requirement == AdmissionDocumentRequirement::Later {
+        return Err(AppError::conflict(
+            "LATE_DOCUMENT_SEPARATE",
+            "Berkas susulan diperiksa lewat menu Berkas Susulan",
+        ));
+    }
+
     sqlx::query(
         "UPDATE admission_documents \
          SET status = $2, note = $3, verified_by_id = $4, verified_at = NOW(), updated_at = NOW() \
          WHERE id = $1",
     )
-    .bind(doc_id)
+    .bind(target.id)
     .bind(status.as_str())
     .bind(note)
     .bind(admin_id)
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
-    load_document_by_id(pool, doc_id).await
+
+    let (title, message) = doc_verify_notice(&target.doc_type_name, status, note);
+    create_notification_in_tx(
+        &mut tx,
+        application_id,
+        AdmissionNotificationType::Document,
+        &title,
+        &message,
+    )
+    .await?;
+
+    let updated = load_document_by_id(&mut *tx, target.id).await?;
+    tx.commit().await?;
+    Ok(updated)
 }
 
 pub(in crate::modules::applications) async fn set_revision_needed_tx(
@@ -99,6 +124,16 @@ pub(in crate::modules::applications) async fn set_revision_needed_tx(
     .bind(application_id)
     .bind(note)
     .execute(&mut *tx)
+    .await?;
+    create_notification_in_tx(
+        &mut tx,
+        application_id,
+        AdmissionNotificationType::StatusChange,
+        "Formulir perlu diperbaiki",
+        &format!(
+            "Panitia mengembalikan formulir Anda untuk diperbaiki. Catatan panitia: {note}. Setelah diperbaiki, kirim kembali formulir Anda."
+        ),
+    )
     .await?;
     tx.commit().await?;
     Ok(())

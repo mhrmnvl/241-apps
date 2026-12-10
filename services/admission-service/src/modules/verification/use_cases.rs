@@ -37,14 +37,14 @@ pub async fn verify_when_ready(
         )
         .await?;
         if verified {
-            notifications::notify(
+            notifications::notify_best_effort(
                 &state.pool,
                 application_id,
                 AdmissionNotificationType::StatusChange,
                 APPLICATION_VERIFIED_TITLE,
                 APPLICATION_VERIFIED_MESSAGE,
             )
-            .await?;
+            .await;
         }
         Ok(())
     }

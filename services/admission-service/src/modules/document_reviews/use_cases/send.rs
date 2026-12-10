@@ -8,10 +8,10 @@ use crate::modules::document_reviews::domain::dto::{
 };
 use crate::modules::document_reviews::domain::policies::{SendDoc, SendPlan, SendType, plan_send};
 use crate::modules::document_reviews::repo;
-use crate::modules::notifications;
 use crate::modules::verification;
 use crate::shared::audit::record_audit;
-use crate::shared::enums::{AdmissionNotificationType, AdmissionStatus};
+use crate::shared::enums::AdmissionStatus;
+use crate::shared::response::normalize_optional_note;
 use crate::state::AdmissionState;
 
 fn build_plan(context: &DocumentReviewDto, data_note: Option<&str>) -> SendPlan {
@@ -42,24 +42,14 @@ async fn finish_revision_send(
     state: &AdmissionState,
     application_id: Uuid,
     admin_id: Uuid,
-    revision_note: &str,
+    data_note: Option<&str>,
 ) -> Result<DocumentReviewSendDto, AppError> {
-    if !repo::mark_revision_needed(&state.pool, application_id, revision_note).await? {
+    if !repo::mark_revision_needed(&state.pool, application_id, data_note).await? {
         return Err(AppError::conflict(
             "APPLICATION_CHANGED",
             "Pendaftaran berubah saat Anda bekerja, muat ulang dan coba lagi",
         ));
     }
-    notifications::notify(
-        &state.pool,
-        application_id,
-        AdmissionNotificationType::StatusChange,
-        "Formulir perlu diperbaiki",
-        &format!(
-            "Panitia mengembalikan formulir Anda untuk diperbaiki.\n{revision_note}\nSetelah diperbaiki, kirim kembali formulir Anda."
-        ),
-    )
-    .await?;
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();
     record_audit(
@@ -132,13 +122,14 @@ pub(in crate::modules::document_reviews) async fn send_review(
             "Hasil pemeriksaan hanya bisa dikirim selama pendaftaran menunggu pemeriksaan",
         ));
     }
-    match build_plan(&context, req.data_note.as_deref()) {
+    let clean_data_note = normalize_optional_note(req.data_note.as_deref());
+    match build_plan(&context, clean_data_note.as_deref()) {
         SendPlan::Blocked => Err(AppError::conflict(
             "DOCUMENTS_UNDECIDED",
             "Masih ada berkas wajib yang belum diputuskan atau belum diunggah",
         )),
-        SendPlan::Revision { revision_note } => {
-            finish_revision_send(state, application_id, admin_id, &revision_note).await
+        SendPlan::Revision { .. } => {
+            finish_revision_send(state, application_id, admin_id, clean_data_note.as_deref()).await
         }
         SendPlan::Approved => finish_approved_send(state, application_id, admin_id).await,
     }

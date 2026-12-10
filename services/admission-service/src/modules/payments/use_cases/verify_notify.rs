@@ -1,4 +1,3 @@
-use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -11,13 +10,9 @@ use crate::shared::enums::AdmissionNotificationType;
 use crate::shared::http_utils::format_rupiah_id;
 use crate::state::AdmissionState;
 
-async fn notify_rollover(
-    state: &AdmissionState,
-    moved_ids: &[Uuid],
-    target: &TargetWaveSummary,
-) -> Result<(), AppError> {
+async fn notify_rollover(state: &AdmissionState, moved_ids: &[Uuid], target: &TargetWaveSummary) {
     if moved_ids.is_empty() {
-        return Ok(());
+        return;
     }
     let fee = format_rupiah_id(target.registration_fee);
     let title = format!("Anda dipindahkan ke {}", target.name);
@@ -26,16 +21,15 @@ async fn notify_rollover(
         target.name, fee
     );
     for application_id in moved_ids {
-        notifications::notify(
+        notifications::notify_best_effort(
             &state.pool,
             *application_id,
             AdmissionNotificationType::General,
             &title,
             &message,
         )
-        .await?;
+        .await;
     }
-    Ok(())
 }
 
 pub(super) async fn finish_payment_rejected(
@@ -45,8 +39,8 @@ pub(super) async fn finish_payment_rejected(
     payment: &AdmissionPaymentDto,
     reason: &str,
     audit_action: &str,
-) -> Result<(), AppError> {
-    notifications::notify(
+) {
+    notifications::notify_best_effort(
         &state.pool,
         application_id,
         AdmissionNotificationType::Payment,
@@ -55,7 +49,7 @@ pub(super) async fn finish_payment_rejected(
             "Bukti pembayaran Anda belum dapat kami terima. Catatan panitia: {reason}. Silakan unggah ulang bukti transfer yang sesuai."
         ),
     )
-    .await?;
+    .await;
     let actor = admin_id.to_string();
     let res_id = payment.id.to_string();
     record_audit(
@@ -67,7 +61,6 @@ pub(super) async fn finish_payment_rejected(
         Some(json!({ "applicationId": application_id, "status": "REJECTED", "note": reason })),
     )
     .await;
-    Ok(())
 }
 
 pub(super) async fn finish_payment_verified(
@@ -78,17 +71,17 @@ pub(super) async fn finish_payment_verified(
     moved_ids: &[Uuid],
     target_wave: Option<&TargetWaveSummary>,
     audit_action: &str,
-) -> Result<(), AppError> {
-    notifications::notify(
+) {
+    notifications::notify_best_effort(
         &state.pool,
         application_id,
         AdmissionNotificationType::Payment,
         "Pembayaran terverifikasi",
         "Pembayaran biaya pendaftaran Anda telah diverifikasi panitia.",
     )
-    .await?;
+    .await;
     if let Some(target) = target_wave {
-        notify_rollover(state, moved_ids, target).await?;
+        notify_rollover(state, moved_ids, target).await;
     }
     let _ = verification::verify_when_ready(state, application_id, Some(admin_id)).await;
 
@@ -107,5 +100,4 @@ pub(super) async fn finish_payment_verified(
         })),
     )
     .await;
-    Ok(())
 }

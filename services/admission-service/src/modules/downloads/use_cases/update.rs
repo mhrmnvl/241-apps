@@ -9,7 +9,7 @@ use crate::modules::downloads::domain::{
 };
 use crate::modules::downloads::dto::DownloadAdminDto;
 use crate::modules::downloads::repo;
-use crate::modules::downloads::repo::writer::UpdateDownloadRecord;
+use crate::modules::downloads::repo::writer::{ReplacementFile, UpdateDownloadPatch};
 use crate::shared::audit::record_audit;
 use crate::shared::upload::{UploadedFile, validate_pdf_upload};
 use crate::state::AdmissionState;
@@ -75,39 +75,26 @@ async fn upload_replacement_pdf(
 
 async fn save_with_optional_pdf(
     state: &AdmissionState,
-    existing: &DownloadRow,
+    id: Uuid,
     parsed: ParsedUpdate,
 ) -> Result<(DownloadRow, bool), AppError> {
     let uploaded = upload_replacement_pdf(state, parsed.pdf).await?;
-    let title = parsed.title.as_deref().unwrap_or(&existing.title);
-    let description = match parsed.description {
-        PatchField::Unchanged => existing.description.as_deref(),
-        PatchField::Clear => None,
-        PatchField::Set(ref value) => Some(value.as_str()),
+    let patch = UpdateDownloadPatch {
+        title: parsed.title.as_deref(),
+        description: &parsed.description,
+        is_active: parsed.is_active,
+        file: uploaded
+            .as_ref()
+            .map(|(file_key, file_name, size_bytes)| ReplacementFile {
+                file_key,
+                file_name,
+                size_bytes: *size_bytes,
+            }),
     };
-    let is_active = parsed.is_active.unwrap_or(existing.is_active);
-    let (file_key, file_name, size_bytes) = uploaded.as_ref().map_or(
-        (
-            existing.file_key.as_str(),
-            existing.file_name.as_str(),
-            existing.size_bytes,
-        ),
-        |(k, n, s)| (k.as_str(), n.as_str(), *s),
-    );
-    let record = UpdateDownloadRecord {
-        title,
-        description,
-        file_key,
-        file_name,
-        size_bytes,
-        is_active,
-    };
-    match repo::writer::update_download(&state.pool, existing.id, parsed.title.is_some(), &record)
-        .await
-    {
-        Ok(row) => {
-            if uploaded.is_some() {
-                best_effort_delete(state, &existing.file_key).await;
+    match repo::writer::update_download(&state.pool, id, &patch).await {
+        Ok((row, superseded_key)) => {
+            if let Some(old_key) = superseded_key {
+                best_effort_delete(state, &old_key).await;
             }
             Ok((row, uploaded.is_some()))
         }
@@ -127,9 +114,9 @@ pub(in crate::modules::downloads) async fn execute(
     input: UpdateDownloadInput,
 ) -> Result<DownloadAdminDto, AppError> {
     let parsed = parse_update_input(input)?;
-    let existing = repo::reader::find_by_id(&state.pool, id)
-        .await?
-        .ok_or_else(|| AppError::not_found("Berkas tidak ditemukan"))?;
+    if repo::reader::find_by_id(&state.pool, id).await?.is_none() {
+        return Err(AppError::not_found("Berkas tidak ditemukan"));
+    }
     if let Some(ref title) = parsed.title
         && repo::reader::title_taken(&state.pool, title, Some(id)).await?
     {
@@ -139,7 +126,7 @@ pub(in crate::modules::downloads) async fn execute(
         ));
     }
 
-    let (updated, replaced_file) = save_with_optional_pdf(state, &existing, parsed).await?;
+    let (updated, replaced_file) = save_with_optional_pdf(state, id, parsed).await?;
     let actor_str = actor_id.to_string();
     let res_id = updated.id.to_string();
     record_audit(

@@ -86,12 +86,15 @@ pub(super) async fn create_notification(
     insert_notification(pool, application_id, kind, title, message).await
 }
 
-pub(super) async fn create_for_scope(
-    pool: &PgPool,
+pub(super) async fn create_for_scope<'e, E>(
+    executor: E,
     wave_id: Option<Uuid>,
     title: &str,
     message: &str,
-) -> Result<u64, AppError> {
+) -> Result<u64, AppError>
+where
+    E: PgExecutor<'e>,
+{
     let result = sqlx::query(
         "INSERT INTO admission_notifications (application_id, type, title, message) \
          SELECT id, 'ANNOUNCEMENT', $2, $3 \
@@ -101,7 +104,7 @@ pub(super) async fn create_for_scope(
     .bind(wave_id)
     .bind(title)
     .bind(message)
-    .execute(pool)
+    .execute(executor)
     .await?;
     Ok(result.rows_affected())
 }

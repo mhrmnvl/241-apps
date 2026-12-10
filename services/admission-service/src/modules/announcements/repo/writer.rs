@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
-use sqlx::PgPool;
+use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::reader::find_active_by_id;
@@ -64,22 +64,36 @@ pub(in crate::modules::announcements) async fn update_announcement(
         .ok_or_else(|| AppError::not_found("Announcement not found"))
 }
 
-pub(in crate::modules::announcements) async fn publish_announcement(
-    pool: &PgPool,
+pub(in crate::modules::announcements) async fn publish_announcement_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
 ) -> Result<AnnouncementRow, AppError> {
-    sqlx::query(
+    let res = sqlx::query(
         "UPDATE admission_announcements \
          SET is_published = true, published_at = NOW(), updated_at = NOW() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
-    .execute(pool)
+    .execute(&mut **tx)
     .await?;
+    if res.rows_affected() == 0 {
+        return Err(AppError::not_found("Announcement not found"));
+    }
 
-    find_active_by_id(pool, id)
+    find_active_by_id(&mut **tx, id)
         .await?
         .ok_or_else(|| AppError::not_found("Announcement not found"))
+}
+
+#[cfg(test)]
+pub(in crate::modules::announcements) async fn publish_announcement(
+    pool: &PgPool,
+    id: Uuid,
+) -> Result<AnnouncementRow, AppError> {
+    let mut tx = pool.begin().await?;
+    let updated = publish_announcement_in_tx(&mut tx, id).await?;
+    tx.commit().await?;
+    Ok(updated)
 }
 
 pub(in crate::modules::announcements) async fn soft_delete_announcement(
@@ -164,6 +178,92 @@ mod tests {
         soft_delete_announcement(&pool, a1.id).await?;
         assert!(find_active_by_id(&pool, a1.id).await?.is_none());
         assert_eq!(find_published_for_user(&pool, u1).await?.len(), 1);
+        Ok(())
+    }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn publish_and_notify_scope_in_tx_commits_and_rolls_back_atomically(
+        pool: PgPool,
+    ) -> TestResult {
+        let ay_id = Uuid::new_v4();
+        let wave_id = Uuid::new_v4();
+        let app_id = Uuid::new_v4();
+        let admin = Uuid::new_v4();
+        let start = NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("d")?;
+        let end = NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("d")?;
+
+        sqlx::query(
+            "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
+             VALUES ($1, 'G1', 'PUB1', $2, $3, $4, 10, 0)",
+        )
+        .bind(wave_id)
+        .bind(ay_id)
+        .bind(start)
+        .bind(end)
+        .execute(&pool)
+        .await?;
+        sqlx::query(
+            "INSERT INTO admission_applications (id, user_id, wave_id, registration_number, full_name) \
+             VALUES ($1, $2, $3, 'PUB1-0001', 'Santri')",
+        )
+        .bind(app_id)
+        .bind(Uuid::new_v4())
+        .bind(wave_id)
+        .execute(&pool)
+        .await?;
+
+        let draft = create_announcement(
+            &pool,
+            "Info Gel 1",
+            "Isi Pengumuman",
+            Some(wave_id),
+            false,
+            None,
+            admin,
+        )
+        .await?;
+
+        let mut rolled_back_tx = pool.begin().await?;
+        let _ = publish_announcement_in_tx(&mut rolled_back_tx, draft.id).await?;
+        let sent = crate::modules::notifications::notify_scope_in_tx(
+            &mut rolled_back_tx,
+            Some(wave_id),
+            "Info Gel 1",
+            "Isi Pengumuman",
+        )
+        .await?;
+        assert_eq!(sent, 1);
+        rolled_back_tx.rollback().await?;
+
+        let still_unpublished = find_active_by_id(&pool, draft.id).await?.ok_or("missing")?;
+        assert!(!still_unpublished.is_published);
+        let notif_count_before: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*)::bigint FROM admission_notifications WHERE application_id = $1",
+        )
+        .bind(app_id)
+        .fetch_one(&pool)
+        .await?;
+        assert_eq!(notif_count_before, 0);
+
+        let mut committed_tx = pool.begin().await?;
+        let published = publish_announcement_in_tx(&mut committed_tx, draft.id).await?;
+        assert!(published.is_published);
+        crate::modules::notifications::notify_scope_in_tx(
+            &mut committed_tx,
+            published.wave_id,
+            &published.title,
+            &published.content,
+        )
+        .await?;
+        committed_tx.commit().await?;
+
+        let notif_count_after: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*)::bigint FROM admission_notifications WHERE application_id = $1 AND type = 'ANNOUNCEMENT'",
+        )
+        .bind(app_id)
+        .fetch_one(&pool)
+        .await?;
+        assert_eq!(notif_count_after, 1);
         Ok(())
     }
 }

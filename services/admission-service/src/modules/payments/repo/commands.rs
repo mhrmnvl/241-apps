@@ -3,8 +3,9 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use crate::modules::applicant::{AdmissionPaymentDto, load_payment_by_id};
+use crate::modules::notifications::create_notification_in_tx;
 use crate::modules::payments::domain::rules::can_cancel_payment_verification;
-use crate::shared::enums::{AdmissionPaymentStatus, AdmissionStatus};
+use crate::shared::enums::{AdmissionNotificationType, AdmissionPaymentStatus, AdmissionStatus};
 
 #[derive(Debug, Clone)]
 pub(in crate::modules::payments) struct PaymentSummary {
@@ -176,6 +177,16 @@ pub(in crate::modules::payments) async fn cancel_verification(
     }
 
     let payment = load_payment_by_id(&mut *tx, payment_id).await?;
+    create_notification_in_tx(
+        &mut tx,
+        application_id,
+        AdmissionNotificationType::Payment,
+        "Verifikasi pembayaran dibatalkan",
+        &format!(
+            "Verifikasi pembayaran Anda dibatalkan panitia. Catatan: {note}. Panitia akan memeriksa kembali."
+        ),
+    )
+    .await?;
     tx.commit().await?;
     Ok(CancelOutcome::Cancelled {
         payment: Box::new(payment),

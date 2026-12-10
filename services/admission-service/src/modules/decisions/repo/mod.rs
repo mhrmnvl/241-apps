@@ -134,11 +134,11 @@ mod tests {
         let rej = seed_app(&pool, wave_id, "DC-12", "REJECTED", None).await?;
 
         assert_eq!(
-            cancel_acceptance(&pool, enr).await?,
+            cancel_acceptance(&pool, enr, "Alasan").await?,
             CancelAcceptanceOutcome::AlreadyEnrollingOrEnrolled
         );
         assert_eq!(
-            cancel_acceptance(&pool, acc).await?,
+            cancel_acceptance(&pool, acc, "Alasan").await?,
             CancelAcceptanceOutcome::Cancelled
         );
         let (acc_status, acc_nis, acc_note): (String, Option<String>, Option<String>) =
@@ -153,7 +153,7 @@ mod tests {
         assert_eq!(acc_note, None);
 
         assert_eq!(
-            cancel_rejection(&pool, rej).await?,
+            cancel_rejection(&pool, rej, "Alasan").await?,
             CancelRejectionOutcome::Cancelled
         );
         let (rej_status, rej_note): (String, Option<String>) = sqlx::query_as(

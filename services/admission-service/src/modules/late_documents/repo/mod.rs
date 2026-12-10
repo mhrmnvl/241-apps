@@ -184,4 +184,72 @@ mod tests {
         assert!(matches!(reupload, Err(AppError::Conflict { .. })));
         Ok(())
     }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn save_late_document_rejects_deactivated_or_reclassified_type_in_tx(
+        pool: PgPool,
+    ) -> TestResult {
+        let wave_id = seed_wave(&pool, Uuid::new_v4(), 10, true).await?;
+        let dt_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO admission_document_types \
+                (id, code, name, is_required, requirement, late_due_months, sort_order, is_active) \
+             VALUES ($1, 'SKL_L', 'SKL Asli', false, 'LATER', 2, 16, true)",
+        )
+        .bind(dt_id)
+        .execute(&pool)
+        .await?;
+        let app_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO admission_applications (id, user_id, wave_id, registration_number, full_name, status) \
+             VALUES ($1, $2, $3, 'LD-003', 'Santri', 'ENROLLED')",
+        )
+        .bind(app_id)
+        .bind(Uuid::new_v4())
+        .bind(wave_id)
+        .execute(&pool)
+        .await?;
+
+        sqlx::query("UPDATE admission_document_types SET is_active = false WHERE id = $1")
+            .bind(dt_id)
+            .execute(&pool)
+            .await?;
+        let input = SaveLateDocumentDbInput {
+            application_id: app_id,
+            document_type_id: dt_id,
+            uploaded_by: Uuid::new_v4(),
+            filename: "skl.pdf".to_owned(),
+            original_name: "skl.pdf".to_owned(),
+            mime_type: "application/pdf".to_owned(),
+            size_bytes: 120,
+            storage_key: "admission/documents/SKL_L/a.pdf".to_owned(),
+        };
+        assert!(matches!(
+            save_late_document_tx(&pool, &input).await,
+            Err(AppError::Conflict { .. })
+        ));
+
+        sqlx::query(
+            "UPDATE admission_document_types \
+             SET is_active = true, requirement = 'OPTIONAL', late_due_months = NULL \
+             WHERE id = $1",
+        )
+        .bind(dt_id)
+        .execute(&pool)
+        .await?;
+        assert!(matches!(
+            save_late_document_tx(&pool, &input).await,
+            Err(AppError::Conflict { .. })
+        ));
+
+        let missing_input = SaveLateDocumentDbInput {
+            document_type_id: Uuid::new_v4(),
+            ..input
+        };
+        assert!(matches!(
+            save_late_document_tx(&pool, &missing_input).await,
+            Err(AppError::NotFound { .. })
+        ));
+        Ok(())
+    }
 }
