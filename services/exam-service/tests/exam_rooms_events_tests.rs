@@ -537,6 +537,17 @@ async fn events_crud_type_guards_and_staffed_scoping(pool: PgPool) -> TestResult
     assert_eq!(tech_list["meta"]["total"], 1);
     assert_eq!(tech_list["data"][0]["id"], ev1.to_string());
 
+    let (st, huge_page) = req_json(
+        &app,
+        Method::GET,
+        "/exam-events?page=9223372036854775807&limit=10",
+        Some("tok-admin"),
+        None,
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(huge_page["data"].as_array().map(Vec::len), Some(0));
+
     let (st, sup_list) = req_json(&app, Method::GET, "/exam-events", Some("tok-sup"), None).await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(sup_list["meta"]["total"], 1);
@@ -1348,6 +1359,18 @@ async fn participant_numbers_proxy_room_access_and_concurrency(pool: PgPool) -> 
     assert_eq!(st, StatusCode::OK);
     assert_eq!(issued["data"]["issued"], 12);
 
+    let recorded_issue = mock.received_requests().await.unwrap_or_default();
+    let issue_audits: Vec<String> = recorded_issue
+        .iter()
+        .filter(|r| r.url.path() == "/audit-logs")
+        .map(|r| String::from_utf8_lossy(&r.body).into_owned())
+        .filter(|body| body.contains("exam.participant_numbers.issue"))
+        .collect();
+    assert_eq!(issue_audits.len(), 1);
+    assert!(issue_audits[0].contains(&sem.to_string()));
+    assert!(issue_audits[0].contains("\"issued\":12"));
+    assert!(issue_audits[0].contains("\"skippedCount\":0"));
+
     let (st, _) = req_json(
         &app,
         Method::POST,
@@ -1696,7 +1719,7 @@ async fn edge_cases_atomic_rollback_late_session_empty_reset_and_slot_race(
     assert!(
         !recorded
             .iter()
-            .any(|r| r.url.path() == "/users/passwords/reset")
+            .any(|r| r.url.path() == "/accounts/passwords/reset")
     );
 
     Ok(())

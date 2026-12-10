@@ -1,3 +1,6 @@
+use serde_json::json;
+use uuid::Uuid;
+
 use crate::error::ExamError;
 use crate::modules::exam_rooms::dtos::{
     IssueSemesterNumbersRequest, IssueSemesterNumbersResponseDto, LookupParticipantNumbersRequest,
@@ -5,16 +8,32 @@ use crate::modules::exam_rooms::dtos::{
 };
 use crate::state::ExamState;
 
+use super::audit_mirror;
+
 const MAX_LOOKUP_STUDENTS: usize = 1_000;
 
 pub(crate) async fn issue_semester_participant_numbers(
     state: &ExamState,
+    actor_id: Uuid,
     req: IssueSemesterNumbersRequest,
 ) -> Result<IssueSemesterNumbersResponseDto, ExamError> {
     let result = state
         .student
         .issue_participant_numbers(req.semester_id)
         .await?;
+    audit_mirror(
+        state,
+        actor_id,
+        "exam.participant_numbers.issue",
+        "semester",
+        req.semester_id,
+        json!({
+            "semesterId": req.semester_id,
+            "issued": result.issued,
+            "skippedCount": result.skipped.len(),
+        }),
+    )
+    .await;
     Ok(IssueSemesterNumbersResponseDto {
         issued: result.issued,
         skipped: result.skipped,

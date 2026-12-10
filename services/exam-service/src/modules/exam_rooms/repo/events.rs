@@ -147,7 +147,7 @@ pub(crate) async fn list_events(
     limit: i64,
 ) -> Result<(Vec<ExamEvent>, i64), ExamError> {
     let status_str = status.map(event_status_str);
-    let offset = (page - 1) * limit;
+    let offset = (page - 1).saturating_mul(limit);
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM exam_events
          WHERE ($1::uuid IS NULL OR semester_id = $1)

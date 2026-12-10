@@ -40,8 +40,10 @@ pub(crate) async fn handle_issue_participant_numbers(
     Json(req): Json<IssueSemesterNumbersRequest>,
 ) -> Result<ApiResponse<IssueSemesterNumbersResponseDto>, ExamError> {
     assert_permissions(&user, &["exam-events.manage"])?;
+    let actor_id = user.user_uuid()?;
     let result =
-        use_cases::participant_numbers::issue_semester_participant_numbers(&state, req).await?;
+        use_cases::participant_numbers::issue_semester_participant_numbers(&state, actor_id, req)
+            .await?;
     Ok(ApiResponse::ok(result))
 }
 
