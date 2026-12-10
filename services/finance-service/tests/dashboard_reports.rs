@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -2450,5 +2451,524 @@ async fn cross_month_reversals_voided_reclassification_and_stage2_filters_fail_s
         arr_fs["data"]["items"][0]["payerName"],
         json!("Calon FailSoft")
     );
+    Ok(())
+}
+
+#[derive(Default)]
+struct StudentLookupCounters {
+    search_calls: AtomicUsize,
+    by_user_calls: AtomicUsize,
+    by_ids_calls: AtomicUsize,
+    in_flight_by_user: AtomicUsize,
+    max_in_flight_by_user: AtomicUsize,
+}
+
+impl StudentLookupCounters {
+    fn reset(&self) {
+        self.search_calls.store(0, Ordering::SeqCst);
+        self.by_user_calls.store(0, Ordering::SeqCst);
+        self.by_ids_calls.store(0, Ordering::SeqCst);
+        self.in_flight_by_user.store(0, Ordering::SeqCst);
+        self.max_in_flight_by_user.store(0, Ordering::SeqCst);
+    }
+}
+
+struct CountingStudentLookup {
+    fail_search: bool,
+    fail_by_user: bool,
+    fail_by_ids: bool,
+    search_cap: Option<usize>,
+    by_user_delay: Duration,
+    students: Vec<StudentLookupRef>,
+    counters: Arc<StudentLookupCounters>,
+}
+
+#[async_trait]
+impl StudentLookupPort for CountingStudentLookup {
+    async fn search_students(
+        &self,
+        query: &StudentSearchQuery,
+    ) -> Result<Vec<StudentLookupRef>, AppError> {
+        self.counters.search_calls.fetch_add(1, Ordering::SeqCst);
+        if self.fail_search {
+            return Err(AppError::service_unavailable("student search down"));
+        }
+        let needle = query.search.as_deref().map(str::to_ascii_lowercase);
+        let mut rows: Vec<StudentLookupRef> = self
+            .students
+            .iter()
+            .filter(|s| query.status.is_none_or(|st| s.status == st))
+            .filter(|s| {
+                needle.as_ref().is_none_or(|n| {
+                    s.nis.to_ascii_lowercase().contains(n)
+                        || s.full_name
+                            .as_deref()
+                            .unwrap_or_default()
+                            .to_ascii_lowercase()
+                            .contains(n)
+                })
+            })
+            .cloned()
+            .collect();
+        if let Some(cap) = self.search_cap {
+            rows.truncate(cap);
+        }
+        Ok(rows)
+    }
+
+    async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
+        self.counters.by_user_calls.fetch_add(1, Ordering::SeqCst);
+        let current = self
+            .counters
+            .in_flight_by_user
+            .fetch_add(1, Ordering::SeqCst)
+            + 1;
+        let mut prev = self.counters.max_in_flight_by_user.load(Ordering::SeqCst);
+        while current > prev {
+            match self.counters.max_in_flight_by_user.compare_exchange_weak(
+                prev,
+                current,
+                Ordering::SeqCst,
+                Ordering::SeqCst,
+            ) {
+                Ok(_) => break,
+                Err(actual) => prev = actual,
+            }
+        }
+        if !self.by_user_delay.is_zero() {
+            tokio::time::sleep(self.by_user_delay).await;
+        }
+        self.counters
+            .in_flight_by_user
+            .fetch_sub(1, Ordering::SeqCst);
+        if self.fail_by_user {
+            return Err(AppError::service_unavailable("student by-user down"));
+        }
+        Ok(self
+            .students
+            .iter()
+            .find(|s| s.user_id == user_id)
+            .map(|s| s.id))
+    }
+
+    async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
+        self.counters.by_ids_calls.fetch_add(1, Ordering::SeqCst);
+        if self.fail_by_ids {
+            return Err(AppError::service_unavailable("student list_by_ids down"));
+        }
+        Ok(self
+            .students
+            .iter()
+            .filter(|s| ids.contains(&s.id))
+            .map(|s| StudentRef {
+                id: s.id,
+                user_id: s.user_id,
+                nis: s.nis.clone(),
+                full_name: s.full_name.clone(),
+            })
+            .collect())
+    }
+
+    async fn search_enrollments(
+        &self,
+        _query: &EnrollmentSearchQuery,
+    ) -> Result<Vec<StudentEnrollmentRef>, AppError> {
+        Ok(Vec::new())
+    }
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn arrears_and_savings_recap_short_circuit_student_outage_without_fallback_calls(
+    pool: PgPool,
+) -> TestResult {
+    let actor = Uuid::new_v4();
+    let ay_id = Uuid::new_v4();
+    let u1 = Uuid::new_v4();
+    let s1 = Uuid::new_v4();
+    let u2 = Uuid::new_v4();
+    let s2 = Uuid::new_v4();
+    let perms: &[&str] = &[
+        "finance-reports.read",
+        "finance-bills.create",
+        "finance-savings.transact",
+    ];
+    let students = vec![
+        StudentLookupRef {
+            id: s1,
+            user_id: u1,
+            nis: "2410701".to_owned(),
+            nisn: "0010701".to_owned(),
+            status: StudentStatusFilter::Active,
+            grade_id: None,
+            grade_name: Some("Kelas 7".to_owned()),
+            full_name: Some("Santri Satu".to_owned()),
+        },
+        StudentLookupRef {
+            id: s2,
+            user_id: u2,
+            nis: "2410702".to_owned(),
+            nisn: "0010702".to_owned(),
+            status: StudentStatusFilter::Active,
+            grade_id: None,
+            grade_name: Some("Kelas 7".to_owned()),
+            full_name: Some("Santri Dua".to_owned()),
+        },
+    ];
+    let seed_state = build_state(
+        pool.clone(),
+        vec![("rep".to_owned(), identity_with(actor, perms))],
+        Arc::new(StubAcademicLookup {
+            fail: false,
+            active_year: None,
+            semesters: Vec::new(),
+            classrooms: Vec::new(),
+        }),
+        Arc::new(StubStudentLookup {
+            fail: false,
+            students: students.clone(),
+            enrollments: Vec::new(),
+        }),
+        Arc::new(StubAdmissionLookup {
+            fail: false,
+            apps: Vec::new(),
+        }),
+    )?;
+    let seed_app = build_router(seed_state);
+    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let ft_spp = lookup_id(&pool, "fee_types", "SPP_BULANAN").await?;
+
+    for uid in [u1, u2] {
+        let (st, _) = send_req(
+            &seed_app,
+            Method::POST,
+            "/finance-bills",
+            Some("rep"),
+            Some(json!({
+                "payerKind": "STUDENT",
+                "payerUserId": uid,
+                "feeTypeId": ft_spp,
+                "academicYearId": ay_id,
+                "issueDate": "2026-12-01",
+                "dueDate": "2026-12-10",
+                "amount": 150_000
+            })),
+        )
+        .await?;
+        assert_eq!(st, StatusCode::CREATED);
+
+        let (st, _) = send_req(
+            &seed_app,
+            Method::POST,
+            "/finance-savings/deposit",
+            Some("rep"),
+            Some(json!({
+                "userId": uid,
+                "cashAccountId": kas_id,
+                "transactionDate": "2026-12-05",
+                "amount": 50_000
+            })),
+        )
+        .await?;
+        assert_eq!(st, StatusCode::CREATED);
+    }
+
+    let counters = Arc::new(StudentLookupCounters::default());
+    let outage_state = build_state(
+        pool,
+        vec![("rep".to_owned(), identity_with(actor, perms))],
+        Arc::new(StubAcademicLookup {
+            fail: false,
+            active_year: None,
+            semesters: Vec::new(),
+            classrooms: Vec::new(),
+        }),
+        Arc::new(CountingStudentLookup {
+            fail_search: true,
+            fail_by_user: true,
+            fail_by_ids: true,
+            search_cap: None,
+            by_user_delay: Duration::ZERO,
+            students,
+            counters: Arc::clone(&counters),
+        }),
+        Arc::new(StubAdmissionLookup {
+            fail: false,
+            apps: Vec::new(),
+        }),
+    )?;
+    let outage_app = build_router(outage_state);
+
+    let (st, arr) = send_req(
+        &outage_app,
+        Method::GET,
+        "/finance-reports/arrears?asOfDate=2026-12-15",
+        Some("rep"),
+        None,
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK, "arr={arr}");
+    assert_eq!(arr["data"]["totals"]["payerCount"], json!(2));
+    assert_eq!(counters.search_calls.load(Ordering::SeqCst), 1);
+    assert_eq!(counters.by_ids_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(counters.by_user_calls.load(Ordering::SeqCst), 0);
+
+    counters.reset();
+    let (st, arr_status) = send_req(
+        &outage_app,
+        Method::GET,
+        "/finance-reports/arrears?asOfDate=2026-12-15&studentStatus=ACTIVE",
+        Some("rep"),
+        None,
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK, "arr_status={arr_status}");
+    assert_eq!(counters.search_calls.load(Ordering::SeqCst), 1);
+    assert_eq!(counters.by_ids_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(counters.by_user_calls.load(Ordering::SeqCst), 0);
+
+    counters.reset();
+    let (st, sr) = send_req(
+        &outage_app,
+        Method::GET,
+        "/finance-reports/savings-recap?asOfDate=2026-12-31",
+        Some("rep"),
+        None,
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK, "sr={sr}");
+    assert_eq!(sr["data"]["totals"]["accountCount"], json!(2));
+    assert_eq!(counters.search_calls.load(Ordering::SeqCst), 1);
+    assert_eq!(counters.by_ids_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(counters.by_user_calls.load(Ordering::SeqCst), 0);
+
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn arrears_and_savings_recap_resolve_clamped_students_via_bounded_fallback_without_fabricating_status(
+    pool: PgPool,
+) -> TestResult {
+    let actor = Uuid::new_v4();
+    let ay_id = Uuid::new_v4();
+    let perms: &[&str] = &[
+        "finance-reports.read",
+        "finance-bills.create",
+        "finance-savings.transact",
+    ];
+
+    let mut students = Vec::with_capacity(25);
+    for idx in 0..25_usize {
+        let status = if idx == 1 {
+            StudentStatusFilter::Graduated
+        } else {
+            StudentStatusFilter::Active
+        };
+        students.push(StudentLookupRef {
+            id: Uuid::new_v4(),
+            user_id: Uuid::new_v4(),
+            nis: format!("24108{idx:02}"),
+            nisn: format!("00108{idx:02}"),
+            status,
+            grade_id: None,
+            grade_name: Some("Kelas 7".to_owned()),
+            full_name: Some(format!("Santri Clamp {idx:02}")),
+        });
+    }
+
+    let seed_state = build_state(
+        pool.clone(),
+        vec![("rep".to_owned(), identity_with(actor, perms))],
+        Arc::new(StubAcademicLookup {
+            fail: false,
+            active_year: None,
+            semesters: Vec::new(),
+            classrooms: Vec::new(),
+        }),
+        Arc::new(StubStudentLookup {
+            fail: false,
+            students: students.clone(),
+            enrollments: Vec::new(),
+        }),
+        Arc::new(StubAdmissionLookup {
+            fail: false,
+            apps: Vec::new(),
+        }),
+    )?;
+    let seed_app = build_router(seed_state);
+    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+    let ft_spp = lookup_id(&pool, "fee_types", "SPP_BULANAN").await?;
+
+    for stu in students.iter().take(2) {
+        let (st, _) = send_req(
+            &seed_app,
+            Method::POST,
+            "/finance-bills",
+            Some("rep"),
+            Some(json!({
+                "payerKind": "STUDENT",
+                "payerUserId": stu.user_id,
+                "feeTypeId": ft_spp,
+                "academicYearId": ay_id,
+                "issueDate": "2026-12-01",
+                "dueDate": "2026-12-10",
+                "amount": 100_000
+            })),
+        )
+        .await?;
+        assert_eq!(st, StatusCode::CREATED);
+    }
+
+    for stu in &students {
+        let (st, _) = send_req(
+            &seed_app,
+            Method::POST,
+            "/finance-savings/deposit",
+            Some("rep"),
+            Some(json!({
+                "userId": stu.user_id,
+                "cashAccountId": kas_id,
+                "transactionDate": "2026-12-05",
+                "amount": 25_000
+            })),
+        )
+        .await?;
+        assert_eq!(st, StatusCode::CREATED);
+    }
+
+    let counters = Arc::new(StudentLookupCounters::default());
+    let clamped_state = build_state(
+        pool.clone(),
+        vec![("rep".to_owned(), identity_with(actor, perms))],
+        Arc::new(StubAcademicLookup {
+            fail: false,
+            active_year: None,
+            semesters: Vec::new(),
+            classrooms: Vec::new(),
+        }),
+        Arc::new(CountingStudentLookup {
+            fail_search: false,
+            fail_by_user: false,
+            fail_by_ids: false,
+            search_cap: Some(1),
+            by_user_delay: Duration::from_millis(15),
+            students: students.clone(),
+            counters: Arc::clone(&counters),
+        }),
+        Arc::new(StubAdmissionLookup {
+            fail: false,
+            apps: Vec::new(),
+        }),
+    )?;
+    let clamped_app = build_router(clamped_state);
+
+    let (st, sr) = send_req(
+        &clamped_app,
+        Method::GET,
+        "/finance-reports/savings-recap?asOfDate=2026-12-31",
+        Some("rep"),
+        None,
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK, "sr={sr}");
+    assert_eq!(sr["data"]["totals"]["accountCount"], json!(25));
+    let sr_items = sr["data"]["items"].as_array().ok_or("items array")?;
+    assert_eq!(sr_items.len(), 25);
+    for item in sr_items {
+        assert!(item["studentName"].as_str().is_some(), "item={item}");
+        assert!(item["nis"].as_str().is_some(), "item={item}");
+    }
+    assert_eq!(counters.search_calls.load(Ordering::SeqCst), 1);
+    assert_eq!(counters.by_user_calls.load(Ordering::SeqCst), 24);
+    assert_eq!(counters.by_ids_calls.load(Ordering::SeqCst), 1);
+    let max_conc = counters.max_in_flight_by_user.load(Ordering::SeqCst);
+    assert!(
+        (2..=20).contains(&max_conc),
+        "expected bounded concurrency in 2..=20, got {max_conc}"
+    );
+
+    counters.reset();
+    let (st, arr) = send_req(
+        &clamped_app,
+        Method::GET,
+        "/finance-reports/arrears?asOfDate=2026-12-15",
+        Some("rep"),
+        None,
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK, "arr={arr}");
+    assert_eq!(arr["data"]["totals"]["payerCount"], json!(2));
+    let arr_items = arr["data"]["items"].as_array().ok_or("arr items")?;
+    let active_item = arr_items
+        .iter()
+        .find(|i| i["payerUserId"] == json!(students[0].user_id))
+        .ok_or("active student item")?;
+    assert_eq!(active_item["studentStatus"], json!("ACTIVE"));
+    assert_eq!(active_item["gradeName"], json!("Kelas 7"));
+    let grad_item = arr_items
+        .iter()
+        .find(|i| i["payerUserId"] == json!(students[1].user_id))
+        .ok_or("graduated student item")?;
+    assert_eq!(grad_item["payerName"], json!("Santri Clamp 01"));
+    assert_eq!(grad_item["nis"], json!("2410801"));
+    assert_eq!(grad_item["studentStatus"], json!(null));
+
+    counters.reset();
+    let (st, arr_active) = send_req(
+        &clamped_app,
+        Method::GET,
+        "/finance-reports/arrears?asOfDate=2026-12-15&studentStatus=ACTIVE",
+        Some("rep"),
+        None,
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK, "arr_active={arr_active}");
+    assert_eq!(arr_active["data"]["totals"]["payerCount"], json!(1));
+    assert_eq!(
+        arr_active["data"]["items"][0]["payerUserId"],
+        json!(students[0].user_id)
+    );
+
+    let mid_outage_counters = Arc::new(StudentLookupCounters::default());
+    let mid_outage_state = build_state(
+        pool,
+        vec![("rep".to_owned(), identity_with(actor, perms))],
+        Arc::new(StubAcademicLookup {
+            fail: false,
+            active_year: None,
+            semesters: Vec::new(),
+            classrooms: Vec::new(),
+        }),
+        Arc::new(CountingStudentLookup {
+            fail_search: false,
+            fail_by_user: true,
+            fail_by_ids: false,
+            search_cap: Some(1),
+            by_user_delay: Duration::from_millis(5),
+            students,
+            counters: Arc::clone(&mid_outage_counters),
+        }),
+        Arc::new(StubAdmissionLookup {
+            fail: false,
+            apps: Vec::new(),
+        }),
+    )?;
+    let mid_outage_app = build_router(mid_outage_state);
+    let (st, sr_mid) = send_req(
+        &mid_outage_app,
+        Method::GET,
+        "/finance-reports/savings-recap?asOfDate=2026-12-31",
+        Some("rep"),
+        None,
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK, "sr_mid={sr_mid}");
+    assert_eq!(sr_mid["data"]["totals"]["accountCount"], json!(25));
+    let by_user_mid = mid_outage_counters.by_user_calls.load(Ordering::SeqCst);
+    assert!(
+        (1..=20).contains(&by_user_mid),
+        "expected chunk-1 short-circuit (1..=20 calls), got {by_user_mid}"
+    );
+    assert_eq!(mid_outage_counters.by_ids_calls.load(Ordering::SeqCst), 0);
+
     Ok(())
 }

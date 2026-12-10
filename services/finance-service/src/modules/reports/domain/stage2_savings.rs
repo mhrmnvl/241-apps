@@ -5,18 +5,17 @@ use chrono::NaiveDate;
 use uuid::Uuid;
 
 use super::stage2_types::{
-    SavingsAccountTotalsRecord, SavingsCardReport, SavingsRecapItem, SavingsRecapReport,
-    SavingsRecapTotals,
+    ResolvedStudent, SavingsAccountTotalsRecord, SavingsCardReport, SavingsRecapItem,
+    SavingsRecapReport, SavingsRecapTotals,
 };
 use crate::modules::savings::{SavingsAccountRow, SavingsTransactionRow};
-use crate::platform::student_lookup::StudentLookupRef;
 use crate::shared::enums::{SavingsTxStatus, SavingsTxType};
 
 #[must_use]
 pub fn build_savings_recap_report<S: BuildHasher>(
     as_of_date: NaiveDate,
     accounts: &[SavingsAccountTotalsRecord],
-    students_by_user_id: &HashMap<Uuid, StudentLookupRef, S>,
+    students_by_user_id: &HashMap<Uuid, ResolvedStudent, S>,
 ) -> SavingsRecapReport {
     let mut items: Vec<SavingsRecapItem> = accounts
         .iter()
@@ -48,7 +47,7 @@ pub fn build_savings_recap_report<S: BuildHasher>(
 
 fn map_recap_item(
     account: &SavingsAccountTotalsRecord,
-    student: Option<&StudentLookupRef>,
+    student: Option<&ResolvedStudent>,
 ) -> SavingsRecapItem {
     SavingsRecapItem {
         account_id: account.id,
@@ -83,7 +82,7 @@ fn sum_recap_totals(items: &[SavingsRecapItem]) -> SavingsRecapTotals {
 pub fn build_savings_card_report(
     as_of_date: NaiveDate,
     user_id: Uuid,
-    student: Option<&StudentLookupRef>,
+    student: Option<&ResolvedStudent>,
     account: Option<&SavingsAccountRow>,
     transactions: Vec<SavingsTransactionRow>,
 ) -> SavingsCardReport {

@@ -11,4 +11,5 @@ pub(super) mod payer_single;
 pub(crate) mod savings_card;
 pub(crate) mod savings_recap;
 pub(crate) mod student_bills;
+pub(super) mod student_directory;
 pub(crate) mod trial_balance;

@@ -27,7 +27,7 @@ pub use isak35_types::{
 };
 pub use stage2_savings::{build_savings_card_report, build_savings_recap_report};
 pub use stage2_types::{
-    ArrearsPayerItem, ArrearsReport, ArrearsReportTotals, PayerDirectoryEntry,
+    ArrearsPayerItem, ArrearsReport, ArrearsReportTotals, PayerDirectoryEntry, ResolvedStudent,
     SavingsAccountTotalsRecord, SavingsCardReport, SavingsRecapItem, SavingsRecapReport,
     SavingsRecapTotals, StudentBillsPaymentsSummary, StudentBillsReport, StudentBillsReportSummary,
     StudentLedgerBillItem,

@@ -8,6 +8,16 @@ use crate::platform::student_lookup::StudentStatusFilter;
 use crate::shared::enums::PayerKind;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolvedStudent {
+    pub id: Uuid,
+    pub user_id: Uuid,
+    pub nis: String,
+    pub status: Option<StudentStatusFilter>,
+    pub grade_name: Option<String>,
+    pub full_name: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PayerDirectoryEntry {
     pub user_id: Uuid,
     pub payer_kind: PayerKind,
