@@ -41,6 +41,7 @@ pub(crate) async fn handle_averages(
 #[utoipa::path(
     get,
     path = "/student-report-cards",
+    operation_id = "handle_list_report_cards",
     tag = "Report Cards",
     params(ReportCardQuery),
     responses(
@@ -116,6 +117,7 @@ pub(crate) async fn handle_my_detail(
 #[utoipa::path(
     get,
     path = "/student-report-cards/{id}/detail",
+    operation_id = "handle_report_card_detail",
     tag = "Report Cards",
     params(("id" = Uuid, Path)),
     responses(

@@ -93,6 +93,7 @@ pub(crate) async fn handle_delete_activity(
 #[utoipa::path(
     put,
     path = "/cocurricular-scores/activities/{id}/scores",
+    operation_id = "handle_save_cocurricular_scores",
     tag = "Cocurricular",
     params(("id" = Uuid, Path)),
     request_body = SaveCocurricularScoresRequest,

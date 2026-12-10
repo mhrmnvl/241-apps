@@ -50,6 +50,7 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
 #[utoipa::path(
     get,
     path = "/extracurricular-scores",
+    operation_id = "handle_list_extracurricular_scores",
     tag = "Extracurricular Scores",
     params(ExtracurricularSemesterQuery),
     responses(
@@ -97,6 +98,7 @@ pub(crate) async fn handle_get_scores(
 #[utoipa::path(
     put,
     path = "/extracurricular-scores/{id}",
+    operation_id = "handle_save_extracurricular_scores",
     tag = "Extracurricular Scores",
     params(("id" = Uuid, Path), ExtracurricularSemesterQuery),
     request_body = SaveExtracurricularScoresRequest,

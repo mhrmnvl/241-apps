@@ -34,6 +34,7 @@ pub(crate) async fn handle_dimensions(
 #[utoipa::path(
     get,
     path = "/cocurricular-scores/classrooms",
+    operation_id = "handle_list_cocurricular_classrooms",
     tag = "Cocurricular",
     params(CocurricularSemesterQuery),
     responses(
@@ -57,6 +58,7 @@ pub(crate) async fn handle_classrooms(
 #[utoipa::path(
     get,
     path = "/cocurricular-scores/classrooms/{classroomId}",
+    operation_id = "handle_cocurricular_classroom_detail",
     tag = "Cocurricular",
     params(("classroomId" = Uuid, Path), CocurricularSemesterQuery),
     responses(

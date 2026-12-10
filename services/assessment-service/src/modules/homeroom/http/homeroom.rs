@@ -17,6 +17,7 @@ use crate::state::AssessmentState;
 #[utoipa::path(
     get,
     path = "/homeroom/classrooms",
+    operation_id = "handle_list_homeroom_classrooms",
     tag = "Homeroom",
     params(HomeroomSemesterQuery),
     responses(

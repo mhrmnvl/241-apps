@@ -19,6 +19,7 @@ use crate::state::AssessmentState;
 #[utoipa::path(
     post,
     path = "/attendances/bulk",
+    operation_id = "handle_bulk_upsert_attendances",
     tag = "Attendances",
     request_body = BulkUpsertAttendanceRequest,
     responses(

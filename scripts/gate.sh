@@ -25,6 +25,7 @@ cargo run --quiet --package identity-service --bin identity-emit-openapi -- --ch
 cargo run --quiet --package student-service --bin student-emit-openapi -- --check
 cargo run --quiet --package hr-service --bin hr-emit-openapi -- --check
 cargo run --quiet --package academic-service --bin academic-emit-openapi -- --check
+cargo run --quiet --package assessment-service --bin assessment-emit-openapi -- --check
 
 if command -v cargo-deny >/dev/null 2>&1; then
   cargo deny check

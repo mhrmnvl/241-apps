@@ -28,6 +28,7 @@ fn map_records(body: BulkUpsertStudentScoreRequest) -> (uuid::Uuid, Vec<BulkUpse
 #[utoipa::path(
     post,
     path = "/student-scores/bulk",
+    operation_id = "handle_bulk_upsert_student_scores",
     tag = "Student Scores",
     request_body = BulkUpsertStudentScoreRequest,
     responses(

@@ -19,6 +19,7 @@ use crate::state::AssessmentState;
 #[utoipa::path(
     get,
     path = "/final-scores/classrooms",
+    operation_id = "handle_list_final_score_classrooms",
     tag = "Final Scores",
     params(HomeroomSemesterQuery),
     responses(
