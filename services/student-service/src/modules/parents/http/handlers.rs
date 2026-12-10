@@ -1,0 +1,137 @@
+use axum::Json;
+use axum::extract::{Path, Query, State};
+use axum::http::StatusCode;
+use platform_core::access_control::assert_permissions;
+use platform_core::auth::AuthenticatedUser;
+use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::pagination::PaginationParams;
+use platform_core::response::{ApiResponse, PaginatedResponse};
+use uuid::Uuid;
+
+use crate::modules::parents::domain::{
+    CreateParentInput, ListParentsFilter, ParentDto, UpdateParentInput,
+};
+use crate::modules::parents::http::dto::ListParentsQuery;
+use crate::modules::parents::use_cases::{create, delete, get, list, update};
+use crate::state::StudentState;
+
+#[utoipa::path(
+    get,
+    path = "/parents",
+    tag = "Parents",
+    params(ListParentsQuery),
+    responses(
+        (status = 200, body = PaginatedResponse<ParentDto>),
+        (status = 403, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_list_parents(
+    user: AuthenticatedUser,
+    State(state): State<StudentState>,
+    Query(query): Query<ListParentsQuery>,
+) -> Result<PaginatedResponse<ParentDto>, AppError> {
+    assert_permissions(&user, &["parents.read"])?;
+    let page = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .normalize();
+    let filter = ListParentsFilter {
+        search: query.search,
+        occupation_id: query.occupation_id,
+    };
+    let result = list::execute(&state, &filter, page).await?;
+    Ok(PaginatedResponse::new(
+        result.items,
+        result.total,
+        page.page,
+        page.limit,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/parents/{id}",
+    tag = "Parents",
+    params(("id" = Uuid, Path)),
+    responses(
+        (status = 200, body = ApiResponse<ParentDto>),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_get_parent(
+    user: AuthenticatedUser,
+    State(state): State<StudentState>,
+    Path(id): Path<Uuid>,
+) -> Result<ApiResponse<ParentDto>, AppError> {
+    assert_permissions(&user, &["parents.read"])?;
+    Ok(ApiResponse::ok(get::execute(&state, id).await?))
+}
+
+#[utoipa::path(
+    post,
+    path = "/parents",
+    tag = "Parents",
+    request_body = CreateParentInput,
+    responses(
+        (status = 201, body = ApiResponse<ParentDto>),
+        (status = 400, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_create_parent(
+    user: AuthenticatedUser,
+    State(state): State<StudentState>,
+    Json(input): Json<CreateParentInput>,
+) -> Result<ApiResponse<ParentDto>, AppError> {
+    assert_permissions(&user, &["parents.create"])?;
+    Ok(ApiResponse::created(create::execute(&state, input).await?))
+}
+
+#[utoipa::path(
+    patch,
+    path = "/parents/{id}",
+    tag = "Parents",
+    params(("id" = Uuid, Path)),
+    request_body = UpdateParentInput,
+    responses(
+        (status = 200, body = ApiResponse<ParentDto>),
+        (status = 400, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_update_parent(
+    user: AuthenticatedUser,
+    State(state): State<StudentState>,
+    Path(id): Path<Uuid>,
+    Json(input): Json<UpdateParentInput>,
+) -> Result<ApiResponse<ParentDto>, AppError> {
+    assert_permissions(&user, &["parents.update"])?;
+    Ok(ApiResponse::ok(update::execute(&state, id, input).await?))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/parents/{id}",
+    tag = "Parents",
+    params(("id" = Uuid, Path)),
+    responses(
+        (status = 204, description = "Parent berhasil dihapus"),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_delete_parent(
+    user: AuthenticatedUser,
+    State(state): State<StudentState>,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, AppError> {
+    assert_permissions(&user, &["parents.delete"])?;
+    delete::execute(&state, id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}

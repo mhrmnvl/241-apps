@@ -253,6 +253,17 @@
         "zod": "^4.6.7",
       },
     },
+    "packages/student-api": {
+      "name": "@mts241alikhlash/student-api",
+      "version": "0.1.0",
+      "dependencies": {
+        "openapi-fetch": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "typescript": "catalog:",
+      },
+    },
     "packages/typescript-config": {
       "name": "@mts241alikhlash/typescript-config",
       "version": "0.2.0",
@@ -474,6 +485,8 @@
     "@mts241alikhlash/library-api": ["@mts241alikhlash/library-api@workspace:packages/library-api"],
 
     "@mts241alikhlash/platform": ["@mts241alikhlash/platform@workspace:packages/platform"],
+
+    "@mts241alikhlash/student-api": ["@mts241alikhlash/student-api@workspace:packages/student-api"],
 
     "@mts241alikhlash/typescript-config": ["@mts241alikhlash/typescript-config@workspace:packages/typescript-config"],
 

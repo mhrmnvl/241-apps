@@ -1,0 +1,133 @@
+#![allow(dead_code, reason = "shared across integration tests")]
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::Duration;
+
+use async_trait::async_trait;
+use chrono_tz::Asia::Jakarta;
+use platform_core::error::AppError;
+use platform_core::identity::{Identity, IdentityPort};
+use platform_core::service_client::ServiceClient;
+use sqlx::PgPool;
+use student_service::platform::academic_lookup::HttpAcademicLookup;
+use student_service::platform::account_provisioning::HttpAccountProvisioning;
+use student_service::platform::profile_lookup::{HttpProfileLookup, ProfileSummary};
+use student_service::platform::report_card_lookup::HttpReportCardLookup;
+use student_service::shared::password::PasswordHasher;
+use student_service::state::StudentState;
+use uuid::Uuid;
+
+pub type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+pub const PROVISIONING_TOKEN: &str = "prov-token";
+
+pub fn make_http_client() -> Result<reqwest::Client, Box<dyn std::error::Error>> {
+    Ok(ServiceClient::build_http_client()?)
+}
+
+pub fn make_service_client(timeout: Duration) -> Result<ServiceClient, Box<dyn std::error::Error>> {
+    Ok(ServiceClient::new(
+        make_http_client()?,
+        PROVISIONING_TOKEN.to_owned(),
+        timeout,
+    ))
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct MockIdentityPort {
+    tokens: HashMap<String, Identity>,
+}
+
+impl MockIdentityPort {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn with_user(mut self, token: &str, user_id: Uuid, permissions: &[&str]) -> Self {
+        self.tokens.insert(
+            token.to_owned(),
+            Identity {
+                user_id: user_id.to_string(),
+                identifier: format!("user-{user_id}"),
+                session_id: format!("sess-{user_id}"),
+                roles: Vec::new(),
+                permissions: permissions.iter().map(|perm| (*perm).to_owned()).collect(),
+            },
+        );
+        self
+    }
+
+    pub fn with_identity(mut self, token: &str, identity: Identity) -> Self {
+        self.tokens.insert(token.to_owned(), identity);
+        self
+    }
+}
+
+#[async_trait]
+impl IdentityPort for MockIdentityPort {
+    async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError> {
+        Ok(self.tokens.get(access_token).cloned())
+    }
+}
+
+pub fn build_wiremock_state(
+    pool: PgPool,
+    identity_uri: &str,
+    academic_uri: &str,
+    assessment_uri: &str,
+    identity: Arc<dyn IdentityPort>,
+) -> Result<StudentState, Box<dyn std::error::Error>> {
+    let http = make_http_client()?;
+    let timeout = Duration::from_secs(3);
+    let client = ServiceClient::new(http.clone(), PROVISIONING_TOKEN.to_owned(), timeout);
+    Ok(StudentState {
+        pool,
+        tz: Jakarta,
+        provisioning_token: PROVISIONING_TOKEN.to_owned(),
+        bulk_request_timeout: Duration::from_secs(60),
+        password_hasher: PasswordHasher::new(2),
+        identity,
+        account_provisioning: Arc::new(HttpAccountProvisioning::new(
+            http,
+            identity_uri,
+            PROVISIONING_TOKEN.to_owned(),
+            timeout,
+        )),
+        profile_lookup: Arc::new(HttpProfileLookup::with_max_entries(
+            client.clone(),
+            identity_uri.to_owned(),
+            Duration::ZERO,
+            0,
+        )),
+        academic_lookup: Arc::new(HttpAcademicLookup::new(
+            client.clone(),
+            academic_uri.to_owned(),
+        )),
+        report_card_lookup: Arc::new(HttpReportCardLookup::new(client, assessment_uri.to_owned())),
+    })
+}
+
+pub fn build_single_server_state(
+    pool: PgPool,
+    mock_uri: &str,
+    identity: Arc<dyn IdentityPort>,
+) -> Result<StudentState, Box<dyn std::error::Error>> {
+    build_wiremock_state(pool, mock_uri, mock_uri, mock_uri, identity)
+}
+
+pub fn sample_profile_summary(user_id: Uuid, name: &str) -> ProfileSummary {
+    ProfileSummary {
+        user_id,
+        identifier: "241001".to_owned(),
+        is_active: true,
+        name: name.to_owned(),
+        nik: "3204011204110001".to_owned(),
+        gender: "MALE".to_owned(),
+        birth_place: "Bandung".to_owned(),
+        birth_date: "2011-04-12".to_owned(),
+        email: None,
+        phone: None,
+        avatar_storage_key: None,
+    }
+}

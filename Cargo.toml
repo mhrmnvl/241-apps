@@ -6,6 +6,7 @@ members = [
   "services/counseling-service",
   "services/correspondence-service",
   "services/identity-service",
+  "services/student-service",
 ]
 
 [workspace.package]
@@ -40,6 +41,7 @@ async-trait = "0.1"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "matched-path", "multipart", "original-uri", "query", "tokio"] }
 base64 = "0.22"
 bcrypt = "0.19.3"
+calamine = { version = "0.40", default-features = false, features = ["dates"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
 chrono-tz = "0.10"
 cookie = { version = "0.18.3", default-features = false }
@@ -47,6 +49,7 @@ hmac = "0.12"
 http = "1"
 rand = { version = "0.8", default-features = false, features = ["std", "std_rng", "getrandom"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rust_xlsxwriter = { version = "0.105", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
