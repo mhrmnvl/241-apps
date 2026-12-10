@@ -29,6 +29,7 @@ cargo run --quiet --package inventory-service --bin inventory-emit-openapi -- --
 cargo run --quiet --package presence-service --bin presence-emit-openapi -- --check
 cargo run --quiet --package assessment-service --bin assessment-emit-openapi -- --check
 cargo run --quiet --package finance-service --bin finance-emit-openapi -- --check
+cargo run --quiet --package portal-service --bin portal-emit-openapi -- --check
 
 if command -v cargo-deny >/dev/null 2>&1; then
   cargo deny check

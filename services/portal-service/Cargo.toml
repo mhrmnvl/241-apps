@@ -9,6 +9,14 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[[bin]]
+name = "portal-service"
+path = "src/main.rs"
+
+[[bin]]
+name = "portal-emit-openapi"
+path = "src/bin/emit_openapi.rs"
+
 [dependencies]
 ammonia.workspace = true
 async-trait.workspace = true
