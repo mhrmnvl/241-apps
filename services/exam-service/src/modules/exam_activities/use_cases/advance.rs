@@ -4,10 +4,11 @@ use serde_json::json;
 use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{
     ActivitySessionCloser, ActivityStatus, AdvanceDecision, AdvanceResult, AutoStatusReason,
-    ExamActivity, ExamDeliveryMode, NoopActivitySessionCloser, SYSTEM_ACTOR_ID, decide_advance,
+    ExamActivity, ExamDeliveryMode, SYSTEM_ACTOR_ID, decide_advance,
 };
 use crate::modules::exam_activities::repo;
 use crate::modules::exam_packages::ExamPackageStatus;
+use crate::modules::exam_sessions::ExamSessionsActivityCloser;
 use crate::state::ExamState;
 
 use super::audit_activity_mirror;
@@ -132,5 +133,6 @@ pub async fn advance_activity_statuses(
     state: &ExamState,
     now: DateTime<Utc>,
 ) -> Result<AdvanceResult, ExamError> {
-    advance_activity_statuses_with_closer(state, now, &NoopActivitySessionCloser).await
+    let closer = ExamSessionsActivityCloser::new(state, now);
+    advance_activity_statuses_with_closer(state, now, &closer).await
 }

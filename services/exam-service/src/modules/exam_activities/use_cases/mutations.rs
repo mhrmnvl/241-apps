@@ -1,14 +1,15 @@
+use chrono::Utc;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
 
 use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{
-    ActivitySessionCloser, ActivityStatus, ExamActivity, NoopActivitySessionCloser,
-    assert_status_transition_allowed,
+    ActivitySessionCloser, ActivityStatus, ExamActivity, assert_status_transition_allowed,
 };
 use crate::modules::exam_activities::dtos::UpdateActivityPolicyRequest;
 use crate::modules::exam_activities::repo;
+use crate::modules::exam_sessions::ExamSessionsActivityCloser;
 use crate::state::ExamState;
 
 use super::{audit_activity_mirror, scope_for, scope_target};
@@ -79,8 +80,8 @@ pub(crate) async fn update_activity_status(
     activity_id: Uuid,
     status: ActivityStatus,
 ) -> Result<ExamActivity, ExamError> {
-    update_activity_status_with_closer(state, user, activity_id, status, &NoopActivitySessionCloser)
-        .await
+    let closer = ExamSessionsActivityCloser::new(state, Utc::now());
+    update_activity_status_with_closer(state, user, activity_id, status, &closer).await
 }
 
 pub(crate) async fn update_auto_status(
