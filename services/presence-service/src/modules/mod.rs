@@ -1,5 +1,6 @@
 pub mod credentials;
 pub mod devices;
+pub mod work_patterns;
 
 use axum::Router;
 
@@ -9,8 +10,11 @@ pub fn router() -> Router<PresenceState> {
     Router::new()
         .merge(devices::router())
         .merge(credentials::router())
+        .merge(work_patterns::router())
 }
 
 pub fn bulk_router() -> Router<PresenceState> {
-    Router::new().merge(credentials::bulk_router())
+    Router::new()
+        .merge(credentials::bulk_router())
+        .merge(work_patterns::bulk_router())
 }
