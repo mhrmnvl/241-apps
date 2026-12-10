@@ -4,7 +4,7 @@ use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
 };
 
-use crate::modules::{approvals, assets, circulation, reference_data};
+use crate::modules::{approvals, assets, circulation, dashboard, reference_data};
 use crate::state::InventoryState;
 
 pub fn build_router(state: InventoryState) -> Router {
@@ -15,6 +15,7 @@ pub fn build_router(state: InventoryState) -> Router {
         .merge(assets::router())
         .merge(circulation::router())
         .merge(approvals::router())
+        .merge(dashboard::router())
         .with_state(state)
         .merge(health);
     apply_standard_layers_without_body_limit(router)

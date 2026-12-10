@@ -24,6 +24,8 @@ use crate::modules::circulation::{
     InventoryLoanDto, InventoryLoanItemDto, InventoryTransactionTypeDto, ReturnLoanInput,
     ReturnLoanItemInput,
 };
+use crate::modules::dashboard::http as dashboard_http;
+use crate::modules::dashboard::{AssetDashboardDto, InventoryNamedTotalDto, LoanDashboardDto};
 use crate::modules::reference_data::http::{
     categories as cat_http, conditions as cond_http, funding_sources as fs_http,
     locations as loc_http, metadata as meta_http, statuses as status_http,
@@ -81,6 +83,8 @@ use crate::modules::reference_data::{
         workflow_handlers::handle_get_workflow,
         approval_handlers::handle_list_pending_approvals,
         approval_handlers::handle_process_approval,
+        dashboard_http::handle_get_asset_dashboard,
+        dashboard_http::handle_get_loan_dashboard,
     ),
     components(schemas(
         ErrorEnvelope,
@@ -142,6 +146,9 @@ use crate::modules::reference_data::{
         CreateWorkflowStepInput,
         CreateWorkflowInput,
         ApproveActionInput,
+        InventoryNamedTotalDto,
+        AssetDashboardDto,
+        LoanDashboardDto,
     ))
 )]
 pub struct InventoryOpenApi;
