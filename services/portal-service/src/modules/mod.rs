@@ -2,7 +2,9 @@ pub mod agenda;
 pub mod files;
 pub mod gallery;
 pub mod media;
+pub mod pages;
 pub mod posts;
+pub mod school_profile;
 pub mod taxonomy;
 
 use utoipa::OpenApi;
@@ -14,4 +16,6 @@ pub fn merge_openapi(doc: &mut utoipa::openapi::OpenApi) {
     doc.merge(taxonomy::TaxonomyApi::openapi());
     doc.merge(gallery::GalleryApi::openapi());
     doc.merge(agenda::AgendaApi::openapi());
+    doc.merge(pages::PagesApi::openapi());
+    doc.merge(school_profile::SchoolProfileApi::openapi());
 }

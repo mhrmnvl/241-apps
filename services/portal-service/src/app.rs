@@ -5,7 +5,7 @@ use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
 };
 
-use crate::modules::{agenda, files, gallery, media, posts, taxonomy};
+use crate::modules::{agenda, files, gallery, media, pages, posts, school_profile, taxonomy};
 use crate::shared::upload::MAX_UPLOAD_BODY_BYTES;
 use crate::state::PortalState;
 
@@ -47,7 +47,11 @@ pub fn build_router(state: PortalState) -> Router {
         .merge(posts::router())
         .merge(taxonomy::router())
         .merge(gallery::router())
-        .merge(agenda::router());
-    let upload_routes = Router::new().merge(files::upload_router());
+        .merge(agenda::router())
+        .merge(pages::router())
+        .merge(school_profile::router());
+    let upload_routes = Router::new()
+        .merge(files::upload_router())
+        .merge(school_profile::upload_router());
     build_router_with_routes(state, json_routes, upload_routes)
 }
