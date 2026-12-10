@@ -4,7 +4,7 @@ use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
 };
 
-use crate::modules::reference_data;
+use crate::modules::{assets, reference_data};
 use crate::state::InventoryState;
 
 pub fn build_router(state: InventoryState) -> Router {
@@ -12,6 +12,7 @@ pub fn build_router(state: InventoryState) -> Router {
         health_router(state.pool.clone()).layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
     let router = Router::<InventoryState>::new()
         .merge(reference_data::router())
+        .merge(assets::router())
         .with_state(state)
         .merge(health);
     apply_standard_layers_without_body_limit(router)

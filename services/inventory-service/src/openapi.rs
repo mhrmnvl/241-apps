@@ -4,6 +4,12 @@ use platform_core::pagination::SortOrder;
 use platform_core::response::PaginationMeta;
 use utoipa::OpenApi;
 
+use crate::modules::assets::http::{asset_handlers, unit_handlers};
+use crate::modules::assets::{
+    AddUnitsInput, AssetUnitAssetRefDto, CreateAssetInput, InventoryAssetCountDto,
+    InventoryAssetDto, InventoryAssetUnitDto, InventoryRefSummaryDto, UpdateAssetInput,
+    UpdateUnitInput,
+};
 use crate::modules::reference_data::http::{
     categories as cat_http, conditions as cond_http, funding_sources as fs_http,
     locations as loc_http, metadata as meta_http, statuses as status_http,
@@ -41,6 +47,15 @@ use crate::modules::reference_data::{
         fs_http::handle_create_funding_source,
         fs_http::handle_update_funding_source,
         fs_http::handle_delete_funding_source,
+        asset_handlers::handle_list_assets,
+        asset_handlers::handle_create_asset,
+        asset_handlers::handle_get_asset,
+        asset_handlers::handle_update_asset,
+        asset_handlers::handle_delete_asset,
+        unit_handlers::handle_add_units,
+        unit_handlers::handle_list_units,
+        unit_handlers::handle_update_unit,
+        unit_handlers::handle_delete_unit,
     ),
     components(schemas(
         ErrorEnvelope,
@@ -66,6 +81,15 @@ use crate::modules::reference_data::{
         CreateFundingSourceInput,
         UpdateFundingSourceInput,
         InventoryMetadataDto,
+        InventoryRefSummaryDto,
+        AssetUnitAssetRefDto,
+        InventoryAssetCountDto,
+        InventoryAssetUnitDto,
+        InventoryAssetDto,
+        CreateAssetInput,
+        UpdateAssetInput,
+        AddUnitsInput,
+        UpdateUnitInput,
     ))
 )]
 pub struct InventoryOpenApi;
