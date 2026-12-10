@@ -1,3 +1,4 @@
+pub mod attendance_periods;
 pub mod credentials;
 pub mod devices;
 pub mod work_patterns;
@@ -11,6 +12,7 @@ pub fn router() -> Router<PresenceState> {
         .merge(devices::router())
         .merge(credentials::router())
         .merge(work_patterns::router())
+        .merge(attendance_periods::router())
 }
 
 pub fn bulk_router() -> Router<PresenceState> {
