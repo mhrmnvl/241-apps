@@ -519,3 +519,103 @@ async fn all_lookup_adapters_fail_closed_with_503() -> TestResult {
     assert_eq!(st_err.status_code(), StatusCode::SERVICE_UNAVAILABLE);
     Ok(())
 }
+
+#[tokio::test]
+async fn identity_profiles_batch_deduplicates_and_chunks_by_200() -> TestResult {
+    let server = MockServer::start().await;
+    let unique: Vec<Uuid> = (0..450).map(|_| Uuid::new_v4()).collect();
+    let mut with_dups = unique.clone();
+    with_dups.push(unique[0]);
+    with_dups.push(unique[200]);
+
+    for (idx, chunk) in unique.chunks(200).enumerate() {
+        let rows: Vec<Value> = chunk
+            .iter()
+            .enumerate()
+            .map(|(i, id)| json!({"userId": id, "name": format!("User-{idx}-{i}")}))
+            .collect();
+        Mock::given(method("POST"))
+            .and(path("/profiles/batch"))
+            .and(body_json(json!({"userIds": chunk})))
+            .respond_with(envelope(&Value::Array(rows)))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+
+    let adapter = HttpIdentityDirectory::new(service_client()?, server.uri());
+    let profiles = adapter.profiles_by_user_ids(&with_dups).await?;
+    assert_eq!(profiles.len(), 450);
+    Ok(())
+}
+
+#[tokio::test]
+async fn student_by_ids_deduplicates_and_chunks_by_500() -> TestResult {
+    let server = MockServer::start().await;
+    let unique: Vec<Uuid> = (0..1_050).map(|_| Uuid::new_v4()).collect();
+    let mut with_dups = unique.clone();
+    with_dups.push(unique[0]);
+    with_dups.push(unique[500]);
+
+    for (idx, chunk) in unique.chunks(500).enumerate() {
+        let rows: Vec<Value> = chunk
+            .iter()
+            .enumerate()
+            .map(|(i, id)| json!({"id": id, "userId": Uuid::new_v4(), "nis": format!("N-{idx}-{i}")}))
+            .collect();
+        Mock::given(method("POST"))
+            .and(path("/students/by-ids"))
+            .and(body_json(json!({"ids": chunk})))
+            .respond_with(envelope(&Value::Array(rows)))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+
+    let adapter = HttpStudentLookup::new(service_client()?, server.uri());
+    let students = adapter.students_by_ids(&with_dups).await?;
+    assert_eq!(students.len(), 1_050);
+    Ok(())
+}
+
+#[tokio::test]
+async fn hr_and_academic_by_ids_deduplicate_and_chunk_to_peer_caps() -> TestResult {
+    let server = MockServer::start().await;
+    let emp_ids: Vec<Uuid> = (0..550).map(|_| Uuid::new_v4()).collect();
+    let mut emp_dups = emp_ids.clone();
+    emp_dups.push(emp_ids[0]);
+    for chunk in emp_ids.chunks(500) {
+        let rows: Vec<Value> = chunk
+            .iter()
+            .map(|id| json!({"id": id, "userId": Uuid::new_v4()}))
+            .collect();
+        Mock::given(method("POST"))
+            .and(path("/employees/by-ids"))
+            .and(body_json(json!({"ids": chunk})))
+            .respond_with(envelope(&Value::Array(rows)))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    let subj_ids: Vec<Uuid> = (0..250).map(|_| Uuid::new_v4()).collect();
+    for chunk in subj_ids.chunks(200) {
+        let rows: Vec<Value> = chunk
+            .iter()
+            .map(|id| json!({"id": id, "name": "Mapel"}))
+            .collect();
+        Mock::given(method("POST"))
+            .and(path("/subjects/by-ids"))
+            .and(body_json(json!({"ids": chunk})))
+            .respond_with(envelope(&Value::Array(rows)))
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+
+    let hr = HttpHrLookup::new(service_client()?, server.uri());
+    assert_eq!(hr.employees_by_ids(&emp_dups).await?.len(), 550);
+
+    let academic = HttpAcademicLookup::new(service_client()?, server.uri());
+    assert_eq!(academic.subjects_by_ids(&subj_ids).await?.len(), 250);
+    Ok(())
+}

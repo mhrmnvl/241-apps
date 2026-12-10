@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::fmt;
 
 use async_trait::async_trait;
@@ -8,6 +7,9 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use super::dedup_uuids;
+
+pub const PROFILE_BATCH_CHUNK_SIZE: usize = 200;
 pub const PASSWORD_RESET_CHUNK_SIZE: usize = 25;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -75,34 +77,29 @@ impl HttpIdentityDirectory {
     }
 }
 
-fn dedup_preserve_order(ids: &[Uuid]) -> Vec<Uuid> {
-    let mut seen = HashSet::with_capacity(ids.len());
-    let mut out = Vec::with_capacity(ids.len());
-    for &id in ids {
-        if seen.insert(id) {
-            out.push(id);
-        }
-    }
-    out
-}
-
 #[async_trait]
 impl IdentityDirectoryPort for HttpIdentityDirectory {
     async fn profiles_by_user_ids(
         &self,
         user_ids: &[Uuid],
     ) -> Result<Vec<ProfileSummary>, AppError> {
-        let unique = dedup_preserve_order(user_ids);
+        let unique = dedup_uuids(user_ids);
         if unique.is_empty() {
             return Ok(Vec::new());
         }
-        self.client
-            .post_data(
-                &self.base_url,
-                "/profiles/batch",
-                &UserIdsRequest { user_ids: &unique },
-            )
-            .await
+        let mut profiles = Vec::with_capacity(unique.len());
+        for chunk in unique.chunks(PROFILE_BATCH_CHUNK_SIZE) {
+            let batch: Vec<ProfileSummary> = self
+                .client
+                .post_data(
+                    &self.base_url,
+                    "/profiles/batch",
+                    &UserIdsRequest { user_ids: chunk },
+                )
+                .await?;
+            profiles.extend(batch);
+        }
+        Ok(profiles)
     }
 
     async fn find_user_id_by_nik(&self, nik: &str) -> Result<Option<Uuid>, AppError> {
@@ -118,11 +115,12 @@ impl IdentityDirectoryPort for HttpIdentityDirectory {
     }
 
     async fn reset_passwords(&self, user_ids: &[Uuid]) -> Result<Vec<IssuedCredential>, AppError> {
-        if user_ids.is_empty() {
+        let unique = dedup_uuids(user_ids);
+        if unique.is_empty() {
             return Ok(Vec::new());
         }
-        let mut issued = Vec::with_capacity(user_ids.len());
-        for chunk in user_ids.chunks(PASSWORD_RESET_CHUNK_SIZE) {
+        let mut issued = Vec::with_capacity(unique.len());
+        for chunk in unique.chunks(PASSWORD_RESET_CHUNK_SIZE) {
             let batch: Vec<IssuedCredential> = self
                 .client
                 .post_data(

@@ -7,10 +7,12 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use super::post_ids_chunked;
 use crate::platform::ttl_cache::TtlCache;
 
 pub const EMPLOYEE_CACHE_TTL: Duration = Duration::from_secs(600);
 pub const EMPLOYEE_CACHE_MAX_ENTRIES: usize = 5_000;
+pub const EMPLOYEE_BATCH_CHUNK_SIZE: usize = 500;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -37,11 +39,6 @@ struct EmployeeByUserWire {
 #[derive(Deserialize)]
 struct EmployeeExistsWire {
     exists: bool,
-}
-
-#[derive(Serialize)]
-struct IdsRequest<'a> {
-    ids: &'a [Uuid],
 }
 
 pub struct HttpHrLookup {
@@ -98,11 +95,13 @@ impl HrLookupPort for HttpHrLookup {
     }
 
     async fn employees_by_ids(&self, ids: &[Uuid]) -> Result<Vec<EmployeeRef>, AppError> {
-        if ids.is_empty() {
-            return Ok(Vec::new());
-        }
-        self.client
-            .post_data(&self.base_url, "/employees/by-ids", &IdsRequest { ids })
-            .await
+        post_ids_chunked(
+            &self.client,
+            &self.base_url,
+            "/employees/by-ids",
+            ids,
+            EMPLOYEE_BATCH_CHUNK_SIZE,
+        )
+        .await
     }
 }

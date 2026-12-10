@@ -7,6 +7,12 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use super::post_ids_chunked;
+
+pub const CLASSROOM_BATCH_CHUNK_SIZE: usize = 500;
+pub const GRADE_BATCH_CHUNK_SIZE: usize = 200;
+pub const SUBJECT_BATCH_CHUNK_SIZE: usize = 200;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ActiveSemester {
@@ -73,11 +79,6 @@ pub trait AcademicLookupPort: Send + Sync {
     async fn subjects_by_ids(&self, ids: &[Uuid]) -> Result<Vec<SubjectRef>, AppError>;
 }
 
-#[derive(Serialize)]
-struct IdsRequest<'a> {
-    ids: &'a [Uuid],
-}
-
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct TeachingAssignmentDetailWire {
@@ -141,12 +142,14 @@ impl AcademicLookupPort for HttpAcademicLookup {
     }
 
     async fn classrooms_by_ids(&self, ids: &[Uuid]) -> Result<Vec<ClassroomRef>, AppError> {
-        if ids.is_empty() {
-            return Ok(Vec::new());
-        }
-        self.client
-            .post_data(&self.base_url, "/classrooms/by-ids", &IdsRequest { ids })
-            .await
+        post_ids_chunked(
+            &self.client,
+            &self.base_url,
+            "/classrooms/by-ids",
+            ids,
+            CLASSROOM_BATCH_CHUNK_SIZE,
+        )
+        .await
     }
 
     async fn classrooms_of_year(
@@ -158,20 +161,24 @@ impl AcademicLookupPort for HttpAcademicLookup {
     }
 
     async fn grades_by_ids(&self, ids: &[Uuid]) -> Result<Vec<GradeRef>, AppError> {
-        if ids.is_empty() {
-            return Ok(Vec::new());
-        }
-        self.client
-            .post_data(&self.base_url, "/grades/by-ids", &IdsRequest { ids })
-            .await
+        post_ids_chunked(
+            &self.client,
+            &self.base_url,
+            "/grades/by-ids",
+            ids,
+            GRADE_BATCH_CHUNK_SIZE,
+        )
+        .await
     }
 
     async fn subjects_by_ids(&self, ids: &[Uuid]) -> Result<Vec<SubjectRef>, AppError> {
-        if ids.is_empty() {
-            return Ok(Vec::new());
-        }
-        self.client
-            .post_data(&self.base_url, "/subjects/by-ids", &IdsRequest { ids })
-            .await
+        post_ids_chunked(
+            &self.client,
+            &self.base_url,
+            "/subjects/by-ids",
+            ids,
+            SUBJECT_BATCH_CHUNK_SIZE,
+        )
+        .await
     }
 }

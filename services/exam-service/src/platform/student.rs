@@ -7,6 +7,9 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use super::{dedup_uuids, post_ids_chunked};
+
+pub const STUDENT_BATCH_CHUNK_SIZE: usize = 500;
 pub const PARTICIPANT_NUMBER_LOOKUP_CHUNK_SIZE: usize = 500;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -82,11 +85,6 @@ struct ParticipantNumberEntryWire {
 }
 
 #[derive(Serialize)]
-struct IdsRequest<'a> {
-    ids: &'a [Uuid],
-}
-
-#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct LookupParticipantNumbersRequest<'a> {
     semester_id: Uuid,
@@ -121,12 +119,14 @@ impl StudentLookupPort for HttpStudentLookup {
     }
 
     async fn students_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
-        if ids.is_empty() {
-            return Ok(Vec::new());
-        }
-        self.client
-            .post_data(&self.base_url, "/students/by-ids", &IdsRequest { ids })
-            .await
+        post_ids_chunked(
+            &self.client,
+            &self.base_url,
+            "/students/by-ids",
+            ids,
+            STUDENT_BATCH_CHUNK_SIZE,
+        )
+        .await
     }
 
     async fn find_active_enrollment(
@@ -169,11 +169,12 @@ impl StudentLookupPort for HttpStudentLookup {
         student_ids: &[Uuid],
         semester_id: Uuid,
     ) -> Result<HashMap<Uuid, String>, AppError> {
-        if student_ids.is_empty() {
+        let unique = dedup_uuids(student_ids);
+        if unique.is_empty() {
             return Ok(HashMap::new());
         }
-        let mut out = HashMap::with_capacity(student_ids.len());
-        for chunk in student_ids.chunks(PARTICIPANT_NUMBER_LOOKUP_CHUNK_SIZE) {
+        let mut out = HashMap::with_capacity(unique.len());
+        for chunk in unique.chunks(PARTICIPANT_NUMBER_LOOKUP_CHUNK_SIZE) {
             let entries: Vec<ParticipantNumberEntryWire> = self
                 .client
                 .post_data(
