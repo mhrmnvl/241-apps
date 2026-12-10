@@ -45,6 +45,8 @@ fn standard_router(state: FinanceState) -> Router {
         .merge(crate::modules::cashier_deposits::router())
         .merge(crate::modules::savings::router())
         .merge(crate::modules::me_finance::router())
+        .merge(crate::modules::integrations::router())
+        .merge(crate::modules::references::router())
         .with_state(state)
         .merge(health)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
@@ -73,6 +75,7 @@ fn bulk_router(state: FinanceState) -> Router {
     Router::new()
         .merge(crate::modules::budgets::bulk_router())
         .merge(crate::modules::bills::bulk_router())
+        .merge(crate::modules::integrations::bulk_router())
         .with_state(state)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
         .layer(TimeoutLayer::with_status_code(
