@@ -88,9 +88,12 @@ dependencies = [
 name = "assessment-service"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "axum",
+ "chrono",
  "chrono-tz",
  "platform-core",
+ "reqwest",
  "serde",
  "serde_json",
  "sqlx",
@@ -99,6 +102,8 @@ dependencies = [
  "tower-http",
  "tracing",
  "utoipa",
+ "uuid",
+ "wiremock",
 ]
 
 [[package]]

@@ -1,3 +1,5 @@
+mod common;
+
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,22 +14,17 @@ use assessment_service::shared::types::{
     AssessmentType, AttendanceStatus, CocurricularLevel, PredicateLetter, PrintSchoolHeader,
     PromotionStatus, ScaleBand, SignerDto, SignersDto,
 };
-use assessment_service::state::AssessmentState;
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use chrono_tz::Asia::Jakarta;
-use platform_core::audit_log::HttpAuditLogClient;
+use common::{MockIdentityPort, PROVISIONING_TOKEN, TestResult, build_single_server_state};
 use platform_core::auth::HasIdentityPort;
 use platform_core::config::ConfigError;
-use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::provisioning::HasProvisioningToken;
-use platform_core::service_client::ServiceClient;
 use serde_json::Value;
 use sqlx::PgPool;
 use sqlx::postgres::PgQueryResult;
 use tower::ServiceExt as _;
-
-type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 const EXPECTED_TABLES: [&str; 15] = [
     "assessment_weights",
@@ -410,28 +407,10 @@ async fn schema_creates_all_15_tables_seeds_rdm_and_enforces_checks_and_nulls_no
 
 #[sqlx::test(migrations = "./migrations")]
 async fn health_endpoint_returns_200_and_request_id_header(pool: PgPool) -> TestResult {
-    let http = ServiceClient::build_http_client()?;
-    let state = AssessmentState {
-        pool,
-        tz: Jakarta,
-        provisioning_token: "test-token".to_owned(),
-        principal_role_code: None,
-        bulk_request_timeout: Duration::from_secs(60),
-        identity: Arc::new(HttpIdentityClient::new(
-            http.clone(),
-            "http://127.0.0.1:1",
-            "test-token".to_owned(),
-            IdentityCacheConfig::default(),
-        )),
-        audit_log: Arc::new(HttpAuditLogClient::new(
-            http,
-            "http://127.0.0.1:1",
-            "test-token".to_owned(),
-            Duration::from_secs(1),
-        )),
-    };
+    let identity = Arc::new(MockIdentityPort::new());
+    let state = build_single_server_state(pool, "http://127.0.0.1:1", identity)?;
     let _ = state.identity_port();
-    assert_eq!(state.provisioning_token(), "test-token");
+    assert_eq!(state.provisioning_token(), PROVISIONING_TOKEN);
 
     let app = build_router(state);
     let resp = app

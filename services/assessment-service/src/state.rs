@@ -8,6 +8,13 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
+use crate::platform::academic_lookup::AcademicLookupPort;
+use crate::platform::enrollment_lookup::EnrollmentLookupPort;
+use crate::platform::hr_lookup::HrLookupPort;
+use crate::platform::presence_lookup::PresenceLookupPort;
+use crate::platform::profile_lookup::ProfileLookupPort;
+use crate::platform::student_identity::StudentIdentityPort;
+
 #[derive(Clone)]
 pub struct AssessmentState {
     pub pool: PgPool,
@@ -17,6 +24,12 @@ pub struct AssessmentState {
     pub bulk_request_timeout: Duration,
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,
+    pub academic: Arc<dyn AcademicLookupPort>,
+    pub enrollments: Arc<dyn EnrollmentLookupPort>,
+    pub students: Arc<dyn StudentIdentityPort>,
+    pub hr: Arc<dyn HrLookupPort>,
+    pub profiles: Arc<dyn ProfileLookupPort>,
+    pub presence: Arc<dyn PresenceLookupPort>,
 }
 
 impl HasIdentityPort for AssessmentState {
