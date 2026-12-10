@@ -286,6 +286,17 @@
         "zod": "^4.6.7",
       },
     },
+    "packages/presence-api": {
+      "name": "@mts241alikhlash/presence-api",
+      "version": "0.1.0",
+      "dependencies": {
+        "openapi-fetch": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "typescript": "catalog:",
+      },
+    },
     "packages/student-api": {
       "name": "@mts241alikhlash/student-api",
       "version": "0.1.0",
@@ -524,6 +535,8 @@
     "@mts241alikhlash/library-api": ["@mts241alikhlash/library-api@workspace:packages/library-api"],
 
     "@mts241alikhlash/platform": ["@mts241alikhlash/platform@workspace:packages/platform"],
+
+    "@mts241alikhlash/presence-api": ["@mts241alikhlash/presence-api@workspace:packages/presence-api"],
 
     "@mts241alikhlash/student-api": ["@mts241alikhlash/student-api@workspace:packages/student-api"],
 

@@ -1,0 +1,4 @@
+{
+  "extends": "@mts241alikhlash/typescript-config/library.json",
+  "include": ["src/**/*.ts"]
+}
