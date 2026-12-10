@@ -30,6 +30,26 @@ impl<T: Serialize, M: Serialize> IntoResponse for QueueResponse<T, M> {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PageMeta {
+    pub page: i64,
+    pub limit: i64,
+    pub total: i64,
+    pub total_pages: i64,
+}
+
+impl PageMeta {
+    pub const fn new(page: i64, limit: i64, total: i64) -> Self {
+        Self {
+            page,
+            limit,
+            total,
+            total_pages: compute_total_pages(total, limit),
+        }
+    }
+}
+
 pub const fn compute_total_pages(total: i64, limit: i64) -> i64 {
     if total <= 0 || limit <= 0 {
         0

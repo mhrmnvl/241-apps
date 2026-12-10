@@ -4,6 +4,8 @@ use axum::http::HeaderMap;
 use axum::http::header::AUTHORIZATION;
 use chrono::{DateTime, NaiveDate, NaiveDateTime};
 use platform_core::error::AppError;
+use serde::Deserialize;
+use serde::de::Deserializer;
 use uuid::Uuid;
 
 const INVALID_DATE_MESSAGE: &str = "Format tanggal tidak valid";
@@ -105,6 +107,80 @@ pub fn format_rupiah_id(amount: i64) -> String {
     } else {
         format!("Rp {grouped}")
     }
+}
+
+pub fn require_trimmed_non_empty(
+    raw: &str,
+    max_chars: usize,
+    empty_msg: &str,
+    too_long_msg: &str,
+) -> Result<String, AppError> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Err(AppError::bad_request(empty_msg));
+    }
+    if trimmed.chars().count() > max_chars {
+        return Err(AppError::bad_request(too_long_msg));
+    }
+    Ok(trimmed.to_owned())
+}
+
+pub fn deserialize_optional_bool<'de, D>(deserializer: D) -> Result<Option<bool>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    struct OptBoolVisitor;
+
+    impl<'de> serde::de::Visitor<'de> for OptBoolVisitor {
+        type Value = Option<bool>;
+
+        fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("an optional boolean or boolean string")
+        }
+
+        fn visit_none<E: serde::de::Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_unit<E: serde::de::Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+
+        fn visit_some<D2: Deserializer<'de>>(
+            self,
+            deserializer: D2,
+        ) -> Result<Self::Value, D2::Error> {
+            deserializer.deserialize_any(self)
+        }
+
+        fn visit_bool<E: serde::de::Error>(self, v: bool) -> Result<Self::Value, E> {
+            Ok(Some(v))
+        }
+
+        fn visit_str<E: serde::de::Error>(self, v: &str) -> Result<Self::Value, E> {
+            match v.trim().to_ascii_lowercase().as_str() {
+                "" => Ok(None),
+                "true" | "1" => Ok(Some(true)),
+                "false" | "0" => Ok(Some(false)),
+                _ => Err(E::custom("nilai boolean tidak valid")),
+            }
+        }
+    }
+
+    deserializer.deserialize_option(OptBoolVisitor)
+}
+
+pub fn deserialize_optional_uuid<'de, D>(deserializer: D) -> Result<Option<Uuid>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let raw = Option::<String>::deserialize(deserializer)?;
+    let Some(trimmed) = raw.as_deref().map(str::trim).filter(|s| !s.is_empty()) else {
+        return Ok(None);
+    };
+    Uuid::parse_str(trimmed)
+        .map(Some)
+        .map_err(|_| serde::de::Error::custom("format UUID tidak valid"))
 }
 
 #[cfg(test)]

@@ -1,3 +1,5 @@
+mod catalog;
+
 use platform_core::error::ErrorEnvelope;
 use platform_core::health::{HealthInfo, HealthResponse, HealthStatusDetail};
 use platform_core::pagination::SortOrder;
@@ -84,6 +86,7 @@ pub fn build_openapi_document() -> OpenApiDoc {
     doc.paths
         .paths
         .insert("/health".to_owned(), health_path_item());
+    catalog::merge_catalog(&mut doc);
     env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
     doc
 }

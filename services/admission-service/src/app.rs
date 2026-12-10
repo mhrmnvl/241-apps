@@ -12,6 +12,7 @@ use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetReques
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 
+use crate::modules::{announcements, bank_accounts, document_types, files, notifications, waves};
 use crate::state::AdmissionState;
 
 pub const MAX_UPLOAD_BODY_BYTES: usize = 6 * 1024 * 1024;
@@ -31,6 +32,12 @@ pub fn build_router(state: AdmissionState) -> Router {
 fn standard_router(state: AdmissionState) -> Router {
     let health = health_router(state.pool.clone());
     Router::new()
+        .merge(files::router())
+        .merge(notifications::router())
+        .merge(waves::router())
+        .merge(bank_accounts::router())
+        .merge(document_types::router())
+        .merge(announcements::router())
         .with_state(state)
         .merge(health)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
@@ -54,6 +61,8 @@ fn upload_router(state: AdmissionState) -> Router {
 fn bulk_router(state: AdmissionState) -> Router {
     let bulk_timeout = state.bulk_request_timeout;
     Router::new()
+        .merge(document_types::bulk_router())
+        .merge(announcements::bulk_router())
         .with_state(state)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
         .layer(TimeoutLayer::with_status_code(
