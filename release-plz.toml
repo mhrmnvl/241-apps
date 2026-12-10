@@ -29,6 +29,16 @@ release = true
 git_tag_name = "identity-service-v{{ version }}"
 
 [[package]]
+name = "student-service"
+release = true
+git_tag_name = "student-service-v{{ version }}"
+
+[[package]]
 name = "hr-service"
 release = true
 git_tag_name = "hr-service-v{{ version }}"
+
+[[package]]
+name = "academic-service"
+release = true
+git_tag_name = "academic-service-v{{ version }}"
