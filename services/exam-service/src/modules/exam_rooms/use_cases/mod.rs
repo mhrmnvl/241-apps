@@ -1,0 +1,73 @@
+pub(crate) mod directory;
+pub(crate) mod events;
+pub(crate) mod generate_seats;
+pub(crate) mod participant_numbers;
+pub(crate) mod print_pack;
+pub(crate) mod recovery;
+pub(crate) mod reset_credentials;
+pub(crate) mod room_access;
+pub(crate) mod room_seats;
+pub(crate) mod room_tokens;
+pub(crate) mod room_visibility;
+pub(crate) mod rooms;
+pub(crate) mod supervisors;
+
+use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use serde_json::Value;
+use sqlx::PgPool;
+use uuid::Uuid;
+
+use crate::error::ExamError;
+use crate::modules::exam_rooms::domain::{
+    ExamRoom, ExamRoomSeat, ExamSessionAuditLog, NewExamSessionAuditLog,
+};
+use crate::modules::exam_rooms::repo;
+use crate::state::ExamState;
+
+pub use room_access::{
+    PERM_EVENTS_MANAGE, PERM_EVENTS_READ, PERM_MANAGE_ALL, PERM_READ_ALL, PERM_SUPERVISE,
+    PERM_TECHNICIAN, RoomAccessService,
+};
+pub use room_visibility::visible_rooms;
+
+pub async fn find_seat(
+    pool: &PgPool,
+    event_id: Uuid,
+    student_id: Uuid,
+) -> Result<Option<ExamRoomSeat>, ExamError> {
+    repo::seats::find_seat(pool, event_id, student_id).await
+}
+
+pub async fn find_room_by_id(pool: &PgPool, room_id: Uuid) -> Result<Option<ExamRoom>, ExamError> {
+    repo::rooms::find_room_by_id(pool, room_id).await
+}
+
+pub async fn write_session_audit_log(
+    pool: &PgPool,
+    input: &NewExamSessionAuditLog,
+) -> Result<ExamSessionAuditLog, ExamError> {
+    repo::audit::write_audit_log(pool, input).await
+}
+
+pub(crate) async fn audit_mirror(
+    state: &ExamState,
+    actor_id: Uuid,
+    action: &str,
+    resource: &str,
+    resource_id: Uuid,
+    metadata: Value,
+) {
+    safe_write_audit(
+        state.audit_log.as_ref(),
+        AuditLogEntry {
+            user_id: Some(actor_id.to_string()),
+            action: action.to_owned(),
+            resource: resource.to_owned(),
+            resource_id: Some(resource_id.to_string()),
+            metadata: Some(metadata),
+            ip_address: None,
+            user_agent: None,
+        },
+    )
+    .await;
+}
