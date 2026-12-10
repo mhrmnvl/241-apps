@@ -1,5 +1,8 @@
 [advisories]
-ignore = []
+ignore = [
+  { id = "RUSTSEC-2026-0543", reason = "chrono required by sqlx 0.8, calamine, and platform-core until ecosystem migrates to jiff/time" },
+  { id = "RUSTSEC-2026-0555", reason = "chrono-tz required alongside chrono by platform-core until migration to jiff" },
+]
 
 [licenses]
 allow = [
@@ -19,6 +22,7 @@ allow = [
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+allow-wildcard-paths = true
 
 [sources]
 unknown-registry = "deny"
