@@ -23,6 +23,7 @@ cargo run --quiet --package counseling-service --bin counseling-emit-openapi -- 
 cargo run --quiet --package correspondence-service --bin correspondence-emit-openapi -- --check
 cargo run --quiet --package identity-service --bin identity-emit-openapi -- --check
 cargo run --quiet --package student-service --bin student-emit-openapi -- --check
+cargo run --quiet --package hr-service --bin hr-emit-openapi -- --check
 
 if command -v cargo-deny >/dev/null 2>&1; then
   cargo deny check
