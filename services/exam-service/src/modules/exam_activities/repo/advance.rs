@@ -52,17 +52,32 @@ pub(crate) async fn update_status_if(
     next: ActivityStatus,
     actor_id: Uuid,
     reason: AutoStatusReason,
+    require_no_regular_in_progress: bool,
 ) -> Result<bool, ExamError> {
     let mut tx = pool.begin().await?;
-    let res = sqlx::query(
+    let sql = if require_no_regular_in_progress {
         "UPDATE exam_activities SET status = $3, updated_at = NOW()
-         WHERE id = $1 AND status = $2 AND auto_status = TRUE",
-    )
-    .bind(id)
-    .bind(expected.as_str())
-    .bind(next.as_str())
-    .execute(&mut *tx)
-    .await?;
+         WHERE id = $1
+           AND status = $2
+           AND auto_status = TRUE
+           AND NOT EXISTS (
+               SELECT 1
+               FROM exam_sessions s
+               JOIN exam_schedules sc ON sc.id = s.schedule_id
+               WHERE sc.activity_id = exam_activities.id
+                 AND sc.kind = 'REGULAR'
+                 AND s.status = 'IN_PROGRESS'
+           )"
+    } else {
+        "UPDATE exam_activities SET status = $3, updated_at = NOW()
+         WHERE id = $1 AND status = $2 AND auto_status = TRUE"
+    };
+    let res = sqlx::query(sql)
+        .bind(id)
+        .bind(expected.as_str())
+        .bind(next.as_str())
+        .execute(&mut *tx)
+        .await?;
     if res.rows_affected() == 0 {
         return Ok(false);
     }
@@ -77,24 +92,4 @@ pub(crate) async fn update_status_if(
     .await?;
     tx.commit().await?;
     Ok(true)
-}
-
-pub(crate) async fn has_regular_in_progress_sessions(
-    pool: &PgPool,
-    activity_id: Uuid,
-) -> Result<bool, ExamError> {
-    let exists: bool = sqlx::query_scalar(
-        "SELECT EXISTS (
-            SELECT 1
-            FROM exam_sessions s
-            JOIN exam_schedules sc ON sc.id = s.schedule_id
-            WHERE sc.activity_id = $1
-              AND sc.kind = 'REGULAR'
-              AND s.status = 'IN_PROGRESS'
-         )",
-    )
-    .bind(activity_id)
-    .fetch_one(pool)
-    .await?;
-    Ok(exists)
 }

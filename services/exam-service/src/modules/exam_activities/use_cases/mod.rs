@@ -56,7 +56,18 @@ pub async fn update_status_if_cas(
     actor_id: Uuid,
     reason: AutoStatusReason,
 ) -> Result<bool, ExamError> {
-    repo::advance::update_status_if(pool, id, expected, next, actor_id, reason).await
+    repo::advance::update_status_if(pool, id, expected, next, actor_id, reason, false).await
+}
+
+pub async fn update_status_if_idle_cas(
+    pool: &PgPool,
+    id: Uuid,
+    expected: ActivityStatus,
+    next: ActivityStatus,
+    actor_id: Uuid,
+    reason: AutoStatusReason,
+) -> Result<bool, ExamError> {
+    repo::advance::update_status_if(pool, id, expected, next, actor_id, reason, true).await
 }
 
 pub(super) fn scope_for(

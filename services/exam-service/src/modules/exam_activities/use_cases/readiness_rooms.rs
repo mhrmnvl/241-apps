@@ -104,11 +104,18 @@ async fn number_check(
                 },
             }
         }
-        Err(_) => ReadinessCheck {
-            key: ReadinessKey::Numbers,
-            ok: false,
-            detail: "Nomor peserta tidak dapat dimuat".to_owned(),
-        },
+        Err(err) => {
+            tracing::warn!(
+                semester_id = %semester_id,
+                error = %err,
+                "Participant numbers unavailable for readiness"
+            );
+            ReadinessCheck {
+                key: ReadinessKey::Numbers,
+                ok: false,
+                detail: "Nomor peserta tidak dapat dimuat".to_owned(),
+            }
+        }
     }
 }
 

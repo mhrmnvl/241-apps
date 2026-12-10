@@ -61,7 +61,7 @@ async fn build_checks(
     row: &NamedActivity,
     semester_id: Uuid,
     grade_classrooms: &[Uuid],
-    students: &HashSet<Uuid>,
+    roster_cache: &mut HashMap<Uuid, Vec<Uuid>>,
     event_cache: &mut HashMap<Uuid, EventRoomsSnapshot>,
 ) -> Result<Vec<ReadinessCheck>, ExamError> {
     let activity = &row.activity;
@@ -71,6 +71,8 @@ async fn build_checks(
     }
     checks.push(schedules_check(state, activity.id, grade_classrooms).await?);
     if let Some(event_id) = activity.event_id {
+        let students =
+            load_grade_students(state, semester_id, grade_classrooms, roster_cache).await?;
         let event = load_cached_event(state, event_id, event_cache).await?;
         let room_set: HashSet<Uuid> = grade_classrooms.iter().copied().collect();
         checks.extend(
@@ -79,7 +81,7 @@ async fn build_checks(
                 activity.starts_at,
                 semester_id,
                 &room_set,
-                students,
+                &students,
                 event,
             )
             .await,
@@ -109,13 +111,12 @@ async fn evaluate_row(
         .filter(|c| c.grade_id == row.activity.grade_id)
         .map(|c| c.id)
         .collect();
-    let students = load_grade_students(state, semester_id, &grade_rooms, roster_cache).await?;
     let checks = build_checks(
         state,
         &row,
         semester_id,
         &grade_rooms,
-        &students,
+        roster_cache,
         event_cache,
     )
     .await?;

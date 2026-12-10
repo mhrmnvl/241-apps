@@ -34,4 +34,5 @@ pub use http::{ExamActivitiesApi, bulk_router, router};
 pub use use_cases::{
     advance_activity_statuses, advance_activity_statuses_with_closer, find_activities_by_ids,
     find_activity_by_id, update_activity_status_with_closer, update_status_if_cas,
+    update_status_if_idle_cas,
 };

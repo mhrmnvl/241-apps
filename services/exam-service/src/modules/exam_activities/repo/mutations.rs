@@ -1,12 +1,24 @@
-use serde_json::json;
-use sqlx::PgPool;
+use serde_json::{Value, json};
+use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{ActivityStatus, ExamActivity};
-use crate::shared::policy::ExamPolicy;
+use crate::shared::policy::parse_policy;
 
 use super::{ACTIVITY_COLS, ActivityRow, write_audit_tx};
+
+async fn lock_activity_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    id: Uuid,
+) -> Result<Option<ActivityRow>, ExamError> {
+    let lock_sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1 FOR UPDATE");
+    let row = sqlx::query_as::<_, ActivityRow>(&lock_sql)
+        .bind(id)
+        .fetch_optional(&mut **tx)
+        .await?;
+    Ok(row)
+}
 
 pub(crate) async fn update_status(
     pool: &PgPool,
@@ -15,12 +27,7 @@ pub(crate) async fn update_status(
     actor_id: Uuid,
 ) -> Result<Option<(ActivityStatus, ExamActivity)>, ExamError> {
     let mut tx = pool.begin().await?;
-    let lock_sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1 FOR UPDATE");
-    let Some(before_row) = sqlx::query_as::<_, ActivityRow>(&lock_sql)
-        .bind(id)
-        .fetch_optional(&mut *tx)
-        .await?
-    else {
+    let Some(before_row) = lock_activity_tx(&mut tx, id).await? else {
         return Ok(None);
     };
     let before = before_row.into_entity()?;
@@ -54,12 +61,7 @@ pub(crate) async fn update_auto_status(
     actor_id: Uuid,
 ) -> Result<Option<ExamActivity>, ExamError> {
     let mut tx = pool.begin().await?;
-    let lock_sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1 FOR UPDATE");
-    let Some(before_row) = sqlx::query_as::<_, ActivityRow>(&lock_sql)
-        .bind(id)
-        .fetch_optional(&mut *tx)
-        .await?
-    else {
+    let Some(before_row) = lock_activity_tx(&mut tx, id).await? else {
         return Ok(None);
     };
     let before_flag = before_row.auto_status;
@@ -89,18 +91,11 @@ pub(crate) async fn update_auto_status(
 pub(crate) async fn update_policy(
     pool: &PgPool,
     id: Uuid,
-    policy: ExamPolicy,
+    patch: &Value,
     actor_id: Uuid,
 ) -> Result<Option<ExamActivity>, ExamError> {
-    let policy_json =
-        serde_json::to_value(policy).map_err(|e| ExamError::internal(e.to_string()))?;
     let mut tx = pool.begin().await?;
-    let lock_sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1 FOR UPDATE");
-    let Some(before_row) = sqlx::query_as::<_, ActivityRow>(&lock_sql)
-        .bind(id)
-        .fetch_optional(&mut *tx)
-        .await?
-    else {
+    let Some(before_row) = lock_activity_tx(&mut tx, id).await? else {
         return Ok(None);
     };
     if before_row.status == ActivityStatus::Active.as_str() {
@@ -109,7 +104,11 @@ pub(crate) async fn update_policy(
             "Kebijakan kegiatan yang sedang berjalan tidak boleh diubah",
         ));
     }
-    let before_policy = before_row.policy;
+    let before_policy_json = before_row.policy.clone();
+    let before = before_row.into_entity()?;
+    let merged = parse_policy(patch, before.policy)?;
+    let policy_json =
+        serde_json::to_value(merged).map_err(|e| ExamError::internal(e.to_string()))?;
     let upd_sql = format!(
         "UPDATE exam_activities SET policy = $2, updated_at = NOW()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
@@ -125,7 +124,7 @@ pub(crate) async fn update_policy(
         id,
         actor_id,
         "UPDATE_POLICY",
-        Some(before_policy),
+        Some(before_policy_json),
         Some(policy_json),
     )
     .await?;
@@ -139,12 +138,7 @@ pub(crate) async fn rotate_token(
     actor_id: Uuid,
 ) -> Result<Option<ExamActivity>, ExamError> {
     let mut tx = pool.begin().await?;
-    let lock_sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1 FOR UPDATE");
-    let Some(before_row) = sqlx::query_as::<_, ActivityRow>(&lock_sql)
-        .bind(id)
-        .fetch_optional(&mut *tx)
-        .await?
-    else {
+    let Some(before_row) = lock_activity_tx(&mut tx, id).await? else {
         return Ok(None);
     };
     let previous_rotation = before_row.token_rotation;

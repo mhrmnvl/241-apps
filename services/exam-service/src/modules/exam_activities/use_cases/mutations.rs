@@ -9,7 +9,6 @@ use crate::modules::exam_activities::domain::{
 };
 use crate::modules::exam_activities::dtos::UpdateActivityPolicyRequest;
 use crate::modules::exam_activities::repo;
-use crate::shared::policy::parse_policy;
 use crate::state::ExamState;
 
 use super::{audit_activity_mirror, scope_for, scope_target};
@@ -66,6 +65,11 @@ pub async fn update_activity_status_with_closer(
         }),
     )
     .await;
+    if before_status == ActivityStatus::Active && status != ActivityStatus::Active {
+        closer
+            .close_activity_sessions(activity_id, actor_id)
+            .await?;
+    }
     Ok(updated)
 }
 
@@ -101,18 +105,8 @@ pub(crate) async fn update_policy(
     activity_id: Uuid,
     req: UpdateActivityPolicyRequest,
 ) -> Result<ExamActivity, ExamError> {
-    let current = repo::read::find_by_id(&state.pool, activity_id)
-        .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan tidak ditemukan"))?;
-    if current.status == ActivityStatus::Active {
-        return Err(ExamError::conflict(
-            "ACTIVITY_ACTIVE",
-            "Kebijakan kegiatan yang sedang berjalan tidak boleh diubah",
-        ));
-    }
     let patch_val = serde_json::to_value(&req).map_err(|e| ExamError::internal(e.to_string()))?;
-    let next_policy = parse_policy(&patch_val, current.policy)?;
-    let updated = repo::mutations::update_policy(&state.pool, activity_id, next_policy, actor_id)
+    let updated = repo::mutations::update_policy(&state.pool, activity_id, &patch_val, actor_id)
         .await?
         .ok_or_else(|| ExamError::not_found("Kegiatan tidak ditemukan"))?;
     audit_activity_mirror(

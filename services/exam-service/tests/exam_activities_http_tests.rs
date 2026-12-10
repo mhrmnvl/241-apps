@@ -14,7 +14,7 @@ use exam_service::modules::exam_activities::{
     ActivitySessionCloser, ActivityStatus, AutoStatusReason, ExamActivitiesApi, SYSTEM_ACTOR_ID,
     advance_activity_statuses, advance_activity_statuses_with_closer, bulk_router,
     find_activities_by_ids, find_activity_by_id, router, update_activity_status_with_closer,
-    update_status_if_cas,
+    update_status_if_cas, update_status_if_idle_cas,
 };
 use exam_service::platform::academic::HttpAcademicLookup;
 use exam_service::platform::assessment::HttpScorePublisher;
@@ -1821,6 +1821,453 @@ async fn readiness_handles_numbers_outage_event_filter_and_package_states(
     let all_rows = all["data"].as_array().ok_or("not array")?;
     assert_eq!(all_rows.len(), 2);
     assert_eq!(all_rows[1]["checks"][0]["detail"], "Paket belum disetujui");
+    Ok(())
+}
+
+async fn wait_for_blocked_lock(pool: &PgPool, table: &str, min_waiters: i64) -> TestResult {
+    let pattern = format!("%{table}%");
+    for _ in 0..200 {
+        let waiting: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM pg_stat_activity
+             WHERE datname = current_database()
+               AND wait_event_type = 'Lock'
+               AND wait_event IN ('transactionid', 'tuple')
+               AND query LIKE $1",
+        )
+        .bind(&pattern)
+        .fetch_one(pool)
+        .await?;
+        if waiting >= min_waiters {
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    Err(format!("timed out waiting for {min_waiters} waiters on {table}").into())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn concurrent_policy_and_preset_patches_preserve_both_fields_without_lost_update(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let admin_id = Uuid::new_v4();
+    let sem_id = Uuid::new_v4();
+    let grade_id = Uuid::new_v4();
+    let subject_id = Uuid::new_v4();
+
+    mount_identity(
+        &server,
+        "tok-admin",
+        admin_id,
+        &[
+            "exam-schedules.manage",
+            "exam-schedules.manage-all",
+            "exam-settings.manage",
+        ],
+    )
+    .await;
+    mount_audit_ok(&server).await;
+
+    let app = make_app(make_state(pool.clone(), &server.uri())?);
+    let act_id = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO exam_activities (
+            id, semester_id, grade_id, subject_id, type, token_mode,
+            policy, starts_at, ends_at, duration_minutes, status, created_by_id
+         ) VALUES (
+            $1, $2, $3, $4, 'DAILY', 'STATIC',
+            '{\"violationLimit\":3,\"gapRecordedMs\":60000,\"gapTokenMs\":300000,\"allowWeb\":true}'::jsonb,
+            '2026-11-10T01:00:00Z', '2026-11-10T03:00:00Z', 60, 'SCHEDULED', $5
+         )",
+    )
+    .bind(act_id)
+    .bind(sem_id)
+    .bind(grade_id)
+    .bind(subject_id)
+    .bind(admin_id)
+    .execute(&pool)
+    .await?;
+
+    let policy_url = format!("/exam-activities/{act_id}/policy");
+    let mut tx_hold = pool.begin().await?;
+    sqlx::query("SELECT id FROM exam_activities WHERE id = $1 FOR UPDATE")
+        .bind(act_id)
+        .fetch_one(&mut *tx_hold)
+        .await?;
+
+    let p1 = json!({ "violationLimit": 7 });
+    let p2 = json!({ "allowWeb": false });
+    let f1 = tokio::spawn({
+        let app = app.clone();
+        let url = policy_url.clone();
+        async move {
+            send_json(&app, Method::PATCH, &url, Some("tok-admin"), Some(&p1))
+                .await
+                .map(|(s, _)| s)
+                .map_err(|e| e.to_string())
+        }
+    });
+    let f2 = tokio::spawn({
+        let app = app.clone();
+        let url = policy_url.clone();
+        async move {
+            send_json(&app, Method::PATCH, &url, Some("tok-admin"), Some(&p2))
+                .await
+                .map(|(s, _)| s)
+                .map_err(|e| e.to_string())
+        }
+    });
+    wait_for_blocked_lock(&pool, "exam_activities", 2).await?;
+    tx_hold.commit().await?;
+    assert_eq!(f1.await??, StatusCode::OK);
+    assert_eq!(f2.await??, StatusCode::OK);
+
+    let merged = find_activity_by_id(&pool, act_id)
+        .await?
+        .ok_or("missing activity")?;
+    assert_eq!(merged.policy.violation_limit, 7);
+    assert!(!merged.policy.allow_web);
+
+    let mut tx_gap = pool.begin().await?;
+    sqlx::query(
+        "UPDATE exam_activities
+         SET policy = jsonb_set(jsonb_set(policy, '{gapRecordedMs}', '400000'), '{gapTokenMs}', '500000')
+         WHERE id = $1",
+    )
+    .bind(act_id)
+    .execute(&mut *tx_gap)
+    .await?;
+    let bad_gap = json!({ "gapTokenMs": 120_000 });
+    let f_gap = tokio::spawn({
+        let app = app.clone();
+        let url = policy_url.clone();
+        async move {
+            send_json(&app, Method::PATCH, &url, Some("tok-admin"), Some(&bad_gap))
+                .await
+                .map(|(s, _)| s)
+                .map_err(|e| e.to_string())
+        }
+    });
+    wait_for_blocked_lock(&pool, "exam_activities", 1).await?;
+    tx_gap.commit().await?;
+    assert_eq!(f_gap.await??, StatusCode::BAD_REQUEST);
+
+    let mut tx_preset = pool.begin().await?;
+    sqlx::query("SELECT id FROM exam_policy_presets WHERE name = 'DAILY' FOR UPDATE")
+        .fetch_one(&mut *tx_preset)
+        .await?;
+    let pr1 = json!({ "violationLimit": 8 });
+    let pr2 = json!({ "shuffleChoices": false });
+    let fp1 = tokio::spawn({
+        let app = app.clone();
+        async move {
+            send_json(
+                &app,
+                Method::PATCH,
+                "/exam-policy-presets/DAILY",
+                Some("tok-admin"),
+                Some(&pr1),
+            )
+            .await
+            .map(|(s, _)| s)
+            .map_err(|e| e.to_string())
+        }
+    });
+    let fp2 = tokio::spawn({
+        let app = app.clone();
+        async move {
+            send_json(
+                &app,
+                Method::PATCH,
+                "/exam-policy-presets/DAILY",
+                Some("tok-admin"),
+                Some(&pr2),
+            )
+            .await
+            .map(|(s, _)| s)
+            .map_err(|e| e.to_string())
+        }
+    });
+    wait_for_blocked_lock(&pool, "exam_policy_presets", 2).await?;
+    tx_preset.commit().await?;
+    assert_eq!(fp1.await??, StatusCode::OK);
+    assert_eq!(fp2.await??, StatusCode::OK);
+
+    let (status, presets) = send_json(
+        &app,
+        Method::GET,
+        "/exam-policy-presets",
+        Some("tok-admin"),
+        None,
+    )
+    .await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(presets["data"][0]["policy"]["violationLimit"], 8);
+    assert_eq!(presets["data"][0]["policy"]["shuffleChoices"], false);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn manual_close_calls_session_closer_after_concurrent_scheduled_to_active_flip(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    mount_audit_ok(&server).await;
+
+    let state = make_state(pool.clone(), &server.uri())?;
+    let admin_id = Uuid::new_v4();
+    let act_id = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO exam_activities (
+            id, semester_id, grade_id, subject_id, type, token_mode,
+            policy, starts_at, ends_at, duration_minutes, status, created_by_id
+         ) VALUES (
+            $1, $2, $3, $4, 'DAILY', 'STATIC', '{}'::jsonb,
+            '2026-11-10T01:00:00Z', '2026-11-10T03:00:00Z', 60, 'SCHEDULED', $5
+         )",
+    )
+    .bind(act_id)
+    .bind(Uuid::new_v4())
+    .bind(Uuid::new_v4())
+    .bind(Uuid::new_v4())
+    .bind(admin_id)
+    .execute(&pool)
+    .await?;
+
+    let mut tx_flip = pool.begin().await?;
+    sqlx::query("UPDATE exam_activities SET status = 'ACTIVE' WHERE id = $1")
+        .bind(act_id)
+        .execute(&mut *tx_flip)
+        .await?;
+
+    let closer = Arc::new(RecordingCloser::new());
+    let admin_user = AuthenticatedUser {
+        user_id: admin_id.to_string(),
+        identifier: "admin@mts241".to_owned(),
+        session_id: "s1".to_owned(),
+        roles: Vec::new(),
+        permissions: vec![
+            "exam-schedules.manage".to_owned(),
+            "exam-schedules.manage-all".to_owned(),
+        ],
+    };
+    let close_task = tokio::spawn({
+        let state = state.clone();
+        let closer = Arc::clone(&closer);
+        async move {
+            update_activity_status_with_closer(
+                &state,
+                &admin_user,
+                act_id,
+                ActivityStatus::Closed,
+                closer.as_ref(),
+            )
+            .await
+        }
+    });
+
+    wait_for_blocked_lock(&pool, "exam_activities", 1).await?;
+    tx_flip.commit().await?;
+
+    let updated = close_task.await??;
+    assert_eq!(updated.status, ActivityStatus::Closed);
+    let calls = closer.calls.lock().await.clone();
+    assert_eq!(calls, vec![(act_id, admin_id)]);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn guarded_cas_update_refuses_close_when_regular_in_progress_session_exists(
+    pool: PgPool,
+) -> TestResult {
+    let admin_id = Uuid::new_v4();
+    let sem_id = Uuid::new_v4();
+    let grade_id = Uuid::new_v4();
+    let subject_id = Uuid::new_v4();
+    let pkg = seed_package(&pool, subject_id, grade_id, "LOCKED", admin_id).await?;
+    let act_id = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO exam_activities (
+            id, semester_id, grade_id, subject_id, package_id, type, token_mode,
+            policy, starts_at, ends_at, duration_minutes, status, auto_status, created_by_id
+         ) VALUES (
+            $1, $2, $3, $4, $5, 'DAILY', 'ROTATING', '{}'::jsonb,
+            '2026-11-10T00:00:00Z', '2026-11-10T00:30:00Z', 30, 'ACTIVE', TRUE, $6
+         )",
+    )
+    .bind(act_id)
+    .bind(sem_id)
+    .bind(grade_id)
+    .bind(subject_id)
+    .bind(pkg)
+    .bind(admin_id)
+    .execute(&pool)
+    .await?;
+
+    let sched_id = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO exam_schedules (
+            id, package_id, classroom_id, semester_id, starts_at, ends_at,
+            duration_minutes, type, kind, activity_id, created_by_id
+         ) VALUES (
+            $1, $2, $3, $4, '2026-11-10T00:00:00Z', '2026-11-10T00:30:00Z',
+            30, 'DAILY', 'REGULAR', $5, $6
+         )",
+    )
+    .bind(sched_id)
+    .bind(pkg)
+    .bind(Uuid::new_v4())
+    .bind(sem_id)
+    .bind(act_id)
+    .bind(admin_id)
+    .execute(&pool)
+    .await?;
+
+    let session_id = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO exam_sessions (
+            id, schedule_id, student_id, user_id, shuffle_seed, started_at, deadline, finalize_at, status
+         ) VALUES (
+            $1, $2, $3, $4, 'seed-cas', '2026-11-10T00:00:00Z',
+            '2026-11-10T00:30:00Z', '2026-11-10T00:40:00Z', 'IN_PROGRESS'
+         )",
+    )
+    .bind(session_id)
+    .bind(sched_id)
+    .bind(Uuid::new_v4())
+    .bind(Uuid::new_v4())
+    .execute(&pool)
+    .await?;
+
+    let blocked = update_status_if_idle_cas(
+        &pool,
+        act_id,
+        ActivityStatus::Active,
+        ActivityStatus::Closed,
+        SYSTEM_ACTOR_ID,
+        AutoStatusReason::AutoClose,
+    )
+    .await?;
+    assert!(!blocked);
+    let status_after: String =
+        sqlx::query_scalar("SELECT status FROM exam_activities WHERE id = $1")
+            .bind(act_id)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(status_after, "ACTIVE");
+    let logs_before: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM exam_activity_audit_logs WHERE activity_id = $1 AND action = 'AUTO_STATUS'",
+    )
+    .bind(act_id)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(logs_before, 0);
+
+    sqlx::query("UPDATE exam_sessions SET status = 'SUBMITTED' WHERE id = $1")
+        .bind(session_id)
+        .execute(&pool)
+        .await?;
+
+    let closed = update_status_if_idle_cas(
+        &pool,
+        act_id,
+        ActivityStatus::Active,
+        ActivityStatus::Closed,
+        SYSTEM_ACTOR_ID,
+        AutoStatusReason::AutoClose,
+    )
+    .await?;
+    assert!(closed);
+    let logs_after: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM exam_activity_audit_logs WHERE activity_id = $1 AND action = 'AUTO_STATUS'",
+    )
+    .bind(act_id)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(logs_after, 1);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn readiness_skips_student_service_for_non_event_activities(pool: PgPool) -> TestResult {
+    let server = MockServer::start().await;
+    let admin_id = Uuid::new_v4();
+    let sem_id = Uuid::new_v4();
+    let year_id = Uuid::new_v4();
+    let grade_id = Uuid::new_v4();
+    let subject_id = Uuid::new_v4();
+    let room_a = Uuid::new_v4();
+
+    mount_identity(
+        &server,
+        "tok-admin",
+        admin_id,
+        &["exam-schedules.read", "exam-schedules.manage-all"],
+    )
+    .await;
+    mount_semester(&server, sem_id, year_id).await;
+    mount_academic_refs(
+        &server,
+        year_id,
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+        json!([{ "id": grade_id, "level": 7, "name": "Kelas 7" }]),
+        json!([{ "id": subject_id, "name": "Bahasa" }]),
+    )
+    .await;
+    Mock::given(method("GET"))
+        .and(path(format!("/student-enrollments/by-classroom/{room_a}")))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/students/participant-numbers/lookup"))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&server)
+        .await;
+
+    let pkg = seed_package(&pool, subject_id, grade_id, "APPROVED", admin_id).await?;
+    sqlx::query(
+        "INSERT INTO exam_activities (
+            semester_id, event_id, grade_id, subject_id, package_id, type, token_mode,
+            policy, starts_at, ends_at, duration_minutes, delivery_mode, offline_kind, created_by_id
+         ) VALUES
+         ($1, NULL, $2, $3, $4, 'DAILY', 'STATIC', '{}'::jsonb,
+            '2026-11-10T01:00:00Z', '2026-11-10T02:00:00Z', 60, 'ONLINE', NULL, $5),
+         ($1, NULL, $2, $3, NULL, 'ASSIGNMENT', 'STATIC', '{}'::jsonb,
+            '2026-11-10T03:00:00Z', '2026-11-10T04:00:00Z', 60, 'OFFLINE', 'WRITTEN', $5)",
+    )
+    .bind(sem_id)
+    .bind(grade_id)
+    .bind(subject_id)
+    .bind(pkg)
+    .bind(admin_id)
+    .execute(&pool)
+    .await?;
+
+    let app = make_app(make_state(pool, &server.uri())?);
+    let (status, resp) = send_json(
+        &app,
+        Method::GET,
+        "/exam-activities/readiness?date=2026-11-10",
+        Some("tok-admin"),
+        None,
+    )
+    .await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(resp["data"].as_array().map(Vec::len), Some(2));
+
+    let reqs = server
+        .received_requests()
+        .await
+        .ok_or("missing wiremock requests")?;
+    let student_calls = reqs
+        .iter()
+        .filter(|r| {
+            r.url.path().starts_with("/student-enrollments/")
+                || r.url.path().starts_with("/students/")
+        })
+        .count();
+    assert_eq!(student_calls, 0);
     Ok(())
 }
 

@@ -39,6 +39,7 @@ async fn try_open(
         ActivityStatus::Active,
         SYSTEM_ACTOR_ID,
         AutoStatusReason::AutoOpen,
+        false,
     )
     .await?;
     if changed {
@@ -68,11 +69,6 @@ async fn try_close(
 ) -> Result<(), ExamError> {
     let active_online = activity.status == ActivityStatus::Active
         && activity.delivery_mode == ExamDeliveryMode::Online;
-    if active_online
-        && repo::advance::has_regular_in_progress_sessions(&state.pool, activity.id).await?
-    {
-        return Ok(());
-    }
     let changed = repo::advance::update_status_if(
         &state.pool,
         activity.id,
@@ -80,6 +76,7 @@ async fn try_close(
         ActivityStatus::Closed,
         SYSTEM_ACTOR_ID,
         AutoStatusReason::AutoClose,
+        active_online,
     )
     .await?;
     if !changed {
