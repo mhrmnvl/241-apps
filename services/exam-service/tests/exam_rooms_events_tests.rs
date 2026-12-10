@@ -352,7 +352,7 @@ fn openapi_declares_all_23_part1_operations_with_zero_router_collisions() -> Tes
             op_count += obj.len();
         }
     }
-    assert_eq!(op_count, 23);
+    assert_eq!(op_count, 38);
 
     for (route, methods) in EXPECTED_PART1_ROUTES {
         let entry = paths

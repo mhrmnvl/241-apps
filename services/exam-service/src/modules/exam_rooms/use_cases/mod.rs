@@ -1,9 +1,22 @@
+pub(crate) mod attendance_files;
 pub(crate) mod directory;
 pub(crate) mod events;
 pub(crate) mod generate_seats;
+pub(crate) mod monitor;
+pub(crate) mod monitor_mapper;
+pub(crate) mod monitor_roster;
+pub(crate) mod monitor_slot;
+pub(crate) mod overview;
 pub(crate) mod participant_numbers;
 pub(crate) mod print_pack;
 pub(crate) mod recovery;
+pub(crate) mod report_context;
+pub(crate) mod report_entries;
+pub(crate) mod report_files;
+pub(crate) mod report_list;
+pub(crate) mod report_schedules;
+pub(crate) mod report_view;
+pub(crate) mod report_write;
 pub(crate) mod reset_credentials;
 pub(crate) mod room_access;
 pub(crate) mod room_seats;
@@ -18,6 +31,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::error::ExamError;
+use crate::modules::exam_rooms::domain::reports::ExamRoomReportAbsence;
 use crate::modules::exam_rooms::domain::{
     ExamRoom, ExamRoomSeat, ExamSessionAuditLog, NewExamSessionAuditLog,
 };
@@ -47,6 +61,22 @@ pub async fn write_session_audit_log(
     input: &NewExamSessionAuditLog,
 ) -> Result<ExamSessionAuditLog, ExamError> {
     repo::audit::write_audit_log(pool, input).await
+}
+
+pub async fn list_absences_by_schedule_student(
+    pool: &PgPool,
+    schedule_id: Uuid,
+    student_id: Uuid,
+) -> Result<Vec<ExamRoomReportAbsence>, ExamError> {
+    repo::report_absences::list_absences_by_schedule_student(pool, schedule_id, student_id).await
+}
+
+pub async fn list_absences_by_schedule_students(
+    pool: &PgPool,
+    schedule_id: Uuid,
+    student_ids: &[Uuid],
+) -> Result<Vec<ExamRoomReportAbsence>, ExamError> {
+    repo::report_absences::list_absences_by_schedule_students(pool, schedule_id, student_ids).await
 }
 
 pub(crate) async fn audit_mirror(

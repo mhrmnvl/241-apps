@@ -1,14 +1,27 @@
+pub mod attendance_files;
 pub mod events;
+pub mod monitor;
+pub mod overview;
 pub mod print_and_reset;
 pub mod recovery;
+pub mod reports;
 pub mod seat_plan;
 pub mod seats;
 
 use serde::{Deserialize, Deserializer};
 
+pub use attendance_files::{AttendanceFileDto, AttendanceListQuery, AttendanceUploadForm};
 pub use events::{
     CreateExamEventRequest, CreateExamRoomRequest, ExamEventDto, ExamEventQuery, ExamRoomDto,
     UpdateExamEventRequest, UpdateExamRoomRequest,
+};
+pub use monitor::{
+    RoomMonitorAbsenceDto, RoomMonitorLastEventDto, RoomMonitorMetaDto, RoomMonitorParticipantDto,
+    RoomMonitorQuery, RoomMonitorResponseDto, RoomMonitorRoomDto, RoomMonitorSessionDto,
+    RoomMonitorSummaryDto, RoomMonitorTokenDto, RoomMonitorWindowDto,
+};
+pub use overview::{
+    RoomFieldNoteDto, RoomOverviewDto, RoomOverviewQuery, RoomReportListQuery, RoomReportSummaryDto,
 };
 pub use print_and_reset::{
     IssueSemesterNumbersRequest, IssueSemesterNumbersResponseDto, LookupParticipantNumbersRequest,
@@ -19,6 +32,11 @@ pub use print_and_reset::{
 pub use recovery::{
     AssignSupervisorRequest, AuditLogDto, ExtendRoomTimeRequest, RecoveryReasonRequest,
     RecoverySessionDto, SeatFlagDto, SubstituteSupervisorRequest, SupervisorSlotDto,
+};
+pub use reports::{
+    RecordRoomAbsenceRequest, RecordRoomFieldNoteRequest, ReportAbsenceDto, ReportAuditDto,
+    ReportFieldNoteDto, ReportFileUploadForm, ReportScheduleDto, RoomReportDto, RoomReportSlotDto,
+    UpdateRoomReportRequest,
 };
 pub use seat_plan::{
     GenerateSeatRulesInput, GenerateSeatStudentInput, GenerateSeatsMode, GenerateSeatsRequest,

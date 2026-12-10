@@ -1,6 +1,10 @@
+pub mod attendance_scope;
 pub mod audit;
 pub mod errors;
+pub mod monitor;
 pub mod policies;
+pub mod report_rules;
+pub mod reports;
 
 use std::str::FromStr;
 

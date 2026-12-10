@@ -387,7 +387,7 @@ CREATE TABLE exam_attendance_files (
     room_id UUID NULL,
     slot_id UUID NULL,
     day VARCHAR(10) NOT NULL,
-    scope_key VARCHAR(120) NOT NULL CONSTRAINT exam_attendance_files_scope_key_key UNIQUE,
+    scope_key VARCHAR(160) NOT NULL CONSTRAINT exam_attendance_files_scope_key_key UNIQUE,
     storage_key VARCHAR(255) NOT NULL,
     mime_type VARCHAR(100) NOT NULL,
     size_bytes INTEGER NOT NULL,

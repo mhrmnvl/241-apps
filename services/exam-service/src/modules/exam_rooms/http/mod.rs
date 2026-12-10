@@ -1,113 +1,20 @@
+mod attendance_files;
 mod event_bulk;
 mod events;
+mod openapi;
+mod overview;
 mod participant_numbers;
+mod report_files;
+mod reports;
 mod room_ops;
 mod rooms;
 
 use axum::Router;
 use axum::routing::{get, patch, post};
-use utoipa::OpenApi;
 
-use crate::modules::exam_rooms::domain::{ExamEventStatus, ExamSessionStatus, SessionAuditAction};
-use crate::modules::exam_rooms::dtos::{
-    AssignSeatsRequest, AssignSupervisorRequest, AuditLogDto, CreateExamEventRequest,
-    CreateExamRoomRequest, ExamEventDto, ExamRoomDto, ExamRoomSeatInput, ExamRoomSeatResponseDto,
-    ExtendRoomTimeRequest, GenerateRoomSlotsResponseDto, GenerateSeatRulesInput,
-    GenerateSeatStudentInput, GenerateSeatsMode, GenerateSeatsRequest, GenerateSeatsResponseDto,
-    GenerateSeatsRoomDto, IssueSemesterNumbersRequest, IssueSemesterNumbersResponseDto,
-    LookupParticipantNumbersRequest, LookupParticipantNumbersResponseDto, ParticipantNumberItemDto,
-    PrintPackDto, PrintPackEventDto, PrintPackRoomDto, PrintPackStudentDto, PrintPackSupervisorDto,
-    PrintPackTechnicianDto, RecoveryReasonRequest, RecoverySessionDto, ResetCredentialsDto,
-    ResetCredentialsItemDto, ResetCredentialsRequest, RoomAccessCodeDto, SeatFlagDto,
-    SeatLayoutDto, SeatPlanSeatDto, SeatPlanStudentDto, SubstituteSupervisorRequest,
-    SupervisorSlotDto, UpdateExamEventRequest, UpdateExamRoomRequest,
-};
-use crate::modules::exam_rooms::seat_generate::{SeatGender, SeatOrder};
-use crate::modules::exam_rooms::seat_layout::SeatSide;
-use crate::shared::policy::{ExamCategory, ExamType};
 use crate::state::ExamState;
 
-#[derive(OpenApi)]
-#[openapi(
-    paths(
-        events::handle_list_events,
-        events::handle_create_event,
-        events::handle_get_event,
-        events::handle_update_event,
-        events::handle_list_event_rooms,
-        events::handle_create_room,
-        event_bulk::handle_get_print_pack,
-        event_bulk::handle_reset_credentials,
-        event_bulk::handle_generate_seats,
-        event_bulk::handle_generate_supervisor_slots,
-        rooms::handle_update_room,
-        rooms::handle_get_access_code,
-        rooms::handle_rotate_token,
-        rooms::handle_list_audit_logs,
-        rooms::handle_list_seats,
-        rooms::handle_assign_seats,
-        room_ops::handle_allow_late_entry,
-        room_ops::handle_list_supervisors,
-        room_ops::handle_assign_supervisor,
-        room_ops::handle_substitute_supervisor,
-        room_ops::handle_extend_room_time,
-        participant_numbers::handle_issue_participant_numbers,
-        participant_numbers::handle_lookup_participant_numbers
-    ),
-    components(schemas(
-        ExamType,
-        ExamCategory,
-        ExamEventStatus,
-        ExamSessionStatus,
-        SessionAuditAction,
-        SeatGender,
-        SeatOrder,
-        SeatSide,
-        GenerateSeatsMode,
-        CreateExamEventRequest,
-        UpdateExamEventRequest,
-        ExamEventDto,
-        CreateExamRoomRequest,
-        UpdateExamRoomRequest,
-        ExamRoomDto,
-        ExamRoomSeatInput,
-        ExamRoomSeatResponseDto,
-        AssignSeatsRequest,
-        RoomAccessCodeDto,
-        GenerateSeatStudentInput,
-        GenerateSeatRulesInput,
-        GenerateSeatsRequest,
-        SeatPlanStudentDto,
-        SeatPlanSeatDto,
-        SeatLayoutDto,
-        GenerateSeatsRoomDto,
-        GenerateSeatsResponseDto,
-        GenerateRoomSlotsResponseDto,
-        PrintPackStudentDto,
-        PrintPackTechnicianDto,
-        PrintPackSupervisorDto,
-        PrintPackRoomDto,
-        PrintPackEventDto,
-        PrintPackDto,
-        ResetCredentialsRequest,
-        ResetCredentialsItemDto,
-        ResetCredentialsDto,
-        RecoveryReasonRequest,
-        ExtendRoomTimeRequest,
-        RecoverySessionDto,
-        SeatFlagDto,
-        AssignSupervisorRequest,
-        SubstituteSupervisorRequest,
-        AuditLogDto,
-        SupervisorSlotDto,
-        IssueSemesterNumbersRequest,
-        IssueSemesterNumbersResponseDto,
-        LookupParticipantNumbersRequest,
-        ParticipantNumberItemDto,
-        LookupParticipantNumbersResponseDto
-    ))
-)]
-pub struct ExamRoomsApi;
+pub use openapi::ExamRoomsApi;
 
 pub fn events_router() -> Router<ExamState> {
     Router::new()
@@ -123,10 +30,50 @@ pub fn events_router() -> Router<ExamState> {
             "/exam-events/{id}/rooms",
             get(events::handle_list_event_rooms).post(events::handle_create_room),
         )
+        .route(
+            "/exam-events/{id}/attendance-files/{fileId}",
+            get(attendance_files::handle_download_attendance_file),
+        )
+}
+
+fn overview_and_report_routes() -> Router<ExamState> {
+    Router::new()
+        .route(
+            "/exam-rooms/overview",
+            get(overview::handle_list_rooms_overview),
+        )
+        .route(
+            "/exam-rooms/field-notes",
+            get(overview::handle_list_field_notes),
+        )
+        .route(
+            "/exam-rooms/reports",
+            get(overview::handle_list_room_reports),
+        )
+        .route(
+            "/exam-rooms/{roomId}/monitor",
+            get(overview::handle_room_monitor),
+        )
+        .route(
+            "/exam-rooms/{roomId}/reports/{slotId}",
+            get(reports::handle_get_room_report).put(reports::handle_save_room_report),
+        )
+        .route(
+            "/exam-rooms/{roomId}/reports/{slotId}/absences",
+            post(reports::handle_record_room_absence),
+        )
+        .route(
+            "/exam-rooms/{roomId}/reports/{slotId}/field-notes",
+            post(reports::handle_record_room_field_note),
+        )
+        .route(
+            "/exam-rooms/{roomId}/reports/{slotId}/verify",
+            post(reports::handle_verify_room_report),
+        )
 }
 
 pub fn rooms_router() -> Router<ExamState> {
-    Router::new()
+    overview_and_report_routes()
         .route("/exam-rooms/{roomId}", patch(rooms::handle_update_room))
         .route(
             "/exam-rooms/{roomId}/access-code",
@@ -191,4 +138,22 @@ pub fn participant_numbers_router() -> Router<ExamState> {
         "/exam-participant-numbers/lookup",
         post(participant_numbers::handle_lookup_participant_numbers),
     )
+}
+
+pub fn upload_10mb_router() -> Router<ExamState> {
+    Router::new()
+        .route(
+            "/exam-rooms/{roomId}/reports/{slotId}/submit",
+            post(report_files::handle_submit_room_report),
+        )
+        .route(
+            "/exam-rooms/{roomId}/reports/{slotId}/file",
+            get(report_files::handle_download_room_report_file)
+                .put(report_files::handle_replace_room_report_file),
+        )
+        .route(
+            "/exam-events/{id}/attendance-files",
+            get(attendance_files::handle_list_attendance_files)
+                .put(attendance_files::handle_upload_attendance_file),
+        )
 }
