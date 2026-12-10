@@ -108,10 +108,38 @@ pub async fn create_password_reset_token(
     Ok(())
 }
 
-pub async fn mark_password_reset_token_used(pool: &PgPool, token_id: Uuid) -> Result<(), AppError> {
-    sqlx::query("UPDATE password_reset_tokens SET used_at = now() WHERE id = $1")
-        .bind(token_id)
-        .execute(pool)
+pub async fn consume_reset_token_and_update_password(
+    pool: &PgPool,
+    token_id: Uuid,
+    user_id: Uuid,
+    password_hash: &str,
+) -> Result<bool, AppError> {
+    let mut tx = pool.begin().await?;
+    let claimed = sqlx::query(
+        "UPDATE password_reset_tokens
+         SET used_at = now()
+         WHERE id = $1 AND used_at IS NULL AND expires_at > now()",
+    )
+    .bind(token_id)
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
+    if claimed == 0 {
+        return Ok(false);
+    }
+    sqlx::query("UPDATE users SET password_hash = $1, updated_at = now() WHERE id = $2")
+        .bind(password_hash)
+        .bind(user_id)
+        .execute(&mut *tx)
         .await?;
-    Ok(())
+    sqlx::query(
+        "UPDATE auth_sessions
+         SET revoked_at = now(), updated_at = now()
+         WHERE user_id = $1 AND revoked_at IS NULL",
+    )
+    .bind(user_id)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(true)
 }

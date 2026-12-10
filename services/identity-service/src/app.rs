@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::Router;
 use axum::extract::{ConnectInfo, Request, State};
@@ -8,19 +9,25 @@ use axum::http::header::{
     ACCESS_CONTROL_ALLOW_CREDENTIALS, ACCESS_CONTROL_ALLOW_HEADERS, ACCESS_CONTROL_ALLOW_METHODS,
     ACCESS_CONTROL_ALLOW_ORIGIN, ORIGIN, VARY,
 };
-use axum::http::{HeaderValue, Method, StatusCode};
+use axum::http::{HeaderName, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use platform_core::health::health_router;
 use platform_core::middleware::{
-    DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
+    DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT_SECS, body_limit_layer,
 };
+use tower_http::catch_panic::CatchPanicLayer;
+use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
+use tower_http::timeout::TimeoutLayer;
+use tower_http::trace::TraceLayer;
 
 use crate::modules::{
     accounts, audit_logs, auth, permissions, profiles, reference_data, roles, school_units,
     sessions, sso, users,
 };
 use crate::state::IdentityState;
+
+const BULK_REQUEST_TIMEOUT_SECS: u64 = 120;
 
 #[derive(Clone)]
 struct CorsOrigins {
@@ -59,7 +66,12 @@ impl CorsOrigins {
 }
 
 pub fn build_router(state: IdentityState) -> Router {
-    let health = health_router(state.pool.clone());
+    let standard_timeout = Duration::from_secs(DEFAULT_REQUEST_TIMEOUT_SECS);
+    let bulk_timeout = Duration::from_secs(BULK_REQUEST_TIMEOUT_SECS);
+    let health = health_router(state.pool.clone()).layer(TimeoutLayer::with_status_code(
+        StatusCode::REQUEST_TIMEOUT,
+        standard_timeout,
+    ));
     let cors = CorsOrigins::from_state(&state);
 
     let json_routes = Router::new()
@@ -73,10 +85,27 @@ pub fn build_router(state: IdentityState) -> Router {
         .merge(roles::router())
         .merge(permissions::router())
         .merge(sessions::router())
-        .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
+        .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
+        .layer(TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            standard_timeout,
+        ));
+
+    let profile_routes = profiles::router().layer(TimeoutLayer::with_status_code(
+        StatusCode::REQUEST_TIMEOUT,
+        standard_timeout,
+    ));
+
+    let bulk_routes = accounts::bulk_router()
+        .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
+        .layer(TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            bulk_timeout,
+        ));
 
     let api = json_routes
-        .merge(profiles::router())
+        .merge(profile_routes)
+        .merge(bulk_routes)
         .layer(middleware::from_fn_with_state(
             state.clone(),
             default_rate_limit_mw,
@@ -85,7 +114,16 @@ pub fn build_router(state: IdentityState) -> Router {
         .merge(health)
         .layer(middleware::from_fn_with_state(cors, cors_mw));
 
-    apply_standard_layers_without_body_limit(api)
+    apply_shared_layers(api)
+}
+
+fn apply_shared_layers(router: Router) -> Router {
+    let x_request_id = HeaderName::from_static("x-request-id");
+    router
+        .layer(TraceLayer::new_for_http())
+        .layer(PropagateRequestIdLayer::new(x_request_id.clone()))
+        .layer(SetRequestIdLayer::new(x_request_id, MakeRequestUuid))
+        .layer(CatchPanicLayer::new())
 }
 
 fn should_skip_default_rate_limit(method: &Method, path: &str) -> bool {

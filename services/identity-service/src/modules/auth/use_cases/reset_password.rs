@@ -19,8 +19,12 @@ pub async fn execute(state: &IdentityState, dto: &ResetPasswordDto) -> Result<()
             })?;
 
     let new_hash = state.password.hash(&dto.new_password).await?;
-    commands::update_user_password(&state.pool, user_id, &new_hash).await?;
-    commands::mark_password_reset_token_used(&state.pool, token_id).await?;
-    commands::revoke_all_other_sessions(&state.pool, user_id, None).await?;
+    if !commands::consume_reset_token_and_update_password(&state.pool, token_id, user_id, &new_hash)
+        .await?
+    {
+        return Err(AppError::bad_request(
+            "Password reset link is invalid or has expired",
+        ));
+    }
     Ok(())
 }

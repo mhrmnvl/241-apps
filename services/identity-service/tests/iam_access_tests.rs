@@ -758,3 +758,77 @@ async fn verify_internal_role_and_address_batch(
     assert_eq!(st_over, StatusCode::BAD_REQUEST);
     Ok(())
 }
+
+async fn grant_user_manage_perms(pool: &PgPool, user_id: Uuid) -> TestResult {
+    let custom_role: Uuid = sqlx::query_scalar(
+        "INSERT INTO roles (name, code, is_system) VALUES ('User Mgr', 'USER_MGR_TEST', false) RETURNING id",
+    )
+    .fetch_one(pool)
+    .await?;
+    sqlx::query(
+        "INSERT INTO role_permissions (role_id, permission_id)
+         SELECT $1, id FROM permissions WHERE code IN ('users.read', 'users.update', 'users.delete')",
+    )
+    .bind(custom_role)
+    .execute(pool)
+    .await?;
+    sqlx::query("INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2)")
+        .bind(user_id)
+        .bind(custom_role)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn non_break_glass_cannot_modify_or_delete_break_glass_and_password_patch_revokes_sessions(
+    pool: PgPool,
+) -> TestResult {
+    catalog::sync::sync_catalog(&pool).await?;
+    let state = IdentityState::from_config(pool.clone(), base_cfg()?, reqwest::Client::new());
+    let app = build_app(state.clone());
+
+    let (bg_uid, _) = seed_actor(&pool, &state, "bg_protected", "SUPER_ADMIN").await?;
+    let (mgr_uid, mgr_tok) = seed_actor(&pool, &state, "user_mgr", "OPERATOR").await?;
+    grant_user_manage_perms(&pool, mgr_uid).await?;
+    let (normal_uid, _) = seed_actor(&pool, &state, "normal_user", "TEACHER").await?;
+
+    let (st_patch_bg, _) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/users/{bg_uid}"),
+        &mgr_tok,
+        Some(json!({ "password": "Takeover123!" })),
+    )
+    .await?;
+    assert_eq!(st_patch_bg, StatusCode::FORBIDDEN);
+
+    let (st_del_bg, _) = send_json(
+        &app,
+        Method::DELETE,
+        &format!("/users/{bg_uid}"),
+        &mgr_tok,
+        None,
+    )
+    .await?;
+    assert_eq!(st_del_bg, StatusCode::FORBIDDEN);
+
+    let (st_patch_norm, _) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/users/{normal_uid}"),
+        &mgr_tok,
+        Some(json!({ "password": "ChangedPass123!" })),
+    )
+    .await?;
+    assert_eq!(st_patch_norm, StatusCode::OK);
+
+    let active_sessions: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM auth_sessions WHERE user_id = $1 AND revoked_at IS NULL",
+    )
+    .bind(normal_uid)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(active_sessions, 0);
+    Ok(())
+}

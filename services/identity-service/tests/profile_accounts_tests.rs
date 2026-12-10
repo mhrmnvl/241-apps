@@ -491,7 +491,9 @@ async fn accounts_profile_upsert_roles_lifecycle_and_batch_password_reset(
     use axum::http::header::CACHE_CONTROL;
     catalog::sync::sync_catalog(&pool).await?;
     let state = IdentityState::from_config(pool.clone(), base_cfg()?, reqwest::Client::new());
-    let app = accounts::router().with_state(state.clone());
+    let app = accounts::router()
+        .merge(accounts::bulk_router())
+        .with_state(state.clone());
     let prov = [("x-provisioning-token", PROV_TOKEN)];
 
     let hash = state.password.hash("InitPass123!").await?;
@@ -604,6 +606,49 @@ async fn accounts_profile_upsert_roles_lifecycle_and_batch_password_reset(
         .await?
         .0,
         StatusCode::NO_CONTENT
+    );
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn build_router_enforces_profile_json_body_limit_and_routes_bulk_reset(
+    pool: PgPool,
+) -> TestResult {
+    use axum::http::header::CACHE_CONTROL;
+    catalog::sync::sync_catalog(&pool).await?;
+    let state = IdentityState::from_config(pool.clone(), base_cfg()?, reqwest::Client::new());
+    let (uid, bearer) =
+        seed_user_with_profile(&pool, &state, "u.limit", "3204010101900099", "TEACHER").await?;
+    let app = identity_service::app::build_router(state);
+
+    let oversized = json!({ "name": "a".repeat(1_200_000) });
+    let (st_big, _) = send_json(
+        &app,
+        Method::PATCH,
+        "/profiles/me",
+        Some(&oversized),
+        &[(AUTHORIZATION.as_str(), &bearer)],
+    )
+    .await?;
+    assert_eq!(st_big, StatusCode::PAYLOAD_TOO_LARGE);
+
+    let reset_resp = app
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/accounts/passwords/reset")
+                .header(CONTENT_TYPE, "application/json")
+                .header("x-provisioning-token", PROV_TOKEN)
+                .body(Body::from(json!({ "userIds": [uid] }).to_string()))?,
+        )
+        .await?;
+    assert_eq!(reset_resp.status(), StatusCode::OK);
+    assert_eq!(
+        reset_resp
+            .headers()
+            .get(CACHE_CONTROL)
+            .and_then(|v| v.to_str().ok()),
+        Some("no-store")
     );
     Ok(())
 }

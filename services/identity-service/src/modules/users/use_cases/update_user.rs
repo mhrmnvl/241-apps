@@ -9,9 +9,17 @@ use crate::state::IdentityState;
 
 pub async fn execute(
     state: &IdentityState,
+    caller_id: Uuid,
     id: Uuid,
     dto: &UpdateUserDto,
 ) -> Result<UserPublicResponseDto, AppError> {
+    if repo::is_user_break_glass(&state.pool, id).await?
+        && !repo::is_user_break_glass(&state.pool, caller_id).await?
+    {
+        return Err(AppError::forbidden(
+            "Break-glass account cannot be modified",
+        ));
+    }
     let identifier = match dto.identifier.as_deref() {
         Some(raw) => Some(validate_identifier(raw)?),
         None => None,

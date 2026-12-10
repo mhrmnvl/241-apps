@@ -345,3 +345,129 @@ async fn google_oauth_signup_callback_and_unconfigured_503(pool: PgPool) -> Test
     assert_eq!(resp.status(), StatusCode::SERVICE_UNAVAILABLE);
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn reset_password_is_atomic_revokes_sessions_and_rejects_concurrent_replay(
+    pool: PgPool,
+) -> TestResult {
+    catalog::sync::sync_catalog(&pool).await?;
+    let server = mock_oauth_and_resend().await;
+    let (app, state) = wired_oauth_app(pool.clone(), &server, &oauth_env_map())?;
+    let uid = Uuid::new_v4();
+    let hash = state.password.hash("BeforeReset123!").await?;
+    sqlx::query("INSERT INTO users (id, identifier, password_hash, is_active) VALUES ($1, 'race@mts241.sch.id', $2, true)")
+        .bind(uid).bind(&hash).execute(&pool).await?;
+    let exp = Utc::now() + ChronoDuration::hours(24);
+    sqlx::query("INSERT INTO auth_sessions (user_id, token_hash, expires_at, absolute_expires_at) VALUES ($1, 'active-sess', $2, $2)")
+        .bind(uid).bind(exp).execute(&pool).await?;
+
+    let fresp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/auth/forgot-password")
+                .header(CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({ "identifier": "race@mts241.sch.id" }).to_string(),
+                ))?,
+        )
+        .await?;
+    let fbody: Value = serde_json::from_slice(&to_bytes(fresp.into_body(), usize::MAX).await?)?;
+    let token = fbody["data"]["debugToken"]
+        .as_str()
+        .ok_or("no debugToken")?
+        .to_owned();
+
+    let payload = json!({ "token": token, "newPassword": "AfterRaceReset123!" }).to_string();
+    let r1 = app.clone().oneshot(
+        Request::builder()
+            .method(Method::POST)
+            .uri("/auth/reset-password")
+            .header(CONTENT_TYPE, "application/json")
+            .body(Body::from(payload.clone()))?,
+    );
+    let r2 = app.clone().oneshot(
+        Request::builder()
+            .method(Method::POST)
+            .uri("/auth/reset-password")
+            .header(CONTENT_TYPE, "application/json")
+            .body(Body::from(payload))?,
+    );
+    let (res1, res2) = tokio::join!(r1, r2);
+    let mut codes = [res1?.status().as_u16(), res2?.status().as_u16()];
+    codes.sort_unstable();
+    assert_eq!(codes, [200, 400]);
+
+    let active: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM auth_sessions WHERE user_id = $1 AND revoked_at IS NULL",
+    )
+    .bind(uid)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(active, 0);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn google_oauth_signin_and_sso_never_create_orphan_users(pool: PgPool) -> TestResult {
+    catalog::sync::sync_catalog(&pool).await?;
+    let server = mock_oauth_and_resend().await;
+
+    let mut env_disabled = oauth_env_map();
+    env_disabled.insert("GOOGLE_SIGNUP_ENABLED".to_owned(), "false".to_owned());
+    let (app_disabled, _) = wired_oauth_app(pool.clone(), &server, &env_disabled)?;
+    let st_signin = encode_oauth_state(
+        "http://localhost:5186",
+        OAuthIntent::Signin,
+        OAuthRealm::Applicant,
+    );
+    let cb1 = app_disabled
+        .oneshot(
+            Request::builder()
+                .uri(format!("/auth/google/callback?code=c1&state={st_signin}"))
+                .body(Body::empty())?,
+        )
+        .await?;
+    assert_eq!(cb1.status(), StatusCode::FOUND);
+    assert!(!cb1.headers().contains_key(SET_COOKIE));
+    let loc1 = cb1
+        .headers()
+        .get(LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .ok_or("no loc1")?;
+    assert!(loc1.contains("signup=1"));
+
+    let (app_enabled, _) = wired_oauth_app(pool.clone(), &server, &oauth_env_map())?;
+    let st_sso = encode_oauth_state(
+        "http://localhost:5180",
+        OAuthIntent::Signin,
+        OAuthRealm::Sso,
+    );
+    let cb2 = app_enabled
+        .oneshot(
+            Request::builder()
+                .uri(format!("/auth/google/callback?code=c2&state={st_sso}"))
+                .body(Body::empty())?,
+        )
+        .await?;
+    assert_eq!(cb2.status(), StatusCode::FOUND);
+    assert!(!cb2.headers().contains_key(SET_COOKIE));
+    let loc2 = cb2
+        .headers()
+        .get(LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .ok_or("no loc2")?;
+    assert!(loc2.contains("/login?error=google"));
+
+    let users_cnt: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM users WHERE identifier = 'baru@mts241.sch.id'")
+            .fetch_one(&pool)
+            .await?;
+    let oauth_cnt: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM oauth_accounts")
+        .fetch_one(&pool)
+        .await?;
+    assert_eq!(users_cnt, 0);
+    assert_eq!(oauth_cnt, 0);
+    Ok(())
+}

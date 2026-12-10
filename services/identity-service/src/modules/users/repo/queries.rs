@@ -3,10 +3,11 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
 
-use super::domain::{UserPublicResponseDto, UserStatsResponseDto};
+use crate::catalog;
+use crate::modules::users::domain::{UserPublicResponseDto, UserStatsResponseDto};
 
 #[derive(FromRow)]
-struct UserRow {
+pub(super) struct UserRow {
     id: Uuid,
     identifier: String,
     is_active: bool,
@@ -26,6 +27,21 @@ impl From<UserRow> for UserPublicResponseDto {
             updated_at: r.updated_at,
         }
     }
+}
+
+pub async fn is_user_break_glass(pool: &PgPool, user_id: Uuid) -> Result<bool, AppError> {
+    let exists: bool = sqlx::query_scalar(
+        "SELECT EXISTS (
+            SELECT 1 FROM user_roles ur
+            JOIN roles r ON r.id = ur.role_id
+            WHERE ur.user_id = $1 AND r.code = $2
+         )",
+    )
+    .bind(user_id)
+    .bind(catalog::break_glass_role_code())
+    .fetch_one(pool)
+    .await?;
+    Ok(exists)
 }
 
 pub async fn list_users(
@@ -109,90 +125,4 @@ pub async fn find_by_id(
     .fetch_optional(pool)
     .await?;
     Ok(row.map(Into::into))
-}
-
-pub async fn create_user(
-    pool: &PgPool,
-    identifier: &str,
-    password_hash: &str,
-) -> Result<UserPublicResponseDto, AppError> {
-    let row: Result<UserRow, sqlx::Error> = sqlx::query_as(
-        "INSERT INTO users (identifier, password_hash, is_active)
-         VALUES ($1, $2, true)
-         RETURNING id, identifier, is_active, last_login_at, created_at, updated_at",
-    )
-    .bind(identifier)
-    .bind(password_hash)
-    .fetch_one(pool)
-    .await;
-    match row {
-        Ok(u) => Ok(u.into()),
-        Err(err) if is_unique_violation(&err) => Err(AppError::conflict(
-            "USER_IDENTIFIER_EXISTS",
-            "User identifier already exists",
-        )),
-        Err(err) => Err(err.into()),
-    }
-}
-
-pub async fn update_user(
-    pool: &PgPool,
-    id: Uuid,
-    identifier: Option<&str>,
-    password_hash: Option<&str>,
-) -> Result<Option<UserPublicResponseDto>, AppError> {
-    let row: Result<Option<UserRow>, sqlx::Error> = sqlx::query_as(
-        "UPDATE users
-         SET identifier = COALESCE($2, identifier),
-             password_hash = COALESCE($3, password_hash),
-             updated_at = now()
-         WHERE id = $1 AND deleted_at IS NULL
-         RETURNING id, identifier, is_active, last_login_at, created_at, updated_at",
-    )
-    .bind(id)
-    .bind(identifier)
-    .bind(password_hash)
-    .fetch_optional(pool)
-    .await;
-    match row {
-        Ok(opt) => Ok(opt.map(Into::into)),
-        Err(err) if is_unique_violation(&err) => Err(AppError::conflict(
-            "USER_IDENTIFIER_EXISTS",
-            "User identifier already exists",
-        )),
-        Err(err) => Err(err.into()),
-    }
-}
-
-pub async fn soft_delete_user(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
-    let mut tx = pool.begin().await?;
-    let affected = sqlx::query(
-        "UPDATE users
-         SET deleted_at = now(), is_active = false, updated_at = now()
-         WHERE id = $1 AND deleted_at IS NULL",
-    )
-    .bind(id)
-    .execute(&mut *tx)
-    .await?
-    .rows_affected();
-    if affected == 0 {
-        return Ok(false);
-    }
-    sqlx::query(
-        "UPDATE auth_sessions
-         SET revoked_at = now(), updated_at = now()
-         WHERE user_id = $1 AND revoked_at IS NULL",
-    )
-    .bind(id)
-    .execute(&mut *tx)
-    .await?;
-    tx.commit().await?;
-    Ok(true)
-}
-
-fn is_unique_violation(err: &sqlx::Error) -> bool {
-    matches!(
-        err,
-        sqlx::Error::Database(db) if db.code().as_deref() == Some("23505")
-    )
 }

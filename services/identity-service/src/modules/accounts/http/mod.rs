@@ -10,7 +10,6 @@ pub fn router() -> Router<IdentityState> {
     Router::new()
         .route("/accounts", post(handlers::provision))
         .route("/accounts/lookup", get(handlers::lookup))
-        .route("/accounts/passwords/reset", post(handlers::reset_passwords))
         .route(
             "/accounts/{userId}",
             get(lifecycle_handlers::get_one)
@@ -25,4 +24,8 @@ pub fn router() -> Router<IdentityState> {
             "/accounts/{userId}/roles",
             post(lifecycle_handlers::assign_role),
         )
+}
+
+pub fn bulk_router() -> Router<IdentityState> {
+    Router::new().route("/accounts/passwords/reset", post(handlers::reset_passwords))
 }

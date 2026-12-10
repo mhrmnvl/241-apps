@@ -4,8 +4,9 @@ pub mod internal_address_handlers;
 pub mod profile_handlers;
 
 use axum::Router;
+use axum::extract::DefaultBodyLimit;
 use axum::routing::{get, patch, post};
-use platform_core::middleware::body_limit_layer;
+use platform_core::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer};
 
 use crate::state::IdentityState;
 
@@ -17,6 +18,7 @@ pub fn router() -> Router<IdentityState> {
             "/profiles/me/photo",
             post(profile_handlers::set_my_photo).delete(profile_handlers::clear_my_photo),
         )
+        .layer(DefaultBodyLimit::max(AVATAR_BODY_LIMIT))
         .layer(body_limit_layer(AVATAR_BODY_LIMIT));
 
     Router::new()
@@ -57,5 +59,6 @@ pub fn router() -> Router<IdentityState> {
             "/addresses/by-user-ids",
             post(internal_address_handlers::batch_addresses),
         )
+        .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
         .merge(photo_route)
 }

@@ -135,8 +135,9 @@ pub async fn update_user(
     Json(dto): Json<UpdateUserDto>,
 ) -> Result<ApiResponse<UserPublicResponseDto>, AppError> {
     assert_permissions(&user, &["users.update"])?;
+    let caller_id = parse_caller_id(&user)?;
     Ok(ApiResponse::ok(
-        use_cases::update_user::execute(&state, id, &dto).await?,
+        use_cases::update_user::execute(&state, caller_id, id, &dto).await?,
     ))
 }
 
@@ -155,6 +156,11 @@ pub async fn delete_user(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["users.delete"])?;
-    use_cases::delete_user::execute(&state.pool, id).await?;
+    let caller_id = parse_caller_id(&user)?;
+    use_cases::delete_user::execute(&state.pool, caller_id, id).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+fn parse_caller_id(user: &AuthenticatedUser) -> Result<Uuid, AppError> {
+    Uuid::parse_str(&user.user_id).map_err(|_| AppError::unauthorized("Invalid user ID"))
 }

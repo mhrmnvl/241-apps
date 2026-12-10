@@ -30,11 +30,11 @@ pub enum ApplicantOAuthResult {
     },
 }
 
-pub async fn resolve_oauth_user(
+async fn find_existing_oauth_user(
     state: &IdentityState,
     info: &GoogleUserInfo,
     intent: OAuthIntent,
-) -> Result<ResolvedOAuthUser, AppError> {
+) -> Result<Option<ResolvedOAuthUser>, AppError> {
     if let Some(uid) =
         queries::find_oauth_account_user_id(&state.pool, "google", &info.provider_user_id).await?
     {
@@ -42,10 +42,10 @@ pub async fn resolve_oauth_user(
             .await?
             .ok_or_else(|| AppError::unauthorized("User account is deactivated"))?;
         let outcome = (intent == OAuthIntent::Signup).then_some(OAuthOutcome::SignupExisting);
-        return Ok(ResolvedOAuthUser {
+        return Ok(Some(ResolvedOAuthUser {
             user: Some(user),
             outcome,
-        });
+        }));
     }
 
     if !info.email_verified {
@@ -64,12 +64,23 @@ pub async fn resolve_oauth_user(
         )
         .await?;
         let outcome = (intent == OAuthIntent::Signup).then_some(OAuthOutcome::SignupExisting);
-        return Ok(ResolvedOAuthUser {
+        return Ok(Some(ResolvedOAuthUser {
             user: Some(matched),
             outcome,
-        });
+        }));
     }
 
+    Ok(None)
+}
+
+pub async fn resolve_oauth_user(
+    state: &IdentityState,
+    info: &GoogleUserInfo,
+    intent: OAuthIntent,
+) -> Result<ResolvedOAuthUser, AppError> {
+    if let Some(existing) = find_existing_oauth_user(state, info, intent).await? {
+        return Ok(existing);
+    }
     create_new_oauth_user(state, info, intent).await
 }
 
@@ -83,7 +94,7 @@ async fn create_new_oauth_user(
         .google_oauth
         .as_ref()
         .is_some_and(|g| g.signup_enabled);
-    if intent == OAuthIntent::Signup && !signup_enabled {
+    if !signup_enabled {
         return Ok(ResolvedOAuthUser {
             user: None,
             outcome: Some(OAuthOutcome::SignupDisabled),
@@ -174,7 +185,9 @@ pub async fn execute_sso_oauth(
     user_agent: Option<&str>,
     ip_address: Option<&str>,
 ) -> Result<Option<OpenedCentralSession>, AppError> {
-    let resolved = resolve_oauth_user(state, info, OAuthIntent::Signin).await?;
+    let Some(resolved) = find_existing_oauth_user(state, info, OAuthIntent::Signin).await? else {
+        return Ok(None);
+    };
     let Some(user) = resolved.user else {
         return Ok(None);
     };
