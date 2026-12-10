@@ -13,8 +13,9 @@ use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 
 use crate::modules::{
-    announcements, applicant, applications, bank_accounts, document_types, downloads, files,
-    landing, notifications, payments, waves,
+    announcements, applicant, applications, bank_accounts, decisions, document_reviews,
+    document_types, downloads, enrollments, files, landing, late_documents, notifications,
+    payments, waves,
 };
 use crate::state::AdmissionState;
 
@@ -37,7 +38,11 @@ fn standard_router(state: AdmissionState) -> Router {
     Router::new()
         .merge(applicant::router())
         .merge(applications::router())
+        .merge(document_reviews::router())
         .merge(payments::router())
+        .merge(decisions::router())
+        .merge(enrollments::router())
+        .merge(late_documents::router())
         .merge(files::router())
         .merge(notifications::router())
         .merge(waves::router())
@@ -60,6 +65,7 @@ fn upload_router(state: AdmissionState) -> Router {
         .merge(applicant::upload_router())
         .merge(applications::upload_router())
         .merge(payments::upload_router())
+        .merge(late_documents::upload_router())
         .merge(downloads::upload_router())
         .merge(landing::upload_router())
         .with_state(state)
@@ -74,6 +80,8 @@ fn upload_router(state: AdmissionState) -> Router {
 fn bulk_router(state: AdmissionState) -> Router {
     let bulk_timeout = state.bulk_request_timeout;
     Router::new()
+        .merge(decisions::bulk_router())
+        .merge(enrollments::bulk_router())
         .merge(document_types::bulk_router())
         .merge(announcements::bulk_router())
         .with_state(state)

@@ -2,6 +2,10 @@ mod applicant;
 mod applications;
 mod catalog;
 mod content;
+mod decisions;
+mod document_reviews;
+mod enrollments;
+mod late_documents;
 mod payments;
 
 use platform_core::error::ErrorEnvelope;
@@ -94,7 +98,11 @@ pub fn build_openapi_document() -> OpenApiDoc {
     content::merge_content(&mut doc);
     applicant::merge_applicant(&mut doc);
     applications::merge_applications(&mut doc);
+    document_reviews::merge_document_reviews(&mut doc);
     payments::merge_payments(&mut doc);
+    decisions::merge_decisions(&mut doc);
+    enrollments::merge_enrollments(&mut doc);
+    late_documents::merge_late_documents(&mut doc);
     env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
     doc
 }
