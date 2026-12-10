@@ -1,7 +1,9 @@
 pub mod accounts;
+pub mod bills;
 pub mod budgets;
 pub mod cash_accounts;
 pub mod cash_transactions;
+pub mod fee_configs;
 pub mod fiscal_periods;
 pub mod funds;
 pub mod journals;

@@ -1,0 +1,60 @@
+use platform_core::error::AppError;
+use platform_core::pagination::{PaginationParams, SortOrder};
+use platform_core::response::PaginatedResponse;
+
+use crate::modules::bills::domain::{normalize_search_pattern, validate_required_period};
+use crate::modules::bills::dto::{ListBillsQuery, StudentBillDto};
+use crate::modules::bills::repo::{ListBillsFilter, reader};
+use crate::shared::date::today_jakarta;
+use crate::state::FinanceState;
+
+pub(in crate::modules::bills) async fn execute(
+    state: &FinanceState,
+    query: ListBillsQuery,
+) -> Result<PaginatedResponse<StudentBillDto>, AppError> {
+    if let Some(y) = query.period_year
+        && !(2000..=2100).contains(&y)
+    {
+        return Err(AppError::bad_request(
+            "periodYear harus antara 2000 dan 2100",
+        ));
+    }
+    if let Some(m) = query.period_month {
+        validate_required_period(query.period_year.unwrap_or(2026), m)?;
+    }
+
+    let search_pattern = normalize_search_pattern(query.search.as_deref())?;
+    let pagination = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .normalize();
+
+    let filter = ListBillsFilter {
+        limit: pagination.limit,
+        offset: pagination.offset,
+        sort_by: query.sort_by.unwrap_or_default(),
+        sort_order: query.sort_order.unwrap_or(SortOrder::Desc),
+        payer_user_id: query.payer_user_id,
+        payer_kind: query.payer_kind,
+        fund_id: query.fund_id,
+        academic_year_id: query.academic_year_id,
+        semester_id: query.semester_id,
+        status: query.status,
+        overdue_only: query.overdue_only.unwrap_or(false),
+        today_wib: today_jakarta(state.tz),
+        is_opening_balance: query.is_opening_balance,
+        period_year: query.period_year,
+        period_month: query.period_month,
+        search_pattern,
+    };
+
+    let (rows, total) = reader::find_paginated(&state.pool, &filter).await?;
+    let items = rows.into_iter().map(StudentBillDto::from).collect();
+    Ok(PaginatedResponse::new(
+        items,
+        total,
+        pagination.page,
+        pagination.limit,
+    ))
+}

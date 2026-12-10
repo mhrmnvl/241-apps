@@ -1,0 +1,27 @@
+pub mod domain;
+pub mod dto;
+pub(crate) mod http;
+mod repo;
+mod use_cases;
+
+use axum::Router;
+
+pub use domain::{
+    BillAdjustmentRow, BillItemPaidUpdate, BillItemRow, BillPaidUpdate, BillRow,
+    PayerReceivablesSummary, ReceivablesSummary, compute_bill_item_remaining,
+    compute_bill_remaining, compute_bill_status,
+};
+pub use repo::{
+    apply_paid_amounts_tx, get_payer_receivables_summary, get_receivables_summary,
+    list_bills_for_payer, lock_bills_for_update_tx,
+};
+
+use crate::state::FinanceState;
+
+pub(crate) fn router() -> Router<FinanceState> {
+    http::router()
+}
+
+pub(crate) fn bulk_router() -> Router<FinanceState> {
+    http::bulk_router()
+}
