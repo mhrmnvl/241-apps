@@ -1,9 +1,22 @@
 use platform_core::error::AppError;
-use sqlx::{FromRow, PgPool};
+use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::{NisCandidateRow, ProcessState};
 use crate::shared::enums::AdmissionStatus;
+
+const CANDIDATE_SELECT_SQL: &str = "SELECT a.id AS application_id, a.full_name, a.registration_number, a.status, \
+        a.target_grade_level AS grade_level, a.nis AS current_nis, \
+        a.enrolled_student_id AS student_id \
+ FROM admission_applications a \
+ JOIN admission_waves w ON w.id = a.wave_id \
+ WHERE a.deleted_at IS NULL \
+   AND a.status IN ('ACCEPTED', 'ENROLLING', 'ENROLLED') \
+   AND w.academic_year_id = $1 \
+ ORDER BY a.id ASC";
+
+const NIS_LOCKED_SQL: &str =
+    "SELECT EXISTS(SELECT 1 FROM admission_nis_locks WHERE academic_year_id = $1)";
 
 #[derive(Debug, FromRow)]
 struct ProcessStateDbRow {
@@ -24,23 +37,7 @@ struct CandidateDbRow {
     student_id: Option<Uuid>,
 }
 
-pub(in crate::modules::enrollments) async fn find_nis_candidates(
-    pool: &PgPool,
-    academic_year_id: Uuid,
-) -> Result<Vec<NisCandidateRow>, AppError> {
-    let rows: Vec<CandidateDbRow> = sqlx::query_as(
-        "SELECT a.id AS application_id, a.full_name, a.registration_number, a.status, \
-                a.target_grade_level AS grade_level, a.nis AS current_nis, \
-                a.enrolled_student_id AS student_id \
-         FROM admission_applications a \
-         JOIN admission_waves w ON w.id = a.wave_id \
-         WHERE a.deleted_at IS NULL \
-           AND a.status IN ('ACCEPTED', 'ENROLLING', 'ENROLLED') \
-           AND w.academic_year_id = $1",
-    )
-    .bind(academic_year_id)
-    .fetch_all(pool)
-    .await?;
+fn map_candidate_rows(rows: Vec<CandidateDbRow>) -> Result<Vec<NisCandidateRow>, AppError> {
     rows.into_iter()
         .map(|r| {
             let status = r
@@ -60,16 +57,48 @@ pub(in crate::modules::enrollments) async fn find_nis_candidates(
         .collect()
 }
 
+pub(in crate::modules::enrollments) async fn find_nis_candidates(
+    pool: &PgPool,
+    academic_year_id: Uuid,
+) -> Result<Vec<NisCandidateRow>, AppError> {
+    let rows: Vec<CandidateDbRow> = sqlx::query_as(CANDIDATE_SELECT_SQL)
+        .bind(academic_year_id)
+        .fetch_all(pool)
+        .await?;
+    map_candidate_rows(rows)
+}
+
+pub(super) async fn find_nis_candidates_locked(
+    tx: &mut Transaction<'_, Postgres>,
+    academic_year_id: Uuid,
+) -> Result<Vec<NisCandidateRow>, AppError> {
+    let sql = format!("{CANDIDATE_SELECT_SQL} FOR UPDATE OF a");
+    let rows: Vec<CandidateDbRow> = sqlx::query_as(&sql)
+        .bind(academic_year_id)
+        .fetch_all(&mut **tx)
+        .await?;
+    map_candidate_rows(rows)
+}
+
 pub(in crate::modules::enrollments) async fn is_nis_locked(
     pool: &PgPool,
     academic_year_id: Uuid,
 ) -> Result<bool, AppError> {
-    let locked: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM admission_nis_locks WHERE academic_year_id = $1)",
-    )
-    .bind(academic_year_id)
-    .fetch_one(pool)
-    .await?;
+    let locked: bool = sqlx::query_scalar(NIS_LOCKED_SQL)
+        .bind(academic_year_id)
+        .fetch_one(pool)
+        .await?;
+    Ok(locked)
+}
+
+pub(super) async fn is_nis_locked_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    academic_year_id: Uuid,
+) -> Result<bool, AppError> {
+    let locked: bool = sqlx::query_scalar(NIS_LOCKED_SQL)
+        .bind(academic_year_id)
+        .fetch_one(&mut **tx)
+        .await?;
     Ok(locked)
 }
 

@@ -828,6 +828,19 @@ async fn enrollments_nis_two_pass_sync_recovery_and_lock_work(pool: PgPool) -> T
         comp["data"]["failed"][0]["applicationId"],
         app_a.to_string()
     );
+    {
+        let recorded = calls.lock().map_err(|_| "lock")?;
+        assert_eq!(recorded.len(), 4);
+        assert!(
+            recorded[..2]
+                .iter()
+                .all(|(_, nis)| nis.starts_with('T') && nis.len() == 19),
+            "expected Pass 1 T{{hex18}} parking before Pass 2: {:?}",
+            *recorded
+        );
+        assert!(recorded[2..].iter().any(|(_, nis)| nis == "262707001"));
+        assert!(recorded[2..].iter().any(|(_, nis)| nis == "262707002"));
+    }
 
     {
         let mut g = fail_on_nis.lock().map_err(|_| "lock")?;

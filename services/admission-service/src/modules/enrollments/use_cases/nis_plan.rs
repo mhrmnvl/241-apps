@@ -15,10 +15,10 @@ pub(super) struct BuiltNisPlan {
     pub plan: NisPlan,
 }
 
-pub(super) async fn build_nis_plan(
+pub(super) async fn fetch_year_and_code(
     state: &AdmissionState,
     academic_year_id: Uuid,
-) -> Result<BuiltNisPlan, AppError> {
+) -> Result<(NamedRef, String), AppError> {
     let years = state
         .reference_lookup
         .list_academic_years(&[academic_year_id])
@@ -27,11 +27,15 @@ pub(super) async fn build_nis_plan(
         .into_iter()
         .next()
         .ok_or_else(|| AppError::bad_request("Tahun ajaran tidak ditemukan"))?;
-    let (candidates, locked) = tokio::try_join!(
-        repo::find_nis_candidates(&state.pool, academic_year_id),
-        repo::is_nis_locked(&state.pool, academic_year_id),
-    )?;
-    let year_code = school_year_code(&year.name)?;
+    let code = school_year_code(&year.name)?;
+    Ok((year, code))
+}
+
+pub(super) fn plan_from_rows(
+    candidates: &[NisCandidateRow],
+    year_code: &str,
+    locked: bool,
+) -> Result<NisPlan, AppError> {
     let policy_candidates: Vec<NisCandidate> = candidates
         .iter()
         .map(|r| NisCandidate {
@@ -42,7 +46,19 @@ pub(super) async fn build_nis_plan(
             current_nis: r.current_nis.clone(),
         })
         .collect();
-    let plan = plan_nis(&policy_candidates, &year_code, locked)?;
+    plan_nis(&policy_candidates, year_code, locked)
+}
+
+pub(super) async fn build_nis_plan(
+    state: &AdmissionState,
+    academic_year_id: Uuid,
+) -> Result<BuiltNisPlan, AppError> {
+    let (year, year_code) = fetch_year_and_code(state, academic_year_id).await?;
+    let (candidates, locked) = tokio::try_join!(
+        repo::find_nis_candidates(&state.pool, academic_year_id),
+        repo::is_nis_locked(&state.pool, academic_year_id),
+    )?;
+    let plan = plan_from_rows(&candidates, &year_code, locked)?;
     Ok(BuiltNisPlan {
         year,
         candidates,
