@@ -3,7 +3,7 @@ use platform_core::pagination::NormalizedPagination;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
 
-pub(crate) use super::models::ReportCardRow;
+pub(crate) use super::models::{ReportCardRow, find_states_by_enrollment_ids};
 
 use super::models::{CardDbRow, attach_subjects};
 use crate::modules::report_cards::domain::RankCandidate;

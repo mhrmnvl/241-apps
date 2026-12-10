@@ -1246,3 +1246,119 @@ async fn frozen_snapshot_keeps_scores_while_identitas_merges_live_biodata(
     );
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn list_report_cards_with_classroom_ids_only_and_no_active_semester(
+    pool: PgPool,
+) -> TestResult {
+    let mut fx = build_class_fixture("Ganjil");
+    fx.world.active_semester = None;
+    let (cls_other, enr_other) = (Uuid::new_v4(), Uuid::new_v4());
+    fx.world.classrooms.insert(
+        cls_other,
+        make_classroom(cls_other, "7B", "Kelas 7B", fx.grade_id, 7, "Kelas 7"),
+    );
+    fx.world.enrollments.insert(
+        enr_other,
+        make_enrollment(
+            enr_other,
+            Uuid::new_v4(),
+            cls_other,
+            fx.sem_id,
+            Uuid::new_v4(),
+            "Dina",
+            "1004",
+        ),
+    );
+    sqlx::query(
+        "INSERT INTO report_cards (enrollment_id, total_average) VALUES ($1, 88.0), ($2, 77.0)",
+    )
+    .bind(fx.enr_a)
+    .bind(enr_other)
+    .execute(&pool)
+    .await?;
+
+    let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
+    let ctx = setup_app(pool, fx.world, identity, None).await?;
+
+    let (st, body) = get(
+        &ctx.app,
+        &format!("/student-report-cards?classroomIds={}", fx.cls_id),
+        Some("admin"),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(body["meta"]["total"], 1);
+    assert_eq!(body["data"][0]["enrollmentId"], fx.enr_a.to_string());
+    Ok(())
+}
+
+fn seed_extra_fanout_students(
+    fx: &mut ClassFixture,
+    count: usize,
+) -> Vec<(Uuid, f64, Option<&'static str>)> {
+    let mut scores = vec![(fx.enr_a, 90.0, None), (fx.enr_b, 85.0, None)];
+    for idx in 0..count {
+        let (eid, sid, uid) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+        fx.world.enrollments.insert(
+            eid,
+            make_enrollment(
+                eid,
+                sid,
+                fx.cls_id,
+                fx.sem_id,
+                uid,
+                &format!("Santri {idx}"),
+                &format!("300{idx}"),
+            ),
+        );
+        fx.world
+            .profiles
+            .insert(uid, make_profile(uid, &format!("Santri {idx}"), "MALE"));
+        scores.push((eid, 80.0, None));
+    }
+    scores
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn bulk_generate_and_publish_avoid_per_student_upstream_fanout(pool: PgPool) -> TestResult {
+    let mut fx = build_class_fixture("Ganjil");
+    let scores = seed_extra_fanout_students(&mut fx, 3);
+    seed_submission(&pool, fx.ta_math, &scores).await?;
+
+    let summary_calls = fx.world.enrollment_summary_calls.clone();
+    let by_ids_calls = fx.world.enrollment_by_ids_calls.clone();
+    let by_cls_calls = fx.world.enrollment_by_classroom_calls.clone();
+    let profile_calls = fx.world.profile_batch_calls.clone();
+    let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
+    let ctx = setup_app(pool, fx.world, identity, None).await?;
+
+    let (st, gen_res) = post(
+        &ctx.app,
+        "/student-report-cards/generate/bulk",
+        Some("admin"),
+        json!({ "classroomId": fx.cls_id, "semesterId": fx.sem_id }),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::CREATED);
+    assert_eq!(gen_res["data"]["generated"], 5);
+    assert_eq!(summary_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(by_ids_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(profile_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(by_cls_calls.load(Ordering::SeqCst), 1);
+
+    by_cls_calls.store(0, Ordering::SeqCst);
+    let (st, pub_res) = post(
+        &ctx.app,
+        "/student-report-cards/publish/bulk",
+        Some("admin"),
+        json!({ "classroomId": fx.cls_id, "semesterId": fx.sem_id }),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::CREATED);
+    assert_eq!(pub_res["data"]["published"], 5);
+    assert_eq!(summary_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(by_ids_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(by_cls_calls.load(Ordering::SeqCst), 2);
+    Ok(())
+}

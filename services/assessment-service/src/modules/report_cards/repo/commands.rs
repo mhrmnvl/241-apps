@@ -45,10 +45,10 @@ async fn replace_subjects_tx(
     Ok(())
 }
 
-pub(crate) async fn upsert_with_subjects_tx(
+pub(crate) async fn upsert_draft_tx(
     pool: &PgPool,
     input: UpsertReportCardInput<'_>,
-) -> Result<ReportCardRow, AppError> {
+) -> Result<Uuid, AppError> {
     let mut tx = pool.begin().await?;
     let note_changed = input.employee_note.is_changed();
     let note_value = input.employee_note.value().map(String::as_str);
@@ -79,6 +79,14 @@ pub(crate) async fn upsert_with_subjects_tx(
 
     replace_subjects_tx(&mut tx, card_id, input.subjects).await?;
     tx.commit().await?;
+    Ok(card_id)
+}
+
+pub(crate) async fn upsert_with_subjects_tx(
+    pool: &PgPool,
+    input: UpsertReportCardInput<'_>,
+) -> Result<ReportCardRow, AppError> {
+    let card_id = upsert_draft_tx(pool, input).await?;
     find_by_id(pool, card_id)
         .await?
         .ok_or_else(|| AppError::internal("failed to reload upserted report card"))

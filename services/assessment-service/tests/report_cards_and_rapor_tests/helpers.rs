@@ -52,6 +52,10 @@ pub struct RaporWorld {
     pub addresses: HashMap<Uuid, Value>,
     pub address_batch_calls: Arc<AtomicUsize>,
     pub max_address_batch_size: Arc<AtomicUsize>,
+    pub enrollment_summary_calls: Arc<AtomicUsize>,
+    pub enrollment_by_ids_calls: Arc<AtomicUsize>,
+    pub enrollment_by_classroom_calls: Arc<AtomicUsize>,
+    pub profile_batch_calls: Arc<AtomicUsize>,
 }
 
 struct WorldResponder {
@@ -255,6 +259,9 @@ fn route_enrollments_students(
     body: &Value,
 ) -> Option<ResponseTemplate> {
     if verb == "GET" && path.starts_with("/student-enrollments/summary/") {
+        world
+            .enrollment_summary_calls
+            .fetch_add(1, Ordering::SeqCst);
         let id = path
             .trim_start_matches("/student-enrollments/summary/")
             .parse::<Uuid>()
@@ -262,6 +269,7 @@ fn route_enrollments_students(
         return Some(ok_json(&json!(world.enrollments.get(&id))));
     }
     if verb == "POST" && path == "/student-enrollments/by-ids" {
+        world.enrollment_by_ids_calls.fetch_add(1, Ordering::SeqCst);
         let list: Vec<_> = extract_ids(body, "ids")
             .iter()
             .filter_map(|id| world.enrollments.get(id).cloned())
@@ -269,6 +277,9 @@ fn route_enrollments_students(
         return Some(ok_json(&json!(list)));
     }
     if verb == "GET" && path.starts_with("/student-enrollments/by-classroom/") {
+        world
+            .enrollment_by_classroom_calls
+            .fetch_add(1, Ordering::SeqCst);
         let cls = path
             .trim_start_matches("/student-enrollments/by-classroom/")
             .parse::<Uuid>()
@@ -285,6 +296,38 @@ fn route_enrollments_students(
     route_enrollments_search_and_students(world, verb, path, body)
 }
 
+fn route_enrollment_search(world: &RaporWorld, body: &Value) -> ResponseTemplate {
+    let student_id = body
+        .get("studentId")
+        .and_then(Value::as_str)
+        .and_then(|s| s.parse::<Uuid>().ok());
+    let classroom_id = body
+        .get("classroomId")
+        .and_then(Value::as_str)
+        .and_then(|s| s.parse::<Uuid>().ok());
+    let semester_id = body
+        .get("semesterId")
+        .and_then(Value::as_str)
+        .and_then(|s| s.parse::<Uuid>().ok());
+    if student_id.is_none() && classroom_id.is_none() && semester_id.is_none() {
+        return ResponseTemplate::new(400).set_body_json(json!({
+            "statusCode": 400,
+            "message": "At least one of studentId, classroomId or semesterId is required"
+        }));
+    }
+    let list: Vec<_> = world
+        .enrollments
+        .values()
+        .filter(|e| {
+            student_id.is_none_or(|s| e.student_id == s)
+                && classroom_id.is_none_or(|c| e.classroom_id == c)
+                && semester_id.is_none_or(|m| e.semester_id == m)
+        })
+        .cloned()
+        .collect();
+    ok_json(&json!(list))
+}
+
 fn route_enrollments_search_and_students(
     world: &RaporWorld,
     verb: &str,
@@ -292,29 +335,7 @@ fn route_enrollments_search_and_students(
     body: &Value,
 ) -> Option<ResponseTemplate> {
     if verb == "POST" && path == "/student-enrollments/search" {
-        let student_id = body
-            .get("studentId")
-            .and_then(Value::as_str)
-            .and_then(|s| s.parse::<Uuid>().ok());
-        let classroom_id = body
-            .get("classroomId")
-            .and_then(Value::as_str)
-            .and_then(|s| s.parse::<Uuid>().ok());
-        let semester_id = body
-            .get("semesterId")
-            .and_then(Value::as_str)
-            .and_then(|s| s.parse::<Uuid>().ok());
-        let list: Vec<_> = world
-            .enrollments
-            .values()
-            .filter(|e| {
-                student_id.is_none_or(|s| e.student_id == s)
-                    && classroom_id.is_none_or(|c| e.classroom_id == c)
-                    && semester_id.is_none_or(|m| e.semester_id == m)
-            })
-            .cloned()
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(route_enrollment_search(world, body));
     }
     if verb == "GET" && path.starts_with("/students/by-user/") {
         let uid = path
@@ -373,6 +394,7 @@ fn route_profiles_and_addresses(
     body: &Value,
 ) -> Option<ResponseTemplate> {
     if verb == "POST" && path == "/profiles/batch" {
+        world.profile_batch_calls.fetch_add(1, Ordering::SeqCst);
         let list: Vec<_> = extract_ids(body, "userIds")
             .iter()
             .filter_map(|id| world.profiles.get(id).cloned())

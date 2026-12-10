@@ -9,6 +9,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 pub use queries::{RAPOR_FORMAT_SETTINGS_KEY, load_rapor_format_settings};
+pub use queries_scores::find_submitted_scores_batch;
 pub use snapshots::{apply_published_snapshots, build_frozen_snapshots, clear_rapor_snapshot};
 
 use crate::platform::academic_lookup::{ClassroomSummary, SemesterSummary};

@@ -84,6 +84,51 @@ async fn load_subjects_for_cards(
     Ok(out)
 }
 
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct ReportCardStateRow {
+    pub id: Uuid,
+    pub total_average: Option<f64>,
+    pub is_published: bool,
+}
+
+#[derive(sqlx::FromRow)]
+struct CardStateDbRow {
+    id: Uuid,
+    enrollment_id: Uuid,
+    total_average: Option<f64>,
+    is_published: bool,
+}
+
+pub(crate) async fn find_states_by_enrollment_ids(
+    pool: &PgPool,
+    enrollment_ids: &[Uuid],
+) -> Result<HashMap<Uuid, ReportCardStateRow>, AppError> {
+    if enrollment_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let rows = sqlx::query_as::<_, CardStateDbRow>(
+        "SELECT id, enrollment_id, total_average, is_published \
+         FROM report_cards \
+         WHERE enrollment_id = ANY($1) AND deleted_at IS NULL",
+    )
+    .bind(enrollment_ids)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|row| {
+            (
+                row.enrollment_id,
+                ReportCardStateRow {
+                    id: row.id,
+                    total_average: row.total_average,
+                    is_published: row.is_published,
+                },
+            )
+        })
+        .collect())
+}
+
 pub(super) async fn attach_subjects(
     pool: &PgPool,
     rows: Vec<CardDbRow>,

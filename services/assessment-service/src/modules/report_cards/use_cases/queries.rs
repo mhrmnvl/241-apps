@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
@@ -35,6 +37,26 @@ pub(crate) async fn get_averages(
     repo::find_averages_by_enrollment_ids(&state.pool, enrollment_ids).await
 }
 
+async fn collect_by_classrooms(
+    state: &AssessmentState,
+    classroom_ids: &[Uuid],
+) -> Result<Vec<Uuid>, AppError> {
+    let mut seen_cls = HashSet::new();
+    let mut seen_enr = HashSet::new();
+    let mut ids = Vec::new();
+    for &cid in classroom_ids {
+        if !seen_cls.insert(cid) {
+            continue;
+        }
+        for enr in state.enrollments.list_by_classroom(cid, None, None).await? {
+            if seen_enr.insert(enr.id) {
+                ids.push(enr.id);
+            }
+        }
+    }
+    Ok(ids)
+}
+
 async fn resolve_scoped_enrollment_ids(
     state: &AssessmentState,
     filter: &ReportCardListFilter,
@@ -47,12 +69,13 @@ async fn resolve_scoped_enrollment_ids(
             .await?
             .map(|sem| sem.id),
     };
-    let scoped = filter.student_id.is_some()
-        || filter.classroom_id.is_some()
-        || filter.classroom_ids.is_some()
-        || resolved_semester.is_some();
-    if !scoped {
-        return Ok(None);
+    let has_search_filter =
+        filter.student_id.is_some() || filter.classroom_id.is_some() || resolved_semester.is_some();
+    if !has_search_filter {
+        return match filter.classroom_ids.as_deref() {
+            Some(cids) => Ok(Some(collect_by_classrooms(state, cids).await?)),
+            None => Ok(None),
+        };
     }
     let query = EnrollmentSearchQuery {
         student_id: filter.student_id,
