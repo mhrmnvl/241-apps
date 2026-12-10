@@ -1166,6 +1166,57 @@ async fn announcements_manage_list_patch_and_soft_delete(pool: PgPool) -> TestRe
     Ok(())
 }
 
+#[sqlx::test(migrations = "./migrations")]
+async fn waves_create_and_update_abort_cleanly_when_academic_service_fails(
+    pool: PgPool,
+) -> TestResult {
+    let ay_id = Uuid::new_v4();
+    let academic = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/academic-years/by-ids"))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&academic)
+        .await;
+    let h = build_harness(pool.clone(), Some(&academic.uri()), None);
+
+    let body = json!({
+        "name": "Gel Fail", "code": "GFAIL", "academicYearId": ay_id,
+        "startDate": "2026-01-01", "endDate": "2026-12-31", "quota": 10, "registrationFee": 100_000
+    });
+    let (create_s, _) = send_json(
+        &h.router,
+        Method::POST,
+        "/admissions/waves",
+        Some("admin-token"),
+        Some(body),
+    )
+    .await?;
+    assert_eq!(create_s, StatusCode::SERVICE_UNAVAILABLE);
+    let count: i64 = sqlx::query_scalar("SELECT COUNT(*)::bigint FROM admission_waves")
+        .fetch_one(&pool)
+        .await?;
+    assert_eq!(count, 0);
+
+    let (wave_id, _) = seed_wave(&pool, "GSAFE", 10, 100_000).await?;
+    let (patch_s, _) = send_json(
+        &h.router,
+        Method::PATCH,
+        &format!("/admissions/waves/{wave_id}"),
+        Some("admin-token"),
+        Some(json!({ "name": "Mutated", "quota": 99 })),
+    )
+    .await?;
+    assert_eq!(patch_s, StatusCode::SERVICE_UNAVAILABLE);
+    let (name, quota): (String, i32) =
+        sqlx::query_as("SELECT name, quota FROM admission_waves WHERE id = $1")
+            .bind(wave_id)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!((name.as_str(), quota), ("Gelombang GSAFE", 10));
+    assert_eq!(h.audit.snapshot()?.len(), 0);
+    Ok(())
+}
+
 #[test]
 fn openapi_document_includes_all_25_catalog_and_shared_operations() -> TestResult {
     let doc = build_openapi_document();

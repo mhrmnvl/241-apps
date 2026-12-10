@@ -98,9 +98,9 @@ pub(in crate::modules::waves) async fn execute(
             format!("Admission wave code '{}' is already in use", input.code),
         ));
     }
+    let ay_map = academic_year_map(state, &[input.academic_year_id]).await?;
+    let academic_year = ay_map.get(&input.academic_year_id).cloned();
     let updated = repo::writer::update_wave(&state.pool, id, &input).await?;
     emit_wave_update_audit(state, actor_id, &updated).await;
-    let ay_map = academic_year_map(state, &[updated.academic_year_id]).await?;
-    let academic_year = ay_map.get(&updated.academic_year_id).cloned();
     Ok(WaveDto::from_row(updated, academic_year, None))
 }
