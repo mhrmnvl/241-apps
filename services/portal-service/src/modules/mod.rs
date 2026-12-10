@@ -1,4 +1,6 @@
+pub mod agenda;
 pub mod files;
+pub mod gallery;
 pub mod media;
 pub mod posts;
 pub mod taxonomy;
@@ -10,4 +12,6 @@ pub fn merge_openapi(doc: &mut utoipa::openapi::OpenApi) {
     doc.merge(media::MediaApi::openapi());
     doc.merge(posts::PostsApi::openapi());
     doc.merge(taxonomy::TaxonomyApi::openapi());
+    doc.merge(gallery::GalleryApi::openapi());
+    doc.merge(agenda::AgendaApi::openapi());
 }
