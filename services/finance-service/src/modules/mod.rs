@@ -8,4 +8,7 @@ pub mod fiscal_periods;
 pub mod funds;
 pub mod journals;
 pub mod ledger;
+pub mod me_finance;
+pub mod payments;
+pub mod savings;
 pub mod transfers;

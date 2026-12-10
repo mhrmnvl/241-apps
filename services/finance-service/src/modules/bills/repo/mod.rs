@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 pub use reader::lock_bills_for_update_tx;
 pub use summary_reader::{
-    get_payer_receivables_summary, get_receivables_summary, list_bills_for_payer,
+    find_bills_by_ids, get_payer_receivables_summary, get_receivables_summary, list_bills_for_payer,
 };
 pub use writer::apply_paid_amounts_tx;
 

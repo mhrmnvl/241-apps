@@ -8,7 +8,7 @@ use crate::modules::bills::repo::{ListBillsFilter, reader};
 use crate::shared::date::today_jakarta;
 use crate::state::FinanceState;
 
-pub(in crate::modules::bills) async fn execute(
+pub(crate) async fn execute(
     state: &FinanceState,
     query: ListBillsQuery,
 ) -> Result<PaginatedResponse<StudentBillDto>, AppError> {

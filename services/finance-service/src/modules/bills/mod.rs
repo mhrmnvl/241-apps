@@ -12,9 +12,10 @@ pub use domain::{
     compute_bill_remaining, compute_bill_status,
 };
 pub use repo::{
-    apply_paid_amounts_tx, get_payer_receivables_summary, get_receivables_summary,
-    list_bills_for_payer, lock_bills_for_update_tx,
+    apply_paid_amounts_tx, find_bills_by_ids, get_payer_receivables_summary,
+    get_receivables_summary, list_bills_for_payer, lock_bills_for_update_tx,
 };
+pub(crate) use use_cases::list::execute as list_bills;
 
 use crate::state::FinanceState;
 

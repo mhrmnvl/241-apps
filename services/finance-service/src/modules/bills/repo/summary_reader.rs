@@ -134,3 +134,21 @@ pub async fn list_bills_for_payer(
         .await?;
     attach_children_on_conn(&mut conn, rows).await
 }
+
+pub async fn find_bills_by_ids(pool: &PgPool, ids: &[Uuid]) -> Result<Vec<BillRow>, AppError> {
+    let mut unique = ids.to_vec();
+    unique.sort();
+    unique.dedup();
+    if unique.is_empty() {
+        return Ok(Vec::new());
+    }
+    let sql = format!(
+        "SELECT {BILL_COLS} FROM student_bills sb WHERE sb.id = ANY($1) ORDER BY sb.id ASC"
+    );
+    let mut conn = pool.acquire().await?;
+    let rows: Vec<BillDbRow> = sqlx::query_as(&sql)
+        .bind(&unique)
+        .fetch_all(&mut *conn)
+        .await?;
+    attach_children_on_conn(&mut conn, rows).await
+}

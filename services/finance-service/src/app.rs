@@ -31,6 +31,9 @@ pub fn build_router(state: FinanceState) -> Router {
         .merge(crate::modules::budgets::router())
         .merge(crate::modules::fee_configs::router())
         .merge(crate::modules::bills::router())
+        .merge(crate::modules::payments::router())
+        .merge(crate::modules::savings::router())
+        .merge(crate::modules::me_finance::router())
         .with_state(state.clone())
         .merge(health)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
@@ -41,6 +44,7 @@ pub fn build_router(state: FinanceState) -> Router {
 
     let upload_routes = Router::new()
         .merge(crate::modules::cash_transactions::upload_router())
+        .merge(crate::modules::payments::upload_router())
         .with_state(state.clone())
         .layer(DefaultBodyLimit::max(MAX_UPLOAD_BODY_BYTES))
         .layer(body_limit_layer(MAX_UPLOAD_BODY_BYTES))
