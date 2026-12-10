@@ -34,6 +34,6 @@ if command -v cargo-machete >/dev/null 2>&1; then
   cargo machete
 fi
 
-if [ -f package.json ]; then
+if [ -f package.json ] && [ "${SKIP_FE:-0}" != "1" ]; then
   bun run fe:validate
 fi
