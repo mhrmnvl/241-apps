@@ -1,4 +1,5 @@
 pub mod access_code;
+pub mod archive_guard;
 pub mod grading_scope;
 pub mod html_sanitizer;
 pub mod multipart;

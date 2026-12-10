@@ -708,13 +708,16 @@ dependencies = [
  "ammonia",
  "async-trait",
  "axum",
+ "calamine",
  "chrono",
  "chrono-tz",
  "flate2",
  "hmac",
  "platform-core",
+ "quick-xml",
  "regex",
  "reqwest",
+ "rust_xlsxwriter",
  "serde",
  "serde_json",
  "sha2",
@@ -728,6 +731,7 @@ dependencies = [
  "utoipa",
  "uuid",
  "wiremock",
+ "zip",
 ]
 
 [[package]]
