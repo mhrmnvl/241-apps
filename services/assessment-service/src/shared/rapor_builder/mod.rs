@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 pub use queries::{RAPOR_FORMAT_SETTINGS_KEY, load_rapor_format_settings};
 pub use queries_scores::find_submitted_scores_batch;
-pub use snapshots::{apply_published_snapshots, build_frozen_snapshots, clear_rapor_snapshot};
+pub use snapshots::{apply_published_snapshots, build_frozen_snapshots};
 
 use crate::platform::academic_lookup::{ClassroomSummary, SemesterSummary};
 use crate::platform::enrollment_lookup::EnrollmentSummary;
@@ -35,7 +35,7 @@ async fn load_build_inputs(
     classroom_id: Uuid,
     semester_id: Uuid,
     enrollments: &[EnrollmentSummary],
-    target_enrollment: Option<Uuid>,
+    rekap_targets: Option<&[Uuid]>,
     part: RaporPrintPart,
     default_passing_score: i32,
 ) -> Result<BuildInputs, AppError> {
@@ -51,7 +51,7 @@ async fn load_build_inputs(
     )?;
     let prefill_ids = collect_prefill_ids(enrollments, &saved_records);
     let flat_rows: Vec<ReportCardScoreRow> = submitted.values().flatten().cloned().collect();
-    let rekap_students = collect_rekap_students(enrollments, target_enrollment, part);
+    let rekap_students = collect_rekap_students(enrollments, rekap_targets, part);
     let (attendance, passing_map, rekap) = tokio::try_join!(
         queries_scores::load_attendance_counts(&state.pool, &prefill_ids),
         resolve_passing_scores_for_rows(state.academic.as_ref(), &flat_rows),
@@ -132,11 +132,12 @@ fn filter_students(
     }
 }
 
-pub async fn build_live_rapor(
+pub(super) async fn build_live_rapor_scoped(
     state: &AssessmentState,
     classroom_id: Uuid,
     semester_id: Option<Uuid>,
     enrollment_id: Option<Uuid>,
+    rekap_targets: Option<&[Uuid]>,
     part: RaporPrintPart,
 ) -> Result<RaporPrintDataDto, AppError> {
     let (default_passing, semester, classroom, sem_summary, enrollments) =
@@ -148,7 +149,7 @@ pub async fn build_live_rapor(
             classroom_id,
             semester.id,
             &enrollments,
-            enrollment_id,
+            rekap_targets,
             part,
             default_passing,
         ),
@@ -183,4 +184,22 @@ pub async fn build_live_rapor(
         signers,
         students: filter_students(assembled, enrollment_id),
     })
+}
+
+pub async fn build_live_rapor(
+    state: &AssessmentState,
+    classroom_id: Uuid,
+    semester_id: Option<Uuid>,
+    enrollment_id: Option<Uuid>,
+    part: RaporPrintPart,
+) -> Result<RaporPrintDataDto, AppError> {
+    build_live_rapor_scoped(
+        state,
+        classroom_id,
+        semester_id,
+        enrollment_id,
+        enrollment_id.as_ref().map(std::slice::from_ref),
+        part,
+    )
+    .await
 }

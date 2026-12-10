@@ -930,3 +930,92 @@ async fn exam_import_apply_preserves_adjusted_score_and_adjustments_clear_keeps_
     assert!(after_clr["data"]["rows"][0]["adjustedScore"].is_null());
     Ok(())
 }
+
+async fn setup_other_semester_scores_ctx(
+    pool: PgPool,
+) -> Result<(TestCtx, Uuid, Uuid, String), Box<dyn std::error::Error>> {
+    let (fx, mut world) = seed_world();
+    let sem_other = Uuid::new_v4();
+    let (enr_same, enr_other) = (Uuid::new_v4(), Uuid::new_v4());
+    for (eid, sem, name) in [
+        (enr_same, fx.sem_1, "Ahmad"),
+        (enr_other, sem_other, "Budi"),
+    ] {
+        let enr = make_enrollment(
+            eid,
+            Uuid::new_v4(),
+            Uuid::new_v4(),
+            fx.cls_1,
+            sem,
+            name,
+            "ACTIVE",
+        );
+        world.enrollments.insert(eid, enr);
+    }
+    let (homeroom_user, homeroom_emp) = (Uuid::new_v4(), Uuid::new_v4());
+    world.employee_by_user.insert(homeroom_user, homeroom_emp);
+    world.supervisors.insert((homeroom_emp, fx.cls_1, fx.sem_1));
+    world
+        .supervisors
+        .insert((homeroom_emp, fx.cls_1, sem_other));
+    let id = full_identity(
+        MockIdentityPort::new(),
+        "t1",
+        fx.teacher_user,
+        TEACHER_PERMS,
+    );
+    let id = full_identity(id, "mgr", Uuid::new_v4(), MANAGER_PERMS);
+    let id = full_identity(id, "hr", homeroom_user, &["student-scores.manage-assigned"]);
+    let ctx = setup_app(pool, world, id).await?;
+    let (_, item) = post(
+        &ctx,
+        "/assessment-items",
+        "t1",
+        json!({ "teachingAssignmentId": fx.ta_1, "name": "UH Sem 1", "type": "DAILY", "maxScore": 100 }),
+    )
+    .await?;
+    let item_id = item["data"]["id"].as_str().ok_or("item id")?.to_owned();
+    Ok((ctx, enr_same, enr_other, item_id))
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn student_scores_single_and_bulk_reject_same_classroom_different_semester_enrollment(
+    pool: PgPool,
+) -> TestResult {
+    let (ctx, enr_same, enr_other, item_id) = setup_other_semester_scores_ctx(pool).await?;
+    let single_bad = json!({ "enrollmentId": enr_other, "assessmentItemId": item_id, "score": 80 });
+    let bulk_bad = json!({ "assessmentItemId": item_id, "records": [{ "enrollmentId": enr_other, "score": 80 }] });
+    assert_eq!(
+        post(&ctx, "/student-scores", "t1", single_bad).await?.0,
+        StatusCode::BAD_REQUEST
+    );
+    for (uri, token) in [
+        ("/student-scores/bulk", "mgr"),
+        ("/student-scores/assigned/bulk", "t1"),
+        ("/student-scores/assigned/bulk", "hr"),
+    ] {
+        assert_eq!(
+            post(&ctx, uri, token, bulk_bad.clone()).await?.0,
+            StatusCode::BAD_REQUEST
+        );
+    }
+
+    let single_ok = json!({ "enrollmentId": enr_same, "assessmentItemId": item_id, "score": 85 });
+    let bulk_ok = json!({ "assessmentItemId": item_id, "records": [{ "enrollmentId": enr_same, "score": 90 }] });
+    assert_eq!(
+        post(&ctx, "/student-scores", "t1", single_ok).await?.0,
+        StatusCode::CREATED
+    );
+    assert_eq!(
+        post(&ctx, "/student-scores/bulk", "mgr", bulk_ok).await?.0,
+        StatusCode::CREATED
+    );
+
+    let (other_count,): (i64,) =
+        sqlx::query_as("SELECT COUNT(*) FROM student_scores WHERE enrollment_id = $1")
+            .bind(enr_other)
+            .fetch_one(&ctx.pool)
+            .await?;
+    assert_eq!(other_count, 0);
+    Ok(())
+}

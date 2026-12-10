@@ -12,9 +12,10 @@ use super::final_scores_scope::{
 use crate::modules::homeroom::access::resolve_print_header;
 use crate::modules::homeroom::domain::HOMEROOM_ENROLLMENT_LIMIT;
 use crate::modules::homeroom::dtos_final::{ClassFinalScoresDto, SubjectFinalScorePrintDto};
-use crate::modules::homeroom::repo::{scores, scores_submitted};
+use crate::modules::homeroom::repo::scores;
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::grading_query::{find_latest_submissions, resolve_passing_scores_for_rows};
+use crate::shared::rapor_builder::find_submitted_scores_batch;
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::shared::submission_rows::ScoreSubmissionRecord;
 use crate::state::AssessmentState;
@@ -36,12 +37,7 @@ async fn load_scoped_scores(
     let submitted_all = if matches!(scope.editable, EditableScope::All) {
         HashMap::new()
     } else {
-        scores_submitted::find_submitted_scores_batch(
-            &state.pool,
-            state.academic.as_ref(),
-            enrollment_ids,
-        )
-        .await?
+        find_submitted_scores_batch(&state.pool, state.academic.as_ref(), enrollment_ids).await?
     };
     let in_scope = |row: &ReportCardScoreRow| {
         scope

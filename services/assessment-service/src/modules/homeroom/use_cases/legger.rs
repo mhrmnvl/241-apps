@@ -11,13 +11,14 @@ use crate::modules::homeroom::domain::{HOMEROOM_ENROLLMENT_LIMIT, cmp_name};
 use crate::modules::homeroom::dtos::{
     AbsenceTotalsDto, LeggerDto, LeggerStudentDto, LeggerSubjectDto,
 };
-use crate::modules::homeroom::repo::{homeroom_extras, scores_submitted};
+use crate::modules::homeroom::repo::homeroom_extras;
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::grading::{
     ReportCardScoreRow, SubjectGradeRow, calculate_subject_grades, calculate_total_average,
     dense_rank, group_scores_by_subject, round2,
 };
 use crate::shared::grading_query::resolve_passing_scores_for_rows;
+use crate::shared::rapor_builder::find_submitted_scores_batch;
 use crate::shared::rapor_layout::arrange_nilai_subjects;
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
@@ -172,11 +173,7 @@ pub(crate) async fn get_legger(
     let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
     let grade_id = header.classroom.as_ref().and_then(|c| c.grade_id);
     let (submitted, attendance_map, mut candidates) = tokio::try_join!(
-        scores_submitted::find_submitted_scores_batch(
-            &state.pool,
-            state.academic.as_ref(),
-            &enrollment_ids,
-        ),
+        find_submitted_scores_batch(&state.pool, state.academic.as_ref(), &enrollment_ids),
         homeroom_extras::get_attendance_counts_batch(&state.pool, &enrollment_ids),
         load_layout_subjects(state, grade_id),
     )?;

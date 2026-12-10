@@ -913,3 +913,112 @@ async fn get_exam_scores_scoping_enrichment_degradation_and_tie_breaker(
     assert!(deg_enr["data"][0]["studentGender"].is_null());
     Ok(())
 }
+
+async fn seed_blank_event_ctx(
+    pool: PgPool,
+) -> Result<(TestCtx, ScorePayloadIds, Uuid), Box<dyn std::error::Error>> {
+    let (teacher_user, teacher_emp) = (Uuid::new_v4(), Uuid::new_v4());
+    let ids = ScorePayloadIds {
+        session: Uuid::new_v4(),
+        enrollment: Uuid::new_v4(),
+        student: Uuid::new_v4(),
+        subject: Uuid::new_v4(),
+        grade: Uuid::new_v4(),
+        classroom: Uuid::new_v4(),
+        semester: Uuid::new_v4(),
+    };
+    let ta = make_assignment(
+        teacher_emp,
+        teacher_user,
+        ids.classroom,
+        ids.subject,
+        ids.semester,
+    );
+    let ta_id = ta.id;
+    let mut world = ExamWorld::default();
+    world.assignments.push(ta);
+    world.employee_by_user.insert(teacher_user, teacher_emp);
+    world.enrollments.insert(
+        ids.enrollment,
+        make_enrollment(
+            ids.enrollment,
+            ids.student,
+            ids.classroom,
+            ids.semester,
+            "MALE",
+        ),
+    );
+    let identity = MockIdentityPort::new().with_user(
+        "teacher",
+        teacher_user,
+        &["exam-scores.read", "student-scores.update"],
+    );
+    Ok((setup_app(pool, world, identity).await?, ids, ta_id))
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn post_exam_scores_blank_event_name_falls_back_to_exam_title_and_matches_adjustments(
+    pool: PgPool,
+) -> TestResult {
+    let (ctx, ids, ta_id) = seed_blank_event_ctx(pool).await?;
+    let mut ws = base_score_payload(&ids, 73.0, "2026-11-03T02:00:00Z");
+    ws["eventName"] = json!("   ");
+    assert_eq!(
+        post_internal(&ctx, Some(PROVISIONING_TOKEN), ws).await?.0,
+        StatusCode::OK
+    );
+    let (item_name, item_type): (String, String) =
+        sqlx::query_as("SELECT name, type FROM assessment_items WHERE teaching_assignment_id = $1")
+            .bind(ta_id)
+            .fetch_one(&ctx.pool)
+            .await?;
+    assert_eq!(
+        (item_name.as_str(), item_type.as_str()),
+        ("ASAS Matematika", "FINAL")
+    );
+
+    let adj_ws = format!(
+        "/exam-scores/adjustments?classroomId={}&subjectId={}&semesterId={}&examTitle=ASAS%20Matematika%20(Susulan)&eventName=%20%20%20&examType=FINAL",
+        ids.classroom, ids.subject, ids.semester
+    );
+    let (st1, body1) =
+        send_json(&ctx.app, Method::GET, &adj_ws, Some("teacher"), None, None).await?;
+    assert_eq!(
+        (st1, body1["data"]["rows"][0]["originalScore"].as_f64()),
+        (StatusCode::OK, Some(73.0))
+    );
+
+    let mut empty = base_score_payload(&ids, 79.0, "2026-11-04T02:00:00Z");
+    empty["eventName"] = json!("");
+    assert_eq!(
+        post_internal(&ctx, Some(PROVISIONING_TOKEN), empty)
+            .await?
+            .0,
+        StatusCode::OK
+    );
+    let (item_count,): (i64,) =
+        sqlx::query_as("SELECT COUNT(*) FROM assessment_items WHERE teaching_assignment_id = $1")
+            .bind(ta_id)
+            .fetch_one(&ctx.pool)
+            .await?;
+    assert_eq!(item_count, 1);
+
+    let adj_none = format!(
+        "/exam-scores/adjustments?classroomId={}&subjectId={}&semesterId={}&examTitle=ASAS%20Matematika%20(Susulan)&examType=FINAL",
+        ids.classroom, ids.subject, ids.semester
+    );
+    let (st2, body2) = send_json(
+        &ctx.app,
+        Method::GET,
+        &adj_none,
+        Some("teacher"),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(
+        (st2, body2["data"]["rows"][0]["originalScore"].as_f64()),
+        (StatusCode::OK, Some(79.0))
+    );
+    Ok(())
+}

@@ -1,13 +1,13 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::shared::exam_sync::rapor_item_name_of;
 use crate::shared::types::AssessmentType;
 
 const MAX_ITEM_NAME_CHARS: usize = 100;
 const MAX_EXAM_TITLE_CHARS: usize = 200;
 const MAX_EVENT_NAME_CHARS: usize = 150;
 const MAX_ADJUSTMENT_ROWS: usize = 200;
-const MAKEUP_SUFFIX: &str = "(Susulan)";
 
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedAdjustmentScope {
@@ -57,9 +57,7 @@ pub(crate) fn validate_adjustment_scope(
         Some("MIDTERM") => AssessmentType::Midterm,
         Some(_) => return Err(AppError::bad_request("Tipe ujian harus MIDTERM atau FINAL")),
     };
-    let raw_name =
-        clean_event.unwrap_or_else(|| title.strip_suffix(MAKEUP_SUFFIX).unwrap_or(title));
-    let item_name: String = raw_name.trim().chars().take(MAX_ITEM_NAME_CHARS).collect();
+    let item_name = rapor_item_name_of(clean_event, title);
     Ok(ValidatedAdjustmentScope {
         classroom_id,
         subject_id,

@@ -26,7 +26,10 @@ fn without_makeup_suffix(title: &str) -> &str {
 }
 
 pub fn rapor_item_name_of(event_name: Option<&str>, exam_title: &str) -> String {
-    let raw = event_name.unwrap_or_else(|| without_makeup_suffix(exam_title));
+    let raw = event_name
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| without_makeup_suffix(exam_title));
     raw.trim().chars().take(ITEM_NAME_MAX_LENGTH).collect()
 }
 

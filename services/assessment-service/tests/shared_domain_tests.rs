@@ -634,6 +634,22 @@ fn submission_rows_round_trip_and_exam_helpers() {
     assert_eq!(rapor_item_type_of(None), AssessmentType::Final);
 }
 
+#[test]
+fn rapor_item_name_trims_and_ignores_blank_event_name() {
+    assert_eq!(
+        rapor_item_name_of(Some(""), "ASAS Fikih (Susulan)"),
+        "ASAS Fikih"
+    );
+    assert_eq!(
+        rapor_item_name_of(Some("   "), "ASAS Fikih (Susulan)"),
+        "ASAS Fikih"
+    );
+    assert_eq!(
+        rapor_item_name_of(Some("  ASAS  "), "Fikih (Susulan)"),
+        "ASAS"
+    );
+}
+
 #[sqlx::test(migrations = "./migrations")]
 async fn exam_sync_creates_item_preserves_adjusted_score_and_handles_missing_ta(
     pool: PgPool,

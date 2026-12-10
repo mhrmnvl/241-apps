@@ -107,6 +107,11 @@ async fn verify_enrollment_classroom(
             "Student enrollment classroom does not match assessment item classroom",
         ));
     }
+    if enr.semester_id != ta.semester_id {
+        return Err(AppError::bad_request(
+            "Student enrollment semester does not match assessment item semester",
+        ));
+    }
     Ok(())
 }
 

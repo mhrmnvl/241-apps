@@ -102,6 +102,7 @@ async fn verify_supervises_all(
 async fn validate_bulk_enrollments_and_scores(
     state: &AssessmentState,
     classroom_id: Uuid,
+    semester_id: Uuid,
     max_score: f64,
     records: &[BulkUpsertRecord],
 ) -> Result<(), AppError> {
@@ -122,6 +123,11 @@ async fn validate_bulk_enrollments_and_scores(
     if enrollments.iter().any(|e| e.classroom_id != classroom_id) {
         return Err(AppError::bad_request(
             "Some enrollments do not belong to the assessment item classroom",
+        ));
+    }
+    if enrollments.iter().any(|e| e.semester_id != semester_id) {
+        return Err(AppError::bad_request(
+            "Some enrollments do not belong to the assessment item semester",
         ));
     }
     for record in records {
@@ -155,7 +161,14 @@ async fn execute_bulk_upsert(
     let ta = assignments.first().ok_or_else(|| {
         AppError::bad_request("Teaching assignment for this assessment item could not be resolved")
     })?;
-    validate_bulk_enrollments_and_scores(state, ta.classroom_id, item.max_score, &records).await?;
+    validate_bulk_enrollments_and_scores(
+        state,
+        ta.classroom_id,
+        ta.semester_id,
+        item.max_score,
+        &records,
+    )
+    .await?;
     let saved = scores_bulk::bulk_upsert_scores_tx(
         &state.pool,
         item.id,

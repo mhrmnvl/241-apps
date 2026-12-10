@@ -1362,3 +1362,60 @@ async fn bulk_generate_and_publish_avoid_per_student_upstream_fanout(pool: PgPoo
     assert_eq!(by_cls_calls.load(Ordering::SeqCst), 2);
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn single_publish_fetches_rekap_only_for_published_student_while_preserving_class_average_and_rank(
+    pool: PgPool,
+) -> TestResult {
+    let mut fx = build_class_fixture("Genap");
+    seed_rekap_history(&pool, &mut fx).await?;
+    let scores = seed_extra_fanout_students(&mut fx, 3);
+    seed_submission(&pool, fx.ta_math, &scores).await?;
+
+    let search_calls = fx.world.enrollment_search_calls.clone();
+    let searched = fx.world.enrollment_search_student_ids.clone();
+    let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
+    let ctx = setup_app(pool.clone(), fx.world, identity, None).await?;
+    let (_, gen_a) = post(
+        &ctx.app,
+        "/student-report-cards/generate",
+        Some("admin"),
+        json!({ "enrollmentId": fx.enr_a }),
+    )
+    .await?;
+    let id_a = gen_a["data"]["id"].as_str().ok_or("missing id_a")?;
+
+    search_calls.store(0, Ordering::SeqCst);
+    if let Ok(mut guard) = searched.lock() {
+        guard.clear();
+    }
+    let (st, pub_res) = patch(
+        &ctx.app,
+        &format!("/student-report-cards/{id_a}/publish"),
+        Some("admin"),
+        None,
+    )
+    .await?;
+    assert_eq!(
+        (st, pub_res["data"]["isPublished"].as_bool()),
+        (StatusCode::OK, Some(true))
+    );
+    let queried: Vec<Uuid> = searched.lock().map(|g| g.clone()).unwrap_or_default();
+    assert_eq!(queried, vec![fx.stu_a]);
+    assert_eq!(search_calls.load(Ordering::SeqCst), 2);
+
+    let snap: Value = sqlx::query_scalar::<_, Option<Value>>(
+        "SELECT rapor_snapshot FROM report_cards WHERE enrollment_id = $1",
+    )
+    .bind(fx.enr_a)
+    .fetch_one(&pool)
+    .await?
+    .ok_or("missing frozen rapor snapshot")?;
+    assert_eq!(
+        (snap["classSize"].as_i64(), snap["rank"].as_i64()),
+        (Some(5), Some(1))
+    );
+    assert_eq!(snap["subjects"][0]["subject"]["classAverage"], 83.0);
+    assert_eq!(snap["rekap"][fx.sub_math.to_string()]["7-ganjil"], 88.0);
+    Ok(())
+}

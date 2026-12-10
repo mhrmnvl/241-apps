@@ -64,6 +64,14 @@ pub(crate) async fn save_manual_scores(
                 "Some enrollments do not belong to the assessment item classroom",
             ));
         }
+        if enrollments
+            .iter()
+            .any(|e| e.semester_id != scope.semester_id)
+        {
+            return Err(AppError::bad_request(
+                "Some enrollments do not belong to the assessment item semester",
+            ));
+        }
     }
     let user_uuid = user.user_uuid()?;
     scores_write::upsert_manual_scores_tx(

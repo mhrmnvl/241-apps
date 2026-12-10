@@ -1,5 +1,5 @@
 use std::cmp::Ordering;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use uuid::Uuid;
 
@@ -36,15 +36,16 @@ pub(super) fn collect_prefill_ids(
 
 pub(super) fn collect_rekap_students(
     enrollments: &[EnrollmentSummary],
-    target_enrollment: Option<Uuid>,
+    rekap_targets: Option<&[Uuid]>,
     part: RaporPrintPart,
 ) -> Vec<Uuid> {
     if part != RaporPrintPart::Rekap {
         return Vec::new();
     }
+    let wanted: Option<HashSet<Uuid>> = rekap_targets.map(|ids| ids.iter().copied().collect());
     enrollments
         .iter()
-        .filter(|e| target_enrollment.is_none_or(|tid| e.id == tid))
+        .filter(|e| wanted.as_ref().is_none_or(|set| set.contains(&e.id)))
         .map(|e| e.student_id)
         .collect()
 }

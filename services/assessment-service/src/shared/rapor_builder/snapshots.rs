@@ -5,7 +5,7 @@ use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::build_live_rapor;
+use super::build_live_rapor_scoped;
 use crate::shared::rapor_types::{PrintedStudentDto, RaporPrintPart};
 use crate::state::AssessmentState;
 
@@ -73,11 +73,12 @@ pub async fn build_frozen_snapshots(
     if enrollment_ids.is_empty() {
         return Ok(HashMap::new());
     }
-    let data = build_live_rapor(
+    let data = build_live_rapor_scoped(
         state,
         classroom_id,
         Some(semester_id),
         None,
+        Some(enrollment_ids),
         RaporPrintPart::Rekap,
     )
     .await?;
@@ -89,16 +90,4 @@ pub async fn build_frozen_snapshots(
         }
     }
     Ok(out)
-}
-
-pub async fn clear_rapor_snapshot(pool: &PgPool, enrollment_id: Uuid) -> Result<(), AppError> {
-    sqlx::query(
-        "UPDATE report_cards \
-         SET rapor_snapshot = NULL, updated_at = NOW() \
-         WHERE enrollment_id = $1 AND deleted_at IS NULL",
-    )
-    .bind(enrollment_id)
-    .execute(pool)
-    .await?;
-    Ok(())
 }

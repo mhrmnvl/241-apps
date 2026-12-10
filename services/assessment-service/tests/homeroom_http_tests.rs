@@ -942,6 +942,33 @@ async fn assert_subject_print_endpoint(fx: &Fixture, class_url: &str) -> TestRes
     Ok(())
 }
 
+async fn assert_manual_rejects_other_semester(fx: &Fixture, manual_url: &str) -> TestResult {
+    let enr_other_sem = Uuid::new_v4();
+    {
+        let mut world = fx.ctx.world.write().await;
+        world.enrollments.insert(
+            enr_other_sem,
+            make_enrollment(
+                enr_other_sem,
+                fx.room_a,
+                fx.sem_even,
+                Uuid::new_v4(),
+                "Other Sem",
+                "9009",
+            ),
+        );
+    }
+    let (st_wrong_sem, _) = put(
+        &fx.ctx.app,
+        manual_url,
+        Some("teacher"),
+        json!({ "scores": [{ "enrollmentId": enr_other_sem, "score": 85 }] }),
+    )
+    .await?;
+    assert_eq!(st_wrong_sem, StatusCode::BAD_REQUEST);
+    Ok(())
+}
+
 async fn assert_manual_rejections(fx: &Fixture, manual_url: &str) -> TestResult {
     let (st_403, _) = put(
         &fx.ctx.app,
@@ -971,7 +998,7 @@ async fn assert_manual_rejections(fx: &Fixture, manual_url: &str) -> TestResult 
     )
     .await?;
     assert_eq!(st_bad, StatusCode::BAD_REQUEST);
-    Ok(())
+    assert_manual_rejects_other_semester(fx, manual_url).await
 }
 
 #[sqlx::test(migrations = "./migrations")]

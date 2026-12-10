@@ -1,8 +1,8 @@
 #![allow(dead_code, reason = "shared helpers for report cards and rapor tests")]
 
 use std::collections::HashMap;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use assessment_service::app::build_router;
 use assessment_service::platform::academic_lookup::{
@@ -55,6 +55,8 @@ pub struct RaporWorld {
     pub enrollment_summary_calls: Arc<AtomicUsize>,
     pub enrollment_by_ids_calls: Arc<AtomicUsize>,
     pub enrollment_by_classroom_calls: Arc<AtomicUsize>,
+    pub enrollment_search_calls: Arc<AtomicUsize>,
+    pub enrollment_search_student_ids: Arc<Mutex<Vec<Uuid>>>,
     pub profile_batch_calls: Arc<AtomicUsize>,
 }
 
@@ -297,10 +299,14 @@ fn route_enrollments_students(
 }
 
 fn route_enrollment_search(world: &RaporWorld, body: &Value) -> ResponseTemplate {
+    world.enrollment_search_calls.fetch_add(1, Ordering::SeqCst);
     let student_id = body
         .get("studentId")
         .and_then(Value::as_str)
         .and_then(|s| s.parse::<Uuid>().ok());
+    if let (Some(sid), Ok(mut guard)) = (student_id, world.enrollment_search_student_ids.lock()) {
+        guard.push(sid);
+    }
     let classroom_id = body
         .get("classroomId")
         .and_then(Value::as_str)
