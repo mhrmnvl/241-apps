@@ -57,7 +57,8 @@ pub(in crate::modules::cash_accounts) async fn update_tx(
     let sql = format!(
         "UPDATE cash_accounts \
          SET code = $2, name = $3, type = $4, bank_name = $5, account_number = $6, \
-             account_holder = $7, is_default = $8, is_active = $9, updated_at = NOW() \
+             account_holder = $7, is_default = COALESCE($8, is_default), \
+             is_active = COALESCE($9, is_active), updated_at = NOW() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );

@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
 
-use super::{CategoryDbRow, CategoryWriteInput, map_unique_error};
+use super::{CategoryDbRow, CategoryUpdateInput, CategoryWriteInput, map_unique_error};
 use crate::modules::funds::domain::CategoryRow;
 use crate::shared::enums::{CategoryDirection, CategoryScope};
 
@@ -140,12 +140,12 @@ pub(in crate::modules::funds) async fn create(
 pub(in crate::modules::funds) async fn update(
     pool: &PgPool,
     id: Uuid,
-    input: &CategoryWriteInput,
+    input: &CategoryUpdateInput,
 ) -> Result<CategoryRow, AppError> {
     let sql = format!(
         "UPDATE transaction_categories \
          SET code = $2, name = $3, direction = $4, scope = $5, coa_account_id = $6, \
-             is_active = $7, updated_at = NOW() \
+             is_active = COALESCE($7, is_active), updated_at = NOW() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );

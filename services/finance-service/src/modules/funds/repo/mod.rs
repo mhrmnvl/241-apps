@@ -106,6 +106,16 @@ pub(super) struct FundWriteInput {
     pub is_active: bool,
 }
 
+pub(super) struct FundUpdateInput {
+    pub code: String,
+    pub name: String,
+    pub restriction: FundRestriction,
+    pub kind: FundKind,
+    pub description: Option<String>,
+    pub sort_order: i32,
+    pub is_active: Option<bool>,
+}
+
 pub(super) struct CategoryWriteInput {
     pub fund_id: Uuid,
     pub code: String,
@@ -114,6 +124,15 @@ pub(super) struct CategoryWriteInput {
     pub scope: CategoryScope,
     pub coa_account_id: Uuid,
     pub is_active: bool,
+}
+
+pub(super) struct CategoryUpdateInput {
+    pub code: String,
+    pub name: String,
+    pub direction: CategoryDirection,
+    pub scope: CategoryScope,
+    pub coa_account_id: Uuid,
+    pub is_active: Option<bool>,
 }
 
 pub(super) fn map_unique_error(err: sqlx::Error, message: String) -> AppError {

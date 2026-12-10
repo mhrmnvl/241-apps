@@ -8,7 +8,7 @@ use crate::modules::funds::domain::{
     validate_required_text,
 };
 use crate::modules::funds::dto::{TransactionCategoryDto, UpdateCategoryRequest};
-use crate::modules::funds::repo::{CategoryWriteInput, category_repo, fund_repo};
+use crate::modules::funds::repo::{CategoryUpdateInput, category_repo, fund_repo};
 use crate::shared::enums::CategoryDirection;
 use crate::state::FinanceState;
 
@@ -44,14 +44,13 @@ pub(crate) async fn execute(
     let updated = category_repo::update(
         &state.pool,
         existing.id,
-        &CategoryWriteInput {
-            fund_id,
+        &CategoryUpdateInput {
             code: code.unwrap_or(existing.code),
             name: name.unwrap_or(existing.name),
             direction,
             scope: input.scope.unwrap_or(existing.scope),
             coa_account_id: coa_id,
-            is_active: input.is_active.unwrap_or(existing.is_active),
+            is_active: input.is_active,
         },
     )
     .await?;

@@ -81,7 +81,7 @@ fn build_update_input(
         bank_name,
         account_number,
         account_holder,
-        is_default: input.is_default.unwrap_or(existing.is_default),
-        is_active: input.is_active.unwrap_or(existing.is_active),
+        is_default: input.is_default,
+        is_active: input.is_active,
     })
 }

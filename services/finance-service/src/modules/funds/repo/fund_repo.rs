@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
 
-use super::{FundDbRow, FundWriteInput, map_unique_error};
+use super::{FundDbRow, FundUpdateInput, FundWriteInput, map_unique_error};
 use crate::modules::funds::domain::{FundRow, FundUsage};
 use crate::shared::enums::{FundKind, FundRestriction};
 
@@ -114,12 +114,12 @@ pub(in crate::modules::funds) async fn create(
 pub(in crate::modules::funds) async fn update(
     pool: &PgPool,
     id: Uuid,
-    input: &FundWriteInput,
+    input: &FundUpdateInput,
 ) -> Result<FundRow, AppError> {
     let sql = format!(
         "UPDATE funds \
          SET code = $2, name = $3, restriction = $4, kind = $5, description = $6, \
-             sort_order = $7, is_active = $8, updated_at = NOW() \
+             sort_order = $7, is_active = COALESCE($8, is_active), updated_at = NOW() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );

@@ -97,7 +97,7 @@ pub(super) struct UpdateAccountRepoInput {
     pub restriction: Option<FundRestriction>,
     pub parent_id: Option<Uuid>,
     pub is_posting: bool,
-    pub is_active: bool,
+    pub is_active: Option<bool>,
 }
 
 pub(super) fn map_account_write_error(err: sqlx::Error, code: &str) -> AppError {

@@ -7,7 +7,7 @@ use crate::modules::funds::domain::{
     assert_fund_mutable_on_system, validate_required_text, validate_sort_order,
 };
 use crate::modules::funds::dto::{FundDto, UpdateFundRequest};
-use crate::modules::funds::repo::{FundWriteInput, fund_repo};
+use crate::modules::funds::repo::{FundUpdateInput, fund_repo};
 use crate::modules::ledger::read_balances_snapshot;
 use crate::shared::enums::{FundKind, FundRestriction};
 use crate::state::FinanceState;
@@ -39,14 +39,14 @@ pub(crate) async fn execute(
     let updated = fund_repo::update(
         &state.pool,
         id,
-        &FundWriteInput {
+        &FundUpdateInput {
             code: code.unwrap_or(existing.code),
             name: name.unwrap_or(existing.name),
             restriction: input.restriction.unwrap_or(existing.restriction),
             kind: input.kind.unwrap_or(existing.kind),
             description,
             sort_order: sort_order.unwrap_or(existing.sort_order),
-            is_active: input.is_active.unwrap_or(existing.is_active),
+            is_active: input.is_active,
         },
     )
     .await?;

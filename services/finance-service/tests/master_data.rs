@@ -1264,3 +1264,183 @@ fn query_params_use_camel_case_and_type_rename_in_openapi() {
     assert!(cash_params.contains(&"type".to_owned()));
     assert!(cash_params.contains(&"isActive".to_owned()));
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn journal_lines_block_fund_restriction_and_account_type_posting_delete(
+    pool: PgPool,
+) -> TestResult {
+    let user_id = Uuid::new_v4();
+    let state = build_state(pool.clone(), master_data_identity(user_id))?;
+    let router = build_router(state);
+
+    let (st_acc, acc_body) = send_json(
+        router.clone(),
+        Method::POST,
+        "/finance-accounts",
+        Some("acc-manage"),
+        Some(json!({
+            "code": "4288",
+            "name": "Pendapatan Jurnal Uji",
+            "type": "REVENUE"
+        })),
+    )
+    .await?;
+    assert_eq!(st_acc, StatusCode::CREATED);
+    let acc_id: Uuid = acc_body["data"]["id"]
+        .as_str()
+        .ok_or("missing acc id")?
+        .parse()?;
+
+    let (st_fund, fund_body) = send_json(
+        router.clone(),
+        Method::POST,
+        "/finance-funds",
+        Some("fund-manage"),
+        Some(json!({
+            "code": "JURNAL_FUND",
+            "name": "Dana Uji Jurnal",
+            "restriction": "UNRESTRICTED"
+        })),
+    )
+    .await?;
+    assert_eq!(st_fund, StatusCode::CREATED);
+    let fund_id: Uuid = fund_body["data"]["id"]
+        .as_str()
+        .ok_or("missing fund id")?
+        .parse()?;
+
+    let coa_1101_id: Uuid = sqlx::query_scalar("SELECT id FROM accounts WHERE code = '1101'")
+        .fetch_one(&pool)
+        .await?;
+    let mut tx = pool.begin().await?;
+    post_journal_tx(
+        &mut tx,
+        PostJournalInput {
+            entry_date: NaiveDate::from_ymd_opt(2026, 8, 10).ok_or("bad date")?,
+            description: "Jurnal uji proteksi referensi".to_owned(),
+            source_type: JournalSourceType::CashInflow,
+            source_id: None,
+            source_ref: None,
+            created_by: user_id,
+            entry_number: None,
+            doc_prefix: Some(DocPrefix::Km),
+            check_balances: BalanceCheckMode::None,
+            lines: vec![
+                PostJournalLineInput {
+                    account_id: coa_1101_id,
+                    fund_id: Some(fund_id),
+                    category_id: None,
+                    debit: 100_000,
+                    credit: 0,
+                    memo: None,
+                },
+                PostJournalLineInput {
+                    account_id: acc_id,
+                    fund_id: Some(fund_id),
+                    category_id: None,
+                    debit: 0,
+                    credit: 100_000,
+                    memo: None,
+                },
+            ],
+        },
+    )
+    .await?;
+    tx.commit().await?;
+
+    let (st_fund_res, _) = send_json(
+        router.clone(),
+        Method::PATCH,
+        &format!("/finance-funds/{fund_id}"),
+        Some("fund-manage"),
+        Some(json!({ "restriction": "RESTRICTED" })),
+    )
+    .await?;
+    assert_eq!(st_fund_res, StatusCode::CONFLICT);
+
+    let (st_acc_type, _) = send_json(
+        router.clone(),
+        Method::PATCH,
+        &format!("/finance-accounts/{acc_id}"),
+        Some("acc-manage"),
+        Some(json!({ "type": "EXPENSE" })),
+    )
+    .await?;
+    assert_eq!(st_acc_type, StatusCode::CONFLICT);
+
+    let (st_acc_hdr, _) = send_json(
+        router.clone(),
+        Method::PATCH,
+        &format!("/finance-accounts/{acc_id}"),
+        Some("acc-manage"),
+        Some(json!({ "isPosting": false })),
+    )
+    .await?;
+    assert_eq!(st_acc_hdr, StatusCode::CONFLICT);
+
+    let (st_acc_del, _) = send_json(
+        router,
+        Method::DELETE,
+        &format!("/finance-accounts/{acc_id}"),
+        Some("acc-manage"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_acc_del, StatusCode::CONFLICT);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn metadata_patch_omitting_flags_does_not_clobber_default_or_status(
+    pool: PgPool,
+) -> TestResult {
+    let user_id = Uuid::new_v4();
+    let state = build_state(pool.clone(), master_data_identity(user_id))?;
+    let router = build_router(state);
+
+    let kas_id: Uuid = sqlx::query_scalar("SELECT id FROM cash_accounts WHERE code = 'KAS_TUNAI'")
+        .fetch_one(&pool)
+        .await?;
+    let (st_b, b_body) = send_json(
+        router.clone(),
+        Method::POST,
+        "/finance-cash-accounts",
+        Some("acc-manage"),
+        Some(json!({
+            "code": "BANK_ALT",
+            "name": "Bank Alternatif",
+            "type": "BANK"
+        })),
+    )
+    .await?;
+    assert_eq!(st_b, StatusCode::CREATED);
+    let bank_id = b_body["data"]["id"].as_str().ok_or("missing bank id")?;
+
+    let kas_uri = format!("/finance-cash-accounts/{kas_id}");
+    let bank_uri = format!("/finance-cash-accounts/{bank_id}");
+    let patch_kas_meta = send_json(
+        router.clone(),
+        Method::PATCH,
+        &kas_uri,
+        Some("acc-manage"),
+        Some(json!({ "name": "Kas Tunai Bendahara Renamed" })),
+    );
+    let promote_bank = send_json(
+        router.clone(),
+        Method::PATCH,
+        &bank_uri,
+        Some("acc-manage"),
+        Some(json!({ "isDefault": true })),
+    );
+    let (res_kas, res_bank) = tokio::join!(patch_kas_meta, promote_bank);
+    assert_eq!(res_kas?.0, StatusCode::OK);
+    assert_eq!(res_bank?.0, StatusCode::OK);
+
+    let default_codes: Vec<String> = sqlx::query_scalar(
+        "SELECT code FROM cash_accounts WHERE is_default = true AND deleted_at IS NULL",
+    )
+    .fetch_all(&pool)
+    .await?;
+    assert_eq!(default_codes, vec!["BANK_ALT".to_owned()]);
+    Ok(())
+}

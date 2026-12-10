@@ -47,7 +47,7 @@ pub(in crate::modules::accounts) async fn update(
     let sql = format!(
         "UPDATE accounts \
          SET code = $2, name = $3, type = $4, normal_balance = $5, restriction = $6, \
-             parent_id = $7, is_posting = $8, is_active = $9, updated_at = NOW() \
+             parent_id = $7, is_posting = $8, is_active = COALESCE($9, is_active), updated_at = NOW() \
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );

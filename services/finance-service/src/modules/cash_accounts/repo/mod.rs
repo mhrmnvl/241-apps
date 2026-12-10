@@ -77,8 +77,8 @@ pub(super) struct UpdateCashAccountRepoInput {
     pub bank_name: Option<String>,
     pub account_number: Option<String>,
     pub account_holder: Option<String>,
-    pub is_default: bool,
-    pub is_active: bool,
+    pub is_default: Option<bool>,
+    pub is_active: Option<bool>,
 }
 
 pub(super) fn map_write_error(err: sqlx::Error) -> AppError {

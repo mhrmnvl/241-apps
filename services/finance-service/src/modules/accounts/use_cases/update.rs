@@ -43,7 +43,7 @@ pub(crate) async fn execute(
         restriction: apply_patch_field(existing.restriction, &input.restriction),
         parent_id: next_parent,
         is_posting: input.is_posting.unwrap_or(existing.is_posting),
-        is_active: input.is_active.unwrap_or(existing.is_active),
+        is_active: input.is_active,
     };
     let updated = repo::update(&state.pool, id, &repo_input).await?;
     Ok(AccountDto::from(updated))
