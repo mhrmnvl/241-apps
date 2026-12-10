@@ -5,7 +5,9 @@ use chrono::{DateTime, NaiveDate, Utc};
 use sqlx::FromRow;
 use uuid::Uuid;
 
-pub use reader::{count_filled_by_wave, find_active_wave, find_open_wave, is_wave_full_by_id};
+pub use reader::{
+    count_filled_by_wave, find_active_wave, find_open_wave, is_wave_full_by_id, is_wave_unexpired,
+};
 
 use super::domain::WaveRow;
 

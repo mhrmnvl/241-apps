@@ -7,10 +7,14 @@ use super::writer_children::{
     propagate_shared_address_tx, replace_achievements_tx, replace_parents_tx,
     replace_scholarships_tx,
 };
+use super::writer_scalar::{
+    update_background_refs_tx, update_family_address_tx, update_identity_tx,
+    update_previous_school_tx,
+};
 use crate::modules::applicant::domain::region::ResolvedRegion;
 use crate::modules::notifications;
 use crate::shared::enums::{
-    AdmissionNotificationType, AdmissionStatus, UserGender, assert_transition, is_editable,
+    AdmissionNotificationType, AdmissionStatus, assert_transition, is_editable,
 };
 
 async fn lock_application_status(
@@ -28,84 +32,6 @@ async fn lock_application_status(
     status_str
         .parse::<AdmissionStatus>()
         .map_err(|e| AppError::internal(e.to_string()))
-}
-
-async fn update_biodata_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    input: &UpdateApplicationDbInput,
-) -> Result<(), AppError> {
-    let s = &input.scalar;
-    sqlx::query(
-        "UPDATE admission_applications SET \
-            full_name = COALESCE($2, full_name), nickname = COALESCE($3, nickname), \
-            gender = COALESCE($4, gender), birth_place = COALESCE($5, birth_place), \
-            birth_date = COALESCE($6, birth_date), nik = COALESCE($7, nik), \
-            nisn = COALESCE($8, nisn), religion_id = COALESCE($9, religion_id), \
-            phone = COALESCE($10, phone), child_order = COALESCE($11, child_order), \
-            sibling_count = COALESCE($12, sibling_count), street = COALESCE($13, street), \
-            rt = COALESCE($14, rt), rw = COALESCE($15, rw), \
-            postal_code = COALESCE($16, postal_code), updated_at = NOW() \
-         WHERE id = $1",
-    )
-    .bind(input.application_id)
-    .bind(s.full_name.as_deref())
-    .bind(s.nickname.as_deref())
-    .bind(s.gender.map(UserGender::as_str))
-    .bind(s.birth_place.as_deref())
-    .bind(input.birth_date)
-    .bind(s.nik.as_deref())
-    .bind(s.nisn.as_deref())
-    .bind(s.religion_id)
-    .bind(s.phone.as_deref())
-    .bind(s.child_order)
-    .bind(s.sibling_count)
-    .bind(s.street.as_deref())
-    .bind(s.rt.as_deref())
-    .bind(s.rw.as_deref())
-    .bind(s.postal_code.as_deref())
-    .execute(&mut **tx)
-    .await?;
-    Ok(())
-}
-
-async fn update_background_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    input: &UpdateApplicationDbInput,
-) -> Result<(), AppError> {
-    let s = &input.scalar;
-    sqlx::query(
-        "UPDATE admission_applications SET \
-            hobby = COALESCE($2, hobby), aspiration = COALESCE($3, aspiration), \
-            financing_source_id = COALESCE($4, financing_source_id), \
-            disability_type_id = COALESCE($5, disability_type_id), \
-            special_need_id = COALESCE($6, special_need_id), \
-            student_residence_id = COALESCE($7, student_residence_id), \
-            travel_distance_id = COALESCE($8, travel_distance_id), \
-            travel_time_id = COALESCE($9, travel_time_id), \
-            transportation_id = COALESCE($10, transportation_id), \
-            previous_school_name = COALESCE($11, previous_school_name), \
-            previous_school_npsn = COALESCE($12, previous_school_npsn), \
-            previous_school_address = COALESCE($13, previous_school_address), \
-            graduation_year = COALESCE($14, graduation_year) \
-         WHERE id = $1",
-    )
-    .bind(input.application_id)
-    .bind(s.hobby.as_deref())
-    .bind(s.aspiration.as_deref())
-    .bind(s.financing_source_id)
-    .bind(s.disability_type_id)
-    .bind(s.special_need_id)
-    .bind(s.student_residence_id)
-    .bind(s.travel_distance_id)
-    .bind(s.travel_time_id)
-    .bind(s.transportation_id)
-    .bind(s.previous_school_name.as_deref())
-    .bind(s.previous_school_npsn.as_deref())
-    .bind(s.previous_school_address.as_deref())
-    .bind(s.graduation_year)
-    .execute(&mut **tx)
-    .await?;
-    Ok(())
 }
 
 async fn update_region_tx(
@@ -139,8 +65,9 @@ async fn apply_children_tx(
 ) -> Result<(), AppError> {
     if let Some(parents) = &input.parents {
         replace_parents_tx(tx, input.application_id, parents).await?;
-    } else if let Some(shared) = &input.shared_address {
-        propagate_shared_address_tx(tx, input.application_id, shared).await?;
+    }
+    if input.sync_shared_address {
+        propagate_shared_address_tx(tx, input.application_id).await?;
     }
     if let Some(achievements) = &input.achievements {
         replace_achievements_tx(tx, input.application_id, achievements).await?;
@@ -163,8 +90,10 @@ pub async fn update_application_tx(
             "Formulir hanya bisa diubah saat masih draf atau diminta revisi",
         ));
     }
-    update_biodata_tx(&mut tx, input).await?;
-    update_background_tx(&mut tx, input).await?;
+    update_identity_tx(&mut tx, input).await?;
+    update_family_address_tx(&mut tx, input).await?;
+    update_background_refs_tx(&mut tx, input).await?;
+    update_previous_school_tx(&mut tx, input).await?;
     if let Some(region) = &input.student_region {
         update_region_tx(&mut tx, input.application_id, region).await?;
     }
@@ -204,6 +133,7 @@ pub async fn submit_application_tx(pool: &PgPool, application_id: Uuid) -> Resul
 #[cfg(test)]
 mod tests {
     use chrono::NaiveDate;
+    use platform_core::patch::PatchField;
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -213,7 +143,7 @@ mod tests {
         UpdateMyApplicationRequest,
     };
     use crate::modules::applicant::domain::region::ResolvedRegion;
-    use crate::modules::applicant::repo::models::{ParentDbInput, SharedParentAddress};
+    use crate::modules::applicant::repo::models::ParentDbInput;
     use crate::shared::enums::ParentRelation;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -245,86 +175,70 @@ mod tests {
         Ok(app_id)
     }
 
+    fn parent_row(
+        relation: ParentRelation,
+        name: &str,
+        same_address: bool,
+        street: Option<&str>,
+    ) -> ParentDbInput {
+        ParentDbInput {
+            relation,
+            name: name.to_owned(),
+            nik: None,
+            birth_place: None,
+            birth_date: None,
+            phone: None,
+            occupation_id: None,
+            education_id: None,
+            income_range_id: None,
+            life_status_id: None,
+            domicile_id: None,
+            residence_id: None,
+            same_address_as_student: same_address,
+            street: street.map(str::to_owned),
+            rt: None,
+            rw: None,
+            postal_code: None,
+            region: ResolvedRegion::default(),
+            is_primary: relation == ParentRelation::Father,
+        }
+    }
+
     #[sqlx::test(migrations = "./migrations")]
     async fn update_application_replaces_children_and_propagates_shared_address(
         pool: PgPool,
     ) -> TestResult {
         let app_id = seed_app(&pool).await?;
-        let field_id = Uuid::new_v4();
-        let level_id = Uuid::new_v4();
-        let cat_id = Uuid::new_v4();
-        let prov_id = Uuid::new_v4();
-
         update_application_tx(
             &pool,
             &UpdateApplicationDbInput {
                 application_id: app_id,
                 scalar: UpdateMyApplicationRequest {
-                    street: Some("Jl. Lama".to_owned()),
+                    street: PatchField::Set("Jl. Lama".to_owned()),
                     ..Default::default()
                 },
-                birth_date: None,
+                birth_date: PatchField::Unchanged,
                 student_region: None,
                 parents: Some(vec![
-                    ParentDbInput {
-                        relation: ParentRelation::Father,
-                        name: "Ayah".to_owned(),
-                        nik: None,
-                        birth_place: None,
-                        birth_date: None,
-                        phone: None,
-                        occupation_id: None,
-                        education_id: None,
-                        income_range_id: None,
-                        life_status_id: None,
-                        domicile_id: None,
-                        residence_id: None,
-                        same_address_as_student: true,
-                        street: Some("Jl. Lama".to_owned()),
-                        rt: None,
-                        rw: None,
-                        postal_code: None,
-                        region: ResolvedRegion::default(),
-                        is_primary: true,
-                    },
-                    ParentDbInput {
-                        relation: ParentRelation::Mother,
-                        name: "Ibu".to_owned(),
-                        nik: None,
-                        birth_place: None,
-                        birth_date: None,
-                        phone: None,
-                        occupation_id: None,
-                        education_id: None,
-                        income_range_id: None,
-                        life_status_id: None,
-                        domicile_id: None,
-                        residence_id: None,
-                        same_address_as_student: false,
-                        street: Some("Jl. Ibu".to_owned()),
-                        rt: None,
-                        rw: None,
-                        postal_code: None,
-                        region: ResolvedRegion::default(),
-                        is_primary: false,
-                    },
+                    parent_row(ParentRelation::Father, "Ayah", true, None),
+                    parent_row(ParentRelation::Mother, "Ibu", false, Some("Jl. Ibu")),
                 ]),
-                shared_address: None,
+                sync_shared_address: true,
                 achievements: Some(vec![UpdateApplicationAchievementRequest {
                     year: 2025,
                     competition_name: "OSN".to_owned(),
-                    competition_field_id: field_id,
+                    competition_field_id: Uuid::new_v4(),
                     organizer: None,
-                    competition_level_id: level_id,
+                    competition_level_id: Uuid::new_v4(),
                     rank: "1".to_owned(),
                     file_id: None,
                 }]),
                 scholarships: Some(vec![UpdateApplicationScholarshipRequest {
                     year: 2025,
-                    category_id: cat_id,
+                    category_id: Uuid::new_v4(),
                     scholarship_name: "PIP".to_owned(),
                     provider_name: "Kemdikbud".to_owned(),
-                    provider_type_id: prov_id,
+                    provider_type_id: Uuid::new_v4(),
                     duration: None,
                     kip_number: None,
                     amount: Some(300_000),
@@ -339,19 +253,16 @@ mod tests {
             &UpdateApplicationDbInput {
                 application_id: app_id,
                 scalar: UpdateMyApplicationRequest {
-                    street: Some("Jl. Baru".to_owned()),
+                    street: PatchField::Set("Jl. Baru".to_owned()),
+                    rt: PatchField::Set("01".to_owned()),
+                    rw: PatchField::Set("02".to_owned()),
+                    postal_code: PatchField::Set("40911".to_owned()),
                     ..Default::default()
                 },
-                birth_date: None,
+                birth_date: PatchField::Unchanged,
                 student_region: None,
                 parents: None,
-                shared_address: Some(SharedParentAddress {
-                    street: Some("Jl. Baru".to_owned()),
-                    rt: Some("01".to_owned()),
-                    rw: Some("02".to_owned()),
-                    postal_code: Some("40911".to_owned()),
-                    region: ResolvedRegion::default(),
-                }),
+                sync_shared_address: true,
                 achievements: Some(Vec::new()),
                 scholarships: None,
             },
@@ -387,6 +298,119 @@ mod tests {
         assert_eq!(mother_street.as_deref(), Some("Jl. Ibu"));
         assert_eq!(ach_count, 0);
         assert_eq!(sch_count, 1);
+        Ok(())
+    }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn concurrent_partial_updates_keep_shared_parent_address_in_sync(
+        pool: PgPool,
+    ) -> TestResult {
+        let app_id = seed_app(&pool).await?;
+        update_application_tx(
+            &pool,
+            &UpdateApplicationDbInput {
+                application_id: app_id,
+                scalar: UpdateMyApplicationRequest {
+                    street: PatchField::Set("Jl. Awal".to_owned()),
+                    rt: PatchField::Set("01".to_owned()),
+                    ..Default::default()
+                },
+                birth_date: PatchField::Unchanged,
+                student_region: Some(ResolvedRegion {
+                    province_code: Some("32".to_owned()),
+                    province: Some("JAWA BARAT".to_owned()),
+                    ..Default::default()
+                }),
+                parents: Some(vec![
+                    parent_row(ParentRelation::Father, "Ayah", true, None),
+                    parent_row(ParentRelation::Mother, "Ibu", false, Some("Jl. Ibu")),
+                ]),
+                sync_shared_address: true,
+                achievements: None,
+                scholarships: None,
+            },
+        )
+        .await?;
+
+        let clear_street = UpdateApplicationDbInput {
+            application_id: app_id,
+            scalar: UpdateMyApplicationRequest {
+                street: PatchField::Clear,
+                ..Default::default()
+            },
+            birth_date: PatchField::Unchanged,
+            student_region: None,
+            parents: None,
+            sync_shared_address: true,
+            achievements: None,
+            scholarships: None,
+        };
+        let replace_with_rt = UpdateApplicationDbInput {
+            application_id: app_id,
+            scalar: UpdateMyApplicationRequest {
+                rt: PatchField::Set("09".to_owned()),
+                postal_code: PatchField::Set("40111".to_owned()),
+                ..Default::default()
+            },
+            birth_date: PatchField::Unchanged,
+            student_region: None,
+            parents: Some(vec![
+                parent_row(ParentRelation::Father, "Ayah", true, None),
+                parent_row(ParentRelation::Mother, "Ibu", false, Some("Jl. Ibu")),
+            ]),
+            sync_shared_address: true,
+            achievements: None,
+            scholarships: None,
+        };
+        let (r1, r2) = tokio::join!(
+            update_application_tx(&pool, &clear_street),
+            update_application_tx(&pool, &replace_with_rt),
+        );
+        r1?;
+        r2?;
+
+        let app_addr: (
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+        ) = sqlx::query_as(
+            "SELECT street, rt, postal_code, province FROM admission_applications WHERE id = $1",
+        )
+        .bind(app_id)
+        .fetch_one(&pool)
+        .await?;
+        let father_addr: (
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+        ) = sqlx::query_as(
+            "SELECT street, rt, postal_code, province FROM admission_application_parents \
+                 WHERE application_id = $1 AND relation = 'FATHER'",
+        )
+        .bind(app_id)
+        .fetch_one(&pool)
+        .await?;
+        let mother_addr: (Option<String>, Option<String>) = sqlx::query_as(
+            "SELECT street, rt FROM admission_application_parents \
+             WHERE application_id = $1 AND relation = 'MOTHER'",
+        )
+        .bind(app_id)
+        .fetch_one(&pool)
+        .await?;
+
+        assert_eq!(
+            app_addr,
+            (
+                None,
+                Some("09".to_owned()),
+                Some("40111".to_owned()),
+                Some("JAWA BARAT".to_owned())
+            )
+        );
+        assert_eq!(father_addr, app_addr);
+        assert_eq!(mother_addr, (Some("Jl. Ibu".to_owned()), None));
         Ok(())
     }
 

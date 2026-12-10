@@ -88,7 +88,7 @@ async fn apply_update(
     let settled_parents = settle_parents_input(&mut req, validated.parent_birth_dates);
     let scholarships =
         verify_options_and_files(state, &app, &mut req, settled_parents.as_deref()).await?;
-    let (student_region, parents, shared_address) = resolve_addresses(
+    let (student_region, parents, sync_shared_address) = resolve_addresses(
         &app,
         &req,
         settled_parents.as_deref(),
@@ -106,7 +106,7 @@ async fn apply_update(
             birth_date: validated.birth_date,
             student_region,
             parents,
-            shared_address,
+            sync_shared_address,
             achievements,
             scholarships,
         },

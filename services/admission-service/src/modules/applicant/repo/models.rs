@@ -1,4 +1,5 @@
 use chrono::NaiveDate;
+use platform_core::patch::PatchField;
 use uuid::Uuid;
 
 use crate::modules::applicant::domain::dto_request::{
@@ -46,15 +47,6 @@ pub struct ApplicationPaymentRef {
 }
 
 #[derive(Debug, Clone)]
-pub struct SharedParentAddress {
-    pub street: Option<String>,
-    pub rt: Option<String>,
-    pub rw: Option<String>,
-    pub postal_code: Option<String>,
-    pub region: ResolvedRegion,
-}
-
-#[derive(Debug, Clone)]
 pub struct ParentDbInput {
     pub relation: ParentRelation,
     pub name: String,
@@ -81,10 +73,10 @@ pub struct ParentDbInput {
 pub struct UpdateApplicationDbInput {
     pub application_id: Uuid,
     pub scalar: UpdateMyApplicationRequest,
-    pub birth_date: Option<NaiveDate>,
+    pub birth_date: PatchField<NaiveDate>,
     pub student_region: Option<ResolvedRegion>,
     pub parents: Option<Vec<ParentDbInput>>,
-    pub shared_address: Option<SharedParentAddress>,
+    pub sync_shared_address: bool,
     pub achievements: Option<Vec<UpdateApplicationAchievementRequest>>,
     pub scholarships: Option<Vec<UpdateApplicationScholarshipRequest>>,
 }

@@ -46,36 +46,40 @@ fn student_check(app: &ApplicationDetailDto, req: &UpdateMyApplicationRequest) -
         DisabilityTypes, FinancingSources, SpecialNeeds, StudentResidences, Transportations,
         TravelDistances, TravelTimes,
     };
+    let rows = [
+        (
+            FinancingSources,
+            &req.financing_source_id,
+            app.financing_source_id,
+        ),
+        (
+            DisabilityTypes,
+            &req.disability_type_id,
+            app.disability_type_id,
+        ),
+        (SpecialNeeds, &req.special_need_id, app.special_need_id),
+        (
+            StudentResidences,
+            &req.student_residence_id,
+            app.student_residence_id,
+        ),
+        (
+            TravelDistances,
+            &req.travel_distance_id,
+            app.travel_distance_id,
+        ),
+        (TravelTimes, &req.travel_time_id, app.travel_time_id),
+        (
+            Transportations,
+            &req.transportation_id,
+            app.transportation_id,
+        ),
+    ];
     OptionCheck {
-        pairs: vec![
-            (
-                FinancingSources,
-                req.financing_source_id,
-                app.financing_source_id,
-            ),
-            (
-                DisabilityTypes,
-                req.disability_type_id,
-                app.disability_type_id,
-            ),
-            (SpecialNeeds, req.special_need_id, app.special_need_id),
-            (
-                StudentResidences,
-                req.student_residence_id,
-                app.student_residence_id,
-            ),
-            (
-                TravelDistances,
-                req.travel_distance_id,
-                app.travel_distance_id,
-            ),
-            (TravelTimes, req.travel_time_id, app.travel_time_id),
-            (
-                Transportations,
-                req.transportation_id,
-                app.transportation_id,
-            ),
-        ],
+        pairs: rows
+            .into_iter()
+            .map(|(k, f, prev)| (k, f.value().copied(), prev))
+            .collect(),
     }
 }
 
@@ -84,34 +88,21 @@ fn parent_check(app: &ApplicationDetailDto, p: &UpdateApplicationParentRequest) 
         Domiciles, Educations, IncomeRanges, Occupations, ParentLifeStatuses, ParentResidences,
     };
     let prev = app.parents.iter().find(|row| row.relation == p.relation);
+    let old = |id: fn(
+        &crate::modules::applicant::domain::dto_parts::ApplicationParentDto,
+    ) -> Option<Uuid>| prev.and_then(id);
     OptionCheck {
         pairs: vec![
-            (
-                Occupations,
-                p.occupation_id,
-                prev.and_then(|r| r.occupation_id),
-            ),
-            (
-                Educations,
-                p.education_id,
-                prev.and_then(|r| r.education_id),
-            ),
-            (
-                IncomeRanges,
-                p.income_range_id,
-                prev.and_then(|r| r.income_range_id),
-            ),
+            (Occupations, p.occupation_id, old(|r| r.occupation_id)),
+            (Educations, p.education_id, old(|r| r.education_id)),
+            (IncomeRanges, p.income_range_id, old(|r| r.income_range_id)),
             (
                 ParentLifeStatuses,
                 p.life_status_id,
-                prev.and_then(|r| r.life_status_id),
+                old(|r| r.life_status_id),
             ),
-            (Domiciles, p.domicile_id, prev.and_then(|r| r.domicile_id)),
-            (
-                ParentResidences,
-                p.residence_id,
-                prev.and_then(|r| r.residence_id),
-            ),
+            (Domiciles, p.domicile_id, old(|r| r.domicile_id)),
+            (ParentResidences, p.residence_id, old(|r| r.residence_id)),
         ],
     }
 }

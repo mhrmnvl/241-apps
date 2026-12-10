@@ -1,3 +1,4 @@
+use platform_core::patch::PatchField;
 use serde::Deserialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -89,67 +90,98 @@ pub struct UpdateMyApplicationRequest {
     #[serde(default)]
     pub full_name: Option<String>,
     #[serde(default)]
-    pub nickname: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub nickname: PatchField<String>,
     #[serde(default)]
-    pub gender: Option<UserGender>,
+    #[schema(value_type = Option<UserGender>)]
+    pub gender: PatchField<UserGender>,
     #[serde(default)]
-    pub birth_place: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub birth_place: PatchField<String>,
     #[serde(default)]
-    pub birth_date: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub birth_date: PatchField<String>,
     #[serde(default)]
-    pub nik: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub nik: PatchField<String>,
     #[serde(default)]
-    pub nisn: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub nisn: PatchField<String>,
     #[serde(default)]
-    pub religion_id: Option<Uuid>,
+    #[schema(value_type = Option<Uuid>)]
+    pub religion_id: PatchField<Uuid>,
     #[serde(default)]
-    pub phone: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub phone: PatchField<String>,
     #[serde(default)]
-    pub child_order: Option<i32>,
+    #[schema(value_type = Option<i32>)]
+    pub child_order: PatchField<i32>,
     #[serde(default)]
-    pub sibling_count: Option<i32>,
+    #[schema(value_type = Option<i32>)]
+    pub sibling_count: PatchField<i32>,
     #[serde(default)]
-    pub street: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub street: PatchField<String>,
     #[serde(default)]
-    pub rt: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub rt: PatchField<String>,
     #[serde(default)]
-    pub rw: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub rw: PatchField<String>,
     #[serde(default)]
-    pub postal_code: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub postal_code: PatchField<String>,
     #[serde(default)]
-    pub hobby: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub hobby: PatchField<String>,
     #[serde(default)]
-    pub aspiration: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub aspiration: PatchField<String>,
     #[serde(default)]
-    pub financing_source_id: Option<Uuid>,
+    #[schema(value_type = Option<Uuid>)]
+    pub financing_source_id: PatchField<Uuid>,
     #[serde(default)]
-    pub disability_type_id: Option<Uuid>,
+    #[schema(value_type = Option<Uuid>)]
+    pub disability_type_id: PatchField<Uuid>,
     #[serde(default)]
-    pub special_need_id: Option<Uuid>,
+    #[schema(value_type = Option<Uuid>)]
+    pub special_need_id: PatchField<Uuid>,
     #[serde(default)]
-    pub student_residence_id: Option<Uuid>,
+    #[schema(value_type = Option<Uuid>)]
+    pub student_residence_id: PatchField<Uuid>,
     #[serde(default)]
-    pub travel_distance_id: Option<Uuid>,
+    #[schema(value_type = Option<Uuid>)]
+    pub travel_distance_id: PatchField<Uuid>,
     #[serde(default)]
-    pub travel_time_id: Option<Uuid>,
+    #[schema(value_type = Option<Uuid>)]
+    pub travel_time_id: PatchField<Uuid>,
     #[serde(default)]
-    pub transportation_id: Option<Uuid>,
+    #[schema(value_type = Option<Uuid>)]
+    pub transportation_id: PatchField<Uuid>,
     #[serde(default)]
-    pub province_code: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub province_code: PatchField<String>,
     #[serde(default)]
-    pub regency_code: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub regency_code: PatchField<String>,
     #[serde(default)]
-    pub district_code: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub district_code: PatchField<String>,
     #[serde(default)]
-    pub village_code: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub village_code: PatchField<String>,
     #[serde(default)]
-    pub previous_school_name: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub previous_school_name: PatchField<String>,
     #[serde(default)]
-    pub previous_school_npsn: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub previous_school_npsn: PatchField<String>,
     #[serde(default)]
-    pub previous_school_address: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub previous_school_address: PatchField<String>,
     #[serde(default)]
-    pub graduation_year: Option<i32>,
+    #[schema(value_type = Option<i32>)]
+    pub graduation_year: PatchField<i32>,
     #[serde(default)]
     pub parents: Option<Vec<UpdateApplicationParentRequest>>,
     #[serde(default)]

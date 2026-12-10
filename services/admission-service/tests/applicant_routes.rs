@@ -1327,6 +1327,289 @@ async fn update_uploads_submit_and_auto_verify_flow(pool: PgPool) -> TestResult 
     Ok(())
 }
 
+async fn mount_patch_mocks(server: &MockServer, ay_id: Uuid, opt_id: Uuid, alive_id: Uuid) {
+    Mock::given(method("POST"))
+        .and(path("/academic-years/by-ids"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "message": "Success",
+            "data": [{ "id": ay_id, "name": "2026/2027" }]
+        })))
+        .mount(server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/regions/by-codes"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "statusCode": 200,
+            "message": "Success",
+            "data": [
+                { "code": "32", "name": "JAWA BARAT", "level": "PROVINCE", "parentCode": null },
+                { "code": "32.04", "name": "KAB. BANDUNG", "level": "REGENCY", "parentCode": "32" },
+                { "code": "32.04.10", "name": "SOREANG", "level": "DISTRICT", "parentCode": "32.04" },
+                { "code": "32.04.10.2001", "name": "PARUNGSERAB", "level": "VILLAGE", "parentCode": "32.04.10" }
+            ]
+        })))
+        .mount(server)
+        .await;
+    for key in OptionListKey::ALL {
+        let payload = if key == OptionListKey::ParentLifeStatuses {
+            json!([{ "id": alive_id, "name": "Masih hidup", "isActive": true }])
+        } else {
+            json!([{ "id": opt_id, "name": "Aktif", "isActive": true }])
+        };
+        Mock::given(method("POST"))
+            .and(path(format!("/{}/by-ids", key.slug())))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "statusCode": 200,
+                "message": "Success",
+                "data": payload
+            })))
+            .mount(server)
+            .await;
+    }
+}
+
+async fn seed_required_docs(pool: &PgPool, app_id: Uuid) -> Result<(), sqlx::Error> {
+    let fid = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO files (id, application_id, filename, original_name, mime_type, size_bytes, storage_key) \
+         VALUES ($1,$2,'doc.pdf','doc.pdf','application/pdf',100,'admission/documents/test.pdf')",
+    )
+    .bind(fid)
+    .bind(app_id)
+    .execute(pool)
+    .await?;
+    sqlx::query(
+        "INSERT INTO admission_documents (application_id, document_type_id, file_id, status) \
+         SELECT $1, id, $2, 'PENDING' FROM admission_document_types \
+         WHERE requirement = 'REQUIRED' AND is_active = true",
+    )
+    .bind(app_id)
+    .bind(fid)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+async fn seed_complete_draft(
+    pool: &PgPool,
+    user_id: Uuid,
+    wave_id: Uuid,
+    opt_id: Uuid,
+    alive_id: Uuid,
+) -> Result<Uuid, sqlx::Error> {
+    let app_id = Uuid::new_v4();
+    let bdate = chrono::NaiveDate::from_ymd_opt(2013, 4, 12).unwrap_or(chrono::NaiveDate::MIN);
+    sqlx::query(
+        "INSERT INTO admission_applications \
+            (id, user_id, wave_id, registration_number, full_name, status, gender, birth_place, \
+             birth_date, nik, religion_id, street, rt, rw, province_code, regency_code, \
+             district_code, village_code, province, city, district, village, \
+             student_residence_id, travel_distance_id, travel_time_id, transportation_id, \
+             financing_source_id, previous_school_name, graduation_year) \
+         VALUES ($1,$2,$3,'SUB-0001','Santri Uji','DRAFT','MALE','Bandung',$4,'3204101204130001',$5,\
+                 'Jl. Uji','01','02','32','32.04','32.04.10','32.04.10.2001','JAWA BARAT',\
+                 'KAB. BANDUNG','SOREANG','PARUNGSERAB',$5,$5,$5,$5,$5,'MI Uji',2026)",
+    )
+    .bind(app_id)
+    .bind(user_id)
+    .bind(wave_id)
+    .bind(bdate)
+    .bind(opt_id)
+    .execute(pool)
+    .await?;
+    sqlx::query(
+        "INSERT INTO admission_application_parents \
+            (application_id, relation, name, nik, birth_place, birth_date, occupation_id, phone, life_status_id, is_primary, same_address_as_student) \
+         VALUES ($1,'FATHER','Budi','3204101204800001','Bandung',$4,$3,'081234567891',$2,true,true), \
+                ($1,'MOTHER','Siti','3204101204820002','Bandung',$4,$3,'081234567892',$2,false,true)",
+    )
+    .bind(app_id)
+    .bind(alive_id)
+    .bind(opt_id)
+    .bind(bdate)
+    .execute(pool)
+    .await?;
+    seed_required_docs(pool, app_id).await?;
+    Ok(app_id)
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn patch_clears_nullable_fields_with_null_and_preserves_omitted_fields(
+    pool: PgPool,
+) -> TestResult {
+    let upstream = MockServer::start().await;
+    let ay_id = Uuid::new_v4();
+    let opt_id = Uuid::new_v4();
+    let alive_id = Uuid::new_v4();
+    let _wave_id = seed_open_wave(&pool, ay_id, "CLR1", 10, 150_000).await?;
+    mount_patch_mocks(&upstream, ay_id, opt_id, alive_id).await;
+    let h = build_harness(pool.clone(), &upstream.uri(), None, 20);
+
+    let (s_ens, _) = send_json(
+        &h.router,
+        Method::POST,
+        "/admissions/my-application/ensure",
+        Some("applicant-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(s_ens, StatusCode::CREATED);
+
+    let (s_seed, _) = send_json(
+        &h.router,
+        Method::PATCH,
+        "/admissions/my-application",
+        Some("applicant-token"),
+        Some(json!({
+            "fullName": "Ahmad Santri",
+            "nickname": "Ahm",
+            "gender": "MALE",
+            "birthPlace": "Bandung",
+            "nik": "3204101204130001",
+            "disabilityTypeId": opt_id,
+            "street": "Jl. Awal",
+            "provinceCode": "32",
+            "regencyCode": "32.04",
+            "districtCode": "32.04.10",
+            "villageCode": "32.04.10.2001",
+            "parents": [
+                { "relation": "FATHER", "name": "Budi", "sameAddressAsStudent": true, "isPrimary": true },
+                { "relation": "MOTHER", "name": "Siti", "sameAddressAsStudent": false, "street": "Jl. Ibu" }
+            ]
+        })),
+    )
+    .await?;
+    assert_eq!(s_seed, StatusCode::OK);
+
+    let (s_clear, cleared) = send_json(
+        &h.router,
+        Method::PATCH,
+        "/admissions/my-application",
+        Some("applicant-token"),
+        Some(json!({
+            "nickname": null,
+            "disabilityTypeId": null,
+            "street": null
+        })),
+    )
+    .await?;
+    assert_eq!(s_clear, StatusCode::OK);
+    let cdata = &cleared["data"];
+    assert_eq!(cdata["nickname"], Value::Null);
+    assert_eq!(cdata["disabilityTypeId"], Value::Null);
+    assert_eq!(cdata["street"], Value::Null);
+    assert_eq!(cdata["fullName"], "Ahmad Santri");
+    assert_eq!(cdata["birthPlace"], "Bandung");
+    assert_eq!(cdata["nik"], "3204101204130001");
+    assert_eq!(cdata["gender"], "MALE");
+    assert_eq!(cdata["province"], "JAWA BARAT");
+    assert_eq!(cdata["parents"][0]["street"], Value::Null);
+    assert_eq!(cdata["parents"][1]["street"], "Jl. Ibu");
+
+    let (s_reg_clear, reg_cleared) = send_json(
+        &h.router,
+        Method::PATCH,
+        "/admissions/my-application",
+        Some("applicant-token"),
+        Some(json!({ "provinceCode": null })),
+    )
+    .await?;
+    assert_eq!(s_reg_clear, StatusCode::OK);
+    let rdata = &reg_cleared["data"];
+    assert_eq!(rdata["province"], Value::Null);
+    assert_eq!(rdata["provinceCode"], Value::Null);
+    assert_eq!(rdata["village"], Value::Null);
+    assert_eq!(rdata["parents"][0]["province"], Value::Null);
+    assert_eq!(rdata["parents"][0]["provinceCode"], Value::Null);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn submit_allows_inactive_or_future_unexpired_wave_and_rejects_expired_wave(
+    pool: PgPool,
+) -> TestResult {
+    let upstream = MockServer::start().await;
+    let ay_id = Uuid::new_v4();
+    let opt_id = Uuid::new_v4();
+    let alive_id = Uuid::new_v4();
+    mount_patch_mocks(&upstream, ay_id, opt_id, alive_id).await;
+    let h = build_harness(pool.clone(), &upstream.uri(), None, 20);
+
+    let today = admission_service::shared::time::admission_today(Jakarta);
+    let wave_id = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee, is_active) \
+         VALUES ($1, 'Gelombang Off', 'SUB', $2, $3, $4, 10, 100000, false)",
+    )
+    .bind(wave_id)
+    .bind(ay_id)
+    .bind(today - chrono::TimeDelta::days(5))
+    .bind(today + chrono::TimeDelta::days(5))
+    .execute(&pool)
+    .await?;
+
+    let app_id = seed_complete_draft(&pool, h.applicant_id, wave_id, opt_id, alive_id).await?;
+
+    let (s_inactive, sub_inactive) = send_json(
+        &h.router,
+        Method::POST,
+        "/admissions/my-application/submit",
+        Some("applicant-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(s_inactive, StatusCode::CREATED);
+    assert_eq!(sub_inactive["data"]["status"], "SUBMITTED");
+
+    sqlx::query("UPDATE admission_applications SET status = 'DRAFT' WHERE id = $1")
+        .bind(app_id)
+        .execute(&pool)
+        .await?;
+    sqlx::query(
+        "UPDATE admission_waves SET start_date = $2, end_date = $3, is_active = true WHERE id = $1",
+    )
+    .bind(wave_id)
+    .bind(today + chrono::TimeDelta::days(3))
+    .bind(today + chrono::TimeDelta::days(20))
+    .execute(&pool)
+    .await?;
+
+    let (s_future, sub_future) = send_json(
+        &h.router,
+        Method::POST,
+        "/admissions/my-application/submit",
+        Some("applicant-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(s_future, StatusCode::CREATED);
+    assert_eq!(sub_future["data"]["status"], "SUBMITTED");
+
+    sqlx::query("UPDATE admission_applications SET status = 'DRAFT' WHERE id = $1")
+        .bind(app_id)
+        .execute(&pool)
+        .await?;
+    sqlx::query("UPDATE admission_waves SET start_date = $2, end_date = $3 WHERE id = $1")
+        .bind(wave_id)
+        .bind(today - chrono::TimeDelta::days(10))
+        .bind(today - chrono::TimeDelta::days(1))
+        .execute(&pool)
+        .await?;
+
+    let (s_expired, expired_body) = send_json(
+        &h.router,
+        Method::POST,
+        "/admissions/my-application/submit",
+        Some("applicant-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(s_expired, StatusCode::CONFLICT);
+    assert_eq!(expired_body["code"], "WAVE_CLOSED");
+    Ok(())
+}
+
 #[test]
 fn openapi_registers_all_10_applicant_paths() -> TestResult {
     let doc = build_openapi_document();

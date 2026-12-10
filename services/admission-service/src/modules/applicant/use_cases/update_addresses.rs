@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::patch::PatchField;
 
 use super::update_refs::SettledParent;
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
@@ -6,30 +7,74 @@ use crate::modules::applicant::domain::dto_request::UpdateMyApplicationRequest;
 use crate::modules::applicant::domain::region::{
     RegionCodes, ResolvedRegion, collect_region_codes, resolve_region,
 };
-use crate::modules::applicant::repo::models::{ParentDbInput, SharedParentAddress};
+use crate::modules::applicant::repo::models::ParentDbInput;
 use crate::platform::region_lookup::{RegionLookupPort, RegionRef};
 
-pub type ResolvedAddresses = (
-    Option<ResolvedRegion>,
-    Option<Vec<ParentDbInput>>,
-    Option<SharedParentAddress>,
-);
+pub type ResolvedAddresses = (Option<ResolvedRegion>, Option<Vec<ParentDbInput>>, bool);
 
-fn stored_region(app: &ApplicationDetailDto) -> ResolvedRegion {
-    ResolvedRegion {
-        province_code: app.province_code.clone(),
-        regency_code: app.regency_code.clone(),
-        district_code: app.district_code.clone(),
-        village_code: app.village_code.clone(),
-        province: app.province.clone(),
-        city: app.city.clone(),
-        district: app.district.clone(),
-        village: app.village.clone(),
-    }
+fn clean_patch(field: &PatchField<String>) -> Option<&str> {
+    field
+        .value()
+        .map(String::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
 }
 
-fn gather_wanted_codes(student_codes: &[String], parents: Option<&[SettledParent]>) -> Vec<String> {
-    let mut wanted = student_codes.to_vec();
+fn student_region_plan<'a>(
+    app: &'a ApplicationDetailDto,
+    req: &'a UpdateMyApplicationRequest,
+) -> (bool, [Option<&'a str>; 4]) {
+    let fields = [
+        &req.province_code,
+        &req.regency_code,
+        &req.district_code,
+        &req.village_code,
+    ];
+    let touches_non_empty = fields.iter().any(|f| clean_patch(f).is_some());
+    if touches_non_empty {
+        return (
+            true,
+            [
+                clean_patch(fields[0]),
+                clean_patch(fields[1]),
+                clean_patch(fields[2]),
+                clean_patch(fields[3]),
+            ],
+        );
+    }
+    let Some(clear_idx) = fields.iter().position(|f| matches!(f, PatchField::Clear)) else {
+        return (false, [None, None, None, None]);
+    };
+    let stored = [
+        app.province_code.as_deref(),
+        app.regency_code.as_deref(),
+        app.district_code.as_deref(),
+        app.village_code.as_deref(),
+    ];
+    let mut codes = [None, None, None, None];
+    for ((code, field), stored_code) in codes.iter_mut().zip(fields).zip(stored).take(clear_idx) {
+        *code = match field {
+            PatchField::Unchanged => stored_code,
+            PatchField::Clear | PatchField::Set(_) => None,
+        };
+    }
+    (true, codes)
+}
+
+fn gather_wanted_codes(
+    touches_student: bool,
+    student_codes: &[Option<&str>; 4],
+    parents: Option<&[SettledParent]>,
+) -> Vec<String> {
+    let mut wanted = if touches_student {
+        student_codes
+            .iter()
+            .flatten()
+            .map(|s| (*s).to_owned())
+            .collect()
+    } else {
+        Vec::new()
+    };
     if let Some(list) = parents {
         for p in list
             .iter()
@@ -52,15 +97,8 @@ pub async fn resolve_addresses(
     parents: Option<&[SettledParent]>,
     region_lookup: &dyn RegionLookupPort,
 ) -> Result<ResolvedAddresses, AppError> {
-    let student_codes = RegionCodes {
-        province: req.province_code.as_deref(),
-        regency: req.regency_code.as_deref(),
-        district: req.district_code.as_deref(),
-        village: req.village_code.as_deref(),
-    };
-    let student_vec = collect_region_codes(&student_codes);
-    let touches_region = !student_vec.is_empty();
-    let wanted = gather_wanted_codes(&student_vec, parents);
+    let (touches_region, student_codes) = student_region_plan(app, req);
+    let wanted = gather_wanted_codes(touches_region, &student_codes, parents);
     let found = if wanted.is_empty() {
         Vec::new()
     } else {
@@ -68,38 +106,37 @@ pub async fn resolve_addresses(
     };
 
     let student_region = if touches_region {
-        Some(resolve_region(&student_codes, &found)?)
+        Some(resolve_region(
+            &RegionCodes {
+                province: student_codes[0],
+                regency: student_codes[1],
+                district: student_codes[2],
+                village: student_codes[3],
+            },
+            &found,
+        )?)
     } else {
         None
     };
-    let shared = SharedParentAddress {
-        street: req.street.clone().or_else(|| app.street.clone()),
-        rt: req.rt.clone().or_else(|| app.rt.clone()),
-        rw: req.rw.clone().or_else(|| app.rw.clone()),
-        postal_code: req.postal_code.clone().or_else(|| app.postal_code.clone()),
-        region: student_region.clone().unwrap_or_else(|| stored_region(app)),
-    };
+
     let parent_inputs = parents
         .map(|list| {
             list.iter()
-                .map(|p| map_parent_input(p, &shared, &found))
+                .map(|p| map_parent_input(p, &found))
                 .collect::<Result<Vec<_>, _>>()
         })
         .transpose()?;
+
     let address_touched = touches_region
-        || req.street.is_some()
-        || req.rt.is_some()
-        || req.rw.is_some()
-        || req.postal_code.is_some();
-    let shared_prop = (parents.is_none() && address_touched).then_some(shared);
-    Ok((student_region, parent_inputs, shared_prop))
+        || req.street.is_changed()
+        || req.rt.is_changed()
+        || req.rw.is_changed()
+        || req.postal_code.is_changed();
+    let sync_shared_address = parents.is_some() || address_touched;
+    Ok((student_region, parent_inputs, sync_shared_address))
 }
 
-fn map_parent_input(
-    p: &SettledParent,
-    shared: &SharedParentAddress,
-    found: &[RegionRef],
-) -> Result<ParentDbInput, AppError> {
+fn map_parent_input(p: &SettledParent, found: &[RegionRef]) -> Result<ParentDbInput, AppError> {
     let own = p.req.same_address_as_student == Some(false);
     let (same_address_as_student, street, rt, rw, postal_code, region) = if own {
         let resolved = resolve_region(
@@ -120,14 +157,7 @@ fn map_parent_input(
             resolved,
         )
     } else {
-        (
-            true,
-            shared.street.clone(),
-            shared.rt.clone(),
-            shared.rw.clone(),
-            shared.postal_code.clone(),
-            shared.region.clone(),
-        )
+        (true, None, None, None, None, ResolvedRegion::default())
     };
     Ok(ParentDbInput {
         relation: p.req.relation,

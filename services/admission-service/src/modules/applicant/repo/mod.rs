@@ -9,4 +9,5 @@ pub mod row_doc_payment;
 pub mod row_parents_wave;
 pub mod writer;
 pub mod writer_children;
+pub mod writer_scalar;
 pub mod writer_uploads;

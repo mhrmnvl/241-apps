@@ -59,6 +59,27 @@ where
     }))
 }
 
+pub async fn is_wave_unexpired<'e, E>(
+    executor: E,
+    wave_id: Uuid,
+    today: NaiveDate,
+) -> Result<bool, AppError>
+where
+    E: PgExecutor<'e>,
+{
+    let open: bool = sqlx::query_scalar(
+        "SELECT EXISTS( \
+             SELECT 1 FROM admission_waves \
+             WHERE id = $1 AND deleted_at IS NULL AND end_date >= $2 \
+         )",
+    )
+    .bind(wave_id)
+    .bind(today)
+    .fetch_one(executor)
+    .await?;
+    Ok(open)
+}
+
 pub async fn find_open_wave<'e, E>(
     executor: E,
     wave_id: Uuid,
@@ -268,6 +289,18 @@ mod tests {
 
         let picked = find_active_wave(&pool, today).await?.ok_or("active wave")?;
         assert_eq!(picked.id, w2);
+        assert!(is_wave_unexpired(&pool, w2, today).await?);
+        assert!(!is_wave_unexpired(&pool, w_closed, today).await?);
+        sqlx::query("UPDATE admission_waves SET is_active = false WHERE id = $1")
+            .bind(w2)
+            .execute(&pool)
+            .await?;
+        assert!(is_wave_unexpired(&pool, w2, today).await?);
+        sqlx::query("UPDATE admission_waves SET deleted_at = NOW() WHERE id = $1")
+            .bind(w2)
+            .execute(&pool)
+            .await?;
+        assert!(!is_wave_unexpired(&pool, w2, today).await?);
         Ok(())
     }
 }

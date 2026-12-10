@@ -1,5 +1,6 @@
 use chrono::NaiveDate;
 use platform_core::error::AppError;
+use platform_core::patch::PatchField;
 
 use super::dto_request::{
     UpdateApplicationAchievementRequest, UpdateApplicationParentRequest,
@@ -43,6 +44,31 @@ pub fn check_range(val: Option<i32>, min: i32, max: i32, label: &str) -> Result<
         )));
     }
     Ok(())
+}
+
+pub fn check_patch_max_len(
+    val: &PatchField<String>,
+    max: usize,
+    label: &str,
+) -> Result<(), AppError> {
+    check_max_len(val.value().map(String::as_str), max, label)
+}
+
+pub fn check_patch_pred(
+    val: &PatchField<String>,
+    pred: fn(&str) -> bool,
+    msg: &str,
+) -> Result<(), AppError> {
+    check_opt_pred(val.value().map(String::as_str), pred, msg)
+}
+
+pub fn check_patch_range(
+    val: &PatchField<i32>,
+    min: i32,
+    max: i32,
+    label: &str,
+) -> Result<(), AppError> {
+    check_range(val.value().copied(), min, max, label)
 }
 
 pub fn validate_parent(

@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
-use super::models::{ParentDbInput, SharedParentAddress};
+use super::models::ParentDbInput;
 use crate::modules::applicant::domain::dto_request::{
     UpdateApplicationAchievementRequest, UpdateApplicationScholarshipRequest,
 };
@@ -62,28 +62,28 @@ pub async fn replace_parents_tx(
 pub async fn propagate_shared_address_tx(
     tx: &mut Transaction<'_, Postgres>,
     application_id: Uuid,
-    shared: &SharedParentAddress,
 ) -> Result<(), AppError> {
     sqlx::query(
-        "UPDATE admission_application_parents \
-         SET street = $2, rt = $3, rw = $4, postal_code = $5, \
-             province_code = $6, regency_code = $7, district_code = $8, village_code = $9, \
-             province = $10, city = $11, district = $12, village = $13, updated_at = NOW() \
-         WHERE application_id = $1 AND same_address_as_student = true",
+        "UPDATE admission_application_parents AS p \
+         SET street = a.street, \
+             rt = a.rt, \
+             rw = a.rw, \
+             village = a.village, \
+             district = a.district, \
+             city = a.city, \
+             province = a.province, \
+             postal_code = a.postal_code, \
+             province_code = a.province_code, \
+             regency_code = a.regency_code, \
+             district_code = a.district_code, \
+             village_code = a.village_code, \
+             updated_at = NOW() \
+         FROM admission_applications AS a \
+         WHERE p.application_id = a.id \
+           AND a.id = $1 \
+           AND p.same_address_as_student = true",
     )
     .bind(application_id)
-    .bind(shared.street.as_deref())
-    .bind(shared.rt.as_deref())
-    .bind(shared.rw.as_deref())
-    .bind(shared.postal_code.as_deref())
-    .bind(shared.region.province_code.as_deref())
-    .bind(shared.region.regency_code.as_deref())
-    .bind(shared.region.district_code.as_deref())
-    .bind(shared.region.village_code.as_deref())
-    .bind(shared.region.province.as_deref())
-    .bind(shared.region.city.as_deref())
-    .bind(shared.region.district.as_deref())
-    .bind(shared.region.village.as_deref())
     .execute(&mut **tx)
     .await?;
     Ok(())
