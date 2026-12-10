@@ -1,7 +1,9 @@
-use std::collections::{BTreeMap, HashMap};
+mod sheet;
+
+use std::collections::HashMap;
 use std::io::Cursor;
 
-use calamine::{DataRef, Reader, Xlsx};
+use calamine::{Reader, Xlsx};
 
 use crate::error::ExamError;
 use crate::modules::question_imports::domain::inline_latex::text_to_html;
@@ -11,76 +13,8 @@ use crate::modules::question_imports::domain::{
     build_import_content, parse_jenis, parse_points,
 };
 use crate::modules::question_imports::xlsx_guard::UNREADABLE_XLSX;
+use crate::modules::question_imports::xlsx_parser::sheet::read_sparse_sheet;
 use crate::modules::questions::{Choice, ChoiceKey};
-
-type SparseSheet = BTreeMap<u32, HashMap<u32, String>>;
-
-fn format_float(value: f64) -> String {
-    if !value.is_finite() {
-        String::new()
-    } else if value == 0.0 {
-        "0".to_owned()
-    } else if value.fract() == 0.0 {
-        format!("{value:.0}")
-    } else {
-        value.to_string()
-    }
-}
-
-fn data_ref_to_string(cell: &DataRef<'_>) -> String {
-    match cell {
-        DataRef::SharedString(s) => (*s).to_owned(),
-        DataRef::String(s) | DataRef::DateTimeIso(s) | DataRef::DurationIso(s) => s.clone(),
-        DataRef::Int(i) => i.to_string(),
-        DataRef::Float(f) => format_float(*f),
-        DataRef::Bool(b) => if *b { "true" } else { "false" }.to_owned(),
-        DataRef::DateTime(dt) => dt.as_datetime().map_or_else(String::new, |d| d.to_string()),
-        DataRef::Error(_) | DataRef::Empty => String::new(),
-    }
-}
-
-fn read_sparse_sheet(
-    book: &mut Xlsx<Cursor<&[u8]>>,
-    sheet_name: &str,
-) -> Result<SparseSheet, ExamError> {
-    let merges = book
-        .merge_cells_by_sheet_name(sheet_name)
-        .unwrap_or_default();
-    let mut reader = book
-        .worksheet_cells_reader(sheet_name)
-        .map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?;
-    let mut rows: SparseSheet = BTreeMap::new();
-    while let Some(cell) = reader
-        .next_cell()
-        .map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?
-    {
-        let text = data_ref_to_string(cell.get_value());
-        if !text.is_empty() {
-            let (r, c) = cell.get_position();
-            rows.entry(r).or_default().insert(c, text);
-        }
-    }
-    for dim in merges {
-        let master = rows
-            .get(&dim.start.0)
-            .and_then(|r| r.get(&dim.start.1))
-            .cloned();
-        let Some(val) = master else {
-            continue;
-        };
-        for r in dim.start.0..=dim.end.0 {
-            for c in dim.start.1..=dim.end.1 {
-                if (r, c) != dim.start {
-                    rows.entry(r)
-                        .or_default()
-                        .entry(c)
-                        .or_insert_with(|| val.clone());
-                }
-            }
-        }
-    }
-    Ok(rows)
-}
 
 fn read_identity(book: &mut Xlsx<Cursor<&[u8]>>) -> Result<SheetIdentity, ExamError> {
     if !book.sheet_names().iter().any(|n| n == "Identitas") {
@@ -502,6 +436,53 @@ mod tests {
                 },
             ]
         );
+        Ok(())
+    }
+
+    #[test]
+    fn rejects_unbounded_merge_ranges_directly_in_parser() -> TestResult {
+        use std::io::{Read, Write};
+
+        use zip::write::SimpleFileOptions;
+        use zip::{CompressionMethod, ZipArchive, ZipWriter};
+
+        use crate::modules::question_imports::xlsx_guard::WIDE_MERGE;
+
+        let base = build_wb(Some(&DEFAULT_ID), &HEADERS, &[&PG_ROW])?;
+        for merge_ref in ["A1:AA2", "A1:Z201", "A1:XFD1048576"] {
+            let mut archive = ZipArchive::new(Cursor::new(base.as_slice()))?;
+            let mut cursor = Cursor::new(Vec::new());
+            {
+                let mut writer = ZipWriter::new(&mut cursor);
+                let opts =
+                    SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+                for idx in 0..archive.len() {
+                    let mut file = archive.by_index(idx)?;
+                    let name = file.name()?.into_owned();
+                    let mut data = Vec::new();
+                    file.read_to_end(&mut data)?;
+                    if name == "xl/worksheets/sheet2.xml" {
+                        let xml = String::from_utf8(data)?.replacen(
+                            "</sheetData>",
+                            &format!(
+                                "</sheetData><mergeCells count=\"1\"><mergeCell ref=\"{merge_ref}\"/></mergeCells>"
+                            ),
+                            1,
+                        );
+                        data = xml.into_bytes();
+                    }
+                    writer.start_file(name, opts)?;
+                    writer.write_all(&data)?;
+                }
+                writer.finish()?;
+            }
+            assert_eq!(
+                parse_excel_sheet(&cursor.into_inner())
+                    .err()
+                    .map(|e| e.to_string()),
+                Some(WIDE_MERGE.to_owned())
+            );
+        }
         Ok(())
     }
 }

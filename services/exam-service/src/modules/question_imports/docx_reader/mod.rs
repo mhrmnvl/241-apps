@@ -1,4 +1,5 @@
 mod body;
+mod numbering;
 mod ooxml;
 mod style;
 
@@ -9,7 +10,8 @@ use uuid::Uuid;
 
 use crate::error::ExamError;
 use crate::modules::question_imports::docx_reader::body::parse_document_body;
-use crate::modules::question_imports::docx_reader::ooxml::{NumberingInfo, parse_image_rels};
+use crate::modules::question_imports::docx_reader::numbering::NumberingInfo;
+use crate::modules::question_imports::docx_reader::ooxml::parse_image_rels;
 use crate::modules::question_imports::domain::{IMPORT_MAX_IMAGE_BYTES, IMPORT_MAX_IMAGES};
 
 pub const UNREADABLE_DOCX: &str = "Berkas Word tidak bisa dibaca";
@@ -258,5 +260,62 @@ mod tests {
             read_docx_parts(&over_20).err().map(|e| e.to_string()),
             Some("Total ukuran gambar maksimal 20 MB".to_owned())
         );
+    }
+
+    #[test]
+    fn extracts_vml_imagedata_when_id_precedes_rel_id() -> TestResult {
+        let body = concat!(
+            "<w:p>",
+            "<w:r><w:pict><v:shape><v:imagedata id=\"_x0000_i1025\" r:id=\"rImg0\"/></v:shape></w:pict></w:r>",
+            "<w:r><w:pict><v:shape><v:imagedata id=\"_x0000_i1026\" o:relid=\"rImg1\"/></v:shape></w:pict></w:r>",
+            "</w:p>"
+        );
+        let parts = base_parts(
+            body,
+            &[("a.png", sample_png(10)), ("b.png", sample_png(11))],
+        );
+        let doc = read_docx_parts(&parts)?;
+        assert_eq!(doc.images.len(), 2);
+        assert_eq!(doc.blocks.len(), 1);
+        assert!(
+            doc.blocks[0]
+                .html
+                .contains(&doc.images[0].placeholder_id.to_string())
+        );
+        assert!(
+            doc.blocks[0]
+                .html
+                .contains(&doc.images[1].placeholder_id.to_string())
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn ignores_nested_textbox_and_drawingml_paragraphs_and_tables() -> TestResult {
+        let body = concat!(
+            "<w:p>",
+            "<w:r><w:t xml:space=\"preserve\">Awal </w:t></w:r>",
+            "<w:r><w:drawing><wp:inline>",
+            "<wps:txbx><w:txbxContent><w:p><w:r><w:t>kotak</w:t></w:r></w:p></w:txbxContent></wps:txbx>",
+            "<a:txBody><a:p><a:r><a:t>draw</a:t></a:r></a:p></a:txBody>",
+            "<a:tbl><a:tr><a:tc><a:p><a:r><a:t>sel</a:t></a:r></a:p></a:tc></a:tr></a:tbl>",
+            "<a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed=\"rImg0\"/></pic:blipFill></pic:pic></a:graphicData></a:graphic>",
+            "</wp:inline></w:drawing></w:r>",
+            "<w:r><w:t xml:space=\"preserve\"> Akhir</w:t></w:r>",
+            "</w:p>"
+        );
+        let parts = base_parts(body, &[("a.png", sample_png(20))]);
+        let doc = read_docx_parts(&parts)?;
+        assert_eq!(doc.tables.len(), 0);
+        assert_eq!(doc.images.len(), 1);
+        assert_eq!(doc.blocks.len(), 1);
+        let html = &doc.blocks[0].html;
+        assert!(html.contains("Awal "));
+        assert!(html.contains(&doc.images[0].placeholder_id.to_string()));
+        assert!(html.contains(" Akhir"));
+        assert!(!html.contains("kotak"));
+        assert!(!html.contains("draw"));
+        assert!(!html.contains("sel"));
+        Ok(())
     }
 }

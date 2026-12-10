@@ -4,8 +4,10 @@ use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
 
 use crate::error::ExamError;
+use crate::modules::question_imports::docx_reader::numbering::NumberingInfo;
 use crate::modules::question_imports::docx_reader::ooxml::{
-    NumberingInfo, attr_by_local, decode_general_ref, find_part, is_skipped_container, local_name,
+    attr_by_local, decode_general_ref, find_part, is_skipped_container, is_word_tag, local_name,
+    vml_image_rel_id,
 };
 use crate::modules::question_imports::docx_reader::style::{
     ParaScope, ParaState, RunStyle, Segment,
@@ -27,7 +29,8 @@ struct BodyWalker<'a> {
 
 impl BodyWalker<'_> {
     fn on_start(&mut self, e: &BytesStart<'_>, empty: bool) -> Result<(), ExamError> {
-        let local = local_name(e.name().into_inner());
+        let raw = e.name().into_inner();
+        let local = local_name(raw);
         if self.skip_depth > 0 {
             self.skip_depth += usize::from(!empty);
             return Ok(());
@@ -36,7 +39,18 @@ impl BodyWalker<'_> {
             self.skip_depth = usize::from(!empty);
             return Ok(());
         }
+        if matches!(self.para.scope, ParaScope::Para | ParaScope::Run) {
+            match local {
+                "blip" => return self.collect_image(attr_by_local(e, "embed")),
+                "imagedata" => return self.collect_image(vml_image_rel_id(e, self.rels)),
+                _ => {}
+            }
+        }
+        if !is_word_tag(raw) {
+            return Ok(());
+        }
         match local {
+            "tbl" | "p" if self.para.in_para() => self.skip_depth = usize::from(!empty),
             "tbl" => self.tbl.enter(empty),
             "tr" if self.tbl.depth == 1 => self.tbl.cur_row.clear(),
             "tc" if self.tbl.depth == 1 => self.tbl.cur_cell.clear(),
@@ -48,18 +62,13 @@ impl BodyWalker<'_> {
                     ParaScope::Para
                 };
             }
-            _ if self.para.in_para() => self.on_para_tag(local, e, empty)?,
+            _ if self.para.in_para() => self.on_para_tag(local, e, empty),
             _ => {}
         }
         Ok(())
     }
 
-    fn on_para_tag(
-        &mut self,
-        local: &str,
-        e: &BytesStart<'_>,
-        empty: bool,
-    ) -> Result<(), ExamError> {
+    fn on_para_tag(&mut self, local: &str, e: &BytesStart<'_>, empty: bool) {
         match self.para.scope {
             ParaScope::Para => match local {
                 "pPr" if !empty => self.para.scope = ParaScope::PPr,
@@ -69,8 +78,6 @@ impl BodyWalker<'_> {
                         self.para.scope = ParaScope::Run;
                     }
                 }
-                "blip" => self.collect_image(attr_by_local(e, "embed"))?,
-                "imagedata" => self.collect_image(attr_by_local(e, "id"))?,
                 _ => {}
             },
             ParaScope::PPr if local == "numPr" && !empty => self.para.scope = ParaScope::NumPr,
@@ -79,29 +86,20 @@ impl BodyWalker<'_> {
                 "ilvl" => self.para.ilvl = attr_by_local(e, "val"),
                 _ => {}
             },
-            ParaScope::Run => self.on_run_tag(local, e, empty)?,
+            ParaScope::Run => self.on_run_tag(local, empty),
             ParaScope::RPr => self.para.style.apply_rpr_tag(local, e),
             ParaScope::Outside | ParaScope::PPr | ParaScope::Text => {}
         }
-        Ok(())
     }
 
-    fn on_run_tag(
-        &mut self,
-        local: &str,
-        e: &BytesStart<'_>,
-        empty: bool,
-    ) -> Result<(), ExamError> {
+    fn on_run_tag(&mut self, local: &str, empty: bool) {
         match local {
             "rPr" if !empty => self.para.scope = ParaScope::RPr,
             "t" if !empty => self.para.scope = ParaScope::Text,
             "tab" => self.para.push_text(" "),
             "br" | "cr" => self.para.segments.push(Segment::Break),
-            "blip" => self.collect_image(attr_by_local(e, "embed"))?,
-            "imagedata" => self.collect_image(attr_by_local(e, "id"))?,
             _ => {}
         }
-        Ok(())
     }
 
     fn collect_image(&mut self, rel_id: Option<String>) -> Result<(), ExamError> {
@@ -121,14 +119,19 @@ impl BodyWalker<'_> {
             self.skip_depth -= 1;
             return;
         }
+        if !is_word_tag(raw) {
+            return;
+        }
         match local_name(raw) {
             "t" if self.para.scope == ParaScope::Text => self.para.scope = ParaScope::Run,
             "rPr" if self.para.scope == ParaScope::RPr => self.para.scope = ParaScope::Run,
             "r" if self.para.scope == ParaScope::Run => self.para.scope = ParaScope::Para,
             "pPr" if self.para.scope == ParaScope::PPr => self.para.scope = ParaScope::Para,
             "numPr" if self.para.scope == ParaScope::NumPr => self.para.scope = ParaScope::PPr,
-            "p" if self.tbl.depth > 0 => self.para.flush_into_cell(&mut self.tbl.cur_cell),
-            "p" => self
+            "p" if self.para.in_para() && self.tbl.depth > 0 => {
+                self.para.flush_into_cell(&mut self.tbl.cur_cell);
+            }
+            "p" if self.para.in_para() => self
                 .para
                 .flush_into_blocks(self.numbering, &mut self.blocks),
             "tc" if self.tbl.depth == 1 => {

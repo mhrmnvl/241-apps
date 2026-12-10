@@ -1,3 +1,4 @@
+mod rels;
 mod xml;
 
 use std::collections::BTreeMap;
@@ -54,7 +55,7 @@ static WS_RE: OnceLock<Option<Regex>> = OnceLock::new();
 static FLAT_MEDIA_RE: OnceLock<Option<Regex>> = OnceLock::new();
 static KEPT_RE: OnceLock<Option<Regex>> = OnceLock::new();
 
-fn strip_leading_slash(name: &str) -> &str {
+pub(super) fn strip_leading_slash(name: &str) -> &str {
     name.strip_prefix('/').unwrap_or(name)
 }
 
@@ -65,7 +66,7 @@ fn is_read_as_worksheet(name: &str) -> bool {
         .is_some_and(|re| re.is_match(name))
 }
 
-fn is_worksheet(name: &str) -> bool {
+pub(super) fn is_worksheet(name: &str) -> bool {
     WS_RE
         .get_or_init(|| Regex::new(r"^/?xl/worksheets/sheet\d+\.xml$").ok())
         .as_ref()
@@ -177,6 +178,7 @@ pub fn prepare_xlsx(bytes: &[u8]) -> Result<Vec<u8>, ExamError> {
             assert_well_formed(data, |_, _| Ok(()))?;
         }
     }
+    rels::validate_package_rels(&files)?;
     check_counted_part(
         &files,
         "xl/sharedStrings.xml",
@@ -557,6 +559,59 @@ mod tests {
         assert_eq!(
             prepare_xlsx(&too_many_styles).err().map(|e| e.to_string()),
             Some(TOO_MANY_STYLES.to_owned())
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn rejects_rels_redirect_to_non_worksheet_and_external_targets() -> TestResult {
+        let template = build_xlsx_template()?;
+        let merge_bomb = concat!(
+            "<worksheet><sheetData><row r=\"1\"><c r=\"A1\" t=\"inlineStr\">",
+            "<is><t>x</t></is></c></row></sheetData>",
+            "<mergeCells><mergeCell ref=\"A1:XFD1048576\"/></mergeCells></worksheet>"
+        )
+        .as_bytes()
+        .to_vec();
+        let redirected = with_parts(&template, &[("xl/theme/theme1.xml", merge_bomb)])?;
+        let redirected = edit_part(&redirected, "xl/_rels/workbook.xml.rels", |xml| {
+            xml.replacen("worksheets/sheet2.xml", "theme/theme1.xml", 1)
+        })?;
+        assert_eq!(
+            prepare_xlsx(&redirected).err().map(|e| e.to_string()),
+            Some(UNREADABLE_XLSX.to_owned())
+        );
+
+        let external = edit_part(&template, "xl/_rels/workbook.xml.rels", |xml| {
+            xml.replacen(
+                "Target=\"worksheets/sheet2.xml\"",
+                "Target=\"worksheets/sheet2.xml\" TargetMode=\"External\"",
+                1,
+            )
+        })?;
+        assert_eq!(
+            prepare_xlsx(&external).err().map(|e| e.to_string()),
+            Some(UNREADABLE_XLSX.to_owned())
+        );
+
+        let bad_root = edit_part(&template, "_rels/.rels", |xml| {
+            xml.replacen("xl/workbook.xml", "docProps/core.xml", 1)
+        })?;
+        assert_eq!(
+            prepare_xlsx(&bad_root).err().map(|e| e.to_string()),
+            Some(UNREADABLE_XLSX.to_owned())
+        );
+
+        let type_spoof = edit_part(&redirected, "xl/_rels/workbook.xml.rels", |xml| {
+            xml.replacen(
+                "/worksheet\" Target=\"theme/theme1.xml\"",
+                "/theme\" Target=\"theme/theme1.xml\"",
+                1,
+            )
+        })?;
+        assert_eq!(
+            prepare_xlsx(&type_spoof).err().map(|e| e.to_string()),
+            Some(UNREADABLE_XLSX.to_owned())
         );
         Ok(())
     }

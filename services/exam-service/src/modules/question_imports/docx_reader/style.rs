@@ -2,7 +2,8 @@ use std::fmt::Write as _;
 
 use quick_xml::events::BytesStart;
 
-use crate::modules::question_imports::docx_reader::ooxml::{NumberingInfo, attr_by_local};
+use crate::modules::question_imports::docx_reader::numbering::NumberingInfo;
+use crate::modules::question_imports::docx_reader::ooxml::attr_by_local;
 use crate::modules::question_imports::docx_reader::{BlockKind, DocBlock};
 use crate::modules::question_imports::domain::inline_latex::escape_html;
 use crate::modules::question_imports::domain::validate::is_blank;

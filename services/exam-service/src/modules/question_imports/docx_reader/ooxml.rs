@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 
 use quick_xml::Reader;
 use quick_xml::escape::resolve_xml_entity;
@@ -11,10 +11,22 @@ pub(super) fn local_name(full: &str) -> &str {
     full.rsplit_once(':').map_or(full, |(_, local)| local)
 }
 
+pub(super) fn is_word_tag(raw: &str) -> bool {
+    raw.starts_with("w:") || !raw.contains(':')
+}
+
 pub(super) fn is_skipped_container(local: &str) -> bool {
     matches!(
         local,
-        "Fallback" | "del" | "instrText" | "tblPr" | "tblGrid" | "trPr" | "tcPr"
+        "Fallback"
+            | "del"
+            | "instrText"
+            | "tblPr"
+            | "tblGrid"
+            | "trPr"
+            | "tcPr"
+            | "txbxContent"
+            | "txBody"
     )
 }
 
@@ -27,6 +39,30 @@ pub(super) fn attr_by_local(e: &BytesStart<'_>, target: &str) -> Option<String> 
         }
     }
     None
+}
+
+pub(super) fn vml_image_rel_id(
+    e: &BytesStart<'_>,
+    rels: &HashMap<String, String>,
+) -> Option<String> {
+    let mut fallback = None;
+    for attr in e.attributes().flatten() {
+        let key = attr.key.as_ref();
+        let local = local_name(key);
+        if local != "id" && local != "relid" {
+            continue;
+        }
+        let Ok(val) = quick_xml::escape::unescape(attr.value.as_ref()) else {
+            continue;
+        };
+        if rels.contains_key(val.as_ref()) {
+            if key.contains(':') {
+                return Some(val.into_owned());
+            }
+            fallback = fallback.or_else(|| Some(val.into_owned()));
+        }
+    }
+    fallback
 }
 
 pub(super) fn decode_general_ref(eref: &BytesRef<'_>) -> Option<String> {
@@ -99,96 +135,4 @@ pub(super) fn parse_image_rels(
         }
     }
     Ok(rels)
-}
-
-#[derive(Default)]
-pub(super) struct NumberingInfo {
-    has_file: bool,
-    num_to_abstract: HashMap<String, String>,
-    none_levels: HashSet<(String, String)>,
-}
-
-impl NumberingInfo {
-    pub(super) fn parse(parts: &BTreeMap<String, Vec<u8>>) -> Result<Self, ExamError> {
-        let Some(raw) = find_part(parts, "word/numbering.xml") else {
-            return Ok(Self::default());
-        };
-        let xml = std::str::from_utf8(raw).map_err(|_| ExamError::bad_request(UNREADABLE_DOCX))?;
-        let mut reader = Reader::from_str(xml);
-        let mut info = Self {
-            has_file: true,
-            ..Self::default()
-        };
-        let mut cur_abstract: Option<String> = None;
-        let mut cur_ilvl: Option<String> = None;
-        let mut cur_num: Option<String> = None;
-        loop {
-            match reader.read_event() {
-                Ok(Event::Start(e)) => {
-                    info.on_open(&e, &mut cur_abstract, &mut cur_ilvl, &mut cur_num);
-                }
-                Ok(Event::Empty(e)) => {
-                    info.on_open(&e, &mut cur_abstract, &mut cur_ilvl, &mut cur_num);
-                    if local_name(e.name().as_ref()) == "lvl" {
-                        cur_ilvl = None;
-                    }
-                }
-                Ok(Event::End(e)) => match local_name(e.name().as_ref()) {
-                    "abstractNum" => {
-                        cur_abstract = None;
-                        cur_ilvl = None;
-                    }
-                    "lvl" => cur_ilvl = None,
-                    "num" => cur_num = None,
-                    _ => {}
-                },
-                Ok(Event::Eof) => break,
-                Ok(_) => {}
-                Err(_) => return Err(ExamError::bad_request(UNREADABLE_DOCX)),
-            }
-        }
-        Ok(info)
-    }
-
-    fn on_open(
-        &mut self,
-        e: &BytesStart<'_>,
-        cur_abstract: &mut Option<String>,
-        cur_ilvl: &mut Option<String>,
-        cur_num: &mut Option<String>,
-    ) {
-        match local_name(e.name().as_ref()) {
-            "abstractNum" => *cur_abstract = attr_by_local(e, "abstractNumId"),
-            "lvl" => *cur_ilvl = attr_by_local(e, "ilvl"),
-            "numFmt" => {
-                if attr_by_local(e, "val").as_deref() == Some("none")
-                    && let (Some(abs), Some(lvl)) = (cur_abstract.as_ref(), cur_ilvl.as_ref())
-                {
-                    self.none_levels.insert((abs.clone(), lvl.clone()));
-                }
-            }
-            "num" => *cur_num = attr_by_local(e, "numId"),
-            "abstractNumId" => {
-                if let (Some(num_id), Some(abs_id)) = (cur_num.as_ref(), attr_by_local(e, "val")) {
-                    self.num_to_abstract.insert(num_id.clone(), abs_id);
-                }
-            }
-            _ => {}
-        }
-    }
-
-    pub(super) fn is_list(&self, num_id: &str, ilvl: &str) -> bool {
-        if num_id.is_empty() || num_id == "0" {
-            return false;
-        }
-        if !self.has_file {
-            return true;
-        }
-        let Some(abs_id) = self.num_to_abstract.get(num_id) else {
-            return false;
-        };
-        !self
-            .none_levels
-            .contains(&(abs_id.clone(), ilvl.to_owned()))
-    }
 }
