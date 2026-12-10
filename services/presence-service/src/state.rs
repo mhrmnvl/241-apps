@@ -1,0 +1,37 @@
+use std::sync::Arc;
+use std::time::Duration;
+
+use chrono_tz::Tz;
+use platform_core::audit_log::AuditLogClient;
+use platform_core::auth::HasIdentityPort;
+use platform_core::identity::IdentityPort;
+use platform_core::provisioning::HasProvisioningToken;
+use sqlx::PgPool;
+
+use crate::platform::profile_lookup::ProfileLookupPort;
+use crate::shared::clock::ClockPort;
+
+#[derive(Clone)]
+pub struct PresenceState {
+    pub pool: PgPool,
+    pub tz: Tz,
+    pub provisioning_token: String,
+    pub bulk_request_timeout: Duration,
+    pub cookie_secure: bool,
+    pub identity: Arc<dyn IdentityPort>,
+    pub audit_log: Arc<dyn AuditLogClient>,
+    pub profile_lookup: Arc<dyn ProfileLookupPort>,
+    pub clock: Arc<dyn ClockPort>,
+}
+
+impl HasIdentityPort for PresenceState {
+    fn identity_port(&self) -> Arc<dyn IdentityPort> {
+        Arc::clone(&self.identity)
+    }
+}
+
+impl HasProvisioningToken for PresenceState {
+    fn provisioning_token(&self) -> &str {
+        &self.provisioning_token
+    }
+}
