@@ -9,9 +9,10 @@ use chrono::{NaiveDate, Utc};
 use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::modules::bills::{
-    BillItemPaidUpdate, BillItemRow, BillPaidUpdate, BillRow, ReceivablesSummary,
-    apply_paid_amounts_tx, compute_bill_item_remaining, compute_bill_status,
-    get_receivables_summary, list_bills_for_payer, lock_bills_for_update_tx,
+    BillItemPaidUpdate, BillItemRow, BillPaidUpdate, BillRow, PayerReceivablesSummary,
+    ReceivablesSummary, apply_paid_amounts_tx, compute_bill_item_remaining, compute_bill_status,
+    get_payer_receivables_summary, get_receivables_summary, list_bills_for_payer,
+    lock_bills_for_update_tx,
 };
 use finance_service::modules::fee_configs::{
     ConcessionRow, domain::assert_valid_concession_rule, domain::compute_concession_amount,
@@ -275,6 +276,7 @@ fn build_test_state(
                 &["finance-fee-configs.read", "finance-bills.read"],
             ),
         ),
+        ("no-perms".to_owned(), identity_with_perms(actor_id, &[])),
     ]));
     let state = FinanceState {
         pool,
@@ -1442,5 +1444,418 @@ async fn bill_adjust_void_list_and_cross_module_ports(pool: PgPool) -> TestResul
     let actions: Vec<&str> = audits.iter().map(|a| a.action.as_str()).collect();
     assert!(actions.contains(&"finance-bills.adjust"));
     assert!(actions.contains(&"finance-bills.void"));
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn fee_configs_list_filters_and_concurrent_patch_serialization(pool: PgPool) -> TestResult {
+    let actor_id = Uuid::new_v4();
+    let student_user_id = Uuid::new_v4();
+    let other_user_id = Uuid::new_v4();
+    let students = Arc::new(FakeStudentLookup {
+        students: vec![
+            StudentLookupRef {
+                id: Uuid::new_v4(),
+                user_id: student_user_id,
+                nis: "241301".to_owned(),
+                nisn: "0033333301".to_owned(),
+                status: StudentStatusFilter::Active,
+                grade_id: None,
+                grade_name: None,
+                full_name: Some("Dina Santri".to_owned()),
+            },
+            StudentLookupRef {
+                id: Uuid::new_v4(),
+                user_id: other_user_id,
+                nis: "241302".to_owned(),
+                nisn: "0033333302".to_owned(),
+                status: StudentStatusFilter::Active,
+                grade_id: None,
+                grade_name: None,
+                full_name: Some("Eko Santri".to_owned()),
+            },
+        ],
+        enrollments: Vec::new(),
+    });
+    let (state, _) = build_test_state(
+        pool.clone(),
+        students,
+        Arc::new(FakeAdmissionLookup::default()),
+        actor_id,
+    )?;
+    let app = build_router(state);
+
+    let (pkg_st, pkg_list) = send_json(
+        &app,
+        Method::GET,
+        "/finance-fee-configs/packages?isActive=true&search=DAFTAR_ULANG",
+        Some("full-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(pkg_st, StatusCode::OK);
+    let pkgs = pkg_list["data"]
+        .as_array()
+        .ok_or("expected packages array")?;
+    assert_eq!(pkgs.len(), 1);
+    assert_eq!(pkgs[0]["code"], "PAKET_PPDB_DAFTAR_ULANG");
+
+    let spp_type_id: Uuid =
+        sqlx::query_scalar("SELECT id FROM fee_types WHERE code = 'SPP_BULANAN'")
+            .fetch_one(&pool)
+            .await?;
+
+    let (c1_st, c1_body) = send_json(
+        &app,
+        Method::POST,
+        "/finance-fee-configs/concessions",
+        Some("full-token"),
+        Some(json!({
+            "userId": student_user_id,
+            "feeTypeId": spp_type_id,
+            "discountType": "FIXED_AMOUNT",
+            "discountValue": 50_000,
+            "effectiveFrom": "2026-07-01",
+            "reason": "Potongan aktif",
+            "isActive": true
+        })),
+    )
+    .await?;
+    assert_eq!(c1_st, StatusCode::CREATED);
+    let conc_id: Uuid = c1_body["data"]["id"]
+        .as_str()
+        .ok_or("missing concession id")?
+        .parse()?;
+
+    let (c2_st, _) = send_json(
+        &app,
+        Method::POST,
+        "/finance-fee-configs/concessions",
+        Some("full-token"),
+        Some(json!({
+            "userId": other_user_id,
+            "feeTypeId": spp_type_id,
+            "discountType": "PERCENTAGE",
+            "discountValue": 20,
+            "effectiveFrom": "2026-07-01",
+            "reason": "Potongan nonaktif",
+            "isActive": false
+        })),
+    )
+    .await?;
+    assert_eq!(c2_st, StatusCode::CREATED);
+
+    let (list_st, list_body) = send_json(
+        &app,
+        Method::GET,
+        &format!(
+            "/finance-fee-configs/concessions?userId={student_user_id}&feeTypeId={spp_type_id}&isActive=true"
+        ),
+        Some("full-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(list_st, StatusCode::OK);
+    let concs = list_body["data"]
+        .as_array()
+        .ok_or("expected concessions array")?;
+    assert_eq!(concs.len(), 1);
+    assert_eq!(concs[0]["id"], conc_id.to_string());
+
+    let conc_path = format!("/finance-fee-configs/concessions/{conc_id}");
+    let (r_a, r_b) = tokio::join!(
+        send_json(
+            &app,
+            Method::PATCH,
+            &conc_path,
+            Some("full-token"),
+            Some(json!({ "discountType": "PERCENTAGE", "discountValue": 50 })),
+        ),
+        send_json(
+            &app,
+            Method::PATCH,
+            &conc_path,
+            Some("full-token"),
+            Some(json!({ "discountValue": 80_000 })),
+        )
+    );
+    let (st_a, body_a) = r_a?;
+    let (st_b, body_b) = r_b?;
+    assert_eq!(st_a, StatusCode::OK);
+    assert!(
+        st_b == StatusCode::OK
+            || (st_b == StatusCode::BAD_REQUEST && body_b["code"] == "INVALID_FEE_CONFIGURATION"),
+        "unexpected concurrent PATCH result: st_a={st_a} body_a={body_a} st_b={st_b} body_b={body_b}"
+    );
+    let (final_type, final_val): (String, i64) = sqlx::query_as(
+        "SELECT discount_type, discount_value FROM student_fee_concessions WHERE id = $1",
+    )
+    .bind(conc_id)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(final_type, "PERCENTAGE");
+    assert!((1..=100).contains(&final_val));
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn bills_filters_sort_overdue_payer_summary_and_bulk_explicit_concession(
+    pool: PgPool,
+) -> TestResult {
+    let actor_id = Uuid::new_v4();
+    let academic_year_id = Uuid::new_v4();
+    let student_a_user = Uuid::new_v4();
+    let student_b_user = Uuid::new_v4();
+    let students = Arc::new(FakeStudentLookup {
+        students: vec![
+            StudentLookupRef {
+                id: Uuid::new_v4(),
+                user_id: student_a_user,
+                nis: "241401".to_owned(),
+                nisn: "0044444401".to_owned(),
+                status: StudentStatusFilter::Active,
+                grade_id: None,
+                grade_name: None,
+                full_name: Some("Farhan Santri".to_owned()),
+            },
+            StudentLookupRef {
+                id: Uuid::new_v4(),
+                user_id: student_b_user,
+                nis: "241402".to_owned(),
+                nisn: "0044444402".to_owned(),
+                status: StudentStatusFilter::Active,
+                grade_id: None,
+                grade_name: None,
+                full_name: Some("Gita Santri".to_owned()),
+            },
+        ],
+        enrollments: Vec::new(),
+    });
+    let (state, _) = build_test_state(
+        pool.clone(),
+        students,
+        Arc::new(FakeAdmissionLookup::default()),
+        actor_id,
+    )?;
+    let app = build_router(state);
+
+    let spp_type_id: Uuid =
+        sqlx::query_scalar("SELECT id FROM fee_types WHERE code = 'SPP_BULANAN'")
+            .fetch_one(&pool)
+            .await?;
+
+    let (st_overdue, _) = send_json(
+        &app,
+        Method::POST,
+        "/finance-bills",
+        Some("full-token"),
+        Some(json!({
+            "payerKind": "STUDENT",
+            "payerUserId": student_a_user,
+            "feeTypeId": spp_type_id,
+            "academicYearId": academic_year_id,
+            "periodYear": 2020,
+            "periodMonth": 1,
+            "issueDate": "2020-01-01",
+            "dueDate": "2020-01-10",
+            "amount": 120_000,
+            "note": "Tagihan Khusus Alpha"
+        })),
+    )
+    .await?;
+    assert_eq!(st_overdue, StatusCode::CREATED);
+
+    let (st_running, _) = send_json(
+        &app,
+        Method::POST,
+        "/finance-bills",
+        Some("full-token"),
+        Some(json!({
+            "payerKind": "STUDENT",
+            "payerUserId": student_a_user,
+            "feeTypeId": spp_type_id,
+            "academicYearId": academic_year_id,
+            "periodYear": 2099,
+            "periodMonth": 12,
+            "issueDate": "2099-12-01",
+            "dueDate": "2099-12-31",
+            "amount": 250_000,
+            "note": "Tagihan Beta"
+        })),
+    )
+    .await?;
+    assert_eq!(st_running, StatusCode::CREATED);
+
+    let (st_search, b_search) = send_json(
+        &app,
+        Method::GET,
+        "/finance-bills?search=Alpha",
+        Some("full-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_search, StatusCode::OK);
+    assert_eq!(b_search["meta"]["total"], 1);
+    assert_eq!(b_search["data"][0]["totalAmount"], 120_000);
+
+    let (st_od_list, b_od_list) = send_json(
+        &app,
+        Method::GET,
+        &format!("/finance-bills?payerUserId={student_a_user}&overdueOnly=true"),
+        Some("full-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_od_list, StatusCode::OK);
+    assert_eq!(b_od_list["meta"]["total"], 1);
+    assert_eq!(b_od_list["data"][0]["dueDate"], "2020-01-10");
+
+    let (st_asc, b_asc) = send_json(
+        &app,
+        Method::GET,
+        &format!("/finance-bills?payerUserId={student_a_user}&sortBy=totalAmount&sortOrder=asc"),
+        Some("full-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_asc, StatusCode::OK);
+    assert_eq!(b_asc["data"][0]["totalAmount"], 120_000);
+    assert_eq!(b_asc["data"][1]["totalAmount"], 250_000);
+
+    let (st_desc, b_desc) = send_json(
+        &app,
+        Method::GET,
+        &format!("/finance-bills?payerUserId={student_a_user}&sortBy=totalAmount&sortOrder=desc"),
+        Some("full-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_desc, StatusCode::OK);
+    assert_eq!(b_desc["data"][0]["totalAmount"], 250_000);
+    assert_eq!(b_desc["data"][1]["totalAmount"], 120_000);
+
+    let payer_summary: PayerReceivablesSummary =
+        get_payer_receivables_summary(&pool, student_a_user, d(2026, 12, 10)?).await?;
+    assert_eq!(payer_summary.overdue_amount, 120_000);
+    assert_eq!(payer_summary.running_installment_remaining, 250_000);
+    assert_eq!(payer_summary.total_remaining, 370_000);
+    assert_eq!(payer_summary.unpaid_bill_count, 2);
+
+    let (conc_st, _) = send_json(
+        &app,
+        Method::POST,
+        "/finance-fee-configs/concessions",
+        Some("full-token"),
+        Some(json!({
+            "userId": student_b_user,
+            "feeTypeId": spp_type_id,
+            "discountType": "PERCENTAGE",
+            "discountValue": 50,
+            "effectiveFrom": "2026-01-01",
+            "reason": "Potongan SPP 50%"
+        })),
+    )
+    .await?;
+    assert_eq!(conc_st, StatusCode::CREATED);
+
+    let (bulk_st, bulk_body) = send_json(
+        &app,
+        Method::POST,
+        "/finance-bills/bulk-spp",
+        Some("full-token"),
+        Some(json!({
+            "feeTypeId": spp_type_id,
+            "academicYearId": academic_year_id,
+            "periodYear": 2026,
+            "periodMonth": 9,
+            "issueDate": "2026-09-01",
+            "userIds": [student_b_user]
+        })),
+    )
+    .await?;
+    assert_eq!(bulk_st, StatusCode::CREATED);
+    assert_eq!(bulk_body["data"]["createdCount"], 1);
+    assert_eq!(bulk_body["data"]["skippedCount"], 0);
+    assert_eq!(bulk_body["data"]["bills"][0]["totalAmount"], 150_000);
+    assert_eq!(bulk_body["data"]["bills"][0]["waivedAmount"], 75_000);
+    assert_eq!(bulk_body["data"]["bills"][0]["remainingAmount"], 75_000);
+    assert_eq!(
+        bulk_body["data"]["bills"][0]["adjustments"][0]["kind"],
+        "WAIVER"
+    );
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn bills_permission_enforcement_returns_403(pool: PgPool) -> TestResult {
+    let actor_id = Uuid::new_v4();
+    let (state, _) = build_test_state(
+        pool,
+        Arc::new(FakeStudentLookup::default()),
+        Arc::new(FakeAdmissionLookup::default()),
+        actor_id,
+    )?;
+    let app = build_router(state);
+    let dummy_id = Uuid::new_v4();
+
+    let (st_list, _) =
+        send_json(&app, Method::GET, "/finance-bills", Some("no-perms"), None).await?;
+    assert_eq!(st_list, StatusCode::FORBIDDEN);
+
+    let (st_issue, _) = send_json(
+        &app,
+        Method::POST,
+        "/finance-bills",
+        Some("read-only"),
+        Some(json!({
+            "payerKind": "STUDENT",
+            "payerUserId": dummy_id,
+            "feeTypeId": dummy_id,
+            "academicYearId": dummy_id,
+            "issueDate": "2026-12-01"
+        })),
+    )
+    .await?;
+    assert_eq!(st_issue, StatusCode::FORBIDDEN);
+
+    let (st_bulk, _) = send_json(
+        &app,
+        Method::POST,
+        "/finance-bills/bulk-spp",
+        Some("read-only"),
+        Some(json!({
+            "feeTypeId": dummy_id,
+            "academicYearId": dummy_id,
+            "periodYear": 2026,
+            "periodMonth": 12
+        })),
+    )
+    .await?;
+    assert_eq!(st_bulk, StatusCode::FORBIDDEN);
+
+    let (st_adjust, _) = send_json(
+        &app,
+        Method::POST,
+        &format!("/finance-bills/{dummy_id}/adjust"),
+        Some("read-only"),
+        Some(json!({
+            "kind": "WAIVER",
+            "itemId": dummy_id,
+            "amount": 10_000,
+            "reason": "Tidak berhak"
+        })),
+    )
+    .await?;
+    assert_eq!(st_adjust, StatusCode::FORBIDDEN);
+
+    let (st_void, _) = send_json(
+        &app,
+        Method::POST,
+        &format!("/finance-bills/{dummy_id}/void"),
+        Some("read-only"),
+        Some(json!({ "voidReason": "Tidak berhak" })),
+    )
+    .await?;
+    assert_eq!(st_void, StatusCode::FORBIDDEN);
     Ok(())
 }

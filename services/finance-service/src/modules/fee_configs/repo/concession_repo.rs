@@ -1,6 +1,6 @@
 use chrono::NaiveDate;
 use platform_core::error::AppError;
-use sqlx::{PgExecutor, PgPool};
+use sqlx::{PgExecutor, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::ConcessionDbRow;
@@ -77,12 +77,15 @@ where
     rows.into_iter().map(ConcessionRow::try_from).collect()
 }
 
-pub(in crate::modules::fee_configs) async fn find_concession_by_id(
-    pool: &PgPool,
+pub(in crate::modules::fee_configs) async fn find_concession_by_id_for_update_tx(
+    tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
 ) -> Result<Option<ConcessionRow>, AppError> {
-    let sql = format!("SELECT {SELECT_COLS} FROM student_fee_concessions WHERE id = $1");
-    let row: Option<ConcessionDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let sql = format!("SELECT {SELECT_COLS} FROM student_fee_concessions WHERE id = $1 FOR UPDATE");
+    let row: Option<ConcessionDbRow> = sqlx::query_as(&sql)
+        .bind(id)
+        .fetch_optional(&mut **tx)
+        .await?;
     row.map(ConcessionRow::try_from).transpose()
 }
 
@@ -113,8 +116,8 @@ pub(in crate::modules::fee_configs) async fn insert_concession(
     ConcessionRow::try_from(row)
 }
 
-pub(in crate::modules::fee_configs) async fn update_concession(
-    pool: &PgPool,
+pub(in crate::modules::fee_configs) async fn update_concession_tx(
+    tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     input: &UpdateConcessionRepoInput,
 ) -> Result<ConcessionRow, AppError> {
@@ -134,7 +137,7 @@ pub(in crate::modules::fee_configs) async fn update_concession(
         .bind(&input.reason)
         .bind(input.is_active)
         .bind(input.approved_by)
-        .fetch_one(pool)
+        .fetch_one(&mut **tx)
         .await?;
     ConcessionRow::try_from(row)
 }

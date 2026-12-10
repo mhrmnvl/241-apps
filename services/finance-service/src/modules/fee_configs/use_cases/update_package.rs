@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::modules::fee_configs::domain::{
@@ -12,7 +13,7 @@ use crate::modules::fee_configs::dto::{
 };
 use crate::modules::fee_configs::repo::fee_type_repo::find_fee_types_by_ids;
 use crate::modules::fee_configs::repo::package_repo::{
-    PackageWriteInput, find_package_by_code, find_package_by_id, update_package_tx,
+    PackageWriteInput, find_package_by_code, find_package_by_id_for_update_tx, update_package_tx,
 };
 use crate::state::FinanceState;
 
@@ -21,12 +22,13 @@ pub(in crate::modules::fee_configs) async fn execute(
     id: Uuid,
     req: UpdateFeePackageRequest,
 ) -> Result<FeePackageDto, AppError> {
-    let existing = find_package_by_id(&state.pool, id)
+    let mut tx = state.pool.begin().await?;
+    let existing = find_package_by_id_for_update_tx(&mut tx, id)
         .await?
         .ok_or_else(|| AppError::not_found("Paket biaya tidak ditemukan"))?;
 
-    let replacement_items = validate_replacement_items(
-        state,
+    let replacement_items = validate_replacement_items_tx(
+        &mut tx,
         req.items.as_deref(),
         req.is_active,
         &existing.items,
@@ -36,7 +38,7 @@ pub(in crate::modules::fee_configs) async fn execute(
     let write_input = build_write_input(&existing, req)?;
 
     if write_input.code != existing.code
-        && find_package_by_code(&state.pool, &write_input.code)
+        && find_package_by_code(&mut *tx, &write_input.code)
             .await?
             .is_some()
     {
@@ -46,7 +48,6 @@ pub(in crate::modules::fee_configs) async fn execute(
         });
     }
 
-    let mut tx = state.pool.begin().await?;
     let updated =
         update_package_tx(&mut tx, id, &write_input, replacement_items.as_deref()).await?;
     tx.commit().await?;
@@ -84,8 +85,8 @@ fn build_write_input(
     })
 }
 
-async fn validate_replacement_items(
-    state: &FinanceState,
+async fn validate_replacement_items_tx(
+    tx: &mut Transaction<'_, Postgres>,
     new_items: Option<&[FeePackageItemInput]>,
     new_is_active: Option<bool>,
     existing_items: &[FeePackageItemRow],
@@ -102,13 +103,13 @@ async fn validate_replacement_items(
             .collect();
         let normalized = normalize_and_validate_package_items(&drafts)?;
         let item_ids: Vec<Uuid> = normalized.iter().map(|i| i.fee_type_id).collect();
-        let fee_types = find_fee_types_by_ids(&state.pool, &item_ids).await?;
+        let fee_types = find_fee_types_by_ids(&mut **tx, &item_ids).await?;
         assert_package_fee_types_valid(&item_ids, &fee_types, true)?;
         return Ok(Some(normalized));
     }
     if new_is_active == Some(true) && !was_active {
         let item_ids: Vec<Uuid> = existing_items.iter().map(|i| i.fee_type_id).collect();
-        let fee_types = find_fee_types_by_ids(&state.pool, &item_ids).await?;
+        let fee_types = find_fee_types_by_ids(&mut **tx, &item_ids).await?;
         assert_package_fee_types_valid(&item_ids, &fee_types, true)?;
     }
     Ok(None)

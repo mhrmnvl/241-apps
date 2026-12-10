@@ -1,5 +1,5 @@
 use platform_core::error::AppError;
-use sqlx::{PgExecutor, PgPool};
+use sqlx::{PgExecutor, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::{FeeTypeDbRow, map_unique_code_error};
@@ -66,6 +66,20 @@ where
     row.map(FeeTypeRow::try_from).transpose()
 }
 
+pub(in crate::modules::fee_configs) async fn find_fee_type_by_id_for_update_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    id: Uuid,
+) -> Result<Option<FeeTypeRow>, AppError> {
+    let sql = format!(
+        "SELECT {SELECT_COLS} FROM fee_types WHERE id = $1 AND deleted_at IS NULL FOR UPDATE"
+    );
+    let row: Option<FeeTypeDbRow> = sqlx::query_as(&sql)
+        .bind(id)
+        .fetch_optional(&mut **tx)
+        .await?;
+    row.map(FeeTypeRow::try_from).transpose()
+}
+
 pub async fn find_fee_types_by_ids<'e, E>(
     executor: E,
     ids: &[Uuid],
@@ -85,12 +99,18 @@ where
     rows.into_iter().map(FeeTypeRow::try_from).collect()
 }
 
-pub(in crate::modules::fee_configs) async fn find_fee_type_by_code(
-    pool: &PgPool,
+pub(in crate::modules::fee_configs) async fn find_fee_type_by_code<'e, E>(
+    executor: E,
     code: &str,
-) -> Result<Option<FeeTypeRow>, AppError> {
+) -> Result<Option<FeeTypeRow>, AppError>
+where
+    E: PgExecutor<'e>,
+{
     let sql = format!("SELECT {SELECT_COLS} FROM fee_types WHERE code = $1 AND deleted_at IS NULL");
-    let row: Option<FeeTypeDbRow> = sqlx::query_as(&sql).bind(code).fetch_optional(pool).await?;
+    let row: Option<FeeTypeDbRow> = sqlx::query_as(&sql)
+        .bind(code)
+        .fetch_optional(executor)
+        .await?;
     row.map(FeeTypeRow::try_from).transpose()
 }
 
@@ -122,8 +142,8 @@ pub(in crate::modules::fee_configs) async fn insert_fee_type(
     FeeTypeRow::try_from(row)
 }
 
-pub(in crate::modules::fee_configs) async fn update_fee_type(
-    pool: &PgPool,
+pub(in crate::modules::fee_configs) async fn update_fee_type_tx(
+    tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     input: &FeeTypeWriteInput,
 ) -> Result<FeeTypeRow, AppError> {
@@ -146,7 +166,7 @@ pub(in crate::modules::fee_configs) async fn update_fee_type(
         .bind(input.billing_cycle.as_str())
         .bind(input.default_amount)
         .bind(input.is_active)
-        .fetch_one(pool)
+        .fetch_one(&mut **tx)
         .await
         .map_err(|err| map_unique_code_error(err, "jenis biaya", &input.code))?;
     FeeTypeRow::try_from(row)

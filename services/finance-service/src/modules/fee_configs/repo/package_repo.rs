@@ -63,14 +63,33 @@ where
     Ok(assemble_joined_package(rows))
 }
 
-pub(in crate::modules::fee_configs) async fn find_package_by_code(
-    pool: &PgPool,
+pub(in crate::modules::fee_configs) async fn find_package_by_id_for_update_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    id: Uuid,
+) -> Result<Option<FeePackageRow>, AppError> {
+    let locked: Option<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM fee_packages WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
+    )
+    .bind(id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    if locked.is_none() {
+        return Ok(None);
+    }
+    find_package_by_id(&mut **tx, id).await
+}
+
+pub(in crate::modules::fee_configs) async fn find_package_by_code<'e, E>(
+    executor: E,
     code: &str,
-) -> Result<Option<Uuid>, AppError> {
+) -> Result<Option<Uuid>, AppError>
+where
+    E: PgExecutor<'e>,
+{
     let id: Option<Uuid> =
         sqlx::query_scalar("SELECT id FROM fee_packages WHERE code = $1 AND deleted_at IS NULL")
             .bind(code)
-            .fetch_optional(pool)
+            .fetch_optional(executor)
             .await?;
     Ok(id)
 }

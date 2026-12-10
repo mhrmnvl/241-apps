@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::modules::accounts::find_account_by_id_tx;
@@ -8,7 +9,7 @@ use crate::modules::fee_configs::domain::{
 };
 use crate::modules::fee_configs::dto::{FeeTypeDto, UpdateFeeTypeRequest};
 use crate::modules::fee_configs::repo::fee_type_repo::{
-    FeeTypeWriteInput, find_fee_type_by_code, find_fee_type_by_id, update_fee_type,
+    FeeTypeWriteInput, find_fee_type_by_code, find_fee_type_by_id_for_update_tx, update_fee_type_tx,
 };
 use crate::modules::funds::{find_category_by_id_tx, find_fund_by_id_tx};
 use crate::state::FinanceState;
@@ -18,7 +19,8 @@ pub(in crate::modules::fee_configs) async fn execute(
     id: Uuid,
     req: UpdateFeeTypeRequest,
 ) -> Result<FeeTypeDto, AppError> {
-    let existing = find_fee_type_by_id(&state.pool, id)
+    let mut tx = state.pool.begin().await?;
+    let existing = find_fee_type_by_id_for_update_tx(&mut tx, id)
         .await?
         .ok_or_else(|| AppError::not_found("Jenis biaya tidak ditemukan"))?;
 
@@ -36,17 +38,17 @@ pub(in crate::modules::fee_configs) async fn execute(
     };
 
     let (fund_id, category_id, receivable_coa_id, revenue_coa_id) =
-        validate_effective_refs(state, &existing, &req).await?;
+        validate_effective_refs_tx(&mut tx, &existing, &req).await?;
 
-    if code != existing.code && find_fee_type_by_code(&state.pool, &code).await?.is_some() {
+    if code != existing.code && find_fee_type_by_code(&mut *tx, &code).await?.is_some() {
         return Err(AppError::Conflict {
             code: None,
             message: format!("Kode jenis biaya {code} sudah terdaftar"),
         });
     }
 
-    let updated = update_fee_type(
-        &state.pool,
+    let updated = update_fee_type_tx(
+        &mut tx,
         id,
         &FeeTypeWriteInput {
             code,
@@ -61,11 +63,12 @@ pub(in crate::modules::fee_configs) async fn execute(
         },
     )
     .await?;
+    tx.commit().await?;
     Ok(FeeTypeDto::from(updated))
 }
 
-async fn validate_effective_refs(
-    state: &FinanceState,
+async fn validate_effective_refs_tx(
+    tx: &mut Transaction<'_, Postgres>,
     existing: &FeeTypeRow,
     req: &UpdateFeeTypeRequest,
 ) -> Result<(Uuid, Uuid, Uuid, Uuid), AppError> {
@@ -75,12 +78,10 @@ async fn validate_effective_refs(
     let revenue_coa_id = req.revenue_coa_id.unwrap_or(existing.revenue_coa_id);
     let activating = req.is_active == Some(true);
 
-    let (fund, category, receivable_coa, revenue_coa) = tokio::try_join!(
-        find_fund_by_id_tx(&state.pool, fund_id),
-        find_category_by_id_tx(&state.pool, category_id),
-        find_account_by_id_tx(&state.pool, receivable_coa_id),
-        find_account_by_id_tx(&state.pool, revenue_coa_id),
-    )?;
+    let fund = find_fund_by_id_tx(&mut **tx, fund_id).await?;
+    let category = find_category_by_id_tx(&mut **tx, category_id).await?;
+    let receivable_coa = find_account_by_id_tx(&mut **tx, receivable_coa_id).await?;
+    let revenue_coa = find_account_by_id_tx(&mut **tx, revenue_coa_id).await?;
     validate_fee_type_refs(
         fund.as_ref(),
         category.as_ref(),
