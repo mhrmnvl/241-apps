@@ -1837,6 +1837,7 @@ name = "portal-service"
 version = "0.1.0"
 dependencies = [
  "ammonia",
+ "async-trait",
  "axum",
  "chrono",
  "chrono-tz",
@@ -1850,8 +1851,10 @@ dependencies = [
  "thiserror",
  "tokio",
  "tower",
+ "tracing",
  "utoipa",
  "uuid",
+ "wiremock",
 ]
 
 [[package]]
