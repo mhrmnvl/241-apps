@@ -91,8 +91,11 @@ fn expand_scientific(unsigned: &str) -> Result<String, AppError> {
     let total_len = i32::try_from(digits.len()).map_err(|_| invalid_rupiah())?;
     let decimal_pos = int_len.checked_add(exp).ok_or_else(invalid_rupiah)?;
     if decimal_pos <= 0 {
-        let zeros = usize::try_from(-decimal_pos).map_err(|_| invalid_rupiah())?;
-        return Ok(format!("0.{}{digits}", "0".repeat(zeros)));
+        return if digits.bytes().all(|b| b == b'0') {
+            Ok("0".to_owned())
+        } else {
+            Err(invalid_rupiah())
+        };
     }
     if decimal_pos >= total_len {
         let zeros = usize::try_from(decimal_pos - total_len).map_err(|_| invalid_rupiah())?;
@@ -166,6 +169,16 @@ mod tests {
         assert!(parse_exact_rupiah_json(&json!(-1.0)).is_err());
         assert!(parse_exact_rupiah_json(&json!(null)).is_err());
         assert!(parse_exact_rupiah_json(&json!("abc")).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn parse_exact_rupiah_json_handles_scientific_exponents_without_large_allocation() -> TestResult
+    {
+        assert_eq!(parse_exact_rupiah_json(&json!("1e5"))?, 100_000);
+        assert_eq!(parse_exact_rupiah_json(&json!("0e-1000000000"))?, 0);
+        assert!(parse_exact_rupiah_json(&json!("1e-1000000000")).is_err());
+        assert!(parse_exact_rupiah_json(&json!("1e-2147483648")).is_err());
         Ok(())
     }
 }
