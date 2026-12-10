@@ -1,0 +1,121 @@
+use platform_core::error::AppError;
+use uuid::Uuid;
+
+use crate::shared::types::AssessmentType;
+
+const MAX_ITEM_NAME_CHARS: usize = 100;
+const MAX_EXAM_TITLE_CHARS: usize = 200;
+const MAX_EVENT_NAME_CHARS: usize = 150;
+const MAX_ADJUSTMENT_ROWS: usize = 200;
+const MAKEUP_SUFFIX: &str = "(Susulan)";
+
+#[derive(Debug, Clone)]
+pub(crate) struct ValidatedAdjustmentScope {
+    pub classroom_id: Uuid,
+    pub subject_id: Uuid,
+    pub semester_id: Uuid,
+    pub item_name: String,
+    pub item_type: AssessmentType,
+}
+
+pub(crate) fn validate_exam_title(raw: &str) -> Result<(String, String), AppError> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Err(AppError::bad_request("Pick the exam title to import"));
+    }
+    if trimmed.chars().count() > MAX_EXAM_TITLE_CHARS {
+        return Err(AppError::bad_request("Judul ujian maksimal 200 karakter"));
+    }
+    let item_name: String = trimmed.chars().take(MAX_ITEM_NAME_CHARS).collect();
+    Ok((trimmed.to_owned(), item_name))
+}
+
+pub(crate) fn validate_adjustment_scope(
+    classroom_id: Uuid,
+    subject_id: Uuid,
+    semester_id: Uuid,
+    exam_title: &str,
+    event_name: Option<&str>,
+    exam_type: Option<&str>,
+) -> Result<ValidatedAdjustmentScope, AppError> {
+    let title = exam_title.trim();
+    if title.is_empty() || title.chars().count() > MAX_EXAM_TITLE_CHARS {
+        return Err(AppError::bad_request(
+            "Judul ujian harus 1 sampai 200 karakter",
+        ));
+    }
+    let clean_event = event_name.map(str::trim).filter(|s| !s.is_empty());
+    if let Some(ev) = clean_event
+        && ev.chars().count() > MAX_EVENT_NAME_CHARS
+    {
+        return Err(AppError::bad_request(
+            "Nama kegiatan ujian maksimal 150 karakter",
+        ));
+    }
+    let item_type = match exam_type {
+        None | Some("FINAL") => AssessmentType::Final,
+        Some("MIDTERM") => AssessmentType::Midterm,
+        Some(_) => return Err(AppError::bad_request("Tipe ujian harus MIDTERM atau FINAL")),
+    };
+    let raw_name =
+        clean_event.unwrap_or_else(|| title.strip_suffix(MAKEUP_SUFFIX).unwrap_or(title));
+    let item_name: String = raw_name.trim().chars().take(MAX_ITEM_NAME_CHARS).collect();
+    Ok(ValidatedAdjustmentScope {
+        classroom_id,
+        subject_id,
+        semester_id,
+        item_name,
+        item_type,
+    })
+}
+
+pub(crate) fn validate_adjustment_scores(scores: &[(Uuid, Option<f64>)]) -> Result<(), AppError> {
+    if scores.len() > MAX_ADJUSTMENT_ROWS {
+        return Err(AppError::bad_request("Maksimal 200 siswa per permintaan"));
+    }
+    for (_, val) in scores {
+        super::domain::assert_score_in_range(*val, 100.0)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn choose_exam_import_type(exam_types: &[Option<&str>]) -> AssessmentType {
+    if exam_types.contains(&Some("MIDTERM")) {
+        AssessmentType::Midterm
+    } else {
+        AssessmentType::Final
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adjustment_scope_strips_makeup_suffix_and_respects_exam_type() {
+        let scope = validate_adjustment_scope(
+            Uuid::new_v4(),
+            Uuid::new_v4(),
+            Uuid::new_v4(),
+            "ASAS Matematika (Susulan)",
+            None,
+            Some("MIDTERM"),
+        );
+        assert!(matches!(
+            scope,
+            Ok(s) if s.item_name == "ASAS Matematika" && s.item_type == AssessmentType::Midterm
+        ));
+    }
+
+    #[test]
+    fn exam_import_type_picks_midterm_when_present() {
+        assert_eq!(
+            choose_exam_import_type(&[Some("FINAL"), Some("MIDTERM")]),
+            AssessmentType::Midterm
+        );
+        assert_eq!(
+            choose_exam_import_type(&[None, Some("FINAL")]),
+            AssessmentType::Final
+        );
+    }
+}

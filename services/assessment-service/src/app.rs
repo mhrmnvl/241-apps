@@ -12,6 +12,7 @@ use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetReques
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 
+use crate::modules;
 use crate::state::AssessmentState;
 
 const MAX_UPLOAD_BODY_BYTES: usize = 3 * 1024 * 1024;
@@ -24,7 +25,7 @@ pub fn build_router(state: AssessmentState) -> Router {
         standard_timeout,
     ));
 
-    let standard_routes = Router::<AssessmentState>::new()
+    let standard_routes = modules::standard_router()
         .layer(DefaultBodyLimit::max(DEFAULT_BODY_LIMIT_BYTES))
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
         .layer(TimeoutLayer::with_status_code(
@@ -32,7 +33,7 @@ pub fn build_router(state: AssessmentState) -> Router {
             standard_timeout,
         ));
 
-    let bulk_routes = Router::<AssessmentState>::new()
+    let bulk_routes = modules::bulk_router()
         .layer(DefaultBodyLimit::max(DEFAULT_BODY_LIMIT_BYTES))
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
         .layer(TimeoutLayer::with_status_code(

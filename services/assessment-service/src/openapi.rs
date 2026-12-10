@@ -36,6 +36,7 @@ pub struct AssessmentOpenApi;
 
 pub fn build_openapi_document() -> utoipa::openapi::OpenApi {
     let mut doc = AssessmentOpenApi::openapi();
+    crate::modules::merge_openapi(&mut doc);
     env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
     doc
 }
