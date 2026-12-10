@@ -88,7 +88,6 @@ pub(crate) async fn delete_tag(pool: &PgPool, id: Uuid) -> Result<bool, AppError
     Ok(res.rows_affected() > 0)
 }
 
-#[allow(dead_code, reason = "consumed by posts module")]
 pub(crate) async fn resolve_or_create_tags_tx(
     tx: &mut Transaction<'_, Postgres>,
     tags: &[ValidatedTag],
@@ -121,7 +120,6 @@ pub(crate) async fn resolve_or_create_tags_tx(
     Ok(rows.into_iter().map(Into::into).collect())
 }
 
-#[allow(dead_code, reason = "consumed by posts module")]
 pub(crate) async fn set_post_tags_tx(
     tx: &mut Transaction<'_, Postgres>,
     post_id: Uuid,

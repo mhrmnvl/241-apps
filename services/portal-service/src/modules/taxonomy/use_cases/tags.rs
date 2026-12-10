@@ -60,7 +60,6 @@ pub(crate) async fn list_public_tags(state: &PortalState) -> Result<Vec<PostTagD
     .await
 }
 
-#[allow(dead_code, reason = "consumed by posts module")]
 pub(crate) async fn resolve_or_create_tags_tx(
     tx: &mut Transaction<'_, Postgres>,
     names: &[String],
@@ -69,7 +68,6 @@ pub(crate) async fn resolve_or_create_tags_tx(
     repo::resolve_or_create_tags_tx(tx, &tags).await
 }
 
-#[allow(dead_code, reason = "consumed by posts module")]
 pub(crate) async fn set_post_tags_tx(
     tx: &mut Transaction<'_, Postgres>,
     post_id: Uuid,

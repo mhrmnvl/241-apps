@@ -10,7 +10,6 @@ use uuid::Uuid;
 
 use crate::state::PortalState;
 
-#[allow(unused_imports, reason = "consumed by posts module")]
 pub(crate) use domain::PostCategoryRefDto;
 pub(crate) use domain::PostTagRefDto;
 pub(crate) use http::TaxonomyApi;
@@ -19,7 +18,6 @@ pub(crate) fn router() -> Router<PortalState> {
     http::router()
 }
 
-#[allow(dead_code, reason = "consumed by posts module")]
 pub(crate) async fn resolve_or_create_tags_tx(
     tx: &mut Transaction<'_, Postgres>,
     names: &[String],
@@ -27,7 +25,6 @@ pub(crate) async fn resolve_or_create_tags_tx(
     use_cases::tags::resolve_or_create_tags_tx(tx, names).await
 }
 
-#[allow(dead_code, reason = "consumed by posts module")]
 pub(crate) async fn set_post_tags_tx(
     tx: &mut Transaction<'_, Postgres>,
     post_id: Uuid,

@@ -67,7 +67,6 @@ pub(crate) fn validate_tag_rename(raw: &str) -> Result<String, AppError> {
     validate_trimmed_len(raw, 2, 60, "Nama tag")
 }
 
-#[allow(dead_code, reason = "consumed by posts module")]
 pub(crate) fn dedup_tags_for_resolve(names: &[String]) -> Result<Vec<ValidatedTag>, AppError> {
     let mut seen = HashSet::with_capacity(names.len());
     let mut out = Vec::with_capacity(names.len());
