@@ -21,6 +21,9 @@ pub fn build_router(state: FinanceState) -> Router {
     let bulk_timeout = state.bulk_request_timeout;
 
     let standard_routes = Router::new()
+        .merge(crate::modules::accounts::router())
+        .merge(crate::modules::cash_accounts::router())
+        .merge(crate::modules::funds::router())
         .merge(crate::modules::fiscal_periods::router())
         .merge(crate::modules::journals::router())
         .with_state(state.clone())
