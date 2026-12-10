@@ -1,5 +1,7 @@
+use std::collections::HashMap;
+
 use axum::extract::Multipart;
-use axum::extract::multipart::{Field, MultipartError};
+use axum::extract::multipart::{Field, MultipartError, MultipartRejection};
 use axum::http::StatusCode;
 use platform_core::error::AppError;
 use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
@@ -46,26 +48,56 @@ async fn read_file_field(field: Field<'_>) -> Result<(String, Vec<u8>), AppError
     Ok((file_name, bytes))
 }
 
-pub async fn extract_multipart_file(
-    mut multipart: Multipart,
-) -> Result<(String, Vec<u8>), AppError> {
-    let mut file_data: Option<(String, Vec<u8>)> = None;
+#[derive(Debug, Default)]
+pub struct MultipartParts {
+    pub fields: HashMap<String, String>,
+    pub file: Option<(String, Vec<u8>)>,
+}
+
+pub fn map_multipart_rejection(err: &MultipartRejection) -> AppError {
+    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
+        return AppError::bad_request_code(
+            "FILE_TOO_LARGE",
+            "Ukuran berkas melebihi batas maksimal 5 MB",
+        );
+    }
+    AppError::bad_request_code(
+        "INVALID_MULTIPART",
+        format!("Data multipart tidak valid: {err}"),
+    )
+}
+
+pub async fn extract_multipart_parts(mut multipart: Multipart) -> Result<MultipartParts, AppError> {
+    let mut parts = MultipartParts::default();
     while let Some(field) = multipart
         .next_field()
         .await
         .map_err(|err| map_multipart_err(&err))?
     {
-        if field.name() == Some("file") {
-            if file_data.is_some() {
+        let Some(name) = field.name().map(str::to_owned) else {
+            continue;
+        };
+        if name == "file" {
+            if parts.file.is_some() {
                 return Err(AppError::bad_request_code(
                     "INVALID_MULTIPART",
                     "Hanya satu berkas yang diizinkan per unggahan",
                 ));
             }
-            file_data = Some(read_file_field(field).await?);
+            parts.file = Some(read_file_field(field).await?);
+        } else {
+            let text = field.text().await.map_err(|err| map_multipart_err(&err))?;
+            parts.fields.insert(name, text);
         }
     }
-    file_data.ok_or_else(|| AppError::bad_request_code("EMPTY_FILE", "Berkas unggahan wajib diisi"))
+    Ok(parts)
+}
+
+pub async fn extract_multipart_file(multipart: Multipart) -> Result<(String, Vec<u8>), AppError> {
+    extract_multipart_parts(multipart)
+        .await?
+        .file
+        .ok_or_else(|| AppError::bad_request_code("EMPTY_FILE", "Berkas unggahan wajib diisi"))
 }
 
 fn into_uploaded_file(
