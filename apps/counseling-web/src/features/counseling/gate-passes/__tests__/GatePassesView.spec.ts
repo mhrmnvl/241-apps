@@ -239,10 +239,8 @@ describe('GatePassesView', () => {
       '[data-testid="gate-pass-return-dialog"]',
     )
     expect(returnDialog).not.toBeNull()
-    const timeInput = returnDialog?.querySelector(
-      'input[name="actualReturnTime"]',
-    ) as HTMLInputElement | null
-    expect(timeInput?.value).toBe('00:05')
+    const timePicker = returnDialog?.querySelector('[data-slot="time-picker"]')
+    expect(timePicker?.textContent?.replace(/\s+/g, '')).toBe('00:05')
 
     const form = returnDialog?.querySelector('form')
     form?.dispatchEvent(
