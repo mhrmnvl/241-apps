@@ -3,7 +3,7 @@ use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
-use super::write_deposit_audit;
+use super::{enrich_cashier_deposit, write_deposit_audit};
 use crate::modules::cashier_deposits::domain::{
     CashierDepositSourceRef, assert_receivable_status, validate_deposit_candidate_sources,
 };
@@ -48,5 +48,6 @@ pub(in crate::modules::cashier_deposits) async fn execute(
     )
     .await;
 
-    Ok(CashierDepositDto::from(received))
+    let enriched = enrich_cashier_deposit(state, received).await?;
+    Ok(CashierDepositDto::from(enriched))
 }

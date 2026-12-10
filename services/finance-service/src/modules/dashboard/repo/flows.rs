@@ -97,12 +97,10 @@ pub(in crate::modules::dashboard) async fn get_daily_receipt_sources(
     pool: &PgPool,
     target_date: NaiveDate,
 ) -> Result<DashboardDailyReceiptSources, AppError> {
-    let (payment_allocations, cash_inflows, admission_import_net, savings_deposits) = tokio::try_join!(
-        read_daily_payment_allocations(pool, target_date),
-        read_daily_cash_inflows(pool, target_date),
-        read_daily_admission_import_net(pool, target_date),
-        read_daily_savings_deposits(pool, target_date),
-    )?;
+    let payment_allocations = read_daily_payment_allocations(pool, target_date).await?;
+    let cash_inflows = read_daily_cash_inflows(pool, target_date).await?;
+    let admission_import_net = read_daily_admission_import_net(pool, target_date).await?;
+    let savings_deposits = read_daily_savings_deposits(pool, target_date).await?;
     Ok(DashboardDailyReceiptSources {
         payment_allocations,
         cash_inflows,

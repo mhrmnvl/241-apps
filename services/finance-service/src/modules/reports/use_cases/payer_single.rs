@@ -13,37 +13,32 @@ use crate::state::FinanceState;
 
 const TARGETED_SEARCH_LIMIT: i64 = 10;
 
+pub(super) async fn find_student_by_user_id(
+    state: &FinanceState,
+    user_id: Uuid,
+) -> Result<Option<ResolvedStudent>, AppError> {
+    let Some(student_id) = state
+        .student_lookup
+        .find_student_id_by_user_id(user_id)
+        .await?
+    else {
+        return Ok(None);
+    };
+    let mut rows = state.student_lookup.list_by_ids(&[student_id]).await?;
+    let Some(student_ref) = rows.pop() else {
+        return Ok(None);
+    };
+    Ok(Some(enrich_student_ref(state, &student_ref).await))
+}
+
 pub(super) async fn find_optional_student_by_user_id(
     state: &FinanceState,
     user_id: Uuid,
 ) -> Option<ResolvedStudent> {
-    let student_id = lookup_student_id_fail_soft(state, user_id).await?;
-    let student_ref = fetch_single_student_fail_soft(state, student_id).await?;
-    Some(enrich_student_ref(state, &student_ref).await)
-}
-
-async fn lookup_student_id_fail_soft(state: &FinanceState, user_id: Uuid) -> Option<Uuid> {
-    match state
-        .student_lookup
-        .find_student_id_by_user_id(user_id)
-        .await
-    {
-        Ok(id) => id,
+    match find_student_by_user_id(state, user_id).await {
+        Ok(student) => student,
         Err(err) => {
             tracing::warn!(user_id = %user_id, error = %err, "student lookup failed for report");
-            None
-        }
-    }
-}
-
-async fn fetch_single_student_fail_soft(
-    state: &FinanceState,
-    student_id: Uuid,
-) -> Option<StudentRef> {
-    match state.student_lookup.list_by_ids(&[student_id]).await {
-        Ok(mut rows) => rows.pop(),
-        Err(err) => {
-            tracing::warn!(student_id = %student_id, error = %err, "student batch lookup failed");
             None
         }
     }

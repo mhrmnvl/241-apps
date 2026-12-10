@@ -10,6 +10,7 @@ pub(in crate::modules::cashier_deposits) mod update;
 use std::collections::HashMap;
 
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::error::AppError;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -118,6 +119,16 @@ pub(super) async fn enrich_cashier_deposits(
         }
     }
     deposits
+}
+
+pub(super) async fn enrich_cashier_deposit(
+    state: &FinanceState,
+    deposit: CashierDepositRow,
+) -> Result<CashierDepositRow, AppError> {
+    enrich_cashier_deposits(state, vec![deposit])
+        .await
+        .pop()
+        .ok_or_else(|| AppError::internal("Setoran kasir gagal dimuat"))
 }
 
 fn apply_student_counterparty(

@@ -183,6 +183,9 @@ pub(in crate::modules::funds) async fn get_usage(
                 OR EXISTS(SELECT 1 FROM cash_transactions WHERE fund_id = $1) \
                 OR EXISTS(SELECT 1 FROM cash_transfers WHERE fund_id = $1) \
                 OR EXISTS(SELECT 1 FROM fund_transfers WHERE from_fund_id = $1 OR to_fund_id = $1) \
+                OR EXISTS(SELECT 1 FROM fee_types WHERE fund_id = $1 AND deleted_at IS NULL) \
+                OR EXISTS(SELECT 1 FROM budget_lines WHERE fund_id = $1) \
+                OR EXISTS(SELECT 1 FROM student_bill_items WHERE fund_id = $1) \
             ) AS has_other_references",
     )
     .bind(id)

@@ -1466,6 +1466,21 @@ async fn cashier_deposits_unremitted_multi_source_filters_and_exclusions(
     Ok(())
 }
 
+fn assert_savings_counterparty(
+    deposit: &Value,
+    expected_name: &str,
+    expected_code: &str,
+) -> TestResult {
+    let items = deposit["items"].as_array().ok_or("deposit items array")?;
+    let savings_item = items
+        .iter()
+        .find(|item| item["sourceType"] == "SAVINGS_DEPOSIT")
+        .ok_or("missing SAVINGS_DEPOSIT item")?;
+    assert_eq!(savings_item["counterpartyName"], expected_name);
+    assert_eq!(savings_item["counterpartyCode"], expected_code);
+    Ok(())
+}
+
 #[sqlx::test(migrations = "./migrations")]
 async fn cashier_deposits_full_lifecycles_and_permissions(pool: PgPool) -> TestResult {
     let ctx = build_ctx(pool.clone(), default_school())?;
@@ -1495,6 +1510,7 @@ async fn cashier_deposits_full_lifecycles_and_permissions(pool: PgPool) -> TestR
     );
     assert_eq!(created["data"]["status"], "DRAFT");
     assert_eq!(created["data"]["totalAmount"], 225_000);
+    assert_savings_counterparty(&created["data"], "Ahmad Fauzi", "241001")?;
 
     let (st_upd, updated) = send_json(
         &ctx.app,
@@ -1514,6 +1530,7 @@ async fn cashier_deposits_full_lifecycles_and_permissions(pool: PgPool) -> TestR
     .await?;
     assert_eq!(st_upd, StatusCode::OK, "update deposit: {updated}");
     assert_eq!(updated["data"]["totalAmount"], 275_000);
+    assert_savings_counterparty(&updated["data"], "Ahmad Fauzi", "241001")?;
 
     let (st_get, detail) = send_json(
         &ctx.app,
@@ -1526,6 +1543,7 @@ async fn cashier_deposits_full_lifecycles_and_permissions(pool: PgPool) -> TestR
     assert_eq!(st_get, StatusCode::OK, "get deposit: {detail}");
     assert_eq!(detail["data"]["school"]["name"], "MTs Persis 241 Test");
     assert_eq!(detail["data"]["deposit"]["id"], dep1_id.to_string());
+    assert_savings_counterparty(&detail["data"]["deposit"], "Ahmad Fauzi", "241001")?;
 
     let (st_sub, sub_body) = send_json(
         &ctx.app,
@@ -1537,6 +1555,7 @@ async fn cashier_deposits_full_lifecycles_and_permissions(pool: PgPool) -> TestR
     .await?;
     assert_eq!(st_sub, StatusCode::OK, "submit deposit: {sub_body}");
     assert_eq!(sub_body["data"]["status"], "SUBMITTED");
+    assert_savings_counterparty(&sub_body["data"], "Ahmad Fauzi", "241001")?;
 
     let (st_forbid_rcv, _) = send_json(
         &ctx.app,
@@ -1558,6 +1577,7 @@ async fn cashier_deposits_full_lifecycles_and_permissions(pool: PgPool) -> TestR
     .await?;
     assert_eq!(st_rcv, StatusCode::OK, "receive deposit: {rcv_body}");
     assert_eq!(rcv_body["data"]["status"], "RECEIVED");
+    assert_savings_counterparty(&rcv_body["data"], "Ahmad Fauzi", "241001")?;
 
     let triple2 = seed_cash_triple(&pool, &ctx, "2026-12-09", 12).await?;
     let (_, c2) = send_json(
@@ -1567,7 +1587,10 @@ async fn cashier_deposits_full_lifecycles_and_permissions(pool: PgPool) -> TestR
         Some("staff"),
         Some(json!({
             "depositDate": "2026-12-09",
-            "items": [{ "sourceType": "BILL_PAYMENT", "sourceId": triple2.payment }]
+            "items": [
+                { "sourceType": "BILL_PAYMENT", "sourceId": triple2.payment },
+                { "sourceType": "SAVINGS_DEPOSIT", "sourceId": triple2.savings }
+            ]
         })),
     )
     .await?;
@@ -1593,6 +1616,7 @@ async fn cashier_deposits_full_lifecycles_and_permissions(pool: PgPool) -> TestR
     assert_eq!(rej_st, StatusCode::OK, "reject deposit: {rej_body}");
     assert_eq!(rej_body["data"]["status"], "REJECTED");
     assert_eq!(rej_body["data"]["items"][0]["isActive"], false);
+    assert_savings_counterparty(&rej_body["data"], "Ahmad Fauzi", "241001")?;
 
     let (unrem_st, unrem_body) = send_json(
         &ctx.app,
@@ -1904,6 +1928,7 @@ async fn static_routes_do_not_collide_with_payment_id_and_fail_soft_enrichment(
     )
     .await?;
     let dep_id: Uuid = dep["data"]["id"].as_str().ok_or("dep id")?.parse()?;
+    assert_savings_counterparty(&dep["data"], "Santri", "")?;
     let (st_det, det_body) = send_json(
         &ctx.app,
         Method::GET,

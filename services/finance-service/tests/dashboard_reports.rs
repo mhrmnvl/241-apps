@@ -2972,3 +2972,123 @@ async fn arrears_and_savings_recap_resolve_clamped_students_via_bounded_fallback
 
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn savings_card_propagates_503_when_account_missing_and_stays_fail_soft_when_account_exists(
+    pool: PgPool,
+) -> TestResult {
+    let actor = Uuid::new_v4();
+    let existing_user = Uuid::new_v4();
+    let existing_student_id = Uuid::new_v4();
+    let missing_user = Uuid::new_v4();
+    let perms: &[&str] = &["finance-reports.read", "finance-savings.transact"];
+
+    let seed_state = build_state(
+        pool.clone(),
+        vec![("rep".to_owned(), identity_with(actor, perms))],
+        Arc::new(StubAcademicLookup {
+            fail: false,
+            active_year: None,
+            semesters: Vec::new(),
+            classrooms: Vec::new(),
+        }),
+        Arc::new(StubStudentLookup {
+            fail: false,
+            students: vec![StudentLookupRef {
+                id: existing_student_id,
+                user_id: existing_user,
+                nis: "2410999".to_owned(),
+                nisn: "0010999".to_owned(),
+                status: StudentStatusFilter::Active,
+                grade_id: None,
+                grade_name: Some("Kelas 8".to_owned()),
+                full_name: Some("Santri Tabungan".to_owned()),
+            }],
+            enrollments: Vec::new(),
+        }),
+        Arc::new(StubAdmissionLookup {
+            fail: false,
+            apps: Vec::new(),
+        }),
+    )?;
+    let seed_app = build_router(seed_state);
+    let kas_id = lookup_id(&pool, "cash_accounts", "KAS_TUNAI").await?;
+
+    let (st_dep, _) = send_req(
+        &seed_app,
+        Method::POST,
+        "/finance-savings/deposit",
+        Some("rep"),
+        Some(json!({
+            "userId": existing_user,
+            "cashAccountId": kas_id,
+            "transactionDate": "2026-12-10",
+            "amount": 125_000
+        })),
+    )
+    .await?;
+    assert_eq!(st_dep, StatusCode::CREATED);
+
+    let (st_not_found, _) = send_req(
+        &seed_app,
+        Method::GET,
+        &format!("/finance-reports/savings-card/{missing_user}?asOfDate=2026-12-31"),
+        Some("rep"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_not_found, StatusCode::NOT_FOUND);
+
+    let outage_state = build_state(
+        pool,
+        vec![("rep".to_owned(), identity_with(actor, perms))],
+        Arc::new(StubAcademicLookup {
+            fail: false,
+            active_year: None,
+            semesters: Vec::new(),
+            classrooms: Vec::new(),
+        }),
+        Arc::new(StubStudentLookup {
+            fail: true,
+            students: Vec::new(),
+            enrollments: Vec::new(),
+        }),
+        Arc::new(StubAdmissionLookup {
+            fail: false,
+            apps: Vec::new(),
+        }),
+    )?;
+    let outage_app = build_router(outage_state);
+
+    let (st_outage_missing, _) = send_req(
+        &outage_app,
+        Method::GET,
+        &format!("/finance-reports/savings-card/{missing_user}?asOfDate=2026-12-31"),
+        Some("rep"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_outage_missing, StatusCode::SERVICE_UNAVAILABLE);
+
+    let (st_outage_existing, body_existing) = send_req(
+        &outage_app,
+        Method::GET,
+        &format!("/finance-reports/savings-card/{existing_user}?asOfDate=2026-12-31"),
+        Some("rep"),
+        None,
+    )
+    .await?;
+    assert_eq!(
+        st_outage_existing,
+        StatusCode::OK,
+        "body_existing={body_existing}"
+    );
+    assert_eq!(body_existing["data"]["currentBalance"], json!(125_000));
+    assert_eq!(
+        body_existing["data"]["transactions"]
+            .as_array()
+            .map(Vec::len),
+        Some(1)
+    );
+    Ok(())
+}

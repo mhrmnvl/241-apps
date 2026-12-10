@@ -1,7 +1,7 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use super::enrich_cashier_deposits;
+use super::enrich_cashier_deposit;
 use crate::modules::cashier_deposits::domain::DEFAULT_SCHOOL_NAME;
 use crate::modules::cashier_deposits::dto::{CashierDepositDetailDto, CashierDepositDto};
 use crate::modules::cashier_deposits::repo::reader;
@@ -15,10 +15,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
     let deposit = reader::find_by_id(&state.pool, id)
         .await?
         .ok_or_else(|| AppError::not_found("Setoran kasir tidak ditemukan"))?;
-    let mut enriched = enrich_cashier_deposits(state, vec![deposit]).await;
-    let resolved = enriched
-        .pop()
-        .ok_or_else(|| AppError::internal("Setoran kasir gagal dimuat"))?;
+    let resolved = enrich_cashier_deposit(state, deposit).await?;
     let school = load_school_profile_fail_soft(state).await;
 
     Ok(CashierDepositDetailDto {

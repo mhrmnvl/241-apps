@@ -2,7 +2,7 @@ use chrono::NaiveDate;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use super::payer_single::find_optional_student_by_user_id;
+use super::payer_single::find_student_by_user_id;
 use crate::modules::reports::domain::{
     SavingsCardReport, build_savings_card_report, resolve_as_of_date,
 };
@@ -28,11 +28,23 @@ pub(crate) async fn execute(
         return Err(AppError::bad_request("fromDate tidak boleh setelah toDate"));
     }
     let as_of_date = resolve_as_of_date(input.as_of_date, state.tz);
-    let (account_res, student) = tokio::join!(
+    let (account_res, student_res) = tokio::join!(
         find_account_by_user_id(&state.pool, input.user_id),
-        find_optional_student_by_user_id(state, input.user_id),
+        find_student_by_user_id(state, input.user_id),
     );
     let account = account_res?;
+    let student = match (account.is_some(), student_res) {
+        (_, Ok(student)) => student,
+        (true, Err(err)) => {
+            tracing::warn!(
+                user_id = %input.user_id,
+                error = %err,
+                "student lookup failed for savings card; falling back to local account"
+            );
+            None
+        }
+        (false, Err(err)) => return Err(err),
+    };
     if account.is_none() && student.is_none() {
         return Err(AppError::not_found(
             "Rekening tabungan santri tidak ditemukan",

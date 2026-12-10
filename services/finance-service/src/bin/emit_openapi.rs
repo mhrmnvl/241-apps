@@ -51,7 +51,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     if let Some(target) = path_arg(&args, "--write") {
-        if let Some(parent) = target.parent() {
+        if let Some(parent) = target.parent()
+            && !parent.as_os_str().is_empty()
+        {
             fs::create_dir_all(parent)?;
         }
         fs::write(&target, rendered)?;

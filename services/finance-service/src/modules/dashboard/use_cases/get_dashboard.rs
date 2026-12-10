@@ -91,29 +91,17 @@ async fn fetch_db_bundle(
     to_exclusive_date: NaiveDate,
     resolved_ay: Option<Uuid>,
 ) -> Result<DashboardDbBundle, AppError> {
-    let (
-        cash_account_rows,
-        fund_rows,
-        pending_approval_count,
-        flow_rows,
-        recv_summary,
-        total_savings_liability,
-        budget_summary,
-        daily_receipt_sources,
-        open_receivable_rows,
-        bill_item_recap_rows,
-    ) = tokio::try_join!(
-        repo::list_all_cash_accounts(&state.pool),
-        repo::list_all_funds(&state.pool),
-        repo::get_pending_approval_count(&state.pool),
-        flows::get_monthly_cash_flows(&state.pool, from_date, to_exclusive_date),
-        get_receivables_summary(&state.pool, today_wib),
-        sum_total_liability(&state.pool),
-        get_active_budget_summary(&state.pool, today_wib),
-        flows::get_daily_receipt_sources(&state.pool, target_daily_date),
-        receivables::get_open_receivables_by_payer(&state.pool),
-        receivables::get_bill_item_recap_rows(&state.pool, resolved_ay),
-    )?;
+    let pool = &state.pool;
+    let cash_account_rows = repo::list_all_cash_accounts(pool).await?;
+    let fund_rows = repo::list_all_funds(pool).await?;
+    let pending_approval_count = repo::get_pending_approval_count(pool).await?;
+    let flow_rows = flows::get_monthly_cash_flows(pool, from_date, to_exclusive_date).await?;
+    let recv_summary = get_receivables_summary(pool, today_wib).await?;
+    let total_savings_liability = sum_total_liability(pool).await?;
+    let budget_summary = get_active_budget_summary(pool, today_wib).await?;
+    let daily_receipt_sources = flows::get_daily_receipt_sources(pool, target_daily_date).await?;
+    let open_receivable_rows = receivables::get_open_receivables_by_payer(pool).await?;
+    let bill_item_recap_rows = receivables::get_bill_item_recap_rows(pool, resolved_ay).await?;
     Ok(DashboardDbBundle {
         cash_account_rows,
         fund_rows,

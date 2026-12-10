@@ -1444,3 +1444,183 @@ async fn metadata_patch_omitting_flags_does_not_clobber_default_or_status(
     assert_eq!(default_codes, vec!["BANK_ALT".to_owned()]);
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn fee_types_and_budget_references_block_account_and_fund_soft_delete(
+    pool: PgPool,
+) -> TestResult {
+    let user_id = Uuid::new_v4();
+    let identity = Arc::new(MapIdentity::with_entries(vec![(
+        "full".to_owned(),
+        identity_with_perms(
+            user_id,
+            &[
+                "finance-accounts.read",
+                "finance-accounts.manage",
+                "finance-funds.read",
+                "finance-funds.manage",
+                "finance-fee-configs.manage",
+            ],
+        ),
+    )]));
+    let state = build_state(pool.clone(), identity)?;
+    let router = build_router(state);
+
+    let (st_recv, recv_body) = send_json(
+        router.clone(),
+        Method::POST,
+        "/finance-accounts",
+        Some("full"),
+        Some(json!({
+            "code": "1250",
+            "name": "Piutang Kegiatan Uji",
+            "type": "ASSET"
+        })),
+    )
+    .await?;
+    assert_eq!(st_recv, StatusCode::CREATED);
+    let recv_coa_id: Uuid = recv_body["data"]["id"].as_str().ok_or("recv id")?.parse()?;
+
+    let (st_rev, rev_body) = send_json(
+        router.clone(),
+        Method::POST,
+        "/finance-accounts",
+        Some("full"),
+        Some(json!({
+            "code": "4250",
+            "name": "Pendapatan Kegiatan Uji",
+            "type": "REVENUE"
+        })),
+    )
+    .await?;
+    assert_eq!(st_rev, StatusCode::CREATED);
+    let rev_coa_id: Uuid = rev_body["data"]["id"].as_str().ok_or("rev id")?.parse()?;
+
+    let (st_fund, fund_body) = send_json(
+        router.clone(),
+        Method::POST,
+        "/finance-funds",
+        Some("full"),
+        Some(json!({
+            "code": "FEE_GUARD_FUND",
+            "name": "Dana Uji FeeType",
+            "restriction": "RESTRICTED"
+        })),
+    )
+    .await?;
+    assert_eq!(st_fund, StatusCode::CREATED);
+    let fund_id: Uuid = fund_body["data"]["id"].as_str().ok_or("fund id")?.parse()?;
+
+    let seeded_rev_coa: Uuid = sqlx::query_scalar("SELECT id FROM accounts WHERE code = '4109'")
+        .fetch_one(&pool)
+        .await?;
+    let (st_cat, cat_body) = send_json(
+        router.clone(),
+        Method::POST,
+        &format!("/finance-funds/{fund_id}/categories"),
+        Some("full"),
+        Some(json!({
+            "code": "CAT_FEE_GUARD",
+            "name": "Kategori Uji FeeType",
+            "direction": "INFLOW",
+            "coaAccountId": seeded_rev_coa
+        })),
+    )
+    .await?;
+    assert_eq!(st_cat, StatusCode::CREATED);
+    let cat_id: Uuid = cat_body["data"]["id"].as_str().ok_or("cat id")?.parse()?;
+
+    let (st_ft, ft_body) = send_json(
+        router.clone(),
+        Method::POST,
+        "/finance-fee-configs/types",
+        Some("full"),
+        Some(json!({
+            "code": "FT_GUARD_TEST",
+            "name": "Biaya Uji Guard",
+            "fundId": fund_id,
+            "categoryId": cat_id,
+            "receivableCoaId": recv_coa_id,
+            "revenueCoaId": rev_coa_id,
+            "billingCycle": "ONE_TIME",
+            "defaultAmount": 50_000
+        })),
+    )
+    .await?;
+    assert_eq!(st_ft, StatusCode::CREATED, "create fee type: {ft_body}");
+    let fee_type_id: Uuid = ft_body["data"]["id"]
+        .as_str()
+        .ok_or("fee type id")?
+        .parse()?;
+
+    let (st_del_recv, _) = send_json(
+        router.clone(),
+        Method::DELETE,
+        &format!("/finance-accounts/{recv_coa_id}"),
+        Some("full"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del_recv, StatusCode::CONFLICT);
+
+    let (st_del_rev, _) = send_json(
+        router.clone(),
+        Method::DELETE,
+        &format!("/finance-accounts/{rev_coa_id}"),
+        Some("full"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del_rev, StatusCode::CONFLICT);
+
+    sqlx::query("UPDATE transaction_categories SET deleted_at = NOW() WHERE id = $1")
+        .bind(cat_id)
+        .execute(&pool)
+        .await?;
+
+    let (st_del_fund, _) = send_json(
+        router.clone(),
+        Method::DELETE,
+        &format!("/finance-funds/{fund_id}"),
+        Some("full"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del_fund, StatusCode::CONFLICT);
+
+    sqlx::query("UPDATE fee_types SET deleted_at = NOW() WHERE id = $1")
+        .bind(fee_type_id)
+        .execute(&pool)
+        .await?;
+
+    let (st_del_recv_ok, _) = send_json(
+        router.clone(),
+        Method::DELETE,
+        &format!("/finance-accounts/{recv_coa_id}"),
+        Some("full"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del_recv_ok, StatusCode::NO_CONTENT);
+
+    let (st_del_rev_ok, _) = send_json(
+        router.clone(),
+        Method::DELETE,
+        &format!("/finance-accounts/{rev_coa_id}"),
+        Some("full"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del_rev_ok, StatusCode::NO_CONTENT);
+
+    let (st_del_fund_ok, _) = send_json(
+        router,
+        Method::DELETE,
+        &format!("/finance-funds/{fund_id}"),
+        Some("full"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del_fund_ok, StatusCode::NO_CONTENT);
+    Ok(())
+}

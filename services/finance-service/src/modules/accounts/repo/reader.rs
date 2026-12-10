@@ -101,6 +101,8 @@ pub(in crate::modules::accounts) async fn get_usage(
             ( \
                 EXISTS(SELECT 1 FROM cash_accounts WHERE coa_account_id = $1 AND deleted_at IS NULL) \
                 OR EXISTS(SELECT 1 FROM transaction_categories WHERE coa_account_id = $1 AND deleted_at IS NULL) \
+                OR EXISTS(SELECT 1 FROM fee_types WHERE (receivable_coa_id = $1 OR revenue_coa_id = $1) AND deleted_at IS NULL) \
+                OR EXISTS(SELECT 1 FROM student_bill_items WHERE receivable_coa_id = $1 OR revenue_coa_id = $1) \
                 OR EXISTS(SELECT 1 FROM journal_lines WHERE account_id = $1) \
             ) AS has_posting_references",
     )

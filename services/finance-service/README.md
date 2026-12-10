@@ -4,7 +4,7 @@
 
 Owns fund accounting, student billing, collections, savings, RAPBM budgeting, financial integrations, and ISAK 35 reporting for MTs Persis 241 Al-Ikhlash: chart of accounts, cash/bank accounts, operational and savings funds, transaction categories, fiscal periods, immutable double-entry journals, cash transactions with approval workflow, cash and fund transfers, fee configurations, student/applicant billing (including bulk SPP), bill payments, student self-service transfer confirmations, multi-source cashier deposits, student savings, PPDB/payroll pull integrations, RAPBM budget plans with realization export, dashboard analytics, 11 financial reports, and 9 `.xlsx` report exports (99 paths / 122 operations).
 
-Port `4200` locally; database `finance` (29 tables, idempotent reference seed for 28 COA accounts, 1 default cash account, 8 funds, 30 categories, 12 fee types, and 2 fee packages in `0001_create_finance_schema.sql`).
+Port `4200` locally; database `finance` (29 tables, idempotent reference seed for 28 COA accounts, 1 default cash account, 8 funds, 32 categories, 12 fee types, and 2 fee packages in `0001_create_finance_schema.sql`).
 
 ## Depends on
 

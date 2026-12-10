@@ -3,6 +3,7 @@ pub(crate) mod arrears;
 pub(crate) mod balance_sheet;
 pub(crate) mod cash_flow;
 pub(crate) mod cashbook;
+mod export_payload;
 pub(crate) mod export_report;
 pub(crate) mod fund_cashbook;
 pub(crate) mod general_ledger;

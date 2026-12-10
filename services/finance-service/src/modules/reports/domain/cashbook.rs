@@ -178,6 +178,7 @@ fn aggregate_category_breakdown(entries: &[CashbookEntry]) -> Vec<FundCashbookCa
                     .unwrap_or("")
                     .cmp(right.category_code.as_deref().unwrap_or(""))
             })
+            .then_with(|| left.category_id.cmp(&right.category_id))
     });
     breakdown
 }
