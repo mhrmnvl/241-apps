@@ -1,3 +1,4 @@
+mod applicant;
 mod catalog;
 mod content;
 
@@ -89,6 +90,7 @@ pub fn build_openapi_document() -> OpenApiDoc {
         .insert("/health".to_owned(), health_path_item());
     catalog::merge_catalog(&mut doc);
     content::merge_content(&mut doc);
+    applicant::merge_applicant(&mut doc);
     env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
     doc
 }

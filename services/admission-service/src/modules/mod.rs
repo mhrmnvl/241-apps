@@ -1,4 +1,5 @@
 pub mod announcements;
+pub mod applicant;
 pub mod bank_accounts;
 pub mod document_types;
 pub mod downloads;
