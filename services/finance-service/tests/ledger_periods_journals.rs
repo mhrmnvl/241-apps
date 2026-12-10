@@ -1019,3 +1019,310 @@ async fn assert_reverse_subledger_and_audits(
     assert!(actions.contains(&"finance-journals.reverse".to_owned()));
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn out_of_range_accounting_dates_return_bad_request(pool: PgPool) -> TestResult {
+    let s = load_seed(&pool).await?;
+    let actor = Uuid::new_v4();
+    let audit = Arc::new(RecordingAudit::default());
+    let id_port = Arc::new(MapIdentity::with_entries(vec![(
+        "tok".to_owned(),
+        identity_with_perms(actor, &["finance-journals.manage"]),
+    )]));
+    let state = build_state(pool.clone(), id_port, audit)?;
+
+    for bad_date in ["1999-12-31", "2101-01-01"] {
+        let (st, body) = send_json(
+            build_router(state.clone()),
+            Method::POST,
+            "/finance-journals",
+            Some("tok"),
+            Some(json!({
+                "entryDate": bad_date,
+                "description": "Tanggal di luar rentang",
+                "lines": [
+                    { "accountId": s.coa_1101, "fundId": s.fund_spp, "debit": 10_000 },
+                    { "accountId": s.coa_4101, "fundId": s.fund_spp, "credit": 10_000 }
+                ]
+            })),
+        )
+        .await?;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        assert_eq!(body["statusCode"], 400);
+    }
+
+    let mut tx = pool.begin().await?;
+    let entry = post_journal_tx(
+        &mut tx,
+        cash_inflow_input(
+            d(2026, 12, 10)?,
+            s.coa_1101,
+            s.coa_4101,
+            s.fund_spp,
+            50_000,
+            actor,
+        ),
+    )
+    .await?;
+    tx.commit().await?;
+
+    let mut tx2 = pool.begin().await?;
+    let err = reverse_journal_tx(
+        &mut tx2,
+        ReverseJournalInput {
+            journal_entry_id: entry.id,
+            reversed_by: actor,
+            reversal_date: Some(d(2101, 1, 1)?),
+            description: Some("Rev bad date".to_owned()),
+            check_balances: true,
+        },
+    )
+    .await
+    .err()
+    .ok_or("expected 400 on out-of-range reversal date")?;
+    assert_eq!(err.status_code(), StatusCode::BAD_REQUEST);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn reversal_guards_reject_insufficient_balance_already_reversed_and_reversal_entry(
+    pool: PgPool,
+) -> TestResult {
+    let s = load_seed(&pool).await?;
+    let actor = Uuid::new_v4();
+    let date = d(2026, 12, 10)?;
+
+    let mut tx = pool.begin().await?;
+    let inflow = post_journal_tx(
+        &mut tx,
+        cash_inflow_input(date, s.coa_1101, s.coa_4101, s.fund_spp, 500_000, actor),
+    )
+    .await?;
+    let outflow = post_journal_tx(
+        &mut tx,
+        cash_outflow_input(date, s.coa_1101, s.coa_5101, s.fund_spp, 300_000, actor),
+    )
+    .await?;
+    tx.commit().await?;
+
+    let mut tx_insuff = pool.begin().await?;
+    let err_insuff = reverse_journal_tx(
+        &mut tx_insuff,
+        ReverseJournalInput {
+            journal_entry_id: inflow.id,
+            reversed_by: actor,
+            reversal_date: None,
+            description: Some("Batal masuk".to_owned()),
+            check_balances: true,
+        },
+    )
+    .await
+    .err()
+    .ok_or("expected INSUFFICIENT_BALANCE on inflow reversal")?;
+    assert!(matches!(
+        err_insuff,
+        AppError::Conflict {
+            code: Some(ref code),
+            ..
+        } if code == "INSUFFICIENT_BALANCE"
+    ));
+    tx_insuff.rollback().await?;
+
+    assert_double_and_meta_reversal_blocked(&pool, outflow.id, actor).await
+}
+
+async fn assert_double_and_meta_reversal_blocked(
+    pool: &PgPool,
+    target_id: Uuid,
+    actor: Uuid,
+) -> TestResult {
+    let mut tx1 = pool.begin().await?;
+    let rev = reverse_journal_tx(
+        &mut tx1,
+        ReverseJournalInput {
+            journal_entry_id: target_id,
+            reversed_by: actor,
+            reversal_date: None,
+            description: Some("Batal keluar".to_owned()),
+            check_balances: true,
+        },
+    )
+    .await?;
+    tx1.commit().await?;
+
+    for bad_id in [target_id, rev.id] {
+        let mut tx = pool.begin().await?;
+        let err = reverse_journal_tx(
+            &mut tx,
+            ReverseJournalInput {
+                journal_entry_id: bad_id,
+                reversed_by: actor,
+                reversal_date: None,
+                description: Some("Batal ulang".to_owned()),
+                check_balances: true,
+            },
+        )
+        .await
+        .err()
+        .ok_or("expected 409 conflict")?;
+        assert_eq!(err.status_code(), StatusCode::CONFLICT);
+        tx.rollback().await?;
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn concurrent_double_reversal_race_allows_exactly_one(pool: PgPool) -> TestResult {
+    let s = load_seed(&pool).await?;
+    let actor = Uuid::new_v4();
+    let date = d(2026, 12, 10)?;
+
+    let mut tx = pool.begin().await?;
+    let entry = post_journal_tx(
+        &mut tx,
+        cash_inflow_input(date, s.coa_1101, s.coa_4101, s.fund_spp, 200_000, actor),
+    )
+    .await?;
+    tx.commit().await?;
+
+    let attempt = || async {
+        let mut t = pool.begin().await?;
+        let rev = reverse_journal_tx(
+            &mut t,
+            ReverseJournalInput {
+                journal_entry_id: entry.id,
+                reversed_by: actor,
+                reversal_date: None,
+                description: Some("Race reversal".to_owned()),
+                check_balances: true,
+            },
+        )
+        .await?;
+        t.commit().await?;
+        Ok::<_, AppError>(rev)
+    };
+    let (a, b) = tokio::join!(attempt(), attempt());
+    let err = match (a, b) {
+        (Ok(_), Err(e)) | (Err(e), Ok(_)) => e,
+        (Ok(_), Ok(_)) => return Err("both concurrent reversals succeeded".into()),
+        (Err(e1), Err(e2)) => return Err(format!("both failed: {e1} / {e2}").into()),
+    };
+    assert_eq!(err.status_code(), StatusCode::CONFLICT);
+
+    let snap = read_balances_snapshot(&pool, &[s.kas_id], &[s.fund_spp]).await?;
+    assert_eq!(snap.cash_account_balances.get(&s.kas_id), Some(&0));
+    assert_eq!(snap.fund_cash_balances.get(&s.fund_spp), Some(&0));
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn post_manual_rejects_inactive_fund_inactive_category_and_fund_mismatch(
+    pool: PgPool,
+) -> TestResult {
+    let s = load_seed(&pool).await?;
+    let actor = Uuid::new_v4();
+    let audit = Arc::new(RecordingAudit::default());
+    let id_port = Arc::new(MapIdentity::with_entries(vec![(
+        "tok".to_owned(),
+        identity_with_perms(actor, &["finance-journals.manage"]),
+    )]));
+    let state = build_state(pool.clone(), id_port, audit)?;
+
+    let (st_mismatch, _) = send_json(
+        build_router(state.clone()),
+        Method::POST,
+        "/finance-journals",
+        Some("tok"),
+        Some(json!({
+            "entryDate": "2026-12-04",
+            "description": "Kategori beda dana",
+            "lines": [
+                { "accountId": s.coa_1101, "fundId": s.fund_spp, "debit": 10_000 },
+                { "accountId": s.coa_4101, "fundId": s.fund_spp, "categoryId": s.cat_bos_out, "credit": 10_000 }
+            ]
+        })),
+    )
+    .await?;
+    assert_eq!(st_mismatch, StatusCode::BAD_REQUEST);
+
+    sqlx::query("UPDATE transaction_categories SET is_active = false WHERE id = $1")
+        .bind(s.cat_bos_out)
+        .execute(&pool)
+        .await?;
+    let (st_inactive_cat, _) = send_json(
+        build_router(state.clone()),
+        Method::POST,
+        "/finance-journals",
+        Some("tok"),
+        Some(json!({
+            "entryDate": "2026-12-04",
+            "description": "Kategori nonaktif",
+            "lines": [
+                { "accountId": s.coa_1101, "fundId": s.fund_bos, "debit": 10_000 },
+                { "accountId": s.coa_4101, "fundId": s.fund_bos, "categoryId": s.cat_bos_out, "credit": 10_000 }
+            ]
+        })),
+    )
+    .await?;
+    assert_eq!(st_inactive_cat, StatusCode::BAD_REQUEST);
+
+    sqlx::query("UPDATE funds SET is_active = false WHERE id = $1")
+        .bind(s.fund_bos)
+        .execute(&pool)
+        .await?;
+    let (st_inactive_fund, _) = send_json(
+        build_router(state),
+        Method::POST,
+        "/finance-journals",
+        Some("tok"),
+        Some(json!({
+            "entryDate": "2026-12-04",
+            "description": "Dana nonaktif",
+            "lines": [
+                { "accountId": s.coa_1101, "fundId": s.fund_bos, "debit": 10_000 },
+                { "accountId": s.coa_4101, "fundId": s.fund_bos, "credit": 10_000 }
+            ]
+        })),
+    )
+    .await?;
+    assert_eq!(st_inactive_fund, StatusCode::BAD_REQUEST);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn reopen_fiscal_period_returns_404_when_missing_and_409_when_already_open(
+    pool: PgPool,
+) -> TestResult {
+    let actor = Uuid::new_v4();
+    let audit = Arc::new(RecordingAudit::default());
+    let id_port = Arc::new(MapIdentity::with_entries(vec![(
+        "tok".to_owned(),
+        identity_with_perms(actor, &["finance-periods.reopen"]),
+    )]));
+    let state = build_state(pool.clone(), id_port, audit)?;
+
+    let (st_missing, _) = send_json(
+        build_router(state.clone()),
+        Method::POST,
+        "/finance-periods/2026/8/reopen",
+        Some("tok"),
+        Some(json!({ "reopenReason": "Tidak ada" })),
+    )
+    .await?;
+    assert_eq!(st_missing, StatusCode::NOT_FOUND);
+
+    sqlx::query("INSERT INTO fiscal_periods (year, month, status) VALUES (2026, 9, 'OPEN')")
+        .execute(&pool)
+        .await?;
+
+    let (st_open, _) = send_json(
+        build_router(state),
+        Method::POST,
+        "/finance-periods/2026/9/reopen",
+        Some("tok"),
+        Some(json!({ "reopenReason": "Sudah terbuka" })),
+    )
+    .await?;
+    assert_eq!(st_open, StatusCode::CONFLICT);
+    Ok(())
+}

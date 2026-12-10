@@ -32,6 +32,11 @@ pub(super) async fn verify_open_period_tx(
     lock_period: bool,
 ) -> Result<(), AppError> {
     let (year, month, _) = period_of_date(date);
+    if !(2000..=2100).contains(&year) {
+        return Err(AppError::bad_request(
+            "Tahun tanggal transaksi harus antara 2000 dan 2100",
+        ));
+    }
     if lock_period {
         acquire_advisory_locks_tx(tx, &[period_lock_key(year, month)]).await?;
     }
