@@ -78,6 +78,7 @@ fn bulk_router(state: FinanceState) -> Router {
         .merge(crate::modules::budgets::bulk_router())
         .merge(crate::modules::bills::bulk_router())
         .merge(crate::modules::integrations::bulk_router())
+        .merge(crate::modules::reports::bulk_router())
         .with_state(state)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
         .layer(TimeoutLayer::with_status_code(

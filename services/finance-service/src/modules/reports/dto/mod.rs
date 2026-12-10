@@ -23,8 +23,9 @@ pub use isak35::{
 };
 pub use query::{
     ActivityReportQuery, ArrearsReportQuery, BalanceSheetReportQuery, CashFlowReportQuery,
-    CashbookReportQuery, FundCashbookReportQuery, GeneralLedgerReportQuery, SavingsCardReportQuery,
-    SavingsRecapReportQuery, StudentBillsReportQuery, TrialBalanceReportQuery,
+    CashbookReportQuery, ExportReportQuery, FundCashbookReportQuery, GeneralLedgerReportQuery,
+    SavingsCardReportQuery, SavingsRecapReportQuery, StudentBillsReportQuery,
+    TrialBalanceReportQuery,
 };
 pub use savings::{
     SavingsCardReportResponseDto, SavingsRecapItemDto, SavingsRecapReportResponseDto,
