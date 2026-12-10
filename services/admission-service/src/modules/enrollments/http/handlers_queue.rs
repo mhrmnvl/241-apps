@@ -18,6 +18,7 @@ use crate::state::AdmissionState;
 #[utoipa::path(
     get,
     path = "/admissions/enrollments",
+    operation_id = "handle_get_enrollments_queue",
     tag = "Admission — Enrollments",
     params(EnrollmentQueueQuery),
     security(("bearerAuth" = [])),

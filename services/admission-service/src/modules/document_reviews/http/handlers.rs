@@ -18,6 +18,7 @@ use crate::state::AdmissionState;
 #[utoipa::path(
     get,
     path = "/admissions/document-reviews",
+    operation_id = "handle_get_document_reviews_queue",
     tag = "Admission — Document review",
     params(DocumentReviewQuery),
     security(("bearerAuth" = [])),

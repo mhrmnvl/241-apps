@@ -121,6 +121,7 @@ pub(crate) async fn handle_verify_document(
 #[utoipa::path(
     patch,
     path = "/admissions/applications/{id}/payment/verify",
+    operation_id = "handle_verify_application_payment",
     tag = "Admission — Admin",
     params(("id" = Uuid, Path, description = "Application ID")),
     request_body = VerifyPaymentRequest,

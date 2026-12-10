@@ -17,6 +17,7 @@ use crate::state::AdmissionState;
 #[utoipa::path(
     get,
     path = "/admissions/decisions",
+    operation_id = "handle_get_decisions_queue",
     tag = "Admission — Decisions",
     params(DecisionQueueQuery),
     security(("bearerAuth" = [])),

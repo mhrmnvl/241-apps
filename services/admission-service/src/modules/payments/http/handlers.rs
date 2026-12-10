@@ -21,6 +21,7 @@ use crate::state::AdmissionState;
 #[utoipa::path(
     get,
     path = "/admissions/payments",
+    operation_id = "handle_get_payments_queue",
     tag = "Admission — Payments",
     params(PaymentQueueQuery),
     security(("bearerAuth" = [])),
@@ -111,6 +112,7 @@ pub(crate) async fn handle_add_payment(
 #[utoipa::path(
     patch,
     path = "/admissions/payments/{applicationId}/verify",
+    operation_id = "handle_verify_queue_payment",
     tag = "Admission — Payments",
     params(("applicationId" = Uuid, Path, description = "Application ID")),
     request_body = VerifyPaymentRequest,

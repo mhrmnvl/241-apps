@@ -8,6 +8,7 @@ pub mod document_types;
 pub mod downloads;
 pub mod enrollments;
 pub mod files;
+pub mod internal;
 pub mod landing;
 pub mod late_documents;
 pub mod notifications;

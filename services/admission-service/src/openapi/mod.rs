@@ -5,6 +5,7 @@ mod content;
 mod decisions;
 mod document_reviews;
 mod enrollments;
+mod internal;
 mod late_documents;
 mod payments;
 
@@ -17,7 +18,7 @@ use utoipa::openapi::content::ContentBuilder;
 use utoipa::openapi::path::{HttpMethod, OperationBuilder, PathItem, PathItemBuilder};
 use utoipa::openapi::response::{ResponseBuilder, ResponsesBuilder};
 use utoipa::openapi::schema::Ref;
-use utoipa::openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme};
+use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityScheme};
 use utoipa::openapi::{Components, OpenApi as OpenApiDoc, RefOr};
 
 use crate::shared::enums::{
@@ -57,6 +58,10 @@ fn register_security_schemes(doc: &mut OpenApiDoc) {
                 .bearer_format("JWT")
                 .build(),
         ),
+    );
+    components.add_security_scheme(
+        "provisioningToken",
+        SecurityScheme::ApiKey(ApiKey::Header(ApiKeyValue::new("x-provisioning-token"))),
     );
 }
 
@@ -103,6 +108,7 @@ pub fn build_openapi_document() -> OpenApiDoc {
     decisions::merge_decisions(&mut doc);
     enrollments::merge_enrollments(&mut doc);
     late_documents::merge_late_documents(&mut doc);
+    internal::merge_internal(&mut doc);
     env!("CARGO_PKG_VERSION").clone_into(&mut doc.info.version);
     doc
 }

@@ -14,8 +14,8 @@ use tower_http::trace::TraceLayer;
 
 use crate::modules::{
     announcements, applicant, applications, bank_accounts, decisions, document_reviews,
-    document_types, downloads, enrollments, files, landing, late_documents, notifications,
-    payments, waves,
+    document_types, downloads, enrollments, files, internal, landing, late_documents,
+    notifications, payments, waves,
 };
 use crate::state::AdmissionState;
 
@@ -51,6 +51,7 @@ fn standard_router(state: AdmissionState) -> Router {
         .merge(announcements::router())
         .merge(downloads::router())
         .merge(landing::router())
+        .merge(internal::router())
         .with_state(state)
         .merge(health)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
