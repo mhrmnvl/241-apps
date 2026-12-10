@@ -1,0 +1,139 @@
+mod import_write;
+
+use std::collections::HashMap;
+
+use platform_core::error::AppError;
+use sqlx::PgPool;
+use uuid::Uuid;
+
+pub(super) use import_write::{
+    RdmImportCreatePlan, RdmImportPlan, RdmImportScoreRecord, RdmImportUpdatePlan,
+    apply_import_plan,
+};
+
+use super::domain::{RdmSetting, default_rdm_setting};
+use crate::shared::types::AssessmentType;
+
+#[derive(sqlx::FromRow)]
+struct RdmSettingRow {
+    sumatif_types: Vec<String>,
+    sas_type: String,
+}
+
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub(super) struct RdmItemRow {
+    pub id: Uuid,
+    pub name: String,
+    #[sqlx(rename = "type")]
+    pub assessment_type_raw: String,
+    pub max_score: f64,
+    pub material: Option<String>,
+    pub kktp: Option<i32>,
+}
+
+impl RdmItemRow {
+    pub(super) fn assessment_type(&self) -> Result<AssessmentType, AppError> {
+        AssessmentType::from_db(&self.assessment_type_raw)
+    }
+}
+
+#[derive(sqlx::FromRow)]
+struct EffectiveScoreRow {
+    assessment_item_id: Uuid,
+    enrollment_id: Uuid,
+    effective_score: Option<f64>,
+}
+
+fn parse_setting_row(row: &RdmSettingRow) -> Result<RdmSetting, AppError> {
+    let mut sumatif_types = Vec::with_capacity(row.sumatif_types.len());
+    for raw in &row.sumatif_types {
+        sumatif_types.push(AssessmentType::from_db(raw)?);
+    }
+    Ok(RdmSetting {
+        sumatif_types,
+        sas_type: AssessmentType::from_db(&row.sas_type)?,
+    })
+}
+
+pub(super) async fn get_setting(pool: &PgPool) -> Result<RdmSetting, AppError> {
+    let row = sqlx::query_as::<_, RdmSettingRow>(
+        "SELECT sumatif_types, sas_type FROM rdm_settings WHERE id = 1",
+    )
+    .fetch_optional(pool)
+    .await?;
+    match row {
+        Some(found) => parse_setting_row(&found),
+        None => Ok(default_rdm_setting()),
+    }
+}
+
+pub(super) async fn replace_setting(
+    pool: &PgPool,
+    setting: &RdmSetting,
+) -> Result<RdmSetting, AppError> {
+    let sumatif_raw: Vec<&str> = setting
+        .sumatif_types
+        .iter()
+        .map(|kind| kind.as_str())
+        .collect();
+    let row = sqlx::query_as::<_, RdmSettingRow>(
+        "INSERT INTO rdm_settings (id, sumatif_types, sas_type, updated_at) \
+         VALUES (1, $1, $2, NOW()) \
+         ON CONFLICT (id) DO UPDATE SET \
+             sumatif_types = EXCLUDED.sumatif_types, \
+             sas_type = EXCLUDED.sas_type, \
+             updated_at = NOW() \
+         RETURNING sumatif_types, sas_type",
+    )
+    .bind(&sumatif_raw)
+    .bind(setting.sas_type.as_str())
+    .fetch_one(pool)
+    .await?;
+    parse_setting_row(&row)
+}
+
+pub(super) async fn find_items_by_assignment(
+    pool: &PgPool,
+    teaching_assignment_id: Uuid,
+) -> Result<Vec<RdmItemRow>, AppError> {
+    Ok(sqlx::query_as::<_, RdmItemRow>(
+        "SELECT id, name, type, max_score, material, kktp \
+         FROM assessment_items \
+         WHERE teaching_assignment_id = $1 AND deleted_at IS NULL AND is_final_override = FALSE \
+         ORDER BY name ASC, id ASC",
+    )
+    .bind(teaching_assignment_id)
+    .fetch_all(pool)
+    .await?)
+}
+
+pub(super) async fn find_scores_for_items(
+    pool: &PgPool,
+    item_ids: &[Uuid],
+    enrollment_ids: &[Uuid],
+) -> Result<HashMap<Uuid, HashMap<Uuid, f64>>, AppError> {
+    if item_ids.is_empty() || enrollment_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let rows = sqlx::query_as::<_, EffectiveScoreRow>(
+        "SELECT assessment_item_id, enrollment_id, COALESCE(adjusted_score, score) AS effective_score \
+         FROM student_scores \
+         WHERE assessment_item_id = ANY($1) \
+           AND enrollment_id = ANY($2) \
+           AND deleted_at IS NULL",
+    )
+    .bind(item_ids)
+    .bind(enrollment_ids)
+    .fetch_all(pool)
+    .await?;
+
+    let mut out: HashMap<Uuid, HashMap<Uuid, f64>> = HashMap::new();
+    for row in rows {
+        if let Some(score) = row.effective_score {
+            out.entry(row.assessment_item_id)
+                .or_default()
+                .insert(row.enrollment_id, score);
+        }
+    }
+    Ok(out)
+}

@@ -165,6 +165,17 @@
         "typescript": "catalog:",
       },
     },
+    "packages/assessment-api": {
+      "name": "@mts241alikhlash/assessment-api",
+      "version": "0.1.0",
+      "dependencies": {
+        "openapi-fetch": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "typescript": "catalog:",
+      },
+    },
     "packages/correspondence-api": {
       "name": "@mts241alikhlash/correspondence-api",
       "version": "0.1.0",
@@ -519,6 +530,8 @@
     "@lucide/vue": ["@lucide/vue@1.89.0", "", { "peerDependencies": { "vue": ">=3.0.1" } }, "sha512-UxuR7PqY6VHi5VW6BqmavX6Eh0yeG9GvrQf0r6zhsOYu9mNbJXs83NGKPMmIpZvL4+Jzz4K6WZEY9bKAy8n6rA=="],
 
     "@mts241alikhlash/academic-api": ["@mts241alikhlash/academic-api@workspace:packages/academic-api"],
+
+    "@mts241alikhlash/assessment-api": ["@mts241alikhlash/assessment-api@workspace:packages/assessment-api"],
 
     "@mts241alikhlash/correspondence-api": ["@mts241alikhlash/correspondence-api@workspace:packages/correspondence-api"],
 

@@ -1,0 +1,121 @@
+use axum::Json;
+use axum::extract::{Path, Query, State};
+use platform_core::access_control::assert_permissions;
+use platform_core::auth::AuthenticatedUser;
+use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::response::ApiResponse;
+use uuid::Uuid;
+
+use crate::modules::homeroom::dtos::{
+    HomeroomDataDto, HomeroomSemesterQuery, LeggerDto, SaveHomeroomDataRequest,
+    SaveHomeroomDataResponse,
+};
+use crate::modules::homeroom::use_cases::{classrooms, homeroom_data, homeroom_save, legger};
+use crate::platform::academic_lookup::SupervisedClassroom;
+use crate::state::AssessmentState;
+
+#[utoipa::path(
+    get,
+    path = "/homeroom/classrooms",
+    operation_id = "handle_list_homeroom_classrooms",
+    tag = "Homeroom",
+    params(HomeroomSemesterQuery),
+    responses(
+        (status = 200, body = ApiResponse<Vec<SupervisedClassroom>>),
+        (status = 401, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_classrooms(
+    user: AuthenticatedUser,
+    State(state): State<AssessmentState>,
+    Query(query): Query<HomeroomSemesterQuery>,
+) -> Result<ApiResponse<Vec<SupervisedClassroom>>, AppError> {
+    assert_permissions(&user, &["homeroom-records.read"])?;
+    Ok(ApiResponse::ok(
+        classrooms::list_homeroom_classrooms(&state, &user, query.semester_id).await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/homeroom/classrooms/{classroomId}/data",
+    tag = "Homeroom",
+    params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
+    responses(
+        (status = 200, body = ApiResponse<HomeroomDataDto>),
+        (status = 401, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_get_data(
+    user: AuthenticatedUser,
+    State(state): State<AssessmentState>,
+    Path(classroom_id): Path<Uuid>,
+    Query(query): Query<HomeroomSemesterQuery>,
+) -> Result<ApiResponse<HomeroomDataDto>, AppError> {
+    assert_permissions(&user, &["homeroom-records.read"])?;
+    Ok(ApiResponse::ok(
+        homeroom_data::get_homeroom_data(&state, &user, classroom_id, query.semester_id).await?,
+    ))
+}
+
+#[utoipa::path(
+    put,
+    path = "/homeroom/classrooms/{classroomId}/data",
+    tag = "Homeroom",
+    params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
+    request_body = SaveHomeroomDataRequest,
+    responses(
+        (status = 200, body = ApiResponse<SaveHomeroomDataResponse>),
+        (status = 400, body = ErrorEnvelope),
+        (status = 401, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_save_data(
+    user: AuthenticatedUser,
+    State(state): State<AssessmentState>,
+    Path(classroom_id): Path<Uuid>,
+    Query(query): Query<HomeroomSemesterQuery>,
+    Json(body): Json<SaveHomeroomDataRequest>,
+) -> Result<ApiResponse<SaveHomeroomDataResponse>, AppError> {
+    assert_permissions(&user, &["homeroom-records.manage"])?;
+    Ok(ApiResponse::ok(
+        homeroom_save::save_homeroom_data(
+            &state,
+            &user,
+            classroom_id,
+            query.semester_id,
+            body.students,
+        )
+        .await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/homeroom/classrooms/{classroomId}/legger",
+    tag = "Homeroom",
+    params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
+    responses(
+        (status = 200, body = ApiResponse<LeggerDto>),
+        (status = 401, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_legger(
+    user: AuthenticatedUser,
+    State(state): State<AssessmentState>,
+    Path(classroom_id): Path<Uuid>,
+    Query(query): Query<HomeroomSemesterQuery>,
+) -> Result<ApiResponse<LeggerDto>, AppError> {
+    assert_permissions(&user, &["homeroom-records.read"])?;
+    Ok(ApiResponse::ok(
+        legger::get_legger(&state, &user, classroom_id, query.semester_id).await?,
+    ))
+}
