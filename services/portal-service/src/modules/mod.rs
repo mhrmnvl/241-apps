@@ -1,6 +1,7 @@
 pub mod agenda;
 pub mod files;
 pub mod gallery;
+pub mod homepage;
 pub mod media;
 pub mod pages;
 pub mod posts;
@@ -18,4 +19,5 @@ pub fn merge_openapi(doc: &mut utoipa::openapi::OpenApi) {
     doc.merge(agenda::AgendaApi::openapi());
     doc.merge(pages::PagesApi::openapi());
     doc.merge(school_profile::SchoolProfileApi::openapi());
+    doc.merge(homepage::HomepageApi::openapi());
 }

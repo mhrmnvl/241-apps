@@ -5,7 +5,9 @@ use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
 };
 
-use crate::modules::{agenda, files, gallery, media, pages, posts, school_profile, taxonomy};
+use crate::modules::{
+    agenda, files, gallery, homepage, media, pages, posts, school_profile, taxonomy,
+};
 use crate::shared::upload::MAX_UPLOAD_BODY_BYTES;
 use crate::state::PortalState;
 
@@ -36,7 +38,12 @@ pub fn build_router_with_routes(
         health_router(state.pool.clone()).layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES));
     let json = apply_json_body_limit(json_routes);
     let uploads = apply_upload_body_limit(upload_routes);
-    let router = json.merge(uploads).with_state(state).merge(health);
+    let crawler = apply_json_body_limit(homepage::crawler_router());
+    let router = json
+        .merge(uploads)
+        .merge(crawler)
+        .with_state(state)
+        .merge(health);
     apply_standard_layers_without_body_limit(router)
 }
 
@@ -49,7 +56,8 @@ pub fn build_router(state: PortalState) -> Router {
         .merge(gallery::router())
         .merge(agenda::router())
         .merge(pages::router())
-        .merge(school_profile::router());
+        .merge(school_profile::router())
+        .merge(homepage::router());
     let upload_routes = Router::new()
         .merge(files::upload_router())
         .merge(school_profile::upload_router());
