@@ -26,6 +26,7 @@ pub fn build_router(state: FinanceState) -> Router {
         .merge(crate::modules::funds::router())
         .merge(crate::modules::fiscal_periods::router())
         .merge(crate::modules::journals::router())
+        .merge(crate::modules::budgets::router())
         .with_state(state.clone())
         .merge(health)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
@@ -44,6 +45,7 @@ pub fn build_router(state: FinanceState) -> Router {
         ));
 
     let bulk_routes = Router::new()
+        .merge(crate::modules::budgets::bulk_router())
         .with_state(state)
         .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
         .layer(TimeoutLayer::with_status_code(
