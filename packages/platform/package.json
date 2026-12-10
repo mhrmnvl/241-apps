@@ -14,7 +14,8 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "lint": "eslint \"src/**/*.{ts,vue}\" --max-warnings=0",
     "test": "vitest run",
-    "check": "bun run typecheck && bun run lint"
+    "check:comments": "bun ../../scripts/check-no-comments.mjs",
+    "check": "bun run check:comments && bun run typecheck && bun run lint"
   },
   "dependencies": {
     "@mts241alikhlash/ui": "workspace:*",

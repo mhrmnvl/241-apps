@@ -14,11 +14,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "bun run lint",
-    "check:comments": "bun scripts/check-no-comments.mjs",
+    "check:comments": "bun ../../scripts/check-no-comments.mjs",
     "check:ui": "bunx check-card-overrides src && bunx check-field-style src",
     "validate": "bun run check:comments && bun run check:ui && bun run lint && bun run typecheck && bun run test && bun run build && bun run routes:check",
-    "routes:check": "bun scripts/emit-routing-manifest.mjs --check",
-    "routes:emit": "bun scripts/emit-routing-manifest.mjs"
+    "routes:check": "bun ../../scripts/emit-routing-manifest.mjs --check",
+    "routes:emit": "bun ../../scripts/emit-routing-manifest.mjs"
   },
   "dependencies": {
     "@lucide/vue": "catalog:",

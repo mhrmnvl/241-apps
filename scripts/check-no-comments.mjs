@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readdir, readFile } from 'node:fs/promises'
+import { access, readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 
 const ROOT = process.cwd()
@@ -10,13 +10,15 @@ const ROOT_FILES = [
   'api-routes.config.ts',
   'eslint.config.mjs',
 ]
-const EXTENSIONS = new Set(['.ts', '.vue', '.css', '.mjs'])
-const SKIPPED = [/^src\/generated\//]
+const EXTENSIONS = new Set(['.ts', '.vue', '.css', '.mjs', '.js'])
+const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'generated', '.git'])
+const SKIPPED = [/^src\/generated\//, /(?:^|\/)src\/generated\.ts$/]
 
 const DIRECTIVES = [
   /^\s*\/\/\/\s*<reference\b/,
   /^\s*\/\/\s*@vitest-environment\b/,
   /^\s*<!--\s*eslint-(disable|enable)\b/,
+  /^\s*<!--\s*@(fallthroughAttributes|strictTemplates)\b/,
 ]
 
 function isDirective(sourceLine, column) {
@@ -324,6 +326,7 @@ async function walk(directory) {
   const entries = await readdir(directory, { withFileTypes: true })
   const files = []
   for (const entry of entries) {
+    if (entry.isDirectory() && SKIPPED_DIRS.has(entry.name)) continue
     const full = path.join(directory, entry.name)
     if (entry.isDirectory()) files.push(...(await walk(full)))
     else if (EXTENSIONS.has(path.extname(entry.name))) files.push(full)
@@ -331,18 +334,33 @@ async function walk(directory) {
   return files
 }
 
-async function collect() {
+async function collect(explicitPaths = []) {
   const files = []
-  for (const target of TARGETS) {
-    const directory = path.join(ROOT, target)
-    try {
-      files.push(...(await walk(directory)))
-    } catch {
-      continue
+  if (explicitPaths.length > 0) {
+    for (const raw of explicitPaths) {
+      const full = path.resolve(ROOT, raw)
+      const info = await stat(full)
+      if (info.isDirectory()) files.push(...(await walk(full)))
+      else if (EXTENSIONS.has(path.extname(full))) files.push(full)
     }
-  }
-  for (const file of ROOT_FILES) {
-    files.push(path.join(ROOT, file))
+  } else {
+    for (const target of TARGETS) {
+      const directory = path.join(ROOT, target)
+      try {
+        files.push(...(await walk(directory)))
+      } catch {
+        continue
+      }
+    }
+    for (const file of ROOT_FILES) {
+      const full = path.join(ROOT, file)
+      try {
+        await access(full)
+        files.push(full)
+      } catch {
+        continue
+      }
+    }
   }
   return files
     .map((file) => path.relative(ROOT, file).split(path.sep).join('/'))
@@ -367,9 +385,9 @@ export function scanText(file, text) {
   return findings
 }
 
-export async function scanRepository() {
+export async function scanRepository(explicitPaths = []) {
   const findings = []
-  for (const file of await collect()) {
+  for (const file of await collect(explicitPaths)) {
     const text = await readFile(path.join(ROOT, file), 'utf8')
     findings.push(...scanText(file, text))
   }
@@ -382,7 +400,7 @@ const invokedDirectly =
     path.resolve(new URL(import.meta.url).pathname)
 
 if (invokedDirectly) {
-  const findings = await scanRepository()
+  const findings = await scanRepository(process.argv.slice(2))
   if (findings.length === 0) {
     console.log('ok no comments')
     process.exit(0)

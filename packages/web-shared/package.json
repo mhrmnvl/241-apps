@@ -10,7 +10,8 @@
   },
   "scripts": {
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "check": "bun run typecheck",
+    "check:comments": "bun ../../scripts/check-no-comments.mjs",
+    "check": "bun run check:comments && bun run typecheck",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
