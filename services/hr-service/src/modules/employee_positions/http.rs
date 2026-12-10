@@ -125,6 +125,7 @@ pub(crate) async fn handle_update_employee_position(
     ),
     responses(
         (status = 204, description = "Penugasan jabatan berhasil dihapus"),
+        (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)

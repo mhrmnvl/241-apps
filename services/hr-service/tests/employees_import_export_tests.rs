@@ -2061,3 +2061,190 @@ async fn resolve_bulk_import_nik_conflict_leaves_local_db_unchanged_and_skips_pr
     assert_eq!(batch_hits.load(Ordering::SeqCst), 0);
     Ok(())
 }
+
+async fn send_chunked_resolve(
+    addr: std::net::SocketAddr,
+    payload: Vec<u8>,
+) -> Result<(String, Value), Box<dyn std::error::Error>> {
+    use std::io::{Read, Write};
+
+    let raw = tokio::task::spawn_blocking(move || -> std::io::Result<String> {
+        let mut stream = std::net::TcpStream::connect(addr)?;
+        let header = "POST /employees/bulk-import/resolve HTTP/1.1\r\n\
+            Host: 127.0.0.1\r\n\
+            Authorization: Bearer tok\r\n\
+            Content-Type: application/json\r\n\
+            Transfer-Encoding: chunked\r\n\
+            Connection: close\r\n\r\n";
+        stream.write_all(header.as_bytes())?;
+        let mut write_failed = false;
+        for chunk in payload.chunks(64 * 1024) {
+            let prefix = format!("{:x}\r\n", chunk.len());
+            if stream.write_all(prefix.as_bytes()).is_err()
+                || stream.write_all(chunk).is_err()
+                || stream.write_all(b"\r\n").is_err()
+            {
+                write_failed = true;
+                break;
+            }
+        }
+        if !write_failed {
+            let _ = stream.write_all(b"0\r\n\r\n");
+        }
+        let mut response = String::new();
+        let _ = stream.read_to_string(&mut response);
+        Ok(response)
+    })
+    .await??;
+    let status_line = raw.lines().next().unwrap_or_default().to_owned();
+    let body_str = raw.split_once("\r\n\r\n").map_or("", |(_, b)| b);
+    let parsed: Value = serde_json::from_str(body_str).unwrap_or(Value::Null);
+    Ok((status_line, parsed))
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn resolve_bulk_import_returns_413_for_oversized_fixed_and_chunked_bodies(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let app = make_app(pool, &mock.uri())?;
+    mount_identity(&mock, &["employees.create", "employees.update"]).await;
+
+    let oversized = format!(
+        "{{\"conflicts\":[{{\"action\":\"skip\",\"data\":{{\"name\":\"{}\"}}}}]}}",
+        "x".repeat(2 * 1024 * 1024 + 4096)
+    )
+    .into_bytes();
+
+    let fixed_req = Request::builder()
+        .method(Method::POST)
+        .uri("/employees/bulk-import/resolve")
+        .header("authorization", "Bearer tok")
+        .header("content-type", "application/json")
+        .body(Body::from(oversized.clone()))?;
+    let fixed_resp = app.clone().oneshot(fixed_req).await?;
+    assert_eq!(fixed_resp.status(), StatusCode::PAYLOAD_TOO_LARGE);
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let addr = listener.local_addr()?;
+    let server_task = tokio::spawn(async move {
+        let _ = axum::serve(listener, app).await;
+    });
+    let (status_line, body) = send_chunked_resolve(addr, oversized).await?;
+    server_task.abort();
+
+    assert!(
+        status_line.starts_with("HTTP/1.1 413"),
+        "expected 413 for chunked body, got: {status_line} body={body}"
+    );
+    assert_eq!(body["statusCode"], 413);
+    assert_eq!(body["code"], "PAYLOAD_TOO_LARGE");
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn resolve_bulk_import_new_row_issues_single_account_lookup(pool: PgPool) -> TestResult {
+    let mock = MockServer::start().await;
+    let app = make_app(pool.clone(), &mock.uri())?;
+    mount_identity(&mock, &["employees.create", "employees.update"]).await;
+
+    Mock::given(method("GET"))
+        .and(path("/accounts/lookup"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": { "identifierTaken": false, "nikOwnerId": null }
+        })))
+        .mount(&mock)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/accounts"))
+        .respond_with(ResponseTemplate::new(201).set_body_json(json!({
+            "data": { "id": Uuid::new_v4().to_string() }
+        })))
+        .mount(&mock)
+        .await;
+
+    let payload = json!({
+        "conflicts": [{
+            "action": "update",
+            "data": sample_row_json("single.lookup.emp", "3205010101970001", "PNS")
+        }]
+    });
+    let (status, body) = send_json(
+        &app,
+        Method::POST,
+        "/employees/bulk-import/resolve",
+        Some("tok"),
+        Some(payload),
+    )
+    .await?;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(body["data"]["updated"], 1);
+    assert_eq!(body["data"]["failed"], 0);
+
+    let received = mock
+        .received_requests()
+        .await
+        .ok_or("wiremock request recording disabled")?;
+    let lookups: Vec<&WireRequest> = received
+        .iter()
+        .filter(|req| req.url.path() == "/accounts/lookup")
+        .collect();
+    assert_eq!(lookups.len(), 1);
+    let query = lookups[0].url.query().unwrap_or_default();
+    assert!(query.contains("identifier=single.lookup.emp"));
+    assert!(query.contains("nik=3205010101970001"));
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn bulk_import_response_sets_private_no_store_cache_control(pool: PgPool) -> TestResult {
+    let mock = MockServer::start().await;
+    let app = make_app(pool, &mock.uri())?;
+    mount_identity(&mock, &["employees.create"]).await;
+    Mock::given(method("GET"))
+        .and(path("/accounts/lookup"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": { "identifierTaken": false, "nikOwnerId": null }
+        })))
+        .mount(&mock)
+        .await;
+
+    let xlsx = build_xlsx(
+        &TEMPLATE_HEADERS,
+        &[vec![
+            "Cache Test",
+            "3205010101970099",
+            "",
+            "",
+            "PNS",
+            "L",
+            "Garut",
+            "1990-01-01",
+            "",
+            "",
+            "cache.test",
+            "Password123!",
+        ]],
+    )?;
+    let boundary = "----hr-cache-boundary-241";
+    let body = build_multipart(boundary, "file", "cache.xlsx", &xlsx);
+    let req = Request::builder()
+        .method(Method::POST)
+        .uri("/employees/bulk-import")
+        .header("authorization", "Bearer tok")
+        .header(
+            "content-type",
+            format!("multipart/form-data; boundary={boundary}"),
+        )
+        .header("content-length", body.len().to_string())
+        .body(Body::from(body))?;
+    let resp = app.clone().oneshot(req).await?;
+    assert_eq!(resp.status(), StatusCode::CREATED);
+    assert_eq!(
+        resp.headers()
+            .get("cache-control")
+            .and_then(|v| v.to_str().ok()),
+        Some("private, no-store")
+    );
+    Ok(())
+}

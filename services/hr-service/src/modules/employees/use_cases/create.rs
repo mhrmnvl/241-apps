@@ -9,7 +9,7 @@ use super::super::domain::{
 use super::super::repo;
 use super::super::repo::commands::InsertEmployeeParams;
 use crate::platform::account_provisioning::{
-    EMPLOYEE_ROLE_CODE, ProvisionAccountInput, ProvisionAccountProfileInput,
+    AccountLookupResult, EMPLOYEE_ROLE_CODE, ProvisionAccountInput, ProvisionAccountProfileInput,
 };
 use crate::state::HrState;
 
@@ -35,7 +35,7 @@ async fn pre_check_references(
     Ok(())
 }
 
-async fn pre_check_uniqueness(
+async fn pre_check_local_uniqueness(
     state: &HrState,
     v: &ValidatedCreateEmployee,
 ) -> Result<(), AppError> {
@@ -55,10 +55,10 @@ async fn pre_check_uniqueness(
             "NUPTK sudah terdaftar",
         ));
     }
-    let lookup = state
-        .account_provisioning
-        .lookup(Some(&v.identifier), Some(&v.nik))
-        .await?;
+    Ok(())
+}
+
+fn check_account_lookup(lookup: &AccountLookupResult) -> Result<(), AppError> {
     if lookup.identifier_taken {
         return Err(AppError::conflict(
             "EMPLOYEE_IDENTIFIER_EXISTS",
@@ -122,13 +122,23 @@ async fn insert_or_compensate(
     }
 }
 
-pub(crate) async fn execute(
+async fn execute_validated(
     state: &HrState,
-    input: CreateEmployeeInput,
+    v: ValidatedCreateEmployee,
+    lookup: Option<AccountLookupResult>,
 ) -> Result<EmployeeDto, AppError> {
-    let v = validate_create(input)?;
     pre_check_references(state, &v).await?;
-    pre_check_uniqueness(state, &v).await?;
+    pre_check_local_uniqueness(state, &v).await?;
+    let lookup = match lookup {
+        Some(existing) => existing,
+        None => {
+            state
+                .account_provisioning
+                .lookup(Some(&v.identifier), Some(&v.nik))
+                .await?
+        }
+    };
+    check_account_lookup(&lookup)?;
     let password_hash = state.password_hasher.hash(v.password.clone()).await?;
     let user_id = state
         .account_provisioning
@@ -150,4 +160,21 @@ pub(crate) async fn execute(
         }),
     };
     Ok(attach_user(record, Some(user)))
+}
+
+pub(crate) async fn execute(
+    state: &HrState,
+    input: CreateEmployeeInput,
+) -> Result<EmployeeDto, AppError> {
+    let v = validate_create(input)?;
+    execute_validated(state, v, None).await
+}
+
+pub(crate) async fn execute_with_lookup(
+    state: &HrState,
+    input: CreateEmployeeInput,
+    lookup: AccountLookupResult,
+) -> Result<EmployeeDto, AppError> {
+    let v = validate_create(input)?;
+    execute_validated(state, v, Some(lookup)).await
 }

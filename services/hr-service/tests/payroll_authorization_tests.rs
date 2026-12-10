@@ -494,3 +494,35 @@ async fn maker_checker_self_approval_returns_403_and_writes_denied_audit(
     }
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn denied_audit_omits_non_uuid_resource_id_while_preserving_raw_path(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let actor_id = Uuid::new_v4();
+    mount_audit_and_profiles(&mock).await;
+    mount_token_identity(&mock, "deny-tok", actor_id, &[], &[]).await;
+    let app = make_app(pool, &mock.uri())?;
+
+    let (status, _) = send_request(
+        &app,
+        Method::GET,
+        "/payroll/payslips/not-a-uuid",
+        "deny-tok",
+        None,
+    )
+    .await?;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+
+    let audits = audit_requests(&mock).await?;
+    assert_eq!(audits.len(), 1);
+    let entry = &audits[0];
+    assert_eq!(entry["action"], "payroll.payslip.denied");
+    assert_eq!(entry["resource"], "payroll");
+    assert_eq!(entry["userId"], actor_id.to_string());
+    assert_eq!(entry["resourceId"], Value::Null);
+    assert_eq!(entry["metadata"]["path"], "/payroll/payslips/not-a-uuid");
+    assert_eq!(entry["metadata"]["method"], "GET");
+    Ok(())
+}

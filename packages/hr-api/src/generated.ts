@@ -1640,8 +1640,6 @@ export interface components {
         };
         /** @enum {string} */
         SalaryComponentType: "BASE" | "ALLOWANCE" | "ATTENDANCE_DRIVEN" | "DEDUCTION";
-        /** @enum {string} */
-        SortOrder: "asc" | "desc";
         UpdateEmployeeInput: {
             /** Format: uuid */
             employmentTypeId?: string | null;
@@ -1826,6 +1824,14 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
             };
             401: {
                 headers: {

@@ -1078,11 +1078,12 @@ async fn payroll_audit_records_denied_on_403_and_swallows_upstream_errors() -> T
     );
     assert!(client.take()?.is_empty());
 
+    let run_id = Uuid::new_v4().to_string();
     let err = assert_payroll_permission(
         &client,
         &user,
         &["payroll-runs.approve"],
-        Some("run-9"),
+        Some(&run_id),
         &uri,
         &method,
     )
@@ -1096,7 +1097,7 @@ async fn payroll_audit_records_denied_on_403_and_swallows_upstream_errors() -> T
     assert_eq!(entries[0].resource, PAYROLL_AUDIT_RESOURCE);
     assert_eq!(entries[0].action, ACTION_PAYSLIP_DENIED);
     assert_eq!(entries[0].user_id.as_deref(), Some("user-1"));
-    assert_eq!(entries[0].resource_id.as_deref(), Some("run-9"));
+    assert_eq!(entries[0].resource_id.as_deref(), Some(run_id.as_str()));
     assert_eq!(
         entries[0].metadata,
         Some(json!({ "path": "/payroll/runs/abc?year=2026", "method": "GET" }))
@@ -1107,10 +1108,46 @@ async fn payroll_audit_records_denied_on_403_and_swallows_upstream_errors() -> T
         &failing_client,
         ACTION_RUN_CREATE,
         Some("user-1"),
-        Some("run-1"),
+        Some(&run_id),
         json!({ "net": 100 }),
     )
     .await;
     assert_eq!(failing_client.take()?.len(), 1);
+    Ok(())
+}
+
+#[tokio::test]
+async fn payroll_audit_denied_drops_non_uuid_resource_id() -> TestResult {
+    let client = RecordingAuditClient::new(false);
+    let uri = OriginalUri(Uri::from_static("/payroll/runs/not-a-uuid"));
+    let method = Method::GET;
+    let user = AuthenticatedUser {
+        user_id: "user-1".to_owned(),
+        identifier: "u1".to_owned(),
+        session_id: "s1".to_owned(),
+        roles: vec![],
+        permissions: vec![],
+    };
+
+    let err = assert_payroll_permission(
+        &client,
+        &user,
+        &["payroll-runs.read"],
+        Some("not-a-uuid"),
+        &uri,
+        &method,
+    )
+    .await
+    .err()
+    .ok_or("expected 403")?;
+    assert_eq!(err.status_code(), StatusCode::FORBIDDEN);
+
+    let entries = client.take()?;
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].resource_id, None);
+    assert_eq!(
+        entries[0].metadata,
+        Some(json!({ "path": "/payroll/runs/not-a-uuid", "method": "GET" }))
+    );
     Ok(())
 }

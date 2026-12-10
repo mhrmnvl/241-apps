@@ -2241,3 +2241,81 @@ async fn run_mutations_emit_audit_even_when_post_commit_profile_lookup_fails(
     );
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn runs_recalculate_rejects_empty_active_roster_and_preserves_existing_draft_payslips(
+    pool: PgPool,
+) -> TestResult {
+    let mock = MockServer::start().await;
+    let maker = Uuid::new_v4();
+    let emp = Uuid::new_v4();
+    mount_audit(&mock).await;
+    mount_token_identity(&mock, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_period_closed(&mock, 2026, 7, true).await;
+    mount_monthly_summary(&mock, json!([])).await;
+    mount_profiles_with_status(
+        &mock,
+        &[(maker, "Maker", "maker", true), (emp, "Ahmad", "emp", true)],
+    )
+    .await;
+    seed_employee(&pool, emp).await?;
+    let app = make_app(pool.clone(), &mock.uri())?;
+
+    let (_, comp_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/components",
+        Some("maker"),
+        Some(json!({ "code": "GAPOK", "name": "Gaji Pokok", "type": "BASE" })),
+    )
+    .await?;
+    let comp_id = Uuid::parse_str(comp_resp["data"]["id"].as_str().ok_or("missing id")?)?;
+    assign_fixed(&app, "maker", emp, comp_id, 3_000_000, "2026-01-01").await?;
+
+    let (st_run, run_resp) = send_json(
+        &app,
+        Method::POST,
+        "/payroll/runs",
+        Some("maker"),
+        Some(json!({ "year": 2026, "month": 7 })),
+    )
+    .await?;
+    assert_eq!(st_run, StatusCode::CREATED);
+    let run_id_str = run_resp["data"]["id"].as_str().ok_or("missing run id")?;
+    let run_id = Uuid::parse_str(run_id_str)?;
+
+    mock.reset().await;
+    mount_audit(&mock).await;
+    mount_token_identity(&mock, "maker", maker, &["ADMIN"], FULL_PAYROLL_PERMS).await;
+    mount_monthly_summary(&mock, json!([])).await;
+    mount_profiles_with_status(
+        &mock,
+        &[
+            (maker, "Maker", "maker", true),
+            (emp, "Ahmad", "emp", false),
+        ],
+    )
+    .await;
+
+    let (st_recalc, body) = send_json(
+        &app,
+        Method::POST,
+        &format!("/payroll/runs/{run_id_str}/recalculate"),
+        Some("maker"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_recalc, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(body["code"], "EMPTY_ROSTER");
+    assert_eq!(body["message"], "No active employees for this period");
+
+    let (count, total_net): (i64, i64) = sqlx::query_as(
+        "SELECT COUNT(*), COALESCE(SUM(net_amount), 0)::BIGINT FROM payslips WHERE payroll_run_id = $1",
+    )
+    .bind(run_id)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(count, 1);
+    assert_eq!(total_net, 3_000_000);
+    Ok(())
+}

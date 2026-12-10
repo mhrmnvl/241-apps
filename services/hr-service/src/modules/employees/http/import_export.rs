@@ -47,6 +47,18 @@ fn xlsx_response(bytes: Vec<u8>, filename: &str) -> Response {
         .into_response()
 }
 
+fn payload_too_large_response(message: String) -> Response {
+    let status = StatusCode::PAYLOAD_TOO_LARGE;
+    let body = ErrorEnvelope {
+        status_code: status.as_u16(),
+        code: Some("PAYLOAD_TOO_LARGE".to_owned()),
+        message,
+        error: None,
+        data: None,
+    };
+    (status, Json(body)).into_response()
+}
+
 fn map_multipart_err(err: &MultipartError) -> AppError {
     if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
         return AppError::bad_request_code(
@@ -148,7 +160,7 @@ pub(crate) async fn handle_bulk_import(
     user: AuthenticatedUser,
     State(state): State<HrState>,
     multipart: Result<Multipart, MultipartRejection>,
-) -> Result<ApiResponse<BulkImportEmployeesResponseDto>, AppError> {
+) -> Result<Response, AppError> {
     assert_permissions(&user, &["employees.create"])?;
     let multipart = multipart.map_err(|err| {
         AppError::bad_request_code(
@@ -158,7 +170,10 @@ pub(crate) async fn handle_bulk_import(
     })?;
     let bytes = extract_xlsx_file(multipart).await?;
     let report = use_cases::bulk_import::execute(&state, &bytes).await?;
-    Ok(ApiResponse::created(report))
+    let mut resp = ApiResponse::created(report).into_response();
+    resp.headers_mut()
+        .insert(CACHE_CONTROL, HeaderValue::from_static("private, no-store"));
+    Ok(resp)
 }
 
 #[utoipa::path(
@@ -178,9 +193,15 @@ pub(crate) async fn handle_resolve_bulk_import(
     user: AuthenticatedUser,
     State(state): State<HrState>,
     body: Result<Json<ResolveBulkImportConflictsDto>, JsonRejection>,
-) -> Result<ApiResponse<ResolveBulkImportResponseDto>, AppError> {
+) -> Result<Response, AppError> {
     assert_permissions(&user, &["employees.create", "employees.update"])?;
-    let Json(input) = body.map_err(|err| AppError::bad_request(err.body_text()))?;
+    let input = match body {
+        Ok(Json(input)) => input,
+        Err(err) if err.status() == StatusCode::PAYLOAD_TOO_LARGE => {
+            return Ok(payload_too_large_response(err.body_text()));
+        }
+        Err(err) => return Err(AppError::bad_request(err.body_text())),
+    };
     let report = use_cases::resolve_bulk_import::execute(&state, input).await?;
-    Ok(ApiResponse::created(report))
+    Ok(ApiResponse::created(report).into_response())
 }

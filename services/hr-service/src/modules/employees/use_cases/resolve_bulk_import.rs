@@ -11,39 +11,50 @@ use super::super::domain::{
     normalize_optional, validate_resolve_request,
 };
 use super::super::repo;
+use crate::platform::account_provisioning::AccountLookupResult;
 use crate::state::HrState;
 
-async fn resolve_existing_id(
+enum ResolvedTarget {
+    Existing(Uuid),
+    New(AccountLookupResult),
+}
+
+async fn resolve_target(
     state: &HrState,
     data: &BulkImportEmployeeRowDto,
-) -> Result<Option<Uuid>, AppError> {
+) -> Result<ResolvedTarget, AppError> {
     if let Some(nip) = normalize_optional(data.nip.as_deref())
         && let Some(id) = repo::import_queries::find_id_by_nip(&state.pool, &nip).await?
     {
-        return Ok(Some(id));
+        return Ok(ResolvedTarget::Existing(id));
     }
     if let Some(nuptk) = normalize_optional(data.nuptk.as_deref())
         && let Some(id) = repo::import_queries::find_id_by_nuptk(&state.pool, &nuptk).await?
     {
-        return Ok(Some(id));
+        return Ok(ResolvedTarget::Existing(id));
     }
+    let identifier = data.identifier.trim();
     let nik = data.nik.trim();
-    if !nik.is_empty() {
-        let lookup = state.account_provisioning.lookup(None, Some(nik)).await?;
-        if let Some(owner_id) = lookup.nik_owner_id
-            && let Some(id) =
-                repo::import_queries::find_id_by_user_id(&state.pool, owner_id).await?
-        {
-            return Ok(Some(id));
-        }
+    let lookup = state
+        .account_provisioning
+        .lookup(
+            (!identifier.is_empty()).then_some(identifier),
+            (!nik.is_empty()).then_some(nik),
+        )
+        .await?;
+    if let Some(owner_id) = lookup.nik_owner_id
+        && let Some(id) = repo::import_queries::find_id_by_user_id(&state.pool, owner_id).await?
+    {
+        return Ok(ResolvedTarget::Existing(id));
     }
-    Ok(None)
+    Ok(ResolvedTarget::New(lookup))
 }
 
 async fn create_from_row(
     state: &HrState,
     data: &BulkImportEmployeeRowDto,
     employment_type_id: Uuid,
+    lookup: AccountLookupResult,
 ) -> Result<(), AppError> {
     let input = CreateEmployeeInput {
         identifier: Some(data.identifier.trim().to_owned()),
@@ -60,7 +71,7 @@ async fn create_from_row(
         employment_type_id,
         position_id: None,
     };
-    super::create::execute(state, input).await?;
+    super::create::execute_with_lookup(state, input, lookup).await?;
     Ok(())
 }
 
@@ -102,13 +113,16 @@ async fn apply_update_item(
             "Employment type with code \"{code}\" not found"
         )));
     };
-    let existing_id = match item.existing_id {
-        Some(id) => Some(id),
-        None => resolve_existing_id(state, &item.data).await?,
-    };
-    match existing_id {
-        None => create_from_row(state, &item.data, employment_type_id).await,
-        Some(id) => update_from_row(state, id, &item.data, employment_type_id).await,
+    if let Some(id) = item.existing_id {
+        return update_from_row(state, id, &item.data, employment_type_id).await;
+    }
+    match resolve_target(state, &item.data).await? {
+        ResolvedTarget::New(lookup) => {
+            create_from_row(state, &item.data, employment_type_id, lookup).await
+        }
+        ResolvedTarget::Existing(id) => {
+            update_from_row(state, id, &item.data, employment_type_id).await
+        }
     }
 }
 

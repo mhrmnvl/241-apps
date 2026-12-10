@@ -56,6 +56,12 @@ pub(crate) async fn execute(
     assert_recalculate_allowed(header.status)?;
 
     let roster = load_active_roster(state).await?;
+    if roster.is_empty() {
+        return Err(PayrollHttpError::unprocessable(
+            "EMPTY_ROSTER",
+            "No active employees for this period",
+        ));
+    }
     let composed = compose_for_roster(state, &roster, header.year, header.month).await?;
     let (record, before_nets) =
         repo::replace_draft_payslips(&state.pool, run_id, &composed.payslips).await?;

@@ -3602,13 +3602,6 @@
         ],
         "type": "string"
       },
-      "SortOrder": {
-        "enum": [
-          "asc",
-          "desc"
-        ],
-        "type": "string"
-      },
       "UpdateEmployeeInput": {
         "properties": {
           "employmentTypeId": {
@@ -3985,6 +3978,16 @@
         "responses": {
           "204": {
             "description": "Penugasan jabatan berhasil dihapus"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": ""
           },
           "401": {
             "content": {

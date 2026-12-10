@@ -44,11 +44,12 @@ pub async fn record_payroll_denied(
     uri: &OriginalUri,
     method: &Method,
 ) {
+    let valid_id = resource_id.filter(|id| uuid::Uuid::parse_str(id).is_ok());
     record_payroll_audit(
         client,
         ACTION_PAYSLIP_DENIED,
         actor_id,
-        resource_id,
+        valid_id,
         json!({
             "path": uri.0.to_string(),
             "method": method.as_str(),
