@@ -12,20 +12,20 @@ use crate::modules::questions::content::{
 const MIN_CHOICES: usize = 2;
 const MAX_CHOICES: usize = 5;
 
-fn only_keys(obj: &Map<String, Value>, allowed: &[&str]) -> Result<(), ExamError> {
+pub(crate) fn only_keys(obj: &Map<String, Value>, allowed: &[&str]) -> Result<(), ExamError> {
     if obj.keys().any(|k| !allowed.contains(&k.as_str())) {
         return Err(ExamError::bad_request("Isi soal tidak sesuai jenis soal"));
     }
     Ok(())
 }
 
-fn read_answer(obj: &Map<String, Value>) -> Result<&Map<String, Value>, ExamError> {
+pub(crate) fn read_answer(obj: &Map<String, Value>) -> Result<&Map<String, Value>, ExamError> {
     obj.get("answer")
         .and_then(Value::as_object)
         .ok_or_else(|| ExamError::bad_request("Kunci jawaban wajib diisi"))
 }
 
-fn read_choices(obj: &Map<String, Value>) -> Result<Vec<Choice>, ExamError> {
+pub(crate) fn read_choices(obj: &Map<String, Value>) -> Result<Vec<Choice>, ExamError> {
     let arr = obj
         .get("choices")
         .and_then(Value::as_array)

@@ -1578,6 +1578,346 @@ async fn approve_locks_scheduled_package_pagination_ties_and_take_guards(
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn concurrent_two_item_adjust_key_preserves_both_adjustments_in_session_scores(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let admin = Uuid::new_v4();
+    let emp = Uuid::new_v4();
+    let subj = Uuid::new_v4();
+    let grade = Uuid::new_v4();
+    mount_identity(
+        &server,
+        "tok-admin",
+        admin,
+        &[
+            "exam-packages.read",
+            "exam-packages.create",
+            "exam-packages.update",
+            "exam-packages.adjust-key",
+            "exam-questions.manage-all",
+        ],
+    )
+    .await;
+    mount_employee(&server, admin, Some(emp)).await;
+    mount_audit(&server, 201).await;
+
+    let app = make_app(make_state(pool.clone(), &server.uri())?);
+    let (_, pkg) = send_json(
+        &app,
+        Method::POST,
+        "/exam-packages",
+        Some("tok-admin"),
+        Some(&json!({ "title": "Concurrent Adjust", "subjectId": subj, "gradeId": grade })),
+    )
+    .await?;
+    let pkg_id = Uuid::parse_str(pkg["data"]["id"].as_str().ok_or("pkg_id")?)?;
+    let (_, a1) = send_json(
+        &app,
+        Method::POST,
+        &format!("/exam-packages/{pkg_id}/questions"),
+        Some("tok-admin"),
+        Some(&mc_question_body("B", "<p>Q1</p>")),
+    )
+    .await?;
+    let q1 = Uuid::parse_str(a1["data"]["items"][0]["questionId"].as_str().ok_or("q1")?)?;
+    let (_, a2) = send_json(
+        &app,
+        Method::POST,
+        &format!("/exam-packages/{pkg_id}/questions"),
+        Some("tok-admin"),
+        Some(&json!({
+            "type": "MULTIPLE_CHOICE",
+            "bodyHtml": "<p>Q2</p>",
+            "content": {
+                "choices": [
+                    { "key": "A", "html": "<p>A</p>" },
+                    { "key": "B", "html": "<p>B</p>" }
+                ],
+                "answer": { "key": "B" }
+            },
+            "points": 3.0
+        })),
+    )
+    .await?;
+    let q2 = Uuid::parse_str(a2["data"]["items"][1]["questionId"].as_str().ok_or("q2")?)?;
+
+    let schedule_id = Uuid::new_v4();
+    let now = Utc::now();
+    sqlx::query(
+        "INSERT INTO exam_schedules (id, package_id, classroom_id, semester_id, starts_at, ends_at, duration_minutes, created_by_id)
+         VALUES ($1, $2, $3, $4, $5, $6, 60, $7)",
+    )
+    .bind(schedule_id)
+    .bind(pkg_id)
+    .bind(Uuid::new_v4())
+    .bind(Uuid::new_v4())
+    .bind(now - ChronoDuration::hours(2))
+    .bind(now + ChronoDuration::hours(2))
+    .bind(admin)
+    .execute(&pool)
+    .await?;
+
+    let mut sids = Vec::new();
+    for idx in 0..20 {
+        let sid = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO exam_sessions (id, schedule_id, student_id, user_id, shuffle_seed, started_at, deadline, finalize_at, status, submitted_at, raw_score, max_score)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'GRADED', $7, 0.0, 5.0)",
+        )
+        .bind(sid)
+        .bind(schedule_id)
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(format!("seed-{idx}"))
+        .bind(now - ChronoDuration::hours(1))
+        .bind(now)
+        .bind(now)
+        .execute(&pool)
+        .await?;
+        sqlx::query(
+            "INSERT INTO exam_answers (id, session_id, question_id, answer, client_id, score)
+             VALUES ($1, $2, $3, $4, $5, 0.0), ($6, $2, $7, $4, $8, 0.0)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(sid)
+        .bind(q1)
+        .bind(json!({ "key": "A" }))
+        .bind(format!("c1-{idx}"))
+        .bind(Uuid::new_v4())
+        .bind(q2)
+        .bind(format!("c2-{idx}"))
+        .execute(&pool)
+        .await?;
+        sqlx::query(
+            "INSERT INTO score_publications (id, session_id, status, attempts, sent_at)
+             VALUES ($1, $2, 'SENT', 1, $3)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(sid)
+        .bind(now)
+        .execute(&pool)
+        .await?;
+        sids.push(sid);
+    }
+
+    let uri1 = format!("/exam-packages/{pkg_id}/items/{q1}/adjust-key");
+    let uri2 = format!("/exam-packages/{pkg_id}/items/{q2}/adjust-key");
+    let body1 = json!({
+        "resolution": "KEY_OVERRIDE",
+        "overrideContent": { "answer": { "key": "A" } },
+        "reason": "Kunci Q1 diubah ke A"
+    });
+    let body2 = json!({
+        "resolution": "KEY_OVERRIDE",
+        "overrideContent": { "answer": { "key": "A" } },
+        "reason": "Kunci Q2 diubah ke A"
+    });
+
+    for _ in 0..3 {
+        sqlx::query(
+            "UPDATE exam_package_items SET resolution = 'NORMAL', override_content = NULL WHERE package_id = $1",
+        )
+        .bind(pkg_id)
+        .execute(&pool)
+        .await?;
+        sqlx::query("UPDATE exam_answers SET score = 0.0 WHERE session_id = ANY($1)")
+            .bind(&sids)
+            .execute(&pool)
+            .await?;
+        sqlx::query("UPDATE exam_sessions SET raw_score = 0.0 WHERE id = ANY($1)")
+            .bind(&sids)
+            .execute(&pool)
+            .await?;
+
+        let (r1, r2) = tokio::join!(
+            send_json(&app, Method::POST, &uri1, Some("tok-admin"), Some(&body1)),
+            send_json(&app, Method::POST, &uri2, Some("tok-admin"), Some(&body2)),
+        );
+        assert_eq!(r1?.0, StatusCode::OK);
+        assert_eq!(r2?.0, StatusCode::OK);
+
+        let raw_scores: Vec<Option<f64>> =
+            sqlx::query_scalar("SELECT raw_score FROM exam_sessions WHERE id = ANY($1)")
+                .bind(&sids)
+                .fetch_all(&pool)
+                .await?;
+        assert!(
+            raw_scores.iter().all(|&s| s == Some(5.0)),
+            "lost update detected in concurrent adjust-key: {raw_scores:?}"
+        );
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn adjust_key_rejects_invalid_overrides_and_sanitizes_html_on_print(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let admin = Uuid::new_v4();
+    let emp = Uuid::new_v4();
+    let subj = Uuid::new_v4();
+    let grade = Uuid::new_v4();
+    mount_identity(
+        &server,
+        "tok-admin",
+        admin,
+        &[
+            "exam-packages.read",
+            "exam-packages.create",
+            "exam-packages.update",
+            "exam-packages.adjust-key",
+            "exam-questions.manage-all",
+        ],
+    )
+    .await;
+    mount_employee(&server, admin, Some(emp)).await;
+    mount_audit(&server, 201).await;
+
+    let app = make_app(make_state(pool.clone(), &server.uri())?);
+    let (_, pkg) = send_json(
+        &app,
+        Method::POST,
+        "/exam-packages",
+        Some("tok-admin"),
+        Some(&json!({ "title": "Override Safety", "subjectId": subj, "gradeId": grade })),
+    )
+    .await?;
+    let pkg_id = Uuid::parse_str(pkg["data"]["id"].as_str().ok_or("pkg_id")?)?;
+
+    let (_, a_mc) = send_json(
+        &app,
+        Method::POST,
+        &format!("/exam-packages/{pkg_id}/questions"),
+        Some("tok-admin"),
+        Some(&mc_question_body("B", "<p>MC 3 pilihan</p>")),
+    )
+    .await?;
+    let q_mc = Uuid::parse_str(
+        a_mc["data"]["items"][0]["questionId"]
+            .as_str()
+            .ok_or("q_mc")?,
+    )?;
+
+    let (_, a_sa) = send_json(
+        &app,
+        Method::POST,
+        &format!("/exam-packages/{pkg_id}/questions"),
+        Some("tok-admin"),
+        Some(&json!({
+            "type": "SHORT_ANSWER",
+            "bodyHtml": "<p>Isian</p>",
+            "content": { "answer": { "accepted": ["jakarta"], "ignoreCase": true, "ignoreHarakat": false } },
+            "points": 2.0
+        })),
+    )
+    .await?;
+    let q_sa = Uuid::parse_str(
+        a_sa["data"]["items"][1]["questionId"]
+            .as_str()
+            .ok_or("q_sa")?,
+    )?;
+
+    let (_, a_es) = send_json(
+        &app,
+        Method::POST,
+        &format!("/exam-packages/{pkg_id}/questions"),
+        Some("tok-admin"),
+        Some(&json!({
+            "type": "ESSAY",
+            "bodyHtml": "<p>Uraian</p>",
+            "content": { "guideHtml": "<p>Awal</p>" },
+            "points": 5.0
+        })),
+    )
+    .await?;
+    let q_es = Uuid::parse_str(
+        a_es["data"]["items"][2]["questionId"]
+            .as_str()
+            .ok_or("q_es")?,
+    )?;
+
+    for (qid, bad_override) in [
+        (q_mc, json!({ "answer": { "key": "A" }, "extra": true })),
+        (q_mc, json!({ "answer": { "key": "E" } })),
+        (q_mc, json!({ "choices": [], "answer": { "key": "A" } })),
+        (
+            q_sa,
+            json!({ "answer": { "accepted": ["jkt"], "ignoreCase": null } }),
+        ),
+    ] {
+        let (status, _) = send_json(
+            &app,
+            Method::POST,
+            &format!("/exam-packages/{pkg_id}/items/{qid}/adjust-key"),
+            Some("tok-admin"),
+            Some(&json!({
+                "resolution": "KEY_OVERRIDE",
+                "overrideContent": bad_override,
+                "reason": "Override tidak valid"
+            })),
+        )
+        .await?;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+
+    let (status, _) = send_json(
+        &app,
+        Method::POST,
+        &format!("/exam-packages/{pkg_id}/items/{q_mc}/adjust-key"),
+        Some("tok-admin"),
+        Some(&json!({
+            "resolution": "KEY_OVERRIDE",
+            "overrideContent": {
+                "choices": [
+                    { "key": "A", "html": "<p onclick=\"evil()\">Bersih<script>alert(1)</script></p>" },
+                    { "key": "B", "html": "<p>B</p>" }
+                ],
+                "answer": { "key": "A" }
+            },
+            "reason": "Sanitasi pilihan"
+        })),
+    )
+    .await?;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, _) = send_json(
+        &app,
+        Method::POST,
+        &format!("/exam-packages/{pkg_id}/items/{q_es}/adjust-key"),
+        Some("tok-admin"),
+        Some(&json!({
+            "resolution": "KEY_OVERRIDE",
+            "overrideContent": {
+                "guideHtml": "<p onclick=\"evil()\">Rubrik Aman<script>alert(1)</script></p>"
+            },
+            "reason": "Sanitasi pedoman uraian"
+        })),
+    )
+    .await?;
+    assert_eq!(status, StatusCode::OK);
+
+    let (_, print_view) = send_json(
+        &app,
+        Method::GET,
+        &format!("/exam-packages/{pkg_id}/print"),
+        Some("tok-admin"),
+        None,
+    )
+    .await?;
+    assert_eq!(
+        print_view["data"]["items"][0]["content"]["choices"][0]["html"],
+        "<p>Bersih</p>"
+    );
+    assert_eq!(
+        print_view["data"]["items"][2]["content"]["guideHtml"],
+        "<p>Rubrik Aman</p>"
+    );
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn facades_and_concurrency_invariants(pool: PgPool) -> TestResult {
     let server = MockServer::start().await;
     let admin = Uuid::new_v4();

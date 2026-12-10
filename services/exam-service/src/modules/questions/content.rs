@@ -220,6 +220,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    use crate::modules::questions::override_content::prepare_key_override;
     use crate::modules::questions::prepare::prepare_question;
     use crate::modules::questions::validate::validate_question_content;
 
@@ -500,5 +501,201 @@ mod tests {
             "satu dua…"
         );
         assert_eq!(to_plain_summary("<p>abcdefghijklmno</p>", 5), "abcde…");
+    }
+
+    fn base_mc() -> QuestionContent {
+        QuestionContent::MultipleChoice(MultipleChoiceContent {
+            choices: vec![
+                Choice {
+                    key: ChoiceKey::A,
+                    html: "<p>A</p>".to_owned(),
+                },
+                Choice {
+                    key: ChoiceKey::B,
+                    html: "<p>B</p>".to_owned(),
+                },
+                Choice {
+                    key: ChoiceKey::C,
+                    html: "<p>C</p>".to_owned(),
+                },
+            ],
+            answer: SingleKeyAnswer { key: ChoiceKey::A },
+        })
+    }
+
+    #[test]
+    fn prepare_key_override_handles_mc_partial_and_sanitization() -> Result<(), ExamError> {
+        let mc_partial = prepare_key_override(
+            QuestionType::MultipleChoice,
+            &base_mc(),
+            &json!({ "answer": { "key": "B" } }),
+        )?;
+        assert!(matches!(
+            mc_partial,
+            QuestionContent::MultipleChoice(MultipleChoiceContent {
+                ref choices,
+                answer: SingleKeyAnswer { key: ChoiceKey::B },
+            }) if choices.len() == 3
+        ));
+        let mc_sanitized = prepare_key_override(
+            QuestionType::MultipleChoice,
+            &base_mc(),
+            &json!({
+                "choices": [
+                    { "key": "A", "html": "<p onclick=\"x()\">A<script>alert(1)</script></p>" },
+                    { "key": "B", "html": "<p>B</p>" }
+                ],
+                "answer": { "key": "A" }
+            }),
+        )?;
+        assert!(matches!(
+            mc_sanitized,
+            QuestionContent::MultipleChoice(MultipleChoiceContent { ref choices, .. })
+                if choices[0].html == "<p>A</p>"
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn prepare_key_override_deduplicates_mr_keys() -> Result<(), ExamError> {
+        let mr_base = QuestionContent::MultipleResponse(MultipleResponseContent {
+            choices: vec![
+                Choice {
+                    key: ChoiceKey::A,
+                    html: "<p>A</p>".to_owned(),
+                },
+                Choice {
+                    key: ChoiceKey::B,
+                    html: "<p>B</p>".to_owned(),
+                },
+            ],
+            answer: MultiKeyAnswer {
+                keys: vec![ChoiceKey::A],
+            },
+        });
+        let mr_dedup = prepare_key_override(
+            QuestionType::MultipleResponse,
+            &mr_base,
+            &json!({ "answer": { "keys": ["B", "A", "B"] } }),
+        )?;
+        assert!(matches!(
+            mr_dedup,
+            QuestionContent::MultipleResponse(MultipleResponseContent {
+                answer: MultiKeyAnswer { keys },
+                ..
+            }) if keys == vec![ChoiceKey::B, ChoiceKey::A]
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn prepare_key_override_handles_tf_short_answer_and_essay_sanitization() -> Result<(), ExamError>
+    {
+        let tf_base = QuestionContent::TrueFalse(TrueFalseContent {
+            answer: BooleanAnswer { value: true },
+        });
+        assert_eq!(
+            prepare_key_override(
+                QuestionType::TrueFalse,
+                &tf_base,
+                &json!({ "answer": { "value": false } }),
+            )?,
+            QuestionContent::TrueFalse(TrueFalseContent {
+                answer: BooleanAnswer { value: false }
+            })
+        );
+        let sa_base = QuestionContent::ShortAnswer(ShortAnswerContent {
+            answer: ShortAnswerAnswer {
+                accepted: vec!["jakarta".to_owned()],
+                ignore_case: false,
+                ignore_harakat: true,
+            },
+        });
+        assert_eq!(
+            prepare_key_override(
+                QuestionType::ShortAnswer,
+                &sa_base,
+                &json!({ "answer": { "accepted": [" jkt ", ""] } }),
+            )?,
+            QuestionContent::ShortAnswer(ShortAnswerContent {
+                answer: ShortAnswerAnswer {
+                    accepted: vec!["jkt".to_owned()],
+                    ignore_case: false,
+                    ignore_harakat: true,
+                }
+            })
+        );
+        let essay_base = QuestionContent::Essay(EssayContent { guide_html: None });
+        assert_eq!(
+            prepare_key_override(
+                QuestionType::Essay,
+                &essay_base,
+                &json!({ "guideHtml": "<p onclick=\"evil()\">Rubrik<script>x</script></p>" }),
+            )?,
+            QuestionContent::Essay(EssayContent {
+                guide_html: Some("<p>Rubrik</p>".to_owned())
+            })
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn prepare_key_override_rejects_extra_keys_and_invalid_mc_choices() {
+        let mc = base_mc();
+        let bad = [
+            json!({ "answer": { "key": "A" }, "extra": true }),
+            json!({ "answer": { "key": "A", "bogus": 1 } }),
+            json!({ "answer": { "key": "E" } }),
+            json!({ "choices": [], "answer": { "key": "A" } }),
+            json!({
+                "choices": [
+                    { "key": "A", "html": "<script>x</script>" },
+                    { "key": "B", "html": "<p>B</p>" }
+                ],
+                "answer": { "key": "B" }
+            }),
+        ];
+        for payload in bad {
+            assert_eq!(
+                prepare_key_override(QuestionType::MultipleChoice, &mc, &payload)
+                    .err()
+                    .map(|e| e.status_code()),
+                Some(StatusCode::BAD_REQUEST)
+            );
+        }
+    }
+
+    #[test]
+    fn prepare_key_override_rejects_bad_short_answer_and_essay_overrides() {
+        let sa = QuestionContent::ShortAnswer(ShortAnswerContent {
+            answer: ShortAnswerAnswer {
+                accepted: vec!["jakarta".to_owned()],
+                ignore_case: true,
+                ignore_harakat: false,
+            },
+        });
+        let essay = QuestionContent::Essay(EssayContent { guide_html: None });
+        for payload in [
+            json!({ "answer": { "accepted": ["jkt"], "ignoreCase": null } }),
+            json!({ "answer": { "accepted": ["jkt"], "ignoreHarakat": "yes" } }),
+        ] {
+            assert_eq!(
+                prepare_key_override(QuestionType::ShortAnswer, &sa, &payload)
+                    .err()
+                    .map(|e| e.status_code()),
+                Some(StatusCode::BAD_REQUEST)
+            );
+        }
+        for payload in [
+            json!({ "guideHtml": "<p>ok</p>", "extra": 1 }),
+            json!({ "guideHtml": 123 }),
+        ] {
+            assert_eq!(
+                prepare_key_override(QuestionType::Essay, &essay, &payload)
+                    .err()
+                    .map(|e| e.status_code()),
+                Some(StatusCode::BAD_REQUEST)
+            );
+        }
     }
 }

@@ -64,7 +64,7 @@ pub fn to_plain_summary(html: &str, limit: usize) -> String {
     out
 }
 
-fn sanitize_choices(choices: Vec<Choice>) -> Result<Vec<Choice>, ExamError> {
+pub(crate) fn sanitize_choices(choices: Vec<Choice>) -> Result<Vec<Choice>, ExamError> {
     choices
         .into_iter()
         .map(|choice| {

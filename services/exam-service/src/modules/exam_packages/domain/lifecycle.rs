@@ -115,49 +115,80 @@ pub fn assert_not_own_review(author_id: Uuid, reviewer_id: Uuid) -> Result<(), E
     Ok(())
 }
 
-pub fn assert_override_matches_type(
-    q_type: QuestionType,
-    override_content: &Value,
-) -> Result<(), ExamError> {
-    let obj = override_content.as_object();
-    let ans = obj.and_then(|m| m.get("answer")).and_then(Value::as_object);
-    let ok = match q_type {
-        QuestionType::Essay => {
-            obj.is_some_and(|m| matches!(m.get("guideHtml"), Some(Value::Null | Value::String(_))))
-        }
-        QuestionType::MultipleChoice => ans
-            .and_then(|a| a.get("key"))
-            .and_then(Value::as_str)
-            .and_then(ChoiceKey::parse_key)
-            .is_some(),
-        QuestionType::MultipleResponse => ans
-            .and_then(|a| a.get("keys"))
+fn keys_allowed(obj: &serde_json::Map<String, Value>, allowed: &[&str]) -> bool {
+    obj.keys().all(|k| allowed.contains(&k.as_str()))
+}
+
+fn valid_mr_keys(ans: &serde_json::Map<String, Value>) -> bool {
+    keys_allowed(ans, &["keys"])
+        && ans
+            .get("keys")
             .and_then(Value::as_array)
             .is_some_and(|arr| {
                 !arr.is_empty()
                     && arr
                         .iter()
                         .all(|v| v.as_str().and_then(ChoiceKey::parse_key).is_some())
-            }),
-        QuestionType::TrueFalse => ans
-            .and_then(|a| a.get("value"))
-            .and_then(Value::as_bool)
-            .is_some(),
-        QuestionType::ShortAnswer => ans
-            .and_then(|a| a.get("accepted"))
+            })
+}
+
+fn valid_short_answer_override(ans: &serde_json::Map<String, Value>) -> bool {
+    keys_allowed(ans, &["accepted", "ignoreCase", "ignoreHarakat"])
+        && ans.get("ignoreCase").is_none_or(Value::is_boolean)
+        && ans.get("ignoreHarakat").is_none_or(Value::is_boolean)
+        && ans
+            .get("accepted")
             .and_then(Value::as_array)
             .is_some_and(|arr| {
                 !arr.is_empty()
                     && arr
                         .iter()
                         .all(|v| v.as_str().is_some_and(|s| !s.trim().is_empty()))
-            }),
-    };
-    if !ok {
-        return Err(ExamError::bad_request(format!(
+            })
+}
+
+pub fn assert_override_matches_type(
+    q_type: QuestionType,
+    override_content: &Value,
+) -> Result<(), ExamError> {
+    let err = || {
+        ExamError::bad_request(format!(
             "Kunci pengganti tidak cocok untuk tipe soal {}",
             q_type.as_str()
-        )));
+        ))
+    };
+    let obj = override_content.as_object().ok_or_else(err)?;
+    let ans = obj.get("answer").and_then(Value::as_object);
+    let ok = match q_type {
+        QuestionType::Essay => {
+            keys_allowed(obj, &["guideHtml"])
+                && matches!(obj.get("guideHtml"), Some(Value::Null | Value::String(_)))
+        }
+        QuestionType::MultipleChoice => {
+            keys_allowed(obj, &["choices", "answer"])
+                && ans.is_some_and(|a| {
+                    keys_allowed(a, &["key"])
+                        && a.get("key")
+                            .and_then(Value::as_str)
+                            .and_then(ChoiceKey::parse_key)
+                            .is_some()
+                })
+        }
+        QuestionType::MultipleResponse => {
+            keys_allowed(obj, &["choices", "answer"]) && ans.is_some_and(valid_mr_keys)
+        }
+        QuestionType::TrueFalse => {
+            keys_allowed(obj, &["answer"])
+                && ans.is_some_and(|a| {
+                    keys_allowed(a, &["value"]) && a.get("value").and_then(Value::as_bool).is_some()
+                })
+        }
+        QuestionType::ShortAnswer => {
+            keys_allowed(obj, &["answer"]) && ans.is_some_and(valid_short_answer_override)
+        }
+    };
+    if !ok {
+        return Err(err());
     }
     Ok(())
 }

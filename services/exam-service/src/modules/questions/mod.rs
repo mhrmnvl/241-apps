@@ -2,6 +2,7 @@ mod content;
 mod domain;
 mod dtos;
 mod http;
+mod override_content;
 mod prepare;
 mod repo;
 mod scoring;
@@ -21,6 +22,7 @@ pub use domain::{
 };
 pub use dtos::{QuestionDetailDto, QuestionScopeDto, QuestionVersionDto, ScopePairDto};
 pub use http::{QuestionsApi, router};
+pub use override_content::prepare_key_override;
 pub use prepare::{PreparedQuestion, has_html_content, prepare_question};
 pub use scoring::{
     MAX_REASON_LENGTH, MIN_RECOVERY_REASON_LENGTH, assert_recovery_reason, compute_session_result,
