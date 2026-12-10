@@ -217,7 +217,7 @@ fn shared_types_serialize_screaming_snake_case_and_parse_db_values() -> TestResu
     assert_eq!(band_json["letter"], "A");
 
     let header = PrintSchoolHeader {
-        name: "MTs Persis 241".to_owned(),
+        name: Some("MTs Persis 241".to_owned()),
         address_lines: vec!["Kp. Baru".to_owned()],
     };
     assert_eq!(
@@ -231,7 +231,7 @@ fn shared_types_serialize_screaming_snake_case_and_parse_db_values() -> TestResu
             number_label: "NUPTK".to_owned(),
             number: None,
         },
-        homeroom_supervisor: SignerDto {
+        homeroom: SignerDto {
             name: Some("Ustadz Ahmad".to_owned()),
             number_label: "NIP".to_owned(),
             number: Some("12345".to_owned()),
@@ -239,7 +239,7 @@ fn shared_types_serialize_screaming_snake_case_and_parse_db_values() -> TestResu
     };
     let signers_json = serde_json::to_value(&signers)?;
     assert_eq!(signers_json["principal"]["numberLabel"], "NUPTK");
-    assert_eq!(signers_json["homeroomSupervisor"]["name"], "Ustadz Ahmad");
+    assert_eq!(signers_json["homeroom"]["name"], "Ustadz Ahmad");
     Ok(())
 }
 

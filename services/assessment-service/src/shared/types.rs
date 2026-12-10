@@ -183,7 +183,7 @@ pub struct ScaleBand {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct PrintSchoolHeader {
-    pub name: String,
+    pub name: Option<String>,
     pub address_lines: Vec<String>,
 }
 
@@ -199,5 +199,5 @@ pub struct SignerDto {
 #[serde(rename_all = "camelCase")]
 pub struct SignersDto {
     pub principal: SignerDto,
-    pub homeroom_supervisor: SignerDto,
+    pub homeroom: SignerDto,
 }
