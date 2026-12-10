@@ -5,7 +5,7 @@ use platform_core::middleware::{
     DEFAULT_BODY_LIMIT_BYTES, apply_standard_layers_without_body_limit, body_limit_layer,
 };
 
-use crate::modules::{files, media};
+use crate::modules::{files, media, taxonomy};
 use crate::shared::upload::MAX_UPLOAD_BODY_BYTES;
 use crate::state::PortalState;
 
@@ -41,7 +41,10 @@ pub fn build_router_with_routes(
 }
 
 pub fn build_router(state: PortalState) -> Router {
-    let json_routes = Router::new().merge(files::router()).merge(media::router());
+    let json_routes = Router::new()
+        .merge(files::router())
+        .merge(media::router())
+        .merge(taxonomy::router());
     let upload_routes = Router::new().merge(files::upload_router());
     build_router_with_routes(state, json_routes, upload_routes)
 }
