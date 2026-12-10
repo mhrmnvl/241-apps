@@ -4,9 +4,44 @@ use platform_core::pagination::SortOrder;
 use platform_core::response::PaginationMeta;
 use utoipa::OpenApi;
 
+use crate::modules::reference_data::http::{
+    categories as cat_http, conditions as cond_http, funding_sources as fs_http,
+    locations as loc_http, metadata as meta_http, statuses as status_http,
+};
+use crate::modules::reference_data::{
+    CreateCategoryInput, CreateConditionInput, CreateFundingSourceInput, CreateLocationInput,
+    CreateStatusInput, InventoryCategoryDto, InventoryConditionDto, InventoryFundingSourceDto,
+    InventoryLocationDto, InventoryMetadataDto, InventoryStatusDto, InventoryStatusKey,
+    UpdateCategoryInput, UpdateConditionInput, UpdateFundingSourceInput, UpdateLocationInput,
+    UpdateStatusInput,
+};
+
 #[derive(OpenApi)]
 #[openapi(
     info(title = "241 Inventory Service API"),
+    paths(
+        meta_http::handle_get_metadata,
+        cat_http::handle_list_categories,
+        cat_http::handle_create_category,
+        cat_http::handle_update_category,
+        cat_http::handle_delete_category,
+        loc_http::handle_list_locations,
+        loc_http::handle_create_location,
+        loc_http::handle_update_location,
+        loc_http::handle_delete_location,
+        cond_http::handle_list_conditions,
+        cond_http::handle_create_condition,
+        cond_http::handle_update_condition,
+        cond_http::handle_delete_condition,
+        status_http::handle_list_statuses,
+        status_http::handle_create_status,
+        status_http::handle_update_status,
+        status_http::handle_delete_status,
+        fs_http::handle_list_funding_sources,
+        fs_http::handle_create_funding_source,
+        fs_http::handle_update_funding_source,
+        fs_http::handle_delete_funding_source,
+    ),
     components(schemas(
         ErrorEnvelope,
         PaginationMeta,
@@ -14,6 +49,23 @@ use utoipa::OpenApi;
         HealthResponse,
         HealthInfo,
         HealthStatusDetail,
+        InventoryStatusKey,
+        InventoryCategoryDto,
+        CreateCategoryInput,
+        UpdateCategoryInput,
+        InventoryLocationDto,
+        CreateLocationInput,
+        UpdateLocationInput,
+        InventoryConditionDto,
+        CreateConditionInput,
+        UpdateConditionInput,
+        InventoryStatusDto,
+        CreateStatusInput,
+        UpdateStatusInput,
+        InventoryFundingSourceDto,
+        CreateFundingSourceInput,
+        UpdateFundingSourceInput,
+        InventoryMetadataDto,
     ))
 )]
 pub struct InventoryOpenApi;
