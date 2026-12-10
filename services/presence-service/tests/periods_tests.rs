@@ -1,20 +1,29 @@
 mod common;
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
+use async_trait::async_trait;
+use axum::http::header::AUTHORIZATION;
 use axum::http::{Method, StatusCode};
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Datelike, NaiveDate, TimeDelta, TimeZone, Utc, Weekday};
+use chrono_tz::Asia::Jakarta;
 use common::{
     TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, mock_profiles_batch,
-    send_json,
+    send_json, send_request,
 };
+use platform_core::error::AppError;
 use platform_core::identity::Identity;
+use presence_service::app::build_router;
 use presence_service::modules::attendance_periods::{
     AttendancePeriodStatus, any_period_closed, find_status, is_closed,
 };
-use presence_service::platform::profile_lookup::ProfileSummary;
+use presence_service::modules::daily_records::find_by_user_and_date;
+use presence_service::platform::profile_lookup::{ProfileLookupPort, ProfileSummary};
+use presence_service::shared::device_auth::issue_device_token;
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use tokio::sync::Notify;
 use uuid::Uuid;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, Request as WireRequest, Respond, ResponseTemplate};
@@ -756,5 +765,385 @@ async fn periods_enforce_rbac_401_403_and_super_admin(pool: PgPool) -> TestResul
     )
     .await?;
     assert_eq!(stub_ok, StatusCode::OK);
+    Ok(())
+}
+
+struct BarrierProfileLookup {
+    profile: ProfileSummary,
+    entered: Arc<Notify>,
+    release: Arc<Notify>,
+}
+
+#[async_trait]
+impl ProfileLookupPort for BarrierProfileLookup {
+    async fn resolve_profiles(
+        &self,
+        user_ids: &[Uuid],
+    ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
+        if user_ids == [self.profile.user_id] {
+            self.entered.notify_one();
+            self.release.notified().await;
+        }
+        let mut out = HashMap::new();
+        for &id in user_ids {
+            if id == self.profile.user_id {
+                out.insert(id, self.profile.clone());
+            }
+        }
+        Ok(out)
+    }
+}
+
+fn first_monday(year: i32, month: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
+    for day in 1..=7 {
+        let candidate = d(year, month, day)?;
+        if candidate.weekday() == Weekday::Mon {
+            return Ok(candidate);
+        }
+    }
+    Err("no monday found".into())
+}
+
+fn jkt_dt(
+    y: i32,
+    m: u32,
+    day: u32,
+    h: u32,
+    min: u32,
+    s: u32,
+) -> Result<DateTime<Utc>, Box<dyn std::error::Error>> {
+    let local = Jakarta
+        .with_ymd_and_hms(y, m, day, h, min, s)
+        .single()
+        .ok_or("invalid jakarta datetime")?;
+    Ok(local.with_timezone(&Utc))
+}
+
+async fn seed_default_work_pattern(pool: &PgPool) -> Result<Uuid, sqlx::Error> {
+    let pid = Uuid::new_v4();
+    sqlx::query(
+        "INSERT INTO work_patterns (id, name, is_default, grace_minutes) \
+         VALUES ($1, 'Reguler', true, 15)",
+    )
+    .bind(pid)
+    .execute(pool)
+    .await?;
+    for wd in 0..=6_i32 {
+        let is_working = (1..=5).contains(&wd);
+        sqlx::query(
+            "INSERT INTO work_pattern_days \
+             (work_pattern_id, weekday, is_working_day, start_time, end_time) \
+             VALUES ($1, $2, $3, '07:00', '14:00')",
+        )
+        .bind(pid)
+        .bind(wd)
+        .bind(is_working)
+        .execute(pool)
+        .await?;
+    }
+    Ok(pid)
+}
+
+async fn seed_active_device_and_credential(
+    pool: &PgPool,
+    user_id: Uuid,
+    code: &str,
+    issued_at: DateTime<Utc>,
+) -> Result<String, sqlx::Error> {
+    let (token, token_hash) = issue_device_token();
+    sqlx::query(
+        "INSERT INTO presence_devices (name, token_hash, is_active) VALUES ('Gerbang Race', $1, true)",
+    )
+    .bind(token_hash)
+    .execute(pool)
+    .await?;
+    sqlx::query(
+        "INSERT INTO presence_credentials \
+         (id, user_id, subject_type, code, status, issued_at) \
+         VALUES ($1, $2, 'EMPLOYEE', $3, 'ACTIVE', $4)",
+    )
+    .bind(Uuid::new_v4())
+    .bind(user_id)
+    .bind(code)
+    .bind(issued_at)
+    .execute(pool)
+    .await?;
+    Ok(token)
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn periods_close_and_manual_create_never_leave_incomplete_in_closed_period(
+    pool: PgPool,
+) -> TestResult {
+    let harness = TestHarness::new(pool.clone());
+    seed_default_work_pattern(&pool).await?;
+    harness
+        .identity
+        .grant(
+            "operator",
+            &["presence-periods.close", "presence-records.create"],
+        )
+        .await;
+
+    let mut months: Vec<(i32, u32)> = (1..=12_u32).map(|m| (2025, m)).collect();
+    months.extend((1..=8_u32).map(|m| (2026, m)));
+
+    for (idx, (year, month)) in months.into_iter().enumerate() {
+        let user_id = Uuid::new_v4();
+        let date = first_monday(year, month)?;
+        let check_in = format!("{year}-{month:02}-{:02}T00:05:00Z", date.day());
+        let close_uri = format!("/presence/periods/{year}/{month}/close");
+        let create_body = json!({
+            "userId": user_id,
+            "subjectType": "EMPLOYEE",
+            "date": date.to_string(),
+            "status": "PRESENT",
+            "checkInAt": check_in,
+            "reason": "Input manual piket"
+        });
+
+        let (close_res, create_res) = if idx % 2 == 0 {
+            tokio::join!(
+                send_json(
+                    &harness.router,
+                    Method::POST,
+                    &close_uri,
+                    Some("operator"),
+                    None,
+                    None,
+                ),
+                send_json(
+                    &harness.router,
+                    Method::POST,
+                    "/presence/daily-records",
+                    Some("operator"),
+                    None,
+                    Some(create_body),
+                ),
+            )
+        } else {
+            let (create_res, close_res) = tokio::join!(
+                send_json(
+                    &harness.router,
+                    Method::POST,
+                    "/presence/daily-records",
+                    Some("operator"),
+                    None,
+                    Some(create_body),
+                ),
+                send_json(
+                    &harness.router,
+                    Method::POST,
+                    &close_uri,
+                    Some("operator"),
+                    None,
+                    None,
+                ),
+            );
+            (close_res, create_res)
+        };
+        let (close_status, close_body) = close_res?;
+        let (create_status, create_body) = create_res?;
+
+        let period_closed = is_closed(&pool, year, i32::try_from(month)?).await?;
+        let stored = find_by_user_and_date(&pool, user_id, date).await?;
+
+        match (close_status, create_status) {
+            (StatusCode::OK, StatusCode::CONFLICT) => {
+                assert_eq!(create_body["code"], "PERIOD_CLOSED");
+                assert!(period_closed);
+                assert!(stored.is_none());
+            }
+            (StatusCode::CONFLICT, StatusCode::CREATED) => {
+                assert_eq!(close_body["code"], "INCOMPLETE_RECORDS");
+                assert!(!period_closed);
+                let row = stored.ok_or("expected incomplete row when create won")?;
+                assert!(row.check_in_at.is_some());
+                assert!(row.check_out_at.is_none());
+            }
+            other => {
+                return Err(format!(
+                    "unexpected outcome for {year}-{month:02}: {other:?} close={close_body} create={create_body}"
+                )
+                .into());
+            }
+        }
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn periods_close_and_scan_checkin_never_leave_incomplete_in_closed_period(
+    pool: PgPool,
+) -> TestResult {
+    seed_default_work_pattern(&pool).await?;
+    let user_id = Uuid::new_v4();
+    let scan_time = jkt_dt(2026, 8, 10, 6, 55, 0)?;
+    let dev_token = seed_active_device_and_credential(
+        &pool,
+        user_id,
+        "CARD-RACE",
+        scan_time - TimeDelta::days(1),
+    )
+    .await?;
+
+    let entered = Arc::new(Notify::new());
+    let release = Arc::new(Notify::new());
+    let harness = TestHarness::new(pool.clone());
+    harness.clock.set(scan_time);
+    harness
+        .identity
+        .grant("closer", &["presence-periods.close"])
+        .await;
+    let mut state = harness.state.clone();
+    state.profile_lookup = Arc::new(BarrierProfileLookup {
+        profile: ProfileSummary {
+            user_id,
+            identifier: "EMP-RACE".to_owned(),
+            is_active: true,
+            name: "Budi".to_owned(),
+            avatar_storage_key: None,
+        },
+        entered: Arc::clone(&entered),
+        release: Arc::clone(&release),
+    });
+    let router = build_router(state);
+
+    let scan_headers = vec![(AUTHORIZATION, format!("Bearer {dev_token}"))];
+    let scan_payload = json!({
+        "code": "CARD-RACE",
+        "clientEventId": Uuid::new_v4()
+    });
+    let scan_fut = send_request(
+        &router,
+        Method::POST,
+        "/presence/scans",
+        &scan_headers,
+        Some(scan_payload),
+    );
+    let close_fut = async {
+        entered.notified().await;
+        let res = send_json(
+            &router,
+            Method::POST,
+            "/presence/periods/2026/8/close",
+            Some("closer"),
+            None,
+            None,
+        )
+        .await;
+        release.notify_one();
+        res
+    };
+
+    let (scan_res, close_res) = tokio::time::timeout(std::time::Duration::from_secs(10), async {
+        tokio::join!(scan_fut, close_fut)
+    })
+    .await?;
+    let (scan_status, scan_body) = scan_res?;
+    let (close_status, _) = close_res?;
+
+    assert_eq!(close_status, StatusCode::OK);
+    assert!(is_closed(&pool, 2026, 8).await?);
+    assert_eq!(scan_status, StatusCode::CREATED);
+    assert_eq!(scan_body["data"]["outcome"], "REJECTED_STALE");
+    assert!(scan_body["data"].get("person").is_none());
+    assert!(
+        find_by_user_and_date(&pool, user_id, d(2026, 8, 10)?)
+            .await?
+            .is_none()
+    );
+
+    let conc_harness = TestHarness::new(pool.clone());
+    conc_harness
+        .identity
+        .grant("closer", &["presence-periods.close"])
+        .await;
+    for month in 1..=6_u32 {
+        let uid = Uuid::new_v4();
+        let code = format!("CARD-CONC-{month}");
+        let mon = first_monday(2025, month)?;
+        let ts = jkt_dt(2025, month, mon.day(), 6, 55, 0)?;
+        conc_harness.clock.set(ts);
+        conc_harness
+            .profile_lookup
+            .insert(ProfileSummary {
+                user_id: uid,
+                identifier: format!("EMP-{month}"),
+                is_active: true,
+                name: "Pegawai".to_owned(),
+                avatar_storage_key: None,
+            })
+            .await;
+        let tok =
+            seed_active_device_and_credential(&pool, uid, &code, ts - TimeDelta::days(1)).await?;
+        let hdrs = vec![(AUTHORIZATION, format!("Bearer {tok}"))];
+        let close_uri = format!("/presence/periods/2025/{month}/close");
+        let (c_res, s_res) = if month % 2 == 0 {
+            tokio::join!(
+                send_json(
+                    &conc_harness.router,
+                    Method::POST,
+                    &close_uri,
+                    Some("closer"),
+                    None,
+                    None,
+                ),
+                send_request(
+                    &conc_harness.router,
+                    Method::POST,
+                    "/presence/scans",
+                    &hdrs,
+                    Some(json!({ "code": code, "clientEventId": Uuid::new_v4() })),
+                ),
+            )
+        } else {
+            let (s_res, c_res) = tokio::join!(
+                send_request(
+                    &conc_harness.router,
+                    Method::POST,
+                    "/presence/scans",
+                    &hdrs,
+                    Some(json!({ "code": code, "clientEventId": Uuid::new_v4() })),
+                ),
+                send_json(
+                    &conc_harness.router,
+                    Method::POST,
+                    &close_uri,
+                    Some("closer"),
+                    None,
+                    None,
+                ),
+            );
+            (c_res, s_res)
+        };
+        let (c_status, c_body) = c_res?;
+        let (s_status, s_body) = s_res?;
+        assert_eq!(s_status, StatusCode::CREATED);
+
+        let closed = is_closed(&pool, 2025, i32::try_from(month)?).await?;
+        let row = find_by_user_and_date(&pool, uid, mon).await?;
+        match (c_status, s_body["data"]["outcome"].as_str()) {
+            (StatusCode::OK, Some("REJECTED_STALE")) => {
+                assert!(s_body["data"].get("person").is_none());
+                assert!(closed);
+                assert!(row.is_none());
+            }
+            (StatusCode::CONFLICT, Some("ACCEPTED")) => {
+                assert_eq!(c_body["code"], "INCOMPLETE_RECORDS");
+                assert_eq!(s_body["data"]["direction"], "CHECK_IN");
+                assert!(!closed);
+                let found = row.ok_or("expected check-in row when scan won")?;
+                assert!(found.check_in_at.is_some());
+                assert!(found.check_out_at.is_none());
+            }
+            other => {
+                return Err(format!(
+                    "unexpected outcome for 2025-{month:02}: {other:?} close={c_body} scan={s_body}"
+                )
+                .into());
+            }
+        }
+    }
     Ok(())
 }

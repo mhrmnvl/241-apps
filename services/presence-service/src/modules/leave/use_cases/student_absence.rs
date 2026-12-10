@@ -7,7 +7,6 @@ use super::super::domain::{
     expand_working_days, validate_date_range, validate_leave_reason,
 };
 use super::super::http::dto::{CreateStudentAbsenceInput, LeaveRequestDto};
-use super::super::repo::decisions::any_period_closed_in_tx;
 use super::super::repo::mutations::{InsertLeaveRequestParams, insert_request_with_days_in_tx};
 use super::super::repo::types::find_leave_type;
 use super::build_leave_request_dto;
@@ -28,7 +27,7 @@ async fn persist_student_absence_tx(
 ) -> Result<LeaveRequestRow, PresenceHttpError> {
     let months = distinct_year_months(days);
     let mut tx = state.pool.begin().await?;
-    if any_period_closed_in_tx(&mut tx, &months).await? {
+    if attendance_periods::lock_periods_shared_and_check_closed_in_tx(&mut tx, &months).await? {
         return Err(AppError::conflict(
             "PERIOD_CLOSED",
             "Periode presensi pada tanggal ketidakhadiran sudah ditutup",

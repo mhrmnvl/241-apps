@@ -1,6 +1,6 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
-use sqlx::{PgPool, Postgres, Transaction};
+use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use super::super::domain::{
@@ -32,8 +32,8 @@ fn map_manual_insert_error(err: sqlx::Error) -> AppError {
     AppError::from(err)
 }
 
-pub(in crate::modules::daily_records) async fn insert_manual(
-    pool: &PgPool,
+pub(in crate::modules::daily_records) async fn insert_manual_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
     params: InsertManualParams,
 ) -> Result<DailyPresenceRow, AppError> {
     let check_in_source = params
@@ -61,7 +61,7 @@ pub(in crate::modules::daily_records) async fn insert_manual(
         .bind(params.status.as_str())
         .bind(params.work_pattern_id)
         .bind(params.note)
-        .fetch_one(pool)
+        .fetch_one(&mut **tx)
         .await
         .map_err(map_manual_insert_error)?;
     DailyPresenceRow::try_from(row)

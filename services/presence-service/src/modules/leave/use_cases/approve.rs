@@ -11,15 +11,13 @@ use super::super::http::dto::LeaveRequestDto;
 use super::super::repo::balances::{
     acquire_quota_lock_in_tx, count_used_days_in_tx, resolve_effective_quota_in_tx,
 };
-use super::super::repo::decisions::{
-    any_period_closed_in_tx, lock_request_for_update_in_tx, update_decision_in_tx,
-};
+use super::super::repo::decisions::{lock_request_for_update_in_tx, update_decision_in_tx};
 use super::super::repo::requests::{find_days_for_request, find_request_with_type};
 use super::super::repo::types::find_leave_type;
 use super::build_leave_request_dto;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::daily_records::PresenceDayStatus;
-use crate::modules::{credentials, daily_records};
+use crate::modules::{attendance_periods, credentials, daily_records};
 use crate::shared::error::PresenceHttpError;
 use crate::state::PresenceState;
 
@@ -71,7 +69,7 @@ async fn lock_and_check_approve_tx(
         .ok_or_else(|| AppError::not_found("Jenis cuti/izin tidak ditemukan"))?;
     let days = find_days_for_request(&mut **tx, locked.id).await?;
     let months = distinct_year_months(&days);
-    if any_period_closed_in_tx(tx, &months).await? {
+    if attendance_periods::lock_periods_shared_and_check_closed_in_tx(tx, &months).await? {
         return Err(AppError::conflict(
             "PERIOD_CLOSED",
             "Periode presensi pada tanggal pengajuan sudah ditutup",

@@ -1,9 +1,10 @@
-use chrono::Datelike;
+use chrono::{Datelike, NaiveDate};
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
+use super::super::domain::DailyPresenceRow;
 use super::super::domain::correction::compute_patch_plan;
 use super::super::http::dto::{DailyPresenceDto, UpdateDailyPresenceInput};
 use super::super::repo;
@@ -14,7 +15,7 @@ use crate::state::PresenceState;
 async fn write_correct_audit(
     state: &PresenceState,
     actor_id: Uuid,
-    updated: &super::super::domain::DailyPresenceRow,
+    updated: &DailyPresenceRow,
     reason: &str,
 ) {
     safe_write_audit(
@@ -34,6 +35,47 @@ async fn write_correct_audit(
         },
     )
     .await;
+}
+
+async fn apply_update_in_tx(
+    state: &PresenceState,
+    actor_id: Uuid,
+    id: Uuid,
+    date: NaiveDate,
+    input: UpdateDailyPresenceInput,
+    reason: &str,
+) -> Result<DailyPresenceRow, AppError> {
+    let mut tx = state.pool.begin().await?;
+    let month_i32 = i32::try_from(date.month()).unwrap_or(1);
+    if attendance_periods::lock_periods_shared_and_check_closed_in_tx(
+        &mut tx,
+        &[(date.year(), month_i32)],
+    )
+    .await?
+    {
+        return Err(AppError::conflict(
+            "PERIOD_CLOSED",
+            "Periode presensi bulan ini sudah ditutup",
+        ));
+    }
+    let locked = repo::queries::find_by_id_for_update_in_tx(&mut tx, id)
+        .await?
+        .ok_or_else(|| AppError::not_found("Catatan presensi harian tidak ditemukan"))?;
+    if locked.user_id == actor_id {
+        return Err(AppError::forbidden(
+            "Tidak dapat mengubah catatan presensi milik sendiri",
+        ));
+    }
+    let plan = compute_patch_plan(
+        &locked,
+        input.check_in_at,
+        input.check_out_at,
+        input.status,
+        input.note,
+    )?;
+    let updated = repo::commands::apply_patch_in_tx(&mut tx, id, &plan, reason, actor_id).await?;
+    tx.commit().await?;
+    Ok(updated)
 }
 
 pub(crate) async fn execute(
@@ -59,24 +101,7 @@ pub(crate) async fn execute(
         ));
     }
 
-    let mut tx = state.pool.begin().await?;
-    let locked = repo::queries::find_by_id_for_update_in_tx(&mut tx, id)
-        .await?
-        .ok_or_else(|| AppError::not_found("Catatan presensi harian tidak ditemukan"))?;
-    if locked.user_id == actor_id {
-        return Err(AppError::forbidden(
-            "Tidak dapat mengubah catatan presensi milik sendiri",
-        ));
-    }
-    let plan = compute_patch_plan(
-        &locked,
-        input.check_in_at,
-        input.check_out_at,
-        input.status,
-        input.note,
-    )?;
-    let updated = repo::commands::apply_patch_in_tx(&mut tx, id, &plan, &reason, actor_id).await?;
-    tx.commit().await?;
+    let updated = apply_update_in_tx(state, actor_id, id, existing.date, input, &reason).await?;
     write_correct_audit(state, actor_id, &updated, &reason).await;
 
     Ok(DailyPresenceDto::from(updated))

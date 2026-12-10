@@ -7,7 +7,7 @@ pub use domain::{AttendancePeriodDto, AttendancePeriodStatus, PeriodClosedDto};
 
 use axum::Router;
 use platform_core::error::AppError;
-use sqlx::PgPool;
+use sqlx::{PgPool, Postgres, Transaction};
 
 use crate::state::PresenceState;
 
@@ -20,7 +20,7 @@ pub async fn find_status(
     year: i32,
     month: i32,
 ) -> Result<AttendancePeriodStatus, AppError> {
-    repo::find_status(pool, year, month).await
+    repo::queries::find_status(pool, year, month).await
 }
 
 pub async fn is_closed(pool: &PgPool, year: i32, month: i32) -> Result<bool, AppError> {
@@ -28,5 +28,12 @@ pub async fn is_closed(pool: &PgPool, year: i32, month: i32) -> Result<bool, App
 }
 
 pub async fn any_period_closed(pool: &PgPool, months: &[(i32, i32)]) -> Result<bool, AppError> {
-    repo::any_period_closed(pool, months).await
+    repo::queries::any_period_closed(pool, months).await
+}
+
+pub(crate) async fn lock_periods_shared_and_check_closed_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    months: &[(i32, i32)],
+) -> Result<bool, AppError> {
+    repo::commands::lock_periods_shared_and_check_closed_in_tx(tx, months).await
 }
