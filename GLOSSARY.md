@@ -74,3 +74,22 @@ Indonesian domain terms for MTs Persis 241 Al-Ikhlash Rust services, the English
 - **Penetapan Gaji** — `SalaryAssignmentDto` (`salary_assignments`) — effective-dated (`effectiveFrom`–`effectiveTo`) per-employee compensation rule storing either fixed `amount` or attendance-driven `rate` in integer Rupiah (`BIGINT`).
 - **Periode Penggajian** — `PayrollRunDto` (`payroll_runs`) — monthly payroll batch (`ORIGINAL` or `ADJUSTMENT` with `sequence`) moving strictly through `DRAFT`, `SUBMITTED`, and `APPROVED` (`HALF_UP_RUPIAH` rounding), enforcing maker-checker separation of duties (`createdBy != approvedBy`).
 - **Slip Gaji** — `PayslipDetailDto` (`payslips`, `payslip_lines`) — per-employee monthly payroll snapshot freezing attendance metrics, line items, and integer Rupiah `gross`, `deductions`, and `net` totals, with self-service `/payroll/payslips/me` routes for approved runs.
+
+## Academic (`academic-service`)
+
+- **Pengaturan Akademik** — `AcademicSettingDto` (`academic_settings`) — singleton (`singleton = true`) madrasah academic configuration with `defaultPassingScore`, `weeklyHolidays`, `schoolName`, and `schoolAddress`.
+- **Tahun Ajaran** — `AcademicYearDto` (`academic_years`) — school year record (`name` in `YYYY/YYYY`, `startYear`, `isActive`) where at most one academic year is active at a time.
+- **Semester** — `SemesterDto` (`semesters`) & `SemesterTypeDto` (`semester_types`) — term (`Ganjil` / `Genap`, `startDate`, `endDate`) within an academic year where at most one semester is active, supporting atomic rollover via `POST /semester-rollovers`.
+- **Tingkat** — `GradeDto` (`grades`) & `GradeAcademicYearDto` (`grade_academic_years`) — grade level (e.g., VII, VIII, IX) mapped to an active curriculum per academic year.
+- **Kelas** — `ClassroomDto` (`classrooms`) — homeroom class section (`code`, `name`, `capacity`) tied to a grade and academic year, supporting copy-across-year and rich context lookups.
+- **Wali Kelas** — `ClassroomContextSupervisorDto` (`classroom_supervisors`) — homeroom teacher assignment linking an employee to a classroom for a semester.
+- **Pengurus Kelas** — `ClassroomContextStructureDto` (`classroom_structures`) — student classroom leadership roles (e.g., ketua kelas, sekretaris, bendahara) per classroom and semester.
+- **Kurikulum** — `CurriculumDto` (`curricula`), `CurriculumSubjectDto` (`curriculum_subjects`), & `grade_academic_years` — curriculum per academic year linked to grades via `grade_academic_years`, with curriculum-subject entries storing `passingScore` (`KKM`) and `hoursPerWeek`.
+- **Mata Pelajaran** — `SubjectDto` (`subjects`) — subject catalog entry (`code`, `name`) referenced by curricula, layouts (`parentLabel` on `grade_subject_layouts`), and teaching assignments.
+- **Tata Letak Mapel** — `SubjectLayoutEntryDto` (`grade_subject_layouts`) — ordered subject display and grouping layout per grade for report cards and public summaries.
+- **Penugasan Mengajar** — `TeachingAssignmentDto` (`teaching_assignments`) — assignment of a teacher (`employeeId`) to teach a subject in a classroom for a semester, tracking teaching load and self-service `/teaching-assignments/me`.
+- **Slot Waktu & Jadwal** — `TimeSlotDto` (`time_slots`), `TimeSlotTypeDto` (`time_slot_types`), & `ScheduleDto` (`schedules`) — daily lesson periods (`MONDAY`–`SATURDAY`) and classroom timetable entries with conflict detection and batch upsert.
+- **Kalender Akademik** — `AcademicCalendarDto` (`academic_calendars`) & `CalendarTypeDto` (`academic_calendar_types`) — scheduled academic events, holidays, and exam windows per semester with bulk deletion.
+- **Ekstrakurikuler** — `ExtracurricularDto` (`extracurriculars`) & `ExtracurricularRosterDto` (`extracurricular_members`) — co-curricular activities with weekly schedules, coaches, and semester member rosters.
+- **Prestasi Santri** — `AchievementDto` (`student_achievements`) — recorded student academic and non-academic achievements categorized by competition field and level.
+- **Daftar Referensi** — `SimpleListItemDto` (`SimpleListKind`, 17 reference tables) — standardized lookup lists (`occupations`, `educations`, `income-ranges`, `financing-sources`, `disability-types`, `special-needs`, `student-residences`, `parent-residences`, `transportations`, `travel-distances`, `travel-times`, `parent-life-statuses`, `domiciles`, `scholarship-categories`, `scholarship-provider-types`, `competition-fields`, `competition-levels`) exposing CRUD and internal summary/batch endpoints.

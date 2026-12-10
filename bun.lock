@@ -184,6 +184,17 @@
         "vue-tsc": "catalog:",
       },
     },
+    "packages/academic-api": {
+      "name": "@mts241alikhlash/academic-api",
+      "version": "0.1.0",
+      "dependencies": {
+        "openapi-fetch": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "typescript": "catalog:",
+      },
+    },
     "packages/correspondence-api": {
       "name": "@mts241alikhlash/correspondence-api",
       "version": "0.1.0",
@@ -514,6 +525,8 @@
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
 
     "@lucide/vue": ["@lucide/vue@1.89.0", "", { "peerDependencies": { "vue": ">=3.0.1" } }, "sha512-UxuR7PqY6VHi5VW6BqmavX6Eh0yeG9GvrQf0r6zhsOYu9mNbJXs83NGKPMmIpZvL4+Jzz4K6WZEY9bKAy8n6rA=="],
+
+    "@mts241alikhlash/academic-api": ["@mts241alikhlash/academic-api@workspace:packages/academic-api"],
 
     "@mts241alikhlash/correspondence-api": ["@mts241alikhlash/correspondence-api@workspace:packages/correspondence-api"],
 

@@ -8,6 +8,7 @@ members = [
   "services/identity-service",
   "services/student-service",
   "services/hr-service",
+  "services/academic-service",
 ]
 
 [workspace.package]
