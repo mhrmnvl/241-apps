@@ -6,6 +6,8 @@ use uuid::Uuid;
 
 use super::domain::{ListScansFilter, ScanOutcome, ScanReplayRow, ScanWithDeviceRow};
 
+const SCAN_CREDENTIAL_LOCK_NS: i32 = 7_465_002;
+
 const LIST_WHERE: &str = "
     WHERE ($1::uuid IS NULL OR s.device_id = $1)
       AND ($2::uuid IS NULL OR s.credential_id = $2)
@@ -95,6 +97,21 @@ pub(super) async fn find_by_device_and_event_id(
         })
     })
     .transpose()
+}
+
+pub(super) async fn lock_credential_in_tx<'e, E>(
+    executor: E,
+    credential_id: Uuid,
+) -> Result<(), AppError>
+where
+    E: PgExecutor<'e>,
+{
+    sqlx::query("SELECT pg_advisory_xact_lock($1::int4, hashtext($2::text))")
+        .bind(SCAN_CREDENTIAL_LOCK_NS)
+        .bind(credential_id)
+        .execute(executor)
+        .await?;
+    Ok(())
 }
 
 pub(super) async fn find_recent_accepted_near<'e, E>(

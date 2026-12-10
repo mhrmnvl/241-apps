@@ -1,6 +1,6 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
-use sqlx::{Postgres, Transaction};
+use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::super::domain::{
@@ -55,19 +55,16 @@ async fn apply_daily_presence_in_tx(
     let leave_conflict = existing
         .as_ref()
         .is_some_and(|r| r.leave_request_id.is_some());
-    let updated = upsert_scan_check_in_in_tx(
-        tx,
-        UpsertScanCheckInInput {
-            user_id: ctx.holder.user_id,
-            subject_type: ctx.holder.subject_type,
-            date: ctx.local_date,
-            check_in_at: ctx.occurred_at,
-            status: judgement.arrival.status,
-            late_minutes: judgement.arrival.late_minutes,
-            work_pattern_id: judgement.arrival.work_pattern_id,
-        },
-    )
-    .await?;
+    let input = UpsertScanCheckInInput {
+        user_id: ctx.holder.user_id,
+        subject_type: ctx.holder.subject_type,
+        date: ctx.local_date,
+        check_in_at: ctx.occurred_at,
+        status: judgement.arrival.status,
+        late_minutes: judgement.arrival.late_minutes,
+        work_pattern_id: judgement.arrival.work_pattern_id,
+    };
+    let updated = upsert_scan_check_in_in_tx(tx, input).await?;
     Ok(ScanResultDto::accepted_check_in(
         ctx.holder.person.clone(),
         &updated,
@@ -94,12 +91,23 @@ async fn insert_tx_scan(
     Ok(matches!(res, InsertScanResult::ConflictUnique))
 }
 
+async fn rollback_and_replay(
+    tx: Transaction<'_, Postgres>,
+    pool: &PgPool,
+    ctx: &CommitCtx<'_>,
+) -> Result<ScanCommitment, AppError> {
+    tx.rollback().await?;
+    let dto = replay_existing(pool, ctx.device_id, ctx.client_event_id).await?;
+    Ok(ScanCommitment::Replayed(dto))
+}
+
 async fn commit_in_tx(
     state: &PresenceState,
     ctx: CommitCtx<'_>,
     judgement: Option<Judgement>,
 ) -> Result<ScanCommitment, AppError> {
     let mut tx = state.pool.begin().await?;
+    repo::lock_credential_in_tx(&mut *tx, ctx.holder.credential_id).await?;
     let recent = repo::find_recent_accepted_near(
         &mut *tx,
         ctx.holder.credential_id,
@@ -109,16 +117,11 @@ async fn commit_in_tx(
     .await?;
     if recent.is_some_and(|ts| is_duplicate_scan(ctx.occurred_at, ts)) {
         if insert_tx_scan(&mut tx, &ctx, ScanOutcome::Duplicate).await? {
-            tx.rollback().await?;
-            return Ok(ScanCommitment::Replayed(
-                replay_existing(&state.pool, ctx.device_id, ctx.client_event_id).await?,
-            ));
+            return rollback_and_replay(tx, &state.pool, &ctx).await;
         }
         tx.commit().await?;
-        return Ok(ScanCommitment::Committed(ScanResultDto::duplicate(
-            ctx.holder.person,
-            ctx.occurred_at,
-        )));
+        let dto = ScanResultDto::duplicate(ctx.holder.person, ctx.occurred_at);
+        return Ok(ScanCommitment::Committed(dto));
     }
     let Some(ready) = judgement else {
         tx.rollback().await?;
@@ -127,10 +130,7 @@ async fn commit_in_tx(
         ));
     };
     if insert_tx_scan(&mut tx, &ctx, ScanOutcome::Accepted).await? {
-        tx.rollback().await?;
-        return Ok(ScanCommitment::Replayed(
-            replay_existing(&state.pool, ctx.device_id, ctx.client_event_id).await?,
-        ));
+        return rollback_and_replay(tx, &state.pool, &ctx).await;
     }
     let result = apply_daily_presence_in_tx(&mut tx, &ctx, ready).await?;
     tx.commit().await?;
@@ -148,11 +148,7 @@ async fn commit_and_heartbeat(
         ScanCommitment::Replayed(dto) => Ok(dto),
         ScanCommitment::Committed(dto) => {
             if let Err(err) = devices::touch_last_seen(&state.pool, device_id, occurred_at).await {
-                tracing::warn!(
-                    device_id = %device_id,
-                    error = %err,
-                    "Gagal memperbarui last_seen_at perangkat"
-                );
+                tracing::warn!(device_id = %device_id, error = %err, "Gagal memperbarui last_seen_at perangkat");
             }
             Ok(dto)
         }
@@ -171,27 +167,16 @@ pub(crate) async fn execute(
     {
         return Ok(ScanResultDto::replay(&existing));
     }
-    let (occurred_at, local_date) = match check_timestamp_and_period(
-        state,
-        device_id,
-        &code,
-        input.client_event_id,
-        input.occurred_at,
-    )
-    .await?
-    {
+    let event_id = input.client_event_id;
+    let ts_check =
+        check_timestamp_and_period(state, device_id, &code, event_id, input.occurred_at).await?;
+    let (occurred_at, local_date) = match ts_check {
         TimestampCheck::Valid(ts, date) => (ts, date),
         TimestampCheck::Rejected(dto) => return Ok(dto),
     };
-    let holder = match resolve_credential_and_person(
-        state,
-        device_id,
-        &code,
-        input.client_event_id,
-        occurred_at,
-    )
-    .await?
-    {
+    let cred_check =
+        resolve_credential_and_person(state, device_id, &code, event_id, occurred_at).await?;
+    let holder = match cred_check {
         ValidatedCredential::Rejected(dto) => return Ok(dto),
         ValidatedCredential::Accepted(holder) => holder,
     };
@@ -200,7 +185,7 @@ pub(crate) async fn execute(
         device_id,
         holder,
         code: &code,
-        client_event_id: input.client_event_id,
+        client_event_id: event_id,
         occurred_at,
         local_date,
     };

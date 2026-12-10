@@ -1443,3 +1443,92 @@ async fn scan_validation_boundaries_and_wiremock_flow_work(pool: PgPool) -> Test
     assert_eq!(list_b["meta"]["total"], 4);
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn scan_concurrent_distinct_event_double_tap_suppresses_second_as_duplicate(
+    pool: PgPool,
+) -> TestResult {
+    let harness = TestHarness::new(pool.clone());
+    seed_default_pattern(&pool, 15).await?;
+    let (_dev_id, dev_tok) = seed_device(&pool, "Gerbang DoubleTap", true).await?;
+    let now = jkt(2026, 8, 10, 6, 55, 0)?;
+    harness.clock.set(now);
+    let hdrs = bearer_headers(&dev_tok);
+
+    for idx in 0..5 {
+        let user_id = Uuid::new_v4();
+        let code = format!("CARD-DTAP-{idx}");
+        let cred_id = seed_credential(
+            &pool,
+            user_id,
+            "EMPLOYEE",
+            &code,
+            "ACTIVE",
+            now - TimeDelta::days(1),
+        )
+        .await?;
+        harness
+            .profile_lookup
+            .insert(active_profile(
+                user_id,
+                &format!("EMP-DT-{idx}"),
+                "Dwi",
+                None,
+            ))
+            .await;
+
+        let p1 = json!({ "code": code, "clientEventId": Uuid::new_v4() });
+        let p2 = json!({ "code": code, "clientEventId": Uuid::new_v4() });
+        let (r1, r2) = tokio::join!(
+            post_scan(&harness.router, &hdrs, p1),
+            post_scan(&harness.router, &hdrs, p2)
+        );
+        let (s1, b1) = r1?;
+        let (s2, b2) = r2?;
+        assert_eq!(s1, StatusCode::CREATED);
+        assert_eq!(s2, StatusCode::CREATED);
+
+        let mut pair = vec![
+            (
+                b1["data"]["outcome"].as_str().ok_or("o1")?.to_owned(),
+                b1["data"]["direction"].as_str().ok_or("d1")?.to_owned(),
+            ),
+            (
+                b2["data"]["outcome"].as_str().ok_or("o2")?.to_owned(),
+                b2["data"]["direction"].as_str().ok_or("d2")?.to_owned(),
+            ),
+        ];
+        pair.sort();
+        assert_eq!(
+            pair,
+            vec![
+                ("ACCEPTED".to_owned(), "CHECK_IN".to_owned()),
+                ("DUPLICATE".to_owned(), "NONE".to_owned()),
+            ]
+        );
+
+        let (check_in, check_out): (Option<DateTime<Utc>>, Option<DateTime<Utc>>) =
+            sqlx::query_as(
+                "SELECT check_in_at, check_out_at FROM daily_presences WHERE user_id = $1 AND date = $2",
+            )
+            .bind(user_id)
+            .bind(d(2026, 8, 10)?)
+            .fetch_one(&pool)
+            .await?;
+        assert!(check_in.is_some());
+        assert_eq!(check_out, None);
+
+        let mut outcomes: Vec<String> = sqlx::query_scalar(
+            "SELECT outcome FROM presence_scans WHERE credential_id = $1 ORDER BY outcome ASC",
+        )
+        .bind(cred_id)
+        .fetch_all(&pool)
+        .await?;
+        outcomes.sort();
+        assert_eq!(
+            outcomes,
+            vec!["ACCEPTED".to_owned(), "DUPLICATE".to_owned()]
+        );
+    }
+    Ok(())
+}
