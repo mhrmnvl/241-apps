@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use serde_json::Value;
-use sqlx::{FromRow, PgPool};
+use sqlx::{Executor, FromRow, PgPool, Postgres};
 use uuid::Uuid;
 
 use super::super::domain::{
@@ -123,11 +123,14 @@ pub(crate) async fn find_public_media_storage_key(
     Ok(key)
 }
 
-pub(crate) async fn find_usage_owners(
-    pool: &PgPool,
+pub(crate) async fn find_usage_owners<'e, E>(
+    executor: E,
     file_id: Uuid,
     now: DateTime<Utc>,
-) -> Result<Vec<MediaUsageOwnerDto>, AppError> {
+) -> Result<Vec<MediaUsageOwnerDto>, AppError>
+where
+    E: Executor<'e, Database = Postgres>,
+{
     let rows: Vec<UsageDbRow> = sqlx::query_as(
         "SELECT
            mu.kind,
@@ -161,7 +164,7 @@ pub(crate) async fn find_usage_owners(
     )
     .bind(file_id)
     .bind(now)
-    .fetch_all(pool)
+    .fetch_all(executor)
     .await?;
 
     let mut out = Vec::with_capacity(rows.len());
@@ -179,10 +182,13 @@ pub(crate) async fn find_usage_owners(
     Ok(out)
 }
 
-pub(crate) async fn find_profile_drafts(pool: &PgPool) -> Result<Vec<Value>, AppError> {
+pub(crate) async fn find_profile_drafts<'e, E>(executor: E) -> Result<Vec<Value>, AppError>
+where
+    E: Executor<'e, Database = Postgres>,
+{
     let drafts: Vec<Value> =
         sqlx::query_scalar("SELECT draft FROM portal_school_profiles WHERE draft IS NOT NULL")
-            .fetch_all(pool)
+            .fetch_all(executor)
             .await?;
     Ok(drafts)
 }

@@ -11,20 +11,8 @@ use crate::modules::files;
 use crate::modules::media::{self, MediaOwnerColumn, SyncMediaUsageCommand};
 use crate::modules::taxonomy::{self, PostTagRefDto};
 use crate::shared::slug::to_unique_slug;
+use crate::shared::visibility::extract_media_ids;
 use crate::state::PortalState;
-
-async fn validate_referenced_files(
-    state: &PortalState,
-    cmd: &ValidatedPostCreate,
-) -> Result<(), AppError> {
-    if let Some(cover_id) = cmd.cover_file_id {
-        files::assert_active_file(&state.pool, cover_id).await?;
-    }
-    if let Some(attachment_id) = cmd.attachment_file_id {
-        files::assert_active_file(&state.pool, attachment_id).await?;
-    }
-    Ok(())
-}
 
 async fn write_post_relations_tx(
     tx: &mut Transaction<'_, Postgres>,
@@ -73,6 +61,12 @@ async fn persist_new_post(
     slugs::acquire_post_slug_lock_tx(&mut tx, cmd.post_type, &cmd.base_slug).await?;
     let taken = slugs::find_taken_post_slugs_tx(&mut tx, cmd.post_type, &cmd.base_slug).await?;
     let slug = to_unique_slug(&cmd.base_slug, &taken)?;
+    let required_files: Vec<Uuid> = [cmd.cover_file_id, cmd.attachment_file_id]
+        .into_iter()
+        .flatten()
+        .collect();
+    let body_media_ids = extract_media_ids(&cmd.body);
+    files::assert_active_files_tx(&mut tx, &required_files, &body_media_ids).await?;
     let post_id = commands::insert_post_tx(
         &mut tx,
         commands::InsertPostParams {
@@ -111,7 +105,6 @@ pub(crate) async fn create_post(
     input: CreatePostInput,
 ) -> Result<PostAdminDetailDto, AppError> {
     let cmd = input.validate()?;
-    validate_referenced_files(state, &cmd).await?;
     let (created, tags) = persist_new_post(state, actor_id, cmd).await?;
     let names = resolve_author_names(state.profile_lookup.as_ref(), &[created.author_id]).await;
     let author_name = author_name_for(&names, created.author_id);

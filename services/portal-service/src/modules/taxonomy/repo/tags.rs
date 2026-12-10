@@ -95,8 +95,10 @@ pub(crate) async fn resolve_or_create_tags_tx(
     if tags.is_empty() {
         return Ok(Vec::new());
     }
-    let names: Vec<&str> = tags.iter().map(|t| t.name.as_str()).collect();
-    let slugs: Vec<&str> = tags.iter().map(|t| t.slug.as_str()).collect();
+    let mut sorted: Vec<&ValidatedTag> = tags.iter().collect();
+    sorted.sort_by(|a, b| a.slug.cmp(&b.slug));
+    let names: Vec<&str> = sorted.iter().map(|t| t.name.as_str()).collect();
+    let slugs: Vec<&str> = sorted.iter().map(|t| t.slug.as_str()).collect();
     sqlx::query(
         "INSERT INTO portal_tags (name, slug)
          SELECT u.name, u.slug

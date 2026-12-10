@@ -39,10 +39,10 @@ pub(crate) async fn save_draft(
     let validated = validate_editorial(input)?;
     let draft_json = serialize_editorial(&validated)?;
     let file_ids = extract_editorial_file_ids(&draft_json);
-    files::assert_active_image_files(&state.pool, &file_ids).await?;
 
     let mut tx = state.pool.begin().await?;
     repo::acquire_profile_lock_tx(&mut tx).await?;
+    files::assert_active_image_files_tx(&mut tx, &file_ids).await?;
     let row = repo::upsert_draft_tx(&mut tx, &draft_json, actor_id, Utc::now()).await?;
     tx.commit().await?;
 

@@ -78,11 +78,12 @@ pub(crate) async fn filter_active_file_ids_tx(
     if ids.is_empty() {
         return Ok(Vec::new());
     }
-    let found: Vec<Uuid> =
-        sqlx::query_scalar("SELECT id FROM files WHERE id = ANY($1) AND deleted_at IS NULL")
-            .bind(ids)
-            .fetch_all(&mut **tx)
-            .await?;
+    let found: Vec<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM files WHERE id = ANY($1) AND deleted_at IS NULL ORDER BY id ASC FOR SHARE",
+    )
+    .bind(ids)
+    .fetch_all(&mut **tx)
+    .await?;
     let active: HashSet<Uuid> = found.into_iter().collect();
     Ok(ids
         .iter()

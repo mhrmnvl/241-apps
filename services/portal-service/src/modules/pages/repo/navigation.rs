@@ -148,9 +148,10 @@ pub(crate) async fn update_nav_item_tx(
 pub(crate) async fn find_existing_nav_ids_tx(
     tx: &mut Transaction<'_, Postgres>,
 ) -> Result<Vec<Uuid>, AppError> {
-    let ids: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM portal_nav_items FOR UPDATE")
-        .fetch_all(&mut **tx)
-        .await?;
+    let ids: Vec<Uuid> =
+        sqlx::query_scalar("SELECT id FROM portal_nav_items ORDER BY id ASC FOR UPDATE")
+            .fetch_all(&mut **tx)
+            .await?;
     Ok(ids)
 }
 

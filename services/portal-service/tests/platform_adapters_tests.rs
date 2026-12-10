@@ -290,6 +290,10 @@ async fn ttl_cache_evicts_expires_and_clears() {
     short.insert("x", 9_u8).await;
     tokio::time::sleep(Duration::from_millis(35)).await;
     assert_eq!(short.get(&"x").await, None);
+
+    let max_ttl = TtlCache::new(Duration::MAX, 2);
+    max_ttl.insert("m", 1_u8).await;
+    assert_eq!(max_ttl.get(&"m").await, None);
 }
 
 async fn assert_profile_lookup_outage_503() -> TestResult {
@@ -623,18 +627,18 @@ async fn assert_stale_expiry_drops_to_null() -> TestResult {
         None,
         Some(server.uri()),
         profiles,
-        Duration::from_millis(10),
+        Duration::from_millis(30),
     )
-    .with_stale_ttl(Duration::from_millis(45));
+    .with_stale_ttl(Duration::from_millis(250));
 
     let first = snapshot_port.get_snapshot().await;
     assert!(first.student.is_some());
 
-    tokio::time::sleep(Duration::from_millis(18)).await;
+    tokio::time::sleep(Duration::from_millis(50)).await;
     let within_stale = snapshot_port.get_snapshot().await;
     assert_eq!(within_stale.student, first.student);
 
-    tokio::time::sleep(Duration::from_millis(40)).await;
+    tokio::time::sleep(Duration::from_millis(230)).await;
     let expired_stale = snapshot_port.get_snapshot().await;
     assert_eq!(expired_stale.student, None);
     Ok(())

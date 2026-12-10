@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::shared::slug::to_plain_summary;
+use crate::shared::slug::{DEFAULT_PLAIN_SUMMARY_LIMIT, to_plain_summary};
 use crate::shared::visibility::ContentStatus;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -135,20 +135,22 @@ pub(crate) fn to_portal_page_dto(row: PageRecord) -> PortalPageDto {
     }
 }
 
+fn plain_meta_description(preferred: Option<String>, body: &str) -> String {
+    let plain = to_plain_summary(Some(body), DEFAULT_PLAIN_SUMMARY_LIMIT);
+    non_blank_or(preferred, plain)
+}
+
 pub(crate) fn to_public_page_dto(
     row: PageRecord,
     fallback_published_at: DateTime<Utc>,
 ) -> PublicPageDto {
-    let meta_title = non_blank_or(row.meta_title, row.title.clone());
-    let plain = to_plain_summary(Some(&row.body), 160);
-    let meta_description = non_blank_or(row.meta_description, plain);
     PublicPageDto {
         id: row.id,
-        title: row.title,
+        title: row.title.clone(),
         slug: row.slug,
+        meta_title: non_blank_or(row.meta_title, row.title),
+        meta_description: plain_meta_description(row.meta_description, &row.body),
         body: row.body,
-        meta_title,
-        meta_description,
         published_at: row.published_at.unwrap_or(fallback_published_at),
         updated_at: row.updated_at,
     }
@@ -158,12 +160,11 @@ pub(crate) fn to_search_item_dto(
     row: PageRecord,
     fallback_published_at: DateTime<Utc>,
 ) -> PublicSearchPageItemDto {
-    let summary = non_blank_or(row.meta_description, to_plain_summary(Some(&row.body), 160));
     PublicSearchPageItemDto {
         id: row.id,
         title: row.title,
         slug: row.slug,
-        summary,
+        summary: plain_meta_description(row.meta_description, &row.body),
         published_at: row.published_at.unwrap_or(fallback_published_at),
         updated_at: row.updated_at,
     }

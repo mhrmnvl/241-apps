@@ -90,9 +90,12 @@ where
             return;
         }
         let now = Instant::now();
+        let Some(expires_at) = now.checked_add(self.ttl) else {
+            return;
+        };
         let mut state = self.state.lock().await;
         state.entries.retain(|_, entry| entry.expires_at > now);
-        self.insert_locked(&mut state, key, value, now);
+        self.insert_locked(&mut state, key, value, expires_at);
     }
 
     pub async fn insert_many(&self, items: Vec<(K, V)>) {
@@ -100,10 +103,13 @@ where
             return;
         }
         let now = Instant::now();
+        let Some(expires_at) = now.checked_add(self.ttl) else {
+            return;
+        };
         let mut state = self.state.lock().await;
         state.entries.retain(|_, entry| entry.expires_at > now);
         for (key, value) in items {
-            self.insert_locked(&mut state, key, value, now);
+            self.insert_locked(&mut state, key, value, expires_at);
         }
     }
 
@@ -111,7 +117,7 @@ where
         self.state.lock().await.entries.clear();
     }
 
-    fn insert_locked(&self, state: &mut CacheState<K, V>, key: K, value: V, now: Instant) {
+    fn insert_locked(&self, state: &mut CacheState<K, V>, key: K, value: V, expires_at: Instant) {
         while !state.entries.contains_key(&key) && state.entries.len() >= self.max_entries {
             let oldest = state
                 .entries
@@ -123,9 +129,6 @@ where
             };
             state.entries.remove(&oldest);
         }
-        let Some(expires_at) = now.checked_add(self.ttl) else {
-            return;
-        };
         let seq = state.next_seq;
         state.next_seq = state.next_seq.wrapping_add(1);
         state.entries.insert(

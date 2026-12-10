@@ -16,6 +16,7 @@ use super::super::repo::{commands, queries, slugs};
 use super::{invalidate_if_visible, sync_agenda_media_tx};
 use crate::modules::files;
 use crate::shared::slug::to_unique_slug;
+use crate::shared::visibility::extract_media_ids;
 use crate::state::PortalState;
 
 pub(super) fn version_conflict() -> AppError {
@@ -71,13 +72,13 @@ pub(crate) async fn create_agenda(
     input: CreateAgendaInput,
 ) -> Result<AgendaAdminDto, AppError> {
     let cmd = input.validate()?;
-    if let Some(cover_id) = cmd.cover_file_id {
-        files::assert_active_file(&state.pool, cover_id).await?;
-    }
     let mut tx = state.pool.begin().await?;
     slugs::acquire_agenda_slug_lock_tx(&mut tx, &cmd.base_slug).await?;
     let taken = slugs::find_taken_agenda_slugs_tx(&mut tx, &cmd.base_slug).await?;
     let slug = to_unique_slug(&cmd.base_slug, &taken)?;
+    let required_files: Vec<Uuid> = cmd.cover_file_id.into_iter().collect();
+    let body_media_ids = extract_media_ids(&cmd.description);
+    files::assert_active_files_tx(&mut tx, &required_files, &body_media_ids).await?;
     let created = commands::insert_agenda_tx(
         &mut tx,
         InsertAgendaParams {
@@ -124,10 +125,16 @@ async fn persist_agenda_update(
     let end_time = cmd.end_time.unwrap_or(existing.end_time);
     validate_time_range(start_time, end_time)?;
     let slug = resolve_agenda_slug_tx(&mut tx, &existing, cmd.slug.as_deref()).await?;
+    let required_files: Vec<Uuid> = match cmd.cover_file_id {
+        PatchField::Set(cover_id) => vec![cover_id],
+        _ => Vec::new(),
+    };
     let title = cmd.title.unwrap_or(existing.title);
     let description = cmd.description.unwrap_or(existing.description);
     let location = cmd.location.unwrap_or(existing.location);
     let cover_file_id = apply_patch(existing.cover_file_id, cmd.cover_file_id);
+    let body_media_ids = extract_media_ids(&description);
+    files::assert_active_files_tx(&mut tx, &required_files, &body_media_ids).await?;
     let updated = commands::update_agenda_fields_tx(
         &mut tx,
         UpdateAgendaParams {
@@ -156,9 +163,6 @@ pub(crate) async fn update_agenda(
     input: UpdateAgendaInput,
 ) -> Result<AgendaAdminDto, AppError> {
     let cmd = input.validate()?;
-    if let PatchField::Set(cover_id) = cmd.cover_file_id {
-        files::assert_active_file(&state.pool, cover_id).await?;
-    }
     let updated = persist_agenda_update(state, id, cmd).await?;
     invalidate_if_visible(state, updated.status).await;
     Ok(to_admin_dto(updated))

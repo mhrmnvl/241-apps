@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
-use sqlx::{Executor, FromRow, PgPool, Postgres};
+use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::domain::FileRow;
@@ -107,8 +107,24 @@ pub(crate) async fn find_active_file_by_id(
     Ok(row.map(Into::into))
 }
 
-pub(crate) async fn soft_delete_file(
-    pool: &PgPool,
+pub(crate) async fn lock_active_file_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    id: Uuid,
+) -> Result<Option<FileRow>, AppError> {
+    let row: Option<FileDbRow> = sqlx::query_as(
+        "SELECT id, category_id, uploaded_by, filename, original_name, mime_type, size_bytes, storage_key, created_at
+         FROM files
+         WHERE id = $1 AND deleted_at IS NULL
+         FOR UPDATE",
+    )
+    .bind(id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    Ok(row.map(Into::into))
+}
+
+pub(crate) async fn soft_delete_file_tx(
+    tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     now: DateTime<Utc>,
 ) -> Result<bool, AppError> {
@@ -116,32 +132,53 @@ pub(crate) async fn soft_delete_file(
         sqlx::query("UPDATE files SET deleted_at = $2 WHERE id = $1 AND deleted_at IS NULL")
             .bind(id)
             .bind(now)
-            .execute(pool)
+            .execute(&mut **tx)
             .await?;
     Ok(result.rows_affected() > 0)
 }
 
-pub(crate) async fn find_active_file_mimes<'e, E>(
-    executor: E,
+pub(crate) async fn lock_active_file_mimes_tx(
+    tx: &mut Transaction<'_, Postgres>,
     ids: &[Uuid],
-) -> Result<Vec<(Uuid, String)>, AppError>
-where
-    E: Executor<'e, Database = Postgres>,
-{
-    let rows: Vec<(Uuid, String)> =
-        sqlx::query_as("SELECT id, mime_type FROM files WHERE id = ANY($1) AND deleted_at IS NULL")
-            .bind(ids)
-            .fetch_all(executor)
-            .await?;
+) -> Result<Vec<(Uuid, String)>, AppError> {
+    let rows: Vec<(Uuid, String)> = sqlx::query_as(
+        "SELECT id, mime_type
+         FROM files
+         WHERE id = ANY($1) AND deleted_at IS NULL
+         ORDER BY id ASC
+         FOR SHARE",
+    )
+    .bind(ids)
+    .fetch_all(&mut **tx)
+    .await?;
     Ok(rows)
 }
 
-pub(crate) async fn active_file_exists(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
-    let exists: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM files WHERE id = $1 AND deleted_at IS NULL)",
+pub(crate) async fn lock_active_file_share_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    id: Uuid,
+) -> Result<bool, AppError> {
+    let found: Option<Uuid> =
+        sqlx::query_scalar("SELECT id FROM files WHERE id = $1 AND deleted_at IS NULL FOR SHARE")
+            .bind(id)
+            .fetch_optional(&mut **tx)
+            .await?;
+    Ok(found.is_some())
+}
+
+pub(crate) async fn lock_active_file_ids_share_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    ids: &[Uuid],
+) -> Result<Vec<Uuid>, AppError> {
+    let found: Vec<Uuid> = sqlx::query_scalar(
+        "SELECT id
+         FROM files
+         WHERE id = ANY($1) AND deleted_at IS NULL
+         ORDER BY id ASC
+         FOR SHARE",
     )
-    .bind(id)
-    .fetch_one(pool)
+    .bind(ids)
+    .fetch_all(&mut **tx)
     .await?;
-    Ok(exists)
+    Ok(found)
 }

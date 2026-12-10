@@ -1113,11 +1113,15 @@ async fn assert_api_prefix_json_404(app: &Router) -> TestResult {
         (Method::GET, "/auth/nope"),
         (Method::GET, "/docs/nope"),
         (Method::GET, "/health/nope"),
+        (Method::GET, "/%70ortal/missing"),
+        (Method::GET, "/portal%2Fmissing"),
+        (Method::GET, "/%61pi/missing"),
         (Method::POST, "/portal/nope"),
     ] {
         let (st, hdrs, json) = send_json(app, method, uri, None, None).await?;
         assert_eq!(st, StatusCode::NOT_FOUND, "expected 404 for {uri}");
         assert_eq!(json["statusCode"], 404);
+        assert_eq!(json["message"], "Endpoint tidak ditemukan");
         assert!(
             hdrs.get(CONTENT_TYPE.as_str())
                 .is_some_and(|v| v.contains("application/json")),

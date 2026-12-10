@@ -95,7 +95,8 @@ pub(crate) async fn handle_spa_fallback(
     Extension(html_cache): Extension<HtmlCache>,
 ) -> Response {
     let path = uri.path().to_owned();
-    if is_api_path(&path) {
+    let decoded_path = decode_percent_lossy(&path);
+    if is_api_path(&decoded_path) {
         return AppError::not_found("Endpoint tidak ditemukan").into_response();
     }
     if method != Method::GET && method != Method::HEAD {
@@ -104,9 +105,7 @@ pub(crate) async fn handle_spa_fallback(
     if has_unsafe_path_tokens(&path) {
         return StatusCode::NOT_FOUND.into_response();
     }
-    let rel_path = decode_percent_lossy(&path)
-        .trim_start_matches('/')
-        .to_owned();
+    let rel_path = decoded_path.trim_start_matches('/').to_owned();
     let dist_path = state.portal_dist_path.clone();
     let lookup =
         tokio::task::spawn_blocking(move || resolve_static_asset_sync(&dist_path, &rel_path))

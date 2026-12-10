@@ -9,7 +9,7 @@ use super::super::domain::{
 };
 use super::super::repo::public_queries::{self, PublicPostFilter};
 use super::super::repo::slugs;
-use super::{cached_public, hydrate_public_detail, hydrate_summary_list};
+use super::{hydrate_public_detail, hydrate_summary_list};
 use crate::shared::visibility::PostType;
 use crate::state::PortalState;
 
@@ -79,21 +79,23 @@ pub(crate) async fn list_public_posts(
         search_trimmed.as_deref(),
     );
 
-    let page_data = cached_public(&state.public_cache, &cache_key, || async {
-        let filter = PublicPostFilter {
-            post_type: query.post_type,
-            category_slug: category_slug.as_deref(),
-            tag_slug: tag_slug.as_deref(),
-            scope,
-            search_pattern: search_pattern.as_deref(),
-        };
-        let (rows, total) =
-            public_queries::find_public_posts(&state.pool, &filter, Utc::now(), limit, offset)
-                .await?;
-        let data = hydrate_summary_list(state, rows).await?;
-        Ok(CachedPostPage { data, total })
-    })
-    .await?;
+    let page_data = state
+        .public_cache
+        .get_or_load(cache_key, || async {
+            let filter = PublicPostFilter {
+                post_type: query.post_type,
+                category_slug: category_slug.as_deref(),
+                tag_slug: tag_slug.as_deref(),
+                scope,
+                search_pattern: search_pattern.as_deref(),
+            };
+            let (rows, total) =
+                public_queries::find_public_posts(&state.pool, &filter, Utc::now(), limit, offset)
+                    .await?;
+            let data = hydrate_summary_list(state, rows).await?;
+            Ok::<_, AppError>(CachedPostPage { data, total })
+        })
+        .await?;
 
     Ok(PaginatedResponse::new(
         page_data.data,
@@ -101,38 +103,6 @@ pub(crate) async fn list_public_posts(
         page,
         limit,
     ))
-}
-
-async fn resolve_public_post_db(
-    state: &PortalState,
-    post_type: PostType,
-    slug: &str,
-    cache_key: String,
-) -> Result<PublicPostLookup, AppError> {
-    let now = Utc::now();
-    if let Some(row) =
-        public_queries::find_public_post_by_slug(&state.pool, post_type, slug, now).await?
-    {
-        let dto = hydrate_public_detail(state, row, now).await?;
-        if let Ok(json) = serde_json::to_value(CachedPostResolution::Found(Box::new(dto.clone()))) {
-            state.public_cache.insert_json(cache_key, json).await;
-        }
-        return Ok(PublicPostLookup::Found(Box::new(dto)));
-    }
-    if let Some(current_slug) = slugs::find_redirect_slug(&state.pool, post_type, slug, now).await?
-    {
-        let location = format!(
-            "/portal/public/posts/{}/{current_slug}",
-            post_type.as_public_path()
-        );
-        if let Ok(json) = serde_json::to_value(CachedPostResolution::Redirect {
-            location: location.clone(),
-        }) {
-            state.public_cache.insert_json(cache_key, json).await;
-        }
-        return Ok(PublicPostLookup::Redirect(location));
-    }
-    Err(AppError::not_found("Konten tidak ditemukan"))
 }
 
 pub(crate) async fn get_public_post(
@@ -143,15 +113,32 @@ pub(crate) async fn get_public_post(
     let post_type = PostType::from_public_path(raw_type)
         .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
     let cache_key = format!("public:posts:detail:{}:{slug}", post_type.as_public_path());
-    if let Some(cached) = state.public_cache.get_json(&cache_key).await
-        && let Ok(parsed) = serde_json::from_value::<CachedPostResolution>(cached)
-    {
-        return Ok(match parsed {
-            CachedPostResolution::Found(dto) => PublicPostLookup::Found(dto),
-            CachedPostResolution::Redirect { location } => PublicPostLookup::Redirect(location),
-        });
-    }
-    resolve_public_post_db(state, post_type, slug, cache_key).await
+    let resolved = state
+        .public_cache
+        .get_or_load(cache_key, || async {
+            let now = Utc::now();
+            if let Some(row) =
+                public_queries::find_public_post_by_slug(&state.pool, post_type, slug, now).await?
+            {
+                let dto = hydrate_public_detail(state, row, now).await?;
+                return Ok(CachedPostResolution::Found(Box::new(dto)));
+            }
+            if let Some(current_slug) =
+                slugs::find_redirect_slug(&state.pool, post_type, slug, now).await?
+            {
+                let location = format!(
+                    "/portal/public/posts/{}/{current_slug}",
+                    post_type.as_public_path()
+                );
+                return Ok(CachedPostResolution::Redirect { location });
+            }
+            Err(AppError::not_found("Konten tidak ditemukan"))
+        })
+        .await?;
+    Ok(match resolved {
+        CachedPostResolution::Found(dto) => PublicPostLookup::Found(dto),
+        CachedPostResolution::Redirect { location } => PublicPostLookup::Redirect(location),
+    })
 }
 
 pub(crate) async fn get_related_posts(
@@ -162,20 +149,23 @@ pub(crate) async fn get_related_posts(
     let post_type = PostType::from_public_path(raw_type)
         .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
     let cache_key = format!("public:posts:related:{}:{slug}", post_type.as_public_path());
-    cached_public(&state.public_cache, &cache_key, || async {
-        let now = Utc::now();
-        let anchor = public_queries::find_public_post_by_slug(&state.pool, post_type, slug, now)
-            .await?
-            .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
-        let related = public_queries::find_related_public_posts(
-            &state.pool,
-            post_type,
-            anchor.id,
-            anchor.category_id,
-            now,
-        )
-        .await?;
-        hydrate_summary_list(state, related).await
-    })
-    .await
+    state
+        .public_cache
+        .get_or_load(cache_key, || async {
+            let now = Utc::now();
+            let anchor =
+                public_queries::find_public_post_by_slug(&state.pool, post_type, slug, now)
+                    .await?
+                    .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
+            let related = public_queries::find_related_public_posts(
+                &state.pool,
+                post_type,
+                anchor.id,
+                anchor.category_id,
+                now,
+            )
+            .await?;
+            hydrate_summary_list(state, related).await
+        })
+        .await
 }

@@ -76,16 +76,28 @@ impl SnapshotInner {
         let _ = tx.send(Some(snapshot));
     }
 
-    async fn fallback_snapshot(&self) -> SchoolSnapshot {
+    async fn fallback_snapshot(
+        &self,
+        rx: &watch::Receiver<Option<SchoolSnapshot>>,
+    ) -> SchoolSnapshot {
         let mut guard = self.state.lock().await;
-        guard.in_flight = None;
-        guard.last_snapshot.clone().unwrap_or(SchoolSnapshot {
-            identity: None,
-            academic: None,
-            hr: None,
-            student: None,
-            synced_at: Utc::now(),
-        })
+        if guard
+            .in_flight
+            .as_ref()
+            .is_some_and(|current| current.same_channel(rx))
+        {
+            guard.in_flight = None;
+        }
+        guard
+            .last_snapshot
+            .clone()
+            .unwrap_or_else(|| SchoolSnapshot {
+                identity: None,
+                academic: None,
+                hr: None,
+                student: None,
+                synced_at: Utc::now(),
+            })
     }
 }
 
@@ -149,7 +161,7 @@ impl SchoolSnapshotPort for HttpSchoolSnapshot {
                 return snapshot;
             }
             if rx.changed().await.is_err() {
-                return self.inner.fallback_snapshot().await;
+                return self.inner.fallback_snapshot(&rx).await;
             }
         }
     }

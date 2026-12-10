@@ -1276,22 +1276,25 @@ async fn gallery_and_agenda_concurrent_slugs_admin_detail_and_patch_clear(
 async fn gallery_and_agenda_discovery_scheduler_and_exports(pool: PgPool) -> TestResult {
     let author_id = Uuid::new_v4();
     let now = Utc::now();
+    let long_album_desc = "Dokumentasi kegiatan santri madrasah ".repeat(8);
+    let long_agenda_desc = format!("<p>{}</p>", "Agenda kajian bulanan santri ".repeat(8));
     sqlx::query(
         "INSERT INTO portal_gallery_albums (title, slug, description, event_date, status, published_at, scheduled_at, author_id)
          VALUES
-           ('Album Terbit', 'album-terbit', 'Kegiatan santri', '2026-12-01', 'PUBLISHED', $1, NULL, $3),
+           ('Album Terbit', 'album-terbit', $4, '2026-12-01', 'PUBLISHED', $1, NULL, $3),
            ('Album Jadwal', 'album-jadwal', NULL, '2026-12-02', 'SCHEDULED', $2, $2, $3)",
     )
     .bind(now - ChronoDuration::minutes(5))
     .bind(now - ChronoDuration::minutes(1))
     .bind(author_id)
+    .bind(&long_album_desc)
     .execute(&pool)
     .await?;
 
     sqlx::query(
         "INSERT INTO portal_agenda_entries (title, slug, description, start_time, end_time, location, status, published_at, scheduled_at, author_id)
          VALUES
-           ('Agenda Terbit', 'agenda-terbit', '<p>Kajian rutin</p>', $4, $5, 'Masjid', 'PUBLISHED', $1, NULL, $3),
+           ('Agenda Terbit', 'agenda-terbit', $6, $4, $5, 'Masjid', 'PUBLISHED', $1, NULL, $3),
            ('Agenda Jadwal', 'agenda-jadwal', '<p>Jadwal due</p>', $4, $5, 'Aula', 'SCHEDULED', $2, $2, $3)",
     )
     .bind(now - ChronoDuration::minutes(5))
@@ -1299,6 +1302,7 @@ async fn gallery_and_agenda_discovery_scheduler_and_exports(pool: PgPool) -> Tes
     .bind(author_id)
     .bind(now + ChronoDuration::hours(2))
     .bind(now + ChronoDuration::hours(3))
+    .bind(&long_agenda_desc)
     .execute(&pool)
     .await?;
 
@@ -1312,8 +1316,11 @@ async fn gallery_and_agenda_discovery_scheduler_and_exports(pool: PgPool) -> Tes
         1
     );
     assert_eq!(find_album_sitemap(&pool, now).await?.len(), 2);
-    let album_meta: Option<AlbumMetaRecord> = find_album_meta(&pool, "album-terbit", now).await?;
-    assert!(album_meta.is_some());
+    let album_meta: AlbumMetaRecord = find_album_meta(&pool, "album-terbit", now)
+        .await?
+        .ok_or("missing album meta")?;
+    assert!(album_meta.description.chars().count() <= 160);
+    assert!(album_meta.description.ends_with('…'));
 
     let upcoming: Vec<AgendaSummaryDto> = find_upcoming_agendas(&pool, 3, now).await?;
     assert_eq!(upcoming.len(), 2);
@@ -1322,9 +1329,11 @@ async fn gallery_and_agenda_discovery_scheduler_and_exports(pool: PgPool) -> Tes
         1
     );
     assert_eq!(find_agenda_sitemap(&pool, now).await?.len(), 2);
-    let agenda_meta: Option<AgendaMetaRecord> =
-        find_agenda_meta(&pool, "agenda-terbit", now).await?;
-    assert!(agenda_meta.is_some());
+    let agenda_meta: AgendaMetaRecord = find_agenda_meta(&pool, "agenda-terbit", now)
+        .await?
+        .ok_or("missing agenda meta")?;
+    assert!(agenda_meta.description.chars().count() <= 160);
+    assert!(agenda_meta.description.ends_with('…'));
     Ok(())
 }
 

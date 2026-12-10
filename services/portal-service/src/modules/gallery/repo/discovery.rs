@@ -6,7 +6,7 @@ use uuid::Uuid;
 use super::super::domain::{AlbumMetaRecord, AlbumSummaryDto};
 use super::VISIBLE_WHERE;
 use super::public::{PublicAlbumDbRow, SELECT_PUBLIC_ALBUM};
-use crate::shared::slug::to_plain_summary;
+use crate::shared::slug::{DEFAULT_PLAIN_SUMMARY_LIMIT, to_plain_summary};
 
 #[derive(FromRow)]
 struct SitemapAlbumRow {
@@ -96,7 +96,7 @@ pub(crate) async fn find_public_meta(
         .await?;
     Ok(row.map(|r| {
         let fallback = r.title.clone();
-        let plain = to_plain_summary(r.description.as_deref(), 300);
+        let plain = to_plain_summary(r.description.as_deref(), DEFAULT_PLAIN_SUMMARY_LIMIT);
         AlbumMetaRecord {
             title: r.title,
             description: if plain.is_empty() { fallback } else { plain },

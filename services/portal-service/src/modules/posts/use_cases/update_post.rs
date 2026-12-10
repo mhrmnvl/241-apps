@@ -13,20 +13,18 @@ use super::hydrate_admin_detail;
 use crate::modules::files;
 use crate::modules::media::{self, MediaOwnerColumn, SyncMediaUsageCommand};
 use crate::modules::taxonomy;
-use crate::shared::visibility::ContentStatus;
+use crate::shared::visibility::{ContentStatus, extract_media_ids};
 use crate::state::PortalState;
 
-async fn validate_patch_files(
-    state: &PortalState,
-    cmd: &ValidatedPostUpdate,
-) -> Result<(), AppError> {
+fn collect_patch_file_ids(cmd: &ValidatedPostUpdate) -> Vec<Uuid> {
+    let mut ids = Vec::new();
     if let PatchField::Set(cover_id) = cmd.cover_file_id {
-        files::assert_active_file(&state.pool, cover_id).await?;
+        ids.push(cover_id);
     }
     if let PatchField::Set(attachment_id) = cmd.attachment_file_id {
-        files::assert_active_file(&state.pool, attachment_id).await?;
+        ids.push(attachment_id);
     }
-    Ok(())
+    ids
 }
 
 async fn handle_slug_change_tx(
@@ -115,7 +113,10 @@ async fn persist_post_update(
     let mut tx = state.pool.begin().await?;
     let existing = lock_and_validate_update_tx(&mut tx, id, &cmd).await?;
     let next_slug = handle_slug_change_tx(&mut tx, &existing, cmd.slug.as_deref()).await?;
+    let required_files = collect_patch_file_ids(&cmd);
     let merged = merge_update_fields(existing, next_slug, cmd);
+    let body_media_ids = extract_media_ids(&merged.body);
+    files::assert_active_files_tx(&mut tx, &required_files, &body_media_ids).await?;
     let updated_row = commands::update_post_fields_tx(
         &mut tx,
         commands::UpdatePostParams {
@@ -161,7 +162,6 @@ pub(crate) async fn update_post(
     input: UpdatePostInput,
 ) -> Result<PostAdminDetailDto, AppError> {
     let cmd = input.validate()?;
-    validate_patch_files(state, &cmd).await?;
     let updated = persist_post_update(state, id, cmd).await?;
     if matches!(
         updated.status,

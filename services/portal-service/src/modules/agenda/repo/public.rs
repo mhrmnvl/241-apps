@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use super::super::domain::{AgendaMetaRecord, AgendaRecord, AgendaScope};
 use super::{AgendaDbRow, SELECT_AGENDA_COLUMNS, VISIBLE_WHERE, map_records};
-use crate::shared::slug::to_plain_summary;
+use crate::shared::slug::{DEFAULT_PLAIN_SUMMARY_LIMIT, to_plain_summary};
 
 #[derive(FromRow)]
 struct SitemapAgendaRow {
@@ -154,7 +154,7 @@ pub(crate) async fn find_public_meta(
         .await?;
     Ok(row.map(|r| {
         let fallback = r.title.clone();
-        let plain = to_plain_summary(Some(&r.description), 300);
+        let plain = to_plain_summary(Some(&r.description), DEFAULT_PLAIN_SUMMARY_LIMIT);
         AgendaMetaRecord {
             title: r.title,
             description: if plain.is_empty() { fallback } else { plain },

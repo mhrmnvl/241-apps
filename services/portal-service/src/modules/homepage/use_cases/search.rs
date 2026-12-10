@@ -5,7 +5,6 @@ use super::super::domain::{
     MIN_SEARCH_QUERY_LEN, PublicSearchQuery, PublicSearchResponseDto, SEARCH_GROUP_LIMIT,
     normalize_search_query,
 };
-use super::cached_public;
 use crate::modules::{agenda, gallery, pages, posts};
 use crate::state::PortalState;
 
@@ -18,20 +17,22 @@ pub(crate) async fn search_public(
         return Ok(PublicSearchResponseDto::empty());
     }
     let cache_key = format!("public:search:{trimmed}");
-    cached_public(&state.public_cache, &cache_key, || async {
-        let now = Utc::now();
-        let (posts_hits, pages_hits, agendas_hits, albums_hits) = tokio::try_join!(
-            posts::search_public(state, &trimmed, SEARCH_GROUP_LIMIT, now),
-            pages::search_public(&state.pool, &trimmed, SEARCH_GROUP_LIMIT, now),
-            agenda::search_public(&state.pool, &trimmed, SEARCH_GROUP_LIMIT, now),
-            gallery::search_public_albums(&state.pool, &trimmed, SEARCH_GROUP_LIMIT, now),
-        )?;
-        Ok(PublicSearchResponseDto {
-            posts: posts_hits,
-            pages: pages_hits,
-            agendas: agendas_hits,
-            albums: albums_hits,
+    state
+        .public_cache
+        .get_or_load(cache_key, || async {
+            let now = Utc::now();
+            let (posts_hits, pages_hits, agendas_hits, albums_hits) = tokio::try_join!(
+                posts::search_public(state, &trimmed, SEARCH_GROUP_LIMIT, now),
+                pages::search_public(&state.pool, &trimmed, SEARCH_GROUP_LIMIT, now),
+                agenda::search_public(&state.pool, &trimmed, SEARCH_GROUP_LIMIT, now),
+                gallery::search_public_albums(&state.pool, &trimmed, SEARCH_GROUP_LIMIT, now),
+            )?;
+            Ok(PublicSearchResponseDto {
+                posts: posts_hits,
+                pages: pages_hits,
+                agendas: agendas_hits,
+                albums: albums_hits,
+            })
         })
-    })
-    .await
+        .await
 }

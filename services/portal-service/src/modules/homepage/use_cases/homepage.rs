@@ -103,9 +103,11 @@ async fn load_enabled_sections_concurrently(
 pub(crate) async fn get_public_homepage(
     state: &PortalState,
 ) -> Result<HomepageResponseDto, AppError> {
-    if let Some(cached) = state.public_cache.get_json(HOMEPAGE_CACHE_KEY).await
-        && let Ok(parsed) = serde_json::from_value::<HomepageResponseDto>(cached)
-    {
+    let (cached, generation) = state
+        .public_cache
+        .get_json_with_generation::<HomepageResponseDto>(HOMEPAGE_CACHE_KEY)
+        .await;
+    if let Some(parsed) = cached {
         return Ok(parsed);
     }
 
@@ -113,10 +115,10 @@ pub(crate) async fn get_public_homepage(
     let (sections, any_degraded) =
         load_enabled_sections_concurrently(state, enabled, Utc::now()).await;
     let dto = HomepageResponseDto { sections };
-    if !any_degraded && let Ok(json) = serde_json::to_value(&dto) {
+    if !any_degraded {
         state
             .public_cache
-            .insert_json(HOMEPAGE_CACHE_KEY.to_owned(), json)
+            .insert_json_if_generation(HOMEPAGE_CACHE_KEY.to_owned(), &dto, generation)
             .await;
     }
     Ok(dto)

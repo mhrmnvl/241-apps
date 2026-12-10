@@ -16,11 +16,11 @@ pub(crate) async fn add_photo(
     input: AddAlbumPhotoInput,
 ) -> Result<GalleryPhotoAdminDto, AppError> {
     let cmd = input.validate()?;
-    files::assert_active_file(&state.pool, cmd.file_id).await?;
     let mut tx = state.pool.begin().await?;
     let album = album_repo::lock_active_album_tx(&mut tx, album_id)
         .await?
         .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
+    files::assert_active_file_tx(&mut tx, cmd.file_id).await?;
     let next_order = photo_repo::next_photo_display_order_tx(&mut tx, album_id).await?;
     let inserted = photo_repo::insert_album_photo_tx(
         &mut tx,

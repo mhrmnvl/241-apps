@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use super::super::domain::{PageMetaRecord, PageRecord, PublicNavRecord, non_blank_or};
 use super::{PageDbRow, SELECT_PAGE_COLUMNS, VISIBLE_WHERE, map_page_records};
-use crate::shared::slug::to_plain_summary;
+use crate::shared::slug::{DEFAULT_PLAIN_SUMMARY_LIMIT, to_plain_summary};
 
 #[derive(FromRow)]
 struct PublicNavDbRow {
@@ -103,7 +103,7 @@ pub(crate) async fn find_public_meta(
         .await?;
     Ok(row.map(|r| {
         let title = non_blank_or(r.meta_title, r.title);
-        let plain = to_plain_summary(Some(&r.body), 160);
+        let plain = to_plain_summary(Some(&r.body), DEFAULT_PLAIN_SUMMARY_LIMIT);
         let description = non_blank_or(r.meta_description, plain);
         PageMetaRecord {
             title,

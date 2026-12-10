@@ -90,13 +90,13 @@ pub(crate) async fn create_album(
     input: CreateAlbumInput,
 ) -> Result<GalleryAlbumDto, AppError> {
     let cmd = input.validate()?;
-    if let Some(cover_id) = cmd.cover_file_id {
-        files::assert_active_file(&state.pool, cover_id).await?;
-    }
     let mut tx = state.pool.begin().await?;
     album_slugs::acquire_album_slug_lock_tx(&mut tx, &cmd.base_slug).await?;
     let taken = album_slugs::find_taken_album_slugs_tx(&mut tx, &cmd.base_slug).await?;
     let slug = to_unique_slug(&cmd.base_slug, &taken)?;
+    if let Some(cover_id) = cmd.cover_file_id {
+        files::assert_active_file_tx(&mut tx, cover_id).await?;
+    }
     let created = album_repo::insert_album_tx(
         &mut tx,
         &cmd.title,
@@ -136,6 +136,9 @@ async fn persist_album_update(
     let mut tx = state.pool.begin().await?;
     let existing = lock_and_check_version_tx(&mut tx, id, cmd.version).await?;
     let slug = resolve_album_slug_tx(&mut tx, &existing, cmd.slug.as_deref()).await?;
+    if let PatchField::Set(cover_id) = cmd.cover_file_id {
+        files::assert_active_file_tx(&mut tx, cover_id).await?;
+    }
     let title = cmd.title.unwrap_or(existing.title);
     let description = apply_patch(existing.description, cmd.description);
     let event_date = cmd.event_date.unwrap_or(existing.event_date);
@@ -166,9 +169,6 @@ pub(crate) async fn update_album(
     input: UpdateAlbumInput,
 ) -> Result<GalleryAlbumDto, AppError> {
     let cmd = input.validate()?;
-    if let PatchField::Set(cover_id) = cmd.cover_file_id {
-        files::assert_active_file(&state.pool, cover_id).await?;
-    }
     let updated = persist_album_update(state, id, cmd).await?;
     invalidate_if_visible(state, updated.status).await;
     Ok(to_album_dto(updated))

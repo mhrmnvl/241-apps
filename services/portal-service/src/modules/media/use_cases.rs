@@ -62,13 +62,13 @@ pub(crate) async fn resolve_public_media_url(
     state.s3_presign_cfg.presign_get(&storage_key, now)
 }
 
-pub async fn find_file_references(
-    pool: &PgPool,
+pub async fn find_file_references_tx(
+    tx: &mut Transaction<'_, Postgres>,
     file_id: Uuid,
     now: DateTime<Utc>,
 ) -> Result<Vec<FileUsageReference>, AppError> {
-    let usages = queries::find_usage_owners(pool, file_id, now).await?;
-    let drafts = queries::find_profile_drafts(pool).await?;
+    let usages = queries::find_usage_owners(&mut **tx, file_id, now).await?;
+    let drafts = queries::find_profile_drafts(&mut **tx).await?;
     let has_profile_draft = drafts
         .iter()
         .any(|draft| extract_editorial_file_ids(draft).contains(&file_id));

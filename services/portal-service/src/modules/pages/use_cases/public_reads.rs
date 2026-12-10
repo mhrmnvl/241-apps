@@ -8,7 +8,6 @@ use super::super::domain::{
     to_public_nav_item_dto, to_public_page_dto, to_search_item_dto,
 };
 use super::super::repo::{public_pages, slugs};
-use super::cached_public;
 use crate::state::PortalState;
 
 #[derive(Serialize, Deserialize)]
@@ -26,39 +25,16 @@ pub(crate) enum PublicPageLookup {
 pub(crate) async fn list_public_navigation(
     state: &PortalState,
 ) -> Result<Vec<PublicNavItemDto>, AppError> {
-    cached_public(&state.public_cache, "public:navigation", || async {
-        let rows = public_pages::list_public_nav_items(&state.pool, Utc::now()).await?;
-        Ok(rows
-            .into_iter()
-            .filter_map(to_public_nav_item_dto)
-            .collect())
-    })
-    .await
-}
-
-async fn resolve_public_page_db(
-    state: &PortalState,
-    slug: &str,
-    cache_key: String,
-) -> Result<PublicPageLookup, AppError> {
-    let now = Utc::now();
-    if let Some(row) = public_pages::find_public_page_by_slug(&state.pool, slug, now).await? {
-        let dto = to_public_page_dto(row, now);
-        if let Ok(json) = serde_json::to_value(CachedPageResolution::Found(Box::new(dto.clone()))) {
-            state.public_cache.insert_json(cache_key, json).await;
-        }
-        return Ok(PublicPageLookup::Found(Box::new(dto)));
-    }
-    if let Some(current_slug) = slugs::find_redirect_slug(&state.pool, slug, now).await? {
-        let location = format!("/portal/public/pages/{current_slug}");
-        if let Ok(json) = serde_json::to_value(CachedPageResolution::Redirect {
-            location: location.clone(),
-        }) {
-            state.public_cache.insert_json(cache_key, json).await;
-        }
-        return Ok(PublicPageLookup::Redirect(location));
-    }
-    Err(AppError::not_found("Halaman tidak ditemukan"))
+    state
+        .public_cache
+        .get_or_load("public:navigation".to_owned(), || async {
+            let rows = public_pages::list_public_nav_items(&state.pool, Utc::now()).await?;
+            Ok(rows
+                .into_iter()
+                .filter_map(to_public_nav_item_dto)
+                .collect())
+        })
+        .await
 }
 
 pub(crate) async fn get_public_page(
@@ -66,15 +42,27 @@ pub(crate) async fn get_public_page(
     slug: &str,
 ) -> Result<PublicPageLookup, AppError> {
     let cache_key = format!("public:pages:detail:{slug}");
-    if let Some(cached) = state.public_cache.get_json(&cache_key).await
-        && let Ok(parsed) = serde_json::from_value::<CachedPageResolution>(cached)
-    {
-        return Ok(match parsed {
-            CachedPageResolution::Found(dto) => PublicPageLookup::Found(dto),
-            CachedPageResolution::Redirect { location } => PublicPageLookup::Redirect(location),
-        });
-    }
-    resolve_public_page_db(state, slug, cache_key).await
+    let resolved = state
+        .public_cache
+        .get_or_load(cache_key, || async {
+            let now = Utc::now();
+            if let Some(row) =
+                public_pages::find_public_page_by_slug(&state.pool, slug, now).await?
+            {
+                let dto = to_public_page_dto(row, now);
+                return Ok(CachedPageResolution::Found(Box::new(dto)));
+            }
+            if let Some(current_slug) = slugs::find_redirect_slug(&state.pool, slug, now).await? {
+                let location = format!("/portal/public/pages/{current_slug}");
+                return Ok(CachedPageResolution::Redirect { location });
+            }
+            Err(AppError::not_found("Halaman tidak ditemukan"))
+        })
+        .await?;
+    Ok(match resolved {
+        CachedPageResolution::Found(dto) => PublicPageLookup::Found(dto),
+        CachedPageResolution::Redirect { location } => PublicPageLookup::Redirect(location),
+    })
 }
 
 pub(crate) async fn search_public(

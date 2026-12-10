@@ -2,7 +2,6 @@ use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 
 use super::super::domain::SitemapEntryDto;
-use super::cached_public;
 use crate::modules::{agenda, gallery, pages, posts};
 use crate::state::PortalState;
 
@@ -56,23 +55,25 @@ async fn collect_dynamic_entries(
 }
 
 pub(crate) async fn get_sitemap(state: &PortalState) -> Result<Vec<SitemapEntryDto>, AppError> {
-    cached_public(&state.public_cache, "public:sitemap", || async {
-        let now = Utc::now();
-        let dynamic = collect_dynamic_entries(state, now).await?;
-        let newest = dynamic
-            .iter()
-            .map(|entry| entry.last_modified)
-            .max()
-            .unwrap_or(now);
-        let mut all = Vec::with_capacity(STATIC_SITEMAP_PATHS.len() + dynamic.len());
-        for path in STATIC_SITEMAP_PATHS {
-            all.push(SitemapEntryDto {
-                path: path.to_owned(),
-                last_modified: newest,
-            });
-        }
-        all.extend(dynamic);
-        Ok(all)
-    })
-    .await
+    state
+        .public_cache
+        .get_or_load("public:sitemap".to_owned(), || async {
+            let now = Utc::now();
+            let dynamic = collect_dynamic_entries(state, now).await?;
+            let newest = dynamic
+                .iter()
+                .map(|entry| entry.last_modified)
+                .max()
+                .unwrap_or(now);
+            let mut all = Vec::with_capacity(STATIC_SITEMAP_PATHS.len() + dynamic.len());
+            for path in STATIC_SITEMAP_PATHS {
+                all.push(SitemapEntryDto {
+                    path: path.to_owned(),
+                    last_modified: newest,
+                });
+            }
+            all.extend(dynamic);
+            Ok(all)
+        })
+        .await
 }

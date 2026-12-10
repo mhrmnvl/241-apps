@@ -23,10 +23,10 @@ use uuid::Uuid;
 use portal_service::app::build_router;
 use portal_service::config::PortalConfig;
 use portal_service::modules::files::{
-    assert_active_file, assert_active_image_files, find_active_file_by_id, upload_portal_file,
+    assert_active_file_tx, assert_active_image_files_tx, find_active_file_by_id, upload_portal_file,
 };
 use portal_service::modules::media::{
-    MediaOwnerColumn, SyncMediaUsageCommand, find_file_references, replace_usages_tx,
+    MediaOwnerColumn, SyncMediaUsageCommand, find_file_references_tx, replace_usages_tx,
 };
 use portal_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use portal_service::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
@@ -60,6 +60,10 @@ impl FakeIdentity {
                     "files.read".to_owned(),
                     "files.delete".to_owned(),
                     "portal-posts.read".to_owned(),
+                    "portal-posts.create".to_owned(),
+                    "portal-albums.create".to_owned(),
+                    "portal-albums.update".to_owned(),
+                    "portal-settings.update".to_owned(),
                 ],
             },
         );
@@ -500,10 +504,11 @@ async fn upload_rejects_spoofed_file_and_enforces_5mb_payload_and_6mb_body_limit
         false,
     )
     .await?;
-    assert_active_file(&pool, pdf_dto.id).await?;
-    assert_active_image_files(&pool, &[img_dto.id]).await?;
+    let mut tx = pool.begin().await?;
+    assert_active_file_tx(&mut tx, pdf_dto.id).await?;
+    assert_active_image_files_tx(&mut tx, &[img_dto.id]).await?;
     assert_eq!(
-        assert_active_image_files(&pool, &[pdf_dto.id])
+        assert_active_image_files_tx(&mut tx, &[pdf_dto.id])
             .await
             .err()
             .ok_or("expected image-only error for pdf")?
@@ -511,13 +516,14 @@ async fn upload_rejects_spoofed_file_and_enforces_5mb_payload_and_6mb_body_limit
         StatusCode::BAD_REQUEST
     );
     assert_eq!(
-        assert_active_file(&pool, Uuid::new_v4())
+        assert_active_file_tx(&mut tx, Uuid::new_v4())
             .await
             .err()
             .ok_or("expected invalid file error")?
             .status_code(),
         StatusCode::BAD_REQUEST
     );
+    tx.rollback().await?;
     Ok(())
 }
 
@@ -868,7 +874,9 @@ async fn assert_draft_profile_conflict(
         "Draf Profil Madrasah"
     );
     assert_eq!(body_draft_del["references"][0]["isPublic"], false);
-    let refs = find_file_references(pool, draft_profile_file, Utc::now()).await?;
+    let mut tx = pool.begin().await?;
+    let refs = find_file_references_tx(&mut tx, draft_profile_file, Utc::now()).await?;
+    tx.rollback().await?;
     assert_eq!(refs.len(), 1);
     assert_eq!(refs[0].label, "Draf Profil Madrasah");
     assert!(!refs[0].is_public);
@@ -1063,5 +1071,287 @@ fn files_and_media_openapi_contains_expected_paths_and_schemas() -> TestResult {
         schemas["UploadFileForm"]["properties"]["file"]["format"],
         "binary"
     );
+    Ok(())
+}
+
+async fn send_json_body(
+    app: &Router,
+    method: Method,
+    uri: &str,
+    token: &str,
+    payload: Value,
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    let req = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header(AUTHORIZATION, format!("Bearer {token}"))
+        .header(CONTENT_TYPE, "application/json")
+        .body(Body::from(serde_json::to_vec(&payload)?))?;
+    let resp = app.clone().oneshot(req).await?;
+    let status = resp.status();
+    let raw = to_bytes(resp.into_body(), 256 * 1024).await?;
+    let json = serde_json::from_slice(&raw).unwrap_or(Value::Null);
+    Ok((status, json))
+}
+
+async fn upload_tracked_image(
+    app: &Router,
+    label: &str,
+) -> Result<(Uuid, String), Box<dyn std::error::Error>> {
+    let (st, body) = send_upload(
+        app,
+        "/files/upload?appKey=PORTAL",
+        Some("tok-files"),
+        &format!("{label}.jpg"),
+        "image/jpeg",
+        SAMPLE_JPEG,
+    )
+    .await?;
+    assert_eq!(st, StatusCode::CREATED);
+    let id = Uuid::parse_str(body["data"]["id"].as_str().ok_or("missing file id")?)?;
+    let key = body["data"]["storageKey"]
+        .as_str()
+        .ok_or("missing storage key")?
+        .to_owned();
+    Ok((id, key))
+}
+
+async fn assert_file_race_invariant(
+    pool: &PgPool,
+    storage: &InMemoryStorage,
+    file_id: Uuid,
+    storage_key: &str,
+    attach_ok: bool,
+    delete_status: StatusCode,
+) -> TestResult {
+    let is_deleted: bool =
+        sqlx::query_scalar("SELECT deleted_at IS NOT NULL FROM files WHERE id = $1")
+            .bind(file_id)
+            .fetch_one(pool)
+            .await?;
+    if attach_ok {
+        assert_eq!(delete_status, StatusCode::CONFLICT);
+        assert!(!is_deleted, "attached file must not be soft-deleted");
+        assert!(storage.contains(storage_key));
+        assert!(!storage.was_deleted(storage_key));
+    } else {
+        assert_eq!(delete_status, StatusCode::NO_CONTENT);
+        assert!(is_deleted);
+        assert!(storage.was_deleted(storage_key));
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn delete_file_vs_concurrent_attach_is_linearizable(pool: PgPool) -> TestResult {
+    let storage = Arc::new(InMemoryStorage::default());
+    let state = build_state(pool.clone(), Arc::clone(&storage), Uuid::new_v4())?;
+    let app = build_router(state);
+
+    let (st_al, al_body) = send_json_body(
+        &app,
+        Method::POST,
+        "/portal/albums",
+        "tok-files",
+        json!({ "title": "Album Race", "eventDate": "2026-12-10" }),
+    )
+    .await?;
+    assert_eq!(st_al, StatusCode::CREATED);
+    let album_id = al_body["data"]["id"].as_str().ok_or("album id")?;
+
+    for idx in 0..15_usize {
+        let (file_id, key) = upload_tracked_image(&app, &format!("post-race-{idx}")).await?;
+        let del_uri = format!("/files/{file_id}");
+        let del_fut = send_req(&app, Method::DELETE, &del_uri, Some("tok-files"));
+        let post_fut = send_json_body(
+            &app,
+            Method::POST,
+            "/portal/posts",
+            "tok-files",
+            json!({
+                "type": "BERITA",
+                "title": format!("Race Post {idx}"),
+                "summary": "Ringkasan",
+                "body": "<p>Isi</p>",
+                "coverFileId": file_id,
+                "coverAltText": "Alt"
+            }),
+        );
+        let (del_res, post_res) = tokio::join!(del_fut, post_fut);
+        let (del_st, del_body) = del_res?;
+        let (post_st, _) = post_res?;
+        if post_st == StatusCode::CREATED {
+            assert_eq!(del_body["code"], "FILE_IN_USE");
+            let usages: i64 =
+                sqlx::query_scalar("SELECT COUNT(*) FROM portal_media_usages WHERE file_id = $1")
+                    .bind(file_id)
+                    .fetch_one(&pool)
+                    .await?;
+            assert_eq!(usages, 1);
+            assert_file_race_invariant(&pool, &storage, file_id, &key, true, del_st).await?;
+        } else {
+            assert_eq!(post_st, StatusCode::BAD_REQUEST);
+            let refs: i64 =
+                sqlx::query_scalar("SELECT COUNT(*) FROM portal_posts WHERE cover_file_id = $1")
+                    .bind(file_id)
+                    .fetch_one(&pool)
+                    .await?;
+            assert_eq!(refs, 0);
+            assert_file_race_invariant(&pool, &storage, file_id, &key, false, del_st).await?;
+        }
+    }
+
+    for idx in 0..15_usize {
+        let (file_id, key) = upload_tracked_image(&app, &format!("photo-race-{idx}")).await?;
+        let del_uri = format!("/files/{file_id}");
+        let photo_uri = format!("/portal/albums/{album_id}/photos");
+        let del_fut = send_req(&app, Method::DELETE, &del_uri, Some("tok-files"));
+        let photo_fut = send_json_body(
+            &app,
+            Method::POST,
+            &photo_uri,
+            "tok-files",
+            json!({ "fileId": file_id, "altText": "Foto" }),
+        );
+        let (del_res, photo_res) = tokio::join!(del_fut, photo_fut);
+        let (del_st, del_body) = del_res?;
+        let (photo_st, _) = photo_res?;
+        if photo_st == StatusCode::CREATED {
+            assert_eq!(del_body["code"], "FILE_IN_USE");
+            assert_file_race_invariant(&pool, &storage, file_id, &key, true, del_st).await?;
+        } else {
+            assert_eq!(photo_st, StatusCode::BAD_REQUEST);
+            assert_file_race_invariant(&pool, &storage, file_id, &key, false, del_st).await?;
+        }
+    }
+
+    for idx in 0..15_usize {
+        let (file_id, key) = upload_tracked_image(&app, &format!("draft-race-{idx}")).await?;
+        let del_uri = format!("/files/{file_id}");
+        let del_fut = send_req(&app, Method::DELETE, &del_uri, Some("tok-files"));
+        let draft_fut = send_json_body(
+            &app,
+            Method::PUT,
+            "/portal/school-profile/draft",
+            "tok-files",
+            json!({
+                "hero": {
+                    "headline": "Madrasah",
+                    "description": "Deskripsi",
+                    "primaryCtaLabel": "Daftar",
+                    "primaryCtaUrl": "/daftar",
+                    "slides": [{
+                        "fileId": file_id,
+                        "builtInSrc": "/hero/baiat.webp",
+                        "title": "Slide",
+                        "caption": "Cap",
+                        "alt": "Alt"
+                    }]
+                },
+                "about": {
+                    "principalGreetingTitle": "Sambutan",
+                    "principalGreetingBody": "Assalamu'alaikum",
+                    "principalPhotoFileId": null,
+                    "history": null,
+                    "vision": "Visi",
+                    "missions": ["Misi 1"],
+                    "serviceHours": "07.00 - 15.00",
+                    "accreditation": { "grade": "A", "certificateNumber": null, "year": 2025 }
+                },
+                "highlights": [{ "title": "H1", "description": "D1" }],
+                "gravityPills": ["Tahfidz"]
+            }),
+        );
+        let (del_res, draft_res) = tokio::join!(del_fut, draft_fut);
+        let (del_st, del_body) = del_res?;
+        let (draft_st, _) = draft_res?;
+        if draft_st == StatusCode::OK {
+            assert_eq!(del_body["code"], "FILE_IN_USE");
+            assert_file_race_invariant(&pool, &storage, file_id, &key, true, del_st).await?;
+            let (st_clr, _) = send_json_body(
+                &app,
+                Method::PUT,
+                "/portal/school-profile/draft",
+                "tok-files",
+                json!({
+                    "hero": {
+                        "headline": "Madrasah",
+                        "description": "Deskripsi",
+                        "primaryCtaLabel": "Daftar",
+                        "primaryCtaUrl": "/daftar",
+                        "slides": []
+                    },
+                    "about": {
+                        "principalGreetingTitle": "Sambutan",
+                        "principalGreetingBody": "Assalamu'alaikum",
+                        "principalPhotoFileId": null,
+                        "history": null,
+                        "vision": "Visi",
+                        "missions": ["Misi 1"],
+                        "serviceHours": "07.00 - 15.00",
+                        "accreditation": { "grade": "A", "certificateNumber": null, "year": 2025 }
+                    },
+                    "highlights": [{ "title": "H1", "description": "D1" }],
+                    "gravityPills": ["Tahfidz"]
+                }),
+            )
+            .await?;
+            assert_eq!(st_clr, StatusCode::OK);
+        } else {
+            assert_eq!(draft_st, StatusCode::BAD_REQUEST);
+            assert_file_race_invariant(&pool, &storage, file_id, &key, false, del_st).await?;
+        }
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn save_draft_succeeds_under_single_connection_pool(pool: PgPool) -> TestResult {
+    let single_pool = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(1)
+        .acquire_timeout(Duration::from_secs(2))
+        .connect_with((*pool.connect_options()).clone())
+        .await?;
+    let storage = Arc::new(InMemoryStorage::default());
+    let state = build_state(single_pool.clone(), storage, Uuid::new_v4())?;
+    let app = build_router(state);
+    let (file_id, _) = upload_tracked_image(&app, "single-pool").await?;
+
+    let (st, body) = send_json_body(
+        &app,
+        Method::PUT,
+        "/portal/school-profile/draft",
+        "tok-files",
+        json!({
+            "hero": {
+                "headline": "Madrasah",
+                "description": "Deskripsi",
+                "primaryCtaLabel": "Daftar",
+                "primaryCtaUrl": "/daftar",
+                "slides": [{
+                    "fileId": file_id,
+                    "builtInSrc": "/hero/baiat.webp",
+                    "title": "Slide",
+                    "caption": "Cap",
+                    "alt": "Alt"
+                }]
+            },
+            "about": {
+                "principalGreetingTitle": "Sambutan",
+                "principalGreetingBody": "Assalamu'alaikum",
+                "principalPhotoFileId": null,
+                "history": null,
+                "vision": "Visi",
+                "missions": ["Misi 1"],
+                "serviceHours": "07.00 - 15.00",
+                "accreditation": { "grade": "A", "certificateNumber": null, "year": 2025 }
+            },
+            "highlights": [{ "title": "H1", "description": "D1" }],
+            "gravityPills": ["Tahfidz"]
+        }),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(body["data"]["hasUnpublishedChanges"], true);
     Ok(())
 }

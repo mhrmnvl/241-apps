@@ -10,7 +10,6 @@ use super::super::domain::{
     normalize_pagination,
 };
 use super::super::repo::{discovery as discovery_repo, public as public_repo};
-use super::cached_public;
 use crate::state::PortalState;
 
 #[derive(Serialize, Deserialize)]
@@ -32,12 +31,14 @@ pub(crate) async fn list_public_albums(
 ) -> Result<PaginatedResponse<AlbumSummaryDto>, AppError> {
     let (page, limit, offset) = normalize_pagination(query.page, query.limit, 24, 60);
     let cache_key = format!("public:albums:list:{page}:{limit}");
-    let page_data = cached_public(&state.public_cache, &cache_key, || async {
-        let (data, total) =
-            public_repo::find_public_albums(&state.pool, Utc::now(), limit, offset).await?;
-        Ok(CachedAlbumPage { data, total })
-    })
-    .await?;
+    let page_data = state
+        .public_cache
+        .get_or_load(cache_key, || async {
+            let (data, total) =
+                public_repo::find_public_albums(&state.pool, Utc::now(), limit, offset).await?;
+            Ok::<_, AppError>(CachedAlbumPage { data, total })
+        })
+        .await?;
     Ok(PaginatedResponse::new(
         page_data.data,
         page_data.total,
@@ -53,20 +54,22 @@ pub(crate) async fn get_public_album(
 ) -> Result<PublicGalleryAlbumDetailDto, AppError> {
     let (page, limit, offset) = normalize_pagination(query.page, query.limit, 24, 60);
     let cache_key = format!("public:albums:detail:{slug}:{page}:{limit}");
-    let cached = cached_public(&state.public_cache, &cache_key, || async {
-        let now = Utc::now();
-        let album = public_repo::find_public_album_by_slug(&state.pool, slug, now)
-            .await?
-            .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
-        let (photos, total_photos) =
-            public_repo::find_public_album_photos(&state.pool, album.id, limit, offset).await?;
-        Ok(CachedAlbumDetail {
-            album,
-            photos,
-            total_photos,
+    let cached = state
+        .public_cache
+        .get_or_load(cache_key, || async {
+            let now = Utc::now();
+            let album = public_repo::find_public_album_by_slug(&state.pool, slug, now)
+                .await?
+                .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
+            let (photos, total_photos) =
+                public_repo::find_public_album_photos(&state.pool, album.id, limit, offset).await?;
+            Ok::<_, AppError>(CachedAlbumDetail {
+                album,
+                photos,
+                total_photos,
+            })
         })
-    })
-    .await?;
+        .await?;
 
     Ok(PublicGalleryAlbumDetailDto {
         id: cached.album.id,

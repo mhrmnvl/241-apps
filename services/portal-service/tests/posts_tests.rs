@@ -1315,6 +1315,73 @@ async fn normalize_due_scheduled_relabels_due_posts_only(pool: PgPool) -> TestRe
     Ok(())
 }
 
+#[sqlx::test(migrations = "./migrations")]
+async fn restored_post_with_soft_deleted_category_fails_publish_422(pool: PgPool) -> TestResult {
+    let h = build_harness(pool.clone())?;
+    let cat_id = category_id_by_slug(&pool, "kegiatan").await?;
+    let cover_id = insert_test_file(&pool, "cov").await?;
+
+    let (st_c, _, created) = send_json(
+        &h.app,
+        Method::POST,
+        "/portal/posts",
+        Some("tok-posts"),
+        Some(json!({
+            "type": "BERITA",
+            "title": "Berita Kategori Terhapus",
+            "summary": "Ringkasan",
+            "body": "<p>Isi berita</p>",
+            "categoryId": cat_id,
+            "coverFileId": cover_id,
+            "coverAltText": "Alt cover"
+        })),
+    )
+    .await?;
+    assert_eq!(st_c, StatusCode::CREATED);
+    let id = created["data"]["id"].as_str().ok_or("missing id")?;
+
+    let (st_del, _, _) = send_json(
+        &h.app,
+        Method::DELETE,
+        &format!("/portal/posts/{id}"),
+        Some("tok-posts"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del, StatusCode::NO_CONTENT);
+
+    sqlx::query("UPDATE portal_post_categories SET deleted_at = NOW() WHERE id = $1")
+        .bind(cat_id)
+        .execute(&pool)
+        .await?;
+
+    let (st_rest, _, restored) = send_json(
+        &h.app,
+        Method::POST,
+        &format!("/portal/posts/{id}/restore"),
+        Some("tok-posts"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_rest, StatusCode::OK);
+    let version = restored["data"]["version"]
+        .as_i64()
+        .ok_or("missing version")?;
+
+    let (st_pub, _, pub_body) = send_json(
+        &h.app,
+        Method::POST,
+        &format!("/portal/posts/{id}/publish"),
+        Some("tok-posts"),
+        Some(json!({ "version": version })),
+    )
+    .await?;
+    assert_eq!(st_pub, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(pub_body["code"], "INCOMPLETE_CONTENT");
+    assert_eq!(pub_body["missingFields"], json!(["categoryId"]));
+    Ok(())
+}
+
 #[test]
 fn posts_openapi_contains_expected_paths_and_schemas() -> TestResult {
     #[derive(OpenApi)]

@@ -5,7 +5,6 @@ use uuid::Uuid;
 use super::super::domain::{
     PageMetaDto, PageMetaType, default_site_meta, is_static_portal_path, normalize_meta_path,
 };
-use super::cached_public;
 use crate::modules::{agenda, gallery, pages, posts};
 use crate::shared::visibility::{PUBLIC_MEDIA_PATH, PostType};
 use crate::state::PortalState;
@@ -118,13 +117,15 @@ pub(crate) async fn get_public_meta(
 ) -> Result<PageMetaDto, AppError> {
     let normalized = normalize_meta_path(raw_path);
     let cache_key = format!("public:meta:{normalized}");
-    cached_public(&state.public_cache, &cache_key, || async {
-        if is_static_portal_path(&normalized) {
-            return Ok(default_site_meta(&state.portal_base_url, &normalized));
-        }
-        resolve_detail_meta(state, &normalized, Utc::now())
-            .await?
-            .ok_or_else(|| AppError::not_found("Metadata halaman tidak ditemukan"))
-    })
-    .await
+    state
+        .public_cache
+        .get_or_load(cache_key, || async {
+            if is_static_portal_path(&normalized) {
+                return Ok(default_site_meta(&state.portal_base_url, &normalized));
+            }
+            resolve_detail_meta(state, &normalized, Utc::now())
+                .await?
+                .ok_or_else(|| AppError::not_found("Metadata halaman tidak ditemukan"))
+        })
+        .await
 }

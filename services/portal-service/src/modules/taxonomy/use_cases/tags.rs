@@ -9,7 +9,6 @@ use super::super::domain::{
     escape_like_pattern, validate_tag_name_and_slug, validate_tag_rename,
 };
 use super::super::repo::tags as repo;
-use super::cached_public;
 use crate::state::PortalState;
 
 const PUBLIC_TAGS_CACHE_KEY: &str = "public:tags";
@@ -54,10 +53,12 @@ pub(crate) async fn delete_tag(state: &PortalState, id: Uuid) -> Result<(), AppE
 }
 
 pub(crate) async fn list_public_tags(state: &PortalState) -> Result<Vec<PostTagDto>, AppError> {
-    cached_public(&state.public_cache, PUBLIC_TAGS_CACHE_KEY, || async {
-        repo::list_tags(&state.pool, None).await
-    })
-    .await
+    state
+        .public_cache
+        .get_or_load(PUBLIC_TAGS_CACHE_KEY.to_owned(), || async {
+            repo::list_tags(&state.pool, None).await
+        })
+        .await
 }
 
 pub(crate) async fn resolve_or_create_tags_tx(

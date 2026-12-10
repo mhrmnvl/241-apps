@@ -26,7 +26,7 @@ pub(crate) fn validate_publish_completeness(row: &PostRecord) -> Result<(), Port
     if row.body.trim().is_empty() {
         missing.push("body".to_owned());
     }
-    if row.category_id.is_none() {
+    if row.category.is_none() {
         missing.push("categoryId".to_owned());
     }
     if row.cover_file_id.is_none() {

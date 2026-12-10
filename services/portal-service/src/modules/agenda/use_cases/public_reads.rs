@@ -9,7 +9,6 @@ use super::super::domain::{
     normalize_pagination, to_summary_dto,
 };
 use super::super::repo::public as public_repo;
-use super::cached_public;
 use crate::state::PortalState;
 
 #[derive(Serialize, Deserialize)]
@@ -25,17 +24,19 @@ pub(crate) async fn list_public_agendas(
     let scope = query.scope.unwrap_or_default();
     let (page, limit, offset) = normalize_pagination(query.page, query.limit, 10, 50);
     let cache_key = format!("public:agenda:list:{}:{page}:{limit}", scope.as_str());
-    let page_data = cached_public(&state.public_cache, &cache_key, || async {
-        let now = Utc::now();
-        let (rows, total) =
-            public_repo::find_public_agendas(&state.pool, scope, now, limit, offset).await?;
-        let data = rows
-            .into_iter()
-            .map(|row| to_summary_dto(row, now))
-            .collect();
-        Ok(CachedAgendaPage { data, total })
-    })
-    .await?;
+    let page_data = state
+        .public_cache
+        .get_or_load(cache_key, || async {
+            let now = Utc::now();
+            let (rows, total) =
+                public_repo::find_public_agendas(&state.pool, scope, now, limit, offset).await?;
+            let data = rows
+                .into_iter()
+                .map(|row| to_summary_dto(row, now))
+                .collect();
+            Ok::<_, AppError>(CachedAgendaPage { data, total })
+        })
+        .await?;
     Ok(PaginatedResponse::new(
         page_data.data,
         page_data.total,
@@ -49,14 +50,16 @@ pub(crate) async fn get_public_agenda(
     slug: &str,
 ) -> Result<AgendaSummaryDto, AppError> {
     let cache_key = format!("public:agenda:detail:{slug}");
-    cached_public(&state.public_cache, &cache_key, || async {
-        let now = Utc::now();
-        let row = public_repo::find_public_agenda_by_slug(&state.pool, slug, now)
-            .await?
-            .ok_or_else(|| AppError::not_found("Agenda tidak ditemukan"))?;
-        Ok(to_summary_dto(row, now))
-    })
-    .await
+    state
+        .public_cache
+        .get_or_load(cache_key, || async {
+            let now = Utc::now();
+            let row = public_repo::find_public_agenda_by_slug(&state.pool, slug, now)
+                .await?
+                .ok_or_else(|| AppError::not_found("Agenda tidak ditemukan"))?;
+            Ok(to_summary_dto(row, now))
+        })
+        .await
 }
 
 pub(crate) async fn find_upcoming(

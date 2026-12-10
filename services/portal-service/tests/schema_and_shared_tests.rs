@@ -544,6 +544,57 @@ async fn public_cache_expires_bounds_and_invalidates() {
     cache.insert_json("k4".to_owned(), json!({"v": 4})).await;
     tokio::time::sleep(Duration::from_millis(110)).await;
     assert_eq!(cache.get_json("k4").await, None);
+
+    let max_ttl = PublicCache::new(Duration::MAX, 2);
+    max_ttl
+        .insert_json("kmax".to_owned(), json!({"v": 9}))
+        .await;
+    assert_eq!(max_ttl.get_json("kmax").await, None);
+}
+
+#[tokio::test]
+async fn public_cache_discards_stale_fill_after_in_flight_invalidate() -> TestResult {
+    let cache = PublicCache::new(Duration::from_secs(60), 8);
+    let started = std::sync::Arc::new(tokio::sync::Notify::new());
+    let release = std::sync::Arc::new(tokio::sync::Notify::new());
+    let started_loader = std::sync::Arc::clone(&started);
+    let release_loader = std::sync::Arc::clone(&release);
+    let cache_loader = cache.clone();
+
+    let task = tokio::spawn(async move {
+        cache_loader
+            .get_or_load("k-race".to_owned(), || async move {
+                started_loader.notify_one();
+                release_loader.notified().await;
+                Ok::<_, AppError>("stale".to_owned())
+            })
+            .await
+    });
+
+    started.notified().await;
+    cache.invalidate().await;
+    release.notify_one();
+
+    let loaded = task.await??;
+    assert_eq!(loaded, "stale");
+    assert_eq!(cache.get_json("k-race").await, None);
+
+    let fresh = cache
+        .get_or_load("k-race".to_owned(), || async {
+            Ok::<_, AppError>("fresh".to_owned())
+        })
+        .await?;
+    assert_eq!(fresh, "fresh");
+    assert_eq!(cache.get_json("k-race").await, Some(json!("fresh")));
+
+    let (hit, gen_before) = cache.get_json_with_generation::<String>("k-cond").await;
+    assert_eq!(hit, None);
+    cache.invalidate().await;
+    cache
+        .insert_json_if_generation("k-cond".to_owned(), &"stale-cond", gen_before)
+        .await;
+    assert_eq!(cache.get_json("k-cond").await, None);
+    Ok(())
 }
 
 fn assert_visibility_enums_and_locks() {

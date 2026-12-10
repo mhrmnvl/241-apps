@@ -96,19 +96,22 @@ pub(crate) async fn list_files(
 }
 
 pub(crate) async fn delete_file(state: &PortalState, id: Uuid) -> Result<(), PortalHttpError> {
-    let file = repo::find_active_file_by_id(&state.pool, id)
+    let mut tx = state.pool.begin().await?;
+    let file = repo::lock_active_file_tx(&mut tx, id)
         .await?
         .ok_or_else(|| AppError::not_found("File tidak ditemukan"))?;
-    let references = media::find_file_references(&state.pool, id, Utc::now()).await?;
+    let now = Utc::now();
+    let references = media::find_file_references_tx(&mut tx, id, now).await?;
     if !references.is_empty() {
         return Err(PortalHttpError::file_in_use(
             "File masih digunakan dan tidak dapat dihapus",
             references,
         ));
     }
-    if !repo::soft_delete_file(&state.pool, id, Utc::now()).await? {
+    if !repo::soft_delete_file_tx(&mut tx, id, now).await? {
         return Err(AppError::not_found("File tidak ditemukan").into());
     }
+    tx.commit().await?;
     if let Err(err) = state.storage.delete(&file.storage_key).await {
         tracing::warn!(
             file_id = %id,
@@ -148,15 +151,6 @@ fn validate_image_mimes(unique: &[Uuid], found_rows: Vec<(Uuid, String)>) -> Res
     Ok(())
 }
 
-pub async fn assert_active_image_files(pool: &PgPool, ids: &[Uuid]) -> Result<(), AppError> {
-    if ids.is_empty() {
-        return Ok(());
-    }
-    let unique = dedupe_uuids(ids);
-    let rows = repo::find_active_file_mimes(pool, &unique).await?;
-    validate_image_mimes(&unique, rows)
-}
-
 pub async fn assert_active_image_files_tx(
     tx: &mut Transaction<'_, Postgres>,
     ids: &[Uuid],
@@ -165,16 +159,48 @@ pub async fn assert_active_image_files_tx(
         return Ok(());
     }
     let unique = dedupe_uuids(ids);
-    let rows = repo::find_active_file_mimes(&mut **tx, &unique).await?;
+    let rows = repo::lock_active_file_mimes_tx(tx, &unique).await?;
     validate_image_mimes(&unique, rows)
 }
 
-pub async fn assert_active_file(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
-    if !repo::active_file_exists(pool, id).await? {
+pub async fn assert_active_file_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    id: Uuid,
+) -> Result<(), AppError> {
+    if !repo::lock_active_file_share_tx(tx, id).await? {
         return Err(AppError::bad_request_code(
             "INVALID_FILE",
             "File tidak ditemukan atau sudah dihapus",
         ));
+    }
+    Ok(())
+}
+
+pub async fn assert_active_files_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    required_ids: &[Uuid],
+    extra_lock_ids: &[Uuid],
+) -> Result<(), AppError> {
+    let combined: Vec<Uuid> = required_ids
+        .iter()
+        .chain(extra_lock_ids.iter())
+        .copied()
+        .collect();
+    let unique = dedupe_uuids(&combined);
+    if unique.is_empty() {
+        return Ok(());
+    }
+    let active: HashSet<Uuid> = repo::lock_active_file_ids_share_tx(tx, &unique)
+        .await?
+        .into_iter()
+        .collect();
+    for id in required_ids {
+        if !active.contains(id) {
+            return Err(AppError::bad_request_code(
+                "INVALID_FILE",
+                "File tidak ditemukan atau sudah dihapus",
+            ));
+        }
     }
     Ok(())
 }

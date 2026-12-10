@@ -6,7 +6,6 @@ use super::super::domain::{
     CreateCategoryInput, PostCategoryDto, PublicPostCategoryDto, UpdateCategoryInput,
 };
 use super::super::repo::categories as repo;
-use super::cached_public;
 use crate::shared::error::PortalHttpError;
 use crate::state::PortalState;
 
@@ -61,8 +60,10 @@ pub(crate) async fn delete_category(state: &PortalState, id: Uuid) -> Result<(),
 pub(crate) async fn list_public_categories(
     state: &PortalState,
 ) -> Result<Vec<PublicPostCategoryDto>, AppError> {
-    cached_public(&state.public_cache, PUBLIC_CATEGORIES_CACHE_KEY, || async {
-        repo::list_public_categories(&state.pool, Utc::now()).await
-    })
-    .await
+    state
+        .public_cache
+        .get_or_load(PUBLIC_CATEGORIES_CACHE_KEY.to_owned(), || async {
+            repo::list_public_categories(&state.pool, Utc::now()).await
+        })
+        .await
 }

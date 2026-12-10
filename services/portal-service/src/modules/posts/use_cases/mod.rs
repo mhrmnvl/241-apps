@@ -7,13 +7,10 @@ pub(crate) mod reads;
 pub(crate) mod update_post;
 
 use std::collections::{HashMap, HashSet};
-use std::future::Future;
 
 use chrono::{DateTime, Utc};
 use platform_core::audit_log::AuditLogEntry;
 use platform_core::error::AppError;
-use serde::Serialize;
-use serde::de::DeserializeOwned;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -23,7 +20,6 @@ use super::domain::{
 };
 use super::repo::queries;
 use crate::platform::profile_lookup::ProfileLookupPort;
-use crate::shared::public_cache::PublicCache;
 use crate::shared::visibility::PostType;
 use crate::state::PortalState;
 
@@ -103,28 +99,6 @@ pub(crate) async fn hydrate_summary_list(
             to_summary_dto(row, author_name, tags)
         })
         .collect())
-}
-
-pub(crate) async fn cached_public<T, F, Fut>(
-    cache: &PublicCache,
-    key: &str,
-    loader: F,
-) -> Result<T, AppError>
-where
-    T: Serialize + DeserializeOwned,
-    F: FnOnce() -> Fut,
-    Fut: Future<Output = Result<T, AppError>>,
-{
-    if let Some(cached) = cache.get_json(key).await
-        && let Ok(parsed) = serde_json::from_value::<T>(cached)
-    {
-        return Ok(parsed);
-    }
-    let data = loader().await?;
-    if let Ok(json) = serde_json::to_value(&data) {
-        cache.insert_json(key.to_owned(), json).await;
-    }
-    Ok(data)
 }
 
 pub(crate) fn post_audit_entry(

@@ -46,7 +46,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let target = args
             .get(pos + 1)
             .map_or_else(default_contract_path, PathBuf::from);
-        if let Some(parent) = target.parent() {
+        if let Some(parent) = target.parent()
+            && !parent.as_os_str().is_empty()
+        {
             fs::create_dir_all(parent)?;
         }
         fs::write(&target, rendered)?;

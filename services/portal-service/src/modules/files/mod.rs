@@ -10,7 +10,7 @@ use crate::state::PortalState;
 pub use domain::{FileRow, PortalFileResponseDto, UploadFileForm};
 pub(crate) use http::FilesApi;
 pub use use_cases::{
-    assert_active_file, assert_active_image_files, assert_active_image_files_tx,
+    assert_active_file_tx, assert_active_files_tx, assert_active_image_files_tx,
     find_active_file_by_id, upload_portal_file,
 };
 

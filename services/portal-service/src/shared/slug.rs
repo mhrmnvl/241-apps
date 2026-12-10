@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use platform_core::error::AppError;
 
 const MAX_SLUG_LEN: usize = 220;
+pub const DEFAULT_PLAIN_SUMMARY_LIMIT: usize = 160;
 
 fn fold_latin(ch: char) -> &'static str {
     match ch {

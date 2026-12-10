@@ -3,17 +3,12 @@ pub(crate) mod albums;
 pub(crate) mod photos;
 pub(crate) mod public_reads;
 
-use std::future::Future;
-
 use platform_core::error::AppError;
-use serde::Serialize;
-use serde::de::DeserializeOwned;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use super::repo::photos as photo_repo;
 use crate::modules::media::{self, MediaOwnerColumn, SyncMediaUsageCommand};
-use crate::shared::public_cache::PublicCache;
 use crate::shared::visibility::ContentStatus;
 use crate::state::PortalState;
 
@@ -52,26 +47,4 @@ pub(crate) async fn invalidate_if_visible(state: &PortalState, status: ContentSt
     if matches!(status, ContentStatus::Published | ContentStatus::Scheduled) {
         state.public_cache.invalidate().await;
     }
-}
-
-pub(crate) async fn cached_public<T, F, Fut>(
-    cache: &PublicCache,
-    key: &str,
-    loader: F,
-) -> Result<T, AppError>
-where
-    T: Serialize + DeserializeOwned,
-    F: FnOnce() -> Fut,
-    Fut: Future<Output = Result<T, AppError>>,
-{
-    if let Some(cached) = cache.get_json(key).await
-        && let Ok(parsed) = serde_json::from_value::<T>(cached)
-    {
-        return Ok(parsed);
-    }
-    let data = loader().await?;
-    if let Ok(json) = serde_json::to_value(&data) {
-        cache.insert_json(key.to_owned(), json).await;
-    }
-    Ok(data)
 }
