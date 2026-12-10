@@ -10,6 +10,12 @@ use crate::modules::assets::{
     InventoryAssetDto, InventoryAssetUnitDto, InventoryRefSummaryDto, UpdateAssetInput,
     UpdateUnitInput,
 };
+use crate::modules::circulation::http::{history_handlers, loan_handlers};
+use crate::modules::circulation::{
+    CirculationUnitAssetDto, CirculationUnitDto, CreateLoanInput, InventoryHistoryDto,
+    InventoryLoanDto, InventoryLoanItemDto, InventoryTransactionTypeDto, ReturnLoanInput,
+    ReturnLoanItemInput,
+};
 use crate::modules::reference_data::http::{
     categories as cat_http, conditions as cond_http, funding_sources as fs_http,
     locations as loc_http, metadata as meta_http, statuses as status_http,
@@ -56,6 +62,11 @@ use crate::modules::reference_data::{
         unit_handlers::handle_list_units,
         unit_handlers::handle_update_unit,
         unit_handlers::handle_delete_unit,
+        loan_handlers::handle_list_loans,
+        loan_handlers::handle_create_loan,
+        loan_handlers::handle_get_loan,
+        loan_handlers::handle_return_loan,
+        history_handlers::handle_list_histories,
     ),
     components(schemas(
         ErrorEnvelope,
@@ -90,6 +101,15 @@ use crate::modules::reference_data::{
         UpdateAssetInput,
         AddUnitsInput,
         UpdateUnitInput,
+        CirculationUnitAssetDto,
+        CirculationUnitDto,
+        InventoryLoanItemDto,
+        InventoryLoanDto,
+        InventoryTransactionTypeDto,
+        InventoryHistoryDto,
+        CreateLoanInput,
+        ReturnLoanItemInput,
+        ReturnLoanInput,
     ))
 )]
 pub struct InventoryOpenApi;
