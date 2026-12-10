@@ -9,6 +9,10 @@ use platform_core::provisioning::HasProvisioningToken;
 use platform_core::storage::ObjectStoragePort;
 use sqlx::PgPool;
 
+use crate::platform::account_provisioning::AccountProvisioningPort;
+use crate::platform::reference_lookup::ReferenceLookupPort;
+use crate::platform::region_lookup::RegionLookupPort;
+use crate::platform::student_enrollment::StudentEnrollmentPort;
 use crate::shared::password::PasswordHasher;
 use crate::shared::rate_limit::RegisterRateLimiter;
 
@@ -21,6 +25,10 @@ pub struct AdmissionState {
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,
     pub storage: Arc<dyn ObjectStoragePort>,
+    pub account_provisioning: Arc<dyn AccountProvisioningPort>,
+    pub reference_lookup: Arc<dyn ReferenceLookupPort>,
+    pub region_lookup: Arc<dyn RegionLookupPort>,
+    pub student_enrollment: Arc<dyn StudentEnrollmentPort>,
     pub password_hasher: PasswordHasher,
     pub register_rate_limiter: RegisterRateLimiter,
 }

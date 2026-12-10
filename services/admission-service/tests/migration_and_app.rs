@@ -3,12 +3,25 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use admission_service::app::build_router;
+use admission_service::platform::account_provisioning::{
+    AccountLookupResult, AccountProvisioningPort, AccountSummary, ProvisionAccountInput,
+    ProvisionedAccount,
+};
+use admission_service::platform::option_lists::{OptionListKey, OptionRef};
+use admission_service::platform::reference_lookup::{
+    AcademicTimeline, GradeRef, NamedRef, ReferenceLookupPort,
+};
+use admission_service::platform::region_lookup::{RegionLookupPort, RegionRef};
+use admission_service::platform::student_enrollment::{
+    EnrollStudentPayload, EnrollStudentResult, StudentEnrollmentPort,
+};
 use admission_service::shared::audit::record_audit;
 use admission_service::shared::password::PasswordHasher;
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::shared::response::QueueResponse;
 use admission_service::shared::upload::extract_multipart_file;
 use admission_service::state::AdmissionState;
+use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::Multipart;
@@ -154,6 +167,107 @@ impl ObjectStoragePort for StubStorage {
     }
 }
 
+struct StubPlatform;
+
+#[async_trait]
+impl AccountProvisioningPort for StubPlatform {
+    async fn provision(
+        &self,
+        _input: &ProvisionAccountInput,
+    ) -> Result<ProvisionedAccount, AppError> {
+        Err(AppError::service_unavailable("stub"))
+    }
+
+    async fn deprovision(&self, _user_id: Uuid) -> Result<(), AppError> {
+        Err(AppError::service_unavailable("stub"))
+    }
+
+    async fn lookup(&self, _identifier: &str) -> Result<AccountLookupResult, AppError> {
+        Err(AppError::service_unavailable("stub"))
+    }
+
+    async fn find_summary(&self, _user_id: Uuid) -> Result<Option<AccountSummary>, AppError> {
+        Ok(None)
+    }
+}
+
+#[async_trait]
+impl ReferenceLookupPort for StubPlatform {
+    async fn list_academic_years(&self, _ids: &[Uuid]) -> Result<Vec<NamedRef>, AppError> {
+        Ok(Vec::new())
+    }
+
+    async fn first_semester_of(
+        &self,
+        _academic_year_id: Uuid,
+    ) -> Result<Option<AcademicTimeline>, AppError> {
+        Ok(None)
+    }
+
+    async fn list_occupations(&self, _ids: &[Uuid]) -> Result<Vec<NamedRef>, AppError> {
+        Ok(Vec::new())
+    }
+
+    async fn list_educations(&self, _ids: &[Uuid]) -> Result<Vec<NamedRef>, AppError> {
+        Ok(Vec::new())
+    }
+
+    async fn list_religions(&self, _ids: &[Uuid]) -> Result<Vec<NamedRef>, AppError> {
+        Ok(Vec::new())
+    }
+
+    async fn active_religions(&self) -> Result<Vec<OptionRef>, AppError> {
+        Ok(Vec::new())
+    }
+
+    async fn active_grades(&self) -> Result<Vec<GradeRef>, AppError> {
+        Ok(Vec::new())
+    }
+
+    async fn list_grades(&self, _ids: &[Uuid]) -> Result<Vec<GradeRef>, AppError> {
+        Ok(Vec::new())
+    }
+
+    async fn active_options(&self, _key: OptionListKey) -> Result<Vec<OptionRef>, AppError> {
+        Ok(Vec::new())
+    }
+
+    async fn options_by_ids(
+        &self,
+        _key: OptionListKey,
+        _ids: &[Uuid],
+    ) -> Result<Vec<OptionRef>, AppError> {
+        Ok(Vec::new())
+    }
+}
+
+#[async_trait]
+impl RegionLookupPort for StubPlatform {
+    async fn by_codes(&self, _codes: &[String]) -> Result<Vec<RegionRef>, AppError> {
+        Ok(Vec::new())
+    }
+}
+
+#[async_trait]
+impl StudentEnrollmentPort for StubPlatform {
+    async fn enroll(
+        &self,
+        _input: &EnrollStudentPayload,
+        _bearer: &str,
+    ) -> Result<EnrollStudentResult, AppError> {
+        Err(AppError::service_unavailable("stub"))
+    }
+
+    async fn update_nis(
+        &self,
+        _student_id: Uuid,
+        _nis: &str,
+        _bearer: &str,
+    ) -> Result<(), AppError> {
+        Err(AppError::service_unavailable("stub"))
+    }
+}
+
 fn build_test_state(pool: PgPool) -> AdmissionState {
     let mut tokens = HashMap::new();
     tokens.insert(
@@ -166,6 +280,7 @@ fn build_test_state(pool: PgPool) -> AdmissionState {
             permissions: vec!["admissions.read".to_owned()],
         },
     );
+    let platform = Arc::new(StubPlatform);
     AdmissionState {
         pool,
         tz: Jakarta,
@@ -174,6 +289,10 @@ fn build_test_state(pool: PgPool) -> AdmissionState {
         identity: Arc::new(StubIdentity { tokens }),
         audit_log: Arc::new(RecordingAudit::default()),
         storage: Arc::new(StubStorage),
+        account_provisioning: Arc::clone(&platform) as Arc<dyn AccountProvisioningPort>,
+        reference_lookup: Arc::clone(&platform) as Arc<dyn ReferenceLookupPort>,
+        region_lookup: Arc::clone(&platform) as Arc<dyn RegionLookupPort>,
+        student_enrollment: platform,
         password_hasher: PasswordHasher::new(2),
         register_rate_limiter: RegisterRateLimiter::new(Duration::from_secs(60), 20, 0),
     }

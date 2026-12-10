@@ -19,12 +19,14 @@ path = "src/bin/emit_openapi.rs"
 
 [dependencies]
 argon2.workspace = true
+async-trait.workspace = true
 axum.workspace = true
 chrono.workspace = true
 chrono-tz.workspace = true
 http.workspace = true
 platform-core = { path = "../../crates/platform-core" }
 rand.workspace = true
+reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sqlx.workspace = true
@@ -36,3 +38,4 @@ uuid.workspace = true
 
 [dev-dependencies]
 tower.workspace = true
+wiremock.workspace = true
