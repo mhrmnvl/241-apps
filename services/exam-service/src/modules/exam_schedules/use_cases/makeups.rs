@@ -92,6 +92,9 @@ async fn assert_makeup_package(
     let source_id = original
         .package_id
         .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+    if source_id == package_id {
+        return Ok(());
+    }
     let source = find_package_detail(&state.pool, source_id)
         .await?
         .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;

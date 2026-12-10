@@ -2015,3 +2015,143 @@ async fn list_schedules_fails_closed_when_academic_service_unavailable(pool: PgP
     assert_eq!(st, StatusCode::SERVICE_UNAVAILABLE);
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn concurrent_remove_participants_enforces_last_participant_and_404_on_double_delete(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let staff_id = Uuid::new_v4();
+    let sem_id = Uuid::new_v4();
+    let year_id = Uuid::new_v4();
+    let grade_id = Uuid::new_v4();
+    let subj_id = Uuid::new_v4();
+    let room_a = Uuid::new_v4();
+    let ani = Uuid::new_v4();
+    let budi = Uuid::new_v4();
+    let citra = Uuid::new_v4();
+
+    mount_identity(
+        &server,
+        "staff",
+        staff_id,
+        &[
+            "exam-schedules.create",
+            "exam-schedules.manage-all",
+            "exam-grading.manage-all",
+        ],
+    )
+    .await;
+    mount_semester(&server, sem_id, year_id).await;
+    mount_classrooms(
+        &server,
+        json!([{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]),
+    )
+    .await;
+    mount_roster_and_profiles(
+        &server,
+        room_a,
+        sem_id,
+        &[
+            (ani, Uuid::new_v4(), "1", "Ani"),
+            (budi, Uuid::new_v4(), "2", "Budi"),
+            (citra, Uuid::new_v4(), "3", "Citra"),
+        ],
+    )
+    .await;
+
+    let pkg_id = seed_package(&pool, subj_id, grade_id, "APPROVED", "PH", staff_id).await?;
+    let (start, end) = future_window();
+    let makeup_start = end + ChronoDuration::hours(2);
+    let makeup_end = makeup_start + ChronoDuration::hours(3);
+    let app = make_app(make_state(pool.clone(), &server.uri())?);
+
+    let (_, created) = req_json(
+        &app,
+        Method::POST,
+        "/exam-schedules",
+        Some("staff"),
+        Some(json!({
+            "packageId": pkg_id,
+            "classroomId": room_a,
+            "startsAt": start,
+            "endsAt": end,
+            "durationMinutes": 90,
+            "type": "DAILY"
+        })),
+    )
+    .await?;
+    let orig_id: Uuid = serde_json::from_value(created["data"]["id"].clone())?;
+
+    let (_, mk1) = req_json(
+        &app,
+        Method::POST,
+        &format!("/exam-schedules/{orig_id}/makeups"),
+        Some("staff"),
+        Some(json!({
+            "startsAt": makeup_start,
+            "endsAt": makeup_end,
+            "durationMinutes": 90,
+            "participants": [
+                { "studentId": ani, "reason": "SICK", "note": null },
+                { "studentId": budi, "reason": "ABSENT", "note": null }
+            ]
+        })),
+    )
+    .await?;
+    let makeup_id: Uuid = serde_json::from_value(mk1["data"]["id"].clone())?;
+
+    let uri_ani = format!("/exam-schedules/{makeup_id}/participants/{ani}");
+    let uri_budi = format!("/exam-schedules/{makeup_id}/participants/{budi}");
+    let (r1, r2) = tokio::join!(
+        req_json(&app, Method::DELETE, &uri_ani, Some("staff"), None),
+        req_json(&app, Method::DELETE, &uri_budi, Some("staff"), None)
+    );
+    let (s1, b1) = r1?;
+    let (s2, b2) = r2?;
+    match (s1, s2) {
+        (StatusCode::NO_CONTENT, StatusCode::CONFLICT) => {
+            assert_eq!(b2["code"], "LAST_PARTICIPANT");
+        }
+        (StatusCode::CONFLICT, StatusCode::NO_CONTENT) => {
+            assert_eq!(b1["code"], "LAST_PARTICIPANT");
+        }
+        other => return Err(format!("expected 204 + 409 LAST_PARTICIPANT, got {other:?}").into()),
+    }
+    let remaining: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM exam_schedule_participants WHERE schedule_id = $1",
+    )
+    .bind(makeup_id)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(remaining, 1);
+
+    let (st_add, _) = req_json(
+        &app,
+        Method::POST,
+        &format!("/exam-schedules/{makeup_id}/participants"),
+        Some("staff"),
+        Some(json!({
+            "participants": [{ "studentId": citra, "reason": "OTHER", "note": null }]
+        })),
+    )
+    .await?;
+    assert_eq!(st_add, StatusCode::NO_CONTENT);
+
+    let uri_citra = format!("/exam-schedules/{makeup_id}/participants/{citra}");
+    let (d1, d2) = tokio::join!(
+        req_json(&app, Method::DELETE, &uri_citra, Some("staff"), None),
+        req_json(&app, Method::DELETE, &uri_citra, Some("staff"), None)
+    );
+    let (sd1, _) = d1?;
+    let (sd2, _) = d2?;
+    assert!(
+        matches!(
+            (sd1, sd2),
+            (StatusCode::NO_CONTENT, StatusCode::NOT_FOUND)
+                | (StatusCode::NOT_FOUND, StatusCode::NO_CONTENT)
+        ),
+        "expected 204 + 404 on concurrent double-delete, got ({sd1}, {sd2})"
+    );
+    Ok(())
+}

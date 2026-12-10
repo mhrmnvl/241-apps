@@ -64,23 +64,6 @@ pub(crate) async fn ids_with_sessions(
     Ok(ids.into_iter().collect())
 }
 
-pub(crate) async fn has_session_for_student(
-    pool: &PgPool,
-    schedule_id: Uuid,
-    student_id: Uuid,
-) -> Result<bool, ExamError> {
-    let exists: bool = sqlx::query_scalar(
-        "SELECT EXISTS (
-             SELECT 1 FROM exam_sessions WHERE schedule_id = $1 AND student_id = $2
-         )",
-    )
-    .bind(schedule_id)
-    .bind(student_id)
-    .fetch_one(pool)
-    .await?;
-    Ok(exists)
-}
-
 pub(crate) async fn list_sittings_for_students(
     pool: &PgPool,
     schedule_ids: &[Uuid],

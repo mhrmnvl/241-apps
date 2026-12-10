@@ -1,8 +1,10 @@
 pub(crate) mod list;
+pub(crate) mod makeup_participants;
 pub(crate) mod makeups;
 pub(crate) mod participants;
 pub(crate) mod read;
 pub(crate) mod sessions;
+pub(crate) mod window;
 pub(crate) mod write;
 
 use std::collections::HashSet;
@@ -10,7 +12,7 @@ use std::str::FromStr;
 
 use chrono::{DateTime, Utc};
 use serde_json::Value;
-use sqlx::{FromRow, PgPool};
+use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -163,6 +165,17 @@ impl ParticipantRowDb {
 pub(crate) fn dedup_uuids(ids: &[Uuid]) -> Vec<Uuid> {
     let mut seen = HashSet::with_capacity(ids.len());
     ids.iter().copied().filter(|id| seen.insert(*id)).collect()
+}
+
+pub(crate) async fn lock_schedule_family(
+    tx: &mut Transaction<'_, Postgres>,
+    original_id: Uuid,
+) -> Result<(), ExamError> {
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")
+        .bind(original_id.to_string())
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
 }
 
 pub(crate) async fn find_event_ref(

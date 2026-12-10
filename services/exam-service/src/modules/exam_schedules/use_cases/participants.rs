@@ -146,8 +146,11 @@ pub(crate) async fn add_participants(
     let rows = map_participants(items);
     assert_not_on_makeup(state, schedule_id, &rows).await?;
     assert_eligible(state, &original, &rows, now).await?;
-    repo::makeups::add_participants(&state.pool, schedule_id, &rows, user.user_uuid()?).await
+    repo::makeup_participants::add_participants(&state.pool, schedule_id, &rows, user.user_uuid()?)
+        .await
 }
+
+use crate::modules::exam_schedules::repo::participants::RemoveParticipantOutcome;
 
 pub(crate) async fn remove_participant(
     state: &ExamState,
@@ -160,27 +163,21 @@ pub(crate) async fn remove_participant(
         .filter(|s| s.kind == ExamScheduleKind::Makeup)
         .ok_or_else(|| ExamError::not_found("Jadwal susulan tidak ditemukan"))?;
     assert_can_write_makeup(state, user, &makeup).await?;
-    let participants = repo::participants::list_participants(&state.pool, schedule_id).await?;
-    if !participants.iter().any(|p| p.student_id == student_id) {
-        return Err(ExamError::not_found("Siswa bukan peserta susulan ini"));
-    }
-    if repo::sessions::has_session_for_student(&state.pool, schedule_id, student_id).await? {
-        return Err(ExamError::conflict(
+    match repo::participants::remove_participant(&state.pool, schedule_id, student_id).await? {
+        RemoveParticipantOutcome::Removed => Ok(()),
+        RemoveParticipantOutcome::NotMakeup => {
+            Err(ExamError::not_found("Jadwal susulan tidak ditemukan"))
+        }
+        RemoveParticipantOutcome::NotParticipant => {
+            Err(ExamError::not_found("Siswa bukan peserta susulan ini"))
+        }
+        RemoveParticipantOutcome::HasSession => Err(ExamError::conflict(
             "PARTICIPANT_HAS_SESSION",
             "Siswa sudah punya sesi, tidak bisa dihapus",
-        ));
-    }
-    if participants.len() == 1 {
-        return Err(ExamError::conflict(
+        )),
+        RemoveParticipantOutcome::LastParticipant => Err(ExamError::conflict(
             "LAST_PARTICIPANT",
             "Susulan harus punya minimal satu siswa, batalkan jadwalnya",
-        ));
+        )),
     }
-    if !repo::participants::remove_participant(&state.pool, schedule_id, student_id).await? {
-        return Err(ExamError::conflict(
-            "PARTICIPANT_HAS_SESSION",
-            "Siswa sudah punya sesi, tidak bisa dihapus",
-        ));
-    }
-    Ok(())
 }

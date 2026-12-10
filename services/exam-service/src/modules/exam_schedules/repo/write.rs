@@ -6,6 +6,7 @@ use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::ExamSchedule;
 use crate::shared::policy::ExamType;
 
+use super::lock_schedule_family;
 use super::read::find_by_id;
 
 pub(crate) struct NewExamSchedule {
@@ -21,13 +22,13 @@ pub(crate) struct NewExamSchedule {
     pub(crate) created_by_id: Uuid,
 }
 
-pub(crate) struct ScheduleWindowFields {
-    pub(crate) starts_at: DateTime<Utc>,
-    pub(crate) ends_at: DateTime<Utc>,
-    pub(crate) duration_minutes: i32,
-    pub(crate) min_submit_minutes: i32,
-    pub(crate) exam_type: ExamType,
-    pub(crate) event_id: Option<Uuid>,
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CancelOutcome {
+    CancelledOk,
+    NotFound,
+    AlreadyCancelled,
+    HasSessions,
+    HasLiveMakeups,
 }
 
 pub(crate) async fn lock_package_in_tx(
@@ -83,50 +84,60 @@ pub(crate) async fn create_and_lock_package(
     find_by_id(pool, schedule_id).await
 }
 
-pub(crate) async fn update_window(
-    pool: &PgPool,
+async fn check_cancel_preconditions(
+    tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-    fields: &ScheduleWindowFields,
-) -> Result<Option<ExamSchedule>, ExamError> {
-    let updated: Option<Uuid> = sqlx::query_scalar(
-        "UPDATE exam_schedules
-         SET starts_at = $2,
-             ends_at = $3,
-             duration_minutes = $4,
-             min_submit_minutes = $5,
-             type = $6,
-             event_id = $7,
-             updated_at = NOW()
-         WHERE id = $1
-           AND status = 'SCHEDULED'
-           AND (
-               NOT EXISTS (SELECT 1 FROM exam_sessions es WHERE es.schedule_id = exam_schedules.id)
-               OR (
-                   starts_at = $2
-                   AND duration_minutes = $4
-                   AND type = $6
-                   AND event_id IS NOT DISTINCT FROM $7
-                   AND ends_at <= $3
-               )
-           )
-         RETURNING id",
+) -> Result<Option<CancelOutcome>, ExamError> {
+    let status: Option<String> =
+        sqlx::query_scalar("SELECT status FROM exam_schedules WHERE id = $1")
+            .bind(id)
+            .fetch_optional(&mut **tx)
+            .await?;
+    let Some(status) = status else {
+        return Ok(Some(CancelOutcome::NotFound));
+    };
+    if status != "SCHEDULED" {
+        return Ok(Some(CancelOutcome::AlreadyCancelled));
+    }
+    let has_sessions: bool =
+        sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM exam_sessions WHERE schedule_id = $1)")
+            .bind(id)
+            .fetch_one(&mut **tx)
+            .await?;
+    if has_sessions {
+        return Ok(Some(CancelOutcome::HasSessions));
+    }
+    let has_live_makeups: bool = sqlx::query_scalar(
+        "SELECT EXISTS (
+             SELECT 1 FROM exam_schedules
+             WHERE makeup_of_id = $1 AND status = 'SCHEDULED'
+         )",
     )
     .bind(id)
-    .bind(fields.starts_at)
-    .bind(fields.ends_at)
-    .bind(fields.duration_minutes)
-    .bind(fields.min_submit_minutes)
-    .bind(fields.exam_type.as_str())
-    .bind(fields.event_id)
-    .fetch_optional(pool)
+    .fetch_one(&mut **tx)
     .await?;
-    match updated {
-        Some(sched_id) => find_by_id(pool, sched_id).await,
-        None => Ok(None),
+    if has_live_makeups {
+        return Ok(Some(CancelOutcome::HasLiveMakeups));
     }
+    Ok(None)
 }
 
-pub(crate) async fn cancel(pool: &PgPool, id: Uuid) -> Result<bool, ExamError> {
+pub(crate) async fn cancel(pool: &PgPool, id: Uuid) -> Result<CancelOutcome, ExamError> {
+    let mut tx = pool.begin().await?;
+    let family_id: Option<Uuid> =
+        sqlx::query_scalar("SELECT COALESCE(makeup_of_id, id) FROM exam_schedules WHERE id = $1")
+            .bind(id)
+            .fetch_optional(&mut *tx)
+            .await?;
+    let Some(original_id) = family_id else {
+        tx.rollback().await?;
+        return Ok(CancelOutcome::NotFound);
+    };
+    lock_schedule_family(&mut tx, original_id).await?;
+    if let Some(outcome) = check_cancel_preconditions(&mut tx, id).await? {
+        tx.rollback().await?;
+        return Ok(outcome);
+    }
     let res = sqlx::query(
         "UPDATE exam_schedules
          SET status = 'CANCELLED', updated_at = NOW()
@@ -135,9 +146,23 @@ pub(crate) async fn cancel(pool: &PgPool, id: Uuid) -> Result<bool, ExamError> {
            AND NOT EXISTS (SELECT 1 FROM exam_sessions es WHERE es.schedule_id = exam_schedules.id)",
     )
     .bind(id)
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
-    Ok(res.rows_affected() > 0)
+    if res.rows_affected() > 0 {
+        tx.commit().await?;
+        return Ok(CancelOutcome::CancelledOk);
+    }
+    let has_sessions: bool =
+        sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM exam_sessions WHERE schedule_id = $1)")
+            .bind(id)
+            .fetch_one(&mut *tx)
+            .await?;
+    tx.rollback().await?;
+    Ok(if has_sessions {
+        CancelOutcome::HasSessions
+    } else {
+        CancelOutcome::AlreadyCancelled
+    })
 }
 
 pub(crate) async fn rotate_token(

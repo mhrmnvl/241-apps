@@ -12,48 +12,16 @@ use crate::modules::exam_schedules::domain::{
 };
 use crate::modules::exam_schedules::dtos::{EventPatch, UpdateExamScheduleRequest};
 use crate::modules::exam_schedules::repo;
-use crate::modules::exam_schedules::repo::write::ScheduleWindowFields;
+use crate::modules::exam_schedules::repo::window::{ScheduleWindowFields, UpdateWindowOutcome};
+use crate::modules::exam_schedules::repo::write::CancelOutcome;
 use crate::shared::teacher_scope::has_permission;
 use crate::state::ExamState;
 
 use super::assert_manageable_schedule;
 
 const HAS_SESSIONS_CANCEL_MESSAGE: &str = "Jadwal sudah punya sesi dan tidak bisa dibatalkan";
-
-async fn assert_makeup_window_rules(
-    state: &ExamState,
-    existing: &ExamSchedule,
-    fields: &ScheduleWindowFields,
-) -> Result<(), ExamError> {
-    if existing.kind == ExamScheduleKind::Makeup
-        && let Some(orig_id) = existing.makeup_of_id
-    {
-        if fields.exam_type != existing.exam_type {
-            return Err(ExamError::bad_request(
-                "Jenis ujian susulan sama dengan ujian utama",
-            ));
-        }
-        if let Some(original) = repo::read::find_by_id(&state.pool, orig_id).await?
-            && fields.starts_at < original.ends_at
-        {
-            return Err(ExamError::bad_request(
-                "Susulan harus dimulai setelah ujian utama berakhir",
-            ));
-        }
-        return Ok(());
-    }
-    let makeups = repo::read::find_makeups_of(&state.pool, existing.id).await?;
-    if makeups
-        .iter()
-        .any(|m| m.status == ExamScheduleStatus::Scheduled && fields.ends_at > m.starts_at)
-    {
-        return Err(ExamError::conflict(
-            "MAKEUP_OVERLAP",
-            "Ujian utama tidak bisa diperpanjang melewati susulan",
-        ));
-    }
-    Ok(())
-}
+const HAS_MAKEUPS_CANCEL_MESSAGE: &str =
+    "Jadwal sudah punya susulan aktif dan tidak bisa dibatalkan";
 
 async fn load_event(
     state: &ExamState,
@@ -90,7 +58,6 @@ async fn validate_update(
         ends_at: next.ends_at,
         duration_minutes: next.duration_minutes,
     })?;
-    assert_makeup_window_rules(state, existing, next).await?;
     if existing.kind != ExamScheduleKind::Makeup {
         assert_type_allowed(&ActivityRuleCheck {
             exam_type: next.exam_type,
@@ -106,6 +73,30 @@ async fn validate_update(
         })?;
     }
     Ok(())
+}
+
+fn map_update_outcome(outcome: UpdateWindowOutcome) -> Result<ExamSchedule, ExamError> {
+    match outcome {
+        UpdateWindowOutcome::Updated(updated) => Ok(*updated),
+        UpdateWindowOutcome::NotFound => Err(ExamError::not_found("Jadwal tidak ditemukan")),
+        UpdateWindowOutcome::Cancelled => {
+            Err(ExamError::conflict("SCHEDULE_CANCELLED", CANCELLED_MESSAGE))
+        }
+        UpdateWindowOutcome::HasSessionsExtendOnly => Err(ExamError::conflict(
+            "SCHEDULE_HAS_SESSIONS",
+            EXTEND_ONLY_MESSAGE,
+        )),
+        UpdateWindowOutcome::MakeupTypeMismatch => Err(ExamError::bad_request(
+            "Jenis ujian susulan sama dengan ujian utama",
+        )),
+        UpdateWindowOutcome::MakeupStartsBeforeOriginal => Err(ExamError::bad_request(
+            "Susulan harus dimulai setelah ujian utama berakhir",
+        )),
+        UpdateWindowOutcome::OriginalOverlapsMakeup => Err(ExamError::conflict(
+            "MAKEUP_OVERLAP",
+            "Ujian utama tidak bisa diperpanjang melewati susulan",
+        )),
+    }
 }
 
 pub(crate) async fn update_schedule(
@@ -135,16 +126,8 @@ pub(crate) async fn update_schedule(
         event_id,
     };
     validate_update(state, user, &existing, &next, event.as_ref()).await?;
-    if let Some(updated) = repo::write::update_window(&state.pool, id, &next).await? {
-        return Ok(updated);
-    }
-    if repo::sessions::has_sessions(&state.pool, id).await? {
-        return Err(ExamError::conflict(
-            "SCHEDULE_HAS_SESSIONS",
-            EXTEND_ONLY_MESSAGE,
-        ));
-    }
-    Err(ExamError::conflict("SCHEDULE_CANCELLED", CANCELLED_MESSAGE))
+    let outcome = repo::window::update_window(&state.pool, id, &next).await?;
+    map_update_outcome(outcome)
 }
 
 pub(crate) async fn cancel_schedule(
@@ -153,20 +136,19 @@ pub(crate) async fn cancel_schedule(
     id: Uuid,
 ) -> Result<(), ExamError> {
     let _existing = assert_manageable_schedule(state, user, id).await?;
-    if repo::sessions::has_sessions(&state.pool, id).await? {
-        return Err(ExamError::conflict(
+    match repo::write::cancel(&state.pool, id).await? {
+        CancelOutcome::CancelledOk => Ok(()),
+        CancelOutcome::NotFound => Err(ExamError::not_found("Jadwal tidak ditemukan")),
+        CancelOutcome::AlreadyCancelled => {
+            Err(ExamError::conflict("SCHEDULE_CANCELLED", CANCELLED_MESSAGE))
+        }
+        CancelOutcome::HasSessions => Err(ExamError::conflict(
             "SCHEDULE_HAS_SESSIONS",
             HAS_SESSIONS_CANCEL_MESSAGE,
-        ));
+        )),
+        CancelOutcome::HasLiveMakeups => Err(ExamError::conflict(
+            "SCHEDULE_HAS_MAKEUPS",
+            HAS_MAKEUPS_CANCEL_MESSAGE,
+        )),
     }
-    if repo::write::cancel(&state.pool, id).await? {
-        return Ok(());
-    }
-    if repo::sessions::has_sessions(&state.pool, id).await? {
-        return Err(ExamError::conflict(
-            "SCHEDULE_HAS_SESSIONS",
-            HAS_SESSIONS_CANCEL_MESSAGE,
-        ));
-    }
-    Err(ExamError::conflict("SCHEDULE_CANCELLED", CANCELLED_MESSAGE))
 }
