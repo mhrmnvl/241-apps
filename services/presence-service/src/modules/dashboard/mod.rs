@@ -1,0 +1,12 @@
+pub mod domain;
+pub(crate) mod http;
+mod repo;
+mod use_cases;
+
+use axum::Router;
+
+use crate::state::PresenceState;
+
+pub(crate) fn router() -> Router<PresenceState> {
+    http::router()
+}
