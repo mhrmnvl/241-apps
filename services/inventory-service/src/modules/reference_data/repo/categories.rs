@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
-use sqlx::{FromRow, PgPool};
+use sqlx::{FromRow, PgConnection, PgExecutor, PgPool};
 use uuid::Uuid;
 
 use super::map_pg_delete_err;
@@ -30,8 +30,8 @@ impl From<CategoryRow> for InventoryCategoryDto {
     }
 }
 
-pub(in crate::modules::reference_data) async fn list(
-    pool: &PgPool,
+pub(in crate::modules::reference_data) async fn list<'e, E: PgExecutor<'e>>(
+    executor: E,
     search: Option<&str>,
 ) -> Result<Vec<InventoryCategoryDto>, AppError> {
     let pattern = ilike_pattern(search);
@@ -42,7 +42,7 @@ pub(in crate::modules::reference_data) async fn list(
          ORDER BY name ASC, id ASC",
     )
     .bind(pattern)
-    .fetch_all(pool)
+    .fetch_all(executor)
     .await?;
     Ok(rows.into_iter().map(InventoryCategoryDto::from).collect())
 }
@@ -80,6 +80,74 @@ pub(in crate::modules::reference_data) async fn insert(
     Ok(InventoryCategoryDto::from(row))
 }
 
+async fn is_ancestor(
+    tx: &mut PgConnection,
+    candidate_ancestor: Uuid,
+    node_id: Uuid,
+) -> Result<bool, AppError> {
+    let found: bool = sqlx::query_scalar(
+        "WITH RECURSIVE ancestors(id, parent_id, path, depth) AS (
+             SELECT id, parent_id, ARRAY[id], 1
+             FROM inventory_categories
+             WHERE id = $1
+             UNION ALL
+             SELECT c.id, c.parent_id, a.path || c.id, a.depth + 1
+             FROM inventory_categories c
+             JOIN ancestors a ON c.id = a.parent_id
+             WHERE NOT (c.id = ANY(a.path)) AND a.depth < 1000
+         )
+         SELECT EXISTS(SELECT 1 FROM ancestors WHERE id = $2)",
+    )
+    .bind(node_id)
+    .bind(candidate_ancestor)
+    .fetch_one(tx)
+    .await?;
+    Ok(found)
+}
+
+async fn validate_parent_in_tx(
+    tx: &mut PgConnection,
+    id: Uuid,
+    target_parent_id: Uuid,
+) -> Result<(), AppError> {
+    if target_parent_id == id {
+        let exists: Option<(Uuid,)> =
+            sqlx::query_as("SELECT id FROM inventory_categories WHERE id = $1 FOR UPDATE")
+                .bind(id)
+                .fetch_optional(&mut *tx)
+                .await?;
+        if exists.is_none() {
+            return Err(AppError::not_found("Kategori inventaris tidak ditemukan"));
+        }
+        return Err(AppError::bad_request_code(
+            "CATEGORY_CYCLE",
+            "Kategori tidak boleh menjadi induk dirinya sendiri",
+        ));
+    }
+    let locked: Vec<(Uuid,)> = sqlx::query_as(
+        "SELECT id FROM inventory_categories WHERE id = ANY($1) ORDER BY id FOR UPDATE",
+    )
+    .bind(&[id, target_parent_id][..])
+    .fetch_all(&mut *tx)
+    .await?;
+    if !locked.iter().any(|(row_id,)| *row_id == id) {
+        return Err(AppError::not_found("Kategori inventaris tidak ditemukan"));
+    }
+    if !locked.iter().any(|(row_id,)| *row_id == target_parent_id) {
+        return Err(AppError::bad_request_code(
+            "INVALID_REFERENCE",
+            "Kategori induk tidak ditemukan",
+        ));
+    }
+    if is_ancestor(tx, id, target_parent_id).await? {
+        return Err(AppError::bad_request_code(
+            "CATEGORY_CYCLE",
+            "Kategori induk akan membentuk siklus hirarki",
+        ));
+    }
+    Ok(())
+}
+
 pub(in crate::modules::reference_data) async fn update(
     pool: &PgPool,
     id: Uuid,
@@ -88,6 +156,10 @@ pub(in crate::modules::reference_data) async fn update(
     parent_id: &PatchField<Uuid>,
     depreciation_rate_bps: Option<i16>,
 ) -> Result<InventoryCategoryDto, AppError> {
+    let mut tx = pool.begin().await?;
+    if let PatchField::Set(target_parent_id) = *parent_id {
+        validate_parent_in_tx(&mut tx, id, target_parent_id).await?;
+    }
     let row: Option<CategoryRow> = sqlx::query_as(
         "UPDATE inventory_categories
          SET code = COALESCE($2, code),
@@ -103,9 +175,10 @@ pub(in crate::modules::reference_data) async fn update(
     .bind(parent_id.is_changed())
     .bind(parent_id.value().copied())
     .bind(depreciation_rate_bps)
-    .fetch_optional(pool)
+    .fetch_optional(&mut *tx)
     .await?;
     let row = row.ok_or_else(|| AppError::not_found("Kategori inventaris tidak ditemukan"))?;
+    tx.commit().await?;
     Ok(InventoryCategoryDto::from(row))
 }
 

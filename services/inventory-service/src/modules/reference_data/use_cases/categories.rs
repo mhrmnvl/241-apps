@@ -75,19 +75,6 @@ pub(in crate::modules::reference_data) async fn update(
         .depreciation_rate_percent
         .map(percent_to_bps)
         .transpose()?;
-    if let Some(&parent_id) = input.parent_id.value() {
-        if parent_id == id {
-            return Err(AppError::bad_request(
-                "Kategori tidak boleh menjadi induk dirinya sendiri",
-            ));
-        }
-        if !repo::categories::exists(pool, parent_id).await? {
-            return Err(AppError::bad_request_code(
-                "INVALID_REFERENCE",
-                "Kategori induk tidak ditemukan",
-            ));
-        }
-    }
     repo::categories::update(
         pool,
         id,

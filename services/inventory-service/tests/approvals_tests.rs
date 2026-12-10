@@ -82,7 +82,6 @@ impl AuditLogClient for FakeAuditLog {
 struct TestHarness {
     app: Router,
     audit: Arc<FakeAuditLog>,
-    requester_id: Uuid,
     approver1_id: Uuid,
     approver2_id: Uuid,
 }
@@ -121,7 +120,6 @@ fn make_harness(pool: PgPool) -> TestHarness {
     TestHarness {
         app: build_router(state),
         audit,
-        requester_id,
         approver1_id,
         approver2_id,
     }
@@ -970,7 +968,6 @@ async fn process_approval_succeeds_on_single_connection_pool_without_deadlock(
     assert_eq!(st_act, StatusCode::OK);
     assert_eq!(body_act["data"]["action"], "APPROVE_FINAL");
 
-    let _ = h.requester_id;
     single_pool.close().await;
     Ok(())
 }

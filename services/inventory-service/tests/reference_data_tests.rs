@@ -753,3 +753,242 @@ async fn reference_data_router_enforces_body_limit_and_validation_bounds(
     assert_eq!(st_rack, StatusCode::BAD_REQUEST);
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn status_patch_protects_system_key_and_loan_status_allow_transactions(
+    pool: PgPool,
+) -> TestResult {
+    let (app, _, _) = make_app(pool, ALL_REF_PERMS, false);
+    let loan_pending = "/inventory/statuses/10000000-0000-0000-0000-000000000002";
+    let loan_approved = "/inventory/statuses/10000000-0000-0000-0000-000000000003";
+    let loaned = "/inventory/statuses/10000000-0000-0000-0000-000000000004";
+
+    let (st_clear, body_clear) = send_json(
+        &app,
+        Method::PATCH,
+        loan_pending,
+        Some("valid-token"),
+        Some(json!({ "systemKey": null })),
+    )
+    .await?;
+    assert_eq!(st_clear, StatusCode::BAD_REQUEST);
+    assert_eq!(body_clear["code"], "PROTECTED_SYSTEM_STATUS");
+
+    let (st_swap, body_swap) = send_json(
+        &app,
+        Method::PATCH,
+        loan_approved,
+        Some("valid-token"),
+        Some(json!({ "systemKey": "LOAN_RETURNED" })),
+    )
+    .await?;
+    assert_eq!(st_swap, StatusCode::BAD_REQUEST);
+    assert_eq!(body_swap["code"], "PROTECTED_SYSTEM_STATUS");
+
+    let (st_tx, body_tx) = send_json(
+        &app,
+        Method::PATCH,
+        loaned,
+        Some("valid-token"),
+        Some(json!({ "allowTransactions": true })),
+    )
+    .await?;
+    assert_eq!(st_tx, StatusCode::BAD_REQUEST);
+    assert_eq!(body_tx["code"], "PROTECTED_SYSTEM_STATUS");
+
+    let (st_rename, body_rename) = send_json(
+        &app,
+        Method::PATCH,
+        loaned,
+        Some("valid-token"),
+        Some(json!({ "name": "Dipinjam" })),
+    )
+    .await?;
+    assert_eq!(st_rename, StatusCode::OK);
+    assert_eq!(body_rename["data"]["name"], "Dipinjam");
+    assert_eq!(body_rename["data"]["systemKey"], "LOANED");
+    assert_eq!(body_rename["data"]["allowTransactions"], false);
+
+    let (st_same_key, body_same_key) = send_json(
+        &app,
+        Method::PATCH,
+        loaned,
+        Some("valid-token"),
+        Some(json!({
+            "name": "Sedang Dipinjam",
+            "systemKey": "LOANED",
+            "allowTransactions": false
+        })),
+    )
+    .await?;
+    assert_eq!(st_same_key, StatusCode::OK);
+    assert_eq!(body_same_key["data"]["name"], "Sedang Dipinjam");
+    assert_eq!(body_same_key["data"]["systemKey"], "LOANED");
+
+    let (st_missing, _) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/inventory/statuses/{}", Uuid::new_v4()),
+        Some("valid-token"),
+        Some(json!({ "name": "Tidak Ada" })),
+    )
+    .await?;
+    assert_eq!(st_missing, StatusCode::NOT_FOUND);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn delete_referenced_funding_source_returns_409_resource_in_use(pool: PgPool) -> TestResult {
+    let (app, _, _) = make_app(pool.clone(), ALL_REF_PERMS, false);
+    let category_id: Uuid =
+        sqlx::query_scalar("SELECT id FROM inventory_categories WHERE code = 'ELECTRONICS'")
+            .fetch_one(&pool)
+            .await?;
+
+    let (st_used, body_used) = send_json(
+        &app,
+        Method::POST,
+        "/inventory/funding-sources",
+        Some("valid-token"),
+        Some(json!({ "code": "FS_USED", "name": "Dana Terpakai" })),
+    )
+    .await?;
+    assert_eq!(st_used, StatusCode::CREATED);
+    let used_id = parse_uuid_field(&body_used["data"], "id")?;
+
+    let (st_free, body_free) = send_json(
+        &app,
+        Method::POST,
+        "/inventory/funding-sources",
+        Some("valid-token"),
+        Some(json!({ "code": "FS_FREE", "name": "Dana Bebas" })),
+    )
+    .await?;
+    assert_eq!(st_free, StatusCode::CREATED);
+    let free_id = parse_uuid_field(&body_free["data"], "id")?;
+
+    sqlx::query(
+        "INSERT INTO inventory_assets (asset_number, name, category_id, funding_source_id, purchase_date, purchase_price) \
+         VALUES ('AST-FS-001', 'Proyektor', $1, $2, '2026-01-15', 5000000)",
+    )
+    .bind(category_id)
+    .bind(used_id)
+    .execute(&pool)
+    .await?;
+
+    let (st_del_used, body_del_used) = send_json(
+        &app,
+        Method::DELETE,
+        &format!("/inventory/funding-sources/{used_id}"),
+        Some("valid-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del_used, StatusCode::CONFLICT);
+    assert_eq!(body_del_used["code"], "RESOURCE_IN_USE");
+
+    let (st_del_free, _) = send_json(
+        &app,
+        Method::DELETE,
+        &format!("/inventory/funding-sources/{free_id}"),
+        Some("valid-token"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_del_free, StatusCode::NO_CONTENT);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn category_patch_rejects_indirect_cycles_and_checks_404_first(pool: PgPool) -> TestResult {
+    let (app, _, _) = make_app(pool, ALL_REF_PERMS, false);
+
+    let (st_a, body_a) = send_json(
+        &app,
+        Method::POST,
+        "/inventory/categories",
+        Some("valid-token"),
+        Some(json!({ "code": "CYC_A", "name": "Cycle A" })),
+    )
+    .await?;
+    assert_eq!(st_a, StatusCode::CREATED);
+    let id_a = parse_uuid_field(&body_a["data"], "id")?;
+
+    let (st_b, body_b) = send_json(
+        &app,
+        Method::POST,
+        "/inventory/categories",
+        Some("valid-token"),
+        Some(json!({ "code": "CYC_B", "name": "Cycle B", "parentId": id_a })),
+    )
+    .await?;
+    assert_eq!(st_b, StatusCode::CREATED);
+    let id_b = parse_uuid_field(&body_b["data"], "id")?;
+
+    let (st_c, body_c) = send_json(
+        &app,
+        Method::POST,
+        "/inventory/categories",
+        Some("valid-token"),
+        Some(json!({ "code": "CYC_C", "name": "Cycle C", "parentId": id_b })),
+    )
+    .await?;
+    assert_eq!(st_c, StatusCode::CREATED);
+    let id_c = parse_uuid_field(&body_c["data"], "id")?;
+
+    let (st_d, body_d) = send_json(
+        &app,
+        Method::POST,
+        "/inventory/categories",
+        Some("valid-token"),
+        Some(json!({ "code": "CYC_D", "name": "Cycle D" })),
+    )
+    .await?;
+    assert_eq!(st_d, StatusCode::CREATED);
+    let id_d = parse_uuid_field(&body_d["data"], "id")?;
+
+    let (st_ab, body_ab) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/inventory/categories/{id_a}"),
+        Some("valid-token"),
+        Some(json!({ "parentId": id_b })),
+    )
+    .await?;
+    assert_eq!(st_ab, StatusCode::BAD_REQUEST);
+    assert_eq!(body_ab["code"], "CATEGORY_CYCLE");
+
+    let (st_ac, body_ac) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/inventory/categories/{id_a}"),
+        Some("valid-token"),
+        Some(json!({ "parentId": id_c })),
+    )
+    .await?;
+    assert_eq!(st_ac, StatusCode::BAD_REQUEST);
+    assert_eq!(body_ac["code"], "CATEGORY_CYCLE");
+
+    let (st_valid, body_valid) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/inventory/categories/{id_c}"),
+        Some("valid-token"),
+        Some(json!({ "parentId": id_d })),
+    )
+    .await?;
+    assert_eq!(st_valid, StatusCode::OK);
+    assert_eq!(body_valid["data"]["parentId"], id_d.to_string());
+
+    let missing_id = Uuid::new_v4();
+    let (st_404, _) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/inventory/categories/{missing_id}"),
+        Some("valid-token"),
+        Some(json!({ "parentId": missing_id })),
+    )
+    .await?;
+    assert_eq!(st_404, StatusCode::NOT_FOUND);
+    Ok(())
+}

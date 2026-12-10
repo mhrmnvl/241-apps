@@ -28,7 +28,10 @@ impl From<NamedTotalRow> for InventoryNamedTotalDto {
 }
 
 pub(super) async fn fetch_asset_dashboard(pool: &PgPool) -> Result<AssetDashboardDto, AppError> {
-    let mut conn = pool.acquire().await?;
+    let mut tx = pool.begin().await?;
+    sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        .execute(&mut *tx)
+        .await?;
 
     let status_rows: Vec<NamedTotalRow> = sqlx::query_as(
         "SELECT s.name, COUNT(*)::BIGINT AS total
@@ -39,7 +42,7 @@ pub(super) async fn fetch_asset_dashboard(pool: &PgPool) -> Result<AssetDashboar
          GROUP BY s.name
          ORDER BY s.name ASC",
     )
-    .fetch_all(&mut *conn)
+    .fetch_all(&mut *tx)
     .await?;
 
     let condition_rows: Vec<NamedTotalRow> = sqlx::query_as(
@@ -51,8 +54,10 @@ pub(super) async fn fetch_asset_dashboard(pool: &PgPool) -> Result<AssetDashboar
          GROUP BY c.name
          ORDER BY c.name ASC",
     )
-    .fetch_all(&mut *conn)
+    .fetch_all(&mut *tx)
     .await?;
+
+    tx.commit().await?;
 
     let by_status = status_rows.into_iter().map(Into::into).collect();
     let by_condition = condition_rows.into_iter().map(Into::into).collect();

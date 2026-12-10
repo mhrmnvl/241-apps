@@ -63,7 +63,7 @@ CREATE TABLE inventory_assets (
   purchase_date DATE NOT NULL,
   purchase_price BIGINT NOT NULL CHECK (purchase_price >= 0),
   useful_life_months INTEGER NOT NULL DEFAULT 0 CHECK (useful_life_months >= 0),
-  funding_source_id UUID NULL REFERENCES inventory_funding_sources(id) ON DELETE SET NULL,
+  funding_source_id UUID NULL REFERENCES inventory_funding_sources(id) ON DELETE RESTRICT,
   image_url TEXT NULL,
   notes TEXT NULL,
   next_unit_seq INTEGER NOT NULL DEFAULT 0 CHECK (next_unit_seq >= 0),

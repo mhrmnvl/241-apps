@@ -195,9 +195,9 @@ pub(in crate::modules::approvals) async fn execute(
     pool: &PgPool,
     instance_id: Uuid,
     caller_id: Uuid,
-    input: ApproveActionInput,
+    mut input: ApproveActionInput,
 ) -> Result<ApprovalProcessResultDto, AppError> {
-    let note = optional_trimmed_len("Catatan persetujuan", input.note.clone(), None)?;
+    let note = optional_trimmed_len("Catatan persetujuan", input.note.take(), None)?;
     let mut tx = pool.begin().await?;
     let result = process_in_tx(&mut tx, instance_id, caller_id, &input, note.as_deref()).await?;
     tx.commit().await?;

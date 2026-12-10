@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
-use sqlx::{FromRow, PgPool};
+use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
 
 use super::map_pg_delete_err;
@@ -36,8 +36,8 @@ impl From<LocationRow> for InventoryLocationDto {
     }
 }
 
-pub(in crate::modules::reference_data) async fn list(
-    pool: &PgPool,
+pub(in crate::modules::reference_data) async fn list<'e, E: PgExecutor<'e>>(
+    executor: E,
     search: Option<&str>,
 ) -> Result<Vec<InventoryLocationDto>, AppError> {
     let pattern = ilike_pattern(search);
@@ -52,7 +52,7 @@ pub(in crate::modules::reference_data) async fn list(
          ORDER BY name ASC, id ASC",
     )
     .bind(pattern)
-    .fetch_all(pool)
+    .fetch_all(executor)
     .await?;
     Ok(rows.into_iter().map(InventoryLocationDto::from).collect())
 }
