@@ -1,0 +1,14 @@
+pub mod domain;
+pub(crate) mod http;
+mod repo;
+mod use_cases;
+
+use axum::Router;
+
+use crate::state::InventoryState;
+
+pub use domain::{AssetDashboardDto, InventoryNamedTotalDto, LoanDashboardDto};
+
+pub(crate) fn router() -> Router<InventoryState> {
+    http::router()
+}
