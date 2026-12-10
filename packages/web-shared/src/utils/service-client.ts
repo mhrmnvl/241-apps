@@ -25,7 +25,12 @@ type Result<T> = Promise<{
 }>
 
 function isAuthPath(url: string): boolean {
-  return new URL(url, 'http://localhost').pathname.includes('/auth/')
+  const { pathname } = new URL(url, 'http://localhost')
+  return (
+    pathname.includes('/auth/') ||
+    pathname.endsWith('/sso/login') ||
+    pathname.endsWith('/sso/exchange')
+  )
 }
 
 export function createServiceClient<Paths extends {}>(

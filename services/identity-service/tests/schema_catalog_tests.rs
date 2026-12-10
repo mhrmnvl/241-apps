@@ -1,0 +1,187 @@
+use std::collections::HashMap;
+
+use identity_service::catalog;
+use identity_service::config::{IdentityConfig, parse_sso_apps};
+use sqlx::PgPool;
+
+type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+#[sqlx::test(migrations = "./migrations")]
+async fn migration_seeds_lightweight_reference_rows_and_enforces_enum_checks(
+    pool: PgPool,
+) -> TestResult {
+    let religions: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM religions")
+        .fetch_one(&pool)
+        .await?;
+    let blood_types: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM blood_types")
+        .fetch_one(&pool)
+        .await?;
+    let categories: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM file_categories WHERE code = 'PROFILE_AVATAR'")
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(religions, 6);
+    assert_eq!(blood_types, 8);
+    assert_eq!(categories, 1);
+
+    let bad =
+        sqlx::query("INSERT INTO regions (code, name, level) VALUES ('99', 'Bad', 'INVALID')")
+            .execute(&pool)
+            .await;
+    assert!(bad.is_err());
+    Ok(())
+}
+
+#[test]
+fn catalog_merges_498_unique_permissions_34_roles_and_13_sso_apps() {
+    let perms = catalog::system_permissions();
+    assert_eq!(perms.len(), 498);
+    assert_eq!(catalog::break_glass_role_code(), "SUPER_ADMIN");
+    assert_eq!(catalog::applicant_role_code(), "APPLICANT");
+    assert_eq!(catalog::native_exam_role_codes(), &["STUDENT", "TEACHER"]);
+    assert!(
+        perms
+            .iter()
+            .any(|p| p.code == "correspondence-letters.read")
+    );
+    assert!(perms.iter().any(|p| p.code == "library-catalog.read"));
+    assert!(perms.iter().any(|p| p.code == "counseling-cases.read"));
+    assert_eq!(catalog::default_roles().len(), 34);
+    assert!(
+        catalog::default_roles()
+            .iter()
+            .any(|r| r.code == "LIBRARIAN")
+    );
+    assert_eq!(catalog::sso_app_keys().len(), 13);
+    assert_eq!(catalog::app_for_module("library-catalog"), "library");
+    assert_eq!(
+        catalog::app_for_module("correspondence-letters"),
+        "correspondence"
+    );
+    assert_eq!(catalog::app_for_module("counseling-cases"), "counseling");
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -> TestResult {
+    let first = catalog::sync::sync_catalog(&pool).await?;
+    let second = catalog::sync::sync_catalog(&pool).await?;
+    assert_eq!(first.total_permissions, 498);
+    assert_eq!(first.newly_created_roles, 34);
+    assert_eq!(second.newly_created_roles, 0);
+
+    let short_err = catalog::seed_admin::seed_admin(&pool, "short", false, |raw| {
+        Ok(format!("$argon2id$stub${raw}"))
+    })
+    .await;
+    assert!(short_err.is_err());
+
+    let admin_id = catalog::seed_admin::seed_admin(&pool, "AdminPassword123!", false, |raw| {
+        Ok(format!("$argon2id$v=19$m=19456,t=2,p=1$salt${raw}"))
+    })
+    .await?;
+    let hash_one: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = $1")
+        .bind(admin_id)
+        .fetch_one(&pool)
+        .await?;
+
+    let same_id = catalog::seed_admin::seed_admin(&pool, "DifferentPass456!", false, |raw| {
+        Ok(format!("$argon2id$v=19$m=19456,t=2,p=1$salt${raw}"))
+    })
+    .await?;
+    assert_eq!(admin_id, same_id);
+    let hash_two: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = $1")
+        .bind(admin_id)
+        .fetch_one(&pool)
+        .await?;
+    assert_eq!(hash_one, hash_two);
+
+    catalog::seed_admin::seed_admin(&pool, "DifferentPass456!", true, |raw| {
+        Ok(format!("$argon2id$v=19$m=19456,t=2,p=1$salt${raw}"))
+    })
+    .await?;
+    let hash_three: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = $1")
+        .bind(admin_id)
+        .fetch_one(&pool)
+        .await?;
+    assert_ne!(hash_one, hash_three);
+
+    let tsv = "32\tJawa Barat\tPROVINCE\t\n32.04\tKabupaten Bandung\tREGENCY\t32\n";
+    let first_reg = catalog::seed_regions::seed_regions_from_reader(&pool, tsv.as_bytes()).await?;
+    let second_reg = catalog::seed_regions::seed_regions_from_reader(&pool, tsv.as_bytes()).await?;
+    assert_eq!(first_reg, 2);
+    assert_eq!(second_reg, 2);
+    Ok(())
+}
+
+fn base_env_map() -> HashMap<String, String> {
+    HashMap::from([
+        (
+            "DATABASE_URL".to_owned(),
+            "postgresql://mts241:mts241@127.0.0.1:5433/identity".to_owned(),
+        ),
+        ("NODE_ENV".to_owned(), "development".to_owned()),
+        ("JWT_SECRET".to_owned(), "dev-secret-16-chars!".to_owned()),
+        (
+            "PROVISIONING_SERVICE_TOKEN".to_owned(),
+            "dev-prov-token-16c!".to_owned(),
+        ),
+        (
+            "SSO_ACCOUNTS_ORIGIN".to_owned(),
+            "http://localhost:5180".to_owned(),
+        ),
+        (
+            "SSO_APPS".to_owned(),
+            "account=http://localhost:5180/oauth/callback".to_owned(),
+        ),
+    ])
+}
+
+#[test]
+fn config_validates_sso_apps_and_dev_defaults() -> TestResult {
+    assert!(parse_sso_apps("library=http://localhost:5183/oauth/callback").is_err());
+    let parsed = parse_sso_apps(
+        "account=http://localhost:5180/oauth/callback,library=http://localhost:5183/oauth/callback",
+    )?;
+    assert_eq!(parsed.len(), 2);
+
+    let dev_cfg = IdentityConfig::from_map(&base_env_map())?;
+    assert_eq!(dev_cfg.port, 3000);
+    assert!(dev_cfg.storage.is_none());
+    assert!(dev_cfg.google_oauth.is_none());
+    assert!(dev_cfg.resend.api_key.is_none());
+    Ok(())
+}
+
+#[test]
+fn config_enforces_production_rules() -> TestResult {
+    let mut env = base_env_map();
+    env.insert("NODE_ENV".to_owned(), "production".to_owned());
+    assert!(IdentityConfig::from_map(&env).is_err());
+
+    env.insert(
+        "JWT_SECRET".to_owned(),
+        "prod-random-secret-key-at-least-32-characters-long".to_owned(),
+    );
+    env.insert(
+        "PROVISIONING_SERVICE_TOKEN".to_owned(),
+        "prod-random-provisioning-token-32-characters-long".to_owned(),
+    );
+    env.insert(
+        "SSO_ACCOUNTS_ORIGIN".to_owned(),
+        "https://accounts.mts241.sch.id".to_owned(),
+    );
+    env.insert(
+        "SSO_APPS".to_owned(),
+        "account=https://accounts.mts241.sch.id/oauth/callback".to_owned(),
+    );
+    env.insert(
+        "FRONTEND_URL".to_owned(),
+        "https://accounts.mts241.sch.id".to_owned(),
+    );
+    let prod_cfg = IdentityConfig::from_map(&env)?;
+    assert!(prod_cfg.is_production());
+
+    env.insert("FRONTEND_URL".to_owned(), "*".to_owned());
+    assert!(IdentityConfig::from_map(&env).is_err());
+    Ok(())
+}

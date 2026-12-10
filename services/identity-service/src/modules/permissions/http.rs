@@ -1,0 +1,177 @@
+use axum::extract::{Path, State};
+use axum::http::StatusCode;
+use axum::routing::{delete, get, patch, post};
+use axum::{Json, Router};
+use platform_core::access_control::assert_permissions;
+use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
+use platform_core::response::ApiResponse;
+use uuid::Uuid;
+
+use crate::modules::permissions::domain::{
+    AssignPermissionDto, CreatePermissionDto, PermissionCatalogItemResponseDto,
+    PermissionItemResponseDto, PermissionSyncResponseDto, UpdatePermissionDto,
+};
+use crate::modules::permissions::use_cases;
+use crate::state::IdentityState;
+
+pub fn router() -> Router<IdentityState> {
+    Router::new()
+        .route(
+            "/permissions",
+            get(list_permissions).post(create_permission),
+        )
+        .route("/permissions/sync", post(sync_permissions))
+        .route(
+            "/permissions/{id}",
+            patch(update_permission).delete(delete_permission),
+        )
+        .route(
+            "/permissions/roles/{roleId}",
+            post(assign_permission_to_role),
+        )
+        .route(
+            "/permissions/roles/{roleId}/permissions/{permissionId}",
+            delete(remove_permission_from_role),
+        )
+}
+
+#[utoipa::path(
+    get,
+    path = "/permissions",
+    operation_id = "list_permissions",
+    tag = "Permissions",
+    security(("bearer_auth" = [])),
+    responses((status = 200, body = ApiResponse<Vec<PermissionCatalogItemResponseDto>>), (status = 401), (status = 403))
+)]
+pub async fn list_permissions(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+) -> Result<ApiResponse<Vec<PermissionCatalogItemResponseDto>>, AppError> {
+    assert_permissions(&user, &["roles.read"])?;
+    Ok(ApiResponse::ok(
+        use_cases::list_permissions::execute(&state.pool).await?,
+    ))
+}
+
+#[utoipa::path(
+    post,
+    path = "/permissions",
+    operation_id = "create_permission",
+    tag = "Permissions",
+    security(("bearer_auth" = [])),
+    request_body = CreatePermissionDto,
+    responses((status = 201, body = ApiResponse<PermissionItemResponseDto>), (status = 401), (status = 403), (status = 409))
+)]
+pub async fn create_permission(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Json(dto): Json<CreatePermissionDto>,
+) -> Result<ApiResponse<PermissionItemResponseDto>, AppError> {
+    assert_permissions(&user, &["permissions.manage"])?;
+    Ok(ApiResponse::created(
+        use_cases::create_permission::execute(&state.pool, &dto).await?,
+    ))
+}
+
+#[utoipa::path(
+    post,
+    path = "/permissions/sync",
+    operation_id = "sync_permissions",
+    tag = "Permissions",
+    security(("bearer_auth" = [])),
+    responses((status = 200, body = ApiResponse<PermissionSyncResponseDto>), (status = 401), (status = 403))
+)]
+pub async fn sync_permissions(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+) -> Result<ApiResponse<PermissionSyncResponseDto>, AppError> {
+    assert_permissions(&user, &["permissions.manage"])?;
+    Ok(ApiResponse::ok(
+        use_cases::sync_permissions::execute(&state.pool).await?,
+    ))
+}
+
+#[utoipa::path(
+    patch,
+    path = "/permissions/{id}",
+    operation_id = "update_permission",
+    tag = "Permissions",
+    security(("bearer_auth" = [])),
+    params(("id" = Uuid, Path, description = "Permission UUID")),
+    request_body = UpdatePermissionDto,
+    responses((status = 200, body = ApiResponse<PermissionItemResponseDto>), (status = 401), (status = 403), (status = 404))
+)]
+pub async fn update_permission(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Path(id): Path<Uuid>,
+    Json(dto): Json<UpdatePermissionDto>,
+) -> Result<ApiResponse<PermissionItemResponseDto>, AppError> {
+    assert_permissions(&user, &["permissions.manage"])?;
+    Ok(ApiResponse::ok(
+        use_cases::update_permission::execute(&state.pool, id, &dto).await?,
+    ))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/permissions/{id}",
+    operation_id = "delete_permission",
+    tag = "Permissions",
+    security(("bearer_auth" = [])),
+    params(("id" = Uuid, Path, description = "Permission UUID")),
+    responses((status = 204), (status = 401), (status = 403), (status = 404))
+)]
+pub async fn delete_permission(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, AppError> {
+    assert_permissions(&user, &["permissions.manage"])?;
+    use_cases::delete_permission::execute(&state.pool, id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    post,
+    path = "/permissions/roles/{roleId}",
+    operation_id = "assign_permission_to_role",
+    tag = "Permissions",
+    security(("bearer_auth" = [])),
+    params(("roleId" = Uuid, Path, description = "Role UUID")),
+    request_body = AssignPermissionDto,
+    responses((status = 200), (status = 401), (status = 403), (status = 404), (status = 409))
+)]
+pub async fn assign_permission_to_role(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Path(role_id): Path<Uuid>,
+    Json(dto): Json<AssignPermissionDto>,
+) -> Result<StatusCode, AppError> {
+    assert_permissions(&user, &["permissions.manage"])?;
+    use_cases::assign_permission::execute(&state.pool, role_id, dto.permission_id).await?;
+    Ok(StatusCode::OK)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/permissions/roles/{roleId}/permissions/{permissionId}",
+    operation_id = "remove_permission_from_role",
+    tag = "Permissions",
+    security(("bearer_auth" = [])),
+    params(
+        ("roleId" = Uuid, Path, description = "Role UUID"),
+        ("permissionId" = Uuid, Path, description = "Permission UUID")
+    ),
+    responses((status = 204), (status = 401), (status = 403), (status = 404))
+)]
+pub async fn remove_permission_from_role(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Path((role_id, permission_id)): Path<(Uuid, Uuid)>,
+) -> Result<StatusCode, AppError> {
+    assert_permissions(&user, &["permissions.manage"])?;
+    use_cases::remove_permission::execute(&state.pool, role_id, permission_id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
