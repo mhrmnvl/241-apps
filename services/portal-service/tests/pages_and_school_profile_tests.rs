@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use async_trait::async_trait;
 use axum::Router;
@@ -16,6 +17,7 @@ use platform_core::identity::{Identity, IdentityPort};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use sqlx::postgres::PgPoolOptions;
 use tower::ServiceExt;
 use utoipa::OpenApi;
 use uuid::Uuid;
@@ -1574,6 +1576,67 @@ async fn school_profile_image_upload_and_admin_media_stream(pool: PgPool) -> Tes
     )
     .await?;
     assert_eq!(st_after_discard, StatusCode::NOT_FOUND);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn school_profile_publish_validates_images_on_single_connection_pool_without_deadlock(
+    pool: PgPool,
+) -> TestResult {
+    let single_pool = PgPoolOptions::new()
+        .max_connections(1)
+        .acquire_timeout(Duration::from_secs(2))
+        .connect_with((*pool.connect_options()).clone())
+        .await?;
+    let h = build_harness(single_pool.clone())?;
+    let slide_img_id = insert_test_file(&single_pool, "image/png", "png").await?;
+
+    let (st_draft, _, _) = send_json(
+        &h.app,
+        Method::PUT,
+        "/portal/school-profile/draft",
+        Some("tok-portal"),
+        Some(valid_editorial_payload(Some(slide_img_id), None)),
+    )
+    .await?;
+    assert_eq!(st_draft, StatusCode::OK);
+
+    let (st_pub, _, pub_res) = send_json(
+        &h.app,
+        Method::POST,
+        "/portal/school-profile/publish",
+        Some("tok-portal"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_pub, StatusCode::OK);
+    assert_eq!(
+        pub_res["data"]["published"]["hero"]["slides"][0]["fileId"],
+        slide_img_id.to_string()
+    );
+
+    let deleted_later_id = insert_test_file(&single_pool, "image/jpeg", "jpg").await?;
+    send_json(
+        &h.app,
+        Method::PUT,
+        "/portal/school-profile/draft",
+        Some("tok-portal"),
+        Some(valid_editorial_payload(Some(deleted_later_id), None)),
+    )
+    .await?;
+    sqlx::query("UPDATE files SET deleted_at = NOW() WHERE id = $1")
+        .bind(deleted_later_id)
+        .execute(&single_pool)
+        .await?;
+    let (st_pub_deleted, _, _) = send_json(
+        &h.app,
+        Method::POST,
+        "/portal/school-profile/publish",
+        Some("tok-portal"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_pub_deleted, StatusCode::BAD_REQUEST);
     Ok(())
 }
 

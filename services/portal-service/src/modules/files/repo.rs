@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
-use sqlx::{FromRow, PgPool};
+use sqlx::{Executor, FromRow, PgPool, Postgres};
 use uuid::Uuid;
 
 use super::domain::FileRow;
@@ -121,14 +121,17 @@ pub(crate) async fn soft_delete_file(
     Ok(result.rows_affected() > 0)
 }
 
-pub(crate) async fn find_active_file_mimes(
-    pool: &PgPool,
+pub(crate) async fn find_active_file_mimes<'e, E>(
+    executor: E,
     ids: &[Uuid],
-) -> Result<Vec<(Uuid, String)>, AppError> {
+) -> Result<Vec<(Uuid, String)>, AppError>
+where
+    E: Executor<'e, Database = Postgres>,
+{
     let rows: Vec<(Uuid, String)> =
         sqlx::query_as("SELECT id, mime_type FROM files WHERE id = ANY($1) AND deleted_at IS NULL")
             .bind(ids)
-            .fetch_all(pool)
+            .fetch_all(executor)
             .await?;
     Ok(rows)
 }

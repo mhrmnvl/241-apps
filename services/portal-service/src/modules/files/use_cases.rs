@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use chrono::Utc;
 use platform_core::error::AppError;
-use sqlx::PgPool;
+use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::domain::{FileRow, PortalFileResponseDto, is_allowed_image_mime, to_response_dto};
@@ -124,18 +124,15 @@ pub async fn find_active_file_by_id(pool: &PgPool, id: Uuid) -> Result<Option<Fi
     repo::find_active_file_by_id(pool, id).await
 }
 
-pub async fn assert_active_image_files(pool: &PgPool, ids: &[Uuid]) -> Result<(), AppError> {
-    if ids.is_empty() {
-        return Ok(());
-    }
+fn dedupe_uuids(ids: &[Uuid]) -> Vec<Uuid> {
     let mut seen = HashSet::with_capacity(ids.len());
-    let unique: Vec<Uuid> = ids.iter().copied().filter(|id| seen.insert(*id)).collect();
-    let found: HashMap<Uuid, String> = repo::find_active_file_mimes(pool, &unique)
-        .await?
-        .into_iter()
-        .collect();
+    ids.iter().copied().filter(|id| seen.insert(*id)).collect()
+}
+
+fn validate_image_mimes(unique: &[Uuid], found_rows: Vec<(Uuid, String)>) -> Result<(), AppError> {
+    let found: HashMap<Uuid, String> = found_rows.into_iter().collect();
     for id in unique {
-        let Some(mime) = found.get(&id) else {
+        let Some(mime) = found.get(id) else {
             return Err(AppError::bad_request_code(
                 "INVALID_FILE",
                 "File tidak ditemukan atau sudah dihapus",
@@ -149,6 +146,27 @@ pub async fn assert_active_image_files(pool: &PgPool, ids: &[Uuid]) -> Result<()
         }
     }
     Ok(())
+}
+
+pub async fn assert_active_image_files(pool: &PgPool, ids: &[Uuid]) -> Result<(), AppError> {
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let unique = dedupe_uuids(ids);
+    let rows = repo::find_active_file_mimes(pool, &unique).await?;
+    validate_image_mimes(&unique, rows)
+}
+
+pub async fn assert_active_image_files_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    ids: &[Uuid],
+) -> Result<(), AppError> {
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let unique = dedupe_uuids(ids);
+    let rows = repo::find_active_file_mimes(&mut **tx, &unique).await?;
+    validate_image_mimes(&unique, rows)
 }
 
 pub async fn assert_active_file(pool: &PgPool, id: Uuid) -> Result<(), AppError> {

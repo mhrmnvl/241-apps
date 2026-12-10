@@ -62,7 +62,7 @@ pub(crate) async fn publish_profile(
     let draft_val = row.draft.ok_or_else(no_draft_conflict)?;
     let published_json = validate_stored_draft(draft_val)?;
     let file_ids = extract_editorial_file_ids(&published_json);
-    files::assert_active_image_files(&state.pool, &file_ids).await?;
+    files::assert_active_image_files_tx(&mut tx, &file_ids).await?;
 
     let updated =
         repo::publish_profile_tx(&mut tx, row.id, &published_json, actor_id, Utc::now()).await?;
