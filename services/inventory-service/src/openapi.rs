@@ -4,6 +4,14 @@ use platform_core::pagination::SortOrder;
 use platform_core::response::PaginationMeta;
 use utoipa::OpenApi;
 
+use crate::modules::approvals::http::{approval_handlers, workflow_handlers};
+use crate::modules::approvals::{
+    ApprovalConsequenceDto, ApprovalConsequenceStatus, ApprovalConsequenceType, ApprovalDecision,
+    ApprovalLogDto, ApprovalProcessAction, ApprovalProcessResultDto, ApprovalStepDto,
+    ApprovalWorkflowDto, ApproveActionInput, CreateWorkflowInput, CreateWorkflowStepInput,
+    PendingApprovalDto, PendingApprovalLoanDetailsDto, PendingApprovalLoanItemAssetDto,
+    PendingApprovalLoanItemDto, PendingApprovalLoanItemUnitDto, RoleUsageDto,
+};
 use crate::modules::assets::http::{asset_handlers, unit_handlers};
 use crate::modules::assets::{
     AddUnitsInput, AssetUnitAssetRefDto, CreateAssetInput, InventoryAssetCountDto,
@@ -67,6 +75,12 @@ use crate::modules::reference_data::{
         loan_handlers::handle_get_loan,
         loan_handlers::handle_return_loan,
         history_handlers::handle_list_histories,
+        workflow_handlers::handle_get_role_usage,
+        workflow_handlers::handle_list_workflows,
+        workflow_handlers::handle_create_workflow,
+        workflow_handlers::handle_get_workflow,
+        approval_handlers::handle_list_pending_approvals,
+        approval_handlers::handle_process_approval,
     ),
     components(schemas(
         ErrorEnvelope,
@@ -110,6 +124,24 @@ use crate::modules::reference_data::{
         CreateLoanInput,
         ReturnLoanItemInput,
         ReturnLoanInput,
+        ApprovalDecision,
+        ApprovalProcessAction,
+        ApprovalConsequenceType,
+        ApprovalConsequenceStatus,
+        RoleUsageDto,
+        ApprovalStepDto,
+        ApprovalWorkflowDto,
+        ApprovalLogDto,
+        ApprovalConsequenceDto,
+        ApprovalProcessResultDto,
+        PendingApprovalLoanItemAssetDto,
+        PendingApprovalLoanItemUnitDto,
+        PendingApprovalLoanItemDto,
+        PendingApprovalLoanDetailsDto,
+        PendingApprovalDto,
+        CreateWorkflowStepInput,
+        CreateWorkflowInput,
+        ApproveActionInput,
     ))
 )]
 pub struct InventoryOpenApi;
