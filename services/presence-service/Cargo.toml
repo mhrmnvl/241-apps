@@ -9,6 +9,14 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[[bin]]
+name = "presence-service"
+path = "src/main.rs"
+
+[[bin]]
+name = "presence-emit-openapi"
+path = "src/bin/emit_openapi.rs"
+
 [dependencies]
 async-trait.workspace = true
 axum.workspace = true
