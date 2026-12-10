@@ -46,6 +46,8 @@ fn standard_router(state: FinanceState) -> Router {
         .merge(crate::modules::savings::router())
         .merge(crate::modules::me_finance::router())
         .merge(crate::modules::integrations::router())
+        .merge(crate::modules::dashboard::router())
+        .merge(crate::modules::reports::router())
         .merge(crate::modules::references::router())
         .with_state(state)
         .merge(health)

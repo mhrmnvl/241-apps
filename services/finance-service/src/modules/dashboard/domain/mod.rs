@@ -1,0 +1,202 @@
+pub mod analytics;
+pub mod class_recaps;
+pub mod months;
+
+use chrono::NaiveDate;
+use platform_core::error::AppError;
+use uuid::Uuid;
+
+pub use analytics::{
+    compute_daily_receipts, pick_target_semester, split_active_and_alumni_receivables,
+};
+pub use class_recaps::{build_activity_recaps_by_class, parse_grade_level_from_name};
+pub use months::{
+    MonthSlot, build_month_window, build_monthly_series, build_year_month_window,
+    format_year_month_key, month_slot_to_range,
+};
+
+use crate::shared::enums::{CashAccountType, FundKind, FundRestriction, PayerKind};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AcademicYearScope {
+    All,
+    Specific(Uuid),
+    ActiveDefault,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ValidatedDashboardInput {
+    pub year: Option<i32>,
+    pub months: Option<i32>,
+    pub date: Option<NaiveDate>,
+    pub academic_year_scope: AcademicYearScope,
+}
+
+pub fn validate_dashboard_input(
+    year: Option<i32>,
+    months: Option<i32>,
+    date: Option<NaiveDate>,
+    academic_year_id: Option<&str>,
+) -> Result<ValidatedDashboardInput, AppError> {
+    if let Some(y) = year
+        && !(2000..=2100).contains(&y)
+    {
+        return Err(AppError::bad_request(
+            "Parameter year harus berada di antara 2000 dan 2100",
+        ));
+    }
+    if let Some(m) = months
+        && !(1..=24).contains(&m)
+    {
+        return Err(AppError::bad_request(
+            "Parameter months harus berada di antara 1 dan 24",
+        ));
+    }
+    let academic_year_scope = parse_academic_year_scope(academic_year_id)?;
+    Ok(ValidatedDashboardInput {
+        year,
+        months,
+        date,
+        academic_year_scope,
+    })
+}
+
+fn parse_academic_year_scope(raw: Option<&str>) -> Result<AcademicYearScope, AppError> {
+    let Some(value) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
+        return Ok(AcademicYearScope::ActiveDefault);
+    };
+    if value.eq_ignore_ascii_case("ALL") {
+        return Ok(AcademicYearScope::All);
+    }
+    let id = Uuid::parse_str(value).map_err(|_| {
+        AppError::bad_request("Parameter academicYearId harus berupa UUID valid atau ALL")
+    })?;
+    Ok(AcademicYearScope::Specific(id))
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DashboardCashAccountItem {
+    pub id: Uuid,
+    pub code: String,
+    pub name: String,
+    pub account_type: CashAccountType,
+    pub is_default: bool,
+    pub is_active: bool,
+    pub balance: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DashboardFundItem {
+    pub id: Uuid,
+    pub code: String,
+    pub name: String,
+    pub restriction: FundRestriction,
+    pub kind: FundKind,
+    pub is_active: bool,
+    pub cash_balance: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MonthlyFlowRawRow {
+    pub month: String,
+    pub inflow: i64,
+    pub outflow: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DashboardMonthlyPoint {
+    pub month: String,
+    pub year: i32,
+    pub month_number: u32,
+    pub inflow: i64,
+    pub outflow: i64,
+    pub net: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DashboardDailyPaymentAllocationRow {
+    pub fee_type_code: String,
+    pub fund_code: String,
+    pub category_code: String,
+    pub amount: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DashboardDailyCashInflowRow {
+    pub fund_code: String,
+    pub category_code: String,
+    pub amount: i64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DashboardDailyReceiptSources {
+    pub payment_allocations: Vec<DashboardDailyPaymentAllocationRow>,
+    pub cash_inflows: Vec<DashboardDailyCashInflowRow>,
+    pub admission_import_net: i64,
+    pub savings_deposits: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DashboardDailyReceipts {
+    pub date: NaiveDate,
+    pub spp: i64,
+    pub ppdb: i64,
+    pub savings: i64,
+    pub other: i64,
+    pub total: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DashboardOpenPayerReceivableRow {
+    pub payer_user_id: Uuid,
+    pub payer_kind: PayerKind,
+    pub remaining_amount: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DashboardBillItemRecapRow {
+    pub payer_user_id: Uuid,
+    pub payer_kind: PayerKind,
+    pub fee_type_id: Uuid,
+    pub fee_type_code: String,
+    pub fee_type_name: String,
+    pub fund_code: String,
+    pub billed_amount: i64,
+    pub paid_amount: i64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DashboardClassActivityRecap {
+    pub class_label: String,
+    pub grade_level: Option<i32>,
+    pub fee_type_id: Uuid,
+    pub fee_type_code: String,
+    pub fee_type_name: String,
+    pub fund_code: String,
+    pub billed_amount: i64,
+    pub paid_amount: i64,
+    pub remaining_amount: i64,
+    pub progress_percent: f64,
+    pub payer_count: usize,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DashboardSummary {
+    pub total_cash_balance: i64,
+    pub total_fund_cash_balance: i64,
+    pub pending_approval_count: i64,
+    pub total_receivables: i64,
+    pub overdue_receivables: i64,
+    pub active_student_receivables: i64,
+    pub alumni_receivables: i64,
+    pub alumni_receivable_count: usize,
+    pub resolved_academic_year_id: Option<Uuid>,
+    pub total_savings_liability: i64,
+    pub active_budget_absorption_percent: Option<f64>,
+    pub over_budget_categories_count: i64,
+    pub daily_receipts: DashboardDailyReceipts,
+    pub activity_recaps_by_class: Vec<DashboardClassActivityRecap>,
+    pub cash_accounts: Vec<DashboardCashAccountItem>,
+    pub funds: Vec<DashboardFundItem>,
+    pub monthly_series: Vec<DashboardMonthlyPoint>,
+}
