@@ -88,25 +88,6 @@ pub async fn create_initial(
     }
 }
 
-pub async fn bind_device(
-    pool: &PgPool,
-    id: Uuid,
-    device_id: &str,
-) -> Result<Option<ExamSession>, ExamError> {
-    let sql = format!(
-        "UPDATE exam_sessions
-         SET device_id = $2, updated_at = NOW()
-         WHERE id = $1 AND status = 'IN_PROGRESS' AND device_id IS NULL
-         RETURNING {SESSION_COLS}"
-    );
-    let row: Option<SessionRow> = sqlx::query_as(&sql)
-        .bind(id)
-        .bind(device_id)
-        .fetch_optional(pool)
-        .await?;
-    row.map(TryInto::try_into).transpose()
-}
-
 pub async fn record_violations(pool: &PgPool, id: Uuid, count: i32) -> Result<(), ExamError> {
     sqlx::query(
         "UPDATE exam_sessions

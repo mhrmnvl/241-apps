@@ -1,42 +1,18 @@
 use chrono::{DateTime, TimeDelta, Utc};
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
 use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::access_attempt::{
-    AttemptState, LOCK_MINUTES, MAX_FAILURES,
+    AttemptState, LOCK_MINUTES, MAX_FAILURES, is_locked,
 };
 
-pub async fn get_attempt(
-    pool: &PgPool,
-    schedule_id: Uuid,
-    student_id: Uuid,
-) -> Result<AttemptState, ExamError> {
-    let row: Option<(i32, Option<DateTime<Utc>>)> = sqlx::query_as(
-        "SELECT failures, locked_until FROM exam_access_attempts
-         WHERE schedule_id = $1 AND student_id = $2",
-    )
-    .bind(schedule_id)
-    .bind(student_id)
-    .fetch_optional(pool)
-    .await?;
-    Ok(
-        row.map_or_else(AttemptState::default, |(failures, locked_until)| {
-            AttemptState {
-                failures,
-                locked_until,
-            }
-        }),
-    )
-}
-
-pub async fn register_failure(
-    pool: &PgPool,
+async fn increment_or_lock_tx(
+    conn: &mut PgConnection,
     schedule_id: Uuid,
     student_id: Uuid,
     now: DateTime<Utc>,
 ) -> Result<(), ExamError> {
-    let mut tx = pool.begin().await?;
     let failures: i32 = sqlx::query_scalar(
         "INSERT INTO exam_access_attempts (schedule_id, student_id, failures, updated_at)
          VALUES ($1, $2, 1, NOW())
@@ -46,7 +22,7 @@ pub async fn register_failure(
     )
     .bind(schedule_id)
     .bind(student_id)
-    .fetch_one(&mut *tx)
+    .fetch_one(&mut *conn)
     .await?;
     if failures >= MAX_FAILURES {
         let locked_until = now + TimeDelta::minutes(LOCK_MINUTES);
@@ -59,22 +35,62 @@ pub async fn register_failure(
         .bind(student_id)
         .bind(locked_until)
         .bind(MAX_FAILURES)
-        .execute(&mut *tx)
+        .execute(&mut *conn)
         .await?;
     }
-    tx.commit().await?;
     Ok(())
 }
 
-pub async fn clear_attempts(
+pub async fn verify_and_record_attempt<F>(
     pool: &PgPool,
     schedule_id: Uuid,
     student_id: Uuid,
-) -> Result<(), ExamError> {
-    sqlx::query("DELETE FROM exam_access_attempts WHERE schedule_id = $1 AND student_id = $2")
-        .bind(schedule_id)
-        .bind(student_id)
-        .execute(pool)
+    now: DateTime<Utc>,
+    verify: F,
+) -> Result<(), ExamError>
+where
+    F: FnOnce() -> bool,
+{
+    let mut tx = pool.begin().await?;
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtext('exam:attempt:' || $1 || ':' || $2))")
+        .bind(schedule_id.to_string())
+        .bind(student_id.to_string())
+        .execute(&mut *tx)
         .await?;
-    Ok(())
+    let row: Option<(i32, Option<DateTime<Utc>>)> = sqlx::query_as(
+        "SELECT failures, locked_until FROM exam_access_attempts
+         WHERE schedule_id = $1 AND student_id = $2",
+    )
+    .bind(schedule_id)
+    .bind(student_id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let attempt = row.map_or_else(AttemptState::default, |(failures, locked_until)| {
+        AttemptState {
+            failures,
+            locked_until,
+        }
+    });
+    if is_locked(attempt, now) {
+        tx.commit().await?;
+        return Err(ExamError::too_many_requests(
+            "Terlalu banyak percobaan. Coba lagi beberapa menit lagi",
+        ));
+    }
+    if verify() {
+        if attempt.failures > 0 || attempt.locked_until.is_some() {
+            sqlx::query(
+                "DELETE FROM exam_access_attempts WHERE schedule_id = $1 AND student_id = $2",
+            )
+            .bind(schedule_id)
+            .bind(student_id)
+            .execute(&mut *tx)
+            .await?;
+        }
+        tx.commit().await?;
+        return Ok(());
+    }
+    increment_or_lock_tx(&mut tx, schedule_id, student_id, now).await?;
+    tx.commit().await?;
+    Err(ExamError::forbidden("Token ujian salah"))
 }

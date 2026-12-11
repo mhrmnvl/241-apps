@@ -3,9 +3,14 @@ pub mod answers;
 pub mod answers_batch;
 pub mod events;
 pub mod finalize;
+pub mod heartbeat_tx;
 pub mod recovery;
+pub mod session_patch;
 pub mod session_queries;
+pub mod session_tx;
 pub mod sessions;
+pub mod suspension_tx;
+pub mod telemetry_tx;
 
 use std::str::FromStr;
 

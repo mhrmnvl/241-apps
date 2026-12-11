@@ -7,21 +7,20 @@ use uuid::Uuid;
 
 use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::{
-    ExamSessionAuditLog, ExamSessionEvent, NewExamSessionEvent, SessionAuditAction,
-    SessionEventType,
+    ExamSessionAuditLog, ExamSessionEvent, SessionAuditAction, SessionEventType,
 };
 
 #[derive(FromRow)]
-struct EventRow {
-    id: Uuid,
-    session_id: Uuid,
-    client_id: String,
+pub(super) struct EventRow {
+    pub id: Uuid,
+    pub session_id: Uuid,
+    pub client_id: String,
     #[sqlx(rename = "type")]
-    event_type: String,
-    is_violation: bool,
-    detail: Option<String>,
-    occurred_at: DateTime<Utc>,
-    created_at: DateTime<Utc>,
+    pub event_type: String,
+    pub is_violation: bool,
+    pub detail: Option<String>,
+    pub occurred_at: DateTime<Utc>,
+    pub created_at: DateTime<Utc>,
 }
 
 impl TryFrom<EventRow> for ExamSessionEvent {
@@ -70,49 +69,6 @@ impl TryFrom<AuditRow> for ExamSessionAuditLog {
             created_at: r.created_at,
         })
     }
-}
-
-pub async fn record_session_events(
-    pool: &PgPool,
-    session_id: Uuid,
-    events: &[NewExamSessionEvent],
-) -> Result<Vec<ExamSessionEvent>, ExamError> {
-    if events.is_empty() {
-        return Ok(Vec::new());
-    }
-    let client_ids: Vec<&str> = events.iter().map(|e| e.client_id.as_str()).collect();
-    let types: Vec<&str> = events.iter().map(|e| e.event_type.as_str()).collect();
-    let violations: Vec<bool> = events.iter().map(|e| e.is_violation).collect();
-    let details: Vec<Option<&str>> = events.iter().map(|e| e.detail.as_deref()).collect();
-    let occurred: Vec<DateTime<Utc>> = events.iter().map(|e| e.occurred_at).collect();
-    sqlx::query(
-        "INSERT INTO exam_session_events
-         (session_id, client_id, type, is_violation, detail, occurred_at)
-         SELECT $1, u.client_id, u.event_type, u.is_violation, u.detail, u.occurred_at
-         FROM UNNEST($2::text[], $3::text[], $4::bool[], $5::text[], $6::timestamptz[])
-              AS u(client_id, event_type, is_violation, detail, occurred_at)
-         ON CONFLICT (session_id, client_id) DO NOTHING",
-    )
-    .bind(session_id)
-    .bind(&client_ids)
-    .bind(&types)
-    .bind(&violations)
-    .bind(&details)
-    .bind(&occurred)
-    .execute(pool)
-    .await?;
-
-    let rows: Vec<EventRow> = sqlx::query_as(
-        "SELECT id, session_id, client_id, type, is_violation, detail, occurred_at, created_at
-         FROM exam_session_events
-         WHERE session_id = $1 AND client_id = ANY($2)
-         ORDER BY occurred_at ASC, id ASC",
-    )
-    .bind(session_id)
-    .bind(&client_ids)
-    .fetch_all(pool)
-    .await?;
-    rows.into_iter().map(TryInto::try_into).collect()
 }
 
 pub async fn list_session_events(

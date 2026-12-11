@@ -7,12 +7,10 @@ use crate::modules::exam_schedules::{
     ExamSchedule, ExamScheduleKind, ExamScheduleStatus, assess_makeup_eligibility,
     code_scope_of_schedule, find_makeups_of, find_participation, find_schedule_by_id,
 };
-use crate::modules::exam_sessions::domain::access_attempt::is_locked;
 use crate::modules::exam_sessions::domain::client_gate::{ClientPlatform, assert_client_verified};
-use crate::modules::exam_sessions::domain::{ExamClient, ExamSession, ExamSessionStatus};
+use crate::modules::exam_sessions::domain::{ExamClient, ExamSession};
 use crate::modules::exam_sessions::dtos::StartedSessionDto;
 use crate::modules::exam_sessions::repo;
-use crate::modules::exam_sessions::repo::recovery::{PatchNullable, SessionPatch};
 use crate::modules::seb::{SebProof, verify_seb_proof};
 use crate::shared::access_code::verify_access_code;
 use crate::shared::policy::{ExamPolicy, ExamType, default_policy};
@@ -77,44 +75,39 @@ pub async fn verify_start_code(
     access_code: &str,
     now: DateTime<Utc>,
 ) -> Result<(), ExamError> {
-    let attempt = repo::access_attempts::get_attempt(&state.pool, schedule.id, student_id).await?;
-    if is_locked(attempt, now) {
-        return Err(ExamError::too_many_requests(
-            "Terlalu banyak percobaan. Coba lagi beberapa menit lagi",
-        ));
-    }
     let seat_room = match seat {
         Some(s) => find_room_by_id(&state.pool, s.room_id).await?,
         None => None,
     };
-    let correct = if let Some(room) = seat_room {
-        verify_access_code(
-            access_code,
-            &state.access_code_secret,
-            &room_scope(room.id),
-            room.token_rotation,
-            now,
-            true,
-        )
-    } else {
-        let scope = code_scope_of_schedule(schedule, now);
-        verify_access_code(
-            access_code,
-            &state.access_code_secret,
-            &scope.scope,
-            scope.rotation,
-            scope.at,
-            scope.allow_previous_slot_grace,
-        )
-    };
-    if correct {
-        if attempt.failures > 0 {
-            repo::access_attempts::clear_attempts(&state.pool, schedule.id, student_id).await?;
-        }
-        return Ok(());
-    }
-    repo::access_attempts::register_failure(&state.pool, schedule.id, student_id, now).await?;
-    Err(ExamError::forbidden("Token ujian salah"))
+    repo::access_attempts::verify_and_record_attempt(
+        &state.pool,
+        schedule.id,
+        student_id,
+        now,
+        || {
+            if let Some(room) = seat_room {
+                verify_access_code(
+                    access_code,
+                    &state.access_code_secret,
+                    &room_scope(room.id),
+                    room.token_rotation,
+                    now,
+                    true,
+                )
+            } else {
+                let scope = code_scope_of_schedule(schedule, now);
+                verify_access_code(
+                    access_code,
+                    &state.access_code_secret,
+                    &scope.scope,
+                    scope.rotation,
+                    scope.at,
+                    scope.allow_previous_slot_grace,
+                )
+            }
+        },
+    )
+    .await
 }
 
 pub async fn verify_platform_client(
@@ -154,48 +147,13 @@ pub async fn resume_existing(
     now: DateTime<Utc>,
 ) -> Result<StartedSessionDto, ExamError> {
     let finalized = finalize::finalize_if_due(state, session, now).await?;
-    let current = if finalized.client == client {
-        finalized
-    } else {
-        let patch = SessionPatch {
-            client: Some(client),
-            ..SessionPatch::default()
-        };
-        repo::recovery::patch_session(&state.pool, finalized.id, &patch)
-            .await?
-            .unwrap_or(finalized)
-    };
-    if current.status != ExamSessionStatus::InProgress {
-        return Err(ExamError::conflict("CONFLICT", "Ujian sudah dikumpulkan"));
-    }
-    if current.device_id.as_deref() == Some(device_id) {
-        if !current.requires_token_reentry {
-            return Ok(to_started_dto(&current, now));
-        }
-        let patch = SessionPatch {
-            requires_token_reentry: Some(false),
-            absent_since: PatchNullable::Clear,
-            last_seen_at: PatchNullable::Set(now),
-            ..SessionPatch::default()
-        };
-        let cleared = repo::recovery::patch_session(&state.pool, current.id, &patch)
-            .await?
-            .unwrap_or(current);
-        return Ok(to_started_dto(&cleared, now));
-    }
-    if current.device_id.is_some() {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Sesi aktif di perangkat lain. Minta pengawas melepas sesi",
-        ));
-    }
-    let bound = repo::sessions::bind_device(&state.pool, current.id, device_id)
-        .await?
-        .ok_or_else(|| {
-            ExamError::conflict(
-                "CONFLICT",
-                "Sesi aktif di perangkat lain. Minta pengawas melepas sesi",
-            )
-        })?;
-    Ok(to_started_dto(&bound, now))
+    let updated = repo::session_tx::resume_or_bind_device_tx(
+        &state.pool,
+        finalized.id,
+        client,
+        device_id,
+        now,
+    )
+    .await?;
+    Ok(to_started_dto(&updated, now))
 }

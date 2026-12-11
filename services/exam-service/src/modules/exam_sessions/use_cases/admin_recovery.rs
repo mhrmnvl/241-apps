@@ -12,7 +12,7 @@ use crate::modules::exam_sessions::domain::session_times::{
 use crate::modules::exam_sessions::domain::{ExamSession, ExamSessionStatus, SessionAuditAction};
 use crate::modules::exam_sessions::repo;
 use crate::modules::exam_sessions::repo::recovery::{
-    PatchNullable, RecoveryAuditEntry, RecoveryEffects, SessionPatch,
+    PatchNullable, RecoveryAuditHeader, RecoveryBuild, RecoveryEffects, SessionPatch,
 };
 use crate::state::ExamState;
 
@@ -64,19 +64,22 @@ fn build_release_patch(
     cur: &ExamSession,
     actor_id: Uuid,
     now: DateTime<Utc>,
-) -> Result<SessionPatch, ExamError> {
+) -> Result<RecoveryBuild, ExamError> {
     if cur.status != ExamSessionStatus::InProgress {
         return Err(ExamError::conflict(
             "CONFLICT",
             "Sesi sudah selesai dan tidak bisa dilepas",
         ));
     }
-    Ok(SessionPatch {
-        device_id: PatchNullable::Clear,
-        released_at: PatchNullable::Set(now),
-        released_by_id: PatchNullable::Set(actor_id),
-        requires_token_reentry: Some(true),
-        ..SessionPatch::default()
+    Ok(RecoveryBuild {
+        patch: SessionPatch {
+            device_id: PatchNullable::Clear,
+            released_at: PatchNullable::Set(now),
+            released_by_id: PatchNullable::Set(actor_id),
+            requires_token_reentry: Some(true),
+            ..SessionPatch::default()
+        },
+        metadata: json!({ "roomId": cur.room_id }),
     })
 }
 
@@ -91,17 +94,15 @@ pub async fn release_session(
     let session = load_session(state, session_id).await?;
     authorize_release(state, user, &session, now).await?;
     let actor_id = user.user_uuid()?;
-    let _ = build_release_patch(&session, actor_id, now)?;
-    let audit = RecoveryAuditEntry {
+    let audit = RecoveryAuditHeader {
         action: SessionAuditAction::ReleaseDevice,
         actor_id,
         reason: trimmed.clone(),
-        metadata: json!({ "roomId": session.room_id }),
     };
-    let released = repo::recovery::recover_one_atomic(
+    let (released, _) = repo::recovery::recover_one_atomic(
         &state.pool,
         session_id,
-        |cur| build_release_patch(cur, actor_id, now),
+        |cur, _| build_release_patch(cur, actor_id, now),
         &audit,
         RecoveryEffects::default(),
     )
@@ -123,21 +124,25 @@ fn build_extend_patch(
     cur: &ExamSession,
     added: i32,
     ends_at: DateTime<Utc>,
-) -> Result<SessionPatch, ExamError> {
+) -> Result<RecoveryBuild, ExamError> {
     if cur.status != ExamSessionStatus::InProgress {
         return Err(ExamError::conflict(
             "CONFLICT",
             "Hanya sesi yang sedang berjalan yang bisa ditambah waktunya",
         ));
     }
-    assert_total_extra_minutes(cur.extra_minutes + added)?;
+    let next_extra = cur.extra_minutes + added;
+    assert_total_extra_minutes(next_extra)?;
     let shifted = shift_deadline_by(cur.deadline, cur.finalize_at, added);
     assert_within_past_end(shifted.deadline, ends_at)?;
-    Ok(SessionPatch {
-        extra_minutes: Some(cur.extra_minutes + added),
-        deadline: Some(shifted.deadline),
-        finalize_at: Some(shifted.finalize_at),
-        ..SessionPatch::default()
+    Ok(RecoveryBuild {
+        patch: SessionPatch {
+            extra_minutes: Some(next_extra),
+            deadline: Some(shifted.deadline),
+            finalize_at: Some(shifted.finalize_at),
+            ..SessionPatch::default()
+        },
+        metadata: json!({ "minutes": added, "extraMinutes": next_extra }),
     })
 }
 
@@ -156,18 +161,16 @@ pub async fn extend_session_time(
         .await?
         .ok_or_else(|| ExamError::conflict("CONFLICT", "Jadwal ujian tidak ditemukan"))?;
     let ends_at = schedule.ends_at;
-    let _ = build_extend_patch(&session, added, ends_at)?;
     let actor_id = user.user_uuid()?;
-    let audit = RecoveryAuditEntry {
+    let audit = RecoveryAuditHeader {
         action: SessionAuditAction::ExtendTime,
         actor_id,
         reason: trimmed.clone(),
-        metadata: json!({ "minutes": added, "extraMinutes": session.extra_minutes + added }),
     };
-    let updated = repo::recovery::recover_one_atomic(
+    let (updated, _) = repo::recovery::recover_one_atomic(
         &state.pool,
         session_id,
-        |cur| build_extend_patch(cur, added, ends_at),
+        |cur, _| build_extend_patch(cur, added, ends_at),
         &audit,
         RecoveryEffects::default(),
     )

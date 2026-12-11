@@ -1,18 +1,12 @@
-use std::collections::HashSet;
-
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
 
 use crate::error::ExamError;
-use crate::modules::exam_sessions::domain::absence_gap::violation_limit_of;
-use crate::modules::exam_sessions::domain::{
-    ExamSessionStatus, NewExamSessionEvent, SessionAuditAction, SessionEventType,
-};
+use crate::modules::exam_sessions::domain::{ExamSessionStatus, NewExamSessionEvent};
 use crate::modules::exam_sessions::dtos::{
     RecordSessionEventsRequest, RecordSessionEventsResponseDto, SessionEventDto,
 };
 use crate::modules::exam_sessions::repo;
-use crate::modules::exam_sessions::repo::recovery::{PatchNullable, SessionPatch};
 use crate::state::ExamState;
 
 use super::session_access::{SessionActor, load_owned};
@@ -69,23 +63,6 @@ fn validate_events_request(
     Ok(out)
 }
 
-async fn last_recovery_at(
-    state: &ExamState,
-    session_id: Uuid,
-) -> Result<Option<DateTime<Utc>>, ExamError> {
-    let logs = repo::events::list_audit_logs_by_session(&state.pool, session_id).await?;
-    Ok(logs
-        .into_iter()
-        .filter(|l| {
-            matches!(
-                l.action,
-                SessionAuditAction::ReopenSession | SessionAuditAction::ResetSession
-            )
-        })
-        .map(|l| l.created_at)
-        .max())
-}
-
 pub async fn record_session_events(
     state: &ExamState,
     actor: &SessionActor,
@@ -95,36 +72,10 @@ pub async fn record_session_events(
 ) -> Result<RecordSessionEventsResponseDto, ExamError> {
     let new_events = validate_events_request(&req)?;
     let session = load_owned(state, actor, session_id, now).await?;
-    let known: HashSet<String> = repo::events::list_session_events(&state.pool, session.id)
-        .await?
-        .into_iter()
-        .map(|e| e.client_id)
-        .collect();
-    let stored = repo::events::record_session_events(&state.pool, session.id, &new_events).await?;
-    let recovered_at = last_recovery_at(state, session.id).await?;
-    let current: Vec<_> = stored
-        .iter()
-        .filter(|e| !known.contains(&e.client_id))
-        .filter(|e| recovered_at.is_none_or(|rec| e.occurred_at > rec))
-        .collect();
-    let added = i32::try_from(current.iter().filter(|e| e.is_violation).count()).unwrap_or(0);
-    let violation_count = session.violation_count.saturating_add(added);
-    let locked = session.locked_by_violation
-        || violation_count >= violation_limit_of(session.policy.as_ref());
-    let left_app = current
-        .iter()
-        .find(|e| e.event_type == SessionEventType::LeftApp);
-    let patch = SessionPatch {
-        requires_token_reentry: Some(session.requires_token_reentry || left_app.is_some()),
-        locked_by_violation: Some(locked),
-        violation_count: Some(violation_count),
-        last_seen_at: PatchNullable::Set(now),
-        absent_since: left_app.map_or(PatchNullable::Keep, |e| PatchNullable::Set(e.occurred_at)),
-        ..SessionPatch::default()
-    };
-    let patched = repo::recovery::patch_session(&state.pool, session.id, &patch)
-        .await?
-        .unwrap_or(session);
+    let (stored, patched) =
+        repo::telemetry_tx::record_session_events_tx(&state.pool, session.id, &new_events, now)
+            .await?
+            .unwrap_or((Vec::new(), session));
     Ok(RecordSessionEventsResponseDto {
         events: stored.into_iter().map(SessionEventDto::from).collect(),
         violation_count: patched.violation_count,

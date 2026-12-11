@@ -9,7 +9,6 @@ use crate::modules::exam_sessions::domain::client_gate::{ClientPlatform, assert_
 use crate::modules::exam_sessions::domain::{ExamClient, ExamSession, ExamSessionStatus};
 use crate::modules::exam_sessions::dtos::{ResumeSessionRequest, ResumeSessionResponseDto};
 use crate::modules::exam_sessions::repo;
-use crate::modules::exam_sessions::repo::recovery::{PatchNullable, SessionPatch};
 use crate::modules::seb::verify_seb_proof;
 use crate::shared::access_code::verify_access_code;
 use crate::shared::policy::{ExamType, default_policy};
@@ -65,33 +64,6 @@ async fn code_matches(
     ))
 }
 
-async fn check_resume_locks(
-    state: &ExamState,
-    session: &ExamSession,
-    now: DateTime<Utc>,
-) -> Result<(), ExamError> {
-    if session.locked_by_violation {
-        return Err(ExamError::forbidden_code(
-            "SESSION_LOCKED_BY_VIOLATION",
-            "Sesi terkunci karena pelanggaran. Hubungi Teknisi Ruangan",
-        ));
-    }
-    if let Some(absent_since) = session.absent_since
-        && (now - absent_since).num_milliseconds() >= ABSENCE_LOCK_MS
-    {
-        let patch = SessionPatch {
-            locked_by_violation: Some(true),
-            ..SessionPatch::default()
-        };
-        repo::recovery::patch_session(&state.pool, session.id, &patch).await?;
-        return Err(ExamError::forbidden_code(
-            "SESSION_LOCKED_BY_ABSENCE",
-            "Sesi terkunci karena meninggalkan ujian lebih dari 5 menit. Hubungi Teknisi Ruangan",
-        ));
-    }
-    Ok(())
-}
-
 async fn verify_resume_client(
     state: &ExamState,
     session: &ExamSession,
@@ -114,31 +86,26 @@ async fn verify_resume_client(
     })
 }
 
-async fn apply_resume_patch(
-    state: &ExamState,
-    session: ExamSession,
-    user_id: Uuid,
-    client: ExamClient,
-    now: DateTime<Utc>,
-) -> Result<ResumeSessionResponseDto, ExamError> {
-    let patch = SessionPatch {
-        requires_token_reentry: Some(false),
-        absent_since: PatchNullable::Clear,
-        last_seen_at: PatchNullable::Set(now),
-        client: Some(client),
-        ..SessionPatch::default()
-    };
-    let resumed = repo::recovery::patch_session(&state.pool, session.id, &patch)
-        .await?
-        .unwrap_or(session);
-    state.my_exams_cache.invalidate(&user_id).await;
-    Ok(ResumeSessionResponseDto {
-        session_id: resumed.id,
-        status: resumed.status,
-        deadline: resumed.deadline,
-        server_time: now,
-        requires_token_reentry: resumed.requires_token_reentry,
-    })
+fn precheck_resume(session: &ExamSession, device_id: &str) -> Result<(), ExamError> {
+    if session.locked_by_violation {
+        return Err(ExamError::forbidden_code(
+            "SESSION_LOCKED_BY_VIOLATION",
+            "Sesi terkunci karena pelanggaran. Hubungi Teknisi Ruangan",
+        ));
+    }
+    if session.status != ExamSessionStatus::InProgress {
+        return Err(ExamError::conflict(
+            "CONFLICT",
+            "Sesi ujian sudah dikumpulkan",
+        ));
+    }
+    if session.device_id.as_deref().is_some_and(|b| b != device_id) {
+        return Err(ExamError::conflict(
+            "REBIND",
+            "Sesi aktif di perangkat lain. Minta pengawas melepas sesi",
+        ));
+    }
+    Ok(())
 }
 
 pub async fn resume_exam_session(
@@ -156,29 +123,32 @@ pub async fn resume_exam_session(
         .ok_or_else(|| ExamError::not_found_code("SESSION_LOST", "Sesi ujian tidak ditemukan"))?;
     lifecycle_gate::assert_session_open(state, &found, now, None).await?;
     let session = finalize::finalize_if_due(state, found, now).await?;
-    check_resume_locks(state, &session, now).await?;
-    if session.status != ExamSessionStatus::InProgress {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Sesi ujian sudah dikumpulkan",
-        ));
-    }
-    if session
-        .device_id
-        .as_deref()
-        .is_some_and(|bound| bound != req.device_id)
-    {
-        return Err(ExamError::conflict(
-            "REBIND",
-            "Sesi aktif di perangkat lain. Minta pengawas melepas sesi",
-        ));
-    }
-    let client = verify_resume_client(state, &session, platform, req.seb.as_ref()).await?;
-    if !code_matches(state, &session, &req.access_code, now).await? {
-        return Err(ExamError::forbidden_code(
-            "TOKEN_REENTRY_REQUIRED",
-            "Token ujian salah",
-        ));
-    }
-    apply_resume_patch(state, session, user_id, client, now).await
+    let absent_expired = session
+        .absent_since
+        .is_some_and(|since| (now - since).num_milliseconds() >= ABSENCE_LOCK_MS);
+    let (client, code_ok) = if absent_expired {
+        (session.client, false)
+    } else {
+        precheck_resume(&session, &req.device_id)?;
+        let cli = verify_resume_client(state, &session, platform, req.seb.as_ref()).await?;
+        let ok = code_matches(state, &session, &req.access_code, now).await?;
+        (cli, ok)
+    };
+    let resumed = repo::session_tx::resume_session_tx(
+        &state.pool,
+        session.id,
+        &req.device_id,
+        client,
+        code_ok,
+        now,
+    )
+    .await?;
+    state.my_exams_cache.invalidate(&user_id).await;
+    Ok(ResumeSessionResponseDto {
+        session_id: resumed.id,
+        status: resumed.status,
+        deadline: resumed.deadline,
+        server_time: now,
+        requires_token_reentry: resumed.requires_token_reentry,
+    })
 }

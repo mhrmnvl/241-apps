@@ -10,63 +10,51 @@ use crate::modules::exam_sessions::domain::session_times::compute_times;
 use crate::modules::exam_sessions::domain::{ExamSession, ExamSessionStatus, SessionAuditAction};
 use crate::modules::exam_sessions::repo;
 use crate::modules::exam_sessions::repo::recovery::{
-    PatchNullable, RecoveryAuditEntry, RecoveryEffects, SessionPatch,
+    PatchNullable, RecoveryAuditHeader, RecoveryBuild, RecoveryEffects, SessionPatch,
 };
 use crate::state::ExamState;
 
 use super::admin_recovery::{authorize_technician, load_session};
 use super::audit_session_mirror;
 
-fn reopen_patch() -> SessionPatch {
-    SessionPatch {
-        status: Some(ExamSessionStatus::InProgress),
-        submitted_at: PatchNullable::Clear,
-        graded_at: PatchNullable::Clear,
-        locked_by_violation: Some(false),
-        violation_count: Some(0),
-        requires_token_reentry: Some(true),
-        raw_score: PatchNullable::Clear,
-        max_score: PatchNullable::Clear,
-        ..SessionPatch::default()
-    }
-}
-
-async fn assert_reopen_window(
-    state: &ExamState,
-    session: &ExamSession,
+fn build_reopen(
+    cur: &ExamSession,
+    schedule_ends_at: Option<DateTime<Utc>>,
     now: DateTime<Utc>,
-) -> Result<(), ExamError> {
-    let schedule = find_schedule_by_id(&state.pool, session.schedule_id)
-        .await?
-        .ok_or_else(|| ExamError::conflict("CONFLICT", "Jadwal ujian tidak ditemukan"))?;
-    let window_end = schedule
-        .ends_at
-        .max(session.deadline + TimeDelta::minutes(i64::from(session.extra_minutes)));
-    if now > window_end {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Waktu ujian sudah berakhir. Tambah waktu kompensasi lebih dulu",
-        ));
-    }
-    Ok(())
-}
-
-async fn validate_reopen_state(
-    state: &ExamState,
-    session: &ExamSession,
-    now: DateTime<Utc>,
-) -> Result<(), ExamError> {
-    let closed = session.status != ExamSessionStatus::InProgress;
-    if !closed && !session.locked_by_violation {
+) -> Result<RecoveryBuild, ExamError> {
+    let closed = cur.status != ExamSessionStatus::InProgress;
+    if !closed && !cur.locked_by_violation {
         return Err(ExamError::conflict(
             "CONFLICT",
             "Sesi masih berjalan dan tidak perlu dibuka",
         ));
     }
     if closed {
-        assert_reopen_window(state, session, now).await?;
+        let ends_at = schedule_ends_at
+            .ok_or_else(|| ExamError::conflict("CONFLICT", "Jadwal ujian tidak ditemukan"))?;
+        let window_end =
+            ends_at.max(cur.deadline + TimeDelta::minutes(i64::from(cur.extra_minutes)));
+        if now > window_end {
+            return Err(ExamError::conflict(
+                "CONFLICT",
+                "Waktu ujian sudah berakhir. Tambah waktu kompensasi lebih dulu",
+            ));
+        }
     }
-    Ok(())
+    Ok(RecoveryBuild {
+        patch: SessionPatch {
+            status: Some(ExamSessionStatus::InProgress),
+            submitted_at: PatchNullable::Clear,
+            graded_at: PatchNullable::Clear,
+            locked_by_violation: Some(false),
+            violation_count: Some(0),
+            requires_token_reentry: Some(true),
+            raw_score: PatchNullable::Clear,
+            max_score: PatchNullable::Clear,
+            ..SessionPatch::default()
+        },
+        metadata: json!({ "from": cur.status, "lockedByViolation": cur.locked_by_violation }),
+    })
 }
 
 pub async fn reopen_session(
@@ -79,24 +67,24 @@ pub async fn reopen_session(
     let trimmed = assert_recovery_reason(reason)?;
     let session = load_session(state, session_id).await?;
     authorize_technician(state, user, &session).await?;
-    validate_reopen_state(state, &session, now).await?;
+    let schedule_ends_at = find_schedule_by_id(&state.pool, session.schedule_id)
+        .await?
+        .map(|s| s.ends_at);
     let actor_id = user.user_uuid()?;
-    let meta = json!({ "from": session.status, "lockedByViolation": session.locked_by_violation });
-    let audit = RecoveryAuditEntry {
+    let audit = RecoveryAuditHeader {
         action: SessionAuditAction::ReopenSession,
         actor_id,
         reason: trimmed.clone(),
-        metadata: meta,
     };
     let effects = RecoveryEffects {
         delete_answers: false,
         clear_answer_scores: true,
         delete_publication: true,
     };
-    let updated = repo::recovery::recover_one_atomic(
+    let (updated, meta) = repo::recovery::recover_one_atomic(
         &state.pool,
         session_id,
-        |_| Ok(reopen_patch()),
+        |cur, _| build_reopen(cur, schedule_ends_at, now),
         &audit,
         effects,
     )
@@ -106,35 +94,40 @@ pub async fn reopen_session(
     let mirror = json!({
         "sessionId": updated.id,
         "reason": trimmed,
-        "from": session.status,
-        "lockedByViolation": session.locked_by_violation
+        "from": meta["from"],
+        "lockedByViolation": meta["lockedByViolation"]
     });
     audit_session_mirror(state, actor_id, "exam.session.reopen", updated.id, mirror).await;
     Ok(updated)
 }
 
-fn reset_patch(
+fn build_reset(
+    cur: &ExamSession,
+    answer_count: i64,
     now: DateTime<Utc>,
     deadline: DateTime<Utc>,
     finalize_at: DateTime<Utc>,
-) -> SessionPatch {
-    SessionPatch {
-        status: Some(ExamSessionStatus::InProgress),
-        submitted_at: PatchNullable::Clear,
-        graded_at: PatchNullable::Clear,
-        locked_by_violation: Some(false),
-        violation_count: Some(0),
-        requires_token_reentry: Some(true),
-        extra_minutes: Some(0),
-        shuffle_seed: Some(Uuid::new_v4().simple().to_string()),
-        started_at: Some(now),
-        deadline: Some(deadline),
-        finalize_at: Some(finalize_at),
-        raw_score: PatchNullable::Clear,
-        max_score: PatchNullable::Clear,
-        synced_answer_count: Some(0),
-        unsynced_count: Some(0),
-        ..SessionPatch::default()
+) -> RecoveryBuild {
+    RecoveryBuild {
+        patch: SessionPatch {
+            status: Some(ExamSessionStatus::InProgress),
+            submitted_at: PatchNullable::Clear,
+            graded_at: PatchNullable::Clear,
+            locked_by_violation: Some(false),
+            violation_count: Some(0),
+            requires_token_reentry: Some(true),
+            extra_minutes: Some(0),
+            shuffle_seed: Some(Uuid::new_v4().simple().to_string()),
+            started_at: Some(now),
+            deadline: Some(deadline),
+            finalize_at: Some(finalize_at),
+            raw_score: PatchNullable::Clear,
+            max_score: PatchNullable::Clear,
+            synced_answer_count: Some(0),
+            unsynced_count: Some(0),
+            ..SessionPatch::default()
+        },
+        metadata: json!({ "from": cur.status, "answerCount": answer_count }),
     }
 }
 
@@ -167,23 +160,21 @@ pub async fn reset_session(
     let session = load_session(state, session_id).await?;
     authorize_technician(state, user, &session).await?;
     let (deadline, finalize_at) = compute_reset_times(state, session.schedule_id, now).await?;
-    let answer_count = repo::answers::count_answers(&state.pool, session.id).await?;
     let actor_id = user.user_uuid()?;
-    let audit = RecoveryAuditEntry {
+    let audit = RecoveryAuditHeader {
         action: SessionAuditAction::ResetSession,
         actor_id,
         reason: trimmed.clone(),
-        metadata: json!({ "from": session.status, "answerCount": answer_count }),
     };
     let effects = RecoveryEffects {
         delete_answers: true,
         clear_answer_scores: false,
         delete_publication: true,
     };
-    let updated = repo::recovery::recover_one_atomic(
+    let (updated, meta) = repo::recovery::recover_one_atomic(
         &state.pool,
         session_id,
-        |_| Ok(reset_patch(now, deadline, finalize_at)),
+        |cur, answer_count| Ok(build_reset(cur, answer_count, now, deadline, finalize_at)),
         &audit,
         effects,
     )
@@ -193,8 +184,8 @@ pub async fn reset_session(
     let mirror = json!({
         "sessionId": updated.id,
         "reason": trimmed,
-        "from": session.status,
-        "answerCount": answer_count
+        "from": meta["from"],
+        "answerCount": meta["answerCount"]
     });
     audit_session_mirror(state, actor_id, "exam.session.reset", updated.id, mirror).await;
     Ok(updated)
