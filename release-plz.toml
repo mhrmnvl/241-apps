@@ -62,3 +62,8 @@ git_tag_name = "assessment-service-v{{ version }}"
 name = "finance-service"
 release = true
 git_tag_name = "finance-service-v{{ version }}"
+
+[[package]]
+name = "exam-service"
+release = true
+git_tag_name = "exam-service-v{{ version }}"

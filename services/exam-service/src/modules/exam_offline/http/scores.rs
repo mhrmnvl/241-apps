@@ -23,6 +23,7 @@ use super::{GRADE_PERMS, READ_PERMS};
 #[utoipa::path(
     get,
     path = "/exam-offline/schedules",
+    operation_id = "list_offline_schedules",
     tag = "Exam Offline",
     summary = "The offline exams the caller may grade, with score counts",
     responses(

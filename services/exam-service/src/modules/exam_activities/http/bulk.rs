@@ -49,6 +49,7 @@ pub(crate) async fn handle_readiness_of_day(
 #[utoipa::path(
     post,
     path = "/exam-activities/{id}/participant-numbers/issue",
+    operation_id = "issue_activity_participant_numbers",
     tag = "Exam Activities",
     summary = "Issue the participant numbers of the activity semester again",
     params(("id" = Uuid, Path)),

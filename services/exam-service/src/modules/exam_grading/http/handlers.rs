@@ -26,6 +26,7 @@ const GRADE_PERMS: &[&str] = &["exam-grading.grade", "exam-grading.manage-all"];
 #[utoipa::path(
     get,
     path = "/exam-grading/schedules",
+    operation_id = "list_grading_schedules",
     tag = "Exam Grading",
     summary = "The exams the caller may grade, with grading counts",
     params(GradingScheduleQuery),

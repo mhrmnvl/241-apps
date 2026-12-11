@@ -53,6 +53,7 @@ pub(crate) async fn handle_update_room(
 #[utoipa::path(
     get,
     path = "/exam-rooms/{roomId}/access-code",
+    operation_id = "get_room_access_code",
     tag = "Exam Rooms",
     summary = "The rotating token students type to enter this room",
     params(("roomId" = Uuid, Path)),
@@ -76,6 +77,7 @@ pub(crate) async fn handle_get_access_code(
 #[utoipa::path(
     post,
     path = "/exam-rooms/{roomId}/rotate-token",
+    operation_id = "rotate_room_token",
     tag = "Exam Rooms",
     summary = "Invalidate the current room token and hand out the next one",
     params(("roomId" = Uuid, Path)),

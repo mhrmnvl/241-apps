@@ -24,6 +24,7 @@ const LOOKUP_PERMS: &[&str] = &[
 #[utoipa::path(
     post,
     path = "/exam-participant-numbers/issue",
+    operation_id = "issue_semester_participant_numbers",
     tag = "Exam Participant Numbers",
     summary = "Issue the missing participant numbers of a semester",
     request_body = IssueSemesterNumbersRequest,

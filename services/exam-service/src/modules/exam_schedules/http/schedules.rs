@@ -18,6 +18,7 @@ use crate::state::ExamState;
 #[utoipa::path(
     get,
     path = "/exam-schedules",
+    operation_id = "list_exam_schedules",
     tag = "Exam Schedules",
     summary = "List exam schedules",
     params(ExamScheduleQuery),
@@ -146,6 +147,7 @@ pub(crate) async fn handle_cancel_schedule(
 #[utoipa::path(
     get,
     path = "/exam-schedules/{id}/access-code",
+    operation_id = "get_schedule_access_code",
     tag = "Exam Schedules",
     summary = "The access code students enter to start",
     params(("id" = Uuid, Path)),

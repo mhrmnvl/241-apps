@@ -96,6 +96,7 @@ pub(crate) async fn handle_update_policy(
 #[utoipa::path(
     post,
     path = "/exam-activities/{id}/token/rotate",
+    operation_id = "rotate_activity_token",
     tag = "Exam Activities",
     summary = "Invalidate the previous access code of an activity",
     params(("id" = Uuid, Path)),

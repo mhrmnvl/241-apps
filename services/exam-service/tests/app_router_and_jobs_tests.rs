@@ -323,6 +323,28 @@ fn collect_operations(paths: &Map<String, Value>) -> BTreeSet<(String, String)> 
     ops
 }
 
+fn assert_unique_operation_ids(paths: &Map<String, Value>, expected_count: usize) {
+    let mut ids = HashSet::new();
+    for (route, item) in paths {
+        if let Some(obj) = item.as_object() {
+            for verb in HTTP_METHODS {
+                if let Some(op) = obj.get(verb).and_then(Value::as_object) {
+                    let op_id = op
+                        .get("operationId")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default();
+                    assert!(!op_id.is_empty(), "missing operationId for {verb} {route}");
+                    assert!(
+                        ids.insert(op_id.to_owned()),
+                        "duplicate operationId {op_id} on {verb} {route}"
+                    );
+                }
+            }
+        }
+    }
+    assert_eq!(ids.len(), expected_count);
+}
+
 #[test]
 fn openapi_matches_legacy_126_ops_across_105_paths_version_refs_and_determinism() -> TestResult {
     let doc = build_openapi_document();
@@ -348,6 +370,7 @@ fn openapi_matches_legacy_126_ops_across_105_paths_version_refs_and_determinism(
         .collect();
     assert_eq!(actual_ops.len(), 126);
     assert_eq!(actual_ops, expected_ops);
+    assert_unique_operation_ids(paths, 126);
 
     let schemas = raw
         .pointer("/components/schemas")
