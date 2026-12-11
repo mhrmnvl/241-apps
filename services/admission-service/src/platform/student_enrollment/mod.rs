@@ -1,0 +1,159 @@
+mod http;
+
+use async_trait::async_trait;
+use chrono::NaiveDate;
+use platform_core::error::AppError;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+pub use http::HttpStudentEnrollment;
+
+use crate::shared::enums::{ParentRelation, UserGender};
+
+pub const INCOME_RANGE_BELOW_500K: Uuid = Uuid::from_u128(0xad78a84c_a83f_4888_bdc6_7a9bf2f408d9);
+pub const INCOME_RANGE_BETWEEN_500K_1M: Uuid =
+    Uuid::from_u128(0xffc9086f_7df5_40ff_8045_95d194c50e5b);
+pub const INCOME_RANGE_BETWEEN_1M_2M: Uuid =
+    Uuid::from_u128(0x861993f5_7504_46e8_b888_359c65a4fc6f);
+pub const INCOME_RANGE_BETWEEN_2M_3M: Uuid =
+    Uuid::from_u128(0x3f2b33e9_269f_4302_9b19_896f634512ce);
+pub const INCOME_RANGE_ABOVE_3M: Uuid = Uuid::from_u128(0x53f22a40_5c05_41a3_a083_0ccf4bd4a194);
+
+const LEGACY_INCOME_BY_RANGE_ID: [(Uuid, &str); 5] = [
+    (INCOME_RANGE_BELOW_500K, "BELOW_500K"),
+    (INCOME_RANGE_BETWEEN_500K_1M, "BETWEEN_500K_1M"),
+    (INCOME_RANGE_BETWEEN_1M_2M, "BETWEEN_1M_2M"),
+    (INCOME_RANGE_BETWEEN_2M_3M, "BETWEEN_2M_3M"),
+    (INCOME_RANGE_ABOVE_3M, "ABOVE_3M"),
+];
+
+pub fn legacy_income_for(income_range_id: Option<Uuid>) -> Option<&'static str> {
+    let id = income_range_id?;
+    LEGACY_INCOME_BY_RANGE_ID
+        .iter()
+        .find(|(candidate, _)| *candidate == id)
+        .map(|(_, label)| *label)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EnrollProfilePayload {
+    pub name: String,
+    pub nik: String,
+    pub gender: UserGender,
+    pub birth_place: String,
+    pub birth_date: NaiveDate,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phone: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub religion_id: Option<Uuid>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EnrollParentPayload {
+    pub name: String,
+    pub nik: String,
+    pub birth_place: String,
+    pub birth_date: NaiveDate,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phone: Option<String>,
+    pub occupation_id: Uuid,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub education_id: Option<Uuid>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub income: Option<String>,
+    pub relation: ParentRelation,
+    pub is_primary: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EnrollAddressPayload {
+    pub street: String,
+    pub rt: String,
+    pub rw: String,
+    pub village: String,
+    pub district: String,
+    pub city: String,
+    pub province: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    pub postal_code: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EnrollStudentPayload {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub application_id: Option<Uuid>,
+    pub user_id: Uuid,
+    pub nis: String,
+    pub nisn: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grade_id: Option<Uuid>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub classroom_id: Option<Uuid>,
+    pub profile: EnrollProfilePayload,
+    pub parents: Vec<EnrollParentPayload>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address: Option<EnrollAddressPayload>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub child_order: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sibling_count: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous_school_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous_school_npsn: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous_school_address: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EnrollStudentResult {
+    pub student_id: Uuid,
+    pub parents_linked: i64,
+    pub enrollment_created: bool,
+    pub already_enrolled: bool,
+}
+
+#[async_trait]
+pub trait StudentEnrollmentPort: Send + Sync {
+    async fn enroll(
+        &self,
+        input: &EnrollStudentPayload,
+        bearer: &str,
+    ) -> Result<EnrollStudentResult, AppError>;
+    async fn update_nis(&self, student_id: Uuid, nis: &str, bearer: &str) -> Result<(), AppError>;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+    #[test]
+    fn maps_all_five_canonical_income_range_ids() -> TestResult {
+        let cases = [
+            ("ad78a84c-a83f-4888-bdc6-7a9bf2f408d9", "BELOW_500K"),
+            ("ffc9086f-7df5-40ff-8045-95d194c50e5b", "BETWEEN_500K_1M"),
+            ("861993f5-7504-46e8-b888-359c65a4fc6f", "BETWEEN_1M_2M"),
+            ("3f2b33e9-269f-4302-9b19-896f634512ce", "BETWEEN_2M_3M"),
+            ("53f22a40-5c05-41a3-a083-0ccf4bd4a194", "ABOVE_3M"),
+        ];
+        for (raw_id, expected) in cases {
+            let id = Uuid::parse_str(raw_id)?;
+            assert_eq!(legacy_income_for(Some(id)), Some(expected));
+        }
+        assert_eq!(legacy_income_for(Some(Uuid::new_v4())), None);
+        assert_eq!(legacy_income_for(None), None);
+        Ok(())
+    }
+}
