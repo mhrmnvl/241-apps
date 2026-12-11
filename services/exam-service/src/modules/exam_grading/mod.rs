@@ -17,3 +17,8 @@ pub use dtos::{
 };
 pub use http::{ExamGradingApi, bulk_router, router};
 pub use use_cases::publish_scores::publish_pending_scores;
+
+#[cfg(test)]
+pub(crate) mod test_support {
+    pub(crate) use super::repo::publications::mark_sent;
+}

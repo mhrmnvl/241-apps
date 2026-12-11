@@ -1330,3 +1330,149 @@ async fn grade_answer_rejects_objective_answer_inserted_before_session_lock(
     assert_eq!(stored_score, Some(0.0));
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn adjust_key_revert_deletes_publication_and_publish_skips_ungraded(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let admin_id = Uuid::new_v4();
+    let emp_id = Uuid::new_v4();
+    let sem_id = Uuid::new_v4();
+    let year_id = Uuid::new_v4();
+    let grade_id = Uuid::new_v4();
+    let subj_id = Uuid::new_v4();
+    let room_a = Uuid::new_v4();
+    let student_id = Uuid::new_v4();
+
+    mount_identity(
+        &server,
+        "admin",
+        admin_id,
+        &["exam-packages.adjust-key", "exam-grading.manage-all"],
+    )
+    .await;
+    Mock::given(method("POST"))
+        .and(path("/audit-logs"))
+        .respond_with(ResponseTemplate::new(201).set_body_json(json!({ "data": {} })))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/classrooms/by-ids"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": [{ "id": room_a, "gradeId": grade_id, "academicYearId": year_id, "name": "VII A" }]
+        })))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/students/by-ids"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [] })))
+        .mount(&server)
+        .await;
+
+    let paper = seed_paper(&pool, subj_id, grade_id, emp_id, admin_id, "Revert Pub").await?;
+    let sched = seed_schedule(
+        &pool,
+        &ScheduleSeed {
+            package_id: paper.package,
+            classroom_id: room_a,
+            semester_id: sem_id,
+            kind: "REGULAR",
+            makeup_of_id: None,
+            event_id: None,
+            exam_type: "MIDTERM",
+            created_by: admin_id,
+        },
+    )
+    .await?;
+    let now = Utc::now().trunc_subsecs(6);
+    let session_id = seed_session(
+        &pool,
+        &SessionSeed {
+            schedule_id: sched,
+            student_id,
+            enrollment_id: Some(Uuid::new_v4()),
+            status: "GRADED",
+            raw_score: Some(16.0),
+            max_score: Some(16.0),
+            graded_at: Some(now),
+        },
+    )
+    .await?;
+    sqlx::query(
+        "INSERT INTO exam_answers (session_id, question_id, answer, client_id, score, graded_at)
+         VALUES ($1, $2, '{\"key\":\"B\"}'::jsonb, 'c1', 2.0, NULL),
+                ($1, $3, '{\"text\":\"es\"}'::jsonb, 'c2', 10.0, $5),
+                ($1, $4, '{\"text\":\"Jakarta\"}'::jsonb, 'c3', 4.0, NULL)",
+    )
+    .bind(session_id)
+    .bind(paper.mc)
+    .bind(paper.essay)
+    .bind(paper.short)
+    .bind(now)
+    .execute(&pool)
+    .await?;
+    sqlx::query("INSERT INTO score_publications (session_id) VALUES ($1)")
+        .bind(session_id)
+        .execute(&pool)
+        .await?;
+
+    let publisher = BarrierPublisher::new(PublishOutcome::Sent);
+    publisher.disarm_with(PublishOutcome::Sent);
+    let state = make_state(
+        pool.clone(),
+        &server.uri(),
+        Some(Arc::clone(&publisher) as Arc<dyn ScorePublisherPort>),
+    )?;
+    let app = Router::new()
+        .merge(router())
+        .merge(exam_service::modules::exam_packages::bulk_router())
+        .with_state(state.clone());
+
+    let (st, _) = req_json(
+        &app,
+        Method::POST,
+        &format!(
+            "/exam-packages/{}/items/{}/adjust-key",
+            paper.package, paper.short
+        ),
+        Some("admin"),
+        Some(json!({
+            "resolution": "KEY_OVERRIDE",
+            "overrideContent": { "answer": { "accepted": ["Bandung"] } },
+            "reason": "Revisi kunci isian singkat"
+        })),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK);
+
+    let ses_status: String = sqlx::query_scalar("SELECT status FROM exam_sessions WHERE id = $1")
+        .bind(session_id)
+        .fetch_one(&pool)
+        .await?;
+    assert_eq!(ses_status, "SUBMITTED");
+
+    let pub_count: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM score_publications WHERE session_id = $1")
+            .bind(session_id)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(pub_count, 0);
+
+    publish_pending_scores(&state, now).await?;
+    assert_eq!(publisher.sent_payloads(), Vec::<ExamScorePayload>::new());
+
+    sqlx::query("INSERT INTO score_publications (session_id) VALUES ($1)")
+        .bind(session_id)
+        .execute(&pool)
+        .await?;
+    publish_pending_scores(&state, now).await?;
+    assert_eq!(publisher.sent_payloads(), Vec::<ExamScorePayload>::new());
+    let stray_status: String =
+        sqlx::query_scalar("SELECT status FROM score_publications WHERE session_id = $1")
+            .bind(session_id)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(stray_status, "PENDING");
+    Ok(())
+}

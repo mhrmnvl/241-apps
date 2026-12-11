@@ -4,6 +4,7 @@ pub(crate) mod questions;
 pub(crate) mod read;
 pub(crate) mod reorder;
 pub(crate) mod rescore;
+mod rescore_session;
 
 use chrono::{DateTime, Utc};
 use serde_json::Value;

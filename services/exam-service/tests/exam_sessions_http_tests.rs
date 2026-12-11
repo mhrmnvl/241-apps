@@ -2265,3 +2265,181 @@ async fn single_answer_replay_conflict_empty_submit_and_schedule_scope(pool: PgP
     assert_eq!(st_forbid, StatusCode::FORBIDDEN);
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn absence_locked_session_recovers_via_reopen_and_reset_then_resumes(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let storage = Arc::new(MemoryStorage::default());
+    let state = make_state(pool.clone(), &server.uri(), storage)?;
+    let app = make_app(state);
+
+    mount_audit_sink(&server).await;
+    let now = Utc::now();
+    let seeded = seed_exam(
+        &pool,
+        now - TimeDelta::minutes(10),
+        now + TimeDelta::minutes(90),
+        60,
+        0,
+        None,
+        false,
+    )
+    .await?;
+
+    let stu_user = Uuid::new_v4();
+    let stu_id = Uuid::new_v4();
+    let admin_id = Uuid::new_v4();
+    mount_identity(&server, "stu-abs", stu_user, &["exam-sessions.take"]).await;
+    mount_identity(
+        &server,
+        "admin-abs",
+        admin_id,
+        &[
+            "exam-sessions.read",
+            "exam-sessions.release",
+            "exam-rooms.manage-all",
+            "exam-schedules.manage-all",
+        ],
+    )
+    .await;
+    mount_student_mocks(
+        &server,
+        stu_user,
+        stu_id,
+        Uuid::new_v4(),
+        seeded.classroom_id,
+        seeded.semester_id,
+        seeded.subject_id,
+    )
+    .await;
+
+    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let (_, started) = req_json(
+        &app,
+        Method::POST,
+        &format!("/me/exams/{}/sessions", seeded.schedule_id),
+        Some("stu-abs"),
+        &[],
+        Some(json!({"accessCode": code, "deviceId": "tab-abs"})),
+    )
+    .await?;
+    let sid = Uuid::parse_str(started["data"]["sessionId"].as_str().ok_or("sid")?)?;
+
+    for action in ["reopen", "reset"] {
+        sqlx::query(
+            "UPDATE exam_sessions
+             SET locked_by_violation = TRUE, absent_since = $2, last_seen_at = $2
+             WHERE id = $1",
+        )
+        .bind(sid)
+        .bind(Utc::now() - TimeDelta::minutes(10))
+        .execute(&pool)
+        .await?;
+
+        let (st_rec, _) = req_json(
+            &app,
+            Method::POST,
+            &format!("/exam-sessions/{sid}/{action}"),
+            Some("admin-abs"),
+            &[],
+            Some(json!({"reason": "Pulihkan sesi terkunci absen"})),
+        )
+        .await?;
+        assert_eq!(st_rec, StatusCode::CREATED);
+
+        let resume_code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+        let (st_res, _) = req_json(
+            &app,
+            Method::POST,
+            &format!("/student-exams/{sid}/resume"),
+            Some("stu-abs"),
+            &[],
+            Some(json!({"accessCode": resume_code, "deviceId": "tab-abs"})),
+        )
+        .await?;
+        assert_eq!(st_res, StatusCode::OK);
+
+        let row = sqlx::query(
+            "SELECT absent_since, locked_by_violation FROM exam_sessions WHERE id = $1",
+        )
+        .bind(sid)
+        .fetch_one(&pool)
+        .await?;
+        assert!(
+            row.get::<Option<DateTime<Utc>>, _>("absent_since")
+                .is_none()
+        );
+        assert!(!row.get::<bool, _>("locked_by_violation"));
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn resume_on_closed_sessions_with_stale_absence_returns_409_without_mutating(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let storage = Arc::new(MemoryStorage::default());
+    let state = make_state(pool.clone(), &server.uri(), storage)?;
+    let app = make_app(state);
+
+    let now = Utc::now();
+    let seeded = seed_exam(
+        &pool,
+        now - TimeDelta::minutes(10),
+        now + TimeDelta::minutes(90),
+        60,
+        0,
+        None,
+        false,
+    )
+    .await?;
+
+    let stu_user = Uuid::new_v4();
+    mount_identity(&server, "stu-closed", stu_user, &["exam-sessions.take"]).await;
+    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+
+    for closed_status in ["EXPIRED", "SUBMITTED", "GRADED"] {
+        let sid = Uuid::new_v4();
+        let stale_absent = Utc::now() - TimeDelta::minutes(10);
+        sqlx::query(
+            "INSERT INTO exam_sessions
+             (id, schedule_id, student_id, user_id, device_id, shuffle_seed, started_at, deadline,
+              finalize_at, status, submitted_at, absent_since, locked_by_violation)
+             VALUES ($1, $2, $3, $4, 'tab-c', '0123456789abcdef0123456789abcdef', $5, $6, $7, $8, $9, $10, FALSE)",
+        )
+        .bind(sid)
+        .bind(seeded.schedule_id)
+        .bind(Uuid::new_v4())
+        .bind(stu_user)
+        .bind(now - TimeDelta::minutes(20))
+        .bind(now + TimeDelta::minutes(40))
+        .bind(now + TimeDelta::minutes(50))
+        .bind(closed_status)
+        .bind((closed_status != "EXPIRED").then_some(now - TimeDelta::minutes(5)))
+        .bind(stale_absent)
+        .execute(&pool)
+        .await?;
+
+        let (st_res, _) = req_json(
+            &app,
+            Method::POST,
+            &format!("/student-exams/{sid}/resume"),
+            Some("stu-closed"),
+            &[],
+            Some(json!({"accessCode": code, "deviceId": "tab-c"})),
+        )
+        .await?;
+        assert_eq!(st_res, StatusCode::CONFLICT);
+
+        let locked: bool =
+            sqlx::query_scalar("SELECT locked_by_violation FROM exam_sessions WHERE id = $1")
+                .bind(sid)
+                .fetch_one(&pool)
+                .await?;
+        assert!(!locked);
+    }
+    Ok(())
+}

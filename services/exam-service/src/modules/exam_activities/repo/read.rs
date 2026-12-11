@@ -51,7 +51,8 @@ pub(crate) async fn find_event_ref(
     row.map(|r| {
         Ok(ActivityEventRef {
             semester_id: r.semester_id,
-            exam_type: ExamType::from_str(&r.exam_type)?,
+            exam_type: ExamType::from_str(&r.exam_type)
+                .map_err(|err| ExamError::internal(format!("corrupt event type: {err}")))?,
             status: ExamEventStatus::from_str(&r.status)?,
             starts_at: r.starts_at,
             ends_at: r.ends_at,

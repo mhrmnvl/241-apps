@@ -50,8 +50,10 @@ pub(super) struct ActivityRow {
 
 impl ActivityRow {
     pub(super) fn into_entity(self) -> Result<ExamActivity, ExamError> {
-        let exam_type = ExamType::from_str(&self.exam_type)?;
-        let policy = parse_policy(&self.policy, default_policy(exam_type))?;
+        let exam_type = ExamType::from_str(&self.exam_type)
+            .map_err(|err| ExamError::internal(format!("corrupt activity type: {err}")))?;
+        let policy = parse_policy(&self.policy, default_policy(exam_type))
+            .map_err(|err| ExamError::internal(format!("corrupt activity policy: {err}")))?;
         let offline_kind = self
             .offline_kind
             .as_deref()

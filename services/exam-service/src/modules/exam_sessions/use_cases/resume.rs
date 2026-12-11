@@ -93,12 +93,6 @@ fn precheck_resume(session: &ExamSession, device_id: &str) -> Result<(), ExamErr
             "Sesi terkunci karena pelanggaran. Hubungi Teknisi Ruangan",
         ));
     }
-    if session.status != ExamSessionStatus::InProgress {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Sesi ujian sudah dikumpulkan",
-        ));
-    }
     if session.device_id.as_deref().is_some_and(|b| b != device_id) {
         return Err(ExamError::conflict(
             "REBIND",
@@ -123,6 +117,12 @@ pub async fn resume_exam_session(
         .ok_or_else(|| ExamError::not_found_code("SESSION_LOST", "Sesi ujian tidak ditemukan"))?;
     lifecycle_gate::assert_session_open(state, &found, now, None).await?;
     let session = finalize::finalize_if_due(state, found, now).await?;
+    if session.status != ExamSessionStatus::InProgress {
+        return Err(ExamError::conflict(
+            "CONFLICT",
+            "Sesi ujian sudah dikumpulkan",
+        ));
+    }
     let absent_expired = session
         .absent_since
         .is_some_and(|since| (now - since).num_milliseconds() >= ABSENCE_LOCK_MS);

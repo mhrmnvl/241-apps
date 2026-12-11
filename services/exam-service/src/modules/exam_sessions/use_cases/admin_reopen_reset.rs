@@ -49,6 +49,8 @@ fn build_reopen(
             locked_by_violation: Some(false),
             violation_count: Some(0),
             requires_token_reentry: Some(true),
+            absent_since: PatchNullable::Clear,
+            last_seen_at: PatchNullable::Set(now),
             raw_score: PatchNullable::Clear,
             max_score: PatchNullable::Clear,
             ..SessionPatch::default()
@@ -116,6 +118,8 @@ fn build_reset(
             locked_by_violation: Some(false),
             violation_count: Some(0),
             requires_token_reentry: Some(true),
+            absent_since: PatchNullable::Clear,
+            last_seen_at: PatchNullable::Set(now),
             extra_minutes: Some(0),
             shuffle_seed: Some(Uuid::new_v4().simple().to_string()),
             started_at: Some(now),

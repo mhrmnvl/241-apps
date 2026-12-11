@@ -1,3 +1,4 @@
+use std::fmt;
 use std::str::FromStr;
 use std::time::Duration;
 
@@ -17,7 +18,7 @@ pub const MIN_BACKGROUND_JOB_INTERVAL_SECS: u64 = 10;
 pub const MAX_BACKGROUND_JOB_INTERVAL_SECS: u64 = 3_600;
 pub const MIN_ACCESS_CODE_SECRET_LEN: usize = 32;
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct ExamConfig {
     pub platform: PlatformConfig,
     pub academic_service_url: String,
@@ -31,6 +32,47 @@ pub struct ExamConfig {
     pub bulk_request_timeout: Duration,
     pub enable_background_jobs: bool,
     pub background_job_interval: Duration,
+}
+
+impl fmt::Debug for ExamConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ExamConfig")
+            .field("port", &self.platform.port)
+            .field("tokio_worker_threads", &self.platform.tokio_worker_threads)
+            .field("school_time_zone", &self.platform.school_time_zone)
+            .field("db_url", &"[REDACTED]")
+            .field("db_max_connections", &self.platform.db.max_connections)
+            .field("db_idle_timeout", &self.platform.db.idle_timeout)
+            .field("db_acquire_timeout", &self.platform.db.acquire_timeout)
+            .field("identity_service_url", &self.platform.identity_service_url)
+            .field("provisioning_service_token", &"[REDACTED]")
+            .field("identity_cache_ttl", &self.platform.identity_cache_ttl)
+            .field("identity_timeout", &self.platform.identity_timeout)
+            .field(
+                "identity_cache_max_entries",
+                &self.platform.identity_cache_max_entries,
+            )
+            .field(
+                "identity_max_concurrent",
+                &self.platform.identity_max_concurrent,
+            )
+            .field("academic_service_url", &self.academic_service_url)
+            .field("hr_service_url", &self.hr_service_url)
+            .field("student_service_url", &self.student_service_url)
+            .field("assessment_service_url", &self.assessment_service_url)
+            .field("access_code_secret", &"[REDACTED]")
+            .field("allowed_origins", &self.allowed_origins)
+            .field("s3_endpoint", &self.s3.endpoint)
+            .field("s3_region", &self.s3.region)
+            .field("s3_bucket", &self.s3.bucket)
+            .field("s3_access_key_id", &self.s3.access_key_id)
+            .field("s3_secret_access_key", &"[REDACTED]")
+            .field("upstream_timeout", &self.upstream_timeout)
+            .field("bulk_request_timeout", &self.bulk_request_timeout)
+            .field("enable_background_jobs", &self.enable_background_jobs)
+            .field("background_job_interval", &self.background_job_interval)
+            .finish()
+    }
 }
 
 impl ExamConfig {
@@ -276,5 +318,33 @@ mod tests {
             load(&env).err(),
             Some(ConfigError::Missing("FRONTEND_URL"))
         ));
+    }
+
+    #[test]
+    fn debug_redacts_all_service_secrets() -> Result<(), ConfigError> {
+        let mut env = base_env();
+        env.insert(
+            "DATABASE_URL",
+            "postgresql://examuser:super-secret-db-pass-999@db.internal:5432/exam".to_owned(),
+        );
+        env.insert(
+            "PROVISIONING_SERVICE_TOKEN",
+            "super-secret-prov-token-888".to_owned(),
+        );
+        env.insert(
+            "EXAM_ACCESS_CODE_SECRET",
+            "super-secret-access-code-hmac-key-7777777".to_owned(),
+        );
+        env.insert("S3_SECRET_ACCESS_KEY", "super-secret-s3-key-666".to_owned());
+        let cfg = load(&env)?;
+        let rendered = format!("{cfg:?}");
+        assert!(!rendered.contains("super-secret-db-pass-999"));
+        assert!(!rendered.contains("super-secret-prov-token-888"));
+        assert!(!rendered.contains("super-secret-access-code-hmac-key-7777777"));
+        assert!(!rendered.contains("super-secret-s3-key-666"));
+        assert!(rendered.contains("[REDACTED]"));
+        assert!(rendered.contains("exam-bucket"));
+        assert!(rendered.contains("http://academic:3002"));
+        Ok(())
     }
 }

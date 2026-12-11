@@ -8,7 +8,7 @@ use crate::modules::exam_grading::domain::{
 use crate::modules::exam_grading::repo::publications::{find_candidates, mark_failed, mark_sent};
 use crate::modules::exam_grading::repo::sessions::find_session_by_id;
 use crate::modules::exam_schedules::find_schedule_by_id;
-use crate::modules::exam_sessions::ExamSession;
+use crate::modules::exam_sessions::{ExamSession, ExamSessionStatus};
 use crate::platform::assessment::PublishOutcome;
 use crate::shared::score_payload::{ExamScorePayload, scale_score};
 use crate::state::ExamState;
@@ -167,6 +167,9 @@ async fn publish_one(state: &ExamState, session_id: Uuid, now: DateTime<Utc>) {
             return;
         }
     };
+    if session.status != ExamSessionStatus::Graded {
+        return;
+    }
     let graded_at = session.graded_at;
     let payload = match build_payload(state, &session, now).await {
         Ok(p) => p,

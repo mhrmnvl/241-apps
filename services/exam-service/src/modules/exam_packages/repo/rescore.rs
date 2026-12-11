@@ -1,16 +1,13 @@
-use std::collections::HashMap;
-
 use chrono::{DateTime, Utc};
 use serde_json::Value;
-use sqlx::{FromRow, PgPool, Postgres, Transaction};
+use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::error::ExamError;
 use crate::modules::exam_packages::repo::read::load_paper_sources;
-use crate::modules::questions::{
-    AnswerPayload, ExamAnswerForScoring, ItemResolution, PaperSource, ScoredAnswer,
-    compute_session_result,
-};
+use crate::modules::questions::ItemResolution;
+
+use super::rescore_session::{FinishedSessionRow, rescore_one_session};
 
 pub(crate) struct ItemKeyAdjustment {
     pub(crate) package_id: Uuid,
@@ -20,135 +17,6 @@ pub(crate) struct ItemKeyAdjustment {
     pub(crate) adjusted_by_id: Uuid,
     pub(crate) adjusted_reason: String,
     pub(crate) adjusted_at: DateTime<Utc>,
-}
-
-#[derive(FromRow)]
-struct FinishedSessionRow {
-    id: Uuid,
-    status: String,
-    submitted_at: Option<DateTime<Utc>>,
-}
-
-#[derive(FromRow)]
-struct SessionAnswerRow {
-    id: Uuid,
-    question_id: Uuid,
-    answer: Value,
-    score: Option<f64>,
-    graded_at: Option<DateTime<Utc>>,
-}
-
-async fn load_session_answers(
-    tx: &mut Transaction<'_, Postgres>,
-    session_id: Uuid,
-) -> Result<Vec<ExamAnswerForScoring>, ExamError> {
-    let raw: Vec<SessionAnswerRow> = sqlx::query_as(
-        "SELECT id, question_id, answer, score, graded_at
-         FROM exam_answers WHERE session_id = $1 ORDER BY id ASC",
-    )
-    .bind(session_id)
-    .fetch_all(&mut **tx)
-    .await?;
-    raw.into_iter()
-        .map(|row| {
-            let payload: AnswerPayload = serde_json::from_value(row.answer).map_err(|err| {
-                ExamError::internal(format!("corrupt exam answer payload: {err}"))
-            })?;
-            Ok(ExamAnswerForScoring {
-                id: row.id,
-                question_id: row.question_id,
-                answer: payload,
-                score: row.score,
-                graded_at: row.graded_at,
-            })
-        })
-        .collect()
-}
-
-fn next_session_state(
-    session: &FinishedSessionRow,
-    pending_manual: usize,
-    now: DateTime<Utc>,
-) -> (&str, Option<DateTime<Utc>>) {
-    if pending_manual == 0 {
-        ("GRADED", Some(now))
-    } else if session.status == "GRADED" {
-        let fallback = if session.submitted_at.is_some() {
-            "SUBMITTED"
-        } else {
-            "EXPIRED"
-        };
-        (fallback, None)
-    } else {
-        (session.status.as_str(), None)
-    }
-}
-
-async fn update_session_answer_scores(
-    tx: &mut Transaction<'_, Postgres>,
-    answers: &[ExamAnswerForScoring],
-    scores: &[ScoredAnswer],
-) -> Result<(), ExamError> {
-    let existing: HashMap<Uuid, Option<f64>> = answers.iter().map(|a| (a.id, a.score)).collect();
-    let mut ids = Vec::new();
-    let mut next_scores: Vec<Option<f64>> = Vec::new();
-    for scored in scores {
-        let changed = existing
-            .get(&scored.answer_id)
-            .is_none_or(|&prev| prev != scored.score);
-        if changed {
-            ids.push(scored.answer_id);
-            next_scores.push(scored.score);
-        }
-    }
-    if ids.is_empty() {
-        return Ok(());
-    }
-    sqlx::query(
-        "UPDATE exam_answers a
-         SET score = u.score, updated_at = NOW()
-         FROM UNNEST($1::uuid[], $2::float8[]) AS u(id, score)
-         WHERE a.id = u.id AND a.score IS DISTINCT FROM u.score",
-    )
-    .bind(&ids)
-    .bind(&next_scores)
-    .execute(&mut **tx)
-    .await?;
-    Ok(())
-}
-
-async fn rescore_one_session(
-    tx: &mut Transaction<'_, Postgres>,
-    sources: &[PaperSource],
-    session: &FinishedSessionRow,
-    now: DateTime<Utc>,
-) -> Result<(), ExamError> {
-    let answers = load_session_answers(tx, session.id).await?;
-    let result = compute_session_result(sources, &answers);
-    update_session_answer_scores(tx, &answers, &result.scores).await?;
-    let (next_status, next_graded_at) = next_session_state(session, result.pending_manual, now);
-    sqlx::query(
-        "UPDATE exam_sessions
-         SET raw_score = $1, max_score = $2, status = $3, graded_at = $4, updated_at = NOW()
-         WHERE id = $5",
-    )
-    .bind(result.raw_score)
-    .bind(result.max_score)
-    .bind(next_status)
-    .bind(next_graded_at)
-    .bind(session.id)
-    .execute(&mut **tx)
-    .await?;
-    sqlx::query(
-        "UPDATE score_publications
-         SET status = 'PENDING', attempts = 0, permanent_failures = 0,
-             last_error = NULL, last_attempt_at = NULL, sent_at = NULL, updated_at = NOW()
-         WHERE session_id = $1",
-    )
-    .bind(session.id)
-    .execute(&mut **tx)
-    .await?;
-    Ok(())
 }
 
 pub(crate) async fn adjust_item_key_and_rescore(
@@ -187,7 +55,7 @@ pub(crate) async fn adjust_item_key_and_rescore(
     }
     let sources = load_paper_sources(&mut *tx, adj.package_id).await?;
     let sessions: Vec<FinishedSessionRow> = sqlx::query_as(
-        "SELECT s.id, s.status, s.submitted_at
+        "SELECT s.id, s.status, s.submitted_at, s.graded_at
          FROM exam_sessions s
          JOIN exam_schedules sc ON sc.id = s.schedule_id
          WHERE sc.package_id = $1 AND s.status IN ('SUBMITTED', 'EXPIRED', 'GRADED')
@@ -206,12 +74,13 @@ pub(crate) async fn adjust_item_key_and_rescore(
 
 #[cfg(test)]
 mod tests {
-    use chrono::Duration as ChronoDuration;
+    use chrono::{Duration as ChronoDuration, SubsecRound};
     use serde_json::json;
     use sqlx::{PgPool, Row};
     use uuid::Uuid;
 
     use super::*;
+    use crate::modules::exam_grading::test_support::mark_sent;
     use crate::modules::exam_packages::domain::{ExamPackageStatus, PackageEdit};
     use crate::modules::exam_packages::repo::mutations::{
         NewExamPackageInput, create_package, soft_delete_unscheduled,
@@ -219,7 +88,7 @@ mod tests {
     use crate::modules::exam_packages::repo::questions::add_questions;
     use crate::modules::questions::{
         Choice, ChoiceKey, MultipleChoiceContent, NewQuestionInput, QuestionContent, QuestionType,
-        SingleKeyAnswer,
+        ShortAnswerAnswer, ShortAnswerContent, SingleKeyAnswer,
     };
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -431,6 +300,260 @@ mod tests {
         assert!(row1.get::<DateTime<Utc>, _>("updated_at") > a2_before);
         assert_eq!(row2.get::<Option<f64>, _>("score"), Some(3.0));
         assert_eq!(row2.get::<DateTime<Utc>, _>("updated_at"), a2_before);
+        Ok(())
+    }
+
+    fn short_answer_input(
+        pkg_id: Uuid,
+        subj: Uuid,
+        grade: Uuid,
+        user: Uuid,
+        pts: f64,
+    ) -> NewQuestionInput {
+        NewQuestionInput {
+            package_id: pkg_id,
+            subject_id: subj,
+            grade_id: grade,
+            author_employee_id: Uuid::new_v4(),
+            question_type: QuestionType::ShortAnswer,
+            created_by_id: user,
+            body_html: "<p>SA</p>".to_owned(),
+            content: QuestionContent::ShortAnswer(ShortAnswerContent {
+                answer: ShortAnswerAnswer {
+                    accepted: vec!["jakarta".to_owned()],
+                    ignore_case: true,
+                    ignore_harakat: false,
+                },
+            }),
+            points: pts,
+            copied_from_question_id: None,
+            copied_from_version: None,
+        }
+    }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn adjust_key_inserts_pending_publication_when_submitted_becomes_graded(
+        pool: PgPool,
+    ) -> TestResult {
+        let user = Uuid::new_v4();
+        let subj = Uuid::new_v4();
+        let grade = Uuid::new_v4();
+        let pkg = create_package(
+            &pool,
+            &NewExamPackageInput {
+                title: "Sub To Graded".to_owned(),
+                subject_id: subj,
+                grade_id: grade,
+                created_by_id: user,
+            },
+        )
+        .await?;
+        let draft = PackageEdit {
+            expected: ExamPackageStatus::Draft,
+            next: ExamPackageStatus::Draft,
+        };
+        let added = add_questions(
+            &pool,
+            pkg.package.id,
+            draft,
+            &[short_answer_input(pkg.package.id, subj, grade, user, 5.0)],
+        )
+        .await?
+        .ok_or("added")?;
+        let q_sa = added.items[0].question_id;
+        let sched = Uuid::new_v4();
+        let sub_sid = Uuid::new_v4();
+        let empty_exp_sid = Uuid::new_v4();
+        let now = Utc::now().trunc_subsecs(6);
+        sqlx::query(
+            "INSERT INTO exam_schedules (id, package_id, classroom_id, semester_id, starts_at, ends_at, duration_minutes, created_by_id)
+             VALUES ($1, $2, $3, $4, $5, $6, 60, $7)",
+        )
+        .bind(sched)
+        .bind(pkg.package.id)
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(now - ChronoDuration::hours(2))
+        .bind(now + ChronoDuration::hours(1))
+        .bind(user)
+        .execute(&pool)
+        .await?;
+        sqlx::query(
+            "INSERT INTO exam_sessions
+             (id, schedule_id, student_id, user_id, shuffle_seed, started_at, deadline, finalize_at,
+              status, submitted_at, raw_score, max_score, graded_at)
+             VALUES ($1, $2, $3, $4, 's1', $5, $6, $6, 'SUBMITTED', $6, 0.0, 5.0, NULL),
+                    ($7, $2, $8, $9, 's2', $5, $6, $6, 'EXPIRED', NULL, 0.0, 5.0, NULL)",
+        )
+        .bind(sub_sid)
+        .bind(sched)
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(now - ChronoDuration::hours(1))
+        .bind(now)
+        .bind(empty_exp_sid)
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .execute(&pool)
+        .await?;
+        sqlx::query(
+            "INSERT INTO exam_answers (id, session_id, question_id, answer, client_id, score)
+             VALUES ($1, $2, $3, $4, 'c-sa', NULL)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(sub_sid)
+        .bind(q_sa)
+        .bind(json!({ "text": "bandung" }))
+        .execute(&pool)
+        .await?;
+
+        adjust_item_key_and_rescore(
+            &pool,
+            &ItemKeyAdjustment {
+                package_id: pkg.package.id,
+                question_id: q_sa,
+                resolution: ItemResolution::BonusAll,
+                override_content: None,
+                adjusted_by_id: user,
+                adjusted_reason: "Bonus isian singkat".to_owned(),
+                adjusted_at: now,
+            },
+        )
+        .await?;
+
+        let sub_status: String =
+            sqlx::query_scalar("SELECT status FROM exam_sessions WHERE id = $1")
+                .bind(sub_sid)
+                .fetch_one(&pool)
+                .await?;
+        assert_eq!(sub_status, "GRADED");
+
+        let pub_row = sqlx::query(
+            "SELECT status, attempts, permanent_failures, sent_at
+             FROM score_publications WHERE session_id = $1",
+        )
+        .bind(sub_sid)
+        .fetch_optional(&pool)
+        .await?
+        .ok_or("expected inserted score_publications row")?;
+        assert_eq!(pub_row.get::<String, _>("status"), "PENDING");
+        assert_eq!(pub_row.get::<i32, _>("attempts"), 0);
+        assert_eq!(pub_row.get::<i32, _>("permanent_failures"), 0);
+        assert!(pub_row.get::<Option<DateTime<Utc>>, _>("sent_at").is_none());
+
+        let empty_pub_count: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM score_publications WHERE session_id = $1")
+                .bind(empty_exp_sid)
+                .fetch_one(&pool)
+                .await?;
+        assert_eq!(empty_pub_count, 0);
+        Ok(())
+    }
+
+    #[sqlx::test(migrations = "./migrations")]
+    async fn adjust_key_rescore_bumps_graded_at_monotonically_and_defeats_stale_cas(
+        pool: PgPool,
+    ) -> TestResult {
+        let user = Uuid::new_v4();
+        let subj = Uuid::new_v4();
+        let grade = Uuid::new_v4();
+        let pkg = create_package(
+            &pool,
+            &NewExamPackageInput {
+                title: "Monotonic Rescore".to_owned(),
+                subject_id: subj,
+                grade_id: grade,
+                created_by_id: user,
+            },
+        )
+        .await?;
+        let draft = PackageEdit {
+            expected: ExamPackageStatus::Draft,
+            next: ExamPackageStatus::Draft,
+        };
+        let added = add_questions(
+            &pool,
+            pkg.package.id,
+            draft,
+            &[mc_input(pkg.package.id, subj, grade, user, 4.0)],
+        )
+        .await?
+        .ok_or("added")?;
+        let q1 = added.items[0].question_id;
+        let sched = Uuid::new_v4();
+        let sid = Uuid::new_v4();
+        let t0 = Utc::now().trunc_subsecs(6);
+        sqlx::query(
+            "INSERT INTO exam_schedules (id, package_id, classroom_id, semester_id, starts_at, ends_at, duration_minutes, created_by_id)
+             VALUES ($1, $2, $3, $4, $5, $6, 60, $7)",
+        )
+        .bind(sched)
+        .bind(pkg.package.id)
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(t0 - ChronoDuration::hours(2))
+        .bind(t0 + ChronoDuration::hours(1))
+        .bind(user)
+        .execute(&pool)
+        .await?;
+        sqlx::query(
+            "INSERT INTO exam_sessions
+             (id, schedule_id, student_id, user_id, shuffle_seed, started_at, deadline, finalize_at,
+              status, submitted_at, raw_score, max_score, graded_at)
+             VALUES ($1, $2, $3, $4, 's1', $5, $6, $6, 'GRADED', $6, 0.0, 4.0, $6)",
+        )
+        .bind(sid)
+        .bind(sched)
+        .bind(Uuid::new_v4())
+        .bind(Uuid::new_v4())
+        .bind(t0 - ChronoDuration::hours(1))
+        .bind(t0)
+        .execute(&pool)
+        .await?;
+        sqlx::query(
+            "INSERT INTO exam_answers (id, session_id, question_id, answer, client_id, score)
+             VALUES ($1, $2, $3, $4, 'c1', 0.0)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(sid)
+        .bind(q1)
+        .bind(json!({ "key": "A" }))
+        .execute(&pool)
+        .await?;
+        sqlx::query("INSERT INTO score_publications (session_id) VALUES ($1)")
+            .bind(sid)
+            .execute(&pool)
+            .await?;
+
+        adjust_item_key_and_rescore(
+            &pool,
+            &ItemKeyAdjustment {
+                package_id: pkg.package.id,
+                question_id: q1,
+                resolution: ItemResolution::BonusAll,
+                override_content: None,
+                adjusted_by_id: user,
+                adjusted_reason: "Bonus soal MC".to_owned(),
+                adjusted_at: t0,
+            },
+        )
+        .await?;
+
+        let next_graded_at: Option<DateTime<Utc>> =
+            sqlx::query_scalar("SELECT graded_at FROM exam_sessions WHERE id = $1")
+                .bind(sid)
+                .fetch_one(&pool)
+                .await?;
+        assert_eq!(next_graded_at, Some(t0 + ChronoDuration::microseconds(1)));
+
+        let cas_applied = mark_sent(&pool, sid, t0, Some(t0)).await?;
+        assert!(!cas_applied);
+        let pub_status: String =
+            sqlx::query_scalar("SELECT status FROM score_publications WHERE session_id = $1")
+                .bind(sid)
+                .fetch_one(&pool)
+                .await?;
+        assert_eq!(pub_status, "PENDING");
         Ok(())
     }
 }
