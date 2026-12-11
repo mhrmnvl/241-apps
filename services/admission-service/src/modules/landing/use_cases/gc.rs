@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::Value;
 use uuid::Uuid;
@@ -37,7 +37,7 @@ async fn delete_storage_objects(
     deleted_ids
 }
 
-async fn prune_unused(state: &AdmissionState, now: DateTime<Utc>) -> Result<(), AppError> {
+async fn prune_unused(state: &AdmissionState, now: Timestamp) -> Result<(), AppError> {
     let (sections, images) = load_gc_inputs(state).await?;
     let docs: Vec<&Value> = sections
         .iter()
@@ -51,7 +51,7 @@ async fn prune_unused(state: &AdmissionState, now: DateTime<Utc>) -> Result<(), 
     repo::images::delete_images(&state.pool, &deleted_ids).await
 }
 
-pub(super) async fn run_unused_image_gc(state: &AdmissionState, now: DateTime<Utc>) {
+pub(super) async fn run_unused_image_gc(state: &AdmissionState, now: Timestamp) {
     if let Err(err) = prune_unused(state, now).await {
         tracing::warn!(error = %err, "landing image gc failed");
     }

@@ -6,14 +6,15 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use axum::http::header::AUTHORIZATION;
 use axum::http::{Method, StatusCode};
-use chrono::{DateTime, Datelike, NaiveDate, TimeDelta, TimeZone, Utc, Weekday};
-use chrono_tz::Asia::Jakarta;
 use common::{
     TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, mock_profiles_batch,
     send_json, send_request,
 };
+use jiff::civil::{Date, Weekday};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use platform_core::identity::Identity;
+use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
 use presence_service::modules::attendance_periods::{
     AttendancePeriodStatus, any_period_closed, find_status, is_closed,
@@ -28,12 +29,12 @@ use uuid::Uuid;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, Request as WireRequest, Respond, ResponseTemplate};
 
-fn utc_dt(raw: &str) -> Result<DateTime<Utc>, Box<dyn std::error::Error>> {
-    Ok(DateTime::parse_from_rfc3339(raw)?.with_timezone(&Utc))
+fn utc_dt(raw: &str) -> Result<Timestamp, Box<dyn std::error::Error>> {
+    Ok((raw).parse::<Timestamp>()?)
 }
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(y, m, day).ok_or("invalid date")?)
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 fn make_super_admin_identity(user_id: Uuid) -> Identity {
@@ -50,11 +51,11 @@ struct DailyRowSeed {
     id: Uuid,
     user_id: Uuid,
     subject_type: &'static str,
-    date: NaiveDate,
-    check_in_at: Option<DateTime<Utc>>,
-    check_out_at: Option<DateTime<Utc>>,
+    date: Date,
+    check_in_at: Option<Timestamp>,
+    check_out_at: Option<Timestamp>,
     status: &'static str,
-    deleted_at: Option<DateTime<Utc>>,
+    deleted_at: Option<Timestamp>,
 }
 
 async fn insert_daily_presence(pool: &PgPool, row: DailyRowSeed) -> TestResult {
@@ -66,11 +67,11 @@ async fn insert_daily_presence(pool: &PgPool, row: DailyRowSeed) -> TestResult {
     .bind(row.id)
     .bind(row.user_id)
     .bind(row.subject_type)
-    .bind(row.date)
-    .bind(row.check_in_at)
-    .bind(row.check_out_at)
+    .bind(jiff_sqlx::Date::from(row.date))
+    .bind((row.check_in_at).map(jiff_sqlx::Timestamp::from))
+    .bind((row.check_out_at).map(jiff_sqlx::Timestamp::from))
     .bind(row.status)
-    .bind(row.deleted_at)
+    .bind((row.deleted_at).map(jiff_sqlx::Timestamp::from))
     .execute(pool)
     .await?;
     Ok(())
@@ -133,7 +134,7 @@ async fn periods_list_orders_desc_filters_by_year_and_exposes_facade(pool: PgPoo
          (2026, 1, 'CLOSED', $1, $2), \
          (2026, 8, 'OPEN', NULL, NULL)",
     )
-    .bind(utc_dt("2026-02-01T00:00:00Z")?)
+    .bind(jiff_sqlx::Timestamp::from(utc_dt("2026-02-01T00:00:00Z")?))
     .bind(actor)
     .execute(&pool)
     .await?;
@@ -325,7 +326,7 @@ async fn periods_close_succeeds_on_complete_month_ignores_non_blocking_rows_and_
     assert_eq!(close_body["data"]["month"], 8);
     assert_eq!(close_body["data"]["status"], "CLOSED");
     assert_eq!(close_body["data"]["closedBy"], closer_id.to_string());
-    let parsed_closed_at: DateTime<Utc> =
+    let parsed_closed_at: Timestamp =
         serde_json::from_value(close_body["data"]["closedAt"].clone())?;
     assert_eq!(parsed_closed_at, closed_at);
     assert_eq!(harness.profile_lookup.call_count(), 0);
@@ -376,7 +377,7 @@ async fn periods_close_rejects_incomplete_capped_at_10_with_true_total_and_wirem
     for idx in 0..25 {
         let id = Uuid::from_u128(0x1000 + u128::try_from(idx)?);
         let user_id = Uuid::new_v4();
-        let day = u32::try_from((idx % 20) + 1)?;
+        let day = i8::try_from((idx % 20) + 1)?;
         let date = d(2026, 8, day)?;
         let status = if idx % 2 == 0 { "PRESENT" } else { "LATE" };
         seeded.push((date, id, user_id, status));
@@ -427,7 +428,7 @@ async fn periods_close_rejects_incomplete_capped_at_10_with_true_total_and_wirem
     .await?;
 
     seeded.sort_by_key(|(date, id, _, _)| (*date, *id));
-    let expected_first_ten: Vec<(NaiveDate, Uuid)> = seeded
+    let expected_first_ten: Vec<(Date, Uuid)> = seeded
         .iter()
         .take(10)
         .map(|(date, _, user_id, _)| (*date, *user_id))
@@ -794,10 +795,10 @@ impl ProfileLookupPort for BarrierProfileLookup {
     }
 }
 
-fn first_monday(year: i32, month: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
+fn first_monday(year: i16, month: i8) -> Result<Date, Box<dyn std::error::Error>> {
     for day in 1..=7 {
         let candidate = d(year, month, day)?;
-        if candidate.weekday() == Weekday::Mon {
+        if candidate.weekday() == Weekday::Monday {
             return Ok(candidate);
         }
     }
@@ -805,18 +806,14 @@ fn first_monday(year: i32, month: u32) -> Result<NaiveDate, Box<dyn std::error::
 }
 
 fn jkt_dt(
-    y: i32,
-    m: u32,
-    day: u32,
-    h: u32,
-    min: u32,
-    s: u32,
-) -> Result<DateTime<Utc>, Box<dyn std::error::Error>> {
-    let local = Jakarta
-        .with_ymd_and_hms(y, m, day, h, min, s)
-        .single()
-        .ok_or("invalid jakarta datetime")?;
-    Ok(local.with_timezone(&Utc))
+    y: i16,
+    m: i8,
+    day: i8,
+    h: i8,
+    min: i8,
+    s: i8,
+) -> Result<Timestamp, Box<dyn std::error::Error>> {
+    Ok(jakarta_tz().to_timestamp(d(y, m, day)?.at(h, min, s, 0))?)
 }
 
 async fn seed_default_work_pattern(pool: &PgPool) -> Result<Uuid, sqlx::Error> {
@@ -848,7 +845,7 @@ async fn seed_active_device_and_credential(
     pool: &PgPool,
     user_id: Uuid,
     code: &str,
-    issued_at: DateTime<Utc>,
+    issued_at: Timestamp,
 ) -> Result<String, sqlx::Error> {
     let (token, token_hash) = issue_device_token();
     sqlx::query(
@@ -865,7 +862,7 @@ async fn seed_active_device_and_credential(
     .bind(Uuid::new_v4())
     .bind(user_id)
     .bind(code)
-    .bind(issued_at)
+    .bind(jiff_sqlx::Timestamp::from(issued_at))
     .execute(pool)
     .await?;
     Ok(token)
@@ -885,8 +882,8 @@ async fn periods_close_and_manual_create_never_leave_incomplete_in_closed_period
         )
         .await;
 
-    let mut months: Vec<(i32, u32)> = (1..=12_u32).map(|m| (2025, m)).collect();
-    months.extend((1..=8_u32).map(|m| (2026, m)));
+    let mut months: Vec<(i16, i8)> = (1..=12_i8).map(|m| (2025, m)).collect();
+    months.extend((1..=8_i8).map(|m| (2026, m)));
 
     for (idx, (year, month)) in months.into_iter().enumerate() {
         let user_id = Uuid::new_v4();
@@ -945,7 +942,7 @@ async fn periods_close_and_manual_create_never_leave_incomplete_in_closed_period
         let (close_status, close_body) = close_res?;
         let (create_status, create_body) = create_res?;
 
-        let period_closed = is_closed(&pool, year, i32::try_from(month)?).await?;
+        let period_closed = is_closed(&pool, i32::from(year), i32::from(month)).await?;
         let stored = find_by_user_and_date(&pool, user_id, date).await?;
 
         match (close_status, create_status) {
@@ -983,7 +980,7 @@ async fn periods_close_and_scan_checkin_never_leave_incomplete_in_closed_period(
         &pool,
         user_id,
         "CARD-RACE",
-        scan_time - TimeDelta::days(1),
+        scan_time - SignedDuration::from_hours(24),
     )
     .await?;
 
@@ -1059,7 +1056,7 @@ async fn periods_close_and_scan_checkin_never_leave_incomplete_in_closed_period(
         .identity
         .grant("closer", &["presence-periods.close"])
         .await;
-    for month in 1..=6_u32 {
+    for month in 1..=6_i8 {
         let uid = Uuid::new_v4();
         let code = format!("CARD-CONC-{month}");
         let mon = first_monday(2025, month)?;
@@ -1075,8 +1072,13 @@ async fn periods_close_and_scan_checkin_never_leave_incomplete_in_closed_period(
                 avatar_storage_key: None,
             })
             .await;
-        let tok =
-            seed_active_device_and_credential(&pool, uid, &code, ts - TimeDelta::days(1)).await?;
+        let tok = seed_active_device_and_credential(
+            &pool,
+            uid,
+            &code,
+            ts - SignedDuration::from_hours(24),
+        )
+        .await?;
         let hdrs = vec![(AUTHORIZATION, format!("Bearer {tok}"))];
         let close_uri = format!("/presence/periods/2025/{month}/close");
         let (c_res, s_res) = if month % 2 == 0 {
@@ -1121,7 +1123,7 @@ async fn periods_close_and_scan_checkin_never_leave_incomplete_in_closed_period(
         let (s_status, s_body) = s_res?;
         assert_eq!(s_status, StatusCode::CREATED);
 
-        let closed = is_closed(&pool, 2025, i32::try_from(month)?).await?;
+        let closed = is_closed(&pool, 2025, i32::from(month)).await?;
         let row = find_by_user_and_date(&pool, uid, mon).await?;
         match (c_status, s_body["data"]["outcome"].as_str()) {
             (StatusCode::OK, Some("REJECTED_STALE")) => {

@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::{FromRow, PgPool};
@@ -38,8 +37,8 @@ struct SettingRow {
     closing_motto_arabic: String,
     default_number_pattern: String,
     updated_by_id: Option<Uuid>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<SettingRow> for CorrespondenceSetting {
@@ -61,8 +60,8 @@ impl From<SettingRow> for CorrespondenceSetting {
             closing_motto_arabic: r.closing_motto_arabic,
             default_number_pattern: r.default_number_pattern,
             updated_by_id: r.updated_by_id,
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
         }
     }
 }

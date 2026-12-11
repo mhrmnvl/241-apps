@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -66,7 +65,7 @@ async fn count_tabs(
 }
 
 async fn find_enrollment_years(pool: &PgPool) -> Result<Vec<EnrollmentYearLock>, AppError> {
-    let rows: Vec<(Uuid, Option<DateTime<Utc>>)> = sqlx::query_as(
+    let rows: Vec<(Uuid, Option<jiff_sqlx::Timestamp>)> = sqlx::query_as(
         "SELECT DISTINCT w.academic_year_id, l.locked_at \
          FROM admission_applications a \
          JOIN admission_waves w ON w.id = a.wave_id \
@@ -80,7 +79,7 @@ async fn find_enrollment_years(pool: &PgPool) -> Result<Vec<EnrollmentYearLock>,
         .into_iter()
         .map(|(academic_year_id, locked_at)| EnrollmentYearLock {
             academic_year_id,
-            locked_at,
+            locked_at: locked_at.map(jiff_sqlx::Timestamp::to_jiff),
         })
         .collect())
 }

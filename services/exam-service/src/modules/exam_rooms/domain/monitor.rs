@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -13,8 +13,8 @@ pub struct ExamRoomActivityRef {
     pub event_id: Uuid,
     pub grade_id: Uuid,
     pub subject_id: Uuid,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub delivery_mode: ExamDeliveryMode,
     pub offline_kind: Option<ExamOfflineKind>,
 }
@@ -42,13 +42,13 @@ pub struct MonitorSessionRecord {
     pub schedule_id: Uuid,
     pub student_id: Uuid,
     pub status: ExamSessionStatus,
-    pub started_at: DateTime<Utc>,
-    pub deadline: DateTime<Utc>,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub started_at: Timestamp,
+    pub deadline: Timestamp,
+    pub submitted_at: Option<Timestamp>,
     pub extra_minutes: i32,
     pub synced_answer_count: i32,
     pub unsynced_count: i32,
-    pub last_seen_at: Option<DateTime<Utc>>,
+    pub last_seen_at: Option<Timestamp>,
     pub last_battery_level: Option<i32>,
     pub is_charging: Option<bool>,
     pub dnd_granted: Option<bool>,
@@ -65,7 +65,7 @@ pub struct MonitorSessionRecord {
 pub struct SessionEventSummary {
     pub session_id: Uuid,
     pub event_type: String,
-    pub occurred_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
     pub detail: Option<String>,
 }
 
@@ -78,8 +78,8 @@ pub fn clamp_monitor_limit(limit: Option<i64>) -> i64 {
 pub fn is_offline_or_unsynced(
     status: ExamSessionStatus,
     unsynced_count: i32,
-    last_seen_at: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    last_seen_at: Option<Timestamp>,
+    now: Timestamp,
 ) -> bool {
     if status != ExamSessionStatus::InProgress {
         return false;
@@ -90,7 +90,7 @@ pub fn is_offline_or_unsynced(
     let Some(seen) = last_seen_at else {
         return true;
     };
-    (now - seen).num_milliseconds() > MONITOR_STALE_MS
+    now.duration_since(seen).as_millis() > i128::from(MONITOR_STALE_MS)
 }
 
 pub fn schedule_to_show<'a, T, FS, FE, FStatus>(
@@ -98,11 +98,11 @@ pub fn schedule_to_show<'a, T, FS, FE, FStatus>(
     starts_at: FS,
     ends_at: FE,
     session_status_of: FStatus,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Option<&'a T>
 where
-    FS: Fn(&T) -> DateTime<Utc>,
-    FE: Fn(&T) -> DateTime<Utc>,
+    FS: Fn(&T) -> Timestamp,
+    FE: Fn(&T) -> Timestamp,
     FStatus: Fn(&T) -> Option<ExamSessionStatus>,
 {
     if candidates.is_empty() {
@@ -134,10 +134,10 @@ pub fn exam_window_of<T, FS, FE>(
     schedules: &[T],
     starts_at: FS,
     ends_at: FE,
-) -> Option<(DateTime<Utc>, DateTime<Utc>)>
+) -> Option<(Timestamp, Timestamp)>
 where
-    FS: Fn(&T) -> DateTime<Utc>,
-    FE: Fn(&T) -> DateTime<Utc>,
+    FS: Fn(&T) -> Timestamp,
+    FE: Fn(&T) -> Timestamp,
 {
     let first = schedules.first()?;
     let mut min_start = starts_at(first);
@@ -157,21 +157,21 @@ where
 
 #[cfg(test)]
 mod tests {
-    use chrono::{Duration, TimeZone};
+    use jiff::SignedDuration;
 
     use super::*;
 
-    fn ts(hour: u32, min: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 11, 23, hour, min, 0)
-            .single()
-            .unwrap_or_else(Utc::now)
+    fn ts(hour: i8, min: i8) -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(jiff::civil::date(2026, 11, 23).at(hour, min, 0, 0))
+            .unwrap_or_else(|_| Timestamp::now())
     }
 
     #[derive(Debug, PartialEq, Eq)]
     struct StubSched {
         name: &'static str,
-        starts_at: DateTime<Utc>,
-        ends_at: DateTime<Utc>,
+        starts_at: Timestamp,
+        ends_at: Timestamp,
     }
 
     #[test]
@@ -206,13 +206,13 @@ mod tests {
         assert!(is_offline_or_unsynced(
             ExamSessionStatus::InProgress,
             0,
-            Some(now - Duration::milliseconds(45_001)),
+            Some(now - SignedDuration::from_millis(45_001)),
             now
         ));
         assert!(!is_offline_or_unsynced(
             ExamSessionStatus::InProgress,
             0,
-            Some(now - Duration::milliseconds(45_000)),
+            Some(now - SignedDuration::from_millis(45_000)),
             now
         ));
     }

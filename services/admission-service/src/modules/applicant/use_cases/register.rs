@@ -26,7 +26,7 @@ async fn resolve_target_grade(
 }
 
 async fn resolve_wave(state: &AdmissionState, wave_id: Option<Uuid>) -> Result<WaveRow, AppError> {
-    let today = admission_today(state.tz);
+    let today = admission_today(&state.tz);
     let wave = match wave_id {
         Some(id) => find_open_wave(&state.pool, id, today).await?,
         None => find_active_wave(&state.pool, today).await?,

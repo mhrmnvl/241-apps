@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use crate::modules::accounts::AccountRow;
@@ -12,7 +13,7 @@ pub const MAX_REASON_LEN: usize = 500;
 pub struct CashTransferRecord {
     pub id: Uuid,
     pub document_number: String,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub from_cash_account_id: Uuid,
     pub to_cash_account_id: Uuid,
     pub fund_id: Uuid,
@@ -22,15 +23,15 @@ pub struct CashTransferRecord {
     pub created_by: Uuid,
     pub void_reason: Option<String>,
     pub journal_entry_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FundTransferRecord {
     pub id: Uuid,
     pub document_number: String,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub cash_account_id: Uuid,
     pub from_fund_id: Uuid,
     pub to_fund_id: Uuid,
@@ -40,8 +41,8 @@ pub struct FundTransferRecord {
     pub created_by: Uuid,
     pub void_reason: Option<String>,
     pub journal_entry_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug)]

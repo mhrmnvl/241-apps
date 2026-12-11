@@ -126,7 +126,7 @@ pub(in crate::modules::activities) async fn list_linked_letters(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
     use platform_core::pagination::{NormalizedPagination, SortOrder};
 
     use super::*;
@@ -142,7 +142,7 @@ mod tests {
         status: &str,
         start_date: &str,
     ) -> Result<Uuid, sqlx::Error> {
-        let date = NaiveDate::parse_from_str(start_date, "%Y-%m-%d").unwrap_or_default();
+        let date = (start_date).parse::<Date>().unwrap_or_default();
         sqlx::query_scalar(
             "INSERT INTO student_activities
                 (title, category, semester_id, start_date, end_date, location, status, created_by_user_id)
@@ -152,7 +152,7 @@ mod tests {
         .bind(title)
         .bind(category)
         .bind(semester_id)
-        .bind(date)
+        .bind(jiff_sqlx::Date::from(date))
         .bind(status)
         .bind(Uuid::new_v4())
         .fetch_one(pool)

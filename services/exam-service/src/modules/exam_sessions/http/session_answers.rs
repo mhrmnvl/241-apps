@@ -2,7 +2,7 @@ use axum::Json;
 use axum::body::Bytes;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -51,7 +51,7 @@ pub(crate) async fn handle_save_answer(
         device_id: parse_device_id_header(&headers)?,
     };
     let saved =
-        use_cases::answers::save_answer(&state, &actor, session_id, req, Utc::now()).await?;
+        use_cases::answers::save_answer(&state, &actor, session_id, req, Timestamp::now()).await?;
     Ok(ApiResponse::created(saved))
 }
 
@@ -86,9 +86,15 @@ pub(crate) async fn handle_save_answers_batch(
         user_id: user.user_uuid()?,
         device_id: parse_device_id_header(&headers)?,
     };
-    let result =
-        use_cases::answers::save_answers_batch(&state, &actor, session_id, req, Utc::now(), false)
-            .await?;
+    let result = use_cases::answers::save_answers_batch(
+        &state,
+        &actor,
+        session_id,
+        req,
+        Timestamp::now(),
+        false,
+    )
+    .await?;
     Ok(ApiResponse::ok(result))
 }
 
@@ -130,6 +136,7 @@ pub(crate) async fn handle_submit_session(
             .map_err(|err| ExamError::bad_request(format!("Payload tidak valid: {err}")))?
     };
     let result =
-        use_cases::submit::submit_exam_session(&state, &actor, session_id, req, Utc::now()).await?;
+        use_cases::submit::submit_exam_session(&state, &actor, session_id, req, Timestamp::now())
+            .await?;
     Ok(ApiResponse::ok(result))
 }

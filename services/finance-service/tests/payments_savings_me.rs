@@ -5,8 +5,6 @@ use std::time::Duration;
 use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::NaiveDate;
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::modules::payments::{
     CreatePaymentInTxInput, PaymentAllocationInput, create_payment_in_tx,
@@ -34,6 +32,7 @@ use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -407,7 +406,7 @@ fn build_ctx(
     let svc = ServiceClient::new(http, "test-token".to_owned(), Duration::from_secs(2));
     let state = FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         identity: build_identity_map(actor_id, student_a, student_b, student_c),
         audit_log: audit.clone(),
@@ -1264,7 +1263,7 @@ async fn payment_create_in_tx_reuses_existing_proof_file_id(pool: PgPool) -> Tes
         &mut tx,
         CreatePaymentInTxInput {
             payer_user_id: ctx.student_a,
-            payment_date: NaiveDate::from_ymd_opt(2026, 12, 4).ok_or("date")?,
+            payment_date: jiff::civil::date(2026, 12, 4),
             cash_account_id: cash_id,
             payment_method: PaymentMethod::Transfer,
             allocations: vec![PaymentAllocationInput {

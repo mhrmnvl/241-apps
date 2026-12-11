@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use platform_core::patch::PatchField;
@@ -23,10 +23,10 @@ struct DeviceRow {
     name: String,
     location: Option<String>,
     is_active: bool,
-    last_seen_at: Option<DateTime<Utc>>,
-    token_issued_at: DateTime<Utc>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    last_seen_at: Option<jiff_sqlx::Timestamp>,
+    token_issued_at: jiff_sqlx::Timestamp,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<DeviceRow> for DeviceDto {
@@ -36,10 +36,10 @@ impl From<DeviceRow> for DeviceDto {
             name: row.name,
             location: row.location,
             is_active: row.is_active,
-            last_seen_at: row.last_seen_at,
-            token_issued_at: row.token_issued_at,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            last_seen_at: row.last_seen_at.map(jiff_sqlx::Timestamp::to_jiff),
+            token_issued_at: row.token_issued_at.to_jiff(),
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }
@@ -169,7 +169,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<DeviceDto, Ap
 pub(super) async fn touch_last_seen(
     pool: &PgPool,
     device_id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
 ) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE presence_devices \
@@ -177,7 +177,7 @@ pub(super) async fn touch_last_seen(
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(device_id)
-    .bind(at)
+    .bind(jiff_sqlx::Timestamp::from(at))
     .execute(pool)
     .await?;
     Ok(())

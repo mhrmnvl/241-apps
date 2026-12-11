@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -25,7 +25,7 @@ pub(in crate::modules::landing) async fn execute(
         }
     }
     repo::sections::save_draft(&state.pool, key, &document, actor_id).await?;
-    gc::run_unused_image_gc(state, Utc::now()).await;
+    gc::run_unused_image_gc(state, Timestamp::now()).await;
     let rows = repo::sections::find_all_sections(&state.pool).await?;
     Ok(LandingDraftOverviewDto::from(build_overview(&rows)))
 }

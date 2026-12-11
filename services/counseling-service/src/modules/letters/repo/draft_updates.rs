@@ -1,4 +1,4 @@
-use chrono::{Datelike, NaiveDate};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde_json::Value;
@@ -15,7 +15,7 @@ use crate::modules::letters::repo::{LetterRecord, NewLetterSubject};
 pub(in crate::modules::letters) struct DraftLetterPatch {
     pub semester_id: PatchField<Uuid>,
     pub academic_year_label: PatchField<String>,
-    pub letter_date: Option<NaiveDate>,
+    pub letter_date: Option<Date>,
     pub city: Option<String>,
     pub subject: Option<String>,
     pub attachment_label: Option<String>,
@@ -73,14 +73,14 @@ async fn update_draft_header_in_tx(
     id: Uuid,
     patch: &DraftLetterPatch,
 ) -> Result<(), AppError> {
-    let letter_year = patch.letter_date.map(|d| d.year());
+    let letter_year = patch.letter_date.map(jiff::civil::Date::year);
     sqlx::query(UPDATE_HEADER_SQL)
         .bind(id)
         .bind(patch.semester_id.is_changed())
         .bind(patch.semester_id.value().copied())
         .bind(patch.academic_year_label.is_changed())
         .bind(patch.academic_year_label.value())
-        .bind(patch.letter_date)
+        .bind((patch.letter_date).map(jiff_sqlx::Date::from))
         .bind(letter_year)
         .bind(&patch.city)
         .bind(&patch.subject)

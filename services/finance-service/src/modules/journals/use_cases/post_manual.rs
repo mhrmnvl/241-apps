@@ -76,7 +76,7 @@ async fn write_manual_audit(state: &FinanceState, actor_id: Uuid, posted: &Poste
             metadata: Some(json!({
                 "entryNumber": posted.entry_number,
                 "sourceType": posted.source_type,
-                "entryDate": posted.entry_date.format("%Y-%m-%d").to_string(),
+                "entryDate": posted.entry_date.to_string(),
             })),
             ip_address: None,
             user_agent: None,

@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -108,7 +108,7 @@ pub(crate) async fn create_schedule(
         ends_at: req.ends_at,
         duration_minutes: req.duration_minutes,
     })?;
-    assert_window_not_past(req.ends_at, Utc::now())?;
+    assert_window_not_past(req.ends_at, Timestamp::now())?;
 
     let pkg = find_package_detail(&state.pool, req.package_id)
         .await?

@@ -189,7 +189,7 @@ pub fn build_admission_import_journal_lines(
 
 #[cfg(test)]
 mod tests {
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     use super::*;
     use crate::shared::enums::CategoryScope;
@@ -252,7 +252,7 @@ mod tests {
     #[test]
     fn picks_preferred_ppdb_category_and_validates_selection() -> TestResult {
         let fund_id = Uuid::new_v4();
-        let now = Utc::now();
+        let now = Timestamp::now();
         let gedung = CategoryRow {
             id: Uuid::new_v4(),
             fund_id,

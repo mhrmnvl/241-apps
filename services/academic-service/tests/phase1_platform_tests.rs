@@ -16,12 +16,12 @@ use academic_service::shared::person_refs::{
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::StatusCode;
-use chrono_tz::Asia::Jakarta;
 use platform_core::auth::HasIdentityPort;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::provisioning::HasProvisioningToken;
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::postgres::PgPoolOptions;
 use utoipa::PartialSchema;
@@ -749,7 +749,7 @@ async fn academic_state_implements_identity_and_provisioning_traits() -> TestRes
     let client = default_client()?;
     let state = AcademicState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: PROV_TOKEN.to_owned(),
         rollover_request_timeout: Duration::from_secs(60),
         identity: Arc::new(DummyIdentity),

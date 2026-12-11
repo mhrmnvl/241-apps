@@ -1,7 +1,6 @@
 pub(super) mod commands;
 pub(super) mod queries;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -17,13 +16,13 @@ pub(super) struct CredentialRow {
     pub user_id: Uuid,
     pub subject_type: String,
     pub status: String,
-    pub issued_at: DateTime<Utc>,
+    pub issued_at: jiff_sqlx::Timestamp,
     pub issued_by: Option<Uuid>,
-    pub revoked_at: Option<DateTime<Utc>>,
+    pub revoked_at: Option<jiff_sqlx::Timestamp>,
     pub revoked_reason: Option<String>,
     pub replaced_by_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -33,13 +32,13 @@ pub(super) struct CredentialWithCodeRow {
     pub subject_type: String,
     pub code: String,
     pub status: String,
-    pub issued_at: DateTime<Utc>,
+    pub issued_at: jiff_sqlx::Timestamp,
     pub issued_by: Option<Uuid>,
-    pub revoked_at: Option<DateTime<Utc>>,
+    pub revoked_at: Option<jiff_sqlx::Timestamp>,
     pub revoked_reason: Option<String>,
     pub replaced_by_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl CredentialRow {
@@ -49,13 +48,13 @@ impl CredentialRow {
             user_id: self.user_id,
             subject_type: PresenceSubjectType::parse_db(&self.subject_type)?,
             status: CredentialStatus::parse_db(&self.status)?,
-            issued_at: self.issued_at,
+            issued_at: self.issued_at.to_jiff(),
             issued_by: self.issued_by,
-            revoked_at: self.revoked_at,
+            revoked_at: self.revoked_at.map(jiff_sqlx::Timestamp::to_jiff),
             revoked_reason: self.revoked_reason,
             replaced_by_id: self.replaced_by_id,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
             holder,
         })
     }
@@ -66,13 +65,13 @@ impl CredentialRow {
             user_id: self.user_id,
             subject_type: PresenceSubjectType::parse_db(&self.subject_type)?,
             status: CredentialStatus::parse_db(&self.status)?,
-            issued_at: self.issued_at,
+            issued_at: self.issued_at.to_jiff(),
             issued_by: self.issued_by,
-            revoked_at: self.revoked_at,
+            revoked_at: self.revoked_at.map(jiff_sqlx::Timestamp::to_jiff),
             revoked_reason: self.revoked_reason,
             replaced_by_id: self.replaced_by_id,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
         })
     }
 }
@@ -88,13 +87,13 @@ impl CredentialWithCodeRow {
             subject_type: PresenceSubjectType::parse_db(&self.subject_type)?,
             code: self.code,
             status: CredentialStatus::parse_db(&self.status)?,
-            issued_at: self.issued_at,
+            issued_at: self.issued_at.to_jiff(),
             issued_by: self.issued_by,
-            revoked_at: self.revoked_at,
+            revoked_at: self.revoked_at.map(jiff_sqlx::Timestamp::to_jiff),
             revoked_reason: self.revoked_reason,
             replaced_by_id: self.replaced_by_id,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
             holder,
         })
     }

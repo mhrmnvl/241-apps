@@ -5,7 +5,6 @@ pub(crate) mod identity_read;
 pub(crate) mod queries;
 pub(crate) mod update_commands;
 
-use chrono::NaiveDate;
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -30,7 +29,7 @@ pub(crate) struct StudentRow {
     pub previous_school_name: Option<String>,
     pub previous_school_npsn: Option<String>,
     pub previous_school_address: Option<String>,
-    pub admitted_at: Option<NaiveDate>,
+    pub admitted_at: Option<jiff_sqlx::Date>,
     pub admitted_grade_id: Option<Uuid>,
 }
 
@@ -47,7 +46,7 @@ pub(crate) struct BiodataStudentRow {
     pub child_order: Option<i32>,
     pub family_status: Option<String>,
     pub previous_school_name: Option<String>,
-    pub admitted_at: Option<NaiveDate>,
+    pub admitted_at: Option<jiff_sqlx::Date>,
     pub admitted_grade_id: Option<Uuid>,
 }
 

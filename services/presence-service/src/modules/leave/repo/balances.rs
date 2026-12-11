@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -16,11 +16,13 @@ struct LeaveBalanceDbRow {
     used: i32,
 }
 
-fn year_bounds(year: i32) -> Result<(NaiveDate, NaiveDate), AppError> {
-    let first = NaiveDate::from_ymd_opt(year, 1, 1)
-        .ok_or_else(|| AppError::bad_request_code("INVALID_YEAR", "Tahun tidak valid"))?;
-    let last = NaiveDate::from_ymd_opt(year, 12, 31)
-        .ok_or_else(|| AppError::bad_request_code("INVALID_YEAR", "Tahun tidak valid"))?;
+fn year_bounds(year: i32) -> Result<(Date, Date), AppError> {
+    let y = i16::try_from(year)
+        .map_err(|_| AppError::bad_request_code("INVALID_YEAR", "Tahun tidak valid"))?;
+    let first = Date::new(y, 1, 1)
+        .map_err(|_| AppError::bad_request_code("INVALID_YEAR", "Tahun tidak valid"))?;
+    let last = Date::new(y, 12, 31)
+        .map_err(|_| AppError::bad_request_code("INVALID_YEAR", "Tahun tidak valid"))?;
     Ok((first, last))
 }
 
@@ -59,8 +61,8 @@ pub(in crate::modules::leave) async fn find_balances_for_user(
     )
     .bind(user_id)
     .bind(year)
-    .bind(first)
-    .bind(last)
+    .bind(jiff_sqlx::Date::from(first))
+    .bind(jiff_sqlx::Date::from(last))
     .fetch_all(pool)
     .await?;
 
@@ -131,8 +133,8 @@ pub(in crate::modules::leave) async fn count_used_days_in_tx(
     )
     .bind(requester_id)
     .bind(leave_type_id)
-    .bind(first)
-    .bind(last)
+    .bind(jiff_sqlx::Date::from(first))
+    .bind(jiff_sqlx::Date::from(last))
     .fetch_one(&mut **tx)
     .await?;
     Ok(used)

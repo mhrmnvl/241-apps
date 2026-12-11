@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -15,7 +15,7 @@ struct FileDbRow {
     mime_type: String,
     size_bytes: i32,
     storage_key: String,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<FileDbRow> for FileRow {
@@ -29,7 +29,7 @@ impl From<FileDbRow> for FileRow {
             mime_type: row.mime_type,
             size_bytes: row.size_bytes,
             storage_key: row.storage_key,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         }
     }
 }
@@ -126,12 +126,12 @@ pub(crate) async fn lock_active_file_tx(
 pub(crate) async fn soft_delete_file_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<bool, AppError> {
     let result =
         sqlx::query("UPDATE files SET deleted_at = $2 WHERE id = $1 AND deleted_at IS NULL")
             .bind(id)
-            .bind(now)
+            .bind(jiff_sqlx::Timestamp::from(now))
             .execute(&mut **tx)
             .await?;
     Ok(result.rows_affected() > 0)

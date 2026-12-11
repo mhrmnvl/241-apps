@@ -4,7 +4,7 @@ pub(super) mod realization_repo;
 
 use std::collections::HashMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgExecutor};
 use uuid::Uuid;
@@ -33,8 +33,8 @@ pub(super) struct CreateBudgetPlanRepoInput {
     pub id: Uuid,
     pub academic_year_id: Uuid,
     pub name: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub version: i32,
     pub created_by: Uuid,
     pub lines: Vec<BudgetLineWriteInput>,
@@ -42,16 +42,16 @@ pub(super) struct CreateBudgetPlanRepoInput {
 
 pub(super) struct UpdateBudgetPlanRepoInput {
     pub name: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub lines: Option<Vec<BudgetLineWriteInput>>,
 }
 
 #[derive(FromRow)]
 pub(super) struct CoveringPlanRow {
     pub id: Uuid,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: jiff_sqlx::Date,
+    pub end_date: jiff_sqlx::Date,
 }
 
 #[derive(FromRow)]
@@ -65,15 +65,15 @@ pub(super) struct BudgetPlanDbRow {
     pub id: Uuid,
     pub academic_year_id: Uuid,
     pub name: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: jiff_sqlx::Date,
+    pub end_date: jiff_sqlx::Date,
     pub version: i32,
     pub status: String,
     pub approved_by: Option<Uuid>,
-    pub approved_at: Option<DateTime<Utc>>,
+    pub approved_at: Option<jiff_sqlx::Timestamp>,
     pub created_by: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -84,8 +84,8 @@ pub(super) struct BudgetLineJoinedDbRow {
     category_id: Uuid,
     planned_amount: i64,
     note: Option<String>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     fund_code: String,
     fund_name: String,
     fund_kind: String,
@@ -118,8 +118,8 @@ impl TryFrom<BudgetLineJoinedDbRow> for BudgetLineRecord {
             category_id: row.category_id,
             planned_amount: row.planned_amount,
             note: row.note,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
             fund_code: row.fund_code,
             fund_name: row.fund_name,
             fund_kind,
@@ -185,15 +185,15 @@ fn assemble_plan_record(
         id: plan.id,
         academic_year_id: plan.academic_year_id,
         name: plan.name,
-        start_date: plan.start_date,
-        end_date: plan.end_date,
+        start_date: plan.start_date.to_jiff(),
+        end_date: plan.end_date.to_jiff(),
         version: plan.version,
         status,
         approved_by: plan.approved_by,
-        approved_at: plan.approved_at,
+        approved_at: plan.approved_at.map(jiff_sqlx::Timestamp::to_jiff),
         created_by: plan.created_by,
-        created_at: plan.created_at,
-        updated_at: plan.updated_at,
+        created_at: plan.created_at.to_jiff(),
+        updated_at: plan.updated_at.to_jiff(),
         lines,
     })
 }

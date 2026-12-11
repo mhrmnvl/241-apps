@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -27,7 +27,7 @@ struct AchievementRow {
     level_id: Option<Uuid>,
     level_name: Option<String>,
     rank: Option<String>,
-    achieved_on: Option<NaiveDate>,
+    achieved_on: Option<jiff_sqlx::Date>,
 }
 
 impl From<AchievementRow> for AchievementDto {
@@ -42,7 +42,7 @@ impl From<AchievementRow> for AchievementDto {
             level_id: row.level_id,
             level_name: row.level_name,
             rank: row.rank,
-            achieved_on: row.achieved_on,
+            achieved_on: row.achieved_on.map(jiff_sqlx::Date::to_jiff),
         }
     }
 }
@@ -137,7 +137,7 @@ pub(crate) async fn create_tx(pool: &PgPool, input: &ValidatedAchievement) -> Re
     .bind(input.field_id)
     .bind(input.level_id)
     .bind(&input.rank)
-    .bind(input.achieved_on)
+    .bind(input.achieved_on.map(ToSqlx::to_sqlx))
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
@@ -180,7 +180,7 @@ pub(crate) async fn update_tx(
     .bind(input.field_id)
     .bind(input.level_id)
     .bind(&input.rank)
-    .bind(input.achieved_on)
+    .bind(input.achieved_on.map(ToSqlx::to_sqlx))
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;

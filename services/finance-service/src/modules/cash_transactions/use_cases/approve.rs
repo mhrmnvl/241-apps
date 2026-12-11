@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::{Map, Value, json};
 use sqlx::{Postgres, Transaction};
@@ -81,7 +81,7 @@ async fn approve_in_tx(
         ApproveCashTxParams {
             id: existing.id,
             approved_by: actor_id,
-            approved_at: Utc::now(),
+            approved_at: Timestamp::now(),
             journal_entry_id: entry.id,
             budget_warning_confirmed: confirm_over_budget,
         },

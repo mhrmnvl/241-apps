@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 
@@ -12,7 +12,7 @@ pub(crate) async fn find_latest_public(
     state: &PortalState,
     post_type: PostType,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<PostSummaryDto>, AppError> {
     let bounded = limit.clamp(1, 50);
     let rows =
@@ -24,7 +24,7 @@ pub(crate) async fn search_public(
     state: &PortalState,
     query: &str,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<PostSummaryDto>, AppError> {
     let Some(pattern) = escape_like_pattern(Some(query)) else {
         return Ok(Vec::new());
@@ -36,8 +36,8 @@ pub(crate) async fn search_public(
 
 pub(crate) async fn find_visible_for_sitemap(
     pool: &PgPool,
-    now: DateTime<Utc>,
-) -> Result<Vec<(PostType, String, DateTime<Utc>)>, AppError> {
+    now: Timestamp,
+) -> Result<Vec<(PostType, String, Timestamp)>, AppError> {
     discovery_queries::find_visible_for_sitemap(pool, now).await
 }
 
@@ -45,7 +45,7 @@ pub(crate) async fn find_public_meta(
     pool: &PgPool,
     post_type: PostType,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<PostMetaRecord>, AppError> {
     discovery_queries::find_public_meta(pool, post_type, slug, now).await
 }

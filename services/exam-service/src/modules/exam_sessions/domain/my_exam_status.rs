@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 
 use crate::modules::exam_schedules::ExamLifecycle;
 
@@ -7,8 +7,8 @@ use super::{ExamSessionStatus, MyExamStatus};
 pub fn runs_on_past_end(
     lifecycle: ExamLifecycle,
     session_status: Option<ExamSessionStatus>,
-    finalize_at: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    finalize_at: Option<Timestamp>,
+    now: Timestamp,
 ) -> ExamLifecycle {
     if lifecycle == ExamLifecycle::Finished
         && session_status == Some(ExamSessionStatus::InProgress)
@@ -20,9 +20,9 @@ pub fn runs_on_past_end(
 }
 
 pub fn my_exam_status(
-    starts_at: DateTime<Utc>,
+    starts_at: Timestamp,
     session_status: Option<ExamSessionStatus>,
-    now: DateTime<Utc>,
+    now: Timestamp,
     lifecycle: ExamLifecycle,
 ) -> MyExamStatus {
     if let Some(status) = session_status {
@@ -53,7 +53,6 @@ pub const fn status_rank(status: MyExamStatus) -> u8 {
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeZone;
     use uuid::Uuid;
 
     use crate::modules::exam_activities::{ActivityStatus, ExamDeliveryMode};
@@ -63,10 +62,10 @@ mod tests {
 
     use super::*;
 
-    fn ts(h: u32, m: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 11, 2, h, m, 0)
-            .single()
-            .unwrap_or(DateTime::UNIX_EPOCH)
+    fn ts(h: i8, m: i8) -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(jiff::civil::date(2026, 11, 2).at(h, m, 0, 0))
+            .unwrap_or(Timestamp::UNIX_EPOCH)
     }
 
     #[test]

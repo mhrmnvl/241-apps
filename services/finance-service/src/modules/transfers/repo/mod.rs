@@ -1,7 +1,7 @@
 pub(super) mod cash_repo;
 pub(super) mod fund_repo;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::pagination::SortOrder;
 use uuid::Uuid;
 
@@ -13,8 +13,8 @@ pub(super) struct ListTransfersFilter {
     pub offset: i64,
     pub sort_by: TransferSortBy,
     pub sort_order: SortOrder,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub status: Option<TransferStatus>,
     pub cash_account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,

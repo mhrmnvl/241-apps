@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 
 use super::isak35::{
     RawRestrictedAccountAggregate, accumulate_row, add_tri, make_tri, sorted_rows, sub_tri,
@@ -13,7 +13,7 @@ use crate::shared::enums::{AccountType, NormalBalance};
 
 #[must_use]
 pub fn build_balance_sheet_report(
-    as_of_date: NaiveDate,
+    as_of_date: Date,
     aggregates: &[RawRestrictedAccountAggregate],
 ) -> BalanceSheetReport {
     let mut asset_map = HashMap::new();
@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     fn balance_sheet_is_balanced_across_all_three_columns() {
-        let as_of = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MIN);
+        let as_of = jiff::civil::date(2026, 12, 31);
         let sheet = build_balance_sheet_report(as_of, &sample_rows());
         assert!(sheet.is_balanced);
         assert_eq!(sheet.totals.assets.total, 2_000_000);

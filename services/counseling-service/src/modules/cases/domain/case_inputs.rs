@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
@@ -21,8 +21,8 @@ pub(crate) struct CreateCaseInput {
     pub summary: Option<String>,
     pub status: Option<CaseStatus>,
     pub assigned_counselor_user_id: Option<Uuid>,
-    pub opened_on: Option<NaiveDate>,
-    pub closed_on: Option<NaiveDate>,
+    pub opened_on: Option<Date>,
+    pub closed_on: Option<Date>,
     pub incident_ids: Option<Vec<Uuid>>,
 }
 
@@ -39,10 +39,10 @@ pub(crate) struct UpdateCaseInput {
     #[serde(default)]
     #[schema(value_type = Option<Uuid>)]
     pub assigned_counselor_user_id: PatchField<Uuid>,
-    pub opened_on: Option<NaiveDate>,
+    pub opened_on: Option<Date>,
     #[serde(default)]
-    #[schema(value_type = Option<NaiveDate>)]
-    pub closed_on: PatchField<NaiveDate>,
+    #[schema(value_type = Option<Date>)]
+    pub closed_on: PatchField<Date>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

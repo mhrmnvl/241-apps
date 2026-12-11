@@ -1,4 +1,3 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -20,8 +19,8 @@ pub(super) struct BillDbRow {
     pub semester_id: Option<Uuid>,
     pub period_year: Option<i32>,
     pub period_month: Option<i32>,
-    pub issue_date: NaiveDate,
-    pub due_date: Option<NaiveDate>,
+    pub issue_date: jiff_sqlx::Date,
+    pub due_date: Option<jiff_sqlx::Date>,
     pub is_opening_balance: bool,
     pub fee_package_id: Option<Uuid>,
     pub total_amount: i64,
@@ -34,8 +33,8 @@ pub(super) struct BillDbRow {
     pub void_reason: Option<String>,
     pub issue_journal_entry_id: Option<Uuid>,
     pub created_by: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -56,8 +55,8 @@ pub(super) struct BillItemDbRow {
     pub written_off_amount: i64,
     pub paid_amount: i64,
     pub is_voided: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 pub(super) fn map_item(row: BillItemDbRow) -> BillItemRow {
@@ -78,8 +77,8 @@ pub(super) fn map_item(row: BillItemDbRow) -> BillItemRow {
         written_off_amount: row.written_off_amount,
         paid_amount: row.paid_amount,
         is_voided: row.is_voided,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
+        created_at: row.created_at.to_jiff(),
+        updated_at: row.updated_at.to_jiff(),
     }
 }
 
@@ -105,8 +104,8 @@ pub(super) fn map_bill(row: BillDbRow, items: Vec<BillItemRow>) -> Result<BillRo
         semester_id: row.semester_id,
         period_year: row.period_year,
         period_month: row.period_month,
-        issue_date: row.issue_date,
-        due_date: row.due_date,
+        issue_date: row.issue_date.to_jiff(),
+        due_date: row.due_date.map(jiff_sqlx::Date::to_jiff),
         is_opening_balance: row.is_opening_balance,
         fee_package_id: row.fee_package_id,
         total_amount: row.total_amount,
@@ -119,8 +118,8 @@ pub(super) fn map_bill(row: BillDbRow, items: Vec<BillItemRow>) -> Result<BillRo
         void_reason: row.void_reason,
         issue_journal_entry_id: row.issue_journal_entry_id,
         created_by: row.created_by,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
+        created_at: row.created_at.to_jiff(),
+        updated_at: row.updated_at.to_jiff(),
         items,
         adjustments: Vec::new(),
     })

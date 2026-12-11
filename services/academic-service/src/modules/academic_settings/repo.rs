@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -12,8 +11,8 @@ struct AcademicSettingRow {
     default_passing_score: i32,
     school_name: Option<String>,
     school_address: Option<String>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<AcademicSettingRow> for AcademicSettingDto {
@@ -24,8 +23,8 @@ impl From<AcademicSettingRow> for AcademicSettingDto {
             default_passing_score: row.default_passing_score,
             school_name: row.school_name,
             school_address: row.school_address,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }

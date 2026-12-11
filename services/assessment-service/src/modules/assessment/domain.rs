@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
@@ -31,7 +31,7 @@ pub(crate) struct ValidatedCreateItem {
     pub max_score: f64,
     pub material: Option<String>,
     pub kktp: Option<i32>,
-    pub assessment_date: Option<NaiveDate>,
+    pub assessment_date: Option<Date>,
 }
 
 #[derive(Debug, Clone)]
@@ -42,7 +42,7 @@ pub(crate) struct ValidatedUpdateItem {
     pub max_score: Option<f64>,
     pub material: PatchField<String>,
     pub kktp: PatchField<i32>,
-    pub assessment_date: PatchField<NaiveDate>,
+    pub assessment_date: PatchField<Date>,
 }
 
 pub(crate) fn validate_item_name(raw: &str) -> Result<String, AppError> {
@@ -116,13 +116,11 @@ pub(crate) fn validate_patch_kktp(field: PatchField<i32>) -> Result<PatchField<i
     Ok(field)
 }
 
-pub(crate) fn parse_optional_date(raw: Option<String>) -> Result<Option<NaiveDate>, AppError> {
+pub(crate) fn parse_optional_date(raw: Option<String>) -> Result<Option<Date>, AppError> {
     raw.map(|val| parse_date(&val)).transpose()
 }
 
-pub(crate) fn parse_patch_date(
-    field: PatchField<String>,
-) -> Result<PatchField<NaiveDate>, AppError> {
+pub(crate) fn parse_patch_date(field: PatchField<String>) -> Result<PatchField<Date>, AppError> {
     match field {
         PatchField::Unchanged => Ok(PatchField::Unchanged),
         PatchField::Clear => Ok(PatchField::Clear),
@@ -130,8 +128,8 @@ pub(crate) fn parse_patch_date(
     }
 }
 
-fn parse_date(raw: &str) -> Result<NaiveDate, AppError> {
-    NaiveDate::parse_from_str(raw.trim(), "%Y-%m-%d")
+fn parse_date(raw: &str) -> Result<Date, AppError> {
+    Date::strptime("%Y-%m-%d", raw.trim())
         .map_err(|_| AppError::bad_request("Format tanggal harus YYYY-MM-DD"))
 }
 

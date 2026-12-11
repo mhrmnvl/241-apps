@@ -136,7 +136,7 @@ fn to_parent_dto(
         name: row.name,
         nik: row.nik,
         birth_place: row.birth_place,
-        birth_date: row.birth_date,
+        birth_date: row.birth_date.to_jiff(),
         email: row.email,
         phone: row.phone,
         occupation_id: row.occupation_id,

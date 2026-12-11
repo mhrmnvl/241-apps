@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 
 use crate::modules::late_documents::domain::dto::{
     LateDocumentCountsDto, LateDocumentMissingDate, LateDocumentQuery, LateDocumentRowDto,
@@ -11,9 +12,9 @@ use crate::modules::late_documents::repo::LateDocumentPair;
 
 pub(super) fn build_row(
     pair: &LateDocumentPair,
-    start_date: Option<NaiveDate>,
-    overdue_after: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    start_date: Option<Date>,
+    overdue_after: Option<Timestamp>,
+    now: Timestamp,
 ) -> LateDocumentRowDto {
     let limit_date = limit_date_of(start_date, pair.document_type.late_due_months);
     let (state, urgency) = derive_late_document(
@@ -126,8 +127,8 @@ pub(super) fn filter_and_sort_rows(
 }
 
 pub(super) fn missing_dates(
-    start_date: Option<NaiveDate>,
-    end_date: Option<NaiveDate>,
+    start_date: Option<Date>,
+    end_date: Option<Date>,
 ) -> Vec<LateDocumentMissingDate> {
     let mut out = Vec::new();
     if start_date.is_none() {

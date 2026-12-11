@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -14,7 +14,7 @@ pub struct RecordScanInput {
     pub code: String,
     pub client_event_id: Uuid,
     #[serde(default)]
-    pub occurred_at: Option<DateTime<Utc>>,
+    pub occurred_at: Option<Timestamp>,
     #[serde(default)]
     pub clock_anchor_id: Option<Uuid>,
 }
@@ -60,7 +60,7 @@ pub struct ScanResultDto {
     pub direction: ScanDirection,
     pub day_status: PresenceDayStatus,
     pub late_minutes: i32,
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: Timestamp,
 }
 
 impl ScanResultDto {
@@ -77,11 +77,7 @@ impl ScanResultDto {
         }
     }
 
-    pub(crate) fn rejected(
-        outcome: ScanOutcome,
-        reason: String,
-        recorded_at: DateTime<Utc>,
-    ) -> Self {
+    pub(crate) fn rejected(outcome: ScanOutcome, reason: String, recorded_at: Timestamp) -> Self {
         Self {
             outcome,
             person: None,
@@ -94,7 +90,7 @@ impl ScanResultDto {
         }
     }
 
-    pub(crate) fn duplicate(person: ScanPersonDto, recorded_at: DateTime<Utc>) -> Self {
+    pub(crate) fn duplicate(person: ScanPersonDto, recorded_at: Timestamp) -> Self {
         Self {
             outcome: ScanOutcome::Duplicate,
             person: Some(person),
@@ -111,7 +107,7 @@ impl ScanResultDto {
         person: ScanPersonDto,
         row: &DailyPresenceRow,
         leave_conflict: bool,
-        recorded_at: DateTime<Utc>,
+        recorded_at: Timestamp,
     ) -> Self {
         Self {
             outcome: ScanOutcome::Accepted,
@@ -128,7 +124,7 @@ impl ScanResultDto {
     pub(crate) fn accepted_check_out(
         person: ScanPersonDto,
         row: &DailyPresenceRow,
-        recorded_at: DateTime<Utc>,
+        recorded_at: Timestamp,
     ) -> Self {
         Self {
             outcome: ScanOutcome::Accepted,
@@ -166,8 +162,8 @@ pub struct ScanListItemDto {
     pub credential_id: Option<Uuid>,
     pub presented_code: String,
     pub client_event_id: Uuid,
-    pub occurred_at: DateTime<Utc>,
-    pub received_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
+    pub received_at: Timestamp,
     pub outcome: ScanOutcome,
     pub rejection_reason: Option<String>,
     pub device: ScanDeviceDto,

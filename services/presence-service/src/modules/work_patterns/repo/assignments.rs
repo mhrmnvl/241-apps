@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -11,10 +11,10 @@ pub(in crate::modules::work_patterns) struct WorkPatternAssignmentRow {
     pub id: Uuid,
     pub user_id: Uuid,
     pub work_pattern_id: Uuid,
-    pub effective_from: NaiveDate,
-    pub effective_to: Option<NaiveDate>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub effective_from: jiff_sqlx::Date,
+    pub effective_to: Option<jiff_sqlx::Date>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
     pub pattern_name: String,
 }
 
@@ -27,10 +27,10 @@ impl WorkPatternAssignmentRow {
             id: self.id,
             user_id: self.user_id,
             work_pattern_id: self.work_pattern_id,
-            effective_from: self.effective_from,
-            effective_to: self.effective_to,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            effective_from: self.effective_from.to_jiff(),
+            effective_to: self.effective_to.map(jiff_sqlx::Date::to_jiff),
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
             pattern_name: self.pattern_name,
             holder,
         }
@@ -42,17 +42,17 @@ struct InsertedAssignmentRow {
     id: Uuid,
     user_id: Uuid,
     work_pattern_id: Uuid,
-    effective_from: NaiveDate,
-    effective_to: Option<NaiveDate>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    effective_from: jiff_sqlx::Date,
+    effective_to: Option<jiff_sqlx::Date>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
 struct WindowRow {
     work_pattern_id: Uuid,
-    effective_from: NaiveDate,
-    effective_to: Option<NaiveDate>,
+    effective_from: jiff_sqlx::Date,
+    effective_to: Option<jiff_sqlx::Date>,
 }
 
 pub(in crate::modules::work_patterns) async fn list_assignments(
@@ -78,9 +78,9 @@ pub(in crate::modules::work_patterns) async fn assign_pattern(
     pool: &PgPool,
     user_id: Uuid,
     work_pattern_id: Uuid,
-    effective_from: NaiveDate,
+    effective_from: Date,
 ) -> Result<WorkPatternAssignmentRow, AppError> {
-    let day_before = effective_from.pred_opt().ok_or_else(|| {
+    let day_before = effective_from.yesterday().map_err(|_| {
         AppError::bad_request_code("INVALID_DATE", "Tanggal effectiveFrom tidak valid")
     })?;
     let mut tx = pool.begin().await?;
@@ -99,8 +99,8 @@ pub(in crate::modules::work_patterns) async fn assign_pattern(
          WHERE user_id = $1 AND deleted_at IS NULL AND effective_to IS NULL AND effective_from < $3",
     )
     .bind(user_id)
-    .bind(day_before)
-    .bind(effective_from)
+    .bind(jiff_sqlx::Date::from(day_before))
+    .bind(jiff_sqlx::Date::from(effective_from))
     .execute(&mut *tx)
     .await?;
 
@@ -111,7 +111,7 @@ pub(in crate::modules::work_patterns) async fn assign_pattern(
     )
     .bind(user_id)
     .bind(work_pattern_id)
-    .bind(effective_from)
+    .bind(jiff_sqlx::Date::from(effective_from))
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;
@@ -131,8 +131,8 @@ pub(in crate::modules::work_patterns) async fn assign_pattern(
 pub(in crate::modules::work_patterns) async fn list_overlapping_windows(
     pool: &PgPool,
     user_id: Uuid,
-    start: NaiveDate,
-    end: NaiveDate,
+    start: Date,
+    end: Date,
 ) -> Result<Vec<PatternAssignmentWindow>, AppError> {
     let rows: Vec<WindowRow> = sqlx::query_as(
         "SELECT work_pattern_id, effective_from, effective_to \
@@ -142,16 +142,16 @@ pub(in crate::modules::work_patterns) async fn list_overlapping_windows(
          ORDER BY effective_from DESC, id ASC",
     )
     .bind(user_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Date::from(start))
+    .bind(jiff_sqlx::Date::from(end))
     .fetch_all(pool)
     .await?;
     Ok(rows
         .into_iter()
         .map(|row| PatternAssignmentWindow {
             work_pattern_id: row.work_pattern_id,
-            effective_from: row.effective_from,
-            effective_to: row.effective_to,
+            effective_from: row.effective_from.to_jiff(),
+            effective_to: row.effective_to.map(jiff_sqlx::Date::to_jiff),
         })
         .collect())
 }

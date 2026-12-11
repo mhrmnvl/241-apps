@@ -15,7 +15,7 @@ pub(crate) async fn execute(
     input: CreateIncomingLetterInput,
 ) -> Result<IncomingLetter, AppError> {
     let actor_id = user.user_uuid()?;
-    let validated = validate_create_incoming(input, state.tz)?;
+    let validated = validate_create_incoming(input, &state.tz)?;
     let mut tx = state.pool.begin().await?;
     let agenda_number = repo::allocate_agenda_number_in_tx(&mut tx, validated.agenda_year).await?;
     let created = repo::insert_incoming_in_tx(&mut tx, agenda_number, actor_id, &validated).await?;

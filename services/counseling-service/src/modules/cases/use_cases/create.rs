@@ -105,7 +105,7 @@ pub(crate) async fn execute(
     let student_name = pick_student_name(&names, student.user_id, &student.nis);
     let student_nis =
         (!student.nis.trim().is_empty()).then(|| truncate_chars(student.nis.trim(), 30));
-    let today = today_jakarta(state.tz);
+    let today = today_jakarta(&state.tz);
     let opened_on = validated.opened_on.unwrap_or(today);
     let status = validated.status.unwrap_or(CaseStatus::Open);
     let closed_on = resolve_closed_on_on_create(status, validated.closed_on, today);

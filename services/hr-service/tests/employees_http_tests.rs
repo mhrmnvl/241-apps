@@ -8,8 +8,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono::NaiveDate;
-use chrono_tz::Asia::Jakarta;
 use hr_service::app::build_router;
 use hr_service::platform::academic_lookup::HttpAcademicLookup;
 use hr_service::platform::account_provisioning::{
@@ -20,10 +18,12 @@ use hr_service::platform::presence_lookup::HttpPresenceLookup;
 use hr_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use hr_service::shared::password::PasswordHasher;
 use hr_service::state::HrState;
+use jiff::civil::Date;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use platform_core::time::today_jakarta;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -57,7 +57,7 @@ fn make_app_with_ports(
     let client = ServiceClient::new(http.clone(), PROV_TOKEN.to_owned(), Duration::from_secs(3));
     let state = HrState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: PROV_TOKEN.to_owned(),
         bulk_request_timeout: Duration::from_secs(60),
         identity: Arc::new(HttpIdentityClient::new(
@@ -203,7 +203,7 @@ async fn insert_emp_pos_row(
     pool: &PgPool,
     emp_id: Uuid,
     pos_id: Uuid,
-    hire_date: NaiveDate,
+    hire_date: Date,
     is_primary: bool,
 ) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar(
@@ -212,7 +212,7 @@ async fn insert_emp_pos_row(
     )
     .bind(emp_id)
     .bind(pos_id)
-    .bind(hire_date)
+    .bind(jiff_sqlx::ToSqlx::to_sqlx(hire_date))
     .bind(is_primary)
     .fetch_one(pool)
     .await
@@ -435,7 +435,9 @@ async fn create_employee_defaults_identifier_hashes_argon2id_and_assigns_primary
     assert_eq!(positions[0]["position"]["name"], "Guru");
     assert_eq!(
         positions[0]["hireDate"],
-        today_jakarta(Jakarta).format("%Y-%m-%d").to_string()
+        today_jakarta(&jakarta_tz())
+            .strftime("%Y-%m-%d")
+            .to_string()
     );
 
     let reqs = mock.received_requests().await.ok_or("reqs")?;
@@ -875,7 +877,7 @@ async fn list_employees_filters_sorts_and_returns_primary_position_only(
     let guru = seeded_pos_id(&pool, "Guru").await?;
     let bendahara = seeded_pos_id(&pool, "Bendahara").await?;
     let educator_cat = seeded_cat_id(&pool, "EDUCATOR").await?;
-    let d = NaiveDate::from_ymd_opt(2024, 1, 1).ok_or("date")?;
+    let d = jiff::civil::date(2024, 1, 1);
 
     let u1 = Uuid::new_v4();
     let u2 = Uuid::new_v4();
@@ -1020,8 +1022,8 @@ async fn get_by_id_me_and_summary_respect_scoping_and_local_db_only(pool: PgPool
     let gty = seeded_et_id(&pool, "GTY").await?;
     let guru = seeded_pos_id(&pool, "Guru").await?;
     let bendahara = seeded_pos_id(&pool, "Bendahara").await?;
-    let d1 = NaiveDate::from_ymd_opt(2023, 1, 1).ok_or("d1")?;
-    let d2 = NaiveDate::from_ymd_opt(2024, 1, 1).ok_or("d2")?;
+    let d1 = jiff::civil::date(2023, 1, 1);
+    let d2 = jiff::civil::date(2024, 1, 1);
 
     let e_me = insert_employee_row(&pool, me_uid, Some("NIP-ME"), None, pns).await?;
     let e_other = insert_employee_row(&pool, other_uid, None, None, gty).await?;
@@ -1381,7 +1383,7 @@ async fn delete_employee_compensates_on_503_and_accepts_upstream_404(pool: PgPoo
     let (st_503, _) = send_json(&app, Method::DELETE, &uri, Some("tok"), None).await?;
     assert_eq!(st_503, StatusCode::SERVICE_UNAVAILABLE);
 
-    let deleted_after_503: Option<chrono::DateTime<chrono::Utc>> =
+    let deleted_after_503: Option<jiff_sqlx::Timestamp> =
         sqlx::query_scalar("SELECT deleted_at FROM employees WHERE id = $1")
             .bind(e1)
             .fetch_one(&pool)
@@ -1622,8 +1624,8 @@ async fn internal_endpoints_return_exact_consumer_contracts(pool: PgPool) -> Tes
     let wakamad = seeded_pos_id(&pool, "Wakamad Kurikulum").await?;
     let guru = seeded_pos_id(&pool, "Guru").await?;
     let operator = seeded_pos_id(&pool, "Operator").await?;
-    let d1 = NaiveDate::from_ymd_opt(2023, 1, 1).ok_or("d1")?;
-    let d2 = NaiveDate::from_ymd_opt(2024, 1, 1).ok_or("d2")?;
+    let d1 = jiff::civil::date(2023, 1, 1);
+    let d2 = jiff::civil::date(2024, 1, 1);
 
     let u1 = Uuid::new_v4();
     let u2 = Uuid::new_v4();
@@ -1944,7 +1946,7 @@ async fn delete_position_succeeds_after_assigned_employee_soft_deleted(pool: PgP
     assert_eq!(st_pos, StatusCode::CREATED);
     let pos_id_str = pos_body["data"]["id"].as_str().ok_or("pos id")?;
     let pos_id = Uuid::parse_str(pos_id_str)?;
-    let d = NaiveDate::from_ymd_opt(2025, 1, 1).ok_or("date")?;
+    let d = jiff::civil::date(2025, 1, 1);
     insert_emp_pos_row(&pool, e1, pos_id, d, true).await?;
 
     let pos_uri = format!("/positions/{pos_id}");

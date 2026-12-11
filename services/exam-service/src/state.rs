@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use platform_core::audit_log::{AuditLogClient, HttpAuditLogClient};
 use platform_core::auth::HasIdentityPort;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
@@ -26,7 +26,7 @@ pub const MY_EXAMS_CACHE_MAX_ENTRIES: usize = 2_000;
 #[derive(Clone)]
 pub struct ExamState {
     pub pool: PgPool,
-    pub tz: Tz,
+    pub tz: TimeZone,
     pub access_code_secret: String,
     pub allowed_origins: Vec<String>,
     pub bulk_request_timeout: Duration,
@@ -74,7 +74,7 @@ impl ExamState {
         let client = ServiceClient::new(http.clone(), token.clone(), cfg.upstream_timeout);
         Ok(Self {
             pool,
-            tz: cfg.platform.school_time_zone,
+            tz: cfg.platform.school_time_zone.clone(),
             access_code_secret: cfg.access_code_secret.clone(),
             allowed_origins: cfg.allowed_origins.clone(),
             bulk_request_timeout: cfg.bulk_request_timeout,

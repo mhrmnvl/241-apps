@@ -6,7 +6,7 @@ use axum::http::header::{
 };
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -68,7 +68,7 @@ pub(crate) async fn handle_import_scores(
     )
     .await?;
     let result =
-        use_cases::import_scores::import_offline_scores(&state, &user, id, file, Utc::now())
+        use_cases::import_scores::import_offline_scores(&state, &user, id, file, Timestamp::now())
             .await?;
     Ok(ApiResponse::ok(result.into()))
 }

@@ -1,4 +1,3 @@
-use chrono::Datelike;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -78,7 +77,7 @@ async fn insert_validated_letter(
         warning_level,
         semester_id: meta.semester_id,
         academic_year_label: meta.ay_label.as_deref(),
-        letter_year: validated.letter_date.year(),
+        letter_year: i32::from(validated.letter_date.year()),
         letter_date: validated.letter_date,
         city: &meta.city,
         subject: &validated.subject,

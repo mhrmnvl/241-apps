@@ -7,13 +7,13 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE};
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
-use chrono_tz::Asia::Jakarta;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -177,7 +177,7 @@ fn build_state(pool: PgPool, user_id: Uuid) -> Result<PortalState, Box<dyn std::
     ));
     Ok(PortalState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(FakeIdentity::new(user_id)),
         audit_log: Arc::new(NoopAudit),
         storage: Arc::new(InMemoryStorage::default()),
@@ -359,7 +359,7 @@ async fn assert_category_update(app: &Router, cat_id: Uuid) -> TestResult {
 
 async fn seed_posts_for_delete_guard(pool: &PgPool, cat_id: Uuid) -> TestResult {
     let author_id = Uuid::new_v4();
-    let base_time = Utc::now() - ChronoDuration::hours(10);
+    let base_time = Timestamp::now() - SignedDuration::from_hours(10);
     for idx in 1..=6 {
         sqlx::query(
             "INSERT INTO portal_posts (type, title, slug, summary, body, category_id, author_id, updated_at)
@@ -369,7 +369,7 @@ async fn seed_posts_for_delete_guard(pool: &PgPool, cat_id: Uuid) -> TestResult 
         .bind(format!("judul-{idx}"))
         .bind(cat_id)
         .bind(author_id)
-        .bind(base_time + ChronoDuration::minutes(idx))
+        .bind(jiff_sqlx::Timestamp::from(base_time + SignedDuration::from_mins(idx)))
         .execute(pool)
         .await?;
     }
@@ -478,12 +478,12 @@ async fn categories_crud_permissions_partial_unique_slug_and_delete_guard(
 
 async fn insert_visibility_matrix_posts(pool: &PgPool, cat_id: Uuid) -> TestResult {
     let author_id = Uuid::new_v4();
-    let now = Utc::now();
-    let ten_mins_ago = Some(now - ChronoDuration::minutes(10));
-    let one_min_ago = Some(now - ChronoDuration::minutes(1));
-    let two_days_ago = Some(now - ChronoDuration::days(2));
-    let one_hour_ago = Some(now - ChronoDuration::hours(1));
-    let one_hour_ahead = Some(now + ChronoDuration::hours(1));
+    let now = Timestamp::now();
+    let ten_mins_ago = Some(now - SignedDuration::from_mins(10));
+    let one_min_ago = Some(now - SignedDuration::from_mins(1));
+    let two_days_ago = Some(now - SignedDuration::from_hours(24 * (2)));
+    let one_hour_ago = Some(now - SignedDuration::from_hours(1));
+    let one_hour_ahead = Some(now + SignedDuration::from_hours(1));
     let rows = [
         ("BERITA", "p1", "PUBLISHED", ten_mins_ago, None, None),
         ("ARTIKEL", "p2", "SCHEDULED", one_min_ago, None, None),
@@ -511,10 +511,10 @@ async fn insert_visibility_matrix_posts(pool: &PgPool, cat_id: Uuid) -> TestResu
         .bind(slug)
         .bind(cat_id)
         .bind(status)
-        .bind(published_at)
-        .bind(expires_at)
+        .bind((published_at).map(jiff_sqlx::Timestamp::from))
+        .bind((expires_at).map(jiff_sqlx::Timestamp::from))
         .bind(author_id)
-        .bind(deleted_at)
+        .bind((deleted_at).map(jiff_sqlx::Timestamp::from))
         .execute(pool)
         .await?;
     }

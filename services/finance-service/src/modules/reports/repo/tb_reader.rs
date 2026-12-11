@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -21,8 +21,8 @@ struct TrialBalanceDbRow {
 
 pub(in crate::modules::reports) async fn read_trial_balance(
     pool: &PgPool,
-    from_date: Option<NaiveDate>,
-    as_of_date: NaiveDate,
+    from_date: Option<Date>,
+    as_of_date: Date,
     fund_id: Option<Uuid>,
 ) -> Result<Vec<RawTrialBalanceRow>, AppError> {
     let rows: Vec<TrialBalanceDbRow> = sqlx::query_as(
@@ -49,8 +49,8 @@ pub(in crate::modules::reports) async fn read_trial_balance(
          GROUP BY a.id, a.code, a.name, a.type, a.normal_balance \
          ORDER BY a.code ASC",
     )
-    .bind(from_date)
-    .bind(as_of_date)
+    .bind((from_date).map(jiff_sqlx::Date::from))
+    .bind(jiff_sqlx::Date::from(as_of_date))
     .bind(fund_id)
     .fetch_all(pool)
     .await?;

@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -14,7 +13,7 @@ struct CorrectionDbRow {
     new_value: Option<String>,
     reason: String,
     actor_id: Uuid,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<CorrectionDbRow> for PresenceCorrectionRow {
@@ -29,7 +28,7 @@ impl TryFrom<CorrectionDbRow> for PresenceCorrectionRow {
             new_value: row.new_value,
             reason: row.reason,
             actor_id: row.actor_id,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         })
     }
 }

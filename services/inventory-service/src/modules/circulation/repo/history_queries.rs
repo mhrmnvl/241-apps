@@ -1,6 +1,5 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgConnection};
@@ -37,12 +36,12 @@ struct HistoryJoinedRow {
     new_custodian_id: Option<Uuid>,
     note: Option<String>,
     changed_by_id: Uuid,
-    changed_at: DateTime<Utc>,
+    changed_at: jiff_sqlx::Timestamp,
     tt_code: String,
     tt_name: String,
     tt_direction: String,
     tt_description: Option<String>,
-    tt_created_at: DateTime<Utc>,
+    tt_created_at: jiff_sqlx::Timestamp,
 }
 
 fn assemble_history(r: HistoryJoinedRow, unit: Option<CirculationUnitDto>) -> InventoryHistoryDto {
@@ -60,14 +59,14 @@ fn assemble_history(r: HistoryJoinedRow, unit: Option<CirculationUnitDto>) -> In
         new_custodian_id: r.new_custodian_id,
         note: r.note,
         changed_by_id: r.changed_by_id,
-        changed_at: r.changed_at,
+        changed_at: r.changed_at.to_jiff(),
         transaction_type: InventoryTransactionTypeDto {
             id: r.transaction_type_id,
             code: r.tt_code,
             name: r.tt_name,
             direction: r.tt_direction,
             description: r.tt_description,
-            created_at: r.tt_created_at,
+            created_at: r.tt_created_at.to_jiff(),
         },
         unit,
     }

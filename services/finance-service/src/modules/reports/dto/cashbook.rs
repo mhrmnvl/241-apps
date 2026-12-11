@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -16,7 +16,7 @@ use crate::shared::enums::{
 pub struct CashbookEntryDto {
     pub journal_entry_id: Uuid,
     pub entry_number: String,
-    pub entry_date: NaiveDate,
+    pub entry_date: Date,
     pub source_type: JournalSourceType,
     pub status: JournalStatus,
     pub description: String,
@@ -40,8 +40,8 @@ pub struct CashbookEntryDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CashbookReportResponseDto {
-    pub from_date: NaiveDate,
-    pub to_date: NaiveDate,
+    pub from_date: Date,
+    pub to_date: Date,
     pub cash_account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
     pub opening_balance: i64,
@@ -77,8 +77,8 @@ pub struct FundCashbookCategoryBreakdownDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct FundCashbookReportResponseDto {
-    pub from_date: NaiveDate,
-    pub to_date: NaiveDate,
+    pub from_date: Date,
+    pub to_date: Date,
     pub fund: Option<FundCashbookHeaderDto>,
     pub opening_balance: i64,
     pub total_debit: i64,

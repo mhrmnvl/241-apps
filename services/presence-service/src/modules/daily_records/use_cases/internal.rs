@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -14,7 +14,7 @@ const MAX_INTERNAL_USER_IDS: usize = 1000;
 pub(crate) struct GateSuggestionOutput {
     pub user_id: Uuid,
     pub status: PresenceDayStatus,
-    pub check_in_at: Option<DateTime<Utc>>,
+    pub check_in_at: Option<Timestamp>,
     pub late_minutes: i32,
 }
 
@@ -45,7 +45,7 @@ pub(crate) async fn by_users(
             Ok(GateSuggestionOutput {
                 user_id: row.user_id,
                 status: PresenceDayStatus::parse_db(&row.status)?,
-                check_in_at: row.check_in_at,
+                check_in_at: row.check_in_at.map(jiff_sqlx::Timestamp::to_jiff),
                 late_minutes: row.late_minutes,
             })
         })

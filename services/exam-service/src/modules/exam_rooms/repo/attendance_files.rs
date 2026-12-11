@@ -1,6 +1,5 @@
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
@@ -30,7 +29,7 @@ struct AttendanceFileRow {
     size_bytes: i32,
     original_name: String,
     uploaded_by_id: Uuid,
-    uploaded_at: DateTime<Utc>,
+    uploaded_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<AttendanceFileRow> for AttendanceFile {
@@ -49,7 +48,7 @@ impl TryFrom<AttendanceFileRow> for AttendanceFile {
             size_bytes: r.size_bytes,
             original_name: r.original_name,
             uploaded_by_id: r.uploaded_by_id,
-            uploaded_at: r.uploaded_at,
+            uploaded_at: r.uploaded_at.to_jiff(),
         })
     }
 }
@@ -85,7 +84,7 @@ async fn upsert_attendance_row_tx(
         .bind(input.size_bytes)
         .bind(&input.original_name)
         .bind(input.uploaded_by_id)
-        .bind(input.uploaded_at)
+        .bind(jiff_sqlx::Timestamp::from(input.uploaded_at))
         .fetch_one(conn)
         .await?
         .try_into()

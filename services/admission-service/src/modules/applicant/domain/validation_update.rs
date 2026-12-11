@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 
@@ -17,13 +17,13 @@ use crate::shared::http_utils::parse_flexible_date;
 
 #[derive(Debug, Clone)]
 pub struct ValidatedUpdateInput {
-    pub birth_date: PatchField<NaiveDate>,
-    pub parent_birth_dates: Vec<Option<NaiveDate>>,
+    pub birth_date: PatchField<Date>,
+    pub parent_birth_dates: Vec<Option<Date>>,
 }
 
 fn validate_student_identity(
     req: &UpdateMyApplicationRequest,
-) -> Result<PatchField<NaiveDate>, AppError> {
+) -> Result<PatchField<Date>, AppError> {
     check_max_len(req.full_name.as_deref(), 100, "Nama lengkap")?;
     check_patch_max_len(&req.nickname, 50, "Nama panggilan")?;
     check_patch_max_len(&req.birth_place, 100, "Tempat lahir")?;

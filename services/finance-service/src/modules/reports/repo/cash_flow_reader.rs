@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -46,8 +46,8 @@ struct CashFlowDbRow {
 
 pub(in crate::modules::reports) async fn read_cash_flow(
     pool: &PgPool,
-    from_date: NaiveDate,
-    to_date: NaiveDate,
+    from_date: Date,
+    to_date: Date,
     fund_id: Option<Uuid>,
 ) -> Result<(i64, Vec<RawCashFlowAggregate>), AppError> {
     let opening_fut = sqlx::query_scalar::<_, i64>(
@@ -59,13 +59,13 @@ pub(in crate::modules::reports) async fn read_cash_flow(
            AND je.entry_date < $1 \
            AND ($2::uuid IS NULL OR jl.fund_id = $2)",
     )
-    .bind(from_date)
+    .bind(jiff_sqlx::Date::from(from_date))
     .bind(fund_id)
     .fetch_one(pool);
 
     let flow_fut = sqlx::query_as::<_, CashFlowDbRow>(CASH_FLOW_AGG_SQL)
-        .bind(from_date)
-        .bind(to_date)
+        .bind(jiff_sqlx::Date::from(from_date))
+        .bind(jiff_sqlx::Date::from(to_date))
         .bind(fund_id)
         .fetch_all(pool);
 

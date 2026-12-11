@@ -80,7 +80,7 @@ async fn insert_parent_in_tx(
     .bind(&parent.name)
     .bind(&parent.nik)
     .bind(&parent.birth_place)
-    .bind(parent.birth_date)
+    .bind(jiff_sqlx::Date::from(parent.birth_date))
     .bind(parent.email.as_deref())
     .bind(parent.phone.as_deref())
     .bind(parent.occupation_id)

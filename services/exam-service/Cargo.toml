@@ -22,8 +22,8 @@ ammonia.workspace = true
 async-trait.workspace = true
 axum.workspace = true
 calamine.workspace = true
-chrono.workspace = true
-chrono-tz.workspace = true
+jiff.workspace = true
+jiff-sqlx.workspace = true
 flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
 hmac.workspace = true
 platform-core = { path = "../../crates/platform-core" }

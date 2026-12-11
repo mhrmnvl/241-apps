@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -73,7 +73,7 @@ async fn audit_payroll_post(
     state: &FinanceState,
     actor_id: Uuid,
     target_run: &PayrollRunRef,
-    transaction_date: NaiveDate,
+    transaction_date: Date,
     posted: &PostedPayrollTx,
 ) {
     write_integration_audit(

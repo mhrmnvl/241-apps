@@ -1,7 +1,7 @@
 pub(super) mod reader;
 pub(super) mod writer;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use sqlx::FromRow;
@@ -15,8 +15,8 @@ pub(crate) struct ListJournalsFilter {
     pub offset: i64,
     pub sort_by: JournalSortBy,
     pub sort_order: SortOrder,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub source_type: Option<JournalSourceType>,
     pub status: Option<JournalStatus>,
     pub fund_id: Option<Uuid>,
@@ -34,7 +34,7 @@ pub(crate) struct JournalHeader {
 pub(super) struct EntryRow {
     pub id: Uuid,
     pub entry_number: String,
-    pub entry_date: NaiveDate,
+    pub entry_date: jiff_sqlx::Date,
     pub description: String,
     pub source_type: String,
     pub source_id: Option<Uuid>,
@@ -43,7 +43,7 @@ pub(super) struct EntryRow {
     pub reverses_entry_id: Option<Uuid>,
     pub reversed_by_entry_id: Option<Uuid>,
     pub created_by: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -74,7 +74,7 @@ pub(super) fn build_dto(
     Ok(JournalEntryDto {
         id: entry.id,
         entry_number: entry.entry_number,
-        entry_date: entry.entry_date,
+        entry_date: entry.entry_date.to_jiff(),
         description: entry.description,
         source_type,
         source_id: entry.source_id,
@@ -83,7 +83,7 @@ pub(super) fn build_dto(
         reverses_entry_id: entry.reverses_entry_id,
         reversed_by_entry_id: entry.reversed_by_entry_id,
         created_by: entry.created_by,
-        created_at: entry.created_at,
+        created_at: entry.created_at.to_jiff(),
         lines,
     })
 }

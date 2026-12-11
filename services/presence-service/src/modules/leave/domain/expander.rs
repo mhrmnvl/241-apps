@@ -1,14 +1,10 @@
 use std::collections::HashSet;
 
-use chrono::{Datelike, NaiveDate};
+use jiff::civil::Date;
 
 use crate::modules::work_patterns::ExpansionContext;
 
-pub fn expand_working_days(
-    ctx: &ExpansionContext,
-    start: NaiveDate,
-    end: NaiveDate,
-) -> Vec<NaiveDate> {
+pub fn expand_working_days(ctx: &ExpansionContext, start: Date, end: Date) -> Vec<Date> {
     let mut days = Vec::new();
     let mut cursor = Some(start);
     while let Some(day) = cursor {
@@ -18,16 +14,16 @@ pub fn expand_working_days(
         if ctx.resolve_is_working_day(day) {
             days.push(day);
         }
-        cursor = day.succ_opt();
+        cursor = day.tomorrow().ok();
     }
     days
 }
 
-pub fn distinct_year_months(days: &[NaiveDate]) -> Vec<(i32, i32)> {
+pub fn distinct_year_months(days: &[Date]) -> Vec<(i32, i32)> {
     let mut seen = HashSet::new();
     let mut months = Vec::new();
     for &day in days {
-        let pair = (day.year(), i32::try_from(day.month()).unwrap_or(1));
+        let pair = (i32::from(day.year()), i32::from(day.month()));
         if seen.insert(pair) {
             months.push(pair);
         }
@@ -44,8 +40,8 @@ mod tests {
     use super::*;
     use crate::modules::work_patterns::PatternAssignmentWindow;
 
-    fn d(y: i32, m: u32, day: u32) -> NaiveDate {
-        NaiveDate::from_ymd_opt(y, m, day).unwrap_or(NaiveDate::MIN)
+    fn d(y: i16, m: i8, day: i8) -> Date {
+        jiff::civil::date(y, m, day)
     }
 
     #[test]
@@ -74,7 +70,7 @@ mod tests {
         );
         assert_eq!(
             expand_working_days(&ctx, d(2026, 8, 16), d(2026, 8, 17)),
-            Vec::<NaiveDate>::new()
+            Vec::<Date>::new()
         );
     }
 

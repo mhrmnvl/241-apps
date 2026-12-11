@@ -2,7 +2,8 @@ pub(super) mod activities;
 pub(super) mod commands;
 pub(super) mod documents;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use platform_core::patch::PatchField;
@@ -29,8 +30,8 @@ pub(in crate::modules::activities) struct ActivityRecordRow {
     pub category: String,
     pub semester_id: Option<Uuid>,
     pub academic_year_label: Option<String>,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: jiff_sqlx::Date,
+    pub end_date: jiff_sqlx::Date,
     pub location: Option<String>,
     pub pic_user_id: Option<Uuid>,
     pub pic_name_snapshot: Option<String>,
@@ -41,8 +42,8 @@ pub(in crate::modules::activities) struct ActivityRecordRow {
     pub linked_letter_count: i64,
     pub created_by_user_id: Uuid,
     pub updated_by_user_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -52,8 +53,8 @@ pub(in crate::modules::activities) struct ActivityRecord {
     pub category: ActivityCategory,
     pub semester_id: Option<Uuid>,
     pub academic_year_label: Option<String>,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub location: Option<String>,
     pub pic_user_id: Option<Uuid>,
     pub pic_name_snapshot: Option<String>,
@@ -64,8 +65,8 @@ pub(in crate::modules::activities) struct ActivityRecord {
     pub linked_letter_count: i64,
     pub created_by_user_id: Uuid,
     pub updated_by_user_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl TryFrom<ActivityRecordRow> for ActivityRecord {
@@ -78,8 +79,8 @@ impl TryFrom<ActivityRecordRow> for ActivityRecord {
             category: ActivityCategory::from_db(&row.category)?,
             semester_id: row.semester_id,
             academic_year_label: row.academic_year_label,
-            start_date: row.start_date,
-            end_date: row.end_date,
+            start_date: row.start_date.to_jiff(),
+            end_date: row.end_date.to_jiff(),
             location: row.location,
             pic_user_id: row.pic_user_id,
             pic_name_snapshot: row.pic_name_snapshot,
@@ -90,8 +91,8 @@ impl TryFrom<ActivityRecordRow> for ActivityRecord {
             linked_letter_count: row.linked_letter_count,
             created_by_user_id: row.created_by_user_id,
             updated_by_user_id: row.updated_by_user_id,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -103,7 +104,7 @@ pub(in crate::modules::activities) struct LinkedLetterRow {
     pub letter_number: Option<String>,
     pub status: String,
     pub subject: String,
-    pub letter_date: NaiveDate,
+    pub letter_date: jiff_sqlx::Date,
 }
 
 #[derive(Debug, Clone)]
@@ -113,7 +114,7 @@ pub(in crate::modules::activities) struct LinkedLetterRecord {
     pub letter_number: Option<String>,
     pub status: LetterStatus,
     pub subject: String,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
 }
 
 impl TryFrom<LinkedLetterRow> for LinkedLetterRecord {
@@ -126,7 +127,7 @@ impl TryFrom<LinkedLetterRow> for LinkedLetterRecord {
             letter_number: row.letter_number,
             status: LetterStatus::from_db(&row.status)?,
             subject: row.subject,
-            letter_date: row.letter_date,
+            letter_date: row.letter_date.to_jiff(),
         })
     }
 }
@@ -136,8 +137,8 @@ pub(in crate::modules::activities) struct NewActivity<'a> {
     pub category: ActivityCategory,
     pub semester_id: Option<Uuid>,
     pub academic_year_label: Option<&'a str>,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub location: Option<&'a str>,
     pub pic_user_id: Option<Uuid>,
     pub pic_name_snapshot: Option<&'a str>,

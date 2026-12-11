@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 
 use crate::shared::error::PresenceHttpError;
@@ -62,14 +62,14 @@ pub fn validate_quota_config(
     Ok(())
 }
 
-pub fn validate_date_range(start: NaiveDate, end: NaiveDate) -> Result<(), AppError> {
+pub fn validate_date_range(start: Date, end: Date) -> Result<(), AppError> {
     if end < start {
         return Err(AppError::bad_request_code(
             "INVALID_DATE_RANGE",
             "Tanggal selesai harus sama atau setelah tanggal mulai",
         ));
     }
-    let span_days = (end - start).num_days() + 1;
+    let span_days = i64::from((end - start).get_days()) + 1;
     if span_days > MAX_LEAVE_SPAN_DAYS {
         return Err(AppError::bad_request_code(
             "DATE_RANGE_TOO_LARGE",
@@ -134,8 +134,8 @@ pub fn check_quota_sufficiency(
 mod tests {
     use super::*;
 
-    fn d(y: i32, m: u32, day: u32) -> NaiveDate {
-        NaiveDate::from_ymd_opt(y, m, day).unwrap_or(NaiveDate::MIN)
+    fn d(y: i16, m: i8, day: i8) -> Date {
+        jiff::civil::date(y, m, day)
     }
 
     #[test]

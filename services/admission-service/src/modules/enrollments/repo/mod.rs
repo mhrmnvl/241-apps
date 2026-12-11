@@ -3,7 +3,7 @@ mod placement;
 mod queries;
 mod queue;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::nis_policy::NisPlan;
@@ -26,7 +26,7 @@ pub(in crate::modules::enrollments) struct ComposedNisTxResult {
 #[derive(Debug, Clone)]
 pub(in crate::modules::enrollments) struct EnrollmentYearLock {
     pub academic_year_id: Uuid,
-    pub locked_at: Option<DateTime<Utc>>,
+    pub locked_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone)]
@@ -58,7 +58,7 @@ pub(in crate::modules::enrollments) enum SetPlacementOutcome {
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -72,8 +72,8 @@ mod tests {
 
     async fn seed_wave(pool: &PgPool, ay_id: Uuid) -> Result<Uuid, sqlx::Error> {
         let wave_id = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap_or(NaiveDate::MIN);
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MIN);
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
              VALUES ($1, 'Gel 1', $2, $3, $4, $5, 10, 100000)",
@@ -81,8 +81,8 @@ mod tests {
         .bind(wave_id)
         .bind(format!("EN{}", &wave_id.to_string()[..6]))
         .bind(ay_id)
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .execute(pool)
         .await?;
         Ok(wave_id)

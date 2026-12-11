@@ -1,6 +1,7 @@
 use std::cmp::Ordering;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 
 use super::dto::{LateDocumentState, LateDocumentUrgency};
 use crate::shared::enums::{AdmissionDocumentStatus, AdmissionStatus};
@@ -15,21 +16,21 @@ pub const TRACKED_STATUSES: [AdmissionStatus; 6] = [
     AdmissionStatus::Enrolled,
 ];
 
-pub fn limit_date_of(start_date: Option<NaiveDate>, months: Option<i32>) -> Option<DateTime<Utc>> {
+pub fn limit_date_of(start_date: Option<Date>, months: Option<i32>) -> Option<Timestamp> {
     let start = start_date?;
     let months_u32 = months.and_then(|m| u32::try_from(m).ok())?;
     Some(end_of_day_jakarta(add_months_clamped(start, months_u32)))
 }
 
-pub fn overdue_after_of(end_date: Option<NaiveDate>) -> Option<DateTime<Utc>> {
+pub fn overdue_after_of(end_date: Option<Date>) -> Option<Timestamp> {
     end_date.map(end_of_day_jakarta)
 }
 
 pub fn derive_late_document(
     document_status: Option<AdmissionDocumentStatus>,
-    now: DateTime<Utc>,
-    limit_date: Option<DateTime<Utc>>,
-    overdue_after: Option<DateTime<Utc>>,
+    now: Timestamp,
+    limit_date: Option<Timestamp>,
+    overdue_after: Option<Timestamp>,
 ) -> (LateDocumentState, LateDocumentUrgency) {
     let state = match document_status {
         None => LateDocumentState::Missing,
@@ -70,7 +71,7 @@ pub fn compare_by_urgency(
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeDelta;
+    use jiff::SignedDuration;
 
     use super::*;
 
@@ -78,34 +79,28 @@ mod tests {
 
     #[test]
     fn computes_jakarta_end_of_day_limit_and_overdue_with_month_end_clamping() -> TestResult {
-        let start = NaiveDate::from_ymd_opt(2026, 7, 13).ok_or("date")?;
-        let end = NaiveDate::from_ymd_opt(2026, 12, 19).ok_or("date")?;
+        let start = jiff::civil::date(2026, 7, 13);
+        let end = jiff::civil::date(2026, 12, 19);
         let limit = limit_date_of(Some(start), Some(2)).ok_or("limit")?;
-        assert_eq!(limit, "2026-09-13T16:59:59.999Z".parse::<DateTime<Utc>>()?);
+        assert_eq!(limit, "2026-09-13T16:59:59.999Z".parse::<Timestamp>()?);
 
-        let dec31 = NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("date")?;
+        let dec31 = jiff::civil::date(2026, 12, 31);
         let clamped = limit_date_of(Some(dec31), Some(2)).ok_or("clamped")?;
-        assert_eq!(
-            clamped,
-            "2027-02-28T16:59:59.999Z".parse::<DateTime<Utc>>()?
-        );
+        assert_eq!(clamped, "2027-02-28T16:59:59.999Z".parse::<Timestamp>()?);
 
         assert_eq!(limit_date_of(None, Some(2)), None);
         assert_eq!(limit_date_of(Some(start), None), None);
 
         let overdue = overdue_after_of(Some(end)).ok_or("overdue")?;
-        assert_eq!(
-            overdue,
-            "2026-12-19T16:59:59.999Z".parse::<DateTime<Utc>>()?
-        );
+        assert_eq!(overdue, "2026-12-19T16:59:59.999Z".parse::<Timestamp>()?);
         assert_eq!(overdue_after_of(None), None);
         Ok(())
     }
 
     #[test]
     fn derives_state_and_urgency_at_boundaries_and_approved_always_on_time() -> TestResult {
-        let limit = "2026-09-13T16:59:59.999Z".parse::<DateTime<Utc>>()?;
-        let overdue = "2026-12-19T16:59:59.999Z".parse::<DateTime<Utc>>()?;
+        let limit = "2026-09-13T16:59:59.999Z".parse::<Timestamp>()?;
+        let overdue = "2026-12-19T16:59:59.999Z".parse::<Timestamp>()?;
 
         assert_eq!(
             derive_late_document(None, limit, Some(limit), Some(overdue)),
@@ -114,7 +109,7 @@ mod tests {
         assert_eq!(
             derive_late_document(
                 Some(AdmissionDocumentStatus::Pending),
-                limit + TimeDelta::milliseconds(1),
+                limit + SignedDuration::from_millis(1),
                 Some(limit),
                 Some(overdue),
             ),
@@ -123,7 +118,7 @@ mod tests {
         assert_eq!(
             derive_late_document(
                 Some(AdmissionDocumentStatus::Rejected),
-                overdue + TimeDelta::milliseconds(1),
+                overdue + SignedDuration::from_millis(1),
                 Some(limit),
                 Some(overdue),
             ),
@@ -132,7 +127,7 @@ mod tests {
         assert_eq!(
             derive_late_document(
                 Some(AdmissionDocumentStatus::Approved),
-                overdue + TimeDelta::days(30),
+                overdue + SignedDuration::from_hours(24 * (30)),
                 Some(limit),
                 Some(overdue),
             ),

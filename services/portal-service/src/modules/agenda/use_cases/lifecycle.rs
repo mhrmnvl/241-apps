@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -17,7 +17,7 @@ pub(crate) async fn publish_agenda(
     input: PublishAgendaInput,
 ) -> Result<AgendaAdminDto, AppError> {
     let version = validate_version(input.version)?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let schedule = validate_schedule_time(input.scheduled_at, now)?;
     let mut tx = state.pool.begin().await?;
     let _existing = lock_and_check_version_tx(&mut tx, id, version).await?;
@@ -45,7 +45,7 @@ pub(crate) async fn unpublish_agenda(
     let version = validate_version(input.version)?;
     let mut tx = state.pool.begin().await?;
     let _existing = lock_and_check_version_tx(&mut tx, id, version).await?;
-    let updated = lifecycle_commands::unpublish_agenda_tx(&mut tx, id, version, Utc::now())
+    let updated = lifecycle_commands::unpublish_agenda_tx(&mut tx, id, version, Timestamp::now())
         .await?
         .ok_or_else(version_conflict)?;
     tx.commit().await?;
@@ -61,7 +61,7 @@ pub(crate) async fn archive_agenda(
     let version = validate_version(input.version)?;
     let mut tx = state.pool.begin().await?;
     let _existing = lock_and_check_version_tx(&mut tx, id, version).await?;
-    let updated = lifecycle_commands::archive_agenda_tx(&mut tx, id, version, Utc::now())
+    let updated = lifecycle_commands::archive_agenda_tx(&mut tx, id, version, Timestamp::now())
         .await?
         .ok_or_else(version_conflict)?;
     tx.commit().await?;
@@ -71,7 +71,7 @@ pub(crate) async fn archive_agenda(
 
 pub(crate) async fn delete_agenda(state: &PortalState, id: Uuid) -> Result<(), AppError> {
     let mut tx = state.pool.begin().await?;
-    if !lifecycle_commands::soft_delete_agenda_tx(&mut tx, id, Utc::now()).await? {
+    if !lifecycle_commands::soft_delete_agenda_tx(&mut tx, id, Timestamp::now()).await? {
         return Err(AppError::not_found("Agenda tidak ditemukan"));
     }
     tx.commit().await?;
@@ -90,7 +90,7 @@ pub(crate) async fn restore_agenda(
     if deleted_at.is_none() {
         return Err(AppError::bad_request("Agenda tidak dalam status terhapus"));
     }
-    let restored = lifecycle_commands::restore_agenda_tx(&mut tx, id, Utc::now()).await?;
+    let restored = lifecycle_commands::restore_agenda_tx(&mut tx, id, Timestamp::now()).await?;
     tx.commit().await?;
     state.public_cache.invalidate().await;
     Ok(to_admin_dto(restored))
@@ -98,7 +98,7 @@ pub(crate) async fn restore_agenda(
 
 pub(crate) async fn normalize_due_scheduled(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<u64, AppError> {
     lifecycle_commands::normalize_due_scheduled(pool, now).await
 }

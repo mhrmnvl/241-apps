@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 
 use crate::shared::enums::DiscountType;
@@ -22,8 +22,8 @@ pub fn compute_concession_amount(
 pub fn assert_valid_concession_rule(
     discount_type: DiscountType,
     discount_value: i64,
-    effective_from: NaiveDate,
-    effective_to: Option<NaiveDate>,
+    effective_from: Date,
+    effective_to: Option<Date>,
 ) -> Result<(), AppError> {
     match discount_type {
         DiscountType::Percentage if !(1..=100).contains(&discount_value) => {

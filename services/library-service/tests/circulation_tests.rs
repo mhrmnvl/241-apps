@@ -2,8 +2,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use chrono::{Duration, NaiveDate, TimeZone, Utc};
-use chrono_tz::Asia::Jakarta;
+use jiff::civil::date;
+use jiff::{Timestamp, ToSpan};
+use jiff_sqlx::ToSqlx;
 use library_service::modules::catalog::domain::{AcquisitionSource, CopyCondition, CopyStatus};
 use library_service::modules::catalog::{
     CreateCopyInput, CreateTitleInput, create_copy, create_title, find_copy_by_code,
@@ -23,7 +24,7 @@ use library_service::platform::student_lookup::{
     ClassroomStudentRef, StudentByUser, StudentLookupPort, StudentSearchQuery, StudentSearchRef,
 };
 use platform_core::error::AppError;
-use platform_core::time::today_jakarta;
+use platform_core::time::{jakarta_tz, today_jakarta};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -105,21 +106,13 @@ async fn seed_copy(pool: &PgPool, code: &str) -> Result<Uuid, Box<dyn std::error
 
 #[test]
 fn domain_date_and_fine_math_respects_jakarta_midnight() -> TestResult {
-    let borrow_utc = Utc
-        .with_ymd_and_hms(2026, 12, 8, 23, 45, 0)
-        .single()
-        .ok_or("bad instant")?;
-    let due = compute_due_date(borrow_utc, 7, Jakarta);
-    assert_eq!(
-        due,
-        NaiveDate::from_ymd_opt(2026, 12, 16).ok_or("bad date")?
-    );
+    let tz = jakarta_tz();
+    let borrow_utc: Timestamp = "2026-12-08T23:45:00Z".parse()?;
+    let due = compute_due_date(borrow_utc, 7, &tz);
+    assert_eq!(due, date(2026, 12, 16));
 
-    let return_wib_next = Utc
-        .with_ymd_and_hms(2026, 12, 16, 17, 5, 0)
-        .single()
-        .ok_or("bad instant")?;
-    let days = compute_overdue_days(due, return_wib_next, Jakarta);
+    let return_wib_next: Timestamp = "2026-12-16T17:05:00Z".parse()?;
+    let days = compute_overdue_days(due, return_wib_next, &tz);
     assert_eq!(days, 1);
     assert_eq!(compute_overdue_fine(days, 500), 500);
     Ok(())
@@ -140,11 +133,12 @@ async fn borrow_rejects_inactive_student_and_enforces_concurrent_lock(pool: PgPo
     });
     let employees = Arc::new(FakeEmployees { valid: vec![] });
 
+    let tz = jakarta_tz();
     let grad_err = borrow_copy(
         &pool,
         students.as_ref(),
         employees.as_ref(),
-        Jakarta,
+        &tz,
         librarian,
         BorrowCopyInput {
             copy_code: "RACE-001".to_owned(),
@@ -170,7 +164,7 @@ async fn borrow_rejects_inactive_student_and_enforces_concurrent_lock(pool: PgPo
             &pool,
             students.as_ref(),
             employees.as_ref(),
-            Jakarta,
+            &tz,
             librarian,
             req_a
         ),
@@ -178,7 +172,7 @@ async fn borrow_rejects_inactive_student_and_enforces_concurrent_lock(pool: PgPo
             &pool,
             students.as_ref(),
             employees.as_ref(),
-            Jakarta,
+            &tz,
             librarian,
             req_b
         ),
@@ -210,11 +204,12 @@ async fn overdue_damaged_return_creates_two_fines_and_supports_pay_waive(
     };
     let employees = FakeEmployees { valid: vec![] };
 
+    let tz = jakarta_tz();
     let loan = borrow_copy(
         &pool,
         &students,
         &employees,
-        Jakarta,
+        &tz,
         librarian,
         BorrowCopyInput {
             copy_code: "DMG-001".to_owned(),
@@ -225,16 +220,16 @@ async fn overdue_damaged_return_creates_two_fines_and_supports_pay_waive(
     )
     .await?;
 
-    let overdue_due = today_jakarta(Jakarta) - Duration::days(3);
+    let overdue_due = today_jakarta(&tz).saturating_sub(3.days());
     sqlx::query("UPDATE book_loans SET due_date = $1 WHERE id = $2")
-        .bind(overdue_due)
+        .bind(overdue_due.to_sqlx())
         .bind(loan.id)
         .execute(&pool)
         .await?;
 
     let ret = return_loan(
         &pool,
-        Jakarta,
+        &tz,
         loan.id,
         librarian,
         ReturnLoanInput {
@@ -300,11 +295,12 @@ async fn renew_and_mark_lost_on_overdue_enforce_business_invariants(pool: PgPool
     };
     let employees = FakeEmployees { valid: vec![] };
 
+    let tz = jakarta_tz();
     let l1 = borrow_copy(
         &pool,
         &students,
         &employees,
-        Jakarta,
+        &tz,
         librarian,
         BorrowCopyInput {
             copy_code: "REN-001".to_owned(),
@@ -314,14 +310,14 @@ async fn renew_and_mark_lost_on_overdue_enforce_business_invariants(pool: PgPool
         },
     )
     .await?;
-    let renewed = renew_loan(&pool, Jakarta, l1.id).await?;
+    let renewed = renew_loan(&pool, &tz, l1.id).await?;
     assert_eq!(renewed.renewal_count, 1);
     assert!(renewed.due_date > l1.due_date);
-    assert!(renew_loan(&pool, Jakarta, l1.id).await.is_err());
+    assert!(renew_loan(&pool, &tz, l1.id).await.is_err());
 
     let returned_by_code = return_by_code(
         &pool,
-        Jakarta,
+        &tz,
         "REN-001",
         librarian,
         ReturnLoanInput {
@@ -337,7 +333,7 @@ async fn renew_and_mark_lost_on_overdue_enforce_business_invariants(pool: PgPool
         &pool,
         &students,
         &employees,
-        Jakarta,
+        &tz,
         librarian,
         BorrowCopyInput {
             copy_code: "LOST-001".to_owned(),
@@ -347,15 +343,15 @@ async fn renew_and_mark_lost_on_overdue_enforce_business_invariants(pool: PgPool
         },
     )
     .await?;
-    let lost_due = today_jakarta(Jakarta) - Duration::days(5);
+    let lost_due = today_jakarta(&tz).saturating_sub(5.days());
     sqlx::query("UPDATE book_loans SET due_date = $1 WHERE id = $2")
-        .bind(lost_due)
+        .bind(lost_due.to_sqlx())
         .bind(l2.id)
         .execute(&pool)
         .await?;
     let lost = mark_loan_lost(
         &pool,
-        Jakarta,
+        &tz,
         l2.id,
         librarian,
         MarkLostInput {
@@ -385,11 +381,12 @@ async fn return_and_renew_work_on_single_connection_pool_without_deadlock(
         statuses: HashMap::from([(student, "ACTIVE".to_owned())]),
     };
     let employees = FakeEmployees { valid: vec![] };
+    let tz = jakarta_tz();
     let loan = borrow_copy(
         &pool,
         &students,
         &employees,
-        Jakarta,
+        &tz,
         librarian,
         BorrowCopyInput {
             copy_code: "POOL-001".to_owned(),
@@ -406,11 +403,11 @@ async fn return_and_renew_work_on_single_connection_pool_without_deadlock(
         .connect_with((*pool.connect_options()).clone())
         .await?;
 
-    let renewed = renew_loan(&tiny_pool, Jakarta, loan.id).await?;
+    let renewed = renew_loan(&tiny_pool, &tz, loan.id).await?;
     assert_eq!(renewed.renewal_count, 1);
     let settled = return_loan(
         &tiny_pool,
-        Jakarta,
+        &tz,
         loan.id,
         librarian,
         ReturnLoanInput {
@@ -451,12 +448,13 @@ async fn concurrent_borrow_of_different_copies_enforces_borrower_quota(pool: PgP
         borrower_type: BorrowerType::Student,
         notes: None,
     };
+    let tz = jakarta_tz();
     let (res_a, res_b) = tokio::join!(
         borrow_copy(
             &pool,
             students.as_ref(),
             employees.as_ref(),
-            Jakarta,
+            &tz,
             librarian,
             req_a
         ),
@@ -464,7 +462,7 @@ async fn concurrent_borrow_of_different_copies_enforces_borrower_quota(pool: PgP
             &pool,
             students.as_ref(),
             employees.as_ref(),
-            Jakarta,
+            &tz,
             librarian,
             req_b
         ),

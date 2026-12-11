@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 
 use super::super::domain::{
@@ -20,7 +20,7 @@ pub(crate) async fn search_public(
     state
         .public_cache
         .get_or_load(cache_key, || async {
-            let now = Utc::now();
+            let now = Timestamp::now();
             let (posts_hits, pages_hits, agendas_hits, albums_hits) = tokio::try_join!(
                 posts::search_public(state, &trimmed, SEARCH_GROUP_LIMIT, now),
                 pages::search_public(&state.pool, &trimmed, SEARCH_GROUP_LIMIT, now),

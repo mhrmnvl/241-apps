@@ -11,7 +11,7 @@ use crate::state::AdmissionState;
 pub(in crate::modules::waves) async fn execute(
     state: &AdmissionState,
 ) -> Result<ActiveWavesResponseDto, AppError> {
-    let today = admission_today(state.tz);
+    let today = admission_today(&state.tz);
     let (waves, doc_types) = tokio::try_join!(
         repo::reader::find_active_open_waves(&state.pool, today),
         list_active_document_types(&state.pool)

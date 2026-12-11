@@ -1,7 +1,6 @@
 use std::collections::HashSet;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -27,7 +26,7 @@ struct SittingDbRow {
     schedule_id: Uuid,
     student_id: Uuid,
     status: String,
-    submitted_at: Option<DateTime<Utc>>,
+    submitted_at: Option<jiff_sqlx::Timestamp>,
     answer_count: i64,
 }
 
@@ -94,7 +93,7 @@ pub(crate) async fn list_sittings_for_students(
                 student_id: r.student_id,
                 sitting: Sitting {
                     status: SittingStatus::from_str(&r.status)?,
-                    submitted_at: r.submitted_at,
+                    submitted_at: r.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
                     answer_count: r.answer_count,
                 },
             })

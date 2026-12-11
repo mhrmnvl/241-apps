@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -59,7 +59,7 @@ pub struct StudentBillsPaymentsSummaryDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct StudentBillsReportResponseDto {
-    pub as_of_date: NaiveDate,
+    pub as_of_date: Date,
     pub payer_info: PayerDirectoryEntryDto,
     pub summary: StudentBillsSummaryDto,
     pub bills: Vec<StudentLedgerBillDto>,

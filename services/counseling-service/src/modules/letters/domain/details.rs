@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -13,7 +13,7 @@ use crate::modules::letters::domain::types::LetterType;
 pub(crate) enum LetterDetailsDto {
     #[serde(rename_all = "camelCase")]
     ParentSummons {
-        meeting_date: NaiveDate,
+        meeting_date: Date,
         meeting_day: Option<String>,
         meeting_time: String,
         meeting_place: String,
@@ -36,8 +36,8 @@ pub(crate) enum LetterDetailsDto {
     #[serde(rename_all = "camelCase")]
     Dispensation {
         activity_name: String,
-        start_date: NaiveDate,
-        end_date: NaiveDate,
+        start_date: Date,
+        end_date: Date,
         start_time: Option<String>,
         end_time: Option<String>,
         reason: String,
@@ -96,7 +96,7 @@ mod tests {
 
     #[test]
     fn validates_summons_warning_and_statement_details() -> TestResult {
-        let meeting_date = NaiveDate::from_ymd_opt(2026, 8, 17).ok_or("bad date")?;
+        let meeting_date = jiff::civil::date(2026, 8, 17);
         let (ps, wl) = LetterDetailsDto::ParentSummons {
             meeting_date,
             meeting_day: Some("   ".to_owned()),
@@ -138,8 +138,8 @@ mod tests {
 
     #[test]
     fn validates_dispensation_and_attendance_details() -> TestResult {
-        let d1 = NaiveDate::from_ymd_opt(2026, 9, 1).ok_or("bad date")?;
-        let d2 = NaiveDate::from_ymd_opt(2026, 9, 2).ok_or("bad date")?;
+        let d1 = jiff::civil::date(2026, 9, 1);
+        let d2 = jiff::civil::date(2026, 9, 2);
         let (disp, _) = LetterDetailsDto::Dispensation {
             activity_name: " Lomba Pidato ".to_owned(),
             start_date: d1,
@@ -165,9 +165,9 @@ mod tests {
     }
 
     #[test]
-    fn rejects_invalid_dispensation_and_statement_details() -> TestResult {
-        let d1 = NaiveDate::from_ymd_opt(2026, 9, 5).ok_or("bad date")?;
-        let d0 = NaiveDate::from_ymd_opt(2026, 9, 4).ok_or("bad date")?;
+    fn rejects_invalid_dispensation_and_statement_details() {
+        let d1 = jiff::civil::date(2026, 9, 5);
+        let d0 = jiff::civil::date(2026, 9, 4);
         let bad_dates = LetterDetailsDto::Dispensation {
             activity_name: "LDKS".to_owned(),
             start_date: d1,
@@ -191,7 +191,6 @@ mod tests {
         .err()
         .map(|e| e.status_code());
         assert_eq!(empty_commitments, Some(StatusCode::BAD_REQUEST));
-        Ok(())
     }
 
     #[test]

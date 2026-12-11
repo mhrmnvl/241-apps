@@ -62,7 +62,7 @@ pub(crate) async fn handle_list_loans(
         sort_by: query.sort_by.unwrap_or_default(),
         sort_order: query.sort_order.unwrap_or(SortOrder::Desc),
     };
-    let res = list_loans(&state.pool, state.tz, &filter, page).await?;
+    let res = list_loans(&state.pool, &state.tz, &filter, page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,
     ))
@@ -81,5 +81,5 @@ pub(crate) async fn handle_get_loan(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<BookLoan>, AppError> {
     assert_permissions(&user, &["library-loans.read"])?;
-    Ok(ApiResponse::ok(get_loan(&state.pool, state.tz, id).await?))
+    Ok(ApiResponse::ok(get_loan(&state.pool, &state.tz, id).await?))
 }

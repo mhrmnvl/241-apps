@@ -1,4 +1,4 @@
-use chrono::{Datelike, NaiveDate};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::Deserialize;
 use sqlx::PgPool;
@@ -24,7 +24,7 @@ pub struct CreateAssetInput {
     pub model: Option<String>,
     pub barcode: Option<String>,
     pub asset_number: Option<String>,
-    pub purchase_date: NaiveDate,
+    pub purchase_date: Date,
     pub purchase_price: i64,
     pub useful_life_months: Option<i32>,
     pub funding_source_id: Option<Uuid>,
@@ -42,7 +42,7 @@ struct ValidatedInput {
     model: Option<String>,
     barcode: Option<String>,
     asset_number: Option<String>,
-    purchase_date: NaiveDate,
+    purchase_date: Date,
     purchase_price: i64,
     useful_life_months: i32,
     funding_source_id: Option<Uuid>,
@@ -130,7 +130,7 @@ async fn insert_in_tx(
         tx,
         data.asset_number,
         &category_code,
-        data.purchase_date.year(),
+        i32::from(data.purchase_date.year()),
     )
     .await?;
     let (unit_numbers, barcodes) =

@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use crate::modules::applicant::domain::dto::DocumentTypeWithDueDateDto;
@@ -8,10 +9,10 @@ use crate::shared::enums::AdmissionDocumentRequirement;
 use crate::shared::time::{add_months_clamped, end_of_day_jakarta};
 
 fn compute_due_date(
-    start_date: Option<NaiveDate>,
+    start_date: Option<Date>,
     requirement: AdmissionDocumentRequirement,
     late_due_months: Option<i32>,
-) -> Option<DateTime<Utc>> {
+) -> Option<Timestamp> {
     if requirement != AdmissionDocumentRequirement::Later {
         return None;
     }

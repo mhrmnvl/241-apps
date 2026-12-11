@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -123,7 +123,7 @@ pub(crate) async fn upsert_slug_history_tx(
 pub(crate) async fn find_redirect_slug(
     pool: &PgPool,
     old_slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<String>, AppError> {
     let slug: Option<String> = sqlx::query_scalar(
         "SELECT p.slug
@@ -136,7 +136,7 @@ pub(crate) async fn find_redirect_slug(
            AND p.published_at <= $1
          LIMIT 1",
     )
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .bind(old_slug)
     .fetch_optional(pool)
     .await?;

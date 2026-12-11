@@ -1,5 +1,5 @@
-use chrono::{DateTime, TimeDelta, Utc};
 use hmac::{Hmac, KeyInit, Mac};
+use jiff::{SignedDuration, Timestamp};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 use subtle::ConstantTimeEq;
@@ -14,7 +14,7 @@ pub const SLOT_DURATION_SECONDS: i64 = 600;
 pub const SLOT_DURATION_MS: i64 = SLOT_DURATION_SECONDS * 1_000;
 pub const ROLLOVER_GRACE_SECONDS: i64 = 90;
 pub const ROLLOVER_GRACE_MS: i64 = ROLLOVER_GRACE_SECONDS * 1_000;
-pub const STATIC_SLOT_ORIGIN: DateTime<Utc> = DateTime::UNIX_EPOCH;
+pub const STATIC_SLOT_ORIGIN: Timestamp = Timestamp::UNIX_EPOCH;
 
 const UNBIASED_LIMIT: u8 = 248;
 
@@ -28,7 +28,7 @@ pub enum ActivityTokenMode {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DerivedAccessCode {
     pub code: String,
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: Timestamp,
     pub slot_index: i64,
 }
 
@@ -45,12 +45,12 @@ pub struct CodeScopeSource {
 pub struct CodeScope {
     pub scope: String,
     pub rotation: i32,
-    pub at: DateTime<Utc>,
+    pub at: Timestamp,
     pub allow_previous_slot_grace: bool,
 }
 
-pub fn slot_index_at(now: DateTime<Utc>) -> i64 {
-    now.timestamp_millis().div_euclid(SLOT_DURATION_MS)
+pub fn slot_index_at(now: Timestamp) -> i64 {
+    now.as_millisecond().div_euclid(SLOT_DURATION_MS)
 }
 
 fn hmac_sha256(secret: &[u8], message: &[u8]) -> [u8; 32] {
@@ -66,7 +66,7 @@ pub fn derive_access_code(
     secret: &str,
     scope_id: &str,
     rotation: i32,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> DerivedAccessCode {
     let slot_index = slot_index_at(now);
     let scope = format!("{scope_id}:{rotation}:{slot_index}");
@@ -91,7 +91,7 @@ pub fn derive_access_code(
         block = block.saturating_add(1);
     }
     let expires_ms = (slot_index + 1).saturating_mul(SLOT_DURATION_MS);
-    let expires_at = DateTime::from_timestamp_millis(expires_ms).unwrap_or(now);
+    let expires_at = Timestamp::from_millisecond(expires_ms).unwrap_or(now);
     DerivedAccessCode {
         code,
         expires_at,
@@ -110,7 +110,7 @@ pub fn verify_access_code(
     secret: &str,
     scope_id: &str,
     rotation: i32,
-    now: DateTime<Utc>,
+    now: Timestamp,
     allow_previous_slot_grace: bool,
 ) -> bool {
     let given = input.trim().to_uppercase();
@@ -122,17 +122,17 @@ pub fn verify_access_code(
         return false;
     }
     let elapsed_ms = now
-        .timestamp_millis()
+        .as_millisecond()
         .saturating_sub(slot_index_at(now).saturating_mul(SLOT_DURATION_MS));
     if elapsed_ms >= ROLLOVER_GRACE_MS {
         return false;
     }
-    let previous = now - TimeDelta::milliseconds(SLOT_DURATION_MS);
+    let previous = now - SignedDuration::from_millis(SLOT_DURATION_MS);
     let prev_code = derive_access_code(secret, scope_id, rotation, previous);
     same_code(&given, &prev_code.code)
 }
 
-pub fn code_scope_of(source: &CodeScopeSource, now: DateTime<Utc>) -> CodeScope {
+pub fn code_scope_of(source: &CodeScopeSource, now: Timestamp) -> CodeScope {
     if let Some(activity_id) = source.activity_id {
         let is_static = source.activity_token_mode == Some(ActivityTokenMode::Static);
         return CodeScope {
@@ -152,18 +152,21 @@ pub fn code_scope_of(source: &CodeScopeSource, now: DateTime<Utc>) -> CodeScope 
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeZone;
 
     use super::*;
 
     const SECRET: &str = "unit-test-secret-of-at-least-32-characters";
     const SCHEDULE: &str = "55555555-5555-4555-8555-555555555555";
 
-    fn dt(y: i32, mo: u32, d: u32, h: u32, mi: u32, s: u32, ms: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(y, mo, d, h, mi, s)
-            .single()
-            .unwrap_or(DateTime::UNIX_EPOCH)
-            + TimeDelta::milliseconds(i64::from(ms))
+    fn dt(y: i16, mo: i8, d: i8, h: i8, mi: i8, s: i8, ms: u32) -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(
+                jiff::civil::Date::new(y, mo, d)
+                    .unwrap_or(jiff::civil::Date::MIN)
+                    .at(h, mi, s, 0),
+            )
+            .unwrap_or(Timestamp::UNIX_EPOCH)
+            + SignedDuration::from_millis(i64::from(ms))
     }
 
     #[test]

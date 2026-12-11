@@ -1,4 +1,4 @@
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 use sqlx::PgPool;
@@ -12,7 +12,7 @@ pub(super) async fn get_asset_dashboard(pool: &PgPool) -> Result<AssetDashboardD
 
 pub(super) async fn get_loan_dashboard(
     pool: &PgPool,
-    tz: Tz,
+    tz: &TimeZone,
 ) -> Result<LoanDashboardDto, AppError> {
     let today = today_jakarta(tz);
     repo::fetch_loan_dashboard(pool, today).await

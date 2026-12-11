@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -33,9 +33,9 @@ pub struct PayrollRunDto {
     pub status: PayrollRunStatus,
     pub rounding_rule: String,
     pub note: Option<String>,
-    pub submitted_at: Option<DateTime<Utc>>,
-    pub approved_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
+    pub submitted_at: Option<Timestamp>,
+    pub approved_at: Option<Timestamp>,
+    pub created_at: Timestamp,
     pub totals: PayrollRunTotalsDto,
     pub created_by: PayrollActorDto,
     pub submitted_by: Option<PayrollActorDto>,
@@ -53,9 +53,9 @@ pub struct RecalculatedPayrollRunDto {
     pub status: PayrollRunStatus,
     pub rounding_rule: String,
     pub note: Option<String>,
-    pub submitted_at: Option<DateTime<Utc>>,
-    pub approved_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
+    pub submitted_at: Option<Timestamp>,
+    pub approved_at: Option<Timestamp>,
+    pub created_at: Timestamp,
     pub totals: PayrollRunTotalsDto,
     pub created_by: PayrollActorDto,
     pub submitted_by: Option<PayrollActorDto>,

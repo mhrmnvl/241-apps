@@ -7,7 +7,6 @@ pub(crate) mod schedule_queries;
 pub(crate) mod time_slot_repo;
 pub(crate) mod time_slot_type_repo;
 
-use chrono::NaiveTime;
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -99,8 +98,8 @@ pub(crate) struct ScheduleRow {
     pub g_name: String,
     pub g_is_active: bool,
     pub ts_name: String,
-    pub ts_start_time: NaiveTime,
-    pub ts_end_time: NaiveTime,
+    pub ts_start_time: jiff_sqlx::Time,
+    pub ts_end_time: jiff_sqlx::Time,
     pub ts_order: i32,
     pub ts_type_id: Uuid,
 }
@@ -147,8 +146,8 @@ impl ScheduleRow {
             time_slot: ScheduleTimeSlotRefDto {
                 id: self.time_slot_id,
                 name: self.ts_name,
-                start_time: format_hh_mm(self.ts_start_time),
-                end_time: format_hh_mm(self.ts_end_time),
+                start_time: format_hh_mm(self.ts_start_time.to_jiff()),
+                end_time: format_hh_mm(self.ts_end_time.to_jiff()),
                 order: self.ts_order,
                 type_id: self.ts_type_id,
             },

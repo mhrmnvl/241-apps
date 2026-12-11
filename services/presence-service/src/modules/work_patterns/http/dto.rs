@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -12,8 +13,8 @@ pub struct WorkPatternDto {
     pub name: String,
     pub is_default: bool,
     pub grace_minutes: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -34,8 +35,8 @@ pub struct WorkPatternWithDaysDto {
     pub name: String,
     pub is_default: bool,
     pub grace_minutes: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub days: Vec<WorkPatternDayDto>,
 }
 
@@ -102,10 +103,10 @@ pub struct WorkPatternAssignmentDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub work_pattern_id: Uuid,
-    pub effective_from: NaiveDate,
-    pub effective_to: Option<NaiveDate>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub effective_from: Date,
+    pub effective_to: Option<Date>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub pattern_name: String,
     pub holder: WorkPatternAssignmentHolderDto,
 }
@@ -129,11 +130,11 @@ pub struct ListAssignmentsQuery {
 #[serde(rename_all = "camelCase")]
 pub struct NonWorkingDayDto {
     pub id: Uuid,
-    pub date: NaiveDate,
+    pub date: Date,
     pub name: String,
     pub source_calendar_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

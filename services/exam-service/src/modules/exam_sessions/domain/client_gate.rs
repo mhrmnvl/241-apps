@@ -1,5 +1,5 @@
 use axum::http::HeaderMap;
-use chrono::{DateTime, TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 
 use crate::error::ExamError;
 
@@ -16,11 +16,11 @@ pub enum ClientPlatform {
 
 #[derive(Debug, Clone, Copy)]
 pub struct LateGateInput {
-    pub now: DateTime<Utc>,
-    pub schedule_starts_at: DateTime<Utc>,
+    pub now: Timestamp,
+    pub schedule_starts_at: Timestamp,
     pub late_tolerance_minutes: i32,
     pub allow_late_entry: bool,
-    pub started_at: Option<DateTime<Utc>>,
+    pub started_at: Option<Timestamp>,
 }
 
 pub fn platform_from_headers(headers: &HeaderMap) -> ClientPlatform {
@@ -67,8 +67,8 @@ pub fn assert_client_verified(
 }
 
 pub fn assert_not_late(input: LateGateInput) -> Result<(), ExamError> {
-    let late_from =
-        input.schedule_starts_at + TimeDelta::minutes(i64::from(input.late_tolerance_minutes));
+    let late_from = input.schedule_starts_at
+        + SignedDuration::from_mins(i64::from(input.late_tolerance_minutes));
     let reference = input.started_at.unwrap_or(input.now);
     if reference > late_from && !input.allow_late_entry {
         return Err(ExamError::forbidden_code(
@@ -82,14 +82,13 @@ pub fn assert_not_late(input: LateGateInput) -> Result<(), ExamError> {
 #[cfg(test)]
 mod tests {
     use axum::http::{HeaderValue, StatusCode};
-    use chrono::TimeZone;
 
     use super::*;
 
-    fn ts(h: u32, m: u32, s: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 11, 2, h, m, s)
-            .single()
-            .unwrap_or(DateTime::UNIX_EPOCH)
+    fn ts(h: i8, m: i8, s: i8) -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(jiff::civil::date(2026, 11, 2).at(h, m, s, 0))
+            .unwrap_or(Timestamp::UNIX_EPOCH)
     }
 
     #[test]

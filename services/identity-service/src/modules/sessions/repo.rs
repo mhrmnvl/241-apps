@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -11,11 +10,11 @@ struct SessionRow {
     user_id: Uuid,
     user_agent: Option<String>,
     ip_address: Option<String>,
-    expires_at: DateTime<Utc>,
-    last_used_at: DateTime<Utc>,
-    revoked_at: Option<DateTime<Utc>>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    expires_at: jiff_sqlx::Timestamp,
+    last_used_at: jiff_sqlx::Timestamp,
+    revoked_at: Option<jiff_sqlx::Timestamp>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<SessionRow> for AuthSessionResponseDto {
@@ -25,11 +24,11 @@ impl From<SessionRow> for AuthSessionResponseDto {
             user_id: r.user_id.to_string(),
             user_agent: r.user_agent,
             ip_address: r.ip_address,
-            expires_at: r.expires_at,
-            last_used_at: r.last_used_at,
-            revoked_at: r.revoked_at,
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            expires_at: r.expires_at.to_jiff(),
+            last_used_at: r.last_used_at.to_jiff(),
+            revoked_at: r.revoked_at.map(jiff_sqlx::Timestamp::to_jiff),
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
         }
     }
 }

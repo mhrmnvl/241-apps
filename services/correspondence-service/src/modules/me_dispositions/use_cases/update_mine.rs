@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
@@ -24,7 +24,8 @@ pub(crate) async fn execute(
             .await?
             .ok_or_else(|| AppError::not_found("Disposisi tidak ditemukan"))?;
     let next_status = input.status.unwrap_or(existing_status);
-    let next_completed_at = resolve_completed_at(existing_completed_at, next_status, Utc::now());
+    let next_completed_at =
+        resolve_completed_at(existing_completed_at, next_status, Timestamp::now());
     let updated = repo::update_mine_in_tx(
         &mut tx,
         id,

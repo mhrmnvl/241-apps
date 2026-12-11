@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
@@ -32,11 +32,11 @@ pub struct ExamPackage {
     pub subject_id: Uuid,
     pub grade_id: Uuid,
     pub status: ExamPackageStatus,
-    pub locked_at: Option<DateTime<Utc>>,
+    pub locked_at: Option<Timestamp>,
     pub created_by_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-    pub deleted_at: Option<DateTime<Utc>>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+    pub deleted_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -77,7 +77,7 @@ pub struct PackageReview {
     pub by_user_id: Uuid,
     pub note: Option<String>,
     pub question_notes: Vec<PackageQuestionNote>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq)]

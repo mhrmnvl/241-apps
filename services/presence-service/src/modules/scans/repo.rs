@@ -1,4 +1,4 @@
-use chrono::{DateTime, TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgExecutor, PgPool};
@@ -19,7 +19,7 @@ const LIST_WHERE: &str = "
 #[derive(FromRow)]
 struct ReplayDbRow {
     outcome: String,
-    occurred_at: DateTime<Utc>,
+    occurred_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -29,8 +29,8 @@ struct ScanListDbRow {
     credential_id: Option<Uuid>,
     presented_code: String,
     client_event_id: Uuid,
-    occurred_at: DateTime<Utc>,
-    received_at: DateTime<Utc>,
+    occurred_at: jiff_sqlx::Timestamp,
+    received_at: jiff_sqlx::Timestamp,
     outcome: String,
     rejection_reason: Option<String>,
     device_name: String,
@@ -46,8 +46,8 @@ impl TryFrom<ScanListDbRow> for ScanWithDeviceRow {
             credential_id: row.credential_id,
             presented_code: row.presented_code,
             client_event_id: row.client_event_id,
-            occurred_at: row.occurred_at,
-            received_at: row.received_at,
+            occurred_at: row.occurred_at.to_jiff(),
+            received_at: row.received_at.to_jiff(),
             outcome: ScanOutcome::parse_db(&row.outcome)?,
             rejection_reason: row.rejection_reason,
             device_name: row.device_name,
@@ -60,7 +60,7 @@ pub(super) struct InsertScanParams<'a> {
     pub credential_id: Option<Uuid>,
     pub presented_code: &'a str,
     pub client_event_id: Uuid,
-    pub occurred_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
     pub outcome: ScanOutcome,
     pub rejection_reason: Option<&'a str>,
 }
@@ -93,7 +93,7 @@ pub(super) async fn find_by_device_and_event_id(
     row.map(|found| {
         Ok(ScanReplayRow {
             outcome: ScanOutcome::parse_db(&found.outcome)?,
-            occurred_at: found.occurred_at,
+            occurred_at: found.occurred_at.to_jiff(),
         })
     })
     .transpose()
@@ -117,26 +117,26 @@ where
 pub(super) async fn find_recent_accepted_near<'e, E>(
     executor: E,
     credential_id: Uuid,
-    occurred_at: DateTime<Utc>,
+    occurred_at: Timestamp,
     window_secs: i64,
-) -> Result<Option<DateTime<Utc>>, AppError>
+) -> Result<Option<Timestamp>, AppError>
 where
     E: PgExecutor<'e>,
 {
-    let window_start = occurred_at - TimeDelta::seconds(window_secs);
-    let window_end = occurred_at + TimeDelta::seconds(window_secs);
-    let recent: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let window_start = occurred_at - SignedDuration::from_secs(window_secs);
+    let window_end = occurred_at + SignedDuration::from_secs(window_secs);
+    let recent: Option<jiff_sqlx::Timestamp> = sqlx::query_scalar(
         "SELECT occurred_at FROM presence_scans \
          WHERE credential_id = $1 AND outcome = 'ACCEPTED' \
            AND occurred_at > $2 AND occurred_at < $3 \
          ORDER BY occurred_at DESC LIMIT 1",
     )
     .bind(credential_id)
-    .bind(window_start)
-    .bind(window_end)
+    .bind(jiff_sqlx::Timestamp::from(window_start))
+    .bind(jiff_sqlx::Timestamp::from(window_end))
     .fetch_optional(executor)
     .await?;
-    Ok(recent)
+    Ok(recent.map(jiff_sqlx::Timestamp::to_jiff))
 }
 
 pub(super) async fn insert_scan_with<'e, E>(
@@ -155,7 +155,7 @@ where
     .bind(params.credential_id)
     .bind(params.presented_code)
     .bind(params.client_event_id)
-    .bind(params.occurred_at)
+    .bind(jiff_sqlx::Timestamp::from(params.occurred_at))
     .bind(params.outcome.as_str())
     .bind(params.rejection_reason)
     .execute(executor)
@@ -178,8 +178,8 @@ pub(super) async fn list_paged(
         .bind(filter.device_id)
         .bind(filter.credential_id)
         .bind(outcome_str)
-        .bind(filter.date_from)
-        .bind(filter.date_to)
+        .bind((filter.date_from).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.date_to).map(jiff_sqlx::Timestamp::from))
         .fetch_one(pool)
         .await?;
     let list_sql = format!(
@@ -192,8 +192,8 @@ pub(super) async fn list_paged(
         .bind(filter.device_id)
         .bind(filter.credential_id)
         .bind(outcome_str)
-        .bind(filter.date_from)
-        .bind(filter.date_to)
+        .bind((filter.date_from).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.date_to).map(jiff_sqlx::Timestamp::from))
         .bind(page.limit)
         .bind(page.offset)
         .fetch_all(pool)

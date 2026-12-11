@@ -1,4 +1,4 @@
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -12,7 +12,7 @@ const MAX_LEAD_MINUTES: i64 = 60;
 
 pub(crate) async fn find_due_for_advance(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<ExamActivity>, ExamError> {
     let sql = format!(
         "SELECT {ACTIVITY_COLS} FROM exam_activities
@@ -24,8 +24,10 @@ pub(crate) async fn find_due_for_advance(
          ORDER BY starts_at ASC, id ASC"
     );
     let rows: Vec<ActivityRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now + Duration::minutes(MAX_LEAD_MINUTES))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(
+            now + SignedDuration::from_mins(MAX_LEAD_MINUTES),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(now))
         .fetch_all(pool)
         .await?;
     let mut out = Vec::with_capacity(rows.len());

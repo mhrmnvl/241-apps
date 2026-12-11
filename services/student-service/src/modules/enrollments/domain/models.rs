@@ -1,6 +1,7 @@
 use std::fmt;
 
-use chrono::{DateTime, NaiveTime, Utc};
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -67,16 +68,15 @@ pub(crate) fn capacity_lock_key(classroom_id: Uuid, semester_id: Uuid) -> String
     format!("enroll-cap:{classroom_id}:{semester_id}")
 }
 
-pub(crate) fn parse_ended_at(raw: &str) -> Result<DateTime<Utc>, AppError> {
+pub(crate) fn parse_ended_at(raw: &str) -> Result<Timestamp, AppError> {
     let trimmed = raw.trim();
-    if let Ok(dt) = DateTime::parse_from_rfc3339(trimmed) {
-        return Ok(dt.with_timezone(&Utc));
+    if let Ok(ts) = trimmed.parse::<Timestamp>() {
+        return Ok(ts);
     }
     let date = parse_flexible_date(trimmed)?;
-    Ok(DateTime::from_naive_utc_and_offset(
-        date.and_time(NaiveTime::MIN),
-        Utc,
-    ))
+    TimeZone::UTC
+        .to_timestamp(date.at(0, 0, 0, 0))
+        .map_err(|_| AppError::bad_request("Format tanggal tidak valid"))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -156,9 +156,9 @@ pub struct EnrollmentDto {
     pub student_id: Uuid,
     pub classroom_id: Uuid,
     pub semester_id: Uuid,
-    pub enrolled_at: DateTime<Utc>,
+    pub enrolled_at: Timestamp,
     pub status: EnrollmentStatus,
-    pub ended_at: Option<DateTime<Utc>>,
+    pub ended_at: Option<Timestamp>,
     pub note: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub student: Option<EnrollmentStudentDto>,

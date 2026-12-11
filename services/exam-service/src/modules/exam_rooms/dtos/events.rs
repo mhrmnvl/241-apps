@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -26,8 +26,8 @@ pub struct CreateExamEventRequest {
     pub name: String,
     #[serde(rename = "type")]
     pub exam_type: ExamType,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     #[serde(default)]
     #[schema(minimum = 0)]
     pub late_tolerance_minutes: Option<i32>,
@@ -45,9 +45,9 @@ pub struct UpdateExamEventRequest {
     #[serde(default, rename = "type")]
     pub exam_type: Option<ExamType>,
     #[serde(default)]
-    pub starts_at: Option<DateTime<Utc>>,
+    pub starts_at: Option<Timestamp>,
     #[serde(default)]
-    pub ends_at: Option<DateTime<Utc>>,
+    pub ends_at: Option<Timestamp>,
     #[serde(default)]
     #[schema(minimum = 0)]
     pub late_tolerance_minutes: Option<i32>,
@@ -67,8 +67,8 @@ pub struct ExamEventDto {
     #[serde(rename = "type")]
     pub exam_type: ExamType,
     pub category: ExamCategory,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub late_tolerance_minutes: i32,
     pub min_submit_minutes: i32,
     pub status: ExamEventStatus,

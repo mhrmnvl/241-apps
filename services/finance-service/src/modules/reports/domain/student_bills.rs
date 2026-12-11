@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::arrears::effective_bill_remaining;
@@ -12,7 +12,7 @@ use crate::shared::enums::{BillStatus, PaymentStatus};
 
 #[must_use]
 pub fn build_student_bills_report(
-    as_of_date: NaiveDate,
+    as_of_date: Date,
     payer_info: PayerDirectoryEntry,
     bills: Vec<BillRow>,
     payments: Vec<PaymentRow>,
@@ -65,7 +65,7 @@ pub fn build_student_bills_report(
 
 fn accumulate_student_bill(
     bill: BillRow,
-    as_of_date: NaiveDate,
+    as_of_date: Date,
     fund_id: Option<Uuid>,
     summary: &mut StudentBillsReportSummary,
 ) -> StudentLedgerBillItem {

@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
@@ -27,7 +27,7 @@ pub struct GateSuggestion {
     pub user_id: Uuid,
     pub status: PresenceDayStatus,
     #[serde(default)]
-    pub check_in_at: Option<DateTime<Utc>>,
+    pub check_in_at: Option<Timestamp>,
     pub late_minutes: i32,
 }
 
@@ -36,7 +36,7 @@ pub trait PresenceLookupPort: Send + Sync {
     async fn find_by_users_and_date(
         &self,
         user_ids: &[Uuid],
-        date: DateTime<Utc>,
+        date: Timestamp,
     ) -> Result<Vec<GateSuggestion>, AppError>;
 }
 
@@ -44,7 +44,7 @@ pub trait PresenceLookupPort: Send + Sync {
 #[serde(rename_all = "camelCase")]
 struct ByUsersRequest<'a> {
     user_ids: &'a [Uuid],
-    date: DateTime<Utc>,
+    date: Timestamp,
 }
 
 pub struct HttpPresenceLookup {
@@ -63,7 +63,7 @@ impl PresenceLookupPort for HttpPresenceLookup {
     async fn find_by_users_and_date(
         &self,
         user_ids: &[Uuid],
-        date: DateTime<Utc>,
+        date: Timestamp,
     ) -> Result<Vec<GateSuggestion>, AppError> {
         let unique = dedup_uuids(user_ids);
         if unique.is_empty() {

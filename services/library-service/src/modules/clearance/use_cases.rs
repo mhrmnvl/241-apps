@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 use sqlx::PgPool;
@@ -19,7 +19,7 @@ const MAX_BATCH_USERS: usize = 500;
 
 pub(super) async fn check_borrower(
     pool: &PgPool,
-    tz: Tz,
+    tz: &TimeZone,
     borrower_user_id: Uuid,
 ) -> Result<BorrowerClearance, AppError> {
     let mut map = repo::check_many(pool, &[borrower_user_id], today_jakarta(tz)).await?;
@@ -30,7 +30,7 @@ pub(super) async fn check_borrower(
 
 pub(super) async fn check_batch(
     pool: &PgPool,
-    tz: Tz,
+    tz: &TimeZone,
     user_ids: &[Uuid],
 ) -> Result<Vec<BorrowerClearance>, AppError> {
     if user_ids.len() > MAX_BATCH_USERS {
@@ -86,7 +86,7 @@ fn build_classroom_rows(
 
 pub(super) async fn check_classroom(
     pool: &PgPool,
-    tz: Tz,
+    tz: &TimeZone,
     academic: &dyn AcademicLookupPort,
     students: &dyn StudentLookupPort,
     profiles: &dyn ProfileLookupPort,

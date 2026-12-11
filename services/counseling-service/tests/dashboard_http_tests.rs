@@ -6,19 +6,19 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Datelike, NaiveDate};
-use chrono_tz::Asia::Jakarta;
 use counseling_service::app::build_router;
 use counseling_service::platform::academic_lookup::HttpAcademicLookup;
 use counseling_service::platform::hr_lookup::HttpHrLookup;
 use counseling_service::platform::profile_lookup::HttpProfileLookup;
 use counseling_service::platform::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
+use jiff::civil::Date;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use platform_core::time::today_jakarta;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -104,7 +104,7 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     let state = CounselingState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: "prov-123".to_owned(),
         identity: Arc::new(HttpIdentityClient::new(
             http.clone(),
@@ -237,7 +237,7 @@ async fn insert_incident(
     student: (Uuid, Uuid, &str),
     semester_id: Uuid,
     kind_status: (&str, &str),
-    occurred_on: NaiveDate,
+    occurred_on: Date,
     points: i32,
 ) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar(
@@ -253,7 +253,7 @@ async fn insert_incident(
     .bind(student.1)
     .bind(student.2)
     .bind(semester_id)
-    .bind(occurred_on)
+    .bind(jiff_sqlx::Date::from(occurred_on))
     .bind(points)
     .bind(kind_status.1)
     .fetch_one(pool)
@@ -265,7 +265,7 @@ async fn insert_warning(
     student: (Uuid, &str),
     scope: (Option<Uuid>, Option<&str>),
     status_level: (&str, i16),
-    letter_date: NaiveDate,
+    letter_date: Date,
     num: Option<&str>,
 ) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar(
@@ -281,7 +281,7 @@ async fn insert_warning(
     .bind(scope.0)
     .bind(scope.1)
     .bind(num)
-    .bind(letter_date)
+    .bind(jiff_sqlx::Date::from(letter_date))
     .bind(format!("SP {}", status_level.1))
     .bind(student.0)
     .bind(student.1)
@@ -292,8 +292,8 @@ async fn insert_warning(
 async fn seed_dashboard_violations(
     pool: &PgPool,
     ids: &DashIds,
-    today: NaiveDate,
-    prev_month: NaiveDate,
+    today: Date,
+    prev_month: Date,
 ) -> Result<(), sqlx::Error> {
     let a = (ids.stu_a, ids.stu_a_user, "Ahmad Fauzi");
     for (st, pts) in [("OPEN", 10), ("FOLLOW_UP", 15), ("RESOLVED", 5)] {
@@ -307,8 +307,8 @@ async fn seed_dashboard_violations(
 async fn seed_dashboard_tardiness(
     pool: &PgPool,
     ids: &DashIds,
-    today: NaiveDate,
-    prev_month: NaiveDate,
+    today: Date,
+    prev_month: Date,
 ) -> Result<(), sqlx::Error> {
     let b = (ids.stu_b, Uuid::new_v4(), "Santri B");
     for _ in 0..3 {
@@ -328,8 +328,8 @@ async fn seed_dashboard_tardiness(
 async fn seed_dashboard_warnings(
     pool: &PgPool,
     ids: &DashIds,
-    today: NaiveDate,
-    prev_month: NaiveDate,
+    today: Date,
+    prev_month: Date,
 ) -> Result<(), sqlx::Error> {
     let c = (ids.stu_c, "Santri C");
     let d = (ids.stu_d, "Santri D");
@@ -376,21 +376,21 @@ async fn seed_dashboard_warnings(
 async fn seed_dashboard_cases_letters_passes(
     pool: &PgPool,
     ids: &DashIds,
-    today: NaiveDate,
-    prev_month: NaiveDate,
+    today: Date,
+    prev_month: Date,
 ) -> Result<(), sqlx::Error> {
     for (idx, st) in ["OPEN", "IN_PROGRESS", "MONITORING", "RESOLVED"]
         .iter()
         .enumerate()
     {
         sqlx::query("INSERT INTO counseling_cases (case_number, student_id, student_user_id, student_name_snapshot, semester_id, category, source, title, status, opened_on, created_by_user_id) VALUES ($1, $2, $3, 'Ahmad Fauzi', $4, 'DISCIPLINE', 'HOMEROOM_REFERRAL', 'Kasus', $5, $6, $3)")
-            .bind(format!("BK-2026-000{idx}")).bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_active).bind(st).bind(today).execute(pool).await?;
+            .bind(format!("BK-2026-000{idx}")).bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_active).bind(st).bind(jiff_sqlx::Date::from(today)).execute(pool).await?;
     }
     seed_dashboard_warnings(pool, ids, today, prev_month).await?;
     sqlx::query("INSERT INTO counseling_letters (letter_type, status, semester_id, academic_year_label, letter_year, letter_number, letter_date, city, subject, subject_kind, student_id, student_name_snapshot, body_text, created_by_user_id) VALUES ('DISPENSATION', 'SIGNED_ARCHIVED', $1, '2026/2027', 2026, '001/SDIS', $2, 'Bandung', 'Dispensasi', 'STUDENT', $3, 'Ahmad Fauzi', 'Isi', $3)")
-        .bind(ids.sem_active).bind(today).bind(ids.stu_a).execute(pool).await?;
+        .bind(ids.sem_active).bind(jiff_sqlx::Date::from(today)).bind(ids.stu_a).execute(pool).await?;
     sqlx::query("INSERT INTO counseling_letters (letter_type, status, semester_id, academic_year_label, letter_year, letter_date, city, subject, subject_kind, student_id, student_name_snapshot, body_text, created_by_user_id) VALUES ('PARENT_SUMMONS', 'DRAFT', $1, '2026/2027', 2026, $2, 'Bandung', 'Draft', 'STUDENT', $3, 'Ahmad Fauzi', 'Isi', $3)")
-        .bind(ids.sem_active).bind(today).bind(ids.stu_a).execute(pool).await?;
+        .bind(ids.sem_active).bind(jiff_sqlx::Date::from(today)).bind(ids.stu_a).execute(pool).await?;
     for (idx, (d, st)) in [
         (today, "OUT"),
         (today, "OUT"),
@@ -401,24 +401,20 @@ async fn seed_dashboard_cases_letters_passes(
     .enumerate()
     {
         sqlx::query("INSERT INTO student_gate_passes (pass_number, student_id, student_user_id, student_name_snapshot, semester_id, pass_date, direction, reason_category, reason, departure_time, status, approved_by_user_id) VALUES ($1, $2, $3, 'Ahmad Fauzi', $4, $5, 'EXIT_RETURN', 'FAMILY', 'Izin', '09:00', $6, $3)")
-            .bind(format!("IZ-2026-000{idx}")).bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_active).bind(d).bind(st).execute(pool).await?;
+            .bind(format!("IZ-2026-000{idx}")).bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_active).bind(jiff_sqlx::Date::from(*(d))).bind(st).execute(pool).await?;
     }
     for idx in 1..=6 {
         sqlx::query("INSERT INTO student_activities (title, category, semester_id, start_date, end_date, status, created_by_user_id) VALUES ($1, 'LDKS', $2, $3, $3, 'PLANNED', $4)")
-            .bind(format!("Kegiatan {idx}")).bind(ids.sem_active).bind(today).bind(ids.dash_user).execute(pool).await?;
+            .bind(format!("Kegiatan {idx}")).bind(ids.sem_active).bind(jiff_sqlx::Date::from(today)).bind(ids.dash_user).execute(pool).await?;
     }
     Ok(())
 }
 
-async fn seed_dashboard_data(
-    pool: &PgPool,
-    ids: &DashIds,
-    today: NaiveDate,
-) -> Result<(), sqlx::Error> {
+async fn seed_dashboard_data(pool: &PgPool, ids: &DashIds, today: Date) -> Result<(), sqlx::Error> {
     let prev_month = if today.month() == 1 {
-        NaiveDate::from_ymd_opt(today.year() - 1, 12, 15).unwrap_or(today)
+        Date::new(today.year() - 1, 12, 15).unwrap_or(today)
     } else {
-        NaiveDate::from_ymd_opt(today.year(), today.month() - 1, 15).unwrap_or(today)
+        Date::new(today.year(), today.month() - 1, 15).unwrap_or(today)
     };
     seed_dashboard_violations(pool, ids, today, prev_month).await?;
     seed_dashboard_tardiness(pool, ids, today, prev_month).await?;
@@ -430,7 +426,7 @@ async fn dashboard_summary_kpis_and_attention_students(pool: PgPool) -> TestResu
     let server = MockServer::start().await;
     let ids = DashIds::generate();
     mount_semesters_and_lookups(&server, &ids).await;
-    let today = today_jakarta(Jakarta);
+    let today = today_jakarta(&jakarta_tz());
     seed_dashboard_data(&pool, &ids, today).await?;
     let app = make_app(pool, &server.uri())?;
 
@@ -485,7 +481,7 @@ async fn dashboard_summary_kpis_and_attention_students(pool: PgPool) -> TestResu
 async fn seed_profile_incidents_and_warnings(
     pool: &PgPool,
     ids: &DashIds,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<(), sqlx::Error> {
     let stu = (ids.stu_a, ids.stu_a_user, "Ahmad Fauzi");
     insert_incident(pool, stu, ids.sem_active, ("VIOLATION", "OPEN"), today, 20).await?;
@@ -533,7 +529,7 @@ async fn seed_profile_incidents_and_warnings(
 async fn seed_profile_dataset(
     pool: &PgPool,
     ids: &DashIds,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<(), sqlx::Error> {
     seed_profile_incidents_and_warnings(pool, ids, today).await?;
     let disp_id: Uuid = sqlx::query_scalar(
@@ -545,7 +541,7 @@ async fn seed_profile_dataset(
          RETURNING id",
     )
     .bind(ids.sem_active)
-    .bind(today)
+    .bind(jiff_sqlx::Date::from(today))
     .bind(ids.dash_user)
     .fetch_one(pool)
     .await?;
@@ -560,7 +556,7 @@ async fn seed_profile_dataset(
                  'Pendampingan', 'Ringkasan publik', 'IN_PROGRESS', $4, $5, $4)
          RETURNING id",
     )
-    .bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_active).bind(ids.counselor_user).bind(today)
+    .bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_active).bind(ids.counselor_user).bind(jiff_sqlx::Date::from(today))
     .fetch_one(pool)
     .await?;
     sqlx::query(
@@ -568,10 +564,10 @@ async fn seed_profile_dataset(
             (case_id, session_date, method, confidential_notes, assessment, action_plan, counselor_user_id)
          VALUES ($1, $2, 'INDIVIDUAL', 'RAHASIA_KLINIS_999', 'ASESMEN_RAHASIA_888', 'RENCANA_RAHASIA_777', $3)",
     )
-    .bind(case_id).bind(today).bind(ids.counselor_user).execute(pool).await?;
+    .bind(case_id).bind(jiff_sqlx::Date::from(today)).bind(ids.counselor_user).execute(pool).await?;
 
     sqlx::query("INSERT INTO student_gate_passes (pass_number, student_id, student_user_id, student_name_snapshot, semester_id, pass_date, direction, reason_category, reason, departure_time, status, approved_by_user_id) VALUES ('IZ-2026-0099', $1, $2, 'Ahmad Fauzi', $3, $4, 'EXIT_EARLY', 'FAMILY', 'Izin', '10:00', 'COMPLETED', $2)")
-        .bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_old).bind(today).execute(pool).await?;
+        .bind(ids.stu_a).bind(ids.stu_a_user).bind(ids.sem_old).bind(jiff_sqlx::Date::from(today)).execute(pool).await?;
     Ok(())
 }
 
@@ -650,14 +646,14 @@ async fn profile_falls_back_to_snapshot_and_dashboard_handles_empty_semesters(
     let alum_id = Uuid::new_v4();
     mount_empty_semesters_and_alum(&server, ids.dash_user, alum_id).await;
 
-    let today = today_jakarta(Jakarta);
+    let today = today_jakarta(&jakarta_tz());
     let disp_id: Uuid = sqlx::query_scalar(
         "INSERT INTO counseling_letters
             (letter_type, status, letter_year, letter_number, letter_date, city, subject, subject_kind, body_text, created_by_user_id)
          VALUES ('DISPENSATION', 'ISSUED', 2026, '500/SDIS', $1, 'Bandung', 'Dispensasi Alumni', 'STUDENT', 'Isi', $2)
          RETURNING id",
     )
-    .bind(today)
+    .bind(jiff_sqlx::Date::from(today))
     .bind(ids.dash_user)
     .fetch_one(&pool)
     .await?;
@@ -703,7 +699,7 @@ async fn student_360_profile_privacy_warnings_dispensation_and_semester_filter(
     let server = MockServer::start().await;
     let ids = DashIds::generate();
     mount_semesters_and_lookups(&server, &ids).await;
-    let today = today_jakarta(Jakarta);
+    let today = today_jakarta(&jakarta_tz());
     seed_profile_dataset(&pool, &ids, today).await?;
     let app = make_app(pool, &server.uri())?;
 

@@ -5,7 +5,6 @@ pub(crate) mod public_queries;
 pub(crate) mod queries;
 pub(crate) mod slugs;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -63,18 +62,18 @@ pub(super) struct PostDbRow {
     category_name: Option<String>,
     category_slug: Option<String>,
     status: String,
-    published_at: Option<DateTime<Utc>>,
-    scheduled_at: Option<DateTime<Utc>>,
-    expires_at: Option<DateTime<Utc>>,
+    published_at: Option<jiff_sqlx::Timestamp>,
+    scheduled_at: Option<jiff_sqlx::Timestamp>,
+    expires_at: Option<jiff_sqlx::Timestamp>,
     attachment_file_id: Option<Uuid>,
-    pinned_at: Option<DateTime<Utc>>,
+    pinned_at: Option<jiff_sqlx::Timestamp>,
     meta_title: Option<String>,
     meta_description: Option<String>,
     author_id: Uuid,
     version: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
-    deleted_at: Option<DateTime<Utc>>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
+    deleted_at: Option<jiff_sqlx::Timestamp>,
 }
 
 pub(super) fn parse_post_type(raw: &str) -> Result<PostType, AppError> {
@@ -118,18 +117,18 @@ impl PostDbRow {
             category_id: self.category_id,
             category,
             status: parse_content_status(&self.status)?,
-            published_at: self.published_at,
-            scheduled_at: self.scheduled_at,
-            expires_at: self.expires_at,
+            published_at: self.published_at.map(jiff_sqlx::Timestamp::to_jiff),
+            scheduled_at: self.scheduled_at.map(jiff_sqlx::Timestamp::to_jiff),
+            expires_at: self.expires_at.map(jiff_sqlx::Timestamp::to_jiff),
             attachment_file_id: self.attachment_file_id,
-            pinned_at: self.pinned_at,
+            pinned_at: self.pinned_at.map(jiff_sqlx::Timestamp::to_jiff),
             meta_title: self.meta_title,
             meta_description: self.meta_description,
             author_id: self.author_id,
             version: self.version,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
-            deleted_at: self.deleted_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
+            deleted_at: self.deleted_at.map(jiff_sqlx::Timestamp::to_jiff),
         })
     }
 }

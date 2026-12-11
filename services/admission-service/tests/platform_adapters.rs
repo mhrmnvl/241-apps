@@ -16,7 +16,6 @@ use admission_service::platform::student_enrollment::{
     HttpStudentEnrollment, StudentEnrollmentPort,
 };
 use admission_service::shared::enums::{ParentRelation, UserGender};
-use chrono::NaiveDate;
 use http::StatusCode;
 use platform_core::service_client::ServiceClient;
 use serde_json::json;
@@ -86,9 +85,9 @@ fn sample_provision_input() -> ProvisionAccountInput {
     }
 }
 
-fn sample_enroll_profile() -> Result<EnrollProfilePayload, Box<dyn std::error::Error>> {
-    let student_birth = NaiveDate::from_ymd_opt(2013, 5, 10).ok_or("invalid student date")?;
-    Ok(EnrollProfilePayload {
+fn sample_enroll_profile() -> EnrollProfilePayload {
+    let student_birth = jiff::civil::date(2013, 5, 10);
+    EnrollProfilePayload {
         name: "Ahmad Fauzi".to_owned(),
         nik: "3204011005130001".to_owned(),
         gender: UserGender::Male,
@@ -97,15 +96,12 @@ fn sample_enroll_profile() -> Result<EnrollProfilePayload, Box<dyn std::error::E
         email: Some("ahmad@example.com".to_owned()),
         phone: Some("081234567890".to_owned()),
         religion_id: None,
-    })
+    }
 }
 
-fn sample_enroll_parent(
-    occ_id: Uuid,
-    edu_id: Uuid,
-) -> Result<EnrollParentPayload, Box<dyn std::error::Error>> {
-    let parent_birth = NaiveDate::from_ymd_opt(1985, 3, 2).ok_or("invalid parent date")?;
-    Ok(EnrollParentPayload {
+fn sample_enroll_parent(occ_id: Uuid, edu_id: Uuid) -> EnrollParentPayload {
+    let parent_birth = jiff::civil::date(1985, 3, 2);
+    EnrollParentPayload {
         name: "Budi Fauzi".to_owned(),
         nik: "3204010203850002".to_owned(),
         birth_place: "Bandung".to_owned(),
@@ -117,7 +113,7 @@ fn sample_enroll_parent(
         income: Some("BETWEEN_1M_2M".to_owned()),
         relation: ParentRelation::Father,
         is_primary: true,
-    })
+    }
 }
 
 fn sample_enroll_address() -> EnrollAddressPayload {
@@ -140,23 +136,23 @@ fn sample_enroll_payload(
     grade_id: Uuid,
     occ_id: Uuid,
     edu_id: Uuid,
-) -> Result<EnrollStudentPayload, Box<dyn std::error::Error>> {
-    Ok(EnrollStudentPayload {
+) -> EnrollStudentPayload {
+    EnrollStudentPayload {
         application_id: Some(app_id),
         user_id,
         nis: "262707001".to_owned(),
         nisn: "0131234567".to_owned(),
         grade_id: Some(grade_id),
         classroom_id: None,
-        profile: sample_enroll_profile()?,
-        parents: vec![sample_enroll_parent(occ_id, edu_id)?],
+        profile: sample_enroll_profile(),
+        parents: vec![sample_enroll_parent(occ_id, edu_id)],
         address: Some(sample_enroll_address()),
         child_order: Some(1),
         sibling_count: Some(2),
         previous_school_name: Some("SDN 1".to_owned()),
         previous_school_npsn: Some("20201234".to_owned()),
         previous_school_address: Some("Garut".to_owned()),
-    })
+    }
 }
 
 #[tokio::test]
@@ -347,7 +343,7 @@ async fn reference_lookup_years_and_first_semester_selects_lowest_sequence() -> 
         Some(AcademicTimeline {
             year_id: y1,
             year_name: Some("2026/2027".to_owned()),
-            start_date: NaiveDate::from_ymd_opt(2026, 7, 13),
+            start_date: Some(jiff::civil::date(2026, 7, 13)),
             end_date: None,
         })
     );
@@ -678,7 +674,7 @@ async fn student_enroll_forwards_bearer_and_education_id() -> TestResult {
     let occ_id = Uuid::new_v4();
     let edu_id = Uuid::new_v4();
     let student_id = Uuid::new_v4();
-    let payload = sample_enroll_payload(app_id, user_id, grade_id, occ_id, edu_id)?;
+    let payload = sample_enroll_payload(app_id, user_id, grade_id, occ_id, edu_id);
 
     Mock::given(method("POST"))
         .and(path("/students/enroll"))
@@ -714,7 +710,7 @@ async fn student_enroll_returns_503_when_unconfigured_or_unreachable() -> TestRe
         Uuid::new_v4(),
         Uuid::new_v4(),
         Uuid::new_v4(),
-    )?;
+    );
     let unconfigured = enrollment_client(None)?;
     assert_eq!(
         unconfigured
@@ -746,7 +742,7 @@ async fn student_enroll_propagates_400_403_404_409_and_update_nis_patches_with_b
         Uuid::new_v4(),
         Uuid::new_v4(),
         Uuid::new_v4(),
-    )?;
+    );
     let client = enrollment_client(Some(server.uri()))?;
 
     for (status, expected_msg) in [

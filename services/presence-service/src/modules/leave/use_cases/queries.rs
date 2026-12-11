@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::Datelike;
 use platform_core::error::AppError;
 use platform_core::time::jakarta_date;
 use uuid::Uuid;
@@ -53,7 +52,7 @@ pub(crate) async fn list_balances(
 ) -> Result<Vec<LeaveBalanceDto>, AppError> {
     let target_year = match validate_optional_year(year)? {
         Some(y) => y,
-        None => jakarta_date(state.clock.now(), state.tz).year(),
+        None => i32::from(jakarta_date(state.clock.now(), &state.tz).year()),
     };
     let rows = find_balances_for_user(&state.pool, user_id, target_year).await?;
     Ok(rows.into_iter().map(LeaveBalanceDto::from).collect())

@@ -62,7 +62,7 @@ async fn upload_for_payment(
     let size_bytes = i32::try_from(uploaded.size_bytes)
         .map_err(|_| AppError::bad_request("Ukuran berkas melebihi batas"))?;
     let (bank_name, sender_account_name, transfer_date) =
-        validate_payment_fields(&input, admission_today(state.tz))?;
+        validate_payment_fields(&input, admission_today(&state.tz))?;
 
     assert_payment_upload_eligible(state, &app, input.bank_account_id).await?;
 

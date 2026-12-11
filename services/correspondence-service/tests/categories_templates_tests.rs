@@ -6,8 +6,6 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE};
 use axum::http::{Method, Request, StatusCode};
-use chrono::Datelike;
-use chrono_tz::Asia::Jakarta;
 use correspondence_service::modules::categories::{
     self, allocate_next_sequence, find_category_by_id,
 };
@@ -26,7 +24,7 @@ use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
-use platform_core::time::today_jakarta;
+use platform_core::time::{jakarta_tz, today_jakarta};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Mutex;
@@ -162,7 +160,7 @@ impl TestHarness {
         let audit_log = Arc::new(FakeAuditLog::default());
         let state = CorrespondenceState {
             pool,
-            tz: Jakarta,
+            tz: jakarta_tz(),
             provisioning_token: "test-prov".to_owned(),
             identity: Arc::new(FakeIdentityPort { actor_id }),
             audit_log: audit_log.clone(),
@@ -248,7 +246,7 @@ fn valid_decree_json() -> Value {
 #[sqlx::test(migrations = "./migrations")]
 async fn list_categories_returns_12_seeded_ordered_with_year_counters(pool: PgPool) -> TestResult {
     let h = TestHarness::new(pool.clone());
-    let expected_year = today_jakarta(Jakarta).year();
+    let expected_year = i32::from(today_jakarta(&jakarta_tz()).year());
 
     let (forbidden, _) = send_json(
         &h.app,

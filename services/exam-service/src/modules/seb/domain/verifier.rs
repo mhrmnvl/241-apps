@@ -67,7 +67,7 @@ pub(crate) fn verify_proof_against_configs(
 
 #[cfg(test)]
 mod tests {
-    use chrono::Utc;
+    use jiff::Timestamp;
     use uuid::Uuid;
 
     use super::*;
@@ -87,8 +87,8 @@ mod tests {
             storage_key: format!("seb-configs/{id}.seb"),
             active,
             created_by_id: Uuid::nil(),
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
+            created_at: Timestamp::now(),
+            updated_at: Timestamp::now(),
         }
     }
 

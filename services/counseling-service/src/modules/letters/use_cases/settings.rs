@@ -1,4 +1,3 @@
-use chrono::Datelike;
 use platform_core::error::AppError;
 use platform_core::storage::UploadPolicy;
 use platform_core::time::today_jakarta;
@@ -105,7 +104,7 @@ pub(crate) async fn get_counters(
     state: &CounselingState,
     year: Option<i32>,
 ) -> Result<Vec<LetterCounterDto>, AppError> {
-    let target_year = year.unwrap_or_else(|| today_jakarta(state.tz).year());
+    let target_year = year.unwrap_or_else(|| i32::from(today_jakarta(&state.tz).year()));
     if !(2000..=2100).contains(&target_year) {
         return Err(AppError::bad_request("Tahun counter surat tidak valid"));
     }

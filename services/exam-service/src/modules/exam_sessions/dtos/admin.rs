@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::{IntoParams, ToSchema};
@@ -27,8 +27,8 @@ pub struct ScheduleSessionDto {
     pub participant_number: Option<String>,
     pub status: ExamSessionStatus,
     pub client: ExamClient,
-    pub started_at: DateTime<Utc>,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub started_at: Timestamp,
+    pub submitted_at: Option<Timestamp>,
     pub raw_score: Option<f64>,
     pub max_score: Option<f64>,
     pub device_bound: bool,
@@ -74,7 +74,7 @@ pub struct ExtendSessionTimeRequest {
 pub struct SessionTimelineEntryDto {
     pub id: Uuid,
     pub kind: TimelineKind,
-    pub occurred_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
     #[serde(rename = "type")]
     pub event_type: Option<SessionEventType>,
     pub action: Option<SessionAuditAction>,

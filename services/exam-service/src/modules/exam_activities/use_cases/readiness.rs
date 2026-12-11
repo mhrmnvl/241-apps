@@ -135,7 +135,7 @@ pub(crate) async fn get_activity_readiness(
     user: &AuthenticatedUser,
     query: ActivityReadinessQuery,
 ) -> Result<Vec<ActivityReadiness>, ExamError> {
-    let (from, to_exclusive) = parse_jakarta_day_range(&query.date, state.tz)?;
+    let (from, to_exclusive) = parse_jakarta_day_range(&query.date, &state.tz)?;
     let Some((semester, named)) = list_named_with_semester(state, user, None).await? else {
         return Ok(Vec::new());
     };

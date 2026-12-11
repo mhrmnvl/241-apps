@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
@@ -62,7 +62,7 @@ where
 pub async fn is_wave_unexpired<'e, E>(
     executor: E,
     wave_id: Uuid,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<bool, AppError>
 where
     E: PgExecutor<'e>,
@@ -74,7 +74,7 @@ where
          )",
     )
     .bind(wave_id)
-    .bind(today)
+    .bind(jiff_sqlx::Date::from(today))
     .fetch_one(executor)
     .await?;
     Ok(open)
@@ -83,7 +83,7 @@ where
 pub async fn find_open_wave<'e, E>(
     executor: E,
     wave_id: Uuid,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<Option<WaveRow>, AppError>
 where
     E: PgExecutor<'e>,
@@ -95,16 +95,13 @@ where
     );
     let row: Option<WaveDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(wave_id)
-        .bind(today)
+        .bind(jiff_sqlx::Date::from(today))
         .fetch_optional(executor)
         .await?;
     Ok(row.map(WaveRow::from))
 }
 
-pub async fn find_active_wave(
-    pool: &PgPool,
-    today: NaiveDate,
-) -> Result<Option<WaveRow>, AppError> {
+pub async fn find_active_wave(pool: &PgPool, today: Date) -> Result<Option<WaveRow>, AppError> {
     let waves = find_active_open_waves(pool, today).await?;
     let ids: Vec<Uuid> = waves.iter().map(|w| w.id).collect();
     let counts = count_filled_by_wave(pool, &ids).await?;
@@ -119,7 +116,7 @@ pub async fn find_active_wave(
 
 pub(in crate::modules::waves) async fn find_active_open_waves(
     pool: &PgPool,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<Vec<WaveRow>, AppError> {
     let sql = sqlx::AssertSqlSafe(format!(
         "SELECT {WAVE_COLS} FROM admission_waves \
@@ -127,7 +124,10 @@ pub(in crate::modules::waves) async fn find_active_open_waves(
            AND start_date <= $1 AND end_date >= $1 \
          ORDER BY start_date ASC, id ASC"
     ));
-    let rows: Vec<WaveDbRow> = sqlx::query_as(sql).bind(today).fetch_all(pool).await?;
+    let rows: Vec<WaveDbRow> = sqlx::query_as(sql)
+        .bind(jiff_sqlx::Date::from(today))
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(WaveRow::from).collect())
 }
 
@@ -213,7 +213,7 @@ pub(in crate::modules::waves) async fn find_by_code(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -229,11 +229,11 @@ mod tests {
         let w1 = Uuid::new_v4();
         let w2 = Uuid::new_v4();
         let w_closed = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("d")?;
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("d")?;
-        let past_start = NaiveDate::from_ymd_opt(2025, 1, 1).ok_or("d")?;
-        let past_end = NaiveDate::from_ymd_opt(2025, 12, 31).ok_or("d")?;
-        let today = NaiveDate::from_ymd_opt(2026, 6, 1).ok_or("d")?;
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
+        let past_start = jiff::civil::date(2025, 1, 1);
+        let past_end = jiff::civil::date(2025, 12, 31);
+        let today = jiff::civil::date(2026, 6, 1);
 
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
@@ -243,10 +243,10 @@ mod tests {
         .bind(w2)
         .bind(w_closed)
         .bind(ay_id)
-        .bind(start)
-        .bind(end)
-        .bind(past_start)
-        .bind(past_end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
+        .bind(jiff_sqlx::Date::from(past_start))
+        .bind(jiff_sqlx::Date::from(past_end))
         .execute(&pool)
         .await?;
 

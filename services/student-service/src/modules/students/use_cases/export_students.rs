@@ -83,8 +83,5 @@ fn format_birth_date(raw: &str) -> String {
     if trimmed.is_empty() {
         return String::new();
     }
-    parse_flexible_date(trimmed).map_or_else(
-        |_| trimmed.to_owned(),
-        |date| date.format("%Y-%m-%d").to_string(),
-    )
+    parse_flexible_date(trimmed).map_or_else(|_| trimmed.to_owned(), |date| date.to_string())
 }

@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgPool};
@@ -20,8 +19,8 @@ struct EthicsRuleRow {
     default_sanction: Option<String>,
     is_active: bool,
     sort_order: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<EthicsRuleRow> for EthicsRule {
@@ -39,8 +38,8 @@ impl TryFrom<EthicsRuleRow> for EthicsRule {
             default_sanction: row.default_sanction,
             is_active: row.is_active,
             sort_order: row.sort_order,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }

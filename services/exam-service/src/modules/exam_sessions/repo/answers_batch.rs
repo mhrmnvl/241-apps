@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -11,7 +11,7 @@ use super::answers::{SaveAnswerItem, upsert_answer_tx};
 
 #[derive(Debug, Clone, Default)]
 pub struct SessionTelemetryUpdate {
-    pub now: DateTime<Utc>,
+    pub now: Timestamp,
     pub unsynced_count: Option<i32>,
     pub battery_level: Option<i32>,
     pub is_charging: Option<bool>,
@@ -59,7 +59,7 @@ async fn update_telemetry_tx(
     .bind(telemetry.dnd_granted)
     .bind(telemetry.lock_task_active)
     .bind(telemetry.battery_unrestricted)
-    .bind(telemetry.now)
+    .bind(jiff_sqlx::Timestamp::from(telemetry.now))
     .execute(&mut **tx)
     .await?;
     Ok(())

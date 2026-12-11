@@ -1,11 +1,11 @@
 mod common;
 
 use axum::http::{Method, StatusCode};
-use chrono::{DateTime, NaiveDate, Utc};
 use common::{
     TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, mock_profiles_batch,
     send_json,
 };
+use jiff::civil::Date;
 use platform_core::identity::Identity;
 use presence_service::modules::work_patterns::{
     ResolvedPattern, count_working_days_in_month, is_non_working_day, load_expansion_context,
@@ -18,8 +18,8 @@ use uuid::Uuid;
 use wiremock::matchers::{body_json, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(y, m, day).ok_or("invalid date")?)
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 fn make_super_admin_identity(user_id: Uuid) -> Identity {
@@ -265,7 +265,7 @@ async fn work_patterns_crud_enforces_single_default_delete_guards_and_ordering(
     assert_eq!(del_ok, StatusCode::OK);
     assert_eq!(del_body["data"]["id"], p3_id.to_string());
 
-    let deleted_at: Option<DateTime<Utc>> =
+    let deleted_at: Option<jiff_sqlx::Timestamp> =
         sqlx::query_scalar("SELECT deleted_at FROM work_patterns WHERE id = $1")
             .bind(p3_id)
             .fetch_one(&pool)

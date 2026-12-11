@@ -63,7 +63,7 @@ pub(crate) async fn handle_my_loans(
         sort_by: LoanSortBy::BorrowedAt,
         sort_order: SortOrder::Desc,
     };
-    let res = list_loans(&state.pool, state.tz, &filter, page).await?;
+    let res = list_loans(&state.pool, &state.tz, &filter, page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,
     ))

@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
 
@@ -52,7 +52,7 @@ pub struct ParentDbInput {
     pub name: String,
     pub nik: Option<String>,
     pub birth_place: Option<String>,
-    pub birth_date: Option<NaiveDate>,
+    pub birth_date: Option<Date>,
     pub phone: Option<String>,
     pub occupation_id: Option<Uuid>,
     pub education_id: Option<Uuid>,
@@ -73,7 +73,7 @@ pub struct ParentDbInput {
 pub struct UpdateApplicationDbInput {
     pub application_id: Uuid,
     pub scalar: UpdateMyApplicationRequest,
-    pub birth_date: PatchField<NaiveDate>,
+    pub birth_date: PatchField<Date>,
     pub student_region: Option<ResolvedRegion>,
     pub parents: Option<Vec<ParentDbInput>>,
     pub sync_shared_address: bool,
@@ -101,7 +101,7 @@ pub struct SavePaymentProofDbInput {
     pub bank_name: String,
     pub bank_account_id: Uuid,
     pub sender_account_name: String,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub filename: String,
     pub original_name: String,
     pub mime_type: String,

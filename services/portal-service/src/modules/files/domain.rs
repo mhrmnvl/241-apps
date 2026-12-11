@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -15,7 +15,7 @@ pub struct FileRow {
     pub mime_type: String,
     pub size_bytes: i32,
     pub storage_key: String,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -29,7 +29,7 @@ pub struct PortalFileResponseDto {
     pub size_bytes: i32,
     pub storage_key: String,
     pub uploaded_by: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub url: String,
 }
 

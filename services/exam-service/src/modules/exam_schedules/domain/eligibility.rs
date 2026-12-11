@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 
 use super::enums::{MakeupRefusal, SittingStatus};
 
@@ -31,7 +31,7 @@ impl Eligibility {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Sitting {
     pub status: SittingStatus,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub answer_count: i64,
 }
 
@@ -73,14 +73,13 @@ pub fn assess_makeup_eligibility(sittings: &[Sitting], on_live_makeup: bool) -> 
 
 #[cfg(test)]
 mod tests {
-    use chrono::Utc;
 
     use super::*;
 
     fn sitting(status: SittingStatus, submitted: bool, answer_count: i64) -> Sitting {
         Sitting {
             status,
-            submitted_at: submitted.then(Utc::now),
+            submitted_at: submitted.then(jiff::Timestamp::now),
             answer_count,
         }
     }

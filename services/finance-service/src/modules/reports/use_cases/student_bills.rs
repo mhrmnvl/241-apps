@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -14,7 +14,7 @@ use crate::state::FinanceState;
 #[derive(Debug, Clone)]
 pub(crate) struct GetStudentBillsInput {
     pub user_id: Uuid,
-    pub as_of_date: Option<NaiveDate>,
+    pub as_of_date: Option<Date>,
     pub academic_year_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
 }
@@ -23,7 +23,7 @@ pub(crate) async fn execute(
     state: &FinanceState,
     input: GetStudentBillsInput,
 ) -> Result<StudentBillsReport, AppError> {
-    let as_of_date = resolve_as_of_date(input.as_of_date, state.tz);
+    let as_of_date = resolve_as_of_date(input.as_of_date, &state.tz);
     let (bills, payments) = tokio::try_join!(
         list_bills_for_payer(
             &state.pool,

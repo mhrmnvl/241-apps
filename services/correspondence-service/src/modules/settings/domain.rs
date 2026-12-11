@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -35,8 +35,8 @@ pub struct CorrespondenceSetting {
     pub closing_motto_arabic: String,
     pub default_number_pattern: String,
     pub updated_by_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl CorrespondenceSetting {

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -19,7 +19,7 @@ pub(crate) async fn publish_album(
     input: PublishAlbumInput,
 ) -> Result<GalleryAlbumDto, PortalHttpError> {
     let version = validate_version(input.version)?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let existing = lock_and_check_version_tx(&mut tx, id, version).await?;
     let photo_file_ids = photo_repo::find_album_photo_file_ids_tx(&mut tx, id).await?;
@@ -56,7 +56,7 @@ pub(crate) async fn unpublish_album(
     let version = validate_version(input.version)?;
     let mut tx = state.pool.begin().await?;
     let _existing = lock_and_check_version_tx(&mut tx, id, version).await?;
-    let updated = album_lifecycle::unpublish_album_tx(&mut tx, id, version, Utc::now())
+    let updated = album_lifecycle::unpublish_album_tx(&mut tx, id, version, Timestamp::now())
         .await?
         .ok_or_else(version_conflict)?;
     tx.commit().await?;
@@ -66,7 +66,7 @@ pub(crate) async fn unpublish_album(
 
 pub(crate) async fn delete_album(state: &PortalState, id: Uuid) -> Result<(), AppError> {
     let mut tx = state.pool.begin().await?;
-    if !album_lifecycle::soft_delete_album_tx(&mut tx, id, Utc::now()).await? {
+    if !album_lifecycle::soft_delete_album_tx(&mut tx, id, Timestamp::now()).await? {
         return Err(AppError::not_found("Album tidak ditemukan"));
     }
     tx.commit().await?;
@@ -76,7 +76,7 @@ pub(crate) async fn delete_album(state: &PortalState, id: Uuid) -> Result<(), Ap
 
 pub(crate) async fn normalize_due_scheduled(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<u64, AppError> {
     album_lifecycle::normalize_due_scheduled(pool, now).await
 }

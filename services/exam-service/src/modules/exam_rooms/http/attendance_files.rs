@@ -4,7 +4,7 @@ use std::str::FromStr;
 use axum::extract::multipart::MultipartRejection;
 use axum::extract::{Multipart, Path, Query, State};
 use axum::response::Response;
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -98,7 +98,7 @@ pub(crate) async fn handle_upload_attendance_file(
             slot_id,
             file,
         },
-        Utc::now(),
+        Timestamp::now(),
     )
     .await?;
     Ok(ApiResponse::ok(AttendanceFileDto::from(saved)))

@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -17,7 +17,7 @@ pub(in crate::modules::cases) struct LinkedCaseIncidentRow {
     pub ethics_rule_id: Option<Uuid>,
     pub ethics_rule_code: Option<String>,
     pub ethics_rule_title: Option<String>,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: jiff_sqlx::Date,
     pub occurred_time: Option<String>,
     pub severity: String,
     pub points: i32,
@@ -32,7 +32,7 @@ pub(in crate::modules::cases) struct LinkedCaseIncidentRecord {
     pub ethics_rule_id: Option<Uuid>,
     pub ethics_rule_code: Option<String>,
     pub ethics_rule_title: Option<String>,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: Date,
     pub occurred_time: Option<String>,
     pub severity: EthicsSeverity,
     pub points: i32,
@@ -50,7 +50,7 @@ impl TryFrom<LinkedCaseIncidentRow> for LinkedCaseIncidentRecord {
             ethics_rule_id: row.ethics_rule_id,
             ethics_rule_code: row.ethics_rule_code,
             ethics_rule_title: row.ethics_rule_title,
-            occurred_on: row.occurred_on,
+            occurred_on: row.occurred_on.to_jiff(),
             occurred_time: row.occurred_time,
             severity: EthicsSeverity::from_db(&row.severity)?,
             points: row.points,

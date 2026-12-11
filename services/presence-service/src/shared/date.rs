@@ -1,6 +1,6 @@
-use chrono::offset::LocalResult;
-use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, NaiveTime, TimeZone, Timelike, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::{Date, DateTime};
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 
 fn is_iso_date(raw: &str) -> bool {
@@ -14,25 +14,26 @@ fn is_iso_date(raw: &str) -> bool {
             .all(|(idx, byte)| idx == 4 || idx == 7 || byte.is_ascii_digit())
 }
 
-fn local_to_utc(ndt: NaiveDateTime, tz: Tz) -> DateTime<Utc> {
-    match tz.from_local_datetime(&ndt) {
-        LocalResult::Single(dt) | LocalResult::Ambiguous(dt, _) => dt.with_timezone(&Utc),
-        LocalResult::None => Utc.from_utc_datetime(&ndt),
-    }
+fn local_to_utc(ndt: DateTime, tz: &TimeZone) -> Timestamp {
+    tz.to_timestamp(ndt).unwrap_or_else(|_| {
+        TimeZone::UTC
+            .to_timestamp(ndt)
+            .unwrap_or(Timestamp::UNIX_EPOCH)
+    })
 }
 
-pub fn parse_flexible_date(raw: &str) -> Result<NaiveDate, AppError> {
+pub fn parse_flexible_date(raw: &str) -> Result<Date, AppError> {
     let trimmed = raw.trim();
     if is_iso_date(trimmed)
-        && let Ok(date) = NaiveDate::parse_from_str(trimmed, "%Y-%m-%d")
+        && let Ok(date) = trimmed.parse::<Date>()
     {
         return Ok(date);
     }
-    if let Ok(dt) = DateTime::parse_from_rfc3339(trimmed) {
-        return Ok(dt.date_naive());
+    if let Ok(dt) = trimmed.parse::<DateTime>() {
+        return Ok(dt.date());
     }
-    if let Ok(ndt) = NaiveDateTime::parse_from_str(trimmed, "%Y-%m-%dT%H:%M:%S%.f") {
-        return Ok(ndt.date());
+    if let Ok(ts) = trimmed.parse::<Timestamp>() {
+        return Ok(ts.to_zoned_datetime(TimeZone::UTC).date());
     }
     Err(AppError::bad_request_code(
         "INVALID_DATE",
@@ -42,19 +43,19 @@ pub fn parse_flexible_date(raw: &str) -> Result<NaiveDate, AppError> {
 
 pub fn parse_flexible_timestamp_bound(
     raw: &str,
-    tz: Tz,
+    tz: &TimeZone,
     is_end: bool,
-) -> Result<DateTime<Utc>, AppError> {
+) -> Result<Timestamp, AppError> {
     let trimmed = raw.trim();
     if is_iso_date(trimmed) {
-        let date = NaiveDate::parse_from_str(trimmed, "%Y-%m-%d").map_err(|_| {
+        let date = trimmed.parse::<Date>().map_err(|_| {
             AppError::bad_request_code("INVALID_DATE", format!("Tanggal tidak valid '{raw}'"))
         })?;
         let (start, end) = jakarta_day_range(date, tz);
         return Ok(if is_end { end } else { start });
     }
-    if let Ok(dt) = DateTime::parse_from_rfc3339(trimmed) {
-        return Ok(dt.with_timezone(&Utc));
+    if let Ok(ts) = trimmed.parse::<Timestamp>() {
+        return Ok(ts);
     }
     Err(AppError::bad_request_code(
         "INVALID_DATE",
@@ -62,30 +63,26 @@ pub fn parse_flexible_timestamp_bound(
     ))
 }
 
-pub fn month_bounds(year: i32, month: u32) -> Result<(NaiveDate, NaiveDate), AppError> {
+pub fn month_bounds(year: i32, month: u32) -> Result<(Date, Date), AppError> {
     if !(2000..=2100).contains(&year) || !(1..=12).contains(&month) {
         return Err(AppError::bad_request_code(
             "INVALID_PERIOD",
             "Tahun harus antara 2000..=2100 dan bulan antara 1..=12",
         ));
     }
-    let first = NaiveDate::from_ymd_opt(year, month, 1)
-        .ok_or_else(|| AppError::bad_request_code("INVALID_PERIOD", "Periode tidak valid"))?;
-    let (next_year, next_month) = if month == 12 {
-        (year + 1, 1)
-    } else {
-        (year, month + 1)
-    };
-    let last = NaiveDate::from_ymd_opt(next_year, next_month, 1)
-        .and_then(|d| d.pred_opt())
-        .ok_or_else(|| AppError::bad_request_code("INVALID_PERIOD", "Periode tidak valid"))?;
+    let year_i16 = i16::try_from(year)
+        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Periode tidak valid"))?;
+    let month_i8 = i8::try_from(month)
+        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Periode tidak valid"))?;
+    let first = Date::new(year_i16, month_i8, 1)
+        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Periode tidak valid"))?;
+    let last = first.last_of_month();
     Ok((first, last))
 }
 
-pub fn jakarta_day_range(date: NaiveDate, tz: Tz) -> (DateTime<Utc>, DateTime<Utc>) {
-    let start_naive = date.and_time(NaiveTime::MIN);
-    let end_time = NaiveTime::from_hms_micro_opt(23, 59, 59, 999_999).unwrap_or(NaiveTime::MIN);
-    let end_naive = date.and_time(end_time);
+pub fn jakarta_day_range(date: Date, tz: &TimeZone) -> (Timestamp, Timestamp) {
+    let start_naive = date.at(0, 0, 0, 0);
+    let end_naive = date.at(23, 59, 59, 999_999_000);
     (local_to_utc(start_naive, tz), local_to_utc(end_naive, tz))
 }
 
@@ -114,11 +111,11 @@ pub fn parse_hhmm(raw: &str) -> Result<i32, AppError> {
     Ok(hour * 60 + minute)
 }
 
-pub fn minutes_of_day_in_tz(instant: DateTime<Utc>, tz: Tz) -> i32 {
-    let local = instant.with_timezone(&tz);
-    i32::try_from(local.hour() * 60 + local.minute()).unwrap_or(0)
+pub fn minutes_of_day_in_tz(instant: Timestamp, tz: &TimeZone) -> i32 {
+    let local = instant.to_zoned_datetime(tz.clone());
+    i32::from(local.hour()) * 60 + i32::from(local.minute())
 }
 
-pub fn weekday_sunday_zero(date: NaiveDate) -> i32 {
-    i32::try_from(date.weekday().num_days_from_sunday()).unwrap_or(0)
+pub fn weekday_sunday_zero(date: Date) -> i32 {
+    i32::from(date.weekday().to_sunday_zero_offset())
 }

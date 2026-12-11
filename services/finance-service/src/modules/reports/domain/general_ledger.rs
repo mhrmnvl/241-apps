@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::types::{GeneralLedgerAccount, GeneralLedgerEntry, GeneralLedgerReport};
@@ -8,7 +8,7 @@ use crate::shared::enums::{AccountType, JournalSourceType, JournalStatus, Normal
 pub struct RawGeneralLedgerLine {
     pub journal_entry_id: Uuid,
     pub entry_number: String,
-    pub entry_date: NaiveDate,
+    pub entry_date: Date,
     pub source_type: JournalSourceType,
     pub status: JournalStatus,
     pub description: String,
@@ -103,8 +103,8 @@ fn build_account_ledger(account: RawGeneralLedgerAccountInput) -> GeneralLedgerA
 
 #[must_use]
 pub fn build_general_ledger_report(
-    from_date: NaiveDate,
-    to_date: NaiveDate,
+    from_date: Date,
+    to_date: Date,
     account_id: Option<Uuid>,
     fund_id: Option<Uuid>,
     raw_accounts: Vec<RawGeneralLedgerAccountInput>,

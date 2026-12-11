@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -23,7 +23,7 @@ pub struct DbConfig {
 pub struct PlatformConfig {
     pub port: u16,
     pub tokio_worker_threads: usize,
-    pub school_time_zone: Tz,
+    pub school_time_zone: TimeZone,
     pub db: DbConfig,
     pub identity_service_url: String,
     pub provisioning_service_token: String,
@@ -49,8 +49,7 @@ impl PlatformConfig {
         let port = optional_parsed("PORT", default_port)?;
         let tokio_worker_threads = optional_parsed("TOKIO_WORKER_THREADS", 1usize)?;
         let tz_raw = optional_string("SCHOOL_TIME_ZONE", "Asia/Jakarta");
-        let school_time_zone = tz_raw
-            .parse::<Tz>()
+        let school_time_zone = TimeZone::get(&tz_raw)
             .map_err(|err| ConfigError::Invalid("SCHOOL_TIME_ZONE", err.to_string()))?;
         let db = DbConfig::from_env()?;
         Ok(Self {

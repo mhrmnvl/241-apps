@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -61,7 +61,7 @@ pub fn check_late_if_event(
     policy: &ExamPolicy,
     existing: Option<&ExamSession>,
     seat: Option<&ExamRoomSeat>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), ExamError> {
     if event_id.is_none() {
         return Ok(());
@@ -81,7 +81,7 @@ pub async fn assert_window_and_policy(
     schedule: &ExamSchedule,
     existing: Option<&ExamSession>,
     stu_ctx: (Uuid, Uuid),
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamPolicy, ExamError> {
     if let Some(ex) = existing
         && ex.status == ExamSessionStatus::InProgress

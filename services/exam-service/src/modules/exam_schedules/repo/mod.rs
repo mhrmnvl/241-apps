@@ -10,7 +10,6 @@ pub(crate) mod write;
 use std::collections::HashSet;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use serde_json::Value;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -67,8 +66,8 @@ pub(crate) struct ScheduleRow {
     semester_id: Uuid,
     event_id: Option<Uuid>,
     event_name: Option<String>,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: jiff_sqlx::Timestamp,
+    ends_at: jiff_sqlx::Timestamp,
     duration_minutes: i32,
     exam_type: String,
     kind: String,
@@ -81,8 +80,8 @@ pub(crate) struct ScheduleRow {
     min_submit_minutes: i32,
     status: String,
     created_by_id: Uuid,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -92,7 +91,7 @@ pub(crate) struct ParticipantRowDb {
     reason: String,
     note: Option<String>,
     added_by_id: Uuid,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -100,8 +99,8 @@ struct EventRefRow {
     semester_id: Uuid,
     exam_type: String,
     status: String,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: jiff_sqlx::Timestamp,
+    ends_at: jiff_sqlx::Timestamp,
 }
 
 fn parse_token_mode(raw: &str) -> Result<ActivityTokenMode, ExamError> {
@@ -129,8 +128,8 @@ impl ScheduleRow {
             semester_id: self.semester_id,
             event_id: self.event_id,
             event_name: self.event_name,
-            starts_at: self.starts_at,
-            ends_at: self.ends_at,
+            starts_at: self.starts_at.to_jiff(),
+            ends_at: self.ends_at.to_jiff(),
             duration_minutes: self.duration_minutes,
             exam_type: ExamType::from_str(&self.exam_type)?,
             kind: ExamScheduleKind::from_str(&self.kind)?,
@@ -143,8 +142,8 @@ impl ScheduleRow {
             min_submit_minutes: self.min_submit_minutes,
             status: ExamScheduleStatus::from_str(&self.status)?,
             created_by_id: self.created_by_id,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
         })
     }
 }
@@ -157,7 +156,7 @@ impl ParticipantRowDb {
             reason: MakeupReason::from_str(&self.reason)?,
             note: self.note,
             added_by_id: self.added_by_id,
-            created_at: self.created_at,
+            created_at: self.created_at.to_jiff(),
         })
     }
 }
@@ -194,8 +193,8 @@ pub(crate) async fn find_event_ref(
             semester_id: r.semester_id,
             exam_type: ExamType::from_str(&r.exam_type)?,
             status: ExamEventStatus::from_str(&r.status)?,
-            starts_at: r.starts_at,
-            ends_at: r.ends_at,
+            starts_at: r.starts_at.to_jiff(),
+            ends_at: r.ends_at.to_jiff(),
         })
     })
     .transpose()

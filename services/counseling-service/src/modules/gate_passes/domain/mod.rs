@@ -76,7 +76,7 @@ pub(crate) fn resolve_gate_pass_patch(
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::NaiveDate;
+
     use uuid::Uuid;
 
     use super::*;
@@ -87,7 +87,7 @@ mod tests {
         CreateGatePassInput {
             student_id: Uuid::new_v4(),
             semester_id: None,
-            pass_date: NaiveDate::from_ymd_opt(2026, 8, 12),
+            pass_date: Some(jiff::civil::date(2026, 8, 12)),
             direction: GatePassDirection::ExitReturn,
             reason_category: GatePassReasonCategory::Family,
             reason: "  Izin menghadiri acara keluarga  ".to_owned(),

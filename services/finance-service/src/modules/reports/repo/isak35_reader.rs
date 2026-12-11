@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -70,15 +70,15 @@ const ACTIVITY_PERIOD_SQL: &str = "SELECT a.id AS account_id, a.code AS account_
 
 pub(in crate::modules::reports) async fn read_activity(
     pool: &PgPool,
-    from_date: NaiveDate,
-    to_date: NaiveDate,
+    from_date: Date,
+    to_date: Date,
 ) -> Result<(i64, i64, Vec<RawActivityAggregate>), AppError> {
     let beg_fut = sqlx::query_as::<_, BeginningNetAssetDbRow>(ACTIVITY_BEGINNING_SQL)
-        .bind(from_date)
+        .bind(jiff_sqlx::Date::from(from_date))
         .fetch_all(pool);
     let period_fut = sqlx::query_as::<_, ActivityAggDbRow>(ACTIVITY_PERIOD_SQL)
-        .bind(from_date)
-        .bind(to_date)
+        .bind(jiff_sqlx::Date::from(from_date))
+        .bind(jiff_sqlx::Date::from(to_date))
         .fetch_all(pool);
     let (beginning_rows, period_rows) = tokio::try_join!(beg_fut, period_fut)?;
 
@@ -137,7 +137,7 @@ fn map_activity_row(row: ActivityAggDbRow) -> Result<RawActivityAggregate, AppEr
 
 pub(in crate::modules::reports) async fn read_balance_sheet(
     pool: &PgPool,
-    as_of_date: NaiveDate,
+    as_of_date: Date,
 ) -> Result<Vec<RawRestrictedAccountAggregate>, AppError> {
     let rows: Vec<BalanceSheetAggDbRow> = sqlx::query_as(
         "SELECT a.id AS account_id, a.code AS account_code, a.name AS account_name, \
@@ -155,7 +155,7 @@ pub(in crate::modules::reports) async fn read_balance_sheet(
                   COALESCE(f.restriction, 'UNRESTRICTED') \
          ORDER BY a.code ASC",
     )
-    .bind(as_of_date)
+    .bind(jiff_sqlx::Date::from(as_of_date))
     .fetch_all(pool)
     .await?;
 

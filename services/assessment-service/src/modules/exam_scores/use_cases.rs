@@ -143,7 +143,7 @@ fn to_dto(
         raw_score: row.raw_score,
         max_score: row.max_score,
         score: row.score,
-        graded_at: row.graded_at,
+        graded_at: row.graded_at.to_jiff(),
     }
 }
 

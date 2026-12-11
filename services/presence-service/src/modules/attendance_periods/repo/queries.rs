@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{Executor, FromRow, PgPool, Postgres};
 use uuid::Uuid;
@@ -11,7 +11,7 @@ use super::{AttendancePeriodRow, IncompletePage, PERIOD_COLUMNS};
 #[derive(FromRow)]
 struct IncompleteRow {
     user_id: Uuid,
-    date: NaiveDate,
+    date: jiff_sqlx::Date,
     total_count: i64,
 }
 
@@ -75,8 +75,8 @@ pub(in crate::modules::attendance_periods) async fn any_period_closed(
 
 pub(super) async fn query_incomplete<'e, E>(
     executor: E,
-    first: NaiveDate,
-    last: NaiveDate,
+    first: Date,
+    last: Date,
 ) -> Result<IncompletePage, AppError>
 where
     E: Executor<'e, Database = Postgres>,
@@ -92,8 +92,8 @@ where
          ORDER BY date ASC, id ASC \
          LIMIT 10",
     )
-    .bind(first)
-    .bind(last)
+    .bind(jiff_sqlx::Date::from(first))
+    .bind(jiff_sqlx::Date::from(last))
     .fetch_all(executor)
     .await?;
     let total = rows.first().map_or(0, |row| row.total_count);
@@ -101,7 +101,7 @@ where
         .into_iter()
         .map(|row| IncompleteRecord {
             user_id: row.user_id,
-            date: row.date,
+            date: row.date.to_jiff(),
         })
         .collect();
     Ok(IncompletePage { sample, total })
@@ -109,8 +109,8 @@ where
 
 pub(in crate::modules::attendance_periods) async fn find_incomplete(
     pool: &PgPool,
-    first: NaiveDate,
-    last: NaiveDate,
+    first: Date,
+    last: Date,
 ) -> Result<IncompletePage, AppError> {
     query_incomplete(pool, first, last).await
 }

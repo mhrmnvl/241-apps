@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -111,17 +112,17 @@ pub struct LeaveRequestRow {
     pub id: Uuid,
     pub requester_id: Uuid,
     pub leave_type_id: Uuid,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub reason: String,
     pub document_file_id: Option<Uuid>,
     pub status: LeaveRequestStatus,
     pub approver_id: Option<Uuid>,
-    pub decided_at: Option<DateTime<Utc>>,
+    pub decided_at: Option<Timestamp>,
     pub decision_reason: Option<String>,
     pub working_day_count: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

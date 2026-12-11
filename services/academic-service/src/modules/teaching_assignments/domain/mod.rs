@@ -1,6 +1,6 @@
 pub(crate) mod inputs;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -76,8 +76,8 @@ pub(crate) struct TeachingAssignmentSemesterRefDto {
     pub id: Uuid,
     pub academic_year_id: Uuid,
     pub type_id: Uuid,
-    pub start_date: Option<NaiveDate>,
-    pub end_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
+    pub end_date: Option<Date>,
     pub is_active: bool,
     pub academic_year: TeachingAssignmentAcademicYearRefDto,
 }

@@ -1,6 +1,5 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -30,7 +29,7 @@ struct SubmissionDbRow {
     id: Uuid,
     teaching_assignment_id: Uuid,
     submitted_by_id: Option<Uuid>,
-    submitted_at: DateTime<Utc>,
+    submitted_at: jiff_sqlx::Timestamp,
     weights: Json<Vec<SubmissionWeight>>,
     rows: Json<Vec<SubmittedScoreRow>>,
 }
@@ -67,7 +66,7 @@ pub async fn find_latest_submissions(
                 id: row.id,
                 teaching_assignment_id: row.teaching_assignment_id,
                 submitted_by_id: row.submitted_by_id,
-                submitted_at: row.submitted_at,
+                submitted_at: row.submitted_at.to_jiff(),
                 weights: row.weights.0,
                 rows: row.rows.0,
             },

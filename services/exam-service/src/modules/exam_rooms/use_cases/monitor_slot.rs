@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -19,7 +19,7 @@ pub(crate) async fn resolve_slot(
     user: &AuthenticatedUser,
     room: &ExamRoom,
     slot_id: Option<Uuid>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<ExamRoomSupervisor>, ExamError> {
     let access = RoomAccessService::new(&state.pool);
     if let Some(sid) = slot_id {
@@ -65,11 +65,11 @@ pub(crate) async fn load_room_schedules(
     state: &ExamState,
     event_id: Uuid,
     slot: Option<&ExamRoomSupervisor>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<ExamSchedule>, ExamError> {
     let (from, to) = match slot {
         Some(s) => (s.starts_at, s.ends_at),
-        None => local_day_range(now, state.tz),
+        None => local_day_range(now, &state.tz),
     };
     let rows = list_schedules_for_event_window(&state.pool, event_id, from, to).await?;
     Ok(rows

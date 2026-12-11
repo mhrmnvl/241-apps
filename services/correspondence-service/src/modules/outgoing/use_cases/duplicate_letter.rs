@@ -1,4 +1,5 @@
-use chrono::{Datelike, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::time::jakarta_date;
@@ -16,7 +17,7 @@ use crate::state::CorrespondenceState;
 fn build_duplicate_record(
     existing: OutgoingLetter,
     actor_id: Uuid,
-    letter_date: chrono::NaiveDate,
+    letter_date: Date,
     can_sign_digital: bool,
 ) -> NewOutgoingLetterRecord {
     let mode = if existing.mode == OutgoingLetterMode::ReservedOnly {
@@ -30,7 +31,7 @@ fn build_duplicate_record(
         mode,
         status: OutgoingLetterStatus::Draft,
         layout_type: existing.layout_type,
-        letter_year: letter_date.year(),
+        letter_year: i32::from(letter_date.year()),
         sequence_number: None,
         letter_number: None,
         letter_date,
@@ -74,7 +75,7 @@ pub(crate) async fn execute(
         .await?
         .ok_or_else(|| AppError::not_found("Surat keluar tidak ditemukan"))?;
     let source_id = existing.id;
-    let letter_date = jakarta_date(Utc::now(), state.tz);
+    let letter_date = jakarta_date(Timestamp::now(), &state.tz);
     let mut tx = state.pool.begin().await?;
     let _ = repo::find_category_for_share(&mut tx, existing.category_id).await?;
     let record = build_duplicate_record(existing, actor_id, letter_date, can_sign_digital);

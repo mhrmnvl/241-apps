@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -73,7 +73,7 @@ pub async fn verify_start_code(
     seat: Option<&ExamRoomSeat>,
     student_id: Uuid,
     access_code: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), ExamError> {
     let seat_room = match seat {
         Some(s) => find_room_by_id(&state.pool, s.room_id).await?,
@@ -128,11 +128,11 @@ pub async fn verify_platform_client(
     })
 }
 
-pub fn to_started_dto(session: &ExamSession, now: DateTime<Utc>) -> StartedSessionDto {
+pub fn to_started_dto(session: &ExamSession, now: Timestamp) -> StartedSessionDto {
     StartedSessionDto {
         session_id: session.id,
-        deadline: session.deadline.timestamp_millis(),
-        server_time: now.timestamp_millis(),
+        deadline: session.deadline.as_millisecond(),
+        server_time: now.as_millisecond(),
         policy: session
             .policy
             .unwrap_or_else(|| default_policy(ExamType::Midterm)),
@@ -144,7 +144,7 @@ pub async fn resume_existing(
     session: ExamSession,
     client: ExamClient,
     device_id: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<StartedSessionDto, ExamError> {
     let finalized = finalize::finalize_if_due(state, session, now).await?;
     let updated = repo::session_tx::resume_or_bind_device_tx(

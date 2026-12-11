@@ -5,7 +5,8 @@ pub(super) mod get;
 pub(super) mod list;
 pub(super) mod update;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry, safe_write_audit};
 use serde::Serialize;
 use serde_json::Value;
@@ -26,8 +27,8 @@ pub(crate) struct ActivityDto {
     pub category: ActivityCategory,
     pub semester_id: Option<Uuid>,
     pub academic_year_label: Option<String>,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub location: Option<String>,
     pub pic_user_id: Option<Uuid>,
     pub pic_name_snapshot: Option<String>,
@@ -38,8 +39,8 @@ pub(crate) struct ActivityDto {
     pub linked_letter_count: i64,
     pub created_by_user_id: Uuid,
     pub updated_by_user_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -51,7 +52,7 @@ pub(crate) struct ActivityDocumentDto {
     pub title: String,
     pub notes: Option<String>,
     pub sort_order: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub attachment: AttachmentSummaryDto,
 }
 
@@ -63,7 +64,7 @@ pub(crate) struct ActivityLinkedLetterDto {
     pub letter_number: Option<String>,
     pub status: LetterStatus,
     pub subject: String,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -74,8 +75,8 @@ pub(crate) struct ActivityDetailDto {
     pub category: ActivityCategory,
     pub semester_id: Option<Uuid>,
     pub academic_year_label: Option<String>,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub location: Option<String>,
     pub pic_user_id: Option<Uuid>,
     pub pic_name_snapshot: Option<String>,
@@ -86,8 +87,8 @@ pub(crate) struct ActivityDetailDto {
     pub linked_letter_count: i64,
     pub created_by_user_id: Uuid,
     pub updated_by_user_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub documents: Vec<ActivityDocumentDto>,
     pub linked_letters: Vec<ActivityLinkedLetterDto>,
 }

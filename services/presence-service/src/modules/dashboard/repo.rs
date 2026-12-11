@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 
@@ -14,7 +14,7 @@ struct StatusCountsRow {
 
 pub(super) async fn count_employee_statuses_for_date(
     pool: &PgPool,
-    date: NaiveDate,
+    date: Date,
 ) -> Result<TodayStatusCounts, AppError> {
     let row: StatusCountsRow = sqlx::query_as(
         "SELECT \
@@ -25,7 +25,7 @@ pub(super) async fn count_employee_statuses_for_date(
          FROM daily_presences \
          WHERE date = $1 AND subject_type = 'EMPLOYEE' AND deleted_at IS NULL",
     )
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .fetch_one(pool)
     .await?;
 

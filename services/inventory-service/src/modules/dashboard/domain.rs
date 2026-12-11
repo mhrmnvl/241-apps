@@ -39,9 +39,9 @@ pub struct LoanDashboardDto {
 
 #[cfg(test)]
 mod tests {
-    use chrono::{DateTime, NaiveDate, Utc};
-    use chrono_tz::Asia::Jakarta;
-    use platform_core::time::jakarta_date;
+    use jiff::Timestamp;
+    use jiff::civil::date;
+    use platform_core::time::{jakarta_date, jakarta_tz};
 
     use super::{AssetDashboardDto, InventoryNamedTotalDto};
 
@@ -81,14 +81,13 @@ mod tests {
     #[test]
     fn overdue_boundary_follows_asia_jakarta_calendar_day() -> Result<(), Box<dyn std::error::Error>>
     {
-        let due_date = NaiveDate::from_ymd_opt(2026, 12, 9).ok_or("invalid date")?;
-        let before_jakarta_midnight =
-            DateTime::parse_from_rfc3339("2026-12-09T16:59:59Z")?.with_timezone(&Utc);
-        let after_jakarta_midnight =
-            DateTime::parse_from_rfc3339("2026-12-09T17:00:00Z")?.with_timezone(&Utc);
+        let tz = jakarta_tz();
+        let due_date = date(2026, 12, 9);
+        let before_jakarta_midnight: Timestamp = "2026-12-09T16:59:59Z".parse()?;
+        let after_jakarta_midnight: Timestamp = "2026-12-09T17:00:00Z".parse()?;
 
-        assert!(due_date >= jakarta_date(before_jakarta_midnight, Jakarta));
-        assert!(due_date < jakarta_date(after_jakarta_midnight, Jakarta));
+        assert!(due_date >= jakarta_date(before_jakarta_midnight, &tz));
+        assert!(due_date < jakarta_date(after_jakarta_midnight, &tz));
         Ok(())
     }
 }

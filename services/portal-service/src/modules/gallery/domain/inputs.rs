@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -9,7 +10,7 @@ use uuid::Uuid;
 pub(crate) struct CreateAlbumInput {
     pub title: String,
     pub description: Option<String>,
-    #[schema(value_type = NaiveDate)]
+    #[schema(value_type = Date)]
     pub event_date: String,
     pub cover_file_id: Option<Uuid>,
 }
@@ -23,7 +24,7 @@ pub(crate) struct UpdateAlbumInput {
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub description: PatchField<String>,
-    #[schema(value_type = Option<NaiveDate>)]
+    #[schema(value_type = Option<Date>)]
     pub event_date: Option<String>,
     #[serde(default)]
     #[schema(value_type = Option<Uuid>)]
@@ -57,7 +58,7 @@ pub(crate) struct ReorderAlbumPhotosInput {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PublishAlbumInput {
     pub version: i32,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub scheduled_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -96,7 +97,7 @@ pub(crate) struct ValidatedAlbumCreate {
     pub title: String,
     pub base_slug: String,
     pub description: Option<String>,
-    pub event_date: NaiveDate,
+    pub event_date: Date,
     pub cover_file_id: Option<Uuid>,
 }
 
@@ -105,7 +106,7 @@ pub(crate) struct ValidatedAlbumUpdate {
     pub title: Option<String>,
     pub slug: Option<String>,
     pub description: PatchField<String>,
-    pub event_date: Option<NaiveDate>,
+    pub event_date: Option<Date>,
     pub cover_file_id: PatchField<Uuid>,
 }
 

@@ -1,7 +1,7 @@
 pub(super) mod reader;
 pub(super) mod writer;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -19,15 +19,15 @@ pub(super) struct WaveDbRow {
     name: String,
     code: String,
     academic_year_id: Uuid,
-    start_date: NaiveDate,
-    end_date: NaiveDate,
+    start_date: jiff_sqlx::Date,
+    end_date: jiff_sqlx::Date,
     quota: i32,
     registration_fee: i64,
     description: Option<String>,
     is_active: bool,
     last_registration_seq: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<WaveDbRow> for WaveRow {
@@ -37,15 +37,15 @@ impl From<WaveDbRow> for WaveRow {
             name: row.name,
             code: row.code,
             academic_year_id: row.academic_year_id,
-            start_date: row.start_date,
-            end_date: row.end_date,
+            start_date: row.start_date.to_jiff(),
+            end_date: row.end_date.to_jiff(),
             quota: row.quota,
             registration_fee: row.registration_fee,
             description: row.description,
             is_active: row.is_active,
             last_registration_seq: row.last_registration_seq,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }
@@ -62,8 +62,8 @@ pub(super) struct WaveRepoInput {
     pub name: String,
     pub code: String,
     pub academic_year_id: Uuid,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub quota: i32,
     pub registration_fee: i64,
     pub description: Option<String>,

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::response::{PaginatedResponse, PaginationMeta};
 use serde::{Deserialize, Serialize};
@@ -35,7 +35,8 @@ pub(crate) async fn list_public_albums(
         .public_cache
         .get_or_load(cache_key, || async {
             let (data, total) =
-                public_repo::find_public_albums(&state.pool, Utc::now(), limit, offset).await?;
+                public_repo::find_public_albums(&state.pool, Timestamp::now(), limit, offset)
+                    .await?;
             Ok::<_, AppError>(CachedAlbumPage { data, total })
         })
         .await?;
@@ -57,7 +58,7 @@ pub(crate) async fn get_public_album(
     let cached = state
         .public_cache
         .get_or_load(cache_key, || async {
-            let now = Utc::now();
+            let now = Timestamp::now();
             let album = public_repo::find_public_album_by_slug(&state.pool, slug, now)
                 .await?
                 .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
@@ -94,7 +95,7 @@ pub(crate) async fn get_public_album(
 pub(crate) async fn find_latest_public_albums(
     pool: &PgPool,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<AlbumSummaryDto>, AppError> {
     let bounded = limit.clamp(1, 50);
     discovery_repo::find_latest_public_albums(pool, bounded, now).await
@@ -104,7 +105,7 @@ pub(crate) async fn search_public_albums(
     pool: &PgPool,
     query: &str,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<AlbumSummaryDto>, AppError> {
     let Some(pattern) = escape_like_pattern(Some(query)) else {
         return Ok(Vec::new());
@@ -115,15 +116,15 @@ pub(crate) async fn search_public_albums(
 
 pub(crate) async fn find_visible_for_sitemap(
     pool: &PgPool,
-    now: DateTime<Utc>,
-) -> Result<Vec<(String, DateTime<Utc>)>, AppError> {
+    now: Timestamp,
+) -> Result<Vec<(String, Timestamp)>, AppError> {
     discovery_repo::find_visible_for_sitemap(pool, now).await
 }
 
 pub(crate) async fn find_public_meta(
     pool: &PgPool,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<AlbumMetaRecord>, AppError> {
     discovery_repo::find_public_meta(pool, slug, now).await
 }

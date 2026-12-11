@@ -8,7 +8,7 @@ use assessment_service::platform::profile_lookup::ProfileSummary;
 use assessment_service::state::AssessmentState;
 use axum::Router;
 use axum::http::Method;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::identity::Identity;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -404,7 +404,7 @@ pub async fn insert_exam_score(
     ta: &TeachingAssignmentDetail,
     seed: ExamScoreSeed<'_>,
 ) -> TestResult {
-    let graded_at: DateTime<Utc> = Utc::now();
+    let graded_at: Timestamp = Timestamp::now();
     sqlx::query(
         "INSERT INTO exam_scores (exam_session_id, enrollment_id, student_id, student_name, subject_id, grade_id, classroom_id, semester_id, exam_title, exam_type, raw_score, max_score, score, graded_at) \
          VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 100, $10, $11)",
@@ -419,7 +419,7 @@ pub async fn insert_exam_score(
     .bind(seed.exam_title)
     .bind(seed.exam_type)
     .bind(seed.score)
-    .bind(graded_at)
+    .bind(jiff_sqlx::Timestamp::from(graded_at))
     .execute(pool)
     .await?;
     Ok(())

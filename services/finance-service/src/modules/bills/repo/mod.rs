@@ -4,7 +4,7 @@ mod rows;
 pub(super) mod summary_reader;
 pub(super) mod writer;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::pagination::SortOrder;
 use uuid::Uuid;
 
@@ -29,7 +29,7 @@ pub(in crate::modules::bills) struct ListBillsFilter {
     pub semester_id: Option<Uuid>,
     pub status: Option<BillStatus>,
     pub overdue_only: bool,
-    pub today_wib: NaiveDate,
+    pub today_wib: Date,
     pub is_opening_balance: Option<bool>,
     pub period_year: Option<i32>,
     pub period_month: Option<i32>,
@@ -74,8 +74,8 @@ pub(in crate::modules::bills) struct CreateBillRepoInput {
     pub semester_id: Option<Uuid>,
     pub period_year: Option<i32>,
     pub period_month: Option<i32>,
-    pub issue_date: NaiveDate,
-    pub due_date: Option<NaiveDate>,
+    pub issue_date: Date,
+    pub due_date: Option<Date>,
     pub is_opening_balance: bool,
     pub fee_package_id: Option<Uuid>,
     pub total_amount: i64,

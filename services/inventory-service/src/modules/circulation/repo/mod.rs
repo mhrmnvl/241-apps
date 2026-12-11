@@ -5,7 +5,6 @@ pub(super) mod return_commands;
 
 use std::collections::HashMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
@@ -28,38 +27,38 @@ struct CirculationUnitRow {
     custodian_id: Option<Uuid>,
     notes: Option<String>,
     version: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     a_number: String,
     a_name: String,
     a_category_id: Uuid,
     a_brand: Option<String>,
     a_model: Option<String>,
-    a_purchase_date: NaiveDate,
+    a_purchase_date: jiff_sqlx::Date,
     a_purchase_price: i64,
     a_useful_life_months: i32,
     a_funding_source_id: Option<Uuid>,
     a_image_url: Option<String>,
     a_notes: Option<String>,
     a_version: i32,
-    a_created_at: DateTime<Utc>,
-    a_updated_at: DateTime<Utc>,
+    a_created_at: jiff_sqlx::Timestamp,
+    a_updated_at: jiff_sqlx::Timestamp,
     l_code: String,
     l_name: String,
     l_building: Option<String>,
     l_room: Option<String>,
     l_rack: Option<String>,
     l_description: Option<String>,
-    l_created_at: DateTime<Utc>,
+    l_created_at: jiff_sqlx::Timestamp,
     s_code: String,
     s_name: String,
     s_allow_transactions: bool,
     s_system_key: Option<String>,
-    s_created_at: DateTime<Utc>,
+    s_created_at: jiff_sqlx::Timestamp,
     c_code: String,
     c_name: String,
     c_is_usable: bool,
-    c_created_at: DateTime<Utc>,
+    c_created_at: jiff_sqlx::Timestamp,
 }
 
 fn build_asset_dto(r: &CirculationUnitRow) -> CirculationUnitAssetDto {
@@ -70,15 +69,15 @@ fn build_asset_dto(r: &CirculationUnitRow) -> CirculationUnitAssetDto {
         category_id: r.a_category_id,
         brand: r.a_brand.clone(),
         model: r.a_model.clone(),
-        purchase_date: r.a_purchase_date,
+        purchase_date: r.a_purchase_date.to_jiff(),
         purchase_price: r.a_purchase_price,
         useful_life_months: r.a_useful_life_months,
         funding_source_id: r.a_funding_source_id,
         image_url: r.a_image_url.clone(),
         notes: r.a_notes.clone(),
         version: r.a_version,
-        created_at: r.a_created_at,
-        updated_at: r.a_updated_at,
+        created_at: r.a_created_at.to_jiff(),
+        updated_at: r.a_updated_at.to_jiff(),
     }
 }
 
@@ -105,7 +104,7 @@ fn build_unit_refs(
         room: r.l_room.clone(),
         rack: r.l_rack.clone(),
         description: r.l_description.clone(),
-        created_at: r.l_created_at,
+        created_at: r.l_created_at.to_jiff(),
     };
     let status = InventoryStatusDto {
         id: r.status_id,
@@ -113,14 +112,14 @@ fn build_unit_refs(
         name: r.s_name.clone(),
         allow_transactions: r.s_allow_transactions,
         system_key,
-        created_at: r.s_created_at,
+        created_at: r.s_created_at.to_jiff(),
     };
     let cond = InventoryConditionDto {
         id: r.condition_id,
         code: r.c_code.clone(),
         name: r.c_name.clone(),
         is_usable: r.c_is_usable,
-        created_at: r.c_created_at,
+        created_at: r.c_created_at.to_jiff(),
     };
     Ok((loc, status, cond))
 }
@@ -140,8 +139,8 @@ fn build_unit_dto(r: CirculationUnitRow) -> Result<CirculationUnitDto, AppError>
         custodian_id: r.custodian_id,
         notes: r.notes,
         version: r.version,
-        created_at: r.created_at,
-        updated_at: r.updated_at,
+        created_at: r.created_at.to_jiff(),
+        updated_at: r.updated_at.to_jiff(),
         asset: Some(asset),
         location: Some(location),
         status: Some(status),

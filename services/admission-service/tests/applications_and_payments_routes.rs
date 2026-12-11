@@ -19,13 +19,12 @@ use admission_service::state::AdmissionState;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::NaiveDate;
-use chrono_tz::Asia::Jakarta;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{HttpS3Storage, ObjectStoragePort, S3StorageConfig};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -186,7 +185,7 @@ fn build_harness(
     ));
     let state = AdmissionState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         provisioning_token: "prov-secret".to_owned(),
         identity: Arc::new(StubIdentity {
@@ -311,9 +310,9 @@ async fn seed_wave(
     fee: i64,
 ) -> Result<Uuid, sqlx::Error> {
     let wave_id = Uuid::new_v4();
-    let today = admission_today(Jakarta);
-    let start = today + chrono::TimeDelta::days(offset_days);
-    let end = start + chrono::TimeDelta::days(30);
+    let today = admission_today(&jakarta_tz());
+    let start = today.saturating_add(jiff::Span::new().days(offset_days));
+    let end = start.saturating_add(jiff::Span::new().days(30));
     sqlx::query(
         "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee, is_active) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true)",
@@ -322,8 +321,8 @@ async fn seed_wave(
     .bind(format!("Gelombang {code}"))
     .bind(code)
     .bind(ay_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Date::from(start))
+    .bind(jiff_sqlx::Date::from(end))
     .bind(quota)
     .bind(fee)
     .execute(pool)
@@ -454,8 +453,8 @@ async fn seed_accepted_for_enroll(
     let app_id = Uuid::new_v4();
     let user_id = Uuid::new_v4();
     let grade_id = Uuid::new_v4();
-    let bdate = NaiveDate::from_ymd_opt(2013, 5, 10).ok_or("d")?;
-    let pdate = NaiveDate::from_ymd_opt(1985, 3, 2).ok_or("d")?;
+    let bdate = jiff::civil::date(2013, 5, 10);
+    let pdate = jiff::civil::date(1985, 3, 2);
     let income_id = Uuid::parse_str("861993f5-7504-46e8-b888-359c65a4fc6f")?;
     sqlx::query(
         "INSERT INTO admission_applications \
@@ -472,7 +471,7 @@ async fn seed_accepted_for_enroll(
     .bind(reg_no)
     .bind(grade_id)
     .bind(nis)
-    .bind(bdate)
+    .bind(jiff_sqlx::Date::from(bdate))
     .bind(postal_code)
     .execute(pool)
     .await?;
@@ -483,7 +482,7 @@ async fn seed_accepted_for_enroll(
          VALUES ($1,'FATHER','Budi Fauzi','3204010203850002','Bandung',$2,'081299998888',$3,$4,$5,true)",
     )
     .bind(app_id)
-    .bind(pdate)
+    .bind(jiff_sqlx::Date::from(pdate))
     .bind(occ_id)
     .bind(edu_id)
     .bind(income_id)
@@ -561,7 +560,7 @@ async fn assert_queue_eligible_add(
     app_unpaid: Uuid,
 ) -> TestResult {
     assert_queue_and_eligible(h, app_pending, app_unpaid).await?;
-    let today = admission_today(Jakarta).format("%Y-%m-%d").to_string();
+    let today = admission_today(&jakarta_tz()).to_string();
     let (s_add, add_json) = send_multipart(
         &h.router,
         Method::POST,
@@ -743,7 +742,7 @@ async fn concurrent_payment_verify_and_full_wave_add_work(pool: PgPool) -> TestR
     statuses.sort_by_key(StatusCode::as_u16);
     assert_eq!(statuses, [StatusCode::OK, StatusCode::CONFLICT]);
 
-    let today = admission_today(Jakarta).format("%Y-%m-%d").to_string();
+    let today = admission_today(&jakarta_tz()).to_string();
     let (s_full, full_json) = send_multipart(
         &h.router,
         Method::POST,
@@ -826,7 +825,7 @@ async fn concurrent_verify_and_reupload_serialize_without_lost_update(pool: PgPo
     let ay_id = Uuid::new_v4();
     let w1 = seed_wave(&pool, ay_id, "REUP", -5, 10, 100_000).await?;
     let bank_id = seed_bank_account(&pool).await?;
-    let today = admission_today(Jakarta).format("%Y-%m-%d").to_string();
+    let today = admission_today(&jakarta_tz()).to_string();
     let h = build_harness(pool.clone(), &upstream.uri(), None, Some(&s3.uri()));
 
     let bank_str = bank_id.to_string();
@@ -1451,7 +1450,7 @@ async fn setup_assisted_application(
     assert_eq!(s_doc, StatusCode::OK);
     let doc_id = Uuid::parse_str(doc["data"]["id"].as_str().ok_or("doc id")?)?;
 
-    let today = admission_today(Jakarta).format("%Y-%m-%d").to_string();
+    let today = admission_today(&jakarta_tz()).to_string();
     let (s_pay, _) = send_multipart(
         &h.router,
         Method::PUT,

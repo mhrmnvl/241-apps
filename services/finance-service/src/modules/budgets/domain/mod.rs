@@ -1,7 +1,8 @@
 mod policy;
 mod realization;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 pub use policy::{
@@ -22,8 +23,8 @@ pub struct BudgetLineRecord {
     pub category_id: Uuid,
     pub planned_amount: i64,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub fund_code: String,
     pub fund_name: String,
     pub fund_kind: FundKind,
@@ -38,15 +39,15 @@ pub struct BudgetPlanRecord {
     pub id: Uuid,
     pub academic_year_id: Uuid,
     pub name: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub version: i32,
     pub status: BudgetPlanStatus,
     pub approved_by: Option<Uuid>,
-    pub approved_at: Option<DateTime<Utc>>,
+    pub approved_at: Option<Timestamp>,
     pub created_by: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub lines: Vec<BudgetLineRecord>,
 }
 

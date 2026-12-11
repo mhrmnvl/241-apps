@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 
 use crate::platform::school_snapshot::fetch::SliceOutcome;
 use crate::platform::school_snapshot::models::{
@@ -11,14 +11,14 @@ use crate::platform::school_snapshot::models::{
 pub(super) struct CachedSlice<T> {
     pub value: Option<T>,
     pub fetched_at_mono: Instant,
-    pub fetched_at_utc: DateTime<Utc>,
+    pub fetched_at_utc: Timestamp,
 }
 
 struct SliceResolution<T> {
     value: Option<T>,
     degraded: bool,
     fresh_now: bool,
-    slice_utc: Option<DateTime<Utc>>,
+    slice_utc: Option<Timestamp>,
 }
 
 #[derive(Default)]
@@ -43,7 +43,7 @@ fn resolve_slice<T: Clone>(
     slot: &mut Option<CachedSlice<T>>,
     outcome: SliceOutcome<T>,
     now_mono: Instant,
-    now_utc: DateTime<Utc>,
+    now_utc: Timestamp,
     stale_ttl: Duration,
 ) -> SliceResolution<T> {
     match outcome {
@@ -96,7 +96,7 @@ impl SnapshotStore {
         &mut self,
         outcomes: SliceBatch,
         now_mono: Instant,
-        now_utc: DateTime<Utc>,
+        now_utc: Timestamp,
         ttl: Duration,
         stale_ttl: Duration,
     ) -> SchoolSnapshot {

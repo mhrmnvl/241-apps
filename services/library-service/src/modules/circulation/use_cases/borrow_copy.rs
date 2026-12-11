@@ -1,5 +1,6 @@
-use chrono::{NaiveDate, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::time::jakarta_date;
 use serde::Deserialize;
@@ -62,7 +63,7 @@ async fn check_borrower_eligibility(
     tx: &mut Transaction<'_, Postgres>,
     borrower_user_id: Uuid,
     policy: &LibraryPolicy,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<(), AppError> {
     let active_count = locks::count_active_loans(tx, borrower_user_id).await?;
     if active_count >= i64::from(policy.max_active_loans) {
@@ -92,7 +93,7 @@ pub async fn borrow_copy(
     pool: &PgPool,
     students: &dyn StudentLookupPort,
     employees: &dyn EmployeeLookupPort,
-    tz: Tz,
+    tz: &TimeZone,
     issued_by: Uuid,
     input: BorrowCopyInput,
 ) -> Result<BookLoan, AppError> {
@@ -106,7 +107,7 @@ pub async fn borrow_copy(
     )
     .await?;
     let policy = get_policy(pool, input.borrower_type).await?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let today = jakarta_date(now, tz);
 
     let mut tx = pool.begin().await?;

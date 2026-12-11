@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -63,7 +63,7 @@ pub struct ExamAnswerForScoring {
     pub question_id: Uuid,
     pub answer: AnswerPayload,
     pub score: Option<f64>,
-    pub graded_at: Option<DateTime<Utc>>,
+    pub graded_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -89,7 +89,7 @@ pub struct QuestionVersion {
     pub content: QuestionContent,
     pub points: f64,
     pub created_by_id: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -105,8 +105,8 @@ pub struct QuestionDetail {
     pub current_version: i32,
     pub revision: i32,
     pub created_by_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub current: QuestionVersion,
 }
 

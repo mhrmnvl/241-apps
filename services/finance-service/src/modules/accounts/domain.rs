@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
@@ -21,8 +21,8 @@ pub struct AccountRow {
     pub is_posting: bool,
     pub is_system: bool,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -205,7 +205,7 @@ pub fn assert_usage_allows_delete(usage: &AccountUsage) -> Result<(), AppError> 
 
 #[cfg(test)]
 mod tests {
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     use super::*;
 
@@ -221,8 +221,8 @@ mod tests {
             is_posting: true,
             is_system: true,
             is_active: true,
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
+            created_at: Timestamp::now(),
+            updated_at: Timestamp::now(),
         }
     }
 

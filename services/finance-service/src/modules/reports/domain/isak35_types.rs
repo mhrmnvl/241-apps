@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -20,8 +20,8 @@ pub struct ActivityLineRow {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ActivityReport {
-    pub from_date: NaiveDate,
-    pub to_date: NaiveDate,
+    pub from_date: Date,
+    pub to_date: Date,
     pub revenues: Vec<ActivityLineRow>,
     pub contra_revenues: Vec<ActivityLineRow>,
     pub expenses: Vec<ActivityLineRow>,
@@ -49,7 +49,7 @@ pub struct BalanceSheetTotals {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BalanceSheetReport {
-    pub as_of_date: NaiveDate,
+    pub as_of_date: Date,
     pub asset_items: Vec<BalanceSheetAccountRow>,
     pub liability_items: Vec<BalanceSheetAccountRow>,
     pub net_asset_items: Vec<BalanceSheetAccountRow>,
@@ -67,8 +67,8 @@ pub struct CashFlowItem {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CashFlowReport {
-    pub from_date: NaiveDate,
-    pub to_date: NaiveDate,
+    pub from_date: Date,
+    pub to_date: Date,
     pub fund_id: Option<Uuid>,
     pub opening_cash: i64,
     pub operating_items: Vec<CashFlowItem>,

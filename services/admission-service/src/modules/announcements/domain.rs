@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -19,10 +19,10 @@ pub(super) struct AnnouncementRow {
     pub title: String,
     pub content: String,
     pub is_published: bool,
-    pub published_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
     pub created_by_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 pub(super) fn validate_title(raw: &str) -> Result<String, AppError> {

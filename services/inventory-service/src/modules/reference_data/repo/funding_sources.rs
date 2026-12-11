@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::{FromRow, PgExecutor, PgPool};
@@ -13,7 +12,7 @@ struct FundingSourceRow {
     code: String,
     name: String,
     description: Option<String>,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<FundingSourceRow> for InventoryFundingSourceDto {
@@ -23,7 +22,7 @@ impl From<FundingSourceRow> for InventoryFundingSourceDto {
             code: row.code,
             name: row.name,
             description: row.description,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         }
     }
 }

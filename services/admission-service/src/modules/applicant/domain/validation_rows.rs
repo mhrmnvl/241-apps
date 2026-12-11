@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 
@@ -71,9 +71,7 @@ pub fn check_patch_range(
     check_range(val.value().copied(), min, max, label)
 }
 
-pub fn validate_parent(
-    row: &UpdateApplicationParentRequest,
-) -> Result<Option<NaiveDate>, AppError> {
+pub fn validate_parent(row: &UpdateApplicationParentRequest) -> Result<Option<Date>, AppError> {
     check_max_len(Some(&row.name), 100, "Nama orang tua/wali")?;
     check_opt_pred(row.nik.as_deref(), is_valid_nik, "NIK wali harus 16 digit")?;
     check_max_len(

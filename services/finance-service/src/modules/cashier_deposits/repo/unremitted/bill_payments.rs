@@ -1,4 +1,3 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -47,7 +46,7 @@ const QUERY_SQL: &str = "\
 struct BillPaymentUnremittedRow {
     id: Uuid,
     receipt_number: String,
-    payment_date: NaiveDate,
+    payment_date: jiff_sqlx::Date,
     payer_user_id: Uuid,
     payer_name: Option<String>,
     payer_code: Option<String>,
@@ -56,7 +55,7 @@ struct BillPaymentUnremittedRow {
     total_amount: i64,
     received_by: Uuid,
     note: Option<String>,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 pub(super) async fn query(
@@ -66,8 +65,8 @@ pub(super) async fn query(
     let rows: Vec<BillPaymentUnremittedRow> = sqlx::query_as(QUERY_SQL)
         .bind(filter.received_by)
         .bind(filter.cash_account_id)
-        .bind(filter.from_date)
-        .bind(filter.to_date)
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.search_pattern.as_deref())
         .fetch_all(pool)
         .await?;
@@ -79,7 +78,7 @@ fn map_row(row: BillPaymentUnremittedRow) -> UnremittedCashReceiptRow {
         source_type: CashierDepositSourceType::BillPayment,
         source_id: row.id,
         document_number: row.receipt_number,
-        transaction_date: row.payment_date,
+        transaction_date: row.payment_date.to_jiff(),
         description: "Pembayaran Tagihan".to_owned(),
         counterparty_user_id: Some(row.payer_user_id),
         counterparty_name: row.payer_name.unwrap_or_default(),
@@ -89,6 +88,6 @@ fn map_row(row: BillPaymentUnremittedRow) -> UnremittedCashReceiptRow {
         amount: row.total_amount,
         actor_id: row.received_by,
         note: row.note,
-        created_at: row.created_at,
+        created_at: row.created_at.to_jiff(),
     }
 }

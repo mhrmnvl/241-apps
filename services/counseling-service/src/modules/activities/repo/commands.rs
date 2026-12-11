@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -25,8 +25,8 @@ pub(in crate::modules::activities) async fn insert_activity(
     .bind(row.category.as_db())
     .bind(row.semester_id)
     .bind(row.academic_year_label)
-    .bind(row.start_date)
-    .bind(row.end_date)
+    .bind(jiff_sqlx::Date::from(row.start_date))
+    .bind(jiff_sqlx::Date::from(row.end_date))
     .bind(row.location)
     .bind(row.pic_user_id)
     .bind(row.pic_name_snapshot)
@@ -45,8 +45,8 @@ async fn apply_activity_update(
     actor_uuid: Uuid,
     input: &UpdateActivityInput,
     pic_patch: &ActivityPicPatch,
-    start_date: NaiveDate,
-    end_date: NaiveDate,
+    start_date: Date,
+    end_date: Date,
 ) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE student_activities
@@ -71,8 +71,8 @@ async fn apply_activity_update(
     .bind(input.semester_id.value().copied())
     .bind(input.academic_year_label.is_changed())
     .bind(input.academic_year_label.value())
-    .bind(start_date)
-    .bind(end_date)
+    .bind(jiff_sqlx::Date::from(start_date))
+    .bind(jiff_sqlx::Date::from(end_date))
     .bind(input.location.is_changed())
     .bind(input.location.value())
     .bind(pic_patch.pic_user_id.is_changed())
@@ -98,7 +98,7 @@ pub(in crate::modules::activities) async fn update_activity(
     pic_patch: &ActivityPicPatch,
 ) -> Result<ActivityRecord, AppError> {
     let mut tx = pool.begin().await?;
-    let current: Option<(NaiveDate, NaiveDate)> = sqlx::query_as(
+    let current: Option<(jiff_sqlx::Date, jiff_sqlx::Date)> = sqlx::query_as(
         "SELECT start_date, end_date FROM student_activities WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
     )
     .bind(id)
@@ -106,8 +106,12 @@ pub(in crate::modules::activities) async fn update_activity(
     .await?;
     let (cur_start, cur_end) =
         current.ok_or_else(|| AppError::not_found("Kegiatan kesantrian tidak ditemukan"))?;
-    let (start_date, end_date) =
-        resolve_activity_dates(cur_start, cur_end, input.start_date, input.end_date)?;
+    let (start_date, end_date) = resolve_activity_dates(
+        cur_start.to_jiff(),
+        cur_end.to_jiff(),
+        input.start_date,
+        input.end_date,
+    )?;
     apply_activity_update(
         &mut tx, id, actor_uuid, input, pic_patch, start_date, end_date,
     )

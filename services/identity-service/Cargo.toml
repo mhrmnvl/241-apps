@@ -23,11 +23,11 @@ async-trait.workspace = true
 axum.workspace = true
 base64.workspace = true
 bcrypt.workspace = true
-chrono.workspace = true
-chrono-tz.workspace = true
 cookie.workspace = true
 hmac.workspace = true
 http.workspace = true
+jiff.workspace = true
+jiff-sqlx.workspace = true
 platform-core = { path = "../../crates/platform-core" }
 rand.workspace = true
 reqwest.workspace = true

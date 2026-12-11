@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
@@ -14,7 +14,7 @@ const MAX_ATTENDEES_CHARS: usize = 300;
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CreateSessionInput {
-    pub session_date: NaiveDate,
+    pub session_date: Date,
     pub session_time: Option<String>,
     pub method: SessionMethod,
     pub location: Option<String>,
@@ -22,14 +22,14 @@ pub(crate) struct CreateSessionInput {
     pub confidential_notes: String,
     pub assessment: Option<String>,
     pub action_plan: Option<String>,
-    pub next_follow_up_date: Option<NaiveDate>,
+    pub next_follow_up_date: Option<Date>,
     pub counselor_user_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct UpdateSessionInput {
-    pub session_date: Option<NaiveDate>,
+    pub session_date: Option<Date>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub session_time: PatchField<String>,
@@ -48,8 +48,8 @@ pub(crate) struct UpdateSessionInput {
     #[schema(value_type = Option<String>)]
     pub action_plan: PatchField<String>,
     #[serde(default)]
-    #[schema(value_type = Option<NaiveDate>)]
-    pub next_follow_up_date: PatchField<NaiveDate>,
+    #[schema(value_type = Option<Date>)]
+    pub next_follow_up_date: PatchField<Date>,
     pub counselor_user_id: Option<Uuid>,
 }
 

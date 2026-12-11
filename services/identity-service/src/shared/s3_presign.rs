@@ -1,7 +1,7 @@
 use std::fmt::Write as _;
 
-use chrono::{DateTime, Utc};
 use hmac::{Hmac, KeyInit, Mac};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sha2::Sha256;
 
@@ -18,12 +18,12 @@ pub fn presign_get_url(
     secret_key: &str,
     key: &str,
     expires_secs: u64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<String, AppError> {
     let base = build_object_url(public_endpoint, bucket, key)?;
     let host = host_header(&base)?;
-    let amz_date = now.format("%Y%m%dT%H%M%SZ").to_string();
-    let date_stamp = now.format("%Y%m%d").to_string();
+    let amz_date = now.strftime("%Y%m%dT%H%M%SZ").to_string();
+    let date_stamp = now.strftime("%Y%m%d").to_string();
     let scope = format!("{date_stamp}/{region}/s3/aws4_request");
     let credential = format!("{access_key}/{scope}");
     let expires = expires_secs.clamp(1, 604_800).to_string();

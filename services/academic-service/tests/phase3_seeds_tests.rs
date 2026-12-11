@@ -9,8 +9,9 @@ use academic_service::seeds::timetable::{
 };
 use academic_service::seeds::{check_not_production, reference_data, timetable};
 use academic_service::shared::day::Day;
-use chrono::{NaiveDate, NaiveTime};
 use common::TestResult;
+use jiff::civil::{Date, Time, date};
+use jiff_sqlx::ToSqlx;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -110,10 +111,10 @@ async fn assert_calendar_row(
     pool: &PgPool,
     title: &str,
     expected_semester: Option<Uuid>,
-    expected_start: NaiveDate,
-    expected_end: NaiveDate,
+    expected_start: Date,
+    expected_end: Date,
 ) -> TestResult {
-    let row: (Option<Uuid>, NaiveDate, NaiveDate) = sqlx::query_as(
+    let row: (Option<Uuid>, jiff_sqlx::Date, jiff_sqlx::Date) = sqlx::query_as(
         "SELECT semester_id, start_date, end_date
          FROM academic_calendars
          WHERE title = $1 AND deleted_at IS NULL",
@@ -122,8 +123,8 @@ async fn assert_calendar_row(
     .fetch_one(pool)
     .await?;
     assert_eq!(row.0, expected_semester);
-    assert_eq!(row.1, expected_start);
-    assert_eq!(row.2, expected_end);
+    assert_eq!(row.1.to_jiff(), expected_start);
+    assert_eq!(row.2.to_jiff(), expected_end);
     Ok(())
 }
 
@@ -162,24 +163,24 @@ async fn seed_reference_data_creates_10_types_14_calendars_and_is_idempotent(
         &pool,
         "Awal Semester Ganjil",
         Some(odd_sem),
-        NaiveDate::from_ymd_opt(2025, 7, 15).ok_or("bad date")?,
-        NaiveDate::from_ymd_opt(2025, 7, 15).ok_or("bad date")?,
+        date(2025, 7, 15),
+        date(2025, 7, 15),
     )
     .await?;
     assert_calendar_row(
         &pool,
         "Awal Semester Genap",
         Some(even_sem),
-        NaiveDate::from_ymd_opt(2026, 1, 6).ok_or("bad date")?,
-        NaiveDate::from_ymd_opt(2026, 1, 6).ok_or("bad date")?,
+        date(2026, 1, 6),
+        date(2026, 1, 6),
     )
     .await?;
     assert_calendar_row(
         &pool,
         "Hari Kemerdekaan Republik Indonesia",
         None,
-        NaiveDate::from_ymd_opt(2025, 8, 17).ok_or("bad date")?,
-        NaiveDate::from_ymd_opt(2025, 8, 17).ok_or("bad date")?,
+        date(2025, 8, 17),
+        date(2025, 8, 17),
     )
     .await?;
 
@@ -458,20 +459,20 @@ async fn setup_timetable_fixture(
 async fn insert_slot(
     pool: &PgPool,
     name: &str,
-    start: (u32, u32),
-    end: (u32, u32),
+    start: (i8, i8),
+    end: (i8, i8),
     order: i32,
     type_id: Uuid,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
-    let start_t = NaiveTime::from_hms_opt(start.0, start.1, 0).ok_or("bad start")?;
-    let end_t = NaiveTime::from_hms_opt(end.0, end.1, 0).ok_or("bad end")?;
+    let start_t = Time::new(start.0, start.1, 0, 0)?;
+    let end_t = Time::new(end.0, end.1, 0, 0)?;
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO time_slots (name, start_time, end_time, \"order\", type_id)
          VALUES ($1, $2, $3, $4, $5) RETURNING id",
     )
     .bind(name)
-    .bind(start_t)
-    .bind(end_t)
+    .bind(start_t.to_sqlx())
+    .bind(end_t.to_sqlx())
     .bind(order)
     .bind(type_id)
     .fetch_one(pool)

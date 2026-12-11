@@ -2,7 +2,8 @@ pub mod concession_policy;
 pub mod package_policy;
 pub mod policy;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
@@ -34,8 +35,8 @@ pub struct FeeTypeRow {
     pub billing_cycle: BillingCycle,
     pub default_amount: i64,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,8 +46,8 @@ pub struct FeePackageItemRow {
     pub fee_type_id: Uuid,
     pub amount: i64,
     pub sort_order: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -57,8 +58,8 @@ pub struct FeePackageRow {
     pub description: Option<String>,
     pub max_installment_semesters: i32,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub items: Vec<FeePackageItemRow>,
 }
 
@@ -69,13 +70,13 @@ pub struct ConcessionRow {
     pub fee_type_id: Uuid,
     pub discount_type: DiscountType,
     pub discount_value: i64,
-    pub effective_from: NaiveDate,
-    pub effective_to: Option<NaiveDate>,
+    pub effective_from: Date,
+    pub effective_to: Option<Date>,
     pub reason: String,
     pub is_active: bool,
     pub approved_by: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 pub fn validate_required_text(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {

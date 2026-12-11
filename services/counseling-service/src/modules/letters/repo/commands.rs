@@ -48,7 +48,7 @@ async fn insert_letter_row(
         .bind(row.semester_id)
         .bind(row.academic_year_label)
         .bind(row.letter_year)
-        .bind(row.letter_date)
+        .bind(jiff_sqlx::Date::from(row.letter_date))
         .bind(row.city)
         .bind(row.subject)
         .bind(row.attachment_label)

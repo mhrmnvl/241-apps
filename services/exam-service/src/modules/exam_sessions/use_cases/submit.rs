@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -42,7 +42,7 @@ async fn closed_submit_response(
     state: &ExamState,
     session: &ExamSession,
     req: &SubmitSessionRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<SubmitSessionResponseDto, ExamError> {
     let carried = req.pending_answers.as_deref().unwrap_or(&[]);
     let mut stored = 0_usize;
@@ -70,7 +70,7 @@ async fn flush_pending_and_count(
     actor: &SessionActor,
     session_id: Uuid,
     pending_answers: Option<Vec<crate::modules::exam_sessions::dtos::SaveAnswerItemRequest>>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<i64, ExamError> {
     let Some(pending) = pending_answers.filter(|v| !v.is_empty()) else {
         return repo::answers::count_answers(&state.pool, session_id).await;
@@ -102,7 +102,7 @@ async fn submit_inner(
     actor: &SessionActor,
     session_id: Uuid,
     req: SubmitSessionRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<SubmitSessionResponseDto, ExamError> {
     validate_submit_input(&req)?;
     let session = load_writable(state, actor, session_id, now).await?;
@@ -152,7 +152,7 @@ pub async fn submit_exam_session(
     actor: &SessionActor,
     session_id: Uuid,
     req: SubmitSessionRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<SubmitSessionResponseDto, ExamError> {
     let res = submit_inner(state, actor, session_id, req, now).await;
     state.my_exams_cache.invalidate(&actor.user_id).await;

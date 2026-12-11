@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -34,7 +34,7 @@ fn sort_my_exams(rows: &mut [MyExamDto]) {
 async fn compute_my_exams(
     state: &ExamState,
     user_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<MyExamDto>, ExamError> {
     let Some(student_id) = state.student.find_student_id_by_user_id(user_id).await? else {
         return Ok(Vec::new());
@@ -83,7 +83,7 @@ async fn compute_my_exams(
 pub async fn list_my_exams(
     state: &ExamState,
     user_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<MyExamDto>, ExamError> {
     if let Some(cached) = state.my_exams_cache.get(&user_id).await
         && let Ok(rows) = serde_json::from_value::<Vec<MyExamDto>>(cached)

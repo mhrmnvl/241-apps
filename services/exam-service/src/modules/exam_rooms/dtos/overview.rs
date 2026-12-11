@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -47,7 +47,7 @@ pub struct RoomFieldNoteDto {
     pub session_id: Option<Uuid>,
     pub category: String,
     pub note: String,
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -57,8 +57,8 @@ pub struct RoomReportSummaryDto {
     pub room_code: String,
     pub room_name: String,
     pub slot_id: Uuid,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub status: RoomReportStatus,
     pub registered_count: i64,
     pub report_id: Option<Uuid>,

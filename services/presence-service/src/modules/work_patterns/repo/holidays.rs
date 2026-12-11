@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -13,30 +13,30 @@ const HOLIDAY_COLUMNS: &str = "id, date, name, source_calendar_id, created_at, u
 #[derive(FromRow)]
 struct NonWorkingDayRow {
     id: Uuid,
-    date: NaiveDate,
+    date: jiff_sqlx::Date,
     name: String,
     source_calendar_id: Option<Uuid>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<NonWorkingDayRow> for NonWorkingDayDto {
     fn from(row: NonWorkingDayRow) -> Self {
         Self {
             id: row.id,
-            date: row.date,
+            date: row.date.to_jiff(),
             name: row.name,
             source_calendar_id: row.source_calendar_id,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }
 
 pub(in crate::modules::work_patterns) async fn list_holidays(
     pool: &PgPool,
-    from: Option<NaiveDate>,
-    to: Option<NaiveDate>,
+    from: Option<Date>,
+    to: Option<Date>,
 ) -> Result<Vec<NonWorkingDayDto>, AppError> {
     let sql = format!(
         "SELECT {HOLIDAY_COLUMNS} FROM non_working_days \
@@ -46,8 +46,8 @@ pub(in crate::modules::work_patterns) async fn list_holidays(
          ORDER BY date ASC, id ASC"
     );
     let rows: Vec<NonWorkingDayRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(from)
-        .bind(to)
+        .bind((from).map(jiff_sqlx::Date::from))
+        .bind((to).map(jiff_sqlx::Date::from))
         .fetch_all(pool)
         .await?;
     Ok(rows.into_iter().map(NonWorkingDayDto::from).collect())
@@ -60,7 +60,10 @@ pub(in crate::modules::work_patterns) async fn bulk_insert_holidays(
     if items.is_empty() {
         return Ok(0);
     }
-    let dates: Vec<NaiveDate> = items.iter().map(|item| item.date).collect();
+    let dates: Vec<jiff_sqlx::Date> = items
+        .iter()
+        .map(|item| jiff_sqlx::Date::from(item.date))
+        .collect();
     let names: Vec<&str> = items.iter().map(|item| item.name.as_str()).collect();
     let calendar_ids: Vec<Option<Uuid>> =
         items.iter().map(|item| item.source_calendar_id).collect();
@@ -115,12 +118,12 @@ pub(in crate::modules::work_patterns) async fn soft_delete_holiday(
 
 pub(in crate::modules::work_patterns) async fn is_non_working_day(
     pool: &PgPool,
-    date: NaiveDate,
+    date: Date,
 ) -> Result<bool, AppError> {
     let exists: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM non_working_days WHERE date = $1 AND deleted_at IS NULL)",
     )
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .fetch_one(pool)
     .await?;
     Ok(exists)
@@ -128,16 +131,16 @@ pub(in crate::modules::work_patterns) async fn is_non_working_day(
 
 pub(in crate::modules::work_patterns) async fn list_holiday_dates_in_range(
     pool: &PgPool,
-    start: NaiveDate,
-    end: NaiveDate,
-) -> Result<HashSet<NaiveDate>, AppError> {
-    let dates: Vec<NaiveDate> = sqlx::query_scalar(
+    start: Date,
+    end: Date,
+) -> Result<HashSet<Date>, AppError> {
+    let dates: Vec<jiff_sqlx::Date> = sqlx::query_scalar(
         "SELECT date FROM non_working_days \
          WHERE deleted_at IS NULL AND date >= $1 AND date <= $2",
     )
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Date::from(start))
+    .bind(jiff_sqlx::Date::from(end))
     .fetch_all(pool)
     .await?;
-    Ok(dates.into_iter().collect())
+    Ok(dates.into_iter().map(jiff_sqlx::Date::to_jiff).collect())
 }

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
@@ -14,8 +14,8 @@ struct SchoolProfileDbRow {
     id: Uuid,
     published: Option<Value>,
     draft: Option<Value>,
-    published_at: Option<DateTime<Utc>>,
-    draft_updated_at: Option<DateTime<Utc>>,
+    published_at: Option<jiff_sqlx::Timestamp>,
+    draft_updated_at: Option<jiff_sqlx::Timestamp>,
 }
 
 impl SchoolProfileDbRow {
@@ -24,8 +24,8 @@ impl SchoolProfileDbRow {
             id: self.id,
             published: self.published,
             draft: self.draft,
-            published_at: self.published_at,
-            draft_updated_at: self.draft_updated_at,
+            published_at: self.published_at.map(jiff_sqlx::Timestamp::to_jiff),
+            draft_updated_at: self.draft_updated_at.map(jiff_sqlx::Timestamp::to_jiff),
         }
     }
 }
@@ -74,7 +74,7 @@ pub(crate) async fn upsert_draft_tx(
     tx: &mut Transaction<'_, Postgres>,
     draft: &Value,
     actor_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<SchoolProfileRecord, AppError> {
     let row: SchoolProfileDbRow = sqlx::query_as(
         "INSERT INTO portal_school_profiles
@@ -89,7 +89,7 @@ pub(crate) async fn upsert_draft_tx(
     )
     .bind(DEFAULT_PROFILE_KEY)
     .bind(draft)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .bind(actor_id)
     .fetch_one(&mut **tx)
     .await?;
@@ -101,7 +101,7 @@ pub(crate) async fn publish_profile_tx(
     id: Uuid,
     published: &Value,
     actor_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<SchoolProfileRecord, AppError> {
     let row: SchoolProfileDbRow = sqlx::query_as(
         "UPDATE portal_school_profiles
@@ -117,7 +117,7 @@ pub(crate) async fn publish_profile_tx(
     )
     .bind(id)
     .bind(published)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .bind(actor_id)
     .fetch_one(&mut **tx)
     .await?;
@@ -126,7 +126,7 @@ pub(crate) async fn publish_profile_tx(
 
 pub(crate) async fn discard_draft_tx(
     tx: &mut Transaction<'_, Postgres>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<SchoolProfileRecord>, AppError> {
     let row: Option<SchoolProfileDbRow> = sqlx::query_as(
         "UPDATE portal_school_profiles
@@ -138,7 +138,7 @@ pub(crate) async fn discard_draft_tx(
          RETURNING id, published, draft, published_at, draft_updated_at",
     )
     .bind(DEFAULT_PROFILE_KEY)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_optional(&mut **tx)
     .await?;
     Ok(row.map(SchoolProfileDbRow::into_record))

@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -13,7 +12,7 @@ struct ExamFileRow {
     size_bytes: i32,
     original_name: String,
     uploaded_by_id: Uuid,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<ExamFileRow> for ExamFileRecord {
@@ -25,7 +24,7 @@ impl From<ExamFileRow> for ExamFileRecord {
             size_bytes: row.size_bytes,
             original_name: row.original_name,
             uploaded_by_id: row.uploaded_by_id,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         }
     }
 }

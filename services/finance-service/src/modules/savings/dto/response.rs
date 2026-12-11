@@ -1,7 +1,8 @@
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -19,8 +20,8 @@ pub struct StudentSavingsAccountDto {
     pub student_name: Option<String>,
     pub current_balance: i64,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -64,7 +65,7 @@ pub struct StudentSavingsTransactionDto {
     pub id: Uuid,
     pub slip_number: String,
     pub savings_account_id: Uuid,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     #[serde(rename = "type")]
     pub tx_type: SavingsTxType,
     pub cash_account_id: Uuid,
@@ -75,8 +76,8 @@ pub struct StudentSavingsTransactionDto {
     pub void_reason: Option<String>,
     pub processed_by: Uuid,
     pub journal_entry_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<SavingsTransactionRow> for StudentSavingsTransactionDto {

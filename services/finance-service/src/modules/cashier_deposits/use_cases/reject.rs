@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -26,7 +26,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
     assert_rejectable_status(locked.status)?;
 
     let rejected =
-        writer::mark_rejected_tx(&mut tx, locked.id, actor_id, Utc::now(), &reason).await?;
+        writer::mark_rejected_tx(&mut tx, locked.id, actor_id, Timestamp::now(), &reason).await?;
     tx.commit().await?;
 
     write_deposit_audit(

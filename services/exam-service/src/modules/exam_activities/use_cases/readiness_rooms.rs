@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -63,10 +63,10 @@ pub(super) async fn schedules_check(
     })
 }
 
-fn has_covering_supervisor(slots: &[EventSupervisorRow], starts_at: DateTime<Utc>) -> bool {
+fn has_covering_supervisor(slots: &[EventSupervisorRow], starts_at: Timestamp) -> bool {
     slots.iter().any(|slot| {
-        slot.starts_at <= starts_at
-            && starts_at < slot.ends_at
+        slot.starts_at.to_jiff() <= starts_at
+            && starts_at < slot.ends_at.to_jiff()
             && slot.actual_user_id.or(slot.scheduled_user_id).is_some()
     })
 }
@@ -122,7 +122,7 @@ async fn number_check(
 fn room_staffing_checks(
     used: &[&EventRoomRow],
     event: &EventRoomsSnapshot,
-    starts_at: DateTime<Utc>,
+    starts_at: Timestamp,
 ) -> [ReadinessCheck; 2] {
     let unsupervised: Vec<&EventRoomRow> = used
         .iter()
@@ -164,7 +164,7 @@ fn room_staffing_checks(
 
 pub(super) async fn evaluate_room_checks(
     state: &ExamState,
-    starts_at: DateTime<Utc>,
+    starts_at: Timestamp,
     semester_id: Uuid,
     classroom_set: &HashSet<Uuid>,
     students: &HashSet<Uuid>,

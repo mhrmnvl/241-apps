@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -36,7 +36,7 @@ pub struct PostSummaryDto {
     pub cover_alt_text: Option<String>,
     pub category: Option<PostCategoryRefDto>,
     pub author_name: String,
-    pub published_at: DateTime<Utc>,
+    pub published_at: Timestamp,
     pub is_pinned: bool,
     pub tags: Vec<PostTagRefDto>,
 }
@@ -55,9 +55,9 @@ pub struct PostDetailDto {
     pub cover_alt_text: Option<String>,
     pub category: Option<PostCategoryRefDto>,
     pub author_name: String,
-    pub published_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-    pub expires_at: Option<DateTime<Utc>>,
+    pub published_at: Timestamp,
+    pub updated_at: Timestamp,
+    pub expires_at: Option<Timestamp>,
     pub attachment_url: Option<String>,
     pub meta_title: String,
     pub meta_description: String,
@@ -75,11 +75,11 @@ pub struct PostAdminSummaryDto {
     pub status: ContentStatus,
     pub category: Option<PostCategoryRefDto>,
     pub author_name: String,
-    pub published_at: Option<DateTime<Utc>>,
-    pub pinned_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
+    pub pinned_at: Option<Timestamp>,
     pub version: i32,
-    pub updated_at: DateTime<Utc>,
-    pub deleted_at: Option<DateTime<Utc>>,
+    pub updated_at: Timestamp,
+    pub deleted_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -97,20 +97,20 @@ pub struct PostAdminDetailDto {
     pub cover_image_url: Option<String>,
     pub category: Option<PostCategoryRefDto>,
     pub status: ContentStatus,
-    pub published_at: Option<DateTime<Utc>>,
-    pub scheduled_at: Option<DateTime<Utc>>,
-    pub expires_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
+    pub scheduled_at: Option<Timestamp>,
+    pub expires_at: Option<Timestamp>,
     pub attachment_file_id: Option<Uuid>,
-    pub pinned_at: Option<DateTime<Utc>>,
+    pub pinned_at: Option<Timestamp>,
     pub meta_title: Option<String>,
     pub meta_description: Option<String>,
     pub tags: Vec<PostTagRefDto>,
     pub author_id: Uuid,
     pub author_name: String,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-    pub deleted_at: Option<DateTime<Utc>>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+    pub deleted_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -118,5 +118,5 @@ pub struct PostMetaRecord {
     pub title: String,
     pub description: String,
     pub cover_file_id: Option<Uuid>,
-    pub published_at: DateTime<Utc>,
+    pub published_at: Timestamp,
 }

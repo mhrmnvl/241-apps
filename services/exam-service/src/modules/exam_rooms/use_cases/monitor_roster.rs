@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::modules::exam_activities::ExamDeliveryMode;
@@ -17,7 +17,7 @@ use super::directory::StudentDirectoryEntry;
 pub(crate) struct RosterEntry {
     pub(crate) seat: ExamRoomSeat,
     pub(crate) schedule_id: Option<Uuid>,
-    pub(crate) schedule_ends_at: Option<DateTime<Utc>>,
+    pub(crate) schedule_ends_at: Option<Timestamp>,
     pub(crate) package_title: String,
     pub(crate) subject_name: Option<String>,
     pub(crate) total_questions: i32,
@@ -33,7 +33,7 @@ fn build_single_entry(
     absences: &[ExamRoomReportAbsence],
     subject_names: &HashMap<Uuid, String>,
     question_counts: &HashMap<Uuid, i32>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> RosterEntry {
     let chosen = schedule_to_show(
         candidates,
@@ -84,7 +84,7 @@ pub(crate) fn build_roster(
     absences: &[ExamRoomReportAbsence],
     subject_names: &HashMap<Uuid, String>,
     question_counts: &HashMap<Uuid, i32>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Vec<RosterEntry> {
     let mut by_key: HashMap<(Uuid, Uuid), MonitorSessionRecord> = sessions
         .into_iter()
@@ -120,10 +120,7 @@ pub(crate) fn build_roster(
     roster
 }
 
-pub(crate) fn summarise_roster(
-    roster: &[RosterEntry],
-    now: DateTime<Utc>,
-) -> RoomMonitorSummaryDto {
+pub(crate) fn summarise_roster(roster: &[RosterEntry], now: Timestamp) -> RoomMonitorSummaryDto {
     let mut summary = RoomMonitorSummaryDto {
         total_registered: i64::try_from(roster.len()).unwrap_or(i64::MAX),
         not_started_count: 0,

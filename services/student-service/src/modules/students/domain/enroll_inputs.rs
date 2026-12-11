@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -88,7 +88,7 @@ pub(crate) struct ValidatedEnrollProfile {
     pub nik: String,
     pub gender: UserGender,
     pub birth_place: String,
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     pub email: Option<String>,
     pub phone: Option<String>,
 }

@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
@@ -25,7 +25,7 @@ pub struct UpdateAssetInput {
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub model: PatchField<String>,
-    pub purchase_date: Option<NaiveDate>,
+    pub purchase_date: Option<Date>,
     pub purchase_price: Option<i64>,
     pub useful_life_months: Option<i32>,
     #[serde(default)]

@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -12,9 +13,9 @@ pub(crate) struct UpdateAlbumParams<'a> {
     pub title: &'a str,
     pub slug: &'a str,
     pub description: Option<&'a str>,
-    pub event_date: NaiveDate,
+    pub event_date: Date,
     pub cover_file_id: Option<Uuid>,
-    pub now: DateTime<Utc>,
+    pub now: Timestamp,
 }
 
 pub(crate) async fn find_admin_albums(
@@ -96,7 +97,7 @@ pub(crate) async fn insert_album_tx(
     title: &str,
     slug: &str,
     description: Option<&str>,
-    event_date: NaiveDate,
+    event_date: Date,
     cover_file_id: Option<Uuid>,
     author_id: Uuid,
 ) -> Result<AlbumRecord, AppError> {
@@ -108,7 +109,7 @@ pub(crate) async fn insert_album_tx(
     .bind(title)
     .bind(slug)
     .bind(description)
-    .bind(event_date)
+    .bind(jiff_sqlx::Date::from(event_date))
     .bind(cover_file_id)
     .bind(author_id)
     .fetch_one(&mut **tx)
@@ -138,9 +139,9 @@ pub(crate) async fn update_album_fields_tx(
     .bind(params.title)
     .bind(params.slug)
     .bind(params.description)
-    .bind(params.event_date)
+    .bind(jiff_sqlx::Date::from(params.event_date))
     .bind(params.cover_file_id)
-    .bind(params.now)
+    .bind(jiff_sqlx::Timestamp::from(params.now))
     .fetch_optional(&mut **tx)
     .await
     .map_err(map_slug_conflict)?;

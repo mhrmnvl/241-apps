@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -42,14 +42,14 @@ impl ActivitySessionCloser for NoopActivitySessionCloser {
     }
 }
 
-pub fn decide_advance(activity: &ExamActivity, now: DateTime<Utc>) -> AdvanceDecision {
+pub fn decide_advance(activity: &ExamActivity, now: Timestamp) -> AdvanceDecision {
     if !activity.auto_status {
         return AdvanceDecision::Noop;
     }
-    let open_at =
-        activity.starts_at - Duration::minutes(i64::from(activity.policy.auto_open_lead_minutes));
-    let close_at =
-        activity.ends_at + Duration::minutes(i64::from(activity.policy.auto_close_grace_minutes));
+    let open_at = activity.starts_at
+        - SignedDuration::from_mins(i64::from(activity.policy.auto_open_lead_minutes));
+    let close_at = activity.ends_at
+        + SignedDuration::from_mins(i64::from(activity.policy.auto_close_grace_minutes));
     match activity.status {
         ActivityStatus::Scheduled => {
             if now >= close_at {
@@ -72,7 +72,7 @@ pub fn decide_advance(activity: &ExamActivity, now: DateTime<Utc>) -> AdvanceDec
 
 #[cfg(test)]
 mod tests {
-    use chrono::{Duration, TimeZone, Utc};
+    use jiff::{SignedDuration, Timestamp};
 
     use crate::modules::exam_activities::domain::{
         ActivityStatus, ActivityTokenMode, ExamDeliveryMode, ExamOfflineKind,
@@ -81,16 +81,16 @@ mod tests {
 
     use super::*;
 
-    fn starts() -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 11, 10, 1, 0, 0)
-            .single()
-            .unwrap_or_else(Utc::now)
+    fn starts() -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(jiff::civil::date(2026, 11, 10).at(1, 0, 0, 0))
+            .unwrap_or_else(|_| Timestamp::now())
     }
 
-    fn ends() -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 11, 10, 3, 0, 0)
-            .single()
-            .unwrap_or_else(Utc::now)
+    fn ends() -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(jiff::civil::date(2026, 11, 10).at(3, 0, 0, 0))
+            .unwrap_or_else(|_| Timestamp::now())
     }
 
     fn sample(status: ActivityStatus, delivery_mode: ExamDeliveryMode) -> ExamActivity {
@@ -126,30 +126,30 @@ mod tests {
     fn evaluates_open_lead_and_close_grace_windows() {
         let sched = sample(ActivityStatus::Scheduled, ExamDeliveryMode::Online);
         assert_eq!(
-            decide_advance(&sched, starts() - Duration::minutes(6)),
+            decide_advance(&sched, starts() - SignedDuration::from_mins(6)),
             AdvanceDecision::Noop
         );
         assert_eq!(
-            decide_advance(&sched, starts() - Duration::minutes(5)),
+            decide_advance(&sched, starts() - SignedDuration::from_mins(5)),
             AdvanceDecision::TryAutoOpen
         );
         assert_eq!(decide_advance(&sched, ends()), AdvanceDecision::Noop);
         assert_eq!(
-            decide_advance(&sched, ends() + Duration::minutes(14)),
+            decide_advance(&sched, ends() + SignedDuration::from_mins(14)),
             AdvanceDecision::Noop
         );
         assert_eq!(
-            decide_advance(&sched, ends() + Duration::minutes(15)),
+            decide_advance(&sched, ends() + SignedDuration::from_mins(15)),
             AdvanceDecision::AutoClose
         );
 
         let active = sample(ActivityStatus::Active, ExamDeliveryMode::Online);
         assert_eq!(
-            decide_advance(&active, ends() + Duration::minutes(14)),
+            decide_advance(&active, ends() + SignedDuration::from_mins(14)),
             AdvanceDecision::Noop
         );
         assert_eq!(
-            decide_advance(&active, ends() + Duration::minutes(15)),
+            decide_advance(&active, ends() + SignedDuration::from_mins(15)),
             AdvanceDecision::AutoClose
         );
     }
@@ -162,25 +162,25 @@ mod tests {
             AdvanceDecision::Noop
         );
         assert_eq!(
-            decide_advance(&offline_sched, ends() + Duration::minutes(15)),
+            decide_advance(&offline_sched, ends() + SignedDuration::from_mins(15)),
             AdvanceDecision::AutoClose
         );
 
         let mut manual = sample(ActivityStatus::Scheduled, ExamDeliveryMode::Online);
         manual.auto_status = false;
         assert_eq!(
-            decide_advance(&manual, ends() + Duration::minutes(60)),
+            decide_advance(&manual, ends() + SignedDuration::from_mins(60)),
             AdvanceDecision::Noop
         );
 
         let draft = sample(ActivityStatus::Draft, ExamDeliveryMode::Online);
         let closed = sample(ActivityStatus::Closed, ExamDeliveryMode::Online);
         assert_eq!(
-            decide_advance(&draft, ends() + Duration::minutes(60)),
+            decide_advance(&draft, ends() + SignedDuration::from_mins(60)),
             AdvanceDecision::Noop
         );
         assert_eq!(
-            decide_advance(&closed, ends() + Duration::minutes(60)),
+            decide_advance(&closed, ends() + SignedDuration::from_mins(60)),
             AdvanceDecision::Noop
         );
     }

@@ -23,12 +23,12 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{Duration as ChronoDuration, Utc};
-use chrono_tz::Asia::Jakarta;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::storage::{HttpS3Storage, ObjectStoragePort, S3StorageConfig};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -241,7 +241,7 @@ fn build_harness(pool: PgPool, s3_uri: Option<&str>) -> TestHarness {
     let platform = Arc::new(StubPlatform);
     let state = AdmissionState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         provisioning_token: "prov-secret".to_owned(),
         identity: Arc::new(StubIdentity {
@@ -1076,8 +1076,8 @@ async fn landing_gc_deletes_only_unreferenced_images_older_than_24h(pool: PgPool
         Uuid::new_v4(),
         Uuid::new_v4(),
     );
-    let old_ts = Utc::now() - ChronoDuration::hours(25);
-    let fresh_ts = Utc::now() - ChronoDuration::hours(23);
+    let old_ts = Timestamp::now() - SignedDuration::from_hours(25);
+    let fresh_ts = Timestamp::now() - SignedDuration::from_hours(23);
     for (id, ts) in [
         (keep_pub, old_ts),
         (keep_draft, old_ts),
@@ -1090,7 +1090,7 @@ async fn landing_gc_deletes_only_unreferenced_images_older_than_24h(pool: PgPool
         )
         .bind(id)
         .bind(format!("admission-landing/{id}.webp"))
-        .bind(ts)
+        .bind(jiff_sqlx::Timestamp::from(ts))
         .bind(h.admin_id)
         .execute(&pool)
         .await?;
@@ -1186,7 +1186,7 @@ async fn landing_image_cleans_up_s3_on_db_error_and_gc_keeps_row_if_s3_delete_fa
         .mount(&s3_partial)
         .await;
 
-    let old_ts = Utc::now() - ChronoDuration::hours(30);
+    let old_ts = Timestamp::now() - SignedDuration::from_hours(30);
     for id in [fail_id, ok_id] {
         sqlx::query(
             "INSERT INTO admission_landing_images (id, file_key, mime_type, width, height, size_bytes, created_at, created_by_id) \
@@ -1194,7 +1194,7 @@ async fn landing_image_cleans_up_s3_on_db_error_and_gc_keeps_row_if_s3_delete_fa
         )
         .bind(id)
         .bind(format!("admission-landing/{id}.webp"))
-        .bind(old_ts)
+        .bind(jiff_sqlx::Timestamp::from(old_ts))
         .bind(h.admin_id)
         .execute(&pool)
         .await?;

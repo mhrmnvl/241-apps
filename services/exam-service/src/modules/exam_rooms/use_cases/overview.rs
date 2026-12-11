@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -17,7 +17,7 @@ pub(crate) async fn list_rooms_overview(
     state: &ExamState,
     user: &AuthenticatedUser,
     event_id: Option<Uuid>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<RoomOverviewDto>, ExamError> {
     let mut rooms = visible_rooms(&state.pool, user).await?;
     if let Some(target) = event_id {
@@ -83,7 +83,7 @@ pub(crate) async fn list_field_notes(
     state: &ExamState,
     user: &AuthenticatedUser,
     slot_ids: Option<Vec<Uuid>>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<RoomFieldNoteDto>, ExamError> {
     let rooms = visible_rooms(&state.pool, user).await?;
     if rooms.is_empty() {

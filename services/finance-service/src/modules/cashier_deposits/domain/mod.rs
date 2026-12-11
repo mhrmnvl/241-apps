@@ -1,7 +1,8 @@
 mod policy;
 mod transitions;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 pub use policy::{normalize_deposit_items, validate_deposit_candidate_sources};
@@ -33,7 +34,7 @@ pub struct UnremittedCashReceiptRow {
     pub source_type: CashierDepositSourceType,
     pub source_id: Uuid,
     pub document_number: String,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub description: String,
     pub counterparty_user_id: Option<Uuid>,
     pub counterparty_name: String,
@@ -43,7 +44,7 @@ pub struct UnremittedCashReceiptRow {
     pub amount: i64,
     pub actor_id: Uuid,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,7 +68,7 @@ pub struct CashierDepositItemRow {
     pub source_type: CashierDepositSourceType,
     pub source_id: Uuid,
     pub document_number: String,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub description: String,
     pub counterparty_user_id: Option<Uuid>,
     pub counterparty_name: String,
@@ -75,23 +76,23 @@ pub struct CashierDepositItemRow {
     pub source_status: String,
     pub amount: i64,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CashierDepositRow {
     pub id: Uuid,
     pub deposit_number: String,
-    pub deposit_date: NaiveDate,
+    pub deposit_date: Date,
     pub submitted_by: Uuid,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub received_by: Option<Uuid>,
-    pub received_at: Option<DateTime<Utc>>,
+    pub received_at: Option<Timestamp>,
     pub total_amount: i64,
     pub status: CashierDepositStatus,
     pub note: Option<String>,
     pub rejection_reason: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub items: Vec<CashierDepositItemRow>,
 }

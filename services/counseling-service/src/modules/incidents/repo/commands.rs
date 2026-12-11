@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -20,7 +20,7 @@ pub(in crate::modules::incidents) struct NewIncident<'a> {
     pub classroom_name_snapshot: Option<&'a str>,
     pub semester_id: Option<Uuid>,
     pub ethics_rule_id: Option<Uuid>,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: Date,
     pub occurred_time: Option<&'a str>,
     pub severity: EthicsSeverity,
     pub points: i32,
@@ -96,7 +96,7 @@ pub(in crate::modules::incidents) async fn insert(
     .bind(row.classroom_name_snapshot)
     .bind(row.semester_id)
     .bind(row.ethics_rule_id)
-    .bind(row.occurred_on)
+    .bind(jiff_sqlx::Date::from(row.occurred_on))
     .bind(row.occurred_time)
     .bind(row.severity.as_db())
     .bind(row.points)
@@ -135,7 +135,7 @@ pub(in crate::modules::incidents) async fn update(
     .bind(id)
     .bind(input.ethics_rule_id.is_changed())
     .bind(input.ethics_rule_id.value().copied())
-    .bind(input.occurred_on)
+    .bind((input.occurred_on).map(jiff_sqlx::Date::from))
     .bind(input.occurred_time.is_changed())
     .bind(input.occurred_time.value())
     .bind(input.severity.map(EthicsSeverity::as_db))

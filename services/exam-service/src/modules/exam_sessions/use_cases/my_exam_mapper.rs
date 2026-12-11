@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -136,7 +136,7 @@ fn policy_min_submit(row: &PlannedExam) -> i32 {
 pub fn build_my_exam_dto(
     row: &PlannedExam,
     enrichment: &MyExamEnrichment,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> MyExamDto {
     let seat = row
         .event_id

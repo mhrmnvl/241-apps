@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
@@ -21,7 +21,7 @@ pub struct SavedAnswerAckDto {
     pub question_id: Uuid,
     pub client_id: String,
     pub received_after_deadline: bool,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -59,7 +59,7 @@ pub struct SaveAnswersBatchRequest {
 pub struct ConfirmedAnswerDto {
     pub question_id: Uuid,
     pub client_id: String,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
     pub received_after_deadline: bool,
 }
 
@@ -76,7 +76,7 @@ pub struct SaveAnswersBatchResponseDto {
     pub confirmed: Vec<ConfirmedAnswerDto>,
     pub skipped: Vec<SkippedAnswerItemDto>,
     pub confirmed_count: i64,
-    pub server_time: DateTime<Utc>,
+    pub server_time: Timestamp,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
@@ -97,8 +97,8 @@ pub struct SubmitSessionRequest {
 #[serde(rename_all = "camelCase")]
 pub struct SubmitSessionResponseDto {
     pub status: ExamSessionStatus,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub confirmed_answer_count: i64,
     pub answers_stored: bool,
-    pub server_time: DateTime<Utc>,
+    pub server_time: Timestamp,
 }

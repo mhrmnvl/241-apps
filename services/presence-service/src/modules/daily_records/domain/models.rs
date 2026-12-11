@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -118,9 +119,9 @@ pub struct DailyPresenceRow {
     pub id: Uuid,
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
-    pub date: NaiveDate,
-    pub check_in_at: Option<DateTime<Utc>>,
-    pub check_out_at: Option<DateTime<Utc>>,
+    pub date: Date,
+    pub check_in_at: Option<Timestamp>,
+    pub check_out_at: Option<Timestamp>,
     pub check_in_source: Option<PresenceValueSource>,
     pub check_out_source: Option<PresenceValueSource>,
     pub status: PresenceDayStatus,
@@ -130,14 +131,14 @@ pub struct DailyPresenceRow {
     pub work_pattern_id: Option<Uuid>,
     pub leave_request_id: Option<Uuid>,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PatchPlan {
-    pub check_in_at: Option<DateTime<Utc>>,
-    pub check_out_at: Option<DateTime<Utc>>,
+    pub check_in_at: Option<Timestamp>,
+    pub check_out_at: Option<Timestamp>,
     pub check_in_source: Option<PresenceValueSource>,
     pub check_out_source: Option<PresenceValueSource>,
     pub status: PresenceDayStatus,
@@ -157,7 +158,7 @@ pub struct PresenceCorrectionRow {
     pub new_value: Option<String>,
     pub reason: String,
     pub actor_id: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -166,9 +167,9 @@ pub struct DailyPresenceDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
-    pub date: NaiveDate,
-    pub check_in_at: Option<DateTime<Utc>>,
-    pub check_out_at: Option<DateTime<Utc>>,
+    pub date: Date,
+    pub check_in_at: Option<Timestamp>,
+    pub check_out_at: Option<Timestamp>,
     pub check_in_source: Option<PresenceValueSource>,
     pub check_out_source: Option<PresenceValueSource>,
     pub status: PresenceDayStatus,
@@ -178,8 +179,8 @@ pub struct DailyPresenceDto {
     pub work_pattern_id: Option<Uuid>,
     pub leave_request_id: Option<Uuid>,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<DailyPresenceRow> for DailyPresenceDto {

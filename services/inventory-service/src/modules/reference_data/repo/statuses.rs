@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::{FromRow, PgExecutor, PgPool};
@@ -16,7 +15,7 @@ struct StatusRow {
     name: String,
     allow_transactions: bool,
     system_key: Option<String>,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<StatusRow> for InventoryStatusDto {
@@ -34,7 +33,7 @@ impl TryFrom<StatusRow> for InventoryStatusDto {
             name: row.name,
             allow_transactions: row.allow_transactions,
             system_key,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         })
     }
 }

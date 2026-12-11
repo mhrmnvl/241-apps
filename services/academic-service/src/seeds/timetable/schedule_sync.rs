@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{NaiveTime, Timelike};
+use jiff::civil::Time;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
@@ -14,10 +14,14 @@ use crate::shared::day::Day;
 #[derive(sqlx::FromRow)]
 struct PeriodRow {
     id: Uuid,
-    start_time: NaiveTime,
-    end_time: NaiveTime,
+    start_time: jiff_sqlx::Time,
+    end_time: jiff_sqlx::Time,
     is_lesson: bool,
     days: Vec<String>,
+}
+
+fn minutes_since_midnight(time: Time) -> u32 {
+    u32::from(time.hour().unsigned_abs()) * 60 + u32::from(time.minute().unsigned_abs())
 }
 
 #[derive(sqlx::FromRow)]
@@ -55,8 +59,8 @@ pub(super) async fn load_periods(
             .collect::<Result<Vec<_>, _>>()?;
         periods.push(TimetablePeriod {
             id: row.id,
-            start_minutes: row.start_time.hour() * 60 + row.start_time.minute(),
-            end_minutes: row.end_time.hour() * 60 + row.end_time.minute(),
+            start_minutes: minutes_since_midnight(row.start_time.to_jiff()),
+            end_minutes: minutes_since_midnight(row.end_time.to_jiff()),
             is_lesson: row.is_lesson,
             days,
         });

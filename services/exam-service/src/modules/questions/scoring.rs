@@ -183,7 +183,6 @@ pub fn assert_recovery_reason(reason: Option<&str>) -> Result<String, ExamError>
 
 #[cfg(test)]
 mod tests {
-    use chrono::{TimeZone, Utc};
 
     use super::*;
     use crate::modules::questions::content::{
@@ -398,7 +397,7 @@ mod tests {
         question_id: Uuid,
         answer: AnswerPayload,
         score: Option<f64>,
-        graded_at: Option<chrono::DateTime<Utc>>,
+        graded_at: Option<jiff::Timestamp>,
     ) -> ExamAnswerForScoring {
         ExamAnswerForScoring {
             id: Uuid::new_v4(),
@@ -475,7 +474,7 @@ mod tests {
                 None,
             ),
         ];
-        let graded_at = Utc.timestamp_opt(1_700_000_000, 0).single();
+        let graded_at = jiff::Timestamp::from_second(1_700_000_000).ok();
         let answers = vec![
             make_ans(
                 q_sa,

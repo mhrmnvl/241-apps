@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -39,9 +39,14 @@ pub(crate) async fn handle_release_session(
     Json(req): Json<RecoveryReasonRequest>,
 ) -> Result<ApiResponse<ScheduleSessionDto>, ExamError> {
     assert_permissions(&user, &["exam-sessions.release"])?;
-    let released =
-        use_cases::admin_recovery::release_session(&state, &user, id, &req.reason, Utc::now())
-            .await?;
+    let released = use_cases::admin_recovery::release_session(
+        &state,
+        &user,
+        id,
+        &req.reason,
+        Timestamp::now(),
+    )
+    .await?;
     Ok(ApiResponse::created(ScheduleSessionDto::from_session(
         &released, None, None, None,
     )))
@@ -70,9 +75,14 @@ pub(crate) async fn handle_reopen_session(
     Json(req): Json<RecoveryReasonRequest>,
 ) -> Result<ApiResponse<RecoverySessionDto>, ExamError> {
     assert_any_permission(&user, TECH_PERMS)?;
-    let reopened =
-        use_cases::admin_reopen_reset::reopen_session(&state, &user, id, &req.reason, Utc::now())
-            .await?;
+    let reopened = use_cases::admin_reopen_reset::reopen_session(
+        &state,
+        &user,
+        id,
+        &req.reason,
+        Timestamp::now(),
+    )
+    .await?;
     Ok(ApiResponse::created(RecoverySessionDto::from(reopened)))
 }
 
@@ -99,9 +109,14 @@ pub(crate) async fn handle_reset_session(
     Json(req): Json<RecoveryReasonRequest>,
 ) -> Result<ApiResponse<RecoverySessionDto>, ExamError> {
     assert_any_permission(&user, TECH_PERMS)?;
-    let reset =
-        use_cases::admin_reopen_reset::reset_session(&state, &user, id, &req.reason, Utc::now())
-            .await?;
+    let reset = use_cases::admin_reopen_reset::reset_session(
+        &state,
+        &user,
+        id,
+        &req.reason,
+        Timestamp::now(),
+    )
+    .await?;
     Ok(ApiResponse::created(RecoverySessionDto::from(reset)))
 }
 

@@ -6,7 +6,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::platform::academic_lookup::HttpAcademicLookup;
 use finance_service::platform::admission_lookup::HttpAdmissionLookup;
@@ -20,6 +19,7 @@ use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -176,7 +176,7 @@ async fn make_harness(
     let audit = Arc::new(RecordingAudit::default());
     let state = FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: bulk_timeout,
         identity: Arc::new(MapIdentity::default_set(Uuid::new_v4())),
         audit_log: audit.clone(),

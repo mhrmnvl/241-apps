@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 
 use super::super::domain::SitemapEntryDto;
@@ -16,7 +16,7 @@ const STATIC_SITEMAP_PATHS: [&str; 6] = [
 
 async fn collect_dynamic_entries(
     state: &PortalState,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<SitemapEntryDto>, AppError> {
     let (post_rows, agenda_rows, album_rows, page_rows) = tokio::try_join!(
         posts::find_visible_for_sitemap(&state.pool, now),
@@ -58,7 +58,7 @@ pub(crate) async fn get_sitemap(state: &PortalState) -> Result<Vec<SitemapEntryD
     state
         .public_cache
         .get_or_load("public:sitemap".to_owned(), || async {
-            let now = Utc::now();
+            let now = Timestamp::now();
             let dynamic = collect_dynamic_entries(state, now).await?;
             let newest = dynamic
                 .iter()

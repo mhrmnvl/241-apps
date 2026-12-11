@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, Query, State};
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -43,7 +43,8 @@ pub(crate) async fn handle_list_schedules(
 ) -> Result<PaginatedResponse<GradingScheduleDto>, ExamError> {
     assert_any_permission(&user, READ_PERMS)?;
     let page =
-        use_cases::list_schedules::list_grading_schedules(&state, &user, query, Utc::now()).await?;
+        use_cases::list_schedules::list_grading_schedules(&state, &user, query, Timestamp::now())
+            .await?;
     Ok(PaginatedResponse::new(
         page.data.into_iter().map(Into::into).collect(),
         page.total,
@@ -164,7 +165,7 @@ pub(crate) async fn handle_grade_answer(
         session_id,
         question_id,
         req,
-        Utc::now(),
+        Timestamp::now(),
     )
     .await?;
     Ok(ApiResponse::ok(item.into()))

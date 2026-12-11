@@ -1,18 +1,18 @@
-use chrono::{Datelike, NaiveDate, Weekday};
+use jiff::civil::{Date, Weekday};
 use platform_core::error::AppError;
 
 use crate::modules::letters::domain::details::LetterDetailsDto;
 use crate::modules::letters::domain::{require_text, trim_opt};
 
-fn indonesian_weekday(date: NaiveDate) -> &'static str {
+fn indonesian_weekday(date: Date) -> &'static str {
     match date.weekday() {
-        Weekday::Mon => "Senin",
-        Weekday::Tue => "Selasa",
-        Weekday::Wed => "Rabu",
-        Weekday::Thu => "Kamis",
-        Weekday::Fri => "Jumat",
-        Weekday::Sat => "Sabtu",
-        Weekday::Sun => "Minggu",
+        Weekday::Monday => "Senin",
+        Weekday::Tuesday => "Selasa",
+        Weekday::Wednesday => "Rabu",
+        Weekday::Thursday => "Kamis",
+        Weekday::Friday => "Jumat",
+        Weekday::Saturday => "Sabtu",
+        Weekday::Sunday => "Minggu",
     }
 }
 

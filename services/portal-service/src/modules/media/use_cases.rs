@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -16,7 +16,7 @@ pub(crate) async fn list_portal_media(
     state: &PortalState,
 ) -> Result<Vec<MediaLibraryItemDto>, AppError> {
     let rows = queries::list_portal_media_files(&state.pool).await?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut items = Vec::with_capacity(rows.len());
     for row in rows {
         let preview_url = state.s3_presign_cfg.presign_get(&row.storage_key, now)?;
@@ -37,7 +37,7 @@ pub(crate) async fn list_portal_media(
 pub(crate) async fn get_media_usage(
     pool: &PgPool,
     file_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<MediaUsageDto, AppError> {
     if !queries::active_file_exists(pool, file_id).await? {
         return Err(AppError::not_found("Media tidak ditemukan"));
@@ -54,7 +54,7 @@ pub(crate) async fn get_media_usage(
 pub(crate) async fn resolve_public_media_url(
     state: &PortalState,
     file_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<String, AppError> {
     let storage_key = queries::find_public_media_storage_key(&state.pool, file_id, now)
         .await?
@@ -65,7 +65,7 @@ pub(crate) async fn resolve_public_media_url(
 pub async fn find_file_references_tx(
     tx: &mut Transaction<'_, Postgres>,
     file_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<FileUsageReference>, AppError> {
     let usages = queries::find_usage_owners(&mut **tx, file_id, now).await?;
     let drafts = queries::find_profile_drafts(&mut **tx).await?;

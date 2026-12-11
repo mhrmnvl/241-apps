@@ -1,5 +1,6 @@
-use chrono::{DateTime, Datelike, NaiveDate, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::time::jakarta_date;
 use uuid::Uuid;
 
@@ -60,16 +61,13 @@ pub(super) fn resolve_semester_context(
     }
 }
 
-pub(super) fn jakarta_month_bounds(
-    now: DateTime<Utc>,
-    tz: Tz,
-) -> (NaiveDate, NaiveDate, NaiveDate) {
+pub(super) fn jakarta_month_bounds(now: Timestamp, tz: &TimeZone) -> (Date, Date, Date) {
     let today = jakarta_date(now, tz);
-    let month_start = NaiveDate::from_ymd_opt(today.year(), today.month(), 1).unwrap_or(today);
+    let month_start = Date::new(today.year(), today.month(), 1).unwrap_or(today);
     let next_month_start = if today.month() == 12 {
-        NaiveDate::from_ymd_opt(today.year() + 1, 1, 1)
+        Date::new(today.year() + 1, 1, 1)
     } else {
-        NaiveDate::from_ymd_opt(today.year(), today.month() + 1, 1)
+        Date::new(today.year(), today.month() + 1, 1)
     }
     .unwrap_or(today);
     (month_start, next_month_start, today)
@@ -77,8 +75,7 @@ pub(super) fn jakarta_month_bounds(
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeZone;
-    use chrono_tz::Asia::Jakarta;
+    use platform_core::time::jakarta_tz;
 
     use super::*;
 
@@ -86,32 +83,24 @@ mod tests {
 
     #[test]
     fn jakarta_month_bounds_respects_utc_midnight_boundary() -> TestResult {
-        let before_jakarta_midnight = Utc
-            .with_ymd_and_hms(2026, 3, 31, 16, 59, 59)
-            .single()
-            .ok_or("bad dt")?;
-        let (s1, e1, t1) = jakarta_month_bounds(before_jakarta_midnight, Jakarta);
-        assert_eq!(t1, NaiveDate::from_ymd_opt(2026, 3, 31).ok_or("d")?);
-        assert_eq!(s1, NaiveDate::from_ymd_opt(2026, 3, 1).ok_or("d")?);
-        assert_eq!(e1, NaiveDate::from_ymd_opt(2026, 4, 1).ok_or("d")?);
+        let tz = jakarta_tz();
+        let before_jakarta_midnight: Timestamp = "2026-03-31T16:59:59Z".parse()?;
+        let (s1, e1, t1) = jakarta_month_bounds(before_jakarta_midnight, &tz);
+        assert_eq!(t1, jiff::civil::date(2026, 3, 31));
+        assert_eq!(s1, jiff::civil::date(2026, 3, 1));
+        assert_eq!(e1, jiff::civil::date(2026, 4, 1));
 
-        let after_jakarta_midnight = Utc
-            .with_ymd_and_hms(2026, 3, 31, 17, 0, 0)
-            .single()
-            .ok_or("bad dt")?;
-        let (s2, e2, t2) = jakarta_month_bounds(after_jakarta_midnight, Jakarta);
-        assert_eq!(t2, NaiveDate::from_ymd_opt(2026, 4, 1).ok_or("d")?);
-        assert_eq!(s2, NaiveDate::from_ymd_opt(2026, 4, 1).ok_or("d")?);
-        assert_eq!(e2, NaiveDate::from_ymd_opt(2026, 5, 1).ok_or("d")?);
+        let after_jakarta_midnight: Timestamp = "2026-03-31T17:00:00Z".parse()?;
+        let (s2, e2, t2) = jakarta_month_bounds(after_jakarta_midnight, &tz);
+        assert_eq!(t2, jiff::civil::date(2026, 4, 1));
+        assert_eq!(s2, jiff::civil::date(2026, 4, 1));
+        assert_eq!(e2, jiff::civil::date(2026, 5, 1));
 
-        let new_year_wib = Utc
-            .with_ymd_and_hms(2026, 12, 31, 17, 0, 0)
-            .single()
-            .ok_or("bad dt")?;
-        let (s3, e3, t3) = jakarta_month_bounds(new_year_wib, Jakarta);
-        assert_eq!(t3, NaiveDate::from_ymd_opt(2027, 1, 1).ok_or("d")?);
-        assert_eq!(s3, NaiveDate::from_ymd_opt(2027, 1, 1).ok_or("d")?);
-        assert_eq!(e3, NaiveDate::from_ymd_opt(2027, 2, 1).ok_or("d")?);
+        let new_year_wib: Timestamp = "2026-12-31T17:00:00Z".parse()?;
+        let (s3, e3, t3) = jakarta_month_bounds(new_year_wib, &tz);
+        assert_eq!(t3, jiff::civil::date(2027, 1, 1));
+        assert_eq!(s3, jiff::civil::date(2027, 1, 1));
+        assert_eq!(e3, jiff::civil::date(2027, 2, 1));
         Ok(())
     }
 

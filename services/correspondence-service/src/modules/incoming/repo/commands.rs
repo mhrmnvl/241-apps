@@ -1,3 +1,4 @@
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -43,8 +44,8 @@ pub(in crate::modules::incoming) async fn insert_incoming_in_tx(
         .bind(input.agenda_year)
         .bind(agenda_number)
         .bind(&input.origin_letter_number)
-        .bind(input.letter_date)
-        .bind(input.received_date)
+        .bind(input.letter_date.to_sqlx())
+        .bind(input.received_date.to_sqlx())
         .bind(&input.sender_name)
         .bind(&input.subject)
         .bind(input.urgency.as_db())
@@ -79,8 +80,8 @@ pub(in crate::modules::incoming) async fn update_incoming_in_tx(
         .bind(id)
         .bind(actor_id)
         .bind(&input.origin_letter_number)
-        .bind(input.letter_date)
-        .bind(input.received_date)
+        .bind(input.letter_date.map(ToSqlx::to_sqlx))
+        .bind(input.received_date.map(ToSqlx::to_sqlx))
         .bind(&input.sender_name)
         .bind(&input.subject)
         .bind(input.urgency.map(IncomingLetterUrgency::as_db))

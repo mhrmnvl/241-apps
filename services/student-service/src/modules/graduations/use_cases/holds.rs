@@ -44,7 +44,7 @@ pub(crate) async fn execute(
                     .cloned()
                     .unwrap_or_default(),
                 reason: row.reason,
-                decided_at: row.decided_at,
+                decided_at: row.decided_at.to_jiff(),
             }
         })
         .collect())

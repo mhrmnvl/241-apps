@@ -1,6 +1,5 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
@@ -21,7 +20,7 @@ struct AccountRuleRow {
 struct EntryRow {
     id: Uuid,
     entry_number: String,
-    entry_date: NaiveDate,
+    entry_date: jiff_sqlx::Date,
     description: String,
     source_type: String,
     source_id: Option<Uuid>,
@@ -30,7 +29,7 @@ struct EntryRow {
     reverses_entry_id: Option<Uuid>,
     reversed_by_entry_id: Option<Uuid>,
     created_by: Uuid,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -175,7 +174,7 @@ fn map_entry_row(entry: EntryRow, line_rows: Vec<LineRow>) -> Result<PostedJourn
     Ok(PostedJournal {
         id: entry.id,
         entry_number: entry.entry_number,
-        entry_date: entry.entry_date,
+        entry_date: entry.entry_date.to_jiff(),
         description: entry.description,
         source_type,
         source_id: entry.source_id,
@@ -184,7 +183,7 @@ fn map_entry_row(entry: EntryRow, line_rows: Vec<LineRow>) -> Result<PostedJourn
         reverses_entry_id: entry.reverses_entry_id,
         reversed_by_entry_id: entry.reversed_by_entry_id,
         created_by: entry.created_by,
-        created_at: entry.created_at,
+        created_at: entry.created_at.to_jiff(),
         lines,
     })
 }

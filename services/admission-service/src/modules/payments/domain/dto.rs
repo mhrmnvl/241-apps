@@ -1,7 +1,7 @@
 use std::fmt;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -154,13 +154,13 @@ pub struct PaymentQueueRowDto {
     pub note: Option<String>,
     pub bank_name: Option<String>,
     pub sender_account_name: Option<String>,
-    pub transfer_date: Option<DateTime<Utc>>,
+    pub transfer_date: Option<Timestamp>,
     pub bank_account: Option<BankAccountRefDto>,
     pub proof_file: Option<PaymentQueueProofFileDto>,
     pub proof_uploaded_by_staff: bool,
     pub verified_by_id: Option<Uuid>,
-    pub verified_at: Option<DateTime<Utc>>,
-    pub updated_at: DateTime<Utc>,
+    pub verified_at: Option<Timestamp>,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -182,7 +182,7 @@ pub struct PaymentDecisionDto {
     pub status: AdmissionPaymentStatus,
     pub note: Option<String>,
     pub verified_by_id: Option<Uuid>,
-    pub verified_at: Option<DateTime<Utc>>,
+    pub verified_at: Option<Timestamp>,
 }
 
 impl From<AdmissionPaymentDto> for PaymentDecisionDto {
@@ -208,7 +208,7 @@ pub struct InternalPaymentDto {
     pub wave_name: String,
     pub amount: i64,
     pub status: AdmissionPaymentStatus,
-    pub transfer_date: Option<DateTime<Utc>>,
-    pub verified_at: Option<DateTime<Utc>>,
+    pub transfer_date: Option<Timestamp>,
+    pub verified_at: Option<Timestamp>,
     pub bank_account: Option<BankAccountRefDto>,
 }

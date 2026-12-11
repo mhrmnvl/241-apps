@@ -4,7 +4,6 @@ pub(crate) mod sessions;
 
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use serde_json::Value;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -35,19 +34,19 @@ pub(crate) struct SessionRow {
     device_id: Option<String>,
     enrollment_id: Option<Uuid>,
     shuffle_seed: String,
-    started_at: DateTime<Utc>,
-    deadline: DateTime<Utc>,
-    finalize_at: DateTime<Utc>,
+    started_at: jiff_sqlx::Timestamp,
+    deadline: jiff_sqlx::Timestamp,
+    finalize_at: jiff_sqlx::Timestamp,
     status: String,
-    submitted_at: Option<DateTime<Utc>>,
+    submitted_at: Option<jiff_sqlx::Timestamp>,
     raw_score: Option<f64>,
     max_score: Option<f64>,
-    released_at: Option<DateTime<Utc>>,
+    released_at: Option<jiff_sqlx::Timestamp>,
     released_by_id: Option<Uuid>,
-    graded_at: Option<DateTime<Utc>>,
+    graded_at: Option<jiff_sqlx::Timestamp>,
     violation_count: i32,
-    last_seen_at: Option<DateTime<Utc>>,
-    absent_since: Option<DateTime<Utc>>,
+    last_seen_at: Option<jiff_sqlx::Timestamp>,
+    absent_since: Option<jiff_sqlx::Timestamp>,
     room_id: Option<Uuid>,
     seat_number: Option<i32>,
     requires_token_reentry: bool,
@@ -64,8 +63,8 @@ pub(crate) struct SessionRow {
     dnd_granted: Option<bool>,
     lock_task_active: Option<bool>,
     battery_unrestricted: Option<bool>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<SessionRow> for ExamSession {
@@ -82,19 +81,19 @@ impl TryFrom<SessionRow> for ExamSession {
             device_id: r.device_id,
             enrollment_id: r.enrollment_id,
             shuffle_seed: r.shuffle_seed,
-            started_at: r.started_at,
-            deadline: r.deadline,
-            finalize_at: r.finalize_at,
+            started_at: r.started_at.to_jiff(),
+            deadline: r.deadline.to_jiff(),
+            finalize_at: r.finalize_at.to_jiff(),
             status: ExamSessionStatus::from_str(&r.status)?,
-            submitted_at: r.submitted_at,
+            submitted_at: r.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
             raw_score: r.raw_score,
             max_score: r.max_score,
-            released_at: r.released_at,
+            released_at: r.released_at.map(jiff_sqlx::Timestamp::to_jiff),
             released_by_id: r.released_by_id,
-            graded_at: r.graded_at,
+            graded_at: r.graded_at.map(jiff_sqlx::Timestamp::to_jiff),
             violation_count: r.violation_count,
-            last_seen_at: r.last_seen_at,
-            absent_since: r.absent_since,
+            last_seen_at: r.last_seen_at.map(jiff_sqlx::Timestamp::to_jiff),
+            absent_since: r.absent_since.map(jiff_sqlx::Timestamp::to_jiff),
             room_id: r.room_id,
             seat_number: r.seat_number,
             requires_token_reentry: r.requires_token_reentry,
@@ -111,8 +110,8 @@ impl TryFrom<SessionRow> for ExamSession {
             dnd_granted: r.dnd_granted,
             lock_task_active: r.lock_task_active,
             battery_unrestricted: r.battery_unrestricted,
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
         })
     }
 }
@@ -127,10 +126,10 @@ pub(crate) struct AnswerRow {
     received_after_deadline: bool,
     score: Option<f64>,
     graded_by_id: Option<Uuid>,
-    graded_at: Option<DateTime<Utc>>,
+    graded_at: Option<jiff_sqlx::Timestamp>,
     grade_note: Option<String>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<AnswerRow> for ExamAnswerRecord {
@@ -148,10 +147,10 @@ impl TryFrom<AnswerRow> for ExamAnswerRecord {
             received_after_deadline: r.received_after_deadline,
             score: r.score,
             graded_by_id: r.graded_by_id,
-            graded_at: r.graded_at,
+            graded_at: r.graded_at.map(jiff_sqlx::Timestamp::to_jiff),
             grade_note: r.grade_note,
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
         })
     }
 }

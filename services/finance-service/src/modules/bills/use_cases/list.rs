@@ -42,7 +42,7 @@ pub(crate) async fn execute(
         semester_id: query.semester_id,
         status: query.status,
         overdue_only: query.overdue_only.unwrap_or(false),
-        today_wib: today_jakarta(state.tz),
+        today_wib: today_jakarta(&state.tz),
         is_opening_balance: query.is_opening_balance,
         period_year: query.period_year,
         period_month: query.period_month,

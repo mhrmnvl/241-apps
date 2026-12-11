@@ -17,9 +17,9 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono_tz::Asia::Jakarta;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
+use platform_core::time::jakarta_tz;
 use serde_json::Value;
 use sqlx::PgPool;
 use tokio::sync::RwLock;
@@ -394,7 +394,7 @@ impl TestApp {
         let student_lookup = Arc::new(MockStudentLookup::new());
         let state = AcademicState {
             pool,
-            tz: Jakarta,
+            tz: jakarta_tz(),
             provisioning_token: TEST_PROV_TOKEN.to_owned(),
             rollover_request_timeout: Duration::from_secs(60),
             identity: Arc::clone(&identity) as Arc<dyn IdentityPort>,

@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -91,7 +91,7 @@ pub(crate) struct CreateIncidentInput {
     pub student_id: Uuid,
     pub ethics_rule_id: Option<Uuid>,
     pub semester_id: Option<Uuid>,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: Date,
     pub occurred_time: Option<String>,
     pub severity: Option<EthicsSeverity>,
     pub points: Option<i32>,
@@ -108,7 +108,7 @@ pub(crate) struct UpdateIncidentInput {
     #[serde(default)]
     #[schema(value_type = Option<Uuid>)]
     pub ethics_rule_id: PatchField<Uuid>,
-    pub occurred_on: Option<NaiveDate>,
+    pub occurred_on: Option<Date>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub occurred_time: PatchField<String>,
@@ -219,7 +219,6 @@ impl UpdateIncidentInput {
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::NaiveDate;
 
     use super::*;
 
@@ -231,7 +230,7 @@ mod tests {
             student_id: Uuid::new_v4(),
             ethics_rule_id: None,
             semester_id: None,
-            occurred_on: NaiveDate::from_ymd_opt(2026, 8, 12).unwrap_or_default(),
+            occurred_on: jiff::civil::date(2026, 8, 12),
             occurred_time: Some(" 07:15 ".to_owned()),
             severity: None,
             points: None,
@@ -249,7 +248,7 @@ mod tests {
             student_id: Uuid::new_v4(),
             ethics_rule_id: Some(Uuid::new_v4()),
             semester_id: None,
-            occurred_on: NaiveDate::from_ymd_opt(2026, 8, 12).unwrap_or_default(),
+            occurred_on: jiff::civil::date(2026, 8, 12),
             occurred_time: None,
             severity: Some(EthicsSeverity::Moderate),
             points: Some(15),

@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -45,7 +44,7 @@ struct QueueAppDbRow {
     wave_name: String,
     status: String,
     revision_note: Option<String>,
-    submitted_at: Option<DateTime<Utc>>,
+    submitted_at: Option<jiff_sqlx::Timestamp>,
 }
 
 async fn load_docs_by_app(
@@ -125,7 +124,7 @@ fn map_queue_records(
                 wave_name: r.wave_name,
                 status,
                 revision_note: r.revision_note,
-                submitted_at: r.submitted_at,
+                submitted_at: r.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
                 documents,
             })
         })

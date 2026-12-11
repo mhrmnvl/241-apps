@@ -5,8 +5,6 @@ use std::time::Duration;
 use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::Utc;
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::{MAX_UPLOAD_BODY_BYTES, build_router};
 use finance_service::modules::accounts::AccountRow;
 use finance_service::modules::budgets::BudgetCheckResult;
@@ -41,11 +39,13 @@ use finance_service::shared::enums::{
 };
 use finance_service::shared::proof_upload::MAX_PROOF_BYTES;
 use finance_service::state::FinanceState;
+use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -261,7 +261,7 @@ fn build_state(
     let client = ServiceClient::new(http, "test-token".to_owned(), Duration::from_secs(2));
     let state = FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         identity: Arc::new(MapIdentity::with_entries(tokens)),
         audit_log: Arc::clone(&audit) as Arc<dyn AuditLogClient>,
@@ -433,8 +433,8 @@ fn sample_cash_account(active: bool) -> CashAccountRow {
         coa_account_id: Uuid::new_v4(),
         is_default: true,
         is_active: active,
-        created_at: Utc::now(),
-        updated_at: Utc::now(),
+        created_at: Timestamp::now(),
+        updated_at: Timestamp::now(),
     }
 }
 
@@ -449,8 +449,8 @@ fn sample_fund(kind: FundKind, restriction: FundRestriction, active: bool) -> Fu
         is_system: kind == FundKind::Savings,
         is_active: active,
         sort_order: 1,
-        created_at: Utc::now(),
-        updated_at: Utc::now(),
+        created_at: Timestamp::now(),
+        updated_at: Timestamp::now(),
     }
 }
 
@@ -464,8 +464,8 @@ fn sample_category(fund_id: Uuid, direction: CategoryDirection, active: bool) ->
         scope: CategoryScope::General,
         coa_account_id: Uuid::new_v4(),
         is_active: active,
-        created_at: Utc::now(),
-        updated_at: Utc::now(),
+        created_at: Timestamp::now(),
+        updated_at: Timestamp::now(),
     }
 }
 
@@ -481,8 +481,8 @@ fn sample_equity(code: &str, restriction: FundRestriction) -> AccountRow {
         is_posting: true,
         is_system: true,
         is_active: true,
-        created_at: Utc::now(),
-        updated_at: Utc::now(),
+        created_at: Timestamp::now(),
+        updated_at: Timestamp::now(),
     }
 }
 

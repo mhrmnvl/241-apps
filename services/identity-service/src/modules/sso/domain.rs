@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -10,8 +10,8 @@ pub struct AuthCodeRecord {
     pub app_key: String,
     pub redirect_uri: String,
     pub code_challenge: String,
-    pub expires_at: DateTime<Utc>,
-    pub used_at: Option<DateTime<Utc>>,
+    pub expires_at: Timestamp,
+    pub used_at: Option<Timestamp>,
     pub child_session_id: Option<Uuid>,
 }
 

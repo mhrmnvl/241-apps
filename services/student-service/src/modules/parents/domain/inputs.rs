@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
@@ -37,7 +37,7 @@ pub(crate) struct ValidatedCreateParent {
     pub name: String,
     pub nik: String,
     pub birth_place: String,
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     pub email: Option<String>,
     pub phone: Option<String>,
     pub occupation_id: Uuid,
@@ -92,7 +92,7 @@ pub(crate) struct ValidatedUpdateParent {
     pub name: Option<String>,
     pub nik: Option<String>,
     pub birth_place: Option<String>,
-    pub birth_date: Option<NaiveDate>,
+    pub birth_date: Option<Date>,
     pub email: PatchField<String>,
     pub phone: PatchField<String>,
     pub occupation_id: Option<Uuid>,

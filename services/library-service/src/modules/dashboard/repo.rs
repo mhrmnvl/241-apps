@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use serde::Serialize;
 use sqlx::{FromRow, PgPool};
@@ -67,7 +68,7 @@ async fn load_top_titles(pool: &PgPool) -> Result<Vec<TopBorrowedTitle>, AppErro
 
 pub(super) async fn load_dashboard(
     pool: &PgPool,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<LibraryDashboard, AppError> {
     let total_titles: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM book_titles WHERE deleted_at IS NULL")
@@ -91,7 +92,7 @@ pub(super) async fn load_dashboard(
          FROM book_loans
          WHERE status = 'ACTIVE'",
     )
-    .bind(today)
+    .bind(today.to_sqlx())
     .fetch_one(pool)
     .await?;
 

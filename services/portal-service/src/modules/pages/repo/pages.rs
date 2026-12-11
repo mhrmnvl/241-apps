@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -23,7 +23,7 @@ pub(crate) struct UpdatePageParams<'a> {
     pub body: &'a str,
     pub meta_title: Option<&'a str>,
     pub meta_description: Option<&'a str>,
-    pub now: DateTime<Utc>,
+    pub now: Timestamp,
 }
 
 pub(crate) async fn list_pages(
@@ -122,7 +122,7 @@ pub(crate) async fn update_page_fields_tx(
     .bind(params.body)
     .bind(params.meta_title)
     .bind(params.meta_description)
-    .bind(params.now)
+    .bind(jiff_sqlx::Timestamp::from(params.now))
     .fetch_optional(&mut **tx)
     .await
     .map_err(map_slug_conflict)?;
@@ -133,8 +133,8 @@ pub(crate) async fn publish_page_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     expected_version: i32,
-    published_at: DateTime<Utc>,
-    now: DateTime<Utc>,
+    published_at: Timestamp,
+    now: Timestamp,
 ) -> Result<Option<PageRecord>, AppError> {
     let row: Option<PageDbRow> = sqlx::query_as(
         "UPDATE portal_pages
@@ -148,8 +148,8 @@ pub(crate) async fn publish_page_tx(
     )
     .bind(id)
     .bind(expected_version)
-    .bind(published_at)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(published_at))
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_optional(&mut **tx)
     .await?;
     row.map(PageDbRow::into_record).transpose()
@@ -159,7 +159,7 @@ pub(crate) async fn unpublish_page_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     expected_version: i32,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<PageRecord>, AppError> {
     let row: Option<PageDbRow> = sqlx::query_as(
         "UPDATE portal_pages
@@ -173,7 +173,7 @@ pub(crate) async fn unpublish_page_tx(
     )
     .bind(id)
     .bind(expected_version)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_optional(&mut **tx)
     .await?;
     row.map(PageDbRow::into_record).transpose()
@@ -182,7 +182,7 @@ pub(crate) async fn unpublish_page_tx(
 pub(crate) async fn soft_delete_page_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<bool, AppError> {
     let res = sqlx::query(
         "UPDATE portal_pages
@@ -190,7 +190,7 @@ pub(crate) async fn soft_delete_page_tx(
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .execute(&mut **tx)
     .await?;
     Ok(res.rows_affected() > 0)

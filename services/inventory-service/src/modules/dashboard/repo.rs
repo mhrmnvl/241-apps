@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 
@@ -66,7 +67,7 @@ pub(super) async fn fetch_asset_dashboard(pool: &PgPool) -> Result<AssetDashboar
 
 pub(super) async fn fetch_loan_dashboard(
     pool: &PgPool,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<LoanDashboardDto, AppError> {
     let counts: LoanCountsRow = sqlx::query_as(
         "SELECT
@@ -77,7 +78,7 @@ pub(super) async fn fetch_loan_dashboard(
          WHERE l.actual_return_date IS NULL
            AND s.system_key = 'LOAN_APPROVED'",
     )
-    .bind(today)
+    .bind(today.to_sqlx())
     .fetch_one(pool)
     .await?;
 

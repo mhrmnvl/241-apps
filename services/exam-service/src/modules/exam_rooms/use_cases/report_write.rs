@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
@@ -60,7 +60,7 @@ pub(crate) async fn save_room_report(
     room_id: Uuid,
     slot_id: Uuid,
     req: UpdateRoomReportRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RoomReportDto, ExamError> {
     let notes_patch = req.incident_notes.into_option();
     if let Some(Some(ref notes)) = notes_patch {
@@ -93,7 +93,7 @@ pub(crate) async fn verify_room_report(
     user: &AuthenticatedUser,
     room_id: Uuid,
     slot_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RoomReportDto, ExamError> {
     if !has_permission(user, PERM_MANAGE_ALL) {
         return Err(ExamError::forbidden_code(

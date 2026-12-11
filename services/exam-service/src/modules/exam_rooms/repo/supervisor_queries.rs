@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -9,14 +9,14 @@ use crate::modules::exam_rooms::domain::ExamRoomSupervisor;
 struct SupervisorRow {
     id: Uuid,
     room_id: Uuid,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: jiff_sqlx::Timestamp,
+    ends_at: jiff_sqlx::Timestamp,
     scheduled_user_id: Option<Uuid>,
     actual_user_id: Option<Uuid>,
     substituted_by_admin_id: Option<Uuid>,
     substitute_reason: Option<String>,
-    substituted_at: Option<DateTime<Utc>>,
-    created_at: DateTime<Utc>,
+    substituted_at: Option<jiff_sqlx::Timestamp>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<SupervisorRow> for ExamRoomSupervisor {
@@ -24,14 +24,14 @@ impl From<SupervisorRow> for ExamRoomSupervisor {
         Self {
             id: r.id,
             room_id: r.room_id,
-            starts_at: r.starts_at,
-            ends_at: r.ends_at,
+            starts_at: r.starts_at.to_jiff(),
+            ends_at: r.ends_at.to_jiff(),
             scheduled_user_id: r.scheduled_user_id,
             actual_user_id: r.actual_user_id,
             substituted_by_admin_id: r.substituted_by_admin_id,
             substitute_reason: r.substitute_reason,
-            substituted_at: r.substituted_at,
-            created_at: r.created_at,
+            substituted_at: r.substituted_at.map(jiff_sqlx::Timestamp::to_jiff),
+            created_at: r.created_at.to_jiff(),
         }
     }
 }
@@ -51,7 +51,7 @@ pub(crate) async fn find_supervisor_by_id(
 pub(crate) async fn find_supervisor_at(
     pool: &PgPool,
     room_id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
 ) -> Result<Option<ExamRoomSupervisor>, ExamError> {
     let row: Option<SupervisorRow> = sqlx::query_as(
         "SELECT * FROM exam_room_supervisors
@@ -59,7 +59,7 @@ pub(crate) async fn find_supervisor_at(
          ORDER BY starts_at ASC, id ASC LIMIT 1",
     )
     .bind(room_id)
-    .bind(at)
+    .bind(jiff_sqlx::Timestamp::from(at))
     .fetch_optional(pool)
     .await?;
     Ok(row.map(Into::into))
@@ -68,7 +68,7 @@ pub(crate) async fn find_supervisor_at(
 pub(crate) async fn list_supervisors_at(
     pool: &PgPool,
     room_ids: &[Uuid],
-    at: DateTime<Utc>,
+    at: Timestamp,
 ) -> Result<Vec<ExamRoomSupervisor>, ExamError> {
     if room_ids.is_empty() {
         return Ok(Vec::new());
@@ -79,7 +79,7 @@ pub(crate) async fn list_supervisors_at(
          ORDER BY starts_at ASC, id ASC",
     )
     .bind(room_ids)
-    .bind(at)
+    .bind(jiff_sqlx::Timestamp::from(at))
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(Into::into).collect())

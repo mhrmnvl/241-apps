@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -12,8 +12,8 @@ use crate::shared::visibility::ContentStatus;
 pub(crate) struct CreateAgendaInput {
     pub title: String,
     pub description: String,
-    pub start_time: DateTime<Utc>,
-    pub end_time: DateTime<Utc>,
+    pub start_time: Timestamp,
+    pub end_time: Timestamp,
     pub location: String,
     pub cover_file_id: Option<Uuid>,
 }
@@ -25,8 +25,8 @@ pub(crate) struct UpdateAgendaInput {
     pub title: Option<String>,
     pub slug: Option<String>,
     pub description: Option<String>,
-    pub start_time: Option<DateTime<Utc>>,
-    pub end_time: Option<DateTime<Utc>>,
+    pub start_time: Option<Timestamp>,
+    pub end_time: Option<Timestamp>,
     pub location: Option<String>,
     #[serde(default)]
     #[schema(value_type = Option<Uuid>)]
@@ -37,7 +37,7 @@ pub(crate) struct UpdateAgendaInput {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PublishAgendaInput {
     pub version: i32,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub scheduled_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -70,8 +70,8 @@ pub(crate) struct ValidatedAgendaCreate {
     pub title: String,
     pub base_slug: String,
     pub description: String,
-    pub start_time: DateTime<Utc>,
-    pub end_time: DateTime<Utc>,
+    pub start_time: Timestamp,
+    pub end_time: Timestamp,
     pub location: String,
     pub cover_file_id: Option<Uuid>,
 }
@@ -81,8 +81,8 @@ pub(crate) struct ValidatedAgendaUpdate {
     pub title: Option<String>,
     pub slug: Option<String>,
     pub description: Option<String>,
-    pub start_time: Option<DateTime<Utc>>,
-    pub end_time: Option<DateTime<Utc>>,
+    pub start_time: Option<Timestamp>,
+    pub end_time: Option<Timestamp>,
     pub location: Option<String>,
     pub cover_file_id: PatchField<Uuid>,
 }

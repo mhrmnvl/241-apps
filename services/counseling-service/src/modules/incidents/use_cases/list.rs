@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::{NormalizedPagination, SortOrder};
 use serde::Serialize;
@@ -21,8 +22,8 @@ pub(crate) struct ListIncidentsFilter {
     pub semester_id: Option<Uuid>,
     pub severity: Option<EthicsSeverity>,
     pub status: Option<IncidentStatus>,
-    pub date_from: Option<NaiveDate>,
-    pub date_to: Option<NaiveDate>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub search: Option<String>,
     pub sort_by: IncidentSortBy,
     pub sort_order: SortOrder,
@@ -44,7 +45,7 @@ pub(crate) struct IncidentDto {
     pub ethics_rule_code: Option<String>,
     pub ethics_rule_article: Option<String>,
     pub ethics_rule_title: Option<String>,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: Date,
     pub occurred_time: Option<String>,
     pub severity: EthicsSeverity,
     pub points: i32,
@@ -57,8 +58,8 @@ pub(crate) struct IncidentDto {
     pub reported_by_name: Option<String>,
     pub recorded_by_user_id: Uuid,
     pub recorded_by_name: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 pub(crate) struct PagedIncidents {

@@ -6,16 +6,16 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Days, NaiveDate};
-use chrono_tz::Asia::Jakarta;
 use inventory_service::app::build_router;
 use inventory_service::openapi::build_openapi_document;
 use inventory_service::state::InventoryState;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::middleware::DEFAULT_BODY_LIMIT_BYTES;
-use platform_core::time::today_jakarta;
+use platform_core::time::{jakarta_tz, today_jakarta};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
@@ -89,7 +89,7 @@ fn make_app(pool: PgPool) -> Router {
     ]);
     build_router(InventoryState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(StubIdentity { tokens }),
         audit_log: Arc::new(NoopAuditLog),
     })
@@ -219,8 +219,8 @@ async fn insert_unit(
 async fn insert_loan(
     pool: &PgPool,
     loan_number: &str,
-    expected_return_date: NaiveDate,
-    actual_return_date: Option<NaiveDate>,
+    expected_return_date: Date,
+    actual_return_date: Option<Date>,
     status_id: Uuid,
 ) -> Result<(), Box<dyn std::error::Error>> {
     sqlx::query(
@@ -231,8 +231,8 @@ async fn insert_loan(
     )
     .bind(loan_number)
     .bind(Uuid::new_v4())
-    .bind(expected_return_date)
-    .bind(actual_return_date)
+    .bind(expected_return_date.to_sqlx())
+    .bind(actual_return_date.map(ToSqlx::to_sqlx))
     .bind(status_id)
     .execute(pool)
     .await?;
@@ -378,10 +378,8 @@ async fn loan_dashboard_counts_only_loan_approved_active_and_jakarta_overdue(
     assert_eq!(st_empty, StatusCode::OK);
     assert_eq!(empty_body["data"], json!({ "active": 0, "overdue": 0 }));
 
-    let today = today_jakarta(Jakarta);
-    let yesterday = today
-        .checked_sub_days(Days::new(1))
-        .ok_or("failed to compute yesterday")?;
+    let today = today_jakarta(&jakarta_tz());
+    let yesterday = today.yesterday()?;
     let pending = Uuid::parse_str(LOAN_PENDING_STATUS_ID)?;
     let approved = Uuid::parse_str(LOAN_APPROVED_STATUS_ID)?;
     let loaned = Uuid::parse_str(LOANED_STATUS_ID)?;

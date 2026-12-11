@@ -12,7 +12,6 @@ use assessment_service::platform::academic_lookup::{
 use assessment_service::platform::hr_lookup::EmployeeNumbers;
 use assessment_service::platform::student_identity::{StudentBiodataParty, StudentBiodataSummary};
 use axum::http::{Method, StatusCode};
-use chrono::NaiveDate;
 use common::{MockIdentityPort, PROVISIONING_TOKEN, TestResult, send_json};
 use report_cards_and_rapor_tests::helpers::{
     RaporWorld, delete, get, make_address_wire, make_assignment, make_classroom, make_enrollment,
@@ -420,7 +419,7 @@ async fn seed_cocurricular_and_attendance(pool: &PgPool, fx: &ClassFixture) -> T
     .bind(fx.enr_a)
     .execute(pool)
     .await?;
-    let date = NaiveDate::from_ymd_opt(2026, 8, 1).unwrap_or_default();
+    let date = jiff::civil::date(2026, 8, 1);
     seed_attendance(pool, fx.enr_a, date, "SICK").await?;
     Ok(())
 }
@@ -535,7 +534,7 @@ fn seed_identitas_crowd(fx: &mut ClassFixture) {
             child_order: Some(2),
             family_status: Some("Anak Kandung".to_owned()),
             previous_school_name: Some("SDN 1 Cibiru".to_owned()),
-            admitted_at: NaiveDate::from_ymd_opt(2025, 7, 14),
+            admitted_at: Some(jiff::civil::date(2025, 7, 14)),
             admitted_grade_name: Some("Kelas 7".to_owned()),
             father: Some(StudentBiodataParty {
                 name: "Bapak Ahmad".to_owned(),
@@ -769,13 +768,7 @@ async fn seed_crud_scores_and_attendance(pool: &PgPool, fx: &ClassFixture) -> Te
     )
     .await?;
     for (day, status) in [(2, "SICK"), (3, "EXCUSED"), (4, "ABSENT")] {
-        seed_attendance(
-            pool,
-            fx.enr_a,
-            NaiveDate::from_ymd_opt(2026, 8, day).unwrap_or_default(),
-            status,
-        )
-        .await?;
+        seed_attendance(pool, fx.enr_a, jiff::civil::date(2026, 8, day), status).await?;
     }
     Ok(())
 }

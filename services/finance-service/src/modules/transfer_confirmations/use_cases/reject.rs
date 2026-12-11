@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -27,7 +27,7 @@ pub(in crate::modules::transfer_confirmations) async fn execute(
         .ok_or_else(|| AppError::not_found("Konfirmasi transfer tidak ditemukan"))?;
     assert_pending_status(locked.status)?;
     let rejected =
-        writer::mark_rejected_tx(&mut tx, locked.id, &reason, actor_id, Utc::now()).await?;
+        writer::mark_rejected_tx(&mut tx, locked.id, &reason, actor_id, Timestamp::now()).await?;
     tx.commit().await?;
 
     write_confirmation_audit(

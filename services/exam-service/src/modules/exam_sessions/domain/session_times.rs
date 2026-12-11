@@ -1,4 +1,4 @@
-use chrono::{DateTime, TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 
 use crate::error::ExamError;
 use crate::shared::policy::ExamPolicy;
@@ -16,28 +16,24 @@ pub const MAX_SUSPENSION_SECONDS: i32 = 900;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SessionTimes {
-    pub deadline: DateTime<Utc>,
-    pub finalize_at: DateTime<Utc>,
+    pub deadline: Timestamp,
+    pub finalize_at: Timestamp,
 }
 
 pub fn compute_times(
-    started_at: DateTime<Utc>,
+    started_at: Timestamp,
     duration_minutes: i32,
-    schedule_ends_at: DateTime<Utc>,
+    schedule_ends_at: Timestamp,
 ) -> SessionTimes {
-    let by_duration = started_at + TimeDelta::minutes(i64::from(duration_minutes));
+    let by_duration = started_at + SignedDuration::from_mins(i64::from(duration_minutes));
     let deadline = by_duration.min(schedule_ends_at);
     SessionTimes {
         deadline,
-        finalize_at: deadline + TimeDelta::minutes(GRACE_MINUTES),
+        finalize_at: deadline + SignedDuration::from_mins(GRACE_MINUTES),
     }
 }
 
-pub fn is_working_time_over(
-    client: ExamClient,
-    deadline: DateTime<Utc>,
-    now: DateTime<Utc>,
-) -> bool {
+pub fn is_working_time_over(client: ExamClient, deadline: Timestamp, now: Timestamp) -> bool {
     client == ExamClient::Seb && now >= deadline
 }
 
@@ -51,11 +47,11 @@ pub fn effective_min_submit(policy: Option<&ExamPolicy>, schedule_min_submit_min
 }
 
 pub fn earliest_submit_at(
-    started_at: DateTime<Utc>,
+    started_at: Timestamp,
     min_submit_minutes: i32,
-    deadline: DateTime<Utc>,
-) -> DateTime<Utc> {
-    let min_time = started_at + TimeDelta::minutes(i64::from(min_submit_minutes));
+    deadline: Timestamp,
+) -> Timestamp {
+    let min_time = started_at + SignedDuration::from_mins(i64::from(min_submit_minutes));
     min_time.min(deadline)
 }
 
@@ -77,14 +73,11 @@ pub fn assert_total_extra_minutes(total: i32) -> Result<i32, ExamError> {
     Ok(total)
 }
 
-pub fn past_end_limit(ends_at: DateTime<Utc>) -> DateTime<Utc> {
-    ends_at + TimeDelta::minutes(MAX_PAST_END_MINUTES)
+pub fn past_end_limit(ends_at: Timestamp) -> Timestamp {
+    ends_at + SignedDuration::from_mins(MAX_PAST_END_MINUTES)
 }
 
-pub fn assert_within_past_end(
-    deadline: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
-) -> Result<(), ExamError> {
+pub fn assert_within_past_end(deadline: Timestamp, ends_at: Timestamp) -> Result<(), ExamError> {
     if deadline > past_end_limit(ends_at) {
         return Err(ExamError::conflict(
             "EXTEND_TIME_PAST_LIMIT",
@@ -97,11 +90,11 @@ pub fn assert_within_past_end(
 }
 
 pub fn shift_deadline_by(
-    deadline: DateTime<Utc>,
-    finalize_at: DateTime<Utc>,
+    deadline: Timestamp,
+    finalize_at: Timestamp,
     minutes: i32,
 ) -> SessionTimes {
-    let delta = TimeDelta::minutes(i64::from(minutes));
+    let delta = SignedDuration::from_mins(i64::from(minutes));
     SessionTimes {
         deadline: deadline + delta,
         finalize_at: finalize_at + delta,
@@ -111,11 +104,17 @@ pub fn shift_deadline_by(
 pub fn compute_suspension_minutes(
     seconds: i32,
     current_extra_minutes: i32,
-    deadline: DateTime<Utc>,
-    schedule_ends_at: Option<DateTime<Utc>>,
+    deadline: Timestamp,
+    schedule_ends_at: Option<Timestamp>,
 ) -> i32 {
     let until_end = schedule_ends_at.map_or(0_i64, |ends_at| {
-        (ends_at - deadline).num_milliseconds().div_euclid(60_000)
+        i64::try_from(
+            ends_at
+                .duration_since(deadline)
+                .as_millis()
+                .div_euclid(60_000),
+        )
+        .unwrap_or(0)
     });
     let remaining_extra = i64::from(MAX_TOTAL_EXTRA_MINUTES - current_extra_minutes);
     let allowance = remaining_extra.min(until_end).max(0);
@@ -126,16 +125,15 @@ pub fn compute_suspension_minutes(
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::TimeZone;
 
     use crate::shared::policy::{ExamType, default_policy};
 
     use super::*;
 
-    fn ts(h: u32, m: u32, s: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 11, 2, h, m, s)
-            .single()
-            .unwrap_or(DateTime::UNIX_EPOCH)
+    fn ts(h: i8, m: i8, s: i8) -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(jiff::civil::date(2026, 11, 2).at(h, m, s, 0))
+            .unwrap_or(Timestamp::UNIX_EPOCH)
     }
 
     #[test]
@@ -152,8 +150,8 @@ mod tests {
     #[test]
     fn working_time_over_blocks_seb_at_deadline_but_not_istiqra() {
         let deadline = ts(3, 30, 0);
-        let before = deadline - TimeDelta::milliseconds(1);
-        let after = deadline + TimeDelta::minutes(5);
+        let before = deadline - SignedDuration::from_millis(1);
+        let after = deadline + SignedDuration::from_mins(5);
 
         assert!(!is_working_time_over(ExamClient::Seb, deadline, before));
         assert!(is_working_time_over(ExamClient::Seb, deadline, deadline));

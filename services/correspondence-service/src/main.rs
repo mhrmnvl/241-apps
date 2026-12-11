@@ -92,7 +92,7 @@ async fn build_state(
 
     Ok(CorrespondenceState {
         pool,
-        tz: cfg.platform.school_time_zone,
+        tz: cfg.platform.school_time_zone.clone(),
         provisioning_token: cfg.platform.provisioning_service_token.clone(),
         identity: Arc::new(HttpIdentityClient::new(
             http.clone(),

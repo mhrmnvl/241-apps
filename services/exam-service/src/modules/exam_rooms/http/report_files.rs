@@ -6,7 +6,7 @@ use axum::http::header::{
 };
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -103,7 +103,7 @@ pub(crate) async fn handle_submit_room_report(
         room_id,
         slot_id,
         file,
-        Utc::now(),
+        Timestamp::now(),
     )
     .await?;
     Ok(ApiResponse::created(report))
@@ -152,7 +152,7 @@ pub(crate) async fn handle_replace_room_report_file(
         room_id,
         slot_id,
         file,
-        Utc::now(),
+        Timestamp::now(),
     )
     .await?;
     Ok(ApiResponse::ok(report))

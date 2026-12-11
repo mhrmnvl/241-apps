@@ -1,4 +1,5 @@
-use chrono::{DateTime, Duration as ChronoDuration, Utc};
+use jiff::{SignedDuration, Timestamp};
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -11,20 +12,20 @@ struct SessionSqlRow {
     user_id: Uuid,
     token_hash: String,
     previous_token_hash: Option<String>,
-    previous_rotated_at: Option<DateTime<Utc>>,
+    previous_rotated_at: Option<jiff_sqlx::Timestamp>,
     user_agent: Option<String>,
     ip_address: Option<String>,
-    expires_at: DateTime<Utc>,
-    absolute_expires_at: DateTime<Utc>,
-    revoked_at: Option<DateTime<Utc>>,
+    expires_at: jiff_sqlx::Timestamp,
+    absolute_expires_at: jiff_sqlx::Timestamp,
+    revoked_at: Option<jiff_sqlx::Timestamp>,
     parent_session_id: Option<Uuid>,
     app_key: Option<String>,
-    parent_revoked_at: Option<DateTime<Utc>>,
-    parent_expires_at: Option<DateTime<Utc>>,
-    parent_absolute_expires_at: Option<DateTime<Utc>>,
+    parent_revoked_at: Option<jiff_sqlx::Timestamp>,
+    parent_expires_at: Option<jiff_sqlx::Timestamp>,
+    parent_absolute_expires_at: Option<jiff_sqlx::Timestamp>,
     user_identifier: String,
     user_is_active: bool,
-    user_deleted_at: Option<DateTime<Utc>>,
+    user_deleted_at: Option<jiff_sqlx::Timestamp>,
 }
 
 impl From<SessionSqlRow> for SessionRecord {
@@ -34,20 +35,22 @@ impl From<SessionSqlRow> for SessionRecord {
             user_id: r.user_id,
             token_hash: r.token_hash,
             previous_token_hash: r.previous_token_hash,
-            previous_rotated_at: r.previous_rotated_at,
+            previous_rotated_at: r.previous_rotated_at.map(jiff_sqlx::Timestamp::to_jiff),
             user_agent: r.user_agent,
             ip_address: r.ip_address,
-            expires_at: r.expires_at,
-            absolute_expires_at: r.absolute_expires_at,
-            revoked_at: r.revoked_at,
+            expires_at: r.expires_at.to_jiff(),
+            absolute_expires_at: r.absolute_expires_at.to_jiff(),
+            revoked_at: r.revoked_at.map(jiff_sqlx::Timestamp::to_jiff),
             parent_session_id: r.parent_session_id,
             app_key: r.app_key,
-            parent_revoked_at: r.parent_revoked_at,
-            parent_expires_at: r.parent_expires_at,
-            parent_absolute_expires_at: r.parent_absolute_expires_at,
+            parent_revoked_at: r.parent_revoked_at.map(jiff_sqlx::Timestamp::to_jiff),
+            parent_expires_at: r.parent_expires_at.map(jiff_sqlx::Timestamp::to_jiff),
+            parent_absolute_expires_at: r
+                .parent_absolute_expires_at
+                .map(jiff_sqlx::Timestamp::to_jiff),
             user_identifier: r.user_identifier,
             user_is_active: r.user_is_active,
-            user_deleted_at: r.user_deleted_at,
+            user_deleted_at: r.user_deleted_at.map(jiff_sqlx::Timestamp::to_jiff),
         }
     }
 }
@@ -58,8 +61,8 @@ pub struct NewSession<'a> {
     pub token_hash: &'a str,
     pub user_agent: Option<&'a str>,
     pub ip_address: Option<&'a str>,
-    pub expires_at: DateTime<Utc>,
-    pub absolute_expires_at: DateTime<Utc>,
+    pub expires_at: Timestamp,
+    pub absolute_expires_at: Timestamp,
     pub parent_session_id: Option<Uuid>,
     pub app_key: Option<&'a str>,
 }
@@ -93,8 +96,8 @@ pub async fn find_session_by_token_hash(
 pub async fn create_session(pool: &PgPool, input: &NewSession<'_>) -> Result<(), AppError> {
     sqlx::query("INSERT INTO auth_sessions (id, user_id, token_hash, user_agent, ip_address, expires_at, absolute_expires_at, parent_session_id, app_key) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)")
         .bind(input.id).bind(input.user_id).bind(input.token_hash)
-        .bind(input.user_agent).bind(input.ip_address).bind(input.expires_at)
-        .bind(input.absolute_expires_at).bind(input.parent_session_id).bind(input.app_key)
+        .bind(input.user_agent).bind(input.ip_address).bind(input.expires_at.to_sqlx())
+        .bind(input.absolute_expires_at.to_sqlx()).bind(input.parent_session_id).bind(input.app_key)
         .execute(pool).await?;
     Ok(())
 }
@@ -104,11 +107,11 @@ pub async fn update_session_token(
     session_id: Uuid,
     expected_token_hash: &str,
     new_token_hash: &str,
-    now: DateTime<Utc>,
-    expires_at: DateTime<Utc>,
+    now: Timestamp,
+    expires_at: Timestamp,
 ) -> Result<bool, AppError> {
     let res = sqlx::query("UPDATE auth_sessions SET token_hash = $1, previous_token_hash = $2, previous_rotated_at = $3, last_used_at = $3, expires_at = $4, updated_at = $3 WHERE id = $5 AND token_hash = $2 AND revoked_at IS NULL")
-        .bind(new_token_hash).bind(expected_token_hash).bind(now).bind(expires_at).bind(session_id)
+        .bind(new_token_hash).bind(expected_token_hash).bind(now.to_sqlx()).bind(expires_at.to_sqlx()).bind(session_id)
         .execute(pool).await?;
     Ok(res.rows_affected() > 0)
 }
@@ -116,11 +119,11 @@ pub async fn update_session_token(
 pub async fn slide_session(
     pool: &PgPool,
     session_id: Uuid,
-    expires_at: DateTime<Utc>,
-    now: DateTime<Utc>,
+    expires_at: Timestamp,
+    now: Timestamp,
 ) -> Result<(), AppError> {
     sqlx::query("UPDATE auth_sessions SET expires_at = $1, last_used_at = $2, updated_at = $2 WHERE id = $3 AND revoked_at IS NULL")
-        .bind(expires_at).bind(now).bind(session_id).execute(pool).await?;
+        .bind(expires_at.to_sqlx()).bind(now.to_sqlx()).bind(session_id).execute(pool).await?;
     Ok(())
 }
 
@@ -161,9 +164,11 @@ pub async fn revoke_all_other_sessions(
 }
 
 pub async fn cleanup_expired_records(pool: &PgPool) -> Result<u64, AppError> {
-    let cutoff = Utc::now() - ChronoDuration::days(30);
+    let cutoff = Timestamp::now()
+        .checked_sub(SignedDuration::from_hours(30 * 24))
+        .unwrap_or(Timestamp::MIN);
     let s = sqlx::query("DELETE FROM auth_sessions WHERE expires_at < $1 OR (revoked_at IS NOT NULL AND revoked_at < $1)")
-        .bind(cutoff).execute(pool).await?.rows_affected();
+        .bind(cutoff.to_sqlx()).execute(pool).await?.rows_affected();
     let c = sqlx::query("DELETE FROM sso_authorization_codes WHERE expires_at < now()")
         .execute(pool)
         .await?

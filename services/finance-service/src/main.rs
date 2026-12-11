@@ -93,7 +93,7 @@ async fn build_state(cfg: FinanceConfig) -> Result<FinanceState, Box<dyn std::er
 
     Ok(FinanceState {
         pool,
-        tz: cfg.platform.school_time_zone,
+        tz: cfg.platform.school_time_zone.clone(),
         bulk_request_timeout: cfg.bulk_request_timeout,
         identity: Arc::new(HttpIdentityClient::new(
             http.clone(),

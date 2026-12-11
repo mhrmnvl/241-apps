@@ -136,7 +136,7 @@ fn to_student_dto(
         previous_school_name: student.previous_school_name,
         previous_school_npsn: student.previous_school_npsn,
         previous_school_address: student.previous_school_address,
-        admitted_at: student.admitted_at,
+        admitted_at: student.admitted_at.map(jiff_sqlx::Date::to_jiff),
         admitted_grade_id: student.admitted_grade_id,
         user,
         grade,

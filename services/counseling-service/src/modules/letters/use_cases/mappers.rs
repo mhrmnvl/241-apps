@@ -44,7 +44,7 @@ pub(super) fn map_settings_dto(
         logo_attachment,
         stamp_attachment,
         updated_by_user_id: s.updated_by_user_id,
-        updated_at: s.updated_at,
+        updated_at: s.updated_at.to_jiff(),
     }
 }
 
@@ -68,8 +68,8 @@ pub(super) fn map_signer_dto(
         signature_attachment,
         is_default: s.is_default,
         is_active: s.is_active,
-        created_at: s.created_at,
-        updated_at: s.updated_at,
+        created_at: s.created_at.to_jiff(),
+        updated_at: s.updated_at.to_jiff(),
     }
 }
 

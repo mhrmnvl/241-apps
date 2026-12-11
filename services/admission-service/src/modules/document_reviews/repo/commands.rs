@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -46,7 +46,7 @@ fn build_saved_doc(
     target: DocTargetDbRow,
     status: AdmissionDocumentStatus,
     note: Option<String>,
-    verified_at: DateTime<Utc>,
+    verified_at: Timestamp,
 ) -> ReviewDocumentDto {
     ReviewDocumentDto {
         id: target.id,
@@ -95,7 +95,7 @@ pub(in crate::modules::document_reviews) async fn save_decision(
         SaveDocumentDecisionStatus::Approved => AdmissionDocumentStatus::Approved,
         SaveDocumentDecisionStatus::Rejected => AdmissionDocumentStatus::Rejected,
     };
-    let verified_at: DateTime<Utc> = sqlx::query_scalar(
+    let verified_at: jiff_sqlx::Timestamp = sqlx::query_scalar(
         "UPDATE admission_documents \
          SET status = $2, note = $3, verified_by_id = $4, verified_at = NOW(), updated_at = NOW() \
          WHERE id = $1 RETURNING verified_at",
@@ -111,6 +111,6 @@ pub(in crate::modules::document_reviews) async fn save_decision(
         target,
         next_status,
         input.note.clone(),
-        verified_at,
+        verified_at.to_jiff(),
     )))
 }

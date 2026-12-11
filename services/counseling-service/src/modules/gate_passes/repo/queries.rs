@@ -69,9 +69,9 @@ async fn count_filtered(
         .bind(filter.student_id)
         .bind(filter.classroom_id)
         .bind(filter.semester_id)
-        .bind(filter.pass_date)
-        .bind(filter.date_from)
-        .bind(filter.date_to)
+        .bind((filter.pass_date).map(jiff_sqlx::Date::from))
+        .bind((filter.date_from).map(jiff_sqlx::Date::from))
+        .bind((filter.date_to).map(jiff_sqlx::Date::from))
         .bind(filter.direction.map(GatePassDirection::as_db))
         .bind(filter.status.map(GatePassStatus::as_db))
         .bind(pattern)
@@ -99,9 +99,9 @@ pub(in crate::modules::gate_passes) async fn list_paged(
         .bind(filter.student_id)
         .bind(filter.classroom_id)
         .bind(filter.semester_id)
-        .bind(filter.pass_date)
-        .bind(filter.date_from)
-        .bind(filter.date_to)
+        .bind((filter.pass_date).map(jiff_sqlx::Date::from))
+        .bind((filter.date_from).map(jiff_sqlx::Date::from))
+        .bind((filter.date_to).map(jiff_sqlx::Date::from))
         .bind(filter.direction.map(GatePassDirection::as_db))
         .bind(filter.status.map(GatePassStatus::as_db))
         .bind(pattern.as_deref())
@@ -118,7 +118,7 @@ pub(in crate::modules::gate_passes) async fn list_paged(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
     use platform_core::pagination::{NormalizedPagination, SortOrder};
 
     use super::*;
@@ -141,7 +141,7 @@ mod tests {
 
     async fn insert_seed(pool: &PgPool, s: SeedPass<'_>) -> Result<Uuid, sqlx::Error> {
         let uid = Uuid::new_v4();
-        let date = NaiveDate::parse_from_str(s.pass_date, "%Y-%m-%d").unwrap_or_default();
+        let date = (s.pass_date).parse::<Date>().unwrap_or_default();
         sqlx::query_scalar(
             "INSERT INTO student_gate_passes
                 (pass_number, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
@@ -156,7 +156,7 @@ mod tests {
         .bind(uid)
         .bind(s.classroom_id)
         .bind(s.semester_id)
-        .bind(date)
+        .bind(jiff_sqlx::Date::from(date))
         .bind(s.direction)
         .bind(s.reason)
         .bind(s.status)
@@ -259,9 +259,9 @@ mod tests {
             student_id: Some(student_a),
             classroom_id: Some(class_a),
             semester_id: Some(sem_a),
-            pass_date: NaiveDate::from_ymd_opt(2026, 8, 15),
-            date_from: NaiveDate::from_ymd_opt(2026, 8, 14),
-            date_to: NaiveDate::from_ymd_opt(2026, 8, 16),
+            pass_date: Some(jiff::civil::date(2026, 8, 15)),
+            date_from: Some(jiff::civil::date(2026, 8, 14)),
+            date_to: Some(jiff::civil::date(2026, 8, 16)),
             direction: Some(GatePassDirection::ExitReturn),
             status: Some(GatePassStatus::Out),
             search: Some("gigi".to_owned()),

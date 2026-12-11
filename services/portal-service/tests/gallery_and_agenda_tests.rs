@@ -8,13 +8,13 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE, LOCATION};
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
-use chrono_tz::Asia::Jakarta;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -186,7 +186,7 @@ fn build_harness(pool: PgPool) -> Result<Router, Box<dyn std::error::Error>> {
     ));
     let state = PortalState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(FakeIdentity::new(author_id)),
         audit_log: Arc::new(NoopAudit),
         storage: Arc::new(NoopStorage),
@@ -521,7 +521,7 @@ async fn assert_gallery_publish_and_media(app: &Router, fx: &GalleryFixtures) ->
         Some("tok-portal"),
         Some(json!({
             "version": 1,
-            "scheduledAt": (Utc::now() - ChronoDuration::minutes(5)).to_rfc3339()
+            "scheduledAt": (Timestamp::now() - SignedDuration::from_mins(5)).to_string()
         })),
     )
     .await?;
@@ -750,7 +750,7 @@ async fn create_agenda_item(
     end_offset_hours: i64,
     cover_file_id: Option<Uuid>,
 ) -> Result<(String, String), Box<dyn std::error::Error>> {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let (st, _, body) = send_json(
         app,
         Method::POST,
@@ -759,8 +759,8 @@ async fn create_agenda_item(
         Some(json!({
             "title": title,
             "description": description,
-            "startTime": (now + ChronoDuration::hours(start_offset_hours)).to_rfc3339(),
-            "endTime": (now + ChronoDuration::hours(end_offset_hours)).to_rfc3339(),
+            "startTime": (now + SignedDuration::from_hours(start_offset_hours)).to_string(),
+            "endTime": (now + SignedDuration::from_hours(end_offset_hours)).to_string(),
             "location": "Aula Madrasah",
             "coverFileId": cover_file_id,
         })),
@@ -789,15 +789,15 @@ async fn assert_agenda_auth_and_bad_times(app: &Router) -> TestResult {
         Some(json!({
             "title": "X",
             "description": "<p>Y</p>",
-            "startTime": Utc::now().to_rfc3339(),
-            "endTime": (Utc::now() + ChronoDuration::hours(1)).to_rfc3339(),
+            "startTime": Timestamp::now().to_string(),
+            "endTime": (Timestamp::now() + SignedDuration::from_hours(1)).to_string(),
             "location": "Aula"
         })),
     )
     .await?;
     assert_eq!(st_ro, StatusCode::FORBIDDEN);
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let (st_bad_time, _, _) = send_json(
         app,
         Method::POST,
@@ -806,8 +806,8 @@ async fn assert_agenda_auth_and_bad_times(app: &Router) -> TestResult {
         Some(json!({
             "title": "Bad Time",
             "description": "<p>Desc</p>",
-            "startTime": (now + ChronoDuration::hours(3)).to_rfc3339(),
-            "endTime": (now + ChronoDuration::hours(2)).to_rfc3339(),
+            "startTime": (now + SignedDuration::from_hours(3)).to_string(),
+            "endTime": (now + SignedDuration::from_hours(2)).to_string(),
             "location": "Aula"
         })),
     )
@@ -846,7 +846,7 @@ async fn assert_agenda_create_and_patch(
         Some("tok-portal"),
         Some(json!({
             "version": 0,
-            "endTime": (Utc::now() + ChronoDuration::hours(4)).to_rfc3339()
+            "endTime": (Timestamp::now() + SignedDuration::from_hours(4)).to_string()
         })),
     )
     .await?;
@@ -878,7 +878,7 @@ async fn assert_agenda_publish_archive(
         Some("tok-portal"),
         Some(json!({
             "version": 0,
-            "scheduledAt": (Utc::now() - ChronoDuration::minutes(1)).to_rfc3339()
+            "scheduledAt": (Timestamp::now() - SignedDuration::from_mins(1)).to_string()
         })),
     )
     .await?;
@@ -1035,7 +1035,7 @@ async fn seed_agenda_scope_items(
         Some("tok-portal"),
         Some(json!({
             "version": 0,
-            "scheduledAt": (Utc::now() + ChronoDuration::hours(2)).to_rfc3339()
+            "scheduledAt": (Timestamp::now() + SignedDuration::from_hours(2)).to_string()
         })),
     )
     .await?;
@@ -1275,7 +1275,7 @@ async fn gallery_and_agenda_concurrent_slugs_admin_detail_and_patch_clear(
 #[sqlx::test(migrations = "./migrations")]
 async fn gallery_and_agenda_discovery_scheduler_and_exports(pool: PgPool) -> TestResult {
     let author_id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let long_album_desc = "Dokumentasi kegiatan santri madrasah ".repeat(8);
     let long_agenda_desc = format!("<p>{}</p>", "Agenda kajian bulanan santri ".repeat(8));
     sqlx::query(
@@ -1284,8 +1284,8 @@ async fn gallery_and_agenda_discovery_scheduler_and_exports(pool: PgPool) -> Tes
            ('Album Terbit', 'album-terbit', $4, '2026-12-01', 'PUBLISHED', $1, NULL, $3),
            ('Album Jadwal', 'album-jadwal', NULL, '2026-12-02', 'SCHEDULED', $2, $2, $3)",
     )
-    .bind(now - ChronoDuration::minutes(5))
-    .bind(now - ChronoDuration::minutes(1))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(5)))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(1)))
     .bind(author_id)
     .bind(&long_album_desc)
     .execute(&pool)
@@ -1297,11 +1297,11 @@ async fn gallery_and_agenda_discovery_scheduler_and_exports(pool: PgPool) -> Tes
            ('Agenda Terbit', 'agenda-terbit', $6, $4, $5, 'Masjid', 'PUBLISHED', $1, NULL, $3),
            ('Agenda Jadwal', 'agenda-jadwal', '<p>Jadwal due</p>', $4, $5, 'Aula', 'SCHEDULED', $2, $2, $3)",
     )
-    .bind(now - ChronoDuration::minutes(5))
-    .bind(now - ChronoDuration::minutes(1))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(5)))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(1)))
     .bind(author_id)
-    .bind(now + ChronoDuration::hours(2))
-    .bind(now + ChronoDuration::hours(3))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(2)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(3)))
     .bind(&long_agenda_desc)
     .execute(&pool)
     .await?;

@@ -1,6 +1,6 @@
 use std::fmt::Write as _;
 
-use chrono::{Duration as ChronoDuration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use rand::Rng;
 
@@ -42,7 +42,9 @@ pub async fn execute(
 
     let token = random_hex_32();
     let token_hash = sha256_hex(&token);
-    let expires_at = Utc::now() + ChronoDuration::minutes(15);
+    let expires_at = Timestamp::now()
+        .checked_add(SignedDuration::from_mins(15))
+        .unwrap_or(Timestamp::MAX);
     commands::create_password_reset_token(&state.pool, user.id, &token_hash, expires_at).await?;
 
     let reset_url = format!(

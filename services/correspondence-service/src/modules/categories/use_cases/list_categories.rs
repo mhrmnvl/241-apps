@@ -1,4 +1,3 @@
-use chrono::Datelike;
 use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 
@@ -13,7 +12,7 @@ pub(crate) async fn execute(
 ) -> Result<Vec<LetterCategoryWithSequence>, AppError> {
     let resolved_year = match year {
         Some(value) => validate_year(value)?,
-        None => today_jakarta(state.tz).year(),
+        None => i32::from(today_jakarta(&state.tz).year()),
     };
     repo::list_with_sequence(&state.pool, resolved_year, include_inactive).await
 }

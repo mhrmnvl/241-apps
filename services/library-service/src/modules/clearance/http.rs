@@ -56,7 +56,7 @@ pub(crate) async fn handle_borrower_clearance(
 ) -> Result<ApiResponse<BorrowerClearance>, AppError> {
     assert_permissions(&user, &["library-clearance.read"])?;
     Ok(ApiResponse::ok(
-        check_borrower(&state.pool, state.tz, user_id).await?,
+        check_borrower(&state.pool, &state.tz, user_id).await?,
     ))
 }
 
@@ -76,7 +76,7 @@ pub(crate) async fn handle_classroom_clearance(
     assert_permissions(&user, &["library-clearance.read"])?;
     let report = check_classroom(
         &state.pool,
-        state.tz,
+        &state.tz,
         state.academic_lookup.as_ref(),
         state.student_lookup.as_ref(),
         state.profile_lookup.as_ref(),
@@ -100,6 +100,6 @@ pub(crate) async fn handle_internal_batch_clearance(
     Json(input): Json<BatchClearanceInput>,
 ) -> Result<ApiResponse<Vec<BorrowerClearance>>, AppError> {
     Ok(ApiResponse::ok(
-        check_batch(&state.pool, state.tz, &input.user_ids).await?,
+        check_batch(&state.pool, &state.tz, &input.user_ids).await?,
     ))
 }

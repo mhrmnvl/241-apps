@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{PgPool, Postgres, QueryBuilder};
@@ -22,7 +21,7 @@ pub(crate) struct AssessmentItemRow {
     pub max_score: f64,
     pub material: Option<String>,
     pub kktp: Option<i32>,
-    pub assessment_date: Option<NaiveDate>,
+    pub assessment_date: Option<jiff_sqlx::Date>,
 }
 
 #[derive(Debug, Clone, Copy, Default)]

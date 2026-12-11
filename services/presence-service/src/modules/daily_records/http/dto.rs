@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -75,9 +76,9 @@ pub struct DailyPresenceListItemDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
-    pub date: NaiveDate,
-    pub check_in_at: Option<DateTime<Utc>>,
-    pub check_out_at: Option<DateTime<Utc>>,
+    pub date: Date,
+    pub check_in_at: Option<Timestamp>,
+    pub check_out_at: Option<Timestamp>,
     pub check_in_source: Option<PresenceValueSource>,
     pub check_out_source: Option<PresenceValueSource>,
     pub status: PresenceDayStatus,
@@ -87,8 +88,8 @@ pub struct DailyPresenceListItemDto {
     pub work_pattern_id: Option<Uuid>,
     pub leave_request_id: Option<Uuid>,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub holder: DailyPresenceHolderDto,
     pub corrected: bool,
 }
@@ -119,7 +120,7 @@ pub struct PresenceCorrectionDto {
     pub new_value: Option<String>,
     pub reason: String,
     pub actor_id: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub actor: PresenceActorDto,
 }
 
@@ -145,9 +146,9 @@ pub struct DailyPresenceDetailDto {
     pub id: Uuid,
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
-    pub date: NaiveDate,
-    pub check_in_at: Option<DateTime<Utc>>,
-    pub check_out_at: Option<DateTime<Utc>>,
+    pub date: Date,
+    pub check_in_at: Option<Timestamp>,
+    pub check_out_at: Option<Timestamp>,
     pub check_in_source: Option<PresenceValueSource>,
     pub check_out_source: Option<PresenceValueSource>,
     pub status: PresenceDayStatus,
@@ -157,8 +158,8 @@ pub struct DailyPresenceDetailDto {
     pub work_pattern_id: Option<Uuid>,
     pub leave_request_id: Option<Uuid>,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub corrections: Vec<PresenceCorrectionDto>,
 }
 
@@ -178,9 +179,9 @@ pub struct CreateDailyPresenceInput {
     pub date: String,
     pub status: PresenceDayStatus,
     #[serde(default)]
-    pub check_in_at: Option<DateTime<Utc>>,
+    pub check_in_at: Option<Timestamp>,
     #[serde(default)]
-    pub check_out_at: Option<DateTime<Utc>>,
+    pub check_out_at: Option<Timestamp>,
     #[serde(default)]
     pub note: Option<String>,
     pub reason: String,
@@ -190,11 +191,11 @@ pub struct CreateDailyPresenceInput {
 #[serde(rename_all = "camelCase")]
 pub struct UpdateDailyPresenceInput {
     #[serde(default)]
-    #[schema(value_type = Option<DateTime<Utc>>)]
-    pub check_in_at: PatchField<DateTime<Utc>>,
+    #[schema(value_type = Option<Timestamp>)]
+    pub check_in_at: PatchField<Timestamp>,
     #[serde(default)]
-    #[schema(value_type = Option<DateTime<Utc>>)]
-    pub check_out_at: PatchField<DateTime<Utc>>,
+    #[schema(value_type = Option<Timestamp>)]
+    pub check_out_at: PatchField<Timestamp>,
     #[serde(default)]
     pub status: Option<PresenceDayStatus>,
     #[serde(default)]

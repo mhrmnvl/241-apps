@@ -3,10 +3,11 @@ mod common;
 use axum::http::{Method, StatusCode};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
-use chrono_tz::Asia::Jakarta;
 use common::{TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_introspect, send_json};
+use jiff::civil::Date;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::identity::Identity;
+use platform_core::time::jakarta_tz;
 use presence_service::modules::credentials::{
     CredentialLookup, CredentialStatus, PresenceSubjectType, count_active_holders,
     find_active_subject_type, find_by_code, list_active_roster_user_ids, was_valid_on_date,
@@ -20,12 +21,12 @@ use uuid::Uuid;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-fn utc_dt(raw: &str) -> Result<DateTime<Utc>, Box<dyn std::error::Error>> {
-    Ok(DateTime::parse_from_rfc3339(raw)?.with_timezone(&Utc))
+fn utc_dt(raw: &str) -> Result<Timestamp, Box<dyn std::error::Error>> {
+    Ok((raw).parse::<Timestamp>()?)
 }
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(y, m, day).ok_or("invalid test date")?)
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 fn make_super_admin_identity(user_id: Uuid) -> Identity {
@@ -260,12 +261,12 @@ async fn devices_rotate_patch_delete_and_touch_last_seen_work(pool: PgPool) -> T
 
     let seen_at = utc_dt("2026-08-10T01:02:03Z")?;
     touch_last_seen(&pool, device_id, seen_at).await?;
-    let db_seen: Option<DateTime<Utc>> =
+    let db_seen: Option<jiff_sqlx::Timestamp> =
         sqlx::query_scalar("SELECT last_seen_at FROM presence_devices WHERE id = $1")
             .bind(device_id)
             .fetch_one(&pool)
             .await?;
-    assert_eq!(db_seen, Some(seen_at));
+    assert_eq!(db_seen.map(jiff_sqlx::Timestamp::to_jiff), Some(seen_at));
 
     sqlx::query(
         "INSERT INTO presence_scans (device_id, presented_code, client_event_id, occurred_at, outcome) \
@@ -273,7 +274,7 @@ async fn devices_rotate_patch_delete_and_touch_last_seen_work(pool: PgPool) -> T
     )
     .bind(device_id)
     .bind(Uuid::new_v4())
-    .bind(seen_at)
+    .bind(jiff_sqlx::Timestamp::from(seen_at))
     .execute(&pool)
     .await?;
 
@@ -290,7 +291,7 @@ async fn devices_rotate_patch_delete_and_touch_last_seen_work(pool: PgPool) -> T
     assert_eq!(del_body["data"]["id"], device_id.to_string());
     assert_eq!(del_body["data"]["isActive"], false);
 
-    let deleted_at: Option<DateTime<Utc>> =
+    let deleted_at: Option<jiff_sqlx::Timestamp> =
         sqlx::query_scalar("SELECT deleted_at FROM presence_devices WHERE id = $1")
             .bind(device_id)
             .fetch_one(&pool)
@@ -558,7 +559,7 @@ async fn credentials_list_and_get_hide_code_filter_and_sort_deterministically(
         Some(json!({ "userId": u1, "subjectType": "STUDENT" })),
     )
     .await?;
-    harness.clock.advance(TimeDelta::seconds(5));
+    harness.clock.advance(SignedDuration::from_secs(5));
     let (_, c2) = send_json(
         &harness.router,
         Method::POST,
@@ -583,13 +584,13 @@ async fn credentials_list_and_get_hide_code_filter_and_sort_deterministically(
 
     let same_ts = utc_dt("2026-08-10T03:00:00Z")?;
     sqlx::query("UPDATE presence_credentials SET issued_at = $1 WHERE id IN ($2, $3)")
-        .bind(same_ts)
+        .bind(jiff_sqlx::Timestamp::from(same_ts))
         .bind(c1_id)
         .bind(c2_id)
         .execute(&pool)
         .await?;
     sqlx::query("UPDATE presence_credentials SET issued_at = $1 WHERE id = $2")
-        .bind(utc_dt("2026-08-10T04:00:00Z")?)
+        .bind(jiff_sqlx::Timestamp::from(utc_dt("2026-08-10T04:00:00Z")?))
         .bind(c3_id)
         .execute(&pool)
         .await?;
@@ -706,7 +707,7 @@ async fn credentials_print_supports_csv_and_repeated_params_and_validates_bounds
         Some(json!({ "userId": u1, "subjectType": "STUDENT" })),
     )
     .await?;
-    harness.clock.advance(TimeDelta::seconds(5));
+    harness.clock.advance(SignedDuration::from_secs(5));
     let (_, c2) = send_json(
         &harness.router,
         Method::POST,
@@ -1110,7 +1111,7 @@ async fn credentials_facade_queries_and_was_valid_on_date_respect_jakarta_midnig
          VALUES ($1, 'EMPLOYEE', 'CODE-EMP-1', 'ACTIVE', $2) RETURNING id",
     )
     .bind(emp_id)
-    .bind(utc_dt("2026-08-10T16:59:00Z")?)
+    .bind(jiff_sqlx::Timestamp::from(utc_dt("2026-08-10T16:59:00Z")?))
     .fetch_one(&pool)
     .await?;
 
@@ -1119,8 +1120,8 @@ async fn credentials_facade_queries_and_was_valid_on_date_respect_jakarta_midnig
          VALUES ($1, 'STUDENT', 'CODE-STU-REV', 'REVOKED', $2, $3, 'Lulus') RETURNING id",
     )
     .bind(stu_id)
-    .bind(utc_dt("2026-08-01T00:00:00Z")?)
-    .bind(utc_dt("2026-08-10T16:59:59Z")?)
+    .bind(jiff_sqlx::Timestamp::from(utc_dt("2026-08-01T00:00:00Z")?))
+    .bind(jiff_sqlx::Timestamp::from(utc_dt("2026-08-10T16:59:59Z")?))
     .fetch_one(&pool)
     .await?;
 
@@ -1129,7 +1130,7 @@ async fn credentials_facade_queries_and_was_valid_on_date_respect_jakarta_midnig
          VALUES ($1, 'EMPLOYEE', 'CODE-DEL', 'ACTIVE', $2, now())",
     )
     .bind(deleted_user)
-    .bind(utc_dt("2026-08-01T00:00:00Z")?)
+    .bind(jiff_sqlx::Timestamp::from(utc_dt("2026-08-01T00:00:00Z")?))
     .execute(&pool)
     .await?;
 
@@ -1177,18 +1178,19 @@ async fn credentials_facade_queries_and_was_valid_on_date_respect_jakarta_midnig
         0
     );
 
-    assert!(!was_valid_on_date(&pool, emp_id, d(2026, 8, 9)?, Jakarta).await?);
-    assert!(was_valid_on_date(&pool, emp_id, d(2026, 8, 10)?, Jakarta).await?);
-    assert!(was_valid_on_date(&pool, stu_id, d(2026, 8, 10)?, Jakarta).await?);
-    assert!(!was_valid_on_date(&pool, stu_id, d(2026, 8, 11)?, Jakarta).await?);
-    assert!(!was_valid_on_date(&pool, deleted_user, d(2026, 8, 10)?, Jakarta).await?);
+    let tz = jakarta_tz();
+    assert!(!was_valid_on_date(&pool, emp_id, d(2026, 8, 9)?, &tz).await?);
+    assert!(was_valid_on_date(&pool, emp_id, d(2026, 8, 10)?, &tz).await?);
+    assert!(was_valid_on_date(&pool, stu_id, d(2026, 8, 10)?, &tz).await?);
+    assert!(!was_valid_on_date(&pool, stu_id, d(2026, 8, 11)?, &tz).await?);
+    assert!(!was_valid_on_date(&pool, deleted_user, d(2026, 8, 10)?, &tz).await?);
 
     sqlx::query("UPDATE presence_credentials SET revoked_at = $1 WHERE id = $2")
-        .bind(utc_dt("2026-08-10T17:00:00Z")?)
+        .bind(jiff_sqlx::Timestamp::from(utc_dt("2026-08-10T17:00:00Z")?))
         .bind(stu_card)
         .execute(&pool)
         .await?;
-    assert!(was_valid_on_date(&pool, stu_id, d(2026, 8, 11)?, Jakarta).await?);
+    assert!(was_valid_on_date(&pool, stu_id, d(2026, 8, 11)?, &tz).await?);
     Ok(())
 }
 

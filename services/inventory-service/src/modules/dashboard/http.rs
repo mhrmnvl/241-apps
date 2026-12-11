@@ -57,6 +57,6 @@ pub(crate) async fn handle_get_loan_dashboard(
 ) -> Result<ApiResponse<LoanDashboardDto>, AppError> {
     assert_permissions(&user, &["inventory-loans.read"])?;
     Ok(ApiResponse::ok(
-        use_cases::get_loan_dashboard(&state.pool, state.tz).await?,
+        use_cases::get_loan_dashboard(&state.pool, &state.tz).await?,
     ))
 }

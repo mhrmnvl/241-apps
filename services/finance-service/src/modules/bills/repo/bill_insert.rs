@@ -1,4 +1,4 @@
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -12,7 +12,7 @@ pub(in crate::modules::bills) async fn insert_bill_tx(
     input: &CreateBillRepoInput,
 ) -> Result<BillRow, AppError> {
     insert_bill_header_tx(tx, input).await?;
-    let base_time = Utc::now();
+    let base_time = Timestamp::now();
     insert_bill_items_tx(tx, input.id, &input.items, base_time).await?;
     insert_bill_adjustments_tx(tx, input.id, &input.adjustments, base_time).await?;
     find_by_id_on_conn(&mut *tx, input.id)
@@ -46,8 +46,8 @@ async fn insert_bill_header_tx(
     .bind(input.semester_id)
     .bind(input.period_year)
     .bind(input.period_month)
-    .bind(input.issue_date)
-    .bind(input.due_date)
+    .bind(jiff_sqlx::Date::from(input.issue_date))
+    .bind((input.due_date).map(jiff_sqlx::Date::from))
     .bind(input.is_opening_balance)
     .bind(input.fee_package_id)
     .bind(input.total_amount)
@@ -66,11 +66,11 @@ async fn insert_bill_items_tx(
     tx: &mut Transaction<'_, Postgres>,
     bill_id: Uuid,
     items: &[CreateBillItemRepoInput],
-    base_time: DateTime<Utc>,
+    base_time: Timestamp,
 ) -> Result<(), AppError> {
     for (idx, item) in items.iter().enumerate() {
         let offset = i64::try_from(idx).unwrap_or(0);
-        let item_created = base_time + Duration::milliseconds(offset);
+        let item_created = base_time + SignedDuration::from_millis(offset);
         sqlx::query(
             "INSERT INTO student_bill_items \
                 (id, bill_id, payer_user_id, fee_type_id, fund_id, category_id, \
@@ -92,7 +92,7 @@ async fn insert_bill_items_tx(
         .bind(item.period_month)
         .bind(item.amount)
         .bind(item.waived_amount)
-        .bind(item_created)
+        .bind(jiff_sqlx::Timestamp::from(item_created))
         .execute(&mut **tx)
         .await
         .map_err(map_monthly_unique_error)?;
@@ -104,11 +104,11 @@ async fn insert_bill_adjustments_tx(
     tx: &mut Transaction<'_, Postgres>,
     bill_id: Uuid,
     adjustments: &[CreateBillInitialAdjustmentRepoInput],
-    base_time: DateTime<Utc>,
+    base_time: Timestamp,
 ) -> Result<(), AppError> {
     for (idx, adj) in adjustments.iter().enumerate() {
         let offset = i64::try_from(idx).unwrap_or(0);
-        let adj_created = base_time + Duration::milliseconds(offset);
+        let adj_created = base_time + SignedDuration::from_millis(offset);
         sqlx::query(
             "INSERT INTO student_bill_adjustments \
                 (id, bill_id, bill_item_id, kind, amount, reason, approved_by, \
@@ -123,7 +123,7 @@ async fn insert_bill_adjustments_tx(
         .bind(&adj.reason)
         .bind(adj.approved_by)
         .bind(adj.journal_entry_id)
-        .bind(adj_created)
+        .bind(jiff_sqlx::Timestamp::from(adj_created))
         .execute(&mut **tx)
         .await?;
     }

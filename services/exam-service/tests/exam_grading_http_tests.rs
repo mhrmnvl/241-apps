@@ -5,8 +5,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{DateTime, Duration as ChronoDuration, SubsecRound, Utc};
-use chrono_tz::Asia::Jakarta;
 use exam_service::modules::exam_grading::{
     ExamGradingApi, bulk_router, publish_pending_scores, router,
 };
@@ -18,11 +16,13 @@ use exam_service::platform::student::HttpStudentLookup;
 use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::{PgPool, Row};
 use tokio::sync::{Notify, Semaphore};
@@ -121,7 +121,7 @@ fn make_state(
     });
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: SECRET.to_owned(),
         allowed_origins: vec!["https://exam.example".to_owned()],
         bulk_request_timeout: Duration::from_secs(60),
@@ -262,7 +262,7 @@ struct SessionSeed<'a> {
     status: &'a str,
     raw_score: Option<f64>,
     max_score: Option<f64>,
-    graded_at: Option<DateTime<Utc>>,
+    graded_at: Option<Timestamp>,
 }
 
 struct QuestionSeed<'a> {
@@ -346,7 +346,7 @@ fn default_paper_specs(mc: Uuid, essay: Uuid, short: Uuid) -> [QuestionSeed<'sta
             pos: 3,
             pts: 4.0,
             body: "<p>Ibu kota?</p>",
-            content: json!({ "answer": { "accepted": ["Jakarta"], "ignoreCase": true, "ignoreHarakat": false } }),
+            content: json!({ "answer": { "accepted": ["jakarta_tz()"], "ignoreCase": true, "ignoreHarakat": false } }),
         },
     ]
 }
@@ -388,7 +388,7 @@ async fn seed_paper(
 
 async fn seed_schedule(pool: &PgPool, s: &ScheduleSeed<'_>) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
-    let now = Utc::now().trunc_subsecs(6);
+    let now = exam_service::shared::trunc_micros(Timestamp::now());
     sqlx::query(
         "INSERT INTO exam_schedules
          (id, package_id, classroom_id, semester_id, event_id, starts_at, ends_at,
@@ -400,8 +400,12 @@ async fn seed_schedule(pool: &PgPool, s: &ScheduleSeed<'_>) -> Result<Uuid, sqlx
     .bind(s.classroom_id)
     .bind(s.semester_id)
     .bind(s.event_id)
-    .bind(now - ChronoDuration::hours(3))
-    .bind(now - ChronoDuration::hours(1))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_hours(3),
+    ))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_hours(1),
+    ))
     .bind(s.exam_type)
     .bind(s.kind)
     .bind(s.makeup_of_id)
@@ -413,7 +417,7 @@ async fn seed_schedule(pool: &PgPool, s: &ScheduleSeed<'_>) -> Result<Uuid, sqlx
 
 async fn seed_session(pool: &PgPool, s: &SessionSeed<'_>) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
-    let now = Utc::now().trunc_subsecs(6);
+    let now = exam_service::shared::trunc_micros(Timestamp::now());
     sqlx::query(
         "INSERT INTO exam_sessions
          (id, schedule_id, student_id, user_id, enrollment_id, shuffle_seed, started_at,
@@ -425,12 +429,16 @@ async fn seed_session(pool: &PgPool, s: &SessionSeed<'_>) -> Result<Uuid, sqlx::
     .bind(s.student_id)
     .bind(Uuid::new_v4())
     .bind(s.enrollment_id)
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now - ChronoDuration::hours(1))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_hours(2),
+    ))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_hours(1),
+    ))
     .bind(s.status)
     .bind(s.raw_score)
     .bind(s.max_score)
-    .bind(s.graded_at)
+    .bind((s.graded_at).map(jiff_sqlx::Timestamp::from))
     .execute(pool)
     .await?;
     Ok(id)
@@ -895,7 +903,7 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
     )
     .await?;
 
-    let now = Utc::now().trunc_subsecs(6);
+    let now = exam_service::shared::trunc_micros(Timestamp::now());
     let s_ok = seed_session(
         &pool,
         &SessionSeed {
@@ -983,11 +991,11 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
     let state_retry = make_state(pool.clone(), &server_retry.uri(), None)?;
     assert_eq!(publish_pending_scores(&state_retry, now).await?, 1);
     assert_eq!(
-        publish_pending_scores(&state_retry, now + ChronoDuration::seconds(60)).await?,
+        publish_pending_scores(&state_retry, now + SignedDuration::from_secs(60)).await?,
         0
     );
     assert_eq!(
-        publish_pending_scores(&state_retry, now + ChronoDuration::seconds(120)).await?,
+        publish_pending_scores(&state_retry, now + SignedDuration::from_secs(120)).await?,
         1
     );
     let retry_attempts: i32 =
@@ -1027,7 +1035,7 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
     .await?;
     let state_rej = make_state(pool.clone(), &server_rej.uri(), None)?;
     assert_eq!(
-        publish_pending_scores(&state_rej, now + ChronoDuration::hours(2)).await?,
+        publish_pending_scores(&state_rej, now + SignedDuration::from_hours(2)).await?,
         1
     );
     let perm: i32 = sqlx::query_scalar(
@@ -1038,7 +1046,7 @@ async fn publish_pending_scores_handles_sent_retry_backoff_and_rejected_exhausti
     .await?;
     assert_eq!(perm, 10);
     assert_eq!(
-        publish_pending_scores(&state_rej, now + ChronoDuration::hours(5)).await?,
+        publish_pending_scores(&state_rej, now + SignedDuration::from_hours(5)).await?,
         0
     );
     Ok(())
@@ -1087,7 +1095,7 @@ async fn concurrent_regrade_during_inflight_publish_preserves_pending_cas(
         },
     )
     .await?;
-    let t0 = (Utc::now() - ChronoDuration::minutes(5)).trunc_subsecs(6);
+    let t0 = exam_service::shared::trunc_micros(Timestamp::now() - SignedDuration::from_mins(5));
     let session_id = seed_session(
         &pool,
         &SessionSeed {
@@ -1105,13 +1113,13 @@ async fn concurrent_regrade_during_inflight_publish_preserves_pending_cas(
         "INSERT INTO exam_answers (session_id, question_id, answer, client_id, score, graded_at)
          VALUES ($1, $2, '{\"key\":\"B\"}'::jsonb, 'c1', 2.0, NULL),
                 ($1, $3, '{\"text\":\"es\"}'::jsonb, 'c2', 6.0, $5),
-                ($1, $4, '{\"text\":\"Jakarta\"}'::jsonb, 'c3', 4.0, NULL)",
+                ($1, $4, '{\"text\":\"jakarta_tz()\"}'::jsonb, 'c3', 4.0, NULL)",
     )
     .bind(session_id)
     .bind(paper.mc)
     .bind(paper.essay)
     .bind(paper.short)
-    .bind(t0)
+    .bind(jiff_sqlx::Timestamp::from(t0))
     .execute(&pool)
     .await?;
     sqlx::query("INSERT INTO score_publications (session_id) VALUES ($1)")
@@ -1128,7 +1136,7 @@ async fn concurrent_regrade_during_inflight_publish_preserves_pending_cas(
     let app = make_app(state.clone());
 
     let pub_state = state.clone();
-    let t1 = Utc::now().trunc_subsecs(6);
+    let t1 = exam_service::shared::trunc_micros(Timestamp::now());
     let handle = tokio::spawn(async move { publish_pending_scores(&pub_state, t1).await });
 
     tokio::time::timeout(Duration::from_secs(5), publisher.entered.notified()).await?;
@@ -1156,12 +1164,17 @@ async fn concurrent_regrade_during_inflight_publish_preserves_pending_cas(
     .fetch_one(&pool)
     .await?;
     assert_eq!(pub_row.get::<String, _>("status"), "PENDING");
-    assert_eq!(pub_row.get::<Option<DateTime<Utc>>, _>("sent_at"), None);
+    assert!(
+        pub_row
+            .get::<Option<jiff_sqlx::Timestamp>, _>("sent_at")
+            .is_none()
+    );
     assert_eq!(pub_row.get::<i32, _>("attempts"), 0);
 
     publisher.disarm_with(PublishOutcome::Sent);
     assert_eq!(
-        publish_pending_scores(&state, Utc::now().trunc_subsecs(6)).await?,
+        publish_pending_scores(&state, exam_service::shared::trunc_micros(Timestamp::now()))
+            .await?,
         1
     );
     let after_row =
@@ -1172,7 +1185,7 @@ async fn concurrent_regrade_during_inflight_publish_preserves_pending_cas(
     assert_eq!(after_row.get::<String, _>("status"), "SENT");
     assert!(
         after_row
-            .get::<Option<DateTime<Utc>>, _>("sent_at")
+            .get::<Option<jiff_sqlx::Timestamp>, _>("sent_at")
             .is_some()
     );
     let payloads = publisher.sent_payloads();
@@ -1195,7 +1208,11 @@ async fn concurrent_regrade_during_inflight_publish_preserves_pending_cas(
     let retry_app = make_app(retry_state.clone());
     let retry_task_state = retry_state.clone();
     let retry_handle = tokio::spawn(async move {
-        publish_pending_scores(&retry_task_state, Utc::now().trunc_subsecs(6)).await
+        publish_pending_scores(
+            &retry_task_state,
+            exam_service::shared::trunc_micros(Timestamp::now()),
+        )
+        .await
     });
     tokio::time::timeout(Duration::from_secs(5), retry_pub.entered.notified()).await?;
     let (st_re, _) = req_json(
@@ -1385,7 +1402,7 @@ async fn adjust_key_revert_deletes_publication_and_publish_skips_ungraded(
         },
     )
     .await?;
-    let now = Utc::now().trunc_subsecs(6);
+    let now = exam_service::shared::trunc_micros(Timestamp::now());
     let session_id = seed_session(
         &pool,
         &SessionSeed {
@@ -1403,13 +1420,13 @@ async fn adjust_key_revert_deletes_publication_and_publish_skips_ungraded(
         "INSERT INTO exam_answers (session_id, question_id, answer, client_id, score, graded_at)
          VALUES ($1, $2, '{\"key\":\"B\"}'::jsonb, 'c1', 2.0, NULL),
                 ($1, $3, '{\"text\":\"es\"}'::jsonb, 'c2', 10.0, $5),
-                ($1, $4, '{\"text\":\"Jakarta\"}'::jsonb, 'c3', 4.0, NULL)",
+                ($1, $4, '{\"text\":\"jakarta_tz()\"}'::jsonb, 'c3', 4.0, NULL)",
     )
     .bind(session_id)
     .bind(paper.mc)
     .bind(paper.essay)
     .bind(paper.short)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .execute(&pool)
     .await?;
     sqlx::query("INSERT INTO score_publications (session_id) VALUES ($1)")

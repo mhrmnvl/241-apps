@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -22,7 +23,7 @@ pub(crate) struct StudentWarningHistoryItemDto {
     pub letter_number: Option<String>,
     pub warning_level: Option<i16>,
     pub status: LetterStatus,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
     pub academic_year_label: Option<String>,
     pub subject: String,
 }
@@ -37,7 +38,7 @@ pub(crate) struct StudentProfileIncidentDto {
     pub ethics_rule_code: Option<String>,
     pub ethics_rule_article: Option<String>,
     pub ethics_rule_title: Option<String>,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: Date,
     pub occurred_time: Option<String>,
     pub severity: EthicsSeverity,
     pub points: i32,
@@ -46,7 +47,7 @@ pub(crate) struct StudentProfileIncidentDto {
     pub action_taken: Option<String>,
     pub status: IncidentStatus,
     pub evidence_count: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -62,11 +63,11 @@ pub(crate) struct StudentProfileCaseDto {
     pub status: CaseStatus,
     pub assigned_counselor_user_id: Option<Uuid>,
     pub assigned_counselor_name: Option<String>,
-    pub opened_on: NaiveDate,
-    pub closed_on: Option<NaiveDate>,
+    pub opened_on: Date,
+    pub closed_on: Option<Date>,
     pub session_count: i64,
     pub incident_count: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -79,15 +80,15 @@ pub(crate) struct StudentProfileLetterDto {
     pub semester_id: Option<Uuid>,
     pub academic_year_label: Option<String>,
     pub letter_number: Option<String>,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
     pub subject: String,
     pub subject_kind: LetterSubjectKind,
     pub incident_id: Option<Uuid>,
     pub case_id: Option<Uuid>,
     pub activity_id: Option<Uuid>,
     pub has_signed_archive: bool,
-    pub issued_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
+    pub issued_at: Option<Timestamp>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -96,7 +97,7 @@ pub(crate) struct StudentProfileGatePassDto {
     pub id: Uuid,
     pub pass_number: String,
     pub semester_id: Option<Uuid>,
-    pub pass_date: NaiveDate,
+    pub pass_date: Date,
     pub direction: GatePassDirection,
     pub reason_category: GatePassReasonCategory,
     pub reason: String,
@@ -104,7 +105,7 @@ pub(crate) struct StudentProfileGatePassDto {
     pub expected_return_time: Option<String>,
     pub actual_return_time: Option<String>,
     pub status: GatePassStatus,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

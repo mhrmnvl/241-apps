@@ -1,6 +1,5 @@
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use serde_json::Value;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -19,8 +18,8 @@ pub(super) struct EventRow {
     pub event_type: String,
     pub is_violation: bool,
     pub detail: Option<String>,
-    pub occurred_at: DateTime<Utc>,
-    pub created_at: DateTime<Utc>,
+    pub occurred_at: jiff_sqlx::Timestamp,
+    pub created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<EventRow> for ExamSessionEvent {
@@ -34,8 +33,8 @@ impl TryFrom<EventRow> for ExamSessionEvent {
             event_type: SessionEventType::from_str(&r.event_type)?,
             is_violation: r.is_violation,
             detail: r.detail,
-            occurred_at: r.occurred_at,
-            created_at: r.created_at,
+            occurred_at: r.occurred_at.to_jiff(),
+            created_at: r.created_at.to_jiff(),
         })
     }
 }
@@ -50,7 +49,7 @@ struct AuditRow {
     actor_id: Uuid,
     reason: String,
     metadata: Value,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<AuditRow> for ExamSessionAuditLog {
@@ -66,7 +65,7 @@ impl TryFrom<AuditRow> for ExamSessionAuditLog {
             actor_id: r.actor_id,
             reason: r.reason,
             metadata: r.metadata,
-            created_at: r.created_at,
+            created_at: r.created_at.to_jiff(),
         })
     }
 }

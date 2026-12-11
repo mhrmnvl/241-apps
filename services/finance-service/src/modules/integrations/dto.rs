@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -23,7 +23,7 @@ pub struct ListAdmissionPaymentsQuery {
 pub struct PostAdmissionPaymentsRequest {
     pub payment_ids: Vec<Uuid>,
     pub cash_account_id: Uuid,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
@@ -45,7 +45,7 @@ pub struct PostPayrollRunAllocationRequest {
 pub struct PostPayrollRunRequest {
     pub payroll_run_id: Uuid,
     pub cash_account_id: Uuid,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub allocations: Vec<PostPayrollRunAllocationRequest>,
     #[serde(default)]
     pub recovery_account_code: Option<String>,

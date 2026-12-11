@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -42,7 +42,7 @@ pub struct ScoreSubmissionRecord {
     pub id: Uuid,
     pub teaching_assignment_id: Uuid,
     pub submitted_by_id: Option<Uuid>,
-    pub submitted_at: DateTime<Utc>,
+    pub submitted_at: Timestamp,
     pub weights: Vec<SubmissionWeight>,
     pub rows: Vec<SubmittedScoreRow>,
 }

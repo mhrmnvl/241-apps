@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
@@ -14,7 +14,7 @@ use crate::modules::gate_passes::domain::enums::{
 pub(crate) struct CreateGatePassInput {
     pub student_id: Uuid,
     pub semester_id: Option<Uuid>,
-    pub pass_date: Option<NaiveDate>,
+    pub pass_date: Option<Date>,
     pub direction: GatePassDirection,
     pub reason_category: GatePassReasonCategory,
     pub reason: String,
@@ -28,7 +28,7 @@ pub(crate) struct CreateGatePassInput {
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct UpdateGatePassInput {
-    pub pass_date: Option<NaiveDate>,
+    pub pass_date: Option<Date>,
     pub direction: Option<GatePassDirection>,
     pub reason_category: Option<GatePassReasonCategory>,
     pub reason: Option<String>,

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -144,7 +144,7 @@ pub struct SchoolSnapshot {
     pub academic: Option<SchoolAcademicSnapshot>,
     pub hr: Option<SchoolHrSnapshot>,
     pub student: Option<SchoolStudentSnapshot>,
-    pub synced_at: DateTime<Utc>,
+    pub synced_at: Timestamp,
 }
 
 pub type SchoolLiveSnapshotDto = SchoolSnapshot;

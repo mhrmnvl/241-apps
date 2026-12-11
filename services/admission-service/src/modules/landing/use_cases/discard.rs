@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -14,7 +14,7 @@ pub(in crate::modules::landing) async fn execute(
     actor_id: Uuid,
 ) -> Result<LandingDraftOverviewDto, AppError> {
     repo::sections::discard_all(&state.pool).await?;
-    gc::run_unused_image_gc(state, Utc::now()).await;
+    gc::run_unused_image_gc(state, Timestamp::now()).await;
 
     let actor_str = actor_id.to_string();
     record_audit(

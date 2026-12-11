@@ -11,8 +11,6 @@ use axum::http::header::{
     AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, ORIGIN, VARY,
 };
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
-use chrono_tz::Asia::Jakarta;
 use exam_service::app::build_router;
 use exam_service::jobs::{
     SingleFlight, TickOutcome, activity_lifecycle, finalize_due_sessions, join_all,
@@ -27,11 +25,13 @@ use exam_service::platform::student::HttpStudentLookup;
 use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 use tokio::sync::{Notify, Semaphore, watch};
@@ -255,7 +255,7 @@ fn make_state(
     });
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: SECRET.to_owned(),
         allowed_origins: vec![ALLOWED_ORIGIN.to_owned()],
         bulk_request_timeout: Duration::from_secs(60),
@@ -758,13 +758,17 @@ fn default_policy_json() -> Value {
     })
 }
 
+fn ts_shift(now: Timestamp, mins: i64) -> jiff_sqlx::Timestamp {
+    jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(mins))
+}
+
 async fn seed_online_job_fixtures(
     pool: &PgPool,
     ids: &JobSeed,
     actor_id: Uuid,
     policy: &Value,
 ) -> Result<(), sqlx::Error> {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let package_id = Uuid::new_v4();
     let online_sched_id = Uuid::new_v4();
     sqlx::query(
@@ -789,8 +793,8 @@ async fn seed_online_job_fixtures(
     .bind(ids.subject)
     .bind(package_id)
     .bind(policy)
-    .bind(now - ChronoDuration::minutes(1))
-    .bind(now + ChronoDuration::hours(1))
+    .bind(ts_shift(now, -1))
+    .bind(ts_shift(now, 60))
     .bind(actor_id)
     .execute(pool)
     .await?;
@@ -804,8 +808,8 @@ async fn seed_online_job_fixtures(
     .bind(package_id)
     .bind(ids.classroom)
     .bind(ids.semester)
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now - ChronoDuration::minutes(20))
+    .bind(ts_shift(now, -120))
+    .bind(ts_shift(now, -20))
     .bind(ids.activity)
     .bind(actor_id)
     .execute(pool)
@@ -818,7 +822,7 @@ async fn seed_online_sessions(
     ids: &JobSeed,
     online_sched_id: Uuid,
 ) -> Result<(), sqlx::Error> {
-    let now = Utc::now();
+    let now = Timestamp::now();
     sqlx::query(
         "INSERT INTO exam_sessions
          (id, schedule_id, student_id, user_id, enrollment_id, shuffle_seed, started_at,
@@ -830,9 +834,9 @@ async fn seed_online_sessions(
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
     .bind(ids.enrollment)
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now - ChronoDuration::minutes(30))
-    .bind(now - ChronoDuration::minutes(5))
+    .bind(ts_shift(now, -120))
+    .bind(ts_shift(now, -30))
+    .bind(ts_shift(now, -5))
     .execute(pool)
     .await?;
     sqlx::query(
@@ -846,9 +850,9 @@ async fn seed_online_sessions(
     .bind(ids.student)
     .bind(Uuid::new_v4())
     .bind(ids.enrollment)
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now - ChronoDuration::minutes(30))
-    .bind(now - ChronoDuration::minutes(10))
+    .bind(ts_shift(now, -120))
+    .bind(ts_shift(now, -30))
+    .bind(ts_shift(now, -10))
     .execute(pool)
     .await?;
     sqlx::query("INSERT INTO score_publications (session_id, status) VALUES ($1, 'PENDING')")
@@ -864,7 +868,7 @@ async fn seed_offline_job_fixtures(
     actor_id: Uuid,
     policy: &Value,
 ) -> Result<(), sqlx::Error> {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let offline_activity_id = Uuid::new_v4();
     let offline_sched_id = Uuid::new_v4();
     sqlx::query(
@@ -878,8 +882,8 @@ async fn seed_offline_job_fixtures(
     .bind(ids.grade)
     .bind(ids.subject)
     .bind(policy)
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now + ChronoDuration::hours(2))
+    .bind(ts_shift(now, -120))
+    .bind(ts_shift(now, 120))
     .bind(actor_id)
     .execute(pool)
     .await?;
@@ -892,8 +896,8 @@ async fn seed_offline_job_fixtures(
     .bind(offline_sched_id)
     .bind(ids.classroom)
     .bind(ids.semester)
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now + ChronoDuration::hours(2))
+    .bind(ts_shift(now, -120))
+    .bind(ts_shift(now, 120))
     .bind(offline_activity_id)
     .bind(actor_id)
     .execute(pool)
@@ -907,7 +911,7 @@ async fn seed_offline_job_fixtures(
     .bind(offline_sched_id)
     .bind(ids.student)
     .bind(actor_id)
-    .bind(now - ChronoDuration::minutes(5))
+    .bind(ts_shift(now, -5))
     .execute(pool)
     .await?;
     Ok(())

@@ -3,7 +3,7 @@ mod policy;
 
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -75,13 +75,13 @@ pub struct OfflineResult {
     pub raw_score: Option<f64>,
     pub note: String,
     pub entered_by_id: Uuid,
-    pub entered_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub entered_at: Timestamp,
+    pub updated_at: Timestamp,
     pub publication_status: Option<OfflinePublicationStatus>,
     pub publication_attempts: i32,
     pub publication_error: Option<String>,
-    pub last_attempt_at: Option<DateTime<Utc>>,
-    pub sent_at: Option<DateTime<Utc>>,
+    pub last_attempt_at: Option<Timestamp>,
+    pub sent_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -103,8 +103,8 @@ pub struct OfflineScheduleRow {
     pub classroom_name: Option<String>,
     pub offline_kind: ExamOfflineKind,
     pub max_score: f64,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub registered: usize,
     pub scored: usize,
     pub absent: usize,

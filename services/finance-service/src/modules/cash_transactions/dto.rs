@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::pagination::SortOrder;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -26,8 +27,8 @@ pub struct ListCashTransactionsQuery {
     pub limit: Option<i64>,
     pub sort_by: Option<CashTransactionSortBy>,
     pub sort_order: Option<SortOrder>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub direction: Option<CategoryDirection>,
     pub status: Option<CashTransactionStatus>,
     pub cash_account_id: Option<Uuid>,
@@ -40,7 +41,7 @@ pub struct ListCashTransactionsQuery {
 #[serde(rename_all = "camelCase")]
 pub struct CreateCashTransactionRequest {
     pub direction: CategoryDirection,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub cash_account_id: Uuid,
     pub fund_id: Uuid,
     pub category_id: Uuid,
@@ -60,7 +61,7 @@ pub struct CreateCashTransactionRequest {
 #[serde(rename_all = "camelCase")]
 pub struct UpdateCashTransactionRequest {
     #[serde(default)]
-    pub transaction_date: Option<NaiveDate>,
+    pub transaction_date: Option<Date>,
     #[serde(default)]
     pub cash_account_id: Option<Uuid>,
     #[serde(default)]
@@ -94,7 +95,7 @@ pub struct RejectCashTransactionRequest {
 pub struct VoidCashTransactionRequest {
     pub void_reason: String,
     #[serde(default)]
-    pub reversal_date: Option<NaiveDate>,
+    pub reversal_date: Option<Date>,
 }
 
 #[derive(ToSchema)]
@@ -113,7 +114,7 @@ pub struct FinanceProofFileDto {
     pub size_bytes: i32,
     pub storage_key: String,
     pub uploaded_by: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -122,7 +123,7 @@ pub struct CashTransactionDto {
     pub id: Uuid,
     pub document_number: String,
     pub direction: CategoryDirection,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub cash_account_id: Uuid,
     pub fund_id: Uuid,
     pub category_id: Uuid,
@@ -134,14 +135,14 @@ pub struct CashTransactionDto {
     pub status: CashTransactionStatus,
     pub budget_warning_confirmed: bool,
     pub created_by: Uuid,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub approved_by: Option<Uuid>,
-    pub approved_at: Option<DateTime<Utc>>,
+    pub approved_at: Option<Timestamp>,
     pub rejection_reason: Option<String>,
     pub void_reason: Option<String>,
     pub journal_entry_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<FinanceProofFileRecord> for FinanceProofFileDto {

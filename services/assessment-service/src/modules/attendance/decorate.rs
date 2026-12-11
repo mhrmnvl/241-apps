@@ -26,7 +26,7 @@ pub(crate) fn to_plain_dto(row: AttendanceRow) -> Result<AttendanceDto, AppError
         id: row.id,
         enrollment_id: row.enrollment_id,
         schedule_id: row.schedule_id,
-        date: row.date,
+        date: row.date.to_jiff(),
         status: AttendanceStatus::from_db(&row.status)?,
         note: row.note,
     })

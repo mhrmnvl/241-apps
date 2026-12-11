@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -78,7 +78,7 @@ pub async fn upload_portal_file(
 
     let url = state
         .s3_presign_cfg
-        .presign_get(&row.storage_key, Utc::now())?;
+        .presign_get(&row.storage_key, Timestamp::now())?;
     Ok(to_response_dto(row, url))
 }
 
@@ -86,7 +86,7 @@ pub(crate) async fn list_files(
     state: &PortalState,
 ) -> Result<Vec<PortalFileResponseDto>, AppError> {
     let rows = repo::list_active_files(&state.pool).await?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
         let url = state.s3_presign_cfg.presign_get(&row.storage_key, now)?;
@@ -100,7 +100,7 @@ pub(crate) async fn delete_file(state: &PortalState, id: Uuid) -> Result<(), Por
     let file = repo::lock_active_file_tx(&mut tx, id)
         .await?
         .ok_or_else(|| AppError::not_found("File tidak ditemukan"))?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let references = media::find_file_references_tx(&mut tx, id, now).await?;
     if !references.is_empty() {
         return Err(PortalHttpError::file_in_use(

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -137,8 +137,8 @@ pub fn validate_register_input(input: &RegisterApplicantInput) -> Result<(), App
 
 pub fn validate_payment_fields(
     input: &UploadPaymentProofInput,
-    today: NaiveDate,
-) -> Result<(String, String, NaiveDate), AppError> {
+    today: Date,
+) -> Result<(String, String, Date), AppError> {
     let bank_name = require_trimmed_non_empty(
         &input.bank_name,
         100,

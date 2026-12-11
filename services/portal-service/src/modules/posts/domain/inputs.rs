@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -18,7 +18,7 @@ pub(crate) struct CreatePostInput {
     pub cover_file_id: Option<Uuid>,
     pub cover_alt_text: Option<String>,
     pub category_id: Option<Uuid>,
-    pub expires_at: Option<DateTime<Utc>>,
+    pub expires_at: Option<Timestamp>,
     pub attachment_file_id: Option<Uuid>,
     pub meta_title: Option<String>,
     pub meta_description: Option<String>,
@@ -43,8 +43,8 @@ pub(crate) struct UpdatePostInput {
     #[schema(value_type = Option<Uuid>)]
     pub category_id: PatchField<Uuid>,
     #[serde(default)]
-    #[schema(value_type = Option<DateTime<Utc>>)]
-    pub expires_at: PatchField<DateTime<Utc>>,
+    #[schema(value_type = Option<Timestamp>)]
+    pub expires_at: PatchField<Timestamp>,
     #[serde(default)]
     #[schema(value_type = Option<Uuid>)]
     pub attachment_file_id: PatchField<Uuid>,
@@ -67,7 +67,7 @@ pub(crate) struct VersionInput {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PublishPostInput {
     pub version: i32,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub scheduled_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -114,7 +114,7 @@ pub(crate) struct ValidatedPostCreate {
     pub cover_file_id: Option<Uuid>,
     pub cover_alt_text: Option<String>,
     pub category_id: Option<Uuid>,
-    pub expires_at: Option<DateTime<Utc>>,
+    pub expires_at: Option<Timestamp>,
     pub attachment_file_id: Option<Uuid>,
     pub meta_title: Option<String>,
     pub meta_description: Option<String>,
@@ -130,7 +130,7 @@ pub(crate) struct ValidatedPostUpdate {
     pub cover_file_id: PatchField<Uuid>,
     pub cover_alt_text: PatchField<String>,
     pub category_id: PatchField<Uuid>,
-    pub expires_at: PatchField<DateTime<Utc>>,
+    pub expires_at: PatchField<Timestamp>,
     pub attachment_file_id: PatchField<Uuid>,
     pub meta_title: PatchField<String>,
     pub meta_description: PatchField<String>,

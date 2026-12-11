@@ -56,7 +56,7 @@ pub(in crate::modules::savings) async fn record_transaction_and_recalculate_tx(
     .bind(input.id)
     .bind(&input.slip_number)
     .bind(input.savings_account_id)
-    .bind(input.transaction_date)
+    .bind(jiff_sqlx::Date::from(input.transaction_date))
     .bind(input.tx_type.as_str())
     .bind(input.cash_account_id)
     .bind(input.amount)

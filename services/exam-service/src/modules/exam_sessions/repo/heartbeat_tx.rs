@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
@@ -17,7 +17,7 @@ fn build_gap_patch(
     cur: &ExamSession,
     counts_as_violation: bool,
     require_token: bool,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> SessionPatch {
     let vcount = cur
         .violation_count
@@ -43,7 +43,7 @@ async fn record_gap_event_tx(
     session_id: Uuid,
     seconds: i64,
     counts_as_violation: bool,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), ExamError> {
     let cid = Uuid::new_v4().to_string();
     let detail = format!("Hilang {seconds} detik");
@@ -56,7 +56,7 @@ async fn record_gap_event_tx(
     .bind(&cid)
     .bind(counts_as_violation)
     .bind(&detail)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .execute(conn)
     .await?;
     Ok(())
@@ -65,7 +65,7 @@ async fn record_gap_event_tx(
 pub async fn heartbeat_tx(
     pool: &PgPool,
     session_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<ExamSession>, ExamError> {
     let mut tx = pool.begin().await?;
     let Some(cur) = lock_session_tx(&mut tx, session_id).await? else {

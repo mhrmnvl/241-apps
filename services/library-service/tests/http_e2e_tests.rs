@@ -4,7 +4,6 @@ use std::time::Duration;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono_tz::Asia::Jakarta;
 use library_service::app::build_router;
 use library_service::modules::catalog::domain::{AcquisitionSource, CopyCondition};
 use library_service::modules::catalog::{
@@ -18,6 +17,7 @@ use library_service::state::LibraryState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -32,7 +32,7 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     let state = LibraryState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: "prov-123".to_owned(),
         identity: Arc::new(HttpIdentityClient::new(
             http.clone(),

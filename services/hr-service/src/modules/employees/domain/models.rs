@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -18,7 +18,7 @@ pub struct EmployeeProfileRefDto {
     pub nik: String,
     pub gender: String,
     pub birth_place: String,
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     pub email: Option<String>,
     pub phone: Option<String>,
 }

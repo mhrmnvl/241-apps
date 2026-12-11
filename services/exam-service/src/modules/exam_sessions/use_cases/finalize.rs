@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -26,7 +26,7 @@ fn build_closure(
     sources: &[PaperSource],
     answers: &[ExamAnswerRecord],
     as_status: FinalizeAs,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> SessionClosure {
     let for_scoring: Vec<ExamAnswerForScoring> = answers
         .iter()
@@ -63,7 +63,7 @@ async fn close_running(
     state: &ExamState,
     session: &ExamSession,
     as_status: FinalizeAs,
-    now: DateTime<Utc>,
+    now: Timestamp,
     audit: Option<&SessionCloseAudit>,
 ) -> Result<Option<ExamSession>, ExamError> {
     let (_, sources) = load_paper_sources_for_schedule(&state.pool, session.schedule_id).await?;
@@ -83,7 +83,7 @@ async fn close_running(
 pub async fn finalize_if_due(
     state: &ExamState,
     session: ExamSession,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamSession, ExamError> {
     if session.status != ExamSessionStatus::InProgress || now < session.finalize_at {
         return Ok(session);
@@ -95,7 +95,7 @@ pub async fn finalize_session(
     state: &ExamState,
     session_id: Uuid,
     as_status: FinalizeAs,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamSession, ExamError> {
     let session = repo::sessions::find_by_id(&state.pool, session_id)
         .await?
@@ -115,7 +115,7 @@ pub async fn finalize_if_running(
     state: &ExamState,
     session_id: Uuid,
     as_status: FinalizeAs,
-    now: DateTime<Utc>,
+    now: Timestamp,
     audit: &SessionCloseAudit,
 ) -> Result<Option<ExamSession>, ExamError> {
     let session = repo::sessions::find_by_id(&state.pool, session_id)
@@ -127,10 +127,7 @@ pub async fn finalize_if_running(
     close_running(state, &session, as_status, now, Some(audit)).await
 }
 
-pub async fn finalize_due_sessions(
-    state: &ExamState,
-    now: DateTime<Utc>,
-) -> Result<usize, ExamError> {
+pub async fn finalize_due_sessions(state: &ExamState, now: Timestamp) -> Result<usize, ExamError> {
     let mut failed: Vec<Uuid> = Vec::new();
     let mut closed = 0_usize;
     for _ in 0..MAX_ROUNDS {
@@ -156,7 +153,7 @@ pub async fn close_activity_sessions(
     state: &ExamState,
     activity_id: Uuid,
     actor_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<usize, ExamError> {
     let ids = repo::sessions::find_in_progress_ids_by_activity(&state.pool, activity_id).await?;
     let mut closed = 0_usize;

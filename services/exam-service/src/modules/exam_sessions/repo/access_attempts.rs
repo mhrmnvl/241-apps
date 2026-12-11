@@ -1,4 +1,4 @@
-use chrono::{DateTime, TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
@@ -11,7 +11,7 @@ async fn increment_or_lock_tx(
     conn: &mut PgConnection,
     schedule_id: Uuid,
     student_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), ExamError> {
     let failures: i32 = sqlx::query_scalar(
         "INSERT INTO exam_access_attempts (schedule_id, student_id, failures, updated_at)
@@ -25,7 +25,7 @@ async fn increment_or_lock_tx(
     .fetch_one(&mut *conn)
     .await?;
     if failures >= MAX_FAILURES {
-        let locked_until = now + TimeDelta::minutes(LOCK_MINUTES);
+        let locked_until = now + SignedDuration::from_mins(LOCK_MINUTES);
         sqlx::query(
             "UPDATE exam_access_attempts
              SET failures = 0, locked_until = $3, updated_at = NOW()
@@ -33,7 +33,7 @@ async fn increment_or_lock_tx(
         )
         .bind(schedule_id)
         .bind(student_id)
-        .bind(locked_until)
+        .bind(jiff_sqlx::Timestamp::from(locked_until))
         .bind(MAX_FAILURES)
         .execute(&mut *conn)
         .await?;
@@ -45,7 +45,7 @@ pub async fn verify_and_record_attempt<F>(
     pool: &PgPool,
     schedule_id: Uuid,
     student_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
     verify: F,
 ) -> Result<(), ExamError>
 where
@@ -57,7 +57,7 @@ where
         .bind(student_id.to_string())
         .execute(&mut *tx)
         .await?;
-    let row: Option<(i32, Option<DateTime<Utc>>)> = sqlx::query_as(
+    let row: Option<(i32, Option<jiff_sqlx::Timestamp>)> = sqlx::query_as(
         "SELECT failures, locked_until FROM exam_access_attempts
          WHERE schedule_id = $1 AND student_id = $2",
     )
@@ -68,7 +68,7 @@ where
     let attempt = row.map_or_else(AttemptState::default, |(failures, locked_until)| {
         AttemptState {
             failures,
-            locked_until,
+            locked_until: locked_until.map(jiff_sqlx::Timestamp::to_jiff),
         }
     });
     if is_locked(attempt, now) {

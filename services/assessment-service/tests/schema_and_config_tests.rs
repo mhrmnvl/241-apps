@@ -16,11 +16,11 @@ use assessment_service::shared::types::{
 };
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
-use chrono_tz::Asia::Jakarta;
 use common::{MockIdentityPort, PROVISIONING_TOKEN, TestResult, build_single_server_state};
 use platform_core::auth::HasIdentityPort;
 use platform_core::config::ConfigError;
 use platform_core::provisioning::HasProvisioningToken;
+use platform_core::time::jakarta_tz;
 use serde_json::Value;
 use sqlx::PgPool;
 use sqlx::postgres::PgQueryResult;
@@ -91,7 +91,7 @@ fn config_parses_defaults_clamps_timeout_and_reads_optional_principal_role_code(
 fn assert_default_config_values(cfg: &AssessmentConfig) {
     assert_eq!(cfg.platform.port, 4000);
     assert_eq!(cfg.platform.tokio_worker_threads, 1);
-    assert_eq!(cfg.platform.school_time_zone, Jakarta);
+    assert_eq!(cfg.platform.school_time_zone, jakarta_tz());
     assert_eq!(cfg.platform.db.max_connections, 5);
     assert_eq!(cfg.academic_service_url, "http://127.0.0.1:3200");
     assert_eq!(cfg.student_service_url, "http://127.0.0.1:3900");

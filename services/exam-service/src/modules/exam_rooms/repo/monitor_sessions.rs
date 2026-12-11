@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -15,13 +14,13 @@ struct MonitorSessionRow {
     schedule_id: Uuid,
     student_id: Uuid,
     status: String,
-    started_at: DateTime<Utc>,
-    deadline: DateTime<Utc>,
-    submitted_at: Option<DateTime<Utc>>,
+    started_at: jiff_sqlx::Timestamp,
+    deadline: jiff_sqlx::Timestamp,
+    submitted_at: Option<jiff_sqlx::Timestamp>,
     extra_minutes: i32,
     synced_answer_count: i32,
     unsynced_count: i32,
-    last_seen_at: Option<DateTime<Utc>>,
+    last_seen_at: Option<jiff_sqlx::Timestamp>,
     last_battery_level: Option<i32>,
     is_charging: Option<bool>,
     dnd_granted: Option<bool>,
@@ -43,13 +42,13 @@ impl TryFrom<MonitorSessionRow> for MonitorSessionRecord {
             schedule_id: r.schedule_id,
             student_id: r.student_id,
             status: ExamSessionStatus::from_str(&r.status)?,
-            started_at: r.started_at,
-            deadline: r.deadline,
-            submitted_at: r.submitted_at,
+            started_at: r.started_at.to_jiff(),
+            deadline: r.deadline.to_jiff(),
+            submitted_at: r.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
             extra_minutes: r.extra_minutes,
             synced_answer_count: r.synced_answer_count,
             unsynced_count: r.unsynced_count,
-            last_seen_at: r.last_seen_at,
+            last_seen_at: r.last_seen_at.map(jiff_sqlx::Timestamp::to_jiff),
             last_battery_level: r.last_battery_level,
             is_charging: r.is_charging,
             dnd_granted: r.dnd_granted,
@@ -68,7 +67,7 @@ impl TryFrom<MonitorSessionRow> for MonitorSessionRecord {
 struct LatestEventRow {
     session_id: Uuid,
     event_type: String,
-    occurred_at: DateTime<Utc>,
+    occurred_at: jiff_sqlx::Timestamp,
     detail: Option<String>,
 }
 
@@ -142,7 +141,7 @@ pub(crate) async fn list_latest_session_events(
                 SessionEventSummary {
                     session_id: r.session_id,
                     event_type: r.event_type,
-                    occurred_at: r.occurred_at,
+                    occurred_at: r.occurred_at.to_jiff(),
                     detail: r.detail,
                 },
             )

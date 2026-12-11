@@ -1,4 +1,6 @@
-use chrono::NaiveDate;
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::Offset;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -34,7 +36,7 @@ pub struct ProfileWithAvatarResponseDto {
     pub nik: String,
     pub gender: String,
     pub birth_place: String,
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     pub email: Option<String>,
     pub phone: Option<String>,
     pub marital_status: Option<String>,
@@ -94,19 +96,21 @@ pub struct ProfileSummaryResponseDto {
     pub nik: String,
     pub avatar_storage_key: Option<String>,
     pub birth_place: String,
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     pub email: Option<String>,
     pub phone: Option<String>,
     pub religion_name: Option<String>,
 }
 
-pub fn parse_flexible_date(raw: &str) -> Result<NaiveDate, AppError> {
+pub fn parse_flexible_date(raw: &str) -> Result<Date, AppError> {
     let trimmed = raw.trim();
-    if let Ok(d) = NaiveDate::parse_from_str(trimmed, "%Y-%m-%d") {
+    if let Ok(d) = Date::strptime("%Y-%m-%d", trimmed) {
         return Ok(d);
     }
-    if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(trimmed) {
-        return Ok(dt.date_naive());
+    if let Ok(ts) = trimmed.parse::<Timestamp>() {
+        return Ok(trimmed
+            .parse::<Date>()
+            .unwrap_or_else(|_| Offset::UTC.to_datetime(ts).date()));
     }
     Err(AppError::bad_request("Format tanggal lahir tidak valid"))
 }

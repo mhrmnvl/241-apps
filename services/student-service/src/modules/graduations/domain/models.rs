@@ -1,10 +1,12 @@
-use chrono::{DateTime, NaiveDate, NaiveTime, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-pub(crate) fn graduation_date_to_utc(date: Option<NaiveDate>) -> Option<DateTime<Utc>> {
-    date.map(|day| DateTime::from_naive_utc_and_offset(day.and_time(NaiveTime::MIN), Utc))
+pub(crate) fn graduation_date_to_utc(date: Option<Date>) -> Option<Timestamp> {
+    date.and_then(|day| TimeZone::UTC.to_timestamp(day.at(0, 0, 0, 0)).ok())
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -20,7 +22,7 @@ pub struct GraduationPreviousHoldDto {
     pub academic_year_id: Uuid,
     pub academic_year_name: String,
     pub reason: String,
-    pub decided_at: DateTime<Utc>,
+    pub decided_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -54,7 +56,7 @@ pub struct GraduationHoldDto {
     pub academic_year_id: Uuid,
     pub academic_year_name: String,
     pub reason: String,
-    pub decided_at: DateTime<Utc>,
+    pub decided_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -95,11 +97,11 @@ pub struct StudentGraduationDto {
     pub id: Uuid,
     pub student_id: Uuid,
     pub academic_year_id: Uuid,
-    pub graduation_date: Option<NaiveDate>,
+    pub graduation_date: Option<Date>,
     pub certificate_no: Option<String>,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub student: Option<GraduationStudentDto>,
     pub academic_year: Option<GraduationYearDto>,

@@ -1,7 +1,6 @@
 pub(super) mod category_repo;
 pub(super) mod fund_repo;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -23,8 +22,8 @@ pub(super) struct FundDbRow {
     is_system: bool,
     is_active: bool,
     sort_order: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<FundDbRow> for FundRow {
@@ -49,8 +48,8 @@ impl TryFrom<FundDbRow> for FundRow {
             is_system: row.is_system,
             is_active: row.is_active,
             sort_order: row.sort_order,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -65,8 +64,8 @@ pub(super) struct CategoryDbRow {
     scope: String,
     coa_account_id: Uuid,
     is_active: bool,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<CategoryDbRow> for CategoryRow {
@@ -90,8 +89,8 @@ impl TryFrom<CategoryDbRow> for CategoryRow {
             scope,
             coa_account_id: row.coa_account_id,
             is_active: row.is_active,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }

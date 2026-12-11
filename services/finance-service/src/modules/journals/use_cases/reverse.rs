@@ -46,7 +46,7 @@ pub(crate) async fn execute(
             metadata: Some(json!({
                 "entryNumber": reversal.entry_number,
                 "reversesEntryId": journal_entry_id,
-                "entryDate": reversal.entry_date.format("%Y-%m-%d").to_string(),
+                "entryDate": reversal.entry_date.to_string(),
                 "reason": reason,
             })),
             ip_address: None,

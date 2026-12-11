@@ -1,4 +1,5 @@
-use chrono::{DateTime, Datelike, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -22,8 +23,8 @@ struct CommitCtx<'a> {
     holder: AcceptedHolder,
     code: &'a str,
     client_event_id: Uuid,
-    occurred_at: DateTime<Utc>,
-    local_date: NaiveDate,
+    occurred_at: Timestamp,
+    local_date: Date,
 }
 
 enum ScanCommitment {
@@ -88,10 +89,10 @@ async fn commit_in_tx(
     judgement: Option<Judgement>,
 ) -> Result<ScanCommitment, AppError> {
     let mut tx = state.pool.begin().await?;
-    let month_i32 = i32::try_from(ctx.local_date.month()).unwrap_or(1);
+    let month_i32 = i32::from(ctx.local_date.month());
     if attendance_periods::lock_periods_shared_and_check_closed_in_tx(
         &mut tx,
-        &[(ctx.local_date.year(), month_i32)],
+        &[(i32::from(ctx.local_date.year()), month_i32)],
     )
     .await?
     {

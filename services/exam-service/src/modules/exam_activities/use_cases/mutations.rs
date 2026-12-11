@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
@@ -80,7 +80,7 @@ pub(crate) async fn update_activity_status(
     activity_id: Uuid,
     status: ActivityStatus,
 ) -> Result<ExamActivity, ExamError> {
-    let closer = ExamSessionsActivityCloser::new(state, Utc::now());
+    let closer = ExamSessionsActivityCloser::new(state, Timestamp::now());
     update_activity_status_with_closer(state, user, activity_id, status, &closer).await
 }
 

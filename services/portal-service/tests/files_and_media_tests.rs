@@ -7,13 +7,13 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, LOCATION};
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
-use chrono_tz::Asia::Jakarta;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -202,7 +202,7 @@ fn build_state(
     ));
     Ok(PortalState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(FakeIdentity::new(user_id)),
         audit_log: Arc::new(NoopAudit),
         storage,
@@ -744,7 +744,9 @@ async fn public_media_authorizes_all_five_owners_and_blocks_delete_when_in_use(
 
     sqlx::query("UPDATE portal_posts SET status = 'PUBLISHED', published_at = $2 WHERE id = $1")
         .bind(post_id)
-        .bind(Utc::now() - ChronoDuration::minutes(5))
+        .bind(jiff_sqlx::Timestamp::from(
+            Timestamp::now() - SignedDuration::from_mins(5),
+        ))
         .execute(&pool)
         .await?;
     assert_public_media_302(&app, post_file).await?;
@@ -762,7 +764,7 @@ async fn public_media_authorizes_all_five_owners_and_blocks_delete_when_in_use(
 }
 
 async fn verify_agenda_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> TestResult {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let agenda_file = upload_fixture_file(pool, "agenda").await?;
     let agenda_id: Uuid = sqlx::query_scalar(
         "INSERT INTO portal_agenda_entries
@@ -770,9 +772,15 @@ async fn verify_agenda_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> Te
          VALUES ('Rapat', 'rapat', 'Desc', $1, $2, 'Aula', 'SCHEDULED', $3, $4)
          RETURNING id",
     )
-    .bind(now + ChronoDuration::hours(2))
-    .bind(now + ChronoDuration::hours(4))
-    .bind(now + ChronoDuration::hours(1))
+    .bind(jiff_sqlx::Timestamp::from(
+        now + SignedDuration::from_hours(2),
+    ))
+    .bind(jiff_sqlx::Timestamp::from(
+        now + SignedDuration::from_hours(4),
+    ))
+    .bind(jiff_sqlx::Timestamp::from(
+        now + SignedDuration::from_hours(1),
+    ))
     .bind(author_id)
     .fetch_one(pool)
     .await?;
@@ -786,7 +794,9 @@ async fn verify_agenda_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> Te
     assert_public_media_404(app, agenda_file).await?;
     sqlx::query("UPDATE portal_agenda_entries SET published_at = $2 WHERE id = $1")
         .bind(agenda_id)
-        .bind(now - ChronoDuration::minutes(1))
+        .bind(jiff_sqlx::Timestamp::from(
+            now - SignedDuration::from_mins(1),
+        ))
         .execute(pool)
         .await?;
     assert_public_media_302(app, agenda_file).await?;
@@ -794,7 +804,7 @@ async fn verify_agenda_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> Te
 }
 
 async fn verify_album_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> TestResult {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let album_file = upload_fixture_file(pool, "album").await?;
     let album_id: Uuid = sqlx::query_scalar(
         "INSERT INTO portal_gallery_albums
@@ -802,7 +812,9 @@ async fn verify_album_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> Tes
          VALUES ('Album Uji', 'album-uji', CURRENT_DATE, 'PUBLISHED', $1, $2)
          RETURNING id",
     )
-    .bind(now - ChronoDuration::minutes(1))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_mins(1),
+    ))
     .bind(author_id)
     .fetch_one(pool)
     .await?;
@@ -818,14 +830,16 @@ async fn verify_album_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> Tes
 }
 
 async fn verify_page_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> TestResult {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let page_file = upload_fixture_file(pool, "page").await?;
     let page_id: Uuid = sqlx::query_scalar(
         "INSERT INTO portal_pages (title, slug, body, status, published_at, author_id)
          VALUES ('Profil', 'profil', '<p>Hi</p>', 'ARCHIVED', $1, $2)
          RETURNING id",
     )
-    .bind(now - ChronoDuration::minutes(1))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_mins(1),
+    ))
     .bind(author_id)
     .fetch_one(pool)
     .await?;
@@ -875,7 +889,7 @@ async fn assert_draft_profile_conflict(
     );
     assert_eq!(body_draft_del["references"][0]["isPublic"], false);
     let mut tx = pool.begin().await?;
-    let refs = find_file_references_tx(&mut tx, draft_profile_file, Utc::now()).await?;
+    let refs = find_file_references_tx(&mut tx, draft_profile_file, Timestamp::now()).await?;
     tx.rollback().await?;
     assert_eq!(refs.len(), 1);
     assert_eq!(refs[0].label, "Draf Profil Madrasah");

@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use sqlx::{FromRow, PgPool};
@@ -22,16 +22,16 @@ impl LocalIdentityPort {
 #[derive(FromRow)]
 struct SessionCheckRow {
     user_id: Uuid,
-    revoked_at: Option<DateTime<Utc>>,
-    expires_at: DateTime<Utc>,
-    absolute_expires_at: DateTime<Utc>,
+    revoked_at: Option<jiff_sqlx::Timestamp>,
+    expires_at: jiff_sqlx::Timestamp,
+    absolute_expires_at: jiff_sqlx::Timestamp,
     parent_session_id: Option<Uuid>,
-    parent_revoked_at: Option<DateTime<Utc>>,
-    parent_expires_at: Option<DateTime<Utc>>,
-    parent_absolute_expires_at: Option<DateTime<Utc>>,
+    parent_revoked_at: Option<jiff_sqlx::Timestamp>,
+    parent_expires_at: Option<jiff_sqlx::Timestamp>,
+    parent_absolute_expires_at: Option<jiff_sqlx::Timestamp>,
     identifier: String,
     is_active: bool,
-    deleted_at: Option<DateTime<Utc>>,
+    deleted_at: Option<jiff_sqlx::Timestamp>,
 }
 
 pub async fn introspect_access_token(
@@ -39,8 +39,8 @@ pub async fn introspect_access_token(
     jwt: &JwtManager,
     token: &str,
 ) -> Result<Option<Identity>, AppError> {
-    let now = Utc::now();
-    let Ok(claims) = jwt.verify_access(token, now.timestamp()) else {
+    let now = Timestamp::now();
+    let Ok(claims) = jwt.verify_access(token, now.as_second()) else {
         return Ok(None);
     };
     let (Ok(user_id), Ok(session_id)) = (
@@ -113,17 +113,22 @@ pub async fn load_user_grants(
     Ok((role_codes, permissions))
 }
 
-fn is_session_row_usable(row: &SessionCheckRow, expected_user: Uuid, now: DateTime<Utc>) -> bool {
+fn is_session_row_usable(row: &SessionCheckRow, expected_user: Uuid, now: Timestamp) -> bool {
     if row.user_id != expected_user || !row.is_active || row.deleted_at.is_some() {
         return false;
     }
-    if row.revoked_at.is_some() || row.expires_at <= now || row.absolute_expires_at <= now {
+    if row.revoked_at.is_some()
+        || row.expires_at.to_jiff() <= now
+        || row.absolute_expires_at.to_jiff() <= now
+    {
         return false;
     }
     if row.parent_session_id.is_some() {
         let parent_ok = row.parent_revoked_at.is_none()
-            && row.parent_expires_at.is_some_and(|t| t > now)
-            && row.parent_absolute_expires_at.is_some_and(|t| t > now);
+            && row.parent_expires_at.is_some_and(|t| t.to_jiff() > now)
+            && row
+                .parent_absolute_expires_at
+                .is_some_and(|t| t.to_jiff() > now);
         if !parent_ok {
             return false;
         }

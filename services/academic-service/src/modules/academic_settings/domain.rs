@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -23,8 +23,8 @@ pub(crate) struct AcademicSettingDto {
     pub default_passing_score: i32,
     pub school_name: Option<String>,
     pub school_address: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]

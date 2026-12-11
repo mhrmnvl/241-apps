@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -43,7 +43,7 @@ pub(crate) struct AchievementDto {
     pub level_id: Option<Uuid>,
     pub level_name: Option<String>,
     pub rank: Option<String>,
-    pub achieved_on: Option<NaiveDate>,
+    pub achieved_on: Option<Date>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,7 +54,7 @@ pub(crate) struct ValidatedAchievement {
     pub field_id: Option<Uuid>,
     pub level_id: Option<Uuid>,
     pub rank: Option<String>,
-    pub achieved_on: Option<NaiveDate>,
+    pub achieved_on: Option<Date>,
 }
 
 pub(crate) fn validate_name(raw: &str) -> Result<String, AppError> {
@@ -86,7 +86,7 @@ pub(crate) fn validate_rank(raw: Option<String>) -> Result<Option<String>, AppEr
     Ok(Some(trimmed.to_owned()))
 }
 
-pub(crate) fn parse_optional_date(raw: Option<String>) -> Result<Option<NaiveDate>, AppError> {
+pub(crate) fn parse_optional_date(raw: Option<String>) -> Result<Option<Date>, AppError> {
     let Some(value) = raw else {
         return Ok(None);
     };
@@ -149,7 +149,7 @@ mod tests {
         .validate()?;
         assert_eq!(valid.name, "Juara MTQ");
         assert_eq!(valid.rank.as_deref(), Some("Juara 1"));
-        assert_eq!(valid.achieved_on, NaiveDate::from_ymd_opt(2026, 11, 20));
+        assert_eq!(valid.achieved_on, Some(jiff::civil::date(2026, 11, 20)));
         assert_eq!(validate_rank(Some("   ".to_owned()))?, None);
         assert_eq!(parse_optional_date(Some("  ".to_owned()))?, None);
 

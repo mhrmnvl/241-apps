@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{PgExecutor, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -15,8 +15,8 @@ pub(in crate::modules::fee_configs) struct CreateConcessionRepoInput {
     pub fee_type_id: Uuid,
     pub discount_type: DiscountType,
     pub discount_value: i64,
-    pub effective_from: NaiveDate,
-    pub effective_to: Option<NaiveDate>,
+    pub effective_from: Date,
+    pub effective_to: Option<Date>,
     pub reason: String,
     pub is_active: bool,
     pub approved_by: Uuid,
@@ -25,8 +25,8 @@ pub(in crate::modules::fee_configs) struct CreateConcessionRepoInput {
 pub(in crate::modules::fee_configs) struct UpdateConcessionRepoInput {
     pub discount_type: DiscountType,
     pub discount_value: i64,
-    pub effective_from: NaiveDate,
-    pub effective_to: Option<NaiveDate>,
+    pub effective_from: Date,
+    pub effective_to: Option<Date>,
     pub reason: String,
     pub is_active: bool,
     pub approved_by: Uuid,
@@ -106,8 +106,8 @@ pub(in crate::modules::fee_configs) async fn insert_concession(
         .bind(input.fee_type_id)
         .bind(input.discount_type.as_str())
         .bind(input.discount_value)
-        .bind(input.effective_from)
-        .bind(input.effective_to)
+        .bind(jiff_sqlx::Date::from(input.effective_from))
+        .bind((input.effective_to).map(jiff_sqlx::Date::from))
         .bind(&input.reason)
         .bind(input.is_active)
         .bind(input.approved_by)
@@ -132,8 +132,8 @@ pub(in crate::modules::fee_configs) async fn update_concession_tx(
         .bind(id)
         .bind(input.discount_type.as_str())
         .bind(input.discount_value)
-        .bind(input.effective_from)
-        .bind(input.effective_to)
+        .bind(jiff_sqlx::Date::from(input.effective_from))
+        .bind((input.effective_to).map(jiff_sqlx::Date::from))
         .bind(&input.reason)
         .bind(input.is_active)
         .bind(input.approved_by)

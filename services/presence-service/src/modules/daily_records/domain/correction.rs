@@ -1,4 +1,4 @@
-use chrono::{DateTime, SecondsFormat, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 
@@ -39,8 +39,8 @@ pub fn validate_patch_note(raw: PatchField<String>) -> Result<PatchField<String>
     }
 }
 
-fn fmt_ts(dt: &DateTime<Utc>) -> String {
-    dt.to_rfc3339_opts(SecondsFormat::AutoSi, true)
+fn fmt_ts(dt: &Timestamp) -> String {
+    dt.to_string()
 }
 
 fn diff_patch_field<T: Clone>(
@@ -125,8 +125,8 @@ fn apply_reset_rules(
 
 fn diff_all_fields(
     existing: &DailyPresenceRow,
-    check_in_at: PatchField<DateTime<Utc>>,
-    check_out_at: PatchField<DateTime<Utc>>,
+    check_in_at: PatchField<Timestamp>,
+    check_out_at: PatchField<Timestamp>,
     status_patch: Option<PresenceDayStatus>,
     note_patch: PatchField<String>,
     changes: &mut Vec<CorrectionChange>,
@@ -184,8 +184,8 @@ fn diff_all_fields(
 
 pub fn compute_patch_plan(
     existing: &DailyPresenceRow,
-    check_in_at: PatchField<DateTime<Utc>>,
-    check_out_at: PatchField<DateTime<Utc>>,
+    check_in_at: PatchField<Timestamp>,
+    check_out_at: PatchField<Timestamp>,
     status_patch: Option<PresenceDayStatus>,
     note_patch: PatchField<String>,
 ) -> Result<PatchPlan, AppError> {
@@ -211,20 +211,19 @@ pub fn compute_patch_plan(
 
 #[cfg(test)]
 mod tests {
-    use chrono::{NaiveDate, TimeZone};
     use uuid::Uuid;
 
     use super::*;
     use crate::modules::credentials::PresenceSubjectType;
 
     fn sample_row() -> DailyPresenceRow {
-        let ts = Utc.with_ymd_and_hms(2026, 8, 10, 0, 20, 0).single();
-        let out_ts = Utc.with_ymd_and_hms(2026, 8, 10, 6, 45, 0).single();
+        let ts = "2026-08-10T00:20:00Z".parse::<Timestamp>().ok();
+        let out_ts = "2026-08-10T06:45:00Z".parse::<Timestamp>().ok();
         DailyPresenceRow {
             id: Uuid::new_v4(),
             user_id: Uuid::new_v4(),
             subject_type: PresenceSubjectType::Employee,
-            date: NaiveDate::from_ymd_opt(2026, 8, 10).unwrap_or(NaiveDate::MIN),
+            date: jiff::civil::date(2026, 8, 10),
             check_in_at: ts,
             check_out_at: out_ts,
             check_in_source: Some(PresenceValueSource::Scan),
@@ -236,8 +235,8 @@ mod tests {
             work_pattern_id: None,
             leave_request_id: None,
             note: Some("Awal".to_owned()),
-            created_at: ts.unwrap_or_else(Utc::now),
-            updated_at: ts.unwrap_or_else(Utc::now),
+            created_at: ts.unwrap_or_else(Timestamp::now),
+            updated_at: ts.unwrap_or_else(Timestamp::now),
         }
     }
 

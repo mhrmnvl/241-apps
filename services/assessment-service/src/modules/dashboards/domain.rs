@@ -1,7 +1,8 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, NaiveTime, Utc, Weekday};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::{Date, Weekday};
+use jiff::tz::TimeZone;
 use platform_core::time::jakarta_date;
 use uuid::Uuid;
 
@@ -17,38 +18,38 @@ pub(crate) const ENROLLMENT_SCAN_LIMIT: i64 = 2_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct TodayContext {
-    pub date: NaiveDate,
+    pub date: Date,
     pub is_weekly_holiday: bool,
     pub schedule_day: Option<&'static str>,
 }
 
-pub(crate) fn weekday_number(date: NaiveDate) -> i32 {
+pub(crate) fn weekday_number(date: Date) -> i32 {
     match date.weekday() {
-        Weekday::Sun => 0,
-        Weekday::Mon => 1,
-        Weekday::Tue => 2,
-        Weekday::Wed => 3,
-        Weekday::Thu => 4,
-        Weekday::Fri => 5,
-        Weekday::Sat => 6,
+        Weekday::Sunday => 0,
+        Weekday::Monday => 1,
+        Weekday::Tuesday => 2,
+        Weekday::Wednesday => 3,
+        Weekday::Thursday => 4,
+        Weekday::Friday => 5,
+        Weekday::Saturday => 6,
     }
 }
 
-pub(crate) fn schedule_day(date: NaiveDate) -> Option<&'static str> {
+pub(crate) fn schedule_day(date: Date) -> Option<&'static str> {
     match date.weekday() {
-        Weekday::Sun => None,
-        Weekday::Mon => Some("MONDAY"),
-        Weekday::Tue => Some("TUESDAY"),
-        Weekday::Wed => Some("WEDNESDAY"),
-        Weekday::Thu => Some("THURSDAY"),
-        Weekday::Fri => Some("FRIDAY"),
-        Weekday::Sat => Some("SATURDAY"),
+        Weekday::Sunday => None,
+        Weekday::Monday => Some("MONDAY"),
+        Weekday::Tuesday => Some("TUESDAY"),
+        Weekday::Wednesday => Some("WEDNESDAY"),
+        Weekday::Thursday => Some("THURSDAY"),
+        Weekday::Friday => Some("FRIDAY"),
+        Weekday::Saturday => Some("SATURDAY"),
     }
 }
 
 pub(crate) fn today_context(
-    instant: DateTime<Utc>,
-    tz: Tz,
+    instant: Timestamp,
+    tz: &TimeZone,
     weekly_holidays: &[i32],
 ) -> TodayContext {
     let date = jakarta_date(instant, tz);
@@ -60,8 +61,10 @@ pub(crate) fn today_context(
     }
 }
 
-pub(crate) fn jakarta_midnight_utc(date: NaiveDate) -> DateTime<Utc> {
-    DateTime::from_naive_utc_and_offset(NaiveDateTime::new(date, NaiveTime::MIN), Utc)
+pub(crate) fn jakarta_midnight_utc(date: Date) -> Timestamp {
+    TimeZone::UTC
+        .to_timestamp(date.at(0, 0, 0, 0))
+        .unwrap_or(Timestamp::UNIX_EPOCH)
 }
 
 pub(crate) fn attendance_recap_from_counts(rows: &[(String, i64)]) -> DashboardAttendanceRecapDto {
@@ -80,7 +83,7 @@ pub(crate) fn attendance_recap_from_counts(rows: &[(String, i64)]) -> DashboardA
 }
 
 pub(crate) fn institution_attendance_from_counts(
-    date: NaiveDate,
+    date: Date,
     rows: &[(String, i64)],
 ) -> InstitutionAttendanceTodayDto {
     let mut present = 0_i64;
@@ -171,30 +174,31 @@ pub(crate) fn build_score_completeness(
 
 #[cfg(test)]
 mod tests {
-    use chrono_tz::Asia::Jakarta;
+    use platform_core::time::jakarta_tz;
 
     use super::*;
 
-    fn parse_utc(raw: &str) -> Result<DateTime<Utc>, chrono::ParseError> {
-        Ok(DateTime::parse_from_rfc3339(raw)?.with_timezone(&Utc))
+    fn parse_utc(raw: &str) -> Result<Timestamp, jiff::Error> {
+        raw.parse::<Timestamp>()
     }
 
     #[test]
-    fn today_context_respects_jakarta_utc_midnight_boundary() -> Result<(), chrono::ParseError> {
+    fn today_context_respects_jakarta_utc_midnight_boundary() -> Result<(), jiff::Error> {
+        let tz = jakarta_tz();
         let before = parse_utc("2026-11-05T16:59:59Z")?;
-        let ctx_before = today_context(before, Jakarta, &[5]);
+        let ctx_before = today_context(before, &tz, &[5]);
         assert_eq!(ctx_before.date.to_string(), "2026-11-05");
         assert!(!ctx_before.is_weekly_holiday);
         assert_eq!(ctx_before.schedule_day, Some("THURSDAY"));
 
         let at_midnight = parse_utc("2026-11-05T17:00:00Z")?;
-        let ctx_after = today_context(at_midnight, Jakarta, &[5]);
+        let ctx_after = today_context(at_midnight, &tz, &[5]);
         assert_eq!(ctx_after.date.to_string(), "2026-11-06");
         assert!(ctx_after.is_weekly_holiday);
         assert_eq!(ctx_after.schedule_day, Some("FRIDAY"));
 
         let sunday_wib = parse_utc("2026-11-07T17:30:00Z")?;
-        let ctx_sun = today_context(sunday_wib, Jakarta, &[0]);
+        let ctx_sun = today_context(sunday_wib, &tz, &[0]);
         assert_eq!(ctx_sun.date.to_string(), "2026-11-08");
         assert!(ctx_sun.is_weekly_holiday);
         assert_eq!(ctx_sun.schedule_day, None);
@@ -203,7 +207,7 @@ mod tests {
 
     #[test]
     fn institution_attendance_combines_present_and_late_and_maps_permit() {
-        let date = NaiveDate::from_ymd_opt(2026, 11, 6).unwrap_or(NaiveDate::MIN);
+        let date = jiff::civil::date(2026, 11, 6);
         let rows = vec![
             ("PRESENT".to_owned(), 10),
             ("LATE".to_owned(), 3),
@@ -216,7 +220,7 @@ mod tests {
         assert_eq!(dto.sick, 2);
         assert_eq!(dto.permit, 4);
         assert_eq!(dto.absent, 1);
-        assert_eq!(dto.date.to_rfc3339(), "2026-11-06T00:00:00+00:00");
+        assert_eq!(dto.date.to_string(), "2026-11-06T00:00:00Z");
     }
 
     #[test]

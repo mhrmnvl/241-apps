@@ -4,7 +4,6 @@ pub(crate) mod internal_counts;
 pub(crate) mod queries;
 pub(crate) mod tx_queries;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -18,8 +17,8 @@ pub(crate) struct EnrollmentRow {
     pub classroom_id: Uuid,
     pub semester_id: Uuid,
     pub status: String,
-    pub enrolled_at: DateTime<Utc>,
-    pub ended_at: Option<DateTime<Utc>>,
+    pub enrolled_at: jiff_sqlx::Timestamp,
+    pub ended_at: Option<jiff_sqlx::Timestamp>,
     pub note: Option<String>,
     pub student_user_id: Uuid,
     pub student_nis: String,

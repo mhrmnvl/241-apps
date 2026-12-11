@@ -2,7 +2,7 @@ use axum::body::Body;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::Response;
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -46,7 +46,7 @@ pub(crate) async fn handle_get_questions(
         device_id: parse_device_id_header(&headers)?,
     };
     let paper =
-        use_cases::paper_and_files::get_paper(&state, &actor, session_id, Utc::now()).await?;
+        use_cases::paper_and_files::get_paper(&state, &actor, session_id, Timestamp::now()).await?;
     Ok(ApiResponse::ok(paper))
 }
 
@@ -79,9 +79,13 @@ pub(crate) async fn handle_list_answers(
         user_id: user.user_uuid()?,
         device_id: parse_device_id_header(&headers)?,
     };
-    let answers =
-        use_cases::paper_and_files::list_saved_answers(&state, &actor, session_id, Utc::now())
-            .await?;
+    let answers = use_cases::paper_and_files::list_saved_answers(
+        &state,
+        &actor,
+        session_id,
+        Timestamp::now(),
+    )
+    .await?;
     Ok(ApiResponse::ok(answers))
 }
 
@@ -120,7 +124,7 @@ pub(crate) async fn handle_get_session_file(
         &actor,
         session_id,
         file_id,
-        Utc::now(),
+        Timestamp::now(),
     )
     .await?;
     let content_type = HeaderValue::from_str(&file.mime_type)

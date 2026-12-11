@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -48,7 +48,7 @@ pub(crate) struct ValidatedUpdateEnrollment {
     pub classroom_id: Option<Uuid>,
     pub semester_id: Option<Uuid>,
     pub status: Option<EnrollmentStatus>,
-    pub ended_at: PatchField<DateTime<Utc>>,
+    pub ended_at: PatchField<Timestamp>,
     pub note: PatchField<String>,
 }
 

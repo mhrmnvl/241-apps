@@ -10,12 +10,12 @@ use assessment_service::openapi::build_openapi_document;
 use assessment_service::platform::academic_lookup::ScheduleRef;
 use assessment_service::platform::presence_lookup::{GateSuggestion, PresenceDayStatus};
 use axum::http::StatusCode;
-use chrono::{DateTime, Utc};
 use common::{MockIdentityPort, TestResult};
 use helpers::{
     AttendanceWorld, PRESENCE_FAIL_500, PRESENCE_TIMEOUT, TestCtx, del, get, insert_attendance_row,
     make_assignment, make_enrollment, patch, post, setup_app,
 };
+use jiff::Timestamp;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -879,8 +879,8 @@ struct SuggestionsFixture {
 fn gate_row(
     user_id: Uuid,
     status: PresenceDayStatus,
-    t_present: DateTime<Utc>,
-    t_late: DateTime<Utc>,
+    t_present: Timestamp,
+    t_late: Timestamp,
 ) -> GateSuggestion {
     let check_in_at = match status {
         PresenceDayStatus::Present => Some(t_present),
@@ -913,8 +913,8 @@ fn seed_linked_suggestions(
     world: &mut AttendanceWorld,
     cls: Uuid,
     sem: Uuid,
-    t_present: DateTime<Utc>,
-    t_late: DateTime<Utc>,
+    t_present: Timestamp,
+    t_late: Timestamp,
 ) -> Vec<Uuid> {
     let mut enr_ids = Vec::with_capacity(GATE_STATUSES.len());
     for status in GATE_STATUSES {
@@ -944,8 +944,8 @@ fn seed_linked_suggestions(
 fn build_suggestions_world()
 -> Result<(AttendanceWorld, SuggestionsFixture), Box<dyn std::error::Error>> {
     let (cls, sem) = (Uuid::new_v4(), Uuid::new_v4());
-    let t_present = DateTime::parse_from_rfc3339("2026-08-10T06:55:00Z")?.with_timezone(&Utc);
-    let t_late = DateTime::parse_from_rfc3339("2026-08-10T07:20:00Z")?.with_timezone(&Utc);
+    let t_present = ("2026-08-10T06:55:00Z").parse::<Timestamp>()?;
+    let t_late = ("2026-08-10T07:20:00Z").parse::<Timestamp>()?;
     let mut world = AttendanceWorld::default();
     let enr_ids = seed_linked_suggestions(&mut world, cls, sem, t_present, t_late);
     let enr_no_user = Uuid::new_v4();

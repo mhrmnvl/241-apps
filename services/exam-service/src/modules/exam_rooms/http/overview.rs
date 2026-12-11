@@ -1,5 +1,5 @@
 use axum::extract::{Path, Query, RawQuery, State};
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -72,7 +72,8 @@ pub(crate) async fn handle_list_rooms_overview(
 ) -> Result<ApiResponse<Vec<RoomOverviewDto>>, ExamError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let rows =
-        use_cases::overview::list_rooms_overview(&state, &user, query.event_id, Utc::now()).await?;
+        use_cases::overview::list_rooms_overview(&state, &user, query.event_id, Timestamp::now())
+            .await?;
     Ok(ApiResponse::ok(rows))
 }
 
@@ -98,7 +99,8 @@ pub(crate) async fn handle_list_field_notes(
 ) -> Result<ApiResponse<Vec<RoomFieldNoteDto>>, ExamError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
     let slot_ids = parse_slot_ids_query(raw_query.as_deref())?;
-    let rows = use_cases::overview::list_field_notes(&state, &user, slot_ids, Utc::now()).await?;
+    let rows =
+        use_cases::overview::list_field_notes(&state, &user, slot_ids, Timestamp::now()).await?;
     Ok(ApiResponse::ok(rows))
 }
 
@@ -144,5 +146,5 @@ pub(crate) async fn handle_room_monitor(
     Query(query): Query<RoomMonitorQuery>,
 ) -> Result<RoomMonitorResponseDto, ExamError> {
     assert_any_permission(&user, ROOM_VIEW_PERMS)?;
-    use_cases::monitor::get_room_monitor(&state, &user, room_id, query, Utc::now()).await
+    use_cases::monitor::get_room_monitor(&state, &user, room_id, query, Timestamp::now()).await
 }

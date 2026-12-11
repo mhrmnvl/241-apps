@@ -1,7 +1,7 @@
 mod http;
 
 use async_trait::async_trait;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -42,7 +42,7 @@ pub struct EnrollProfilePayload {
     pub nik: String,
     pub gender: UserGender,
     pub birth_place: String,
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -57,7 +57,7 @@ pub struct EnrollParentPayload {
     pub name: String,
     pub nik: String,
     pub birth_place: String,
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

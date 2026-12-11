@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -15,12 +16,12 @@ pub struct FiscalPeriod {
     pub month: i32,
     pub status: FiscalPeriodStatus,
     pub closed_by: Option<Uuid>,
-    pub closed_at: Option<DateTime<Utc>>,
+    pub closed_at: Option<Timestamp>,
     pub reopen_reason: Option<String>,
     pub reopened_by: Option<Uuid>,
-    pub reopened_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub reopened_at: Option<Timestamp>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 pub fn validate_period(year: i32, month: i32) -> Result<(), AppError> {
@@ -63,19 +64,21 @@ pub fn validate_reopen_reason(raw: &str) -> Result<String, AppError> {
     Ok(trimmed.to_owned())
 }
 
-pub fn month_date_range(year: i32, month: i32) -> Result<(NaiveDate, NaiveDate), AppError> {
+pub fn month_date_range(year: i32, month: i32) -> Result<(Date, Date), AppError> {
     validate_period(year, month)?;
-    let month_u32 = u32::try_from(month)
+    let year_i16 = i16::try_from(year)
+        .map_err(|_| AppError::bad_request("Tahun periode fiskal tidak valid"))?;
+    let month_i8 = i8::try_from(month)
         .map_err(|_| AppError::bad_request("Bulan periode fiskal tidak valid"))?;
-    let start = NaiveDate::from_ymd_opt(year, month_u32, 1)
-        .ok_or_else(|| AppError::bad_request("Tanggal awal periode tidak valid"))?;
-    let (next_year, next_month) = if month == 12 {
-        (year + 1, 1)
+    let start = Date::new(year_i16, month_i8, 1)
+        .map_err(|_| AppError::bad_request("Tanggal awal periode tidak valid"))?;
+    let (next_year, next_month) = if month_i8 == 12 {
+        (year_i16 + 1, 1)
     } else {
-        (year, month_u32 + 1)
+        (year_i16, month_i8 + 1)
     };
-    let end = NaiveDate::from_ymd_opt(next_year, next_month, 1)
-        .ok_or_else(|| AppError::bad_request("Tanggal akhir periode tidak valid"))?;
+    let end = Date::new(next_year, next_month, 1)
+        .map_err(|_| AppError::bad_request("Tanggal akhir periode tidak valid"))?;
     Ok((start, end))
 }
 
@@ -115,12 +118,12 @@ mod tests {
     #[test]
     fn computes_month_date_range_including_december_rollover() -> TestResult {
         let (start, end) = month_date_range(2026, 4)?;
-        assert_eq!(start, NaiveDate::from_ymd_opt(2026, 4, 1).ok_or("d")?);
-        assert_eq!(end, NaiveDate::from_ymd_opt(2026, 5, 1).ok_or("d")?);
+        assert_eq!(start, jiff::civil::date(2026, 4, 1));
+        assert_eq!(end, jiff::civil::date(2026, 5, 1));
 
         let (dec_start, dec_end) = month_date_range(2026, 12)?;
-        assert_eq!(dec_start, NaiveDate::from_ymd_opt(2026, 12, 1).ok_or("d")?);
-        assert_eq!(dec_end, NaiveDate::from_ymd_opt(2027, 1, 1).ok_or("d")?);
+        assert_eq!(dec_start, jiff::civil::date(2026, 12, 1));
+        assert_eq!(dec_end, jiff::civil::date(2027, 1, 1));
         Ok(())
     }
 }

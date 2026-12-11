@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -71,8 +71,8 @@ pub struct FundDto {
     pub is_active: bool,
     pub sort_order: i32,
     pub cash_balance: i64,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl FundDto {
@@ -151,8 +151,8 @@ pub struct TransactionCategoryDto {
     pub scope: CategoryScope,
     pub coa_account_id: Uuid,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<CategoryRow> for TransactionCategoryDto {

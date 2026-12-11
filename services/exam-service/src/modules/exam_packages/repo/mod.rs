@@ -6,7 +6,6 @@ pub(crate) mod reorder;
 pub(crate) mod rescore;
 mod rescore_session;
 
-use chrono::{DateTime, Utc};
 use serde_json::Value;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
@@ -24,11 +23,11 @@ pub(crate) struct PackageRow {
     pub(crate) subject_id: Uuid,
     pub(crate) grade_id: Uuid,
     pub(crate) status: String,
-    pub(crate) locked_at: Option<DateTime<Utc>>,
+    pub(crate) locked_at: Option<jiff_sqlx::Timestamp>,
     pub(crate) created_by_id: Uuid,
-    pub(crate) created_at: DateTime<Utc>,
-    pub(crate) updated_at: DateTime<Utc>,
-    pub(crate) deleted_at: Option<DateTime<Utc>>,
+    pub(crate) created_at: jiff_sqlx::Timestamp,
+    pub(crate) updated_at: jiff_sqlx::Timestamp,
+    pub(crate) deleted_at: Option<jiff_sqlx::Timestamp>,
 }
 
 #[derive(FromRow)]
@@ -49,11 +48,11 @@ pub(crate) fn map_package(row: PackageRow) -> Result<ExamPackage, ExamError> {
         subject_id: row.subject_id,
         grade_id: row.grade_id,
         status: ExamPackageStatus::parse_db(&row.status)?,
-        locked_at: row.locked_at,
+        locked_at: row.locked_at.map(jiff_sqlx::Timestamp::to_jiff),
         created_by_id: row.created_by_id,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
-        deleted_at: row.deleted_at,
+        created_at: row.created_at.to_jiff(),
+        updated_at: row.updated_at.to_jiff(),
+        deleted_at: row.deleted_at.map(jiff_sqlx::Timestamp::to_jiff),
     })
 }
 

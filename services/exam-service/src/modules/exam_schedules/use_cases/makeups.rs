@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -42,7 +42,7 @@ pub(crate) async fn list_absentees(
         return Err(ExamError::bad_request("Susulan hanya untuk jadwal utama"));
     }
     assert_can_read_makeup(state, user, &original).await?;
-    let candidates = evaluate_candidates(state, &original, Utc::now()).await?;
+    let candidates = evaluate_candidates(state, &original, Timestamp::now()).await?;
     let student_ids: Vec<Uuid> = candidates.iter().map(|c| c.student_id).collect();
     let (refs, absences) = tokio::try_join!(
         student_refs_by_ids(state, &student_ids),
@@ -135,7 +135,7 @@ pub(crate) async fn create_makeup(
 ) -> Result<ExamSchedule, ExamError> {
     let original = load_schedulable_original(state, original_id).await?;
     assert_can_write_makeup(state, user, &original).await?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     validate_schedule_window(ScheduleWindow {
         starts_at: req.starts_at,
         ends_at: req.ends_at,

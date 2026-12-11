@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -26,7 +26,7 @@ pub(crate) struct CreateLetterInput {
     pub letter_type: LetterType,
     pub semester_id: Option<Uuid>,
     pub academic_year_label: Option<String>,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
     pub city: Option<String>,
     pub subject: String,
     pub attachment_label: Option<String>,

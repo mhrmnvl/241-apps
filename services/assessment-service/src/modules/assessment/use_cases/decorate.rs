@@ -97,7 +97,7 @@ pub(crate) async fn decorate_items(
                 max_score: row.max_score,
                 material: row.material,
                 kktp: row.kktp,
-                assessment_date: row.assessment_date,
+                assessment_date: row.assessment_date.map(jiff_sqlx::Date::to_jiff),
                 graded_count: Some(counts.graded),
                 student_count: assignment.map(|a| {
                     student_counts

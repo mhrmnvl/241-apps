@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgExecutor, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -16,8 +16,8 @@ struct NotificationDbRow {
     kind: String,
     title: String,
     message: String,
-    read_at: Option<DateTime<Utc>>,
-    created_at: DateTime<Utc>,
+    read_at: Option<jiff_sqlx::Timestamp>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<NotificationDbRow> for NotificationRow {
@@ -34,8 +34,8 @@ impl TryFrom<NotificationDbRow> for NotificationRow {
             kind,
             title: row.title,
             message: row.message,
-            read_at: row.read_at,
-            created_at: row.created_at,
+            read_at: row.read_at.map(jiff_sqlx::Timestamp::to_jiff),
+            created_at: row.created_at.to_jiff(),
         })
     }
 }
@@ -170,7 +170,7 @@ pub(super) async fn find_my_notification(
 pub(super) async fn mark_notification_read(
     pool: &PgPool,
     notification_id: Uuid,
-    read_at: DateTime<Utc>,
+    read_at: Timestamp,
 ) -> Result<NotificationRow, AppError> {
     let sql = format!(
         "UPDATE admission_notifications \
@@ -180,7 +180,7 @@ pub(super) async fn mark_notification_read(
     );
     let row: NotificationDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(notification_id)
-        .bind(read_at)
+        .bind(jiff_sqlx::Timestamp::from(read_at))
         .fetch_one(pool)
         .await?;
     NotificationRow::try_from(row)
@@ -207,7 +207,7 @@ pub(super) async fn mark_all_notifications_read(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -224,8 +224,8 @@ mod tests {
         let u2 = Uuid::new_v4();
         let app1 = Uuid::new_v4();
         let app2 = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("date")?;
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("date")?;
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
 
         for (wid, code) in [(wave1, "NR1"), (wave2, "NR2")] {
             sqlx::query(
@@ -235,8 +235,8 @@ mod tests {
             .bind(wid)
             .bind(code)
             .bind(ay_id)
-            .bind(start)
-            .bind(end)
+            .bind(jiff_sqlx::Date::from(start))
+            .bind(jiff_sqlx::Date::from(end))
             .execute(&pool)
             .await?;
         }

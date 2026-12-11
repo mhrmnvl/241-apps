@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -11,7 +11,7 @@ use crate::shared::slug::{DEFAULT_PLAIN_SUMMARY_LIMIT, to_plain_summary};
 #[derive(FromRow)]
 struct SitemapAlbumRow {
     slug: String,
-    updated_at: DateTime<Utc>,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -19,13 +19,13 @@ struct MetaAlbumRow {
     title: String,
     description: Option<String>,
     cover_file_id: Option<Uuid>,
-    published_at: DateTime<Utc>,
+    published_at: jiff_sqlx::Timestamp,
 }
 
 pub(crate) async fn find_latest_public_albums(
     pool: &PgPool,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<AlbumSummaryDto>, AppError> {
     let sql = format!(
         "SELECT {SELECT_PUBLIC_ALBUM}
@@ -35,7 +35,7 @@ pub(crate) async fn find_latest_public_albums(
          LIMIT $2"
     );
     let rows: Vec<PublicAlbumDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(limit)
         .fetch_all(pool)
         .await?;
@@ -46,7 +46,7 @@ pub(crate) async fn search_public_albums(
     pool: &PgPool,
     pattern: &str,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<AlbumSummaryDto>, AppError> {
     let sql = format!(
         "SELECT {SELECT_PUBLIC_ALBUM}
@@ -57,7 +57,7 @@ pub(crate) async fn search_public_albums(
          LIMIT $3"
     );
     let rows: Vec<PublicAlbumDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(pattern)
         .bind(limit)
         .fetch_all(pool)
@@ -67,8 +67,8 @@ pub(crate) async fn search_public_albums(
 
 pub(crate) async fn find_visible_for_sitemap(
     pool: &PgPool,
-    now: DateTime<Utc>,
-) -> Result<Vec<(String, DateTime<Utc>)>, AppError> {
+    now: Timestamp,
+) -> Result<Vec<(String, Timestamp)>, AppError> {
     let sql = format!(
         "SELECT a.slug, a.updated_at
          FROM portal_gallery_albums a
@@ -76,16 +76,19 @@ pub(crate) async fn find_visible_for_sitemap(
          ORDER BY a.event_date DESC, a.id ASC"
     );
     let rows: Vec<SitemapAlbumRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .fetch_all(pool)
         .await?;
-    Ok(rows.into_iter().map(|r| (r.slug, r.updated_at)).collect())
+    Ok(rows
+        .into_iter()
+        .map(|r| (r.slug, r.updated_at.to_jiff()))
+        .collect())
 }
 
 pub(crate) async fn find_public_meta(
     pool: &PgPool,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<AlbumMetaRecord>, AppError> {
     let sql = format!(
         "SELECT a.title, a.description, a.cover_file_id, a.published_at
@@ -93,7 +96,7 @@ pub(crate) async fn find_public_meta(
          WHERE {VISIBLE_WHERE} AND a.slug = $2"
     );
     let row: Option<MetaAlbumRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(slug)
         .fetch_optional(pool)
         .await?;
@@ -104,7 +107,7 @@ pub(crate) async fn find_public_meta(
             title: r.title,
             description: if plain.is_empty() { fallback } else { plain },
             cover_file_id: r.cover_file_id,
-            published_at: r.published_at,
+            published_at: r.published_at.to_jiff(),
         }
     }))
 }

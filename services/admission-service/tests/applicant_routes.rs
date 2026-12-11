@@ -20,12 +20,12 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
-use chrono_tz::Asia::Jakarta;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{HttpS3Storage, ObjectStoragePort, S3StorageConfig};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -174,7 +174,7 @@ fn build_harness(
         Arc::new(HttpRegionLookup::new(client, upstream_uri));
     let state = AdmissionState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         provisioning_token: "prov-secret".to_owned(),
         identity: Arc::new(StubIdentity {
@@ -306,9 +306,9 @@ async fn seed_open_wave(
     fee: i64,
 ) -> Result<Uuid, sqlx::Error> {
     let wave_id = Uuid::new_v4();
-    let today = admission_service::shared::time::admission_today(Jakarta);
-    let start = today - chrono::TimeDelta::days(10);
-    let end = today + chrono::TimeDelta::days(30);
+    let today = admission_service::shared::time::admission_today(&jakarta_tz());
+    let start = today.saturating_sub(jiff::Span::new().days(10));
+    let end = today.saturating_add(jiff::Span::new().days(30));
     sqlx::query(
         "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee, is_active) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true)",
@@ -317,8 +317,8 @@ async fn seed_open_wave(
     .bind(format!("Gelombang {code}"))
     .bind(code)
     .bind(ay_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Date::from(start))
+    .bind(jiff_sqlx::Date::from(end))
     .bind(quota)
     .bind(fee)
     .execute(pool)
@@ -1215,13 +1215,10 @@ async fn update_uploads_submit_and_auto_verify_flow(pool: PgPool) -> TestResult 
     .await?;
     assert_eq!(s_patch_submitted, StatusCode::CONFLICT);
 
-    let today_str = admission_service::shared::time::admission_today(Jakarta)
-        .format("%Y-%m-%d")
+    let today_str = admission_service::shared::time::admission_today(&jakarta_tz()).to_string();
+    let future_str = admission_service::shared::time::admission_today(&jakarta_tz())
+        .saturating_add(jiff::Span::new().days(1))
         .to_string();
-    let future_str = (admission_service::shared::time::admission_today(Jakarta)
-        + chrono::TimeDelta::days(1))
-    .format("%Y-%m-%d")
-    .to_string();
 
     let (s_future_pay, _) = send_multipart(
         &h.router,
@@ -1399,7 +1396,7 @@ async fn seed_complete_draft(
     alive_id: Uuid,
 ) -> Result<Uuid, sqlx::Error> {
     let app_id = Uuid::new_v4();
-    let bdate = chrono::NaiveDate::from_ymd_opt(2013, 4, 12).unwrap_or(chrono::NaiveDate::MIN);
+    let bdate = jiff::civil::date(2013, 4, 12);
     sqlx::query(
         "INSERT INTO admission_applications \
             (id, user_id, wave_id, registration_number, full_name, status, gender, birth_place, \
@@ -1414,7 +1411,7 @@ async fn seed_complete_draft(
     .bind(app_id)
     .bind(user_id)
     .bind(wave_id)
-    .bind(bdate)
+    .bind(jiff_sqlx::Date::from(bdate))
     .bind(opt_id)
     .execute(pool)
     .await?;
@@ -1427,7 +1424,7 @@ async fn seed_complete_draft(
     .bind(app_id)
     .bind(alive_id)
     .bind(opt_id)
-    .bind(bdate)
+    .bind(jiff_sqlx::Date::from(bdate))
     .execute(pool)
     .await?;
     seed_required_docs(pool, app_id).await?;
@@ -1536,7 +1533,7 @@ async fn submit_allows_inactive_or_future_unexpired_wave_and_rejects_expired_wav
     mount_patch_mocks(&upstream, ay_id, opt_id, alive_id).await;
     let h = build_harness(pool.clone(), &upstream.uri(), None, 20);
 
-    let today = admission_service::shared::time::admission_today(Jakarta);
+    let today = admission_service::shared::time::admission_today(&jakarta_tz());
     let wave_id = Uuid::new_v4();
     sqlx::query(
         "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee, is_active) \
@@ -1544,8 +1541,8 @@ async fn submit_allows_inactive_or_future_unexpired_wave_and_rejects_expired_wav
     )
     .bind(wave_id)
     .bind(ay_id)
-    .bind(today - chrono::TimeDelta::days(5))
-    .bind(today + chrono::TimeDelta::days(5))
+    .bind(jiff_sqlx::Date::from(today.saturating_sub(jiff::Span::new().days(5))))
+    .bind(jiff_sqlx::Date::from(today.saturating_add(jiff::Span::new().days(5))))
     .execute(&pool)
     .await?;
 
@@ -1570,8 +1567,12 @@ async fn submit_allows_inactive_or_future_unexpired_wave_and_rejects_expired_wav
         "UPDATE admission_waves SET start_date = $2, end_date = $3, is_active = true WHERE id = $1",
     )
     .bind(wave_id)
-    .bind(today + chrono::TimeDelta::days(3))
-    .bind(today + chrono::TimeDelta::days(20))
+    .bind(jiff_sqlx::Date::from(
+        today.saturating_add(jiff::Span::new().days(3)),
+    ))
+    .bind(jiff_sqlx::Date::from(
+        today.saturating_add(jiff::Span::new().days(20)),
+    ))
     .execute(&pool)
     .await?;
 
@@ -1592,8 +1593,12 @@ async fn submit_allows_inactive_or_future_unexpired_wave_and_rejects_expired_wav
         .await?;
     sqlx::query("UPDATE admission_waves SET start_date = $2, end_date = $3 WHERE id = $1")
         .bind(wave_id)
-        .bind(today - chrono::TimeDelta::days(10))
-        .bind(today - chrono::TimeDelta::days(1))
+        .bind(jiff_sqlx::Date::from(
+            today.saturating_sub(jiff::Span::new().days(10)),
+        ))
+        .bind(jiff_sqlx::Date::from(
+            today.saturating_sub(jiff::Span::new().days(1)),
+        ))
         .execute(&pool)
         .await?;
 

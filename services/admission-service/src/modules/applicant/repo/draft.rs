@@ -149,7 +149,6 @@ pub async fn ensure_draft_application(
 mod tests {
     use std::time::Duration;
 
-    use chrono::NaiveDate;
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -159,8 +158,8 @@ mod tests {
 
     async fn seed_wave(pool: &PgPool, code: &str, quota: i32) -> Result<Uuid, sqlx::Error> {
         let wave_id = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap_or(NaiveDate::MIN);
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MAX);
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
              VALUES ($1, $2, $3, $4, $5, $6, $7, 150000)",
@@ -169,8 +168,8 @@ mod tests {
         .bind(format!("Wave {code}"))
         .bind(code)
         .bind(Uuid::new_v4())
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .bind(quota)
         .execute(pool)
         .await?;

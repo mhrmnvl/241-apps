@@ -123,7 +123,7 @@ pub(crate) async fn update_enrollment(
     .bind(input.semester_id)
     .bind(status)
     .bind(ended_at_changed)
-    .bind(ended_at_val)
+    .bind(ended_at_val.map(jiff_sqlx::Timestamp::from))
     .bind(note_changed)
     .bind(note_val)
     .fetch_optional(pool)

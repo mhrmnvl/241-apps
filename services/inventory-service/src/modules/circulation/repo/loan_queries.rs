@@ -1,6 +1,5 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgConnection};
@@ -21,18 +20,18 @@ struct LoanJoinedRow {
     id: Uuid,
     loan_number: String,
     requester_id: Uuid,
-    expected_return_date: NaiveDate,
-    actual_return_date: Option<NaiveDate>,
+    expected_return_date: jiff_sqlx::Date,
+    actual_return_date: Option<jiff_sqlx::Date>,
     purpose: String,
     status_id: Uuid,
     workflow_instance_id: Option<Uuid>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     status_code: String,
     status_name: String,
     status_allow_transactions: bool,
     status_system_key: Option<String>,
-    status_created_at: DateTime<Utc>,
+    status_created_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -74,8 +73,8 @@ fn assemble_loan(
         id: row.id,
         loan_number: row.loan_number,
         requester_id: row.requester_id,
-        expected_return_date: row.expected_return_date,
-        actual_return_date: row.actual_return_date,
+        expected_return_date: row.expected_return_date.to_jiff(),
+        actual_return_date: row.actual_return_date.map(jiff_sqlx::Date::to_jiff),
         purpose: row.purpose,
         status_id: row.status_id,
         workflow_instance_id: row.workflow_instance_id,
@@ -85,11 +84,11 @@ fn assemble_loan(
             name: row.status_name,
             allow_transactions: row.status_allow_transactions,
             system_key,
-            created_at: row.status_created_at,
+            created_at: row.status_created_at.to_jiff(),
         }),
         items,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
+        created_at: row.created_at.to_jiff(),
+        updated_at: row.updated_at.to_jiff(),
     })
 }
 

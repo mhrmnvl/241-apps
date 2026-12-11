@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -20,8 +19,8 @@ struct RoomRow {
     capacity: i32,
     technician_user_id: Option<Uuid>,
     token_rotation: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<RoomRow> for ExamRoom {
@@ -35,8 +34,8 @@ impl From<RoomRow> for ExamRoom {
             capacity: row.capacity,
             technician_user_id: row.technician_user_id,
             token_rotation: row.token_rotation,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }

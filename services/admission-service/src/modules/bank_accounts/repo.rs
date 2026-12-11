@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -16,8 +15,8 @@ struct BankAccountDbRow {
     account_holder: String,
     sort_order: i32,
     is_active: bool,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<BankAccountDbRow> for BankAccountRow {
@@ -29,8 +28,8 @@ impl From<BankAccountDbRow> for BankAccountRow {
             account_holder: row.account_holder,
             sort_order: row.sort_order,
             is_active: row.is_active,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }

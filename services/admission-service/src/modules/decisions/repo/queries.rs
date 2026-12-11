@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -17,9 +16,9 @@ struct DecisionDbRow {
     applicant_name: String,
     wave_name: String,
     status: String,
-    submitted_at: Option<DateTime<Utc>>,
-    verified_at: Option<DateTime<Utc>>,
-    decided_at: Option<DateTime<Utc>>,
+    submitted_at: Option<jiff_sqlx::Timestamp>,
+    verified_at: Option<jiff_sqlx::Timestamp>,
+    decided_at: Option<jiff_sqlx::Timestamp>,
     decision_note: Option<String>,
     payment_status: Option<String>,
 }
@@ -118,9 +117,9 @@ fn map_decision_row(
         applicant_name: r.applicant_name,
         wave_name: r.wave_name,
         status,
-        submitted_at: r.submitted_at,
-        verified_at: r.verified_at,
-        decided_at: r.decided_at,
+        submitted_at: r.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
+        verified_at: r.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
+        decided_at: r.decided_at.map(jiff_sqlx::Timestamp::to_jiff),
         decision_note: r.decision_note,
         payment_status,
         documents,

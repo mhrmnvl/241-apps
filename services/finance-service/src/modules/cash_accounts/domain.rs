@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
@@ -25,8 +25,8 @@ pub struct CashAccountRow {
     pub coa_account_id: Uuid,
     pub is_default: bool,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 pub fn validate_code(raw: &str) -> Result<String, AppError> {
@@ -106,7 +106,7 @@ pub fn assert_bindable_cash_coa(coa: &AccountRow) -> Result<(), AppError> {
 
 #[cfg(test)]
 mod tests {
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     use super::*;
     use crate::shared::enums::NormalBalance;
@@ -128,8 +128,8 @@ mod tests {
             is_posting,
             is_system: false,
             is_active,
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
+            created_at: Timestamp::now(),
+            updated_at: Timestamp::now(),
         }
     }
 

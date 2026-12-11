@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgPool};
@@ -23,8 +22,8 @@ struct TitleRow {
     description: Option<String>,
     total_copies: i64,
     available_copies: i64,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<TitleRow> for BookTitle {
@@ -44,8 +43,8 @@ impl From<TitleRow> for BookTitle {
             description: row.description,
             total_copies: row.total_copies,
             available_copies: row.available_copies,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }

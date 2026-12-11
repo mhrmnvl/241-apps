@@ -157,7 +157,7 @@ pub(crate) async fn list_participant_student_ids_for_schedules(
 
 #[cfg(test)]
 mod tests {
-    use chrono::{Duration, Utc};
+    use jiff::{SignedDuration, Timestamp};
 
     use crate::modules::exam_schedules::domain::{MakeupReason, NewParticipant};
     use crate::modules::exam_schedules::repo::makeups::{NewMakeupSchedule, create_makeup};
@@ -190,7 +190,7 @@ mod tests {
         .bind(user_id)
         .execute(pool)
         .await?;
-        let now = Utc::now();
+        let now = Timestamp::now();
         let orig = create_and_lock_package(
             pool,
             &NewExamSchedule {
@@ -198,8 +198,8 @@ mod tests {
                 classroom_id: Uuid::new_v4(),
                 semester_id: Uuid::new_v4(),
                 event_id: None,
-                starts_at: now + Duration::hours(1),
-                ends_at: now + Duration::hours(3),
+                starts_at: now + SignedDuration::from_hours(1),
+                ends_at: now + SignedDuration::from_hours(3),
                 duration_minutes: 90,
                 min_submit_minutes: 0,
                 exam_type: ExamType::Daily,
@@ -231,8 +231,8 @@ mod tests {
                 classroom_id: orig.classroom_id,
                 semester_id: orig.semester_id,
                 event_id: None,
-                starts_at: orig.ends_at + Duration::hours(2),
-                ends_at: orig.ends_at + Duration::hours(5),
+                starts_at: orig.ends_at + SignedDuration::from_hours(2),
+                ends_at: orig.ends_at + SignedDuration::from_hours(5),
                 duration_minutes: 90,
                 exam_type: orig.exam_type,
                 created_by_id: user_id,

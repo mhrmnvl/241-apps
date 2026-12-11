@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -14,8 +14,8 @@ pub const EXTEND_ONLY_MESSAGE: &str =
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ScheduleWindow {
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub duration_minutes: i32,
 }
 
@@ -25,8 +25,8 @@ const MS_PER_DAY: i64 = 86_400_000;
 pub fn validate_schedule_window(window: ScheduleWindow) -> Result<(), ExamError> {
     let span_ms = window
         .ends_at
-        .timestamp_millis()
-        .saturating_sub(window.starts_at.timestamp_millis());
+        .as_millisecond()
+        .saturating_sub(window.starts_at.as_millisecond());
     if span_ms <= 0 {
         return Err(ExamError::bad_request(
             "Waktu selesai harus setelah waktu mulai",
@@ -49,7 +49,7 @@ pub fn validate_schedule_window(window: ScheduleWindow) -> Result<(), ExamError>
     Ok(())
 }
 
-pub fn assert_window_not_past(ends_at: DateTime<Utc>, now: DateTime<Utc>) -> Result<(), ExamError> {
+pub fn assert_window_not_past(ends_at: Timestamp, now: Timestamp) -> Result<(), ExamError> {
     if ends_at <= now {
         return Err(ExamError::bad_request("Jendela ujian sudah lewat"));
     }
@@ -69,8 +69,8 @@ pub fn validate_min_submit_minutes(min_submit_minutes: Option<i32>) -> Result<()
 
 pub fn assert_post_session_patch_allowed(
     existing: &ExamSchedule,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     duration_minutes: i32,
     exam_type: ExamType,
     event_id: Option<Uuid>,
@@ -92,17 +92,21 @@ pub fn assert_post_session_patch_allowed(
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::{Duration, TimeZone};
+    use jiff::SignedDuration;
 
     use crate::modules::exam_activities::ExamDeliveryMode;
     use crate::modules::exam_schedules::domain::{ExamScheduleKind, ExamScheduleStatus};
 
     use super::*;
 
-    fn ts(year: i32, month: u32, day: u32, hour: u32, min: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(year, month, day, hour, min, 0)
-            .single()
-            .unwrap_or_else(Utc::now)
+    fn ts(year: i16, month: i8, day: i8, hour: i8, min: i8) -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(
+                jiff::civil::Date::new(year, month, day)
+                    .unwrap_or(jiff::civil::Date::MIN)
+                    .at(hour, min, 0, 0),
+            )
+            .unwrap_or_else(|_| Timestamp::now())
     }
 
     fn base_schedule() -> ExamSchedule {
@@ -137,11 +141,7 @@ mod tests {
         }
     }
 
-    fn win(
-        starts_at: DateTime<Utc>,
-        ends_at: DateTime<Utc>,
-        duration_minutes: i32,
-    ) -> ScheduleWindow {
+    fn win(starts_at: Timestamp, ends_at: Timestamp, duration_minutes: i32) -> ScheduleWindow {
         ScheduleWindow {
             starts_at,
             ends_at,
@@ -161,13 +161,19 @@ mod tests {
             ),
             (win(start, end, 0), "Durasi minimal 1 menit"),
             (
-                win(start, start + Duration::days(2), MAX_DURATION_MINUTES + 1),
+                win(
+                    start,
+                    start + SignedDuration::from_hours(48),
+                    MAX_DURATION_MINUTES + 1,
+                ),
                 "Durasi maksimal 24 jam",
             ),
             (
                 win(
                     start,
-                    start + Duration::days(MAX_WINDOW_DAYS) + Duration::seconds(1),
+                    start
+                        + SignedDuration::from_hours(24 * (MAX_WINDOW_DAYS))
+                        + SignedDuration::from_secs(1),
                     90,
                 ),
                 "Jendela ujian maksimal 14 hari",
@@ -224,7 +230,7 @@ mod tests {
         assert!(check(sched.starts_at, sched.ends_at, 90, ExamType::Daily, None).is_ok());
         for res in [
             check(
-                sched.starts_at + Duration::minutes(1),
+                sched.starts_at + SignedDuration::from_mins(1),
                 later,
                 90,
                 ExamType::Daily,

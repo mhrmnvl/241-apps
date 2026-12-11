@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -45,10 +45,10 @@ pub struct ExamPackagePrintDto {
     pub subject_id: Uuid,
     pub grade_id: Uuid,
     pub status: ExamPackageStatus,
-    pub locked_at: Option<DateTime<Utc>>,
+    pub locked_at: Option<Timestamp>,
     pub created_by_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub items: Vec<ExamPackagePrintItemDto>,
 }
 

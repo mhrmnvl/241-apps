@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
@@ -117,7 +117,7 @@ pub(crate) async fn verify_report_tx(
     report_id: Uuid,
     room_id: Uuid,
     actor_id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
     audit_reason: &str,
 ) -> Result<ExamRoomReport, ExamError> {
     let mut tx = pool.begin().await?;
@@ -132,7 +132,7 @@ pub(crate) async fn verify_report_tx(
     let updated: ExamRoomReport = sqlx::query_as::<_, ReportRow>(sqlx::AssertSqlSafe(sql))
         .bind(report_id)
         .bind(actor_id)
-        .bind(at)
+        .bind(jiff_sqlx::Timestamp::from(at))
         .fetch_one(&mut *tx)
         .await?
         .try_into()?;

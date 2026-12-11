@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -46,13 +46,13 @@ pub struct AnnouncementDto {
     pub id: Uuid,
     pub title: String,
     pub content: String,
-    pub published_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
     pub wave_id: Option<Uuid>,
     pub wave: Option<AnnouncementWaveDto>,
     pub is_published: bool,
     pub created_by_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<AnnouncementRow> for AnnouncementDto {

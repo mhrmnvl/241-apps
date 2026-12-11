@@ -12,10 +12,10 @@ use assessment_service::platform::enrollment_lookup::{
 };
 use assessment_service::platform::profile_lookup::ProfileSummary;
 use axum::Router;
-use chrono::{DateTime, Datelike, NaiveDate, Utc, Weekday};
-use chrono_tz::Asia::Jakarta;
-use chrono_tz::Pacific::{Honolulu, Kiritimati};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::{Date, Weekday};
+use jiff::tz::TimeZone;
+use platform_core::time::jakarta_tz;
 use platform_core::time::today_jakarta;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -335,7 +335,7 @@ pub async fn setup_app_with_tz(
     pool: PgPool,
     world: DashboardsWorld,
     identity: MockIdentityPort,
-    tz: Tz,
+    tz: TimeZone,
 ) -> Result<TestCtx, Box<dyn std::error::Error>> {
     let counters = world.counters.clone();
     let server = MockServer::start().await;
@@ -358,36 +358,41 @@ pub async fn setup_app_with_tz(
     })
 }
 
-pub fn non_sunday_tz() -> Tz {
-    for tz in [Jakarta, Honolulu, Kiritimati] {
-        if today_jakarta(tz).weekday() != Weekday::Sun {
+pub fn non_sunday_tz() -> TimeZone {
+    let candidates = [
+        Some(jakarta_tz()),
+        TimeZone::get("Pacific/Honolulu").ok(),
+        TimeZone::get("Pacific/Kiritimati").ok(),
+    ];
+    for tz in candidates.into_iter().flatten() {
+        if today_jakarta(&tz).weekday() != Weekday::Sunday {
             return tz;
         }
     }
-    Jakarta
+    jakarta_tz()
 }
 
-pub fn weekday_num(date: NaiveDate) -> i32 {
+pub fn weekday_num(date: Date) -> i32 {
     match date.weekday() {
-        Weekday::Sun => 0,
-        Weekday::Mon => 1,
-        Weekday::Tue => 2,
-        Weekday::Wed => 3,
-        Weekday::Thu => 4,
-        Weekday::Fri => 5,
-        Weekday::Sat => 6,
+        Weekday::Sunday => 0,
+        Weekday::Monday => 1,
+        Weekday::Tuesday => 2,
+        Weekday::Wednesday => 3,
+        Weekday::Thursday => 4,
+        Weekday::Friday => 5,
+        Weekday::Saturday => 6,
     }
 }
 
-pub fn day_name(date: NaiveDate) -> &'static str {
+pub fn day_name(date: Date) -> &'static str {
     match date.weekday() {
-        Weekday::Sun => "SUNDAY",
-        Weekday::Mon => "MONDAY",
-        Weekday::Tue => "TUESDAY",
-        Weekday::Wed => "WEDNESDAY",
-        Weekday::Thu => "THURSDAY",
-        Weekday::Fri => "FRIDAY",
-        Weekday::Sat => "SATURDAY",
+        Weekday::Sunday => "SUNDAY",
+        Weekday::Monday => "MONDAY",
+        Weekday::Tuesday => "TUESDAY",
+        Weekday::Wednesday => "WEDNESDAY",
+        Weekday::Thursday => "THURSDAY",
+        Weekday::Friday => "FRIDAY",
+        Weekday::Saturday => "SATURDAY",
     }
 }
 
@@ -476,7 +481,8 @@ pub async fn insert_item(
     max_score: f64,
     deleted: bool,
 ) -> TestResult {
-    let deleted_at: Option<DateTime<Utc>> = deleted.then(Utc::now);
+    let deleted_at: Option<jiff_sqlx::Timestamp> =
+        deleted.then(|| jiff_sqlx::Timestamp::from(Timestamp::now()));
     sqlx::query(
         "INSERT INTO assessment_items \
          (id, teaching_assignment_id, name, type, weight, max_score, deleted_at) \
@@ -498,12 +504,14 @@ pub struct ScoreSeed {
     pub item_id: Uuid,
     pub score: Option<f64>,
     pub adjusted: Option<f64>,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
     pub deleted: bool,
 }
 
 pub async fn insert_score(pool: &PgPool, seed: ScoreSeed) -> TestResult {
-    let deleted_at: Option<DateTime<Utc>> = seed.deleted.then(Utc::now);
+    let deleted_at: Option<jiff_sqlx::Timestamp> = seed
+        .deleted
+        .then(|| jiff_sqlx::Timestamp::from(Timestamp::now()));
     sqlx::query(
         "INSERT INTO student_scores \
          (id, enrollment_id, assessment_item_id, score, adjusted_score, updated_at, deleted_at) \
@@ -514,7 +522,7 @@ pub async fn insert_score(pool: &PgPool, seed: ScoreSeed) -> TestResult {
     .bind(seed.item_id)
     .bind(seed.score)
     .bind(seed.adjusted)
-    .bind(seed.updated_at)
+    .bind(jiff_sqlx::Timestamp::from(seed.updated_at))
     .bind(deleted_at)
     .execute(pool)
     .await?;
@@ -525,18 +533,19 @@ pub async fn insert_attendance(
     pool: &PgPool,
     enrollment_id: Uuid,
     schedule_id: Option<Uuid>,
-    date: NaiveDate,
+    date: Date,
     status: &str,
     deleted: bool,
 ) -> TestResult {
-    let deleted_at: Option<DateTime<Utc>> = deleted.then(Utc::now);
+    let deleted_at: Option<jiff_sqlx::Timestamp> =
+        deleted.then(|| jiff_sqlx::Timestamp::from(Timestamp::now()));
     sqlx::query(
         "INSERT INTO attendances (enrollment_id, schedule_id, date, status, deleted_at) \
          VALUES ($1, $2, $3, $4, $5)",
     )
     .bind(enrollment_id)
     .bind(schedule_id)
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .bind(status)
     .bind(deleted_at)
     .execute(pool)
@@ -549,10 +558,11 @@ pub async fn insert_report_card(
     id: Uuid,
     enrollment_id: Uuid,
     is_published: bool,
-    updated_at: DateTime<Utc>,
+    updated_at: Timestamp,
     deleted: bool,
 ) -> TestResult {
-    let deleted_at: Option<DateTime<Utc>> = deleted.then(Utc::now);
+    let deleted_at: Option<jiff_sqlx::Timestamp> =
+        deleted.then(|| jiff_sqlx::Timestamp::from(Timestamp::now()));
     sqlx::query(
         "INSERT INTO report_cards \
          (id, enrollment_id, is_published, updated_at, deleted_at) \
@@ -561,7 +571,7 @@ pub async fn insert_report_card(
     .bind(id)
     .bind(enrollment_id)
     .bind(is_published)
-    .bind(updated_at)
+    .bind(jiff_sqlx::Timestamp::from(updated_at))
     .bind(deleted_at)
     .execute(pool)
     .await?;

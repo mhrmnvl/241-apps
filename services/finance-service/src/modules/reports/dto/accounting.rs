@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -14,7 +14,7 @@ use crate::shared::enums::{AccountType, JournalSourceType, JournalStatus, Normal
 pub struct GeneralLedgerEntryDto {
     pub journal_entry_id: Uuid,
     pub entry_number: String,
-    pub entry_date: NaiveDate,
+    pub entry_date: Date,
     pub source_type: JournalSourceType,
     pub status: JournalStatus,
     pub description: String,
@@ -45,8 +45,8 @@ pub struct GeneralLedgerAccountDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct GeneralLedgerReportResponseDto {
-    pub from_date: NaiveDate,
-    pub to_date: NaiveDate,
+    pub from_date: Date,
+    pub to_date: Date,
     pub account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
     pub accounts: Vec<GeneralLedgerAccountDto>,
@@ -71,8 +71,8 @@ pub struct TrialBalanceRowDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct TrialBalanceReportResponseDto {
-    pub from_date: Option<NaiveDate>,
-    pub as_of_date: NaiveDate,
+    pub from_date: Option<Date>,
+    pub as_of_date: Date,
     pub fund_id: Option<Uuid>,
     pub rows: Vec<TrialBalanceRowDto>,
     pub total_opening_debit: i64,

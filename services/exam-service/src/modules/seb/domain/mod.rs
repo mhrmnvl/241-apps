@@ -1,7 +1,7 @@
 pub(super) mod builder;
 pub(super) mod verifier;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -24,8 +24,8 @@ pub struct SebConfigRecord {
     pub storage_key: String,
     pub active: bool,
     pub created_by_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -35,8 +35,8 @@ pub struct SebConfigDto {
     pub name: String,
     pub config_key: String,
     pub active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<SebConfigRecord> for SebConfigDto {

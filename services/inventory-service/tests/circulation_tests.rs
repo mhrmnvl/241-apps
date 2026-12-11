@@ -5,7 +5,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono_tz::Asia::Jakarta;
 use inventory_service::app::build_router;
 use inventory_service::openapi::build_openapi_document;
 use inventory_service::state::InventoryState;
@@ -13,7 +12,7 @@ use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::middleware::DEFAULT_BODY_LIMIT_BYTES;
-use platform_core::time::today_jakarta;
+use platform_core::time::{jakarta_tz, today_jakarta};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
@@ -74,7 +73,7 @@ fn make_app(pool: PgPool, permissions: &[&str]) -> (Router, Arc<FakeAuditLog>, U
     let audit = Arc::new(FakeAuditLog::default());
     let state = InventoryState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(FakeIdentity {
             user_id,
             permissions: permissions.iter().map(|s| (*s).to_owned()).collect(),
@@ -254,7 +253,7 @@ async fn create_loan_auto_approves_without_active_workflow_and_records_loan_out_
         .as_str()
         .ok_or("missing loanNumber")?
         .to_owned();
-    let today_str = today_jakarta(Jakarta).format("%Y%m%d").to_string();
+    let today_str = today_jakarta(&jakarta_tz()).strftime("%Y%m%d").to_string();
     assert_eq!(loan_number, format!("LN-{today_str}-0001"));
     assert_eq!(body["data"]["requesterId"], user_id.to_string());
     assert_eq!(body["data"]["statusId"], LOAN_APPROVED_STATUS_ID);
@@ -475,7 +474,7 @@ async fn create_loan_concurrent_numbering_produces_distinct_sequential_numbers(
             .to_owned(),
     ];
     numbers.sort();
-    let today_str = today_jakarta(Jakarta).format("%Y%m%d").to_string();
+    let today_str = today_jakarta(&jakarta_tz()).strftime("%Y%m%d").to_string();
     assert_eq!(
         numbers,
         vec![
@@ -639,7 +638,7 @@ async fn return_loan_persists_returned_condition_updates_unit_and_rejects_invali
     assert_eq!(body_ret["data"]["status"]["systemKey"], "LOAN_RETURNED");
     assert_eq!(
         body_ret["data"]["actualReturnDate"],
-        today_jakarta(Jakarta).to_string()
+        today_jakarta(&jakarta_tz()).to_string()
     );
 
     let items = body_ret["data"]["items"]

@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -12,9 +12,9 @@ struct DailyPresenceListDbRow {
     id: Uuid,
     user_id: Uuid,
     subject_type: String,
-    date: NaiveDate,
-    check_in_at: Option<DateTime<Utc>>,
-    check_out_at: Option<DateTime<Utc>>,
+    date: jiff_sqlx::Date,
+    check_in_at: Option<jiff_sqlx::Timestamp>,
+    check_out_at: Option<jiff_sqlx::Timestamp>,
     check_in_source: Option<String>,
     check_out_source: Option<String>,
     status: String,
@@ -24,8 +24,8 @@ struct DailyPresenceListDbRow {
     work_pattern_id: Option<Uuid>,
     leave_request_id: Option<Uuid>,
     note: Option<String>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     corrected: bool,
 }
 
@@ -87,7 +87,7 @@ pub(in crate::modules::daily_records) async fn find_by_id_for_update_in_tx(
 pub(in crate::modules::daily_records) async fn find_by_user_and_date(
     pool: &PgPool,
     user_id: Uuid,
-    date: NaiveDate,
+    date: Date,
 ) -> Result<Option<DailyPresenceRow>, AppError> {
     let sql = format!(
         "SELECT {DAILY_PRESENCE_COLUMNS} FROM daily_presences \
@@ -95,7 +95,7 @@ pub(in crate::modules::daily_records) async fn find_by_user_and_date(
     );
     let row: Option<DailyPresenceDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
-        .bind(date)
+        .bind(jiff_sqlx::Date::from(date))
         .fetch_optional(pool)
         .await?;
     row.map(DailyPresenceRow::try_from).transpose()
@@ -104,7 +104,7 @@ pub(in crate::modules::daily_records) async fn find_by_user_and_date(
 pub(in crate::modules::daily_records) async fn find_by_user_and_date_for_update_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     user_id: Uuid,
-    date: NaiveDate,
+    date: Date,
 ) -> Result<Option<DailyPresenceRow>, AppError> {
     let sql = format!(
         "SELECT {DAILY_PRESENCE_COLUMNS} FROM daily_presences \
@@ -112,7 +112,7 @@ pub(in crate::modules::daily_records) async fn find_by_user_and_date_for_update_
     );
     let row: Option<DailyPresenceDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
-        .bind(date)
+        .bind(jiff_sqlx::Date::from(date))
         .fetch_optional(&mut **tx)
         .await?;
     row.map(DailyPresenceRow::try_from).transpose()
@@ -120,7 +120,7 @@ pub(in crate::modules::daily_records) async fn find_by_user_and_date_for_update_
 
 pub(in crate::modules::daily_records) async fn list_by_date_with_corrected(
     pool: &PgPool,
-    date: NaiveDate,
+    date: Date,
     subject_type: Option<PresenceSubjectType>,
     user_id: Option<Uuid>,
     status: Option<PresenceDayStatus>,
@@ -139,7 +139,7 @@ pub(in crate::modules::daily_records) async fn list_by_date_with_corrected(
            AND ($4::text IS NULL OR dp.status = $4) \
          ORDER BY dp.id ASC",
     )
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .bind(subject_type.map(PresenceSubjectType::as_str))
     .bind(user_id)
     .bind(status.map(PresenceDayStatus::as_str))
@@ -153,8 +153,8 @@ pub(in crate::modules::daily_records) async fn list_by_date_with_corrected(
 pub(in crate::modules::daily_records) async fn list_for_user_in_range(
     pool: &PgPool,
     user_id: Uuid,
-    first: NaiveDate,
-    last: NaiveDate,
+    first: Date,
+    last: Date,
 ) -> Result<Vec<DailyPresenceRow>, AppError> {
     let sql = format!(
         "SELECT {DAILY_PRESENCE_COLUMNS} FROM daily_presences \
@@ -163,8 +163,8 @@ pub(in crate::modules::daily_records) async fn list_for_user_in_range(
     );
     let rows: Vec<DailyPresenceDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
-        .bind(first)
-        .bind(last)
+        .bind(jiff_sqlx::Date::from(first))
+        .bind(jiff_sqlx::Date::from(last))
         .fetch_all(pool)
         .await?;
     rows.into_iter().map(DailyPresenceRow::try_from).collect()

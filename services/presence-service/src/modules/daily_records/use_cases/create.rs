@@ -1,4 +1,3 @@
-use chrono::Datelike;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
 use serde_json::json;
@@ -48,14 +47,14 @@ pub(crate) async fn execute(
     let date = parse_flexible_date(&input.date)?;
     let note = validate_optional_note(input.note)?;
     let reason = validate_reason(&input.reason)?;
-    let month_i32 = i32::try_from(date.month()).unwrap_or(1);
+    let month_i32 = i32::from(date.month());
     let pattern =
         work_patterns::resolve_for_user_and_date(&state.pool, input.user_id, date).await?;
 
     let mut tx = state.pool.begin().await?;
     if attendance_periods::lock_periods_shared_and_check_closed_in_tx(
         &mut tx,
-        &[(date.year(), month_i32)],
+        &[(i32::from(date.year()), month_i32)],
     )
     .await?
     {

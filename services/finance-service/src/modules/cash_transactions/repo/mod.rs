@@ -2,7 +2,7 @@ pub(super) mod proof_repo;
 pub(super) mod reader;
 pub(super) mod writer;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use sqlx::FromRow;
@@ -31,8 +31,8 @@ pub(super) struct ListCashTransactionsFilter {
     pub offset: i64,
     pub sort_by: CashTransactionSortBy,
     pub sort_order: SortOrder,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub direction: Option<CategoryDirection>,
     pub status: Option<CashTransactionStatus>,
     pub cash_account_id: Option<Uuid>,
@@ -46,7 +46,7 @@ pub(super) struct CashTransactionJoinRow {
     pub id: Uuid,
     pub document_number: String,
     pub direction: String,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: jiff_sqlx::Date,
     pub cash_account_id: Uuid,
     pub fund_id: Uuid,
     pub category_id: Uuid,
@@ -57,21 +57,21 @@ pub(super) struct CashTransactionJoinRow {
     pub status: String,
     pub budget_warning_confirmed: bool,
     pub created_by: Uuid,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<jiff_sqlx::Timestamp>,
     pub approved_by: Option<Uuid>,
-    pub approved_at: Option<DateTime<Utc>>,
+    pub approved_at: Option<jiff_sqlx::Timestamp>,
     pub rejection_reason: Option<String>,
     pub void_reason: Option<String>,
     pub journal_entry_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
     pub pf_id: Option<Uuid>,
     pub pf_original_name: Option<String>,
     pub pf_mime_type: Option<String>,
     pub pf_size_bytes: Option<i32>,
     pub pf_storage_key: Option<String>,
     pub pf_uploaded_by: Option<Uuid>,
-    pub pf_created_at: Option<DateTime<Utc>>,
+    pub pf_created_at: Option<jiff_sqlx::Timestamp>,
 }
 
 impl CashTransactionJoinRow {
@@ -83,7 +83,7 @@ impl CashTransactionJoinRow {
             size_bytes: self.pf_size_bytes.take()?,
             storage_key: self.pf_storage_key.take()?,
             uploaded_by: self.pf_uploaded_by.take()?,
-            created_at: self.pf_created_at.take()?,
+            created_at: (self.pf_created_at.take()?).to_jiff(),
         })
     }
 }
@@ -105,7 +105,7 @@ impl TryFrom<CashTransactionJoinRow> for CashTransactionRecord {
             id: row.id,
             document_number: row.document_number,
             direction,
-            transaction_date: row.transaction_date,
+            transaction_date: row.transaction_date.to_jiff(),
             cash_account_id: row.cash_account_id,
             fund_id: row.fund_id,
             category_id: row.category_id,
@@ -117,14 +117,14 @@ impl TryFrom<CashTransactionJoinRow> for CashTransactionRecord {
             status,
             budget_warning_confirmed: row.budget_warning_confirmed,
             created_by: row.created_by,
-            submitted_at: row.submitted_at,
+            submitted_at: row.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
             approved_by: row.approved_by,
-            approved_at: row.approved_at,
+            approved_at: row.approved_at.map(jiff_sqlx::Timestamp::to_jiff),
             rejection_reason: row.rejection_reason,
             void_reason: row.void_reason,
             journal_entry_id: row.journal_entry_id,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }

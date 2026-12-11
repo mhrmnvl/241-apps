@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use platform_core::response::PaginatedResponse;
@@ -147,7 +147,7 @@ async fn persist_agenda_update(
             end_time,
             location: &location,
             cover_file_id,
-            now: Utc::now(),
+            now: Timestamp::now(),
         },
     )
     .await?

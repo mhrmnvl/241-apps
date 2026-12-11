@@ -6,7 +6,6 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{CONTENT_TYPE, LOCATION, SET_COOKIE};
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
 use identity_service::catalog;
 use identity_service::config::{GoogleOAuthConfig, IdentityConfig};
 use identity_service::modules::auth;
@@ -18,6 +17,8 @@ use identity_service::platform::resend_email::{EmailSenderPort, ResendEmailClien
 use identity_service::shared::identity_port::LocalIdentityPort;
 use identity_service::shared::jwt::JwtManager;
 use identity_service::state::IdentityState;
+use jiff::{SignedDuration, Timestamp};
+use jiff_sqlx::ToSqlx;
 use platform_core::identity::IdentityPort;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -212,7 +213,7 @@ async fn local_identity_port_resolves_active_session_and_rejects_revoked_parent(
         .await?;
     sqlx::query("INSERT INTO user_roles (user_id, role_id) SELECT $1, id FROM roles WHERE code = 'LIBRARIAN'")
         .bind(user_id).execute(&pool).await?;
-    let exp = Utc::now() + ChronoDuration::hours(24);
+    let exp = (Timestamp::now() + SignedDuration::from_hours(24)).to_sqlx();
     sqlx::query("INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at) VALUES ($1, $2, 'h1', $3, $3)")
         .bind(parent_id).bind(user_id).bind(exp).execute(&pool).await?;
     sqlx::query("INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at, parent_session_id, app_key) VALUES ($1, $2, 'h2', $3, $3, $4, 'library')")
@@ -357,7 +358,7 @@ async fn reset_password_is_atomic_revokes_sessions_and_rejects_concurrent_replay
     let hash = state.password.hash("BeforeReset123!").await?;
     sqlx::query("INSERT INTO users (id, identifier, password_hash, is_active) VALUES ($1, 'race@mts241.sch.id', $2, true)")
         .bind(uid).bind(&hash).execute(&pool).await?;
-    let exp = Utc::now() + ChronoDuration::hours(24);
+    let exp = (Timestamp::now() + SignedDuration::from_hours(24)).to_sqlx();
     sqlx::query("INSERT INTO auth_sessions (user_id, token_hash, expires_at, absolute_expires_at) VALUES ($1, 'active-sess', $2, $2)")
         .bind(uid).bind(exp).execute(&pool).await?;
 

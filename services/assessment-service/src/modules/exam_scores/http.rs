@@ -1,7 +1,7 @@
 use axum::extract::{Query, State};
 use axum::routing::get;
 use axum::{Json, Router};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -40,7 +40,7 @@ pub(crate) struct ReceiveExamScoreRequest {
     pub raw_score: f64,
     pub max_score: f64,
     pub score: f64,
-    pub graded_at: DateTime<Utc>,
+    pub graded_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]

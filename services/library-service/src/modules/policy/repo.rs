@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{Executor, FromRow, PgPool, Postgres};
 use uuid::Uuid;
@@ -15,7 +14,7 @@ struct PolicyRow {
     daily_fine_rupiah: i64,
     block_borrow_on_overdue: bool,
     block_borrow_on_unpaid_fine: bool,
-    updated_at: DateTime<Utc>,
+    updated_at: jiff_sqlx::Timestamp,
     updated_by_user_id: Option<Uuid>,
 }
 
@@ -32,7 +31,7 @@ impl TryFrom<PolicyRow> for LibraryPolicy {
             daily_fine_rupiah: row.daily_fine_rupiah,
             block_borrow_on_overdue: row.block_borrow_on_overdue,
             block_borrow_on_unpaid_fine: row.block_borrow_on_unpaid_fine,
-            updated_at: row.updated_at,
+            updated_at: row.updated_at.to_jiff(),
             updated_by_user_id: row.updated_by_user_id,
         })
     }

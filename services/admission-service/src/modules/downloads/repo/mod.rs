@@ -1,7 +1,6 @@
 pub(super) mod reader;
 pub(super) mod writer;
 
-use chrono::{DateTime, Utc};
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -21,8 +20,8 @@ pub(super) struct DownloadDbRow {
     pub size_bytes: i32,
     pub sort_order: i32,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<DownloadDbRow> for DownloadRow {
@@ -36,8 +35,8 @@ impl From<DownloadDbRow> for DownloadRow {
             size_bytes: row.size_bytes,
             sort_order: row.sort_order,
             is_active: row.is_active,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }

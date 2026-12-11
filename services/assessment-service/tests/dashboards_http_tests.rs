@@ -9,15 +9,15 @@ use assessment_service::platform::academic_lookup::{
     AcademicSettingSummary, SemesterSummary, SupervisedClassroom, TeachingLoad, TimetableLesson,
 };
 use axum::http::{Method, StatusCode};
-use chrono::{Duration, Utc};
-use chrono_tz::Asia::Jakarta;
-use chrono_tz::Tz;
 use common::{MockIdentityPort, TestResult, send_json};
 use helpers::{
     DashboardsWorld, ScoreSeed, day_name, insert_attendance, insert_item, insert_report_card,
     insert_score, make_assignment, make_classroom, make_enrollment, make_profile, make_semester,
     non_sunday_tz, setup_app_with_tz, weekday_num,
 };
+use jiff::tz::TimeZone;
+use jiff::{SignedDuration, Timestamp};
+use platform_core::time::jakarta_tz;
 use platform_core::time::today_jakarta;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -44,7 +44,7 @@ async fn auth_and_permission_guards(pool: PgPool) -> TestResult {
     let identity = MockIdentityPort::new()
         .with_user("own", user_id, &["dashboards.read-own"])
         .with_user("inst", user_id, &["dashboards.read"]);
-    let ctx = setup_app_with_tz(pool, DashboardsWorld::default(), identity, Jakarta).await?;
+    let ctx = setup_app_with_tz(pool, DashboardsWorld::default(), identity, jakarta_tz()).await?;
     let cases = [
         ("/dashboards/me", None, StatusCode::UNAUTHORIZED),
         ("/dashboards/institution", None, StatusCode::UNAUTHORIZED),
@@ -72,7 +72,7 @@ async fn auth_and_permission_guards(pool: PgPool) -> TestResult {
 async fn me_neither_student_nor_employee_and_jakarta_holiday_flag(pool: PgPool) -> TestResult {
     let user_id = Uuid::new_v4();
     let sem_id = Uuid::new_v4();
-    let today = today_jakarta(Jakarta);
+    let today = today_jakarta(&jakarta_tz());
     let today_wd = weekday_num(today);
 
     let world = DashboardsWorld {
@@ -86,7 +86,7 @@ async fn me_neither_student_nor_employee_and_jakarta_holiday_flag(pool: PgPool) 
         ..DashboardsWorld::default()
     };
     let identity = MockIdentityPort::new().with_user("u", user_id, &["dashboards.read-own"]);
-    let ctx = setup_app_with_tz(pool.clone(), world, identity, Jakarta).await?;
+    let ctx = setup_app_with_tz(pool.clone(), world, identity, jakarta_tz()).await?;
 
     let (st, body) = send_json(
         &ctx.app,
@@ -121,7 +121,7 @@ async fn me_neither_student_nor_employee_and_jakarta_holiday_flag(pool: PgPool) 
         ..DashboardsWorld::default()
     };
     let id2 = MockIdentityPort::new().with_user("u", user_id, &["dashboards.read-own"]);
-    let ctx2 = setup_app_with_tz(pool, world2, id2, Jakarta).await?;
+    let ctx2 = setup_app_with_tz(pool, world2, id2, jakarta_tz()).await?;
     let (_, body2) = send_json(
         &ctx2.app,
         Method::GET,
@@ -181,7 +181,7 @@ fn make_lesson(id: Uuid, teacher_user: Uuid) -> TimetableLesson {
     }
 }
 
-fn build_student_world(tz: Tz, user_id: Uuid, ids: &StudentFixtureIds) -> DashboardsWorld {
+fn build_student_world(tz: &TimeZone, user_id: Uuid, ids: &StudentFixtureIds) -> DashboardsWorld {
     let stu_id = Uuid::new_v4();
     let day = day_name(today_jakarta(tz)).to_owned();
     let mut world = DashboardsWorld {
@@ -224,7 +224,7 @@ fn build_student_world(tz: Tz, user_id: Uuid, ids: &StudentFixtureIds) -> Dashbo
     world
 }
 
-async fn seed_student_attendance(pool: &PgPool, tz: Tz, enr_id: Uuid) -> TestResult {
+async fn seed_student_attendance(pool: &PgPool, tz: &TimeZone, enr_id: Uuid) -> TestResult {
     let today = today_jakarta(tz);
     let rows = [
         ("PRESENT", false),
@@ -236,14 +236,14 @@ async fn seed_student_attendance(pool: &PgPool, tz: Tz, enr_id: Uuid) -> TestRes
         ("PRESENT", true),
     ];
     for (idx, (status, deleted)) in rows.into_iter().enumerate() {
-        let date = today - Duration::days(i64::try_from(idx).unwrap_or(0));
+        let date = today.saturating_sub(jiff::Span::new().days(i64::try_from(idx).unwrap_or(0)));
         insert_attendance(pool, enr_id, Some(Uuid::new_v4()), date, status, deleted).await?;
     }
     Ok(())
 }
 
 async fn seed_student_scores_and_cards(pool: &PgPool, ids: &StudentFixtureIds) -> TestResult {
-    let base_ts = Utc::now() - Duration::hours(10);
+    let base_ts = Timestamp::now() - SignedDuration::from_hours(10);
     for i in 1_u32..=7 {
         let item_id = Uuid::new_v4();
         insert_item(pool, item_id, ids.ta, &format!("UH {i}"), 50.0, false).await?;
@@ -260,31 +260,29 @@ async fn seed_student_scores_and_cards(pool: &PgPool, ids: &StudentFixtureIds) -
                 item_id,
                 score: Some(40.0),
                 adjusted: (i == 6).then_some(48.0),
-                updated_at: base_ts + Duration::minutes(i64::from(i) * 10),
+                updated_at: base_ts + SignedDuration::from_mins(i64::from(i) * 10),
                 deleted: false,
             },
         )
         .await?;
     }
+    let now = Timestamp::now();
     for (name, score, deleted) in [("Deleted", Some(99.0), true), ("Unscored", None, false)] {
         let item_id = Uuid::new_v4();
         insert_item(pool, item_id, ids.ta, name, 100.0, false).await?;
-        insert_score(
-            pool,
-            ScoreSeed {
-                id: Uuid::new_v4(),
-                enrollment_id: ids.enr,
-                item_id,
-                score,
-                adjusted: None,
-                updated_at: Utc::now(),
-                deleted,
-            },
-        )
-        .await?;
+        let seed = ScoreSeed {
+            id: Uuid::new_v4(),
+            enrollment_id: ids.enr,
+            item_id,
+            score,
+            adjusted: None,
+            updated_at: now,
+            deleted,
+        };
+        insert_score(pool, seed).await?;
     }
     insert_report_card(pool, ids.published_rc, ids.enr_old, true, base_ts, false).await?;
-    insert_report_card(pool, Uuid::new_v4(), ids.enr, false, Utc::now(), false).await?;
+    insert_report_card(pool, Uuid::new_v4(), ids.enr, false, now, false).await?;
     Ok(())
 }
 
@@ -295,8 +293,8 @@ async fn me_student_only_lessons_attendance_scores_cap_5_and_report_card(
     let tz = non_sunday_tz();
     let user_id = Uuid::new_v4();
     let ids = StudentFixtureIds::new();
-    let world = build_student_world(tz, user_id, &ids);
-    seed_student_attendance(&pool, tz, ids.enr).await?;
+    let world = build_student_world(&tz, user_id, &ids);
+    seed_student_attendance(&pool, &tz, ids.enr).await?;
     seed_student_scores_and_cards(&pool, &ids).await?;
     let identity = MockIdentityPort::new().with_user("stu", user_id, &["dashboards.read-own"]);
     let ctx = setup_app_with_tz(pool, world, identity, tz).await?;
@@ -352,7 +350,7 @@ async fn me_student_only_lessons_attendance_scores_cap_5_and_report_card(
 }
 
 async fn seed_employee_ungraded(pool: &PgPool, ta_a: Uuid, ta_empty: Uuid) -> TestResult {
-    let now = Utc::now();
+    let now = Timestamp::now();
     for i in 1_u32..=7 {
         let item_id = Uuid::new_v4();
         insert_item(pool, item_id, ta_a, &format!("Item 0{i}"), 100.0, false).await?;
@@ -441,7 +439,7 @@ async fn me_employee_only_lessons_load_supervised_and_ungraded_cap_5(pool: PgPoo
         ta_empty, emp_id, cls_empty, sem_id, "IPA", "VII-Z",
     ));
     world.employee_lessons.insert(
-        (emp_id, day_name(today_jakarta(tz)).to_owned()),
+        (emp_id, day_name(today_jakarta(&tz)).to_owned()),
         vec![TimetableLesson {
             id: lesson_id,
             start_time: "08:20".to_owned(),
@@ -534,7 +532,7 @@ async fn me_dual_student_and_employee_with_active_semester(pool: PgPool) -> Test
         },
     );
     let identity = MockIdentityPort::new().with_user("dual", user_id, &["dashboards.read-own"]);
-    let ctx = setup_app_with_tz(pool, world, identity, Jakarta).await?;
+    let ctx = setup_app_with_tz(pool, world, identity, jakarta_tz()).await?;
     let (st, body) = send_json(
         &ctx.app,
         Method::GET,
@@ -581,10 +579,10 @@ async fn me_dual_student_employee_and_between_semesters(pool: PgPool) -> TestRes
             academic_year_name: None,
         },
     );
-    insert_report_card(&pool, rc_id, enr_old, true, Utc::now(), false).await?;
+    insert_report_card(&pool, rc_id, enr_old, true, Timestamp::now(), false).await?;
 
     let identity = MockIdentityPort::new().with_user("both", user_id, &["dashboards.read-own"]);
-    let ctx = setup_app_with_tz(pool, world, identity, Jakarta).await?;
+    let ctx = setup_app_with_tz(pool, world, identity, jakarta_tz()).await?;
     let (st, body) = send_json(
         &ctx.app,
         Method::GET,
@@ -621,7 +619,7 @@ async fn seed_institution_scores(
     active_enrs: &[Uuid],
     old_enr: Uuid,
 ) -> TestResult {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let (i1, i2, i3, i_old) = (
         Uuid::new_v4(),
         Uuid::new_v4(),
@@ -668,8 +666,8 @@ async fn seed_institution_attendance_and_cards(
     active_enrs: &[Uuid],
     old_enr: Uuid,
 ) -> TestResult {
-    let today = today_jakarta(Jakarta);
-    let yesterday = today - Duration::days(1);
+    let today = today_jakarta(&jakarta_tz());
+    let yesterday = today.yesterday()?;
     let att_rows = [
         (active_enrs[0], today, "PRESENT", false),
         (active_enrs[0], today, "PRESENT", false),
@@ -684,7 +682,7 @@ async fn seed_institution_attendance_and_cards(
     for (enr, date, status, deleted) in att_rows {
         insert_attendance(pool, enr, Some(Uuid::new_v4()), date, status, deleted).await?;
     }
-    let now = Utc::now();
+    let now = Timestamp::now();
     let cards = [
         (active_enrs[0], true, false),
         (active_enrs[1], true, false),
@@ -750,7 +748,7 @@ async fn institution_single_batch_completeness_attendance_distinct_and_cards(
     seed_institution_attendance_and_cards(&pool, &active_enrs, old_enr).await?;
 
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), &["dashboards.read"]);
-    let ctx = setup_app_with_tz(pool, world, identity, Jakarta).await?;
+    let ctx = setup_app_with_tz(pool, world, identity, jakarta_tz()).await?;
     let (st, body) = send_json(
         &ctx.app,
         Method::GET,
@@ -761,7 +759,7 @@ async fn institution_single_batch_completeness_attendance_distinct_and_cards(
     )
     .await?;
     assert_eq!(st, StatusCode::OK);
-    let today_iso = format!("{}T00:00:00Z", today_jakarta(Jakarta));
+    let today_iso = format!("{}T00:00:00Z", today_jakarta(&jakarta_tz()));
     assert_eq!(
         body["data"],
         json!({
@@ -793,10 +791,10 @@ async fn institution_single_batch_completeness_attendance_distinct_and_cards(
 async fn institution_without_active_semester_still_counts_attendance_today(
     pool: PgPool,
 ) -> TestResult {
-    let today = today_jakarta(Jakarta);
+    let today = today_jakarta(&jakarta_tz());
     insert_attendance(&pool, Uuid::new_v4(), None, today, "PRESENT", false).await?;
     let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), &["dashboards.read"]);
-    let ctx = setup_app_with_tz(pool, DashboardsWorld::default(), identity, Jakarta).await?;
+    let ctx = setup_app_with_tz(pool, DashboardsWorld::default(), identity, jakarta_tz()).await?;
     let (st, body) = send_json(
         &ctx.app,
         Method::GET,

@@ -38,8 +38,8 @@ pub(in crate::modules::transfer_confirmations) async fn find_paginated(
         .bind(filter.payer_user_id)
         .bind(status)
         .bind(filter.target_cash_account_id)
-        .bind(filter.from_date)
-        .bind(filter.to_date)
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.search_pattern.as_deref())
         .fetch_one(pool)
         .await?;
@@ -56,8 +56,8 @@ pub(in crate::modules::transfer_confirmations) async fn find_paginated(
         .bind(filter.payer_user_id)
         .bind(status)
         .bind(filter.target_cash_account_id)
-        .bind(filter.from_date)
-        .bind(filter.to_date)
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.search_pattern.as_deref())
         .bind(filter.limit)
         .bind(filter.offset)
@@ -165,7 +165,7 @@ async fn attach_items_on_conn(
                 bill_item_id: raw.bill_item_id,
                 bill_item_description: raw.bill_item_description,
                 amount: raw.amount,
-                created_at: raw.created_at,
+                created_at: raw.created_at.to_jiff(),
             });
     }
 

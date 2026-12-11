@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -18,7 +17,7 @@ struct FieldNoteRow {
     category: String,
     note: String,
     recorded_by: Uuid,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<FieldNoteRow> for ExamRoomFieldNote {
@@ -31,7 +30,7 @@ impl From<FieldNoteRow> for ExamRoomFieldNote {
             category: r.category,
             note: r.note,
             recorded_by: r.recorded_by,
-            created_at: r.created_at,
+            created_at: r.created_at.to_jiff(),
         }
     }
 }
@@ -45,7 +44,7 @@ struct FieldNoteWithSlotRow {
     category: String,
     note: String,
     recorded_by: Uuid,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
     room_id: Uuid,
     supervisor_slot_id: Uuid,
 }
@@ -119,7 +118,7 @@ pub(crate) async fn list_field_notes_for_slots(
                 category: r.category,
                 note: r.note,
                 recorded_by: r.recorded_by,
-                created_at: r.created_at,
+                created_at: r.created_at.to_jiff(),
             },
             room_id: r.room_id,
             supervisor_slot_id: r.supervisor_slot_id,

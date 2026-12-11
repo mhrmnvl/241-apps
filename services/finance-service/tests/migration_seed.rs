@@ -4,8 +4,6 @@ use std::time::Duration;
 use async_trait::async_trait;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use chrono::NaiveDate;
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::platform::academic_lookup::HttpAcademicLookup;
 use finance_service::platform::admission_lookup::HttpAdmissionLookup;
@@ -19,6 +17,7 @@ use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;
@@ -106,7 +105,7 @@ fn build_test_state(pool: PgPool) -> Result<FinanceState, Box<dyn std::error::Er
     ));
     Ok(FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         identity: Arc::new(StubIdentity),
         audit_log: Arc::new(StubAudit),
@@ -327,7 +326,7 @@ async fn enforces_cashier_deposit_item_source_check_and_active_unique(pool: PgPo
         )
         .bind(did)
         .bind(num)
-        .bind(NaiveDate::from_ymd_opt(2026, 12, 8).ok_or("bad date")?)
+        .bind(jiff_sqlx::Date::from(jiff::civil::date(2026, 12, 8)))
         .bind(actor)
         .execute(&pool)
         .await?;

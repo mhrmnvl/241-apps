@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -15,7 +16,7 @@ pub struct UnremittedCashReceiptDto {
     pub source_type: CashierDepositSourceType,
     pub source_id: Uuid,
     pub document_number: String,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub description: String,
     pub counterparty_name: String,
     pub counterparty_code: String,
@@ -24,7 +25,7 @@ pub struct UnremittedCashReceiptDto {
     pub amount: i64,
     pub actor_id: Uuid,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -34,7 +35,7 @@ pub struct CashierDepositItemDto {
     pub source_type: CashierDepositSourceType,
     pub source_id: Uuid,
     pub document_number: String,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub description: String,
     pub counterparty_name: String,
     pub counterparty_code: String,
@@ -48,17 +49,17 @@ pub struct CashierDepositItemDto {
 pub struct CashierDepositDto {
     pub id: Uuid,
     pub deposit_number: String,
-    pub deposit_date: NaiveDate,
+    pub deposit_date: Date,
     pub submitted_by: Uuid,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub received_by: Option<Uuid>,
-    pub received_at: Option<DateTime<Utc>>,
+    pub received_at: Option<Timestamp>,
     pub total_amount: i64,
     pub status: CashierDepositStatus,
     pub note: Option<String>,
     pub rejection_reason: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub items: Vec<CashierDepositItemDto>,
 }
 

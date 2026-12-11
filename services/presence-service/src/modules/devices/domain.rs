@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -16,10 +16,10 @@ pub struct DeviceDto {
     pub name: String,
     pub location: Option<String>,
     pub is_active: bool,
-    pub last_seen_at: Option<DateTime<Utc>>,
-    pub token_issued_at: DateTime<Utc>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub last_seen_at: Option<Timestamp>,
+    pub token_issued_at: Timestamp,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -19,8 +19,8 @@ pub struct DownloadRow {
     pub size_bytes: i32,
     pub sort_order: i32,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 pub(crate) fn download_storage_key(object_id: Uuid) -> String {

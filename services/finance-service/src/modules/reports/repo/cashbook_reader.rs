@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -53,7 +53,7 @@ const CASHBOOK_LINES_SQL: &str = "SELECT je.id AS journal_entry_id, \
 struct CashLineDbRow {
     journal_entry_id: Uuid,
     entry_number: String,
-    entry_date: NaiveDate,
+    entry_date: jiff_sqlx::Date,
     source_type: String,
     status: String,
     description: String,
@@ -75,8 +75,8 @@ struct CashLineDbRow {
 
 pub(in crate::modules::reports) async fn read_cashbook(
     pool: &PgPool,
-    from_date: NaiveDate,
-    to_date: NaiveDate,
+    from_date: Date,
+    to_date: Date,
     cash_coa_account_id: Option<Uuid>,
     fund_id: Option<Uuid>,
 ) -> Result<(i64, Vec<RawCashbookLine>), AppError> {
@@ -90,14 +90,14 @@ pub(in crate::modules::reports) async fn read_cashbook(
            AND ($2::uuid IS NULL OR jl.account_id = $2) \
            AND ($3::uuid IS NULL OR jl.fund_id = $3)",
     )
-    .bind(from_date)
+    .bind(jiff_sqlx::Date::from(from_date))
     .bind(cash_coa_account_id)
     .bind(fund_id)
     .fetch_one(pool);
 
     let lines_fut = sqlx::query_as::<_, CashLineDbRow>(CASHBOOK_LINES_SQL)
-        .bind(from_date)
-        .bind(to_date)
+        .bind(jiff_sqlx::Date::from(from_date))
+        .bind(jiff_sqlx::Date::from(to_date))
         .bind(cash_coa_account_id)
         .bind(fund_id)
         .fetch_all(pool);
@@ -132,7 +132,7 @@ fn map_cash_line(row: CashLineDbRow) -> Result<RawCashbookLine, AppError> {
     Ok(RawCashbookLine {
         journal_entry_id: row.journal_entry_id,
         entry_number: row.entry_number,
-        entry_date: row.entry_date,
+        entry_date: row.entry_date.to_jiff(),
         source_type,
         status,
         description: row.description,

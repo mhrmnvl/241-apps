@@ -9,7 +9,7 @@ pub(in crate::modules::cash_transactions) mod update;
 pub(in crate::modules::cash_transactions) mod upload_proof;
 pub(in crate::modules::cash_transactions) mod void;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
 use serde_json::Value;
@@ -40,7 +40,7 @@ pub(super) struct LoadRefsParams<'a> {
 pub(super) struct PostCashTxJournalParams<'a> {
     pub tx_id: Uuid,
     pub direction: CategoryDirection,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub amount: i64,
     pub entry_number: Option<String>,
     pub refs: &'a ValidatedCashTxRefs,
@@ -117,7 +117,7 @@ pub(super) async fn post_cash_tx_journal_tx(
 pub(super) async fn maybe_check_outflow_budget_tx(
     tx: &mut Transaction<'_, Postgres>,
     direction: CategoryDirection,
-    transaction_date: NaiveDate,
+    transaction_date: Date,
     refs: &ValidatedCashTxRefs,
     amount: i64,
     confirm_over_budget: bool,

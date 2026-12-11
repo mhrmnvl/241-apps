@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -18,7 +17,7 @@ struct SummaryRow {
     nik: String,
     avatar_storage_key: Option<String>,
     birth_place: String,
-    birth_date: NaiveDate,
+    birth_date: jiff_sqlx::Date,
     email: Option<String>,
     phone: Option<String>,
     religion_name: Option<String>,
@@ -35,7 +34,7 @@ impl From<SummaryRow> for ProfileSummaryResponseDto {
             nik: r.nik,
             avatar_storage_key: r.avatar_storage_key,
             birth_place: r.birth_place,
-            birth_date: r.birth_date,
+            birth_date: r.birth_date.to_jiff(),
             email: r.email,
             phone: r.phone,
             religion_name: r.religion_name,

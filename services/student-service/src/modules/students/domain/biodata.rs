@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -96,7 +96,7 @@ pub struct StudentBiodataDto {
     pub child_order: Option<i32>,
     pub family_status: Option<String>,
     pub previous_school_name: Option<String>,
-    pub admitted_at: Option<NaiveDate>,
+    pub admitted_at: Option<Date>,
     pub admitted_grade_name: Option<String>,
     pub father: Option<StudentBiodataPartyDto>,
     pub mother: Option<StudentBiodataPartyDto>,

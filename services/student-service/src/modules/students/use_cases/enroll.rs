@@ -1,5 +1,5 @@
-use chrono::Utc;
 use platform_core::error::AppError;
+use platform_core::time::today_jakarta;
 use uuid::Uuid;
 
 use crate::modules::students::domain::enroll_inputs::ValidatedEnrollStudent;
@@ -36,7 +36,7 @@ pub(crate) async fn execute(
     let active_semester_id = resolve_active_semester(state, data.classroom_id).await?;
     sync_identity_before_commit(state, &data).await?;
 
-    let admitted_at = Utc::now().with_timezone(&state.tz).date_naive();
+    let admitted_at = today_jakarta(&state.tz);
     let result = enroll_commands::enroll_existing_account_tx(
         &state.pool,
         &data,

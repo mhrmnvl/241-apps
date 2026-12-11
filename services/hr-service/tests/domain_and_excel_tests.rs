@@ -10,7 +10,6 @@ use axum::extract::OriginalUri;
 use axum::http::{Method, Uri};
 use axum::response::IntoResponse;
 use calamine::{Data, DataType, Reader, SheetVisible, Xlsx};
-use chrono::NaiveDate;
 use hr_service::modules::payroll::audit::{
     ACTION_PAYSLIP_DENIED, ACTION_RUN_CREATE, PAYROLL_AUDIT_RESOURCE, assert_payroll_permission,
     record_payroll_audit,
@@ -152,9 +151,9 @@ fn build_indonesian_import_fixture() -> Result<Vec<u8>, Box<dyn std::error::Erro
     Ok(wb.save_to_buffer()?)
 }
 
-fn sample_export_rows() -> Result<Vec<EmployeeExportRow>, Box<dyn std::error::Error>> {
-    let birth = NaiveDate::from_ymd_opt(1980, 6, 15).ok_or("valid date")?;
-    Ok(vec![
+fn sample_export_rows() -> Vec<EmployeeExportRow> {
+    let birth = jiff::civil::date(1980, 6, 15);
+    vec![
         EmployeeExportRow {
             name: "Budi Santoso".to_owned(),
             nik: "3578010101700001".to_owned(),
@@ -185,19 +184,19 @@ fn sample_export_rows() -> Result<Vec<EmployeeExportRow>, Box<dyn std::error::Er
             identifier: "siti.aminah".to_owned(),
             is_active: false,
         },
-    ])
+    ]
 }
 
 #[test]
 fn parse_flexible_date_accepts_iso_and_rfc3339_and_rejects_invalid() -> TestResult {
-    let expected = NaiveDate::from_ymd_opt(1980, 6, 15).ok_or("valid date")?;
+    let expected = jiff::civil::date(1980, 6, 15);
     assert_eq!(parse_flexible_date("1980-06-15")?, expected);
     assert_eq!(parse_flexible_date(" 1980-06-15 ")?, expected);
     assert_eq!(parse_flexible_date("1980-06-15T00:00:00.000Z")?, expected);
     assert_eq!(parse_flexible_date("1980-06-15T07:00:00+07:00")?, expected);
     assert_eq!(parse_flexible_date("1980-06-15T00:00:00")?, expected);
 
-    let leap = NaiveDate::from_ymd_opt(2024, 2, 29).ok_or("leap date")?;
+    let leap = jiff::civil::date(2024, 2, 29);
     assert_eq!(parse_flexible_date("2024-02-29")?, leap);
 
     for invalid in [
@@ -495,7 +494,7 @@ fn parse_employees_xlsx_rejects_more_than_1000_rows_with_too_many_rows() -> Test
 
 #[test]
 fn build_employees_export_writes_13_columns_and_round_trips() -> TestResult {
-    let bytes = build_employees_export(&sample_export_rows()?)?;
+    let bytes = build_employees_export(&sample_export_rows())?;
     let mut wb = open_xlsx(&bytes)?;
     assert_eq!(wb.sheet_names(), vec!["Employees"]);
     let range = wb.worksheet_range("Employees")?;
@@ -602,8 +601,8 @@ fn effective_row(
     driver: Option<AttendanceDriver>,
     amount: Option<i64>,
     rate: Option<i64>,
-) -> Result<EffectiveAssignment, Box<dyn std::error::Error>> {
-    Ok(EffectiveAssignment {
+) -> EffectiveAssignment {
+    EffectiveAssignment {
         user_id,
         component_id: Uuid::new_v4(),
         component_code: code.to_owned(),
@@ -612,8 +611,8 @@ fn effective_row(
         driver,
         amount,
         rate,
-        effective_from: NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("valid date")?,
-    })
+        effective_from: jiff::civil::date(2026, 1, 1),
+    }
 }
 
 fn full_presence_summary(user_id: Uuid) -> MonthlyPresenceSummary {
@@ -631,26 +630,11 @@ fn full_presence_summary(user_id: Uuid) -> MonthlyPresenceSummary {
 
 #[test]
 fn payroll_period_end_handles_leap_and_common_years() -> TestResult {
-    assert_eq!(
-        period_end(2026, 2)?,
-        NaiveDate::from_ymd_opt(2026, 2, 28).ok_or("valid")?
-    );
-    assert_eq!(
-        period_end(2028, 2)?,
-        NaiveDate::from_ymd_opt(2028, 2, 29).ok_or("valid")?
-    );
-    assert_eq!(
-        period_end(2000, 2)?,
-        NaiveDate::from_ymd_opt(2000, 2, 29).ok_or("valid")?
-    );
-    assert_eq!(
-        period_end(2100, 2)?,
-        NaiveDate::from_ymd_opt(2100, 2, 28).ok_or("valid")?
-    );
-    assert_eq!(
-        period_end(2026, 12)?,
-        NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("valid")?
-    );
+    assert_eq!(period_end(2026, 2)?, jiff::civil::date(2026, 2, 28));
+    assert_eq!(period_end(2028, 2)?, jiff::civil::date(2028, 2, 29));
+    assert_eq!(period_end(2000, 2)?, jiff::civil::date(2000, 2, 29));
+    assert_eq!(period_end(2100, 2)?, jiff::civil::date(2100, 2, 28));
+    assert_eq!(period_end(2026, 12)?, jiff::civil::date(2026, 12, 31));
     for invalid_month in [0, 13] {
         let err = period_end(2026, invalid_month)
             .err()
@@ -761,7 +745,7 @@ fn fixed_row(
     code: &str,
     comp_type: SalaryComponentType,
     amount: Option<i64>,
-) -> Result<EffectiveAssignment, Box<dyn std::error::Error>> {
+) -> EffectiveAssignment {
     effective_row(uid, code, comp_type, None, amount, None)
 }
 
@@ -771,7 +755,7 @@ fn driven_row(
     comp_type: SalaryComponentType,
     driver: AttendanceDriver,
     rate: Option<i64>,
-) -> Result<EffectiveAssignment, Box<dyn std::error::Error>> {
+) -> EffectiveAssignment {
     effective_row(uid, code, comp_type, Some(driver), None, rate)
 }
 
@@ -779,7 +763,7 @@ fn base_slip(
     uid: Uuid,
     amount: i64,
 ) -> Result<hr_service::modules::payroll::domain::ComposedPayslip, Box<dyn std::error::Error>> {
-    let row = fixed_row(uid, "GAPOK", SalaryComponentType::Base, Some(amount))?;
+    let row = fixed_row(uid, "GAPOK", SalaryComponentType::Base, Some(amount));
     Ok(compose_payslip(uid, &[row], &blank_presence_summary(uid))?)
 }
 
@@ -788,37 +772,37 @@ fn payroll_compose_payslip_computes_exact_i64_reconciliation() -> TestResult {
     let uid = Uuid::new_v4();
     let summary = full_presence_summary(uid);
     let assignments = vec![
-        fixed_row(uid, "GAPOK", SalaryComponentType::Base, Some(3_000_000))?,
-        fixed_row(uid, "TUNJ", SalaryComponentType::Allowance, Some(500_000))?,
+        fixed_row(uid, "GAPOK", SalaryComponentType::Base, Some(3_000_000)),
+        fixed_row(uid, "TUNJ", SalaryComponentType::Allowance, Some(500_000)),
         driven_row(
             uid,
             "HADIR",
             SalaryComponentType::AttendanceDriven,
             AttendanceDriver::PresentDays,
             Some(25_000),
-        )?,
+        ),
         driven_row(
             uid,
             "DINAS",
             SalaryComponentType::AttendanceDriven,
             AttendanceDriver::OfficialDutyDays,
             Some(40_000),
-        )?,
-        fixed_row(uid, "BPJS", SalaryComponentType::Deduction, Some(150_000))?,
+        ),
+        fixed_row(uid, "BPJS", SalaryComponentType::Deduction, Some(150_000)),
         driven_row(
             uid,
             "POT_ALPA",
             SalaryComponentType::Deduction,
             AttendanceDriver::AbsentDays,
             Some(100_000),
-        )?,
+        ),
         driven_row(
             uid,
             "POT_TELAT_MNT",
             SalaryComponentType::Deduction,
             AttendanceDriver::LateMinutes,
             Some(1_000),
-        )?,
+        ),
     ];
     let slip = compose_payslip(uid, &assignments, &summary)?;
     assert_eq!(slip.gross, 4_200_000);
@@ -836,28 +820,28 @@ fn payroll_compose_payslip_allows_negative_net_and_covers_all_drivers() -> TestR
     let uid = Uuid::new_v4();
     let summary = full_presence_summary(uid);
     let assignments = vec![
-        fixed_row(uid, "GAPOK", SalaryComponentType::Base, Some(100_000))?,
+        fixed_row(uid, "GAPOK", SalaryComponentType::Base, Some(100_000)),
         driven_row(
             uid,
             "POT_TELAT",
             SalaryComponentType::Deduction,
             AttendanceDriver::LateCount,
             Some(50_000),
-        )?,
+        ),
         driven_row(
             uid,
             "POT_PULANG",
             SalaryComponentType::Deduction,
             AttendanceDriver::EarlyLeaveCount,
             Some(25_000),
-        )?,
+        ),
         driven_row(
             uid,
             "POT_CUTI",
             SalaryComponentType::Deduction,
             AttendanceDriver::LeaveDays,
             Some(10_000),
-        )?,
+        ),
     ];
     let slip = compose_payslip(uid, &assignments, &summary)?;
     assert_eq!(slip.gross, 100_000);
@@ -878,18 +862,18 @@ fn payroll_compose_payslip_rejects_missing_values_and_overflow() -> TestResult {
             SalaryComponentType::AttendanceDriven,
             AttendanceDriver::PresentDays,
             None,
-        )?],
-        vec![fixed_row(uid, "GAPOK", SalaryComponentType::Base, None)?],
+        )],
+        vec![fixed_row(uid, "GAPOK", SalaryComponentType::Base, None)],
         vec![driven_row(
             uid,
             "HUGE",
             SalaryComponentType::AttendanceDriven,
             AttendanceDriver::PresentDays,
             Some(i64::MAX),
-        )?],
+        )],
         vec![
-            fixed_row(uid, "G1", SalaryComponentType::Base, Some(i64::MAX))?,
-            fixed_row(uid, "G2", SalaryComponentType::Allowance, Some(1))?,
+            fixed_row(uid, "G1", SalaryComponentType::Base, Some(i64::MAX)),
+            fixed_row(uid, "G2", SalaryComponentType::Allowance, Some(1)),
         ],
     ];
     for rows in cases {

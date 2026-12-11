@@ -2,7 +2,7 @@ pub(crate) mod case_inputs;
 pub(crate) mod enums;
 pub(crate) mod session_inputs;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 
@@ -16,9 +16,9 @@ pub(crate) fn format_case_number(year: i32, sequence: i32) -> String {
 
 pub(crate) fn resolve_closed_on_on_create(
     status: CaseStatus,
-    requested_closed_on: Option<NaiveDate>,
-    today: NaiveDate,
-) -> Option<NaiveDate> {
+    requested_closed_on: Option<Date>,
+    today: Date,
+) -> Option<Date> {
     if requested_closed_on.is_some() {
         return requested_closed_on;
     }
@@ -27,11 +27,11 @@ pub(crate) fn resolve_closed_on_on_create(
 
 pub(crate) fn resolve_closed_on_patch(
     current_status: CaseStatus,
-    current_closed_on: Option<NaiveDate>,
+    current_closed_on: Option<Date>,
     new_status: Option<CaseStatus>,
-    requested_closed_on: PatchField<NaiveDate>,
-    today: NaiveDate,
-) -> PatchField<NaiveDate> {
+    requested_closed_on: PatchField<Date>,
+    today: Date,
+) -> PatchField<Date> {
     if requested_closed_on.is_changed() {
         return requested_closed_on;
     }
@@ -95,7 +95,7 @@ pub(super) fn validate_hh_mm(raw: &str) -> Result<String, AppError> {
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::NaiveDate;
+
     use uuid::Uuid;
 
     use super::*;
@@ -112,7 +112,7 @@ mod tests {
             summary: Some("  Perlu pendampingan disiplin  ".to_owned()),
             status: None,
             assigned_counselor_user_id: None,
-            opened_on: NaiveDate::from_ymd_opt(2026, 8, 12),
+            opened_on: Some(jiff::civil::date(2026, 8, 12)),
             closed_on: None,
             incident_ids: None,
         }
@@ -120,7 +120,7 @@ mod tests {
 
     fn sample_session() -> CreateSessionInput {
         CreateSessionInput {
-            session_date: NaiveDate::from_ymd_opt(2026, 8, 13).unwrap_or_default(),
+            session_date: jiff::civil::date(2026, 8, 13),
             session_time: Some(" 09:30 ".to_owned()),
             method: SessionMethod::Individual,
             location: Some(" Ruang BK ".to_owned()),
@@ -128,7 +128,7 @@ mod tests {
             confidential_notes: "  Catatan rahasia sesi konseling  ".to_owned(),
             assessment: Some("  Perlu kontrol jam tidur  ".to_owned()),
             action_plan: Some("  Kontrak perilaku 2 minggu  ".to_owned()),
-            next_follow_up_date: NaiveDate::from_ymd_opt(2026, 8, 27),
+            next_follow_up_date: Some(jiff::civil::date(2026, 8, 27)),
             counselor_user_id: None,
         }
     }
@@ -237,9 +237,9 @@ mod tests {
     }
 
     #[test]
-    fn closed_on_on_create_sets_for_resolved_or_closed() -> TestResult {
-        let today = NaiveDate::from_ymd_opt(2026, 8, 20).ok_or("bad date")?;
-        let earlier = NaiveDate::from_ymd_opt(2026, 8, 10).ok_or("bad date")?;
+    fn closed_on_on_create_sets_for_resolved_or_closed() {
+        let today = jiff::civil::date(2026, 8, 20);
+        let earlier = jiff::civil::date(2026, 8, 10);
         assert_eq!(
             resolve_closed_on_on_create(CaseStatus::Resolved, None, today),
             Some(today)
@@ -252,13 +252,12 @@ mod tests {
             resolve_closed_on_on_create(CaseStatus::Open, None, today),
             None
         );
-        Ok(())
     }
 
     #[test]
-    fn closed_on_auto_sets_on_resolve_or_close() -> TestResult {
-        let today = NaiveDate::from_ymd_opt(2026, 8, 20).ok_or("bad date")?;
-        let earlier = NaiveDate::from_ymd_opt(2026, 8, 10).ok_or("bad date")?;
+    fn closed_on_auto_sets_on_resolve_or_close() {
+        let today = jiff::civil::date(2026, 8, 20);
+        let earlier = jiff::civil::date(2026, 8, 10);
         assert_eq!(
             resolve_closed_on_patch(
                 CaseStatus::InProgress,
@@ -299,13 +298,12 @@ mod tests {
             ),
             PatchField::Set(earlier)
         );
-        Ok(())
     }
 
     #[test]
-    fn closed_on_auto_clears_on_reopen() -> TestResult {
-        let today = NaiveDate::from_ymd_opt(2026, 8, 20).ok_or("bad date")?;
-        let earlier = NaiveDate::from_ymd_opt(2026, 8, 10).ok_or("bad date")?;
+    fn closed_on_auto_clears_on_reopen() {
+        let today = jiff::civil::date(2026, 8, 20);
+        let earlier = jiff::civil::date(2026, 8, 10);
         assert_eq!(
             resolve_closed_on_patch(
                 CaseStatus::Resolved,
@@ -326,7 +324,6 @@ mod tests {
             ),
             PatchField::Clear
         );
-        Ok(())
     }
 
     #[test]

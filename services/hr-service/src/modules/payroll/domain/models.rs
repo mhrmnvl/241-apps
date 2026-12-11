@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -16,7 +16,7 @@ pub struct EffectiveAssignment {
     pub driver: Option<AttendanceDriver>,
     pub amount: Option<i64>,
     pub rate: Option<i64>,
-    pub effective_from: NaiveDate,
+    pub effective_from: Date,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

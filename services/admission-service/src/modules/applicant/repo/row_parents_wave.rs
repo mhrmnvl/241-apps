@@ -1,4 +1,3 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -13,15 +12,15 @@ pub struct WaveDbRow {
     pub academic_year_id: Uuid,
     pub code: String,
     pub name: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: jiff_sqlx::Date,
+    pub end_date: jiff_sqlx::Date,
     pub quota: i32,
     pub registration_fee: i64,
     pub description: Option<String>,
     pub is_active: bool,
     pub last_registration_seq: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<WaveDbRow> for ApplicationWaveDto {
@@ -31,15 +30,15 @@ impl From<WaveDbRow> for ApplicationWaveDto {
             academic_year_id: r.academic_year_id,
             code: r.code,
             name: r.name,
-            start_date: date_to_utc_midnight(r.start_date),
-            end_date: date_to_utc_midnight(r.end_date),
+            start_date: date_to_utc_midnight(r.start_date.to_jiff()),
+            end_date: date_to_utc_midnight(r.end_date.to_jiff()),
             quota: r.quota,
             registration_fee: r.registration_fee,
             description: r.description,
             is_active: r.is_active,
             last_registration_seq: r.last_registration_seq,
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
             academic_year: None,
         }
     }
@@ -53,7 +52,7 @@ pub struct ParentDbRow {
     pub name: String,
     pub nik: Option<String>,
     pub birth_place: Option<String>,
-    pub birth_date: Option<NaiveDate>,
+    pub birth_date: Option<jiff_sqlx::Date>,
     pub phone: Option<String>,
     pub occupation_id: Option<Uuid>,
     pub education_id: Option<Uuid>,
@@ -75,8 +74,8 @@ pub struct ParentDbRow {
     pub district_code: Option<String>,
     pub village_code: Option<String>,
     pub is_primary: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<ParentDbRow> for ApplicationParentDto {
@@ -94,7 +93,7 @@ impl TryFrom<ParentDbRow> for ApplicationParentDto {
             name: r.name,
             nik: r.nik,
             birth_place: r.birth_place,
-            birth_date: r.birth_date.map(date_to_utc_midnight),
+            birth_date: r.birth_date.map(|d| date_to_utc_midnight(d.to_jiff())),
             phone: r.phone,
             occupation_id: r.occupation_id,
             education_id: r.education_id,
@@ -118,8 +117,8 @@ impl TryFrom<ParentDbRow> for ApplicationParentDto {
             is_primary: r.is_primary,
             occupation: None,
             education: None,
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
         })
     }
 }

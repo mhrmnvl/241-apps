@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
@@ -17,7 +17,7 @@ pub struct CreateCopyInput {
     pub copy_code: String,
     pub condition: CopyCondition,
     pub acquisition_source: AcquisitionSource,
-    pub acquired_at: Option<NaiveDate>,
+    pub acquired_at: Option<Date>,
     pub notes: Option<String>,
 }
 

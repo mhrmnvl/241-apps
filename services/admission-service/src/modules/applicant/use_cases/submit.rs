@@ -29,7 +29,7 @@ async fn submit_detail(
     }
     assert_transition(app.status, AdmissionStatus::Submitted)?;
 
-    let today = admission_today(state.tz);
+    let today = admission_today(&state.tz);
     if !is_wave_unexpired(&state.pool, app.wave_id, today).await? {
         return Err(AppError::conflict(
             "WAVE_CLOSED",

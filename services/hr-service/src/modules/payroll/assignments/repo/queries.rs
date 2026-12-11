@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -12,8 +13,8 @@ pub(in super::super) struct AssignmentRecord {
     pub component_id: Uuid,
     pub amount: Option<i64>,
     pub rate: Option<i64>,
-    pub effective_from: NaiveDate,
-    pub effective_to: Option<NaiveDate>,
+    pub effective_from: Date,
+    pub effective_to: Option<Date>,
     pub created_by: Uuid,
     pub component: SalaryAssignmentComponentDto,
 }
@@ -25,8 +26,8 @@ pub(super) struct AssignmentRow {
     pub component_id: Uuid,
     pub amount: Option<i64>,
     pub rate: Option<i64>,
-    pub effective_from: NaiveDate,
-    pub effective_to: Option<NaiveDate>,
+    pub effective_from: jiff_sqlx::Date,
+    pub effective_to: Option<jiff_sqlx::Date>,
     pub created_by: Uuid,
     pub component_code: String,
     pub component_name: String,
@@ -44,7 +45,7 @@ struct EffectiveRow {
     component_driver: Option<String>,
     amount: Option<i64>,
     rate: Option<i64>,
-    effective_from: NaiveDate,
+    effective_from: jiff_sqlx::Date,
 }
 
 pub(super) fn parse_component_meta(
@@ -69,8 +70,8 @@ impl TryFrom<AssignmentRow> for AssignmentRecord {
             component_id: row.component_id,
             amount: row.amount,
             rate: row.rate,
-            effective_from: row.effective_from,
-            effective_to: row.effective_to,
+            effective_from: row.effective_from.to_jiff(),
+            effective_to: row.effective_to.map(jiff_sqlx::Date::to_jiff),
             created_by: row.created_by,
             component: SalaryAssignmentComponentDto {
                 id: row.component_id,
@@ -98,7 +99,7 @@ impl TryFrom<EffectiveRow> for EffectiveAssignment {
             driver,
             amount: row.amount,
             rate: row.rate,
-            effective_from: row.effective_from,
+            effective_from: row.effective_from.to_jiff(),
         })
     }
 }
@@ -126,7 +127,7 @@ pub(in super::super) async fn list(
 pub(in super::super) async fn find_effective_on(
     pool: &PgPool,
     user_ids: &[Uuid],
-    on_date: NaiveDate,
+    on_date: Date,
 ) -> Result<Vec<EffectiveAssignment>, AppError> {
     if user_ids.is_empty() {
         return Ok(Vec::new());
@@ -147,7 +148,7 @@ pub(in super::super) async fn find_effective_on(
          ORDER BY sa.user_id, sa.component_id, sa.effective_from DESC, sa.created_at DESC, sa.id DESC",
     )
     .bind(user_ids)
-    .bind(on_date)
+    .bind(on_date.to_sqlx())
     .fetch_all(pool)
     .await?;
     rows.into_iter()

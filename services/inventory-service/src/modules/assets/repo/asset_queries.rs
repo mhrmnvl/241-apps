@@ -1,4 +1,3 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgConnection};
@@ -27,14 +26,14 @@ struct AssetJoinedRow {
     funding_source_id: Option<Uuid>,
     brand: Option<String>,
     model: Option<String>,
-    purchase_date: NaiveDate,
+    purchase_date: jiff_sqlx::Date,
     purchase_price: i64,
     useful_life_months: i32,
     notes: Option<String>,
     image_url: Option<String>,
     version: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     category_code: String,
     category_name: String,
     funding_source_code: Option<String>,
@@ -95,14 +94,14 @@ fn assemble_asset(row: AssetJoinedRow, units: Vec<InventoryAssetUnitDto>) -> Inv
         funding_source_id: row.funding_source_id,
         brand: row.brand,
         model: row.model,
-        purchase_date: row.purchase_date,
+        purchase_date: row.purchase_date.to_jiff(),
         purchase_price: row.purchase_price,
         useful_life_months: row.useful_life_months,
         notes: row.notes,
         image_url: row.image_url,
         version: row.version,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
+        created_at: row.created_at.to_jiff(),
+        updated_at: row.updated_at.to_jiff(),
         category: Some(InventoryRefSummaryDto {
             id: row.category_id,
             code: row.category_code,

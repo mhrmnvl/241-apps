@@ -1,4 +1,4 @@
-use chrono::{Duration as ChronoDuration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -81,9 +81,11 @@ async fn persist_session(
     ip_address: Option<&str>,
 ) -> Result<i64, AppError> {
     let token_hash = sha256_hex(refresh_token);
-    let now = Utc::now();
+    let now = Timestamp::now();
     let abs_secs = i64::try_from(state.jwt.absolute_session_ttl().as_secs()).unwrap_or(2_592_000);
-    let absolute_expires_at = now + ChronoDuration::seconds(abs_secs);
+    let absolute_expires_at = now
+        .checked_add(SignedDuration::from_secs(abs_secs))
+        .unwrap_or(Timestamp::MAX);
     let expires_at = slid_expiry(now, state.jwt.refresh_ttl(), absolute_expires_at);
     commands::create_session(
         &state.pool,
@@ -100,5 +102,5 @@ async fn persist_session(
         },
     )
     .await?;
-    Ok(expires_at.signed_duration_since(now).num_seconds().max(0))
+    Ok(expires_at.duration_since(now).as_secs().max(0))
 }

@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -30,7 +30,7 @@ pub struct RoomMonitorQuery {
 pub struct RoomMonitorLastEventDto {
     #[serde(rename = "type")]
     pub event_type: String,
-    pub occurred_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
     pub detail: Option<String>,
 }
 
@@ -39,15 +39,15 @@ pub struct RoomMonitorLastEventDto {
 pub struct RoomMonitorSessionDto {
     pub session_id: Uuid,
     pub status: ExamSessionStatus,
-    pub started_at: DateTime<Utc>,
-    pub deadline: DateTime<Utc>,
-    pub schedule_ends_at: DateTime<Utc>,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub started_at: Timestamp,
+    pub deadline: Timestamp,
+    pub schedule_ends_at: Timestamp,
+    pub submitted_at: Option<Timestamp>,
     pub extra_minutes: i32,
     pub answered_count: i32,
     pub synced_answer_count: i32,
     pub unsynced_count: i32,
-    pub last_seen_at: Option<DateTime<Utc>>,
+    pub last_seen_at: Option<Timestamp>,
     pub battery_level: Option<i32>,
     pub is_charging: Option<bool>,
     pub dnd_granted: Option<bool>,
@@ -103,7 +103,7 @@ pub struct RoomMonitorRoomDto {
 #[serde(rename_all = "camelCase")]
 pub struct RoomMonitorTokenDto {
     pub access_code: String,
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: Timestamp,
     pub rotation: i32,
 }
 
@@ -122,8 +122,8 @@ pub struct RoomMonitorSummaryDto {
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct RoomMonitorWindowDto {
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -132,7 +132,7 @@ pub struct RoomMonitorMetaDto {
     pub page: i64,
     pub limit: i64,
     pub total: i64,
-    pub server_time: DateTime<Utc>,
+    pub server_time: Timestamp,
     pub room: RoomMonitorRoomDto,
     pub token: Option<RoomMonitorTokenDto>,
     pub window: Option<RoomMonitorWindowDto>,

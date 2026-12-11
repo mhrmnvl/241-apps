@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
@@ -36,10 +36,10 @@ pub struct RecoverySessionDto {
     pub requires_token_reentry: bool,
     pub extra_minutes: i32,
     pub allow_late_entry: bool,
-    pub deadline: DateTime<Utc>,
-    pub finalize_at: DateTime<Utc>,
-    pub submitted_at: Option<DateTime<Utc>>,
-    pub graded_at: Option<DateTime<Utc>>,
+    pub deadline: Timestamp,
+    pub finalize_at: Timestamp,
+    pub submitted_at: Option<Timestamp>,
+    pub graded_at: Option<Timestamp>,
 }
 
 impl From<RecoverySession> for RecoverySessionDto {
@@ -74,8 +74,8 @@ pub struct SeatFlagDto {
 pub struct AssignSupervisorRequest {
     #[serde(default)]
     pub scheduled_user_id: Option<Uuid>,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     #[schema(min_length = 5, max_length = 300)]
     pub reason: String,
 }
@@ -98,7 +98,7 @@ pub struct AuditLogDto {
     pub actor_id: Uuid,
     pub reason: String,
     pub metadata: Value,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 impl From<ExamSessionAuditLog> for AuditLogDto {
@@ -123,8 +123,8 @@ pub struct SupervisorSlotDto {
     pub room_id: Uuid,
     pub scheduled_user_id: Option<Uuid>,
     pub actual_user_id: Option<Uuid>,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
 }
 
 impl From<ExamRoomSupervisor> for SupervisorSlotDto {

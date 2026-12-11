@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -15,8 +15,8 @@ pub(crate) struct NewMakeupSchedule<'a> {
     pub(crate) classroom_id: Uuid,
     pub(crate) semester_id: Uuid,
     pub(crate) event_id: Option<Uuid>,
-    pub(crate) starts_at: DateTime<Utc>,
-    pub(crate) ends_at: DateTime<Utc>,
+    pub(crate) starts_at: Timestamp,
+    pub(crate) ends_at: Timestamp,
     pub(crate) duration_minutes: i32,
     pub(crate) exam_type: ExamType,
     pub(crate) created_by_id: Uuid,
@@ -27,7 +27,7 @@ pub(crate) struct NewMakeupSchedule<'a> {
 #[derive(FromRow)]
 struct OriginalLivenessRow {
     status: String,
-    ends_at: DateTime<Utc>,
+    ends_at: jiff_sqlx::Timestamp,
 }
 
 fn is_unique_violation(err: &sqlx::Error) -> bool {
@@ -68,7 +68,7 @@ pub(crate) async fn assert_no_live_makeup_clash(
 async fn assert_original_live_for_makeup(
     tx: &mut Transaction<'_, Postgres>,
     original_id: Uuid,
-    makeup_starts_at: DateTime<Utc>,
+    makeup_starts_at: Timestamp,
 ) -> Result<(), ExamError> {
     let row: Option<OriginalLivenessRow> = sqlx::query_as(
         "SELECT status, ends_at FROM exam_schedules WHERE id = $1 AND kind = 'REGULAR'",
@@ -85,7 +85,7 @@ async fn assert_original_live_for_makeup(
             "Jadwal ujian sudah dibatalkan",
         ));
     }
-    if makeup_starts_at < orig.ends_at {
+    if makeup_starts_at < orig.ends_at.to_jiff() {
         return Err(ExamError::bad_request(
             "Susulan harus dimulai setelah ujian utama berakhir",
         ));
@@ -150,8 +150,8 @@ pub(crate) async fn create_makeup(
     .bind(input.classroom_id)
     .bind(input.semester_id)
     .bind(input.event_id)
-    .bind(input.starts_at)
-    .bind(input.ends_at)
+    .bind(jiff_sqlx::Timestamp::from(input.starts_at))
+    .bind(jiff_sqlx::Timestamp::from(input.ends_at))
     .bind(input.duration_minutes)
     .bind(input.exam_type.as_str())
     .bind(input.makeup_of_id)
@@ -166,7 +166,7 @@ pub(crate) async fn create_makeup(
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::Duration;
+    use jiff::SignedDuration;
 
     use crate::modules::exam_schedules::domain::MakeupReason;
     use crate::modules::exam_schedules::repo::makeup_participants::add_participants;
@@ -194,7 +194,7 @@ mod tests {
         .bind(user_id)
         .execute(pool)
         .await?;
-        let now = Utc::now();
+        let now = Timestamp::now();
         let orig = create_and_lock_package(
             pool,
             &NewExamSchedule {
@@ -202,8 +202,8 @@ mod tests {
                 classroom_id: Uuid::new_v4(),
                 semester_id: Uuid::new_v4(),
                 event_id: None,
-                starts_at: now + Duration::hours(1),
-                ends_at: now + Duration::hours(3),
+                starts_at: now + SignedDuration::from_hours(1),
+                ends_at: now + SignedDuration::from_hours(3),
                 duration_minutes: 90,
                 min_submit_minutes: 0,
                 exam_type: ExamType::Daily,
@@ -219,7 +219,7 @@ mod tests {
         orig: &ExamSchedule,
         pkg_id: Uuid,
         user_id: Uuid,
-        starts_at: DateTime<Utc>,
+        starts_at: Timestamp,
         participants: &'a [NewParticipant],
     ) -> NewMakeupSchedule<'a> {
         NewMakeupSchedule {
@@ -228,7 +228,7 @@ mod tests {
             semester_id: orig.semester_id,
             event_id: None,
             starts_at,
-            ends_at: starts_at + Duration::hours(3),
+            ends_at: starts_at + SignedDuration::from_hours(3),
             duration_minutes: 90,
             exam_type: orig.exam_type,
             created_by_id: user_id,
@@ -250,7 +250,7 @@ mod tests {
         pool: PgPool,
     ) -> TestResult {
         let (orig, pkg_id, user_id) = seed_original(&pool).await?;
-        let m_start = Utc::now() + Duration::hours(5);
+        let m_start = Timestamp::now() + SignedDuration::from_hours(5);
         let p1 = [participant(Uuid::new_v4())];
         let input = makeup_input(&orig, pkg_id, user_id, m_start, &p1);
 
@@ -294,7 +294,7 @@ mod tests {
                 &orig,
                 pkg_id,
                 user_id,
-                orig.ends_at + Duration::hours(2),
+                orig.ends_at + SignedDuration::from_hours(2),
                 &p,
             );
 
@@ -329,12 +329,12 @@ mod tests {
     ) -> TestResult {
         for _ in 0..4 {
             let (orig, pkg_id, user_id) = seed_original(&pool).await?;
-            let m_start = orig.ends_at + Duration::hours(2);
+            let m_start = orig.ends_at + SignedDuration::from_hours(2);
             let p = [participant(Uuid::new_v4())];
             let input = makeup_input(&orig, pkg_id, user_id, m_start, &p);
             let extend = ScheduleWindowFields {
                 starts_at: orig.starts_at,
-                ends_at: m_start + Duration::hours(1),
+                ends_at: m_start + SignedDuration::from_hours(1),
                 duration_minutes: orig.duration_minutes,
                 min_submit_minutes: 0,
                 exam_type: orig.exam_type,
@@ -351,12 +351,12 @@ mod tests {
                 other => return Err(format!("unexpected overlap outcome: {other:?}").into()),
             }
 
-            let orig_ends: DateTime<Utc> =
+            let orig_ends: jiff_sqlx::Timestamp =
                 sqlx::query_scalar("SELECT ends_at FROM exam_schedules WHERE id = $1")
                     .bind(orig.id)
                     .fetch_one(&pool)
                     .await?;
-            let min_start: Option<DateTime<Utc>> = sqlx::query_scalar(
+            let min_start: Option<jiff_sqlx::Timestamp> = sqlx::query_scalar(
                 "SELECT MIN(starts_at) FROM exam_schedules
                  WHERE makeup_of_id = $1 AND status = 'SCHEDULED'",
             )
@@ -364,7 +364,7 @@ mod tests {
             .fetch_one(&pool)
             .await?;
             if let Some(mk_start) = min_start {
-                assert!(orig_ends <= mk_start);
+                assert!(orig_ends.to_jiff() <= mk_start.to_jiff());
             }
         }
         Ok(())
@@ -382,7 +382,7 @@ mod tests {
                 &orig,
                 pkg_id,
                 user_id,
-                orig.ends_at + Duration::hours(2),
+                orig.ends_at + SignedDuration::from_hours(2),
                 &p0,
             ),
         )

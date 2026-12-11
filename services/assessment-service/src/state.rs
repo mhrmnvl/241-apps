@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use platform_core::audit_log::AuditLogClient;
 use platform_core::auth::HasIdentityPort;
 use platform_core::identity::IdentityPort;
@@ -18,7 +18,7 @@ use crate::platform::student_identity::StudentIdentityPort;
 #[derive(Clone)]
 pub struct AssessmentState {
     pub pool: PgPool,
-    pub tz: Tz,
+    pub tz: TimeZone,
     pub provisioning_token: String,
     pub principal_role_code: Option<String>,
     pub bulk_request_timeout: Duration,

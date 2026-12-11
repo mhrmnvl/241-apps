@@ -139,7 +139,7 @@ pub(in crate::modules::applications) async fn set_rejected_tx(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -150,8 +150,8 @@ mod tests {
     async fn seed_app(pool: &PgPool, status: &str, pay_status: &str) -> Result<Uuid, sqlx::Error> {
         let wave_id = Uuid::new_v4();
         let app_id = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap_or(NaiveDate::MIN);
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MIN);
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
              VALUES ($1, 'Gel', $2, $3, $4, $5, 10, 100000)",
@@ -159,8 +159,8 @@ mod tests {
         .bind(wave_id)
         .bind(format!("D{}", &wave_id.to_string()[..8]))
         .bind(Uuid::new_v4())
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .execute(pool)
         .await?;
         sqlx::query(

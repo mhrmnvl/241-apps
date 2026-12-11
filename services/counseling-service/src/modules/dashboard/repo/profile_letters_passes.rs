@@ -1,4 +1,3 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -16,15 +15,15 @@ struct ProfileLetterRow {
     semester_id: Option<Uuid>,
     academic_year_label: Option<String>,
     letter_number: Option<String>,
-    letter_date: NaiveDate,
+    letter_date: jiff_sqlx::Date,
     subject: String,
     subject_kind: String,
     incident_id: Option<Uuid>,
     case_id: Option<Uuid>,
     activity_id: Option<Uuid>,
     has_signed_archive: bool,
-    issued_at: Option<DateTime<Utc>>,
-    created_at: DateTime<Utc>,
+    issued_at: Option<jiff_sqlx::Timestamp>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -32,7 +31,7 @@ struct ProfileGatePassRow {
     id: Uuid,
     pass_number: String,
     semester_id: Option<Uuid>,
-    pass_date: NaiveDate,
+    pass_date: jiff_sqlx::Date,
     direction: String,
     reason_category: String,
     reason: String,
@@ -40,7 +39,7 @@ struct ProfileGatePassRow {
     expected_return_time: Option<String>,
     actual_return_time: Option<String>,
     status: String,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 pub(in crate::modules::dashboard) async fn load_student_letters(
@@ -77,15 +76,15 @@ pub(in crate::modules::dashboard) async fn load_student_letters(
                 semester_id: row.semester_id,
                 academic_year_label: row.academic_year_label,
                 letter_number: row.letter_number,
-                letter_date: row.letter_date,
+                letter_date: row.letter_date.to_jiff(),
                 subject: row.subject,
                 subject_kind: LetterSubjectKind::from_db(&row.subject_kind)?,
                 incident_id: row.incident_id,
                 case_id: row.case_id,
                 activity_id: row.activity_id,
                 has_signed_archive: row.has_signed_archive,
-                issued_at: row.issued_at,
-                created_at: row.created_at,
+                issued_at: row.issued_at.map(jiff_sqlx::Timestamp::to_jiff),
+                created_at: row.created_at.to_jiff(),
             })
         })
         .collect()
@@ -117,7 +116,7 @@ pub(in crate::modules::dashboard) async fn load_student_gate_passes(
                 id: row.id,
                 pass_number: row.pass_number,
                 semester_id: row.semester_id,
-                pass_date: row.pass_date,
+                pass_date: row.pass_date.to_jiff(),
                 direction: GatePassDirection::from_db(&row.direction)?,
                 reason_category: GatePassReasonCategory::from_db(&row.reason_category)?,
                 reason: row.reason,
@@ -125,7 +124,7 @@ pub(in crate::modules::dashboard) async fn load_student_gate_passes(
                 expected_return_time: row.expected_return_time,
                 actual_return_time: row.actual_return_time,
                 status: GatePassStatus::from_db(&row.status)?,
-                created_at: row.created_at,
+                created_at: row.created_at.to_jiff(),
             })
         })
         .collect()

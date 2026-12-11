@@ -89,7 +89,7 @@ async fn build_state(cfg: HrConfig) -> Result<HrState, Box<dyn std::error::Error
 
     Ok(HrState {
         pool,
-        tz: cfg.platform.school_time_zone,
+        tz: cfg.platform.school_time_zone.clone(),
         provisioning_token: token.clone(),
         bulk_request_timeout: cfg.bulk_request_timeout,
         identity: Arc::new(HttpIdentityClient::new(

@@ -8,7 +8,7 @@ pub mod reports;
 
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -39,14 +39,14 @@ pub struct ExamEvent {
     pub semester_id: Uuid,
     pub name: String,
     pub exam_type: ExamType,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub late_tolerance_minutes: i32,
     pub min_submit_minutes: i32,
     pub status: ExamEventStatus,
     pub created_by_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -54,8 +54,8 @@ pub struct NewExamEvent {
     pub semester_id: Uuid,
     pub name: String,
     pub exam_type: ExamType,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub late_tolerance_minutes: i32,
     pub min_submit_minutes: i32,
     pub created_by_id: Uuid,
@@ -65,8 +65,8 @@ pub struct NewExamEvent {
 pub struct ExamEventEdit {
     pub name: Option<String>,
     pub exam_type: Option<ExamType>,
-    pub starts_at: Option<DateTime<Utc>>,
-    pub ends_at: Option<DateTime<Utc>>,
+    pub starts_at: Option<Timestamp>,
+    pub ends_at: Option<Timestamp>,
     pub late_tolerance_minutes: Option<i32>,
     pub min_submit_minutes: Option<i32>,
     pub status: Option<ExamEventStatus>,
@@ -82,8 +82,8 @@ pub struct ExamRoom {
     pub capacity: i32,
     pub technician_user_id: Option<Uuid>,
     pub token_rotation: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -114,7 +114,7 @@ pub struct ExamRoomSeat {
     pub classroom_id: Uuid,
     pub seat_number: i32,
     pub allow_late_entry: bool,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -136,14 +136,14 @@ pub struct AssignSeatInput {
 pub struct ExamRoomSupervisor {
     pub id: Uuid,
     pub room_id: Uuid,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub scheduled_user_id: Option<Uuid>,
     pub actual_user_id: Option<Uuid>,
     pub substituted_by_admin_id: Option<Uuid>,
     pub substitute_reason: Option<String>,
-    pub substituted_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
+    pub substituted_at: Option<Timestamp>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -182,8 +182,8 @@ pub struct RecoverySession {
     pub requires_token_reentry: bool,
     pub extra_minutes: i32,
     pub allow_late_entry: bool,
-    pub deadline: DateTime<Utc>,
-    pub finalize_at: DateTime<Utc>,
-    pub submitted_at: Option<DateTime<Utc>>,
-    pub graded_at: Option<DateTime<Utc>>,
+    pub deadline: Timestamp,
+    pub finalize_at: Timestamp,
+    pub submitted_at: Option<Timestamp>,
+    pub graded_at: Option<Timestamp>,
 }

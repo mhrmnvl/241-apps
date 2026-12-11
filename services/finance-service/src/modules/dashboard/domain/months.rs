@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 
 use super::{DashboardMonthlyPoint, MonthlyFlowRawRow};
@@ -40,22 +40,30 @@ pub fn build_year_month_window(year: i32) -> Vec<MonthSlot> {
     build_month_window(year, 12, 12)
 }
 
-pub fn month_slot_to_range(slots: &[MonthSlot]) -> Result<(NaiveDate, NaiveDate), AppError> {
+pub fn month_slot_to_range(slots: &[MonthSlot]) -> Result<(Date, Date), AppError> {
     let first = slots
         .first()
         .ok_or_else(|| AppError::bad_request("Rentang bulan dashboard tidak boleh kosong"))?;
     let last = slots
         .last()
         .ok_or_else(|| AppError::bad_request("Rentang bulan dashboard tidak boleh kosong"))?;
-    let from_date = NaiveDate::from_ymd_opt(first.year, first.month_number, 1)
-        .ok_or_else(|| AppError::internal("Tanggal awal bulan dashboard tidak valid"))?;
-    let (next_year, next_month) = if last.month_number == 12 {
-        (last.year + 1, 1)
+    let first_year = i16::try_from(first.year)
+        .map_err(|_| AppError::internal("Tanggal awal bulan dashboard tidak valid"))?;
+    let first_month = i8::try_from(first.month_number)
+        .map_err(|_| AppError::internal("Tanggal awal bulan dashboard tidak valid"))?;
+    let from_date = Date::new(first_year, first_month, 1)
+        .map_err(|_| AppError::internal("Tanggal awal bulan dashboard tidak valid"))?;
+    let last_year = i16::try_from(last.year)
+        .map_err(|_| AppError::internal("Tanggal akhir bulan dashboard tidak valid"))?;
+    let last_month = i8::try_from(last.month_number)
+        .map_err(|_| AppError::internal("Tanggal akhir bulan dashboard tidak valid"))?;
+    let (next_year, next_month) = if last_month == 12 {
+        (last_year + 1, 1)
     } else {
-        (last.year, last.month_number + 1)
+        (last_year, last_month + 1)
     };
-    let to_exclusive_date = NaiveDate::from_ymd_opt(next_year, next_month, 1)
-        .ok_or_else(|| AppError::internal("Tanggal akhir bulan dashboard tidak valid"))?;
+    let to_exclusive_date = Date::new(next_year, next_month, 1)
+        .map_err(|_| AppError::internal("Tanggal akhir bulan dashboard tidak valid"))?;
     Ok((from_date, to_exclusive_date))
 }
 
@@ -96,8 +104,8 @@ mod tests {
         let keys: Vec<&str> = slots.iter().map(|s| s.month.as_str()).collect();
         assert_eq!(keys, vec!["2025-11", "2025-12", "2026-01", "2026-02"]);
         let (from, to_excl) = month_slot_to_range(&slots)?;
-        assert_eq!(from, NaiveDate::from_ymd_opt(2025, 11, 1).ok_or("d")?);
-        assert_eq!(to_excl, NaiveDate::from_ymd_opt(2026, 3, 1).ok_or("d")?);
+        assert_eq!(from, jiff::civil::date(2025, 11, 1));
+        assert_eq!(to_excl, jiff::civil::date(2026, 3, 1));
         Ok(())
     }
 
@@ -106,8 +114,8 @@ mod tests {
         let slots = build_year_month_window(2026);
         assert_eq!(slots.len(), 12);
         let (from, to_excl) = month_slot_to_range(&slots)?;
-        assert_eq!(from, NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("d")?);
-        assert_eq!(to_excl, NaiveDate::from_ymd_opt(2027, 1, 1).ok_or("d")?);
+        assert_eq!(from, jiff::civil::date(2026, 1, 1));
+        assert_eq!(to_excl, jiff::civil::date(2027, 1, 1));
         let series = build_monthly_series(
             &slots,
             &[MonthlyFlowRawRow {

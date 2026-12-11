@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgConnection};
@@ -24,8 +23,8 @@ struct UnitJoinedRow {
     custodian_id: Option<Uuid>,
     notes: Option<String>,
     version: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     asset_number: String,
     asset_name: String,
     category_id: Uuid,
@@ -53,8 +52,8 @@ impl From<UnitJoinedRow> for InventoryAssetUnitDto {
             custodian_id: row.custodian_id,
             notes: row.notes,
             version: row.version,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
             asset: Some(AssetUnitAssetRefDto {
                 id: row.asset_id,
                 asset_number: row.asset_number,

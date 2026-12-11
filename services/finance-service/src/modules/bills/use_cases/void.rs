@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde_json::json;
 use sqlx::{Postgres, Transaction};
@@ -53,7 +53,7 @@ pub(in crate::modules::bills) async fn execute(
 async fn reverse_bill_journals_tx(
     tx: &mut Transaction<'_, Postgres>,
     bill: &BillRow,
-    reversal_date: Option<NaiveDate>,
+    reversal_date: Option<Date>,
     void_reason: &str,
     actor_id: Uuid,
 ) -> Result<(), AppError> {

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
@@ -46,7 +46,7 @@ impl From<LandingPublishedSections> for LandingPublishedDto {
 pub struct LandingDraftOverviewDto {
     pub sections: LandingPublishedDto,
     pub has_unpublished_changes: bool,
-    pub published_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
 }
 
 impl From<LandingOverview> for LandingDraftOverviewDto {

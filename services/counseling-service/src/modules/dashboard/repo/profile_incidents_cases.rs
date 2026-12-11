@@ -1,4 +1,3 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -17,7 +16,7 @@ struct ProfileIncidentRow {
     ethics_rule_code: Option<String>,
     ethics_rule_article: Option<String>,
     ethics_rule_title: Option<String>,
-    occurred_on: NaiveDate,
+    occurred_on: jiff_sqlx::Date,
     occurred_time: Option<String>,
     severity: String,
     points: i32,
@@ -26,7 +25,7 @@ struct ProfileIncidentRow {
     action_taken: Option<String>,
     status: String,
     evidence_count: i64,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -40,11 +39,11 @@ pub(in crate::modules::dashboard) struct ProfileCaseRow {
     pub summary: Option<String>,
     pub status: String,
     pub assigned_counselor_user_id: Option<Uuid>,
-    pub opened_on: NaiveDate,
-    pub closed_on: Option<NaiveDate>,
+    pub opened_on: jiff_sqlx::Date,
+    pub closed_on: Option<jiff_sqlx::Date>,
     pub session_count: i64,
     pub incident_count: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
 }
 
 pub(in crate::modules::dashboard) async fn load_student_incidents(
@@ -83,7 +82,7 @@ pub(in crate::modules::dashboard) async fn load_student_incidents(
                 ethics_rule_code: row.ethics_rule_code,
                 ethics_rule_article: row.ethics_rule_article,
                 ethics_rule_title: row.ethics_rule_title,
-                occurred_on: row.occurred_on,
+                occurred_on: row.occurred_on.to_jiff(),
                 occurred_time: row.occurred_time,
                 severity: EthicsSeverity::from_db(&row.severity)?,
                 points: row.points,
@@ -92,7 +91,7 @@ pub(in crate::modules::dashboard) async fn load_student_incidents(
                 action_taken: row.action_taken,
                 status: IncidentStatus::from_db(&row.status)?,
                 evidence_count: row.evidence_count,
-                created_at: row.created_at,
+                created_at: row.created_at.to_jiff(),
             })
         })
         .collect()
@@ -141,10 +140,10 @@ pub(in crate::modules::dashboard) fn map_profile_case(
         status: CaseStatus::from_db(&row.status)?,
         assigned_counselor_user_id: row.assigned_counselor_user_id,
         assigned_counselor_name,
-        opened_on: row.opened_on,
-        closed_on: row.closed_on,
+        opened_on: row.opened_on.to_jiff(),
+        closed_on: row.closed_on.map(jiff_sqlx::Date::to_jiff),
         session_count: row.session_count,
         incident_count: row.incident_count,
-        created_at: row.created_at,
+        created_at: row.created_at.to_jiff(),
     })
 }

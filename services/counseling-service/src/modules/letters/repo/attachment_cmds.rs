@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -16,7 +15,7 @@ struct LetterAttachmentRow {
     label: String,
     include_in_print: bool,
     sort_order: i32,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
     attachment_id: Uuid,
     owner_module: String,
     storage_key: String,
@@ -25,7 +24,7 @@ struct LetterAttachmentRow {
     size_bytes: i64,
     sha256: String,
     uploaded_by_user_id: Uuid,
-    attachment_created_at: DateTime<Utc>,
+    attachment_created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<LetterAttachmentRow> for LetterAttachmentRecord {
@@ -39,7 +38,7 @@ impl TryFrom<LetterAttachmentRow> for LetterAttachmentRecord {
             label: row.label,
             include_in_print: row.include_in_print,
             sort_order: row.sort_order,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
             attachment: AttachmentRecord {
                 id: row.attachment_id,
                 owner_module: OwnerModule::from_db(&row.owner_module)?,
@@ -49,7 +48,7 @@ impl TryFrom<LetterAttachmentRow> for LetterAttachmentRecord {
                 size_bytes: row.size_bytes,
                 sha256: row.sha256,
                 uploaded_by_user_id: row.uploaded_by_user_id,
-                created_at: row.attachment_created_at,
+                created_at: row.attachment_created_at.to_jiff(),
             },
         })
     }
@@ -110,7 +109,7 @@ pub(in crate::modules::letters) async fn insert_uploaded_attachment(
     let mut tx = pool.begin().await?;
     lock_draft_letter_for_attachment(&mut tx, letter_id).await?;
     lock_active_attachment_in_tx(&mut tx, attachment.id).await?;
-    let (id, created_at): (Uuid, DateTime<Utc>) = sqlx::query_as(
+    let (id, created_at): (Uuid, jiff_sqlx::Timestamp) = sqlx::query_as(
         "INSERT INTO counseling_letter_attachments
             (letter_id, attachment_id, label, include_in_print, sort_order)
          VALUES ($1, $2, $3, $4, $5)
@@ -124,6 +123,7 @@ pub(in crate::modules::letters) async fn insert_uploaded_attachment(
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;
+    let created_at = created_at.to_jiff();
     Ok(LetterAttachmentRecord {
         id,
         letter_id,

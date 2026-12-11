@@ -133,10 +133,9 @@ fn cell_to_string(cell: &Data) -> String {
 fn cell_to_date_string(cell: &Data) -> String {
     match cell {
         Data::DateTime(dt) => excel_serial_to_iso_date(dt.as_f64()).unwrap_or_default(),
-        Data::DateTimeIso(text) => parse_flexible_date(text).map_or_else(
-            |_| text.trim().to_owned(),
-            |d| d.format("%Y-%m-%d").to_string(),
-        ),
+        Data::DateTimeIso(text) => {
+            parse_flexible_date(text).map_or_else(|_| text.trim().to_owned(), |d| d.to_string())
+        }
         Data::Int(v) => excel_days_to_iso_date(*v).unwrap_or_else(|| v.to_string()),
         Data::Float(v) => excel_serial_to_iso_date(*v).unwrap_or_else(|| v.to_string()),
         _ => cell_to_string(cell),

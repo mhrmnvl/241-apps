@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -87,15 +87,15 @@ pub struct WaveDto {
     pub academic_year_id: Uuid,
     pub code: String,
     pub name: String,
-    pub start_date: DateTime<Utc>,
-    pub end_date: DateTime<Utc>,
+    pub start_date: Timestamp,
+    pub end_date: Timestamp,
     pub quota: i32,
     pub registration_fee: i64,
     pub description: Option<String>,
     pub is_active: bool,
     pub last_registration_seq: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl WaveDto {
@@ -134,16 +134,16 @@ pub struct WaveSummaryDto {
     pub academic_year_id: Uuid,
     pub code: String,
     pub name: String,
-    pub start_date: DateTime<Utc>,
-    pub end_date: DateTime<Utc>,
+    pub start_date: Timestamp,
+    pub end_date: Timestamp,
     pub quota: i32,
     pub filled_count: i64,
     pub registration_fee: i64,
     pub description: Option<String>,
     pub is_active: bool,
     pub last_registration_seq: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -153,8 +153,8 @@ pub struct ActiveWaveDto {
     pub name: String,
     pub code: String,
     pub academic_year: Option<String>,
-    pub start_date: DateTime<Utc>,
-    pub end_date: DateTime<Utc>,
+    pub start_date: Timestamp,
+    pub end_date: Timestamp,
     pub quota: i32,
     pub remaining_quota: i64,
     pub registration_fee: i64,

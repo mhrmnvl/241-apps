@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -15,12 +14,12 @@ struct FiscalPeriodRow {
     month: i32,
     status: String,
     closed_by: Option<Uuid>,
-    closed_at: Option<DateTime<Utc>>,
+    closed_at: Option<jiff_sqlx::Timestamp>,
     reopen_reason: Option<String>,
     reopened_by: Option<Uuid>,
-    reopened_at: Option<DateTime<Utc>>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    reopened_at: Option<jiff_sqlx::Timestamp>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<FiscalPeriodRow> for FiscalPeriod {
@@ -37,12 +36,12 @@ impl TryFrom<FiscalPeriodRow> for FiscalPeriod {
             month: row.month,
             status,
             closed_by: row.closed_by,
-            closed_at: row.closed_at,
+            closed_at: row.closed_at.map(jiff_sqlx::Timestamp::to_jiff),
             reopen_reason: row.reopen_reason,
             reopened_by: row.reopened_by,
-            reopened_at: row.reopened_at,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            reopened_at: row.reopened_at.map(jiff_sqlx::Timestamp::to_jiff),
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -95,8 +94,8 @@ pub(super) async fn close(
            AND transaction_date >= $1 \
            AND transaction_date < $2",
     )
-    .bind(month_start)
-    .bind(next_month_start)
+    .bind(jiff_sqlx::Date::from(month_start))
+    .bind(jiff_sqlx::Date::from(next_month_start))
     .fetch_one(&mut *tx)
     .await?;
 

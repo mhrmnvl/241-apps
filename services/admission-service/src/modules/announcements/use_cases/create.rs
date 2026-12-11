@@ -1,4 +1,3 @@
-use chrono::Utc;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -23,7 +22,7 @@ pub(in crate::modules::announcements) async fn execute(
         ));
     }
     let is_published = req.is_published.unwrap_or(false);
-    let published_at = is_published.then(Utc::now);
+    let published_at = is_published.then(jiff::Timestamp::now);
     let created = repo::writer::create_announcement(
         &state.pool,
         &title,

@@ -1,6 +1,5 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
@@ -18,8 +17,8 @@ struct PendingInstanceRow {
     reference_id: Uuid,
     status_id: Uuid,
     current_step_sequence: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -85,7 +84,7 @@ async fn fetch_loan_details_map(
     if loan_ids.is_empty() {
         return Ok(HashMap::new());
     }
-    let headers: Vec<(Uuid, String, String, NaiveDate)> = sqlx::query_as(
+    let headers: Vec<(Uuid, String, String, jiff_sqlx::Date)> = sqlx::query_as(
         "SELECT id, loan_number, purpose, expected_return_date
          FROM inventory_loans WHERE id = ANY($1)",
     )
@@ -124,7 +123,7 @@ async fn fetch_loan_details_map(
                     id,
                     loan_number,
                     purpose,
-                    expected_return_date,
+                    expected_return_date: expected_return_date.to_jiff(),
                     items,
                 },
             )
@@ -200,8 +199,8 @@ pub(in crate::modules::approvals) async fn list_pending_approvals(
                 reference_id: inst.reference_id,
                 status_id: inst.status_id,
                 current_step_sequence: inst.current_step_sequence,
-                created_at: inst.created_at,
-                updated_at: inst.updated_at,
+                created_at: inst.created_at.to_jiff(),
+                updated_at: inst.updated_at.to_jiff(),
                 workflow,
                 logs: logs_map.remove(&inst.id).unwrap_or_default(),
                 details,

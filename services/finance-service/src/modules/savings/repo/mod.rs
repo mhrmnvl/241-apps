@@ -2,7 +2,7 @@ pub(super) mod reader;
 pub(super) mod tx_reader;
 pub(super) mod writer;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use sqlx::FromRow;
@@ -28,8 +28,8 @@ pub(super) struct SavingsAccountDbRow {
     pub user_id: Uuid,
     pub current_balance: i64,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<SavingsAccountDbRow> for SavingsAccountRow {
@@ -39,8 +39,8 @@ impl From<SavingsAccountDbRow> for SavingsAccountRow {
             user_id: row.user_id,
             current_balance: row.current_balance,
             is_active: row.is_active,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }
@@ -50,7 +50,7 @@ pub(super) struct SavingsTransactionDbRow {
     pub id: Uuid,
     pub slip_number: String,
     pub savings_account_id: Uuid,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: jiff_sqlx::Date,
     #[sqlx(rename = "type")]
     pub tx_type: String,
     pub cash_account_id: Uuid,
@@ -61,8 +61,8 @@ pub(super) struct SavingsTransactionDbRow {
     pub void_reason: Option<String>,
     pub processed_by: Uuid,
     pub journal_entry_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<SavingsTransactionDbRow> for SavingsTransactionRow {
@@ -81,7 +81,7 @@ impl TryFrom<SavingsTransactionDbRow> for SavingsTransactionRow {
             id: row.id,
             slip_number: row.slip_number,
             savings_account_id: row.savings_account_id,
-            transaction_date: row.transaction_date,
+            transaction_date: row.transaction_date.to_jiff(),
             tx_type,
             cash_account_id: row.cash_account_id,
             amount: row.amount,
@@ -91,8 +91,8 @@ impl TryFrom<SavingsTransactionDbRow> for SavingsTransactionRow {
             void_reason: row.void_reason,
             processed_by: row.processed_by,
             journal_entry_id: row.journal_entry_id,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -114,15 +114,15 @@ pub(in crate::modules::savings) struct ListSavingsTransactionsFilter {
     pub sort_order: SortOrder,
     pub tx_type: Option<SavingsTxType>,
     pub status: Option<SavingsTxStatus>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
 }
 
 pub(in crate::modules::savings) struct CreateSavingsTxRepoInput {
     pub id: Uuid,
     pub slip_number: String,
     pub savings_account_id: Uuid,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub tx_type: SavingsTxType,
     pub cash_account_id: Uuid,
     pub amount: i64,

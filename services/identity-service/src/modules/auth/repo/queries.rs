@@ -1,4 +1,5 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -12,7 +13,7 @@ struct UserRow {
     identifier: String,
     password_hash: Option<String>,
     is_active: bool,
-    deleted_at: Option<DateTime<Utc>>,
+    deleted_at: Option<jiff_sqlx::Timestamp>,
     profile_email: Option<String>,
     profile_name: Option<String>,
     has_profile: bool,
@@ -38,7 +39,7 @@ async fn hydrate_user(
         identifier: r.identifier,
         password_hash: r.password_hash,
         is_active: r.is_active,
-        deleted_at: r.deleted_at,
+        deleted_at: r.deleted_at.map(jiff_sqlx::Timestamp::to_jiff),
         profile_email: r.profile_email,
         profile_name: r.profile_name,
         has_profile: r.has_profile,
@@ -102,13 +103,13 @@ pub async fn find_oauth_account_user_id(
 pub async fn find_active_password_reset_token(
     pool: &PgPool,
     token_hash: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<(Uuid, Uuid)>, AppError> {
     let row: Option<(Uuid, Uuid)> = sqlx::query_as(
         "SELECT id, user_id FROM password_reset_tokens WHERE token_hash = $1 AND used_at IS NULL AND expires_at > $2 LIMIT 1",
     )
     .bind(token_hash)
-    .bind(now)
+    .bind(now.to_sqlx())
     .fetch_optional(pool)
     .await?;
     Ok(row)

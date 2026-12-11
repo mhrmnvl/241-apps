@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -27,7 +27,7 @@ pub(in crate::modules::payments) enum VerifyQuotaOutcome {
 struct LockedWaveRow {
     id: Uuid,
     academic_year_id: Uuid,
-    start_date: NaiveDate,
+    start_date: jiff_sqlx::Date,
     quota: i32,
 }
 
@@ -126,7 +126,7 @@ async fn apply_verify_and_rollover(
     payment_id: Uuid,
     note: Option<&str>,
     admin_id: Uuid,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<(AdmissionPaymentDto, Vec<Uuid>, Option<TargetWaveSummary>), AppError> {
     sqlx::query(
         "UPDATE admission_payments \
@@ -149,7 +149,14 @@ async fn apply_verify_and_rollover(
         quota: wave.quota,
         filled_count: filled_after,
     }) {
-        rollover_unverified(tx, wave.id, wave.academic_year_id, wave.start_date, today).await?
+        rollover_unverified(
+            tx,
+            wave.id,
+            wave.academic_year_id,
+            wave.start_date.to_jiff(),
+            today,
+        )
+        .await?
     } else {
         (Vec::new(), None)
     };
@@ -158,7 +165,7 @@ async fn apply_verify_and_rollover(
 
 pub(in crate::modules::payments) async fn verify_within_quota(
     pool: &PgPool,
-    today: NaiveDate,
+    today: Date,
     application_id: Uuid,
     payment_id: Uuid,
     note: Option<&str>,
@@ -193,8 +200,8 @@ pub(in crate::modules::payments) async fn verify_within_quota(
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeDelta;
-    use chrono_tz::Asia::Jakarta;
+    use jiff::SignedDuration;
+    use platform_core::time::jakarta_tz;
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -213,9 +220,9 @@ mod tests {
         fee: i64,
     ) -> Result<Uuid, sqlx::Error> {
         let id = Uuid::new_v4();
-        let today = admission_today(Jakarta);
-        let start = today + TimeDelta::days(start_offset);
-        let end = start + TimeDelta::days(30);
+        let today = admission_today(&jakarta_tz());
+        let start = today + SignedDuration::from_hours(24 * (start_offset));
+        let end = start + SignedDuration::from_hours(24 * (30));
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee, is_active) \
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true)",
@@ -224,8 +231,8 @@ mod tests {
         .bind(format!("Gelombang {code}"))
         .bind(code)
         .bind(ay)
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .bind(quota)
         .bind(fee)
         .execute(pool)
@@ -281,7 +288,7 @@ mod tests {
         pool: PgPool,
     ) -> TestResult {
         let ay = Uuid::new_v4();
-        let today = admission_today(Jakarta);
+        let today = admission_today(&jakarta_tz());
         let w1 = seed_w(&pool, ay, "R1", -5, 1, 100_000).await?;
         let (a1, p1) = seed_ap(&pool, w1, "R1-0001", "SUBMITTED", "PENDING").await?;
         let (a2, p2) = seed_ap(&pool, w1, "R1-0002", "DRAFT", "PENDING").await?;
@@ -344,7 +351,7 @@ mod tests {
     #[sqlx::test(migrations = "./migrations")]
     async fn concurrent_verify_and_reject_produces_single_winner(pool: PgPool) -> TestResult {
         let ay = Uuid::new_v4();
-        let today = admission_today(Jakarta);
+        let today = admission_today(&jakarta_tz());
         let w1 = seed_w(&pool, ay, "VR", -5, 10, 100_000).await?;
         let admin = Uuid::new_v4();
 

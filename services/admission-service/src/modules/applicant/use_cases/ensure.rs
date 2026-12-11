@@ -51,7 +51,7 @@ pub async fn execute(
         return Ok((false, wrap_my_application(state, existing, false).await?));
     }
 
-    let wave = find_active_wave(&state.pool, admission_today(state.tz))
+    let wave = find_active_wave(&state.pool, admission_today(&state.tz))
         .await?
         .ok_or_else(|| AppError::conflict("NO_OPEN_WAVE", "Pendaftaran sedang tidak dibuka"))?;
 

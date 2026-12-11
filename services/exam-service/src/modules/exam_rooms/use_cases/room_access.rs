@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -46,7 +46,7 @@ impl<'a> RoomAccessService<'a> {
         &self,
         user: &AuthenticatedUser,
         room_id: Uuid,
-        now: DateTime<Utc>,
+        now: Timestamp,
     ) -> Result<ExamRoom, ExamError> {
         let room = self.load_room(room_id).await?;
         if has_permission(user, PERM_MANAGE_ALL) {
@@ -108,7 +108,7 @@ impl<'a> RoomAccessService<'a> {
         user: &AuthenticatedUser,
         room_id: Uuid,
         slot: &ExamRoomSupervisor,
-        now: DateTime<Utc>,
+        now: Timestamp,
     ) -> Result<ExamRoom, ExamError> {
         let room = self.load_room(room_id).await?;
         if has_permission(user, PERM_MANAGE_ALL) {
@@ -151,7 +151,7 @@ impl<'a> RoomAccessService<'a> {
         &self,
         user: &AuthenticatedUser,
         room_id: Uuid,
-        now: DateTime<Utc>,
+        now: Timestamp,
     ) -> Result<ExamRoom, ExamError> {
         let room = self.load_room(room_id).await?;
         if has_permission(user, PERM_MANAGE_ALL) {

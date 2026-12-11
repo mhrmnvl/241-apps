@@ -19,7 +19,7 @@ pub mod suspension;
 pub mod telemetry;
 
 use async_trait::async_trait;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use serde_json::Value;
 use sqlx::PgPool;
@@ -115,11 +115,11 @@ pub(crate) async fn load_sittings_for_student(
 
 pub struct ExamSessionsActivityCloser<'a> {
     state: &'a ExamState,
-    now: DateTime<Utc>,
+    now: Timestamp,
 }
 
 impl<'a> ExamSessionsActivityCloser<'a> {
-    pub const fn new(state: &'a ExamState, now: DateTime<Utc>) -> Self {
+    pub const fn new(state: &'a ExamState, now: Timestamp) -> Self {
         Self { state, now }
     }
 }

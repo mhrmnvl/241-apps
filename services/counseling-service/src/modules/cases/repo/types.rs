@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -22,12 +23,12 @@ pub(in crate::modules::cases) struct CaseRecordRow {
     pub summary: Option<String>,
     pub status: String,
     pub assigned_counselor_user_id: Option<Uuid>,
-    pub opened_on: NaiveDate,
-    pub closed_on: Option<NaiveDate>,
+    pub opened_on: jiff_sqlx::Date,
+    pub closed_on: Option<jiff_sqlx::Date>,
     pub session_count: i64,
     pub incident_count: i64,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -47,12 +48,12 @@ pub(in crate::modules::cases) struct CaseRecord {
     pub summary: Option<String>,
     pub status: CaseStatus,
     pub assigned_counselor_user_id: Option<Uuid>,
-    pub opened_on: NaiveDate,
-    pub closed_on: Option<NaiveDate>,
+    pub opened_on: Date,
+    pub closed_on: Option<Date>,
     pub session_count: i64,
     pub incident_count: i64,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl TryFrom<CaseRecordRow> for CaseRecord {
@@ -75,12 +76,12 @@ impl TryFrom<CaseRecordRow> for CaseRecord {
             summary: row.summary,
             status: CaseStatus::from_db(&row.status)?,
             assigned_counselor_user_id: row.assigned_counselor_user_id,
-            opened_on: row.opened_on,
-            closed_on: row.closed_on,
+            opened_on: row.opened_on.to_jiff(),
+            closed_on: row.closed_on.map(jiff_sqlx::Date::to_jiff),
             session_count: row.session_count,
             incident_count: row.incident_count,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -99,8 +100,8 @@ pub(in crate::modules::cases) struct NewCase<'a> {
     pub summary: Option<&'a str>,
     pub status: CaseStatus,
     pub assigned_counselor_user_id: Option<Uuid>,
-    pub opened_on: NaiveDate,
-    pub closed_on: Option<NaiveDate>,
+    pub opened_on: Date,
+    pub closed_on: Option<Date>,
     pub created_by_user_id: Uuid,
 }
 
@@ -117,8 +118,8 @@ impl<'a> NewCase<'a> {
         classroom_id: Option<Uuid>,
         classroom_name_snapshot: Option<&'a str>,
         semester_id: Option<Uuid>,
-        opened_on: NaiveDate,
-        closed_on: Option<NaiveDate>,
+        opened_on: Date,
+        closed_on: Option<Date>,
         created_by_user_id: Uuid,
     ) -> Self {
         Self {

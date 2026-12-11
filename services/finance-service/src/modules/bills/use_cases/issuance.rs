@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -33,8 +33,8 @@ pub(super) struct IssueBillInTxInput<'a> {
     pub semester_id: Option<Uuid>,
     pub period_year: Option<i32>,
     pub period_month: Option<i32>,
-    pub issue_date: NaiveDate,
-    pub due_date: Option<NaiveDate>,
+    pub issue_date: Date,
+    pub due_date: Option<Date>,
     pub is_opening_balance: bool,
     pub fee_package_id: Option<Uuid>,
     pub max_installment_semesters: Option<i32>,

@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::Value;
 use uuid::Uuid;
@@ -43,7 +43,7 @@ pub(crate) async fn save_draft(
     let mut tx = state.pool.begin().await?;
     repo::acquire_profile_lock_tx(&mut tx).await?;
     files::assert_active_image_files_tx(&mut tx, &file_ids).await?;
-    let row = repo::upsert_draft_tx(&mut tx, &draft_json, actor_id, Utc::now()).await?;
+    let row = repo::upsert_draft_tx(&mut tx, &draft_json, actor_id, Timestamp::now()).await?;
     tx.commit().await?;
 
     let snapshot = state.school_snapshot.get_snapshot().await;
@@ -65,7 +65,8 @@ pub(crate) async fn publish_profile(
     files::assert_active_image_files_tx(&mut tx, &file_ids).await?;
 
     let updated =
-        repo::publish_profile_tx(&mut tx, row.id, &published_json, actor_id, Utc::now()).await?;
+        repo::publish_profile_tx(&mut tx, row.id, &published_json, actor_id, Timestamp::now())
+            .await?;
     media::replace_usages_tx(
         &mut tx,
         SyncMediaUsageCommand {
@@ -89,7 +90,7 @@ pub(crate) async fn publish_profile(
 pub(crate) async fn discard_draft(state: &PortalState) -> Result<AdminSchoolProfileDto, AppError> {
     let mut tx = state.pool.begin().await?;
     repo::acquire_profile_lock_tx(&mut tx).await?;
-    let updated = repo::discard_draft_tx(&mut tx, Utc::now()).await?;
+    let updated = repo::discard_draft_tx(&mut tx, Timestamp::now()).await?;
     tx.commit().await?;
 
     let snapshot = state.school_snapshot.get_snapshot().await;

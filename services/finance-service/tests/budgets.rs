@@ -7,8 +7,6 @@ use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
 use calamine::{Data, Reader, Xlsx};
-use chrono::{NaiveDate, Utc};
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::modules::budgets::domain::{
     BudgetLineDraftInput, BudgetLineRecord, BudgetPlanRecord, CashRealizationAggregateRow,
@@ -41,11 +39,14 @@ use finance_service::shared::enums::{
 use finance_service::shared::excel::XLSX_CONTENT_TYPE;
 use finance_service::shared::lock_keys::budget_check_lock_key;
 use finance_service::state::FinanceState;
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -161,9 +162,8 @@ impl IdentityLookupPort for StubIdentityLookup {
     }
 }
 
-fn d(year: i32, month: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    NaiveDate::from_ymd_opt(year, month, day)
-        .ok_or_else(|| format!("invalid date {year}-{month}-{day}").into())
+fn d(year: i16, month: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(year, month, day)?)
 }
 
 fn identity_with_perms(user_id: Uuid, perms: &[&str]) -> Identity {
@@ -203,7 +203,7 @@ fn build_state(
     ));
     Ok(FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         identity,
         audit_log: audit,
@@ -300,7 +300,7 @@ async fn lookup_category_id(
 }
 
 fn sample_fund(id: Uuid, code: &str, kind: FundKind, is_active: bool) -> FundRow {
-    let now = Utc::now();
+    let now = Timestamp::now();
     FundRow {
         id,
         code: code.to_owned(),
@@ -323,7 +323,7 @@ fn sample_cat(
     direction: CategoryDirection,
     is_active: bool,
 ) -> CategoryRow {
-    let now = Utc::now();
+    let now = Timestamp::now();
     CategoryRow {
         id,
         fund_id,
@@ -488,7 +488,7 @@ fn domain_enforces_draft_approve_and_approved_revise_transitions() -> TestResult
     Ok(())
 }
 
-fn sample_empty_draft(start_date: NaiveDate, end_date: NaiveDate) -> BudgetPlanRecord {
+fn sample_empty_draft(start_date: Date, end_date: Date) -> BudgetPlanRecord {
     BudgetPlanRecord {
         id: Uuid::new_v4(),
         academic_year_id: Uuid::new_v4(),
@@ -500,8 +500,8 @@ fn sample_empty_draft(start_date: NaiveDate, end_date: NaiveDate) -> BudgetPlanR
         approved_by: None,
         approved_at: None,
         created_by: Some(Uuid::new_v4()),
-        created_at: Utc::now(),
-        updated_at: Utc::now(),
+        created_at: Timestamp::now(),
+        updated_at: Timestamp::now(),
         lines: Vec::new(),
     }
 }
@@ -512,7 +512,7 @@ fn make_budget_line(
     cat: (Uuid, &str, CategoryDirection),
     planned_amount: i64,
 ) -> BudgetLineRecord {
-    let now = Utc::now();
+    let now = Timestamp::now();
     BudgetLineRecord {
         id: Uuid::new_v4(),
         budget_plan_id: plan_id,
@@ -555,7 +555,7 @@ fn make_agg_row(
 
 fn sample_realization_fixture()
 -> Result<(BudgetPlanRecord, Vec<CashRealizationAggregateRow>), Box<dyn std::error::Error>> {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let plan_id = Uuid::new_v4();
     let ppdb = (Uuid::new_v4(), "PPDB");
     let spp = (Uuid::new_v4(), "SPP");

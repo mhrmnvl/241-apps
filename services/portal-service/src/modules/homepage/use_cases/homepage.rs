@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use tokio::task::JoinSet;
 
@@ -17,7 +17,7 @@ async fn fetch_section_items(
     state: &PortalState,
     key: &str,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<HomepageItemDto>, AppError> {
     match key {
         "berita" => {
@@ -43,7 +43,7 @@ async fn fetch_section_items(
 async fn resolve_section(
     state: PortalState,
     row: HomepageSectionRecord,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Option<(HomepageSectionDto, bool)> {
     let kind = HomepageSectionKind::from_section_key(&row.key)?;
     let limit = i64::from(row.item_count.clamp(1, 12));
@@ -72,7 +72,7 @@ async fn resolve_section(
 async fn load_enabled_sections_concurrently(
     state: &PortalState,
     enabled: Vec<HomepageSectionRecord>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> (Vec<HomepageSectionDto>, bool) {
     let mut set = JoinSet::new();
     let count = enabled.len();
@@ -113,7 +113,7 @@ pub(crate) async fn get_public_homepage(
 
     let enabled = repo::list_enabled_sections(&state.pool).await?;
     let (sections, any_degraded) =
-        load_enabled_sections_concurrently(state, enabled, Utc::now()).await;
+        load_enabled_sections_concurrently(state, enabled, Timestamp::now()).await;
     let dto = HomepageResponseDto { sections };
     if !any_degraded {
         state

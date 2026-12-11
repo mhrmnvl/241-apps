@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -15,7 +15,7 @@ pub struct ProvisionAccountProfileInput {
     pub gender: String,
     pub birth_place: String,
     #[serde(deserialize_with = "crate::platform::deserialize_flexible_date")]
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -43,7 +43,7 @@ pub struct UpdateAccountProfileInput {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub birth_place: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub birth_date: Option<NaiveDate>,
+    pub birth_date: Option<Date>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -68,7 +68,7 @@ pub struct AccountProfile {
     pub gender: String,
     pub birth_place: String,
     #[serde(deserialize_with = "crate::platform::deserialize_flexible_date")]
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     #[serde(default)]
     pub email: Option<String>,
     #[serde(default)]

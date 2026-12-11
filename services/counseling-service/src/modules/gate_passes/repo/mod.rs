@@ -1,7 +1,8 @@
 pub(super) mod commands;
 pub(super) mod queries;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use sqlx::FromRow;
@@ -16,9 +17,9 @@ pub(in crate::modules::gate_passes) struct ListGatePassesFilter {
     pub student_id: Option<Uuid>,
     pub classroom_id: Option<Uuid>,
     pub semester_id: Option<Uuid>,
-    pub pass_date: Option<NaiveDate>,
-    pub date_from: Option<NaiveDate>,
-    pub date_to: Option<NaiveDate>,
+    pub pass_date: Option<Date>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub direction: Option<GatePassDirection>,
     pub status: Option<GatePassStatus>,
     pub search: Option<String>,
@@ -37,7 +38,7 @@ pub(in crate::modules::gate_passes) struct GatePassRecordRow {
     pub classroom_id: Option<Uuid>,
     pub classroom_name_snapshot: Option<String>,
     pub semester_id: Option<Uuid>,
-    pub pass_date: NaiveDate,
+    pub pass_date: jiff_sqlx::Date,
     pub direction: String,
     pub reason_category: String,
     pub reason: String,
@@ -49,8 +50,8 @@ pub(in crate::modules::gate_passes) struct GatePassRecordRow {
     pub status: String,
     pub approved_by_user_id: Uuid,
     pub notes: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -64,7 +65,7 @@ pub(in crate::modules::gate_passes) struct GatePassRecord {
     pub classroom_id: Option<Uuid>,
     pub classroom_name_snapshot: Option<String>,
     pub semester_id: Option<Uuid>,
-    pub pass_date: NaiveDate,
+    pub pass_date: Date,
     pub direction: GatePassDirection,
     pub reason_category: GatePassReasonCategory,
     pub reason: String,
@@ -76,8 +77,8 @@ pub(in crate::modules::gate_passes) struct GatePassRecord {
     pub status: GatePassStatus,
     pub approved_by_user_id: Uuid,
     pub notes: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl TryFrom<GatePassRecordRow> for GatePassRecord {
@@ -94,7 +95,7 @@ impl TryFrom<GatePassRecordRow> for GatePassRecord {
             classroom_id: row.classroom_id,
             classroom_name_snapshot: row.classroom_name_snapshot,
             semester_id: row.semester_id,
-            pass_date: row.pass_date,
+            pass_date: row.pass_date.to_jiff(),
             direction: GatePassDirection::from_db(&row.direction)?,
             reason_category: GatePassReasonCategory::from_db(&row.reason_category)?,
             reason: row.reason,
@@ -106,8 +107,8 @@ impl TryFrom<GatePassRecordRow> for GatePassRecord {
             status: GatePassStatus::from_db(&row.status)?,
             approved_by_user_id: row.approved_by_user_id,
             notes: row.notes,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -120,7 +121,7 @@ pub(in crate::modules::gate_passes) struct NewGatePass<'a> {
     pub classroom_id: Option<Uuid>,
     pub classroom_name_snapshot: Option<&'a str>,
     pub semester_id: Option<Uuid>,
-    pub pass_date: NaiveDate,
+    pub pass_date: Date,
     pub direction: GatePassDirection,
     pub reason_category: GatePassReasonCategory,
     pub reason: &'a str,

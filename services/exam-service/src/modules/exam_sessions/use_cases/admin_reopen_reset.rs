@@ -1,4 +1,4 @@
-use chrono::{DateTime, TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
@@ -19,8 +19,8 @@ use super::audit_session_mirror;
 
 fn build_reopen(
     cur: &ExamSession,
-    schedule_ends_at: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    schedule_ends_at: Option<Timestamp>,
+    now: Timestamp,
 ) -> Result<RecoveryBuild, ExamError> {
     let closed = cur.status != ExamSessionStatus::InProgress;
     if !closed && !cur.locked_by_violation {
@@ -33,7 +33,7 @@ fn build_reopen(
         let ends_at = schedule_ends_at
             .ok_or_else(|| ExamError::conflict("CONFLICT", "Jadwal ujian tidak ditemukan"))?;
         let window_end =
-            ends_at.max(cur.deadline + TimeDelta::minutes(i64::from(cur.extra_minutes)));
+            ends_at.max(cur.deadline + SignedDuration::from_mins(i64::from(cur.extra_minutes)));
         if now > window_end {
             return Err(ExamError::conflict(
                 "CONFLICT",
@@ -64,7 +64,7 @@ pub async fn reopen_session(
     user: &AuthenticatedUser,
     session_id: Uuid,
     reason: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamSession, ExamError> {
     let trimmed = assert_recovery_reason(reason)?;
     let session = load_session(state, session_id).await?;
@@ -106,9 +106,9 @@ pub async fn reopen_session(
 fn build_reset(
     cur: &ExamSession,
     answer_count: i64,
-    now: DateTime<Utc>,
-    deadline: DateTime<Utc>,
-    finalize_at: DateTime<Utc>,
+    now: Timestamp,
+    deadline: Timestamp,
+    finalize_at: Timestamp,
 ) -> RecoveryBuild {
     RecoveryBuild {
         patch: SessionPatch {
@@ -138,8 +138,8 @@ fn build_reset(
 async fn compute_reset_times(
     state: &ExamState,
     schedule_id: Uuid,
-    now: DateTime<Utc>,
-) -> Result<(DateTime<Utc>, DateTime<Utc>), ExamError> {
+    now: Timestamp,
+) -> Result<(Timestamp, Timestamp), ExamError> {
     let schedule = find_schedule_by_id(&state.pool, schedule_id)
         .await?
         .ok_or_else(|| ExamError::conflict("CONFLICT", "Jadwal ujian tidak ditemukan"))?;
@@ -158,7 +158,7 @@ pub async fn reset_session(
     user: &AuthenticatedUser,
     session_id: Uuid,
     reason: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamSession, ExamError> {
     let trimmed = assert_recovery_reason(reason)?;
     let session = load_session(state, session_id).await?;

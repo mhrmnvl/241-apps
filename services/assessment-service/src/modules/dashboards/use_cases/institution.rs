@@ -18,7 +18,7 @@ use crate::state::AssessmentState;
 pub(crate) async fn get_institution_dashboard(
     state: &AssessmentState,
 ) -> Result<InstitutionDashboardDto, AppError> {
-    let today = today_jakarta(state.tz);
+    let today = today_jakarta(&state.tz);
     let active_semester = state.academic.find_active_semester().await?;
     let semester_id = active_semester.as_ref().map(|s| s.id);
     let (score_completeness, attendance_rows, exam_scores) = tokio::try_join!(

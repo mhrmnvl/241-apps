@@ -3,7 +3,6 @@ pub(super) mod approval_queries;
 pub(super) mod loan_consequence_repo;
 pub(super) mod workflow_repo;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
@@ -24,8 +23,8 @@ pub(super) struct ApprovalLogRow {
     consequence_type: String,
     consequence_status: String,
     consequence_error: Option<String>,
-    consequence_updated_at: DateTime<Utc>,
-    created_at: DateTime<Utc>,
+    consequence_updated_at: jiff_sqlx::Timestamp,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl ApprovalLogRow {
@@ -40,8 +39,8 @@ impl ApprovalLogRow {
             consequence_type: ApprovalConsequenceType::from_db(&self.consequence_type)?,
             consequence_status: ApprovalConsequenceStatus::from_db(&self.consequence_status)?,
             consequence_error: self.consequence_error,
-            consequence_updated_at: self.consequence_updated_at,
-            created_at: self.created_at,
+            consequence_updated_at: self.consequence_updated_at.to_jiff(),
+            created_at: self.created_at.to_jiff(),
         })
     }
 }

@@ -38,7 +38,7 @@ type MergedProfile = (
     String,
     String,
     String,
-    chrono::NaiveDate,
+    jiff::civil::Date,
     Option<String>,
     Option<String>,
 );

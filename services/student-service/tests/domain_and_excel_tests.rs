@@ -3,7 +3,6 @@ use std::io::Cursor;
 use argon2::password_hash::phc::PasswordHash;
 use argon2::{Argon2, PasswordVerifier};
 use calamine::{DataType, Reader, SheetVisible, Xlsx};
-use chrono::NaiveDate;
 use platform_core::error::AppError;
 use rust_xlsxwriter::{ExcelDateTime, Format, Workbook};
 use student_service::shared::date::parse_flexible_date;
@@ -182,7 +181,7 @@ fn sample_export_rows() -> Vec<ExportStudentRow> {
 
 #[test]
 fn parse_flexible_date_accepts_iso_date_and_rfc3339_prefix_and_rejects_garbage() -> TestResult {
-    let expected = NaiveDate::from_ymd_opt(2010, 5, 17).ok_or("valid test date")?;
+    let expected = jiff::civil::date(2010, 5, 17);
     for valid in [
         "2010-05-17",
         " 2010-05-17 ",

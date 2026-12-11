@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -29,8 +29,8 @@ pub struct Isak35AccountRowDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ActivityReportResponseDto {
-    pub from_date: NaiveDate,
-    pub to_date: NaiveDate,
+    pub from_date: Date,
+    pub to_date: Date,
     pub revenues: Vec<Isak35AccountRowDto>,
     pub contra_revenues: Vec<Isak35AccountRowDto>,
     pub expenses: Vec<Isak35AccountRowDto>,
@@ -58,7 +58,7 @@ pub struct BalanceSheetTotalsDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct BalanceSheetReportResponseDto {
-    pub as_of_date: NaiveDate,
+    pub as_of_date: Date,
     pub asset_items: Vec<Isak35AccountRowDto>,
     pub liability_items: Vec<Isak35AccountRowDto>,
     pub net_asset_items: Vec<Isak35AccountRowDto>,

@@ -1,10 +1,11 @@
 mod common;
 
 use axum::http::{Method, StatusCode};
-use chrono::{DateTime, NaiveDate, TimeZone, Utc};
-use chrono_tz::Asia::Jakarta;
 use common::{TestHarness, TestResult, send_json};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::identity::Identity;
+use platform_core::time::jakarta_tz;
 use presence_service::modules::credentials::PresenceSubjectType;
 use presence_service::modules::daily_records::{
     PresenceDayStatus, PresenceValueSource, UpsertScanCheckInInput, find_by_user_and_date,
@@ -18,23 +19,19 @@ use uuid::Uuid;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(y, m, day).ok_or("invalid date")?)
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 fn jkt(
-    y: i32,
-    m: u32,
-    day: u32,
-    h: u32,
-    min: u32,
-    s: u32,
-) -> Result<DateTime<Utc>, Box<dyn std::error::Error>> {
-    let local = Jakarta
-        .with_ymd_and_hms(y, m, day, h, min, s)
-        .single()
-        .ok_or("invalid jakarta time")?;
-    Ok(local.with_timezone(&Utc))
+    y: i16,
+    m: i8,
+    day: i8,
+    h: i8,
+    min: i8,
+    s: i8,
+) -> Result<Timestamp, Box<dyn std::error::Error>> {
+    Ok(jakarta_tz().to_timestamp(d(y, m, day)?.at(h, min, s, 0))?)
 }
 
 fn profile(user_id: Uuid, identifier: &str, name: &str) -> ProfileSummary {
@@ -77,8 +74,8 @@ async fn seed_credential(
     user_id: Uuid,
     subject_type: &str,
     status: &str,
-    issued_at: DateTime<Utc>,
-    revoked_at: Option<DateTime<Utc>>,
+    issued_at: Timestamp,
+    revoked_at: Option<Timestamp>,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
     let cid = Uuid::new_v4();
     let code = format!("CARD-{}", &cid.to_string()[..8]);
@@ -91,16 +88,16 @@ async fn seed_credential(
     .bind(subject_type)
     .bind(code)
     .bind(status)
-    .bind(issued_at)
-    .bind(revoked_at)
+    .bind(jiff_sqlx::Timestamp::from(issued_at))
+    .bind((revoked_at).map(jiff_sqlx::Timestamp::from))
     .execute(pool)
     .await?;
     Ok(cid)
 }
 
-async fn seed_holiday(pool: &PgPool, date: NaiveDate, name: &str) -> TestResult {
+async fn seed_holiday(pool: &PgPool, date: Date, name: &str) -> TestResult {
     sqlx::query("INSERT INTO non_working_days (date, name) VALUES ($1, $2)")
-        .bind(date)
+        .bind(jiff_sqlx::Date::from(date))
         .bind(name)
         .execute(pool)
         .await?;
@@ -135,7 +132,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
 
     let on_grace = judge_arrival(
         &pool,
-        Jakarta,
+        &jakarta_tz(),
         user_id,
         d(2026, 8, 10)?,
         jkt(2026, 8, 10, 7, 15, 30)?,
@@ -147,7 +144,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
 
     let late = judge_arrival(
         &pool,
-        Jakarta,
+        &jakarta_tz(),
         user_id,
         d(2026, 8, 10)?,
         jkt(2026, 8, 10, 7, 16, 0)?,
@@ -158,7 +155,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
 
     let weekend = judge_arrival(
         &pool,
-        Jakarta,
+        &jakarta_tz(),
         user_id,
         d(2026, 8, 9)?,
         jkt(2026, 8, 9, 7, 30, 0)?,
@@ -169,7 +166,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
 
     let holiday = judge_arrival(
         &pool,
-        Jakarta,
+        &jakarta_tz(),
         user_id,
         d(2026, 8, 12)?,
         jkt(2026, 8, 12, 7, 30, 0)?,
@@ -180,7 +177,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
 
     let before_issue = judge_arrival(
         &pool,
-        Jakarta,
+        &jakarta_tz(),
         user_id,
         d(2026, 8, 7)?,
         jkt(2026, 8, 7, 7, 30, 0)?,
@@ -190,7 +187,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
 
     let after_revoke = judge_arrival(
         &pool,
-        Jakarta,
+        &jakarta_tz(),
         user_id,
         d(2026, 8, 14)?,
         jkt(2026, 8, 14, 7, 30, 0)?,
@@ -201,7 +198,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
     assert_eq!(
         judge_departure(
             &pool,
-            Jakarta,
+            &jakarta_tz(),
             user_id,
             d(2026, 8, 10)?,
             jkt(2026, 8, 10, 13, 30, 0)?
@@ -212,7 +209,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
     assert_eq!(
         judge_departure(
             &pool,
-            Jakarta,
+            &jakarta_tz(),
             user_id,
             d(2026, 8, 10)?,
             jkt(2026, 8, 10, 14, 5, 0)?
@@ -223,7 +220,7 @@ async fn facade_judge_arrival_and_departure_cover_grace_and_three_not_expected_c
     assert_eq!(
         judge_departure(
             &pool,
-            Jakarta,
+            &jakarta_tz(),
             user_id,
             d(2026, 8, 12)?,
             jkt(2026, 8, 12, 10, 0, 0)?
@@ -251,7 +248,7 @@ async fn facade_tx_helpers_preserve_leave_and_update_scan_fields(pool: PgPool) -
     .bind(leave_req_id)
     .bind(user_id)
     .bind(leave_type_id)
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .execute(&pool)
     .await?;
 
@@ -481,9 +478,9 @@ async fn patch_daily_record_enforces_rules_writes_corrections_and_applies_call_b
     )
     .bind(id1)
     .bind(subject)
-    .bind(d(2026, 8, 10)?)
-    .bind(jkt(2026, 8, 10, 7, 20, 0)?)
-    .bind(jkt(2026, 8, 10, 13, 45, 0)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
+    .bind(jiff_sqlx::Timestamp::from(jkt(2026, 8, 10, 7, 20, 0)?))
+    .bind(jiff_sqlx::Timestamp::from(jkt(2026, 8, 10, 13, 45, 0)?))
     .execute(&pool)
     .await?;
     sqlx::query(
@@ -492,9 +489,9 @@ async fn patch_daily_record_enforces_rules_writes_corrections_and_applies_call_b
     )
     .bind(id2)
     .bind(subject)
-    .bind(d(2026, 8, 11)?)
-    .bind(jkt(2026, 8, 11, 7, 10, 0)?)
-    .bind(jkt(2026, 8, 11, 13, 35, 0)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 11)?))
+    .bind(jiff_sqlx::Timestamp::from(jkt(2026, 8, 11, 7, 10, 0)?))
+    .bind(jiff_sqlx::Timestamp::from(jkt(2026, 8, 11, 13, 35, 0)?))
     .execute(&pool)
     .await?;
 
@@ -517,7 +514,7 @@ async fn patch_daily_record_enforces_rules_writes_corrections_and_applies_call_b
         None,
         Some(json!({
             "status": "LATE",
-            "checkInAt": jkt(2026, 8, 10, 7, 20, 0)?.to_rfc3339(),
+            "checkInAt": jkt(2026, 8, 10, 7, 20, 0)?.to_string(),
             "note": "Awal",
             "reason": "Tidak ada ubah"
         })),
@@ -639,7 +636,7 @@ async fn list_and_detail_filter_sort_paginate_and_resolve_profiles(pool: PgPool)
         )
         .bind(rid)
         .bind(uid)
-        .bind(date)
+        .bind(jiff_sqlx::Date::from(date))
         .bind(st)
         .execute(&pool)
         .await?;
@@ -650,8 +647,8 @@ async fn list_and_detail_filter_sort_paginate_and_resolve_profiles(pool: PgPool)
     )
     .bind(r_b)
     .bind(reader)
-    .bind(jkt(2026, 8, 10, 8, 0, 0)?)
-    .bind(jkt(2026, 8, 10, 9, 0, 0)?)
+    .bind(jiff_sqlx::Timestamp::from(jkt(2026, 8, 10, 8, 0, 0)?))
+    .bind(jiff_sqlx::Timestamp::from(jkt(2026, 8, 10, 9, 0, 0)?))
     .execute(&pool)
     .await?;
 
@@ -744,7 +741,7 @@ async fn me_endpoint_defaults_jakarta_month_ignores_user_id_and_denies_wider_rou
     )
     .bind(rec_id)
     .bind(me_id)
-    .bind(d(2026, 8, 10)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
     .bind(Uuid::new_v4())
     .bind(other_id)
     .execute(&pool)
@@ -768,7 +765,7 @@ async fn me_endpoint_defaults_jakarta_month_ignores_user_id_and_denies_wider_rou
 
     harness
         .clock
-        .set(DateTime::parse_from_rfc3339("2026-08-31T18:00:00Z")?.with_timezone(&Utc));
+        .set(("2026-08-31T18:00:00Z").parse::<Timestamp>()?);
     let (roll_st, roll_body) = send_json(
         &harness.router,
         Method::GET,
@@ -864,7 +861,7 @@ async fn recap_and_export_compute_roster_working_days_and_indonesian_keys(
     )
     .await?;
 
-    for day_num in 3..=23_u32 {
+    for day_num in 3..=23_i8 {
         let (status, late_min, early_min) = match day_num {
             3 => ("ABSENT", 0, 0),
             4 => ("LATE", 12, 10),
@@ -877,7 +874,7 @@ async fn recap_and_export_compute_roster_working_days_and_indonesian_keys(
              VALUES ($1, 'EMPLOYEE', $2, $3, $4, $5)",
         )
         .bind(u_zain)
-        .bind(d(2026, 8, day_num)?)
+        .bind(jiff_sqlx::Date::from(d(2026, 8, day_num)?))
         .bind(status)
         .bind(late_min)
         .bind(early_min)

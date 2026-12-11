@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -45,7 +45,7 @@ fn validate_non_negative(value: i32, field: &str) -> Result<i32, ExamError> {
 async fn staffed_event_ids(
     state: &ExamState,
     user_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
     supervise: bool,
     technician: bool,
 ) -> Result<HashSet<Uuid>, ExamError> {
@@ -86,7 +86,7 @@ pub(crate) async fn list_events(
         let ids = staffed_event_ids(
             state,
             uid,
-            Utc::now(),
+            Timestamp::now(),
             has_permission(user, PERM_SUPERVISE),
             has_permission(user, PERM_TECHNICIAN),
         )
@@ -128,7 +128,7 @@ pub(crate) async fn get_event_for_user(
     let allowed = staffed_event_ids(
         state,
         uid,
-        Utc::now(),
+        Timestamp::now(),
         has_permission(user, PERM_SUPERVISE),
         has_permission(user, PERM_TECHNICIAN),
     )

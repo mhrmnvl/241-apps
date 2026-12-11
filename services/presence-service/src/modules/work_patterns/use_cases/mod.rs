@@ -2,7 +2,7 @@ pub(super) mod assignments;
 pub(super) mod holidays;
 pub(super) mod patterns;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -14,20 +14,20 @@ use crate::shared::date::month_bounds;
 pub(super) async fn resolve_for_user_and_date(
     pool: &PgPool,
     user_id: Uuid,
-    date: NaiveDate,
+    date: Date,
 ) -> Result<ResolvedPattern, AppError> {
     repo::resolve_pattern_for_user_and_date(pool, user_id, date).await
 }
 
-pub(super) async fn is_non_working_day(pool: &PgPool, date: NaiveDate) -> Result<bool, AppError> {
+pub(super) async fn is_non_working_day(pool: &PgPool, date: Date) -> Result<bool, AppError> {
     repo::holidays::is_non_working_day(pool, date).await
 }
 
 pub(super) async fn load_expansion_context(
     pool: &PgPool,
     user_id: Uuid,
-    start: NaiveDate,
-    end: NaiveDate,
+    start: Date,
+    end: Date,
 ) -> Result<ExpansionContext, AppError> {
     let assignments =
         repo::assignments::list_overlapping_windows(pool, user_id, start, end).await?;

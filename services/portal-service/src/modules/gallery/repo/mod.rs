@@ -5,7 +5,6 @@ pub(crate) mod discovery;
 pub(crate) mod photos;
 pub(crate) mod public;
 
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -39,15 +38,15 @@ pub(super) struct AlbumDbRow {
     pub title: String,
     pub slug: String,
     pub description: Option<String>,
-    pub event_date: NaiveDate,
+    pub event_date: jiff_sqlx::Date,
     pub cover_file_id: Option<Uuid>,
     pub status: String,
-    pub published_at: Option<DateTime<Utc>>,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub published_at: Option<jiff_sqlx::Timestamp>,
+    pub scheduled_at: Option<jiff_sqlx::Timestamp>,
     pub author_id: Uuid,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -56,15 +55,15 @@ pub(super) struct AlbumListDbRow {
     pub title: String,
     pub slug: String,
     pub description: Option<String>,
-    pub event_date: NaiveDate,
+    pub event_date: jiff_sqlx::Date,
     pub cover_file_id: Option<Uuid>,
     pub status: String,
-    pub published_at: Option<DateTime<Utc>>,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub published_at: Option<jiff_sqlx::Timestamp>,
+    pub scheduled_at: Option<jiff_sqlx::Timestamp>,
     pub author_id: Uuid,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
     pub photo_count: i64,
 }
 
@@ -76,7 +75,7 @@ pub(super) struct PhotoDbRow {
     pub caption: Option<String>,
     pub alt_text: String,
     pub display_order: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
 }
 
 pub(super) fn parse_content_status(raw: &str) -> Result<ContentStatus, AppError> {
@@ -98,15 +97,15 @@ impl AlbumDbRow {
             title: self.title,
             slug: self.slug,
             description: self.description,
-            event_date: self.event_date,
+            event_date: self.event_date.to_jiff(),
             cover_file_id: self.cover_file_id,
             status: parse_content_status(&self.status)?,
-            published_at: self.published_at,
-            scheduled_at: self.scheduled_at,
+            published_at: self.published_at.map(jiff_sqlx::Timestamp::to_jiff),
+            scheduled_at: self.scheduled_at.map(jiff_sqlx::Timestamp::to_jiff),
             author_id: self.author_id,
             version: self.version,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
         })
     }
 }
@@ -118,15 +117,15 @@ impl AlbumListDbRow {
             title: self.title,
             slug: self.slug,
             description: self.description,
-            event_date: self.event_date,
+            event_date: self.event_date.to_jiff(),
             cover_file_id: self.cover_file_id,
             status: parse_content_status(&self.status)?,
-            published_at: self.published_at,
-            scheduled_at: self.scheduled_at,
+            published_at: self.published_at.map(jiff_sqlx::Timestamp::to_jiff),
+            scheduled_at: self.scheduled_at.map(jiff_sqlx::Timestamp::to_jiff),
             author_id: self.author_id,
             version: self.version,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
             photo_count: self.photo_count,
         })
     }
@@ -141,7 +140,7 @@ impl PhotoDbRow {
             caption: self.caption,
             alt_text: self.alt_text,
             display_order: self.display_order,
-            created_at: self.created_at,
+            created_at: self.created_at.to_jiff(),
         }
     }
 }

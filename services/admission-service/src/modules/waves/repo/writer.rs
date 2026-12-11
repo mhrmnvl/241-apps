@@ -32,8 +32,8 @@ pub(in crate::modules::waves) async fn create_wave(
         .bind(&input.name)
         .bind(&input.code)
         .bind(input.academic_year_id)
-        .bind(input.start_date)
-        .bind(input.end_date)
+        .bind(jiff_sqlx::Date::from(input.start_date))
+        .bind(jiff_sqlx::Date::from(input.end_date))
         .bind(input.quota)
         .bind(input.registration_fee)
         .bind(input.description.as_deref())
@@ -61,8 +61,8 @@ pub(in crate::modules::waves) async fn update_wave(
         .bind(&input.name)
         .bind(&input.code)
         .bind(input.academic_year_id)
-        .bind(input.start_date)
-        .bind(input.end_date)
+        .bind(jiff_sqlx::Date::from(input.start_date))
+        .bind(jiff_sqlx::Date::from(input.end_date))
         .bind(input.quota)
         .bind(input.registration_fee)
         .bind(input.description.as_deref())
@@ -122,7 +122,6 @@ pub(in crate::modules::waves) async fn soft_delete_wave(
 mod tests {
     use std::time::Duration;
 
-    use chrono::NaiveDate;
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -132,8 +131,8 @@ mod tests {
 
     async fn insert_test_wave(pool: &PgPool, code: &str) -> Result<Uuid, sqlx::Error> {
         let id = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap_or(NaiveDate::MIN);
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MAX);
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
              VALUES ($1, $2, $2, $3, $4, $5, 10, 100000)",
@@ -141,8 +140,8 @@ mod tests {
         .bind(id)
         .bind(code)
         .bind(Uuid::new_v4())
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .execute(pool)
         .await?;
         Ok(id)
@@ -204,7 +203,7 @@ mod tests {
             .err()
             .ok_or("expected 409 after concurrent registration")?;
         assert_eq!(err.status_code(), axum::http::StatusCode::CONFLICT);
-        let deleted_at: Option<chrono::DateTime<chrono::Utc>> =
+        let deleted_at: Option<jiff_sqlx::Timestamp> =
             sqlx::query_scalar("SELECT deleted_at FROM admission_waves WHERE id = $1")
                 .bind(wave_id)
                 .fetch_one(&pool)

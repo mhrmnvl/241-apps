@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::storage::StoredObject;
 use uuid::Uuid;
 
@@ -19,7 +19,7 @@ pub async fn get_paper(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<SessionPaperDto, ExamError> {
     let session = load_readable(state, actor, session_id, now).await?;
     let (schedule, sources) =
@@ -47,7 +47,7 @@ pub async fn list_saved_answers(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<SavedAnswerDto>, ExamError> {
     let session = load_readable(state, actor, session_id, now).await?;
     let answers = repo::answers::list_answers(&state.pool, session.id).await?;
@@ -65,7 +65,7 @@ pub async fn get_session_file(
     actor: &SessionActor,
     session_id: Uuid,
     file_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(ExamFileRecord, StoredObject), ExamError> {
     let session = load_readable(state, actor, session_id, now).await?;
     let (_, sources) = load_paper_sources_for_schedule(&state.pool, session.schedule_id).await?;

@@ -1,4 +1,4 @@
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::pagination::{NormalizedPagination, SortOrder};
 use platform_core::time::today_jakarta;
@@ -28,7 +28,7 @@ pub struct PagedLoans {
 
 pub async fn list_loans(
     pool: &PgPool,
-    tz: Tz,
+    tz: &TimeZone,
     filter: &ListLoansFilter,
     page: NormalizedPagination,
 ) -> Result<PagedLoans, AppError> {
@@ -37,6 +37,6 @@ pub async fn list_loans(
     Ok(PagedLoans { items, total })
 }
 
-pub async fn get_loan(pool: &PgPool, tz: Tz, id: Uuid) -> Result<BookLoan, AppError> {
+pub async fn get_loan(pool: &PgPool, tz: &TimeZone, id: Uuid) -> Result<BookLoan, AppError> {
     queries::find_by_id(pool, id, today_jakarta(tz)).await
 }

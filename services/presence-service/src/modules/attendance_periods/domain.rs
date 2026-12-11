@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -47,10 +48,10 @@ pub struct AttendancePeriodDto {
     pub year: i32,
     pub month: i32,
     pub status: AttendancePeriodStatus,
-    pub closed_at: Option<DateTime<Utc>>,
+    pub closed_at: Option<Timestamp>,
     pub closed_by: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -62,7 +63,7 @@ pub struct PeriodClosedDto {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct IncompleteRecord {
     pub user_id: Uuid,
-    pub date: NaiveDate,
+    pub date: Date,
 }
 
 pub(super) fn validate_year(year: i32) -> Result<i32, AppError> {
@@ -75,7 +76,7 @@ pub(super) fn validate_year(year: i32) -> Result<i32, AppError> {
     Ok(year)
 }
 
-pub(super) fn validate_period(year: i32, month: i32) -> Result<(NaiveDate, NaiveDate), AppError> {
+pub(super) fn validate_period(year: i32, month: i32) -> Result<(Date, Date), AppError> {
     let month_u32 = u32::try_from(month).unwrap_or(0);
     month_bounds(year, month_u32)
 }
@@ -111,8 +112,8 @@ pub(super) fn build_incomplete_dtos(
 mod tests {
     use super::*;
 
-    fn d(y: i32, m: u32, day: u32) -> NaiveDate {
-        NaiveDate::from_ymd_opt(y, m, day).unwrap_or(NaiveDate::MIN)
+    fn d(y: i16, m: i8, day: i8) -> Date {
+        jiff::civil::date(y, m, day)
     }
 
     #[test]

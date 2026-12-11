@@ -1,5 +1,6 @@
-use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
-use chrono_tz::Tz;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -58,7 +59,7 @@ pub enum ScanDirection {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScanReplayRow {
     pub outcome: ScanOutcome,
-    pub occurred_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,8 +69,8 @@ pub struct ScanWithDeviceRow {
     pub credential_id: Option<Uuid>,
     pub presented_code: String,
     pub client_event_id: Uuid,
-    pub occurred_at: DateTime<Utc>,
-    pub received_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
+    pub received_at: Timestamp,
     pub outcome: ScanOutcome,
     pub rejection_reason: Option<String>,
     pub device_name: String,
@@ -80,8 +81,8 @@ pub struct ListScansFilter {
     pub device_id: Option<Uuid>,
     pub credential_id: Option<Uuid>,
     pub outcome: Option<ScanOutcome>,
-    pub date_from: Option<DateTime<Utc>>,
-    pub date_to: Option<DateTime<Utc>>,
+    pub date_from: Option<Timestamp>,
+    pub date_to: Option<Timestamp>,
 }
 
 pub fn validate_scan_code(raw: &str) -> Result<String, AppError> {
@@ -96,15 +97,15 @@ pub fn validate_scan_code(raw: &str) -> Result<String, AppError> {
     Ok(trimmed.to_owned())
 }
 
-pub fn local_date_in_tz(instant: DateTime<Utc>, tz: Tz) -> NaiveDate {
-    instant.with_timezone(&tz).date_naive()
+pub fn local_date_in_tz(instant: Timestamp, tz: &TimeZone) -> Date {
+    instant.to_zoned_datetime(tz.clone()).date()
 }
 
-pub fn is_duplicate_scan(occurred_at: DateTime<Utc>, recent_accepted: DateTime<Utc>) -> bool {
-    (occurred_at - recent_accepted).abs() < TimeDelta::seconds(DUPLICATE_SCAN_WINDOW_SECONDS)
+pub fn is_duplicate_scan(occurred_at: Timestamp, recent_accepted: Timestamp) -> bool {
+    (occurred_at - recent_accepted).abs() < SignedDuration::from_secs(DUPLICATE_SCAN_WINDOW_SECONDS)
 }
 
-pub fn sort_batch_scans<T>(items: &mut [T], occurred_at: impl Fn(&T) -> Option<DateTime<Utc>>) {
+pub fn sort_batch_scans<T>(items: &mut [T], occurred_at: impl Fn(&T) -> Option<Timestamp>) {
     items.sort_by_key(|item| {
         let ts = occurred_at(item);
         (ts.is_none(), ts)
@@ -113,13 +114,12 @@ pub fn sort_batch_scans<T>(items: &mut [T], occurred_at: impl Fn(&T) -> Option<D
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeZone;
-    use chrono_tz::Asia::Jakarta;
+    use platform_core::time::jakarta_tz;
 
     use super::*;
 
-    fn utc(raw: &str) -> Result<DateTime<Utc>, chrono::ParseError> {
-        DateTime::parse_from_rfc3339(raw).map(|dt| dt.with_timezone(&Utc))
+    fn utc(raw: &str) -> Result<Timestamp, jiff::Error> {
+        raw.parse::<Timestamp>()
     }
 
     #[test]
@@ -138,23 +138,20 @@ mod tests {
     -> Result<(), Box<dyn std::error::Error>> {
         let midnight_wib = utc("2026-08-09T17:00:00Z")?;
         let morning_wib = utc("2026-08-09T23:45:00Z")?;
-        let expected = NaiveDate::from_ymd_opt(2026, 8, 10).ok_or("date")?;
-        assert_eq!(local_date_in_tz(midnight_wib, Jakarta), expected);
-        assert_eq!(local_date_in_tz(morning_wib, Jakarta), expected);
+        let expected = jiff::civil::date(2026, 8, 10);
+        let tz = jakarta_tz();
+        assert_eq!(local_date_in_tz(midnight_wib, &tz), expected);
+        assert_eq!(local_date_in_tz(morning_wib, &tz), expected);
         Ok(())
     }
 
     #[test]
     fn checks_60_second_duplicate_window_exclusively() -> Result<(), Box<dyn std::error::Error>> {
-        let t0 = Jakarta
-            .with_ymd_and_hms(2026, 8, 10, 7, 0, 0)
-            .single()
-            .ok_or("ts")?
-            .with_timezone(&Utc);
-        assert!(is_duplicate_scan(t0 + TimeDelta::seconds(59), t0));
-        assert!(!is_duplicate_scan(t0 + TimeDelta::seconds(60), t0));
-        assert!(is_duplicate_scan(t0 - TimeDelta::seconds(10), t0));
-        assert!(!is_duplicate_scan(t0 - TimeDelta::seconds(60), t0));
+        let t0 = jakarta_tz().to_timestamp(jiff::civil::date(2026, 8, 10).at(7, 0, 0, 0))?;
+        assert!(is_duplicate_scan(t0 + SignedDuration::from_secs(59), t0));
+        assert!(!is_duplicate_scan(t0 + SignedDuration::from_secs(60), t0));
+        assert!(is_duplicate_scan(t0 - SignedDuration::from_secs(10), t0));
+        assert!(!is_duplicate_scan(t0 - SignedDuration::from_secs(60), t0));
         Ok(())
     }
 

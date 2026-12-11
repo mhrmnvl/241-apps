@@ -1,7 +1,7 @@
 pub(crate) mod enums;
 pub(crate) mod inputs;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 
 pub(crate) use enums::{ActivityCategory, ActivityDocType, ActivitySortBy, ActivityStatus};
@@ -11,11 +11,11 @@ pub(crate) use inputs::{
 };
 
 pub(crate) fn resolve_activity_dates(
-    current_start: NaiveDate,
-    current_end: NaiveDate,
-    new_start: Option<NaiveDate>,
-    new_end: Option<NaiveDate>,
-) -> Result<(NaiveDate, NaiveDate), AppError> {
+    current_start: Date,
+    current_end: Date,
+    new_start: Option<Date>,
+    new_end: Option<Date>,
+) -> Result<(Date, Date), AppError> {
     let start = new_start.unwrap_or(current_start);
     let end = new_end.unwrap_or(current_end);
     validate_date_range(start, end)?;
@@ -25,7 +25,7 @@ pub(crate) fn resolve_activity_dates(
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::NaiveDate;
+
     use platform_core::patch::PatchField;
 
     use super::*;
@@ -38,8 +38,8 @@ mod tests {
             category: ActivityCategory::Ldks,
             semester_id: None,
             academic_year_label: Some(" 2026/2027 ".to_owned()),
-            start_date: NaiveDate::from_ymd_opt(2026, 9, 10).unwrap_or_default(),
-            end_date: NaiveDate::from_ymd_opt(2026, 9, 12).unwrap_or_default(),
+            start_date: jiff::civil::date(2026, 9, 10),
+            end_date: jiff::civil::date(2026, 9, 12),
             location: Some("  Lembang  ".to_owned()),
             pic_user_id: None,
             participant_count: Some(45),
@@ -51,7 +51,7 @@ mod tests {
     #[test]
     fn create_rejects_end_before_start_negative_participants_and_blank_title() -> TestResult {
         let mut bad_dates = valid_activity();
-        bad_dates.end_date = NaiveDate::from_ymd_opt(2026, 9, 9).ok_or("bad date")?;
+        bad_dates.end_date = jiff::civil::date(2026, 9, 9);
         assert_eq!(
             bad_dates.validate().err().map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
@@ -83,7 +83,7 @@ mod tests {
     }
 
     #[test]
-    fn update_rejects_blank_title_negative_participants_and_invalid_date_range() -> TestResult {
+    fn update_rejects_blank_title_negative_participants_and_invalid_date_range() {
         let blank_title = UpdateActivityInput {
             title: Some("  ".to_owned()),
             ..UpdateActivityInput::default()
@@ -102,9 +102,9 @@ mod tests {
             Some(StatusCode::BAD_REQUEST)
         );
 
-        let d1 = NaiveDate::from_ymd_opt(2026, 9, 10).ok_or("bad date")?;
-        let d2 = NaiveDate::from_ymd_opt(2026, 9, 12).ok_or("bad date")?;
-        let d0 = NaiveDate::from_ymd_opt(2026, 9, 8).ok_or("bad date")?;
+        let d1 = jiff::civil::date(2026, 9, 10);
+        let d2 = jiff::civil::date(2026, 9, 12);
+        let d0 = jiff::civil::date(2026, 9, 8);
         assert_eq!(
             resolve_activity_dates(d1, d2, None, Some(d0))
                 .err()
@@ -112,17 +112,11 @@ mod tests {
             Some(StatusCode::BAD_REQUEST)
         );
         assert_eq!(
-            resolve_activity_dates(
-                d1,
-                d2,
-                Some(NaiveDate::from_ymd_opt(2026, 9, 15).ok_or("bad date")?),
-                None,
-            )
-            .err()
-            .map(|e| e.status_code()),
+            resolve_activity_dates(d1, d2, Some(jiff::civil::date(2026, 9, 15)), None,)
+                .err()
+                .map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
         );
-        Ok(())
     }
 
     #[test]

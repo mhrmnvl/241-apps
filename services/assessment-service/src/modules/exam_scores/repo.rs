@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{PgPool, Postgres, QueryBuilder};
@@ -58,7 +57,7 @@ pub(crate) struct ExamScoreRow {
     pub raw_score: f64,
     pub max_score: f64,
     pub score: f64,
-    pub graded_at: DateTime<Utc>,
+    pub graded_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -91,7 +90,7 @@ pub(crate) async fn upsert_exam_score(
         .bind(input.raw_score)
         .bind(input.max_score)
         .bind(input.score)
-        .bind(input.graded_at)
+        .bind(jiff_sqlx::Timestamp::from(input.graded_at))
         .fetch_one(pool)
         .await?;
     Ok(row)

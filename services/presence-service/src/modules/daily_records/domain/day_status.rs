@@ -1,5 +1,6 @@
-use chrono::{DateTime, NaiveDate, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -12,8 +13,8 @@ use crate::shared::date::{minutes_of_day_in_tz, parse_hhmm};
 pub struct UpsertScanCheckInInput {
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
-    pub date: NaiveDate,
-    pub check_in_at: DateTime<Utc>,
+    pub date: Date,
+    pub check_in_at: Timestamp,
     pub status: PresenceDayStatus,
     pub late_minutes: i32,
     pub work_pattern_id: Option<Uuid>,
@@ -30,8 +31,8 @@ pub fn evaluate_arrival(
     pattern: &ResolvedPattern,
     is_holiday: bool,
     was_valid_on_date: bool,
-    arrived_at: DateTime<Utc>,
-    tz: Tz,
+    arrived_at: Timestamp,
+    tz: &TimeZone,
 ) -> Result<ArrivalVerdict, AppError> {
     let expected = pattern.is_working_day && !is_holiday && was_valid_on_date;
     if !expected {
@@ -70,8 +71,8 @@ pub fn evaluate_departure(
     pattern: &ResolvedPattern,
     is_holiday: bool,
     was_valid_on_date: bool,
-    left_at: DateTime<Utc>,
-    tz: Tz,
+    left_at: Timestamp,
+    tz: &TimeZone,
 ) -> Result<i32, AppError> {
     let expected = pattern.is_working_day && !is_holiday && was_valid_on_date;
     if !expected {
@@ -87,16 +88,14 @@ pub fn evaluate_departure(
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeZone;
-    use chrono_tz::Asia::Jakarta;
+    use platform_core::time::jakarta_tz;
 
     use super::*;
 
-    fn jkt(h: u32, m: u32, s: u32) -> DateTime<Utc> {
-        Jakarta
-            .with_ymd_and_hms(2026, 8, 10, h, m, s)
-            .single()
-            .map_or_else(Utc::now, |dt| dt.with_timezone(&Utc))
+    fn jkt(h: i8, m: i8, s: i8) -> Timestamp {
+        jakarta_tz()
+            .to_timestamp(jiff::civil::date(2026, 8, 10).at(h, m, s, 0))
+            .unwrap_or_else(|_| Timestamp::now())
     }
 
     fn working_pattern(grace_minutes: i32) -> ResolvedPattern {
@@ -113,19 +112,19 @@ mod tests {
     #[test]
     fn evaluates_arrival_before_at_and_after_grace_period() {
         let pat = working_pattern(15);
-        let early = evaluate_arrival(&pat, false, true, jkt(6, 55, 0), Jakarta).ok();
+        let early = evaluate_arrival(&pat, false, true, jkt(6, 55, 0), &jakarta_tz()).ok();
         assert_eq!(
             early.as_ref().map(|v| (v.status, v.late_minutes)),
             Some((PresenceDayStatus::Present, 0))
         );
 
-        let at_grace = evaluate_arrival(&pat, false, true, jkt(7, 15, 45), Jakarta).ok();
+        let at_grace = evaluate_arrival(&pat, false, true, jkt(7, 15, 45), &jakarta_tz()).ok();
         assert_eq!(
             at_grace.as_ref().map(|v| (v.status, v.late_minutes)),
             Some((PresenceDayStatus::Present, 0))
         );
 
-        let after_grace = evaluate_arrival(&pat, false, true, jkt(7, 16, 0), Jakarta).ok();
+        let after_grace = evaluate_arrival(&pat, false, true, jkt(7, 16, 0), &jakarta_tz()).ok();
         assert_eq!(
             after_grace.as_ref().map(|v| (v.status, v.late_minutes)),
             Some((PresenceDayStatus::Late, 1))
@@ -135,27 +134,27 @@ mod tests {
     #[test]
     fn evaluates_all_not_expected_causes_and_early_departure() {
         let mut pat = working_pattern(15);
-        let holiday = evaluate_arrival(&pat, true, true, jkt(7, 30, 0), Jakarta).ok();
+        let holiday = evaluate_arrival(&pat, true, true, jkt(7, 30, 0), &jakarta_tz()).ok();
         assert_eq!(
             holiday.map(|v| (v.status, v.late_minutes)),
             Some((PresenceDayStatus::NotExpected, 0))
         );
 
-        let invalid_cred = evaluate_arrival(&pat, false, false, jkt(7, 30, 0), Jakarta).ok();
+        let invalid_cred = evaluate_arrival(&pat, false, false, jkt(7, 30, 0), &jakarta_tz()).ok();
         assert_eq!(
             invalid_cred.map(|v| (v.status, v.late_minutes)),
             Some((PresenceDayStatus::NotExpected, 0))
         );
 
         pat.is_working_day = false;
-        let off_day = evaluate_arrival(&pat, false, true, jkt(7, 30, 0), Jakarta).ok();
+        let off_day = evaluate_arrival(&pat, false, true, jkt(7, 30, 0), &jakarta_tz()).ok();
         assert_eq!(
             off_day.map(|v| (v.status, v.late_minutes)),
             Some((PresenceDayStatus::NotExpected, 0))
         );
 
         let no_pat = ResolvedPattern::no_pattern();
-        let no_sched = evaluate_arrival(&no_pat, false, true, jkt(7, 30, 0), Jakarta).ok();
+        let no_sched = evaluate_arrival(&no_pat, false, true, jkt(7, 30, 0), &jakarta_tz()).ok();
         assert_eq!(
             no_sched.map(|v| (v.status, v.late_minutes)),
             Some((PresenceDayStatus::NotExpected, 0))
@@ -163,15 +162,15 @@ mod tests {
 
         let pat_ok = working_pattern(15);
         assert_eq!(
-            evaluate_departure(&pat_ok, false, true, jkt(13, 30, 0), Jakarta).ok(),
+            evaluate_departure(&pat_ok, false, true, jkt(13, 30, 0), &jakarta_tz()).ok(),
             Some(30)
         );
         assert_eq!(
-            evaluate_departure(&pat_ok, false, true, jkt(14, 0, 0), Jakarta).ok(),
+            evaluate_departure(&pat_ok, false, true, jkt(14, 0, 0), &jakarta_tz()).ok(),
             Some(0)
         );
         assert_eq!(
-            evaluate_departure(&pat_ok, true, true, jkt(12, 0, 0), Jakarta).ok(),
+            evaluate_departure(&pat_ok, true, true, jkt(12, 0, 0), &jakarta_tz()).ok(),
             Some(0)
         );
     }

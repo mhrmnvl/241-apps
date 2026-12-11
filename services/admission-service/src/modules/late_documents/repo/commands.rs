@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -153,7 +152,7 @@ pub(in crate::modules::late_documents) async fn decide_late_document_tx(
             "Berkas ini diperiksa lewat Verifikasi Berkas",
         ));
     }
-    let verified_at: DateTime<Utc> = sqlx::query_scalar(
+    let verified_at: jiff_sqlx::Timestamp = sqlx::query_scalar(
         "UPDATE admission_documents \
          SET status = $2, note = $3, verified_by_id = $4, verified_at = NOW(), updated_at = NOW() \
          WHERE id = $1 RETURNING verified_at",
@@ -165,6 +164,7 @@ pub(in crate::modules::late_documents) async fn decide_late_document_tx(
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;
+    let verified_at = verified_at.to_jiff();
     Ok(LateDocumentSavedDto {
         id,
         document_type_id,

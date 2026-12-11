@@ -1,6 +1,6 @@
 use std::fmt::Display;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use rust_xlsxwriter::{DataValidation, Formula, Workbook, Worksheet};
 
@@ -53,7 +53,7 @@ pub struct EmployeeExportRow {
     pub employment_type_name: String,
     pub gender: Option<String>,
     pub birth_place: String,
-    pub birth_date: Option<NaiveDate>,
+    pub birth_date: Option<Date>,
     pub email: Option<String>,
     pub phone: Option<String>,
     pub primary_position: Option<String>,
@@ -150,7 +150,7 @@ fn write_export_row(
 ) -> Result<(), AppError> {
     let birth_date = row
         .birth_date
-        .map(|date| date.format("%Y-%m-%d").to_string())
+        .map(|date| date.strftime("%Y-%m-%d").to_string())
         .unwrap_or_default();
     let status = if row.is_active { "Aktif" } else { "Nonaktif" };
     let values: [&str; 13] = [

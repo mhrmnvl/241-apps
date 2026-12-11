@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -28,8 +29,8 @@ pub struct BillItemDto {
     pub paid_amount: i64,
     pub remaining_amount: i64,
     pub is_voided: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -43,7 +44,7 @@ pub struct BillAdjustmentDto {
     pub reason: String,
     pub approved_by: Uuid,
     pub journal_entry_id: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -61,8 +62,8 @@ pub struct StudentBillDto {
     pub semester_id: Option<Uuid>,
     pub period_year: Option<i32>,
     pub period_month: Option<i32>,
-    pub issue_date: NaiveDate,
-    pub due_date: Option<NaiveDate>,
+    pub issue_date: Date,
+    pub due_date: Option<Date>,
     pub is_opening_balance: bool,
     pub fee_package_id: Option<Uuid>,
     pub total_amount: i64,
@@ -76,8 +77,8 @@ pub struct StudentBillDto {
     pub void_reason: Option<String>,
     pub issue_journal_entry_id: Option<Uuid>,
     pub created_by: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub items: Vec<BillItemDto>,
     pub adjustments: Vec<BillAdjustmentDto>,
 }

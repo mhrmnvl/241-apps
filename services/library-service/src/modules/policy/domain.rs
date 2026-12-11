@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -49,7 +49,7 @@ pub struct LibraryPolicy {
     pub daily_fine_rupiah: i64,
     pub block_borrow_on_overdue: bool,
     pub block_borrow_on_unpaid_fine: bool,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
     pub updated_by_user_id: Option<Uuid>,
 }
 

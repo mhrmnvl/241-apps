@@ -1,4 +1,5 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::{Postgres, Row, Transaction};
@@ -12,7 +13,7 @@ pub(in crate::modules::me_dispositions) async fn lock_mine_state_for_update(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     assignee_user_id: Uuid,
-) -> Result<Option<(DispositionStatus, Option<DateTime<Utc>>)>, AppError> {
+) -> Result<Option<(DispositionStatus, Option<Timestamp>)>, AppError> {
     let row = sqlx::query(
         "SELECT d.status, d.completed_at
          FROM letter_dispositions d
@@ -31,7 +32,9 @@ pub(in crate::modules::me_dispositions) async fn lock_mine_state_for_update(
         return Ok(None);
     };
     let status_raw: String = row.try_get("status")?;
-    let completed_at: Option<DateTime<Utc>> = row.try_get("completed_at")?;
+    let completed_at = row
+        .try_get::<Option<jiff_sqlx::Timestamp>, _>("completed_at")?
+        .map(jiff_sqlx::Timestamp::to_jiff);
     Ok(Some((
         DispositionStatus::from_db(&status_raw)?,
         completed_at,
@@ -44,7 +47,7 @@ pub(in crate::modules::me_dispositions) async fn update_mine_in_tx(
     assignee_user_id: Uuid,
     next_status: DispositionStatus,
     completion_note: &PatchField<String>,
-    next_completed_at: Option<DateTime<Utc>>,
+    next_completed_at: Option<Timestamp>,
 ) -> Result<MyDisposition, AppError> {
     let sql = format!(
         "UPDATE letter_dispositions d
@@ -67,7 +70,7 @@ pub(in crate::modules::me_dispositions) async fn update_mine_in_tx(
         .bind(next_status.as_db())
         .bind(completion_note.is_changed())
         .bind(completion_note.value())
-        .bind(next_completed_at)
+        .bind(next_completed_at.map(ToSqlx::to_sqlx))
         .fetch_one(&mut **tx)
         .await?;
     map_my_disposition(&row)

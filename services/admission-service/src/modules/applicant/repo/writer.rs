@@ -132,7 +132,7 @@ pub async fn submit_application_tx(pool: &PgPool, application_id: Uuid) -> Resul
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use platform_core::patch::PatchField;
     use sqlx::PgPool;
     use uuid::Uuid;
@@ -151,16 +151,16 @@ mod tests {
     async fn seed_app(pool: &PgPool) -> Result<Uuid, sqlx::Error> {
         let wave_id = Uuid::new_v4();
         let app_id = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap_or(NaiveDate::MIN);
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MAX);
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
              VALUES ($1, 'W', 'WR', $2, $3, $4, 10, 100000)",
         )
         .bind(wave_id)
         .bind(Uuid::new_v4())
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .execute(pool)
         .await?;
         sqlx::query(

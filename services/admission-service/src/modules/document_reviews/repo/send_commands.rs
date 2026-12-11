@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -13,7 +13,7 @@ const APPROVAL_NOTICE_MESSAGE: &str = "Seluruh berkas Anda telah diperiksa dan d
 async fn is_ready_for_approval_notice(
     tx: &mut Transaction<'_, Postgres>,
     application_id: Uuid,
-    submitted_at: Option<DateTime<Utc>>,
+    submitted_at: Option<Timestamp>,
 ) -> Result<bool, AppError> {
     let bad: bool = sqlx::query_scalar(
         "SELECT EXISTS(\
@@ -35,7 +35,7 @@ async fn is_ready_for_approval_notice(
     )
     .bind(application_id)
     .bind(APPROVAL_NOTICE_TITLE)
-    .bind(submitted_at)
+    .bind((submitted_at).map(jiff_sqlx::Timestamp::from))
     .fetch_one(&mut **tx)
     .await?;
     Ok(!bad)
@@ -46,7 +46,7 @@ pub(in crate::modules::document_reviews) async fn record_approval(
     application_id: Uuid,
 ) -> Result<bool, AppError> {
     let mut tx = pool.begin().await?;
-    let app: Option<(String, Option<DateTime<Utc>>)> = sqlx::query_as(
+    let app: Option<(String, Option<jiff_sqlx::Timestamp>)> = sqlx::query_as(
         "SELECT status, submitted_at FROM admission_applications \
          WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
     )
@@ -59,7 +59,13 @@ pub(in crate::modules::document_reviews) async fn record_approval(
     if status_raw != AdmissionStatus::Submitted.as_str() {
         return Ok(false);
     }
-    if !is_ready_for_approval_notice(&mut tx, application_id, submitted_at).await? {
+    if !is_ready_for_approval_notice(
+        &mut tx,
+        application_id,
+        submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
+    )
+    .await?
+    {
         return Ok(false);
     }
     create_notification_in_tx(

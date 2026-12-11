@@ -3,7 +3,6 @@ pub(crate) mod pages;
 pub(crate) mod public_pages;
 pub(crate) mod slugs;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -39,11 +38,11 @@ pub(super) struct PageDbRow {
     meta_title: Option<String>,
     meta_description: Option<String>,
     status: String,
-    published_at: Option<DateTime<Utc>>,
+    published_at: Option<jiff_sqlx::Timestamp>,
     author_id: Uuid,
     version: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 fn parse_content_status(raw: &str) -> Result<ContentStatus, AppError> {
@@ -68,11 +67,11 @@ impl PageDbRow {
             meta_title: self.meta_title,
             meta_description: self.meta_description,
             status: parse_content_status(&self.status)?,
-            published_at: self.published_at,
+            published_at: self.published_at.map(jiff_sqlx::Timestamp::to_jiff),
             author_id: self.author_id,
             version: self.version,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
         })
     }
 }

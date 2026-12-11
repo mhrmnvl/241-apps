@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -13,8 +13,8 @@ struct SavingsAccountTotalsDbRow {
     user_id: Uuid,
     current_balance: i64,
     is_active: bool,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     total_deposits: i64,
     total_withdrawals: i64,
 }
@@ -24,7 +24,7 @@ struct SavingsTxDbRow {
     id: Uuid,
     slip_number: String,
     savings_account_id: Uuid,
-    transaction_date: NaiveDate,
+    transaction_date: jiff_sqlx::Date,
     tx_type: String,
     cash_account_id: Uuid,
     amount: i64,
@@ -34,15 +34,15 @@ struct SavingsTxDbRow {
     void_reason: Option<String>,
     processed_by: Uuid,
     journal_entry_id: Uuid,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 pub(in crate::modules::reports) async fn read_savings_accounts_with_totals(
     pool: &PgPool,
     user_ids: Option<&[Uuid]>,
     is_active: Option<bool>,
-    as_of_date: Option<NaiveDate>,
+    as_of_date: Option<Date>,
 ) -> Result<Vec<SavingsAccountTotalsRecord>, AppError> {
     let rows: Vec<SavingsAccountTotalsDbRow> = sqlx::query_as(
         "SELECT ssa.id, ssa.user_id, ssa.current_balance, ssa.is_active, \
@@ -64,7 +64,7 @@ pub(in crate::modules::reports) async fn read_savings_accounts_with_totals(
     )
     .bind(user_ids)
     .bind(is_active)
-    .bind(as_of_date)
+    .bind((as_of_date).map(jiff_sqlx::Date::from))
     .fetch_all(pool)
     .await?;
 
@@ -83,8 +83,8 @@ pub(in crate::modules::reports) async fn read_savings_accounts_with_totals(
             user_id: row.user_id,
             current_balance,
             is_active: row.is_active,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
             total_deposits: row.total_deposits,
             total_withdrawals: row.total_withdrawals,
         });
@@ -95,8 +95,8 @@ pub(in crate::modules::reports) async fn read_savings_accounts_with_totals(
 pub(in crate::modules::reports) async fn read_all_savings_transactions_by_account_id(
     pool: &PgPool,
     savings_account_id: Uuid,
-    from_date: Option<NaiveDate>,
-    to_date: Option<NaiveDate>,
+    from_date: Option<Date>,
+    to_date: Option<Date>,
 ) -> Result<Vec<SavingsTransactionRow>, AppError> {
     let rows: Vec<SavingsTxDbRow> = sqlx::query_as(
         "SELECT id, slip_number, savings_account_id, transaction_date, \
@@ -110,8 +110,8 @@ pub(in crate::modules::reports) async fn read_all_savings_transactions_by_accoun
          ORDER BY transaction_date ASC, created_at ASC, id ASC",
     )
     .bind(savings_account_id)
-    .bind(from_date)
-    .bind(to_date)
+    .bind((from_date).map(jiff_sqlx::Date::from))
+    .bind((to_date).map(jiff_sqlx::Date::from))
     .fetch_all(pool)
     .await?;
 
@@ -129,7 +129,7 @@ pub(in crate::modules::reports) async fn read_all_savings_transactions_by_accoun
                 id: row.id,
                 slip_number: row.slip_number,
                 savings_account_id: row.savings_account_id,
-                transaction_date: row.transaction_date,
+                transaction_date: row.transaction_date.to_jiff(),
                 tx_type,
                 cash_account_id: row.cash_account_id,
                 amount: row.amount,
@@ -139,8 +139,8 @@ pub(in crate::modules::reports) async fn read_all_savings_transactions_by_accoun
                 void_reason: row.void_reason,
                 processed_by: row.processed_by,
                 journal_entry_id: row.journal_entry_id,
-                created_at: row.created_at,
-                updated_at: row.updated_at,
+                created_at: row.created_at.to_jiff(),
+                updated_at: row.updated_at.to_jiff(),
             })
         })
         .collect()

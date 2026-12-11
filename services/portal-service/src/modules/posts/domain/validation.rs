@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
@@ -97,7 +97,7 @@ fn derive_base_slug(title: &str) -> Result<String, AppError> {
 
 fn validate_type_specific_create(
     post_type: PostType,
-    expires_at: Option<DateTime<Utc>>,
+    expires_at: Option<Timestamp>,
     attachment_file_id: Option<Uuid>,
 ) -> Result<(), AppError> {
     if post_type != PostType::Pengumuman && (expires_at.is_some() || attachment_file_id.is_some()) {
@@ -110,7 +110,7 @@ fn validate_type_specific_create(
 
 pub(crate) fn validate_type_specific_update(
     post_type: PostType,
-    expires_at: &PatchField<DateTime<Utc>>,
+    expires_at: &PatchField<Timestamp>,
     attachment_file_id: &PatchField<Uuid>,
 ) -> Result<(), AppError> {
     if post_type != PostType::Pengumuman

@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -20,6 +20,14 @@ use crate::modules::exam_sessions::dtos::{
 use crate::modules::exam_sessions::use_cases;
 use crate::modules::exam_sessions::use_cases::session_access::SessionActor;
 use crate::state::ExamState;
+
+fn session_actor(user: &AuthenticatedUser, headers: &HeaderMap) -> Result<SessionActor, ExamError> {
+    assert_permissions(user, &["exam-sessions.take"])?;
+    Ok(SessionActor {
+        user_id: user.user_uuid()?,
+        device_id: parse_device_id_header(headers)?,
+    })
+}
 
 #[utoipa::path(
     post,
@@ -47,17 +55,16 @@ pub(crate) async fn handle_record_violations(
     Path(session_id): Path<Uuid>,
     Json(req): Json<RecordViolationsRequest>,
 ) -> Result<ApiResponse<ViolationCountDto>, ExamError> {
-    assert_permissions(&user, &["exam-sessions.take"])?;
-    let actor = SessionActor {
-        user_id: user.user_uuid()?,
-        device_id: parse_device_id_header(&headers)?,
-    };
-    let count =
-        use_cases::telemetry::record_violations(&state, &actor, session_id, req.count, Utc::now())
-            .await?;
-    Ok(ApiResponse::ok(ViolationCountDto {
-        violation_count: count,
-    }))
+    let actor = session_actor(&user, &headers)?;
+    let violation_count = use_cases::telemetry::record_violations(
+        &state,
+        &actor,
+        session_id,
+        req.count,
+        Timestamp::now(),
+    )
+    .await?;
+    Ok(ApiResponse::ok(ViolationCountDto { violation_count }))
 }
 
 #[utoipa::path(
@@ -86,15 +93,11 @@ pub(crate) async fn handle_record_events(
     Path(session_id): Path<Uuid>,
     Json(req): Json<RecordSessionEventsRequest>,
 ) -> Result<ApiResponse<RecordSessionEventsResponseDto>, ExamError> {
-    assert_permissions(&user, &["exam-sessions.take"])?;
-    let actor = SessionActor {
-        user_id: user.user_uuid()?,
-        device_id: parse_device_id_header(&headers)?,
-    };
-    let result =
-        use_cases::telemetry::record_session_events(&state, &actor, session_id, req, Utc::now())
-            .await?;
-    Ok(ApiResponse::ok(result))
+    let actor = session_actor(&user, &headers)?;
+    let now = Timestamp::now();
+    let res =
+        use_cases::telemetry::record_session_events(&state, &actor, session_id, req, now).await?;
+    Ok(ApiResponse::ok(res))
 }
 
 #[utoipa::path(
@@ -121,13 +124,10 @@ pub(crate) async fn handle_heartbeat(
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
 ) -> Result<ApiResponse<SessionHeartbeatDto>, ExamError> {
-    assert_permissions(&user, &["exam-sessions.take"])?;
-    let actor = SessionActor {
-        user_id: user.user_uuid()?,
-        device_id: parse_device_id_header(&headers)?,
-    };
+    let actor = session_actor(&user, &headers)?;
     let beat =
-        use_cases::heartbeat::session_heartbeat(&state, &actor, session_id, Utc::now()).await?;
+        use_cases::heartbeat::session_heartbeat(&state, &actor, session_id, Timestamp::now())
+            .await?;
     Ok(ApiResponse::ok(beat))
 }
 
@@ -157,13 +157,10 @@ pub(crate) async fn handle_suspension(
     Path(session_id): Path<Uuid>,
     Json(req): Json<SessionSuspensionRequest>,
 ) -> Result<ApiResponse<SessionSuspensionDto>, ExamError> {
-    assert_permissions(&user, &["exam-sessions.take"])?;
-    let actor = SessionActor {
-        user_id: user.user_uuid()?,
-        device_id: parse_device_id_header(&headers)?,
-    };
+    let actor = session_actor(&user, &headers)?;
     let win =
-        use_cases::suspension::suspend_session(&state, &actor, session_id, req, Utc::now()).await?;
+        use_cases::suspension::suspend_session(&state, &actor, session_id, req, Timestamp::now())
+            .await?;
     Ok(ApiResponse::created(win))
 }
 
@@ -191,16 +188,12 @@ pub(crate) async fn handle_resume(
     Json(req): Json<ResumeSessionRequest>,
 ) -> Result<ApiResponse<ResumeSessionResponseDto>, ExamError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
-    let user_id = user.user_uuid()?;
-    let platform = platform_from_headers(&headers);
-    let resumed = use_cases::resume::resume_exam_session(
-        &state,
-        user_id,
-        session_id,
-        platform,
-        req,
-        Utc::now(),
-    )
-    .await?;
-    Ok(ApiResponse::ok(resumed))
+    let (uid, plat, now) = (
+        user.user_uuid()?,
+        platform_from_headers(&headers),
+        Timestamp::now(),
+    );
+    let res =
+        use_cases::resume::resume_exam_session(&state, uid, session_id, plat, req, now).await?;
+    Ok(ApiResponse::ok(res))
 }

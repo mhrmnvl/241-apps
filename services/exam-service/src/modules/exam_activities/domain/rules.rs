@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -31,8 +31,8 @@ pub struct ActivityEventRef {
     pub semester_id: Uuid,
     pub exam_type: ExamType,
     pub status: ExamEventStatus,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
 }
 
 pub struct ActivityRuleCheck<'a> {
@@ -44,8 +44,8 @@ pub struct ActivityRuleCheck<'a> {
     pub event: Option<&'a ActivityEventRef>,
     pub event_id: Option<Uuid>,
     pub semester_id: Uuid,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
 }
 
 pub const fn types_in_category(category: ExamCategory) -> &'static [&'static str] {
@@ -168,14 +168,18 @@ pub fn assert_event_type_change_allowed(
 
 #[cfg(test)]
 mod tests {
-    use chrono::{TimeZone, Utc};
+    use jiff::Timestamp;
 
     use super::*;
 
-    fn ts(year: i32, month: u32, day: u32, hour: u32, min: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(year, month, day, hour, min, 0)
-            .single()
-            .unwrap_or_else(Utc::now)
+    fn ts(year: i16, month: i8, day: i8, hour: i8, min: i8) -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(
+                jiff::civil::Date::new(year, month, day)
+                    .unwrap_or(jiff::civil::Date::MIN)
+                    .at(hour, min, 0, 0),
+            )
+            .unwrap_or_else(|_| Timestamp::now())
     }
 
     fn active_midterm_event(semester_id: Uuid) -> ActivityEventRef {

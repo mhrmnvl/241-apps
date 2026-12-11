@@ -6,17 +6,17 @@ use std::time::Duration;
 use axum::body::{Body, to_bytes};
 use axum::http::header::CONTENT_LENGTH;
 use axum::http::{Request, StatusCode};
-use chrono_tz::Asia::Jakarta;
-use chrono_tz::Tz;
 use inventory_service::app::build_router;
 use inventory_service::config::InventoryConfig;
 use inventory_service::openapi::build_openapi_document;
 use inventory_service::state::InventoryState;
+use jiff::tz::TimeZone;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::auth::HasIdentityPort;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::DEFAULT_BODY_LIMIT_BYTES;
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use serde_json::Value;
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -48,7 +48,7 @@ fn build_test_state(pool: PgPool) -> Result<InventoryState, Box<dyn std::error::
     let http = ServiceClient::build_http_client()?;
     Ok(InventoryState {
         pool,
-        tz: "Asia/Jakarta".parse::<Tz>()?,
+        tz: TimeZone::get("Asia/Jakarta")?,
         identity: Arc::new(HttpIdentityClient::new(
             http.clone(),
             "http://127.0.0.1:3000",
@@ -323,7 +323,7 @@ fn config_from_env_uses_default_port_3300() -> TestResult {
         let cfg = InventoryConfig::from_env()?;
         assert_eq!(cfg.platform.port, 3300);
         assert_eq!(cfg.platform.tokio_worker_threads, 1);
-        assert_eq!(cfg.platform.school_time_zone, Jakarta);
+        assert_eq!(cfg.platform.school_time_zone, jakarta_tz());
         return Ok(());
     }
     let exe = std::env::current_exe()?;

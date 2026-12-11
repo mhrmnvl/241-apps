@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -79,6 +79,6 @@ pub struct LockNisRequest {
 #[serde(rename_all = "camelCase")]
 pub struct NisLockDto {
     pub academic_year_id: Uuid,
-    pub locked_at: DateTime<Utc>,
+    pub locked_at: Timestamp,
     pub locked_by_id: Uuid,
 }

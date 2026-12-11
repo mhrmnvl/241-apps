@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -106,11 +106,7 @@ where
 }
 
 pub(crate) fn report_audit_reason(slot: &ExamRoomSupervisor) -> String {
-    format!(
-        "Berita acara {} - {}",
-        slot.starts_at.to_rfc3339(),
-        slot.ends_at.to_rfc3339()
-    )
+    format!("Berita acara {} - {}", slot.starts_at, slot.ends_at)
 }
 
 pub(crate) async fn load_slot(
@@ -143,7 +139,7 @@ pub(crate) async fn load_editable_context(
     user: &AuthenticatedUser,
     room_id: Uuid,
     slot_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ReportContext, ExamError> {
     let slot = load_slot(pool, room_id, slot_id).await?;
     let room = RoomAccessService::new(pool)

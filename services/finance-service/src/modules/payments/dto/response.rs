@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -16,7 +17,7 @@ pub struct PaymentProofFileDto {
     pub size_bytes: i32,
     pub storage_key: String,
     pub uploaded_by: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -27,7 +28,7 @@ pub struct StudentPaymentAllocationDto {
     pub bill_id: Uuid,
     pub bill_item_id: Uuid,
     pub amount: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -35,7 +36,7 @@ pub struct StudentPaymentAllocationDto {
 pub struct StudentPaymentDto {
     pub id: Uuid,
     pub receipt_number: String,
-    pub payment_date: NaiveDate,
+    pub payment_date: Date,
     pub payer_user_id: Uuid,
     pub cash_account_id: Uuid,
     pub payment_method: PaymentMethod,
@@ -47,8 +48,8 @@ pub struct StudentPaymentDto {
     pub void_reason: Option<String>,
     pub received_by: Uuid,
     pub journal_entry_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub allocations: Vec<StudentPaymentAllocationDto>,
 }
 
@@ -85,7 +86,7 @@ pub struct PaymentReceiptDto {
     pub school: SchoolProfileRef,
     pub payment_id: Uuid,
     pub receipt_number: String,
-    pub payment_date: NaiveDate,
+    pub payment_date: Date,
     pub payer_user_id: Uuid,
     pub payer_kind: Option<PayerKind>,
     pub payer_name: String,
@@ -100,7 +101,7 @@ pub struct PaymentReceiptDto {
     pub void_reason: Option<String>,
     pub received_by: Uuid,
     pub journal_entry_id: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub items: Vec<PaymentReceiptItemDto>,
     pub bills: Vec<PaymentReceiptBillDto>,
 }

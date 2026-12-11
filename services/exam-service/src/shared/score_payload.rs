@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -22,7 +22,7 @@ pub struct ExamScorePayload {
     pub raw_score: f64,
     pub max_score: f64,
     pub score: f64,
-    pub graded_at: DateTime<Utc>,
+    pub graded_at: Timestamp,
 }
 
 pub fn scale_score(raw_score: f64, max_score: f64) -> f64 {
@@ -65,7 +65,7 @@ mod tests {
             raw_score: 40.0,
             max_score: 50.0,
             score: 80.0,
-            graded_at: DateTime::UNIX_EPOCH,
+            graded_at: Timestamp::UNIX_EPOCH,
         };
         let value = serde_json::to_value(&payload)?;
         let obj = value.as_object();

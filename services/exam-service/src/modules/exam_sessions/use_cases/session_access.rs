@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -34,7 +34,7 @@ pub async fn load_owned(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamSession, ExamError> {
     let session = repo::sessions::find_by_id(&state.pool, session_id)
         .await?
@@ -59,7 +59,7 @@ pub async fn load_writable(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamSession, ExamError> {
     let session = load_owned(state, actor, session_id, now).await?;
     assert_not_gated(&session)?;
@@ -70,7 +70,7 @@ pub async fn load_readable(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamSession, ExamError> {
     let session = load_writable(state, actor, session_id, now).await?;
     if now >= session.finalize_at {

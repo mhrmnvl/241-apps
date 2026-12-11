@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use crate::modules::bills::BillRow;
@@ -60,7 +61,7 @@ pub struct ArrearsReportTotals {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArrearsReport {
-    pub as_of_date: NaiveDate,
+    pub as_of_date: Date,
     pub items: Vec<ArrearsPayerItem>,
     pub totals: ArrearsReportTotals,
 }
@@ -94,7 +95,7 @@ pub struct StudentBillsPaymentsSummary {
 
 #[derive(Debug, Clone)]
 pub struct StudentBillsReport {
-    pub as_of_date: NaiveDate,
+    pub as_of_date: Date,
     pub payer_info: PayerDirectoryEntry,
     pub summary: StudentBillsReportSummary,
     pub bills: Vec<StudentLedgerBillItem>,
@@ -107,8 +108,8 @@ pub struct SavingsAccountTotalsRecord {
     pub user_id: Uuid,
     pub current_balance: i64,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub total_deposits: i64,
     pub total_withdrawals: i64,
 }
@@ -137,14 +138,14 @@ pub struct SavingsRecapTotals {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SavingsRecapReport {
-    pub as_of_date: NaiveDate,
+    pub as_of_date: Date,
     pub items: Vec<SavingsRecapItem>,
     pub totals: SavingsRecapTotals,
 }
 
 #[derive(Debug, Clone)]
 pub struct SavingsCardReport {
-    pub as_of_date: NaiveDate,
+    pub as_of_date: Date,
     pub account_id: Option<Uuid>,
     pub user_id: Uuid,
     pub student_id: Option<Uuid>,

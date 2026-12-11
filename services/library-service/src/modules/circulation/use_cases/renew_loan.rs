@@ -1,5 +1,5 @@
-use chrono::Duration;
-use chrono_tz::Tz;
+use jiff::ToSpan;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 use sqlx::PgPool;
@@ -10,7 +10,7 @@ use crate::modules::circulation::repo::{commands, locks, queries};
 use crate::modules::policy::domain::BorrowerType;
 use crate::modules::policy::get_policy_tx;
 
-pub async fn renew_loan(pool: &PgPool, tz: Tz, loan_id: Uuid) -> Result<BookLoan, AppError> {
+pub async fn renew_loan(pool: &PgPool, tz: &TimeZone, loan_id: Uuid) -> Result<BookLoan, AppError> {
     let today = today_jakarta(tz);
     let mut tx = pool.begin().await?;
     let locked = locks::lock_loan_by_id(&mut tx, loan_id).await?;
@@ -35,7 +35,7 @@ pub async fn renew_loan(pool: &PgPool, tz: Tz, loan_id: Uuid) -> Result<BookLoan
         ));
     }
     let base_date = locked.due_date.max(today);
-    let new_due = base_date + Duration::days(i64::from(policy.renewal_duration_days));
+    let new_due = base_date.saturating_add(policy.renewal_duration_days.days());
     commands::update_renewal(&mut tx, locked.id, new_due).await?;
     tx.commit().await?;
 

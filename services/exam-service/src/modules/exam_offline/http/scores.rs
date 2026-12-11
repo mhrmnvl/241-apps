@@ -2,7 +2,7 @@ use axum::Json;
 use axum::body::Bytes;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -92,9 +92,15 @@ pub(crate) async fn handle_save_score(
     assert_any_permission(&user, GRADE_PERMS)?;
     let Json(req) =
         body.map_err(|err| ExamError::bad_request(format!("Payload tidak valid: {err}")))?;
-    let saved =
-        use_cases::save_score::save_offline_score(&state, &user, id, student_id, req, Utc::now())
-            .await?;
+    let saved = use_cases::save_score::save_offline_score(
+        &state,
+        &user,
+        id,
+        student_id,
+        req,
+        Timestamp::now(),
+    )
+    .await?;
     Ok(ApiResponse::ok(saved.into()))
 }
 

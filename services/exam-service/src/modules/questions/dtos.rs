@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -18,7 +18,7 @@ pub struct QuestionVersionDto {
     pub content: QuestionContent,
     pub points: f64,
     pub created_by_id: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 impl From<QuestionVersion> for QuestionVersionDto {
@@ -50,8 +50,8 @@ pub struct QuestionDetailDto {
     pub current_version: i32,
     pub revision: i32,
     pub created_by_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub current: QuestionVersionDto,
 }
 

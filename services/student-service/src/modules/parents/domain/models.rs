@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -74,7 +74,7 @@ pub struct ParentDto {
     pub name: String,
     pub nik: String,
     pub birth_place: String,
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     pub email: Option<String>,
     pub phone: Option<String>,
     pub occupation_id: Uuid,

@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -12,7 +12,7 @@ pub fn select_active_concession_for_date(
     concessions: &[ConcessionRow],
     user_id: Uuid,
     fee_type_id: Uuid,
-    issue_date: NaiveDate,
+    issue_date: Date,
 ) -> Option<&ConcessionRow> {
     concessions.iter().find(|c| {
         c.is_active

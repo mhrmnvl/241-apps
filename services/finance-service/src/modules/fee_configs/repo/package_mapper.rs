@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -19,14 +18,14 @@ pub(super) struct PackageWithItemJoinRow {
     description: Option<String>,
     max_installment_semesters: i32,
     is_active: bool,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     item_id: Option<Uuid>,
     item_fee_type_id: Option<Uuid>,
     item_amount: Option<i64>,
     item_sort_order: Option<i32>,
-    item_created_at: Option<DateTime<Utc>>,
-    item_updated_at: Option<DateTime<Utc>>,
+    item_created_at: Option<jiff_sqlx::Timestamp>,
+    item_updated_at: Option<jiff_sqlx::Timestamp>,
 }
 
 pub(super) async fn attach_items_to_packages(
@@ -60,8 +59,8 @@ pub(super) async fn attach_items_to_packages(
             description: p.description,
             max_installment_semesters: p.max_installment_semesters,
             is_active: p.is_active,
-            created_at: p.created_at,
-            updated_at: p.updated_at,
+            created_at: p.created_at.to_jiff(),
+            updated_at: p.updated_at.to_jiff(),
         })
         .collect())
 }
@@ -75,8 +74,8 @@ pub(super) fn assemble_joined_package(rows: Vec<PackageWithItemJoinRow>) -> Opti
         description: first.description.clone(),
         max_installment_semesters: first.max_installment_semesters,
         is_active: first.is_active,
-        created_at: first.created_at,
-        updated_at: first.updated_at,
+        created_at: first.created_at.to_jiff(),
+        updated_at: first.updated_at.to_jiff(),
         items: Vec::new(),
     };
     for row in rows {
@@ -94,8 +93,8 @@ pub(super) fn assemble_joined_package(rows: Vec<PackageWithItemJoinRow>) -> Opti
                 fee_type_id: ft_id,
                 amount,
                 sort_order,
-                created_at: created,
-                updated_at: upd,
+                created_at: created.to_jiff(),
+                updated_at: upd.to_jiff(),
             });
         }
     }

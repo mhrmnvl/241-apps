@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -10,7 +10,7 @@ use super::session_patch::{
     PatchNullable, SessionPatch, lock_session_tx, update_session_with_patch,
 };
 
-fn same_device_patch(cur: &ExamSession, client: ExamClient, now: DateTime<Utc>) -> SessionPatch {
+fn same_device_patch(cur: &ExamSession, client: ExamClient, now: Timestamp) -> SessionPatch {
     SessionPatch {
         client: Some(client),
         requires_token_reentry: cur.requires_token_reentry.then_some(false),
@@ -33,7 +33,7 @@ pub async fn resume_or_bind_device_tx(
     session_id: Uuid,
     client: ExamClient,
     device_id: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamSession, ExamError> {
     let mut tx = pool.begin().await?;
     let cur = lock_session_tx(&mut tx, session_id)
@@ -94,7 +94,7 @@ pub async fn resume_session_tx(
     device_id: &str,
     client: ExamClient,
     code_ok: bool,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamSession, ExamError> {
     let mut tx = pool.begin().await?;
     let cur = lock_session_tx(&mut tx, session_id)
@@ -113,7 +113,7 @@ pub async fn resume_session_tx(
         ));
     }
     if let Some(absent_since) = cur.absent_since
-        && (now - absent_since).num_milliseconds() >= ABSENCE_LOCK_MS
+        && now.duration_since(absent_since).as_millis() >= i128::from(ABSENCE_LOCK_MS)
     {
         let lock_patch = SessionPatch {
             locked_by_violation: Some(true),
@@ -142,7 +142,7 @@ pub async fn resume_session_tx(
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::TimeDelta;
+    use jiff::SignedDuration;
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -154,7 +154,7 @@ mod tests {
     async fn resume_session_tx_rejects_closed_session_before_absence_lock(
         pool: PgPool,
     ) -> TestResult {
-        let now = Utc::now();
+        let now = Timestamp::now();
         let pkg_id = Uuid::new_v4();
         let sched_id = Uuid::new_v4();
         let sid = Uuid::new_v4();
@@ -178,8 +178,8 @@ mod tests {
         .bind(pkg_id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(now - TimeDelta::minutes(30))
-        .bind(now + TimeDelta::minutes(60))
+        .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(30)))
+        .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(60)))
         .bind(actor_id)
         .execute(&pool)
         .await?;
@@ -193,10 +193,18 @@ mod tests {
         .bind(sched_id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(now - TimeDelta::minutes(30))
-        .bind(now - TimeDelta::minutes(5))
-        .bind(now - TimeDelta::minutes(1))
-        .bind(now - TimeDelta::minutes(10))
+        .bind(jiff_sqlx::Timestamp::from(
+            now - SignedDuration::from_mins(30),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(
+            now - SignedDuration::from_mins(5),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(
+            now - SignedDuration::from_mins(1),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(
+            now - SignedDuration::from_mins(10),
+        ))
         .execute(&pool)
         .await?;
 

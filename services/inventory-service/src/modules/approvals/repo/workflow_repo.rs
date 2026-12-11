@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
@@ -16,8 +15,8 @@ struct WorkflowRow {
     target_entity: String,
     description: Option<String>,
     is_active: bool,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -27,7 +26,7 @@ struct StepRow {
     step_sequence: i32,
     approver_role_code: String,
     is_mandatory: bool,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 const WF_COLS: &str = "id, name, target_entity, description, is_active, created_at, updated_at";
@@ -42,7 +41,7 @@ impl StepRow {
             step_sequence: self.step_sequence,
             approver_role_code: self.approver_role_code,
             is_mandatory: self.is_mandatory,
-            created_at: self.created_at,
+            created_at: self.created_at.to_jiff(),
         }
     }
 }
@@ -55,8 +54,8 @@ impl WorkflowRow {
             target_entity: self.target_entity,
             description: self.description,
             is_active: self.is_active,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
             steps,
         }
     }

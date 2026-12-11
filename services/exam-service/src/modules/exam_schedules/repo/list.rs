@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -14,8 +14,8 @@ pub(crate) struct ScheduleListFilter {
     pub(crate) classroom_id: Option<Uuid>,
     pub(crate) package_id: Option<Uuid>,
     pub(crate) status: Option<ExamScheduleStatus>,
-    pub(crate) from: Option<DateTime<Utc>>,
-    pub(crate) to: Option<DateTime<Utc>>,
+    pub(crate) from: Option<Timestamp>,
+    pub(crate) to: Option<Timestamp>,
     pub(crate) category: Option<ExamCategory>,
     pub(crate) allowed_pairs: Option<Vec<TeachingAssignmentRef>>,
     pub(crate) limit: i64,
@@ -26,7 +26,7 @@ pub(crate) struct ScheduleListFilter {
 pub struct ExamScheduleGradingQuery {
     pub semester_id: Uuid,
     pub pairs: Option<Vec<TeachingAssignmentRef>>,
-    pub now: DateTime<Utc>,
+    pub now: Timestamp,
     pub page: i64,
     pub limit: i64,
     pub category: Option<ExamCategory>,
@@ -107,8 +107,8 @@ async fn count_all(
         .bind(filter.classroom_id)
         .bind(filter.package_id)
         .bind(filter.status.map(ExamScheduleStatus::as_str))
-        .bind(filter.from)
-        .bind(filter.to)
+        .bind((filter.from).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.to).map(jiff_sqlx::Timestamp::from))
         .bind(types)
         .bind(pair_args.0)
         .bind(&pair_args.1)
@@ -135,8 +135,8 @@ pub(crate) async fn find_all(
         .bind(filter.classroom_id)
         .bind(filter.package_id)
         .bind(filter.status.map(ExamScheduleStatus::as_str))
-        .bind(filter.from)
-        .bind(filter.to)
+        .bind((filter.from).map(jiff_sqlx::Timestamp::from))
+        .bind((filter.to).map(jiff_sqlx::Timestamp::from))
         .bind(&types)
         .bind(pair_args.0)
         .bind(&pair_args.1)
@@ -167,7 +167,7 @@ async fn count_for_grading(
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(query.semester_id)
         .bind(types)
-        .bind(query.now)
+        .bind(jiff_sqlx::Timestamp::from(query.now))
         .bind(pair_args.0)
         .bind(&pair_args.1)
         .bind(&pair_args.2)
@@ -195,7 +195,7 @@ pub(crate) async fn find_for_grading(
     let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(query.semester_id)
         .bind(&types)
-        .bind(query.now)
+        .bind(jiff_sqlx::Timestamp::from(query.now))
         .bind(pair_args.0)
         .bind(&pair_args.1)
         .bind(&pair_args.2)

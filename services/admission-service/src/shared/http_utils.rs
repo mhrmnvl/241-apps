@@ -2,7 +2,7 @@ use std::fmt::Write as _;
 
 use axum::http::HeaderMap;
 use axum::http::header::AUTHORIZATION;
-use chrono::{DateTime, NaiveDate, NaiveDateTime};
+use jiff::civil::{Date, DateTime};
 use platform_core::error::AppError;
 use serde::Deserialize;
 use serde::de::Deserializer;
@@ -68,21 +68,22 @@ pub fn escape_like(raw: &str) -> String {
         .replace('_', "\\_")
 }
 
-pub fn parse_flexible_date(raw: &str) -> Result<NaiveDate, AppError> {
+pub fn parse_flexible_date(raw: &str) -> Result<Date, AppError> {
     let trimmed = raw.trim();
     if trimmed.len() == 10 {
         let bytes = trimmed.as_bytes();
         if matches!((bytes.get(4), bytes.get(7)), (Some(b'-'), Some(b'-'))) {
-            return NaiveDate::parse_from_str(trimmed, "%Y-%m-%d")
+            return trimmed
+                .parse::<Date>()
                 .map_err(|_| AppError::bad_request(INVALID_DATE_MESSAGE));
         }
         return Err(AppError::bad_request(INVALID_DATE_MESSAGE));
     }
-    if let Ok(dt) = DateTime::parse_from_rfc3339(trimmed) {
-        return Ok(dt.date_naive());
+    if let Ok(dt) = trimmed.parse::<DateTime>() {
+        return Ok(dt.date());
     }
-    if let Ok(ndt) = NaiveDateTime::parse_from_str(trimmed, "%Y-%m-%dT%H:%M:%S%.f") {
-        return Ok(ndt.date());
+    if let Ok(ts) = trimmed.parse::<jiff::Timestamp>() {
+        return Ok(ts.to_zoned_datetime(jiff::tz::TimeZone::UTC).date());
     }
     Err(AppError::bad_request(INVALID_DATE_MESSAGE))
 }
@@ -273,7 +274,7 @@ mod tests {
 
     #[test]
     fn parses_flexible_dates_and_optional_uuids() -> TestResult {
-        let expected = NaiveDate::from_ymd_opt(2026, 7, 1).ok_or("invalid date")?;
+        let expected = jiff::civil::date(2026, 7, 1);
         assert_eq!(parse_flexible_date("2026-07-01")?, expected);
         assert_eq!(parse_flexible_date("2026-07-01T10:15:00Z")?, expected);
         assert!(parse_flexible_date("2026-02-30").is_err());

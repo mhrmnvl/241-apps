@@ -25,12 +25,12 @@ pub(crate) async fn list_scans(
     let date_from = query
         .date_from
         .as_deref()
-        .map(|raw| parse_flexible_timestamp_bound(raw, state.tz, false))
+        .map(|raw| parse_flexible_timestamp_bound(raw, &state.tz, false))
         .transpose()?;
     let date_to = query
         .date_to
         .as_deref()
-        .map(|raw| parse_flexible_timestamp_bound(raw, state.tz, true))
+        .map(|raw| parse_flexible_timestamp_bound(raw, &state.tz, true))
         .transpose()?;
     let filter = ListScansFilter {
         device_id: query.device_id,

@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -27,8 +27,8 @@ struct RecentActivityRow {
     category: String,
     semester_id: Option<Uuid>,
     academic_year_label: Option<String>,
-    start_date: NaiveDate,
-    end_date: NaiveDate,
+    start_date: jiff_sqlx::Date,
+    end_date: jiff_sqlx::Date,
     location: Option<String>,
     pic_name_snapshot: Option<String>,
     participant_count: Option<i32>,
@@ -38,9 +38,9 @@ struct RecentActivityRow {
 pub(in crate::modules::dashboard) async fn load_summary_counts(
     pool: &PgPool,
     semester_id: Option<Uuid>,
-    month_start: NaiveDate,
-    next_month_start: NaiveDate,
-    today: NaiveDate,
+    month_start: Date,
+    next_month_start: Date,
+    today: Date,
 ) -> Result<SummaryCounts, AppError> {
     let open_incidents: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)
@@ -62,8 +62,8 @@ pub(in crate::modules::dashboard) async fn load_summary_counts(
            AND occurred_on >= $1
            AND occurred_on < $2",
     )
-    .bind(month_start)
-    .bind(next_month_start)
+    .bind(jiff_sqlx::Date::from(month_start))
+    .bind(jiff_sqlx::Date::from(next_month_start))
     .fetch_one(pool)
     .await?;
 
@@ -83,7 +83,7 @@ pub(in crate::modules::dashboard) async fn load_summary_counts(
            AND status = 'OUT'
            AND pass_date = $1",
     )
-    .bind(today)
+    .bind(jiff_sqlx::Date::from(today))
     .fetch_one(pool)
     .await?;
 
@@ -145,8 +145,8 @@ pub(in crate::modules::dashboard) async fn load_recent_activities(
                 category: ActivityCategory::from_db(&row.category)?,
                 semester_id: row.semester_id,
                 academic_year_label: row.academic_year_label,
-                start_date: row.start_date,
-                end_date: row.end_date,
+                start_date: row.start_date.to_jiff(),
+                end_date: row.end_date.to_jiff(),
                 location: row.location,
                 pic_name_snapshot: row.pic_name_snapshot,
                 participant_count: row.participant_count,
@@ -158,8 +158,8 @@ pub(in crate::modules::dashboard) async fn load_recent_activities(
 
 #[cfg(test)]
 mod tests {
-    use chrono::{TimeZone, Utc};
-    use chrono_tz::Asia::Jakarta;
+    use jiff::Timestamp;
+    use platform_core::time::jakarta_tz;
 
     use super::*;
     use crate::modules::dashboard::domain::jakarta_month_bounds;
@@ -172,8 +172,8 @@ mod tests {
     ) -> TestResult {
         let student_id = Uuid::new_v4();
         let user_id = Uuid::new_v4();
-        let mar_31 = NaiveDate::from_ymd_opt(2026, 3, 31).ok_or("d1")?;
-        let apr_01 = NaiveDate::from_ymd_opt(2026, 4, 1).ok_or("d2")?;
+        let mar_31 = jiff::civil::date(2026, 3, 31);
+        let apr_01 = jiff::civil::date(2026, 4, 1);
 
         for occurred_on in [mar_31, apr_01] {
             sqlx::query(
@@ -184,7 +184,7 @@ mod tests {
             )
             .bind(student_id)
             .bind(user_id)
-            .bind(occurred_on)
+            .bind(jiff_sqlx::Date::from(occurred_on))
             .execute(&pool)
             .await?;
         }
@@ -198,16 +198,13 @@ mod tests {
             .bind(format!("IZ-2026-010{idx}"))
             .bind(student_id)
             .bind(user_id)
-            .bind(pass_date)
+            .bind(jiff_sqlx::Date::from(*(pass_date)))
             .execute(&pool)
             .await?;
         }
 
-        let utc_late_mar_31 = Utc
-            .with_ymd_and_hms(2026, 3, 31, 17, 30, 0)
-            .single()
-            .ok_or("dt")?;
-        let (start, end, today) = jakarta_month_bounds(utc_late_mar_31, Jakarta);
+        let utc_late_mar_31: Timestamp = "2026-03-31T17:30:00Z".parse()?;
+        let (start, end, today) = jakarta_month_bounds(utc_late_mar_31, &jakarta_tz());
         let counts = load_summary_counts(&pool, None, start, end, today).await?;
         assert_eq!(counts.monthly_tardiness, 1);
         assert_eq!(counts.students_currently_out, 1);

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -14,8 +14,8 @@ pub(crate) struct NewExamSchedule {
     pub(crate) classroom_id: Uuid,
     pub(crate) semester_id: Uuid,
     pub(crate) event_id: Option<Uuid>,
-    pub(crate) starts_at: DateTime<Utc>,
-    pub(crate) ends_at: DateTime<Utc>,
+    pub(crate) starts_at: Timestamp,
+    pub(crate) ends_at: Timestamp,
     pub(crate) duration_minutes: i32,
     pub(crate) min_submit_minutes: i32,
     pub(crate) exam_type: ExamType,
@@ -72,8 +72,8 @@ pub(crate) async fn create_and_lock_package(
     .bind(input.classroom_id)
     .bind(input.semester_id)
     .bind(input.event_id)
-    .bind(input.starts_at)
-    .bind(input.ends_at)
+    .bind(jiff_sqlx::Timestamp::from(input.starts_at))
+    .bind(jiff_sqlx::Timestamp::from(input.ends_at))
     .bind(input.duration_minutes)
     .bind(input.min_submit_minutes)
     .bind(input.exam_type.as_str())

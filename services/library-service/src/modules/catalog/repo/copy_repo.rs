@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -14,10 +14,10 @@ struct CopyRow {
     condition: String,
     status: String,
     acquisition_source: String,
-    acquired_at: Option<NaiveDate>,
+    acquired_at: Option<jiff_sqlx::Date>,
     notes: Option<String>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<CopyRow> for BookCopy {
@@ -31,10 +31,10 @@ impl TryFrom<CopyRow> for BookCopy {
             condition: CopyCondition::from_db(&row.condition)?,
             status: CopyStatus::from_db(&row.status)?,
             acquisition_source: AcquisitionSource::from_db(&row.acquisition_source)?,
-            acquired_at: row.acquired_at,
+            acquired_at: row.acquired_at.map(jiff_sqlx::Date::to_jiff),
             notes: row.notes,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -104,7 +104,7 @@ pub(crate) async fn insert(
     .bind(input.condition.as_db())
     .bind(initial_status.as_db())
     .bind(input.acquisition_source.as_db())
-    .bind(input.acquired_at)
+    .bind(input.acquired_at.map(ToSqlx::to_sqlx))
     .bind(&input.notes)
     .fetch_one(pool)
     .await?;

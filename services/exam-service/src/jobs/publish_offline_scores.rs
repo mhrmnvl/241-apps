@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::Utc;
+use jiff::Timestamp;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
@@ -25,7 +25,7 @@ pub async fn run_once(state: &ExamState, flight: &SingleFlight) -> TickOutcome {
     run_guarded(
         JOB_NAME,
         flight,
-        publish_pending_offline_scores(state, Utc::now()),
+        publish_pending_offline_scores(state, Timestamp::now()),
         log_result,
     )
     .await

@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -84,7 +84,8 @@ async fn approve_in_tx(
     .await?;
 
     let approved =
-        writer::mark_approved_tx(&mut tx, locked.id, payment.id, actor_id, Utc::now()).await?;
+        writer::mark_approved_tx(&mut tx, locked.id, payment.id, actor_id, Timestamp::now())
+            .await?;
     tx.commit().await?;
     Ok((approved, payment.total_amount))
 }

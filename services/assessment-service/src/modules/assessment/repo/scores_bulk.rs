@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::PgPool;
@@ -25,7 +24,7 @@ pub(crate) async fn find_existing_pair(
     enrollment_id: Uuid,
     assessment_item_id: Uuid,
 ) -> Result<ExistingScoreState, AppError> {
-    let row: Option<(Uuid, Option<DateTime<Utc>>)> = sqlx::query_as(
+    let row: Option<(Uuid, Option<jiff_sqlx::Timestamp>)> = sqlx::query_as(
         "SELECT id, deleted_at FROM student_scores \
          WHERE enrollment_id = $1 AND assessment_item_id = $2",
     )

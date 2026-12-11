@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -10,8 +10,8 @@ pub(crate) struct InsertAgendaParams<'a> {
     pub title: &'a str,
     pub slug: &'a str,
     pub description: &'a str,
-    pub start_time: DateTime<Utc>,
-    pub end_time: DateTime<Utc>,
+    pub start_time: Timestamp,
+    pub end_time: Timestamp,
     pub location: &'a str,
     pub cover_file_id: Option<Uuid>,
     pub author_id: Uuid,
@@ -23,11 +23,11 @@ pub(crate) struct UpdateAgendaParams<'a> {
     pub title: &'a str,
     pub slug: &'a str,
     pub description: &'a str,
-    pub start_time: DateTime<Utc>,
-    pub end_time: DateTime<Utc>,
+    pub start_time: Timestamp,
+    pub end_time: Timestamp,
     pub location: &'a str,
     pub cover_file_id: Option<Uuid>,
-    pub now: DateTime<Utc>,
+    pub now: Timestamp,
 }
 
 pub(crate) async fn insert_agenda_tx(
@@ -43,8 +43,8 @@ pub(crate) async fn insert_agenda_tx(
     .bind(params.title)
     .bind(params.slug)
     .bind(params.description)
-    .bind(params.start_time)
-    .bind(params.end_time)
+    .bind(jiff_sqlx::Timestamp::from(params.start_time))
+    .bind(jiff_sqlx::Timestamp::from(params.end_time))
     .bind(params.location)
     .bind(params.cover_file_id)
     .bind(params.author_id)
@@ -77,11 +77,11 @@ pub(crate) async fn update_agenda_fields_tx(
     .bind(params.title)
     .bind(params.slug)
     .bind(params.description)
-    .bind(params.start_time)
-    .bind(params.end_time)
+    .bind(jiff_sqlx::Timestamp::from(params.start_time))
+    .bind(jiff_sqlx::Timestamp::from(params.end_time))
     .bind(params.location)
     .bind(params.cover_file_id)
-    .bind(params.now)
+    .bind(jiff_sqlx::Timestamp::from(params.now))
     .fetch_optional(&mut **tx)
     .await
     .map_err(map_slug_conflict)?;

@@ -57,7 +57,13 @@ pub(crate) async fn update(
         .bind(input.previous_school_address.is_changed())
         .bind(input.previous_school_address.value().map(String::as_str))
         .bind(input.admitted_at.is_changed())
-        .bind(input.admitted_at.value().copied())
+        .bind(
+            input
+                .admitted_at
+                .value()
+                .copied()
+                .map(jiff_sqlx::Date::from),
+        )
         .bind(input.admitted_grade_id.is_changed())
         .bind(input.admitted_grade_id.value().copied())
         .fetch_optional(pool)

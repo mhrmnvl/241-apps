@@ -1,6 +1,5 @@
 mod references;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -20,7 +19,7 @@ struct AttachmentRow {
     size_bytes: i64,
     sha256: String,
     uploaded_by_user_id: Uuid,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<AttachmentRow> for AttachmentRecord {
@@ -36,7 +35,7 @@ impl TryFrom<AttachmentRow> for AttachmentRecord {
             size_bytes: row.size_bytes,
             sha256: row.sha256,
             uploaded_by_user_id: row.uploaded_by_user_id,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         })
     }
 }

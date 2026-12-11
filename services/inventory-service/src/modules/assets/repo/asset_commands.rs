@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::PgConnection;
@@ -12,7 +13,7 @@ pub(in crate::modules::assets) struct CreateAssetParams {
     pub category_id: Uuid,
     pub brand: Option<String>,
     pub model: Option<String>,
-    pub purchase_date: NaiveDate,
+    pub purchase_date: Date,
     pub purchase_price: i64,
     pub useful_life_months: i32,
     pub funding_source_id: Option<Uuid>,
@@ -26,7 +27,7 @@ pub(in crate::modules::assets) struct UpdateAssetParams {
     pub asset_number: Option<String>,
     pub brand: PatchField<String>,
     pub model: PatchField<String>,
-    pub purchase_date: Option<NaiveDate>,
+    pub purchase_date: Option<Date>,
     pub purchase_price: Option<i64>,
     pub useful_life_months: Option<i32>,
     pub funding_source_id: PatchField<Uuid>,
@@ -85,7 +86,7 @@ pub(in crate::modules::assets) async fn insert_asset(
     .bind(params.category_id)
     .bind(params.brand.as_deref())
     .bind(params.model.as_deref())
-    .bind(params.purchase_date)
+    .bind(params.purchase_date.to_sqlx())
     .bind(params.purchase_price)
     .bind(params.useful_life_months)
     .bind(params.funding_source_id)
@@ -126,7 +127,7 @@ pub(in crate::modules::assets) async fn update_asset(
     .bind(params.brand.value().map(String::as_str))
     .bind(params.model.is_changed())
     .bind(params.model.value().map(String::as_str))
-    .bind(params.purchase_date)
+    .bind(params.purchase_date.map(ToSqlx::to_sqlx))
     .bind(params.purchase_price)
     .bind(params.useful_life_months)
     .bind(params.funding_source_id.is_changed())

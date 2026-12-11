@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -32,7 +32,7 @@ const PUBLIC_FILTER_PREDICATES: &str = "AND p.type = $2
 async fn count_public_posts(
     pool: &PgPool,
     filter: &PublicPostFilter<'_>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<i64, AppError> {
     let sql = format!(
         "SELECT COUNT(*)
@@ -44,7 +44,7 @@ async fn count_public_posts(
          {PUBLIC_FILTER_PREDICATES}"
     );
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(filter.post_type.as_str())
         .bind(filter.category_slug)
         .bind(filter.tag_slug)
@@ -58,7 +58,7 @@ async fn count_public_posts(
 pub(crate) async fn find_public_posts(
     pool: &PgPool,
     filter: &PublicPostFilter<'_>,
-    now: DateTime<Utc>,
+    now: Timestamp,
     limit: i64,
     offset: i64,
 ) -> Result<(Vec<PostRecord>, i64), AppError> {
@@ -71,7 +71,7 @@ pub(crate) async fn find_public_posts(
          LIMIT $7 OFFSET $8"
     );
     let rows: Vec<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(filter.post_type.as_str())
         .bind(filter.category_slug)
         .bind(filter.tag_slug)
@@ -88,13 +88,13 @@ pub(crate) async fn find_public_post_by_slug(
     pool: &PgPool,
     post_type: PostType,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<PostRecord>, AppError> {
     let sql = format!(
         "{SELECT_POST_JOIN_CATEGORY} WHERE {VISIBLE_WHERE} AND p.type = $2 AND p.slug = $3"
     );
     let row: Option<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(post_type.as_str())
         .bind(slug)
         .fetch_optional(pool)
@@ -107,7 +107,7 @@ pub(crate) async fn find_related_public_posts(
     post_type: PostType,
     anchor_id: Uuid,
     category_id: Option<Uuid>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<PostRecord>, AppError> {
     let sql = format!(
         "{SELECT_POST_JOIN_CATEGORY}
@@ -121,7 +121,7 @@ pub(crate) async fn find_related_public_posts(
          LIMIT 4"
     );
     let rows: Vec<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(post_type.as_str())
         .bind(anchor_id)
         .bind(category_id)

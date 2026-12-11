@@ -1,6 +1,7 @@
 mod policy;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 pub use policy::{
@@ -23,7 +24,7 @@ pub struct TransferConfirmationProofFileRow {
     pub size_bytes: i32,
     pub storage_key: String,
     pub uploaded_by: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,7 +36,7 @@ pub struct TransferConfirmationItemRow {
     pub bill_item_id: Uuid,
     pub bill_item_description: String,
     pub amount: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,7 +51,7 @@ pub struct TransferConfirmationRow {
     pub target_cash_account_name: String,
     pub target_bank_name: Option<String>,
     pub target_account_number: Option<String>,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub amount: i64,
     pub proof_file_id: Uuid,
     pub proof_file: TransferConfirmationProofFileRow,
@@ -58,11 +59,11 @@ pub struct TransferConfirmationRow {
     pub status: TransferConfirmationStatus,
     pub rejection_reason: Option<String>,
     pub reviewed_by: Option<Uuid>,
-    pub reviewed_at: Option<DateTime<Utc>>,
+    pub reviewed_at: Option<Timestamp>,
     pub student_payment_id: Option<Uuid>,
     pub student_payment_receipt_number: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub items: Vec<TransferConfirmationItemRow>,
 }
 

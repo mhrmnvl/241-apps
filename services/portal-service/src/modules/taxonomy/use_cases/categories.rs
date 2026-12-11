@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -51,7 +51,7 @@ pub(crate) async fn delete_category(state: &PortalState, id: Uuid) -> Result<(),
             sample_titles,
         ));
     }
-    repo::soft_delete_category_tx(&mut tx, id, Utc::now()).await?;
+    repo::soft_delete_category_tx(&mut tx, id, Timestamp::now()).await?;
     tx.commit().await?;
     state.public_cache.invalidate().await;
     Ok(())
@@ -63,7 +63,7 @@ pub(crate) async fn list_public_categories(
     state
         .public_cache
         .get_or_load(PUBLIC_CATEGORIES_CACHE_KEY.to_owned(), || async {
-            repo::list_public_categories(&state.pool, Utc::now()).await
+            repo::list_public_categories(&state.pool, Timestamp::now()).await
         })
         .await
 }

@@ -12,10 +12,10 @@ use assessment_service::platform::academic_lookup::{
 use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use axum::Router;
 use axum::http::{Method, StatusCode};
-use chrono::{DateTime, Utc};
 use common::{
     MockIdentityPort, PROVISIONING_TOKEN, TestResult, build_single_server_state, send_json,
 };
+use jiff::Timestamp;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::RwLock;
@@ -472,14 +472,15 @@ async fn post_exam_scores_sync_preserves_adjusted_score_on_repush(pool: PgPool) 
     .await?;
     assert_eq!(adj_status, StatusCode::NO_CONTENT);
 
-    let (adj_by_before, adj_at_before): (Option<Uuid>, Option<DateTime<Utc>>) = sqlx::query_as(
-        "SELECT adjusted_by_id, adjusted_at FROM student_scores \
+    let (adj_by_before, adj_at_before): (Option<Uuid>, Option<jiff_sqlx::Timestamp>) =
+        sqlx::query_as(
+            "SELECT adjusted_by_id, adjusted_at FROM student_scores \
          WHERE enrollment_id = $1 AND assessment_item_id = $2",
-    )
-    .bind(ids.enrollment)
-    .bind(item_id)
-    .fetch_one(&ctx.pool)
-    .await?;
+        )
+        .bind(ids.enrollment)
+        .bind(item_id)
+        .fetch_one(&ctx.pool)
+        .await?;
     assert_eq!(adj_by_before, Some(teacher_user));
     assert!(adj_at_before.is_some());
 
@@ -499,7 +500,7 @@ async fn post_exam_scores_sync_preserves_adjusted_score_on_repush(pool: PgPool) 
         Option<f64>,
         Option<f64>,
         Option<Uuid>,
-        Option<DateTime<Utc>>,
+        Option<jiff_sqlx::Timestamp>,
     ) = sqlx::query_as(
         "SELECT score, adjusted_score, adjusted_by_id, adjusted_at FROM student_scores \
          WHERE enrollment_id = $1 AND assessment_item_id = $2",
@@ -600,7 +601,7 @@ struct ExamRowSeed {
     cls: Uuid,
     sem: Uuid,
     score: f64,
-    ts: DateTime<Utc>,
+    ts: Timestamp,
 }
 
 async fn insert_exam_row(pool: &PgPool, row: ExamRowSeed) -> TestResult {
@@ -618,7 +619,7 @@ async fn insert_exam_row(pool: &PgPool, row: ExamRowSeed) -> TestResult {
     .bind(row.cls)
     .bind(row.sem)
     .bind(row.score)
-    .bind(row.ts)
+    .bind(jiff_sqlx::Timestamp::from(row.ts))
     .execute(pool)
     .await?;
     Ok(())
@@ -631,8 +632,8 @@ async fn insert_list_rows(
     let id_low = Uuid::parse_str("00000000-0000-0000-0000-000000000001")?;
     let id_high = Uuid::parse_str("00000000-0000-0000-0000-000000000002")?;
     let id_newest = Uuid::parse_str("00000000-0000-0000-0000-000000000003")?;
-    let t0 = DateTime::parse_from_rfc3339("2026-11-03T02:00:00Z")?.with_timezone(&Utc);
-    let t1 = DateTime::parse_from_rfc3339("2026-11-04T02:00:00Z")?.with_timezone(&Utc);
+    let t0 = ("2026-11-03T02:00:00Z").parse::<Timestamp>()?;
+    let t1 = ("2026-11-04T02:00:00Z").parse::<Timestamp>()?;
     let (e1, e2, c1, c2) = (s.enr_1, s.enr_2, s.cls_1, s.cls_2);
     let (g1, g2, s1, s0) = (s.grade_1, s.grade_2, s.sem_active, s.sem_old);
     for (id, enr, grd, cls, sem, score, ts) in [

@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -18,8 +17,8 @@ struct ActivityRefRow {
     event_id: Uuid,
     grade_id: Uuid,
     subject_id: Uuid,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: jiff_sqlx::Timestamp,
+    ends_at: jiff_sqlx::Timestamp,
     delivery_mode: String,
     offline_kind: Option<String>,
 }
@@ -83,8 +82,8 @@ pub(crate) async fn list_activities_by_event(
                 event_id: r.event_id,
                 grade_id: r.grade_id,
                 subject_id: r.subject_id,
-                starts_at: r.starts_at,
-                ends_at: r.ends_at,
+                starts_at: r.starts_at.to_jiff(),
+                ends_at: r.ends_at.to_jiff(),
                 delivery_mode,
                 offline_kind,
             })

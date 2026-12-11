@@ -4,13 +4,13 @@ use std::time::Duration;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use chrono_tz::Tz;
 use counseling_service::app::build_router;
 use counseling_service::platform::academic_lookup::HttpAcademicLookup;
 use counseling_service::platform::hr_lookup::HttpHrLookup;
 use counseling_service::platform::profile_lookup::HttpProfileLookup;
 use counseling_service::platform::student_lookup::HttpStudentLookup;
 use counseling_service::state::CounselingState;
+use jiff::tz::TimeZone;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::auth::HasIdentityPort;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
@@ -61,7 +61,7 @@ fn build_test_state(pool: PgPool) -> Result<CounselingState, Box<dyn std::error:
     );
     Ok(CounselingState {
         pool,
-        tz: "Asia/Jakarta".parse::<Tz>()?,
+        tz: TimeZone::get("Asia/Jakarta")?,
         provisioning_token: "prov-token".to_owned(),
         identity: Arc::new(HttpIdentityClient::new(
             http.clone(),

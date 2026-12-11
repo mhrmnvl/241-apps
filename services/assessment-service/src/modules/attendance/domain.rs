@@ -1,30 +1,34 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-pub(crate) fn parse_iso_date(raw: &str) -> Result<NaiveDate, AppError> {
+pub(crate) fn parse_iso_date(raw: &str) -> Result<Date, AppError> {
     let trimmed = raw.trim();
-    if let Ok(date) = NaiveDate::parse_from_str(trimmed, "%Y-%m-%d") {
+    if trimmed.len() == 10
+        && let Ok(date) = trimmed.parse::<Date>()
+    {
         return Ok(date);
     }
-    if let Ok(dt) = DateTime::parse_from_rfc3339(trimmed) {
-        return Ok(dt.with_timezone(&Utc).date_naive());
+    if let Ok(ts) = trimmed.parse::<Timestamp>() {
+        return Ok(ts.to_zoned_datetime(TimeZone::UTC).date());
     }
     Err(AppError::bad_request("Format tanggal tidak valid"))
 }
 
-pub(crate) fn date_to_utc_midnight(date: NaiveDate) -> Result<DateTime<Utc>, AppError> {
-    date.and_hms_opt(0, 0, 0)
-        .map(|naive| DateTime::<Utc>::from_naive_utc_and_offset(naive, Utc))
-        .ok_or_else(|| AppError::bad_request("Format tanggal tidak valid"))
+pub(crate) fn date_to_utc_midnight(date: Date) -> Result<Timestamp, AppError> {
+    TimeZone::UTC
+        .to_timestamp(date.at(0, 0, 0, 0))
+        .map_err(|_| AppError::bad_request("Format tanggal tidak valid"))
 }
 
 pub(crate) fn validate_recap_range(
     month: Option<i32>,
     year: Option<i32>,
-) -> Result<Option<(NaiveDate, NaiveDate)>, AppError> {
+) -> Result<Option<(Date, Date)>, AppError> {
     if let Some(m) = month
         && !(1..=12).contains(&m)
     {
@@ -38,17 +42,11 @@ pub(crate) fn validate_recap_range(
     let (Some(m), Some(y)) = (month, year) else {
         return Ok(None);
     };
-    let month_u32 = u32::try_from(m).map_err(|_| AppError::bad_request("Bulan tidak valid"))?;
-    let start = NaiveDate::from_ymd_opt(y, month_u32, 1)
-        .ok_or_else(|| AppError::bad_request("Tanggal rekap tidak valid"))?;
-    let (next_y, next_m) = if m == 12 {
-        (y + 1, 1)
-    } else {
-        (y, month_u32 + 1)
-    };
-    let end = NaiveDate::from_ymd_opt(next_y, next_m, 1)
-        .and_then(|first| first.pred_opt())
-        .ok_or_else(|| AppError::bad_request("Tanggal rekap tidak valid"))?;
+    let year_i16 = i16::try_from(y).map_err(|_| AppError::bad_request("Tahun tidak valid"))?;
+    let month_i8 = i8::try_from(m).map_err(|_| AppError::bad_request("Bulan tidak valid"))?;
+    let start = Date::new(year_i16, month_i8, 1)
+        .map_err(|_| AppError::bad_request("Tanggal rekap tidak valid"))?;
+    let end = start.last_of_month();
     Ok(Some((start, end)))
 }
 
@@ -102,8 +100,8 @@ mod tests {
         assert!(matches!(
             feb,
             Ok(Some((s, e)))
-                if s == NaiveDate::from_ymd_opt(2024, 2, 1).unwrap_or_default()
-                    && e == NaiveDate::from_ymd_opt(2024, 2, 29).unwrap_or_default()
+                if s == jiff::civil::date(2024, 2, 1)
+                    && e == jiff::civil::date(2024, 2, 29)
         ));
     }
 

@@ -1,5 +1,5 @@
-use chrono::NaiveDate;
-use chrono_tz::Tz;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgPool};
@@ -154,8 +154,8 @@ pub(in crate::modules::credentials) async fn find_active_subject_type(
 pub(in crate::modules::credentials) async fn was_valid_on_date(
     pool: &PgPool,
     user_id: Uuid,
-    date: NaiveDate,
-    tz: Tz,
+    date: Date,
+    tz: &TimeZone,
 ) -> Result<bool, AppError> {
     let (day_start_utc, day_end_utc) = jakarta_day_range(date, tz);
     let exists: bool = sqlx::query_scalar(
@@ -168,8 +168,8 @@ pub(in crate::modules::credentials) async fn was_valid_on_date(
          )",
     )
     .bind(user_id)
-    .bind(day_start_utc)
-    .bind(day_end_utc)
+    .bind(jiff_sqlx::Timestamp::from(day_start_utc))
+    .bind(jiff_sqlx::Timestamp::from(day_end_utc))
     .fetch_one(pool)
     .await?;
     Ok(exists)

@@ -1,8 +1,8 @@
 mod common;
 
 use axum::http::{Method, StatusCode};
-use chrono::NaiveDate;
 use common::{TEST_PROVISIONING_TOKEN, TestHarness, TestResult, send_json};
+use jiff::civil::Date;
 use serde::Deserialize;
 use serde_json::json;
 use sqlx::PgPool;
@@ -21,8 +21,8 @@ struct HrMonthlyPresenceSummary {
     official_duty_days: i32,
 }
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(y, m, day).ok_or("invalid date")?)
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 #[sqlx::test(migrations = "./migrations")]
@@ -41,7 +41,7 @@ async fn by_users_validates_token_accepts_iso_and_date_and_omits_missing(
                 ($3, 'STUDENT', $2, NULL, 'ABSENT', 0)",
     )
     .bind(u1)
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .bind(u2)
     .execute(&pool)
     .await?;
@@ -138,15 +138,15 @@ async fn monthly_summary_matches_hr_service_contract_and_preserves_order(
                 ($1, 'EMPLOYEE', $10, 'ABSENT', 0, 0, now())",
     )
     .bind(u1)
-    .bind(d(2026, 8, 3)?)
-    .bind(d(2026, 8, 4)?)
-    .bind(d(2026, 8, 5)?)
-    .bind(d(2026, 8, 6)?)
-    .bind(d(2026, 8, 7)?)
-    .bind(d(2026, 8, 9)?)
-    .bind(d(2026, 7, 31)?)
-    .bind(d(2026, 9, 1)?)
-    .bind(d(2026, 8, 12)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 3)?))
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 4)?))
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 5)?))
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 6)?))
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 7)?))
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 9)?))
+    .bind(jiff_sqlx::Date::from(d(2026, 7, 31)?))
+    .bind(jiff_sqlx::Date::from(d(2026, 9, 1)?))
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 12)?))
     .execute(&pool)
     .await?;
 

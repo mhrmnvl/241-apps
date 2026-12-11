@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -13,7 +13,7 @@ pub(crate) async fn execute(
 ) -> Result<CounselingDashboardSummaryDto, AppError> {
     let semesters = state.academic_lookup.list_semesters().await?;
     let ctx = resolve_semester_context(&semesters, requested_semester_id);
-    let (month_start, next_month_start, today) = jakarta_month_bounds(Utc::now(), state.tz);
+    let (month_start, next_month_start, today) = jakarta_month_bounds(Timestamp::now(), &state.tz);
 
     let (counts, issued_letters_by_type, recent_activities, attention_students) = tokio::try_join!(
         repo::load_summary_counts(

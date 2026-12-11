@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -30,7 +30,7 @@ struct CreateSessionCtx<'a> {
     seat: Option<&'a ExamRoomSeat>,
     client: ExamClient,
     policy: ExamPolicy,
-    now: DateTime<Utc>,
+    now: Timestamp,
 }
 
 async fn create_or_resume_raced(
@@ -78,7 +78,7 @@ async fn verify_and_open(
     enrollment: &ActiveEnrollment,
     platform: ClientPlatform,
     req: &StartSessionRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<StartedSessionDto, ExamError> {
     let src = lifecycle_gate::source_of(&state.pool, schedule).await?;
     let seat = match src.event_id {
@@ -133,7 +133,7 @@ async fn start_inner(
     schedule_id: Uuid,
     platform: ClientPlatform,
     req: StartSessionRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<StartedSessionDto, ExamError> {
     validate_start_input(&req)?;
     let (_, enrollment, schedule) = load_student_and_schedule(state, user_id, schedule_id).await?;
@@ -152,7 +152,7 @@ pub async fn start_exam_session(
     schedule_id: Uuid,
     platform: ClientPlatform,
     req: StartSessionRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<StartedSessionDto, ExamError> {
     let result = start_inner(state, user_id, schedule_id, platform, req, now).await;
     state.my_exams_cache.invalidate(&user_id).await;

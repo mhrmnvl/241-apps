@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
 
@@ -17,7 +18,7 @@ pub(crate) struct ValidatedCreateOutgoing {
     pub template_id: Option<Uuid>,
     pub mode: OutgoingLetterMode,
     pub layout_type: LetterLayoutType,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
     pub letter_year: i32,
     pub hijri_date_text: Option<String>,
     pub city: String,
@@ -48,7 +49,7 @@ pub(crate) struct ValidatedReserveOutgoing {
     pub category_id: Uuid,
     pub mode: OutgoingLetterMode,
     pub layout_type: LetterLayoutType,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
     pub letter_year: i32,
     pub hijri_date_text: Option<String>,
     pub city: String,
@@ -63,7 +64,7 @@ pub(crate) struct ValidatedUpdateOutgoing {
     pub template_id: PatchField<Uuid>,
     pub mode: Option<OutgoingLetterMode>,
     pub layout_type: Option<LetterLayoutType>,
-    pub letter_date: Option<NaiveDate>,
+    pub letter_date: Option<Date>,
     pub letter_year: Option<i32>,
     pub hijri_date_text: PatchField<String>,
     pub city: Option<String>,
@@ -102,7 +103,7 @@ pub(crate) struct NewOutgoingLetterRecord {
     pub letter_year: i32,
     pub sequence_number: Option<i32>,
     pub letter_number: Option<String>,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
     pub hijri_date_text: Option<String>,
     pub city: String,
     pub subject: String,
@@ -125,7 +126,7 @@ pub(crate) struct NewOutgoingLetterRecord {
     pub subject_entity_id: Option<Uuid>,
     pub letterhead_snapshot: Option<LetterheadSnapshot>,
     pub signer_snapshot: Option<SignerSnapshot>,
-    pub issued_at: Option<DateTime<Utc>>,
+    pub issued_at: Option<Timestamp>,
     pub issued_by_id: Option<Uuid>,
     pub notes: Option<String>,
     pub created_by_id: Uuid,

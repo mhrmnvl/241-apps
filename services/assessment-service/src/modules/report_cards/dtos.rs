@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -37,8 +37,8 @@ pub(crate) struct ReportCardDto {
     pub rank: Option<i32>,
     pub employee_note: Option<String>,
     pub is_published: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub subjects: Vec<ReportCardSubjectDto>,
     pub enrollment: Option<ReportCardEnrollmentDto>,
 }
@@ -62,8 +62,8 @@ pub(crate) struct ReportCardDetailDto {
     pub rank: Option<i32>,
     pub employee_note: Option<String>,
     pub is_published: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub subjects: Vec<ReportCardSubjectDto>,
     pub enrollment: Option<ReportCardEnrollmentDto>,
     pub attendance: ReportCardAttendanceDto,

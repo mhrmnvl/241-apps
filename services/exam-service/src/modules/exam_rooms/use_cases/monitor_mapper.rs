@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -53,7 +53,7 @@ pub(crate) async fn resolve_slice_numbers(
 
 fn to_session_dto(
     sess: &MonitorSessionRecord,
-    schedule_ends_at: DateTime<Utc>,
+    schedule_ends_at: Timestamp,
     events: &HashMap<Uuid, SessionEventSummary>,
 ) -> RoomMonitorSessionDto {
     let last_event = events.get(&sess.id).map(|e| RoomMonitorLastEventDto {
@@ -126,7 +126,7 @@ pub(crate) fn token_for(
     state: &ExamState,
     user: &AuthenticatedUser,
     room: &ExamRoom,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Option<RoomMonitorTokenDto> {
     let allowed = has_permission(user, PERM_MANAGE_ALL)
         || has_permission(user, PERM_READ_ALL)

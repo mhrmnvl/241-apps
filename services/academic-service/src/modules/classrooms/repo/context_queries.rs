@@ -1,4 +1,3 @@
-use chrono::NaiveDate;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -20,8 +19,8 @@ pub(crate) struct ContextStructureRow {
     pub c_is_active: bool,
     pub s_academic_year_id: Uuid,
     pub s_type_id: Uuid,
-    pub s_start_date: Option<NaiveDate>,
-    pub s_end_date: Option<NaiveDate>,
+    pub s_start_date: Option<jiff_sqlx::Date>,
+    pub s_end_date: Option<jiff_sqlx::Date>,
     pub s_is_active: bool,
     pub ay_id: Uuid,
     pub ay_name: String,
@@ -42,8 +41,8 @@ pub(crate) struct ContextSupervisorRow {
     pub c_is_active: bool,
     pub s_academic_year_id: Uuid,
     pub s_type_id: Uuid,
-    pub s_start_date: Option<NaiveDate>,
-    pub s_end_date: Option<NaiveDate>,
+    pub s_start_date: Option<jiff_sqlx::Date>,
+    pub s_end_date: Option<jiff_sqlx::Date>,
     pub s_is_active: bool,
     pub ay_id: Uuid,
     pub ay_name: String,
@@ -70,8 +69,8 @@ pub(crate) struct ContextSubjectRow {
     pub g_is_active: bool,
     pub s_academic_year_id: Uuid,
     pub s_type_id: Uuid,
-    pub s_start_date: Option<NaiveDate>,
-    pub s_end_date: Option<NaiveDate>,
+    pub s_start_date: Option<jiff_sqlx::Date>,
+    pub s_end_date: Option<jiff_sqlx::Date>,
     pub s_is_active: bool,
     pub ay_id: Uuid,
     pub ay_name: String,

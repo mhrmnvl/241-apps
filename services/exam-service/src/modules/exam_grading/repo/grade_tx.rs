@@ -1,4 +1,4 @@
-use chrono::{DateTime, Duration as ChronoDuration, SubsecRound, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use serde_json::json;
 use sqlx::{PgPool, Postgres, Transaction};
@@ -19,13 +19,13 @@ pub(crate) struct GradeAnswerWrite<'a> {
     pub(crate) score: f64,
     pub(crate) note: Option<&'a str>,
     pub(crate) graded_by_id: Uuid,
-    pub(crate) at: DateTime<Utc>,
+    pub(crate) at: Timestamp,
 }
 
-fn monotonic_timestamp(requested: DateTime<Utc>, previous: Option<DateTime<Utc>>) -> DateTime<Utc> {
-    let truncated = requested.trunc_subsecs(6);
-    match previous.map(|p| p.trunc_subsecs(6)) {
-        Some(prev) if truncated <= prev => prev + ChronoDuration::microseconds(1),
+fn monotonic_timestamp(requested: Timestamp, previous: Option<Timestamp>) -> Timestamp {
+    let truncated = crate::shared::trunc_micros(requested);
+    match previous.map(crate::shared::trunc_micros) {
+        Some(prev) if truncated <= prev => prev + SignedDuration::from_micros(1),
         _ => truncated,
     }
 }
@@ -50,7 +50,7 @@ async fn upsert_graded_answer_tx(
     tx: &mut Transaction<'_, Postgres>,
     input: &GradeAnswerWrite<'_>,
     note: Option<&str>,
-    at: DateTime<Utc>,
+    at: Timestamp,
 ) -> Result<ExamAnswerRecord, ExamError> {
     let q_id = input.source.question_id;
     let client_id = format!("paper-{q_id}");
@@ -74,7 +74,7 @@ async fn upsert_graded_answer_tx(
         .bind(input.score)
         .bind(note)
         .bind(input.graded_by_id)
-        .bind(at)
+        .bind(jiff_sqlx::Timestamp::from(at))
         .fetch_one(&mut **tx)
         .await?;
     row.try_into()
@@ -184,7 +184,7 @@ pub(crate) async fn apply_grade(
         .bind(result.raw_score)
         .bind(result.max_score)
         .bind(session_status_str(next_status))
-        .bind(done.then_some(effective_at))
+        .bind((done.then_some(effective_at)).map(jiff_sqlx::Timestamp::from))
         .fetch_one(&mut *tx)
         .await?;
     if done {
@@ -196,7 +196,7 @@ pub(crate) async fn apply_grade(
 
 #[cfg(test)]
 mod tests {
-    use chrono::{Duration as ChronoDuration, SubsecRound, Utc};
+    use jiff::{SignedDuration, Timestamp};
     use serde_json::json;
     use sqlx::PgPool;
     use uuid::Uuid;
@@ -242,7 +242,7 @@ mod tests {
         pool: &PgPool,
         actor_id: Uuid,
         q_id: Uuid,
-        t0: DateTime<Utc>,
+        t0: Timestamp,
     ) -> Result<Uuid, sqlx::Error> {
         let pkg_id = Uuid::new_v4();
         let sched_id = Uuid::new_v4();
@@ -257,8 +257,8 @@ mod tests {
         .bind(pkg_id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(t0 - ChronoDuration::hours(2))
-        .bind(t0 - ChronoDuration::hours(1))
+        .bind(jiff_sqlx::Timestamp::from(t0 - SignedDuration::from_hours(2)))
+        .bind(jiff_sqlx::Timestamp::from(t0 - SignedDuration::from_hours(1)))
         .bind(actor_id)
         .execute(pool)
         .await?;
@@ -272,9 +272,13 @@ mod tests {
         .bind(sched_id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(t0 - ChronoDuration::hours(2))
-        .bind(t0 - ChronoDuration::hours(1))
-        .bind(t0)
+        .bind(jiff_sqlx::Timestamp::from(
+            t0 - SignedDuration::from_hours(2),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(
+            t0 - SignedDuration::from_hours(1),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(t0))
         .execute(pool)
         .await?;
         Ok(session_id)
@@ -286,7 +290,7 @@ mod tests {
     ) -> TestResult {
         let actor_id = Uuid::new_v4();
         let q_id = Uuid::new_v4();
-        let t0 = Utc::now().trunc_subsecs(6);
+        let t0 = crate::shared::trunc_micros(Timestamp::now());
         let session_id = seed_graded_session(&pool, actor_id, q_id, t0).await?;
         sqlx::query(
             "INSERT INTO exam_answers (session_id, question_id, answer, client_id, score, graded_at)
@@ -295,7 +299,7 @@ mod tests {
         .bind(session_id)
         .bind(q_id)
         .bind(json!({ "text": "jawab" }))
-        .bind(t0)
+        .bind(jiff_sqlx::Timestamp::from(t0))
         .execute(&pool)
         .await?;
         sqlx::query("INSERT INTO score_publications (session_id) VALUES ($1)")
@@ -330,10 +334,7 @@ mod tests {
         .await?
         .ok_or("missing session")?;
 
-        assert_eq!(
-            updated.graded_at,
-            Some(t0 + ChronoDuration::microseconds(1))
-        );
+        assert_eq!(updated.graded_at, Some(t0 + SignedDuration::from_micros(1)));
         let cas_applied = mark_sent(&pool, session_id, t0, Some(t0)).await?;
         assert!(!cas_applied);
         let pub_status: String =

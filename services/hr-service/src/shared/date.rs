@@ -1,4 +1,6 @@
-use chrono::{DateTime, NaiveDate, NaiveDateTime};
+use jiff::Timestamp;
+use jiff::civil::{Date, DateTime};
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 
 fn is_iso_date(raw: &str) -> bool {
@@ -12,18 +14,18 @@ fn is_iso_date(raw: &str) -> bool {
             .all(|(idx, byte)| idx == 4 || idx == 7 || byte.is_ascii_digit())
 }
 
-pub fn parse_flexible_date(raw: &str) -> Result<NaiveDate, AppError> {
+pub fn parse_flexible_date(raw: &str) -> Result<Date, AppError> {
     let trimmed = raw.trim();
     if is_iso_date(trimmed)
-        && let Ok(date) = NaiveDate::parse_from_str(trimmed, "%Y-%m-%d")
+        && let Ok(date) = trimmed.parse::<Date>()
     {
         return Ok(date);
     }
-    if let Ok(dt) = DateTime::parse_from_rfc3339(trimmed) {
-        return Ok(dt.date_naive());
-    }
-    if let Ok(ndt) = NaiveDateTime::parse_from_str(trimmed, "%Y-%m-%dT%H:%M:%S%.f") {
+    if let Ok(ndt) = trimmed.parse::<DateTime>() {
         return Ok(ndt.date());
+    }
+    if let Ok(ts) = trimmed.parse::<Timestamp>() {
+        return Ok(ts.to_zoned_datetime(TimeZone::UTC).date());
     }
     Err(AppError::bad_request_code(
         "INVALID_DATE",

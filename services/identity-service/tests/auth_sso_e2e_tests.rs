@@ -4,11 +4,12 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE, COOKIE, HOST, ORIGIN, SET_COOKIE};
 use axum::http::{HeaderMap, Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
 use identity_service::catalog;
 use identity_service::config::IdentityConfig;
 use identity_service::modules::{audit_logs, auth, sso};
 use identity_service::state::IdentityState;
+use jiff::{SignedDuration, Timestamp};
+use jiff_sqlx::ToSqlx;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -165,7 +166,7 @@ async fn auth_refresh_grace_and_reuse_revocation(pool: PgPool) -> TestResult {
     assert!(cookie_pair(&gh, "refresh_token").is_none());
 
     sqlx::query("UPDATE auth_sessions SET previous_rotated_at = $1")
-        .bind(Utc::now() - ChronoDuration::seconds(60))
+        .bind((Timestamp::now() - SignedDuration::from_secs(60)).to_sqlx())
         .execute(&pool)
         .await?;
     let (reuse, _, _) =
@@ -474,7 +475,7 @@ async fn sso_apps_accounts_redirect_and_audit_ingest(pool: PgPool) -> TestResult
     let hash = state.password.hash("AdminPass123!").await?;
     let uid = seed_user(&pool, "super.test", Some(&hash), "SUPER_ADMIN").await?;
     let sid = Uuid::new_v4();
-    let exp = Utc::now() + ChronoDuration::hours(24);
+    let exp = (Timestamp::now() + SignedDuration::from_hours(24)).to_sqlx();
     sqlx::query("INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at) VALUES ($1, $2, 'h', $3, $3)")
         .bind(sid).bind(uid).bind(exp).execute(&pool).await?;
     let tok = state

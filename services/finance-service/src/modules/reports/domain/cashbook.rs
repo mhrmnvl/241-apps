@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::types::{
@@ -15,7 +15,7 @@ const UNCATEGORIZED_LABEL: &str = "Mutasi Tanpa Kategori (Transfer / Saldo Awal)
 pub struct RawCashbookLine {
     pub journal_entry_id: Uuid,
     pub entry_number: String,
-    pub entry_date: NaiveDate,
+    pub entry_date: Date,
     pub source_type: JournalSourceType,
     pub status: JournalStatus,
     pub description: String,
@@ -75,8 +75,8 @@ fn apply_cash_running_balances(
 
 #[must_use]
 pub fn build_cashbook_report(
-    from_date: NaiveDate,
-    to_date: NaiveDate,
+    from_date: Date,
+    to_date: Date,
     cash_account_id: Option<Uuid>,
     fund_id: Option<Uuid>,
     opening_balance: i64,
@@ -107,8 +107,8 @@ pub fn build_cashbook_report(
 
 #[must_use]
 pub fn build_fund_cashbook_report(
-    from_date: NaiveDate,
-    to_date: NaiveDate,
+    from_date: Date,
+    to_date: Date,
     fund: Option<FundCashbookHeader>,
     opening_balance: i64,
     lines: Vec<RawCashbookLine>,

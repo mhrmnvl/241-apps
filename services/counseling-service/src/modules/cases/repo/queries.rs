@@ -153,7 +153,7 @@ pub(in crate::modules::cases) async fn list_paged(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
     use platform_core::pagination::{NormalizedPagination, SortOrder};
 
     use super::*;
@@ -173,7 +173,7 @@ mod tests {
     }
 
     async fn insert_seed_case(pool: &PgPool, seed: SeedCase<'_>) -> Result<Uuid, sqlx::Error> {
-        let opened = NaiveDate::parse_from_str(seed.opened_on, "%Y-%m-%d").unwrap_or_default();
+        let opened = (seed.opened_on).parse::<Date>().unwrap_or_default();
         sqlx::query_scalar(
             "INSERT INTO counseling_cases
                 (case_number, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
@@ -192,7 +192,7 @@ mod tests {
         .bind(seed.title)
         .bind(seed.status)
         .bind(seed.counselor_user_id)
-        .bind(opened)
+        .bind(jiff_sqlx::Date::from(opened))
         .fetch_one(pool)
         .await
     }

@@ -29,6 +29,6 @@ pub(crate) async fn handle_dashboard(
     State(state): State<LibraryState>,
 ) -> Result<ApiResponse<LibraryDashboard>, AppError> {
     assert_permissions(&user, &["library-dashboards.read"])?;
-    let data = load_dashboard(&state.pool, today_jakarta(state.tz)).await?;
+    let data = load_dashboard(&state.pool, today_jakarta(&state.tz)).await?;
     Ok(ApiResponse::ok(data))
 }

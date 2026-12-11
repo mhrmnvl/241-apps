@@ -1,4 +1,4 @@
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -19,7 +19,7 @@ pub(in crate::modules::cashier_deposits) async fn create_draft_tx(
     )
     .bind(input.id)
     .bind(&input.deposit_number)
-    .bind(input.deposit_date)
+    .bind(jiff_sqlx::Date::from(input.deposit_date))
     .bind(input.submitted_by)
     .bind(input.total_amount)
     .bind(input.note.as_deref())
@@ -56,7 +56,7 @@ pub(in crate::modules::cashier_deposits) async fn update_draft_tx(
          WHERE id = $1",
     )
     .bind(input.id)
-    .bind(input.deposit_date)
+    .bind(jiff_sqlx::Date::from(input.deposit_date))
     .bind(input.total_amount)
     .bind(input.note.as_deref())
     .execute(&mut **tx)
@@ -72,7 +72,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_submitted_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     submitted_by: Uuid,
-    submitted_at: DateTime<Utc>,
+    submitted_at: Timestamp,
 ) -> Result<CashierDepositRow, AppError> {
     sqlx::query(
         "UPDATE cashier_deposits \
@@ -81,7 +81,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_submitted_tx(
     )
     .bind(id)
     .bind(submitted_by)
-    .bind(submitted_at)
+    .bind(jiff_sqlx::Timestamp::from(submitted_at))
     .execute(&mut **tx)
     .await?;
 
@@ -94,7 +94,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_received_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     received_by: Uuid,
-    received_at: DateTime<Utc>,
+    received_at: Timestamp,
 ) -> Result<CashierDepositRow, AppError> {
     sqlx::query(
         "UPDATE cashier_deposits \
@@ -103,7 +103,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_received_tx(
     )
     .bind(id)
     .bind(received_by)
-    .bind(received_at)
+    .bind(jiff_sqlx::Timestamp::from(received_at))
     .execute(&mut **tx)
     .await?;
 
@@ -116,7 +116,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_rejected_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     received_by: Uuid,
-    received_at: DateTime<Utc>,
+    received_at: Timestamp,
     rejection_reason: &str,
 ) -> Result<CashierDepositRow, AppError> {
     sqlx::query("UPDATE cashier_deposit_items SET is_active = false WHERE deposit_id = $1")
@@ -135,7 +135,7 @@ pub(in crate::modules::cashier_deposits) async fn mark_rejected_tx(
     )
     .bind(id)
     .bind(received_by)
-    .bind(received_at)
+    .bind(jiff_sqlx::Timestamp::from(received_at))
     .bind(rejection_reason)
     .execute(&mut **tx)
     .await?;
@@ -150,10 +150,10 @@ async fn insert_items_tx(
     deposit_id: Uuid,
     items: &[DepositItemRepoInput],
 ) -> Result<(), AppError> {
-    let base_time = Utc::now();
+    let base_time = Timestamp::now();
     for (idx, item) in items.iter().enumerate() {
         let offset_ms = i64::try_from(idx).unwrap_or(0);
-        let created_at = base_time + Duration::milliseconds(offset_ms);
+        let created_at = base_time + SignedDuration::from_millis(offset_ms);
         let (payment_id, savings_id, cash_tx_id) = split_source_fk(item);
         sqlx::query(
             "INSERT INTO cashier_deposit_items \
@@ -168,7 +168,7 @@ async fn insert_items_tx(
         .bind(savings_id)
         .bind(cash_tx_id)
         .bind(item.amount)
-        .bind(created_at)
+        .bind(jiff_sqlx::Timestamp::from(created_at))
         .execute(&mut **tx)
         .await
         .map_err(map_deposit_conflict)?;

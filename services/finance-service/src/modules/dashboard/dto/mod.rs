@@ -1,6 +1,6 @@
 mod mappers;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -13,7 +13,7 @@ use crate::shared::enums::{CashAccountType, FundKind, FundRestriction};
 pub struct DashboardQuery {
     pub year: Option<i32>,
     pub months: Option<i32>,
-    pub date: Option<NaiveDate>,
+    pub date: Option<Date>,
     pub academic_year_id: Option<String>,
 }
 
@@ -56,7 +56,7 @@ pub struct DashboardMonthlyPointDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct DashboardDailyReceiptsDto {
-    pub date: NaiveDate,
+    pub date: Date,
     pub spp: i64,
     pub ppdb: i64,
     pub savings: i64,

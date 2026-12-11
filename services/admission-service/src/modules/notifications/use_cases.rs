@@ -1,4 +1,3 @@
-use chrono::Utc;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -77,7 +76,7 @@ pub(super) async fn mark_one_read(
     let existing = repo::find_my_notification(pool, user_id, notification_id)
         .await?
         .ok_or_else(|| AppError::not_found("Notification not found"))?;
-    let read_at = existing.read_at.unwrap_or_else(Utc::now);
+    let read_at = existing.read_at.unwrap_or_else(jiff::Timestamp::now);
     let updated = repo::mark_notification_read(pool, existing.id, read_at).await?;
     Ok(NotificationDto::from(updated))
 }

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -14,14 +14,14 @@ use super::audit::insert_audit_tx;
 struct SupervisorRow {
     id: Uuid,
     room_id: Uuid,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: jiff_sqlx::Timestamp,
+    ends_at: jiff_sqlx::Timestamp,
     scheduled_user_id: Option<Uuid>,
     actual_user_id: Option<Uuid>,
     substituted_by_admin_id: Option<Uuid>,
     substitute_reason: Option<String>,
-    substituted_at: Option<DateTime<Utc>>,
-    created_at: DateTime<Utc>,
+    substituted_at: Option<jiff_sqlx::Timestamp>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<SupervisorRow> for ExamRoomSupervisor {
@@ -29,14 +29,14 @@ impl From<SupervisorRow> for ExamRoomSupervisor {
         Self {
             id: r.id,
             room_id: r.room_id,
-            starts_at: r.starts_at,
-            ends_at: r.ends_at,
+            starts_at: r.starts_at.to_jiff(),
+            ends_at: r.ends_at.to_jiff(),
             scheduled_user_id: r.scheduled_user_id,
             actual_user_id: r.actual_user_id,
             substituted_by_admin_id: r.substituted_by_admin_id,
             substitute_reason: r.substitute_reason,
-            substituted_at: r.substituted_at,
-            created_at: r.created_at,
+            substituted_at: r.substituted_at.map(jiff_sqlx::Timestamp::to_jiff),
+            created_at: r.created_at.to_jiff(),
         }
     }
 }
@@ -45,8 +45,8 @@ pub(crate) async fn assign_supervisor_with_audit(
     pool: &PgPool,
     room_id: Uuid,
     scheduled_user_id: Option<Uuid>,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     actor_id: Uuid,
     reason: &str,
 ) -> Result<ExamRoomSupervisor, ExamError> {
@@ -64,8 +64,8 @@ pub(crate) async fn assign_supervisor_with_audit(
          VALUES ($1, $2, $3, $4, $4) RETURNING *",
     )
     .bind(room_id)
-    .bind(starts_at)
-    .bind(ends_at)
+    .bind(jiff_sqlx::Timestamp::from(starts_at))
+    .bind(jiff_sqlx::Timestamp::from(ends_at))
     .bind(scheduled_user_id)
     .fetch_one(&mut *tx)
     .await?;
@@ -82,8 +82,8 @@ pub(crate) async fn assign_supervisor_with_audit(
             metadata: json!({
                 "slotId": slot.id,
                 "scheduledUserId": slot.scheduled_user_id,
-                "startsAt": slot.starts_at.to_rfc3339(),
-                "endsAt": slot.ends_at.to_rfc3339(),
+                "startsAt": slot.starts_at.to_string(),
+                "endsAt": slot.ends_at.to_string(),
             }),
         },
     )
@@ -125,7 +125,7 @@ pub(crate) async fn find_supervisor_slot_for_user(
     pool: &PgPool,
     room_id: Uuid,
     user_id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
 ) -> Result<Option<ExamRoomSupervisor>, ExamError> {
     let row: Option<SupervisorRow> = sqlx::query_as(
         "SELECT * FROM exam_room_supervisors
@@ -134,7 +134,7 @@ pub(crate) async fn find_supervisor_slot_for_user(
     )
     .bind(room_id)
     .bind(user_id)
-    .bind(at)
+    .bind(jiff_sqlx::Timestamp::from(at))
     .fetch_optional(pool)
     .await?;
     Ok(row.map(Into::into))
@@ -147,7 +147,7 @@ pub(crate) async fn substitute_supervisor(
     actual_user_id: Uuid,
     actor_id: Uuid,
     reason: &str,
-    at: DateTime<Utc>,
+    at: Timestamp,
 ) -> Result<Option<ExamRoomSupervisor>, ExamError> {
     let mut tx = pool.begin().await?;
     let locked: Option<Uuid> = sqlx::query_scalar(
@@ -170,7 +170,7 @@ pub(crate) async fn substitute_supervisor(
     .bind(actual_user_id)
     .bind(actor_id)
     .bind(reason)
-    .bind(at)
+    .bind(jiff_sqlx::Timestamp::from(at))
     .fetch_one(&mut *tx)
     .await?;
     let slot: ExamRoomSupervisor = updated.into();

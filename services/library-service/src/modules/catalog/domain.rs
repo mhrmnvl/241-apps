@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -118,8 +119,8 @@ pub struct BookCategory {
     pub id: Uuid,
     pub code: String,
     pub name: String,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -139,8 +140,8 @@ pub struct BookTitle {
     pub description: Option<String>,
     pub total_copies: i64,
     pub available_copies: i64,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -152,10 +153,10 @@ pub struct BookCopy {
     pub condition: CopyCondition,
     pub status: CopyStatus,
     pub acquisition_source: AcquisitionSource,
-    pub acquired_at: Option<NaiveDate>,
+    pub acquired_at: Option<Date>,
     pub notes: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 pub fn require_non_empty(raw: &str, label: &str) -> Result<String, AppError> {

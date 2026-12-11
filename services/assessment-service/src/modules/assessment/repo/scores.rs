@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{PgPool, Postgres, QueryBuilder};
@@ -13,9 +12,9 @@ pub(crate) struct StudentScoreRow {
     pub adjusted_score: Option<f64>,
     pub note: Option<String>,
     pub corrected_by_id: Option<Uuid>,
-    pub corrected_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub corrected_at: Option<jiff_sqlx::Timestamp>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
     pub item_teaching_assignment_id: Uuid,
     pub item_name: String,
     pub item_type: String,

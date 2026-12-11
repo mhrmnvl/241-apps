@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -38,7 +38,7 @@ pub(in crate::modules::cash_transactions) async fn execute(
 
     assert_open_period_tx(&mut tx, existing.transaction_date).await?;
 
-    let submitted = submit_tx(&mut tx, existing.id, Utc::now()).await?;
+    let submitted = submit_tx(&mut tx, existing.id, Timestamp::now()).await?;
     tx.commit().await?;
 
     write_tx_audit(

@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::audit_log::safe_write_audit;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
@@ -53,7 +53,7 @@ pub(crate) async fn publish_post(
     input: PublishPostInput,
 ) -> Result<PostAdminDetailDto, PortalHttpError> {
     let version = validate_version(input.version)?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let existing = lock_and_check_version(&mut tx, id, version).await?;
     validate_publish_completeness(&existing)?;
@@ -94,7 +94,7 @@ pub(crate) async fn unpublish_post(
     input: VersionInput,
 ) -> Result<PostAdminDetailDto, AppError> {
     let version = validate_version(input.version)?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let _existing = lock_and_check_version(&mut tx, id, version).await?;
     let updated_ok =
@@ -124,7 +124,7 @@ pub(crate) async fn archive_post(
     input: VersionInput,
 ) -> Result<PostAdminDetailDto, AppError> {
     let version = validate_version(input.version)?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let _existing = lock_and_check_version(&mut tx, id, version).await?;
     let updated_ok = lifecycle_commands::update_post_archive_tx(&mut tx, id, version, now).await?;
@@ -141,7 +141,7 @@ pub(crate) async fn pin_post(
     input: PinPostInput,
 ) -> Result<PostAdminDetailDto, AppError> {
     let version = validate_version(input.version)?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let pinned_at = input.pinned.then_some(now);
     let mut tx = state.pool.begin().await?;
     let _existing = lock_and_check_version(&mut tx, id, version).await?;

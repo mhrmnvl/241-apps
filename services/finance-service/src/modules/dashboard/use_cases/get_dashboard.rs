@@ -1,4 +1,4 @@
-use chrono::{Datelike, NaiveDate};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -44,13 +44,13 @@ pub(in crate::modules::dashboard) async fn execute(
         query.date,
         query.academic_year_id.as_deref(),
     )?;
-    let today_wib = today_jakarta(state.tz);
+    let today_wib = today_jakarta(&state.tz);
     let target_daily_date = input.date.unwrap_or(today_wib);
     let slots = match input.year {
         Some(year) => build_year_month_window(year),
         None => build_month_window(
-            today_wib.year(),
-            today_wib.month(),
+            i32::from(today_wib.year()),
+            u32::from(today_wib.month().cast_unsigned()),
             input.months.unwrap_or(DEFAULT_MONTHS),
         ),
     };
@@ -85,10 +85,10 @@ pub(in crate::modules::dashboard) async fn execute(
 
 async fn fetch_db_bundle(
     state: &FinanceState,
-    today_wib: NaiveDate,
-    target_daily_date: NaiveDate,
-    from_date: NaiveDate,
-    to_exclusive_date: NaiveDate,
+    today_wib: Date,
+    target_daily_date: Date,
+    from_date: Date,
+    to_exclusive_date: Date,
     resolved_ay: Option<Uuid>,
 ) -> Result<DashboardDbBundle, AppError> {
     let pool = &state.pool;
@@ -120,7 +120,7 @@ fn assemble_summary(
     bundle: DashboardDbBundle,
     snapshot: &BalancesSnapshot,
     directory: &DashboardDirectory,
-    target_daily_date: NaiveDate,
+    target_daily_date: Date,
     resolved_academic_year_id: Option<Uuid>,
     slots: &[MonthSlot],
 ) -> DashboardSummary {

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -79,7 +79,7 @@ pub async fn reverse_journal_tx(
 async fn lock_and_verify_reversal_tx(
     tx: &mut Transaction<'_, Postgres>,
     original: &PostedJournal,
-    reversal_date: NaiveDate,
+    reversal_date: Date,
     reversed_lines: &[JournalLineCandidate],
     rules: &HashMap<Uuid, AccountRuleWithCash>,
     check_balances: bool,

@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
@@ -17,7 +16,7 @@ pub(crate) struct SeatRow {
     classroom_id: Uuid,
     seat_number: i32,
     allow_late_entry: bool,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<SeatRow> for ExamRoomSeat {
@@ -30,7 +29,7 @@ impl From<SeatRow> for ExamRoomSeat {
             classroom_id: r.classroom_id,
             seat_number: r.seat_number,
             allow_late_entry: r.allow_late_entry,
-            created_at: r.created_at,
+            created_at: r.created_at.to_jiff(),
         }
     }
 }

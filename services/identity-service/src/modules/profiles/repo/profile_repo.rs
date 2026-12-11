@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -17,7 +18,7 @@ struct ProfileRow {
     nik: String,
     gender: String,
     birth_place: String,
-    birth_date: NaiveDate,
+    birth_date: jiff_sqlx::Date,
     email: Option<String>,
     phone: Option<String>,
     marital_status: Option<String>,
@@ -72,7 +73,7 @@ impl From<ProfileRow> for ProfileWithAvatarResponseDto {
             nik: r.nik,
             gender: r.gender,
             birth_place: r.birth_place,
-            birth_date: r.birth_date,
+            birth_date: r.birth_date.to_jiff(),
             email: r.email,
             phone: r.phone,
             marital_status: r.marital_status,
@@ -149,7 +150,7 @@ pub struct ProfileUpdateValues {
     pub nik: String,
     pub gender: String,
     pub birth_place: String,
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     pub email: Option<String>,
     pub phone: Option<String>,
     pub marital_status: Option<String>,
@@ -175,7 +176,7 @@ pub async fn save_profile_update(
     .bind(&v.nik)
     .bind(&v.gender)
     .bind(&v.birth_place)
-    .bind(v.birth_date)
+    .bind(v.birth_date.to_sqlx())
     .bind(&v.email)
     .bind(&v.phone)
     .bind(&v.marital_status)

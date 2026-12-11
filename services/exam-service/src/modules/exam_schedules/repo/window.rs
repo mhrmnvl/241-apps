@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -10,8 +10,8 @@ use super::lock_schedule_family;
 use super::read::find_by_id;
 
 pub(crate) struct ScheduleWindowFields {
-    pub(crate) starts_at: DateTime<Utc>,
-    pub(crate) ends_at: DateTime<Utc>,
+    pub(crate) starts_at: Timestamp,
+    pub(crate) ends_at: Timestamp,
     pub(crate) duration_minutes: i32,
     pub(crate) min_submit_minutes: i32,
     pub(crate) exam_type: ExamType,
@@ -49,17 +49,17 @@ async fn check_makeup_bounds_in_tx(
         if fields.exam_type.as_str() != state.exam_type {
             return Ok(Some(UpdateWindowOutcome::MakeupTypeMismatch));
         }
-        let orig_ends_at: Option<DateTime<Utc>> =
+        let orig_ends_at: Option<jiff_sqlx::Timestamp> =
             sqlx::query_scalar("SELECT ends_at FROM exam_schedules WHERE id = $1")
                 .bind(orig_id)
                 .fetch_optional(&mut **tx)
                 .await?;
-        if orig_ends_at.is_some_and(|ends| fields.starts_at < ends) {
+        if orig_ends_at.is_some_and(|ends| fields.starts_at < ends.to_jiff()) {
             return Ok(Some(UpdateWindowOutcome::MakeupStartsBeforeOriginal));
         }
         return Ok(None);
     }
-    let min_makeup_start: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let min_makeup_start: Option<jiff_sqlx::Timestamp> = sqlx::query_scalar(
         "SELECT MIN(starts_at)
          FROM exam_schedules
          WHERE kind = 'MAKEUP' AND makeup_of_id = $1 AND status = 'SCHEDULED'",
@@ -67,7 +67,7 @@ async fn check_makeup_bounds_in_tx(
     .bind(id)
     .fetch_one(&mut **tx)
     .await?;
-    if min_makeup_start.is_some_and(|mk_start| fields.ends_at > mk_start) {
+    if min_makeup_start.is_some_and(|mk_start| fields.ends_at > mk_start.to_jiff()) {
         return Ok(Some(UpdateWindowOutcome::OriginalOverlapsMakeup));
     }
     Ok(None)
@@ -102,8 +102,8 @@ async fn execute_window_update(
          RETURNING id",
     )
     .bind(id)
-    .bind(fields.starts_at)
-    .bind(fields.ends_at)
+    .bind(jiff_sqlx::Timestamp::from(fields.starts_at))
+    .bind(jiff_sqlx::Timestamp::from(fields.ends_at))
     .bind(fields.duration_minutes)
     .bind(fields.min_submit_minutes)
     .bind(fields.exam_type.as_str())

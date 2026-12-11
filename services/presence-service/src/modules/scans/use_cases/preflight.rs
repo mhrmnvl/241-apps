@@ -1,4 +1,5 @@
-use chrono::{DateTime, Datelike, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -27,7 +28,7 @@ pub(super) struct Judgement {
 }
 
 pub(super) enum TimestampCheck {
-    Valid(DateTime<Utc>, NaiveDate),
+    Valid(Timestamp, Date),
     Rejected(ScanResultDto),
 }
 
@@ -41,7 +42,7 @@ pub(super) async fn check_timestamp_and_period(
     device_id: Uuid,
     code: &str,
     client_event_id: Uuid,
-    claimed: Option<DateTime<Utc>>,
+    claimed: Option<Timestamp>,
 ) -> Result<TimestampCheck, AppError> {
     let now = state.clock.now();
     let occurred_at = match resolve_occurred_at(now, claimed) {
@@ -57,9 +58,9 @@ pub(super) async fn check_timestamp_and_period(
             return Ok(TimestampCheck::Rejected(dto));
         }
     };
-    let local_date = local_date_in_tz(occurred_at, state.tz);
-    let month_i32 = i32::try_from(local_date.month()).unwrap_or(1);
-    if attendance_periods::is_closed(&state.pool, local_date.year(), month_i32).await? {
+    let local_date = local_date_in_tz(occurred_at, &state.tz);
+    let month_i32 = i32::from(local_date.month());
+    if attendance_periods::is_closed(&state.pool, i32::from(local_date.year()), month_i32).await? {
         let dto = reject_with(
             &state.pool,
             (device_id, None, code, client_event_id, occurred_at),
@@ -77,7 +78,7 @@ pub(super) async fn resolve_credential_and_person(
     device_id: Uuid,
     code: &str,
     client_event_id: Uuid,
-    occurred_at: DateTime<Utc>,
+    occurred_at: Timestamp,
 ) -> Result<ValidatedCredential, AppError> {
     let Some(cred) = credentials::find_by_code(&state.pool, code).await? else {
         let dto = reject_with(
@@ -124,8 +125,8 @@ pub(super) async fn resolve_credential_and_person(
 pub(super) async fn precompute_judgement(
     state: &PresenceState,
     holder: &AcceptedHolder,
-    local_date: NaiveDate,
-    occurred_at: DateTime<Utc>,
+    local_date: Date,
+    occurred_at: Timestamp,
 ) -> Result<Option<Judgement>, AppError> {
     let recent = repo::find_recent_accepted_near(
         &state.pool,
@@ -139,7 +140,7 @@ pub(super) async fn precompute_judgement(
     }
     let arrival = daily_records::judge_arrival(
         &state.pool,
-        state.tz,
+        &state.tz,
         holder.user_id,
         local_date,
         occurred_at,
@@ -147,7 +148,7 @@ pub(super) async fn precompute_judgement(
     .await?;
     let early_leave_minutes = daily_records::judge_departure(
         &state.pool,
-        state.tz,
+        &state.tz,
         holder.user_id,
         local_date,
         occurred_at,

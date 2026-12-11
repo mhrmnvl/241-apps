@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -15,7 +15,7 @@ fn build_article_meta(
     title: String,
     description: String,
     cover_file_id: Option<Uuid>,
-    published_at: DateTime<Utc>,
+    published_at: Timestamp,
 ) -> PageMetaDto {
     let image_url =
         cover_file_id.map(|id| format!("{base_url}{PUBLIC_MEDIA_PATH}/{id}?variant=preview"));
@@ -32,7 +32,7 @@ fn build_article_meta(
 async fn resolve_detail_meta(
     state: &PortalState,
     normalized: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<PageMetaDto>, AppError> {
     let segments: Vec<&str> = normalized
         .trim_start_matches('/')
@@ -64,7 +64,7 @@ async fn resolve_section_detail_meta(
     normalized: &str,
     section: &str,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<PageMetaDto>, AppError> {
     let base = &state.portal_base_url;
     if let Some(post_type) = PostType::from_public_path(section) {
@@ -123,7 +123,7 @@ pub(crate) async fn get_public_meta(
             if is_static_portal_path(&normalized) {
                 return Ok(default_site_meta(&state.portal_base_url, &normalized));
             }
-            resolve_detail_meta(state, &normalized, Utc::now())
+            resolve_detail_meta(state, &normalized, Timestamp::now())
                 .await?
                 .ok_or_else(|| AppError::not_found("Metadata halaman tidak ditemukan"))
         })

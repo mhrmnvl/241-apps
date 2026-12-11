@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgPool};
@@ -18,7 +17,7 @@ pub(super) struct SimpleListRow {
     name: String,
     sort_order: i32,
     is_active: bool,
-    deleted_at: Option<DateTime<Utc>>,
+    deleted_at: Option<jiff_sqlx::Timestamp>,
 }
 
 impl SimpleListRow {

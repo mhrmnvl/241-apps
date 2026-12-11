@@ -5,8 +5,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{DateTime, Duration as ChronoDuration, SubsecRound, Utc};
-use chrono_tz::Asia::Jakarta;
 use exam_service::modules::exam_activities::ExamDeliveryMode;
 use exam_service::modules::exam_schedules::{
     ExamScheduleGradingQuery, ExamScheduleKind, ExamScheduleStatus, ExamSchedulesApi, MakeupReason,
@@ -24,11 +22,13 @@ use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::shared::access_code::{STATIC_SLOT_ORIGIN, derive_access_code};
 use exam_service::shared::policy::ExamCategory;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Semaphore;
@@ -65,7 +65,7 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: SECRET.to_owned(),
         allowed_origins: vec!["https://exam.example".to_owned()],
         bulk_request_timeout: Duration::from_secs(60),
@@ -269,8 +269,8 @@ async fn seed_event(
     semester_id: Uuid,
     exam_type: &str,
     status: &str,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     created_by: Uuid,
 ) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
@@ -281,8 +281,8 @@ async fn seed_event(
     .bind(id)
     .bind(semester_id)
     .bind(exam_type)
-    .bind(starts_at)
-    .bind(ends_at)
+    .bind(jiff_sqlx::Timestamp::from(starts_at))
+    .bind(jiff_sqlx::Timestamp::from(ends_at))
     .bind(status)
     .bind(created_by)
     .execute(pool)
@@ -295,10 +295,10 @@ async fn seed_session(
     schedule_id: Uuid,
     student_id: Uuid,
     status: &str,
-    submitted_at: Option<DateTime<Utc>>,
+    submitted_at: Option<Timestamp>,
 ) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     sqlx::query(
         "INSERT INTO exam_sessions
          (id, schedule_id, student_id, user_id, shuffle_seed, started_at, deadline, finalize_at, status, submitted_at)
@@ -308,18 +308,19 @@ async fn seed_session(
     .bind(schedule_id)
     .bind(student_id)
     .bind(Uuid::new_v4())
-    .bind(now)
-    .bind(now + ChronoDuration::hours(1))
+    .bind(jiff_sqlx::Timestamp::from(now))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(1)))
     .bind(status)
-    .bind(submitted_at)
+    .bind((submitted_at).map(jiff_sqlx::Timestamp::from))
     .execute(pool)
     .await?;
     Ok(id)
 }
 
-fn future_window() -> (DateTime<Utc>, DateTime<Utc>) {
-    let start = (Utc::now() + ChronoDuration::hours(2)).trunc_subsecs(0);
-    let end = start + ChronoDuration::hours(3);
+fn future_window() -> (Timestamp, Timestamp) {
+    let raw = Timestamp::now() + SignedDuration::from_hours(2);
+    let start = Timestamp::from_second(raw.as_second()).unwrap_or(raw);
+    let end = start + SignedDuration::from_hours(3);
     (start, end)
 }
 
@@ -814,7 +815,7 @@ async fn patch_schedule_enforces_post_session_extend_only_and_tristate_event(
 
     let pkg_id = seed_package(&pool, subj_id, grade_id, "APPROVED", "UTS", admin_id).await?;
     let (start, end) = future_window();
-    let later = end + ChronoDuration::hours(2);
+    let later = end + SignedDuration::from_hours(2);
     let ev_id = seed_event(&pool, sem_id, "MIDTERM", "ACTIVE", start, later, admin_id).await?;
     let app = make_app(make_state(pool.clone(), &server.uri())?);
 
@@ -843,7 +844,7 @@ async fn patch_schedule_enforces_post_session_extend_only_and_tristate_event(
         Some("admin"),
         Some(json!({
             "startsAt": start,
-            "endsAt": end + ChronoDuration::minutes(30),
+            "endsAt": end + SignedDuration::from_mins(30),
             "durationMinutes": 100,
             "type": "MIDTERM"
         })),
@@ -890,7 +891,7 @@ async fn patch_schedule_enforces_post_session_extend_only_and_tristate_event(
     assert_eq!(extended["data"]["endsAt"], json!(later));
 
     for bad_body in [
-        json!({ "startsAt": start + ChronoDuration::minutes(5), "endsAt": later, "durationMinutes": 90, "type": "DAILY" }),
+        json!({ "startsAt": start + SignedDuration::from_mins(5), "endsAt": later, "durationMinutes": 90, "type": "DAILY" }),
         json!({ "startsAt": start, "endsAt": end, "durationMinutes": 90, "type": "DAILY" }),
         json!({ "startsAt": start, "endsAt": later, "durationMinutes": 60, "type": "DAILY" }),
         json!({ "startsAt": start, "endsAt": later, "durationMinutes": 90, "type": "ASSIGNMENT" }),
@@ -1039,8 +1040,8 @@ async fn access_code_rotate_and_cancel_enforces_token_modes_and_errors(pool: PgP
     .bind(offline_id)
     .bind(room_a)
     .bind(sem_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Timestamp::from(start))
+    .bind(jiff_sqlx::Timestamp::from(end))
     .bind(admin_id)
     .execute(&pool)
     .await?;
@@ -1065,8 +1066,8 @@ async fn access_code_rotate_and_cancel_enforces_token_modes_and_errors(pool: PgP
     .bind(unpackaged_id)
     .bind(room_a)
     .bind(sem_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Timestamp::from(start))
+    .bind(jiff_sqlx::Timestamp::from(end))
     .bind(admin_id)
     .execute(&pool)
     .await?;
@@ -1093,8 +1094,8 @@ async fn access_code_rotate_and_cancel_enforces_token_modes_and_errors(pool: PgP
     .bind(grade_id)
     .bind(subj_id)
     .bind(pkg_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Timestamp::from(start))
+    .bind(jiff_sqlx::Timestamp::from(end))
     .bind(admin_id)
     .execute(&pool)
     .await?;
@@ -1110,8 +1111,8 @@ async fn access_code_rotate_and_cancel_enforces_token_modes_and_errors(pool: PgP
     .bind(room_a)
     .bind(sem_id)
     .bind(static_act_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Timestamp::from(start))
+    .bind(jiff_sqlx::Timestamp::from(end))
     .bind(admin_id)
     .execute(&pool)
     .await?;
@@ -1210,8 +1211,8 @@ async fn absentees_makeups_and_participants_full_lifecycle(pool: PgPool) -> Test
     )
     .await?;
     let (start, end) = future_window();
-    let makeup_start = end + ChronoDuration::hours(2);
-    let makeup_end = makeup_start + ChronoDuration::hours(3);
+    let makeup_start = end + SignedDuration::from_hours(2);
+    let makeup_end = makeup_start + SignedDuration::from_hours(3);
     let app = make_app(make_state(pool.clone(), &server.uri())?);
 
     let (_, created) = req_json(
@@ -1231,7 +1232,7 @@ async fn absentees_makeups_and_participants_full_lifecycle(pool: PgPool) -> Test
     .await?;
     let orig_id: Uuid = serde_json::from_value(created["data"]["id"].clone())?;
 
-    seed_session(&pool, orig_id, budi, "SUBMITTED", Some(Utc::now())).await?;
+    seed_session(&pool, orig_id, budi, "SUBMITTED", Some(Timestamp::now())).await?;
     seed_session(&pool, orig_id, citra, "IN_PROGRESS", None).await?;
     seed_session(&pool, orig_id, ani, "EXPIRED", None).await?;
 
@@ -1268,10 +1269,10 @@ async fn absentees_makeups_and_participants_full_lifecycle(pool: PgPool) -> Test
     .bind(ani)
     .bind(orig_id)
     .bind(staff_id)
-    .bind(Utc::now() - ChronoDuration::minutes(10))
+    .bind(jiff_sqlx::Timestamp::from(Timestamp::now() - SignedDuration::from_mins(10)))
     .bind(Uuid::new_v4())
     .bind(rep2)
-    .bind(Utc::now())
+    .bind(jiff_sqlx::Timestamp::from(Timestamp::now()))
     .execute(&pool)
     .await?;
 
@@ -1439,8 +1440,8 @@ async fn concurrent_makeup_registration_prevented_by_advisory_xact_lock(
 
     let pkg_id = seed_package(&pool, subj_id, grade_id, "APPROVED", "UTS", staff_id).await?;
     let (start, end) = future_window();
-    let makeup_start = end + ChronoDuration::hours(2);
-    let makeup_end = makeup_start + ChronoDuration::hours(3);
+    let makeup_start = end + SignedDuration::from_hours(2);
+    let makeup_end = makeup_start + SignedDuration::from_hours(3);
     let app = make_app(make_state(pool.clone(), &server.uri())?);
 
     let (_, created) = req_json(
@@ -1569,16 +1570,16 @@ async fn cross_module_repo_exports_work_against_postgres(pool: PgPool) -> TestRe
     let room_a = Uuid::new_v4();
     let student_id = Uuid::new_v4();
     let pkg_id = seed_package(&pool, subj_id, grade_id, "LOCKED", "UAS", user_id).await?;
-    let now = Utc::now();
-    let start = now - ChronoDuration::hours(3);
-    let end = now - ChronoDuration::hours(1);
+    let now = Timestamp::now();
+    let start = now - SignedDuration::from_hours(3);
+    let end = now - SignedDuration::from_hours(1);
     let ev_id = seed_event(
         &pool,
         sem_id,
         "FINAL",
         "ACTIVE",
         start,
-        now + ChronoDuration::hours(4),
+        now + SignedDuration::from_hours(4),
         user_id,
     )
     .await?;
@@ -1598,8 +1599,8 @@ async fn cross_module_repo_exports_work_against_postgres(pool: PgPool) -> TestRe
     .bind(room_a)
     .bind(sem_id)
     .bind(ev_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Timestamp::from(start))
+    .bind(jiff_sqlx::Timestamp::from(end))
     .bind(user_id)
     .execute(&pool)
     .await?;
@@ -1614,8 +1615,8 @@ async fn cross_module_repo_exports_work_against_postgres(pool: PgPool) -> TestRe
     .bind(room_a)
     .bind(sem_id)
     .bind(ev_id)
-    .bind(now + ChronoDuration::hours(1))
-    .bind(now + ChronoDuration::hours(3))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(1)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(3)))
     .bind(regular_id)
     .bind(user_id)
     .execute(&pool)
@@ -1645,8 +1646,8 @@ async fn cross_module_repo_exports_work_against_postgres(pool: PgPool) -> TestRe
         .bind(room_a)
         .bind(sem_id)
         .bind(ev_id)
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Timestamp::from(start))
+        .bind(jiff_sqlx::Timestamp::from(end))
         .bind(status)
         .bind(user_id)
         .execute(&pool)
@@ -1810,8 +1811,8 @@ async fn makeup_patch_bounds_committee_final_scope_and_teacher_token_scope(
 
     let pkg_id = seed_package(&pool, subj_id, grade_id, "APPROVED", "UAS", admin_id).await?;
     let (start, end) = future_window();
-    let makeup_start = end + ChronoDuration::hours(2);
-    let makeup_end = makeup_start + ChronoDuration::hours(3);
+    let makeup_start = end + SignedDuration::from_hours(2);
+    let makeup_end = makeup_start + SignedDuration::from_hours(3);
     let ev_id = seed_event(
         &pool, sem_id, "FINAL", "ACTIVE", start, makeup_end, admin_id,
     )
@@ -1927,7 +1928,7 @@ async fn makeup_patch_bounds_committee_final_scope_and_teacher_token_scope(
         &format!("/exam-schedules/{makeup_id}"),
         Some("committee"),
         Some(json!({
-            "startsAt": end - ChronoDuration::minutes(10),
+            "startsAt": end - SignedDuration::from_mins(10),
             "endsAt": makeup_end,
             "durationMinutes": 90,
             "type": "FINAL"
@@ -1943,7 +1944,7 @@ async fn makeup_patch_bounds_committee_final_scope_and_teacher_token_scope(
         Some("admin"),
         Some(json!({
             "startsAt": start,
-            "endsAt": makeup_start + ChronoDuration::minutes(30),
+            "endsAt": makeup_start + SignedDuration::from_mins(30),
             "durationMinutes": 90,
             "type": "FINAL"
         })),
@@ -1951,8 +1952,8 @@ async fn makeup_patch_bounds_committee_final_scope_and_teacher_token_scope(
     .await?;
     assert_eq!(st_orig_overlap, StatusCode::CONFLICT);
 
-    seed_session(&pool, orig_id, ani, "SUBMITTED", Some(Utc::now())).await?;
-    seed_session(&pool, makeup_id, budi, "GRADED", Some(Utc::now())).await?;
+    seed_session(&pool, orig_id, ani, "SUBMITTED", Some(Timestamp::now())).await?;
+    seed_session(&pool, makeup_id, budi, "GRADED", Some(Timestamp::now())).await?;
 
     let (st_parts, parts_body) = req_json(
         &app,
@@ -2004,8 +2005,8 @@ async fn list_schedules_fails_closed_when_academic_service_unavailable(pool: PgP
     .bind(pkg_id)
     .bind(room_a)
     .bind(sem_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Timestamp::from(start))
+    .bind(jiff_sqlx::Timestamp::from(end))
     .bind(admin_id)
     .execute(&pool)
     .await?;
@@ -2062,8 +2063,8 @@ async fn concurrent_remove_participants_enforces_last_participant_and_404_on_dou
 
     let pkg_id = seed_package(&pool, subj_id, grade_id, "APPROVED", "PH", staff_id).await?;
     let (start, end) = future_window();
-    let makeup_start = end + ChronoDuration::hours(2);
-    let makeup_end = makeup_start + ChronoDuration::hours(3);
+    let makeup_start = end + SignedDuration::from_hours(2);
+    let makeup_end = makeup_start + SignedDuration::from_hours(3);
     let app = make_app(make_state(pool.clone(), &server.uri())?);
 
     let (_, created) = req_json(

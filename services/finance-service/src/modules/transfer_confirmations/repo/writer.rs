@@ -1,4 +1,4 @@
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -35,7 +35,7 @@ pub(in crate::modules::transfer_confirmations) async fn create_with_proof_and_it
     .bind(&input.confirmation_number)
     .bind(input.payer_user_id)
     .bind(input.target_cash_account_id)
-    .bind(input.transfer_date)
+    .bind(jiff_sqlx::Date::from(input.transfer_date))
     .bind(input.amount)
     .bind(input.proof_file.id)
     .bind(input.note.as_deref())
@@ -53,10 +53,10 @@ async fn insert_items_tx(
     confirmation_id: Uuid,
     items: &[super::NewConfirmationItemRepoInput],
 ) -> Result<(), AppError> {
-    let base_time = Utc::now();
+    let base_time = Timestamp::now();
     for (idx, item) in items.iter().enumerate() {
         let offset_ms = i64::try_from(idx).unwrap_or(0);
-        let created_at = base_time + Duration::milliseconds(offset_ms);
+        let created_at = base_time + SignedDuration::from_millis(offset_ms);
         sqlx::query(
             "INSERT INTO transfer_confirmation_items \
              (id, confirmation_id, bill_id, bill_item_id, amount, created_at) \
@@ -67,7 +67,7 @@ async fn insert_items_tx(
         .bind(item.bill_id)
         .bind(item.bill_item_id)
         .bind(item.amount)
-        .bind(created_at)
+        .bind(jiff_sqlx::Timestamp::from(created_at))
         .execute(&mut **tx)
         .await?;
     }
@@ -79,7 +79,7 @@ pub(in crate::modules::transfer_confirmations) async fn mark_approved_tx(
     id: Uuid,
     student_payment_id: Uuid,
     reviewed_by: Uuid,
-    reviewed_at: DateTime<Utc>,
+    reviewed_at: Timestamp,
 ) -> Result<TransferConfirmationRow, AppError> {
     sqlx::query(
         "UPDATE transfer_confirmations \
@@ -94,7 +94,7 @@ pub(in crate::modules::transfer_confirmations) async fn mark_approved_tx(
     .bind(id)
     .bind(student_payment_id)
     .bind(reviewed_by)
-    .bind(reviewed_at)
+    .bind(jiff_sqlx::Timestamp::from(reviewed_at))
     .execute(&mut **tx)
     .await?;
 
@@ -108,7 +108,7 @@ pub(in crate::modules::transfer_confirmations) async fn mark_rejected_tx(
     id: Uuid,
     rejection_reason: &str,
     reviewed_by: Uuid,
-    reviewed_at: DateTime<Utc>,
+    reviewed_at: Timestamp,
 ) -> Result<TransferConfirmationRow, AppError> {
     sqlx::query(
         "UPDATE transfer_confirmations \
@@ -122,7 +122,7 @@ pub(in crate::modules::transfer_confirmations) async fn mark_rejected_tx(
     .bind(id)
     .bind(rejection_reason)
     .bind(reviewed_by)
-    .bind(reviewed_at)
+    .bind(jiff_sqlx::Timestamp::from(reviewed_at))
     .execute(&mut **tx)
     .await?;
 

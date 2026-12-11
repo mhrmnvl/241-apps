@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -140,14 +140,14 @@ pub struct PageMetaDto {
     pub image_url: Option<String>,
     #[serde(rename = "type")]
     pub meta_type: PageMetaType,
-    pub published_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SitemapEntryDto {
     pub path: String,
-    pub last_modified: DateTime<Utc>,
+    pub last_modified: Timestamp,
 }
 
 #[derive(Debug, Clone)]

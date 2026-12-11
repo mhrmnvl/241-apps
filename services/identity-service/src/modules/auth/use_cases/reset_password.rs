@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 
 use crate::modules::auth::domain::ResetPasswordDto;
@@ -12,7 +12,7 @@ pub async fn execute(state: &IdentityState, dto: &ResetPasswordDto) -> Result<()
     }
     let token_hash = sha256_hex(&dto.token);
     let (token_id, user_id) =
-        queries::find_active_password_reset_token(&state.pool, &token_hash, Utc::now())
+        queries::find_active_password_reset_token(&state.pool, &token_hash, Timestamp::now())
             .await?
             .ok_or_else(|| {
                 AppError::bad_request("Password reset link is invalid or has expired")

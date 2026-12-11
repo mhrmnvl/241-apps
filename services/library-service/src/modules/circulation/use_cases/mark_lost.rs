@@ -1,4 +1,4 @@
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 use serde::Deserialize;
@@ -19,7 +19,7 @@ pub struct MarkLostInput {
 
 pub async fn mark_loan_lost(
     pool: &PgPool,
-    tz: Tz,
+    tz: &TimeZone,
     loan_id: Uuid,
     handled_by: Uuid,
     input: MarkLostInput,

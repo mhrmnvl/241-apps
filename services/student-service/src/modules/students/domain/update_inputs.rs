@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use platform_core::patch::PatchField;
@@ -64,7 +64,7 @@ pub(crate) struct ValidatedUpdateStudent {
     pub previous_school_name: PatchField<String>,
     pub previous_school_npsn: PatchField<String>,
     pub previous_school_address: PatchField<String>,
-    pub admitted_at: PatchField<NaiveDate>,
+    pub admitted_at: PatchField<Date>,
     pub admitted_grade_id: PatchField<Uuid>,
 }
 

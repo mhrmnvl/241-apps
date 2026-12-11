@@ -1,4 +1,5 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -94,7 +95,7 @@ pub async fn create_password_reset_token(
     pool: &PgPool,
     user_id: Uuid,
     token_hash: &str,
-    expires_at: DateTime<Utc>,
+    expires_at: Timestamp,
 ) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
@@ -102,7 +103,7 @@ pub async fn create_password_reset_token(
     )
     .bind(user_id)
     .bind(token_hash)
-    .bind(expires_at)
+    .bind(expires_at.to_sqlx())
     .execute(pool)
     .await?;
     Ok(())

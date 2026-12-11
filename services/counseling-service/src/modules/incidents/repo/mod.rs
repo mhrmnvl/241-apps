@@ -2,7 +2,8 @@ pub(super) mod commands;
 pub(super) mod evidences;
 pub(super) mod queries;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -25,7 +26,7 @@ pub(in crate::modules::incidents) struct IncidentRecordRow {
     pub ethics_rule_code: Option<String>,
     pub ethics_rule_article: Option<String>,
     pub ethics_rule_title: Option<String>,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: jiff_sqlx::Date,
     pub occurred_time: Option<String>,
     pub severity: String,
     pub points: i32,
@@ -37,8 +38,8 @@ pub(in crate::modules::incidents) struct IncidentRecordRow {
     pub evidence_count: i64,
     pub reported_by_user_id: Uuid,
     pub recorded_by_user_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -56,7 +57,7 @@ pub(in crate::modules::incidents) struct IncidentRecord {
     pub ethics_rule_code: Option<String>,
     pub ethics_rule_article: Option<String>,
     pub ethics_rule_title: Option<String>,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: Date,
     pub occurred_time: Option<String>,
     pub severity: EthicsSeverity,
     pub points: i32,
@@ -68,8 +69,8 @@ pub(in crate::modules::incidents) struct IncidentRecord {
     pub evidence_count: i64,
     pub reported_by_user_id: Uuid,
     pub recorded_by_user_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl TryFrom<IncidentRecordRow> for IncidentRecord {
@@ -90,7 +91,7 @@ impl TryFrom<IncidentRecordRow> for IncidentRecord {
             ethics_rule_code: row.ethics_rule_code,
             ethics_rule_article: row.ethics_rule_article,
             ethics_rule_title: row.ethics_rule_title,
-            occurred_on: row.occurred_on,
+            occurred_on: row.occurred_on.to_jiff(),
             occurred_time: row.occurred_time,
             severity: EthicsSeverity::from_db(&row.severity)?,
             points: row.points,
@@ -102,8 +103,8 @@ impl TryFrom<IncidentRecordRow> for IncidentRecord {
             evidence_count: row.evidence_count,
             reported_by_user_id: row.reported_by_user_id,
             recorded_by_user_id: row.recorded_by_user_id,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }

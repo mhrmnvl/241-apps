@@ -7,7 +7,7 @@ pub(super) mod types;
 
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::domain::{LeaveRequestRow, LeaveTypeSummary};
@@ -17,7 +17,7 @@ use crate::platform::profile_lookup::ProfileSummary;
 pub(super) fn build_leave_request_dto(
     row: LeaveRequestRow,
     leave_type: LeaveTypeSummary,
-    days: Vec<NaiveDate>,
+    days: Vec<Date>,
     profiles: &HashMap<Uuid, ProfileSummary>,
 ) -> LeaveRequestDto {
     let requester = LeaveActorDto::from_profile(row.requester_id, profiles.get(&row.requester_id));

@@ -76,7 +76,9 @@ pub fn missing_submission_fields(
             name: &p.name,
             nik: p.nik.as_deref(),
             birth_place: p.birth_place.as_deref(),
-            birth_date: p.birth_date.map(|dt| dt.date_naive()),
+            birth_date: p
+                .birth_date
+                .map(|dt| dt.to_zoned_datetime(jiff::tz::TimeZone::UTC).date()),
             occupation_id: p.occupation_id,
             phone: p.phone.as_deref(),
             life_status_id: p.life_status_id,
@@ -105,7 +107,7 @@ pub fn missing_submission_fields(
 
 #[cfg(test)]
 mod tests {
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     use super::*;
     use crate::modules::applicant::domain::dto_parts::{
@@ -120,7 +122,7 @@ mod tests {
     )]
     fn base_app() -> ApplicationDetailDto {
         let oid = Uuid::new_v4();
-        let now = Utc::now();
+        let now = Timestamp::now();
         ApplicationDetailDto {
             id: Uuid::new_v4(),
             user_id: Uuid::new_v4(),
@@ -191,7 +193,7 @@ mod tests {
     }
 
     fn father_stub(application_id: Uuid) -> ApplicationParentDto {
-        let now = Utc::now();
+        let now = Timestamp::now();
         ApplicationParentDto {
             id: Uuid::new_v4(),
             application_id,

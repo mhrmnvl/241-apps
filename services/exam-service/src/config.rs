@@ -2,9 +2,10 @@ use std::fmt;
 use std::str::FromStr;
 use std::time::Duration;
 
-use chrono_tz::Asia::Jakarta;
+use jiff::tz::TimeZone;
 use platform_core::config::{ConfigError, DbConfig, PlatformConfig};
 use platform_core::storage::S3StorageConfig;
+use platform_core::time::jakarta_tz;
 
 pub const DEFAULT_PORT: u16 = 4100;
 pub const DEFAULT_UPSTREAM_TIMEOUT_MS: u64 = 10_000;
@@ -36,26 +37,21 @@ pub struct ExamConfig {
 
 impl fmt::Debug for ExamConfig {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let p = &self.platform;
         f.debug_struct("ExamConfig")
-            .field("port", &self.platform.port)
-            .field("tokio_worker_threads", &self.platform.tokio_worker_threads)
-            .field("school_time_zone", &self.platform.school_time_zone)
+            .field("port", &p.port)
+            .field("tokio_worker_threads", &p.tokio_worker_threads)
+            .field("school_time_zone", &p.school_time_zone)
             .field("db_url", &"[REDACTED]")
-            .field("db_max_connections", &self.platform.db.max_connections)
-            .field("db_idle_timeout", &self.platform.db.idle_timeout)
-            .field("db_acquire_timeout", &self.platform.db.acquire_timeout)
-            .field("identity_service_url", &self.platform.identity_service_url)
+            .field("db_max_connections", &p.db.max_connections)
+            .field("db_idle_timeout", &p.db.idle_timeout)
+            .field("db_acquire_timeout", &p.db.acquire_timeout)
+            .field("identity_service_url", &p.identity_service_url)
             .field("provisioning_service_token", &"[REDACTED]")
-            .field("identity_cache_ttl", &self.platform.identity_cache_ttl)
-            .field("identity_timeout", &self.platform.identity_timeout)
-            .field(
-                "identity_cache_max_entries",
-                &self.platform.identity_cache_max_entries,
-            )
-            .field(
-                "identity_max_concurrent",
-                &self.platform.identity_max_concurrent,
-            )
+            .field("identity_cache_ttl", &p.identity_cache_ttl)
+            .field("identity_timeout", &p.identity_timeout)
+            .field("identity_cache_max_entries", &p.identity_cache_max_entries)
+            .field("identity_max_concurrent", &p.identity_max_concurrent)
             .field("academic_service_url", &self.academic_service_url)
             .field("hr_service_url", &self.hr_service_url)
             .field("student_service_url", &self.student_service_url)
@@ -126,23 +122,26 @@ impl ExamConfig {
 fn platform_from_lookup<F: Fn(&str) -> Option<String>>(
     lookup: &F,
 ) -> Result<PlatformConfig, ConfigError> {
+    let tz = match opt_trimmed(lookup, "SCHOOL_TIME_ZONE") {
+        Some(raw) => TimeZone::get(&raw)
+            .map_err(|err| ConfigError::Invalid("SCHOOL_TIME_ZONE", err.to_string()))?,
+        None => jakarta_tz(),
+    };
     let db = DbConfig {
         url: req(lookup, "DATABASE_URL")?,
         max_connections: opt(lookup, "DB_MAX_CONNECTIONS", 5u32)?,
         idle_timeout: Duration::from_secs(opt(lookup, "DB_IDLE_TIMEOUT_SECS", 60u64)?),
         acquire_timeout: Duration::from_secs(opt(lookup, "DB_ACQUIRE_TIMEOUT_SECS", 5u64)?),
     };
-    let id_ttl = opt(lookup, "IDENTITY_CACHE_TTL_MS", 30_000u64)?;
-    let id_timeout = opt(lookup, "IDENTITY_TIMEOUT_MS", 3_000u64)?;
     Ok(PlatformConfig {
         port: opt(lookup, "PORT", DEFAULT_PORT)?,
         tokio_worker_threads: opt(lookup, "TOKIO_WORKER_THREADS", 1usize)?.max(1),
-        school_time_zone: opt(lookup, "SCHOOL_TIME_ZONE", Jakarta)?,
+        school_time_zone: tz,
         db,
         identity_service_url: req(lookup, "IDENTITY_SERVICE_URL")?,
         provisioning_service_token: req(lookup, "PROVISIONING_SERVICE_TOKEN")?,
-        identity_cache_ttl: Duration::from_millis(id_ttl),
-        identity_timeout: Duration::from_millis(id_timeout),
+        identity_cache_ttl: Duration::from_millis(opt(lookup, "IDENTITY_CACHE_TTL_MS", 30_000u64)?),
+        identity_timeout: Duration::from_millis(opt(lookup, "IDENTITY_TIMEOUT_MS", 3_000u64)?),
         identity_cache_max_entries: opt(lookup, "IDENTITY_CACHE_MAX_ENTRIES", 1_000usize)?,
         identity_max_concurrent: opt(lookup, "IDENTITY_MAX_CONCURRENT_REQUESTS", 100usize)?,
     })
@@ -180,9 +179,10 @@ fn parse_allowed_origins(raw: &str) -> Result<Vec<String>, ConfigError> {
 }
 
 fn opt_trimmed<F: Fn(&str) -> Option<String>>(lookup: &F, key: &'static str) -> Option<String> {
-    lookup(key)
-        .map(|value| value.trim().to_owned())
-        .filter(|value| !value.is_empty())
+    lookup(key).and_then(|v| {
+        let t = v.trim();
+        (!t.is_empty()).then(|| t.to_owned())
+    })
 }
 
 fn req<F: Fn(&str) -> Option<String>>(
@@ -192,21 +192,19 @@ fn req<F: Fn(&str) -> Option<String>>(
     opt_trimmed(lookup, key).ok_or(ConfigError::Missing(key))
 }
 
-fn opt<F: Fn(&str) -> Option<String>, T>(
+fn opt<F: Fn(&str) -> Option<String>, T: FromStr>(
     lookup: &F,
     key: &'static str,
     fallback: T,
 ) -> Result<T, ConfigError>
 where
-    T: FromStr,
     T::Err: ToString,
 {
-    match lookup(key) {
-        Some(raw) if !raw.trim().is_empty() => raw
-            .trim()
+    match opt_trimmed(lookup, key) {
+        Some(raw) => raw
             .parse::<T>()
             .map_err(|err| ConfigError::Invalid(key, err.to_string())),
-        _ => Ok(fallback),
+        None => Ok(fallback),
     }
 }
 
@@ -214,7 +212,7 @@ where
 mod tests {
     use std::collections::HashMap;
 
-    use chrono_tz::Asia::Jakarta;
+    use platform_core::time::jakarta_tz;
 
     use super::*;
 
@@ -261,7 +259,7 @@ mod tests {
         let cfg = load(&env)?;
         assert_eq!(cfg.platform.port, 4100);
         assert_eq!(cfg.platform.tokio_worker_threads, 1);
-        assert_eq!(cfg.platform.school_time_zone, Jakarta);
+        assert_eq!(cfg.platform.school_time_zone, jakarta_tz());
         assert_eq!(cfg.platform.db.max_connections, 5);
         assert_eq!(cfg.s3.region, "us-east-1");
         assert_eq!(cfg.upstream_timeout, Duration::from_secs(10));

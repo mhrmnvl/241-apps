@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -36,8 +36,8 @@ pub struct CreateActivityRequest {
     pub classroom_ids: Vec<Uuid>,
     pub preset_name: Option<ExamType>,
     pub token_mode: ActivityTokenMode,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     #[schema(minimum = 1, maximum = 1440)]
     pub duration_minutes: i32,
     pub delivery_mode: Option<ExamDeliveryMode>,

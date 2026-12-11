@@ -1,4 +1,4 @@
-use chrono::{NaiveDate, NaiveTime};
+use jiff::civil::{Date, Time};
 use platform_core::patch::PatchField;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -10,10 +10,10 @@ pub(crate) struct ValidatedCreateAcademicCalendar {
     pub semester_id: Option<Uuid>,
     pub title: String,
     pub type_id: Uuid,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
-    pub start_time: Option<NaiveTime>,
-    pub end_time: Option<NaiveTime>,
+    pub start_date: Date,
+    pub end_date: Date,
+    pub start_time: Option<Time>,
+    pub end_time: Option<Time>,
     pub description: Option<String>,
     pub classroom_ids: Vec<Uuid>,
 }
@@ -24,10 +24,10 @@ pub(crate) struct ValidatedUpdateAcademicCalendar {
     pub semester_id: PatchField<Uuid>,
     pub title: Option<String>,
     pub type_id: Option<Uuid>,
-    pub start_date: Option<NaiveDate>,
-    pub end_date: Option<NaiveDate>,
-    pub start_time: PatchField<NaiveTime>,
-    pub end_time: PatchField<NaiveTime>,
+    pub start_date: Option<Date>,
+    pub end_date: Option<Date>,
+    pub start_time: PatchField<Time>,
+    pub end_time: PatchField<Time>,
     pub description: PatchField<String>,
     pub classroom_ids: Option<Vec<Uuid>>,
 }
@@ -38,10 +38,10 @@ pub(crate) struct ResolvedCalendarUpdate {
     pub semester_id: Option<Uuid>,
     pub title: Option<String>,
     pub type_id: Uuid,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
-    pub start_time: Option<NaiveTime>,
-    pub end_time: Option<NaiveTime>,
+    pub start_date: Date,
+    pub end_date: Date,
+    pub start_time: Option<Time>,
+    pub end_time: Option<Time>,
     pub description: PatchField<String>,
     pub classroom_ids: Option<Vec<Uuid>>,
 }
@@ -70,8 +70,8 @@ pub(crate) struct CalendarSemesterRefDto {
     pub type_id: Uuid,
     #[serde(rename = "type")]
     pub semester_type: CalendarSemesterTypeRefDto,
-    pub start_date: Option<NaiveDate>,
-    pub end_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
+    pub end_date: Option<Date>,
     pub is_active: bool,
 }
 
@@ -98,8 +98,8 @@ pub(crate) struct AcademicCalendarDto {
     pub semester_id: Option<Uuid>,
     pub title: String,
     pub type_id: Uuid,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub start_time: Option<String>,
     pub end_time: Option<String>,
     pub description: Option<String>,
@@ -128,8 +128,8 @@ pub(crate) struct CalendarState {
     pub academic_year_id: Uuid,
     pub semester_id: Option<Uuid>,
     pub type_id: Uuid,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
-    pub start_time: Option<NaiveTime>,
-    pub end_time: Option<NaiveTime>,
+    pub start_date: Date,
+    pub end_date: Date,
+    pub start_time: Option<Time>,
+    pub end_time: Option<Time>,
 }

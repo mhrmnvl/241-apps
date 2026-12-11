@@ -1,6 +1,6 @@
 use std::collections::{HashMap, VecDeque};
 
-use chrono::{DateTime, TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -52,8 +52,8 @@ pub fn assert_total_extra_minutes(total: i32) -> Result<i32, ExamError> {
     Ok(total)
 }
 
-pub fn past_end_limit(ends_at: DateTime<Utc>) -> DateTime<Utc> {
-    ends_at + TimeDelta::minutes(MAX_PAST_END_MINUTES)
+pub fn past_end_limit(ends_at: Timestamp) -> Timestamp {
+    ends_at + SignedDuration::from_mins(MAX_PAST_END_MINUTES)
 }
 
 pub fn interleave_by_classroom(students: &[NewExamRoomSeat]) -> Vec<NewExamRoomSeat> {

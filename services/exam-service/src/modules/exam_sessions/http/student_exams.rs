@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -31,7 +31,7 @@ pub(crate) async fn handle_list_my_exams(
 ) -> Result<ApiResponse<Vec<MyExamDto>>, ExamError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let user_id = user.user_uuid()?;
-    let exams = use_cases::list_my_exams::list_my_exams(&state, user_id, Utc::now()).await?;
+    let exams = use_cases::list_my_exams::list_my_exams(&state, user_id, Timestamp::now()).await?;
     Ok(ApiResponse::ok(exams))
 }
 
@@ -68,7 +68,7 @@ pub(crate) async fn handle_start_session(
         schedule_id,
         platform,
         req,
-        Utc::now(),
+        Timestamp::now(),
     )
     .await?;
     Ok(ApiResponse::created(started))

@@ -9,7 +9,6 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use calamine::{Data, DataType, Reader, SheetVisible, Xlsx};
-use chrono_tz::Asia::Jakarta;
 use hr_service::app::build_router;
 use hr_service::platform::academic_lookup::HttpAcademicLookup;
 use hr_service::platform::account_provisioning::HttpAccountProvisioning;
@@ -21,6 +20,7 @@ use hr_service::state::HrState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use rust_xlsxwriter::Workbook;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -79,7 +79,7 @@ fn make_app_with_bulk_timeout(
     let client = ServiceClient::new(http.clone(), PROV_TOKEN.to_owned(), Duration::from_secs(3));
     let state = HrState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: PROV_TOKEN.to_owned(),
         bulk_request_timeout,
         identity: Arc::new(HttpIdentityClient::new(

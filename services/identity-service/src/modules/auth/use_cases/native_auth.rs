@@ -1,4 +1,4 @@
-use chrono::{Duration as ChronoDuration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -70,10 +70,10 @@ pub async fn refresh(
     dto: &NativeRefreshDto,
 ) -> Result<NativeAuthResponseDto, AppError> {
     let device_id = validate_device_id(&dto.device_id)?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let claims = state
         .jwt
-        .verify_refresh(&dto.refresh_token, now.timestamp())
+        .verify_refresh(&dto.refresh_token, now.as_second())
         .map_err(|_| AppError::unauthorized("Sesi tidak valid"))?;
     let session_id = Uuid::parse_str(&claims.session_id)
         .map_err(|_| AppError::unauthorized("Sesi tidak valid"))?;
@@ -109,7 +109,7 @@ pub async fn refresh(
 pub async fn logout(state: &IdentityState, dto: &NativeLogoutDto) -> Result<(), AppError> {
     let Ok(claims) = state
         .jwt
-        .verify_refresh(&dto.refresh_token, Utc::now().timestamp())
+        .verify_refresh(&dto.refresh_token, Timestamp::now().as_second())
     else {
         return Ok(());
     };
@@ -128,9 +128,11 @@ async fn persist_native_session(
     ip_address: Option<&str>,
 ) -> Result<(), AppError> {
     let token_hash = sha256_hex(refresh_token);
-    let now = Utc::now();
+    let now = Timestamp::now();
     let abs_secs = i64::try_from(state.jwt.absolute_session_ttl().as_secs()).unwrap_or(2_592_000);
-    let absolute_expires_at = now + ChronoDuration::seconds(abs_secs);
+    let absolute_expires_at = now
+        .checked_add(SignedDuration::from_secs(abs_secs))
+        .unwrap_or(Timestamp::MAX);
     let expires_at = slid_expiry(now, state.jwt.refresh_ttl(), absolute_expires_at);
     let ua = native_user_agent(device_id);
     commands::create_session(

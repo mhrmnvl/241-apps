@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -16,7 +16,7 @@ pub(crate) struct ItemKeyAdjustment {
     pub(crate) override_content: Option<Value>,
     pub(crate) adjusted_by_id: Uuid,
     pub(crate) adjusted_reason: String,
-    pub(crate) adjusted_at: DateTime<Utc>,
+    pub(crate) adjusted_at: Timestamp,
 }
 
 pub(crate) async fn adjust_item_key_and_rescore(
@@ -44,7 +44,7 @@ pub(crate) async fn adjust_item_key_and_rescore(
     .bind(&adj.override_content)
     .bind(adj.adjusted_by_id)
     .bind(&adj.adjusted_reason)
-    .bind(adj.adjusted_at)
+    .bind(jiff_sqlx::Timestamp::from(adj.adjusted_at))
     .bind(adj.package_id)
     .bind(adj.question_id)
     .execute(&mut *tx)
@@ -74,7 +74,7 @@ pub(crate) async fn adjust_item_key_and_rescore(
 
 #[cfg(test)]
 mod tests {
-    use chrono::{Duration as ChronoDuration, SubsecRound};
+    use jiff::SignedDuration;
     use serde_json::json;
     use sqlx::{PgPool, Row};
     use uuid::Uuid;
@@ -159,7 +159,7 @@ mod tests {
                 override_content: None,
                 adjusted_by_id: user,
                 adjusted_reason: "Soal tidak ada".to_owned(),
-                adjusted_at: Utc::now(),
+                adjusted_at: Timestamp::now(),
             },
         )
         .await;
@@ -178,7 +178,7 @@ mod tests {
                 override_content: None,
                 adjusted_by_id: user,
                 adjusted_reason: "Paket sudah dihapus".to_owned(),
-                adjusted_at: Utc::now(),
+                adjusted_at: Timestamp::now(),
             },
         )
         .await;
@@ -223,8 +223,8 @@ mod tests {
         let q2 = added.items[1].question_id;
         let sched = Uuid::new_v4();
         let sid = Uuid::new_v4();
-        let now = Utc::now();
-        let old_ts = now - ChronoDuration::hours(2);
+        let now = Timestamp::now();
+        let old_ts = now - SignedDuration::from_hours(2);
         sqlx::query(
             "INSERT INTO exam_schedules (id, package_id, classroom_id, semester_id, starts_at, ends_at, duration_minutes, created_by_id)
              VALUES ($1, $2, $3, $4, $5, $6, 60, $7)",
@@ -233,8 +233,8 @@ mod tests {
         .bind(pkg.package.id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(old_ts)
-        .bind(now + ChronoDuration::hours(1))
+        .bind(jiff_sqlx::Timestamp::from(old_ts))
+        .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(1)))
         .bind(user)
         .execute(&pool)
         .await?;
@@ -246,9 +246,9 @@ mod tests {
         .bind(sched)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(old_ts)
-        .bind(now)
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(old_ts))
+        .bind(jiff_sqlx::Timestamp::from(now))
+        .bind(jiff_sqlx::Timestamp::from(now))
         .execute(&pool)
         .await?;
         let a1 = Uuid::new_v4();
@@ -264,15 +264,17 @@ mod tests {
         .bind(a2)
         .bind(q2)
         .bind(json!({ "key": "B" }))
-        .bind(old_ts)
+        .bind(jiff_sqlx::Timestamp::from(old_ts))
         .execute(&pool)
         .await?;
 
-        let a2_before: DateTime<Utc> =
-            sqlx::query_scalar("SELECT updated_at FROM exam_answers WHERE id = $1")
-                .bind(a2)
-                .fetch_one(&pool)
-                .await?;
+        let a2_before: Timestamp = sqlx::query_scalar::<_, jiff_sqlx::Timestamp>(
+            "SELECT updated_at FROM exam_answers WHERE id = $1",
+        )
+        .bind(a2)
+        .fetch_one(&pool)
+        .await?
+        .to_jiff();
 
         adjust_item_key_and_rescore(
             &pool,
@@ -297,9 +299,12 @@ mod tests {
             .fetch_one(&pool)
             .await?;
         assert_eq!(row1.get::<Option<f64>, _>("score"), Some(2.0));
-        assert!(row1.get::<DateTime<Utc>, _>("updated_at") > a2_before);
+        assert!(row1.get::<jiff_sqlx::Timestamp, _>("updated_at").to_jiff() > a2_before);
         assert_eq!(row2.get::<Option<f64>, _>("score"), Some(3.0));
-        assert_eq!(row2.get::<DateTime<Utc>, _>("updated_at"), a2_before);
+        assert_eq!(
+            row2.get::<jiff_sqlx::Timestamp, _>("updated_at").to_jiff(),
+            a2_before
+        );
         Ok(())
     }
 
@@ -364,7 +369,7 @@ mod tests {
         let sched = Uuid::new_v4();
         let sub_sid = Uuid::new_v4();
         let empty_exp_sid = Uuid::new_v4();
-        let now = Utc::now().trunc_subsecs(6);
+        let now = crate::shared::trunc_micros(Timestamp::now());
         sqlx::query(
             "INSERT INTO exam_schedules (id, package_id, classroom_id, semester_id, starts_at, ends_at, duration_minutes, created_by_id)
              VALUES ($1, $2, $3, $4, $5, $6, 60, $7)",
@@ -373,8 +378,8 @@ mod tests {
         .bind(pkg.package.id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(now - ChronoDuration::hours(2))
-        .bind(now + ChronoDuration::hours(1))
+        .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_hours(2)))
+        .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(1)))
         .bind(user)
         .execute(&pool)
         .await?;
@@ -389,8 +394,10 @@ mod tests {
         .bind(sched)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(now - ChronoDuration::hours(1))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(
+            now - SignedDuration::from_hours(1),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(empty_exp_sid)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
@@ -439,7 +446,11 @@ mod tests {
         assert_eq!(pub_row.get::<String, _>("status"), "PENDING");
         assert_eq!(pub_row.get::<i32, _>("attempts"), 0);
         assert_eq!(pub_row.get::<i32, _>("permanent_failures"), 0);
-        assert!(pub_row.get::<Option<DateTime<Utc>>, _>("sent_at").is_none());
+        assert!(
+            pub_row
+                .get::<Option<jiff_sqlx::Timestamp>, _>("sent_at")
+                .is_none()
+        );
 
         let empty_pub_count: i64 =
             sqlx::query_scalar("SELECT COUNT(*) FROM score_publications WHERE session_id = $1")
@@ -482,7 +493,7 @@ mod tests {
         let q1 = added.items[0].question_id;
         let sched = Uuid::new_v4();
         let sid = Uuid::new_v4();
-        let t0 = Utc::now().trunc_subsecs(6);
+        let t0 = crate::shared::trunc_micros(Timestamp::now());
         sqlx::query(
             "INSERT INTO exam_schedules (id, package_id, classroom_id, semester_id, starts_at, ends_at, duration_minutes, created_by_id)
              VALUES ($1, $2, $3, $4, $5, $6, 60, $7)",
@@ -491,8 +502,8 @@ mod tests {
         .bind(pkg.package.id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(t0 - ChronoDuration::hours(2))
-        .bind(t0 + ChronoDuration::hours(1))
+        .bind(jiff_sqlx::Timestamp::from(t0 - SignedDuration::from_hours(2)))
+        .bind(jiff_sqlx::Timestamp::from(t0 + SignedDuration::from_hours(1)))
         .bind(user)
         .execute(&pool)
         .await?;
@@ -506,8 +517,10 @@ mod tests {
         .bind(sched)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(t0 - ChronoDuration::hours(1))
-        .bind(t0)
+        .bind(jiff_sqlx::Timestamp::from(
+            t0 - SignedDuration::from_hours(1),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(t0))
         .execute(&pool)
         .await?;
         sqlx::query(
@@ -539,12 +552,15 @@ mod tests {
         )
         .await?;
 
-        let next_graded_at: Option<DateTime<Utc>> =
-            sqlx::query_scalar("SELECT graded_at FROM exam_sessions WHERE id = $1")
-                .bind(sid)
-                .fetch_one(&pool)
-                .await?;
-        assert_eq!(next_graded_at, Some(t0 + ChronoDuration::microseconds(1)));
+        let next_graded_at: Option<Timestamp> =
+            sqlx::query_scalar::<_, Option<jiff_sqlx::Timestamp>>(
+                "SELECT graded_at FROM exam_sessions WHERE id = $1",
+            )
+            .bind(sid)
+            .fetch_one(&pool)
+            .await?
+            .map(jiff_sqlx::Timestamp::to_jiff);
+        assert_eq!(next_graded_at, Some(t0 + SignedDuration::from_micros(1)));
 
         let cas_applied = mark_sent(&pool, sid, t0, Some(t0)).await?;
         assert!(!cas_applied);

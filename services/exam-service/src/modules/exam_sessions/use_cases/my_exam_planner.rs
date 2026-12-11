@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -59,7 +59,7 @@ fn plan_schedule(
     pkg_of: &HashMap<Uuid, ExamPackageDetail>,
     act_of: &HashMap<Uuid, ExamActivity>,
     session_of: &HashMap<Uuid, ExamSession>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Option<PlannedExam> {
     let pkg = schedule.package_id.and_then(|id| pkg_of.get(&id).cloned());
     if schedule.package_id.is_some() && pkg.is_none() {
@@ -115,7 +115,7 @@ pub async fn load_planned(
     candidates: Vec<ExamSchedule>,
     origin_of: &HashMap<Uuid, ExamSchedule>,
     session_of: &HashMap<Uuid, ExamSession>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<PlannedExam>, ExamError> {
     let pkg_ids: Vec<Uuid> = candidates
         .iter()

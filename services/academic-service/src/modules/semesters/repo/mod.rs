@@ -1,7 +1,6 @@
 pub(super) mod commands;
 pub(super) mod queries;
 
-use chrono::NaiveDate;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -58,8 +57,8 @@ pub(super) struct SemesterDetailRow {
     pub type_name: String,
     pub type_sequence: i32,
     pub is_active: bool,
-    pub start_date: Option<NaiveDate>,
-    pub end_date: Option<NaiveDate>,
+    pub start_date: Option<jiff_sqlx::Date>,
+    pub end_date: Option<jiff_sqlx::Date>,
 }
 
 impl From<SemesterDetailRow> for SemesterDto {
@@ -78,8 +77,8 @@ impl From<SemesterDetailRow> for SemesterDto {
                 id: row.academic_year_id,
                 name: row.academic_year_name,
             },
-            start_date: row.start_date,
-            end_date: row.end_date,
+            start_date: row.start_date.map(jiff_sqlx::Date::to_jiff),
+            end_date: row.end_date.map(jiff_sqlx::Date::to_jiff),
             count: None,
         }
     }
@@ -94,8 +93,8 @@ impl From<SemesterDetailRow> for SemesterContextDto {
             type_id: row.type_id,
             type_name: row.type_name,
             is_active: row.is_active,
-            start_date: row.start_date,
-            end_date: row.end_date,
+            start_date: row.start_date.map(jiff_sqlx::Date::to_jiff),
+            end_date: row.end_date.map(jiff_sqlx::Date::to_jiff),
             sequence: row.type_sequence,
         }
     }

@@ -7,8 +7,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{DateTime, Duration as ChronoDuration, TimeZone, Utc};
-use chrono_tz::Asia::Jakarta;
 use exam_service::error::ExamError;
 use exam_service::modules::exam_activities::{
     ActivitySessionCloser, ActivityStatus, AutoStatusReason, ExamActivitiesApi, SYSTEM_ACTOR_ID,
@@ -23,12 +21,14 @@ use exam_service::platform::identity::HttpIdentityDirectory;
 use exam_service::platform::student::HttpStudentLookup;
 use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::{Mutex, Semaphore};
@@ -92,7 +92,7 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: "secret-at-least-thirty-two-chars!!".to_owned(),
         allowed_origins: vec!["https://exam.example".to_owned()],
         bulk_request_timeout: Duration::from_secs(60),
@@ -137,10 +137,14 @@ fn make_app(state: ExamState) -> Router {
         .with_state(state)
 }
 
-fn ts(year: i32, month: u32, day: u32, hour: u32, min: u32) -> DateTime<Utc> {
-    Utc.with_ymd_and_hms(year, month, day, hour, min, 0)
-        .single()
-        .unwrap_or_else(Utc::now)
+fn ts(year: i16, month: i8, day: i8, hour: i8, min: i8) -> Timestamp {
+    jiff::tz::TimeZone::UTC
+        .to_timestamp(
+            jiff::civil::Date::new(year, month, day)
+                .unwrap_or(jiff::civil::Date::MIN)
+                .at(hour, min, 0, 0),
+        )
+        .unwrap_or_else(|_| Timestamp::now())
 }
 
 async fn mount_identity(server: &MockServer, token: &str, user_id: Uuid, perms: &[&str]) {
@@ -320,8 +324,8 @@ async fn seed_event(
     semester_id: Uuid,
     exam_type: &str,
     status: &str,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     created_by_id: Uuid,
 ) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
@@ -332,8 +336,8 @@ async fn seed_event(
     .bind(id)
     .bind(semester_id)
     .bind(exam_type)
-    .bind(starts_at)
-    .bind(ends_at)
+    .bind(jiff_sqlx::Timestamp::from(starts_at))
+    .bind(jiff_sqlx::Timestamp::from(ends_at))
     .bind(status)
     .bind(created_by_id)
     .execute(pool)
@@ -993,8 +997,8 @@ async fn teacher_scope_isolation_and_role_code_rejections(pool: PgPool) -> TestR
     .bind(grade_id)
     .bind(subject_id)
     .bind(pkg)
-    .bind(ts(2026, 11, 10, 1, 0))
-    .bind(ts(2026, 11, 10, 3, 0))
+    .bind(jiff_sqlx::Timestamp::from(ts(2026, 11, 10, 1, 0)))
+    .bind(jiff_sqlx::Timestamp::from(ts(2026, 11, 10, 3, 0)))
     .bind(teacher_b_id)
     .execute(&pool)
     .await?;
@@ -1007,8 +1011,8 @@ async fn teacher_scope_isolation_and_role_code_rejections(pool: PgPool) -> TestR
     .bind(pkg)
     .bind(room_7b)
     .bind(sem_id)
-    .bind(ts(2026, 11, 10, 1, 0))
-    .bind(ts(2026, 11, 10, 3, 0))
+    .bind(jiff_sqlx::Timestamp::from(ts(2026, 11, 10, 1, 0)))
+    .bind(jiff_sqlx::Timestamp::from(ts(2026, 11, 10, 3, 0)))
     .bind(act_b_id)
     .bind(teacher_b_id)
     .execute(&pool)
@@ -1162,8 +1166,8 @@ async fn readiness_reports_all_seven_checks_on_jakarta_day(pool: PgPool) -> Test
          VALUES ($1, $2, $3, $4)",
     )
     .bind(exam_room_1)
-    .bind(ts(2026, 11, 9, 16, 0))
-    .bind(ts(2026, 11, 10, 18, 0))
+    .bind(jiff_sqlx::Timestamp::from(ts(2026, 11, 9, 16, 0)))
+    .bind(jiff_sqlx::Timestamp::from(ts(2026, 11, 10, 18, 0)))
     .bind(Uuid::new_v4())
     .execute(&pool)
     .await?;
@@ -1366,8 +1370,8 @@ async fn advance_status_cas_race_regular_sessions_and_audit_mirror(pool: PgPool)
     .bind(sched_free_makeup)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(now - ChronoDuration::minutes(40))
-    .bind(now + ChronoDuration::minutes(10))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(40)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(10)))
     .execute(&pool)
     .await?;
 
@@ -1428,8 +1432,8 @@ async fn advance_status_cas_race_regular_sessions_and_audit_mirror(pool: PgPool)
     .bind(grade_id)
     .bind(subject_id)
     .bind(pkg_ok)
-    .bind(now)
-    .bind(now + ChronoDuration::hours(2))
+    .bind(jiff_sqlx::Timestamp::from(now))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(2)))
     .bind(admin_id)
     .execute(&pool)
     .await?;

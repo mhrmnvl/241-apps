@@ -1,4 +1,3 @@
-use chrono::NaiveTime;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -19,8 +18,8 @@ struct ScheduleRefRow {
 #[derive(FromRow)]
 pub(crate) struct TimetableLessonRow {
     pub id: Uuid,
-    pub start_time: NaiveTime,
-    pub end_time: NaiveTime,
+    pub start_time: jiff_sqlx::Time,
+    pub end_time: jiff_sqlx::Time,
     pub order: i32,
     pub subject_name: String,
     pub classroom_code: String,
@@ -33,8 +32,8 @@ impl TimetableLessonRow {
     pub(crate) fn into_dto(self, employee_user_id: Option<Uuid>) -> TimetableLessonDto {
         TimetableLessonDto {
             id: self.id,
-            start_time: format_hh_mm(self.start_time),
-            end_time: format_hh_mm(self.end_time),
+            start_time: format_hh_mm(self.start_time.to_jiff()),
+            end_time: format_hh_mm(self.end_time.to_jiff()),
             order: self.order,
             subject_name: self.subject_name,
             classroom_code: self.classroom_code,

@@ -101,7 +101,7 @@ pub(crate) async fn execute(
         (!student.nis.trim().is_empty()).then(|| truncate_chars(student.nis.trim(), 30));
     let pass_date = validated
         .pass_date
-        .unwrap_or_else(|| today_jakarta(state.tz));
+        .unwrap_or_else(|| today_jakarta(&state.tz));
     let row = NewGatePass {
         student_id: validated.student_id,
         student_user_id: student.user_id,

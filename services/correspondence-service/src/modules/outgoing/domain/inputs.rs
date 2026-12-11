@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -15,7 +15,7 @@ pub struct CreateOutgoingLetterInput {
     pub template_id: Option<Uuid>,
     pub mode: Option<CreateOutgoingLetterMode>,
     pub layout_type: Option<LetterLayoutType>,
-    pub letter_date: Option<NaiveDate>,
+    pub letter_date: Option<Date>,
     pub hijri_date_text: Option<String>,
     pub city: Option<String>,
     pub subject: Option<String>,
@@ -46,7 +46,7 @@ pub struct ReserveOutgoingLetterInput {
     pub category_id: Uuid,
     pub mode: Option<OutgoingLetterMode>,
     pub layout_type: Option<LetterLayoutType>,
-    pub letter_date: Option<NaiveDate>,
+    pub letter_date: Option<Date>,
     pub hijri_date_text: Option<String>,
     pub city: Option<String>,
     pub subject: Option<String>,
@@ -63,7 +63,7 @@ pub struct UpdateOutgoingLetterInput {
     pub template_id: PatchField<Uuid>,
     pub mode: Option<OutgoingLetterMode>,
     pub layout_type: Option<LetterLayoutType>,
-    pub letter_date: Option<NaiveDate>,
+    pub letter_date: Option<Date>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub hijri_date_text: PatchField<String>,

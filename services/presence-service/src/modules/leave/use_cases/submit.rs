@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -19,7 +19,7 @@ async fn validate_and_expand_submit(
     state: &PresenceState,
     requester_id: Uuid,
     input: &CreateLeaveRequestInput,
-) -> Result<(NaiveDate, NaiveDate, String, LeaveTypeRow, Vec<NaiveDate>), PresenceHttpError> {
+) -> Result<(Date, Date, String, LeaveTypeRow, Vec<Date>), PresenceHttpError> {
     let start_date = parse_flexible_date(&input.start_date)?;
     let end_date = parse_flexible_date(&input.end_date)?;
     let reason = validate_leave_reason(&input.reason)?;

@@ -26,9 +26,14 @@ fn map_bill_payment_item(raw: DepositItemJoinRow) -> Result<CashierDepositItemRo
         source_type: CashierDepositSourceType::BillPayment,
         source_id,
         document_number: raw.payment_receipt_number.unwrap_or_default(),
-        transaction_date: raw
-            .payment_date
-            .unwrap_or_else(|| raw.created_at.date_naive()),
+        transaction_date: raw.payment_date.map_or_else(
+            || {
+                jiff::tz::TimeZone::UTC
+                    .to_datetime(raw.created_at.to_jiff())
+                    .date()
+            },
+            jiff_sqlx::Date::to_jiff,
+        ),
         description: "Pembayaran Tagihan".to_owned(),
         counterparty_user_id: raw.payment_payer_user_id,
         counterparty_name: raw.payment_payer_name.unwrap_or_default(),
@@ -36,7 +41,7 @@ fn map_bill_payment_item(raw: DepositItemJoinRow) -> Result<CashierDepositItemRo
         source_status: raw.payment_status.unwrap_or_else(|| "UNKNOWN".to_owned()),
         amount: raw.amount,
         is_active: raw.is_active,
-        created_at: raw.created_at,
+        created_at: raw.created_at.to_jiff(),
     })
 }
 
@@ -57,9 +62,14 @@ fn map_savings_item(raw: DepositItemJoinRow) -> Result<CashierDepositItemRow, Ap
         source_type: CashierDepositSourceType::SavingsDeposit,
         source_id,
         document_number: raw.savings_slip_number.unwrap_or_default(),
-        transaction_date: raw
-            .savings_date
-            .unwrap_or_else(|| raw.created_at.date_naive()),
+        transaction_date: raw.savings_date.map_or_else(
+            || {
+                jiff::tz::TimeZone::UTC
+                    .to_datetime(raw.created_at.to_jiff())
+                    .date()
+            },
+            jiff_sqlx::Date::to_jiff,
+        ),
         description: desc,
         counterparty_user_id: raw.savings_user_id,
         counterparty_name: String::new(),
@@ -67,7 +77,7 @@ fn map_savings_item(raw: DepositItemJoinRow) -> Result<CashierDepositItemRow, Ap
         source_status: raw.savings_status.unwrap_or_else(|| "UNKNOWN".to_owned()),
         amount: raw.amount,
         is_active: raw.is_active,
-        created_at: raw.created_at,
+        created_at: raw.created_at.to_jiff(),
     })
 }
 
@@ -89,9 +99,14 @@ fn map_cash_inflow_item(raw: DepositItemJoinRow) -> Result<CashierDepositItemRow
         source_type: CashierDepositSourceType::CashInflow,
         source_id,
         document_number: raw.cash_tx_doc_number.unwrap_or_default(),
-        transaction_date: raw
-            .cash_tx_date
-            .unwrap_or_else(|| raw.created_at.date_naive()),
+        transaction_date: raw.cash_tx_date.map_or_else(
+            || {
+                jiff::tz::TimeZone::UTC
+                    .to_datetime(raw.created_at.to_jiff())
+                    .date()
+            },
+            jiff_sqlx::Date::to_jiff,
+        ),
         description: desc,
         counterparty_user_id: None,
         counterparty_name: raw.cash_tx_counterparty.unwrap_or_default(),
@@ -99,6 +114,6 @@ fn map_cash_inflow_item(raw: DepositItemJoinRow) -> Result<CashierDepositItemRow
         source_status: raw.cash_tx_status.unwrap_or_else(|| "UNKNOWN".to_owned()),
         amount: raw.amount,
         is_active: raw.is_active,
-        created_at: raw.created_at,
+        created_at: raw.created_at.to_jiff(),
     })
 }

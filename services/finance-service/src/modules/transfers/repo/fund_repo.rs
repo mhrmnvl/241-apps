@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -23,7 +23,7 @@ const WHERE_CLAUSE: &str = "\
 struct FundTransferSqlRow {
     id: Uuid,
     document_number: String,
-    transfer_date: NaiveDate,
+    transfer_date: jiff_sqlx::Date,
     cash_account_id: Uuid,
     from_fund_id: Uuid,
     to_fund_id: Uuid,
@@ -33,8 +33,8 @@ struct FundTransferSqlRow {
     created_by: Uuid,
     void_reason: Option<String>,
     journal_entry_id: Option<Uuid>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<FundTransferSqlRow> for FundTransferRecord {
@@ -48,7 +48,7 @@ impl TryFrom<FundTransferSqlRow> for FundTransferRecord {
         Ok(Self {
             id: row.id,
             document_number: row.document_number,
-            transfer_date: row.transfer_date,
+            transfer_date: row.transfer_date.to_jiff(),
             cash_account_id: row.cash_account_id,
             from_fund_id: row.from_fund_id,
             to_fund_id: row.to_fund_id,
@@ -58,8 +58,8 @@ impl TryFrom<FundTransferSqlRow> for FundTransferRecord {
             created_by: row.created_by,
             void_reason: row.void_reason,
             journal_entry_id: row.journal_entry_id,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -67,7 +67,7 @@ impl TryFrom<FundTransferSqlRow> for FundTransferRecord {
 pub(in crate::modules::transfers) struct InsertFundTransferParams {
     pub id: Uuid,
     pub document_number: String,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub cash_account_id: Uuid,
     pub from_fund_id: Uuid,
     pub to_fund_id: Uuid,
@@ -84,8 +84,8 @@ pub(in crate::modules::transfers) async fn find_paginated(
     let status_str = filter.status.map(TransferStatus::as_str);
     let count_sql = format!("SELECT COUNT(*) FROM fund_transfers WHERE {WHERE_CLAUSE}");
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
-        .bind(filter.from_date)
-        .bind(filter.to_date)
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(status_str)
         .bind(filter.cash_account_id)
         .bind(filter.fund_id)
@@ -100,8 +100,8 @@ pub(in crate::modules::transfers) async fn find_paginated(
         "SELECT {COLS} FROM fund_transfers WHERE {WHERE_CLAUSE} ORDER BY {order} LIMIT $6 OFFSET $7"
     );
     let rows: Vec<FundTransferSqlRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
-        .bind(filter.from_date)
-        .bind(filter.to_date)
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(status_str)
         .bind(filter.cash_account_id)
         .bind(filter.fund_id)
@@ -142,7 +142,7 @@ pub(in crate::modules::transfers) async fn insert_tx(
     let row: FundTransferSqlRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(params.id)
         .bind(&params.document_number)
-        .bind(params.transfer_date)
+        .bind(jiff_sqlx::Date::from(params.transfer_date))
         .bind(params.cash_account_id)
         .bind(params.from_fund_id)
         .bind(params.to_fund_id)

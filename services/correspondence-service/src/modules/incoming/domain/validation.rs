@@ -1,5 +1,5 @@
-use chrono::{DateTime, Datelike, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 
@@ -54,10 +54,10 @@ pub fn parse_positive_agenda_number(raw: &str) -> Option<i32> {
 
 #[must_use]
 pub fn resolve_completed_at(
-    existing_completed_at: Option<DateTime<Utc>>,
+    existing_completed_at: Option<Timestamp>,
     next_status: DispositionStatus,
-    now: DateTime<Utc>,
-) -> Option<DateTime<Utc>> {
+    now: Timestamp,
+) -> Option<Timestamp> {
     match next_status {
         DispositionStatus::Done => existing_completed_at.or(Some(now)),
         DispositionStatus::Pending | DispositionStatus::InProgress => None,
@@ -66,10 +66,10 @@ pub fn resolve_completed_at(
 
 pub(crate) fn validate_create_incoming(
     input: CreateIncomingLetterInput,
-    tz: Tz,
+    tz: &TimeZone,
 ) -> Result<ValidatedCreateIncoming, AppError> {
     let received_date = input.received_date.unwrap_or_else(|| today_jakarta(tz));
-    let agenda_year = validate_year(received_date.year())?;
+    let agenda_year = validate_year(i32::from(received_date.year()))?;
     Ok(ValidatedCreateIncoming {
         agenda_year,
         origin_letter_number: require_trimmed(

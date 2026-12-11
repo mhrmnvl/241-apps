@@ -8,12 +8,12 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE};
 use axum::http::{Method, Request, StatusCode};
-use chrono::Utc;
-use chrono_tz::Asia::Jakarta;
+use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use portal_service::app::build_router;
 use portal_service::config::PortalConfig;
 use portal_service::openapi::build_openapi_document;
@@ -394,7 +394,7 @@ impl SchoolSnapshotPort for NoopSnapshot {
             academic: None,
             hr: None,
             student: None,
-            synced_at: Utc::now(),
+            synced_at: Timestamp::now(),
         }
     }
 }
@@ -415,7 +415,7 @@ fn build_test_router(pool: PgPool) -> Result<Router, Box<dyn std::error::Error>>
     let cfg = PortalConfig::from_env_with(|k| env.get(k).cloned())?;
     let state = PortalState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(FakeIdentity::new(Uuid::new_v4())),
         audit_log: Arc::new(NoopAudit),
         storage: Arc::new(NoopStorage),

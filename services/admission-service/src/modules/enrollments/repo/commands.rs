@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -84,10 +84,10 @@ pub(in crate::modules::enrollments) async fn lock_nis(
     pool: &PgPool,
     academic_year_id: Uuid,
     locked_by_id: Uuid,
-) -> Result<Option<DateTime<Utc>>, AppError> {
+) -> Result<Option<Timestamp>, AppError> {
     let mut tx = pool.begin().await?;
     acquire_nis_xact_lock(&mut tx, academic_year_id).await?;
-    let locked_at: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let locked_at: Option<jiff_sqlx::Timestamp> = sqlx::query_scalar(
         "INSERT INTO admission_nis_locks (id, academic_year_id, locked_by_id) \
          VALUES ($1, $2, $3) \
          ON CONFLICT (academic_year_id) DO NOTHING \
@@ -99,7 +99,7 @@ pub(in crate::modules::enrollments) async fn lock_nis(
     .fetch_optional(&mut *tx)
     .await?;
     tx.commit().await?;
-    Ok(locked_at)
+    Ok(locked_at.map(jiff_sqlx::Timestamp::to_jiff))
 }
 
 pub(in crate::modules::enrollments) async fn set_nisn(

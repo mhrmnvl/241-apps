@@ -1,6 +1,5 @@
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -20,7 +19,7 @@ struct AbsenceRow {
     reason: String,
     note: Option<String>,
     recorded_by: Uuid,
-    updated_at: DateTime<Utc>,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<AbsenceRow> for ExamRoomReportAbsence {
@@ -35,7 +34,7 @@ impl TryFrom<AbsenceRow> for ExamRoomReportAbsence {
             reason: MakeupReason::from_str(&r.reason)?,
             note: r.note,
             recorded_by: r.recorded_by,
-            updated_at: r.updated_at,
+            updated_at: r.updated_at.to_jiff(),
         })
     }
 }

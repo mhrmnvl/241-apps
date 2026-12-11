@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -40,8 +41,8 @@ impl From<BudgetLineInputDto> for BudgetLineDraftInput {
 pub struct CreateBudgetPlanRequest {
     pub academic_year_id: Uuid,
     pub name: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub lines: Vec<BudgetLineInputDto>,
 }
 
@@ -51,9 +52,9 @@ pub struct UpdateBudgetPlanRequest {
     #[serde(default)]
     pub name: Option<String>,
     #[serde(default)]
-    pub start_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
     #[serde(default)]
-    pub end_date: Option<NaiveDate>,
+    pub end_date: Option<Date>,
     #[serde(default)]
     pub lines: Option<Vec<BudgetLineInputDto>>,
 }
@@ -72,8 +73,8 @@ pub struct BudgetLineDto {
     pub direction: CategoryDirection,
     pub planned_amount: i64,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<BudgetLineRecord> for BudgetLineDto {
@@ -102,15 +103,15 @@ pub struct BudgetPlanDto {
     pub id: Uuid,
     pub academic_year_id: Uuid,
     pub name: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub version: i32,
     pub status: BudgetPlanStatus,
     pub approved_by: Option<Uuid>,
-    pub approved_at: Option<DateTime<Utc>>,
+    pub approved_at: Option<Timestamp>,
     pub created_by: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub total_planned_inflow: i64,
     pub total_planned_outflow: i64,
     pub lines: Vec<BudgetLineDto>,

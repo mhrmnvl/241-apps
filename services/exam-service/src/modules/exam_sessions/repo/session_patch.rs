@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
@@ -31,23 +31,23 @@ impl<T: Clone> PatchNullable<T> {
 pub struct SessionPatch {
     pub device_id: PatchNullable<String>,
     pub status: Option<ExamSessionStatus>,
-    pub submitted_at: PatchNullable<DateTime<Utc>>,
-    pub graded_at: PatchNullable<DateTime<Utc>>,
+    pub submitted_at: PatchNullable<Timestamp>,
+    pub graded_at: PatchNullable<Timestamp>,
     pub raw_score: PatchNullable<f64>,
     pub max_score: PatchNullable<f64>,
-    pub released_at: PatchNullable<DateTime<Utc>>,
+    pub released_at: PatchNullable<Timestamp>,
     pub released_by_id: PatchNullable<Uuid>,
     pub violation_count: Option<i32>,
-    pub last_seen_at: PatchNullable<DateTime<Utc>>,
-    pub absent_since: PatchNullable<DateTime<Utc>>,
+    pub last_seen_at: PatchNullable<Timestamp>,
+    pub absent_since: PatchNullable<Timestamp>,
     pub requires_token_reentry: Option<bool>,
     pub locked_by_violation: Option<bool>,
     pub client: Option<ExamClient>,
     pub extra_minutes: Option<i32>,
     pub shuffle_seed: Option<String>,
-    pub started_at: Option<DateTime<Utc>>,
-    pub deadline: Option<DateTime<Utc>>,
-    pub finalize_at: Option<DateTime<Utc>>,
+    pub started_at: Option<Timestamp>,
+    pub deadline: Option<Timestamp>,
+    pub finalize_at: Option<Timestamp>,
     pub synced_answer_count: Option<i32>,
     pub unsynced_count: Option<i32>,
 }
@@ -85,15 +85,15 @@ pub async fn update_session_with_patch(
         .bind(cur.id)
         .bind(p.device_id.resolve(cur.device_id.clone()))
         .bind(session_status_str(p.status.unwrap_or(cur.status)))
-        .bind(p.submitted_at.resolve(cur.submitted_at))
-        .bind(p.graded_at.resolve(cur.graded_at))
+        .bind((p.submitted_at.resolve(cur.submitted_at)).map(jiff_sqlx::Timestamp::from))
+        .bind((p.graded_at.resolve(cur.graded_at)).map(jiff_sqlx::Timestamp::from))
         .bind(p.raw_score.resolve(cur.raw_score))
         .bind(p.max_score.resolve(cur.max_score))
-        .bind(p.released_at.resolve(cur.released_at))
+        .bind((p.released_at.resolve(cur.released_at)).map(jiff_sqlx::Timestamp::from))
         .bind(p.released_by_id.resolve(cur.released_by_id))
         .bind(p.violation_count.unwrap_or(cur.violation_count))
-        .bind(p.last_seen_at.resolve(cur.last_seen_at))
-        .bind(p.absent_since.resolve(cur.absent_since))
+        .bind((p.last_seen_at.resolve(cur.last_seen_at)).map(jiff_sqlx::Timestamp::from))
+        .bind((p.absent_since.resolve(cur.absent_since)).map(jiff_sqlx::Timestamp::from))
         .bind(
             p.requires_token_reentry
                 .unwrap_or(cur.requires_token_reentry),
@@ -102,9 +102,15 @@ pub async fn update_session_with_patch(
         .bind(p.client.unwrap_or(cur.client).as_str())
         .bind(p.extra_minutes.unwrap_or(cur.extra_minutes))
         .bind(p.shuffle_seed.as_deref().unwrap_or(&cur.shuffle_seed))
-        .bind(p.started_at.unwrap_or(cur.started_at))
-        .bind(p.deadline.unwrap_or(cur.deadline))
-        .bind(p.finalize_at.unwrap_or(cur.finalize_at))
+        .bind(jiff_sqlx::Timestamp::from(
+            p.started_at.unwrap_or(cur.started_at),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(
+            p.deadline.unwrap_or(cur.deadline),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(
+            p.finalize_at.unwrap_or(cur.finalize_at),
+        ))
         .bind(p.synced_answer_count.unwrap_or(cur.synced_answer_count))
         .bind(p.unsynced_count.unwrap_or(cur.unsynced_count))
         .fetch_one(conn)

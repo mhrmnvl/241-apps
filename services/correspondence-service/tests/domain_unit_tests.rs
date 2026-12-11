@@ -8,7 +8,6 @@ use axum::http::header::{
 use axum::http::{Request, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
-use chrono::NaiveDate;
 use correspondence_service::shared::decree::{
     DecreeDecision, DecreeSections, parse_optional_decree_sections, validate_decree_sections,
 };
@@ -18,6 +17,7 @@ use correspondence_service::shared::upload::{
     MAX_UPLOAD_BYTES, attachment_binary_response, extract_single_file, inline_binary_response,
     validate_archive_upload, validate_image_upload,
 };
+use jiff::civil::{Date, date};
 use platform_core::error::AppError;
 use platform_core::storage::StoredObject;
 use serde_json::{Value, json};
@@ -42,7 +42,7 @@ const EXPECTED_HIJRI_MONTHS: [&str; 12] = [
     "Dzulhijjah",
 ];
 
-const HIJRI_GOLDEN_VECTORS: [((i32, u32, u32), &str); 42] = [
+const HIJRI_GOLDEN_VECTORS: [((i16, i8, i8), &str); 42] = [
     ((1999, 4, 17), "1 Muharram 1420 H"),
     ((2020, 1, 1), "6 Jumadil Awal 1441 H"),
     ((2020, 2, 29), "5 Rajab 1441 H"),
@@ -234,16 +234,16 @@ fn hijri_matches_icu_umalqura_2020_to_2040() -> TestResult {
     assert_eq!(HIJRI_MONTHS, EXPECTED_HIJRI_MONTHS);
 
     for ((year, month, day), expected) in HIJRI_GOLDEN_VECTORS {
-        let date = NaiveDate::from_ymd_opt(year, month, day).ok_or("invalid fixture date")?;
+        let current = Date::new(year, month, day)?;
         assert_eq!(
-            format_hijri_date(date).as_deref(),
+            format_hijri_date(current).as_deref(),
             Some(expected),
-            "mismatch for {date}"
+            "mismatch for {current}"
         );
     }
 
-    let mut cur = NaiveDate::from_ymd_opt(2020, 1, 1).ok_or("invalid start")?;
-    let end = NaiveDate::from_ymd_opt(2040, 12, 31).ok_or("invalid end")?;
+    let mut cur = date(2020, 1, 1);
+    let end = date(2040, 12, 31);
     let mut days = 0_usize;
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
     while cur <= end {
@@ -251,13 +251,18 @@ fn hijri_matches_icu_umalqura_2020_to_2040() -> TestResult {
         let line = format!("{cur}={formatted}\n");
         hash = fnv1a_update(hash, line.as_bytes());
         days += 1;
-        cur = cur.succ_opt().ok_or("date overflow")?;
+        cur = cur.tomorrow()?;
     }
     assert_eq!(days, 7_671);
     assert_eq!(hash, ICU_2020_2040_FNV1A_64);
 
-    for (y, m, d) in [(1990, 1, 1), (1999, 4, 16), (2058, 6, 22), (2090, 1, 1)] {
-        let out_of_range = NaiveDate::from_ymd_opt(y, m, d).ok_or("invalid date")?;
+    for (y, m, d) in [
+        (1990_i16, 1_i8, 1_i8),
+        (1999, 4, 16),
+        (2058, 6, 22),
+        (2090, 1, 1),
+    ] {
+        let out_of_range = Date::new(y, m, d)?;
         assert_eq!(format_hijri_date(out_of_range), None);
     }
     Ok(())

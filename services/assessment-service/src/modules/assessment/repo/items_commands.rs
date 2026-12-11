@@ -25,7 +25,7 @@ pub(crate) async fn create_item(
             .bind(input.max_score)
             .bind(&input.material)
             .bind(input.kktp)
-            .bind(input.assessment_date)
+            .bind(input.assessment_date.map(jiff_sqlx::Date::from))
             .fetch_one(pool)
             .await?,
     )
@@ -105,7 +105,8 @@ fn push_patch_fields(
             changed = true;
         }
         PatchField::Set(val) => {
-            sep.push("assessment_date = ").push_bind_unseparated(val);
+            sep.push("assessment_date = ")
+                .push_bind_unseparated(jiff_sqlx::Date::from(val));
             changed = true;
         }
     }

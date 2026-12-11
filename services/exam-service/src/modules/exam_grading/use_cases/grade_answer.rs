@@ -1,4 +1,4 @@
-use chrono::{DateTime, SubsecRound, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -46,7 +46,7 @@ pub(crate) async fn grade_answer(
     session_id: Uuid,
     question_id: Uuid,
     req: GradeAnswerRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<GradingItem, ExamError> {
     let actor_id = user.user_uuid()?;
     let session = authorize_finished_session(state, user, session_id).await?;
@@ -66,7 +66,7 @@ pub(crate) async fn grade_answer(
             score: req.score,
             note: req.note.as_deref(),
             graded_by_id: actor_id,
-            at: now.trunc_subsecs(6),
+            at: crate::shared::trunc_micros(now),
         },
         &sources,
     )

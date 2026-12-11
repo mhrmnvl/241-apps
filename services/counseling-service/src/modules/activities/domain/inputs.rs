@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
@@ -14,8 +14,8 @@ pub(crate) struct CreateActivityInput {
     pub category: ActivityCategory,
     pub semester_id: Option<Uuid>,
     pub academic_year_label: Option<String>,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub location: Option<String>,
     pub pic_user_id: Option<Uuid>,
     pub participant_count: Option<i32>,
@@ -34,8 +34,8 @@ pub(crate) struct UpdateActivityInput {
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub academic_year_label: PatchField<String>,
-    pub start_date: Option<NaiveDate>,
-    pub end_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
+    pub end_date: Option<Date>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub location: PatchField<String>,
@@ -85,7 +85,7 @@ fn normalize_opt_len(
     Ok(normalized)
 }
 
-pub(crate) fn validate_date_range(start: NaiveDate, end: NaiveDate) -> Result<(), AppError> {
+pub(crate) fn validate_date_range(start: Date, end: Date) -> Result<(), AppError> {
     if end < start {
         return Err(AppError::bad_request(
             "Tanggal selesai harus sama dengan atau setelah tanggal mulai",

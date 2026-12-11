@@ -55,7 +55,7 @@ pub(in crate::modules::cases) async fn insert_session(
     );
     let created: SessionRecordRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(case_id)
-        .bind(row.session_date)
+        .bind(jiff_sqlx::Date::from(row.session_date))
         .bind(row.session_time)
         .bind(row.method.as_db())
         .bind(row.location)
@@ -63,7 +63,7 @@ pub(in crate::modules::cases) async fn insert_session(
         .bind(row.confidential_notes)
         .bind(row.assessment)
         .bind(row.action_plan)
-        .bind(row.next_follow_up_date)
+        .bind((row.next_follow_up_date).map(jiff_sqlx::Date::from))
         .bind(row.counselor_user_id)
         .fetch_one(&mut *tx)
         .await?;
@@ -102,7 +102,7 @@ pub(in crate::modules::cases) async fn update_session(
     )
     .bind(session_id)
     .bind(case_id)
-    .bind(input.session_date)
+    .bind((input.session_date).map(jiff_sqlx::Date::from))
     .bind(input.session_time.is_changed())
     .bind(input.session_time.value())
     .bind(input.method.map(SessionMethod::as_db))
@@ -116,7 +116,7 @@ pub(in crate::modules::cases) async fn update_session(
     .bind(input.action_plan.is_changed())
     .bind(input.action_plan.value())
     .bind(input.next_follow_up_date.is_changed())
-    .bind(input.next_follow_up_date.value().copied())
+    .bind((input.next_follow_up_date.value().copied()).map(jiff_sqlx::Date::from))
     .bind(input.counselor_user_id)
     .fetch_optional(pool)
     .await?;
@@ -155,7 +155,7 @@ pub(in crate::modules::cases) async fn soft_delete_session(
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::NaiveDate;
+
     use platform_core::patch::PatchField;
 
     use super::*;
@@ -178,9 +178,9 @@ mod tests {
         .await
     }
 
-    fn session_input(day: u32, notes: &str, counselor_id: Uuid) -> CreateSessionInput {
+    fn session_input(day: i8, notes: &str, counselor_id: Uuid) -> CreateSessionInput {
         CreateSessionInput {
-            session_date: NaiveDate::from_ymd_opt(2026, 8, day).unwrap_or_default(),
+            session_date: jiff::civil::date(2026, 8, day),
             session_time: Some("08:30".to_owned()),
             method: SessionMethod::Individual,
             location: Some("Ruang BK".to_owned()),

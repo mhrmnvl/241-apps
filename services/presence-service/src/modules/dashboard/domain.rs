@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -11,7 +12,7 @@ pub struct AttendanceTodayDto {
     pub late: i64,
     pub on_leave: i64,
     pub not_scanned: i64,
-    pub date: NaiveDate,
+    pub date: Date,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -24,8 +25,8 @@ pub struct PendingLeavesDto {
 #[serde(rename_all = "camelCase")]
 pub struct MyTodayPresenceDto {
     pub status: PresenceDayStatus,
-    pub clock_in: Option<DateTime<Utc>>,
-    pub clock_out: Option<DateTime<Utc>>,
+    pub clock_in: Option<Timestamp>,
+    pub clock_out: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -51,7 +52,7 @@ pub struct TodayStatusCounts {
 }
 
 pub fn compute_attendance_today(
-    date: NaiveDate,
+    date: Date,
     counts: TodayStatusCounts,
     active_employee_holders: i64,
 ) -> AttendanceTodayDto {
@@ -70,8 +71,8 @@ pub fn compute_attendance_today(
 mod tests {
     use super::*;
 
-    fn d(y: i32, m: u32, day: u32) -> NaiveDate {
-        NaiveDate::from_ymd_opt(y, m, day).unwrap_or(NaiveDate::MIN)
+    fn d(y: i16, m: i8, day: i8) -> Date {
+        jiff::civil::date(y, m, day)
     }
 
     #[test]

@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::service_client::ServiceClient;
 use tokio::sync::{Mutex, watch};
 
@@ -69,7 +69,7 @@ impl SnapshotInner {
             fetch_student(&self.client, self.student_url.as_deref()),
         );
         let now_mono = Instant::now();
-        let now_utc = Utc::now();
+        let now_utc = Timestamp::now();
         let mut guard = self.state.lock().await;
         let snapshot = guard.apply_refresh(outcomes, now_mono, now_utc, self.ttl, self.stale_ttl);
         guard.in_flight = None;
@@ -96,7 +96,7 @@ impl SnapshotInner {
                 academic: None,
                 hr: None,
                 student: None,
-                synced_at: Utc::now(),
+                synced_at: Timestamp::now(),
             })
     }
 }

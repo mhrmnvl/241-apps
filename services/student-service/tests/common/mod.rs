@@ -5,10 +5,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use chrono_tz::Asia::Jakarta;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use sqlx::PgPool;
 use student_service::platform::academic_lookup::HttpAcademicLookup;
 use student_service::platform::account_provisioning::HttpAccountProvisioning;
@@ -83,7 +83,7 @@ pub fn build_wiremock_state(
     let client = ServiceClient::new(http.clone(), PROVISIONING_TOKEN.to_owned(), timeout);
     Ok(StudentState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: PROVISIONING_TOKEN.to_owned(),
         bulk_request_timeout: Duration::from_secs(60),
         password_hasher: PasswordHasher::new(2),

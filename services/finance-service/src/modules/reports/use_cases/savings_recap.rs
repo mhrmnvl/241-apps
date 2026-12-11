@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -15,7 +15,7 @@ use crate::state::FinanceState;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct GetSavingsRecapInput {
-    pub as_of_date: Option<NaiveDate>,
+    pub as_of_date: Option<Date>,
     pub search: Option<String>,
     pub is_active: Option<bool>,
 }
@@ -24,7 +24,7 @@ pub(crate) async fn execute(
     state: &FinanceState,
     input: GetSavingsRecapInput,
 ) -> Result<SavingsRecapReport, AppError> {
-    let as_of_date = resolve_as_of_date(input.as_of_date, state.tz);
+    let as_of_date = resolve_as_of_date(input.as_of_date, &state.tz);
     let search = validate_optional_search(input.search.as_deref())?;
 
     let search_match = match search.as_deref() {

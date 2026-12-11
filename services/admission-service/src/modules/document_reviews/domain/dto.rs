@@ -1,7 +1,7 @@
 use std::fmt;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -109,7 +109,7 @@ pub struct ReviewDocumentDto {
     pub document_type_id: Uuid,
     pub status: AdmissionDocumentStatus,
     pub note: Option<String>,
-    pub verified_at: Option<DateTime<Utc>>,
+    pub verified_at: Option<Timestamp>,
     pub file: ReviewFileDto,
 }
 
@@ -132,7 +132,7 @@ pub struct DocumentReviewDto {
     pub wave_name: String,
     pub status: AdmissionStatus,
     pub revision_note: Option<String>,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub payment_status: Option<AdmissionPaymentStatus>,
     pub read_only: bool,
     pub slots: Vec<ReviewDocumentSlotDto>,
@@ -147,7 +147,7 @@ pub struct DocumentReviewRowDto {
     pub wave_name: String,
     pub status: AdmissionStatus,
     pub revision_note: Option<String>,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub summary: DocumentSummaryDto,
 }
 

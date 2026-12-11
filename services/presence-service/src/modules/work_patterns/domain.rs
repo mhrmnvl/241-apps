@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -40,8 +40,8 @@ impl ResolvedPattern {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PatternAssignmentWindow {
     pub work_pattern_id: Uuid,
-    pub effective_from: NaiveDate,
-    pub effective_to: Option<NaiveDate>,
+    pub effective_from: Date,
+    pub effective_to: Option<Date>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,7 +49,7 @@ pub struct ExpansionContext {
     assignments: Vec<PatternAssignmentWindow>,
     pattern_days: HashMap<Uuid, [bool; 7]>,
     default_pattern_days: Option<[bool; 7]>,
-    holidays: HashSet<NaiveDate>,
+    holidays: HashSet<Date>,
 }
 
 impl ExpansionContext {
@@ -57,7 +57,7 @@ impl ExpansionContext {
         assignments: Vec<PatternAssignmentWindow>,
         pattern_days: HashMap<Uuid, [bool; 7]>,
         default_pattern_days: Option<[bool; 7]>,
-        holidays: HashSet<NaiveDate>,
+        holidays: HashSet<Date>,
     ) -> Self {
         Self {
             assignments,
@@ -67,7 +67,7 @@ impl ExpansionContext {
         }
     }
 
-    pub fn resolve_is_working_day(&self, date: NaiveDate) -> bool {
+    pub fn resolve_is_working_day(&self, date: Date) -> bool {
         if self.holidays.contains(&date) {
             return false;
         }
@@ -100,7 +100,7 @@ pub(super) struct ValidatedDayInput {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct ValidatedHolidayInput {
-    pub date: NaiveDate,
+    pub date: Date,
     pub name: String,
     pub source_calendar_id: Option<Uuid>,
 }
@@ -184,10 +184,10 @@ pub(super) fn deduplicate_holiday_inputs(
 }
 
 pub(super) fn count_working_days_for_month(
-    first: NaiveDate,
-    last: NaiveDate,
+    first: Date,
+    last: Date,
     working_weekdays: &HashSet<i32>,
-    holidays: &HashSet<NaiveDate>,
+    holidays: &HashSet<Date>,
 ) -> i32 {
     let mut count = 0;
     let mut cursor = Some(first);
@@ -199,7 +199,7 @@ pub(super) fn count_working_days_for_month(
         if working_weekdays.contains(&wd) && !holidays.contains(&day) {
             count += 1;
         }
-        cursor = day.succ_opt();
+        cursor = day.tomorrow().ok();
     }
     count
 }
@@ -208,8 +208,8 @@ pub(super) fn count_working_days_for_month(
 mod tests {
     use super::*;
 
-    fn d(y: i32, m: u32, day: u32) -> NaiveDate {
-        NaiveDate::from_ymd_opt(y, m, day).unwrap_or(NaiveDate::MIN)
+    fn d(y: i16, m: i8, day: i8) -> Date {
+        jiff::civil::date(y, m, day)
     }
 
     fn day(wd: i32, working: bool, start: &str, end: &str) -> ValidatedDayInput {

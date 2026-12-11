@@ -4,7 +4,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono_tz::Asia::Jakarta;
 use inventory_service::app::build_router;
 use inventory_service::openapi::build_openapi_document;
 use inventory_service::state::InventoryState;
@@ -12,6 +11,7 @@ use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::middleware::DEFAULT_BODY_LIMIT_BYTES;
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Mutex;
@@ -73,7 +73,7 @@ fn make_app(pool: PgPool, permissions: &[&str]) -> (Router, Arc<FakeAuditLog>, U
     let audit = Arc::new(FakeAuditLog::default());
     let state = InventoryState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(FakeIdentity {
             user_id,
             permissions: permissions.iter().map(|s| (*s).to_owned()).collect(),

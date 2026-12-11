@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -20,16 +19,16 @@ struct EventRefRow {
     #[sqlx(rename = "type")]
     exam_type: String,
     status: String,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: jiff_sqlx::Timestamp,
+    ends_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
 struct ScheduleSummaryRow {
     id: Uuid,
     classroom_id: Uuid,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: jiff_sqlx::Timestamp,
+    ends_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -54,8 +53,8 @@ pub(crate) async fn find_event_ref(
             exam_type: ExamType::from_str(&r.exam_type)
                 .map_err(|err| ExamError::internal(format!("corrupt event type: {err}")))?,
             status: ExamEventStatus::from_str(&r.status)?,
-            starts_at: r.starts_at,
-            ends_at: r.ends_at,
+            starts_at: r.starts_at.to_jiff(),
+            ends_at: r.ends_at.to_jiff(),
         })
     })
     .transpose()
@@ -142,8 +141,8 @@ pub(crate) async fn list_schedules(
         .map(|r| ActivityScheduleSummary {
             id: r.id,
             classroom_id: r.classroom_id,
-            starts_at: r.starts_at,
-            ends_at: r.ends_at,
+            starts_at: r.starts_at.to_jiff(),
+            ends_at: r.ends_at.to_jiff(),
         })
         .collect())
 }

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -113,7 +113,7 @@ pub(crate) struct UpdateNavItemParams<'a> {
     pub external_url: Option<&'a str>,
     pub display_order: i32,
     pub is_active: bool,
-    pub now: DateTime<Utc>,
+    pub now: Timestamp,
 }
 
 pub(crate) async fn update_nav_item_tx(
@@ -139,7 +139,7 @@ pub(crate) async fn update_nav_item_tx(
     .bind(params.external_url)
     .bind(params.display_order)
     .bind(params.is_active)
-    .bind(params.now)
+    .bind(jiff_sqlx::Timestamp::from(params.now))
     .fetch_optional(&mut **tx)
     .await?;
     Ok(row.map(NavDbRow::into_record))
@@ -159,7 +159,7 @@ pub(crate) async fn reorder_nav_items_tx(
     tx: &mut Transaction<'_, Postgres>,
     item_ids: &[Uuid],
     orders: &[i32],
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), AppError> {
     if item_ids.is_empty() {
         return Ok(());
@@ -173,7 +173,7 @@ pub(crate) async fn reorder_nav_items_tx(
     )
     .bind(item_ids)
     .bind(orders)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .execute(&mut **tx)
     .await?;
     Ok(())

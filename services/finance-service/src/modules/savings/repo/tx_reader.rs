@@ -82,8 +82,8 @@ pub(in crate::modules::savings) async fn find_paginated_transactions(
         .bind(filter.savings_account_id)
         .bind(tx_type)
         .bind(status)
-        .bind(filter.from_date)
-        .bind(filter.to_date)
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .fetch_one(pool)
         .await?;
     if total == 0 {
@@ -98,8 +98,8 @@ pub(in crate::modules::savings) async fn find_paginated_transactions(
         .bind(filter.savings_account_id)
         .bind(tx_type)
         .bind(status)
-        .bind(filter.from_date)
-        .bind(filter.to_date)
+        .bind((filter.from_date).map(jiff_sqlx::Date::from))
+        .bind((filter.to_date).map(jiff_sqlx::Date::from))
         .bind(filter.limit)
         .bind(filter.offset)
         .fetch_all(pool)

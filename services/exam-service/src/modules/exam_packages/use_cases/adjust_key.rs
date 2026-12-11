@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -98,7 +98,7 @@ pub(crate) async fn adjust_item_key(
             override_content: stored_override,
             adjusted_by_id: actor_id,
             adjusted_reason: reason,
-            adjusted_at: Utc::now(),
+            adjusted_at: Timestamp::now(),
         },
     )
     .await?;

@@ -7,7 +7,7 @@ pub mod my_exam_status;
 pub mod paper;
 pub mod session_times;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -27,19 +27,19 @@ pub struct ExamSession {
     pub device_id: Option<String>,
     pub enrollment_id: Option<Uuid>,
     pub shuffle_seed: String,
-    pub started_at: DateTime<Utc>,
-    pub deadline: DateTime<Utc>,
-    pub finalize_at: DateTime<Utc>,
+    pub started_at: Timestamp,
+    pub deadline: Timestamp,
+    pub finalize_at: Timestamp,
     pub status: ExamSessionStatus,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub raw_score: Option<f64>,
     pub max_score: Option<f64>,
-    pub released_at: Option<DateTime<Utc>>,
+    pub released_at: Option<Timestamp>,
     pub released_by_id: Option<Uuid>,
-    pub graded_at: Option<DateTime<Utc>>,
+    pub graded_at: Option<Timestamp>,
     pub violation_count: i32,
-    pub last_seen_at: Option<DateTime<Utc>>,
-    pub absent_since: Option<DateTime<Utc>>,
+    pub last_seen_at: Option<Timestamp>,
+    pub absent_since: Option<Timestamp>,
     pub room_id: Option<Uuid>,
     pub seat_number: Option<i32>,
     pub requires_token_reentry: bool,
@@ -56,8 +56,8 @@ pub struct ExamSession {
     pub dnd_granted: Option<bool>,
     pub lock_task_active: Option<bool>,
     pub battery_unrestricted: Option<bool>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -70,10 +70,10 @@ pub struct ExamAnswerRecord {
     pub received_after_deadline: bool,
     pub score: Option<f64>,
     pub graded_by_id: Option<Uuid>,
-    pub graded_at: Option<DateTime<Utc>>,
+    pub graded_at: Option<Timestamp>,
     pub grade_note: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -84,8 +84,8 @@ pub struct ExamSessionEvent {
     pub event_type: SessionEventType,
     pub is_violation: bool,
     pub detail: Option<String>,
-    pub occurred_at: DateTime<Utc>,
-    pub created_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -94,14 +94,14 @@ pub struct NewExamSessionEvent {
     pub event_type: SessionEventType,
     pub is_violation: bool,
     pub detail: Option<String>,
-    pub occurred_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
 pub struct SessionTimelineEntry {
     pub id: Uuid,
     pub kind: TimelineKind,
-    pub occurred_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
     pub event_type: Option<SessionEventType>,
     pub action: Option<SessionAuditAction>,
     pub is_violation: bool,

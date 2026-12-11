@@ -1,7 +1,7 @@
 use axum::extract::State;
 use axum::routing::post;
 use axum::{Json, Router};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
@@ -25,7 +25,7 @@ pub struct ByUsersDailyPresencesInput {
 pub struct GateSuggestionDto {
     pub user_id: Uuid,
     pub status: PresenceDayStatus,
-    pub check_in_at: Option<DateTime<Utc>>,
+    pub check_in_at: Option<Timestamp>,
     pub late_minutes: i32,
 }
 

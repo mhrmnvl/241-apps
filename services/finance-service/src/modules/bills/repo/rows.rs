@@ -1,4 +1,3 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -34,8 +33,8 @@ pub(super) struct BillDbRow {
     semester_id: Option<Uuid>,
     period_year: Option<i32>,
     period_month: Option<i32>,
-    issue_date: NaiveDate,
-    due_date: Option<NaiveDate>,
+    issue_date: jiff_sqlx::Date,
+    due_date: Option<jiff_sqlx::Date>,
     is_opening_balance: bool,
     fee_package_id: Option<Uuid>,
     total_amount: i64,
@@ -48,8 +47,8 @@ pub(super) struct BillDbRow {
     void_reason: Option<String>,
     issue_journal_entry_id: Option<Uuid>,
     created_by: Uuid,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -70,8 +69,8 @@ pub(super) struct BillItemDbRow {
     written_off_amount: i64,
     paid_amount: i64,
     is_voided: bool,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -84,7 +83,7 @@ pub(super) struct BillAdjustmentDbRow {
     reason: String,
     approved_by: Uuid,
     journal_entry_id: Uuid,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<BillItemDbRow> for BillItemRow {
@@ -106,8 +105,8 @@ impl From<BillItemDbRow> for BillItemRow {
             written_off_amount: row.written_off_amount,
             paid_amount: row.paid_amount,
             is_voided: row.is_voided,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }
@@ -129,7 +128,7 @@ impl TryFrom<BillAdjustmentDbRow> for BillAdjustmentRow {
             reason: row.reason,
             approved_by: row.approved_by,
             journal_entry_id: row.journal_entry_id,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         })
     }
 }
@@ -161,8 +160,8 @@ impl BillDbRow {
             semester_id: self.semester_id,
             period_year: self.period_year,
             period_month: self.period_month,
-            issue_date: self.issue_date,
-            due_date: self.due_date,
+            issue_date: self.issue_date.to_jiff(),
+            due_date: self.due_date.map(jiff_sqlx::Date::to_jiff),
             is_opening_balance: self.is_opening_balance,
             fee_package_id: self.fee_package_id,
             total_amount: self.total_amount,
@@ -175,8 +174,8 @@ impl BillDbRow {
             void_reason: self.void_reason,
             issue_journal_entry_id: self.issue_journal_entry_id,
             created_by: self.created_by,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
             items,
             adjustments,
         })

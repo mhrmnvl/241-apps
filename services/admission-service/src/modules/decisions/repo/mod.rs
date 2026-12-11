@@ -1,7 +1,7 @@
 mod commands;
 mod queries;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::shared::enums::{AdmissionDocumentStatus, AdmissionPaymentStatus, AdmissionStatus};
@@ -16,9 +16,9 @@ pub(in crate::modules::decisions) struct DecisionQueueRecord {
     pub applicant_name: String,
     pub wave_name: String,
     pub status: AdmissionStatus,
-    pub submitted_at: Option<DateTime<Utc>>,
-    pub verified_at: Option<DateTime<Utc>>,
-    pub decided_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
+    pub verified_at: Option<Timestamp>,
+    pub decided_at: Option<Timestamp>,
     pub decision_note: Option<String>,
     pub payment_status: Option<AdmissionPaymentStatus>,
     pub documents: Vec<(Uuid, AdmissionDocumentStatus)>,
@@ -41,7 +41,7 @@ pub(in crate::modules::decisions) enum CancelRejectionOutcome {
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -52,8 +52,8 @@ mod tests {
 
     async fn seed_wave(pool: &PgPool) -> Result<Uuid, sqlx::Error> {
         let wave_id = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap_or(NaiveDate::MIN);
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MIN);
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
              VALUES ($1, 'Gel 1', $2, $3, $4, $5, 10, 100000)",
@@ -61,8 +61,8 @@ mod tests {
         .bind(wave_id)
         .bind(format!("DC{}", &wave_id.to_string()[..6]))
         .bind(Uuid::new_v4())
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .execute(pool)
         .await?;
         Ok(wave_id)

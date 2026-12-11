@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
@@ -17,7 +16,7 @@ struct AuditLogRow {
     metadata: Option<serde_json::Value>,
     ip_address: Option<String>,
     user_agent: Option<String>,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<AuditLogRow> for AuditLogEntryResponseDto {
@@ -31,7 +30,7 @@ impl From<AuditLogRow> for AuditLogEntryResponseDto {
             metadata: r.metadata,
             ip_address: r.ip_address,
             user_agent: r.user_agent,
-            created_at: r.created_at,
+            created_at: r.created_at.to_jiff(),
         }
     }
 }

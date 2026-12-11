@@ -2,7 +2,6 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use chrono::NaiveDate;
 use hr_service::platform::academic_lookup::{AcademicLookupPort, HttpAcademicLookup};
 use hr_service::platform::account_provisioning::{
     AccountLookupResult, AccountProfile, AccountProvisioningPort, AccountRecord,
@@ -15,6 +14,7 @@ use hr_service::platform::presence_lookup::{
 use hr_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort, ProfileSummary};
 use hr_service::shared::password::PasswordHasher;
 use http::StatusCode;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use serde_json::{Value, json};
@@ -46,16 +46,16 @@ fn make_provisioning(
     ))
 }
 
-fn date_1980() -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(1980, 6, 15).ok_or("valid date")?)
+fn date_1980() -> Date {
+    jiff::civil::date(1980, 6, 15)
 }
 
 fn sample_provision_input(
     password_hash: String,
     email: Option<String>,
     phone: Option<String>,
-) -> Result<ProvisionAccountInput, Box<dyn std::error::Error>> {
-    Ok(ProvisionAccountInput {
+) -> ProvisionAccountInput {
+    ProvisionAccountInput {
         identifier: "198006152005011001".to_owned(),
         password_hash,
         role_code: EMPLOYEE_ROLE_CODE.to_owned(),
@@ -64,11 +64,11 @@ fn sample_provision_input(
             nik: "3578010101700001".to_owned(),
             gender: "MALE".to_owned(),
             birth_place: "Surabaya".to_owned(),
-            birth_date: date_1980()?,
+            birth_date: date_1980(),
             email,
             phone,
         },
-    })
+    }
 }
 
 fn profile_json(user_id: Uuid, name: &str, birth_date: &str) -> Value {
@@ -152,7 +152,7 @@ async fn account_provision_sends_exact_wire_payload_and_returns_uuid() -> TestRe
 
     let adapter = make_provisioning(server.uri(), Duration::from_secs(3))?;
     let returned = adapter
-        .provision(sample_provision_input(hash, None, None)?)
+        .provision(sample_provision_input(hash, None, None))
         .await?;
     assert_eq!(returned, created_id);
 
@@ -191,7 +191,7 @@ async fn account_provision_serializes_optional_email_and_phone_when_present() ->
         "$argon2id$v=19$m=19456,t=2,p=1$salt$hash".to_owned(),
         Some("budi.santoso@email.com".to_owned()),
         Some("081298765432".to_owned()),
-    )?;
+    );
     assert_eq!(adapter.provision(input).await?, created_id);
 
     let reqs = server.received_requests().await.ok_or("missing requests")?;
@@ -226,7 +226,7 @@ async fn account_provision_maps_409_to_conflict() -> TestResult {
             "$argon2id$v=19$m=19456,t=2,p=1$salt$hash".to_owned(),
             None,
             None,
-        )?;
+        );
         let err = adapter
             .provision(input)
             .await
@@ -273,7 +273,7 @@ async fn account_provision_fails_closed_on_500_malformed_and_timeout() -> TestRe
             "$argon2id$v=19$m=19456,t=2,p=1$salt$hash".to_owned(),
             None,
             None,
-        )?;
+        );
         let err = adapter.provision(input).await.err().ok_or("expected 503")?;
         assert_status(&err, StatusCode::SERVICE_UNAVAILABLE);
     }
@@ -364,11 +364,7 @@ async fn account_set_active_sends_patch_and_handles_failures() -> TestResult {
     Ok(())
 }
 
-fn account_profile_fixture(
-    profile_id: Uuid,
-    user_id: Uuid,
-    birth_date: NaiveDate,
-) -> AccountProfile {
+fn account_profile_fixture(profile_id: Uuid, user_id: Uuid, birth_date: Date) -> AccountProfile {
     AccountProfile {
         id: profile_id,
         user_id,
@@ -413,7 +409,7 @@ async fn account_update_profile_forwards_only_supported_fields() -> TestResult {
             user_id,
             UpdateAccountProfileInput {
                 name: Some("Budi Baru".to_owned()),
-                birth_date: Some(date_1980()?),
+                birth_date: Some(date_1980()),
                 email: Some("baru@example.com".to_owned()),
                 ..UpdateAccountProfileInput::default()
             },
@@ -421,7 +417,7 @@ async fn account_update_profile_forwards_only_supported_fields() -> TestResult {
         .await?;
     assert_eq!(
         updated,
-        account_profile_fixture(profile_id, user_id, date_1980()?)
+        account_profile_fixture(profile_id, user_id, date_1980())
     );
 
     let reqs = server.received_requests().await.ok_or("missing requests")?;
@@ -529,8 +525,8 @@ async fn profile_lookup_chunks_250_uuids_and_serves_second_call_from_cache() -> 
     let second = adapter.find_by_user_ids(&ids).await?;
     assert_eq!(first.len(), 250);
     assert_eq!(second.len(), 250);
-    assert_eq!(first[&ids[0]].birth_date, date_1980()?);
-    assert_eq!(first[&ids[1]].birth_date, date_1980()?);
+    assert_eq!(first[&ids[0]].birth_date, date_1980());
+    assert_eq!(first[&ids[1]].birth_date, date_1980());
 
     let reqs = server.received_requests().await.ok_or("missing requests")?;
     assert_eq!(reqs.len(), 2);

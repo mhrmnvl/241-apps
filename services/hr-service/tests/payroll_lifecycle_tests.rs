@@ -4,8 +4,6 @@ use std::time::Duration;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono::NaiveDate;
-use chrono_tz::Asia::Jakarta;
 use hr_service::app::build_router;
 use hr_service::modules::payroll::assignments::find_effective_on;
 use hr_service::modules::payroll::domain::MAX_MONEY_AMOUNT;
@@ -17,9 +15,11 @@ use hr_service::platform::presence_lookup::HttpPresenceLookup;
 use hr_service::platform::profile_lookup::HttpProfileLookup;
 use hr_service::shared::password::PasswordHasher;
 use hr_service::state::HrState;
+use jiff::civil::Date;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -43,7 +43,7 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     let state = HrState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: "prov-123".to_owned(),
         bulk_request_timeout: Duration::from_secs(60),
         identity: Arc::new(HttpIdentityClient::new(
@@ -177,8 +177,8 @@ fn data_codes(body: &Value) -> Result<Vec<String>, Box<dyn std::error::Error>> {
         .collect()
 }
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    NaiveDate::from_ymd_opt(y, m, day).ok_or_else(|| "invalid date".into())
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Date::new(y, m, day).map_err(Into::into)
 }
 
 #[sqlx::test(migrations = "./migrations")]
@@ -821,7 +821,7 @@ async fn assignments_parallel_superseding_serializes_with_advisory_lock(
     assert_eq!(res_a?.0, StatusCode::CREATED);
     assert_eq!(res_b?.0, StatusCode::CREATED);
 
-    let rows: Vec<(NaiveDate, Option<NaiveDate>)> = sqlx::query_as(
+    let rows: Vec<(jiff_sqlx::Date, Option<jiff_sqlx::Date>)> = sqlx::query_as(
         "SELECT effective_from, effective_to FROM salary_assignments \
          WHERE user_id = $1 AND component_id = $2 AND deleted_at IS NULL \
          ORDER BY effective_from ASC",
@@ -830,6 +830,10 @@ async fn assignments_parallel_superseding_serializes_with_advisory_lock(
     .bind(comp_id)
     .fetch_all(&pool)
     .await?;
+    let rows: Vec<(Date, Option<Date>)> = rows
+        .into_iter()
+        .map(|(f, t)| (f.to_jiff(), t.map(jiff_sqlx::Date::to_jiff)))
+        .collect();
     assert_eq!(rows.len(), 3);
     assert!(rows[0].1.is_some());
     assert!(rows[0].1 >= Some(rows[0].0));

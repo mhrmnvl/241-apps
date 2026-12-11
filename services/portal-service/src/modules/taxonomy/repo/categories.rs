@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::{PgPool, Postgres, Transaction};
@@ -61,7 +61,7 @@ pub(crate) async fn list_categories(pool: &PgPool) -> Result<Vec<PostCategoryDto
 
 pub(crate) async fn list_public_categories(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<PublicPostCategoryDto>, AppError> {
     let rows: Vec<PublicCategoryTuple> = sqlx::query_as(
         "SELECT
@@ -84,7 +84,7 @@ pub(crate) async fn list_public_categories(
          GROUP BY c.id, c.name, c.slug, c.description, c.is_active, c.display_order
          ORDER BY c.display_order ASC, c.name ASC, c.id ASC",
     )
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(to_public_category_dto).collect())
@@ -186,7 +186,7 @@ pub(crate) async fn count_and_sample_category_posts_tx(
 pub(crate) async fn soft_delete_category_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE portal_post_categories
@@ -194,7 +194,7 @@ pub(crate) async fn soft_delete_category_tx(
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .execute(&mut **tx)
     .await?;
     Ok(())

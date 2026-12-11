@@ -98,9 +98,7 @@ pub fn biodata_of(
         phone: profile.and_then(|p| p.phone.clone()),
         previous_school: student.and_then(|s| s.previous_school_name.clone()),
         admitted_grade: student.and_then(|s| s.admitted_grade_name.clone()),
-        admitted_at: student
-            .and_then(|s| s.admitted_at)
-            .map(|d| d.format("%Y-%m-%d").to_string()),
+        admitted_at: student.and_then(|s| s.admitted_at).map(|d| d.to_string()),
         father_name: student.and_then(|s| s.father.as_ref().map(|f| f.name.clone())),
         mother_name: student.and_then(|s| s.mother.as_ref().map(|m| m.name.clone())),
         parent_address: addr,

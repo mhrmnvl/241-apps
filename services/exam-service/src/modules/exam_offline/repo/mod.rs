@@ -4,7 +4,6 @@ pub(crate) mod seats;
 
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -23,13 +22,13 @@ pub(crate) struct OfflineResultRow {
     raw_score: Option<f64>,
     note: String,
     entered_by_id: Uuid,
-    entered_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    entered_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     publication_status: Option<String>,
     publication_attempts: i32,
     publication_error: Option<String>,
-    last_attempt_at: Option<DateTime<Utc>>,
-    sent_at: Option<DateTime<Utc>>,
+    last_attempt_at: Option<jiff_sqlx::Timestamp>,
+    sent_at: Option<jiff_sqlx::Timestamp>,
 }
 
 impl TryFrom<OfflineResultRow> for OfflineResult {
@@ -48,13 +47,13 @@ impl TryFrom<OfflineResultRow> for OfflineResult {
             raw_score: r.raw_score,
             note: r.note,
             entered_by_id: r.entered_by_id,
-            entered_at: r.entered_at,
-            updated_at: r.updated_at,
+            entered_at: r.entered_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
             publication_status,
             publication_attempts: r.publication_attempts,
             publication_error: r.publication_error,
-            last_attempt_at: r.last_attempt_at,
-            sent_at: r.sent_at,
+            last_attempt_at: r.last_attempt_at.map(jiff_sqlx::Timestamp::to_jiff),
+            sent_at: r.sent_at.map(jiff_sqlx::Timestamp::to_jiff),
         })
     }
 }

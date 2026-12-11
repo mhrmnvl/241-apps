@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -12,7 +13,7 @@ pub(in crate::modules::employees) struct InsertEmployeeParams<'a> {
     pub nuptk: Option<&'a str>,
     pub employment_type_id: Uuid,
     pub position_id: Option<Uuid>,
-    pub hire_date: NaiveDate,
+    pub hire_date: Date,
 }
 
 fn map_unique_error(err: sqlx::Error) -> AppError {
@@ -112,7 +113,7 @@ pub(in crate::modules::employees) async fn insert_with_optional_position(
         )
         .bind(id)
         .bind(pos_id)
-        .bind(params.hire_date)
+        .bind(params.hire_date.to_sqlx())
         .execute(&mut *tx)
         .await?;
     }

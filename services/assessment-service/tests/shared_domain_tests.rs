@@ -36,8 +36,8 @@ use assessment_service::shared::submission_rows::{
 use assessment_service::shared::types::{
     AssessmentType, PredicateLetter, PrintSchoolHeader, SignerDto, SignersDto,
 };
-use chrono::Utc;
 use common::{PROVISIONING_TOKEN as TOKEN, TestResult, make_service_client as make_client};
+use jiff::Timestamp;
 use reqwest::StatusCode;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -593,7 +593,7 @@ fn submission_rows_round_trip_and_exam_helpers() {
         id: Uuid::new_v4(),
         teaching_assignment_id: ta_id,
         submitted_by_id: None,
-        submitted_at: Utc::now(),
+        submitted_at: Timestamp::now(),
         weights: vec![SubmissionWeight {
             assessment_type: AssessmentType::Daily,
             weight: 100.0,

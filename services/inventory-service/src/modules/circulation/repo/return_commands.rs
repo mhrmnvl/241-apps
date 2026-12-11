@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
@@ -10,7 +11,7 @@ pub(in crate::modules::circulation) struct LockedLoan {
     pub id: Uuid,
     pub loan_number: String,
     pub status_id: Uuid,
-    pub actual_return_date: Option<NaiveDate>,
+    pub actual_return_date: Option<jiff_sqlx::Date>,
 }
 
 pub(in crate::modules::circulation) struct ReturnItemUpdate {
@@ -85,7 +86,7 @@ pub(in crate::modules::circulation) async fn apply_loan_return(
     loan_id: Uuid,
     loan_returned_id: Uuid,
     available_id: Uuid,
-    return_date: NaiveDate,
+    return_date: Date,
     items: &[ReturnItemUpdate],
 ) -> Result<(), AppError> {
     let unit_ids: Vec<Uuid> = items.iter().map(|i| i.unit_id).collect();
@@ -130,7 +131,7 @@ pub(in crate::modules::circulation) async fn apply_loan_return(
     )
     .bind(loan_id)
     .bind(loan_returned_id)
-    .bind(return_date)
+    .bind(return_date.to_sqlx())
     .execute(&mut *conn)
     .await?;
 

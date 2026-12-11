@@ -1,4 +1,3 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -21,7 +20,7 @@ pub struct DocumentDbRow {
     pub status: String,
     pub note: Option<String>,
     pub verified_by_id: Option<Uuid>,
-    pub verified_at: Option<DateTime<Utc>>,
+    pub verified_at: Option<jiff_sqlx::Timestamp>,
     pub dt_id: Uuid,
     pub dt_code: String,
     pub dt_name: String,
@@ -66,7 +65,7 @@ impl TryFrom<DocumentDbRow> for AdmissionDocumentDto {
             status,
             note: r.note,
             verified_by_id: r.verified_by_id,
-            verified_at: r.verified_at,
+            verified_at: r.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
             document_type: DocumentTypeSummaryDto {
                 id: r.dt_id,
                 code: r.dt_code,
@@ -93,11 +92,11 @@ pub struct PaymentDbRow {
     pub note: Option<String>,
     pub bank_name: Option<String>,
     pub sender_account_name: Option<String>,
-    pub transfer_date: Option<NaiveDate>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub transfer_date: Option<jiff_sqlx::Date>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
     pub verified_by_id: Option<Uuid>,
-    pub verified_at: Option<DateTime<Utc>>,
+    pub verified_at: Option<jiff_sqlx::Timestamp>,
     pub ba_id: Option<Uuid>,
     pub ba_bank_name: Option<String>,
     pub ba_account_number: Option<String>,
@@ -154,11 +153,11 @@ impl TryFrom<PaymentDbRow> for AdmissionPaymentDto {
             note: r.note,
             bank_name: r.bank_name,
             sender_account_name: r.sender_account_name,
-            transfer_date: r.transfer_date.map(date_to_utc_midnight),
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            transfer_date: r.transfer_date.map(|d| date_to_utc_midnight(d.to_jiff())),
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
             verified_by_id: r.verified_by_id,
-            verified_at: r.verified_at,
+            verified_at: r.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
         })
     }
 }

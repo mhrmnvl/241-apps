@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -19,7 +19,7 @@ struct NewCredentialParams<'a> {
     subject_type: &'a str,
     code: &'a str,
     issued_by: Uuid,
-    issued_at: DateTime<Utc>,
+    issued_at: Timestamp,
 }
 
 async fn insert_card_in_tx(
@@ -35,7 +35,7 @@ async fn insert_card_in_tx(
         .bind(params.user_id)
         .bind(params.subject_type)
         .bind(params.code)
-        .bind(params.issued_at)
+        .bind(jiff_sqlx::Timestamp::from(params.issued_at))
         .bind(params.issued_by)
         .fetch_one(&mut **tx)
         .await
@@ -66,7 +66,7 @@ pub(in crate::modules::credentials) async fn insert_active(
     subject_type: PresenceSubjectType,
     code: &str,
     issued_by: Uuid,
-    issued_at: DateTime<Utc>,
+    issued_at: Timestamp,
 ) -> Result<CredentialWithCodeRow, AppError> {
     let sql = format!(
         "INSERT INTO presence_credentials (user_id, subject_type, code, status, issued_at, issued_by) \
@@ -77,7 +77,7 @@ pub(in crate::modules::credentials) async fn insert_active(
         .bind(user_id)
         .bind(subject_type.as_str())
         .bind(code)
-        .bind(issued_at)
+        .bind(jiff_sqlx::Timestamp::from(issued_at))
         .bind(issued_by)
         .fetch_one(pool)
         .await
@@ -88,7 +88,7 @@ pub(in crate::modules::credentials) async fn revoke_active(
     pool: &PgPool,
     id: Uuid,
     reason: &str,
-    revoked_at: DateTime<Utc>,
+    revoked_at: Timestamp,
 ) -> Result<CredentialRow, AppError> {
     let mut tx = pool.begin().await?;
     let status: Option<String> = sqlx::query_scalar(
@@ -113,7 +113,7 @@ pub(in crate::modules::credentials) async fn revoke_active(
     );
     let updated: CredentialRow = sqlx::query_as(sqlx::AssertSqlSafe(update_sql))
         .bind(id)
-        .bind(revoked_at)
+        .bind(jiff_sqlx::Timestamp::from(revoked_at))
         .bind(reason)
         .fetch_one(&mut *tx)
         .await?;
@@ -127,7 +127,7 @@ pub(in crate::modules::credentials) async fn replace_active(
     new_code: &str,
     reason: &str,
     issued_by: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<CredentialWithCodeRow, AppError> {
     let mut tx = pool.begin().await?;
     let locked: Option<LockedCardRow> = sqlx::query_as(
@@ -152,7 +152,7 @@ pub(in crate::modules::credentials) async fn replace_active(
          WHERE id = $1",
     )
     .bind(old_id)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .bind(reason)
     .execute(&mut *tx)
     .await?;

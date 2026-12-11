@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use serde_json::Value;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -22,7 +21,7 @@ struct PresetRow {
     id: Uuid,
     name: String,
     policy: Value,
-    updated_at: DateTime<Utc>,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 pub(crate) async fn find_preset(
@@ -59,7 +58,7 @@ pub(crate) async fn list_presets(pool: &PgPool) -> Result<Vec<PolicyPresetRecord
                 exam_type,
                 policy: parse_policy(&row.policy, default_policy(exam_type))
                     .map_err(|err| ExamError::internal(format!("corrupt preset policy: {err}")))?,
-                updated_at: row.updated_at,
+                updated_at: row.updated_at.to_jiff(),
             });
         }
     }
@@ -100,14 +99,14 @@ pub(crate) async fn update_preset(
         id: updated.id,
         exam_type,
         policy: merged,
-        updated_at: updated.updated_at,
+        updated_at: updated.updated_at.to_jiff(),
     }))
 }
 
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::Duration as ChronoDuration;
+    use jiff::SignedDuration;
     use platform_core::error::AppError;
     use serde_json::json;
     use sqlx::PgPool;
@@ -155,7 +154,7 @@ mod tests {
         assert_eq!(upd_err.status_code(), StatusCode::INTERNAL_SERVER_ERROR);
 
         let act_id = Uuid::new_v4();
-        let now = Utc::now();
+        let now = jiff::Timestamp::now();
         sqlx::query(
             "INSERT INTO exam_activities
              (id, semester_id, grade_id, subject_id, type, policy, starts_at, ends_at,
@@ -166,8 +165,10 @@ mod tests {
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(now)
-        .bind(now + ChronoDuration::hours(1))
+        .bind(jiff_sqlx::Timestamp::from(now))
+        .bind(jiff_sqlx::Timestamp::from(
+            now + SignedDuration::from_hours(1),
+        ))
         .bind(Uuid::new_v4())
         .execute(&pool)
         .await?;
@@ -194,8 +195,8 @@ mod tests {
             token_rotation: 0,
             preset_id: None,
             policy: json!({}),
-            starts_at: now,
-            ends_at: now + ChronoDuration::hours(1),
+            starts_at: jiff_sqlx::Timestamp::from(now),
+            ends_at: jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(1)),
             duration_minutes: 60,
             delivery_mode: "ONLINE".to_owned(),
             offline_kind: None,

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -12,8 +12,8 @@ pub struct NotificationRow {
     pub kind: AdmissionNotificationType,
     pub title: String,
     pub message: String,
-    pub read_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
+    pub read_at: Option<Timestamp>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -25,8 +25,8 @@ pub struct NotificationDto {
     pub kind: AdmissionNotificationType,
     pub title: String,
     pub message: String,
-    pub read_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
+    pub read_at: Option<Timestamp>,
+    pub created_at: Timestamp,
 }
 
 impl From<NotificationRow> for NotificationDto {

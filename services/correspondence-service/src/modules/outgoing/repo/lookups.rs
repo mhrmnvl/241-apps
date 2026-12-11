@@ -18,8 +18,12 @@ fn map_category(row: &PgRow) -> Result<LetterCategory, AppError> {
         description: row.try_get("description")?,
         is_active: row.try_get("is_active")?,
         sort_order: row.try_get("sort_order")?,
-        created_at: row.try_get("created_at")?,
-        updated_at: row.try_get("updated_at")?,
+        created_at: row
+            .try_get::<jiff_sqlx::Timestamp, _>("created_at")?
+            .to_jiff(),
+        updated_at: row
+            .try_get::<jiff_sqlx::Timestamp, _>("updated_at")?
+            .to_jiff(),
     })
 }
 
@@ -34,8 +38,12 @@ fn map_signer(row: &PgRow) -> Result<CorrespondenceSigner, AppError> {
         signature_storage_key: row.try_get("signature_storage_key")?,
         is_default: row.try_get("is_default")?,
         is_active: row.try_get("is_active")?,
-        created_at: row.try_get("created_at")?,
-        updated_at: row.try_get("updated_at")?,
+        created_at: row
+            .try_get::<jiff_sqlx::Timestamp, _>("created_at")?
+            .to_jiff(),
+        updated_at: row
+            .try_get::<jiff_sqlx::Timestamp, _>("updated_at")?
+            .to_jiff(),
     })
 }
 

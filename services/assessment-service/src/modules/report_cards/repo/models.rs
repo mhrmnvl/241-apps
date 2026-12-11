@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -16,8 +16,8 @@ pub(crate) struct ReportCardRow {
     pub rank: Option<i32>,
     pub employee_note: Option<String>,
     pub is_published: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub subjects: Vec<ReportCardSubjectDto>,
 }
 
@@ -29,8 +29,8 @@ pub(super) struct CardDbRow {
     pub rank: Option<i32>,
     pub employee_note: Option<String>,
     pub is_published: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(sqlx::FromRow)]
@@ -145,8 +145,8 @@ pub(super) async fn attach_subjects(
             rank: row.rank,
             employee_note: row.employee_note,
             is_published: row.is_published,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
         .collect())
 }

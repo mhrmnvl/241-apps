@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -27,8 +27,8 @@ pub(crate) struct DashboardActivityItemDto {
     pub category: ActivityCategory,
     pub semester_id: Option<Uuid>,
     pub academic_year_label: Option<String>,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub location: Option<String>,
     pub pic_name_snapshot: Option<String>,
     pub participant_count: Option<i32>,

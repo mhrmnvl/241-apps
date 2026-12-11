@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -54,7 +54,7 @@ async fn verify_options_and_files(
 
 fn settle_parents_input(
     req: &mut UpdateMyApplicationRequest,
-    birth_dates: Vec<Option<NaiveDate>>,
+    birth_dates: Vec<Option<Date>>,
 ) -> Option<Vec<SettledParent>> {
     req.parents.take().map(|list| {
         let wrapped: Vec<SettledParent> = list

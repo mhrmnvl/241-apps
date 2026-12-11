@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -41,7 +41,7 @@ pub fn normalize_budget_note(raw: Option<&str>) -> Result<Option<String>, AppErr
     Ok(Some(trimmed.to_owned()))
 }
 
-pub fn assert_valid_date_range(start_date: NaiveDate, end_date: NaiveDate) -> Result<(), AppError> {
+pub fn assert_valid_date_range(start_date: Date, end_date: Date) -> Result<(), AppError> {
     if start_date >= end_date {
         return Err(AppError::bad_request_code(
             "INVALID_BUDGET_CONFIGURATION",
@@ -168,13 +168,13 @@ pub fn assert_revisable_budget_plan(plan: &BudgetPlanRecord) -> Result<(), AppEr
 
 #[cfg(test)]
 mod tests {
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     use super::*;
     use crate::shared::enums::{CategoryDirection, CategoryScope, FundRestriction};
 
     fn sample_fund(id: Uuid) -> FundRow {
-        let now = Utc::now();
+        let now = Timestamp::now();
         FundRow {
             id,
             code: "SPP".to_owned(),
@@ -191,7 +191,7 @@ mod tests {
     }
 
     fn sample_cat(id: Uuid, fund_id: Uuid) -> CategoryRow {
-        let now = Utc::now();
+        let now = Timestamp::now();
         CategoryRow {
             id,
             fund_id,

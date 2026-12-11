@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::NaiveDate;
-use chrono_tz::Tz;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 use serde::Deserialize;
@@ -141,7 +141,7 @@ async fn lock_and_validate_return(
 
 async fn return_in_tx(
     tx: &mut PgConnection,
-    today: NaiveDate,
+    today: Date,
     actor_id: Uuid,
     loan_id: Uuid,
     items: &[ReturnLoanItemInput],
@@ -178,7 +178,7 @@ async fn return_in_tx(
 
 pub(in crate::modules::circulation) async fn execute(
     pool: &PgPool,
-    tz: Tz,
+    tz: &TimeZone,
     actor_id: Uuid,
     loan_id: Uuid,
     input: ReturnLoanInput,

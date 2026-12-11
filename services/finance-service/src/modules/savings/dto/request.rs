@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::pagination::SortOrder;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -48,15 +48,15 @@ pub struct ListSavingsTransactionsQuery {
     #[serde(rename = "type")]
     pub tx_type: Option<SavingsTxType>,
     pub status: Option<SavingsTxStatus>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct DepositSavingsRequest {
     pub user_id: Uuid,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub cash_account_id: Uuid,
     pub amount: i64,
     #[serde(default)]
@@ -69,7 +69,7 @@ pub struct DepositSavingsRequest {
 #[serde(rename_all = "camelCase")]
 pub struct WithdrawSavingsRequest {
     pub user_id: Uuid,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub cash_account_id: Uuid,
     pub amount: i64,
     #[serde(default)]
@@ -81,5 +81,5 @@ pub struct WithdrawSavingsRequest {
 pub struct VoidSavingsTransactionRequest {
     pub void_reason: String,
     #[serde(default)]
-    pub reversal_date: Option<NaiveDate>,
+    pub reversal_date: Option<Date>,
 }

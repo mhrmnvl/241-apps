@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde_json::json;
@@ -67,14 +67,14 @@ pub(crate) async fn execute(
 ) -> Result<OutgoingLetter, AppError> {
     let actor_id = user.user_uuid()?;
     let setting = settings::get_or_bootstrap_setting(state).await?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let category = repo::find_category_for_share(&mut tx, input.category_id).await?;
     let valid = input.validate(
         category.default_layout,
         &setting.default_city,
         now,
-        state.tz,
+        &state.tz,
     )?;
     let seq = categories::allocate_next_sequence(&mut tx, category.id, valid.letter_year).await?;
     let pattern = resolve_number_pattern(

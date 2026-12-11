@@ -3,7 +3,7 @@ mod item;
 use std::collections::HashSet;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -67,7 +67,7 @@ pub struct GradingSessionRow {
     pub student_nis: Option<String>,
     pub participant_number: Option<String>,
     pub status: Option<ExamSessionStatus>,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub raw_score: Option<f64>,
     pub max_score: Option<f64>,
     pub awaiting_grading: bool,
@@ -189,7 +189,6 @@ pub fn validate_grade_input(
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeZone;
 
     use super::*;
     use crate::modules::questions::{
@@ -219,10 +218,7 @@ mod tests {
         payload: crate::modules::questions::AnswerPayload,
         score: Option<f64>,
     ) -> ExamAnswerRecord {
-        let ts = Utc
-            .timestamp_opt(1_700_000_000, 0)
-            .single()
-            .unwrap_or(DateTime::UNIX_EPOCH);
+        let ts = Timestamp::from_second(1_700_000_000).unwrap_or(Timestamp::UNIX_EPOCH);
         ExamAnswerRecord {
             id: Uuid::new_v4(),
             session_id: Uuid::new_v4(),

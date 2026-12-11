@@ -105,7 +105,7 @@ async fn insert_or_compensate(
         nuptk: v.nuptk.as_deref(),
         employment_type_id: v.employment_type_id,
         position_id: v.position_id,
-        hire_date: today_jakarta(state.tz),
+        hire_date: today_jakarta(&state.tz),
     };
     match repo::commands::insert_with_optional_position(&state.pool, params).await {
         Ok(rec) => Ok(rec),

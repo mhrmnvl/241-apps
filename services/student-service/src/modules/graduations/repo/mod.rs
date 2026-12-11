@@ -2,7 +2,6 @@ pub(crate) mod commands;
 pub(crate) mod queries;
 pub(crate) mod steps;
 
-use chrono::{DateTime, NaiveDate, Utc};
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -11,11 +10,11 @@ pub(crate) struct GraduationRow {
     pub id: Uuid,
     pub student_id: Uuid,
     pub academic_year_id: Uuid,
-    pub graduation_date: Option<NaiveDate>,
+    pub graduation_date: Option<jiff_sqlx::Date>,
     pub certificate_no: Option<String>,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
     pub student_user_id: Uuid,
     pub student_nis: String,
     pub student_nisn: String,
@@ -34,7 +33,7 @@ pub(crate) struct LatestHoldRow {
     pub student_id: Uuid,
     pub academic_year_id: Uuid,
     pub reason: String,
-    pub decided_at: DateTime<Utc>,
+    pub decided_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(Debug, Clone, FromRow)]
@@ -43,7 +42,7 @@ pub(crate) struct HoldRow {
     pub student_id: Uuid,
     pub academic_year_id: Uuid,
     pub reason: String,
-    pub decided_at: DateTime<Utc>,
+    pub decided_at: jiff_sqlx::Timestamp,
     pub student_nis: String,
     pub student_user_id: Uuid,
 }

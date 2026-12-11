@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -13,8 +13,8 @@ use crate::state::FinanceState;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct GetGeneralLedgerInput {
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
 }
@@ -23,7 +23,7 @@ pub(crate) async fn execute(
     state: &FinanceState,
     input: GetGeneralLedgerInput,
 ) -> Result<GeneralLedgerReport, AppError> {
-    let (from_date, to_date) = resolve_date_range(input.from_date, input.to_date, state.tz)?;
+    let (from_date, to_date) = resolve_date_range(input.from_date, input.to_date, &state.tz)?;
     let account = match input.account_id {
         Some(id) => Some(
             find_account_by_id_tx(&state.pool, id)

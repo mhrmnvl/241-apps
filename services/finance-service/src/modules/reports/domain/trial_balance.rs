@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::types::{TrialBalanceReport, TrialBalanceRow};
@@ -19,8 +19,8 @@ pub struct RawTrialBalanceRow {
 
 #[must_use]
 pub fn build_trial_balance_report(
-    from_date: Option<NaiveDate>,
-    as_of_date: NaiveDate,
+    from_date: Option<Date>,
+    as_of_date: Date,
     fund_id: Option<Uuid>,
     raw_rows: Vec<RawTrialBalanceRow>,
 ) -> TrialBalanceReport {
@@ -123,8 +123,8 @@ mod tests {
 
     #[test]
     fn computes_balanced_trial_balance_and_skips_zero_rows() {
-        let from = NaiveDate::from_ymd_opt(2026, 12, 1).unwrap_or(NaiveDate::MIN);
-        let as_of = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MIN);
+        let from = jiff::civil::date(2026, 12, 1);
+        let as_of = jiff::civil::date(2026, 12, 31);
         let report = build_trial_balance_report(
             Some(from),
             as_of,

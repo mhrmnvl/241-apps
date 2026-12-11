@@ -1,4 +1,4 @@
-use chrono::{Datelike, NaiveDate};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 
@@ -14,8 +14,8 @@ use crate::shared::decree::{DecreeSections, validate_decree_sections};
 use crate::shared::hijri::format_hijri_date;
 
 fn resolve_update_hijri(
-    existing_date: NaiveDate,
-    requested_date: Option<NaiveDate>,
+    existing_date: Date,
+    requested_date: Option<Date>,
     patch: PatchField<String>,
 ) -> Result<PatchField<String>, AppError> {
     if !matches!(patch, PatchField::Unchanged) {
@@ -80,7 +80,7 @@ fn validate_update_locks(
         }
         if input
             .letter_date
-            .is_some_and(|date| date.year() != existing.letter_year)
+            .is_some_and(|date| i32::from(date.year()) != existing.letter_year)
         {
             return Err(AppError::conflict(
                 "LETTER_YEAR_LOCKED",
@@ -117,12 +117,12 @@ fn validate_update_subject(
 }
 
 fn resolve_update_dates(
-    existing_date: NaiveDate,
-    requested_date: Option<NaiveDate>,
+    existing_date: Date,
+    requested_date: Option<Date>,
     hijri_patch: PatchField<String>,
 ) -> Result<(Option<i32>, PatchField<String>), AppError> {
     let letter_year = requested_date
-        .map(|date| validate_year(date.year()))
+        .map(|date| validate_year(i32::from(date.year())))
         .transpose()?;
     let hijri = resolve_update_hijri(existing_date, requested_date, hijri_patch)?;
     Ok((letter_year, hijri))

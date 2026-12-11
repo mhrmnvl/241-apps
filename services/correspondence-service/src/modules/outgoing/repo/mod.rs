@@ -69,7 +69,7 @@ pub(super) fn map_outgoing_letter(row: &PgRow) -> Result<OutgoingLetter, AppErro
         letter_year: row.try_get("letter_year")?,
         sequence_number: row.try_get("sequence_number")?,
         letter_number: row.try_get("letter_number")?,
-        letter_date: row.try_get("letter_date")?,
+        letter_date: row.try_get::<jiff_sqlx::Date, _>("letter_date")?.to_jiff(),
         hijri_date_text: row.try_get("hijri_date_text")?,
         city: row.try_get("city")?,
         subject: row.try_get("subject")?,
@@ -96,15 +96,23 @@ pub(super) fn map_outgoing_letter(row: &PgRow) -> Result<OutgoingLetter, AppErro
         archive_file_original_name: row.try_get("archive_file_original_name")?,
         archive_file_mime_type: row.try_get("archive_file_mime_type")?,
         archive_file_size_bytes: row.try_get("archive_file_size_bytes")?,
-        issued_at: row.try_get("issued_at")?,
+        issued_at: row
+            .try_get::<Option<jiff_sqlx::Timestamp>, _>("issued_at")?
+            .map(jiff_sqlx::Timestamp::to_jiff),
         issued_by_id: row.try_get("issued_by_id")?,
-        voided_at: row.try_get("voided_at")?,
+        voided_at: row
+            .try_get::<Option<jiff_sqlx::Timestamp>, _>("voided_at")?
+            .map(jiff_sqlx::Timestamp::to_jiff),
         voided_by_id: row.try_get("voided_by_id")?,
         void_reason: row.try_get("void_reason")?,
         notes: row.try_get("notes")?,
         created_by_id: row.try_get("created_by_id")?,
         updated_by_id: row.try_get("updated_by_id")?,
-        created_at: row.try_get("created_at")?,
-        updated_at: row.try_get("updated_at")?,
+        created_at: row
+            .try_get::<jiff_sqlx::Timestamp, _>("created_at")?
+            .to_jiff(),
+        updated_at: row
+            .try_get::<jiff_sqlx::Timestamp, _>("updated_at")?
+            .to_jiff(),
     })
 }

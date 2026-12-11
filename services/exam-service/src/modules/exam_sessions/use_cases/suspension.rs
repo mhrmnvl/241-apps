@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -30,7 +30,7 @@ pub async fn suspend_session(
     actor: &SessionActor,
     session_id: Uuid,
     req: SessionSuspensionRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<SessionSuspensionDto, ExamError> {
     validate_suspension(&req)?;
     let session = load_owned(state, actor, session_id, now).await?;

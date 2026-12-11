@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -87,7 +87,7 @@ pub(crate) async fn update_nav_item(
             external_url,
             display_order,
             is_active,
-            now: Utc::now(),
+            now: Timestamp::now(),
         },
     )
     .await?
@@ -104,7 +104,7 @@ pub(crate) async fn reorder_nav_items(
     let mut tx = state.pool.begin().await?;
     let existing_ids = nav_repo::find_existing_nav_ids_tx(&mut tx).await?;
     let orders = validate_reorder_ids(&input.item_ids, &existing_ids)?;
-    nav_repo::reorder_nav_items_tx(&mut tx, &input.item_ids, &orders, Utc::now()).await?;
+    nav_repo::reorder_nav_items_tx(&mut tx, &input.item_ids, &orders, Timestamp::now()).await?;
     tx.commit().await?;
     state.public_cache.invalidate().await;
     Ok(())

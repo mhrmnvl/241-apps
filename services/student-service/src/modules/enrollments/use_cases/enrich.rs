@@ -108,9 +108,9 @@ fn to_enrollment_dto(
         student_id: row.student_id,
         classroom_id: row.classroom_id,
         semester_id: row.semester_id,
-        enrolled_at: row.enrolled_at,
+        enrolled_at: row.enrolled_at.to_jiff(),
         status,
-        ended_at: row.ended_at,
+        ended_at: row.ended_at.map(jiff_sqlx::Timestamp::to_jiff),
         note: row.note,
         student: Some(EnrollmentStudentDto {
             id: row.student_id,

@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
@@ -15,11 +14,11 @@ struct FineRow {
     overdue_days: i32,
     amount_rupiah: i64,
     status: String,
-    paid_at: Option<DateTime<Utc>>,
-    waived_at: Option<DateTime<Utc>>,
+    paid_at: Option<jiff_sqlx::Timestamp>,
+    waived_at: Option<jiff_sqlx::Timestamp>,
     waive_reason: Option<String>,
     handled_by_user_id: Option<Uuid>,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<FineRow> for LoanFine {
@@ -34,11 +33,11 @@ impl TryFrom<FineRow> for LoanFine {
             overdue_days: row.overdue_days,
             amount_rupiah: row.amount_rupiah,
             status: FineStatus::from_db(&row.status)?,
-            paid_at: row.paid_at,
-            waived_at: row.waived_at,
+            paid_at: row.paid_at.map(jiff_sqlx::Timestamp::to_jiff),
+            waived_at: row.waived_at.map(jiff_sqlx::Timestamp::to_jiff),
             waive_reason: row.waive_reason,
             handled_by_user_id: row.handled_by_user_id,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         })
     }
 }

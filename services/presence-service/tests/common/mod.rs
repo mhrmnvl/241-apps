@@ -9,12 +9,12 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, HeaderName, Method, Request, StatusCode};
-use chrono::{DateTime, TimeDelta, Utc};
-use chrono_tz::Asia::Jakarta;
+use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry, HttpAuditLogClient};
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, Identity, IdentityCacheConfig, IdentityPort};
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
 use presence_service::platform::profile_lookup::{
     HttpProfileLookup, ProfileLookupPort, ProfileSummary,
@@ -34,28 +34,28 @@ pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 pub const TEST_PROVISIONING_TOKEN: &str = "test-provisioning-token";
 
 pub struct FixedClock {
-    now: Mutex<DateTime<Utc>>,
+    now: Mutex<Timestamp>,
 }
 
 impl FixedClock {
-    pub fn new(now: DateTime<Utc>) -> Self {
+    pub fn new(now: Timestamp) -> Self {
         Self {
             now: Mutex::new(now),
         }
     }
 
-    pub fn set(&self, now: DateTime<Utc>) {
+    pub fn set(&self, now: Timestamp) {
         *self.now.lock().unwrap_or_else(PoisonError::into_inner) = now;
     }
 
-    pub fn advance(&self, delta: TimeDelta) {
+    pub fn advance(&self, delta: jiff::SignedDuration) {
         let mut guard = self.now.lock().unwrap_or_else(PoisonError::into_inner);
         *guard += delta;
     }
 }
 
 impl ClockPort for FixedClock {
-    fn now(&self) -> DateTime<Utc> {
+    fn now(&self) -> Timestamp {
         *self.now.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
@@ -195,13 +195,13 @@ pub struct TestHarness {
 
 impl TestHarness {
     pub fn new(pool: PgPool) -> Self {
-        let clock = Arc::new(FixedClock::new(Utc::now()));
+        let clock = Arc::new(FixedClock::new(Timestamp::now()));
         let identity = Arc::new(StubIdentityPort::new());
         let profile_lookup = Arc::new(MockProfileLookup::new());
         let audit_log = Arc::new(MockAuditLogClient::new());
         let state = PresenceState {
             pool: pool.clone(),
-            tz: Jakarta,
+            tz: jakarta_tz(),
             provisioning_token: TEST_PROVISIONING_TOKEN.to_owned(),
             bulk_request_timeout: Duration::from_secs(60),
             cookie_secure: false,
@@ -223,13 +223,13 @@ impl TestHarness {
     }
 
     pub fn with_wiremock(pool: PgPool, mock_uri: &str) -> Result<Self, Box<dyn std::error::Error>> {
-        let clock = Arc::new(FixedClock::new(Utc::now()));
+        let clock = Arc::new(FixedClock::new(Timestamp::now()));
         let http = ServiceClient::build_http_client()?;
         let timeout = Duration::from_secs(3);
         let client = ServiceClient::new(http.clone(), TEST_PROVISIONING_TOKEN.to_owned(), timeout);
         let state = PresenceState {
             pool: pool.clone(),
-            tz: Jakarta,
+            tz: jakarta_tz(),
             provisioning_token: TEST_PROVISIONING_TOKEN.to_owned(),
             bulk_request_timeout: Duration::from_secs(60),
             cookie_secure: false,

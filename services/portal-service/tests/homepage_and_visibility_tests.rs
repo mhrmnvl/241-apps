@@ -10,13 +10,13 @@ use axum::http::header::{
     AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, LOCATION, X_CONTENT_TYPE_OPTIONS,
 };
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
-use chrono_tz::Asia::Jakarta;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::middleware::DEFAULT_BODY_LIMIT_BYTES;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -211,7 +211,7 @@ impl SchoolSnapshotPort for NoopSchoolSnapshot {
             academic: None,
             hr: None,
             student: None,
-            synced_at: Utc::now(),
+            synced_at: Timestamp::now(),
         }
     }
 }
@@ -245,7 +245,7 @@ fn build_harness_with_dist(
     let cfg = test_portal_config()?;
     let state = PortalState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(FakeIdentity::new(user_id)),
         audit_log: Arc::new(NoopAudit),
         storage: Arc::new(NoopStorage),
@@ -432,9 +432,9 @@ async fn create_agenda(
     start_offset_hours: i64,
     cover_id: Option<Uuid>,
 ) -> Result<(String, String), Box<dyn std::error::Error>> {
-    let now = Utc::now();
-    let start = (now + ChronoDuration::hours(start_offset_hours)).to_rfc3339();
-    let end = (now + ChronoDuration::hours(start_offset_hours + 2)).to_rfc3339();
+    let now = Timestamp::now();
+    let start = (now + SignedDuration::from_hours(start_offset_hours)).to_string();
+    let end = (now + SignedDuration::from_hours(start_offset_hours + 2)).to_string();
     let mut payload = json!({
         "title": title,
         "description": format!("<p>Deskripsi {title}</p>"),
@@ -729,8 +729,8 @@ async fn homepage_sections_admin_and_public_oneof_aggregation(pool: PgPool) -> T
         .await?;
         publish_post(&app, &pool, &pid, None).await?;
     }
-    let active_exp = (Utc::now() + ChronoDuration::days(2)).to_rfc3339();
-    let past_exp = (Utc::now() - ChronoDuration::hours(2)).to_rfc3339();
+    let active_exp = (Timestamp::now() + SignedDuration::from_hours(24 * (2))).to_string();
+    let past_exp = (Timestamp::now() - SignedDuration::from_hours(2)).to_string();
     let (p_act, _) = create_post(
         &app,
         "PENGUMUMAN",
@@ -897,7 +897,7 @@ async fn seed_khataman_posts(
         .await?;
         publish_post(app, pool, &pid, None).await?;
     }
-    let expired_at = (Utc::now() - ChronoDuration::hours(3)).to_rfc3339();
+    let expired_at = (Timestamp::now() - SignedDuration::from_hours(3)).to_string();
     let (p_exp_id, p_exp_slug) = create_post(
         app,
         "PENGUMUMAN",
@@ -1373,7 +1373,7 @@ async fn seed_post_states(
     items: &mut Vec<VisibilityItem>,
 ) -> TestResult {
     let path_seg = post_type.to_ascii_lowercase();
-    let future = (Utc::now() + ChronoDuration::days(2)).to_rfc3339();
+    let future = (Timestamp::now() + SignedDuration::from_hours(24 * (2))).to_string();
     for state in VisState::all() {
         let marker = format!("VIS_{prefix}_{}", state.tag());
         let file_id = insert_test_file(pool).await?;
@@ -1428,7 +1428,7 @@ async fn seed_agenda_states(
     pool: &PgPool,
     items: &mut Vec<VisibilityItem>,
 ) -> TestResult {
-    let future = (Utc::now() + ChronoDuration::days(2)).to_rfc3339();
+    let future = (Timestamp::now() + SignedDuration::from_hours(24 * (2))).to_string();
     for state in VisState::all() {
         let marker = format!("VIS_AGENDA_{}", state.tag());
         let file_id = insert_test_file(pool).await?;
@@ -1484,7 +1484,7 @@ async fn seed_album_states(
     pool: &PgPool,
     items: &mut Vec<VisibilityItem>,
 ) -> TestResult {
-    let future = (Utc::now() + ChronoDuration::days(2)).to_rfc3339();
+    let future = (Timestamp::now() + SignedDuration::from_hours(24 * (2))).to_string();
     for state in VisState::all() {
         let marker = format!("VIS_ALBUM_{}", state.tag());
         let cover_id = insert_test_file(pool).await?;

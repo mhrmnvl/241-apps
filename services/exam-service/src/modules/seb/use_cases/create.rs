@@ -130,12 +130,12 @@ mod tests {
     use std::time::Duration;
 
     use async_trait::async_trait;
-    use chrono_tz::Asia::Jakarta;
     use platform_core::audit_log::HttpAuditLogClient;
     use platform_core::error::AppError;
     use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
     use platform_core::service_client::ServiceClient;
     use platform_core::storage::{ObjectStoragePort, StoredObject};
+    use platform_core::time::jakarta_tz;
     use sqlx::PgPool;
     use tokio::sync::{Mutex, Semaphore};
     use uuid::Uuid;
@@ -197,7 +197,7 @@ mod tests {
         let client = ServiceClient::new(http.clone(), "prov".to_owned(), Duration::from_secs(2));
         Ok(ExamState {
             pool,
-            tz: Jakarta,
+            tz: jakarta_tz(),
             access_code_secret: "x".repeat(32),
             allowed_origins: vec!["https://exam.example".to_owned()],
             bulk_request_timeout: Duration::from_secs(60),

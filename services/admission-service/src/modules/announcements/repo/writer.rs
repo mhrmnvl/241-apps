@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -12,7 +12,7 @@ pub(in crate::modules::announcements) async fn create_announcement(
     content: &str,
     wave_id: Option<Uuid>,
     is_published: bool,
-    published_at: Option<DateTime<Utc>>,
+    published_at: Option<Timestamp>,
     created_by_id: Uuid,
 ) -> Result<AnnouncementRow, AppError> {
     let id = Uuid::new_v4();
@@ -26,7 +26,7 @@ pub(in crate::modules::announcements) async fn create_announcement(
     .bind(title)
     .bind(content)
     .bind(is_published)
-    .bind(published_at)
+    .bind((published_at).map(jiff_sqlx::Timestamp::from))
     .bind(created_by_id)
     .execute(pool)
     .await?;
@@ -43,7 +43,7 @@ pub(in crate::modules::announcements) async fn update_announcement(
     content: &str,
     wave_id: Option<Uuid>,
     is_published: bool,
-    published_at: Option<DateTime<Utc>>,
+    published_at: Option<Timestamp>,
 ) -> Result<AnnouncementRow, AppError> {
     sqlx::query(
         "UPDATE admission_announcements \
@@ -55,7 +55,7 @@ pub(in crate::modules::announcements) async fn update_announcement(
     .bind(content)
     .bind(wave_id)
     .bind(is_published)
-    .bind(published_at)
+    .bind((published_at).map(jiff_sqlx::Timestamp::from))
     .execute(pool)
     .await?;
 
@@ -116,7 +116,7 @@ pub(in crate::modules::announcements) async fn soft_delete_announcement(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -132,8 +132,8 @@ mod tests {
         let w2 = Uuid::new_v4();
         let u1 = Uuid::new_v4();
         let admin = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("d")?;
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("d")?;
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
 
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
@@ -142,8 +142,8 @@ mod tests {
         .bind(w1)
         .bind(w2)
         .bind(ay_id)
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .execute(&pool)
         .await?;
         sqlx::query(
@@ -162,13 +162,20 @@ mod tests {
             "Body2",
             Some(w2),
             true,
-            Some(Utc::now()),
+            Some(Timestamp::now()),
             admin,
         )
         .await?;
-        let _global =
-            create_announcement(&pool, "All", "BodyAll", None, true, Some(Utc::now()), admin)
-                .await?;
+        let _global = create_announcement(
+            &pool,
+            "All",
+            "BodyAll",
+            None,
+            true,
+            Some(Timestamp::now()),
+            admin,
+        )
+        .await?;
 
         assert_eq!(find_published_for_user(&pool, u1).await?.len(), 1);
         let pub1 = publish_announcement(&pool, a1.id).await?;
@@ -189,8 +196,8 @@ mod tests {
         let wave_id = Uuid::new_v4();
         let app_id = Uuid::new_v4();
         let admin = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("d")?;
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("d")?;
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
 
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
@@ -198,8 +205,8 @@ mod tests {
         )
         .bind(wave_id)
         .bind(ay_id)
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .execute(&pool)
         .await?;
         sqlx::query(

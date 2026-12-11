@@ -1,4 +1,4 @@
-use chrono::{Datelike, NaiveDate};
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
 use serde_json::json;
@@ -41,15 +41,15 @@ async fn apply_update_in_tx(
     state: &PresenceState,
     actor_id: Uuid,
     id: Uuid,
-    date: NaiveDate,
+    date: Date,
     input: UpdateDailyPresenceInput,
     reason: &str,
 ) -> Result<DailyPresenceRow, AppError> {
     let mut tx = state.pool.begin().await?;
-    let month_i32 = i32::try_from(date.month()).unwrap_or(1);
+    let month_i32 = i32::from(date.month());
     if attendance_periods::lock_periods_shared_and_check_closed_in_tx(
         &mut tx,
-        &[(date.year(), month_i32)],
+        &[(i32::from(date.year()), month_i32)],
     )
     .await?
     {
@@ -93,8 +93,10 @@ pub(crate) async fn execute(
             "Tidak dapat mengubah catatan presensi milik sendiri",
         ));
     }
-    let month_i32 = i32::try_from(existing.date.month()).unwrap_or(1);
-    if attendance_periods::is_closed(&state.pool, existing.date.year(), month_i32).await? {
+    let month_i32 = i32::from(existing.date.month());
+    if attendance_periods::is_closed(&state.pool, i32::from(existing.date.year()), month_i32)
+        .await?
+    {
         return Err(AppError::conflict(
             "PERIOD_CLOSED",
             "Periode presensi bulan ini sudah ditutup",

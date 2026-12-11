@@ -6,7 +6,6 @@ use std::time::Duration;
 use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::platform::academic_lookup::{
     AcademicLookupPort, AcademicYearRef, ClassroomListQuery, ClassroomRef, GradeRef, SemesterRef,
@@ -28,6 +27,7 @@ use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -407,7 +407,7 @@ fn build_ctx(
     let svc = ServiceClient::new(http, "test-token".to_owned(), Duration::from_secs(2));
     let state = FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         identity: build_identity_map(&actors),
         audit_log: audit.clone(),

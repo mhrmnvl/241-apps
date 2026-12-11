@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -18,10 +18,10 @@ pub(super) struct RunBaseRow {
     pub note: Option<String>,
     pub created_by: Uuid,
     pub submitted_by: Option<Uuid>,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<jiff_sqlx::Timestamp>,
     pub approved_by: Option<Uuid>,
-    pub approved_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
+    pub approved_at: Option<jiff_sqlx::Timestamp>,
+    pub created_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -53,10 +53,10 @@ pub(in super::super) struct RunWithTotalsRecord {
     pub note: Option<String>,
     pub created_by: Uuid,
     pub submitted_by: Option<Uuid>,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub approved_by: Option<Uuid>,
-    pub approved_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
+    pub approved_at: Option<Timestamp>,
+    pub created_at: Timestamp,
     pub totals: PayrollRunTotalsDto,
 }
 
@@ -81,10 +81,10 @@ pub(super) fn from_base_and_totals(
         note: row.note,
         created_by: row.created_by,
         submitted_by: row.submitted_by,
-        submitted_at: row.submitted_at,
+        submitted_at: row.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
         approved_by: row.approved_by,
-        approved_at: row.approved_at,
-        created_at: row.created_at,
+        approved_at: row.approved_at.map(jiff_sqlx::Timestamp::to_jiff),
+        created_at: row.created_at.to_jiff(),
         totals,
     })
 }

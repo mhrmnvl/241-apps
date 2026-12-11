@@ -17,7 +17,7 @@ pub(in crate::modules::me_finance) async fn execute(
     state: &FinanceState,
     user_id: Uuid,
 ) -> Result<MeFinanceSummaryDto, AppError> {
-    let today = today_jakarta(state.tz);
+    let today = today_jakarta(&state.tz);
     let receivables = get_payer_receivables_summary(&state.pool, user_id, today).await?;
     let payment_summary = get_payer_payment_summary(&state.pool, user_id).await?;
     let recent_page = list_payments(

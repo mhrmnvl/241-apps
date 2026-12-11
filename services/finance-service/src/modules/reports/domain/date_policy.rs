@@ -1,5 +1,5 @@
-use chrono::{Datelike, NaiveDate};
-use chrono_tz::Tz;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 
 use crate::shared::date::today_jakarta;
@@ -7,16 +7,12 @@ use crate::shared::date::today_jakarta;
 const MAX_SEARCH_LENGTH: usize = 100;
 
 pub fn resolve_date_range(
-    from_date: Option<NaiveDate>,
-    to_date: Option<NaiveDate>,
-    tz: Tz,
-) -> Result<(NaiveDate, NaiveDate), AppError> {
+    from_date: Option<Date>,
+    to_date: Option<Date>,
+    tz: &TimeZone,
+) -> Result<(Date, Date), AppError> {
     let resolved_to = to_date.unwrap_or_else(|| today_jakarta(tz));
-    let resolved_from = match from_date {
-        Some(date) => date,
-        None => NaiveDate::from_ymd_opt(resolved_to.year(), resolved_to.month(), 1)
-            .ok_or_else(|| AppError::internal("Tanggal awal bulan tidak valid"))?,
-    };
+    let resolved_from = from_date.unwrap_or_else(|| resolved_to.first_of_month());
     if resolved_from > resolved_to {
         return Err(AppError::bad_request("fromDate tidak boleh setelah toDate"));
     }
@@ -24,7 +20,7 @@ pub fn resolve_date_range(
 }
 
 #[must_use]
-pub fn resolve_as_of_date(as_of_date: Option<NaiveDate>, tz: Tz) -> NaiveDate {
+pub fn resolve_as_of_date(as_of_date: Option<Date>, tz: &TimeZone) -> Date {
     as_of_date.unwrap_or_else(|| today_jakarta(tz))
 }
 
@@ -42,7 +38,7 @@ pub fn validate_optional_search(raw: Option<&str>) -> Result<Option<String>, App
 
 #[cfg(test)]
 mod tests {
-    use chrono_tz::Asia::Jakarta;
+    use platform_core::time::jakarta_tz;
 
     use super::*;
 
@@ -50,13 +46,13 @@ mod tests {
 
     #[test]
     fn resolves_default_first_day_of_month_and_rejects_inverted_range() -> TestResult {
-        let to = NaiveDate::from_ymd_opt(2026, 12, 18).ok_or("d")?;
-        let (from, resolved_to) = resolve_date_range(None, Some(to), Jakarta)?;
-        assert_eq!(from, NaiveDate::from_ymd_opt(2026, 12, 1).ok_or("d")?);
+        let to = jiff::civil::date(2026, 12, 18);
+        let (from, resolved_to) = resolve_date_range(None, Some(to), &jakarta_tz())?;
+        assert_eq!(from, jiff::civil::date(2026, 12, 1));
         assert_eq!(resolved_to, to);
 
-        let after = NaiveDate::from_ymd_opt(2026, 12, 20).ok_or("d")?;
-        assert!(resolve_date_range(Some(after), Some(to), Jakarta).is_err());
+        let after = jiff::civil::date(2026, 12, 20);
+        assert!(resolve_date_range(Some(after), Some(to), &jakarta_tz()).is_err());
         Ok(())
     }
 

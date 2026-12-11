@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::Serialize;
 use thiserror::Error;
@@ -13,7 +13,7 @@ use uuid::Uuid;
 pub struct IncompleteRecordDto {
     pub user_id: Uuid,
     pub display_name: Option<String>,
-    pub date: NaiveDate,
+    pub date: Date,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

@@ -1,8 +1,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
 use platform_core::audit_log::{AuditLogClient, HttpAuditLogClient};
 use platform_core::auth::HasIdentityPort;
 use platform_core::config::PlatformConfig;
@@ -41,7 +41,7 @@ impl S3PresignConfig {
         }
     }
 
-    pub fn presign_get(&self, key: &str, now: DateTime<Utc>) -> Result<String, AppError> {
+    pub fn presign_get(&self, key: &str, now: Timestamp) -> Result<String, AppError> {
         presign_get_url(
             &self.public_endpoint,
             &self.region,
@@ -58,7 +58,7 @@ impl S3PresignConfig {
 #[derive(Clone)]
 pub struct PortalState {
     pub pool: PgPool,
-    pub tz: Tz,
+    pub tz: TimeZone,
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,
     pub storage: Arc<dyn ObjectStoragePort>,
@@ -126,7 +126,7 @@ impl PortalState {
 
         Ok(Self {
             pool,
-            tz: cfg.platform.school_time_zone,
+            tz: cfg.platform.school_time_zone.clone(),
             identity: Arc::new(HttpIdentityClient::new(
                 http.clone(),
                 &id_url,

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -29,12 +30,12 @@ pub(crate) struct CaseDto {
     pub status: CaseStatus,
     pub assigned_counselor_user_id: Option<Uuid>,
     pub assigned_counselor_name: Option<String>,
-    pub opened_on: NaiveDate,
-    pub closed_on: Option<NaiveDate>,
+    pub opened_on: Date,
+    pub closed_on: Option<Date>,
     pub session_count: i64,
     pub incident_count: i64,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -45,7 +46,7 @@ pub(crate) struct LinkedCaseIncidentDto {
     pub ethics_rule_id: Option<Uuid>,
     pub ethics_rule_code: Option<String>,
     pub ethics_rule_title: Option<String>,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: Date,
     pub occurred_time: Option<String>,
     pub severity: EthicsSeverity,
     pub points: i32,
@@ -72,12 +73,12 @@ pub(crate) struct CaseDetailDto {
     pub status: CaseStatus,
     pub assigned_counselor_user_id: Option<Uuid>,
     pub assigned_counselor_name: Option<String>,
-    pub opened_on: NaiveDate,
-    pub closed_on: Option<NaiveDate>,
+    pub opened_on: Date,
+    pub closed_on: Option<Date>,
     pub session_count: i64,
     pub incident_count: i64,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub linked_incidents: Vec<LinkedCaseIncidentDto>,
 }
 

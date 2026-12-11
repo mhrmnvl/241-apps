@@ -1,7 +1,8 @@
 mod balance_policy;
 mod policy;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 pub use balance_policy::{
@@ -29,8 +30,8 @@ pub struct SavingsAccountRow {
     pub user_id: Uuid,
     pub current_balance: i64,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -38,7 +39,7 @@ pub struct SavingsTransactionRow {
     pub id: Uuid,
     pub slip_number: String,
     pub savings_account_id: Uuid,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub tx_type: SavingsTxType,
     pub cash_account_id: Uuid,
     pub amount: i64,
@@ -48,8 +49,8 @@ pub struct SavingsTransactionRow {
     pub void_reason: Option<String>,
     pub processed_by: Uuid,
     pub journal_entry_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

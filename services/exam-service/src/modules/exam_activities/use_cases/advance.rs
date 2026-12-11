@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::json;
 
 use crate::error::ExamError;
@@ -107,7 +107,7 @@ async fn try_close(
 
 pub async fn advance_activity_statuses_with_closer(
     state: &ExamState,
-    now: DateTime<Utc>,
+    now: Timestamp,
     closer: &dyn ActivitySessionCloser,
 ) -> Result<AdvanceResult, ExamError> {
     let due = repo::advance::find_due_for_advance(&state.pool, now).await?;
@@ -131,7 +131,7 @@ pub async fn advance_activity_statuses_with_closer(
 
 pub async fn advance_activity_statuses(
     state: &ExamState,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<AdvanceResult, ExamError> {
     let closer = ExamSessionsActivityCloser::new(state, now);
     advance_activity_statuses_with_closer(state, now, &closer).await

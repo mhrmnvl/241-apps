@@ -3,7 +3,7 @@ mod repo;
 mod use_cases;
 
 use axum::Router;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -69,7 +69,7 @@ pub(crate) struct AttachmentRecord {
     pub size_bytes: i64,
     pub sha256: String,
     pub uploaded_by_user_id: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -80,7 +80,7 @@ pub(crate) struct AttachmentSummaryDto {
     pub original_name: String,
     pub mime_type: String,
     pub size_bytes: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 impl From<AttachmentRecord> for AttachmentSummaryDto {

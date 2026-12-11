@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -71,14 +72,14 @@ async fn ensure_admin_profile(
     if exists {
         return Ok(());
     }
-    let birth_date = NaiveDate::from_ymd_opt(1980, 1, 1)
-        .ok_or_else(|| AppError::internal("invalid default admin birth date"))?;
+    let birth_date = Date::new(1980, 1, 1)
+        .map_err(|_| AppError::internal("invalid default admin birth date"))?;
     sqlx::query(
         "INSERT INTO profiles (user_id, name, nik, gender, birth_place, birth_date, email, phone)
          VALUES ($1, 'Administrator', '0000000000000001', 'MALE', 'Bandung', $2, 'admin@mts241alikhlash.sch.id', '081234567890')",
     )
     .bind(user_id)
-    .bind(birth_date)
+    .bind(birth_date.to_sqlx())
     .execute(&mut **tx)
     .await?;
     Ok(())

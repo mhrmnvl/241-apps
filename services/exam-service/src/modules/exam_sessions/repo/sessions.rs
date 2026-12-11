@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -19,9 +19,9 @@ pub struct NewExamSession {
     pub device_id: String,
     pub enrollment_id: Uuid,
     pub shuffle_seed: String,
-    pub started_at: DateTime<Utc>,
-    pub deadline: DateTime<Utc>,
-    pub finalize_at: DateTime<Utc>,
+    pub started_at: Timestamp,
+    pub deadline: Timestamp,
+    pub finalize_at: Timestamp,
     pub room_id: Option<Uuid>,
     pub seat_number: Option<i32>,
     pub client: ExamClient,
@@ -74,9 +74,9 @@ pub async fn create_initial(
         .bind(&input.device_id)
         .bind(input.enrollment_id)
         .bind(&input.shuffle_seed)
-        .bind(input.started_at)
-        .bind(input.deadline)
-        .bind(input.finalize_at)
+        .bind(jiff_sqlx::Timestamp::from(input.started_at))
+        .bind(jiff_sqlx::Timestamp::from(input.deadline))
+        .bind(jiff_sqlx::Timestamp::from(input.finalize_at))
         .bind(input.room_id)
         .bind(input.seat_number)
         .bind(input.client.as_str())

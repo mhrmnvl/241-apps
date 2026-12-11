@@ -4,7 +4,7 @@ mod repo;
 mod use_cases;
 
 use axum::Router;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -18,7 +18,7 @@ pub(crate) fn router() -> Router<PresenceState> {
 pub async fn touch_last_seen(
     pool: &PgPool,
     device_id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
 ) -> Result<(), AppError> {
     repo::touch_last_seen(pool, device_id, at).await
 }

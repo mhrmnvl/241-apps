@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use serde::{Deserialize, Serialize};
@@ -22,14 +23,14 @@ pub struct DispositionDto {
     pub assignee_name_snapshot: String,
     pub assignee_position_snapshot: Option<String>,
     pub instruction: String,
-    pub due_date: Option<NaiveDate>,
+    pub due_date: Option<Date>,
     pub status: DispositionStatus,
     pub completion_note: Option<String>,
     pub assigned_by_id: Uuid,
     pub updated_by_id: Option<Uuid>,
-    pub completed_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub completed_at: Option<Timestamp>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -39,8 +40,8 @@ pub struct IncomingLetter {
     pub agenda_year: i32,
     pub agenda_number: i32,
     pub origin_letter_number: String,
-    pub letter_date: NaiveDate,
-    pub received_date: NaiveDate,
+    pub letter_date: Date,
+    pub received_date: Date,
     pub sender_name: String,
     pub subject: String,
     pub urgency: IncomingLetterUrgency,
@@ -52,8 +53,8 @@ pub struct IncomingLetter {
     pub dispositions: Vec<DispositionDto>,
     pub created_by_id: Uuid,
     pub updated_by_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]

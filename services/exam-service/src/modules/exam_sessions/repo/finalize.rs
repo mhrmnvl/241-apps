@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::Value;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -15,8 +15,8 @@ use super::{
 
 pub struct SessionClosure {
     pub status: ExamSessionStatus,
-    pub submitted_at: Option<DateTime<Utc>>,
-    pub graded_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
+    pub graded_at: Option<Timestamp>,
     pub raw_score: f64,
     pub max_score: f64,
     pub scores: Vec<ScoredAnswer>,
@@ -82,8 +82,8 @@ async fn apply_closure_tx(
     let updated: SessionRow = sqlx::query_as(sqlx::AssertSqlSafe(update_sql))
         .bind(current.id)
         .bind(session_status_str(closure.status))
-        .bind(closure.submitted_at)
-        .bind(closure.graded_at)
+        .bind((closure.submitted_at).map(jiff_sqlx::Timestamp::from))
+        .bind((closure.graded_at).map(jiff_sqlx::Timestamp::from))
         .bind(closure.raw_score)
         .bind(closure.max_score)
         .fetch_one(&mut **tx)

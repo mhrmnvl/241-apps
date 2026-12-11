@@ -1,7 +1,6 @@
 mod commands;
 mod queries;
 
-use chrono::NaiveDate;
 use uuid::Uuid;
 
 pub(crate) use commands::{create, soft_delete, update};
@@ -20,7 +19,7 @@ pub(crate) struct StudentParentRow {
     pub parent_name: String,
     pub parent_nik: String,
     pub parent_birth_place: String,
-    pub parent_birth_date: NaiveDate,
+    pub parent_birth_date: jiff_sqlx::Date,
     pub parent_email: Option<String>,
     pub parent_phone: Option<String>,
     pub parent_occupation_id: Uuid,

@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
@@ -24,7 +24,7 @@ pub struct ProfileSummary {
     pub gender: String,
     pub birth_place: String,
     #[serde(deserialize_with = "crate::platform::deserialize_flexible_date")]
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     #[serde(default)]
     pub email: Option<String>,
     #[serde(default)]

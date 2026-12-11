@@ -1,5 +1,6 @@
-use chrono::{DateTime, Duration, NaiveDate, Utc};
-use chrono_tz::Tz;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
+use jiff::{Timestamp, ToSpan};
 use platform_core::error::AppError;
 use platform_core::time::jakarta_date;
 use serde::{Deserialize, Serialize};
@@ -147,9 +148,9 @@ pub struct BookLoan {
     pub borrower_type: BorrowerType,
     pub status: LoanStatus,
     pub is_overdue: bool,
-    pub borrowed_at: DateTime<Utc>,
-    pub due_date: NaiveDate,
-    pub returned_at: Option<DateTime<Utc>>,
+    pub borrowed_at: Timestamp,
+    pub due_date: Date,
+    pub returned_at: Option<Timestamp>,
     pub return_condition: Option<ReturnCondition>,
     pub renewal_count: i16,
     pub issued_by_user_id: Uuid,
@@ -167,11 +168,11 @@ pub struct LoanFine {
     pub overdue_days: i32,
     pub amount_rupiah: i64,
     pub status: FineStatus,
-    pub paid_at: Option<DateTime<Utc>>,
-    pub waived_at: Option<DateTime<Utc>>,
+    pub paid_at: Option<Timestamp>,
+    pub waived_at: Option<Timestamp>,
     pub waive_reason: Option<String>,
     pub handled_by_user_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -181,19 +182,13 @@ pub struct LoanSettlement {
     pub fines: Vec<LoanFine>,
 }
 
-pub fn compute_due_date(borrowed_at: DateTime<Utc>, duration_days: i16, tz: Tz) -> NaiveDate {
-    let start = jakarta_date(borrowed_at, tz);
-    start + Duration::days(i64::from(duration_days))
+pub fn compute_due_date(borrowed_at: Timestamp, duration_days: i16, tz: &TimeZone) -> Date {
+    jakarta_date(borrowed_at, tz).saturating_add(duration_days.days())
 }
 
-pub fn compute_overdue_days(due_date: NaiveDate, at: DateTime<Utc>, tz: Tz) -> i32 {
+pub fn compute_overdue_days(due_date: Date, at: Timestamp, tz: &TimeZone) -> i32 {
     let local_day = jakarta_date(at, tz);
-    let diff = (local_day - due_date).num_days();
-    if diff <= 0 {
-        0
-    } else {
-        i32::try_from(diff).unwrap_or(i32::MAX)
-    }
+    (local_day - due_date).get_days().max(0)
 }
 
 pub fn compute_overdue_fine(overdue_days: i32, daily_fine_rupiah: i64) -> i64 {

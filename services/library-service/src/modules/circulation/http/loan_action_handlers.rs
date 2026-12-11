@@ -44,7 +44,7 @@ pub(crate) async fn handle_borrow(
         &state.pool,
         state.student_lookup.as_ref(),
         state.employee_lookup.as_ref(),
-        state.tz,
+        &state.tz,
         actor,
         input,
     )
@@ -69,7 +69,7 @@ pub(crate) async fn handle_return(
 ) -> Result<ApiResponse<LoanSettlement>, AppError> {
     assert_permissions(&user, &["library-loans.manage"])?;
     let actor = user.user_uuid()?;
-    let settled = return_loan(&state.pool, state.tz, id, actor, input).await?;
+    let settled = return_loan(&state.pool, &state.tz, id, actor, input).await?;
     write_loan_audit(
         &state,
         user.user_id,
@@ -96,7 +96,7 @@ pub(crate) async fn handle_return_by_code(
     let actor = user.user_uuid()?;
     let settled = return_by_code(
         &state.pool,
-        state.tz,
+        &state.tz,
         &input.copy_code,
         actor,
         ReturnLoanInput {
@@ -129,7 +129,7 @@ pub(crate) async fn handle_renew(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<BookLoan>, AppError> {
     assert_permissions(&user, &["library-loans.manage"])?;
-    let loan = renew_loan(&state.pool, state.tz, id).await?;
+    let loan = renew_loan(&state.pool, &state.tz, id).await?;
     write_loan_audit(&state, user.user_id, "library.loan.renewed", loan.id).await;
     Ok(ApiResponse::ok(loan))
 }
@@ -150,7 +150,7 @@ pub(crate) async fn handle_mark_lost(
 ) -> Result<ApiResponse<LoanSettlement>, AppError> {
     assert_permissions(&user, &["library-loans.manage"])?;
     let actor = user.user_uuid()?;
-    let settled = mark_loan_lost(&state.pool, state.tz, id, actor, input).await?;
+    let settled = mark_loan_lost(&state.pool, &state.tz, id, actor, input).await?;
     write_loan_audit(
         &state,
         user.user_id,

@@ -86,9 +86,9 @@ pub(crate) async fn decorate_scores(
                 score: row.adjusted_score.or(row.score),
                 note: row.note,
                 corrected_by_id: row.corrected_by_id,
-                corrected_at: row.corrected_at,
-                created_at: row.created_at,
-                updated_at: row.updated_at,
+                corrected_at: row.corrected_at.map(jiff_sqlx::Timestamp::to_jiff),
+                created_at: row.created_at.to_jiff(),
+                updated_at: row.updated_at.to_jiff(),
             })
         })
         .collect()

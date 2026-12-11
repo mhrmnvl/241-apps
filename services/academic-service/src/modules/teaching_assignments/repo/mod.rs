@@ -2,7 +2,6 @@ pub(crate) mod commands;
 pub(crate) mod internal_queries;
 pub(crate) mod queries;
 
-use chrono::NaiveDate;
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -63,8 +62,8 @@ pub(crate) struct TeachingAssignmentRow {
     pub g_is_active: bool,
     pub s_academic_year_id: Uuid,
     pub s_type_id: Uuid,
-    pub s_start_date: Option<NaiveDate>,
-    pub s_end_date: Option<NaiveDate>,
+    pub s_start_date: Option<jiff_sqlx::Date>,
+    pub s_end_date: Option<jiff_sqlx::Date>,
     pub s_is_active: bool,
     pub ay_id: Uuid,
     pub ay_name: String,
@@ -107,8 +106,8 @@ impl TeachingAssignmentRow {
                 id: self.semester_id,
                 academic_year_id: self.s_academic_year_id,
                 type_id: self.s_type_id,
-                start_date: self.s_start_date,
-                end_date: self.s_end_date,
+                start_date: self.s_start_date.map(jiff_sqlx::Date::to_jiff),
+                end_date: self.s_end_date.map(jiff_sqlx::Date::to_jiff),
                 is_active: self.s_is_active,
                 academic_year: TeachingAssignmentAcademicYearRefDto {
                     id: self.ay_id,

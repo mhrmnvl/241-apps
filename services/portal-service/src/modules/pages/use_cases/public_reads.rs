@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -28,7 +28,7 @@ pub(crate) async fn list_public_navigation(
     state
         .public_cache
         .get_or_load("public:navigation".to_owned(), || async {
-            let rows = public_pages::list_public_nav_items(&state.pool, Utc::now()).await?;
+            let rows = public_pages::list_public_nav_items(&state.pool, Timestamp::now()).await?;
             Ok(rows
                 .into_iter()
                 .filter_map(to_public_nav_item_dto)
@@ -45,7 +45,7 @@ pub(crate) async fn get_public_page(
     let resolved = state
         .public_cache
         .get_or_load(cache_key, || async {
-            let now = Utc::now();
+            let now = Timestamp::now();
             if let Some(row) =
                 public_pages::find_public_page_by_slug(&state.pool, slug, now).await?
             {
@@ -69,7 +69,7 @@ pub(crate) async fn search_public(
     pool: &PgPool,
     query: &str,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<PublicSearchPageItemDto>, AppError> {
     let Some(pattern) = escape_like_pattern(Some(query)) else {
         return Ok(Vec::new());
@@ -84,15 +84,15 @@ pub(crate) async fn search_public(
 
 pub(crate) async fn find_visible_for_sitemap(
     pool: &PgPool,
-    now: DateTime<Utc>,
-) -> Result<Vec<(String, DateTime<Utc>)>, AppError> {
+    now: Timestamp,
+) -> Result<Vec<(String, Timestamp)>, AppError> {
     public_pages::find_visible_for_sitemap(pool, now).await
 }
 
 pub(crate) async fn find_public_meta(
     pool: &PgPool,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<PageMetaRecord>, AppError> {
     public_pages::find_public_meta(pool, slug, now).await
 }

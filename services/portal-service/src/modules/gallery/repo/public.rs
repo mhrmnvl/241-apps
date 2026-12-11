@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -13,10 +13,10 @@ pub(super) struct PublicAlbumDbRow {
     title: String,
     slug: String,
     description: Option<String>,
-    event_date: NaiveDate,
+    event_date: jiff_sqlx::Date,
     cover_file_id: Option<Uuid>,
     photo_count: i64,
-    published_at: DateTime<Utc>,
+    published_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -35,12 +35,12 @@ impl PublicAlbumDbRow {
             title: self.title,
             slug: self.slug,
             description: self.description,
-            event_date: self.event_date,
+            event_date: self.event_date.to_jiff(),
             cover_image_url: self
                 .cover_file_id
                 .map(|fid| format!("{PUBLIC_MEDIA_PATH}/{fid}")),
             photo_count: self.photo_count,
-            published_at: self.published_at,
+            published_at: self.published_at.to_jiff(),
         }
     }
 }
@@ -57,13 +57,13 @@ pub(super) const SELECT_PUBLIC_ALBUM: &str = "
 
 pub(crate) async fn find_public_albums(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
     limit: i64,
     offset: i64,
 ) -> Result<(Vec<AlbumSummaryDto>, i64), AppError> {
     let count_sql = format!("SELECT COUNT(*) FROM portal_gallery_albums a WHERE {VISIBLE_WHERE}");
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .fetch_one(pool)
         .await?;
 
@@ -75,7 +75,7 @@ pub(crate) async fn find_public_albums(
          LIMIT $2 OFFSET $3"
     );
     let rows: Vec<PublicAlbumDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(limit)
         .bind(offset)
         .fetch_all(pool)
@@ -89,7 +89,7 @@ pub(crate) async fn find_public_albums(
 pub(crate) async fn find_public_album_by_slug(
     pool: &PgPool,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<AlbumSummaryDto>, AppError> {
     let sql = format!(
         "SELECT {SELECT_PUBLIC_ALBUM}
@@ -97,7 +97,7 @@ pub(crate) async fn find_public_album_by_slug(
          WHERE {VISIBLE_WHERE} AND a.slug = $2"
     );
     let row: Option<PublicAlbumDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(slug)
         .fetch_optional(pool)
         .await?;

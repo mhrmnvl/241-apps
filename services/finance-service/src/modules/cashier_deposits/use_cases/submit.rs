@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -33,7 +33,8 @@ pub(in crate::modules::cashier_deposits) async fn execute(
     let candidates = lock_sources::lock_candidate_sources_tx(&mut tx, &refs).await?;
     let _ = validate_deposit_candidate_sources(&refs, &candidates, Some(locked.id))?;
 
-    let submitted = writer::mark_submitted_tx(&mut tx, locked.id, actor_id, Utc::now()).await?;
+    let submitted =
+        writer::mark_submitted_tx(&mut tx, locked.id, actor_id, Timestamp::now()).await?;
     tx.commit().await?;
 
     write_deposit_audit(

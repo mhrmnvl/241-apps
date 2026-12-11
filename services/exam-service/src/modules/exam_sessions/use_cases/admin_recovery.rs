@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
@@ -47,7 +47,7 @@ async fn authorize_release(
     state: &ExamState,
     user: &AuthenticatedUser,
     session: &ExamSession,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), ExamError> {
     match session.room_id {
         None => RoomAccessService::assert_can_act_without_room(user),
@@ -63,7 +63,7 @@ async fn authorize_release(
 fn build_release_patch(
     cur: &ExamSession,
     actor_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RecoveryBuild, ExamError> {
     if cur.status != ExamSessionStatus::InProgress {
         return Err(ExamError::conflict(
@@ -88,7 +88,7 @@ pub async fn release_session(
     user: &AuthenticatedUser,
     session_id: Uuid,
     reason: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamSession, ExamError> {
     let trimmed = assert_recovery_reason(reason)?;
     let session = load_session(state, session_id).await?;
@@ -123,7 +123,7 @@ pub async fn release_session(
 fn build_extend_patch(
     cur: &ExamSession,
     added: i32,
-    ends_at: DateTime<Utc>,
+    ends_at: Timestamp,
 ) -> Result<RecoveryBuild, ExamError> {
     if cur.status != ExamSessionStatus::InProgress {
         return Err(ExamError::conflict(

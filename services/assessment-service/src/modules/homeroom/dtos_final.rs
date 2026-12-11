@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -46,7 +46,7 @@ pub(crate) struct FinalScoreStudentDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct FinalScoreSubmissionDto {
-    pub submitted_at: DateTime<Utc>,
+    pub submitted_at: Timestamp,
     pub submitted_by_name: Option<String>,
 }
 
@@ -104,5 +104,5 @@ pub(crate) struct SaveManualScoresRequest {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ScoreSubmissionResultDto {
-    pub submitted_at: DateTime<Utc>,
+    pub submitted_at: Timestamp,
 }

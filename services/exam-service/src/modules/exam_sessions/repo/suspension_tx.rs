@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -11,8 +11,8 @@ use crate::modules::exam_sessions::domain::{ExamSession, ExamSessionStatus};
 use super::session_patch::{SessionPatch, lock_session_tx, update_session_with_patch};
 
 pub struct SuspensionTxOutcome {
-    pub deadline: DateTime<Utc>,
-    pub finalize_at: DateTime<Utc>,
+    pub deadline: Timestamp,
+    pub finalize_at: Timestamp,
     pub extra_minutes: i32,
 }
 
@@ -29,8 +29,8 @@ pub async fn suspend_session_tx(
     session_id: Uuid,
     client_id: &str,
     seconds: i32,
-    schedule_ends_at: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    schedule_ends_at: Option<Timestamp>,
+    now: Timestamp,
 ) -> Result<SuspensionTxOutcome, ExamError> {
     let mut tx = pool.begin().await?;
     let cur = lock_session_tx(&mut tx, session_id)
@@ -53,7 +53,7 @@ pub async fn suspend_session_tx(
     .bind(session_id)
     .bind(client_id)
     .bind(&detail)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_optional(&mut *tx)
     .await?;
     let minutes = if inserted.is_some() {

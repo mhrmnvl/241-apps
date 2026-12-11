@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -21,7 +21,7 @@ const LINK_SELECT: &str = "\
 struct EmployeePositionRow {
     id: Uuid,
     position_id: Uuid,
-    hire_date: NaiveDate,
+    hire_date: jiff_sqlx::Date,
     is_primary: bool,
     position_name: String,
     position_is_active: bool,
@@ -35,7 +35,7 @@ impl From<EmployeePositionRow> for EmployeePositionDto {
         Self {
             id: r.id,
             position_id: r.position_id,
-            hire_date: r.hire_date,
+            hire_date: r.hire_date.to_jiff(),
             is_primary: r.is_primary,
             position: PositionDto {
                 id: r.position_id,
@@ -152,7 +152,7 @@ pub(super) async fn insert(
     )
     .bind(emp_id)
     .bind(input.position_id)
-    .bind(input.hire_date)
+    .bind(input.hire_date.to_sqlx())
     .bind(input.is_primary)
     .fetch_one(&mut *tx)
     .await
@@ -180,7 +180,7 @@ pub(super) async fn update(
     )
     .bind(id)
     .bind(emp_id)
-    .bind(input.hire_date)
+    .bind(input.hire_date.map(ToSqlx::to_sqlx))
     .bind(input.is_primary)
     .fetch_optional(&mut *tx)
     .await?;

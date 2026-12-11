@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -12,9 +12,9 @@ pub(crate) async fn publish_agenda_tx(
     id: Uuid,
     expected_version: i32,
     status: ContentStatus,
-    published_at: DateTime<Utc>,
-    scheduled_at: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    published_at: Timestamp,
+    scheduled_at: Option<Timestamp>,
+    now: Timestamp,
 ) -> Result<Option<AgendaRecord>, AppError> {
     let row: Option<AgendaDbRow> = sqlx::query_as(
         "UPDATE portal_agenda_entries
@@ -29,9 +29,9 @@ pub(crate) async fn publish_agenda_tx(
     .bind(id)
     .bind(expected_version)
     .bind(status.as_str())
-    .bind(published_at)
-    .bind(scheduled_at)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(published_at))
+    .bind((scheduled_at).map(jiff_sqlx::Timestamp::from))
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_optional(&mut **tx)
     .await?;
     row.map(AgendaDbRow::into_record).transpose()
@@ -41,7 +41,7 @@ pub(crate) async fn unpublish_agenda_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     expected_version: i32,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<AgendaRecord>, AppError> {
     let row: Option<AgendaDbRow> = sqlx::query_as(
         "UPDATE portal_agenda_entries
@@ -55,7 +55,7 @@ pub(crate) async fn unpublish_agenda_tx(
     )
     .bind(id)
     .bind(expected_version)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_optional(&mut **tx)
     .await?;
     row.map(AgendaDbRow::into_record).transpose()
@@ -65,7 +65,7 @@ pub(crate) async fn archive_agenda_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     expected_version: i32,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<AgendaRecord>, AppError> {
     let row: Option<AgendaDbRow> = sqlx::query_as(
         "UPDATE portal_agenda_entries
@@ -77,7 +77,7 @@ pub(crate) async fn archive_agenda_tx(
     )
     .bind(id)
     .bind(expected_version)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_optional(&mut **tx)
     .await?;
     row.map(AgendaDbRow::into_record).transpose()
@@ -86,7 +86,7 @@ pub(crate) async fn archive_agenda_tx(
 pub(crate) async fn soft_delete_agenda_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<bool, AppError> {
     let res = sqlx::query(
         "UPDATE portal_agenda_entries
@@ -94,7 +94,7 @@ pub(crate) async fn soft_delete_agenda_tx(
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .execute(&mut **tx)
     .await?;
     Ok(res.rows_affected() > 0)
@@ -103,19 +103,19 @@ pub(crate) async fn soft_delete_agenda_tx(
 pub(crate) async fn lock_agenda_deleted_state_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-) -> Result<Option<Option<DateTime<Utc>>>, AppError> {
-    let row: Option<(Option<DateTime<Utc>>,)> =
+) -> Result<Option<Option<Timestamp>>, AppError> {
+    let row: Option<(Option<jiff_sqlx::Timestamp>,)> =
         sqlx::query_as("SELECT deleted_at FROM portal_agenda_entries WHERE id = $1 FOR UPDATE")
             .bind(id)
             .fetch_optional(&mut **tx)
             .await?;
-    Ok(row.map(|(deleted_at,)| deleted_at))
+    Ok(row.map(|(deleted_at,)| deleted_at.map(jiff_sqlx::Timestamp::to_jiff)))
 }
 
 pub(crate) async fn restore_agenda_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<AgendaRecord, AppError> {
     let row: AgendaDbRow = sqlx::query_as(
         "UPDATE portal_agenda_entries
@@ -126,7 +126,7 @@ pub(crate) async fn restore_agenda_tx(
          RETURNING id, title, slug, description, start_time, end_time, location, cover_file_id, status, published_at, scheduled_at, author_id, version, created_at, updated_at",
     )
     .bind(id)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_one(&mut **tx)
     .await?;
     row.into_record()
@@ -134,7 +134,7 @@ pub(crate) async fn restore_agenda_tx(
 
 pub(crate) async fn normalize_due_scheduled(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<u64, AppError> {
     let res = sqlx::query(
         "UPDATE portal_agenda_entries
@@ -144,7 +144,7 @@ pub(crate) async fn normalize_due_scheduled(
            AND published_at IS NOT NULL
            AND published_at <= $1",
     )
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .execute(pool)
     .await?;
     Ok(res.rows_affected())

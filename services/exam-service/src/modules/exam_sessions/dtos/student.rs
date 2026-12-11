@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -21,8 +21,8 @@ pub struct MyExamDto {
     #[serde(rename = "type")]
     pub exam_type: ExamType,
     pub category: ExamCategory,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub duration_minutes: i32,
     pub min_submit_minutes: i32,
     pub status: MyExamStatus,
@@ -108,9 +108,9 @@ impl From<PaperQuestion> for PaperQuestionDto {
 #[serde(rename_all = "camelCase")]
 pub struct SessionPaperDto {
     pub questions: Vec<PaperQuestionDto>,
-    pub started_at: DateTime<Utc>,
+    pub started_at: Timestamp,
     pub min_submit_minutes: i32,
-    pub server_time: DateTime<Utc>,
+    pub server_time: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

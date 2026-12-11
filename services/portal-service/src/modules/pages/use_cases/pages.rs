@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -116,7 +116,7 @@ async fn persist_page_update(
             body: &merged.body,
             meta_title: merged.meta_title.as_deref(),
             meta_description: merged.meta_description.as_deref(),
-            now: Utc::now(),
+            now: Timestamp::now(),
         },
     )
     .await?
@@ -143,7 +143,7 @@ pub(crate) async fn publish_page(
     input: PageVersionInput,
 ) -> Result<PortalPageDto, AppError> {
     let version = validate_version(input.version)?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let existing = lock_and_check_version_tx(&mut tx, id, version).await?;
     validate_publish_ready(&existing)?;
@@ -162,7 +162,7 @@ pub(crate) async fn unpublish_page(
     input: PageVersionInput,
 ) -> Result<PortalPageDto, AppError> {
     let version = validate_version(input.version)?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let _existing = lock_and_check_version_tx(&mut tx, id, version).await?;
     let updated = pages_repo::unpublish_page_tx(&mut tx, id, version, now)
@@ -175,7 +175,7 @@ pub(crate) async fn unpublish_page(
 
 pub(crate) async fn delete_page(state: &PortalState, id: Uuid) -> Result<(), AppError> {
     let mut tx = state.pool.begin().await?;
-    if !pages_repo::soft_delete_page_tx(&mut tx, id, Utc::now()).await? {
+    if !pages_repo::soft_delete_page_tx(&mut tx, id, Timestamp::now()).await? {
         return Err(AppError::not_found("Halaman tidak ditemukan"));
     }
     tx.commit().await?;

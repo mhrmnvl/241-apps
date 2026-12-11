@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
-use chrono::{DateTime, SubsecRound, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use regex::Regex;
 use uuid::Uuid;
@@ -130,7 +130,7 @@ async fn apply_lines(
     roster: &OfflineRoster,
     lines: &[ScoreSheetRow],
     actor_id: Uuid,
-    entered_at: DateTime<Utc>,
+    entered_at: Timestamp,
 ) -> Result<OfflineImportResult, ExamError> {
     let by_number: HashMap<String, &OfflineRosterRow> = roster
         .rows
@@ -185,7 +185,7 @@ pub(crate) async fn import_offline_scores(
     user: &AuthenticatedUser,
     schedule_id: Uuid,
     file: UploadedFilePart,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<OfflineImportResult, ExamError> {
     let actor_id = user.user_uuid()?;
     let roster = load_offline_roster(state, user, schedule_id, OfflineAccess::Write).await?;
@@ -198,5 +198,12 @@ pub(crate) async fn import_offline_scores(
             "Nomor peserta tidak bisa dimuat, coba lagi nanti",
         ));
     }
-    apply_lines(state, &roster, &lines, actor_id, now.trunc_subsecs(6)).await
+    apply_lines(
+        state,
+        &roster,
+        &lines,
+        actor_id,
+        crate::shared::trunc_micros(now),
+    )
+    .await
 }

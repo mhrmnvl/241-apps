@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -16,11 +16,11 @@ pub struct PortalPageDto {
     pub meta_title: Option<String>,
     pub meta_description: Option<String>,
     pub status: ContentStatus,
-    pub published_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
     pub author_id: Uuid,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -32,8 +32,8 @@ pub struct PublicPageDto {
     pub body: String,
     pub meta_title: String,
     pub meta_description: String,
-    pub published_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub published_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -64,15 +64,15 @@ pub struct PublicSearchPageItemDto {
     pub title: String,
     pub slug: String,
     pub summary: String,
-    pub published_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub published_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PageMetaRecord {
     pub title: String,
     pub description: String,
-    pub published_at: DateTime<Utc>,
+    pub published_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -84,11 +84,11 @@ pub(crate) struct PageRecord {
     pub meta_title: Option<String>,
     pub meta_description: Option<String>,
     pub status: ContentStatus,
-    pub published_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
     pub author_id: Uuid,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -142,7 +142,7 @@ fn plain_meta_description(preferred: Option<String>, body: &str) -> String {
 
 pub(crate) fn to_public_page_dto(
     row: PageRecord,
-    fallback_published_at: DateTime<Utc>,
+    fallback_published_at: Timestamp,
 ) -> PublicPageDto {
     PublicPageDto {
         id: row.id,
@@ -158,7 +158,7 @@ pub(crate) fn to_public_page_dto(
 
 pub(crate) fn to_search_item_dto(
     row: PageRecord,
-    fallback_published_at: DateTime<Utc>,
+    fallback_published_at: Timestamp,
 ) -> PublicSearchPageItemDto {
     PublicSearchPageItemDto {
         id: row.id,

@@ -2,7 +2,7 @@ pub mod analytics;
 pub mod class_recaps;
 pub mod months;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -28,14 +28,14 @@ pub enum AcademicYearScope {
 pub struct ValidatedDashboardInput {
     pub year: Option<i32>,
     pub months: Option<i32>,
-    pub date: Option<NaiveDate>,
+    pub date: Option<Date>,
     pub academic_year_scope: AcademicYearScope,
 }
 
 pub fn validate_dashboard_input(
     year: Option<i32>,
     months: Option<i32>,
-    date: Option<NaiveDate>,
+    date: Option<Date>,
     academic_year_id: Option<&str>,
 ) -> Result<ValidatedDashboardInput, AppError> {
     if let Some(y) = year
@@ -138,7 +138,7 @@ pub struct DashboardDailyReceiptSources {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DashboardDailyReceipts {
-    pub date: NaiveDate,
+    pub date: Date,
     pub spp: i64,
     pub ppdb: i64,
     pub savings: i64,

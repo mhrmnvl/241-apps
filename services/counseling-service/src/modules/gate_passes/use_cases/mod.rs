@@ -6,7 +6,8 @@ pub(super) mod update;
 
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
 use serde::Serialize;
@@ -32,7 +33,7 @@ pub(crate) struct GatePassDto {
     pub classroom_id: Option<Uuid>,
     pub classroom_name_snapshot: Option<String>,
     pub semester_id: Option<Uuid>,
-    pub pass_date: NaiveDate,
+    pub pass_date: Date,
     pub direction: GatePassDirection,
     pub reason_category: GatePassReasonCategory,
     pub reason: String,
@@ -45,8 +46,8 @@ pub(crate) struct GatePassDto {
     pub approved_by_user_id: Uuid,
     pub approved_by_name: Option<String>,
     pub notes: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 pub(super) fn map_gate_pass_dto(r: GatePassRecord, names: &HashMap<Uuid, String>) -> GatePassDto {

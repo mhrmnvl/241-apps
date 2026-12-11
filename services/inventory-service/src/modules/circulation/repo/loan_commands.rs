@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgConnection};
 use uuid::Uuid;
@@ -17,7 +18,7 @@ pub(in crate::modules::circulation) struct LockedUnit {
 pub(in crate::modules::circulation) struct InsertLoanParams<'a> {
     pub loan_number: &'a str,
     pub requester_id: Uuid,
-    pub expected_return_date: NaiveDate,
+    pub expected_return_date: Date,
     pub purpose: &'a str,
     pub status_id: Uuid,
     pub unit_ids: &'a [Uuid],
@@ -93,7 +94,7 @@ pub(in crate::modules::circulation) async fn all_statuses_lendable(
 
 pub(in crate::modules::circulation) async fn allocate_loan_number(
     conn: &mut PgConnection,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<String, AppError> {
     let seq: i32 = sqlx::query_scalar(
         "INSERT INTO inventory_loan_counters (loan_date, last_seq)
@@ -102,7 +103,7 @@ pub(in crate::modules::circulation) async fn allocate_loan_number(
          SET last_seq = inventory_loan_counters.last_seq + 1
          RETURNING last_seq",
     )
-    .bind(today)
+    .bind(today.to_sqlx())
     .fetch_one(conn)
     .await?;
     Ok(format_loan_number(today, seq))
@@ -134,7 +135,7 @@ pub(in crate::modules::circulation) async fn insert_loan_with_items(
     )
     .bind(params.loan_number)
     .bind(params.requester_id)
-    .bind(params.expected_return_date)
+    .bind(params.expected_return_date.to_sqlx())
     .bind(params.purpose)
     .bind(params.status_id)
     .fetch_one(&mut *conn)

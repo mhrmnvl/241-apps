@@ -10,12 +10,12 @@ use academic_service::platform::student_lookup::{StudentLookupPort, StudentRef};
 use academic_service::state::AcademicState;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono_tz::Asia::Jakarta;
 use common::{
     MockHrLookup, MockProfileLookup, MockStudentLookup, StubIdentityPort, TEST_PROV_TOKEN, TestApp,
     TestResult, send_json,
 };
 use platform_core::identity::IdentityPort;
+use platform_core::time::jakarta_tz;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -958,7 +958,7 @@ async fn app_router_mounts_health_request_id_body_limit_and_classrooms_openapi(
     identity.grant("admin", &["classrooms.create"]).await;
     let state = AcademicState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: TEST_PROV_TOKEN.to_owned(),
         rollover_request_timeout: Duration::from_secs(60),
         identity: identity as Arc<dyn IdentityPort>,

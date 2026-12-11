@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
@@ -38,7 +38,7 @@ async fn upload_report_attachment(
     state: &ExamState,
     file: UploadedFilePart,
     actor_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamRoomReportAttachment, ExamError> {
     let detected = validate_report_upload(&file.bytes, MISSING_REPORT_FILE_MSG)?;
     let size_bytes = i32::try_from(file.bytes.len())
@@ -64,7 +64,7 @@ pub(crate) async fn submit_room_report(
     room_id: Uuid,
     slot_id: Uuid,
     file: UploadedFilePart,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RoomReportDto, ExamError> {
     let ctx = load_editable_context(&state.pool, user, room_id, slot_id, now).await?;
     let actor_id = user.user_uuid()?;
@@ -115,7 +115,7 @@ pub(crate) async fn replace_room_report_file(
     room_id: Uuid,
     slot_id: Uuid,
     file: UploadedFilePart,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RoomReportDto, ExamError> {
     if !has_permission(user, PERM_MANAGE_ALL) {
         return Err(ExamError::forbidden_code(

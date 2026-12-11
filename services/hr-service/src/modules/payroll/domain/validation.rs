@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 
 use super::enums::{AttendanceDriver, SalaryComponentType};
@@ -9,26 +9,20 @@ pub const MAX_MONEY_AMOUNT: i64 = 9_999_999_999_999;
 const MIN_COMPONENT_NAME_LEN: usize = 2;
 const MAX_COMPONENT_NAME_LEN: usize = 100;
 
-pub fn period_end(year: i32, month: u32) -> Result<NaiveDate, AppError> {
+pub fn period_end(year: i32, month: u32) -> Result<Date, AppError> {
     if !(1..=12).contains(&month) {
         return Err(AppError::bad_request_code(
             "INVALID_PERIOD",
             format!("Invalid payroll month: {month}"),
         ));
     }
-    let (next_year, next_month) = if month == 12 {
-        let ny = year
-            .checked_add(1)
-            .ok_or_else(|| AppError::bad_request_code("INVALID_PERIOD", "Invalid payroll year"))?;
-        (ny, 1)
-    } else {
-        (year, month + 1)
-    };
-    let first_of_next = NaiveDate::from_ymd_opt(next_year, next_month, 1)
-        .ok_or_else(|| AppError::bad_request_code("INVALID_PERIOD", "Invalid payroll period"))?;
-    first_of_next
-        .pred_opt()
-        .ok_or_else(|| AppError::bad_request_code("INVALID_PERIOD", "Invalid payroll period"))
+    let y = i16::try_from(year)
+        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Invalid payroll year"))?;
+    let m = i8::try_from(month)
+        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Invalid payroll month"))?;
+    let first = Date::new(y, m, 1)
+        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Invalid payroll period"))?;
+    Ok(first.last_of_month())
 }
 
 pub fn validate_component_code(raw: &str) -> Result<String, AppError> {

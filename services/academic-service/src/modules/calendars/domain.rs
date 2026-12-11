@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{NaiveDate, NaiveTime};
+use jiff::civil::{Date, Time};
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
@@ -77,10 +77,7 @@ pub(crate) fn normalize_optional_text(raw: Option<String>) -> Option<String> {
     })
 }
 
-pub(crate) fn validate_date_range(
-    start_date: NaiveDate,
-    end_date: NaiveDate,
-) -> Result<(), AppError> {
+pub(crate) fn validate_date_range(start_date: Date, end_date: Date) -> Result<(), AppError> {
     if end_date < start_date {
         return Err(AppError::bad_request(
             "Tanggal selesai tidak boleh sebelum tanggal mulai",
@@ -90,8 +87,8 @@ pub(crate) fn validate_date_range(
 }
 
 pub(crate) fn validate_time_pair(
-    start_time: Option<NaiveTime>,
-    end_time: Option<NaiveTime>,
+    start_time: Option<Time>,
+    end_time: Option<Time>,
 ) -> Result<(), AppError> {
     match (start_time, end_time) {
         (None, None) => Ok(()),
@@ -138,7 +135,7 @@ pub(crate) fn merge_patch_opt<T: Copy>(current: Option<T>, patch: &PatchField<T>
     }
 }
 
-fn parse_patch_time(field: PatchField<String>) -> Result<PatchField<NaiveTime>, AppError> {
+fn parse_patch_time(field: PatchField<String>) -> Result<PatchField<Time>, AppError> {
     match field {
         PatchField::Unchanged => Ok(PatchField::Unchanged),
         PatchField::Clear => Ok(PatchField::Clear),
@@ -224,16 +221,16 @@ mod tests {
             Some(StatusCode::BAD_REQUEST)
         );
 
-        let d1 = NaiveDate::from_ymd_opt(2025, 10, 5).ok_or("d1")?;
-        let d2 = NaiveDate::from_ymd_opt(2025, 10, 4).ok_or("d2")?;
+        let d1 = jiff::civil::date(2025, 10, 5);
+        let d2 = jiff::civil::date(2025, 10, 4);
         validate_date_range(d1, d1)?;
         assert_eq!(
             validate_date_range(d1, d2).err().map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
         );
 
-        let t1 = NaiveTime::from_hms_opt(8, 0, 0).ok_or("t1")?;
-        let t2 = NaiveTime::from_hms_opt(10, 0, 0).ok_or("t2")?;
+        let t1 = jiff::civil::time(8, 0, 0, 0);
+        let t2 = jiff::civil::time(10, 0, 0, 0);
         validate_time_pair(None, None)?;
         validate_time_pair(Some(t1), Some(t2))?;
         for bad in [
@@ -261,7 +258,7 @@ mod tests {
         assert_eq!(validated.start_time, PatchField::Clear);
         assert_eq!(
             validated.end_time,
-            PatchField::Set(NaiveTime::from_hms_opt(11, 0, 0).ok_or("t")?)
+            PatchField::Set(jiff::civil::time(11, 0, 0, 0))
         );
         assert_eq!(validated.description, PatchField::Clear);
         assert_eq!(validated.semester_id, PatchField::Clear);

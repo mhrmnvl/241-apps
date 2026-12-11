@@ -8,7 +8,8 @@ pub(super) mod upload_evidence;
 
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
 use serde::Serialize;
@@ -33,7 +34,7 @@ pub(crate) struct IncidentEvidenceDto {
     pub attachment: AttachmentSummaryDto,
     pub caption: Option<String>,
     pub sort_order: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 impl From<IncidentEvidenceRecord> for IncidentEvidenceDto {
@@ -65,7 +66,7 @@ pub(crate) struct IncidentDetailDto {
     pub ethics_rule_code: Option<String>,
     pub ethics_rule_article: Option<String>,
     pub ethics_rule_title: Option<String>,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: Date,
     pub occurred_time: Option<String>,
     pub severity: EthicsSeverity,
     pub points: i32,
@@ -79,8 +80,8 @@ pub(crate) struct IncidentDetailDto {
     pub reported_by_name: Option<String>,
     pub recorded_by_user_id: Uuid,
     pub recorded_by_name: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub evidences: Vec<IncidentEvidenceDto>,
 }
 

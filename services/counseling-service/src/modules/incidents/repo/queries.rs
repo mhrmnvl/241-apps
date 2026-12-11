@@ -126,8 +126,8 @@ async fn count_filtered(
         .bind(filter.semester_id)
         .bind(filter.severity.map(EthicsSeverity::as_db))
         .bind(filter.status.map(IncidentStatus::as_db))
-        .bind(filter.date_from)
-        .bind(filter.date_to)
+        .bind((filter.date_from).map(jiff_sqlx::Date::from))
+        .bind((filter.date_to).map(jiff_sqlx::Date::from))
         .bind(pattern)
         .fetch_one(pool)
         .await?;
@@ -156,8 +156,8 @@ pub(in crate::modules::incidents) async fn list_paged(
         .bind(filter.semester_id)
         .bind(filter.severity.map(EthicsSeverity::as_db))
         .bind(filter.status.map(IncidentStatus::as_db))
-        .bind(filter.date_from)
-        .bind(filter.date_to)
+        .bind((filter.date_from).map(jiff_sqlx::Date::from))
+        .bind((filter.date_to).map(jiff_sqlx::Date::from))
         .bind(pattern.as_deref())
         .bind(page.limit)
         .bind(page.offset)
@@ -172,7 +172,7 @@ pub(in crate::modules::incidents) async fn list_paged(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
     use platform_core::pagination::{NormalizedPagination, SortOrder};
 
     use super::*;
@@ -197,7 +197,7 @@ mod tests {
         seed: TestIncidentSeed<'_>,
     ) -> Result<Uuid, sqlx::Error> {
         let user_id = Uuid::new_v4();
-        let date = NaiveDate::parse_from_str(seed.occurred_on, "%Y-%m-%d").unwrap_or_default();
+        let date = (seed.occurred_on).parse::<Date>().unwrap_or_default();
         sqlx::query_scalar(
             "INSERT INTO student_incidents
                 (kind, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
@@ -213,7 +213,7 @@ mod tests {
         .bind(seed.classroom_id)
         .bind(seed.semester_id)
         .bind(seed.ethics_rule_id)
-        .bind(date)
+        .bind(jiff_sqlx::Date::from(date))
         .bind(seed.severity)
         .bind(seed.summary)
         .bind(seed.status)
@@ -316,8 +316,8 @@ mod tests {
             semester_id: Some(sem_a),
             severity: Some(EthicsSeverity::Moderate),
             status: Some(IncidentStatus::FollowUp),
-            date_from: NaiveDate::from_ymd_opt(2026, 8, 14),
-            date_to: NaiveDate::from_ymd_opt(2026, 8, 16),
+            date_from: Some(jiff::civil::date(2026, 8, 14)),
+            date_to: Some(jiff::civil::date(2026, 8, 16)),
             search: Some("seragam".to_owned()),
             sort_by: IncidentSortBy::OccurredOn,
             sort_order: SortOrder::Desc,

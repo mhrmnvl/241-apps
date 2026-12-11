@@ -9,12 +9,12 @@ use axum::http::header::{
     AUTHORIZATION, CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, LOCATION, X_CONTENT_TYPE_OPTIONS,
 };
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
-use chrono_tz::Asia::Jakarta;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
@@ -210,7 +210,7 @@ impl SchoolSnapshotPort for FakeSchoolSnapshot {
                 active_student_count: 320,
                 graduated_student_count: 150,
             }),
-            synced_at: Utc::now(),
+            synced_at: Timestamp::now(),
         }
     }
 }
@@ -245,7 +245,7 @@ fn build_harness(pool: PgPool) -> Result<TestHarness, Box<dyn std::error::Error>
     let school_snapshot: Arc<dyn SchoolSnapshotPort> = Arc::new(FakeSchoolSnapshot { leader_id });
     let state = PortalState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(FakeIdentity::new(user_id)),
         audit_log: Arc::new(NoopAudit),
         storage,
@@ -634,7 +634,7 @@ async fn pages_crud_publish_slug_history_301_visibility_guard_and_body_media(
         Some("/portal/public/pages/tentang-kami")
     );
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let search_hits: Vec<PublicSearchPageItemDto> =
         search_public_pages(&pool, "Profil", 5, now).await?;
     assert_eq!(search_hits.len(), 1);
@@ -1337,7 +1337,9 @@ async fn school_profile_editorial_defaults_merge_draft_publish_discard_and_live_
         .execute(&pool)
         .await?;
     let _ = sqlx::query("UPDATE portal_school_profiles SET updated_at = $1 WHERE key = 'default'")
-        .bind(Utc::now() + ChronoDuration::seconds(1))
+        .bind(jiff_sqlx::Timestamp::from(
+            Timestamp::now() + SignedDuration::from_secs(1),
+        ))
         .execute(&pool)
         .await?;
     send_json(

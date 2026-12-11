@@ -1,4 +1,3 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -44,7 +43,7 @@ pub struct PaymentQueueDbRow {
     pub note: Option<String>,
     pub bank_name: Option<String>,
     pub sender_account_name: Option<String>,
-    pub transfer_date: Option<NaiveDate>,
+    pub transfer_date: Option<jiff_sqlx::Date>,
     pub ba_id: Option<Uuid>,
     pub ba_bank_name: Option<String>,
     pub ba_account_number: Option<String>,
@@ -55,8 +54,8 @@ pub struct PaymentQueueDbRow {
     pub f_storage_key: Option<String>,
     pub f_uploaded_by: Option<Uuid>,
     pub verified_by_id: Option<Uuid>,
-    pub verified_at: Option<DateTime<Utc>>,
-    pub updated_at: DateTime<Utc>,
+    pub verified_at: Option<jiff_sqlx::Timestamp>,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<PaymentQueueDbRow> for PaymentQueueRowDto {
@@ -103,13 +102,13 @@ impl TryFrom<PaymentQueueDbRow> for PaymentQueueRowDto {
             note: r.note,
             bank_name: r.bank_name,
             sender_account_name: r.sender_account_name,
-            transfer_date: r.transfer_date.map(date_to_utc_midnight),
+            transfer_date: r.transfer_date.map(|d| date_to_utc_midnight(d.to_jiff())),
             bank_account,
             proof_file,
             proof_uploaded_by_staff,
             verified_by_id: r.verified_by_id,
-            verified_at: r.verified_at,
-            updated_at: r.updated_at,
+            verified_at: r.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
+            updated_at: r.updated_at.to_jiff(),
         })
     }
 }
@@ -152,8 +151,8 @@ pub struct InternalPaymentDbRow {
     pub wave_name: String,
     pub amount: i64,
     pub status: String,
-    pub transfer_date: Option<NaiveDate>,
-    pub verified_at: Option<DateTime<Utc>>,
+    pub transfer_date: Option<jiff_sqlx::Date>,
+    pub verified_at: Option<jiff_sqlx::Timestamp>,
     pub ba_id: Option<Uuid>,
     pub ba_bank_name: Option<String>,
     pub ba_account_number: Option<String>,
@@ -176,8 +175,8 @@ impl TryFrom<InternalPaymentDbRow> for InternalPaymentDto {
             wave_name: r.wave_name,
             amount: r.amount,
             status,
-            transfer_date: r.transfer_date.map(date_to_utc_midnight),
-            verified_at: r.verified_at,
+            transfer_date: r.transfer_date.map(|d| date_to_utc_midnight(d.to_jiff())),
+            verified_at: r.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
             bank_account: bank_account_ref(
                 r.ba_id,
                 r.ba_bank_name,

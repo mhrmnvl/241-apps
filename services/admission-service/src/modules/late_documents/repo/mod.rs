@@ -58,7 +58,7 @@ pub(in crate::modules::late_documents) struct SaveLateDocumentDbInput {
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use platform_core::error::AppError;
     use sqlx::PgPool;
     use uuid::Uuid;
@@ -74,9 +74,9 @@ mod tests {
         is_active: bool,
     ) -> Result<Uuid, sqlx::Error> {
         let wave_id = Uuid::new_v4();
-        let base = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap_or(NaiveDate::MIN);
-        let start = base + chrono::TimeDelta::days(start_day);
-        let end = start + chrono::TimeDelta::days(30);
+        let base = jiff::civil::date(2026, 1, 1);
+        let start = base.saturating_add(jiff::Span::new().days(start_day));
+        let end = start.saturating_add(jiff::Span::new().days(30));
         sqlx::query(
             "INSERT INTO admission_waves \
                 (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee, is_active) \
@@ -85,8 +85,8 @@ mod tests {
         .bind(wave_id)
         .bind(format!("LD{}", &wave_id.to_string()[..6]))
         .bind(ay_id)
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .bind(is_active)
         .execute(pool)
         .await?;

@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
@@ -26,7 +26,7 @@ pub(crate) async fn get_room_access_code(
         &state.access_code_secret,
         &room_scope(room.id),
         room.token_rotation,
-        Utc::now(),
+        Timestamp::now(),
     );
     Ok(RoomAccessCodeDto {
         access_code: derived.code,
@@ -71,7 +71,7 @@ pub(crate) async fn rotate_room_token(
         &state.access_code_secret,
         &room_scope(room.id),
         room.token_rotation,
-        Utc::now(),
+        Timestamp::now(),
     );
     Ok(RoomAccessCodeDto {
         access_code: derived.code,

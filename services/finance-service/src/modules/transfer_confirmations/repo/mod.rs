@@ -1,7 +1,7 @@
 pub(in crate::modules::transfer_confirmations) mod reader;
 pub(in crate::modules::transfer_confirmations) mod writer;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -68,8 +68,8 @@ pub(in crate::modules::transfer_confirmations) struct ListConfirmationsFilter {
     pub payer_user_id: Option<Uuid>,
     pub status: Option<TransferConfirmationStatus>,
     pub target_cash_account_id: Option<Uuid>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub search_pattern: Option<String>,
 }
 
@@ -94,7 +94,7 @@ pub(in crate::modules::transfer_confirmations) struct CreateConfirmationRepoInpu
     pub confirmation_number: String,
     pub payer_user_id: Uuid,
     pub target_cash_account_id: Uuid,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub amount: i64,
     pub note: Option<String>,
     pub proof_file: NewProofRepoInput,
@@ -110,7 +110,7 @@ pub(super) struct ConfirmationJoinRow {
     pub target_cash_account_name: String,
     pub target_bank_name: Option<String>,
     pub target_account_number: Option<String>,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: jiff_sqlx::Date,
     pub amount: i64,
     pub proof_file_id: Uuid,
     pub proof_original_name: String,
@@ -118,16 +118,16 @@ pub(super) struct ConfirmationJoinRow {
     pub proof_size_bytes: i32,
     pub proof_storage_key: String,
     pub proof_uploaded_by: Uuid,
-    pub proof_created_at: DateTime<Utc>,
+    pub proof_created_at: jiff_sqlx::Timestamp,
     pub note: Option<String>,
     pub status: String,
     pub rejection_reason: Option<String>,
     pub reviewed_by: Option<Uuid>,
-    pub reviewed_at: Option<DateTime<Utc>>,
+    pub reviewed_at: Option<jiff_sqlx::Timestamp>,
     pub student_payment_id: Option<Uuid>,
     pub student_payment_receipt_number: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -142,7 +142,7 @@ pub(super) struct ConfirmationItemJoinRow {
     pub bill_item_id: Uuid,
     pub bill_item_description: String,
     pub amount: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
 }
 
 pub(super) struct PayerMeta {
@@ -176,7 +176,7 @@ impl ConfirmationJoinRow {
             target_cash_account_name: self.target_cash_account_name,
             target_bank_name: self.target_bank_name,
             target_account_number: self.target_account_number,
-            transfer_date: self.transfer_date,
+            transfer_date: self.transfer_date.to_jiff(),
             amount: self.amount,
             proof_file_id: self.proof_file_id,
             proof_file: TransferConfirmationProofFileRow {
@@ -186,17 +186,17 @@ impl ConfirmationJoinRow {
                 size_bytes: self.proof_size_bytes,
                 storage_key: self.proof_storage_key,
                 uploaded_by: self.proof_uploaded_by,
-                created_at: self.proof_created_at,
+                created_at: self.proof_created_at.to_jiff(),
             },
             note: self.note,
             status,
             rejection_reason: self.rejection_reason,
             reviewed_by: self.reviewed_by,
-            reviewed_at: self.reviewed_at,
+            reviewed_at: self.reviewed_at.map(jiff_sqlx::Timestamp::to_jiff),
             student_payment_id: self.student_payment_id,
             student_payment_receipt_number: self.student_payment_receipt_number,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
             items,
         })
     }

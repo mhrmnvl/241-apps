@@ -5,8 +5,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
-use chrono::{DateTime, Duration as ChronoDuration, Utc};
-use chrono_tz::Asia::Jakarta;
 use exam_service::modules::exam_rooms::{
     ExamRoomsApi, NewExamSessionAuditLog, RoomAccessService, SessionAuditAction, bulk_router,
     events_router, find_room_by_id, find_seat, participant_numbers_router, room_scope,
@@ -20,12 +18,14 @@ use exam_service::platform::student::HttpStudentLookup;
 use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::shared::access_code::derive_access_code;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Semaphore;
@@ -62,7 +62,7 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: SECRET.to_owned(),
         allowed_origins: vec!["https://exam.example".to_owned()],
         bulk_request_timeout: Duration::from_secs(60),
@@ -191,8 +191,8 @@ async fn seed_event(
     semester_id: Uuid,
     name: &str,
     exam_type: &str,
-    starts: DateTime<Utc>,
-    ends: DateTime<Utc>,
+    starts: Timestamp,
+    ends: Timestamp,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
     let (status, body) = req_json(
         app,
@@ -254,8 +254,8 @@ struct SeedSessionParams {
     student_id: Uuid,
     user_id: Uuid,
     seat_number: i32,
-    schedule_ends: DateTime<Utc>,
-    deadline: DateTime<Utc>,
+    schedule_ends: Timestamp,
+    deadline: Timestamp,
 }
 
 async fn seed_schedule_and_session(
@@ -267,7 +267,7 @@ async fn seed_schedule_and_session(
     let pkg_id = Uuid::new_v4();
     let sched_id = Uuid::new_v4();
     let sess_id = Uuid::new_v4();
-    let starts = params.schedule_ends - ChronoDuration::hours(2);
+    let starts = params.schedule_ends - SignedDuration::from_hours(2);
     sqlx::query(
         "INSERT INTO exam_packages (id, title, subject_id, grade_id, status, created_by_id)
          VALUES ($1, 'Pkg', $2, $3, 'LOCKED', $4)",
@@ -288,8 +288,8 @@ async fn seed_schedule_and_session(
     .bind(classroom_id)
     .bind(params.semester_id)
     .bind(params.event_id)
-    .bind(starts)
-    .bind(params.schedule_ends)
+    .bind(jiff_sqlx::Timestamp::from(starts))
+    .bind(jiff_sqlx::Timestamp::from(params.schedule_ends))
     .bind(actor)
     .execute(pool)
     .await?;
@@ -302,9 +302,9 @@ async fn seed_schedule_and_session(
     .bind(sched_id)
     .bind(params.student_id)
     .bind(params.user_id)
-    .bind(starts)
-    .bind(params.deadline)
-    .bind(params.deadline + ChronoDuration::minutes(10))
+    .bind(jiff_sqlx::Timestamp::from(starts))
+    .bind(jiff_sqlx::Timestamp::from(params.deadline))
+    .bind(jiff_sqlx::Timestamp::from(params.deadline + SignedDuration::from_mins(10)))
     .bind(params.room_id)
     .bind(params.seat_number)
     .execute(pool)
@@ -389,7 +389,7 @@ async fn events_crud_type_guards_and_staffed_scoping(pool: PgPool) -> TestResult
 
     let app = make_app(make_state(pool.clone(), &mock.uri())?);
     let sem = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
 
     let (st, body) = req_json(
         &app,
@@ -401,7 +401,7 @@ async fn events_crud_type_guards_and_staffed_scoping(pool: PgPool) -> TestResult
             "name": "Harian Salah",
             "type": "DAILY",
             "startsAt": now,
-            "endsAt": now + ChronoDuration::hours(3)
+            "endsAt": now + SignedDuration::from_hours(3)
         })),
     )
     .await?;
@@ -415,7 +415,7 @@ async fn events_crud_type_guards_and_staffed_scoping(pool: PgPool) -> TestResult
         "UTS Ganjil",
         "MIDTERM",
         now,
-        now + ChronoDuration::days(3),
+        now + SignedDuration::from_hours(72),
     )
     .await?;
     let ev2 = seed_event(
@@ -424,8 +424,8 @@ async fn events_crud_type_guards_and_staffed_scoping(pool: PgPool) -> TestResult
         sem,
         "PAS Ganjil",
         "FINAL",
-        now + ChronoDuration::days(10),
-        now + ChronoDuration::days(14),
+        now + SignedDuration::from_hours(240),
+        now + SignedDuration::from_hours(336),
     )
     .await?;
 
@@ -465,8 +465,8 @@ async fn events_crud_type_guards_and_staffed_scoping(pool: PgPool) -> TestResult
     .bind(ev1)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(now)
-    .bind(now + ChronoDuration::hours(2))
+    .bind(jiff_sqlx::Timestamp::from(now))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(2)))
     .bind(admin_id)
     .execute(&pool)
     .await?;
@@ -503,8 +503,8 @@ async fn events_crud_type_guards_and_staffed_scoping(pool: PgPool) -> TestResult
         Some("tok-admin"),
         Some(json!({
             "scheduledUserId": sup_id,
-            "startsAt": now + ChronoDuration::hours(1),
-            "endsAt": now + ChronoDuration::hours(4),
+            "startsAt": now + SignedDuration::from_hours(1),
+            "endsAt": now + SignedDuration::from_hours(4),
             "reason": "Jadwal pengawas besok"
         })),
     )
@@ -517,8 +517,8 @@ async fn events_crud_type_guards_and_staffed_scoping(pool: PgPool) -> TestResult
         Some("tok-admin"),
         Some(json!({
             "scheduledUserId": sup_id,
-            "startsAt": now - ChronoDuration::hours(5),
-            "endsAt": now - ChronoDuration::hours(1),
+            "startsAt": now - SignedDuration::from_hours(5),
+            "endsAt": now - SignedDuration::from_hours(1),
             "reason": "Jadwal pengawas lalu"
         })),
     )
@@ -634,7 +634,7 @@ async fn seats_generate_manual_distribute_and_allow_late(pool: PgPool) -> TestRe
     let state = make_state(pool.clone(), &mock.uri())?;
     let app = make_app(state.clone());
     let sem = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let ev = seed_event(
         &app,
         "tok-admin",
@@ -642,7 +642,7 @@ async fn seats_generate_manual_distribute_and_allow_late(pool: PgPool) -> TestRe
         "UTS",
         "MIDTERM",
         now,
-        now + ChronoDuration::days(2),
+        now + SignedDuration::from_hours(48),
     )
     .await?;
     let r1 = seed_room(&app, "tok-admin", ev, "R01", 8, Some(tech_id)).await?;
@@ -837,7 +837,7 @@ async fn supervisors_tokens_audit_logs_and_extend_time(pool: PgPool) -> TestResu
     let state = make_state(pool.clone(), &mock.uri())?;
     let app = make_app(state.clone());
     let sem = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let ev = seed_event(
         &app,
         "tok-admin",
@@ -845,14 +845,14 @@ async fn supervisors_tokens_audit_logs_and_extend_time(pool: PgPool) -> TestResu
         "PAS",
         "FINAL",
         now,
-        now + ChronoDuration::days(3),
+        now + SignedDuration::from_hours(72),
     )
     .await?;
     let r1 = seed_room(&app, "tok-admin", ev, "R01", 30, Some(tech_id)).await?;
     let r2 = seed_room(&app, "tok-admin", ev, "R02", 30, None).await?;
 
-    let w1_s = now + ChronoDuration::hours(1);
-    let w1_e = now + ChronoDuration::hours(3);
+    let w1_s = now + SignedDuration::from_hours(1);
+    let w1_e = now + SignedDuration::from_hours(3);
     for idx in 0..2 {
         sqlx::query(
             "INSERT INTO exam_activities
@@ -864,8 +864,8 @@ async fn supervisors_tokens_audit_logs_and_extend_time(pool: PgPool) -> TestResu
         .bind(ev)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(w1_s + ChronoDuration::days(idx))
-        .bind(w1_e + ChronoDuration::days(idx))
+        .bind(jiff_sqlx::Timestamp::from(w1_s + SignedDuration::from_hours(24 * (idx))))
+        .bind(jiff_sqlx::Timestamp::from(w1_e + SignedDuration::from_hours(24 * (idx))))
         .bind(admin_id)
         .execute(&pool)
         .await?;
@@ -902,8 +902,8 @@ async fn supervisors_tokens_audit_logs_and_extend_time(pool: PgPool) -> TestResu
         Some("tok-admin"),
         Some(json!({
             "scheduledUserId": sup1,
-            "startsAt": now - ChronoDuration::minutes(30),
-            "endsAt": now + ChronoDuration::minutes(90),
+            "startsAt": now - SignedDuration::from_mins(30),
+            "endsAt": now + SignedDuration::from_mins(90),
             "reason": "Penugasan pengawas utama"
         })),
     )
@@ -969,7 +969,7 @@ async fn supervisors_tokens_audit_logs_and_extend_time(pool: PgPool) -> TestResu
     .await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(code_before["data"]["rotation"], 0);
-    let expected_code = derive_access_code(SECRET, &room_scope(r1), 0, Utc::now()).code;
+    let expected_code = derive_access_code(SECRET, &room_scope(r1), 0, Timestamp::now()).code;
     assert_eq!(code_before["data"]["accessCode"], expected_code);
 
     let (st, code_after) = req_json(
@@ -985,8 +985,8 @@ async fn supervisors_tokens_audit_logs_and_extend_time(pool: PgPool) -> TestResu
 
     let student_a = Uuid::new_v4();
     let user_a = Uuid::new_v4();
-    let sched_end = now + ChronoDuration::hours(2);
-    let dl = now + ChronoDuration::hours(1);
+    let sched_end = now + SignedDuration::from_hours(2);
+    let dl = now + SignedDuration::from_hours(1);
     let (_, sess_id) = seed_schedule_and_session(
         &pool,
         SeedSessionParams {
@@ -1109,7 +1109,7 @@ async fn print_pack_single_bulk_lookup_and_credential_reset_hygiene(pool: PgPool
 
     let app = make_app(make_state(pool.clone(), &mock.uri())?);
     let sem = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let ev = seed_event(
         &app,
         "tok-admin",
@@ -1117,7 +1117,7 @@ async fn print_pack_single_bulk_lookup_and_credential_reset_hygiene(pool: PgPool
         "UAS Ganjil",
         "FINAL",
         now,
-        now + ChronoDuration::days(2),
+        now + SignedDuration::from_hours(48),
     )
     .await?;
     let r1 = seed_room(&app, "tok-admin", ev, "R01", 35, Some(tech_id)).await?;
@@ -1132,7 +1132,7 @@ async fn print_pack_single_bulk_lookup_and_credential_reset_hygiene(pool: PgPool
         Some(json!({
             "scheduledUserId": sup_id,
             "startsAt": now,
-            "endsAt": now + ChronoDuration::hours(2),
+            "endsAt": now + SignedDuration::from_hours(2),
             "reason": "Slot cetak berita acara"
         })),
     )
@@ -1403,7 +1403,7 @@ async fn participant_numbers_proxy_room_access_and_concurrency(pool: PgPool) -> 
     .await?;
     assert_eq!(st, StatusCode::BAD_REQUEST);
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let ev = seed_event(
         &app,
         "tok-admin",
@@ -1411,7 +1411,7 @@ async fn participant_numbers_proxy_room_access_and_concurrency(pool: PgPool) -> 
         "Concurrency Event",
         "MIDTERM",
         now,
-        now + ChronoDuration::days(1),
+        now + SignedDuration::from_hours(24),
     )
     .await?;
     let r1 = seed_room(&app, "tok-admin", ev, "C01", 1, None).await?;
@@ -1449,8 +1449,8 @@ async fn participant_numbers_proxy_room_access_and_concurrency(pool: PgPool) -> 
         Some("tok-admin"),
         Some(json!({
             "scheduledUserId": sup_id,
-            "startsAt": now - ChronoDuration::minutes(10),
-            "endsAt": now + ChronoDuration::minutes(50),
+            "startsAt": now - SignedDuration::from_mins(10),
+            "endsAt": now + SignedDuration::from_mins(50),
             "reason": "Slot akses pengawas aktif"
         })),
     )
@@ -1520,7 +1520,7 @@ async fn edge_cases_atomic_rollback_late_session_empty_reset_and_slot_race(
     let state = make_state(pool.clone(), &mock.uri())?;
     let app = make_app(state.clone());
     let sem = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let ev = seed_event(
         &app,
         "tok-admin",
@@ -1528,7 +1528,7 @@ async fn edge_cases_atomic_rollback_late_session_empty_reset_and_slot_race(
         "Edge Event",
         "MIDTERM",
         now,
-        now + ChronoDuration::days(2),
+        now + SignedDuration::from_hours(48),
     )
     .await?;
     let r1 = seed_room(&app, "tok-admin", ev, "E01", 10, None).await?;
@@ -1544,8 +1544,8 @@ async fn edge_cases_atomic_rollback_late_session_empty_reset_and_slot_race(
     .bind(ev)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(now + ChronoDuration::hours(1))
-    .bind(now + ChronoDuration::hours(3))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(1)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(3)))
     .bind(admin_id)
     .execute(&pool)
     .await?;
@@ -1612,7 +1612,7 @@ async fn edge_cases_atomic_rollback_late_session_empty_reset_and_slot_race(
 
     let u1 = Uuid::new_v4();
     let u2 = Uuid::new_v4();
-    let sched_end = now + ChronoDuration::hours(2);
+    let sched_end = now + SignedDuration::from_hours(2);
     let (_, sess1) = seed_schedule_and_session(
         &pool,
         SeedSessionParams {
@@ -1623,7 +1623,7 @@ async fn edge_cases_atomic_rollback_late_session_empty_reset_and_slot_race(
             user_id: u1,
             seat_number: 1,
             schedule_ends: sched_end,
-            deadline: now + ChronoDuration::hours(1),
+            deadline: now + SignedDuration::from_hours(1),
         },
     )
     .await?;
@@ -1637,7 +1637,7 @@ async fn edge_cases_atomic_rollback_late_session_empty_reset_and_slot_race(
             user_id: u2,
             seat_number: 2,
             schedule_ends: sched_end,
-            deadline: sched_end + ChronoDuration::minutes(25),
+            deadline: sched_end + SignedDuration::from_mins(25),
         },
     )
     .await?;

@@ -1,3 +1,4 @@
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -60,10 +61,10 @@ pub(crate) async fn insert_tx(
     .bind(input.semester_id)
     .bind(&input.title)
     .bind(input.type_id)
-    .bind(input.start_date)
-    .bind(input.end_date)
-    .bind(input.start_time)
-    .bind(input.end_time)
+    .bind(input.start_date.to_sqlx())
+    .bind(input.end_date.to_sqlx())
+    .bind(input.start_time.map(ToSqlx::to_sqlx))
+    .bind(input.end_time.map(ToSqlx::to_sqlx))
     .bind(&input.description)
     .fetch_one(&mut *tx)
     .await?;
@@ -98,10 +99,10 @@ pub(crate) async fn apply_update_in_tx(
     .bind(update.semester_id)
     .bind(&update.title)
     .bind(update.type_id)
-    .bind(update.start_date)
-    .bind(update.end_date)
-    .bind(update.start_time)
-    .bind(update.end_time)
+    .bind(update.start_date.to_sqlx())
+    .bind(update.end_date.to_sqlx())
+    .bind(update.start_time.map(ToSqlx::to_sqlx))
+    .bind(update.end_time.map(ToSqlx::to_sqlx))
     .bind(update.description.is_changed())
     .bind(update.description.value().map(String::as_str))
     .fetch_optional(&mut **tx)

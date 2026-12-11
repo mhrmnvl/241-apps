@@ -19,8 +19,8 @@ macro_rules! semester_ref {
             id: $row.semester_id,
             academic_year_id: $row.s_academic_year_id,
             type_id: $row.s_type_id,
-            start_date: $row.s_start_date,
-            end_date: $row.s_end_date,
+            start_date: $row.s_start_date.map(jiff_sqlx::Date::to_jiff),
+            end_date: $row.s_end_date.map(jiff_sqlx::Date::to_jiff),
             is_active: $row.s_is_active,
             academic_year: ClassroomAcademicYearRefDto {
                 id: $row.ay_id,

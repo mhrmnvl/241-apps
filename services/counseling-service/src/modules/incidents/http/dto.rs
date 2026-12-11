@@ -1,7 +1,7 @@
 use axum::extract::Multipart;
 use axum::extract::multipart::Field;
 use axum::http::StatusCode;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use serde::Deserialize;
@@ -21,8 +21,8 @@ pub(crate) struct ListIncidentsQuery {
     pub semester_id: Option<Uuid>,
     pub severity: Option<EthicsSeverity>,
     pub status: Option<IncidentStatus>,
-    pub date_from: Option<NaiveDate>,
-    pub date_to: Option<NaiveDate>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub search: Option<String>,
     pub sort_by: Option<IncidentSortBy>,
     pub sort_order: Option<SortOrder>,

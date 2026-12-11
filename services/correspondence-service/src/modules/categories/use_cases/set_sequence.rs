@@ -1,4 +1,3 @@
-use chrono::Datelike;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
@@ -15,7 +14,7 @@ pub(crate) async fn execute(
     category_id: Uuid,
     input: SetCategorySequenceInput,
 ) -> Result<CategorySequenceResponse, AppError> {
-    let default_year = today_jakarta(state.tz).year();
+    let default_year = i32::from(today_jakarta(&state.tz).year());
     let (year, last_number) = input.validate(default_year)?;
     let (category_code, updated) =
         repo::set_sequence(&state.pool, category_id, year, last_number).await?;

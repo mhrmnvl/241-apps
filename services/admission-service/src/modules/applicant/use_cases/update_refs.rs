@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use tokio::task::JoinSet;
 use uuid::Uuid;
@@ -21,7 +21,7 @@ use crate::shared::enums::ParentRelation;
 #[derive(Debug, Clone)]
 pub struct SettledParent {
     pub req: UpdateApplicationParentRequest,
-    pub birth_date: Option<NaiveDate>,
+    pub birth_date: Option<Date>,
     pub is_primary: bool,
 }
 

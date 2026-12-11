@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -9,7 +9,7 @@ pub struct VerifiedUser {
     pub identifier: String,
     pub password_hash: Option<String>,
     pub is_active: bool,
-    pub deleted_at: Option<DateTime<Utc>>,
+    pub deleted_at: Option<Timestamp>,
     pub profile_email: Option<String>,
     pub profile_name: Option<String>,
     pub has_profile: bool,
@@ -22,20 +22,20 @@ pub struct SessionRecord {
     pub user_id: Uuid,
     pub token_hash: String,
     pub previous_token_hash: Option<String>,
-    pub previous_rotated_at: Option<DateTime<Utc>>,
+    pub previous_rotated_at: Option<Timestamp>,
     pub user_agent: Option<String>,
     pub ip_address: Option<String>,
-    pub expires_at: DateTime<Utc>,
-    pub absolute_expires_at: DateTime<Utc>,
-    pub revoked_at: Option<DateTime<Utc>>,
+    pub expires_at: Timestamp,
+    pub absolute_expires_at: Timestamp,
+    pub revoked_at: Option<Timestamp>,
     pub parent_session_id: Option<Uuid>,
     pub app_key: Option<String>,
-    pub parent_revoked_at: Option<DateTime<Utc>>,
-    pub parent_expires_at: Option<DateTime<Utc>>,
-    pub parent_absolute_expires_at: Option<DateTime<Utc>>,
+    pub parent_revoked_at: Option<Timestamp>,
+    pub parent_expires_at: Option<Timestamp>,
+    pub parent_absolute_expires_at: Option<Timestamp>,
     pub user_identifier: String,
     pub user_is_active: bool,
-    pub user_deleted_at: Option<DateTime<Utc>>,
+    pub user_deleted_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

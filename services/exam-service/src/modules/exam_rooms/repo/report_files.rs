@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
@@ -20,7 +20,7 @@ async fn update_submit_row_tx(
     conn: &mut PgConnection,
     report_id: Uuid,
     actor_id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
     attachment: &ExamRoomReportAttachment,
 ) -> Result<ExamRoomReport, ExamError> {
     let sql = format!(
@@ -36,13 +36,13 @@ async fn update_submit_row_tx(
     sqlx::query_as::<_, ReportRow>(sqlx::AssertSqlSafe(sql))
         .bind(report_id)
         .bind(actor_id)
-        .bind(at)
+        .bind(jiff_sqlx::Timestamp::from(at))
         .bind(&attachment.storage_key)
         .bind(&attachment.mime_type)
         .bind(attachment.size_bytes)
         .bind(&attachment.original_name)
         .bind(attachment.uploaded_by_id)
-        .bind(attachment.uploaded_at)
+        .bind(jiff_sqlx::Timestamp::from(attachment.uploaded_at))
         .fetch_one(conn)
         .await?
         .try_into()
@@ -53,7 +53,7 @@ pub(crate) async fn submit_report_tx(
     report_id: Uuid,
     room_id: Uuid,
     actor_id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
     attachment: &ExamRoomReportAttachment,
     audit_reason: &str,
 ) -> Result<(ExamRoomReport, Option<String>), ExamError> {
@@ -106,7 +106,7 @@ async fn update_attachment_row_tx(
         .bind(attachment.size_bytes)
         .bind(&attachment.original_name)
         .bind(attachment.uploaded_by_id)
-        .bind(attachment.uploaded_at)
+        .bind(jiff_sqlx::Timestamp::from(attachment.uploaded_at))
         .fetch_one(conn)
         .await?
         .try_into()

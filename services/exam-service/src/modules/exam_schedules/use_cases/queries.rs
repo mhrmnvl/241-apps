@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -78,8 +78,8 @@ pub async fn list_offline_by_semester(
 pub async fn list_schedules_for_event_window(
     pool: &PgPool,
     event_id: Uuid,
-    from: DateTime<Utc>,
-    to: DateTime<Utc>,
+    from: Timestamp,
+    to: Timestamp,
 ) -> Result<Vec<ExamSchedule>, ExamError> {
     repo::read::list_schedules_for_event_window(pool, event_id, from, to).await
 }

@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::error::AppError;
 use serde_json::json;
@@ -53,7 +53,7 @@ pub(crate) async fn execute(
             metadata: Some(json!({
                 "entryNumber": posted.entry_number,
                 "sourceType": posted.source_type,
-                "entryDate": posted.entry_date.format("%Y-%m-%d").to_string(),
+                "entryDate": posted.entry_date.to_string(),
             })),
             ip_address: None,
             user_agent: None,
@@ -66,7 +66,7 @@ pub(crate) async fn execute(
 
 async fn post_opening_tx(
     state: &FinanceState,
-    entry_date: NaiveDate,
+    entry_date: Date,
     description: String,
     candidates: Vec<OpeningLineCandidate>,
     actor_id: Uuid,

@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::response::PaginatedResponse;
 use uuid::Uuid;
@@ -54,5 +54,5 @@ pub(crate) async fn preview_admin_post(
     let row = queries::find_active_post_by_id(&state.pool, id)
         .await?
         .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
-    hydrate_public_detail(state, row, Utc::now()).await
+    hydrate_public_detail(state, row, Timestamp::now()).await
 }

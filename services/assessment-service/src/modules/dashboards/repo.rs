@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -159,7 +159,7 @@ pub(crate) async fn list_active_item_filled_counts(
 
 pub(crate) async fn count_attendance_distinct_on(
     pool: &PgPool,
-    date: NaiveDate,
+    date: Date,
 ) -> Result<Vec<(String, i64)>, AppError> {
     let rows = sqlx::query_as::<_, StatusCountRow>(
         "SELECT status, COUNT(DISTINCT enrollment_id)::bigint AS total \
@@ -167,7 +167,7 @@ pub(crate) async fn count_attendance_distinct_on(
          WHERE date = $1 AND deleted_at IS NULL \
          GROUP BY status",
     )
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(|r| (r.status, r.total)).collect())

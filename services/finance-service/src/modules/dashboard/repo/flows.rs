@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 
@@ -75,12 +75,12 @@ struct DailyCashInflowDbRow {
 
 pub(in crate::modules::dashboard) async fn get_monthly_cash_flows(
     pool: &PgPool,
-    from_date: NaiveDate,
-    to_exclusive_date: NaiveDate,
+    from_date: Date,
+    to_exclusive_date: Date,
 ) -> Result<Vec<MonthlyFlowRawRow>, AppError> {
     let rows: Vec<MonthlyFlowDbRow> = sqlx::query_as(MONTHLY_CASH_FLOW_SQL)
-        .bind(from_date)
-        .bind(to_exclusive_date)
+        .bind(jiff_sqlx::Date::from(from_date))
+        .bind(jiff_sqlx::Date::from(to_exclusive_date))
         .fetch_all(pool)
         .await?;
     Ok(rows
@@ -95,7 +95,7 @@ pub(in crate::modules::dashboard) async fn get_monthly_cash_flows(
 
 pub(in crate::modules::dashboard) async fn get_daily_receipt_sources(
     pool: &PgPool,
-    target_date: NaiveDate,
+    target_date: Date,
 ) -> Result<DashboardDailyReceiptSources, AppError> {
     let payment_allocations = read_daily_payment_allocations(pool, target_date).await?;
     let cash_inflows = read_daily_cash_inflows(pool, target_date).await?;
@@ -111,7 +111,7 @@ pub(in crate::modules::dashboard) async fn get_daily_receipt_sources(
 
 async fn read_daily_payment_allocations(
     pool: &PgPool,
-    target_date: NaiveDate,
+    target_date: Date,
 ) -> Result<Vec<DashboardDailyPaymentAllocationRow>, AppError> {
     let rows: Vec<DailyPaymentAllocDbRow> = sqlx::query_as(
         "SELECT ft.code AS fee_type_code, f.code AS fund_code, \
@@ -124,7 +124,7 @@ async fn read_daily_payment_allocations(
          JOIN transaction_categories tc ON tc.id = sbi.category_id \
          WHERE sp.status = 'POSTED' AND sp.payment_date = $1",
     )
-    .bind(target_date)
+    .bind(jiff_sqlx::Date::from(target_date))
     .fetch_all(pool)
     .await?;
     Ok(rows
@@ -140,7 +140,7 @@ async fn read_daily_payment_allocations(
 
 async fn read_daily_cash_inflows(
     pool: &PgPool,
-    target_date: NaiveDate,
+    target_date: Date,
 ) -> Result<Vec<DashboardDailyCashInflowRow>, AppError> {
     let rows: Vec<DailyCashInflowDbRow> = sqlx::query_as(
         "SELECT f.code AS fund_code, tc.code AS category_code, ct.amount \
@@ -150,7 +150,7 @@ async fn read_daily_cash_inflows(
          WHERE ct.status = 'APPROVED' AND ct.direction = 'INFLOW' \
            AND ct.transaction_date = $1",
     )
-    .bind(target_date)
+    .bind(jiff_sqlx::Date::from(target_date))
     .fetch_all(pool)
     .await?;
     Ok(rows
@@ -165,7 +165,7 @@ async fn read_daily_cash_inflows(
 
 async fn read_daily_admission_import_net(
     pool: &PgPool,
-    target_date: NaiveDate,
+    target_date: Date,
 ) -> Result<i64, AppError> {
     let amount: i64 = sqlx::query_scalar(
         "SELECT COALESCE(SUM(jl.debit - jl.credit), 0)::BIGINT \
@@ -177,22 +177,19 @@ async fn read_daily_admission_import_net(
            AND je.entry_date = $1 \
            AND COALESCE(orig.source_type, je.source_type) = 'ADMISSION_IMPORT'",
     )
-    .bind(target_date)
+    .bind(jiff_sqlx::Date::from(target_date))
     .fetch_one(pool)
     .await?;
     Ok(amount)
 }
 
-async fn read_daily_savings_deposits(
-    pool: &PgPool,
-    target_date: NaiveDate,
-) -> Result<i64, AppError> {
+async fn read_daily_savings_deposits(pool: &PgPool, target_date: Date) -> Result<i64, AppError> {
     let amount: i64 = sqlx::query_scalar(
         "SELECT COALESCE(SUM(amount), 0)::BIGINT \
          FROM student_savings_transactions \
          WHERE status = 'POSTED' AND type = 'DEPOSIT' AND transaction_date = $1",
     )
-    .bind(target_date)
+    .bind(jiff_sqlx::Date::from(target_date))
     .fetch_one(pool)
     .await?;
     Ok(amount)

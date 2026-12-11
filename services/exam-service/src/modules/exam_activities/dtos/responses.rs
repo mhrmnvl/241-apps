@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -28,8 +28,8 @@ pub struct ExamActivityDto {
     pub token_mode: ActivityTokenMode,
     pub token_rotation: i32,
     pub policy: ExamPolicy,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub duration_minutes: i32,
     pub status: ActivityStatus,
     pub subject_name: Option<String>,
@@ -86,8 +86,8 @@ pub struct ExamActivityScheduleDto {
     pub schedule_id: Uuid,
     pub classroom_id: Uuid,
     pub classroom_name: Option<String>,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
 }
 
 impl From<ActivityDetailSchedule> for ExamActivityScheduleDto {
@@ -121,8 +121,8 @@ pub struct ExamActivityDetailDto {
     pub token_mode: ActivityTokenMode,
     pub token_rotation: i32,
     pub policy: ExamPolicy,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub duration_minutes: i32,
     pub status: ActivityStatus,
     pub subject_name: Option<String>,

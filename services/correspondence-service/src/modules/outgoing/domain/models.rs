@@ -1,5 +1,6 @@
-use chrono::{DateTime, NaiveDate, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use platform_core::time::jakarta_date;
@@ -32,7 +33,7 @@ pub struct OutgoingLetter {
     pub letter_year: i32,
     pub sequence_number: Option<i32>,
     pub letter_number: Option<String>,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
     pub hijri_date_text: Option<String>,
     pub city: String,
     pub subject: String,
@@ -59,16 +60,16 @@ pub struct OutgoingLetter {
     pub archive_file_original_name: Option<String>,
     pub archive_file_mime_type: Option<String>,
     pub archive_file_size_bytes: Option<i32>,
-    pub issued_at: Option<DateTime<Utc>>,
+    pub issued_at: Option<Timestamp>,
     pub issued_by_id: Option<Uuid>,
-    pub voided_at: Option<DateTime<Utc>>,
+    pub voided_at: Option<Timestamp>,
     pub voided_by_id: Option<Uuid>,
     pub void_reason: Option<String>,
     pub notes: Option<String>,
     pub created_by_id: Uuid,
     pub updated_by_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -109,6 +110,6 @@ impl ListOutgoingLettersFilter {
 }
 
 #[must_use]
-pub fn resolve_letter_date(requested: Option<NaiveDate>, now: DateTime<Utc>, tz: Tz) -> NaiveDate {
+pub fn resolve_letter_date(requested: Option<Date>, now: Timestamp, tz: &TimeZone) -> Date {
     requested.unwrap_or_else(|| jakarta_date(now, tz))
 }

@@ -100,7 +100,7 @@ async fn approve_flow(
     note: Option<&str>,
     audit_action: &str,
 ) -> Result<AdmissionPaymentDto, AppError> {
-    let today = admission_today(state.tz);
+    let today = admission_today(&state.tz);
     let outcome = verify_within_quota(
         &state.pool,
         today,

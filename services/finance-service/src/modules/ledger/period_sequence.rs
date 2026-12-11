@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 
@@ -21,14 +21,14 @@ pub async fn acquire_advisory_locks_tx(
 
 pub async fn assert_open_period_tx(
     tx: &mut Transaction<'_, Postgres>,
-    date: NaiveDate,
+    date: Date,
 ) -> Result<(), AppError> {
     verify_open_period_tx(tx, date, true).await
 }
 
 pub(super) async fn verify_open_period_tx(
     tx: &mut Transaction<'_, Postgres>,
-    date: NaiveDate,
+    date: Date,
     lock_period: bool,
 ) -> Result<(), AppError> {
     let (year, month, _) = period_of_date(date);
@@ -77,7 +77,7 @@ pub(super) async fn verify_open_period_tx(
 pub async fn next_document_number_tx(
     tx: &mut Transaction<'_, Postgres>,
     prefix: DocPrefix,
-    date: NaiveDate,
+    date: Date,
 ) -> Result<String, AppError> {
     let (_, _, period_key) = period_of_date(date);
     let last_value: i32 = sqlx::query_scalar(

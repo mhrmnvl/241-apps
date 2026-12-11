@@ -8,8 +8,6 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
 use calamine::{Data, Range, Reader, Xlsx};
-use chrono::NaiveDate;
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::modules::ledger::{
     BalanceCheckMode, PostJournalInput, PostJournalLineInput, ReverseJournalInput, post_journal_tx,
@@ -33,11 +31,13 @@ use finance_service::platform::student_lookup::{
 use finance_service::shared::enums::{DocPrefix, JournalSourceType};
 use finance_service::shared::excel::{DEFAULT_SCHOOL_NAME, XLSX_CONTENT_TYPE};
 use finance_service::state::FinanceState;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -251,9 +251,8 @@ struct ExportHarness {
     acc_cash: Uuid,
 }
 
-fn d(year: i32, month: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    NaiveDate::from_ymd_opt(year, month, day)
-        .ok_or_else(|| format!("invalid date {year}-{month}-{day}").into())
+fn d(year: i16, month: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(year, month, day)?)
 }
 
 fn identity_with(user_id: Uuid, perms: &[&str]) -> Identity {
@@ -288,7 +287,7 @@ fn build_state(
     let client = ServiceClient::new(http, "test-token".to_owned(), Duration::from_secs(2));
     Ok(FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: bulk_timeout,
         identity: Arc::new(MapIdentity::with_entries(tokens)),
         audit_log: audit,
@@ -387,7 +386,7 @@ fn line(account: Uuid, fund: Option<Uuid>, category: Option<Uuid>) -> LineSpec {
 }
 
 fn two_line_input(
-    entry_date: NaiveDate,
+    entry_date: Date,
     description: &str,
     prefix: DocPrefix,
     source_type: JournalSourceType,

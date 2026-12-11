@@ -60,7 +60,7 @@ pub(crate) async fn execute(
                 child_order: row.student.child_order,
                 family_status: format_family_status_label(row.student.family_status.as_deref()),
                 previous_school_name: row.student.previous_school_name,
-                admitted_at: row.student.admitted_at,
+                admitted_at: row.student.admitted_at.map(jiff_sqlx::Date::to_jiff),
                 admitted_grade_name,
                 father,
                 mother,

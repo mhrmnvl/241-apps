@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::isak35_types::{ActivityLineRow, ActivityReport, TriColumnAmount};
@@ -100,8 +100,8 @@ pub(super) fn sum_rows(rows: &[ActivityLineRow]) -> TriColumnAmount {
 
 #[must_use]
 pub fn build_activity_report(
-    from_date: NaiveDate,
-    to_date: NaiveDate,
+    from_date: Date,
+    to_date: Date,
     beginning_unrestricted: i64,
     beginning_restricted: i64,
     aggregates: &[RawActivityAggregate],
@@ -158,8 +158,8 @@ pub fn build_activity_report(
     reason = "internal assembly helper separating aggregation from totals"
 )]
 fn finalize_activity(
-    from_date: NaiveDate,
-    to_date: NaiveDate,
+    from_date: Date,
+    to_date: Date,
     beginning_unrestricted: i64,
     beginning_restricted: i64,
     revenues: Vec<ActivityLineRow>,
@@ -249,8 +249,8 @@ mod tests {
 
     #[test]
     fn computes_isak35_activity_with_contra_revenue_and_reclassification() {
-        let from = NaiveDate::from_ymd_opt(2026, 12, 1).unwrap_or(NaiveDate::MIN);
-        let to = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MIN);
+        let from = jiff::civil::date(2026, 12, 1);
+        let to = jiff::civil::date(2026, 12, 31);
         let rows = vec![
             act_row(
                 "4101",

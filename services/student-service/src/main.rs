@@ -88,7 +88,7 @@ async fn build_state(cfg: StudentConfig) -> Result<StudentState, Box<dyn std::er
 
     Ok(StudentState {
         pool,
-        tz: cfg.platform.school_time_zone,
+        tz: cfg.platform.school_time_zone.clone(),
         provisioning_token: cfg.platform.provisioning_service_token.clone(),
         bulk_request_timeout: cfg.bulk_request_timeout,
         password_hasher: PasswordHasher::new(cfg.password_hash_concurrency),

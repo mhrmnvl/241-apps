@@ -16,7 +16,7 @@ use assessment_service::platform::profile_lookup::ProfileSummary;
 use assessment_service::platform::student_identity::StudentBiodataSummary;
 use axum::Router;
 use axum::http::{Method, StatusCode};
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::RwLock;
@@ -628,12 +628,12 @@ pub async fn seed_submission(
 pub async fn seed_attendance(
     pool: &PgPool,
     enrollment_id: Uuid,
-    date: NaiveDate,
+    date: Date,
     status: &str,
 ) -> Result<(), sqlx::Error> {
     sqlx::query("INSERT INTO attendances (enrollment_id, date, status) VALUES ($1, $2, $3)")
         .bind(enrollment_id)
-        .bind(date)
+        .bind(jiff_sqlx::Date::from(date))
         .bind(status)
         .execute(pool)
         .await?;

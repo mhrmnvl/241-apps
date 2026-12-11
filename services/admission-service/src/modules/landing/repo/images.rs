@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -17,7 +16,7 @@ struct LandingImageDbRow {
     width: i32,
     height: i32,
     size_bytes: i32,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
     created_by_id: Uuid,
 }
 
@@ -30,7 +29,7 @@ impl From<LandingImageDbRow> for LandingImageRow {
             width: row.width,
             height: row.height,
             size_bytes: row.size_bytes,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
             created_by_id: row.created_by_id,
         }
     }

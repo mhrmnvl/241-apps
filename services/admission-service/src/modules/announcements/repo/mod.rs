@@ -1,7 +1,6 @@
 pub(super) mod reader;
 pub(super) mod writer;
 
-use chrono::{DateTime, Utc};
 use sqlx::FromRow;
 use uuid::Uuid;
 
@@ -16,10 +15,10 @@ pub(super) struct AnnouncementDbRow {
     title: String,
     content: String,
     is_published: bool,
-    published_at: Option<DateTime<Utc>>,
+    published_at: Option<jiff_sqlx::Timestamp>,
     created_by_id: Option<Uuid>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     wave_name: Option<String>,
     wave_code: Option<String>,
 }
@@ -37,10 +36,10 @@ impl From<AnnouncementDbRow> for AnnouncementRow {
             title: row.title,
             content: row.content,
             is_published: row.is_published,
-            published_at: row.published_at,
+            published_at: row.published_at.map(jiff_sqlx::Timestamp::to_jiff),
             created_by_id: row.created_by_id,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }

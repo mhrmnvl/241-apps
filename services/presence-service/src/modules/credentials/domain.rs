@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -111,13 +111,13 @@ pub struct CredentialDto {
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
     pub status: CredentialStatus,
-    pub issued_at: DateTime<Utc>,
+    pub issued_at: Timestamp,
     pub issued_by: Option<Uuid>,
-    pub revoked_at: Option<DateTime<Utc>>,
+    pub revoked_at: Option<Timestamp>,
     pub revoked_reason: Option<String>,
     pub replaced_by_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub holder: CredentialHolderDto,
 }
 
@@ -129,13 +129,13 @@ pub struct CredentialWithCodeDto {
     pub subject_type: PresenceSubjectType,
     pub code: String,
     pub status: CredentialStatus,
-    pub issued_at: DateTime<Utc>,
+    pub issued_at: Timestamp,
     pub issued_by: Option<Uuid>,
-    pub revoked_at: Option<DateTime<Utc>>,
+    pub revoked_at: Option<Timestamp>,
     pub revoked_reason: Option<String>,
     pub replaced_by_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub holder: CredentialHolderDto,
 }
 
@@ -146,13 +146,13 @@ pub struct CredentialStatusDto {
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
     pub status: CredentialStatus,
-    pub issued_at: DateTime<Utc>,
+    pub issued_at: Timestamp,
     pub issued_by: Option<Uuid>,
-    pub revoked_at: Option<DateTime<Utc>>,
+    pub revoked_at: Option<Timestamp>,
     pub revoked_reason: Option<String>,
     pub replaced_by_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

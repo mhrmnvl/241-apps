@@ -151,8 +151,8 @@ pub(super) async fn load_and_map_letter_detail(
             linked_activity: linked_act.map(|v| LinkedLetterActivityDto {
                 id: v.id,
                 title: v.title,
-                start_date: v.start_date,
-                end_date: v.end_date,
+                start_date: v.start_date.to_jiff(),
+                end_date: v.end_date.to_jiff(),
             }),
             letterhead,
             signers,

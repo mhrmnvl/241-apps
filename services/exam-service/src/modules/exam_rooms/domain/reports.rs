@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -77,7 +77,7 @@ pub struct ExamRoomReportAttachment {
     pub size_bytes: i32,
     pub original_name: String,
     pub uploaded_by_id: Uuid,
-    pub uploaded_at: DateTime<Utc>,
+    pub uploaded_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -88,13 +88,13 @@ pub struct ExamRoomReport {
     pub condition: RoomExecutionCondition,
     pub incident_notes: Option<String>,
     pub submitted_by_user_id: Option<Uuid>,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub verified_by_user_id: Option<Uuid>,
-    pub verified_at: Option<DateTime<Utc>>,
+    pub verified_at: Option<Timestamp>,
     pub status: RoomReportStatus,
     pub attachment: Option<ExamRoomReportAttachment>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -112,7 +112,7 @@ pub struct ExamRoomReportAbsence {
     pub reason: MakeupReason,
     pub note: Option<String>,
     pub recorded_by: Uuid,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -134,7 +134,7 @@ pub struct ExamRoomFieldNote {
     pub category: String,
     pub note: String,
     pub recorded_by: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

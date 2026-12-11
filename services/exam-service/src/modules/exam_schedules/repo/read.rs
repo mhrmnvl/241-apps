@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -115,8 +115,8 @@ pub(crate) async fn list_offline_by_semester(
 pub(crate) async fn list_schedules_for_event_window(
     pool: &PgPool,
     event_id: Uuid,
-    from: DateTime<Utc>,
-    to: DateTime<Utc>,
+    from: Timestamp,
+    to: Timestamp,
 ) -> Result<Vec<ExamSchedule>, ExamError> {
     let sql = format!(
         "{SCHEDULE_SELECT}
@@ -128,8 +128,8 @@ pub(crate) async fn list_schedules_for_event_window(
     );
     let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(event_id)
-        .bind(from)
-        .bind(to)
+        .bind(jiff_sqlx::Timestamp::from(from))
+        .bind(jiff_sqlx::Timestamp::from(to))
         .fetch_all(pool)
         .await?;
     rows.into_iter().map(ScheduleRow::into_entity).collect()

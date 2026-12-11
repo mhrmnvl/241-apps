@@ -15,8 +15,8 @@ use assessment_service::platform::presence_lookup::{
 };
 use assessment_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use assessment_service::platform::student_identity::{HttpStudentIdentity, StudentIdentityPort};
-use chrono::{TimeZone, Utc};
 use common::{PROVISIONING_TOKEN as TOKEN, TestResult, make_service_client as make_client};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use reqwest::StatusCode;
 use serde_json::{Value, json};
@@ -609,10 +609,7 @@ async fn mount_enrollment_mocks_part_2(
 async fn presence_lookup_posts_users_and_date_and_parses_gate_suggestions() -> TestResult {
     let server = MockServer::start().await;
     let (u1, u2) = (Uuid::new_v4(), Uuid::new_v4());
-    let target_date = Utc
-        .with_ymd_and_hms(2026, 10, 1, 0, 0, 0)
-        .single()
-        .ok_or("invalid test date")?;
+    let target_date: Timestamp = "2026-10-01T00:00:00Z".parse()?;
 
     Mock::given(method("POST"))
         .and(path("/daily-presences/by-users"))
@@ -1227,10 +1224,7 @@ async fn verify_malformed_and_timeout_503(uid: Uuid) -> TestResult {
             .await,
         StatusCode::SERVICE_UNAVAILABLE,
     )?;
-    let target_date = Utc
-        .with_ymd_and_hms(2026, 10, 1, 0, 0, 0)
-        .single()
-        .ok_or("invalid test date")?;
+    let target_date: Timestamp = "2026-10-01T00:00:00Z".parse()?;
     assert_status(
         HttpPresenceLookup::new(client, bad_server.uri())
             .find_by_users_and_date(&[uid], target_date)

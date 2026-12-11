@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -18,7 +17,7 @@ struct ContextAppDbRow {
     wave_name: String,
     status: String,
     revision_note: Option<String>,
-    submitted_at: Option<DateTime<Utc>>,
+    submitted_at: Option<jiff_sqlx::Timestamp>,
     payment_status: Option<String>,
 }
 
@@ -36,7 +35,7 @@ struct ContextDocDbRow {
     document_type_id: Uuid,
     status: String,
     note: Option<String>,
-    verified_at: Option<DateTime<Utc>>,
+    verified_at: Option<jiff_sqlx::Timestamp>,
     file_id: Uuid,
     original_name: String,
     mime_type: String,
@@ -70,7 +69,7 @@ async fn load_doc_map(
                 document_type_id: d.document_type_id,
                 status: doc_status,
                 note: d.note,
-                verified_at: d.verified_at,
+                verified_at: d.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
                 file: ReviewFileDto {
                     id: d.file_id,
                     original_name: d.original_name,
@@ -144,7 +143,7 @@ pub(in crate::modules::document_reviews) async fn find_context(
         wave_name: app.wave_name,
         status,
         revision_note: app.revision_note,
-        submitted_at: app.submitted_at,
+        submitted_at: app.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
         payment_status,
         read_only: status != AdmissionStatus::Submitted,
         slots,

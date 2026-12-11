@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -68,7 +68,7 @@ pub(crate) struct ListGraduationsFilter {
 pub(crate) struct ValidatedCreateGraduation {
     pub student_id: Uuid,
     pub academic_year_id: Uuid,
-    pub graduation_date: Option<NaiveDate>,
+    pub graduation_date: Option<Date>,
     pub certificate_no: Option<String>,
     pub note: Option<String>,
 }
@@ -76,7 +76,7 @@ pub(crate) struct ValidatedCreateGraduation {
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedUpdateGraduation {
     pub academic_year_id: Option<Uuid>,
-    pub graduation_date: PatchField<NaiveDate>,
+    pub graduation_date: PatchField<Date>,
     pub certificate_no: PatchField<String>,
     pub note: PatchField<String>,
 }
@@ -96,7 +96,7 @@ pub(crate) struct ValidatedBulkHold {
 
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedBulkGraduate {
-    pub graduation_date: Option<NaiveDate>,
+    pub graduation_date: Option<Date>,
     pub students: Vec<ValidatedBulkStudent>,
     pub held: Vec<ValidatedBulkHold>,
 }

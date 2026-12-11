@@ -3,7 +3,6 @@ pub(super) mod fee_type_repo;
 mod package_mapper;
 pub(super) mod package_repo;
 
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -27,8 +26,8 @@ pub(super) struct FeeTypeDbRow {
     billing_cycle: String,
     default_amount: i64,
     is_active: bool,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<FeeTypeDbRow> for FeeTypeRow {
@@ -50,8 +49,8 @@ impl TryFrom<FeeTypeDbRow> for FeeTypeRow {
             billing_cycle,
             default_amount: row.default_amount,
             is_active: row.is_active,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -64,8 +63,8 @@ pub(super) struct FeePackageDbRow {
     pub description: Option<String>,
     pub max_installment_semesters: i32,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -75,8 +74,8 @@ pub(super) struct FeePackageItemDbRow {
     fee_type_id: Uuid,
     amount: i64,
     sort_order: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<FeePackageItemDbRow> for FeePackageItemRow {
@@ -87,8 +86,8 @@ impl From<FeePackageItemDbRow> for FeePackageItemRow {
             fee_type_id: row.fee_type_id,
             amount: row.amount,
             sort_order: row.sort_order,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }
@@ -100,13 +99,13 @@ pub(super) struct ConcessionDbRow {
     fee_type_id: Uuid,
     discount_type: String,
     discount_value: i64,
-    effective_from: NaiveDate,
-    effective_to: Option<NaiveDate>,
+    effective_from: jiff_sqlx::Date,
+    effective_to: Option<jiff_sqlx::Date>,
     reason: String,
     is_active: bool,
     approved_by: Uuid,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<ConcessionDbRow> for ConcessionRow {
@@ -123,13 +122,13 @@ impl TryFrom<ConcessionDbRow> for ConcessionRow {
             fee_type_id: row.fee_type_id,
             discount_type,
             discount_value: row.discount_value,
-            effective_from: row.effective_from,
-            effective_to: row.effective_to,
+            effective_from: row.effective_from.to_jiff(),
+            effective_to: row.effective_to.map(jiff_sqlx::Date::to_jiff),
             reason: row.reason,
             is_active: row.is_active,
             approved_by: row.approved_by,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }

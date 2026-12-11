@@ -14,14 +14,14 @@ use admission_service::state::AdmissionState;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{DateTime, NaiveDate};
-use chrono_tz::Asia::Jakarta;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::provisioning::PROVISIONING_HEADER;
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{HttpS3Storage, ObjectStoragePort, S3StorageConfig};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -95,7 +95,7 @@ fn build_test_router(pool: PgPool) -> Router {
     );
     let state = AdmissionState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         provisioning_token: PROV_TOKEN.to_owned(),
         identity: Arc::new(NoopIdentity),
@@ -166,8 +166,8 @@ async fn send_internal(
 
 async fn seed_wave(pool: &PgPool, code: &str, name: &str) -> Result<Uuid, sqlx::Error> {
     let wave_id = Uuid::new_v4();
-    let start = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap_or(NaiveDate::MIN);
-    let end = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MIN);
+    let start = jiff::civil::date(2026, 1, 1);
+    let end = jiff::civil::date(2026, 12, 31);
     sqlx::query(
         "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
          VALUES ($1, $2, $3, $4, $5, $6, 50, 150000)",
@@ -176,8 +176,8 @@ async fn seed_wave(pool: &PgPool, code: &str, name: &str) -> Result<Uuid, sqlx::
     .bind(name)
     .bind(code)
     .bind(Uuid::new_v4())
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Date::from(start))
+    .bind(jiff_sqlx::Date::from(end))
     .execute(pool)
     .await?;
     Ok(wave_id)
@@ -237,7 +237,7 @@ async fn seed_payment(
     verified: bool,
 ) -> Result<Uuid, sqlx::Error> {
     let payment_id = Uuid::new_v4();
-    let parsed_date = transfer_date.and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok());
+    let parsed_date = transfer_date.and_then(|d| (d).parse::<Date>().ok());
     sqlx::query(
         "INSERT INTO admission_payments \
          (id, application_id, amount, status, bank_account_id, transfer_date, verified_at) \
@@ -248,7 +248,7 @@ async fn seed_payment(
     .bind(amount)
     .bind(status)
     .bind(bank_account_id)
-    .bind(parsed_date)
+    .bind((parsed_date).map(jiff_sqlx::Date::from))
     .bind(verified)
     .execute(pool)
     .await?;
@@ -602,7 +602,7 @@ fn assert_verified_and_pending_payment_rows(rows: &[Value], ids: &PaymentSeedIds
     let verified_dt = ver_row["verifiedAt"]
         .as_str()
         .ok_or("verifiedAt must be string")?;
-    DateTime::parse_from_rfc3339(verified_dt)?;
+    let _parsed: jiff::Timestamp = verified_dt.parse()?;
     assert_eq!(ver_row["bankAccount"]["id"], ids.bank_id.to_string());
     assert_eq!(ver_row["bankAccount"]["accountNumber"], "7123456789");
 

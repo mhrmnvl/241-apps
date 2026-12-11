@@ -8,7 +8,6 @@ pub(crate) mod write;
 use std::collections::HashSet;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use serde_json::Value;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
@@ -37,8 +36,8 @@ pub(super) struct ActivityRow {
     pub(super) token_rotation: i32,
     pub(super) preset_id: Option<Uuid>,
     pub(super) policy: Value,
-    pub(super) starts_at: DateTime<Utc>,
-    pub(super) ends_at: DateTime<Utc>,
+    pub(super) starts_at: jiff_sqlx::Timestamp,
+    pub(super) ends_at: jiff_sqlx::Timestamp,
     pub(super) duration_minutes: i32,
     pub(super) delivery_mode: String,
     pub(super) offline_kind: Option<String>,
@@ -71,8 +70,8 @@ impl ActivityRow {
             token_rotation: self.token_rotation,
             preset_id: self.preset_id,
             policy,
-            starts_at: self.starts_at,
-            ends_at: self.ends_at,
+            starts_at: self.starts_at.to_jiff(),
+            ends_at: self.ends_at.to_jiff(),
             duration_minutes: self.duration_minutes,
             delivery_mode: ExamDeliveryMode::from_str(&self.delivery_mode)?,
             offline_kind,
@@ -151,8 +150,8 @@ pub(super) async fn create_schedules_tx(
     .bind(&unique)
     .bind(activity.semester_id)
     .bind(activity.event_id)
-    .bind(activity.starts_at)
-    .bind(activity.ends_at)
+    .bind(jiff_sqlx::Timestamp::from(activity.starts_at))
+    .bind(jiff_sqlx::Timestamp::from(activity.ends_at))
     .bind(activity.duration_minutes)
     .bind(activity.exam_type.as_str())
     .bind(activity.created_by_id)

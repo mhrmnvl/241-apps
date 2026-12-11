@@ -137,12 +137,12 @@ mod tests {
 
     use async_trait::async_trait;
     use axum::http::StatusCode;
-    use chrono_tz::Asia::Jakarta;
     use platform_core::audit_log::HttpAuditLogClient;
     use platform_core::error::AppError;
     use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
     use platform_core::service_client::ServiceClient;
     use platform_core::storage::{ObjectStoragePort, StoredObject, UploadPolicy};
+    use platform_core::time::jakarta_tz;
     use serde_json::json;
     use sqlx::PgPool;
     use tokio::sync::Mutex;
@@ -212,7 +212,7 @@ mod tests {
         let client = ServiceClient::new(http.clone(), "prov".to_owned(), Duration::from_secs(2));
         Ok(CounselingState {
             pool,
-            tz: Jakarta,
+            tz: jakarta_tz(),
             provisioning_token: "prov".to_owned(),
             identity: Arc::new(HttpIdentityClient::new(
                 http.clone(),

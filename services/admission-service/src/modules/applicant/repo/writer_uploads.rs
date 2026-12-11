@@ -112,7 +112,7 @@ pub async fn save_payment_proof_tx(
     .bind(&input.bank_name)
     .bind(input.bank_account_id)
     .bind(&input.sender_account_name)
-    .bind(input.transfer_date)
+    .bind(jiff_sqlx::Date::from(input.transfer_date))
     .execute(&mut *tx)
     .await?;
     if claimed.rows_affected() == 0 {

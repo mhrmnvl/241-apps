@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{FromRow, PgPool};
@@ -19,9 +20,9 @@ pub(crate) struct LoanRow {
     pub borrower_user_id: Uuid,
     pub borrower_type: String,
     pub status: String,
-    pub borrowed_at: DateTime<Utc>,
-    pub due_date: NaiveDate,
-    pub returned_at: Option<DateTime<Utc>>,
+    pub borrowed_at: jiff_sqlx::Timestamp,
+    pub due_date: jiff_sqlx::Date,
+    pub returned_at: Option<jiff_sqlx::Timestamp>,
     pub return_condition: Option<String>,
     pub renewal_count: i16,
     pub issued_by_user_id: Uuid,
@@ -30,9 +31,10 @@ pub(crate) struct LoanRow {
 }
 
 impl LoanRow {
-    pub(crate) fn into_domain(self, today: NaiveDate) -> Result<BookLoan, AppError> {
+    pub(crate) fn into_domain(self, today: Date) -> Result<BookLoan, AppError> {
         let status = LoanStatus::from_db(&self.status)?;
-        let is_overdue = status == LoanStatus::Active && self.due_date < today;
+        let due_date = self.due_date.to_jiff();
+        let is_overdue = status == LoanStatus::Active && due_date < today;
         let return_condition = self
             .return_condition
             .as_deref()
@@ -49,9 +51,9 @@ impl LoanRow {
             borrower_type: BorrowerType::from_db(&self.borrower_type)?,
             status,
             is_overdue,
-            borrowed_at: self.borrowed_at,
-            due_date: self.due_date,
-            returned_at: self.returned_at,
+            borrowed_at: self.borrowed_at.to_jiff(),
+            due_date,
+            returned_at: self.returned_at.map(jiff_sqlx::Timestamp::to_jiff),
             return_condition,
             renewal_count: self.renewal_count,
             issued_by_user_id: self.issued_by_user_id,
@@ -71,11 +73,7 @@ const LOAN_SELECT: &str = "
     JOIN book_titles t ON t.id = cp.title_id
 ";
 
-pub(crate) async fn find_by_id(
-    pool: &PgPool,
-    id: Uuid,
-    today: NaiveDate,
-) -> Result<BookLoan, AppError> {
+pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid, today: Date) -> Result<BookLoan, AppError> {
     let sql = format!("{LOAN_SELECT} WHERE l.id = $1");
     let row: LoanRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
@@ -103,7 +101,7 @@ pub(crate) async fn find_active_id_by_copy_code(
 async fn count_filtered(
     pool: &PgPool,
     filter: &ListLoansFilter,
-    today: NaiveDate,
+    today: Date,
     pattern: Option<&str>,
 ) -> Result<i64, AppError> {
     let total: i64 = sqlx::query_scalar(
@@ -119,7 +117,7 @@ async fn count_filtered(
     )
     .bind(filter.status.map(LoanStatus::as_db))
     .bind(filter.overdue_only)
-    .bind(today)
+    .bind(today.to_sqlx())
     .bind(filter.borrower_user_id)
     .bind(filter.borrower_type.map(BorrowerType::as_db))
     .bind(pattern)
@@ -131,7 +129,7 @@ async fn count_filtered(
 pub(crate) async fn list_paged(
     pool: &PgPool,
     filter: &ListLoansFilter,
-    today: NaiveDate,
+    today: Date,
     page: NormalizedPagination,
 ) -> Result<(Vec<BookLoan>, i64), AppError> {
     let pattern = filter
@@ -157,7 +155,7 @@ pub(crate) async fn list_paged(
     let rows: Vec<LoanRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.status.map(LoanStatus::as_db))
         .bind(filter.overdue_only)
-        .bind(today)
+        .bind(today.to_sqlx())
         .bind(filter.borrower_user_id)
         .bind(filter.borrower_type.map(BorrowerType::as_db))
         .bind(&pattern)

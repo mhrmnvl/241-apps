@@ -60,7 +60,10 @@ fn map_parent(p: &ApplicationParentDto) -> Option<EnrollParentPayload> {
         name: p.name.trim().to_owned(),
         nik: non_empty_trimmed(p.nik.as_deref())?,
         birth_place: non_empty_trimmed(p.birth_place.as_deref())?,
-        birth_date: p.birth_date?.date_naive(),
+        birth_date: p
+            .birth_date?
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+            .date(),
         email: None,
         phone: non_empty_trimmed(p.phone.as_deref()),
         occupation_id: p.occupation_id?,
@@ -88,11 +91,14 @@ pub fn build_enroll_payload(
             "Data profil pendaftar belum lengkap (jenis kelamin, tempat dan tanggal lahir)",
         )
     })?;
-    let birth_date = app.birth_date.map(|dt| dt.date_naive()).ok_or_else(|| {
-        AppError::bad_request(
-            "Data profil pendaftar belum lengkap (jenis kelamin, tempat dan tanggal lahir)",
-        )
-    })?;
+    let birth_date = app
+        .birth_date
+        .map(|dt| dt.to_zoned_datetime(jiff::tz::TimeZone::UTC).date())
+        .ok_or_else(|| {
+            AppError::bad_request(
+                "Data profil pendaftar belum lengkap (jenis kelamin, tempat dan tanggal lahir)",
+            )
+        })?;
     let nik = non_empty_trimmed(app.nik.as_deref())
         .ok_or_else(|| AppError::bad_request("NIK wajib diisi sebelum pendaftar dapat diproses"))?;
 
@@ -128,7 +134,8 @@ pub fn build_enroll_payload(
 
 #[cfg(test)]
 mod tests {
-    use chrono::{DateTime, NaiveDate, Utc};
+    use jiff::Timestamp;
+    use jiff::civil::Date;
 
     use super::*;
     use crate::platform::student_enrollment::{
@@ -140,8 +147,8 @@ mod tests {
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-    fn sample_dt(y: i32, m: u32, d: u32) -> Result<DateTime<Utc>, Box<dyn std::error::Error>> {
-        let nd = NaiveDate::from_ymd_opt(y, m, d).ok_or("date")?;
+    fn sample_dt(y: i16, m: i8, d: i8) -> Result<Timestamp, Box<dyn std::error::Error>> {
+        let nd = Date::new(y, m, d)?;
         Ok(date_to_utc_midnight(nd))
     }
 
@@ -149,7 +156,7 @@ mod tests {
         occ_id: Option<Uuid>,
         edu_id: Option<Uuid>,
         income_id: Option<Uuid>,
-        bd: Option<DateTime<Utc>>,
+        bd: Option<Timestamp>,
     ) -> ApplicationParentDto {
         ApplicationParentDto {
             id: Uuid::new_v4(),
@@ -182,8 +189,8 @@ mod tests {
             is_primary: true,
             occupation: None,
             education: None,
-            created_at: Utc::now(),
-            updated_at: Utc::now(),
+            created_at: Timestamp::now(),
+            updated_at: Timestamp::now(),
         }
     }
 
@@ -194,7 +201,7 @@ mod tests {
     fn sample_detail(
         postal_code: Option<&str>,
     ) -> Result<ApplicationDetailDto, Box<dyn std::error::Error>> {
-        let now = Utc::now();
+        let now = Timestamp::now();
         Ok(ApplicationDetailDto {
             id: Uuid::new_v4(),
             user_id: Uuid::new_v4(),

@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::pagination::SortOrder;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -25,8 +25,8 @@ pub struct ListPaymentsQuery {
     pub sort_by: Option<PaymentSortBy>,
     pub sort_order: Option<SortOrder>,
     pub payer_user_id: Option<Uuid>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub cash_account_id: Option<Uuid>,
     pub status: Option<PaymentStatus>,
 }
@@ -43,7 +43,7 @@ pub struct PaymentAllocationRequest {
 #[serde(rename_all = "camelCase")]
 pub struct CreatePaymentRequest {
     pub payer_user_id: Uuid,
-    pub payment_date: NaiveDate,
+    pub payment_date: Date,
     pub cash_account_id: Uuid,
     pub payment_method: PaymentMethod,
     pub allocations: Vec<PaymentAllocationRequest>,
@@ -56,7 +56,7 @@ pub struct CreatePaymentRequest {
 pub struct VoidPaymentRequest {
     pub void_reason: String,
     #[serde(default)]
-    pub reversal_date: Option<NaiveDate>,
+    pub reversal_date: Option<Date>,
 }
 
 #[derive(ToSchema)]

@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::{Postgres, Transaction};
@@ -133,7 +133,7 @@ async fn persist_post_update(
             attachment_file_id: merged.attachment_file_id,
             meta_title: merged.meta_title.as_deref(),
             meta_description: merged.meta_description.as_deref(),
-            now: Utc::now(),
+            now: Timestamp::now(),
         },
     )
     .await?;

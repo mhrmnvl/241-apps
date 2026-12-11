@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::response::PaginationMeta;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -13,10 +14,10 @@ pub struct AlbumSummaryDto {
     pub title: String,
     pub slug: String,
     pub description: Option<String>,
-    pub event_date: NaiveDate,
+    pub event_date: Date,
     pub cover_image_url: Option<String>,
     pub photo_count: i64,
-    pub published_at: DateTime<Utc>,
+    pub published_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -43,10 +44,10 @@ pub struct PublicGalleryAlbumDetailDto {
     pub title: String,
     pub slug: String,
     pub description: Option<String>,
-    pub event_date: NaiveDate,
+    pub event_date: Date,
     pub cover_image_url: Option<String>,
     pub photo_count: i64,
-    pub published_at: DateTime<Utc>,
+    pub published_at: Timestamp,
     pub photos: PublicGalleryPhotosDto,
 }
 
@@ -57,16 +58,16 @@ pub struct GalleryAlbumDto {
     pub title: String,
     pub slug: String,
     pub description: Option<String>,
-    pub event_date: NaiveDate,
+    pub event_date: Date,
     pub cover_file_id: Option<Uuid>,
     pub cover_image_url: Option<String>,
     pub status: ContentStatus,
-    pub published_at: Option<DateTime<Utc>>,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
+    pub scheduled_at: Option<Timestamp>,
     pub author_id: Uuid,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -76,15 +77,15 @@ pub struct GalleryAlbumListItemDto {
     pub title: String,
     pub slug: String,
     pub description: Option<String>,
-    pub event_date: NaiveDate,
+    pub event_date: Date,
     pub cover_file_id: Option<Uuid>,
     pub status: ContentStatus,
-    pub published_at: Option<DateTime<Utc>>,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
+    pub scheduled_at: Option<Timestamp>,
     pub author_id: Uuid,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub photo_count: i64,
 }
 
@@ -98,7 +99,7 @@ pub struct GalleryPhotoAdminDto {
     pub caption: Option<String>,
     pub alt_text: String,
     pub display_order: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -108,16 +109,16 @@ pub struct GalleryAlbumDetailDto {
     pub title: String,
     pub slug: String,
     pub description: Option<String>,
-    pub event_date: NaiveDate,
+    pub event_date: Date,
     pub cover_file_id: Option<Uuid>,
     pub cover_image_url: Option<String>,
     pub status: ContentStatus,
-    pub published_at: Option<DateTime<Utc>>,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
+    pub scheduled_at: Option<Timestamp>,
     pub author_id: Uuid,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub photos: Vec<GalleryPhotoAdminDto>,
 }
 
@@ -126,7 +127,7 @@ pub struct AlbumMetaRecord {
     pub title: String,
     pub description: String,
     pub cover_file_id: Option<Uuid>,
-    pub published_at: DateTime<Utc>,
+    pub published_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -135,15 +136,15 @@ pub(crate) struct AlbumRecord {
     pub title: String,
     pub slug: String,
     pub description: Option<String>,
-    pub event_date: NaiveDate,
+    pub event_date: Date,
     pub cover_file_id: Option<Uuid>,
     pub status: ContentStatus,
-    pub published_at: Option<DateTime<Utc>>,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
+    pub scheduled_at: Option<Timestamp>,
     pub author_id: Uuid,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -154,7 +155,7 @@ pub(crate) struct PhotoRecord {
     pub caption: Option<String>,
     pub alt_text: String,
     pub display_order: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 pub(crate) fn media_url(file_id: Option<Uuid>) -> Option<String> {

@@ -141,7 +141,7 @@ async fn build_state(cfg: AcademicConfig) -> Result<AcademicState, Box<dyn std::
 
     Ok(AcademicState {
         pool,
-        tz: cfg.platform.school_time_zone,
+        tz: cfg.platform.school_time_zone.clone(),
         provisioning_token: cfg.platform.provisioning_service_token.clone(),
         rollover_request_timeout: cfg.rollover_request_timeout,
         identity: Arc::new(HttpIdentityClient::new(

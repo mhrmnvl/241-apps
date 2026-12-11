@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -65,7 +65,7 @@ pub(in crate::modules::late_documents) async fn list_late_documents(
     let start_date = timeline.as_ref().and_then(|t| t.start_date);
     let end_date = timeline.as_ref().and_then(|t| t.end_date);
     let overdue_after = overdue_after_of(end_date);
-    let now = Utc::now();
+    let now = Timestamp::now();
 
     let all: Vec<(&LateDocumentPair, LateDocumentRowDto)> = pairs
         .iter()

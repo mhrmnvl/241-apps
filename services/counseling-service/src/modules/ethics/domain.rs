@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use platform_core::patch::PatchField;
@@ -76,8 +76,8 @@ pub(crate) struct EthicsRule {
     pub default_sanction: Option<String>,
     pub is_active: bool,
     pub sort_order: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

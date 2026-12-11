@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -16,7 +16,7 @@ pub(crate) struct InsertPostParams<'a> {
     pub cover_file_id: Option<Uuid>,
     pub cover_alt_text: Option<&'a str>,
     pub category_id: Option<Uuid>,
-    pub expires_at: Option<DateTime<Utc>>,
+    pub expires_at: Option<Timestamp>,
     pub attachment_file_id: Option<Uuid>,
     pub meta_title: Option<&'a str>,
     pub meta_description: Option<&'a str>,
@@ -33,11 +33,11 @@ pub(crate) struct UpdatePostParams<'a> {
     pub cover_file_id: Option<Uuid>,
     pub cover_alt_text: Option<&'a str>,
     pub category_id: Option<Uuid>,
-    pub expires_at: Option<DateTime<Utc>>,
+    pub expires_at: Option<Timestamp>,
     pub attachment_file_id: Option<Uuid>,
     pub meta_title: Option<&'a str>,
     pub meta_description: Option<&'a str>,
-    pub now: DateTime<Utc>,
+    pub now: Timestamp,
 }
 
 pub(crate) async fn category_is_active_tx(
@@ -76,7 +76,7 @@ pub(crate) async fn insert_post_tx(
     .bind(params.cover_file_id)
     .bind(params.cover_alt_text)
     .bind(params.category_id)
-    .bind(params.expires_at)
+    .bind((params.expires_at).map(jiff_sqlx::Timestamp::from))
     .bind(params.attachment_file_id)
     .bind(params.meta_title)
     .bind(params.meta_description)
@@ -145,11 +145,11 @@ pub(crate) async fn update_post_fields_tx(
     .bind(params.cover_file_id)
     .bind(params.cover_alt_text)
     .bind(params.category_id)
-    .bind(params.expires_at)
+    .bind((params.expires_at).map(jiff_sqlx::Timestamp::from))
     .bind(params.attachment_file_id)
     .bind(params.meta_title)
     .bind(params.meta_description)
-    .bind(params.now)
+    .bind(jiff_sqlx::Timestamp::from(params.now))
     .execute(&mut **tx)
     .await
     .map_err(map_slug_conflict)?;

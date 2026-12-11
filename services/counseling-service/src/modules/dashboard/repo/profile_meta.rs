@@ -1,4 +1,3 @@
-use chrono::NaiveDate;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -26,7 +25,7 @@ struct WarningHistoryRow {
     letter_number: Option<String>,
     warning_level: Option<i16>,
     status: String,
-    letter_date: NaiveDate,
+    letter_date: jiff_sqlx::Date,
     academic_year_label: Option<String>,
     subject: String,
 }
@@ -146,7 +145,7 @@ pub(in crate::modules::dashboard) async fn load_warning_history(
                 letter_number: row.letter_number,
                 warning_level: row.warning_level,
                 status: LetterStatus::from_db(&row.status)?,
-                letter_date: row.letter_date,
+                letter_date: row.letter_date.to_jiff(),
                 academic_year_label: row.academic_year_label,
                 subject: row.subject,
             })

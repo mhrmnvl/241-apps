@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -13,7 +13,7 @@ use crate::modules::students::domain::validation::ValidatedParentInput;
 pub(crate) async fn enroll_existing_account_tx(
     pool: &PgPool,
     input: &ValidatedEnrollStudent,
-    admitted_at: NaiveDate,
+    admitted_at: Date,
     active_semester_id: Option<Uuid>,
 ) -> Result<EnrollExistingAccountResultDto, AppError> {
     let mut tx = pool.begin().await?;
@@ -81,7 +81,7 @@ async fn find_existing_in_tx(
 async fn insert_enrolled_student(
     tx: &mut Transaction<'_, Postgres>,
     input: &ValidatedEnrollStudent,
-    admitted_at: NaiveDate,
+    admitted_at: Date,
 ) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar(
         "INSERT INTO students ( \
@@ -101,7 +101,7 @@ async fn insert_enrolled_student(
     .bind(input.previous_school_name.as_deref())
     .bind(input.previous_school_npsn.as_deref())
     .bind(input.previous_school_address.as_deref())
-    .bind(admitted_at)
+    .bind(jiff_sqlx::Date::from(admitted_at))
     .bind(input.grade_id)
     .fetch_one(&mut **tx)
     .await
@@ -154,7 +154,7 @@ async fn find_or_insert_parent(
     .bind(&parent.name)
     .bind(&parent.nik)
     .bind(&parent.birth_place)
-    .bind(parent.birth_date)
+    .bind(jiff_sqlx::Date::from(parent.birth_date))
     .bind(parent.email.as_deref())
     .bind(parent.phone.as_deref())
     .bind(parent.occupation_id)

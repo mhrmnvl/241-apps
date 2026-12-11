@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -21,7 +22,7 @@ pub struct WaveCapacity {
 pub struct TargetWaveCandidate {
     pub id: Uuid,
     pub academic_year_id: Uuid,
-    pub start_date: NaiveDate,
+    pub start_date: Date,
     pub quota: i32,
     pub filled_count: i64,
 }
@@ -32,15 +33,15 @@ pub struct WaveRow {
     pub name: String,
     pub code: String,
     pub academic_year_id: Uuid,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub quota: i32,
     pub registration_fee: i64,
     pub description: Option<String>,
     pub is_active: bool,
     pub last_registration_seq: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 pub fn is_wave_full(wave: &WaveCapacity) -> bool {
@@ -50,7 +51,7 @@ pub fn is_wave_full(wave: &WaveCapacity) -> bool {
 pub fn pick_target_wave(
     source_id: Uuid,
     source_academic_year_id: Uuid,
-    source_start_date: NaiveDate,
+    source_start_date: Date,
     candidates: &[TargetWaveCandidate],
 ) -> Option<&TargetWaveCandidate> {
     candidates
@@ -67,10 +68,7 @@ pub fn pick_target_wave(
         .min_by_key(|candidate| (candidate.start_date, candidate.id))
 }
 
-pub(super) fn validate_wave_dates(
-    start_date: NaiveDate,
-    end_date: NaiveDate,
-) -> Result<(), AppError> {
+pub(super) fn validate_wave_dates(start_date: Date, end_date: Date) -> Result<(), AppError> {
     if end_date <= start_date {
         return Err(AppError::bad_request("End date must be after start date"));
     }
@@ -98,7 +96,7 @@ mod tests {
     fn cand(
         id: Uuid,
         ay: Uuid,
-        start_date: NaiveDate,
+        start_date: Date,
         quota: i32,
         filled_count: i64,
     ) -> TargetWaveCandidate {
@@ -130,10 +128,10 @@ mod tests {
     #[test]
     fn picks_earliest_non_full_future_wave_in_same_academic_year() -> TestResult {
         let (ay_a, ay_b, source_id) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
-        let jan = NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("d")?;
-        let feb = NaiveDate::from_ymd_opt(2026, 2, 1).ok_or("d")?;
-        let mar = NaiveDate::from_ymd_opt(2026, 3, 1).ok_or("d")?;
-        let apr = NaiveDate::from_ymd_opt(2026, 4, 1).ok_or("d")?;
+        let jan = jiff::civil::date(2026, 1, 1);
+        let feb = jiff::civil::date(2026, 2, 1);
+        let mar = jiff::civil::date(2026, 3, 1);
+        let apr = jiff::civil::date(2026, 4, 1);
         let (wrong_ay, full_feb, open_apr, open_mar) = (
             Uuid::new_v4(),
             Uuid::new_v4(),

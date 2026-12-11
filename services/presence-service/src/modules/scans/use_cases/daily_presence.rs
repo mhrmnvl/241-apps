@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 
@@ -12,8 +13,8 @@ use crate::modules::daily_records::{
 pub(super) async fn apply_daily_presence_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     holder: &AcceptedHolder,
-    occurred_at: DateTime<Utc>,
-    local_date: NaiveDate,
+    occurred_at: Timestamp,
+    local_date: Date,
     judgement: Judgement,
 ) -> Result<ScanResultDto, AppError> {
     let existing = find_by_user_and_date_for_update_in_tx(tx, holder.user_id, local_date).await?;

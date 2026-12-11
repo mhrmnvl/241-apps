@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
@@ -19,7 +19,7 @@ pub(crate) struct UpdateLetterInput {
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub academic_year_label: PatchField<String>,
-    pub letter_date: Option<NaiveDate>,
+    pub letter_date: Option<Date>,
     pub city: Option<String>,
     pub subject: Option<String>,
     pub attachment_label: Option<String>,

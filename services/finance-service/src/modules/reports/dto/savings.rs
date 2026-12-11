@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -35,7 +35,7 @@ pub struct SavingsRecapTotalsDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SavingsRecapReportResponseDto {
-    pub as_of_date: NaiveDate,
+    pub as_of_date: Date,
     pub items: Vec<SavingsRecapItemDto>,
     pub totals: SavingsRecapTotalsDto,
 }
@@ -43,7 +43,7 @@ pub struct SavingsRecapReportResponseDto {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SavingsCardReportResponseDto {
-    pub as_of_date: NaiveDate,
+    pub as_of_date: Date,
     pub account_id: Option<Uuid>,
     pub user_id: Uuid,
     pub student_id: Option<Uuid>,

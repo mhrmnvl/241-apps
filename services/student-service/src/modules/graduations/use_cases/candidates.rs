@@ -142,7 +142,7 @@ fn assemble_candidates(
                             .cloned()
                             .unwrap_or_default(),
                         reason: hold.reason.clone(),
-                        decided_at: hold.decided_at,
+                        decided_at: hold.decided_at.to_jiff(),
                     });
             Some(GraduationCandidateDto {
                 student_id: row.student_id,

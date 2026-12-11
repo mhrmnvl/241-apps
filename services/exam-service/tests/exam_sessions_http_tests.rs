@@ -6,8 +6,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{DateTime, TimeDelta, Utc};
-use chrono_tz::Asia::Jakarta;
 use exam_service::modules::exam_activities::{self, SYSTEM_ACTOR_ID, advance_activity_statuses};
 use exam_service::modules::exam_sessions::{
     ExamSessionStatus, ExamSessionsApi, FinalizeAs, bulk_router, close_activity_sessions,
@@ -22,11 +20,13 @@ use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::shared::access_code::derive_access_code;
 use exam_service::shared::policy::{ExamType, default_policy};
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use sqlx::{PgPool, Row};
@@ -84,7 +84,7 @@ fn make_state(
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: SECRET.to_owned(),
         allowed_origins: vec![ALLOWED_ORIGIN.to_owned()],
         bulk_request_timeout: Duration::from_secs(60),
@@ -358,8 +358,8 @@ async fn seed_questions(pool: &PgPool, ids: &SeedIds) -> TestResult {
 async fn seed_optional_activity(
     pool: &PgPool,
     ids: &SeedIds,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     duration_minutes: i32,
     policy: Option<Value>,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
@@ -379,8 +379,8 @@ async fn seed_optional_activity(
     .bind(ids.subject)
     .bind(ids.package)
     .bind(policy_json)
-    .bind(starts_at)
-    .bind(ends_at)
+    .bind(jiff_sqlx::Timestamp::from(starts_at))
+    .bind(jiff_sqlx::Timestamp::from(ends_at))
     .bind(duration_minutes)
     .bind(ids.author)
     .execute(pool)
@@ -407,8 +407,8 @@ impl SeedIds {
 
 async fn seed_exam(
     pool: &PgPool,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     duration_minutes: i32,
     min_submit_minutes: i32,
     policy: Option<Value>,
@@ -435,8 +435,8 @@ async fn seed_exam(
     .bind(ids.package)
     .bind(ids.classroom)
     .bind(ids.semester)
-    .bind(starts_at)
-    .bind(ends_at)
+    .bind(jiff_sqlx::Timestamp::from(starts_at))
+    .bind(jiff_sqlx::Timestamp::from(ends_at))
     .bind(duration_minutes)
     .bind(activity_id)
     .bind(min_submit_minutes)
@@ -459,7 +459,7 @@ async fn seed_exam(
 fn access_code_for_schedule(
     schedule_id: Uuid,
     activity_id: Option<Uuid>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> String {
     let scope = match activity_id {
         Some(aid) => format!("activity:{aid}"),
@@ -519,11 +519,11 @@ async fn student_start_me_exams_cache_invalidation_and_429_lockout(pool: PgPool)
     let user_id = Uuid::new_v4();
     let student_id = Uuid::new_v4();
     let enrollment_id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         60,
         0,
         None,
@@ -592,7 +592,7 @@ async fn student_start_me_exams_cache_invalidation_and_429_lockout(pool: PgPool)
         assert_eq!(st, StatusCode::FORBIDDEN);
     }
 
-    let valid_code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let valid_code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
     let (st_429, body_429) = req_json(
         &app,
         Method::POST,
@@ -659,11 +659,11 @@ async fn concurrent_start_session_unique_race_same_and_different_devices(
     let state = make_state(pool.clone(), &server.uri(), storage)?;
     let app = make_app(state);
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         60,
         0,
         None,
@@ -685,7 +685,7 @@ async fn concurrent_start_session_unique_race_same_and_different_devices(
     )
     .await;
 
-    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
     let uri = format!("/me/exams/{}/sessions", seeded.schedule_id);
     let (r1, r2) = tokio::join!(
         req_json(
@@ -767,11 +767,11 @@ async fn seb_vs_istiqra_deadline_and_grace_boundary_review_focus_1(pool: PgPool)
     let state = make_state(pool.clone(), &server.uri(), storage)?;
     let app = make_app(state);
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(60),
-        now + TimeDelta::minutes(60),
+        now - SignedDuration::from_mins(60),
+        now + SignedDuration::from_mins(60),
         60,
         0,
         None,
@@ -804,7 +804,7 @@ async fn seb_vs_istiqra_deadline_and_grace_boundary_review_focus_1(pool: PgPool)
     .await;
 
     let start_uri = format!("/me/exams/{}/sessions", seeded.schedule_id);
-    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
     let (st_no_seb, body_no_seb) = req_json(
         &app,
         Method::POST,
@@ -836,8 +836,12 @@ async fn seb_vs_istiqra_deadline_and_grace_boundary_review_focus_1(pool: PgPool)
 
     sqlx::query("UPDATE exam_sessions SET deadline = $2, finalize_at = $3 WHERE id = $1")
         .bind(seb_sid)
-        .bind(now - TimeDelta::seconds(30))
-        .bind(now + TimeDelta::minutes(9))
+        .bind(jiff_sqlx::Timestamp::from(
+            now - SignedDuration::from_secs(30),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(
+            now + SignedDuration::from_mins(9),
+        ))
         .execute(&pool)
         .await?;
 
@@ -918,8 +922,12 @@ async fn seb_vs_istiqra_deadline_and_grace_boundary_review_focus_1(pool: PgPool)
 
     sqlx::query("UPDATE exam_sessions SET deadline = $2, finalize_at = $3 WHERE id = $1")
         .bind(ist_sid)
-        .bind(now - TimeDelta::minutes(5))
-        .bind(now + TimeDelta::minutes(5))
+        .bind(jiff_sqlx::Timestamp::from(
+            now - SignedDuration::from_mins(5),
+        ))
+        .bind(jiff_sqlx::Timestamp::from(
+            now + SignedDuration::from_mins(5),
+        ))
         .execute(&pool)
         .await?;
 
@@ -954,7 +962,9 @@ async fn seb_vs_istiqra_deadline_and_grace_boundary_review_focus_1(pool: PgPool)
 
     sqlx::query("UPDATE exam_sessions SET finalize_at = $2 WHERE id = $1")
         .bind(ist_sid)
-        .bind(now - TimeDelta::seconds(5))
+        .bind(jiff_sqlx::Timestamp::from(
+            now - SignedDuration::from_secs(5),
+        ))
         .execute(&pool)
         .await?;
 
@@ -981,11 +991,11 @@ async fn paper_answers_batch_conflict_replay_and_session_files(pool: PgPool) -> 
     let state = make_state(pool.clone(), &server.uri(), storage.clone())?;
     let app = make_app(state);
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         60,
         0,
         None,
@@ -1014,7 +1024,7 @@ async fn paper_answers_batch_conflict_replay_and_session_files(pool: PgPool) -> 
     )
     .await;
 
-    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
     let (_, started) = req_json(
         &app,
         Method::POST,
@@ -1143,11 +1153,11 @@ async fn submit_min_submit_rebind_shortfall_and_atomic_finalize_publications(
     let state = make_state(pool.clone(), &server.uri(), storage)?;
     let app = make_app(state.clone());
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         60,
         30,
         None,
@@ -1169,7 +1179,7 @@ async fn submit_min_submit_rebind_shortfall_and_atomic_finalize_publications(
     )
     .await;
 
-    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
     let (_, started) = req_json(
         &app,
         Method::POST,
@@ -1195,7 +1205,9 @@ async fn submit_min_submit_rebind_shortfall_and_atomic_finalize_publications(
 
     sqlx::query("UPDATE exam_sessions SET started_at = $2 WHERE id = $1")
         .bind(sid)
-        .bind(now - TimeDelta::minutes(35))
+        .bind(jiff_sqlx::Timestamp::from(
+            now - SignedDuration::from_mins(35),
+        ))
         .execute(&pool)
         .await?;
 
@@ -1236,8 +1248,8 @@ async fn submit_min_submit_rebind_shortfall_and_atomic_finalize_publications(
     assert_eq!(b_short["code"], "SHORTFALL");
 
     let (f1, f2) = tokio::join!(
-        finalize_session(&state, sid, FinalizeAs::Submitted, Utc::now()),
-        finalize_session(&state, sid, FinalizeAs::Submitted, Utc::now()),
+        finalize_session(&state, sid, FinalizeAs::Submitted, Timestamp::now()),
+        finalize_session(&state, sid, FinalizeAs::Submitted, Timestamp::now()),
     );
     assert_eq!(f1?.status, ExamSessionStatus::Graded);
     assert_eq!(f2?.status, ExamSessionStatus::Graded);
@@ -1258,13 +1270,13 @@ async fn submit_min_submit_rebind_shortfall_and_atomic_finalize_publications(
     .bind(seeded.schedule_id)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(now - TimeDelta::minutes(90))
-    .bind(now - TimeDelta::minutes(20))
-    .bind(now - TimeDelta::minutes(10))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(90)))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(20)))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(10)))
     .execute(&pool)
     .await?;
 
-    let expired_zero = finalize_due_sessions(&state, Utc::now()).await?;
+    let expired_zero = finalize_due_sessions(&state, Timestamp::now()).await?;
     assert_eq!(expired_zero, 1);
     let zero_pub_count: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM score_publications WHERE session_id = $1")
@@ -1282,11 +1294,11 @@ async fn telemetry_events_heartbeat_suspension_and_resume_body_device(pool: PgPo
     let state = make_state(pool.clone(), &server.uri(), storage)?;
     let app = make_app(state);
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         60,
         0,
         None,
@@ -1308,7 +1320,7 @@ async fn telemetry_events_heartbeat_suspension_and_resume_body_device(pool: PgPo
     )
     .await;
 
-    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
     let (_, started) = req_json(
         &app,
         Method::POST,
@@ -1393,7 +1405,7 @@ async fn telemetry_events_heartbeat_suspension_and_resume_body_device(pool: PgPo
                 "type": "LEFT_APP",
                 "isViolation": false,
                 "detail": "keluar sebentar",
-                "occurredAt": Utc::now().to_rfc3339()
+                "occurredAt": Timestamp::now().to_string()
             }]
         })),
     )
@@ -1439,7 +1451,9 @@ async fn telemetry_events_heartbeat_suspension_and_resume_body_device(pool: PgPo
 
     sqlx::query("UPDATE exam_sessions SET absent_since = $2 WHERE id = $1")
         .bind(sid)
-        .bind(Utc::now() - TimeDelta::minutes(6))
+        .bind(jiff_sqlx::Timestamp::from(
+            Timestamp::now() - SignedDuration::from_mins(6),
+        ))
         .execute(&pool)
         .await?;
     let (st_abs, b_abs) = req_json(
@@ -1464,11 +1478,11 @@ async fn admin_recovery_audit_timeline_and_mirrors(pool: PgPool) -> TestResult {
     let app = make_app(state);
 
     mount_audit_sink(&server).await;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         60,
         0,
         None,
@@ -1524,7 +1538,7 @@ async fn admin_recovery_audit_timeline_and_mirrors(pool: PgPool) -> TestResult {
         .mount(&server)
         .await;
 
-    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
     let (_, started) = req_json(
         &app,
         Method::POST,
@@ -1651,11 +1665,11 @@ async fn task_5_handoff_exam_activities_closes_live_sessions(pool: PgPool) -> Te
     let app = make_app(state.clone());
 
     mount_audit_sink(&server).await;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(30),
-        now + TimeDelta::minutes(60),
+        now - SignedDuration::from_mins(30),
+        now + SignedDuration::from_mins(60),
         60,
         0,
         None,
@@ -1682,9 +1696,9 @@ async fn task_5_handoff_exam_activities_closes_live_sessions(pool: PgPool) -> Te
     .bind(seeded.schedule_id)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(now - TimeDelta::minutes(20))
-    .bind(now + TimeDelta::minutes(40))
-    .bind(now + TimeDelta::minutes(50))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(20)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(40)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(50)))
     .execute(&pool)
     .await?;
     sqlx::query(
@@ -1724,8 +1738,8 @@ async fn task_5_handoff_exam_activities_closes_live_sessions(pool: PgPool) -> Te
 
     let seeded_auto = seed_exam(
         &pool,
-        now - TimeDelta::minutes(120),
-        now - TimeDelta::minutes(30),
+        now - SignedDuration::from_mins(120),
+        now - SignedDuration::from_mins(30),
         60,
         0,
         None,
@@ -1743,9 +1757,9 @@ async fn task_5_handoff_exam_activities_closes_live_sessions(pool: PgPool) -> Te
     .bind(seeded_auto.schedule_id)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(now - TimeDelta::minutes(110))
-    .bind(now - TimeDelta::minutes(50))
-    .bind(now - TimeDelta::minutes(40))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(110)))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(50)))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(40)))
     .execute(&pool)
     .await?;
 
@@ -1763,8 +1777,8 @@ async fn task_5_handoff_exam_activities_closes_live_sessions(pool: PgPool) -> Te
     .bind(seeded_auto.package)
     .bind(seeded_auto.classroom_id)
     .bind(seeded_auto.semester_id)
-    .bind(now - TimeDelta::minutes(30))
-    .bind(now + TimeDelta::minutes(30))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(30)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(30)))
     .bind(seeded_auto.schedule_id)
     .bind(auto_act_id)
     .bind(admin_id)
@@ -1781,9 +1795,9 @@ async fn task_5_handoff_exam_activities_closes_live_sessions(pool: PgPool) -> Te
     .bind(makeup_sched_id)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(now - TimeDelta::minutes(10))
-    .bind(now + TimeDelta::minutes(50))
-    .bind(now + TimeDelta::minutes(60))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(10)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(50)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(60)))
     .execute(&pool)
     .await?;
 
@@ -1844,7 +1858,7 @@ async fn start_guards_web_not_allowed_late_entry_and_seat_override(pool: PgPool)
     let state = make_state(pool.clone(), &server.uri(), storage)?;
     let app = make_app(state);
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let strict_policy = json!({
         "allowWeb": false,
         "lateToleranceMinutes": 5,
@@ -1858,8 +1872,8 @@ async fn start_guards_web_not_allowed_late_entry_and_seat_override(pool: PgPool)
     });
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(20),
-        now + TimeDelta::minutes(60),
+        now - SignedDuration::from_mins(20),
+        now + SignedDuration::from_mins(60),
         60,
         0,
         Some(strict_policy),
@@ -1876,8 +1890,12 @@ async fn start_guards_web_not_allowed_late_entry_and_seat_override(pool: PgPool)
     )
     .bind(event_id)
     .bind(seeded.semester_id)
-    .bind(now - TimeDelta::days(1))
-    .bind(now + TimeDelta::days(5))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_hours(24),
+    ))
+    .bind(jiff_sqlx::Timestamp::from(
+        now + SignedDuration::from_hours(120),
+    ))
     .bind(author_id)
     .execute(&pool)
     .await?;
@@ -1927,7 +1945,8 @@ async fn start_guards_web_not_allowed_late_entry_and_seat_override(pool: PgPool)
     .execute(&pool)
     .await?;
 
-    let room_code = derive_access_code(SECRET, &format!("room:{room_id}"), 0, Utc::now()).code;
+    let room_code =
+        derive_access_code(SECRET, &format!("room:{room_id}"), 0, Timestamp::now()).code;
     let start_uri = format!("/me/exams/{}/sessions", seeded.schedule_id);
     let page_url = format!("{ALLOWED_ORIGIN}/my-exams/{}/token", seeded.schedule_id);
     let (st_web, b_web) = req_json(
@@ -1990,7 +2009,7 @@ async fn violation_lock_absence_gap_heartbeat_and_suspension_validation(
     let state = make_state(pool.clone(), &server.uri(), storage)?;
     let app = make_app(state);
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let policy = json!({
         "allowWeb": true,
         "lateToleranceMinutes": 30,
@@ -2004,8 +2023,8 @@ async fn violation_lock_absence_gap_heartbeat_and_suspension_validation(
     });
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         60,
         0,
         Some(policy),
@@ -2027,7 +2046,7 @@ async fn violation_lock_absence_gap_heartbeat_and_suspension_validation(
     )
     .await;
 
-    let code = access_code_for_schedule(seeded.schedule_id, seeded.activity_id, Utc::now());
+    let code = access_code_for_schedule(seeded.schedule_id, seeded.activity_id, Timestamp::now());
     let (_, started) = req_json(
         &app,
         Method::POST,
@@ -2052,7 +2071,9 @@ async fn violation_lock_absence_gap_heartbeat_and_suspension_validation(
 
     sqlx::query("UPDATE exam_sessions SET last_seen_at = $2 WHERE id = $1")
         .bind(sid)
-        .bind(Utc::now() - TimeDelta::seconds(150))
+        .bind(jiff_sqlx::Timestamp::from(
+            Timestamp::now() - SignedDuration::from_secs(150),
+        ))
         .execute(&pool)
         .await?;
     let (st_hb, b_hb) = req_json(
@@ -2083,8 +2104,8 @@ async fn violation_lock_absence_gap_heartbeat_and_suspension_validation(
         &[("x-device-id", "tab-v")],
         Some(json!({
             "events": [
-                {"clientId": "v-1", "type": "SCREEN_OFF", "isViolation": true, "occurredAt": Utc::now().to_rfc3339()},
-                {"clientId": "v-2", "type": "OVERLAY_OR_SHADE", "isViolation": true, "occurredAt": Utc::now().to_rfc3339()}
+                {"clientId": "v-1", "type": "SCREEN_OFF", "isViolation": true, "occurredAt": Timestamp::now().to_string()},
+                {"clientId": "v-2", "type": "OVERLAY_OR_SHADE", "isViolation": true, "occurredAt": Timestamp::now().to_string()}
             ]
         })),
     )
@@ -2125,11 +2146,11 @@ async fn single_answer_replay_conflict_empty_submit_and_schedule_scope(pool: PgP
     let state = make_state(pool.clone(), &server.uri(), storage)?;
     let app = make_app(state);
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         60,
         0,
         None,
@@ -2151,7 +2172,7 @@ async fn single_answer_replay_conflict_empty_submit_and_schedule_scope(pool: PgP
     )
     .await;
 
-    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
     let (_, started) = req_json(
         &app,
         Method::POST,
@@ -2276,11 +2297,11 @@ async fn absence_locked_session_recovers_via_reopen_and_reset_then_resumes(
     let app = make_app(state);
 
     mount_audit_sink(&server).await;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         60,
         0,
         None,
@@ -2315,7 +2336,7 @@ async fn absence_locked_session_recovers_via_reopen_and_reset_then_resumes(
     )
     .await;
 
-    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
     let (_, started) = req_json(
         &app,
         Method::POST,
@@ -2334,7 +2355,9 @@ async fn absence_locked_session_recovers_via_reopen_and_reset_then_resumes(
              WHERE id = $1",
         )
         .bind(sid)
-        .bind(Utc::now() - TimeDelta::minutes(10))
+        .bind(jiff_sqlx::Timestamp::from(
+            Timestamp::now() - SignedDuration::from_mins(10),
+        ))
         .execute(&pool)
         .await?;
 
@@ -2349,7 +2372,7 @@ async fn absence_locked_session_recovers_via_reopen_and_reset_then_resumes(
         .await?;
         assert_eq!(st_rec, StatusCode::CREATED);
 
-        let resume_code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+        let resume_code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
         let (st_res, _) = req_json(
             &app,
             Method::POST,
@@ -2368,7 +2391,7 @@ async fn absence_locked_session_recovers_via_reopen_and_reset_then_resumes(
         .fetch_one(&pool)
         .await?;
         assert!(
-            row.get::<Option<DateTime<Utc>>, _>("absent_since")
+            row.get::<Option<jiff_sqlx::Timestamp>, _>("absent_since")
                 .is_none()
         );
         assert!(!row.get::<bool, _>("locked_by_violation"));
@@ -2385,11 +2408,11 @@ async fn resume_on_closed_sessions_with_stale_absence_returns_409_without_mutati
     let state = make_state(pool.clone(), &server.uri(), storage)?;
     let app = make_app(state);
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         60,
         0,
         None,
@@ -2399,11 +2422,11 @@ async fn resume_on_closed_sessions_with_stale_absence_returns_409_without_mutati
 
     let stu_user = Uuid::new_v4();
     mount_identity(&server, "stu-closed", stu_user, &["exam-sessions.take"]).await;
-    let code = access_code_for_schedule(seeded.schedule_id, None, Utc::now());
+    let code = access_code_for_schedule(seeded.schedule_id, None, Timestamp::now());
 
     for closed_status in ["EXPIRED", "SUBMITTED", "GRADED"] {
         let sid = Uuid::new_v4();
-        let stale_absent = Utc::now() - TimeDelta::minutes(10);
+        let stale_absent = Timestamp::now() - SignedDuration::from_mins(10);
         sqlx::query(
             "INSERT INTO exam_sessions
              (id, schedule_id, student_id, user_id, device_id, shuffle_seed, started_at, deadline,
@@ -2414,12 +2437,12 @@ async fn resume_on_closed_sessions_with_stale_absence_returns_409_without_mutati
         .bind(seeded.schedule_id)
         .bind(Uuid::new_v4())
         .bind(stu_user)
-        .bind(now - TimeDelta::minutes(20))
-        .bind(now + TimeDelta::minutes(40))
-        .bind(now + TimeDelta::minutes(50))
+        .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(20)))
+        .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(40)))
+        .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(50)))
         .bind(closed_status)
-        .bind((closed_status != "EXPIRED").then_some(now - TimeDelta::minutes(5)))
-        .bind(stale_absent)
+        .bind(((closed_status != "EXPIRED").then_some(now - SignedDuration::from_mins(5))).map(jiff_sqlx::Timestamp::from))
+        .bind(jiff_sqlx::Timestamp::from(stale_absent))
         .execute(&pool)
         .await?;
 

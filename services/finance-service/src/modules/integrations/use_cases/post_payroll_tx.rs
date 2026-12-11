@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -31,7 +31,7 @@ pub(super) struct PostPayrollTxParams<'a> {
     pub target_run: &'a PayrollRunRef,
     pub same_period_refs: &'a [String],
     pub cash_account_id: Uuid,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub allocations: &'a [PayrollFundAllocationInput],
     pub recovery_code: Option<&'a str>,
     pub actor_id: Uuid,

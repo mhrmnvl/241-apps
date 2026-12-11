@@ -4,7 +4,7 @@ pub(super) mod patterns;
 
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -19,8 +19,8 @@ pub(super) struct WorkPatternRow {
     pub name: String,
     pub is_default: bool,
     pub grace_minutes: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl WorkPatternRow {
@@ -30,8 +30,8 @@ impl WorkPatternRow {
             name: self.name,
             is_default: self.is_default,
             grace_minutes: self.grace_minutes,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
             days,
         }
     }
@@ -44,8 +44,8 @@ impl From<WorkPatternRow> for WorkPatternDto {
             name: row.name,
             is_default: row.is_default,
             grace_minutes: row.grace_minutes,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }
@@ -98,7 +98,7 @@ struct ExpansionPatternDayRow {
 async fn load_pattern_meta(
     pool: &PgPool,
     user_id: Uuid,
-    date: NaiveDate,
+    date: Date,
 ) -> Result<Option<PatternMetaRow>, AppError> {
     let assigned_id: Option<Uuid> = sqlx::query_scalar(
         "SELECT work_pattern_id FROM work_pattern_assignments \
@@ -107,7 +107,7 @@ async fn load_pattern_meta(
          ORDER BY effective_from DESC, id ASC LIMIT 1",
     )
     .bind(user_id)
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .fetch_optional(pool)
     .await?;
 
@@ -132,7 +132,7 @@ async fn load_pattern_meta(
 pub(super) async fn resolve_pattern_for_user_and_date(
     pool: &PgPool,
     user_id: Uuid,
-    date: NaiveDate,
+    date: Date,
 ) -> Result<ResolvedPattern, AppError> {
     let Some(pat) = load_pattern_meta(pool, user_id, date).await? else {
         return Ok(ResolvedPattern::no_pattern());

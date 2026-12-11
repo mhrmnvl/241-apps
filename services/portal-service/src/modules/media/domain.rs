@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -65,7 +65,7 @@ pub struct MediaLibraryItemDto {
     pub original_name: String,
     pub mime_type: String,
     pub size_bytes: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub preview_url: String,
     pub public_url: String,
 }
@@ -78,7 +78,7 @@ pub(crate) struct PortalMediaFileRecord {
     pub mime_type: String,
     pub size_bytes: i32,
     pub storage_key: String,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 pub(crate) fn parse_usage_kind(raw: &str) -> Result<MediaUsageKind, AppError> {

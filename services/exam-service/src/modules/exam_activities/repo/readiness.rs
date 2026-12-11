@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -26,8 +25,8 @@ pub(crate) struct EventSeatRow {
 #[derive(Debug, Clone, FromRow)]
 pub(crate) struct EventSupervisorRow {
     pub(crate) room_id: Uuid,
-    pub(crate) starts_at: DateTime<Utc>,
-    pub(crate) ends_at: DateTime<Utc>,
+    pub(crate) starts_at: jiff_sqlx::Timestamp,
+    pub(crate) ends_at: jiff_sqlx::Timestamp,
     pub(crate) scheduled_user_id: Option<Uuid>,
     pub(crate) actual_user_id: Option<Uuid>,
 }

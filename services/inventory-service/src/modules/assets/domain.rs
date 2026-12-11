@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -43,8 +44,8 @@ pub struct InventoryAssetUnitDto {
     pub custodian_id: Option<Uuid>,
     pub notes: Option<String>,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub asset: Option<AssetUnitAssetRefDto>,
     pub condition: Option<InventoryRefSummaryDto>,
@@ -62,14 +63,14 @@ pub struct InventoryAssetDto {
     pub funding_source_id: Option<Uuid>,
     pub brand: Option<String>,
     pub model: Option<String>,
-    pub purchase_date: NaiveDate,
+    pub purchase_date: Date,
     pub purchase_price: i64,
     pub useful_life_months: i32,
     pub notes: Option<String>,
     pub image_url: Option<String>,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub category: Option<InventoryRefSummaryDto>,
     pub funding_source: Option<InventoryRefSummaryDto>,
     pub units: Vec<InventoryAssetUnitDto>,

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -28,7 +28,7 @@ struct GlLineDbRow {
     normal_balance: String,
     journal_entry_id: Uuid,
     entry_number: String,
-    entry_date: NaiveDate,
+    entry_date: jiff_sqlx::Date,
     source_type: String,
     status: String,
     description: String,
@@ -42,8 +42,8 @@ struct GlLineDbRow {
 
 pub(in crate::modules::reports) async fn read_general_ledger(
     pool: &PgPool,
-    from_date: NaiveDate,
-    to_date: NaiveDate,
+    from_date: Date,
+    to_date: Date,
     account_id: Option<Uuid>,
     fund_id: Option<Uuid>,
 ) -> Result<Vec<RawGeneralLedgerAccountInput>, AppError> {
@@ -61,7 +61,7 @@ pub(in crate::modules::reports) async fn read_general_ledger(
            AND ($3::uuid IS NULL OR jl.fund_id = $3) \
          GROUP BY a.id, a.code, a.name, a.type, a.normal_balance",
     )
-    .bind(from_date)
+    .bind(jiff_sqlx::Date::from(from_date))
     .bind(account_id)
     .bind(fund_id)
     .fetch_all(pool);
@@ -85,8 +85,8 @@ pub(in crate::modules::reports) async fn read_general_ledger(
          ORDER BY a.code ASC, je.entry_date ASC, je.created_at ASC, \
                   je.entry_number ASC, jl.line_order ASC",
     )
-    .bind(from_date)
-    .bind(to_date)
+    .bind(jiff_sqlx::Date::from(from_date))
+    .bind(jiff_sqlx::Date::from(to_date))
     .bind(account_id)
     .bind(fund_id)
     .fetch_all(pool);
@@ -157,7 +157,7 @@ fn ingest_gl_line(
     bucket.lines.push(RawGeneralLedgerLine {
         journal_entry_id: row.journal_entry_id,
         entry_number: row.entry_number,
-        entry_date: row.entry_date,
+        entry_date: row.entry_date.to_jiff(),
         source_type,
         status,
         description: row.description,

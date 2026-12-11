@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -19,7 +19,7 @@ struct PublicNavDbRow {
 #[derive(FromRow)]
 struct SitemapPageRow {
     slug: String,
-    updated_at: DateTime<Utc>,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -28,13 +28,13 @@ struct MetaPageRow {
     body: String,
     meta_title: Option<String>,
     meta_description: Option<String>,
-    published_at: DateTime<Utc>,
+    published_at: jiff_sqlx::Timestamp,
 }
 
 pub(crate) async fn find_public_page_by_slug(
     pool: &PgPool,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<PageRecord>, AppError> {
     let sql = format!(
         "SELECT {SELECT_PAGE_COLUMNS}
@@ -42,7 +42,7 @@ pub(crate) async fn find_public_page_by_slug(
          WHERE {VISIBLE_WHERE} AND p.slug = $2"
     );
     let row: Option<PageDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(slug)
         .fetch_optional(pool)
         .await?;
@@ -53,7 +53,7 @@ pub(crate) async fn search_public_pages(
     pool: &PgPool,
     pattern: &str,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<PageRecord>, AppError> {
     let sql = format!(
         "SELECT {SELECT_PAGE_COLUMNS}
@@ -64,7 +64,7 @@ pub(crate) async fn search_public_pages(
          LIMIT $3"
     );
     let rows: Vec<PageDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(pattern)
         .bind(limit)
         .fetch_all(pool)
@@ -74,8 +74,8 @@ pub(crate) async fn search_public_pages(
 
 pub(crate) async fn find_visible_for_sitemap(
     pool: &PgPool,
-    now: DateTime<Utc>,
-) -> Result<Vec<(String, DateTime<Utc>)>, AppError> {
+    now: Timestamp,
+) -> Result<Vec<(String, Timestamp)>, AppError> {
     let sql = format!(
         "SELECT p.slug, p.updated_at
          FROM portal_pages p
@@ -83,16 +83,19 @@ pub(crate) async fn find_visible_for_sitemap(
          ORDER BY p.updated_at DESC, p.id ASC"
     );
     let rows: Vec<SitemapPageRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .fetch_all(pool)
         .await?;
-    Ok(rows.into_iter().map(|r| (r.slug, r.updated_at)).collect())
+    Ok(rows
+        .into_iter()
+        .map(|r| (r.slug, r.updated_at.to_jiff()))
+        .collect())
 }
 
 pub(crate) async fn find_public_meta(
     pool: &PgPool,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<PageMetaRecord>, AppError> {
     let sql = format!(
         "SELECT p.title, p.body, p.meta_title, p.meta_description, p.published_at
@@ -100,7 +103,7 @@ pub(crate) async fn find_public_meta(
          WHERE {VISIBLE_WHERE} AND p.slug = $2"
     );
     let row: Option<MetaPageRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(slug)
         .fetch_optional(pool)
         .await?;
@@ -111,14 +114,14 @@ pub(crate) async fn find_public_meta(
         PageMetaRecord {
             title,
             description,
-            published_at: r.published_at,
+            published_at: r.published_at.to_jiff(),
         }
     }))
 }
 
 pub(crate) async fn list_public_nav_items(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<PublicNavRecord>, AppError> {
     let sql = format!(
         "SELECT n.id, n.label, p.slug AS page_slug, n.route_key, n.external_url
@@ -129,7 +132,7 @@ pub(crate) async fn list_public_nav_items(
          ORDER BY n.display_order ASC, n.id ASC"
     );
     let rows: Vec<PublicNavDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .fetch_all(pool)
         .await?;
     Ok(rows

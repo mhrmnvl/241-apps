@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use serde_json::Value;
 use uuid::Uuid;
@@ -73,9 +73,9 @@ pub struct LandingSectionRecord {
     pub key: String,
     pub published: Option<Value>,
     pub draft: Option<Value>,
-    pub published_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
     pub published_by_id: Option<Uuid>,
-    pub draft_updated_at: Option<DateTime<Utc>>,
+    pub draft_updated_at: Option<Timestamp>,
     pub draft_updated_by_id: Option<Uuid>,
 }
 
@@ -87,7 +87,7 @@ pub struct LandingImageRow {
     pub width: i32,
     pub height: i32,
     pub size_bytes: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub created_by_id: Uuid,
 }
 
@@ -106,7 +106,7 @@ pub struct LandingPublishedSections {
 pub struct LandingOverview {
     pub sections: LandingPublishedSections,
     pub has_unpublished_changes: bool,
-    pub published_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
 }
 
 pub(crate) fn image_storage_key(id: Uuid, extension: &str) -> String {
@@ -158,13 +158,13 @@ pub(crate) fn build_overview(records: &[LandingSectionRecord]) -> LandingOvervie
 pub(crate) fn find_unused_images(
     images: &[LandingImageRow],
     documents: &[&Value],
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Vec<Uuid> {
     let used: HashSet<Uuid> = documents
         .iter()
         .flat_map(|doc| collect_image_ids(doc))
         .collect();
-    let cutoff = now - Duration::hours(UNUSED_IMAGE_MIN_AGE_HOURS);
+    let cutoff = now - SignedDuration::from_hours(UNUSED_IMAGE_MIN_AGE_HOURS);
     images
         .iter()
         .filter(|img| !used.contains(&img.id) && img.created_at <= cutoff)
@@ -178,7 +178,7 @@ mod tests {
 
     use super::*;
 
-    fn mk_image(id: Uuid, created_at: DateTime<Utc>) -> LandingImageRow {
+    fn mk_image(id: Uuid, created_at: Timestamp) -> LandingImageRow {
         LandingImageRow {
             id,
             file_key: format!("admission-landing/{id}.webp"),
@@ -200,8 +200,8 @@ mod tests {
         assert!(!empty_overview.has_unpublished_changes);
         assert_eq!(empty_overview.published_at, None);
 
-        let ts1 = Utc::now() - Duration::hours(2);
-        let ts2 = Utc::now() - Duration::hours(1);
+        let ts1 = Timestamp::now() - SignedDuration::from_hours(2);
+        let ts2 = Timestamp::now() - SignedDuration::from_hours(1);
         let records = vec![
             LandingSectionRecord {
                 key: "closing".to_owned(),
@@ -235,18 +235,18 @@ mod tests {
 
     #[test]
     fn finds_unused_images_respecting_24h_cutoff_boundary() {
-        let now = Utc::now();
-        let cutoff = now - Duration::hours(24);
+        let now = Timestamp::now();
+        let cutoff = now - SignedDuration::from_hours(24);
         let used_id = Uuid::new_v4();
         let exact_cutoff_id = Uuid::new_v4();
         let just_under_24h_id = Uuid::new_v4();
         let old_unused_id = Uuid::new_v4();
 
         let images = vec![
-            mk_image(used_id, cutoff - Duration::hours(5)),
+            mk_image(used_id, cutoff - SignedDuration::from_hours(5)),
             mk_image(exact_cutoff_id, cutoff),
-            mk_image(just_under_24h_id, cutoff + Duration::seconds(1)),
-            mk_image(old_unused_id, cutoff - Duration::hours(1)),
+            mk_image(just_under_24h_id, cutoff + SignedDuration::from_secs(1)),
+            mk_image(old_unused_id, cutoff - SignedDuration::from_hours(1)),
         ];
         let doc = json!({ "photo": { "image": { "imageId": used_id } } });
         let unused = find_unused_images(&images, &[&doc], now);

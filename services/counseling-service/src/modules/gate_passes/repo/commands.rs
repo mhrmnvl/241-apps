@@ -1,4 +1,3 @@
-use chrono::Datelike;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -39,7 +38,8 @@ pub(in crate::modules::gate_passes) async fn insert_gate_pass(
     row: &NewGatePass<'_>,
 ) -> Result<GatePassRecord, AppError> {
     let mut tx = pool.begin().await?;
-    let pass_number = allocate_gate_pass_number_in_tx(&mut tx, row.pass_date.year()).await?;
+    let pass_number =
+        allocate_gate_pass_number_in_tx(&mut tx, i32::from(row.pass_date.year())).await?;
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO student_gate_passes
             (pass_number, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
@@ -57,7 +57,7 @@ pub(in crate::modules::gate_passes) async fn insert_gate_pass(
     .bind(row.classroom_id)
     .bind(row.classroom_name_snapshot)
     .bind(row.semester_id)
-    .bind(row.pass_date)
+    .bind(jiff_sqlx::Date::from(row.pass_date))
     .bind(row.direction.as_db())
     .bind(row.reason_category.as_db())
     .bind(row.reason)
@@ -98,7 +98,7 @@ async fn apply_gate_pass_update(
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
-    .bind(input.pass_date)
+    .bind((input.pass_date).map(jiff_sqlx::Date::from))
     .bind(next_dir.as_db())
     .bind(input.reason_category.map(GatePassReasonCategory::as_db))
     .bind(&input.reason)
@@ -168,7 +168,7 @@ pub(in crate::modules::gate_passes) async fn soft_delete_gate_pass(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
 
     use super::*;
     use crate::modules::gate_passes::domain::{
@@ -183,7 +183,8 @@ mod tests {
         year: i32,
         idx: usize,
     ) -> Result<GatePassRecord, AppError> {
-        let date = NaiveDate::from_ymd_opt(year, 8, 12).unwrap_or_default();
+        let date = Date::new(i16::try_from(year).unwrap_or(2026), 8, 12)
+            .unwrap_or_else(|_| jiff::civil::date(2026, 8, 12));
         let reason = format!("Keperluan #{idx}");
         let row = NewGatePass {
             student_id,

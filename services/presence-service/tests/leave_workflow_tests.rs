@@ -1,10 +1,11 @@
 mod common;
 
 use axum::http::{Method, StatusCode};
-use chrono::{DateTime, NaiveDate, TimeZone, Utc};
 use common::{
     TEST_PROVISIONING_TOKEN, TestHarness, TestResult, make_app, mock_profiles_batch, send_json,
 };
+use jiff::Timestamp;
+use jiff::civil::Date;
 use presence_service::modules::leave::{count_pending_requests, find_balances_for_user};
 use presence_service::platform::profile_lookup::ProfileSummary;
 use serde_json::{Value, json};
@@ -19,25 +20,23 @@ struct DailyCheckRow {
     status_source: String,
     late_minutes: i32,
     early_leave_minutes: i32,
-    check_in_at: Option<DateTime<Utc>>,
-    check_out_at: Option<DateTime<Utc>>,
+    check_in_at: Option<jiff_sqlx::Timestamp>,
+    check_out_at: Option<jiff_sqlx::Timestamp>,
 }
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(y, m, day).ok_or("invalid date")?)
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 fn utc(
-    y: i32,
-    m: u32,
-    day: u32,
-    h: u32,
-    min: u32,
-    s: u32,
-) -> Result<DateTime<Utc>, Box<dyn std::error::Error>> {
-    let nd = d(y, m, day)?;
-    let ndt = nd.and_hms_opt(h, min, s).ok_or("invalid time")?;
-    Ok(Utc.from_utc_datetime(&ndt))
+    y: i16,
+    m: i8,
+    day: i8,
+    h: i8,
+    min: i8,
+    s: i8,
+) -> Result<Timestamp, Box<dyn std::error::Error>> {
+    Ok(jiff::tz::TimeZone::UTC.to_timestamp(d(y, m, day)?.at(h, min, s, 0))?)
 }
 
 async fn seed_profile(harness: &TestHarness, user_id: Uuid, name: &str, code: &str) {
@@ -381,11 +380,11 @@ async fn submit_leave_request_expansion_validations_and_pre_tx_503(pool: PgPool)
     )
     .bind(uid)
     .bind(sat_pat)
-    .bind(d(2026, 8, 15)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 15)?))
     .execute(&pool)
     .await?;
     sqlx::query("INSERT INTO non_working_days (date, name) VALUES ($1, 'Hari Kemerdekaan')")
-        .bind(d(2026, 8, 17)?)
+        .bind(jiff_sqlx::Date::from(d(2026, 8, 17)?))
         .execute(&pool)
         .await?;
 
@@ -515,9 +514,9 @@ async fn approve_leave_checks_self_closed_period_override_quota_and_call_b2(
          VALUES ($1, 'EMPLOYEE', $2, $3, $4, 'SCAN', 'SCAN', 'LATE', 'SCAN', 25, 15)",
     )
     .bind(req_uid)
-    .bind(d(2026, 8, 10)?)
-    .bind(ci)
-    .bind(co)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
+    .bind(jiff_sqlx::Timestamp::from(ci))
+    .bind(jiff_sqlx::Timestamp::from(co))
     .execute(&pool)
     .await?;
 
@@ -561,15 +560,21 @@ async fn approve_leave_checks_self_closed_period_override_quota_and_call_b2(
          FROM daily_presences WHERE user_id = $1 AND date = $2",
     )
     .bind(req_uid)
-    .bind(d(2026, 8, 10)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
     .fetch_one(&pool)
     .await?;
     assert_eq!(row_after.status, "ON_LEAVE");
     assert_eq!(row_after.status_source, "MANUAL");
     assert_eq!(row_after.late_minutes, 0);
     assert_eq!(row_after.early_leave_minutes, 0);
-    assert_eq!(row_after.check_in_at, Some(ci));
-    assert_eq!(row_after.check_out_at, Some(co));
+    assert_eq!(
+        row_after.check_in_at.map(jiff_sqlx::Timestamp::to_jiff),
+        Some(ci)
+    );
+    assert_eq!(
+        row_after.check_out_at.map(jiff_sqlx::Timestamp::to_jiff),
+        Some(co)
+    );
 
     let (st_again, b_again) = send_json(
         &harness.router,
@@ -653,7 +658,7 @@ async fn approve_leave_checks_self_closed_period_override_quota_and_call_b2(
     let duty_status: String =
         sqlx::query_scalar("SELECT status FROM daily_presences WHERE user_id = $1 AND date = $2")
             .bind(req_uid)
-            .bind(d(2026, 8, 19)?)
+            .bind(jiff_sqlx::Date::from(d(2026, 8, 19)?))
             .fetch_one(&pool)
             .await?;
     assert_eq!(duty_status, "OFFICIAL_DUTY");
@@ -998,7 +1003,7 @@ async fn student_absences_validation_closed_period_and_materialization(pool: PgP
         "SELECT subject_type, status FROM daily_presences WHERE user_id = $1 AND date = $2",
     )
     .bind(student_uid)
-    .bind(d(2026, 8, 10)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
     .fetch_one(&pool)
     .await?;
     assert_eq!(dp.0, "STUDENT");

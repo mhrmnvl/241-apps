@@ -7,8 +7,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{DateTime, TimeDelta, Utc};
-use chrono_tz::Asia::Jakarta;
 use exam_service::modules::exam_sessions::{bulk_router, router};
 use exam_service::platform::academic::HttpAcademicLookup;
 use exam_service::platform::assessment::HttpScorePublisher;
@@ -19,11 +17,13 @@ use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::shared::access_code::derive_access_code;
 use exam_service::shared::policy::{ExamType, default_policy};
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use sqlx::{PgPool, Row};
@@ -77,7 +77,7 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: SECRET.to_owned(),
         allowed_origins: vec![ALLOWED_ORIGIN.to_owned()],
         bulk_request_timeout: Duration::from_secs(60),
@@ -277,7 +277,7 @@ async fn insert_activity_and_schedule(
     package: Uuid,
     grade: Uuid,
     author: Uuid,
-    window: (DateTime<Utc>, DateTime<Utc>),
+    window: (Timestamp, Timestamp),
     policy: Option<Value>,
 ) -> TestResult {
     let policy_json = policy.unwrap_or_else(|| {
@@ -295,8 +295,8 @@ async fn insert_activity_and_schedule(
     .bind(s.subject)
     .bind(package)
     .bind(policy_json)
-    .bind(window.0)
-    .bind(window.1)
+    .bind(jiff_sqlx::Timestamp::from(window.0))
+    .bind(jiff_sqlx::Timestamp::from(window.1))
     .bind(author)
     .execute(pool)
     .await?;
@@ -310,8 +310,8 @@ async fn insert_activity_and_schedule(
     .bind(package)
     .bind(s.classroom)
     .bind(s.semester)
-    .bind(window.0)
-    .bind(window.1)
+    .bind(jiff_sqlx::Timestamp::from(window.0))
+    .bind(jiff_sqlx::Timestamp::from(window.1))
     .bind(s.activity)
     .bind(author)
     .execute(pool)
@@ -321,8 +321,8 @@ async fn insert_activity_and_schedule(
 
 async fn seed_exam(
     pool: &PgPool,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     policy: Option<Value>,
 ) -> Result<Seeded, Box<dyn std::error::Error>> {
     let author = Uuid::new_v4();
@@ -362,7 +362,7 @@ async fn seed_exam(
     Ok(seeded)
 }
 
-fn code_for(activity_id: Uuid, now: DateTime<Utc>) -> String {
+fn code_for(activity_id: Uuid, now: Timestamp) -> String {
     derive_access_code(SECRET, &format!("activity:{activity_id}"), 0, now).code
 }
 
@@ -384,7 +384,7 @@ async fn start_native_session(
     token: &str,
     device_id: &str,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
-    let code = code_for(seeded.activity, Utc::now());
+    let code = code_for(seeded.activity, Timestamp::now());
     let (st, body) = req_json(
         app,
         Method::POST,
@@ -406,7 +406,7 @@ async fn concurrent_events_retry_and_heartbeat_race_never_double_count_or_unlock
 ) -> TestResult {
     let server = MockServer::start().await;
     let app = make_app(make_state(pool.clone(), &server.uri())?);
-    let now = Utc::now();
+    let now = Timestamp::now();
     let policy = json!({
         "allowWeb": true,
         "lateToleranceMinutes": 30,
@@ -420,8 +420,8 @@ async fn concurrent_events_retry_and_heartbeat_race_never_double_count_or_unlock
     });
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         Some(policy),
     )
     .await?;
@@ -458,7 +458,7 @@ async fn concurrent_events_retry_and_heartbeat_race_never_double_count_or_unlock
                         "clientId": "dup-v1",
                         "type": "SCREEN_OFF",
                         "isViolation": true,
-                        "occurredAt": Utc::now().to_rfc3339()
+                        "occurredAt": Timestamp::now().to_string()
                     }]
                 })),
             )
@@ -479,7 +479,9 @@ async fn concurrent_events_retry_and_heartbeat_race_never_double_count_or_unlock
 
     sqlx::query("UPDATE exam_sessions SET last_seen_at = $2 WHERE id = $1")
         .bind(sid1)
-        .bind(Utc::now() - TimeDelta::seconds(150))
+        .bind(jiff_sqlx::Timestamp::from(
+            Timestamp::now() - SignedDuration::from_secs(150),
+        ))
         .execute(&pool)
         .await?;
     let race_b = Arc::new(Barrier::new(2));
@@ -502,7 +504,7 @@ async fn concurrent_events_retry_and_heartbeat_race_never_double_count_or_unlock
                     "clientId": "lock-v2",
                     "type": "OVERLAY_OR_SHADE",
                     "isViolation": true,
-                    "occurredAt": Utc::now().to_rfc3339()
+                    "occurredAt": Timestamp::now().to_string()
                 }]
             })),
         )
@@ -548,7 +550,9 @@ async fn concurrent_events_retry_and_heartbeat_race_never_double_count_or_unlock
     let sid2 = start_native_session(&app, &seeded, "s2", "tab-2").await?;
     sqlx::query("UPDATE exam_sessions SET last_seen_at = $2 WHERE id = $1")
         .bind(sid2)
-        .bind(Utc::now() - TimeDelta::seconds(150))
+        .bind(jiff_sqlx::Timestamp::from(
+            Timestamp::now() - SignedDuration::from_secs(150),
+        ))
         .execute(&pool)
         .await?;
 
@@ -590,11 +594,11 @@ async fn concurrent_events_retry_and_heartbeat_race_never_double_count_or_unlock
 async fn concurrent_suspension_same_and_distinct_client_ids(pool: PgPool) -> TestResult {
     let server = MockServer::start().await;
     let app = make_app(make_state(pool.clone(), &server.uri())?);
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(120),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(120),
         None,
     )
     .await?;
@@ -611,11 +615,13 @@ async fn concurrent_suspension_same_and_distinct_client_ids(pool: PgPool) -> Tes
     )
     .await;
     let sid = start_native_session(&app, &seeded, "sus", "tab-sus").await?;
-    let initial_deadline: DateTime<Utc> =
-        sqlx::query_scalar("SELECT deadline FROM exam_sessions WHERE id = $1")
-            .bind(sid)
-            .fetch_one(&pool)
-            .await?;
+    let initial_deadline: Timestamp = sqlx::query_scalar::<_, jiff_sqlx::Timestamp>(
+        "SELECT deadline FROM exam_sessions WHERE id = $1",
+    )
+    .bind(sid)
+    .fetch_one(&pool)
+    .await?
+    .to_jiff();
 
     let shared_cid = Uuid::new_v4();
     let b1 = Arc::new(Barrier::new(6));
@@ -687,8 +693,8 @@ async fn concurrent_suspension_same_and_distinct_client_ids(pool: PgPool) -> Tes
         .await?;
     assert_eq!(row.get::<i32, _>("extra_minutes"), 6);
     assert_eq!(
-        row.get::<DateTime<Utc>, _>("deadline"),
-        initial_deadline + TimeDelta::minutes(6)
+        row.get::<jiff_sqlx::Timestamp, _>("deadline").to_jiff(),
+        initial_deadline + SignedDuration::from_mins(6)
     );
     Ok(())
 }
@@ -699,11 +705,11 @@ async fn rejected_start_never_mutates_session_client_on_device_mismatch_or_close
 ) -> TestResult {
     let server = MockServer::start().await;
     let app = make_app(make_state(pool.clone(), &server.uri())?);
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         None,
     )
     .await?;
@@ -731,7 +737,7 @@ async fn rejected_start_never_mutates_session_client_on_device_mismatch_or_close
     .execute(&pool)
     .await?;
 
-    let code = code_for(seeded.activity, Utc::now());
+    let code = code_for(seeded.activity, Timestamp::now());
     let start_uri = format!("/me/exams/{}/sessions", seeded.schedule);
     let page_url = format!("{ALLOWED_ORIGIN}/my-exams/{}/token", seeded.schedule);
     let seb_proof = json!({"pageUrl": page_url, "configKeyHash": seb_hash(&page_url, &seb_key)});
@@ -825,11 +831,11 @@ async fn rejected_start_never_mutates_session_client_on_device_mismatch_or_close
 async fn concurrent_wrong_access_code_lockout_atomic_at_five_failures(pool: PgPool) -> TestResult {
     let server = MockServer::start().await;
     let app = make_app(make_state(pool.clone(), &server.uri())?);
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         None,
     )
     .await?;
@@ -889,7 +895,7 @@ async fn concurrent_wrong_access_code_lockout_atomic_at_five_failures(pool: PgPo
     .await?;
     assert_eq!(row.get::<i32, _>("failures"), 0);
     assert!(
-        row.get::<Option<DateTime<Utc>>, _>("locked_until")
+        row.get::<Option<jiff_sqlx::Timestamp>, _>("locked_until")
             .is_some()
     );
     Ok(())
@@ -901,11 +907,11 @@ async fn concurrent_admin_reopen_and_extend_time_atomic_validation_and_audit(
 ) -> TestResult {
     let server = MockServer::start().await;
     let app = make_app(make_state(pool.clone(), &server.uri())?);
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(120),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(120),
         None,
     )
     .await?;
@@ -1059,11 +1065,11 @@ async fn concurrent_admin_reopen_and_extend_time_atomic_validation_and_audit(
 async fn resume_atomic_does_not_clobber_concurrent_lock_or_close(pool: PgPool) -> TestResult {
     let server = MockServer::start().await;
     let app = make_app(make_state(pool.clone(), &server.uri())?);
-    let now = Utc::now();
+    let now = Timestamp::now();
     let seeded = seed_exam(
         &pool,
-        now - TimeDelta::minutes(10),
-        now + TimeDelta::minutes(90),
+        now - SignedDuration::from_mins(10),
+        now + SignedDuration::from_mins(90),
         None,
     )
     .await?;
@@ -1084,7 +1090,9 @@ async fn resume_atomic_does_not_clobber_concurrent_lock_or_close(pool: PgPool) -
         "UPDATE exam_sessions SET requires_token_reentry = TRUE, absent_since = $2 WHERE id = $1",
     )
     .bind(sid)
-    .bind(Utc::now() - TimeDelta::seconds(30))
+    .bind(jiff_sqlx::Timestamp::from(
+        Timestamp::now() - SignedDuration::from_secs(30),
+    ))
     .execute(&pool)
     .await?;
 
@@ -1094,7 +1102,7 @@ async fn resume_atomic_does_not_clobber_concurrent_lock_or_close(pool: PgPool) -
         .fetch_one(&mut *locker_tx)
         .await?;
 
-    let code = code_for(seeded.activity, Utc::now());
+    let code = code_for(seeded.activity, Timestamp::now());
     let app_res = app.clone();
     let uri = format!("/student-exams/{sid}/resume");
     let resume_handle = tokio::spawn(async move {
@@ -1131,7 +1139,7 @@ async fn resume_atomic_does_not_clobber_concurrent_lock_or_close(pool: PgPool) -
     assert!(row.get::<bool, _>("locked_by_violation"));
     assert!(row.get::<bool, _>("requires_token_reentry"));
     assert!(
-        row.get::<Option<DateTime<Utc>>, _>("absent_since")
+        row.get::<Option<jiff_sqlx::Timestamp>, _>("absent_since")
             .is_some()
     );
     Ok(())

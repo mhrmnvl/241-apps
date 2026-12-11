@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -28,7 +28,8 @@ pub(crate) async fn execute(
     assert_approvable_budget_plan(&plan)?;
 
     plan_writer::supersede_approved_for_year_tx(&mut tx, plan.academic_year_id).await?;
-    let approved = plan_writer::mark_approved_tx(&mut tx, plan.id, actor_id, Utc::now()).await?;
+    let approved =
+        plan_writer::mark_approved_tx(&mut tx, plan.id, actor_id, Timestamp::now()).await?;
     tx.commit().await?;
 
     write_budget_audit(

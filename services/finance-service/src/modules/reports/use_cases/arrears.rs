@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -12,7 +12,7 @@ use crate::state::FinanceState;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct GetArrearsInput {
-    pub as_of_date: Option<NaiveDate>,
+    pub as_of_date: Option<Date>,
     pub payer_kind: Option<PayerKind>,
     pub student_status: Option<StudentStatusFilter>,
     pub fund_id: Option<Uuid>,
@@ -26,7 +26,7 @@ pub(crate) async fn execute(
     state: &FinanceState,
     input: GetArrearsInput,
 ) -> Result<ArrearsReport, AppError> {
-    let as_of_date = resolve_as_of_date(input.as_of_date, state.tz);
+    let as_of_date = resolve_as_of_date(input.as_of_date, &state.tz);
     let search_pattern = normalize_search_pattern(input.search.as_deref())?;
     let bills = read_unpaid_bills(
         &state.pool,

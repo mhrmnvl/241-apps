@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -90,8 +90,8 @@ pub struct BudgetRealizationDto {
     pub id: Uuid,
     pub academic_year_id: Uuid,
     pub name: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
     pub version: i32,
     pub status: BudgetPlanStatus,
     pub lines: Vec<BudgetRealizationLineDto>,

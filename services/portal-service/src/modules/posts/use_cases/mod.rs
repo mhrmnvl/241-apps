@@ -8,7 +8,7 @@ pub(crate) mod update_post;
 
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::audit_log::AuditLogEntry;
 use platform_core::error::AppError;
 use serde_json::json;
@@ -71,7 +71,7 @@ pub(crate) async fn hydrate_admin_detail(
 pub(crate) async fn hydrate_public_detail(
     state: &PortalState,
     row: PostRecord,
-    fallback_published_at: DateTime<Utc>,
+    fallback_published_at: Timestamp,
 ) -> Result<PostDetailDto, AppError> {
     let mut tags_map = queries::find_tags_by_post_ids(&state.pool, &[row.id]).await?;
     let tags = tags_map.remove(&row.id).unwrap_or_default();

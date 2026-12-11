@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -11,9 +11,9 @@ use crate::state::FinanceState;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct GetTrialBalanceInput {
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
-    pub as_of_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
+    pub as_of_date: Option<Date>,
     pub fund_id: Option<Uuid>,
 }
 
@@ -28,7 +28,7 @@ pub(crate) async fn execute(
             "asOfDate dan toDate tidak boleh berbeda jika keduanya diisi",
         ));
     }
-    let as_of_date = resolve_as_of_date(input.as_of_date.or(input.to_date), state.tz);
+    let as_of_date = resolve_as_of_date(input.as_of_date.or(input.to_date), &state.tz);
     if let Some(from) = input.from_date
         && from > as_of_date
     {

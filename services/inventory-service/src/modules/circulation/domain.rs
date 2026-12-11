@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -19,15 +20,15 @@ pub struct CirculationUnitAssetDto {
     pub category_id: Uuid,
     pub brand: Option<String>,
     pub model: Option<String>,
-    pub purchase_date: NaiveDate,
+    pub purchase_date: Date,
     pub purchase_price: i64,
     pub useful_life_months: i32,
     pub funding_source_id: Option<Uuid>,
     pub image_url: Option<String>,
     pub notes: Option<String>,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -44,8 +45,8 @@ pub struct CirculationUnitDto {
     pub custodian_id: Option<Uuid>,
     pub notes: Option<String>,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub asset: Option<CirculationUnitAssetDto>,
     pub location: Option<InventoryLocationDto>,
     pub status: Option<InventoryStatusDto>,
@@ -69,15 +70,15 @@ pub struct InventoryLoanDto {
     pub id: Uuid,
     pub loan_number: String,
     pub requester_id: Uuid,
-    pub expected_return_date: NaiveDate,
-    pub actual_return_date: Option<NaiveDate>,
+    pub expected_return_date: Date,
+    pub actual_return_date: Option<Date>,
     pub purpose: String,
     pub status_id: Uuid,
     pub workflow_instance_id: Option<Uuid>,
     pub status: Option<InventoryStatusDto>,
     pub items: Vec<InventoryLoanItemDto>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -88,7 +89,7 @@ pub struct InventoryTransactionTypeDto {
     pub name: String,
     pub direction: String,
     pub description: Option<String>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -107,7 +108,7 @@ pub struct InventoryHistoryDto {
     pub new_custodian_id: Option<Uuid>,
     pub note: Option<String>,
     pub changed_by_id: Uuid,
-    pub changed_at: DateTime<Utc>,
+    pub changed_at: Timestamp,
     pub transaction_type: InventoryTransactionTypeDto,
     pub unit: Option<CirculationUnitDto>,
 }
@@ -138,8 +139,8 @@ pub struct HistoryListQuery {
     pub unit_id: Option<Uuid>,
 }
 
-pub fn format_loan_number(jakarta_day: NaiveDate, seq: i32) -> String {
-    format!("LN-{}-{seq:04}", jakarta_day.format("%Y%m%d"))
+pub fn format_loan_number(jakarta_day: Date, seq: i32) -> String {
+    format!("LN-{}-{seq:04}", jakarta_day.strftime("%Y%m%d"))
 }
 
 pub fn validate_unique_unit_ids(ids: &[Uuid]) -> Result<(), AppError> {
@@ -203,10 +204,9 @@ pub fn parse_optional_status_id(raw: Option<&str>) -> Result<Option<Uuid>, AppEr
 
 #[cfg(test)]
 mod tests {
-    use chrono::{DateTime, Utc};
-    use chrono_tz::Asia::Jakarta;
+    use jiff::Timestamp;
     use platform_core::error::AppError;
-    use platform_core::time::jakarta_date;
+    use platform_core::time::{jakarta_date, jakarta_tz};
     use uuid::Uuid;
 
     use super::{
@@ -217,8 +217,8 @@ mod tests {
     #[test]
     fn loan_number_uses_jakarta_calendar_date_across_utc_midnight()
     -> Result<(), Box<dyn std::error::Error>> {
-        let instant = DateTime::parse_from_rfc3339("2026-12-08T17:30:00Z")?.with_timezone(&Utc);
-        let jakarta_day = jakarta_date(instant, Jakarta);
+        let instant: Timestamp = "2026-12-08T17:30:00Z".parse()?;
+        let jakarta_day = jakarta_date(instant, &jakarta_tz());
         assert_eq!(jakarta_day.to_string(), "2026-12-09");
         assert_eq!(format_loan_number(jakarta_day, 1), "LN-20261209-0001");
         assert_eq!(format_loan_number(jakarta_day, 42), "LN-20261209-0042");

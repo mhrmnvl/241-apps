@@ -1,6 +1,7 @@
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
+use jiff_sqlx::Timestamp as SqlxTs;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
@@ -18,14 +19,14 @@ struct EventRow {
     name: String,
     #[sqlx(rename = "type")]
     exam_type: String,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: SqlxTs,
+    ends_at: SqlxTs,
     late_tolerance_minutes: i32,
     min_submit_minutes: i32,
     status: String,
     created_by_id: Uuid,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: SqlxTs,
+    updated_at: SqlxTs,
 }
 
 impl TryFrom<EventRow> for ExamEvent {
@@ -37,14 +38,14 @@ impl TryFrom<EventRow> for ExamEvent {
             semester_id: row.semester_id,
             name: row.name,
             exam_type: ExamType::from_str(&row.exam_type)?,
-            starts_at: row.starts_at,
-            ends_at: row.ends_at,
+            starts_at: row.starts_at.to_jiff(),
+            ends_at: row.ends_at.to_jiff(),
             late_tolerance_minutes: row.late_tolerance_minutes,
             min_submit_minutes: row.min_submit_minutes,
             status: ExamEventStatus::from_str(&row.status)?,
             created_by_id: row.created_by_id,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -61,8 +62,8 @@ pub(crate) async fn create_event(
     .bind(input.semester_id)
     .bind(&input.name)
     .bind(input.exam_type.as_str())
-    .bind(input.starts_at)
-    .bind(input.ends_at)
+    .bind(SqlxTs::from(input.starts_at))
+    .bind(SqlxTs::from(input.ends_at))
     .bind(input.late_tolerance_minutes)
     .bind(input.min_submit_minutes)
     .bind(input.created_by_id)
@@ -112,6 +113,14 @@ pub(crate) async fn update_event_checked(
         let linked = is_event_linked_tx(&mut tx, id).await?;
         assert_event_type_change_allowed(current.exam_type, next_type, linked)?;
     }
+    let starts = SqlxTs::from(edit.starts_at.unwrap_or(current.starts_at));
+    let ends = SqlxTs::from(edit.ends_at.unwrap_or(current.ends_at));
+    let late = edit
+        .late_tolerance_minutes
+        .unwrap_or(current.late_tolerance_minutes);
+    let min_sub = edit
+        .min_submit_minutes
+        .unwrap_or(current.min_submit_minutes);
     let updated: EventRow = sqlx::query_as(
         "UPDATE exam_events
          SET name = $2, type = $3, starts_at = $4, ends_at = $5,
@@ -121,16 +130,10 @@ pub(crate) async fn update_event_checked(
     .bind(id)
     .bind(edit.name.as_deref().unwrap_or(&current.name))
     .bind(edit.exam_type.unwrap_or(current.exam_type).as_str())
-    .bind(edit.starts_at.unwrap_or(current.starts_at))
-    .bind(edit.ends_at.unwrap_or(current.ends_at))
-    .bind(
-        edit.late_tolerance_minutes
-            .unwrap_or(current.late_tolerance_minutes),
-    )
-    .bind(
-        edit.min_submit_minutes
-            .unwrap_or(current.min_submit_minutes),
-    )
+    .bind(starts)
+    .bind(ends)
+    .bind(late)
+    .bind(min_sub)
     .bind(event_status_str(edit.status.unwrap_or(current.status)))
     .fetch_one(&mut *tx)
     .await?;
@@ -176,37 +179,32 @@ pub(crate) async fn list_events(
     let data = rows
         .into_iter()
         .map(TryInto::try_into)
-        .collect::<Result<Vec<_>, _>>()?;
+        .collect::<Result<_, _>>()?;
     Ok((data, total))
 }
 
 pub(crate) async fn list_event_ids_supervised_by(
     pool: &PgPool,
     user_id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
 ) -> Result<Vec<Uuid>, ExamError> {
-    Ok(sqlx::query_scalar(
-        "SELECT DISTINCT r.event_id
-         FROM exam_room_supervisors s
-         JOIN exam_rooms r ON r.id = s.room_id
-         WHERE s.actual_user_id = $1 AND s.ends_at > $2",
-    )
-    .bind(user_id)
-    .bind(at)
-    .fetch_all(pool)
-    .await?)
+    let sql = "SELECT DISTINCT r.event_id FROM exam_room_supervisors s \
+               JOIN exam_rooms r ON r.id = s.room_id \
+               WHERE s.actual_user_id = $1 AND s.ends_at > $2";
+    Ok(sqlx::query_scalar(sql)
+        .bind(user_id)
+        .bind(SqlxTs::from(at))
+        .fetch_all(pool)
+        .await?)
 }
 
 pub(crate) async fn list_event_ids_by_technician(
     pool: &PgPool,
     user_id: Uuid,
 ) -> Result<Vec<Uuid>, ExamError> {
-    Ok(
-        sqlx::query_scalar(
-            "SELECT DISTINCT event_id FROM exam_rooms WHERE technician_user_id = $1",
-        )
+    let sql = "SELECT DISTINCT event_id FROM exam_rooms WHERE technician_user_id = $1";
+    Ok(sqlx::query_scalar(sql)
         .bind(user_id)
         .fetch_all(pool)
-        .await?,
-    )
+        .await?)
 }

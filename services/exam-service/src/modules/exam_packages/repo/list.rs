@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -23,11 +22,11 @@ struct PackageSummaryRow {
     subject_id: Uuid,
     grade_id: Uuid,
     status: String,
-    locked_at: Option<DateTime<Utc>>,
+    locked_at: Option<jiff_sqlx::Timestamp>,
     created_by_id: Uuid,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
-    deleted_at: Option<DateTime<Utc>>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
+    deleted_at: Option<jiff_sqlx::Timestamp>,
     item_count: i64,
 }
 

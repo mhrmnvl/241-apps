@@ -12,7 +12,7 @@ use academic_service::shared::active_period::{
 use academic_service::shared::classroom_display::classroom_display_name;
 use academic_service::shared::day::Day;
 use academic_service::shared::time_format::{format_hh_mm, parse_flexible_date, parse_hh_mm};
-use chrono::{NaiveDate, NaiveTime};
+use jiff::civil::{date, time};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -319,17 +319,11 @@ async fn active_period_resolves_none_and_active_ids(pool: PgPool) -> TestResult 
 #[test]
 fn parse_hh_mm_and_format_hh_mm_enforce_strict_format() -> TestResult {
     let midnight = parse_hh_mm("00:00")?;
-    assert_eq!(
-        midnight,
-        NaiveTime::from_hms_opt(0, 0, 0).ok_or("bad time")?
-    );
+    assert_eq!(midnight, time(0, 0, 0, 0));
     assert_eq!(format_hh_mm(midnight), "00:00");
 
     let last_minute = parse_hh_mm("23:59")?;
-    assert_eq!(
-        last_minute,
-        NaiveTime::from_hms_opt(23, 59, 0).ok_or("bad time")?
-    );
+    assert_eq!(last_minute, time(23, 59, 0, 0));
     assert_eq!(format_hh_mm(last_minute), "23:59");
 
     for invalid in [
@@ -352,7 +346,7 @@ fn parse_hh_mm_and_format_hh_mm_enforce_strict_format() -> TestResult {
 
 #[test]
 fn parse_flexible_date_accepts_date_and_rfc3339_and_rejects_invalid() -> TestResult {
-    let expected = NaiveDate::from_ymd_opt(2026, 7, 15).ok_or("bad date")?;
+    let expected = date(2026, 7, 15);
     assert_eq!(parse_flexible_date("2026-07-15")?, expected);
     assert_eq!(parse_flexible_date("2026-07-15T00:00:00.000Z")?, expected);
     assert_eq!(parse_flexible_date("2026-07-15T07:30:00+07:00")?, expected);

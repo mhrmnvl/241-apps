@@ -1,5 +1,5 @@
-use chrono::Utc;
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::time::jakarta_date;
 use serde::Deserialize;
@@ -37,7 +37,7 @@ pub struct ReturnByCodeInput {
 
 pub async fn return_by_code(
     pool: &PgPool,
-    tz: Tz,
+    tz: &TimeZone,
     copy_code: &str,
     returned_by: Uuid,
     input: ReturnLoanInput,
@@ -89,7 +89,7 @@ async fn record_return_fines(
 
 pub async fn return_loan(
     pool: &PgPool,
-    tz: Tz,
+    tz: &TimeZone,
     loan_id: Uuid,
     returned_by: Uuid,
     input: ReturnLoanInput,
@@ -98,7 +98,7 @@ pub async fn return_loan(
         return Err(AppError::bad_request("Biaya kerusakan tidak boleh negatif"));
     }
     let notes = normalize_optional(input.notes.clone());
-    let now = Utc::now();
+    let now = Timestamp::now();
     let today = jakarta_date(now, tz);
 
     let mut tx = pool.begin().await?;

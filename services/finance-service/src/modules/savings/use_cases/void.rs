@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -44,7 +44,7 @@ async fn execute_void_tx(
     state: &FinanceState,
     id: Uuid,
     void_reason: &str,
-    reversal_date: Option<NaiveDate>,
+    reversal_date: Option<Date>,
     actor_id: Uuid,
 ) -> Result<SavingsTransactionRow, AppError> {
     let mut tx = state.pool.begin().await?;

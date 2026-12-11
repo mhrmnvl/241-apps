@@ -1,3 +1,4 @@
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -42,8 +43,8 @@ pub(crate) async fn insert_inactive(
     )
     .bind(input.academic_year_id)
     .bind(input.type_id)
-    .bind(input.start_date)
-    .bind(input.end_date)
+    .bind(input.start_date.map(ToSqlx::to_sqlx))
+    .bind(input.end_date.map(ToSqlx::to_sqlx))
     .fetch_one(pool)
     .await?;
     super::queries::find_by_id(pool, id).await
@@ -72,8 +73,8 @@ pub(crate) async fn insert_active_tx(
     )
     .bind(input.academic_year_id)
     .bind(input.type_id)
-    .bind(input.start_date)
-    .bind(input.end_date)
+    .bind(input.start_date.map(ToSqlx::to_sqlx))
+    .bind(input.end_date.map(ToSqlx::to_sqlx))
     .fetch_one(&mut *tx)
     .await?;
     let dto = fetch_detail_in_tx(&mut tx, id).await?;
@@ -117,9 +118,9 @@ pub(crate) async fn update_tx(
     .bind(input.academic_year_id)
     .bind(input.type_id)
     .bind(input.start_date.is_changed())
-    .bind(input.start_date.value().copied())
+    .bind(input.start_date.value().copied().map(ToSqlx::to_sqlx))
     .bind(input.end_date.is_changed())
-    .bind(input.end_date.value().copied())
+    .bind(input.end_date.value().copied().map(ToSqlx::to_sqlx))
     .fetch_optional(&mut *tx)
     .await?;
     let updated_id = updated_id.ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))?;

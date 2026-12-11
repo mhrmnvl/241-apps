@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 
@@ -49,8 +49,8 @@ fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
 }
 
 pub(crate) fn validate_time_range(
-    start_time: DateTime<Utc>,
-    end_time: DateTime<Utc>,
+    start_time: Timestamp,
+    end_time: Timestamp,
 ) -> Result<(), AppError> {
     if end_time <= start_time {
         return Err(AppError::bad_request(
@@ -69,13 +69,13 @@ pub(crate) fn validate_version(version: i32) -> Result<i32, AppError> {
 
 pub(crate) struct PublishSchedule {
     pub status: ContentStatus,
-    pub published_at: DateTime<Utc>,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub published_at: Timestamp,
+    pub scheduled_at: Option<Timestamp>,
 }
 
 pub(crate) fn validate_schedule_time(
-    scheduled_at: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    scheduled_at: Option<Timestamp>,
+    now: Timestamp,
 ) -> Result<PublishSchedule, AppError> {
     match scheduled_at {
         Some(target) => {

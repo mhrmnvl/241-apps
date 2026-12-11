@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -66,7 +66,7 @@ pub struct StudentDto {
     pub previous_school_name: Option<String>,
     pub previous_school_npsn: Option<String>,
     pub previous_school_address: Option<String>,
-    pub admitted_at: Option<NaiveDate>,
+    pub admitted_at: Option<Date>,
     pub admitted_grade_id: Option<Uuid>,
     pub user: StudentUserDto,
     pub grade: Option<StudentGradeDto>,

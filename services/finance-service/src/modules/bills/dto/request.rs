@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::pagination::SortOrder;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -54,9 +54,9 @@ pub struct IssueBillRequest {
     pub period_year: Option<i32>,
     #[serde(default)]
     pub period_month: Option<i32>,
-    pub issue_date: NaiveDate,
+    pub issue_date: Date,
     #[serde(default)]
-    pub due_date: Option<NaiveDate>,
+    pub due_date: Option<Date>,
     #[serde(default)]
     pub is_opening_balance: bool,
     #[serde(default)]
@@ -75,9 +75,9 @@ pub struct BulkSppRequest {
     pub period_year: i32,
     pub period_month: i32,
     #[serde(default)]
-    pub issue_date: Option<NaiveDate>,
+    pub issue_date: Option<Date>,
     #[serde(default)]
-    pub due_date: Option<NaiveDate>,
+    pub due_date: Option<Date>,
     #[serde(default)]
     pub grade_id: Option<Uuid>,
     #[serde(default)]
@@ -96,7 +96,7 @@ pub struct AdjustBillRequest {
     pub amount: i64,
     pub reason: String,
     #[serde(default)]
-    pub adjustment_date: Option<NaiveDate>,
+    pub adjustment_date: Option<Date>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -104,5 +104,5 @@ pub struct AdjustBillRequest {
 pub struct VoidBillRequest {
     pub void_reason: String,
     #[serde(default)]
-    pub reversal_date: Option<NaiveDate>,
+    pub reversal_date: Option<Date>,
 }

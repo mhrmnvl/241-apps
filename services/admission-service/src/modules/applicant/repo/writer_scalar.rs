@@ -55,7 +55,7 @@ pub async fn update_identity_tx(
     .bind(bplace.0)
     .bind(bplace.1)
     .bind(bdate.0)
-    .bind(bdate.1)
+    .bind((bdate.1).map(jiff_sqlx::Date::from))
     .bind(nik.0)
     .bind(nik.1)
     .bind(nisn.0)

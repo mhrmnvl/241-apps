@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use serde_json::Value;
 use sqlx::{Executor, FromRow, PgPool, Postgres};
 use std::collections::HashMap;
@@ -21,7 +20,7 @@ struct ReviewRow {
     by_user_id: Uuid,
     note: Option<String>,
     question_notes: Value,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -192,7 +191,7 @@ pub(crate) async fn list_reviews(
                 by_user_id: row.by_user_id,
                 note: row.note,
                 question_notes,
-                created_at: row.created_at,
+                created_at: row.created_at.to_jiff(),
             })
         })
         .collect()

@@ -104,8 +104,8 @@ pub(crate) async fn update_slot(
     let current = time_slot_repo::find_row_by_id(pool, id)
         .await?
         .ok_or_else(|| AppError::not_found(SLOT_NOT_FOUND))?;
-    let effective_start = validated.start_time.unwrap_or(current.start_time);
-    let effective_end = validated.end_time.unwrap_or(current.end_time);
+    let effective_start = validated.start_time.unwrap_or(current.start_time.to_jiff());
+    let effective_end = validated.end_time.unwrap_or(current.end_time.to_jiff());
     validate_time_range(effective_start, effective_end)?;
     if let Some(type_id) = validated.type_id
         && !time_slot_type_repo::exists(pool, type_id).await?

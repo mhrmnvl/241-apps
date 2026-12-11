@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::storage::ObjectStoragePort;
 use serde_json::json;
@@ -27,7 +27,7 @@ use crate::state::FinanceState;
 pub(in crate::modules::transfer_confirmations) struct CreateMeConfirmationInput {
     pub payer_user_id: Uuid,
     pub target_cash_account_id: Uuid,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub items: Vec<TransferConfirmationItemInput>,
     pub note: Option<String>,
     pub file_name: String,

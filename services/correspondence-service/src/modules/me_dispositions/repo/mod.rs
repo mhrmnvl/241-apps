@@ -31,21 +31,31 @@ pub(super) fn map_my_disposition(row: &PgRow) -> Result<MyDisposition, AppError>
         assignee_name_snapshot: row.try_get("assignee_name_snapshot")?,
         assignee_position_snapshot: row.try_get("assignee_position_snapshot")?,
         instruction: row.try_get("instruction")?,
-        due_date: row.try_get("due_date")?,
+        due_date: row
+            .try_get::<Option<jiff_sqlx::Date>, _>("due_date")?
+            .map(jiff_sqlx::Date::to_jiff),
         status: DispositionStatus::from_db(&status_raw)?,
         completion_note: row.try_get("completion_note")?,
         assigned_by_id: row.try_get("assigned_by_id")?,
         updated_by_id: row.try_get("updated_by_id")?,
-        completed_at: row.try_get("completed_at")?,
-        created_at: row.try_get("created_at")?,
-        updated_at: row.try_get("updated_at")?,
+        completed_at: row
+            .try_get::<Option<jiff_sqlx::Timestamp>, _>("completed_at")?
+            .map(jiff_sqlx::Timestamp::to_jiff),
+        created_at: row
+            .try_get::<jiff_sqlx::Timestamp, _>("created_at")?
+            .to_jiff(),
+        updated_at: row
+            .try_get::<jiff_sqlx::Timestamp, _>("updated_at")?
+            .to_jiff(),
         incoming_letter: MyDispositionIncomingLetter {
             id: row.try_get("letter_id")?,
             agenda_year: row.try_get("agenda_year")?,
             agenda_number: row.try_get("agenda_number")?,
             origin_letter_number: row.try_get("origin_letter_number")?,
-            letter_date: row.try_get("letter_date")?,
-            received_date: row.try_get("received_date")?,
+            letter_date: row.try_get::<jiff_sqlx::Date, _>("letter_date")?.to_jiff(),
+            received_date: row
+                .try_get::<jiff_sqlx::Date, _>("received_date")?
+                .to_jiff(),
             sender_name: row.try_get("sender_name")?,
             subject: row.try_get("subject")?,
             urgency: IncomingLetterUrgency::from_db(&urgency_raw)?,

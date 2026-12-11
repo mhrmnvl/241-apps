@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -42,7 +42,7 @@ async fn load_monitor_context(
     user: &AuthenticatedUser,
     room_id: Uuid,
     slot_id: Option<Uuid>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<MonitorContext, ExamError> {
     let room = RoomAccessService::new(&state.pool)
         .assert_can_view(user, room_id)
@@ -100,7 +100,7 @@ async fn build_monitor_page(
     filtered: &[&RosterEntry],
     page: i64,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RoomMonitorResponseDto, ExamError> {
     let (start, end) = page_bounds(filtered.len(), page, limit);
     let slice = &filtered[start..end];
@@ -151,7 +151,7 @@ pub(crate) async fn get_room_monitor(
     user: &AuthenticatedUser,
     room_id: Uuid,
     query: RoomMonitorQuery,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RoomMonitorResponseDto, ExamError> {
     let ctx = load_monitor_context(state, user, room_id, query.slot_id, now).await?;
     let status_filter = query.status.unwrap_or(MonitorStatus::All);

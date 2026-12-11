@@ -1,4 +1,4 @@
-use chrono::{Datelike, NaiveDate};
+use jiff::civil::{Date, date};
 
 pub const HIJRI_MONTHS: [&str; 12] = [
     "Muharram",
@@ -16,7 +16,7 @@ pub const HIJRI_MONTHS: [&str; 12] = [
 ];
 
 const START_HIJRI_YEAR: i32 = 1420;
-const START_GREGORIAN_CE_DAYS: i32 = 729_861;
+const START_GREGORIAN_DATE: Date = date(1999, 4, 17);
 
 const YEAR_MONTH_MASKS: [u16; 61] = [
     0xbd2, 0xbc4, 0xb89, 0xa95, 0x52d, 0x5ad, 0xb6a, 0x6d4, 0xdc9, 0xd92, 0xaa6, 0x956, 0x2ae,
@@ -41,8 +41,8 @@ fn resolve_month_day(mask: u16, mut offset: i32) -> Option<(usize, i32)> {
     None
 }
 
-pub fn format_hijri_date(date: NaiveDate) -> Option<String> {
-    let mut offset = date.num_days_from_ce() - START_GREGORIAN_CE_DAYS;
+pub fn format_hijri_date(date: Date) -> Option<String> {
+    let mut offset = (date - START_GREGORIAN_DATE).get_days();
     if offset < 0 {
         return None;
     }

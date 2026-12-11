@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -28,8 +28,8 @@ pub struct GradingScheduleDto {
     pub duration_minutes: i32,
     pub kind: ExamScheduleKind,
     pub makeup_of_id: Option<Uuid>,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub sessions: i64,
     pub awaiting_grading: i64,
     pub graded: i64,
@@ -69,7 +69,7 @@ pub struct GradingSessionRowDto {
     pub student_nis: Option<String>,
     pub participant_number: Option<String>,
     pub status: Option<ExamSessionStatus>,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub raw_score: Option<f64>,
     pub max_score: Option<f64>,
     pub awaiting_grading: bool,
@@ -132,7 +132,7 @@ pub struct GradingItemDto {
     pub answer: Option<AnswerPayload>,
     pub score: Option<f64>,
     pub note: Option<String>,
-    pub graded_at: Option<DateTime<Utc>>,
+    pub graded_at: Option<Timestamp>,
     pub needs_grading: bool,
 }
 

@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
@@ -18,7 +17,7 @@ struct LocationRow {
     room: Option<String>,
     rack: Option<String>,
     description: Option<String>,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<LocationRow> for InventoryLocationDto {
@@ -31,7 +30,7 @@ impl From<LocationRow> for InventoryLocationDto {
             room: row.room,
             rack: row.rack,
             description: row.description,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         }
     }
 }

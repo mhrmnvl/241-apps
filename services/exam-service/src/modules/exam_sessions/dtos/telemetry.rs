@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -32,7 +32,7 @@ pub struct SessionEventItemRequest {
     #[serde(default)]
     #[schema(max_length = 200)]
     pub detail: Option<String>,
-    pub occurred_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -51,7 +51,7 @@ pub struct SessionEventDto {
     pub event_type: SessionEventType,
     pub is_violation: bool,
     pub detail: Option<String>,
-    pub occurred_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
 }
 
 impl From<ExamSessionEvent> for SessionEventDto {
@@ -74,7 +74,7 @@ pub struct RecordSessionEventsResponseDto {
     pub violation_count: i32,
     pub requires_token_reentry: bool,
     pub locked_by_violation: bool,
-    pub server_time: DateTime<Utc>,
+    pub server_time: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -82,9 +82,9 @@ pub struct RecordSessionEventsResponseDto {
 pub struct SessionHeartbeatDto {
     pub locked_by_violation: bool,
     pub requires_token_reentry: bool,
-    pub absent_since: Option<DateTime<Utc>>,
-    pub deadline: DateTime<Utc>,
-    pub server_time: DateTime<Utc>,
+    pub absent_since: Option<Timestamp>,
+    pub deadline: Timestamp,
+    pub server_time: Timestamp,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -99,8 +99,8 @@ pub struct SessionSuspensionRequest {
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionSuspensionDto {
-    pub deadline: DateTime<Utc>,
-    pub finalize_at: DateTime<Utc>,
+    pub deadline: Timestamp,
+    pub finalize_at: Timestamp,
     pub extra_minutes: i32,
     pub suspended_seconds: i32,
 }
@@ -121,7 +121,7 @@ pub struct ResumeSessionRequest {
 pub struct ResumeSessionResponseDto {
     pub session_id: Uuid,
     pub status: ExamSessionStatus,
-    pub deadline: DateTime<Utc>,
-    pub server_time: DateTime<Utc>,
+    pub deadline: Timestamp,
+    pub server_time: Timestamp,
     pub requires_token_reentry: bool,
 }

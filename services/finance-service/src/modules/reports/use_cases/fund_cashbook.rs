@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -11,8 +11,8 @@ use crate::state::FinanceState;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct GetFundCashbookInput {
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub fund_id: Option<Uuid>,
 }
 
@@ -20,7 +20,7 @@ pub(crate) async fn execute(
     state: &FinanceState,
     input: GetFundCashbookInput,
 ) -> Result<FundCashbookReport, AppError> {
-    let (from_date, to_date) = resolve_date_range(input.from_date, input.to_date, state.tz)?;
+    let (from_date, to_date) = resolve_date_range(input.from_date, input.to_date, &state.tz)?;
     let fund = match input.fund_id {
         Some(id) => Some(
             find_fund_by_id_tx(&state.pool, id)

@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -69,7 +69,7 @@ pub async fn post_journal_tx(
 
 pub(super) struct InsertJournalParams {
     pub entry_number: String,
-    pub entry_date: NaiveDate,
+    pub entry_date: Date,
     pub description: String,
     pub source_type: JournalSourceType,
     pub source_id: Option<Uuid>,
@@ -84,7 +84,7 @@ pub(super) async fn insert_journal_entry_tx(
     params: InsertJournalParams,
 ) -> Result<PostedJournal, AppError> {
     let entry_id = Uuid::new_v4();
-    let created_at: DateTime<Utc> = sqlx::query_scalar(
+    let created_at: jiff_sqlx::Timestamp = sqlx::query_scalar(
         "INSERT INTO journal_entries \
          (id, entry_number, entry_date, description, source_type, source_id, source_ref, status, reverses_entry_id, created_by) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, 'POSTED', $8, $9) \
@@ -92,7 +92,7 @@ pub(super) async fn insert_journal_entry_tx(
     )
     .bind(entry_id)
     .bind(&params.entry_number)
-    .bind(params.entry_date)
+    .bind(jiff_sqlx::Date::from(params.entry_date))
     .bind(&params.description)
     .bind(params.source_type.as_str())
     .bind(params.source_id)
@@ -116,7 +116,7 @@ pub(super) async fn insert_journal_entry_tx(
         reverses_entry_id: params.reverses_entry_id,
         reversed_by_entry_id: None,
         created_by: params.created_by,
-        created_at,
+        created_at: created_at.to_jiff(),
         lines: posted_lines,
     })
 }

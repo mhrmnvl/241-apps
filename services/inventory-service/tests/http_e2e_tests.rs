@@ -4,15 +4,13 @@ use std::time::Duration;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono::Days;
-use chrono_tz::Asia::Jakarta;
 use inventory_service::app::build_router;
 use inventory_service::state::InventoryState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::DEFAULT_BODY_LIMIT_BYTES;
 use platform_core::service_client::ServiceClient;
-use platform_core::time::today_jakarta;
+use platform_core::time::{jakarta_tz, today_jakarta};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -44,7 +42,7 @@ fn make_app(pool: PgPool, mock_uri: &str) -> Result<Router, Box<dyn std::error::
     let http = ServiceClient::build_http_client()?;
     let state = InventoryState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(HttpIdentityClient::new(
             http.clone(),
             mock_uri,
@@ -561,9 +559,7 @@ async fn end_to_end_http_lifecycle_covers_reference_assets_workflows_approvals_l
         ])
     );
 
-    let yesterday = today_jakarta(Jakarta)
-        .checked_sub_days(Days::new(1))
-        .ok_or("yesterday overflow")?;
+    let yesterday = today_jakarta(&jakarta_tz()).yesterday()?;
     let (st_loan, loan) = send_json(
         &app,
         Method::POST,

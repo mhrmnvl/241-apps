@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
@@ -15,17 +15,17 @@ struct LeaveRequestJoinDbRow {
     id: Uuid,
     requester_id: Uuid,
     leave_type_id: Uuid,
-    start_date: NaiveDate,
-    end_date: NaiveDate,
+    start_date: jiff_sqlx::Date,
+    end_date: jiff_sqlx::Date,
     reason: String,
     document_file_id: Option<Uuid>,
     status: String,
     approver_id: Option<Uuid>,
-    decided_at: Option<DateTime<Utc>>,
+    decided_at: Option<jiff_sqlx::Timestamp>,
     decision_reason: Option<String>,
     working_day_count: i32,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     lt_code: String,
     lt_name: String,
     lt_treatment: String,
@@ -45,17 +45,17 @@ impl TryFrom<LeaveRequestJoinDbRow> for LeaveRequestWithType {
             id: row.id,
             requester_id: row.requester_id,
             leave_type_id: row.leave_type_id,
-            start_date: row.start_date,
-            end_date: row.end_date,
+            start_date: row.start_date.to_jiff(),
+            end_date: row.end_date.to_jiff(),
             reason: row.reason,
             document_file_id: row.document_file_id,
             status: LeaveRequestStatus::parse_db(&row.status)?,
             approver_id: row.approver_id,
-            decided_at: row.decided_at,
+            decided_at: row.decided_at.map(jiff_sqlx::Timestamp::to_jiff),
             decision_reason: row.decision_reason,
             working_day_count: row.working_day_count,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         };
         Ok(Self {
             request,
@@ -67,7 +67,7 @@ impl TryFrom<LeaveRequestJoinDbRow> for LeaveRequestWithType {
 #[derive(FromRow)]
 struct LeaveDayDbRow {
     leave_request_id: Uuid,
-    date: NaiveDate,
+    date: jiff_sqlx::Date,
 }
 
 pub(in crate::modules::leave) async fn list_requests(
@@ -75,10 +75,8 @@ pub(in crate::modules::leave) async fn list_requests(
     filter: &ListLeaveRequestsFilter,
 ) -> Result<Vec<LeaveRequestWithType>, AppError> {
     let year_bounds = filter.year.and_then(|y| {
-        Some((
-            NaiveDate::from_ymd_opt(y, 1, 1)?,
-            NaiveDate::from_ymd_opt(y, 12, 31)?,
-        ))
+        let y = i16::try_from(y).ok()?;
+        Some((Date::new(y, 1, 1).ok()?, Date::new(y, 12, 31).ok()?))
     });
     let rows: Vec<LeaveRequestJoinDbRow> = sqlx::query_as(
         "SELECT lr.id, lr.requester_id, lr.leave_type_id, lr.start_date, lr.end_date, lr.reason, \
@@ -95,8 +93,8 @@ pub(in crate::modules::leave) async fn list_requests(
     )
     .bind(filter.requester_id)
     .bind(filter.status.map(LeaveRequestStatus::as_str))
-    .bind(year_bounds.map(|b| b.0))
-    .bind(year_bounds.map(|b| b.1))
+    .bind(year_bounds.map(|b| jiff_sqlx::Date::from(b.0)))
+    .bind(year_bounds.map(|b| jiff_sqlx::Date::from(b.1)))
     .fetch_all(pool)
     .await?;
     rows.into_iter()
@@ -126,7 +124,7 @@ pub(in crate::modules::leave) async fn find_request_with_type(
 pub(in crate::modules::leave) async fn list_days_for_requests(
     pool: &PgPool,
     request_ids: &[Uuid],
-) -> Result<HashMap<Uuid, Vec<NaiveDate>>, AppError> {
+) -> Result<HashMap<Uuid, Vec<Date>>, AppError> {
     if request_ids.is_empty() {
         return Ok(HashMap::new());
     }
@@ -137,9 +135,11 @@ pub(in crate::modules::leave) async fn list_days_for_requests(
     .bind(request_ids)
     .fetch_all(pool)
     .await?;
-    let mut map: HashMap<Uuid, Vec<NaiveDate>> = HashMap::with_capacity(request_ids.len());
+    let mut map: HashMap<Uuid, Vec<Date>> = HashMap::with_capacity(request_ids.len());
     for row in rows {
-        map.entry(row.leave_request_id).or_default().push(row.date);
+        map.entry(row.leave_request_id)
+            .or_default()
+            .push(row.date.to_jiff());
     }
     Ok(map)
 }
@@ -147,17 +147,17 @@ pub(in crate::modules::leave) async fn list_days_for_requests(
 pub(in crate::modules::leave) async fn find_days_for_request<'e, E>(
     executor: E,
     request_id: Uuid,
-) -> Result<Vec<NaiveDate>, AppError>
+) -> Result<Vec<Date>, AppError>
 where
     E: PgExecutor<'e>,
 {
-    let days: Vec<NaiveDate> = sqlx::query_scalar(
+    let days: Vec<jiff_sqlx::Date> = sqlx::query_scalar(
         "SELECT date FROM leave_days WHERE leave_request_id = $1 ORDER BY date ASC",
     )
     .bind(request_id)
     .fetch_all(executor)
     .await?;
-    Ok(days)
+    Ok(days.into_iter().map(jiff_sqlx::Date::to_jiff).collect())
 }
 
 pub(in crate::modules::leave) async fn count_pending_requests(

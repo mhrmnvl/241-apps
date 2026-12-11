@@ -11,13 +11,13 @@ use academic_service::platform::student_lookup::{RolloverCounts, StudentLookupPo
 use academic_service::state::AcademicState;
 use async_trait::async_trait;
 use axum::http::{Method, StatusCode};
-use chrono_tz::Asia::Jakarta;
 use common::{
     MockHrLookup, MockProfileLookup, RolloverCall, StubIdentityPort, TEST_PROV_TOKEN, TestApp,
     TestResult, send_json,
 };
 use platform_core::error::AppError;
 use platform_core::identity::IdentityPort;
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use utoipa::OpenApi;
@@ -712,7 +712,7 @@ async fn semester_rollover_uses_rollover_timeout_subrouter(pool: PgPool) -> Test
     identity.grant("admin", &["semesters.create"]).await;
     let state = AcademicState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: TEST_PROV_TOKEN.to_owned(),
         rollover_request_timeout: Duration::from_millis(50),
         identity: identity as Arc<dyn IdentityPort>,

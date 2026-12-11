@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
@@ -51,7 +51,7 @@ where
 
 pub async fn get_receivables_summary(
     pool: &PgPool,
-    today_wib: NaiveDate,
+    today_wib: Date,
 ) -> Result<ReceivablesSummary, AppError> {
     let row: ReceivablesRow = sqlx::query_as(
         "SELECT \
@@ -66,7 +66,7 @@ pub async fn get_receivables_summary(
          WHERE status IN ('OPEN', 'PARTIAL') \
            AND (total_amount - waived_amount - written_off_amount - paid_amount) > 0",
     )
-    .bind(today_wib)
+    .bind(jiff_sqlx::Date::from(today_wib))
     .fetch_one(pool)
     .await?;
     Ok(ReceivablesSummary {
@@ -78,7 +78,7 @@ pub async fn get_receivables_summary(
 pub async fn get_payer_receivables_summary(
     pool: &PgPool,
     payer_user_id: Uuid,
-    today_wib: NaiveDate,
+    today_wib: Date,
 ) -> Result<PayerReceivablesSummary, AppError> {
     let row: PayerReceivablesRow = sqlx::query_as(
         "SELECT \
@@ -99,7 +99,7 @@ pub async fn get_payer_receivables_summary(
            AND (total_amount - waived_amount - written_off_amount - paid_amount) > 0",
     )
     .bind(payer_user_id)
-    .bind(today_wib)
+    .bind(jiff_sqlx::Date::from(today_wib))
     .fetch_one(pool)
     .await?;
     Ok(PayerReceivablesSummary {

@@ -41,7 +41,7 @@ pub(crate) fn build_sitemap_xml(base_url: &str, entries: &[SitemapEntryDto]) -> 
     );
     for entry in entries {
         let loc = escape_xml(&format!("{base_url}{}", entry.path));
-        let lastmod = escape_xml(&entry.last_modified.to_rfc3339());
+        let lastmod = escape_xml(&entry.last_modified.to_string());
         let _ = writeln!(
             xml,
             "  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod></url>"
@@ -90,7 +90,7 @@ fn build_meta_tags(meta: &PageMetaDto) -> String {
         lines.push("<meta name=\"twitter:card\" content=\"summary\">".to_owned());
     }
     if let Some(published_at) = meta.published_at {
-        let ts = escape_html_attr(&published_at.to_rfc3339());
+        let ts = escape_html_attr(&published_at.to_string());
         lines.push(format!(
             "<meta property=\"article:published_time\" content=\"{ts}\">"
         ));

@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -24,18 +23,18 @@ pub(crate) struct ReportRow {
     condition: String,
     incident_notes: Option<String>,
     submitted_by_user_id: Option<Uuid>,
-    submitted_at: Option<DateTime<Utc>>,
+    submitted_at: Option<jiff_sqlx::Timestamp>,
     verified_by_user_id: Option<Uuid>,
-    verified_at: Option<DateTime<Utc>>,
+    verified_at: Option<jiff_sqlx::Timestamp>,
     status: String,
     attachment_storage_key: Option<String>,
     attachment_mime_type: Option<String>,
     attachment_size_bytes: Option<i32>,
     attachment_original_name: Option<String>,
     attachment_uploaded_by_id: Option<Uuid>,
-    attachment_uploaded_at: Option<DateTime<Utc>>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    attachment_uploaded_at: Option<jiff_sqlx::Timestamp>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<ReportRow> for ExamRoomReport {
@@ -48,7 +47,7 @@ impl TryFrom<ReportRow> for ExamRoomReport {
             r.attachment_size_bytes,
             r.attachment_original_name,
             r.attachment_uploaded_by_id,
-            r.attachment_uploaded_at,
+            r.attachment_uploaded_at.map(jiff_sqlx::Timestamp::to_jiff),
         ) {
             (
                 Some(storage_key),
@@ -74,13 +73,13 @@ impl TryFrom<ReportRow> for ExamRoomReport {
             condition: RoomExecutionCondition::from_str(&r.condition)?,
             incident_notes: r.incident_notes,
             submitted_by_user_id: r.submitted_by_user_id,
-            submitted_at: r.submitted_at,
+            submitted_at: r.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
             verified_by_user_id: r.verified_by_user_id,
-            verified_at: r.verified_at,
+            verified_at: r.verified_at.map(jiff_sqlx::Timestamp::to_jiff),
             status: RoomReportStatus::from_str(&r.status)?,
             attachment,
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
         })
     }
 }

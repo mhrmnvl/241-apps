@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{PgExecutor, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -93,7 +93,7 @@ where
 
 pub(in crate::modules::budgets) async fn find_active_approved_plan(
     pool: &PgPool,
-    as_of_date: NaiveDate,
+    as_of_date: Date,
 ) -> Result<Option<BudgetPlanRecord>, AppError> {
     let sql = format!(
         "SELECT {PLAN_SELECT_COLS} FROM budget_plans \
@@ -102,7 +102,7 @@ pub(in crate::modules::budgets) async fn find_active_approved_plan(
          LIMIT 1"
     );
     let row: Option<BudgetPlanDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(as_of_date)
+        .bind(jiff_sqlx::Date::from(as_of_date))
         .fetch_optional(pool)
         .await?;
     let Some(plan) = row else {
@@ -114,7 +114,7 @@ pub(in crate::modules::budgets) async fn find_active_approved_plan(
 
 pub(in crate::modules::budgets) async fn find_covering_plan_and_line_tx(
     tx: &mut Transaction<'_, Postgres>,
-    date: NaiveDate,
+    date: Date,
     fund_id: Uuid,
     category_id: Uuid,
 ) -> Result<Option<(CoveringPlanRow, Option<BudgetLineAmountRow>)>, AppError> {
@@ -124,7 +124,7 @@ pub(in crate::modules::budgets) async fn find_covering_plan_and_line_tx(
          ORDER BY start_date DESC, approved_at DESC NULLS LAST, version DESC, id ASC \
          LIMIT 1",
     )
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .fetch_optional(&mut **tx)
     .await?;
     let Some(plan) = plan else {

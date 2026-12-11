@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -17,15 +17,15 @@ struct SummaryDbRow {
 pub(in crate::modules::daily_records) struct GateSuggestionDbRow {
     pub user_id: Uuid,
     pub status: String,
-    pub check_in_at: Option<DateTime<Utc>>,
+    pub check_in_at: Option<jiff_sqlx::Timestamp>,
     pub late_minutes: i32,
 }
 
 pub(in crate::modules::daily_records) async fn list_summary_rows_for_users(
     pool: &PgPool,
     user_ids: &[Uuid],
-    first: NaiveDate,
-    last: NaiveDate,
+    first: Date,
+    last: Date,
 ) -> Result<Vec<DailySummaryRow>, AppError> {
     if user_ids.is_empty() {
         return Ok(Vec::new());
@@ -35,8 +35,8 @@ pub(in crate::modules::daily_records) async fn list_summary_rows_for_users(
          FROM daily_presences \
          WHERE deleted_at IS NULL AND date BETWEEN $1 AND $2 AND user_id = ANY($3)",
     )
-    .bind(first)
-    .bind(last)
+    .bind(jiff_sqlx::Date::from(first))
+    .bind(jiff_sqlx::Date::from(last))
     .bind(user_ids)
     .fetch_all(pool)
     .await?;
@@ -55,7 +55,7 @@ pub(in crate::modules::daily_records) async fn list_summary_rows_for_users(
 pub(in crate::modules::daily_records) async fn list_gate_suggestions_by_users(
     pool: &PgPool,
     user_ids: &[Uuid],
-    date: NaiveDate,
+    date: Date,
 ) -> Result<Vec<GateSuggestionDbRow>, AppError> {
     if user_ids.is_empty() {
         return Ok(Vec::new());
@@ -66,7 +66,7 @@ pub(in crate::modules::daily_records) async fn list_gate_suggestions_by_users(
          WHERE deleted_at IS NULL AND date = $1 AND user_id = ANY($2) \
          ORDER BY user_id ASC",
     )
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .bind(user_ids)
     .fetch_all(pool)
     .await?;

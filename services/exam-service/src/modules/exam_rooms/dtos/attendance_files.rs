@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -36,7 +36,7 @@ pub struct AttendanceFileDto {
     pub slot_id: Option<Uuid>,
     pub original_name: String,
     pub size_bytes: i32,
-    pub uploaded_at: DateTime<Utc>,
+    pub uploaded_at: Timestamp,
     pub uploaded_by_id: Uuid,
 }
 

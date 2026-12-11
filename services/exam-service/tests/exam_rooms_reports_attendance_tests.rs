@@ -7,8 +7,6 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::DefaultBodyLimit;
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
-use chrono::{DateTime, Duration as ChronoDuration, TimeZone, Utc};
-use chrono_tz::Asia::Jakarta;
 use exam_service::modules::exam_rooms::{
     ExamRoomsApi, bulk_router, events_router, list_absences_by_schedule_student,
     list_absences_by_schedule_students, participant_numbers_router, rooms_router,
@@ -22,12 +20,14 @@ use exam_service::platform::identity::HttpIdentityDirectory;
 use exam_service::platform::student::HttpStudentLookup;
 use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::{DEFAULT_BODY_LIMIT_BYTES, body_limit_layer};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::{Barrier, Mutex, Notify, Semaphore};
@@ -136,7 +136,7 @@ fn make_state(
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: SECRET.to_owned(),
         allowed_origins: vec!["https://exam.example".to_owned()],
         bulk_request_timeout: Duration::from_secs(60),
@@ -362,8 +362,8 @@ async fn insert_event_db(
     pool: &PgPool,
     semester_id: Uuid,
     status: &str,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     actor_id: Uuid,
 ) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
@@ -373,8 +373,8 @@ async fn insert_event_db(
     )
     .bind(id)
     .bind(semester_id)
-    .bind(starts_at)
-    .bind(ends_at)
+    .bind(jiff_sqlx::Timestamp::from(starts_at))
+    .bind(jiff_sqlx::Timestamp::from(ends_at))
     .bind(status)
     .bind(actor_id)
     .execute(pool)
@@ -409,8 +409,8 @@ async fn insert_room_db(
 async fn insert_slot_db(
     pool: &PgPool,
     room_id: Uuid,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     scheduled: Option<Uuid>,
     actual: Option<Uuid>,
 ) -> Result<Uuid, sqlx::Error> {
@@ -421,8 +421,8 @@ async fn insert_slot_db(
     )
     .bind(id)
     .bind(room_id)
-    .bind(starts_at)
-    .bind(ends_at)
+    .bind(jiff_sqlx::Timestamp::from(starts_at))
+    .bind(jiff_sqlx::Timestamp::from(ends_at))
     .bind(scheduled)
     .bind(actual)
     .execute(pool)
@@ -506,8 +506,8 @@ struct SeedSchedule {
     semester_id: Uuid,
     event_id: Uuid,
     activity_id: Option<Uuid>,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     actor_id: Uuid,
 }
 
@@ -526,8 +526,8 @@ async fn insert_schedule_db(pool: &PgPool, s: &SeedSchedule) -> Result<Uuid, sql
     .bind(s.semester_id)
     .bind(s.event_id)
     .bind(s.activity_id)
-    .bind(s.starts_at)
-    .bind(s.ends_at)
+    .bind(jiff_sqlx::Timestamp::from(s.starts_at))
+    .bind(jiff_sqlx::Timestamp::from(s.ends_at))
     .bind(s.actor_id)
     .execute(pool)
     .await?;
@@ -541,8 +541,8 @@ struct SeedActivity {
     subject_id: Uuid,
     delivery_mode: &'static str,
     offline_kind: Option<&'static str>,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
     actor_id: Uuid,
 }
 
@@ -559,8 +559,8 @@ async fn insert_activity_db(pool: &PgPool, a: &SeedActivity) -> Result<Uuid, sql
     .bind(a.event_id)
     .bind(a.grade_id)
     .bind(a.subject_id)
-    .bind(a.starts_at)
-    .bind(a.ends_at)
+    .bind(jiff_sqlx::Timestamp::from(a.starts_at))
+    .bind(jiff_sqlx::Timestamp::from(a.ends_at))
     .bind(a.delivery_mode)
     .bind(a.offline_kind)
     .bind(a.actor_id)
@@ -575,12 +575,12 @@ struct SeedSession {
     room_id: Uuid,
     seat_number: i32,
     status: &'static str,
-    started_at: DateTime<Utc>,
-    deadline: DateTime<Utc>,
-    submitted_at: Option<DateTime<Utc>>,
+    started_at: Timestamp,
+    deadline: Timestamp,
+    submitted_at: Option<Timestamp>,
     synced: i32,
     unsynced: i32,
-    last_seen_at: Option<DateTime<Utc>>,
+    last_seen_at: Option<Timestamp>,
     locked_by_violation: bool,
 }
 
@@ -597,15 +597,15 @@ async fn insert_session_db(pool: &PgPool, s: &SeedSession) -> Result<Uuid, sqlx:
     .bind(s.schedule_id)
     .bind(s.student_id)
     .bind(Uuid::new_v4())
-    .bind(s.started_at)
-    .bind(s.deadline)
+    .bind(jiff_sqlx::Timestamp::from(s.started_at))
+    .bind(jiff_sqlx::Timestamp::from(s.deadline))
     .bind(s.status)
-    .bind(s.submitted_at)
+    .bind((s.submitted_at).map(jiff_sqlx::Timestamp::from))
     .bind(s.room_id)
     .bind(s.seat_number)
     .bind(s.synced)
     .bind(s.unsynced)
-    .bind(s.last_seen_at)
+    .bind((s.last_seen_at).map(jiff_sqlx::Timestamp::from))
     .bind(s.locked_by_violation)
     .bind(i32::from(s.locked_by_violation))
     .execute(pool)
@@ -700,13 +700,13 @@ async fn overview_field_notes_and_reports_list_respect_visibility_and_filters(
     mount_identity(&mock, "tok-none", Uuid::new_v4(), &["exam-rooms.supervise"]).await;
 
     let sem_id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let event_id = insert_event_db(
         &pool,
         sem_id,
         "ACTIVE",
-        now - ChronoDuration::days(1),
-        now + ChronoDuration::days(5),
+        now - SignedDuration::from_hours(24),
+        now + SignedDuration::from_hours(120),
         coord_id,
     )
     .await?;
@@ -715,8 +715,8 @@ async fn overview_field_notes_and_reports_list_respect_visibility_and_filters(
     let slot_now = insert_slot_db(
         &pool,
         r1,
-        now - ChronoDuration::minutes(30),
-        now + ChronoDuration::minutes(90),
+        now - SignedDuration::from_mins(30),
+        now + SignedDuration::from_mins(90),
         Some(sup_id),
         Some(sup_id),
     )
@@ -724,8 +724,8 @@ async fn overview_field_notes_and_reports_list_respect_visibility_and_filters(
     let slot_foreign = insert_slot_db(
         &pool,
         r1,
-        now + ChronoDuration::hours(2),
-        now + ChronoDuration::hours(4),
+        now + SignedDuration::from_hours(2),
+        now + SignedDuration::from_hours(4),
         Some(other_sup_id),
         Some(other_sup_id),
     )
@@ -750,8 +750,8 @@ async fn overview_field_notes_and_reports_list_respect_visibility_and_filters(
             semester_id: sem_id,
             event_id,
             activity_id: None,
-            starts_at: now - ChronoDuration::minutes(15),
-            ends_at: now + ChronoDuration::minutes(75),
+            starts_at: now - SignedDuration::from_mins(15),
+            ends_at: now + SignedDuration::from_mins(75),
             actor_id: coord_id,
         },
     )
@@ -765,8 +765,8 @@ async fn overview_field_notes_and_reports_list_respect_visibility_and_filters(
             subject_id: subj_ipa,
             delivery_mode: "ONLINE",
             offline_kind: None,
-            starts_at: now + ChronoDuration::hours(2),
-            ends_at: now + ChronoDuration::hours(4),
+            starts_at: now + SignedDuration::from_hours(2),
+            ends_at: now + SignedDuration::from_hours(4),
             actor_id: coord_id,
         },
     )
@@ -919,13 +919,13 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
     mount_identity(&mock, "tok-sup", sup_id, &["exam-rooms.supervise"]).await;
 
     let sem_id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let event_id = insert_event_db(
         &pool,
         sem_id,
         "ACTIVE",
-        now - ChronoDuration::days(1),
-        now + ChronoDuration::days(3),
+        now - SignedDuration::from_hours(24),
+        now + SignedDuration::from_hours(72),
         coord_id,
     )
     .await?;
@@ -933,8 +933,8 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
     let slot_now = insert_slot_db(
         &pool,
         room_id,
-        now - ChronoDuration::minutes(30),
-        now + ChronoDuration::minutes(90),
+        now - SignedDuration::from_mins(30),
+        now + SignedDuration::from_mins(90),
         Some(sup_id),
         Some(sup_id),
     )
@@ -942,8 +942,8 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
     let slot_foreign = insert_slot_db(
         &pool,
         room_id,
-        now + ChronoDuration::hours(2),
-        now + ChronoDuration::hours(4),
+        now + SignedDuration::from_hours(2),
+        now + SignedDuration::from_hours(4),
         Some(other_sup_id),
         Some(other_sup_id),
     )
@@ -965,8 +965,8 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
             semester_id: sem_id,
             event_id,
             activity_id: None,
-            starts_at: now - ChronoDuration::minutes(20),
-            ends_at: now + ChronoDuration::minutes(70),
+            starts_at: now - SignedDuration::from_mins(20),
+            ends_at: now + SignedDuration::from_mins(70),
             actor_id: coord_id,
         },
     )
@@ -980,8 +980,8 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
             semester_id: sem_id,
             event_id,
             activity_id: None,
-            starts_at: now - ChronoDuration::minutes(20),
-            ends_at: now + ChronoDuration::minutes(70),
+            starts_at: now - SignedDuration::from_mins(20),
+            ends_at: now + SignedDuration::from_mins(70),
             actor_id: coord_id,
         },
     )
@@ -1002,8 +1002,8 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
             room_id,
             seat_number: 1,
             status: "IN_PROGRESS",
-            started_at: now - ChronoDuration::minutes(10),
-            deadline: now + ChronoDuration::minutes(60),
+            started_at: now - SignedDuration::from_mins(10),
+            deadline: now + SignedDuration::from_mins(60),
             submitted_at: None,
             synced: 7,
             unsynced: 2,
@@ -1020,8 +1020,8 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
             room_id,
             seat_number: 2,
             status: "IN_PROGRESS",
-            started_at: now - ChronoDuration::minutes(10),
-            deadline: now + ChronoDuration::minutes(60),
+            started_at: now - SignedDuration::from_mins(10),
+            deadline: now + SignedDuration::from_mins(60),
             submitted_at: None,
             synced: 5,
             unsynced: 0,
@@ -1038,9 +1038,9 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
             room_id,
             seat_number: 3,
             status: "SUBMITTED",
-            started_at: now - ChronoDuration::minutes(15),
-            deadline: now + ChronoDuration::minutes(60),
-            submitted_at: Some(now - ChronoDuration::minutes(1)),
+            started_at: now - SignedDuration::from_mins(15),
+            deadline: now + SignedDuration::from_mins(60),
+            submitted_at: Some(now - SignedDuration::from_mins(1)),
             synced: 10,
             unsynced: 0,
             last_seen_at: Some(now),
@@ -1054,7 +1054,7 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
          VALUES ($1, 'ev-1', 'LEFT_APP', true, 'Keluar aplikasi', $2)",
     )
     .bind(s_in_prog)
-    .bind(now - ChronoDuration::seconds(5))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_secs(5)))
     .execute(&pool)
     .await?;
 
@@ -1181,13 +1181,13 @@ async fn berita_acara_lifecycle_draft_submit_replace_download_verify_reopen(
     mount_identity(&mock, "tok-sup", sup_id, &["exam-rooms.supervise"]).await;
 
     let sem_id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let event_id = insert_event_db(
         &pool,
         sem_id,
         "ACTIVE",
-        now - ChronoDuration::days(1),
-        now + ChronoDuration::days(3),
+        now - SignedDuration::from_hours(24),
+        now + SignedDuration::from_hours(72),
         coord_id,
     )
     .await?;
@@ -1195,8 +1195,8 @@ async fn berita_acara_lifecycle_draft_submit_replace_download_verify_reopen(
     let slot_id = insert_slot_db(
         &pool,
         room_id,
-        now - ChronoDuration::minutes(30),
-        now + ChronoDuration::minutes(90),
+        now - SignedDuration::from_mins(30),
+        now + SignedDuration::from_mins(90),
         Some(sup_id),
         Some(sup_id),
     )
@@ -1220,8 +1220,8 @@ async fn berita_acara_lifecycle_draft_submit_replace_download_verify_reopen(
             semester_id: sem_id,
             event_id,
             activity_id: None,
-            starts_at: now - ChronoDuration::minutes(10),
-            ends_at: now + ChronoDuration::minutes(60),
+            starts_at: now - SignedDuration::from_mins(10),
+            ends_at: now + SignedDuration::from_mins(60),
             actor_id: coord_id,
         },
     )
@@ -1235,8 +1235,8 @@ async fn berita_acara_lifecycle_draft_submit_replace_download_verify_reopen(
             semester_id: sem_id,
             event_id,
             activity_id: None,
-            starts_at: now - ChronoDuration::hours(2),
-            ends_at: now + ChronoDuration::minutes(15),
+            starts_at: now - SignedDuration::from_hours(2),
+            ends_at: now + SignedDuration::from_mins(15),
             actor_id: coord_id,
         },
     )
@@ -1248,8 +1248,12 @@ async fn berita_acara_lifecycle_draft_submit_replace_download_verify_reopen(
     )
     .bind(room_id)
     .bind(sup_id)
-    .bind(now - ChronoDuration::hours(3))
-    .bind(now - ChronoDuration::minutes(2))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_hours(3),
+    ))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_mins(2),
+    ))
     .execute(&pool)
     .await?;
     let _started = insert_session_db(
@@ -1260,8 +1264,8 @@ async fn berita_acara_lifecycle_draft_submit_replace_download_verify_reopen(
             room_id,
             seat_number: 2,
             status: "IN_PROGRESS",
-            started_at: now - ChronoDuration::minutes(5),
-            deadline: now + ChronoDuration::minutes(60),
+            started_at: now - SignedDuration::from_mins(5),
+            deadline: now + SignedDuration::from_mins(60),
             submitted_at: None,
             synced: 2,
             unsynced: 0,
@@ -1570,13 +1574,13 @@ async fn submit_and_replace_races_delete_orphan_s3_objects(pool: PgPool) -> Test
     mount_directory_mocks(&mock, &[], &[], &[], &[], &[]).await;
 
     let sem_id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let event_id = insert_event_db(
         &pool,
         sem_id,
         "ACTIVE",
-        now - ChronoDuration::days(1),
-        now + ChronoDuration::days(3),
+        now - SignedDuration::from_hours(24),
+        now + SignedDuration::from_hours(72),
         coord_id,
     )
     .await?;
@@ -1584,8 +1588,8 @@ async fn submit_and_replace_races_delete_orphan_s3_objects(pool: PgPool) -> Test
     let slot_id = insert_slot_db(
         &pool,
         room_id,
-        now - ChronoDuration::minutes(30),
-        now + ChronoDuration::minutes(90),
+        now - SignedDuration::from_mins(30),
+        now + SignedDuration::from_mins(90),
         Some(sup_id),
         Some(sup_id),
     )
@@ -1706,17 +1710,15 @@ async fn attendance_files_wib_validation_upsert_download_and_s3_rollback(
     mount_identity(&mock, "tok-out", outsider_id, &["exam-rooms.supervise"]).await;
 
     let sem_id = Uuid::new_v4();
-    let slot_start = Utc
-        .with_ymd_and_hms(2026, 11, 17, 18, 30, 0)
-        .single()
-        .ok_or("valid timestamp")?;
-    let slot_end = slot_start + ChronoDuration::hours(2);
+    let slot_start =
+        jiff::tz::TimeZone::UTC.to_timestamp(jiff::civil::date(2026, 11, 17).at(18, 30, 0, 0))?;
+    let slot_end = slot_start + SignedDuration::from_hours(2);
     let event_id = insert_event_db(
         &pool,
         sem_id,
         "ACTIVE",
-        slot_start - ChronoDuration::days(1),
-        slot_end + ChronoDuration::days(5),
+        slot_start - SignedDuration::from_hours(24),
+        slot_end + SignedDuration::from_hours(120),
         mgr_id,
     )
     .await?;
@@ -1960,13 +1962,13 @@ async fn cross_module_list_absences_by_schedule_student_exports(pool: PgPool) ->
     mount_identity(&mock, "tok-sup", sup_id, &["exam-rooms.supervise"]).await;
 
     let sem_id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     let event_id = insert_event_db(
         &pool,
         sem_id,
         "ACTIVE",
-        now - ChronoDuration::days(1),
-        now + ChronoDuration::days(2),
+        now - SignedDuration::from_hours(24),
+        now + SignedDuration::from_hours(48),
         sup_id,
     )
     .await?;
@@ -1974,8 +1976,8 @@ async fn cross_module_list_absences_by_schedule_student_exports(pool: PgPool) ->
     let slot_id = insert_slot_db(
         &pool,
         room_id,
-        now - ChronoDuration::minutes(30),
-        now + ChronoDuration::minutes(90),
+        now - SignedDuration::from_mins(30),
+        now + SignedDuration::from_mins(90),
         Some(sup_id),
         Some(sup_id),
     )
@@ -1996,8 +1998,8 @@ async fn cross_module_list_absences_by_schedule_student_exports(pool: PgPool) ->
             semester_id: sem_id,
             event_id,
             activity_id: None,
-            starts_at: now - ChronoDuration::minutes(10),
-            ends_at: now + ChronoDuration::minutes(60),
+            starts_at: now - SignedDuration::from_mins(10),
+            ends_at: now + SignedDuration::from_mins(60),
             actor_id: sup_id,
         },
     )

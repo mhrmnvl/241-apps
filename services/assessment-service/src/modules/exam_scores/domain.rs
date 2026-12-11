@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -28,7 +28,7 @@ pub(crate) struct ReceiveExamScoreInput {
     pub raw_score: f64,
     pub max_score: f64,
     pub score: f64,
-    pub graded_at: DateTime<Utc>,
+    pub graded_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -49,7 +49,7 @@ pub(crate) struct ValidatedExamScore {
     pub raw_score: f64,
     pub max_score: f64,
     pub score: f64,
-    pub graded_at: DateTime<Utc>,
+    pub graded_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -81,7 +81,7 @@ pub(crate) struct ExamScoreDto {
     pub raw_score: f64,
     pub max_score: f64,
     pub score: f64,
-    pub graded_at: DateTime<Utc>,
+    pub graded_at: Timestamp,
 }
 
 fn check_optional_len(value: Option<&str>, max: usize, msg: &str) -> Result<(), AppError> {
@@ -181,7 +181,7 @@ mod tests {
             raw_score: 0.0,
             max_score: 0.0,
             score: 0.0,
-            graded_at: Utc::now(),
+            graded_at: Timestamp::now(),
         }
     }
 

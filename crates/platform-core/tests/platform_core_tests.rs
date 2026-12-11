@@ -4,8 +4,8 @@ use std::time::Duration;
 use axum::body::to_bytes;
 use axum::http::{Request, StatusCode};
 use axum::response::IntoResponse;
-use chrono::{NaiveDate, TimeZone, Utc};
-use chrono_tz::Asia::Jakarta;
+use jiff::Timestamp;
+use jiff::civil::date;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::audit_log::{
     AuditLogClient, AuditLogEntry, HttpAuditLogClient, safe_write_audit,
@@ -15,7 +15,7 @@ use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
 use platform_core::provisioning::verify_provisioning_token;
 use platform_core::response::{ApiResponse, PaginatedResponse};
-use platform_core::time::jakarta_date;
+use platform_core::time::{jakarta_date, jakarta_tz};
 use serde_json::{Value, json};
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -24,31 +24,14 @@ type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 #[test]
 fn jakarta_date_respects_utc_midnight_boundaries() -> TestResult {
-    let before_midnight_wib = Utc
-        .with_ymd_and_hms(2026, 12, 8, 16, 59, 59)
-        .single()
-        .ok_or("invalid timestamp")?;
-    let after_midnight_wib = Utc
-        .with_ymd_and_hms(2026, 12, 8, 17, 0, 0)
-        .single()
-        .ok_or("invalid timestamp")?;
-    let late_utc = Utc
-        .with_ymd_and_hms(2026, 12, 8, 23, 45, 0)
-        .single()
-        .ok_or("invalid timestamp")?;
+    let tz = jakarta_tz();
+    let before_midnight_wib: Timestamp = "2026-12-08T16:59:59Z".parse()?;
+    let after_midnight_wib: Timestamp = "2026-12-08T17:00:00Z".parse()?;
+    let late_utc: Timestamp = "2026-12-08T23:45:00Z".parse()?;
 
-    assert_eq!(
-        jakarta_date(before_midnight_wib, Jakarta),
-        NaiveDate::from_ymd_opt(2026, 12, 8).ok_or("bad date")?
-    );
-    assert_eq!(
-        jakarta_date(after_midnight_wib, Jakarta),
-        NaiveDate::from_ymd_opt(2026, 12, 9).ok_or("bad date")?
-    );
-    assert_eq!(
-        jakarta_date(late_utc, Jakarta),
-        NaiveDate::from_ymd_opt(2026, 12, 9).ok_or("bad date")?
-    );
+    assert_eq!(jakarta_date(before_midnight_wib, &tz), date(2026, 12, 8));
+    assert_eq!(jakarta_date(after_midnight_wib, &tz), date(2026, 12, 9));
+    assert_eq!(jakarta_date(late_utc, &tz), date(2026, 12, 9));
     Ok(())
 }
 

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
@@ -63,8 +63,8 @@ pub struct ReportScheduleDto {
     pub grade_id: Option<Uuid>,
     pub subject_name: Option<String>,
     pub classroom_name: Option<String>,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub registered_count: i64,
     pub started_count: Option<i64>,
     pub submitted_count: Option<i64>,
@@ -81,7 +81,7 @@ pub struct ReportAbsenceDto {
     pub schedule_id: Uuid,
     pub reason: MakeupReason,
     pub note: Option<String>,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -93,7 +93,7 @@ pub struct ReportFieldNoteDto {
     pub session_id: Option<Uuid>,
     pub category: String,
     pub note: String,
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -105,14 +105,14 @@ pub struct ReportAuditDto {
     pub actor_id: Uuid,
     pub reason: String,
     pub metadata: Value,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct RoomReportSlotDto {
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -124,8 +124,8 @@ pub struct RoomReportDto {
     pub status: RoomReportStatus,
     pub condition: RoomExecutionCondition,
     pub incident_notes: Option<String>,
-    pub submitted_at: Option<DateTime<Utc>>,
-    pub verified_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
+    pub verified_at: Option<Timestamp>,
     pub has_attachment: bool,
     pub attachment_name: Option<String>,
     pub slot: RoomReportSlotDto,

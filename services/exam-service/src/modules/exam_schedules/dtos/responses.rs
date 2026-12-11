@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -22,8 +22,8 @@ pub struct ExamScheduleDto {
     pub classroom_name: Option<String>,
     pub semester_id: Uuid,
     pub event_id: Option<Uuid>,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub duration_minutes: i32,
     pub min_submit_minutes: i32,
     #[serde(rename = "type")]
@@ -35,8 +35,8 @@ pub struct ExamScheduleDto {
     pub status: ExamScheduleStatus,
     pub created_by_id: Uuid,
     pub has_sessions: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<ExamScheduleView> for ExamScheduleDto {
@@ -86,7 +86,7 @@ pub struct AccessCodeDto {
     #[schema(example = "K7M2QX")]
     pub access_code: String,
     pub rotation: i32,
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: Timestamp,
     pub slot_index: i64,
 }
 

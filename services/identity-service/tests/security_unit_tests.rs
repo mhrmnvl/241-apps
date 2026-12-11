@@ -6,7 +6,6 @@ use axum::http::header::{COOKIE, HOST, ORIGIN};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use base64::Engine as _;
 use base64::engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD};
-use chrono::{TimeZone, Utc};
 use hmac::{Hmac, KeyInit, Mac};
 use identity_service::shared::cookies::{
     app_cookie_name, build_clear_cookie, build_session_cookie, central_cookie_name, read_cookie,
@@ -20,6 +19,7 @@ use identity_service::shared::s3_presign::presign_get_url;
 use identity_service::shared::same_origin::SameOriginChecker;
 use identity_service::shared::sha256_bytes_hex;
 use identity_service::shared::upload::{MAX_AVATAR_BYTES, validate_avatar_upload};
+use jiff::Timestamp;
 use serde_json::Value;
 use sha2::Sha256;
 
@@ -38,7 +38,7 @@ fn test_jwt() -> JwtManager {
 #[test]
 fn jwt_roundtrip_and_permission_budget() -> TestResult {
     let jwt = test_jwt();
-    let now = Utc::now().timestamp();
+    let now = Timestamp::now().as_second();
     let roles = vec!["TEACHER".to_owned()];
     let perms = vec!["users.read".to_owned(), "profiles.read".to_owned()];
     let access = jwt.sign_access("u1", "s1", "guru1", &roles, &perms)?;
@@ -327,10 +327,7 @@ async fn rate_limiter_enforces_auth_subject_bucket_and_429_envelope() -> TestRes
 
 #[test]
 fn s3_presign_matches_sigv4_query_signature_and_upload_validates_avif() -> TestResult {
-    let ts = Utc
-        .with_ymd_and_hms(2013, 5, 24, 0, 0, 0)
-        .single()
-        .ok_or("invalid date")?;
+    let ts: Timestamp = "2013-05-24T00:00:00Z".parse()?;
     let url = presign_get_url(
         "https://examplebucket.s3.amazonaws.com",
         "us-east-1",

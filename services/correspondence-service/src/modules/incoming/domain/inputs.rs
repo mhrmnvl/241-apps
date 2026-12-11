@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::patch::PatchField;
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -10,8 +10,8 @@ use crate::modules::incoming::domain::enums::{DispositionStatus, IncomingLetterU
 #[serde(rename_all = "camelCase")]
 pub struct CreateIncomingLetterInput {
     pub origin_letter_number: String,
-    pub letter_date: NaiveDate,
-    pub received_date: Option<NaiveDate>,
+    pub letter_date: Date,
+    pub received_date: Option<Date>,
     pub sender_name: String,
     pub subject: String,
     pub urgency: Option<IncomingLetterUrgency>,
@@ -22,8 +22,8 @@ pub struct CreateIncomingLetterInput {
 #[serde(rename_all = "camelCase")]
 pub struct UpdateIncomingLetterInput {
     pub origin_letter_number: Option<String>,
-    pub letter_date: Option<NaiveDate>,
-    pub received_date: Option<NaiveDate>,
+    pub letter_date: Option<Date>,
+    pub received_date: Option<Date>,
     pub sender_name: Option<String>,
     pub subject: Option<String>,
     pub urgency: Option<IncomingLetterUrgency>,
@@ -39,7 +39,7 @@ pub struct CreateDispositionInput {
     pub assignee_name: Option<String>,
     pub assignee_position: Option<String>,
     pub instruction: String,
-    pub due_date: Option<NaiveDate>,
+    pub due_date: Option<Date>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
@@ -47,8 +47,8 @@ pub struct CreateDispositionInput {
 pub struct UpdateDispositionInput {
     pub instruction: Option<String>,
     #[serde(default)]
-    #[schema(value_type = Option<NaiveDate>)]
-    pub due_date: PatchField<NaiveDate>,
+    #[schema(value_type = Option<Date>)]
+    pub due_date: PatchField<Date>,
     pub status: Option<DispositionStatus>,
     #[serde(default)]
     #[schema(value_type = Option<String>)]
@@ -59,8 +59,8 @@ pub struct UpdateDispositionInput {
 pub(crate) struct ValidatedCreateIncoming {
     pub agenda_year: i32,
     pub origin_letter_number: String,
-    pub letter_date: NaiveDate,
-    pub received_date: NaiveDate,
+    pub letter_date: Date,
+    pub received_date: Date,
     pub sender_name: String,
     pub subject: String,
     pub urgency: IncomingLetterUrgency,
@@ -70,8 +70,8 @@ pub(crate) struct ValidatedCreateIncoming {
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedUpdateIncoming {
     pub origin_letter_number: Option<String>,
-    pub letter_date: Option<NaiveDate>,
-    pub received_date: Option<NaiveDate>,
+    pub letter_date: Option<Date>,
+    pub received_date: Option<Date>,
     pub sender_name: Option<String>,
     pub subject: Option<String>,
     pub urgency: Option<IncomingLetterUrgency>,
@@ -81,7 +81,7 @@ pub(crate) struct ValidatedUpdateIncoming {
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedUpdateDisposition {
     pub instruction: Option<String>,
-    pub due_date: PatchField<NaiveDate>,
+    pub due_date: PatchField<Date>,
     pub status: Option<DispositionStatus>,
     pub completion_note: PatchField<String>,
 }

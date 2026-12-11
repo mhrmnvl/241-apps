@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -24,7 +25,7 @@ struct FineAggRow {
 pub(super) async fn check_many(
     pool: &PgPool,
     user_ids: &[Uuid],
-    today: NaiveDate,
+    today: Date,
 ) -> Result<HashMap<Uuid, BorrowerClearance>, AppError> {
     if user_ids.is_empty() {
         return Ok(HashMap::new());
@@ -39,7 +40,7 @@ pub(super) async fn check_many(
          GROUP BY borrower_user_id",
     )
     .bind(user_ids)
-    .bind(today)
+    .bind(today.to_sqlx())
     .fetch_all(pool)
     .await?;
 

@@ -1,17 +1,22 @@
-use chrono::{DateTime, NaiveDate, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::{TimeZone, offset};
 
 const EXCEL_UNIX_EPOCH_DAYS: i64 = 25_569;
 const EXCEL_LOTUS_BUG_DAY: i64 = 60;
 const EXCEL_MAX_SERIAL_DAYS: i64 = 2_958_465;
 const SECONDS_PER_DAY: i64 = 86_400;
 
-pub fn jakarta_date(instant: DateTime<Utc>, tz: Tz) -> NaiveDate {
-    instant.with_timezone(&tz).date_naive()
+pub fn jakarta_tz() -> TimeZone {
+    TimeZone::get("Asia/Jakarta").unwrap_or_else(|_| TimeZone::fixed(offset(7)))
 }
 
-pub fn today_jakarta(tz: Tz) -> NaiveDate {
-    jakarta_date(Utc::now(), tz)
+pub fn jakarta_date(instant: Timestamp, tz: &TimeZone) -> Date {
+    instant.to_zoned_datetime(tz.clone()).date()
+}
+
+pub fn today_jakarta(tz: &TimeZone) -> Date {
+    jakarta_date(Timestamp::now(), tz)
 }
 
 fn excel_days_to_ymd(days: i64) -> Option<(i64, i64, i64)> {

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -132,7 +132,7 @@ pub(crate) async fn add_participants(
             "Jadwal ujian sudah dibatalkan",
         ));
     }
-    let now = Utc::now();
+    let now = Timestamp::now();
     assert_window_not_past(makeup.ends_at, now)?;
     let original = repo::read::find_by_id(&state.pool, original_id)
         .await?

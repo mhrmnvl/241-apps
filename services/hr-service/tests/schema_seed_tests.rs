@@ -2,8 +2,6 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::NaiveDate;
-use chrono_tz::Asia::Jakarta;
 use hr_service::config::HrConfig;
 use hr_service::platform::academic_lookup::HttpAcademicLookup;
 use hr_service::platform::account_provisioning::HttpAccountProvisioning;
@@ -11,12 +9,14 @@ use hr_service::platform::presence_lookup::HttpPresenceLookup;
 use hr_service::platform::profile_lookup::HttpProfileLookup;
 use hr_service::shared::password::PasswordHasher;
 use hr_service::state::HrState;
+use jiff_sqlx::ToSqlx;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::auth::HasIdentityPort;
 use platform_core::config::ConfigError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::provisioning::HasProvisioningToken;
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -131,7 +131,7 @@ async fn employee_positions_enforces_active_pair_and_single_primary(pool: PgPool
     .await?;
     let pos1 = *positions.first().ok_or("missing seeded position 1")?;
     let pos2 = *positions.get(1).ok_or("missing seeded position 2")?;
-    let hire = NaiveDate::from_ymd_opt(2025, 7, 1).ok_or("valid date")?;
+    let hire = jiff::civil::date(2025, 7, 1).to_sqlx();
 
     let link_id: Uuid = sqlx::query_scalar(
         "INSERT INTO employee_positions (employee_id, position_id, hire_date, is_primary) \
@@ -240,8 +240,8 @@ async fn salary_assignments_enforces_exclusive_nominal_and_date_range(pool: PgPo
     .await?;
     let user_id = Uuid::new_v4();
     let actor_id = Uuid::new_v4();
-    let from = NaiveDate::from_ymd_opt(2026, 5, 1).ok_or("valid date")?;
-    let before = NaiveDate::from_ymd_opt(2026, 4, 30).ok_or("valid date")?;
+    let from = jiff::civil::date(2026, 5, 1).to_sqlx();
+    let before = jiff::civil::date(2026, 4, 30).to_sqlx();
 
     let both_set = sqlx::query(
         "INSERT INTO salary_assignments (user_id, component_id, amount, rate, effective_from, created_by) \
@@ -506,7 +506,7 @@ async fn hr_state_implements_platform_port_traits(pool: PgPool) -> TestResult {
     );
     let state = HrState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: "prov-token".to_owned(),
         bulk_request_timeout: Duration::from_secs(60),
         identity,

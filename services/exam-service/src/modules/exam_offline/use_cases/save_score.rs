@@ -1,4 +1,4 @@
-use chrono::{DateTime, SubsecRound, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
@@ -33,7 +33,7 @@ pub(crate) async fn save_offline_score(
     schedule_id: Uuid,
     student_id: Uuid,
     req: SaveOfflineScoreRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<OfflineRosterRow, ExamError> {
     let actor_id = user.user_uuid()?;
     let roster = load_offline_roster(state, user, schedule_id, OfflineAccess::Write).await?;
@@ -62,7 +62,7 @@ pub(crate) async fn save_offline_score(
             raw_score: req.raw_score,
             note,
             entered_by_id: actor_id,
-            entered_at: now.trunc_subsecs(6),
+            entered_at: crate::shared::trunc_micros(now),
         },
     )
     .await?;

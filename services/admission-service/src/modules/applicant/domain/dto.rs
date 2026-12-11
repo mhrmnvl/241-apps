@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -95,7 +95,7 @@ pub struct DocumentTypeWithDueDateDto {
     pub is_required: bool,
     pub requirement: AdmissionDocumentRequirement,
     pub late_due_months: Option<i32>,
-    pub due_date: Option<DateTime<Utc>>,
+    pub due_date: Option<Timestamp>,
     pub sort_order: i32,
     pub is_active: bool,
 }

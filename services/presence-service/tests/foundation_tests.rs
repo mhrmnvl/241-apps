@@ -10,13 +10,14 @@ use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::get;
-use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
-use chrono_tz::Asia::Jakarta;
 use common::{
     FixedClock, TEST_PROVISIONING_TOKEN, TestHarness, TestResult, mock_profiles_batch, send_request,
 };
+use jiff::civil::Date;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use presence_service::config::{DEFAULT_PORT, PresenceConfig};
 use presence_service::platform::profile_lookup::{
     HttpProfileLookup, ProfileLookupPort, ProfileSummary,
@@ -41,12 +42,12 @@ use uuid::Uuid;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-fn utc_dt(raw: &str) -> Result<DateTime<Utc>, Box<dyn std::error::Error>> {
-    Ok(DateTime::parse_from_rfc3339(raw)?.with_timezone(&Utc))
+fn utc_dt(raw: &str) -> Result<Timestamp, Box<dyn std::error::Error>> {
+    Ok((raw).parse::<Timestamp>()?)
 }
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(y, m, day).ok_or("invalid test date")?)
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 fn base_env() -> HashMap<String, String> {
@@ -74,37 +75,37 @@ fn resolve_occurred_at_enforces_offline_and_future_windows() -> TestResult {
         ScanTimeVerdict::Accepted(now)
     );
 
-    let three_h_ago = now - TimeDelta::hours(3);
+    let three_h_ago = now - SignedDuration::from_hours(3);
     assert_eq!(
         resolve_occurred_at(now, Some(three_h_ago)),
         ScanTimeVerdict::Accepted(three_h_ago)
     );
 
-    let eight_h_exact = now - TimeDelta::hours(8);
+    let eight_h_exact = now - SignedDuration::from_hours(8);
     assert_eq!(
         resolve_occurred_at(now, Some(eight_h_exact)),
         ScanTimeVerdict::Accepted(eight_h_exact)
     );
 
-    let eight_h_plus_1s = now - TimeDelta::hours(8) - TimeDelta::seconds(1);
+    let eight_h_plus_1s = now - SignedDuration::from_hours(8) - SignedDuration::from_secs(1);
     assert!(matches!(
         resolve_occurred_at(now, Some(eight_h_plus_1s)),
         ScanTimeVerdict::Rejected { .. }
     ));
 
-    let plus_25s = now + TimeDelta::seconds(25);
+    let plus_25s = now + SignedDuration::from_secs(25);
     assert_eq!(
         resolve_occurred_at(now, Some(plus_25s)),
         ScanTimeVerdict::Accepted(plus_25s)
     );
 
-    let plus_30s = now + TimeDelta::seconds(30);
+    let plus_30s = now + SignedDuration::from_secs(30);
     assert_eq!(
         resolve_occurred_at(now, Some(plus_30s)),
         ScanTimeVerdict::Accepted(plus_30s)
     );
 
-    let plus_31s = now + TimeDelta::seconds(31);
+    let plus_31s = now + SignedDuration::from_secs(31);
     assert!(matches!(
         resolve_occurred_at(now, Some(plus_31s)),
         ScanTimeVerdict::Rejected { .. }
@@ -117,7 +118,7 @@ fn fixed_clock_and_clock_anchor_serialize_expected_shape() -> TestResult {
     let initial = utc_dt("2026-08-10T01:00:00Z")?;
     let clock = FixedClock::new(initial);
     assert_eq!(clock.now(), initial);
-    clock.advance(TimeDelta::minutes(15));
+    clock.advance(SignedDuration::from_mins(15));
     let expected = utc_dt("2026-08-10T01:15:00Z")?;
     assert_eq!(clock.now(), expected);
 
@@ -156,23 +157,24 @@ fn parse_flexible_date_accepts_expected_formats_and_rejects_invalid() -> TestRes
 
 #[test]
 fn date_bounds_and_jakarta_helpers_handle_boundaries() -> TestResult {
-    let (start, end) = jakarta_day_range(d(2026, 8, 10)?, Jakarta);
+    let tz = jakarta_tz();
+    let (start, end) = jakarta_day_range(d(2026, 8, 10)?, &tz);
     assert_eq!(start, utc_dt("2026-08-09T17:00:00Z")?);
     assert_eq!(end, utc_dt("2026-08-10T16:59:59.999999Z")?);
 
     assert_eq!(
-        parse_flexible_timestamp_bound("2026-08-10", Jakarta, false)?,
+        parse_flexible_timestamp_bound("2026-08-10", &tz, false)?,
         start
     );
     assert_eq!(
-        parse_flexible_timestamp_bound("2026-08-10", Jakarta, true)?,
+        parse_flexible_timestamp_bound("2026-08-10", &tz, true)?,
         end
     );
     assert_eq!(
-        parse_flexible_timestamp_bound("2026-08-10T01:02:03+07:00", Jakarta, true)?,
+        parse_flexible_timestamp_bound("2026-08-10T01:02:03+07:00", &tz, true)?,
         utc_dt("2026-08-09T18:02:03Z")?
     );
-    assert!(parse_flexible_timestamp_bound("bad", Jakarta, false).is_err());
+    assert!(parse_flexible_timestamp_bound("bad", &tz, false).is_err());
 
     assert_eq!(month_bounds(2024, 2)?, (d(2024, 2, 1)?, d(2024, 2, 29)?));
     assert_eq!(month_bounds(2026, 2)?, (d(2026, 2, 1)?, d(2026, 2, 28)?));
@@ -193,12 +195,13 @@ fn parse_hhmm_minutes_and_weekday_match_jakarta_clock() -> TestResult {
     assert!(parse_hhmm("07:60").is_err());
     assert!(parse_hhmm("7:00").is_err());
 
+    let tz = jakarta_tz();
     assert_eq!(
-        minutes_of_day_in_tz(utc_dt("2026-08-09T17:00:00Z")?, Jakarta),
+        minutes_of_day_in_tz(utc_dt("2026-08-09T17:00:00Z")?, &tz),
         0
     );
     assert_eq!(
-        minutes_of_day_in_tz(utc_dt("2026-08-10T00:15:00Z")?, Jakarta),
+        minutes_of_day_in_tz(utc_dt("2026-08-10T00:15:00Z")?, &tz),
         435
     );
     assert_eq!(weekday_sunday_zero(d(2026, 8, 9)?), 0);

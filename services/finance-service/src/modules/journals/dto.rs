@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::pagination::SortOrder;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -24,8 +25,8 @@ pub struct ListJournalsQuery {
     pub limit: Option<i64>,
     pub sort_by: Option<JournalSortBy>,
     pub sort_order: Option<SortOrder>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub source_type: Option<JournalSourceType>,
     pub status: Option<JournalStatus>,
     pub fund_id: Option<Uuid>,
@@ -52,7 +53,7 @@ pub struct ManualJournalLineRequest {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct PostManualJournalRequest {
-    pub entry_date: NaiveDate,
+    pub entry_date: Date,
     pub description: String,
     pub lines: Vec<ManualJournalLineRequest>,
 }
@@ -74,7 +75,7 @@ pub struct OpeningBalanceLineRequest {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct PostOpeningBalanceRequest {
-    pub entry_date: NaiveDate,
+    pub entry_date: Date,
     pub description: String,
     pub lines: Vec<OpeningBalanceLineRequest>,
 }
@@ -84,7 +85,7 @@ pub struct PostOpeningBalanceRequest {
 pub struct ReverseJournalRequest {
     pub reason: String,
     #[serde(default)]
-    pub reversal_date: Option<NaiveDate>,
+    pub reversal_date: Option<Date>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -105,7 +106,7 @@ pub struct JournalLineDto {
 pub struct JournalEntryDto {
     pub id: Uuid,
     pub entry_number: String,
-    pub entry_date: NaiveDate,
+    pub entry_date: Date,
     pub description: String,
     pub source_type: JournalSourceType,
     pub source_id: Option<Uuid>,
@@ -114,7 +115,7 @@ pub struct JournalEntryDto {
     pub reverses_entry_id: Option<Uuid>,
     pub reversed_by_entry_id: Option<Uuid>,
     pub created_by: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub lines: Vec<JournalLineDto>,
 }
 

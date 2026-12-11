@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Duration as ChronoDuration, SubsecRound, Utc};
+use jiff::{SignedDuration, Timestamp};
 use serde_json::Value;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
@@ -14,8 +14,8 @@ use crate::modules::questions::{
 pub(super) struct FinishedSessionRow {
     pub(super) id: Uuid,
     pub(super) status: String,
-    pub(super) submitted_at: Option<DateTime<Utc>>,
-    pub(super) graded_at: Option<DateTime<Utc>>,
+    pub(super) submitted_at: Option<jiff_sqlx::Timestamp>,
+    pub(super) graded_at: Option<jiff_sqlx::Timestamp>,
 }
 
 #[derive(FromRow)]
@@ -24,13 +24,13 @@ struct SessionAnswerRow {
     question_id: Uuid,
     answer: Value,
     score: Option<f64>,
-    graded_at: Option<DateTime<Utc>>,
+    graded_at: Option<jiff_sqlx::Timestamp>,
 }
 
-fn monotonic_timestamp(requested: DateTime<Utc>, previous: Option<DateTime<Utc>>) -> DateTime<Utc> {
-    let truncated = requested.trunc_subsecs(6);
-    match previous.map(|p| p.trunc_subsecs(6)) {
-        Some(prev) if truncated <= prev => prev + ChronoDuration::microseconds(1),
+fn monotonic_timestamp(requested: Timestamp, previous: Option<Timestamp>) -> Timestamp {
+    let truncated = crate::shared::trunc_micros(requested);
+    match previous.map(crate::shared::trunc_micros) {
+        Some(prev) if truncated <= prev => prev + SignedDuration::from_micros(1),
         _ => truncated,
     }
 }
@@ -56,7 +56,7 @@ async fn load_session_answers(
                 question_id: row.question_id,
                 answer: payload,
                 score: row.score,
-                graded_at: row.graded_at,
+                graded_at: row.graded_at.map(jiff_sqlx::Timestamp::to_jiff),
             })
         })
         .collect()
@@ -65,10 +65,16 @@ async fn load_session_answers(
 fn next_session_state(
     session: &FinishedSessionRow,
     pending_manual: usize,
-    now: DateTime<Utc>,
-) -> (&str, Option<DateTime<Utc>>) {
+    now: Timestamp,
+) -> (&str, Option<Timestamp>) {
     if pending_manual == 0 {
-        ("GRADED", Some(monotonic_timestamp(now, session.graded_at)))
+        (
+            "GRADED",
+            Some(monotonic_timestamp(
+                now,
+                session.graded_at.map(jiff_sqlx::Timestamp::to_jiff),
+            )),
+        )
     } else if session.status == "GRADED" {
         let fallback = if session.submitted_at.is_some() {
             "SUBMITTED"
@@ -118,7 +124,7 @@ async fn sync_score_publication(
     tx: &mut Transaction<'_, Postgres>,
     session: &FinishedSessionRow,
     has_answers: bool,
-    next_graded_at: Option<DateTime<Utc>>,
+    next_graded_at: Option<Timestamp>,
 ) -> Result<(), ExamError> {
     let Some(ts) = next_graded_at else {
         sqlx::query("DELETE FROM score_publications WHERE session_id = $1")
@@ -143,7 +149,7 @@ async fn sync_score_publication(
         )
         .bind(Uuid::new_v4())
         .bind(session.id)
-        .bind(ts)
+        .bind(jiff_sqlx::Timestamp::from(ts))
         .execute(&mut **tx)
         .await?;
     } else {
@@ -154,7 +160,7 @@ async fn sync_score_publication(
              WHERE session_id = $1",
         )
         .bind(session.id)
-        .bind(ts)
+        .bind(jiff_sqlx::Timestamp::from(ts))
         .execute(&mut **tx)
         .await?;
     }
@@ -165,7 +171,7 @@ pub(super) async fn rescore_one_session(
     tx: &mut Transaction<'_, Postgres>,
     sources: &[PaperSource],
     session: &FinishedSessionRow,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), ExamError> {
     let answers = load_session_answers(tx, session.id).await?;
     let result = compute_session_result(sources, &answers);
@@ -179,7 +185,7 @@ pub(super) async fn rescore_one_session(
     .bind(result.raw_score)
     .bind(result.max_score)
     .bind(next_status)
-    .bind(next_graded_at)
+    .bind((next_graded_at).map(jiff_sqlx::Timestamp::from))
     .bind(session.id)
     .execute(&mut **tx)
     .await?;

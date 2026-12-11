@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use serde_json::Value;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -34,15 +33,15 @@ struct QuestionDetailRow {
     current_version: i32,
     revision: i32,
     created_by_id: Uuid,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
     version_id: Uuid,
     version_number: i32,
     body_html: String,
     content: Value,
     points: f64,
     version_created_by_id: Uuid,
-    version_created_at: DateTime<Utc>,
+    version_created_at: jiff_sqlx::Timestamp,
 }
 
 fn map_pinned(row: PinnedRow) -> Result<PinnedQuestion, ExamError> {
@@ -75,8 +74,8 @@ fn map_detail(row: QuestionDetailRow) -> Result<QuestionDetail, ExamError> {
         current_version: row.current_version,
         revision: row.revision,
         created_by_id: row.created_by_id,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
+        created_at: row.created_at.to_jiff(),
+        updated_at: row.updated_at.to_jiff(),
         current: QuestionVersion {
             id: row.version_id,
             question_id: row.id,
@@ -85,7 +84,7 @@ fn map_detail(row: QuestionDetailRow) -> Result<QuestionDetail, ExamError> {
             content,
             points: row.points,
             created_by_id: row.version_created_by_id,
-            created_at: row.version_created_at,
+            created_at: row.version_created_at.to_jiff(),
         },
     })
 }

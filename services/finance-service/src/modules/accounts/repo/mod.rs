@@ -1,7 +1,6 @@
 mod reader;
 mod writer;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -30,8 +29,8 @@ pub(super) struct AccountDbRow {
     is_posting: bool,
     is_system: bool,
     is_active: bool,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<AccountDbRow> for AccountRow {
@@ -65,8 +64,8 @@ impl TryFrom<AccountDbRow> for AccountRow {
             is_posting: row.is_posting,
             is_system: row.is_system,
             is_active: row.is_active,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }

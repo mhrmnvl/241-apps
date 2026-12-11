@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -10,7 +10,7 @@ use crate::shared::slug::{DEFAULT_PLAIN_SUMMARY_LIMIT, to_plain_summary};
 #[derive(FromRow)]
 struct SitemapAgendaRow {
     slug: String,
-    updated_at: DateTime<Utc>,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -18,13 +18,13 @@ struct MetaAgendaRow {
     title: String,
     description: String,
     cover_file_id: Option<Uuid>,
-    published_at: DateTime<Utc>,
+    published_at: jiff_sqlx::Timestamp,
 }
 
 pub(crate) async fn find_public_agendas(
     pool: &PgPool,
     scope: AgendaScope,
-    now: DateTime<Utc>,
+    now: Timestamp,
     limit: i64,
     offset: i64,
 ) -> Result<(Vec<AgendaRecord>, i64), AppError> {
@@ -42,7 +42,7 @@ pub(crate) async fn find_public_agendas(
          WHERE {VISIBLE_WHERE} AND {scope_filter}"
     );
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .fetch_one(pool)
         .await?;
 
@@ -54,7 +54,7 @@ pub(crate) async fn find_public_agendas(
          LIMIT $2 OFFSET $3"
     );
     let rows: Vec<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(limit)
         .bind(offset)
         .fetch_all(pool)
@@ -65,7 +65,7 @@ pub(crate) async fn find_public_agendas(
 pub(crate) async fn find_public_agenda_by_slug(
     pool: &PgPool,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<AgendaRecord>, AppError> {
     let sql = format!(
         "SELECT {SELECT_AGENDA_COLUMNS}
@@ -73,7 +73,7 @@ pub(crate) async fn find_public_agenda_by_slug(
          WHERE {VISIBLE_WHERE} AND a.slug = $2"
     );
     let row: Option<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(slug)
         .fetch_optional(pool)
         .await?;
@@ -83,7 +83,7 @@ pub(crate) async fn find_public_agenda_by_slug(
 pub(crate) async fn find_upcoming(
     pool: &PgPool,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<AgendaRecord>, AppError> {
     let sql = format!(
         "SELECT {SELECT_AGENDA_COLUMNS}
@@ -93,7 +93,7 @@ pub(crate) async fn find_upcoming(
          LIMIT $2"
     );
     let rows: Vec<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(limit)
         .fetch_all(pool)
         .await?;
@@ -104,7 +104,7 @@ pub(crate) async fn search_public(
     pool: &PgPool,
     pattern: &str,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<AgendaRecord>, AppError> {
     let sql = format!(
         "SELECT {SELECT_AGENDA_COLUMNS}
@@ -115,7 +115,7 @@ pub(crate) async fn search_public(
          LIMIT $3"
     );
     let rows: Vec<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(pattern)
         .bind(limit)
         .fetch_all(pool)
@@ -125,8 +125,8 @@ pub(crate) async fn search_public(
 
 pub(crate) async fn find_visible_for_sitemap(
     pool: &PgPool,
-    now: DateTime<Utc>,
-) -> Result<Vec<(String, DateTime<Utc>)>, AppError> {
+    now: Timestamp,
+) -> Result<Vec<(String, Timestamp)>, AppError> {
     let sql = format!(
         "SELECT a.slug, a.updated_at
          FROM portal_agenda_entries a
@@ -134,16 +134,19 @@ pub(crate) async fn find_visible_for_sitemap(
          ORDER BY a.start_time DESC, a.id ASC"
     );
     let rows: Vec<SitemapAgendaRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .fetch_all(pool)
         .await?;
-    Ok(rows.into_iter().map(|r| (r.slug, r.updated_at)).collect())
+    Ok(rows
+        .into_iter()
+        .map(|r| (r.slug, r.updated_at.to_jiff()))
+        .collect())
 }
 
 pub(crate) async fn find_public_meta(
     pool: &PgPool,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<AgendaMetaRecord>, AppError> {
     let sql = format!(
         "SELECT a.title, a.description, a.cover_file_id, a.published_at
@@ -151,7 +154,7 @@ pub(crate) async fn find_public_meta(
          WHERE {VISIBLE_WHERE} AND a.slug = $2"
     );
     let row: Option<MetaAgendaRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(slug)
         .fetch_optional(pool)
         .await?;
@@ -162,7 +165,7 @@ pub(crate) async fn find_public_meta(
             title: r.title,
             description: if plain.is_empty() { fallback } else { plain },
             cover_file_id: r.cover_file_id,
-            published_at: r.published_at,
+            published_at: r.published_at.to_jiff(),
         }
     }))
 }

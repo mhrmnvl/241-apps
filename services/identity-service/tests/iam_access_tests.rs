@@ -4,11 +4,12 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE};
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
 use identity_service::catalog;
 use identity_service::config::IdentityConfig;
 use identity_service::modules::{audit_logs, auth, permissions, profiles, roles, sessions, users};
 use identity_service::state::IdentityState;
+use jiff::{SignedDuration, Timestamp};
+use jiff_sqlx::ToSqlx;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -103,7 +104,7 @@ async fn seed_actor(
     .bind(role_code)
     .execute(pool)
     .await?;
-    let exp = Utc::now() + ChronoDuration::hours(24);
+    let exp = (Timestamp::now() + SignedDuration::from_hours(24)).to_sqlx();
     sqlx::query(
         "INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at)
          VALUES ($1, $2, 'h', $3, $3)",
@@ -269,7 +270,7 @@ async fn seed_profile_teacher_and_session(pool: &PgPool, uid: &str) -> TestResul
     .bind(uid)
     .execute(pool)
     .await?;
-    let exp = Utc::now() + ChronoDuration::hours(12);
+    let exp = (Timestamp::now() + SignedDuration::from_hours(12)).to_sqlx();
     sqlx::query(
         "INSERT INTO auth_sessions (user_id, token_hash, expires_at, absolute_expires_at)
          VALUES ($1::uuid, 'tok', $2, $2)",
@@ -571,7 +572,7 @@ async fn sessions_list_revoke_family_and_revoke_all(pool: PgPool) -> TestResult 
     let (target_uid, target_tok) = seed_actor(&pool, &state, "sess_target", "TEACHER").await?;
 
     let extra_sid = Uuid::new_v4();
-    let exp = Utc::now() + ChronoDuration::hours(24);
+    let exp = (Timestamp::now() + SignedDuration::from_hours(24)).to_sqlx();
     sqlx::query(
         "INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at)
          VALUES ($1, $2, 'h2', $3, $3)",

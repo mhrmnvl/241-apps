@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -65,7 +65,7 @@ pub(crate) async fn record_room_absence(
     room_id: Uuid,
     slot_id: Uuid,
     req: RecordRoomAbsenceRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RoomReportDto, ExamError> {
     if let Some(ref note) = req.note {
         validate_absence_note(note)?;
@@ -94,7 +94,7 @@ pub(crate) async fn record_room_field_note(
     room_id: Uuid,
     slot_id: Uuid,
     req: RecordRoomFieldNoteRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RoomReportDto, ExamError> {
     validate_field_note(&req.category, &req.note)?;
     let ctx = load_editable_context(&state.pool, user, room_id, slot_id, now).await?;

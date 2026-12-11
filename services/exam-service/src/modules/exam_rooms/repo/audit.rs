@@ -1,6 +1,5 @@
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
@@ -19,7 +18,7 @@ struct AuditRow {
     actor_id: Uuid,
     reason: String,
     metadata: serde_json::Value,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<AuditRow> for ExamSessionAuditLog {
@@ -35,7 +34,7 @@ impl TryFrom<AuditRow> for ExamSessionAuditLog {
             actor_id: row.actor_id,
             reason: row.reason,
             metadata: row.metadata,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         })
     }
 }

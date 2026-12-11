@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use super::models::{PostAdminDetailDto, PostAdminSummaryDto, PostDetailDto, PostSummaryDto};
@@ -18,18 +18,18 @@ pub(crate) struct PostRecord {
     pub category_id: Option<Uuid>,
     pub category: Option<PostCategoryRefDto>,
     pub status: ContentStatus,
-    pub published_at: Option<DateTime<Utc>>,
-    pub scheduled_at: Option<DateTime<Utc>>,
-    pub expires_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
+    pub scheduled_at: Option<Timestamp>,
+    pub expires_at: Option<Timestamp>,
     pub attachment_file_id: Option<Uuid>,
-    pub pinned_at: Option<DateTime<Utc>>,
+    pub pinned_at: Option<Timestamp>,
     pub meta_title: Option<String>,
     pub meta_description: Option<String>,
     pub author_id: Uuid,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-    pub deleted_at: Option<DateTime<Utc>>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+    pub deleted_at: Option<Timestamp>,
 }
 
 pub(crate) fn media_url(file_id: Option<Uuid>) -> Option<String> {
@@ -69,7 +69,7 @@ pub(crate) fn to_detail_dto(
     row: PostRecord,
     author_name: String,
     tags: Vec<PostTagRefDto>,
-    fallback_published_at: DateTime<Utc>,
+    fallback_published_at: Timestamp,
 ) -> PostDetailDto {
     let meta_title = non_blank_or(row.meta_title, row.title.clone());
     let meta_description = non_blank_or(row.meta_description, row.summary.clone());

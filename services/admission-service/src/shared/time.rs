@@ -1,33 +1,37 @@
-use chrono::{DateTime, Months, NaiveDate, NaiveTime, TimeDelta, Utc};
-use chrono_tz::Tz;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
+use jiff::{SignedDuration, Span, Timestamp};
 
 const JAKARTA_END_OF_DAY_OFFSET_MS: i64 = 17 * 3_600_000 - 1;
 
-pub fn admission_date_at(instant: DateTime<Utc>, tz: Tz) -> NaiveDate {
+pub fn admission_date_at(instant: Timestamp, tz: &TimeZone) -> Date {
     platform_core::time::jakarta_date(instant, tz)
 }
 
-pub fn admission_today(tz: Tz) -> NaiveDate {
+pub fn admission_today(tz: &TimeZone) -> Date {
     platform_core::time::today_jakarta(tz)
 }
 
-pub fn date_to_utc_midnight(date: NaiveDate) -> DateTime<Utc> {
-    date.and_time(NaiveTime::MIN).and_utc()
+pub fn date_to_utc_midnight(date: Date) -> Timestamp {
+    TimeZone::UTC
+        .to_timestamp(date.at(0, 0, 0, 0))
+        .unwrap_or(Timestamp::UNIX_EPOCH)
 }
 
-pub fn end_of_day_jakarta(date: NaiveDate) -> DateTime<Utc> {
-    date_to_utc_midnight(date) + TimeDelta::milliseconds(JAKARTA_END_OF_DAY_OFFSET_MS)
+pub fn end_of_day_jakarta(date: Date) -> Timestamp {
+    date_to_utc_midnight(date) + SignedDuration::from_millis(JAKARTA_END_OF_DAY_OFFSET_MS)
 }
 
-pub fn add_months_clamped(date: NaiveDate, months: u32) -> NaiveDate {
-    date.checked_add_months(Months::new(months))
-        .unwrap_or(NaiveDate::MAX)
+pub fn add_months_clamped(date: Date, months: u32) -> Date {
+    Span::new()
+        .try_months(i64::from(months))
+        .and_then(|span| date.checked_add(span))
+        .unwrap_or(Date::MAX)
 }
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeZone;
-    use chrono_tz::Asia::Jakarta;
+    use platform_core::time::jakarta_tz;
 
     use super::*;
 
@@ -35,37 +39,31 @@ mod tests {
 
     #[test]
     fn converts_utc_instant_to_jakarta_calendar_date() -> TestResult {
-        let instant = Utc
-            .with_ymd_and_hms(2026, 7, 1, 17, 0, 0)
-            .single()
-            .ok_or("invalid instant")?;
-        let expected = NaiveDate::from_ymd_opt(2026, 7, 2).ok_or("invalid date")?;
-        assert_eq!(admission_date_at(instant, Jakarta), expected);
+        let tz = jakarta_tz();
+        let instant: Timestamp = "2026-07-01T17:00:00Z".parse()?;
+        let expected = jiff::civil::date(2026, 7, 2);
+        assert_eq!(admission_date_at(instant, &tz), expected);
 
-        let before = Utc
-            .with_ymd_and_hms(2026, 7, 1, 16, 59, 59)
-            .single()
-            .ok_or("invalid instant")?;
-        let expected_before = NaiveDate::from_ymd_opt(2026, 7, 1).ok_or("invalid date")?;
-        assert_eq!(admission_date_at(before, Jakarta), expected_before);
+        let before: Timestamp = "2026-07-01T16:59:59Z".parse()?;
+        let expected_before = jiff::civil::date(2026, 7, 1);
+        assert_eq!(admission_date_at(before, &tz), expected_before);
         Ok(())
     }
 
     #[test]
-    fn clamps_added_months_to_end_of_shorter_month() -> TestResult {
-        let jan_31 = NaiveDate::from_ymd_opt(2026, 1, 31).ok_or("invalid date")?;
-        let feb_28 = NaiveDate::from_ymd_opt(2026, 2, 28).ok_or("invalid date")?;
+    fn clamps_added_months_to_end_of_shorter_month() {
+        let jan_31 = jiff::civil::date(2026, 1, 31);
+        let feb_28 = jiff::civil::date(2026, 2, 28);
         assert_eq!(add_months_clamped(jan_31, 1), feb_28);
-        Ok(())
     }
 
     #[test]
     fn computes_end_of_day_jakarta_and_utc_midnight() -> TestResult {
-        let sep_30 = NaiveDate::from_ymd_opt(2026, 9, 30).ok_or("invalid date")?;
-        let expected_eod = "2026-09-30T16:59:59.999Z".parse::<DateTime<Utc>>()?;
+        let sep_30 = jiff::civil::date(2026, 9, 30);
+        let expected_eod = "2026-09-30T16:59:59.999Z".parse::<Timestamp>()?;
         assert_eq!(end_of_day_jakarta(sep_30), expected_eod);
 
-        let expected_mid = "2026-09-30T00:00:00Z".parse::<DateTime<Utc>>()?;
+        let expected_mid = "2026-09-30T00:00:00Z".parse::<Timestamp>()?;
         assert_eq!(date_to_utc_midnight(sep_30), expected_mid);
         Ok(())
     }

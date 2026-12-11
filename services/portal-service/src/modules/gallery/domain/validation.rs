@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 
@@ -44,13 +44,15 @@ fn validate_optional_text(
     Ok(Some(trimmed.to_owned()))
 }
 
-fn parse_flexible_date(raw: &str) -> Result<NaiveDate, AppError> {
+fn parse_flexible_date(raw: &str) -> Result<Date, AppError> {
     let trimmed = raw.trim();
-    if let Ok(date) = NaiveDate::parse_from_str(trimmed, "%Y-%m-%d") {
+    if trimmed.len() == 10
+        && let Ok(date) = trimmed.parse::<Date>()
+    {
         return Ok(date);
     }
-    if let Ok(dt) = DateTime::parse_from_rfc3339(trimmed) {
-        return Ok(dt.with_timezone(&Utc).date_naive());
+    if let Ok(ts) = trimmed.parse::<jiff::Timestamp>() {
+        return Ok(ts.to_zoned_datetime(jiff::tz::TimeZone::UTC).date());
     }
     Err(AppError::bad_request(
         "Format eventDate harus YYYY-MM-DD atau timestamp RFC3339",

@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -13,9 +13,9 @@ use crate::state::FinanceState;
 #[derive(Debug, Clone)]
 pub(crate) struct GetSavingsCardInput {
     pub user_id: Uuid,
-    pub as_of_date: Option<NaiveDate>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub as_of_date: Option<Date>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
 }
 
 pub(crate) async fn execute(
@@ -27,7 +27,7 @@ pub(crate) async fn execute(
     {
         return Err(AppError::bad_request("fromDate tidak boleh setelah toDate"));
     }
-    let as_of_date = resolve_as_of_date(input.as_of_date, state.tz);
+    let as_of_date = resolve_as_of_date(input.as_of_date, &state.tz);
     let (account_res, student_res) = tokio::join!(
         find_account_by_user_id(&state.pool, input.user_id),
         find_student_by_user_id(state, input.user_id),

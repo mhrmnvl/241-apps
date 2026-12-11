@@ -10,8 +10,6 @@ use axum::http::header::{
     AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS,
 };
 use axum::http::{Method, Request, StatusCode};
-use chrono::{NaiveDate, TimeZone, Utc};
-use chrono_tz::Asia::Jakarta;
 use correspondence_service::modules::outgoing::domain::resolve_letter_date;
 use correspondence_service::modules::outgoing::number_policy::{
     format_letter_number, resolve_number_pattern,
@@ -27,10 +25,13 @@ use correspondence_service::platform::identity_lookup::{
 };
 use correspondence_service::platform::student_lookup::{StudentDirectoryRow, StudentLookupPort};
 use correspondence_service::state::CorrespondenceState;
+use jiff::Timestamp;
+use jiff::civil::{Date, date};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
@@ -214,7 +215,7 @@ impl TestHarness {
         let audit_log = Arc::new(FakeAuditLog::default());
         let state = CorrespondenceState {
             pool,
-            tz: Jakarta,
+            tz: jakarta_tz(),
             provisioning_token: "test-prov".to_owned(),
             identity: Arc::new(FakeIdentityPort { actor_id }),
             audit_log: audit_log.clone(),
@@ -400,15 +401,15 @@ fn number_policy_formats_all_tokens_and_roman_months() -> TestResult {
         "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
     ];
     for (idx, roman) in expected_romans.iter().enumerate() {
-        let month = u32::try_from(idx + 1)?;
-        let date = NaiveDate::from_ymd_opt(2026, month, 15).ok_or("invalid date")?;
+        let month = i8::try_from(idx + 1)?;
+        let current = Date::new(2026, month, 15)?;
         let formatted = format_letter_number(
             "{seq}/{inst}/{code}/{romanMonth}/{month}/{year}",
             7,
             3,
             "PPI-MTs",
             "SPem",
-            date,
+            current,
         );
         assert_eq!(
             formatted,
@@ -422,7 +423,7 @@ fn number_policy_formats_all_tokens_and_roman_months() -> TestResult {
         3,
         "PPI-MTs",
         "SKep",
-        NaiveDate::from_ymd_opt(2027, 1, 1).ok_or("invalid date")?,
+        date(2027, 1, 1),
     );
     assert_eq!(wide, "1234-SKep-2027");
 
@@ -1224,25 +1225,14 @@ async fn jakarta_midnight_boundary_sets_next_year_sequence(pool: PgPool) -> Test
     let h = TestHarness::new(pool.clone());
     let spem_id = seeded_category_id(&pool, "SPem").await?;
 
-    let before_midnight = Utc
-        .with_ymd_and_hms(2026, 12, 31, 16, 59, 59)
-        .single()
-        .ok_or("invalid utc")?;
-    let after_midnight = Utc
-        .with_ymd_and_hms(2026, 12, 31, 17, 30, 0)
-        .single()
-        .ok_or("invalid utc")?;
+    let before_midnight: Timestamp = "2026-12-31T16:59:59Z".parse()?;
+    let after_midnight: Timestamp = "2026-12-31T17:30:00Z".parse()?;
+    let tz = jakarta_tz();
 
-    let date_2026 = resolve_letter_date(None, before_midnight, Jakarta);
-    let date_2027 = resolve_letter_date(None, after_midnight, Jakarta);
-    assert_eq!(
-        date_2026,
-        NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("date")?
-    );
-    assert_eq!(
-        date_2027,
-        NaiveDate::from_ymd_opt(2027, 1, 1).ok_or("date")?
-    );
+    let date_2026 = resolve_letter_date(None, before_midnight, &tz);
+    let date_2027 = resolve_letter_date(None, after_midnight, &tz);
+    assert_eq!(date_2026, date(2026, 12, 31));
+    assert_eq!(date_2027, date(2027, 1, 1));
 
     let (s1, b1) = send_json(
         &h.app,

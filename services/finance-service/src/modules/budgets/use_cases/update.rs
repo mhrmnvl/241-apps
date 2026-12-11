@@ -60,8 +60,8 @@ async fn apply_update_tx(
     state: &FinanceState,
     id: Uuid,
     normalized_name: Option<String>,
-    start_date: Option<chrono::NaiveDate>,
-    end_date: Option<chrono::NaiveDate>,
+    start_date: Option<jiff::civil::Date>,
+    end_date: Option<jiff::civil::Date>,
     draft_lines: Option<Vec<BudgetLineDraftInput>>,
 ) -> Result<BudgetPlanRecord, AppError> {
     let mut tx = state.pool.begin().await?;

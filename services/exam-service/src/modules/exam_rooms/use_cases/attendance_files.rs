@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -126,7 +126,7 @@ pub(crate) async fn upload_attendance_file(
     event_id: Uuid,
     actor_id: Uuid,
     input: AttendanceUploadInput,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<AttendanceFile, ExamError> {
     assert_event_exists(state, event_id).await?;
     let (room_id, slot_id) = validate_scope(state, event_id, &input).await?;

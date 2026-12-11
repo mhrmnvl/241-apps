@@ -1,4 +1,4 @@
-use chrono::{DateTime, SubsecRound, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -54,7 +54,7 @@ async fn resolve_enrollment_id(
 async fn build_payload(
     state: &ExamState,
     session: &ExamSession,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ExamScorePayload, PrepareError> {
     let schedule = find_schedule_by_id(&state.pool, session.schedule_id)
         .await
@@ -97,10 +97,10 @@ async fn build_payload(
 async fn record_failure(
     state: &ExamState,
     session_id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
     reason: &str,
     permanent: bool,
-    graded_at: Option<DateTime<Utc>>,
+    graded_at: Option<Timestamp>,
 ) {
     if let Err(err) = mark_failed(&state.pool, session_id, at, reason, permanent, graded_at).await {
         tracing::error!(session_id = %session_id, error = %err, "failed to record score publication failure");
@@ -110,8 +110,8 @@ async fn record_failure(
 async fn handle_prepare_error(
     state: &ExamState,
     session_id: Uuid,
-    now: DateTime<Utc>,
-    graded_at: Option<DateTime<Utc>>,
+    now: Timestamp,
+    graded_at: Option<Timestamp>,
     err: PrepareError,
 ) {
     match err {
@@ -136,8 +136,8 @@ async fn handle_prepare_error(
 async fn apply_outcome(
     state: &ExamState,
     session_id: Uuid,
-    now: DateTime<Utc>,
-    graded_at: Option<DateTime<Utc>>,
+    now: Timestamp,
+    graded_at: Option<Timestamp>,
     outcome: PublishOutcome,
 ) {
     match outcome {
@@ -155,7 +155,7 @@ async fn apply_outcome(
     }
 }
 
-async fn publish_one(state: &ExamState, session_id: Uuid, now: DateTime<Utc>) {
+async fn publish_one(state: &ExamState, session_id: Uuid, now: Timestamp) {
     let loaded = find_session_by_id(&state.pool, session_id)
         .await
         .map_err(|err| PrepareError::Transient(err.to_string()))
@@ -182,11 +182,8 @@ async fn publish_one(state: &ExamState, session_id: Uuid, now: DateTime<Utc>) {
     apply_outcome(state, session_id, now, graded_at, outcome).await;
 }
 
-pub async fn publish_pending_scores(
-    state: &ExamState,
-    now: DateTime<Utc>,
-) -> Result<usize, ExamError> {
-    let at = now.trunc_subsecs(6);
+pub async fn publish_pending_scores(state: &ExamState, now: Timestamp) -> Result<usize, ExamError> {
+    let at = crate::shared::trunc_micros(now);
     let mut seen: Vec<Uuid> = Vec::new();
     let mut attempted = 0_usize;
     let batch_limit = usize::try_from(PUBLISH_BATCH).unwrap_or(50);

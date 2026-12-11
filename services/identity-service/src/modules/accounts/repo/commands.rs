@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -13,7 +14,7 @@ pub struct ProvisionProfileParams<'a> {
     pub nik: &'a str,
     pub gender: &'a str,
     pub birth_place: &'a str,
-    pub birth_date: NaiveDate,
+    pub birth_date: Date,
     pub email: Option<&'a str>,
     pub phone: Option<&'a str>,
     pub address: Option<&'a ProvisionAccountAddressDto>,
@@ -53,7 +54,7 @@ pub async fn provision_account_tx(
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
         )
         .bind(user_id).bind(p.name).bind(p.nik).bind(p.gender).bind(p.birth_place)
-        .bind(p.birth_date).bind(p.email).bind(p.phone).fetch_one(&mut *tx).await?;
+        .bind(p.birth_date.to_sqlx()).bind(p.email).bind(p.phone).fetch_one(&mut *tx).await?;
 
         if let Some(a) = p.address {
             sqlx::query(
@@ -119,7 +120,7 @@ pub async fn upsert_account_profile(
     nik: &str,
     gender: &str,
     birth_place: &str,
-    birth_date: NaiveDate,
+    birth_date: Date,
     email: Option<&str>,
     phone: Option<&str>,
 ) -> Result<AccountProfileResponseDto, AppError> {
@@ -137,7 +138,7 @@ pub async fn upsert_account_profile(
     .bind(nik)
     .bind(gender)
     .bind(birth_place)
-    .bind(birth_date)
+    .bind(birth_date.to_sqlx())
     .bind(email)
     .bind(phone)
     .fetch_one(pool)

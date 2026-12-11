@@ -5,7 +5,6 @@ pub(in crate::modules::employees) mod queries;
 
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
 use platform_core::error::AppError;
 use sqlx::{FromRow, Postgres};
 use uuid::Uuid;
@@ -39,7 +38,7 @@ pub(super) struct PositionJoinRow {
     pub id: Uuid,
     pub employee_id: Uuid,
     pub position_id: Uuid,
-    pub hire_date: NaiveDate,
+    pub hire_date: jiff_sqlx::Date,
     pub is_primary: bool,
     pub pos_name: String,
     pub pos_is_active: bool,
@@ -53,7 +52,7 @@ impl From<PositionJoinRow> for EmployeePositionDto {
         Self {
             id: row.id,
             position_id: row.position_id,
-            hire_date: row.hire_date,
+            hire_date: row.hire_date.to_jiff(),
             is_primary: row.is_primary,
             position: PositionDto {
                 id: row.position_id,

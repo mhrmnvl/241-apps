@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
@@ -40,7 +40,7 @@ pub(in crate::modules::announcements) async fn execute(
     };
     let is_published = req.is_published.unwrap_or(existing.is_published);
     let published_at = if is_published && !existing.is_published {
-        Some(Utc::now())
+        Some(Timestamp::now())
     } else {
         existing.published_at
     };

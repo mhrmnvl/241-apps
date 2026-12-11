@@ -8,13 +8,13 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE, LOCATION};
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
-use chrono_tz::Asia::Jakarta;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Mutex;
@@ -217,7 +217,7 @@ fn build_harness(pool: PgPool) -> Result<TestHarness, Box<dyn std::error::Error>
     let audit = Arc::new(RecordingAudit::default());
     let state = PortalState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(FakeIdentity::new(author_id)),
         audit_log: audit.clone(),
         storage: Arc::new(NoopStorage),
@@ -331,7 +331,7 @@ async fn post_create_sanitizes_html_enforces_type_specific_fields_allocates_uniq
                 "title": "Ditolak Expires",
                 "summary": "Ringkasan",
                 "body": "<p>Isi</p>",
-                "expiresAt": (Utc::now() + ChronoDuration::days(1)).to_rfc3339()
+                "expiresAt": (Timestamp::now() + SignedDuration::from_hours(24)).to_string()
             })),
         )
         .await?;
@@ -460,7 +460,7 @@ async fn post_create_sanitizes_html_enforces_type_specific_fields_allocates_uniq
             "summary": "Pengumuman resmi",
             "body": "<p>Libur</p>",
             "attachmentFileId": att_id,
-            "expiresAt": (Utc::now() + ChronoDuration::days(7)).to_rfc3339()
+            "expiresAt": (Timestamp::now() + SignedDuration::from_hours(24 * (7))).to_string()
         })),
     )
     .await?;
@@ -732,7 +732,7 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
         Some("tok-posts"),
         Some(json!({
             "version": 2,
-            "scheduledAt": (Utc::now() - ChronoDuration::minutes(5)).to_rfc3339()
+            "scheduledAt": (Timestamp::now() - SignedDuration::from_mins(5)).to_string()
         })),
     )
     .await?;
@@ -878,21 +878,21 @@ async fn public_posts_listing_pengumuman_scopes_related_and_author_fallback(
     let h = build_harness(pool.clone())?;
     let cat_keg = category_id_by_slug(&pool, "kegiatan").await?;
     let cat_aka = category_id_by_slug(&pool, "akademik").await?;
-    let now = Utc::now();
+    let now = Timestamp::now();
 
     let id_pin = Uuid::parse_str("00000000-0000-0000-0000-000000000003")?;
     let id_tie_a = Uuid::parse_str("00000000-0000-0000-0000-000000000001")?;
     let id_tie_b = Uuid::parse_str("00000000-0000-0000-0000-000000000002")?;
     let id_same_cat = Uuid::parse_str("00000000-0000-0000-0000-000000000004")?;
     let id_other_cat = Uuid::parse_str("00000000-0000-0000-0000-000000000005")?;
-    let same_ts = now - ChronoDuration::minutes(30);
+    let same_ts = now - SignedDuration::from_mins(30);
 
     for (id, slug, cat, pub_at, pin_at) in [
         (
             id_pin,
             "berita-pin",
             cat_keg,
-            now - ChronoDuration::hours(5),
+            now - SignedDuration::from_hours(5),
             Some(now),
         ),
         (id_tie_b, "berita-tie-b", cat_keg, same_ts, None),
@@ -901,14 +901,14 @@ async fn public_posts_listing_pengumuman_scopes_related_and_author_fallback(
             id_same_cat,
             "berita-same",
             cat_keg,
-            now - ChronoDuration::minutes(10),
+            now - SignedDuration::from_mins(10),
             None,
         ),
         (
             id_other_cat,
             "berita-other",
             cat_aka,
-            now - ChronoDuration::minutes(5),
+            now - SignedDuration::from_mins(5),
             None,
         ),
     ] {
@@ -919,8 +919,8 @@ async fn public_posts_listing_pengumuman_scopes_related_and_author_fallback(
         .bind(id)
         .bind(slug)
         .bind(cat)
-        .bind(pub_at)
-        .bind(pin_at)
+        .bind(jiff_sqlx::Timestamp::from(pub_at))
+        .bind((pin_at).map(jiff_sqlx::Timestamp::from))
         .bind(h.author_id)
         .execute(&pool)
         .await?;
@@ -933,10 +933,10 @@ async fn public_posts_listing_pengumuman_scopes_related_and_author_fallback(
            ('PENGUMUMAN', 'Arsip Pengumuman', 'arsip-pengumuman', 'S', '<p>B</p>', $1, 'PUBLISHED', $2, $5, $4)",
     )
     .bind(cat_keg)
-    .bind(now - ChronoDuration::days(2))
-    .bind(now + ChronoDuration::days(2))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_hours(24 * (2))))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(24 * (2))))
     .bind(h.author_id)
-    .bind(now - ChronoDuration::hours(1))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_hours(1)))
     .execute(&pool)
     .await?;
 
@@ -1245,7 +1245,7 @@ async fn concurrent_creates_slug_collision_admin_filters_and_scheduled_visibilit
         Some("tok-posts"),
         Some(json!({
             "version": 0,
-            "scheduledAt": (Utc::now() + ChronoDuration::hours(2)).to_rfc3339()
+            "scheduledAt": (Timestamp::now() + SignedDuration::from_hours(2)).to_string()
         })),
     )
     .await?;
@@ -1282,7 +1282,7 @@ async fn concurrent_creates_slug_collision_admin_filters_and_scheduled_visibilit
 #[sqlx::test(migrations = "./migrations")]
 async fn normalize_due_scheduled_relabels_due_posts_only(pool: PgPool) -> TestResult {
     let author_id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     sqlx::query(
         "INSERT INTO portal_posts (type, title, slug, summary, body, status, published_at, scheduled_at, author_id, deleted_at)
          VALUES
@@ -1290,10 +1290,10 @@ async fn normalize_due_scheduled_relabels_due_posts_only(pool: PgPool) -> TestRe
            ('BERITA', 'Future', 'future-post', 'S', '<p>B</p>', 'SCHEDULED', $3, $3, $2, NULL),
            ('BERITA', 'Deleted Due', 'deleted-due', 'S', '<p>B</p>', 'SCHEDULED', $1, $1, $2, $4)",
     )
-    .bind(now - ChronoDuration::minutes(2))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_mins(2)))
     .bind(author_id)
-    .bind(now + ChronoDuration::hours(1))
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(1)))
+    .bind(jiff_sqlx::Timestamp::from(now))
     .execute(&pool)
     .await?;
 

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde_json::json;
@@ -27,7 +27,7 @@ struct IssuedAllocation {
     letter_number: Option<String>,
     letterhead_snapshot: Option<LetterheadSnapshot>,
     signer_snapshot: Option<SignerSnapshot>,
-    issued_at: Option<DateTime<Utc>>,
+    issued_at: Option<Timestamp>,
     issued_by_id: Option<Uuid>,
 }
 
@@ -53,7 +53,7 @@ async fn allocate_if_immediate(
     setting: &CorrespondenceSetting,
     signer: Option<&CorrespondenceSigner>,
     actor_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<IssuedAllocation, AppError> {
     if !valid.issue_immediately {
         return Ok(IssuedAllocation {
@@ -144,14 +144,14 @@ pub(crate) async fn execute(
     }
     let actor_id = user.user_uuid()?;
     let setting = settings::get_or_bootstrap_setting(state).await?;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let category = repo::find_category_for_share(&mut tx, input.category_id).await?;
     let valid = input.validate(
         category.default_layout,
         &setting.default_city,
         now,
-        state.tz,
+        &state.tz,
     )?;
     if let Some(template_id) = valid.template_id {
         repo::ensure_template_exists_in_tx(&mut tx, template_id).await?;

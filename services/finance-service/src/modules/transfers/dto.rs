@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::pagination::SortOrder;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -25,8 +26,8 @@ pub struct ListTransfersQuery {
     pub limit: Option<i64>,
     pub sort_by: Option<TransferSortBy>,
     pub sort_order: Option<SortOrder>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub status: Option<TransferStatus>,
     pub cash_account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
@@ -35,7 +36,7 @@ pub struct ListTransfersQuery {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateCashTransferRequest {
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub from_cash_account_id: Uuid,
     pub to_cash_account_id: Uuid,
     pub fund_id: Uuid,
@@ -46,7 +47,7 @@ pub struct CreateCashTransferRequest {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateFundTransferRequest {
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub cash_account_id: Uuid,
     pub from_fund_id: Uuid,
     pub to_fund_id: Uuid,
@@ -59,7 +60,7 @@ pub struct CreateFundTransferRequest {
 pub struct VoidTransferRequest {
     pub void_reason: String,
     #[serde(default)]
-    pub reversal_date: Option<NaiveDate>,
+    pub reversal_date: Option<Date>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -67,7 +68,7 @@ pub struct VoidTransferRequest {
 pub struct CashTransferDto {
     pub id: Uuid,
     pub document_number: String,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub from_cash_account_id: Uuid,
     pub to_cash_account_id: Uuid,
     pub fund_id: Uuid,
@@ -77,8 +78,8 @@ pub struct CashTransferDto {
     pub created_by: Uuid,
     pub void_reason: Option<String>,
     pub journal_entry_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -86,7 +87,7 @@ pub struct CashTransferDto {
 pub struct FundTransferDto {
     pub id: Uuid,
     pub document_number: String,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub cash_account_id: Uuid,
     pub from_fund_id: Uuid,
     pub to_fund_id: Uuid,
@@ -96,8 +97,8 @@ pub struct FundTransferDto {
     pub created_by: Uuid,
     pub void_reason: Option<String>,
     pub journal_entry_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<CashTransferRecord> for CashTransferDto {

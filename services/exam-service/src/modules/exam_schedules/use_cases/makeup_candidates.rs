@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -24,7 +24,7 @@ pub(crate) struct MakeupCandidate {
 pub(crate) async fn evaluate_candidates(
     state: &ExamState,
     original: &ExamSchedule,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<MakeupCandidate>, ExamError> {
     let roster = state
         .student
@@ -132,7 +132,7 @@ pub(crate) async fn assert_eligible(
     state: &ExamState,
     original: &ExamSchedule,
     participants: &[NewParticipant],
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), ExamError> {
     let student_ids = validate_participant_batch(participants)?;
     let (candidates, refs) = tokio::try_join!(

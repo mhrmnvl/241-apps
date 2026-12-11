@@ -1,4 +1,4 @@
-use chrono::{Duration as ChronoDuration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -148,11 +148,11 @@ pub async fn execute_applicant_oauth(
         &user.identifier,
     )?;
     let token_hash = sha256_hex(&refresh_token);
-    let now = Utc::now();
+    let now = Timestamp::now();
     let abs_secs = i64::try_from(state.jwt.absolute_session_ttl().as_secs()).unwrap_or(2_592_000);
-    let absolute_expires_at = now + ChronoDuration::seconds(abs_secs);
+    let absolute_expires_at = now + SignedDuration::from_secs(abs_secs);
     let expires_at = slid_expiry(now, state.jwt.refresh_ttl(), absolute_expires_at);
-    let refresh_max_age_secs = expires_at.signed_duration_since(now).num_seconds().max(0);
+    let refresh_max_age_secs = expires_at.duration_since(now).as_secs().max(0);
 
     commands::create_session(
         &state.pool,

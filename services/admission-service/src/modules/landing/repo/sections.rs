@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{FromRow, PgPool};
@@ -11,9 +10,9 @@ struct LandingSectionDbRow {
     key: String,
     published: Option<Value>,
     draft: Option<Value>,
-    published_at: Option<DateTime<Utc>>,
+    published_at: Option<jiff_sqlx::Timestamp>,
     published_by_id: Option<Uuid>,
-    draft_updated_at: Option<DateTime<Utc>>,
+    draft_updated_at: Option<jiff_sqlx::Timestamp>,
     draft_updated_by_id: Option<Uuid>,
 }
 
@@ -23,9 +22,9 @@ impl From<LandingSectionDbRow> for LandingSectionRecord {
             key: row.key,
             published: row.published,
             draft: row.draft,
-            published_at: row.published_at,
+            published_at: row.published_at.map(jiff_sqlx::Timestamp::to_jiff),
             published_by_id: row.published_by_id,
-            draft_updated_at: row.draft_updated_at,
+            draft_updated_at: row.draft_updated_at.map(jiff_sqlx::Timestamp::to_jiff),
             draft_updated_by_id: row.draft_updated_by_id,
         }
     }

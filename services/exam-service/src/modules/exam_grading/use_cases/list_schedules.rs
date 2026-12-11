@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -51,7 +51,7 @@ pub(crate) async fn list_grading_schedules(
     state: &ExamState,
     user: &AuthenticatedUser,
     query: GradingScheduleQuery,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<PaginatedResult<GradingSchedule>, ExamError> {
     let page = query.page.unwrap_or(1).max(1);
     let limit = query.limit.unwrap_or(10).clamp(1, 1000);

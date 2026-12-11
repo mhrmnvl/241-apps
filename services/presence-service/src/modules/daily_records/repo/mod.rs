@@ -3,7 +3,6 @@ pub(super) mod corrections;
 pub(super) mod queries;
 pub(super) mod recap;
 
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -18,9 +17,9 @@ pub(in crate::modules::daily_records) struct DailyPresenceDbRow {
     pub id: Uuid,
     pub user_id: Uuid,
     pub subject_type: String,
-    pub date: NaiveDate,
-    pub check_in_at: Option<DateTime<Utc>>,
-    pub check_out_at: Option<DateTime<Utc>>,
+    pub date: jiff_sqlx::Date,
+    pub check_in_at: Option<jiff_sqlx::Timestamp>,
+    pub check_out_at: Option<jiff_sqlx::Timestamp>,
     pub check_in_source: Option<String>,
     pub check_out_source: Option<String>,
     pub status: String,
@@ -30,8 +29,8 @@ pub(in crate::modules::daily_records) struct DailyPresenceDbRow {
     pub work_pattern_id: Option<Uuid>,
     pub leave_request_id: Option<Uuid>,
     pub note: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<DailyPresenceDbRow> for DailyPresenceRow {
@@ -42,9 +41,9 @@ impl TryFrom<DailyPresenceDbRow> for DailyPresenceRow {
             id: row.id,
             user_id: row.user_id,
             subject_type: PresenceSubjectType::parse_db(&row.subject_type)?,
-            date: row.date,
-            check_in_at: row.check_in_at,
-            check_out_at: row.check_out_at,
+            date: row.date.to_jiff(),
+            check_in_at: row.check_in_at.map(jiff_sqlx::Timestamp::to_jiff),
+            check_out_at: row.check_out_at.map(jiff_sqlx::Timestamp::to_jiff),
             check_in_source: row
                 .check_in_source
                 .as_deref()
@@ -62,8 +61,8 @@ impl TryFrom<DailyPresenceDbRow> for DailyPresenceRow {
             work_pattern_id: row.work_pattern_id,
             leave_request_id: row.leave_request_id,
             note: row.note,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }

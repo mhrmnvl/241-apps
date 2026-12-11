@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -27,12 +27,12 @@ pub struct FiscalPeriodDto {
     pub month: i32,
     pub status: FiscalPeriodStatus,
     pub closed_by: Option<Uuid>,
-    pub closed_at: Option<DateTime<Utc>>,
+    pub closed_at: Option<Timestamp>,
     pub reopen_reason: Option<String>,
     pub reopened_by: Option<Uuid>,
-    pub reopened_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub reopened_at: Option<Timestamp>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<FiscalPeriod> for FiscalPeriodDto {

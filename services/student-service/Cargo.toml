@@ -23,8 +23,8 @@ async-trait.workspace = true
 axum.workspace = true
 base64.workspace = true
 calamine.workspace = true
-chrono.workspace = true
-chrono-tz.workspace = true
+jiff.workspace = true
+jiff-sqlx.workspace = true
 platform-core = { path = "../../crates/platform-core" }
 rand.workspace = true
 reqwest.workspace = true

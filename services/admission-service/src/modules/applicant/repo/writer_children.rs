@@ -31,7 +31,7 @@ pub async fn replace_parents_tx(
         .bind(&p.name)
         .bind(p.nik.as_deref())
         .bind(p.birth_place.as_deref())
-        .bind(p.birth_date)
+        .bind((p.birth_date).map(jiff_sqlx::Date::from))
         .bind(p.phone.as_deref())
         .bind(p.occupation_id)
         .bind(p.education_id)

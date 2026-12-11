@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -16,9 +16,9 @@ use crate::state::FinanceState;
 pub(crate) struct ExportReportInput {
     pub report_type: String,
     pub format: Option<String>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
-    pub as_of_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
+    pub as_of_date: Option<Date>,
     pub cash_account_id: Option<Uuid>,
     pub fund_id: Option<Uuid>,
     pub account_id: Option<Uuid>,

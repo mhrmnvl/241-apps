@@ -1,5 +1,6 @@
-use chrono::{DateTime, Datelike, NaiveDate, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 
 use crate::modules::categories::domain::{LetterLayoutType, validate_year};
@@ -43,13 +44,13 @@ fn resolve_city(raw: Option<String>, default_city: &str) -> Result<String, AppEr
 }
 
 fn resolve_date_and_hijri(
-    requested_date: Option<NaiveDate>,
+    requested_date: Option<Date>,
     requested_hijri: Option<String>,
-    now: DateTime<Utc>,
-    tz: Tz,
-) -> Result<(NaiveDate, i32, Option<String>), AppError> {
+    now: Timestamp,
+    tz: &TimeZone,
+) -> Result<(Date, i32, Option<String>), AppError> {
     let letter_date = resolve_letter_date(requested_date, now, tz);
-    let letter_year = validate_year(letter_date.year())?;
+    let letter_year = validate_year(i32::from(letter_date.year()))?;
     let hijri_date_text = optional_trimmed(requested_hijri, "Tanggal Hijriah", 80)?
         .or_else(|| format_hijri_date(letter_date));
     Ok((letter_date, letter_year, hijri_date_text))
@@ -60,8 +61,8 @@ impl CreateOutgoingLetterInput {
         self,
         default_layout: LetterLayoutType,
         default_city: &str,
-        now: DateTime<Utc>,
-        tz: Tz,
+        now: Timestamp,
+        tz: &TimeZone,
     ) -> Result<ValidatedCreateOutgoing, AppError> {
         let mode = self.mode.unwrap_or_default().into_mode();
         let layout_type = self.layout_type.unwrap_or(default_layout);
@@ -118,8 +119,8 @@ impl ReserveOutgoingLetterInput {
         self,
         default_layout: LetterLayoutType,
         default_city: &str,
-        now: DateTime<Utc>,
-        tz: Tz,
+        now: Timestamp,
+        tz: &TimeZone,
     ) -> Result<ValidatedReserveOutgoing, AppError> {
         let (letter_date, letter_year, hijri_date_text) =
             resolve_date_and_hijri(self.letter_date, self.hijri_date_text, now, tz)?;

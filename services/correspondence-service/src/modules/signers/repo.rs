@@ -1,3 +1,4 @@
+use jiff_sqlx::Timestamp as SqlxTs;
 use platform_core::error::AppError;
 use sqlx::postgres::PgRow;
 use sqlx::{PgPool, Postgres, Row, Transaction};
@@ -24,8 +25,8 @@ fn map_signer(row: &PgRow) -> Result<CorrespondenceSigner, sqlx::Error> {
         signature_storage_key: row.try_get("signature_storage_key")?,
         is_default: row.try_get("is_default")?,
         is_active: row.try_get("is_active")?,
-        created_at: row.try_get("created_at")?,
-        updated_at: row.try_get("updated_at")?,
+        created_at: row.try_get::<SqlxTs, _>("created_at")?.to_jiff(),
+        updated_at: row.try_get::<SqlxTs, _>("updated_at")?.to_jiff(),
     })
 }
 

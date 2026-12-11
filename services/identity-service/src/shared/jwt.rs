@@ -2,8 +2,8 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use chrono::Utc;
 use hmac::{Hmac, KeyInit, Mac};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
@@ -86,7 +86,7 @@ impl JwtManager {
         role_codes: &[String],
         permissions: &[String],
     ) -> Result<String, AppError> {
-        let now = Utc::now().timestamp();
+        let now = Timestamp::now().as_second();
         self.encode(&JwtClaims {
             sub: sub.to_owned(),
             session_id: session_id.to_owned(),
@@ -107,7 +107,7 @@ impl JwtManager {
         session_id: &str,
         identifier: &str,
     ) -> Result<String, AppError> {
-        let now = Utc::now().timestamp();
+        let now = Timestamp::now().as_second();
         let ttl = i64::try_from(self.refresh_ttl.as_secs()).unwrap_or(604_800);
         self.encode(&JwtClaims {
             sub: sub.to_owned(),

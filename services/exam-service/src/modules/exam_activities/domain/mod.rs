@@ -3,7 +3,7 @@ pub mod enums;
 pub mod rules;
 pub mod validation;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::shared::policy::{ExamPolicy, ExamType};
@@ -41,8 +41,8 @@ pub struct ExamActivity {
     pub token_rotation: i32,
     pub preset_id: Option<Uuid>,
     pub policy: ExamPolicy,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub duration_minutes: i32,
     pub delivery_mode: ExamDeliveryMode,
     pub offline_kind: Option<ExamOfflineKind>,
@@ -63,8 +63,8 @@ pub struct NewExamActivity {
     pub token_mode: ActivityTokenMode,
     pub preset_id: Option<Uuid>,
     pub policy: ExamPolicy,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub duration_minutes: i32,
     pub delivery_mode: ExamDeliveryMode,
     pub offline_kind: Option<ExamOfflineKind>,
@@ -77,8 +77,8 @@ pub struct NewExamActivity {
 pub struct ActivityScheduleSummary {
     pub id: Uuid,
     pub classroom_id: Uuid,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -86,8 +86,8 @@ pub struct ActivityDetailSchedule {
     pub schedule_id: Uuid,
     pub classroom_id: Uuid,
     pub classroom_name: Option<String>,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -108,7 +108,7 @@ pub struct PolicyPresetRecord {
     pub id: Uuid,
     pub exam_type: ExamType,
     pub policy: ExamPolicy,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -123,7 +123,7 @@ pub struct ActivityReadiness {
     pub activity_id: Uuid,
     pub subject_name: Option<String>,
     pub grade_name: Option<String>,
-    pub starts_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
     pub delivery_mode: ExamDeliveryMode,
     pub checks: Vec<ReadinessCheck>,
 }

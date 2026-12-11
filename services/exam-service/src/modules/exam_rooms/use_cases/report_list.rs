@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -28,7 +28,7 @@ async fn load_event_schedules_and_activities(
     ),
     ExamError,
 > {
-    let mut bounds: HashMap<Uuid, (DateTime<Utc>, DateTime<Utc>)> = HashMap::new();
+    let mut bounds: HashMap<Uuid, (Timestamp, Timestamp)> = HashMap::new();
     for r in rows {
         bounds
             .entry(r.event_id)

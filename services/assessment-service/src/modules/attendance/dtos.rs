@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -86,7 +87,7 @@ pub(crate) struct AttendanceDto {
     pub id: Uuid,
     pub enrollment_id: Uuid,
     pub schedule_id: Option<Uuid>,
-    pub date: NaiveDate,
+    pub date: Date,
     pub status: AttendanceStatus,
     pub note: Option<String>,
 }
@@ -149,7 +150,7 @@ pub(crate) enum AttendanceSuggestedStatus {
 pub(crate) struct AttendanceSuggestionItemDto {
     pub enrollment_id: Uuid,
     pub suggested_status: AttendanceSuggestedStatus,
-    pub check_in_at: Option<DateTime<Utc>>,
+    pub check_in_at: Option<Timestamp>,
     pub late_minutes: i32,
 }
 

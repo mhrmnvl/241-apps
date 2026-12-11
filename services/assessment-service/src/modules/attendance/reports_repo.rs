@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -24,7 +24,7 @@ struct TrendDbRow {
 pub(crate) async fn find_recap_counts(
     pool: &PgPool,
     enrollment_ids: &[Uuid],
-    date_range: Option<(NaiveDate, NaiveDate)>,
+    date_range: Option<(Date, Date)>,
 ) -> Result<Vec<RecapCountInput>, AppError> {
     if enrollment_ids.is_empty() {
         return Ok(Vec::new());
@@ -40,8 +40,8 @@ pub(crate) async fn find_recap_counts(
                  ORDER BY enrollment_id ASC",
             )
             .bind(enrollment_ids)
-            .bind(start)
-            .bind(end)
+            .bind(jiff_sqlx::Date::from(start))
+            .bind(jiff_sqlx::Date::from(end))
             .fetch_all(pool)
             .await?
         }

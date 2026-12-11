@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -26,7 +26,7 @@ pub(in crate::modules::leave) async fn update_decision_in_tx(
     id: Uuid,
     status: LeaveRequestStatus,
     approver_id: Option<Uuid>,
-    decided_at: Option<DateTime<Utc>>,
+    decided_at: Option<Timestamp>,
     decision_reason: Option<&str>,
 ) -> Result<LeaveRequestRow, AppError> {
     let sql = format!(
@@ -40,7 +40,7 @@ pub(in crate::modules::leave) async fn update_decision_in_tx(
         .bind(id)
         .bind(status.as_str())
         .bind(approver_id)
-        .bind(decided_at)
+        .bind((decided_at).map(jiff_sqlx::Timestamp::from))
         .bind(decision_reason)
         .fetch_one(&mut **tx)
         .await?;

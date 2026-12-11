@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -18,7 +18,7 @@ fn truncate_error(reason: &str) -> String {
 
 pub(crate) async fn find_candidates(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
     limit: i64,
     exclude_session_ids: &[Uuid],
 ) -> Result<Vec<PublicationCandidate>, ExamError> {
@@ -38,7 +38,7 @@ pub(crate) async fn find_candidates(
     )
     .bind(MAX_PERMANENT_FAILURES)
     .bind(exclude_session_ids)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .bind(limit)
     .fetch_all(pool)
     .await?;
@@ -48,16 +48,16 @@ pub(crate) async fn find_candidates(
 pub(crate) async fn mark_sent(
     pool: &PgPool,
     session_id: Uuid,
-    at: DateTime<Utc>,
-    expected_graded_at: Option<DateTime<Utc>>,
+    at: Timestamp,
+    expected_graded_at: Option<Timestamp>,
 ) -> Result<bool, ExamError> {
     let mut tx = pool.begin().await?;
-    let current: Option<Option<DateTime<Utc>>> =
+    let current: Option<Option<jiff_sqlx::Timestamp>> =
         sqlx::query_scalar("SELECT graded_at FROM exam_sessions WHERE id = $1 FOR SHARE")
             .bind(session_id)
             .fetch_optional(&mut *tx)
             .await?;
-    if current != Some(expected_graded_at) {
+    if current.map(|opt| opt.map(jiff_sqlx::Timestamp::to_jiff)) != Some(expected_graded_at) {
         return Ok(false);
     }
     let res = sqlx::query(
@@ -66,7 +66,7 @@ pub(crate) async fn mark_sent(
          WHERE session_id = $1 AND status = 'PENDING'",
     )
     .bind(session_id)
-    .bind(at)
+    .bind(jiff_sqlx::Timestamp::from(at))
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
@@ -76,18 +76,18 @@ pub(crate) async fn mark_sent(
 pub(crate) async fn mark_failed(
     pool: &PgPool,
     session_id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
     reason: &str,
     permanent: bool,
-    expected_graded_at: Option<DateTime<Utc>>,
+    expected_graded_at: Option<Timestamp>,
 ) -> Result<bool, ExamError> {
     let mut tx = pool.begin().await?;
-    let current: Option<Option<DateTime<Utc>>> =
+    let current: Option<Option<jiff_sqlx::Timestamp>> =
         sqlx::query_scalar("SELECT graded_at FROM exam_sessions WHERE id = $1 FOR SHARE")
             .bind(session_id)
             .fetch_optional(&mut *tx)
             .await?;
-    if current != Some(expected_graded_at) {
+    if current.map(|opt| opt.map(jiff_sqlx::Timestamp::to_jiff)) != Some(expected_graded_at) {
         return Ok(false);
     }
     let perm_inc: i32 = i32::from(permanent);
@@ -101,7 +101,7 @@ pub(crate) async fn mark_failed(
          WHERE session_id = $1 AND status = 'PENDING'",
     )
     .bind(session_id)
-    .bind(at)
+    .bind(jiff_sqlx::Timestamp::from(at))
     .bind(perm_inc)
     .bind(truncate_error(reason))
     .execute(&mut *tx)

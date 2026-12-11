@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{Executor, FromRow, PgPool, Postgres};
@@ -16,7 +16,7 @@ struct MediaFileDbRow {
     mime_type: String,
     size_bytes: i32,
     storage_key: String,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -73,7 +73,7 @@ pub(crate) async fn list_portal_media_files(
             mime_type: row.mime_type,
             size_bytes: row.size_bytes,
             storage_key: row.storage_key,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         })
         .collect())
 }
@@ -91,7 +91,7 @@ pub(crate) async fn active_file_exists(pool: &PgPool, file_id: Uuid) -> Result<b
 pub(crate) async fn find_public_media_storage_key(
     pool: &PgPool,
     file_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<String>, AppError> {
     let key: Option<String> = sqlx::query_scalar(
         "SELECT f.storage_key
@@ -117,7 +117,7 @@ pub(crate) async fn find_public_media_storage_key(
            )",
     )
     .bind(file_id)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_optional(pool)
     .await?;
     Ok(key)
@@ -126,7 +126,7 @@ pub(crate) async fn find_public_media_storage_key(
 pub(crate) async fn find_usage_owners<'e, E>(
     executor: E,
     file_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<MediaUsageOwnerDto>, AppError>
 where
     E: Executor<'e, Database = Postgres>,
@@ -163,7 +163,7 @@ where
          ORDER BY mu.created_at ASC, mu.id ASC",
     )
     .bind(file_id)
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .fetch_all(executor)
     .await?;
 

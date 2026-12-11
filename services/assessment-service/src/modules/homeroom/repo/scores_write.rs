@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use sqlx::types::Json;
@@ -102,8 +102,8 @@ pub(crate) async fn create_submission(
     submitted_by_id: Uuid,
     weights: &[SubmissionWeight],
     rows: &[SubmittedScoreRow],
-) -> Result<DateTime<Utc>, AppError> {
-    let submitted_at: DateTime<Utc> = sqlx::query_scalar(
+) -> Result<Timestamp, AppError> {
+    let submitted_at: jiff_sqlx::Timestamp = sqlx::query_scalar(
         "INSERT INTO score_submissions \
          (teaching_assignment_id, submitted_by_id, weights, rows) \
          VALUES ($1, $2, $3, $4) \
@@ -115,5 +115,5 @@ pub(crate) async fn create_submission(
     .bind(Json(rows))
     .fetch_one(pool)
     .await?;
-    Ok(submitted_at)
+    Ok(submitted_at.to_jiff())
 }

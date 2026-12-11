@@ -1,4 +1,4 @@
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
@@ -50,13 +50,13 @@ pub(crate) fn validate_publish_completeness(row: &PostRecord) -> Result<(), Port
 
 pub(crate) struct PublishSchedule {
     pub status: ContentStatus,
-    pub published_at: DateTime<Utc>,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub published_at: Timestamp,
+    pub scheduled_at: Option<Timestamp>,
 }
 
 pub(crate) fn validate_schedule_time(
-    scheduled_at: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    scheduled_at: Option<Timestamp>,
+    now: Timestamp,
 ) -> Result<PublishSchedule, AppError> {
     match scheduled_at {
         Some(target) => {
@@ -80,13 +80,13 @@ pub(crate) fn validate_schedule_time(
 }
 
 pub(crate) fn validate_restore_window(
-    deleted_at: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    deleted_at: Option<Timestamp>,
+    now: Timestamp,
 ) -> Result<(), AppError> {
     let Some(deleted_ts) = deleted_at else {
         return Err(AppError::bad_request("Konten tidak dalam status terhapus"));
     };
-    if now.signed_duration_since(deleted_ts) > Duration::days(30) {
+    if now.duration_since(deleted_ts) > SignedDuration::from_hours(24 * 30) {
         return Err(AppError::bad_request(
             "Konten yang dihapus lebih dari 30 hari tidak dapat dipulihkan",
         ));
@@ -139,7 +139,7 @@ pub(crate) struct MergedPostFields {
     pub cover_file_id: Option<Uuid>,
     pub cover_alt_text: Option<String>,
     pub category_id: Option<Uuid>,
-    pub expires_at: Option<DateTime<Utc>>,
+    pub expires_at: Option<Timestamp>,
     pub attachment_file_id: Option<Uuid>,
     pub meta_title: Option<String>,
     pub meta_description: Option<String>,

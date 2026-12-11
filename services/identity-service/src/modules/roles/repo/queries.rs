@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -15,8 +14,8 @@ pub struct RoleRow {
     pub code: String,
     pub description: Option<String>,
     pub is_system: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(FromRow)]
@@ -27,8 +26,8 @@ struct RolePermJoinRow {
     action: String,
     code: String,
     description: Option<String>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 pub async fn is_user_break_glass(pool: &PgPool, user_id: Uuid) -> Result<bool, AppError> {
@@ -143,8 +142,8 @@ async fn fetch_permissions_for_roles(
                 action: r.action,
                 code: r.code,
                 description: r.description,
-                created_at: r.created_at,
-                updated_at: r.updated_at,
+                created_at: r.created_at.to_jiff(),
+                updated_at: r.updated_at.to_jiff(),
             });
     }
     Ok(map)
@@ -160,8 +159,8 @@ fn assemble_role(
         code: r.code,
         description: r.description,
         is_system: r.is_system,
-        created_at: r.created_at,
-        updated_at: r.updated_at,
+        created_at: r.created_at.to_jiff(),
+        updated_at: r.updated_at.to_jiff(),
         permissions,
     }
 }

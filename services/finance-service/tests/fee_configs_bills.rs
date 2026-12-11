@@ -5,8 +5,6 @@ use std::time::Duration;
 use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{NaiveDate, Utc};
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::modules::bills::{
     BillItemPaidUpdate, BillItemRow, BillPaidUpdate, BillRow, PayerReceivablesSummary,
@@ -36,11 +34,14 @@ use finance_service::platform::student_lookup::{
 };
 use finance_service::shared::enums::{BillStatus, DiscountType};
 use finance_service::state::FinanceState;
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -280,7 +281,7 @@ fn build_test_state(
     ]));
     let state = FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         identity,
         audit_log: audit.clone(),
@@ -327,8 +328,8 @@ async fn send_json(
     Ok((status, json_val))
 }
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(y, m, day).ok_or("invalid date")?)
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 #[test]
@@ -419,7 +420,7 @@ fn domain_bill_status_precedence_and_item_remaining() {
         BillStatus::Open
     );
 
-    let now = Utc::now();
+    let now = Timestamp::now();
     let item = BillItemRow {
         id: Uuid::new_v4(),
         bill_id: Uuid::new_v4(),

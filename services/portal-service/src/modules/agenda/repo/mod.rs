@@ -4,7 +4,6 @@ pub(crate) mod public;
 pub(crate) mod queries;
 pub(crate) mod slugs;
 
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -40,17 +39,17 @@ pub(super) struct AgendaDbRow {
     pub title: String,
     pub slug: String,
     pub description: String,
-    pub start_time: DateTime<Utc>,
-    pub end_time: DateTime<Utc>,
+    pub start_time: jiff_sqlx::Timestamp,
+    pub end_time: jiff_sqlx::Timestamp,
     pub location: String,
     pub cover_file_id: Option<Uuid>,
     pub status: String,
-    pub published_at: Option<DateTime<Utc>>,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub published_at: Option<jiff_sqlx::Timestamp>,
+    pub scheduled_at: Option<jiff_sqlx::Timestamp>,
     pub author_id: Uuid,
     pub version: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 pub(super) fn parse_content_status(raw: &str) -> Result<ContentStatus, AppError> {
@@ -72,17 +71,17 @@ impl AgendaDbRow {
             title: self.title,
             slug: self.slug,
             description: self.description,
-            start_time: self.start_time,
-            end_time: self.end_time,
+            start_time: self.start_time.to_jiff(),
+            end_time: self.end_time.to_jiff(),
             location: self.location,
             cover_file_id: self.cover_file_id,
             status: parse_content_status(&self.status)?,
-            published_at: self.published_at,
-            scheduled_at: self.scheduled_at,
+            published_at: self.published_at.map(jiff_sqlx::Timestamp::to_jiff),
+            scheduled_at: self.scheduled_at.map(jiff_sqlx::Timestamp::to_jiff),
             author_id: self.author_id,
             version: self.version,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
         })
     }
 }

@@ -1,4 +1,3 @@
-use chrono::{NaiveDate, NaiveTime};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{Executor, FromRow, PgPool, Postgres, Transaction};
@@ -12,10 +11,10 @@ struct CalendarStateRow {
     academic_year_id: Uuid,
     semester_id: Option<Uuid>,
     type_id: Uuid,
-    start_date: NaiveDate,
-    end_date: NaiveDate,
-    start_time: Option<NaiveTime>,
-    end_time: Option<NaiveTime>,
+    start_date: jiff_sqlx::Date,
+    end_date: jiff_sqlx::Date,
+    start_time: Option<jiff_sqlx::Time>,
+    end_time: Option<jiff_sqlx::Time>,
 }
 
 impl From<CalendarStateRow> for CalendarState {
@@ -24,10 +23,10 @@ impl From<CalendarStateRow> for CalendarState {
             academic_year_id: row.academic_year_id,
             semester_id: row.semester_id,
             type_id: row.type_id,
-            start_date: row.start_date,
-            end_date: row.end_date,
-            start_time: row.start_time,
-            end_time: row.end_time,
+            start_date: row.start_date.to_jiff(),
+            end_date: row.end_date.to_jiff(),
+            start_time: row.start_time.map(jiff_sqlx::Time::to_jiff),
+            end_time: row.end_time.map(jiff_sqlx::Time::to_jiff),
         }
     }
 }

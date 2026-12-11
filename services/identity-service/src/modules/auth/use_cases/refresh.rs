@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -24,8 +24,8 @@ pub async fn execute_refresh(
     refresh_token: &str,
     recover_lost_rotation: bool,
 ) -> Result<RefreshOutput, AppError> {
-    let now = Utc::now();
-    let claims = state.jwt.verify_refresh(refresh_token, now.timestamp())?;
+    let now = Timestamp::now();
+    let claims = state.jwt.verify_refresh(refresh_token, now.as_second())?;
     let session_id = Uuid::parse_str(&claims.session_id)
         .map_err(|_| AppError::unauthorized("Invalid refresh token"))?;
 
@@ -48,7 +48,7 @@ async fn handle_mismatch(
     state: &IdentityState,
     session: &SessionRecord,
     incoming_hash: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
     recover_lost_rotation: bool,
 ) -> Result<RefreshOutput, AppError> {
     let matches_prev = session
@@ -105,7 +105,7 @@ async fn issue_access_only(
 async fn rotate_session(
     state: &IdentityState,
     session: &SessionRecord,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RefreshOutput, AppError> {
     let (role_codes, permissions) = load_user_grants(&state.pool, session.user_id).await?;
     let uid = session.user_id.to_string();
@@ -145,7 +145,7 @@ async fn rotate_session(
         });
     }
     slide_parent_if_any(state, session, now).await;
-    let max_age = expires_at.signed_duration_since(now).num_seconds().max(0);
+    let max_age = expires_at.duration_since(now).as_secs().max(0);
     Ok(RefreshOutput {
         response: AuthRefreshResponseDto { access_token, user },
         refresh_token: Some(new_refresh),
@@ -153,7 +153,7 @@ async fn rotate_session(
     })
 }
 
-async fn slide_parent_if_any(state: &IdentityState, session: &SessionRecord, now: DateTime<Utc>) {
+async fn slide_parent_if_any(state: &IdentityState, session: &SessionRecord, now: Timestamp) {
     if let (Some(parent_id), Some(parent_abs)) = (
         session.parent_session_id,
         session.parent_absolute_expires_at,

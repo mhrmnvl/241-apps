@@ -1,28 +1,27 @@
 mod common;
 
 use axum::http::{Method, StatusCode};
-use chrono::{DateTime, NaiveDate, TimeZone, Utc};
 use common::{TestHarness, TestResult, send_json};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::identity::Identity;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(y, m, day).ok_or("invalid date")?)
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 fn utc(
-    y: i32,
-    m: u32,
-    day: u32,
-    h: u32,
-    min: u32,
-    s: u32,
-) -> Result<DateTime<Utc>, Box<dyn std::error::Error>> {
-    let nd = d(y, m, day)?;
-    let ndt = nd.and_hms_opt(h, min, s).ok_or("invalid time")?;
-    Ok(Utc.from_utc_datetime(&ndt))
+    y: i16,
+    m: i8,
+    day: i8,
+    h: i8,
+    min: i8,
+    s: i8,
+) -> Result<Timestamp, Box<dyn std::error::Error>> {
+    Ok(jiff::tz::TimeZone::UTC.to_timestamp(d(y, m, day)?.at(h, min, s, 0))?)
 }
 
 async fn insert_cred(pool: &PgPool, user_id: Uuid, subject_type: &str, status: &str) -> TestResult {
@@ -43,20 +42,24 @@ async fn insert_presence(
     pool: &PgPool,
     user_id: Uuid,
     subject_type: &str,
-    date: NaiveDate,
+    date: Date,
     status: &str,
     deleted: bool,
 ) -> TestResult {
-    let deleted_at = if deleted { Some(Utc::now()) } else { None };
+    let deleted_at = if deleted {
+        Some(Timestamp::now())
+    } else {
+        None
+    };
     sqlx::query(
         "INSERT INTO daily_presences (user_id, subject_type, date, status, deleted_at) \
          VALUES ($1, $2, $3, $4, $5)",
     )
     .bind(user_id)
     .bind(subject_type)
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .bind(status)
-    .bind(deleted_at)
+    .bind((deleted_at).map(jiff_sqlx::Timestamp::from))
     .execute(pool)
     .await?;
     Ok(())
@@ -181,7 +184,11 @@ async fn pending_leaves_counts_active_pending_requests(pool: PgPool) -> TestResu
         ("REJECTED", false),
         ("WITHDRAWN", false),
     ] {
-        let deleted_at = if deleted { Some(Utc::now()) } else { None };
+        let deleted_at = if deleted {
+            Some(Timestamp::now())
+        } else {
+            None
+        };
         sqlx::query(
             "INSERT INTO leave_requests \
              (requester_id, leave_type_id, start_date, end_date, reason, status, working_day_count, deleted_at) \
@@ -189,9 +196,9 @@ async fn pending_leaves_counts_active_pending_requests(pool: PgPool) -> TestResu
         )
         .bind(Uuid::new_v4())
         .bind(leave_type_id)
-        .bind(d(2026, 8, 18)?)
+        .bind(jiff_sqlx::Date::from(d(2026, 8, 18)?))
         .bind(status)
-        .bind(deleted_at)
+        .bind((deleted_at).map(jiff_sqlx::Timestamp::from))
         .execute(&pool)
         .await?;
     }
@@ -270,14 +277,14 @@ async fn dashboard_me_respects_leave_permission_and_super_admin(pool: PgPool) ->
     .bind(req_id)
     .bind(uid_both)
     .bind(annual_id)
-    .bind(d(2026, 8, 10)?)
-    .bind(d(2026, 8, 11)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 11)?))
     .execute(&pool)
     .await?;
     sqlx::query("INSERT INTO leave_days (leave_request_id, date) VALUES ($1, $2), ($1, $3)")
         .bind(req_id)
-        .bind(d(2026, 8, 10)?)
-        .bind(d(2026, 8, 11)?)
+        .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
+        .bind(jiff_sqlx::Date::from(d(2026, 8, 11)?))
         .execute(&pool)
         .await?;
 
@@ -287,8 +294,8 @@ async fn dashboard_me_respects_leave_permission_and_super_admin(pool: PgPool) ->
          VALUES ($1, 'EMPLOYEE', $2, $3, 'PRESENT')",
     )
     .bind(uid_rec_only)
-    .bind(d(2026, 8, 18)?)
-    .bind(ci)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 18)?))
+    .bind(jiff_sqlx::Timestamp::from(ci))
     .execute(&pool)
     .await?;
 

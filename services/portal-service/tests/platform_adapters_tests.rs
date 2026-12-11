@@ -8,8 +8,7 @@ use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
 use axum::http::{Method, Request, StatusCode};
 use axum::routing::post;
-use chrono::Utc;
-use chrono_tz::Asia::Jakarta;
+use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::auth::HasIdentityPort;
 use platform_core::error::AppError;
@@ -17,6 +16,7 @@ use platform_core::identity::{Identity, IdentityPort};
 use platform_core::middleware::DEFAULT_BODY_LIMIT_BYTES;
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -419,9 +419,9 @@ async fn school_snapshot_aggregates_four_upstreams_and_enriches_hr_leadership() 
         Duration::from_secs(300),
     );
 
-    let before = Utc::now();
+    let before = Timestamp::now();
     let snap: SchoolSnapshot = snapshot_port.get_snapshot().await;
-    let after = Utc::now();
+    let after = Timestamp::now();
     assert!(snap.synced_at >= before && snap.synced_at <= after);
     assert_snapshot_slices_populated(&snap)?;
 
@@ -776,7 +776,7 @@ fn build_test_state(pool: PgPool) -> Result<PortalState, Box<dyn std::error::Err
     ));
     Ok(PortalState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         identity: Arc::new(NoopIdentity),
         audit_log: Arc::new(NoopAudit),
         storage: Arc::new(NoopStorage),

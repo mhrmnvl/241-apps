@@ -1,6 +1,6 @@
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use chrono::{Duration as ChronoDuration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use rand::Rng;
 
@@ -47,7 +47,9 @@ pub async fn execute(
     rand::rng().fill_bytes(&mut raw);
     let code = URL_SAFE_NO_PAD.encode(raw);
     let code_hash = sha256_hex(&code);
-    let expires_at = Utc::now() + ChronoDuration::seconds(60);
+    let expires_at = Timestamp::now()
+        .checked_add(SignedDuration::from_secs(60))
+        .unwrap_or(Timestamp::MAX);
 
     repo::create_authorization_code(
         &state.pool,

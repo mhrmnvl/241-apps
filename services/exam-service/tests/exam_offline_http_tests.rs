@@ -5,8 +5,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{DateTime, Duration as ChronoDuration, SubsecRound, Utc};
-use chrono_tz::Asia::Jakarta;
 use exam_service::modules::exam_offline::domain::OFFLINE_IMPORT_MAX_BYTES;
 use exam_service::modules::exam_offline::sheet_parser::parse_score_sheet;
 use exam_service::modules::exam_offline::{
@@ -20,11 +18,13 @@ use exam_service::platform::student::HttpStudentLookup;
 use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::{PgPool, Row};
 use tokio::sync::{Notify, Semaphore};
@@ -123,7 +123,7 @@ fn make_state(
     });
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: SECRET.to_owned(),
         allowed_origins: vec!["https://exam.example".to_owned()],
         bulk_request_timeout: Duration::from_secs(60),
@@ -262,7 +262,7 @@ async fn seed_event_and_seats(
     w: &SeededOffline,
     event_id: Uuid,
     actor_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), sqlx::Error> {
     sqlx::query(
         "INSERT INTO exam_events (id, semester_id, name, type, starts_at, ends_at, status, created_by_id)
@@ -270,8 +270,8 @@ async fn seed_event_and_seats(
     )
     .bind(event_id)
     .bind(w.semester_id)
-    .bind(now - ChronoDuration::days(1))
-    .bind(now + ChronoDuration::days(1))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_hours(24)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(24)))
     .bind(actor_id)
     .execute(pool)
     .await?;
@@ -304,7 +304,7 @@ async fn seed_offline_schedule(
     w: &SeededOffline,
     event_id: Uuid,
     actor_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), sqlx::Error> {
     let activity_id = Uuid::new_v4();
     sqlx::query(
@@ -318,8 +318,8 @@ async fn seed_offline_schedule(
     .bind(event_id)
     .bind(w.grade_id)
     .bind(w.subject_id)
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now + ChronoDuration::hours(2))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_hours(2)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(2)))
     .bind(actor_id)
     .execute(pool)
     .await?;
@@ -333,8 +333,12 @@ async fn seed_offline_schedule(
     .bind(w.classroom_id)
     .bind(w.semester_id)
     .bind(event_id)
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now + ChronoDuration::hours(2))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_hours(2),
+    ))
+    .bind(jiff_sqlx::Timestamp::from(
+        now + SignedDuration::from_hours(2),
+    ))
     .bind(activity_id)
     .bind(actor_id)
     .execute(pool)
@@ -346,7 +350,7 @@ async fn seed_online_schedule(
     pool: &PgPool,
     w: &SeededOffline,
     actor_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), sqlx::Error> {
     let pkg_id = Uuid::new_v4();
     sqlx::query(
@@ -369,8 +373,12 @@ async fn seed_online_schedule(
     .bind(pkg_id)
     .bind(w.classroom_id)
     .bind(w.semester_id)
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now + ChronoDuration::hours(2))
+    .bind(jiff_sqlx::Timestamp::from(
+        now - SignedDuration::from_hours(2),
+    ))
+    .bind(jiff_sqlx::Timestamp::from(
+        now + SignedDuration::from_hours(2),
+    ))
     .bind(actor_id)
     .execute(pool)
     .await?;
@@ -379,7 +387,7 @@ async fn seed_online_schedule(
 
 async fn seed_offline_world(pool: &PgPool, actor_id: Uuid) -> Result<SeededOffline, sqlx::Error> {
     let event_id = Uuid::new_v4();
-    let now = Utc::now().trunc_subsecs(6);
+    let now = exam_service::shared::trunc_micros(Timestamp::now());
     let w = SeededOffline {
         semester_id: Uuid::new_v4(),
         grade_id: Uuid::new_v4(),
@@ -810,7 +818,7 @@ async fn mount_enrollments_and_seed_pending(
             .mount(server)
             .await;
     }
-    let t0 = (Utc::now() - ChronoDuration::minutes(10)).trunc_subsecs(6);
+    let t0 = exam_service::shared::trunc_micros(Timestamp::now() - SignedDuration::from_mins(10));
     sqlx::query(
         "INSERT INTO exam_offline_results
          (schedule_id, student_id, raw_score, note, entered_by_id, entered_at, publication_status)
@@ -823,7 +831,7 @@ async fn mount_enrollments_and_seed_pending(
     .bind(w.budi)
     .bind(w.citra)
     .bind(actor_id)
-    .bind(t0)
+    .bind(jiff_sqlx::Timestamp::from(t0))
     .execute(pool)
     .await?;
     Ok((enr_ani, enr_citra))
@@ -864,7 +872,7 @@ async fn publish_pending_offline_scores_handles_sent_retry_failed_and_absences(
         .await;
 
     let state = make_state(pool.clone(), &server.uri(), None)?;
-    let t1 = Utc::now().trunc_subsecs(6);
+    let t1 = exam_service::shared::trunc_micros(Timestamp::now());
     assert_eq!(publish_pending_offline_scores(&state, t1).await?, 3);
 
     let (ani_st, ani_att): (Option<String>, i32) = sqlx::query_as(
@@ -895,11 +903,11 @@ async fn publish_pending_offline_scores_handles_sent_retry_failed_and_absences(
     assert_eq!(budi_err.as_deref(), Some("Siswa tidak hadir"));
 
     assert_eq!(
-        publish_pending_offline_scores(&state, t1 + ChronoDuration::minutes(1)).await?,
+        publish_pending_offline_scores(&state, t1 + SignedDuration::from_mins(1)).await?,
         0
     );
     assert_eq!(
-        publish_pending_offline_scores(&state, t1 + ChronoDuration::minutes(3)).await?,
+        publish_pending_offline_scores(&state, t1 + SignedDuration::from_mins(3)).await?,
         1
     );
     let ani_final: Option<String> = sqlx::query_scalar(
@@ -938,7 +946,7 @@ async fn concurrent_offline_edit_during_inflight_publish_preserves_pending_cas(
         .mount(&server)
         .await;
 
-    let t0 = (Utc::now() - ChronoDuration::minutes(5)).trunc_subsecs(6);
+    let t0 = exam_service::shared::trunc_micros(Timestamp::now() - SignedDuration::from_mins(5));
     sqlx::query(
         "INSERT INTO exam_offline_results
          (schedule_id, student_id, raw_score, note, entered_by_id, entered_at, publication_status)
@@ -947,7 +955,7 @@ async fn concurrent_offline_edit_during_inflight_publish_preserves_pending_cas(
     .bind(w.schedule_id)
     .bind(w.ani)
     .bind(admin_id)
-    .bind(t0)
+    .bind(jiff_sqlx::Timestamp::from(t0))
     .execute(&pool)
     .await?;
 
@@ -960,7 +968,7 @@ async fn concurrent_offline_edit_during_inflight_publish_preserves_pending_cas(
     let app = make_app(state.clone());
 
     let pub_state = state.clone();
-    let t1 = Utc::now().trunc_subsecs(6);
+    let t1 = exam_service::shared::trunc_micros(Timestamp::now());
     let handle = tokio::spawn(async move { publish_pending_offline_scores(&pub_state, t1).await });
 
     tokio::time::timeout(Duration::from_secs(5), publisher.entered.notified()).await?;
@@ -995,11 +1003,18 @@ async fn concurrent_offline_edit_during_inflight_publish_preserves_pending_cas(
         Some("PENDING")
     );
     assert_eq!(mid.get::<Option<f64>, _>("raw_score"), Some(48.0));
-    assert_eq!(mid.get::<Option<DateTime<Utc>>, _>("sent_at"), None);
+    assert!(
+        mid.get::<Option<jiff_sqlx::Timestamp>, _>("sent_at")
+            .is_none()
+    );
 
     publisher.disarm_with(PublishOutcome::Sent);
     assert_eq!(
-        publish_pending_offline_scores(&state, Utc::now().trunc_subsecs(6)).await?,
+        publish_pending_offline_scores(
+            &state,
+            exam_service::shared::trunc_micros(Timestamp::now())
+        )
+        .await?,
         1
     );
     let after = sqlx::query(
@@ -1016,7 +1031,11 @@ async fn concurrent_offline_edit_during_inflight_publish_preserves_pending_cas(
             .as_deref(),
         Some("SENT")
     );
-    assert!(after.get::<Option<DateTime<Utc>>, _>("sent_at").is_some());
+    assert!(
+        after
+            .get::<Option<jiff_sqlx::Timestamp>, _>("sent_at")
+            .is_some()
+    );
     let payloads = publisher.sent_payloads();
     assert_eq!(payloads.len(), 2);
     assert_eq!(payloads[0].raw_score, 40.0);

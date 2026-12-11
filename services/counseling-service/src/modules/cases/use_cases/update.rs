@@ -18,7 +18,7 @@ pub(crate) async fn execute(
     input: UpdateCaseInput,
 ) -> Result<CaseDetailDto, AppError> {
     let validated = input.validate()?;
-    let today = today_jakarta(state.tz);
+    let today = today_jakarta(&state.tz);
     let updated =
         repo::commands::update_case(&state.pool, id, actor_uuid, &validated, today).await?;
     write_case_audit(

@@ -10,3 +10,7 @@ pub mod shuffle;
 pub mod teacher_scope;
 pub mod upload_magic;
 pub mod xlsx_guard;
+
+pub fn trunc_micros(ts: jiff::Timestamp) -> jiff::Timestamp {
+    jiff::Timestamp::new(ts.as_second(), (ts.subsec_nanosecond() / 1_000) * 1_000).unwrap_or(ts)
+}

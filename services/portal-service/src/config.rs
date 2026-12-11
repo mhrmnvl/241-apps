@@ -1,9 +1,9 @@
 use std::str::FromStr;
 use std::time::Duration;
 
-use chrono_tz::Asia::Jakarta;
 use platform_core::config::{ConfigError, DbConfig, PlatformConfig};
 use platform_core::storage::S3StorageConfig;
+use platform_core::time::jakarta_tz;
 
 pub const DEFAULT_PORT: u16 = 3600;
 pub const DEFAULT_S3_SIGNED_URL_EXPIRY_SECONDS: u64 = 3_600;
@@ -102,7 +102,13 @@ fn platform_from_lookup<F: Fn(&str) -> Option<String>>(
     Ok(PlatformConfig {
         port: opt(lookup, "PORT", DEFAULT_PORT)?,
         tokio_worker_threads: opt(lookup, "TOKIO_WORKER_THREADS", 1usize)?.max(1),
-        school_time_zone: opt(lookup, "SCHOOL_TIME_ZONE", Jakarta)?,
+        school_time_zone: opt_trimmed(lookup, "SCHOOL_TIME_ZONE")
+            .map(|raw| {
+                jiff::tz::TimeZone::get(&raw)
+                    .map_err(|err| ConfigError::Invalid("SCHOOL_TIME_ZONE", err.to_string()))
+            })
+            .transpose()?
+            .unwrap_or_else(jakarta_tz),
         db,
         identity_service_url: req(lookup, "IDENTITY_SERVICE_URL")?,
         provisioning_service_token: req(lookup, "PROVISIONING_SERVICE_TOKEN")?,

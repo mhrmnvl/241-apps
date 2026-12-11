@@ -86,7 +86,7 @@ async fn build_state(cfg: PresenceConfig) -> Result<PresenceState, Box<dyn std::
 
     Ok(PresenceState {
         pool,
-        tz: cfg.platform.school_time_zone,
+        tz: cfg.platform.school_time_zone.clone(),
         provisioning_token: token.clone(),
         bulk_request_timeout: cfg.bulk_request_timeout,
         cookie_secure: cfg.cookie_secure,

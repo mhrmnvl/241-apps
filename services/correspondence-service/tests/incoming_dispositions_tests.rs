@@ -9,7 +9,6 @@ use axum::http::header::{
     AUTHORIZATION, CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS,
 };
 use axum::http::{Method, Request, StatusCode};
-use chrono_tz::Asia::Jakarta;
 use correspondence_service::modules::{dashboard, incoming, lookups, me_dispositions, outgoing};
 use correspondence_service::platform::LookupOutcome;
 use correspondence_service::platform::academic_lookup::{
@@ -25,6 +24,7 @@ use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Mutex;
@@ -286,7 +286,7 @@ impl TestHarness {
         let audit_log = Arc::new(FakeAuditLog::default());
         let state = CorrespondenceState {
             pool,
-            tz: Jakarta,
+            tz: jakarta_tz(),
             provisioning_token: "test-prov".to_owned(),
             identity: Arc::new(FakeIdentityPort {
                 staff: staff_id,

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
@@ -91,8 +91,8 @@ pub(crate) struct AdminSchoolProfileDto {
     pub defaults: SchoolProfileEditorialDto,
     pub live_snapshot: SchoolLiveSnapshotDto,
     pub has_unpublished_changes: bool,
-    pub published_at: Option<DateTime<Utc>>,
-    pub draft_updated_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
+    pub draft_updated_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
@@ -103,7 +103,7 @@ pub(crate) struct PublicSchoolProfileDto {
     pub academic: Option<SchoolAcademicSnapshot>,
     pub hr: Option<SchoolHrSnapshot>,
     pub student: Option<SchoolStudentSnapshot>,
-    pub synced_at: DateTime<Utc>,
+    pub synced_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -111,8 +111,8 @@ pub(crate) struct SchoolProfileRecord {
     pub id: Uuid,
     pub published: Option<Value>,
     pub draft: Option<Value>,
-    pub published_at: Option<DateTime<Utc>>,
-    pub draft_updated_at: Option<DateTime<Utc>>,
+    pub published_at: Option<Timestamp>,
+    pub draft_updated_at: Option<Timestamp>,
 }
 
 pub(crate) fn to_admin_dto(

@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -13,8 +12,8 @@ struct SebConfigRow {
     storage_key: String,
     active: bool,
     created_by_id: Uuid,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<SebConfigRow> for SebConfigRecord {
@@ -26,8 +25,8 @@ impl From<SebConfigRow> for SebConfigRecord {
             storage_key: row.storage_key,
             active: row.active,
             created_by_id: row.created_by_id,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         }
     }
 }
@@ -201,7 +200,7 @@ mod tests {
         )
         .await?;
         sqlx::query("UPDATE seb_configs SET created_at = $1 WHERE id IN ($2, $3)")
-            .bind(a.created_at)
+            .bind(jiff_sqlx::Timestamp::from(a.created_at))
             .bind(a.id)
             .bind(b.id)
             .execute(&pool)

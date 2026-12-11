@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -99,8 +99,8 @@ fn is_window_closed(err: &ExamError) -> Option<String> {
 pub async fn assert_open(
     state: &ExamState,
     schedule: &ExamSchedule,
-    now: DateTime<Utc>,
-    runs_until: Option<DateTime<Utc>>,
+    now: Timestamp,
+    runs_until: Option<Timestamp>,
     student_ctx: Option<(Uuid, Uuid)>,
 ) -> Result<(), ExamError> {
     if schedule.status != ExamScheduleStatus::Scheduled {
@@ -149,7 +149,7 @@ pub async fn assert_open(
 pub async fn assert_session_open(
     state: &ExamState,
     session: &ExamSession,
-    now: DateTime<Utc>,
+    now: Timestamp,
     student_ctx: Option<(Uuid, Uuid)>,
 ) -> Result<(), ExamError> {
     let Some(schedule) = find_schedule_by_id(&state.pool, session.schedule_id).await? else {

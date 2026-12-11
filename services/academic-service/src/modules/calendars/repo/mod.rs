@@ -3,7 +3,6 @@ pub(super) mod queries;
 
 use std::collections::HashMap;
 
-use chrono::{NaiveDate, NaiveTime};
 use platform_core::error::AppError;
 use sqlx::{Executor, FromRow, Postgres};
 use uuid::Uuid;
@@ -53,16 +52,16 @@ pub(super) struct CalendarDetailRow {
     pub sem_type_id: Option<Uuid>,
     pub sem_type_name: Option<String>,
     pub sem_type_sequence: Option<i32>,
-    pub sem_start_date: Option<NaiveDate>,
-    pub sem_end_date: Option<NaiveDate>,
+    pub sem_start_date: Option<jiff_sqlx::Date>,
+    pub sem_end_date: Option<jiff_sqlx::Date>,
     pub sem_is_active: Option<bool>,
     pub title: String,
     pub type_id: Uuid,
     pub type_name: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
-    pub start_time: Option<NaiveTime>,
-    pub end_time: Option<NaiveTime>,
+    pub start_date: jiff_sqlx::Date,
+    pub end_date: jiff_sqlx::Date,
+    pub start_time: Option<jiff_sqlx::Time>,
+    pub end_time: Option<jiff_sqlx::Time>,
     pub description: Option<String>,
 }
 
@@ -76,8 +75,8 @@ fn build_semester_ref(row: &CalendarDetailRow) -> Option<CalendarSemesterRefDto>
             name: row.sem_type_name.clone()?,
             sequence: row.sem_type_sequence?,
         },
-        start_date: row.sem_start_date,
-        end_date: row.sem_end_date,
+        start_date: row.sem_start_date.map(jiff_sqlx::Date::to_jiff),
+        end_date: row.sem_end_date.map(jiff_sqlx::Date::to_jiff),
         is_active: row.sem_is_active?,
     })
 }
@@ -91,10 +90,10 @@ impl From<CalendarDetailRow> for AcademicCalendarDto {
             semester_id: row.semester_id,
             title: row.title,
             type_id: row.type_id,
-            start_date: row.start_date,
-            end_date: row.end_date,
-            start_time: row.start_time.map(format_hh_mm),
-            end_time: row.end_time.map(format_hh_mm),
+            start_date: row.start_date.to_jiff(),
+            end_date: row.end_date.to_jiff(),
+            start_time: row.start_time.map(|time| format_hh_mm(time.to_jiff())),
+            end_time: row.end_time.map(|time| format_hh_mm(time.to_jiff())),
             description: row.description,
             academic_year: CalendarAcademicYearRefDto {
                 id: row.academic_year_id,

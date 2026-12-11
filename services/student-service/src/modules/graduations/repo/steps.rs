@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::{Postgres, Transaction};
@@ -9,7 +9,7 @@ use crate::modules::graduations::domain::graduation_date_to_utc;
 pub(crate) struct GraduateRowParams<'a> {
     pub student_id: Uuid,
     pub academic_year_id: Uuid,
-    pub graduation_date: Option<NaiveDate>,
+    pub graduation_date: Option<Date>,
     pub certificate_no: Option<&'a str>,
     pub note: Option<&'a str>,
 }
@@ -71,7 +71,7 @@ pub(crate) async fn graduate_student_in_tx(
     )
     .bind(params.student_id)
     .bind(params.academic_year_id)
-    .bind(params.graduation_date)
+    .bind(params.graduation_date.map(jiff_sqlx::Date::from))
     .bind(params.certificate_no)
     .bind(params.note)
     .fetch_one(&mut **tx)
@@ -95,7 +95,7 @@ pub(crate) async fn graduate_student_if_absent_in_tx(
     )
     .bind(params.student_id)
     .bind(params.academic_year_id)
-    .bind(params.graduation_date)
+    .bind(params.graduation_date.map(jiff_sqlx::Date::from))
     .bind(params.certificate_no)
     .bind(params.note)
     .fetch_optional(&mut **tx)
@@ -112,7 +112,7 @@ pub(crate) async fn graduate_student_if_absent_in_tx(
 async fn mark_student_graduated_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     student_id: Uuid,
-    graduation_date: Option<NaiveDate>,
+    graduation_date: Option<Date>,
 ) -> Result<(), AppError> {
     let ended_at = graduation_date_to_utc(graduation_date);
     sqlx::query(
@@ -121,7 +121,7 @@ async fn mark_student_graduated_in_tx(
          WHERE student_id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL",
     )
     .bind(student_id)
-    .bind(ended_at)
+    .bind(ended_at.map(jiff_sqlx::Timestamp::from))
     .execute(&mut **tx)
     .await?;
 

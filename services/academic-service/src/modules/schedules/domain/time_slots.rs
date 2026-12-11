@@ -1,4 +1,4 @@
-use chrono::NaiveTime;
+use jiff::civil::Time;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -37,8 +37,8 @@ pub(crate) struct CreateTimeSlotInput {
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedCreateTimeSlot {
     pub name: String,
-    pub start_time: NaiveTime,
-    pub end_time: NaiveTime,
+    pub start_time: Time,
+    pub end_time: Time,
     pub order: i32,
     pub type_id: Uuid,
 }
@@ -56,8 +56,8 @@ pub(crate) struct UpdateTimeSlotInput {
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedUpdateTimeSlot {
     pub name: Option<String>,
-    pub start_time: Option<NaiveTime>,
-    pub end_time: Option<NaiveTime>,
+    pub start_time: Option<Time>,
+    pub end_time: Option<Time>,
     pub order: Option<i32>,
     pub type_id: Option<Uuid>,
 }
@@ -69,7 +69,7 @@ fn validate_order(order: i32) -> Result<i32, AppError> {
     Ok(order)
 }
 
-pub(crate) fn validate_time_range(start: NaiveTime, end: NaiveTime) -> Result<(), AppError> {
+pub(crate) fn validate_time_range(start: Time, end: Time) -> Result<(), AppError> {
     if end <= start {
         return Err(AppError::bad_request(
             "Waktu selesai harus lebih besar dari waktu mulai",

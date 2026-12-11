@@ -13,7 +13,6 @@ use axum::http::header::{
 };
 use axum::http::{Method, Request, StatusCode};
 use axum::response::Response;
-use chrono_tz::Asia::Jakarta;
 use correspondence_service::app::build_router;
 use correspondence_service::openapi::build_openapi_document;
 use correspondence_service::platform::academic_lookup::HttpAcademicLookup;
@@ -26,6 +25,7 @@ use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Mutex;
@@ -86,7 +86,7 @@ fn make_app(
     let client = ServiceClient::new(http.clone(), "prov-e2e".to_owned(), Duration::from_secs(3));
     let state = CorrespondenceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: "prov-e2e".to_owned(),
         identity: Arc::new(HttpIdentityClient::new(
             http.clone(),

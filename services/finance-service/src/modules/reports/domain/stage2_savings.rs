@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::hash::BuildHasher;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::stage2_types::{
@@ -13,7 +13,7 @@ use crate::shared::enums::{SavingsTxStatus, SavingsTxType};
 
 #[must_use]
 pub fn build_savings_recap_report<S: BuildHasher>(
-    as_of_date: NaiveDate,
+    as_of_date: Date,
     accounts: &[SavingsAccountTotalsRecord],
     students_by_user_id: &HashMap<Uuid, ResolvedStudent, S>,
 ) -> SavingsRecapReport {
@@ -80,7 +80,7 @@ fn sum_recap_totals(items: &[SavingsRecapItem]) -> SavingsRecapTotals {
 
 #[must_use]
 pub fn build_savings_card_report(
-    as_of_date: NaiveDate,
+    as_of_date: Date,
     user_id: Uuid,
     student: Option<&ResolvedStudent>,
     account: Option<&SavingsAccountRow>,

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -15,7 +15,7 @@ pub(in crate::modules::reports) struct UnpaidBillsFilter {
     pub academic_year_id: Option<Uuid>,
     pub semester_id: Option<Uuid>,
     pub overdue_only: bool,
-    pub as_of_date: NaiveDate,
+    pub as_of_date: Date,
     pub search_pattern: Option<String>,
 }
 
@@ -62,7 +62,7 @@ pub(in crate::modules::reports) async fn read_unpaid_bills(
         .bind(filter.academic_year_id)
         .bind(filter.semester_id)
         .bind(filter.overdue_only)
-        .bind(filter.as_of_date)
+        .bind(jiff_sqlx::Date::from(filter.as_of_date))
         .bind(filter.search_pattern.as_deref())
         .fetch_all(pool)
         .await?;

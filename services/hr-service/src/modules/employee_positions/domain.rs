@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -12,7 +12,7 @@ use crate::shared::date::parse_flexible_date;
 pub struct EmployeePositionDto {
     pub id: Uuid,
     pub position_id: Uuid,
-    pub hire_date: NaiveDate,
+    pub hire_date: Date,
     pub is_primary: bool,
     pub position: PositionDto,
 }
@@ -35,13 +35,13 @@ pub struct UpdateEmployeePositionInput {
 #[derive(Debug, Clone, Copy)]
 pub(super) struct ValidatedCreateEmployeePosition {
     pub position_id: Uuid,
-    pub hire_date: NaiveDate,
+    pub hire_date: Date,
     pub is_primary: bool,
 }
 
 #[derive(Debug, Clone, Copy)]
 pub(super) struct ValidatedUpdateEmployeePosition {
-    pub hire_date: Option<NaiveDate>,
+    pub hire_date: Option<Date>,
     pub is_primary: Option<bool>,
 }
 

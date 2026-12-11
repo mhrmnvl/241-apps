@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -20,7 +20,7 @@ pub(crate) async fn get_my_dashboard(
     let holidays = setting
         .as_ref()
         .map_or(&[][..], |s| s.weekly_holidays.as_slice());
-    let today = today_context(Utc::now(), state.tz, holidays);
+    let today = today_context(Timestamp::now(), &state.tz, holidays);
     let semester_id = active_semester.as_ref().map(|s| s.id);
     let (student, employee) = tokio::try_join!(
         my_student::load_student_half(state, student_id, semester_id, today.schedule_day),

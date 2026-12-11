@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::isak35_types::{CashFlowItem, CashFlowReport};
@@ -58,8 +58,8 @@ fn sum_items(items: &[CashFlowItem]) -> i64 {
 
 #[must_use]
 pub fn build_cash_flow_report(
-    from_date: NaiveDate,
-    to_date: NaiveDate,
+    from_date: Date,
+    to_date: Date,
     fund_id: Option<Uuid>,
     opening_cash: i64,
     rows: &[RawCashFlowAggregate],
@@ -153,8 +153,8 @@ mod tests {
 
     #[test]
     fn classifies_operating_financing_adjustments_and_reconciles() {
-        let from = NaiveDate::from_ymd_opt(2026, 12, 1).unwrap_or(NaiveDate::MIN);
-        let to = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MIN);
+        let from = jiff::civil::date(2026, 12, 1);
+        let to = jiff::civil::date(2026, 12, 31);
         let cf = build_cash_flow_report(
             from,
             to,

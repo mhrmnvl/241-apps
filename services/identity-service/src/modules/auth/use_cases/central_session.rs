@@ -1,6 +1,6 @@
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use chrono::{Duration as ChronoDuration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use rand::Rng;
 use uuid::Uuid;
@@ -25,10 +25,12 @@ pub async fn open_central_session(
     let mut raw = [0u8; 32];
     rand::rng().fill_bytes(&mut raw);
     let token = URL_SAFE_NO_PAD.encode(raw);
-    let now = Utc::now();
+    let now = Timestamp::now();
     let max_age_secs =
         i64::try_from(state.jwt.absolute_session_ttl().as_secs()).unwrap_or(2_592_000);
-    let absolute_expires_at = now + ChronoDuration::seconds(max_age_secs);
+    let absolute_expires_at = now
+        .checked_add(SignedDuration::from_secs(max_age_secs))
+        .unwrap_or(Timestamp::MAX);
     let expires_at = slid_expiry(now, state.jwt.refresh_ttl(), absolute_expires_at);
     let token_hash = sha256_hex(&token);
 
@@ -66,7 +68,7 @@ pub async fn find_central_session(
         return Ok(None);
     };
     if session.parent_session_id.is_some()
-        || !is_usable(&session, Utc::now())
+        || !is_usable(&session, Timestamp::now())
         || !session.user_is_active
         || session.user_deleted_at.is_some()
     {

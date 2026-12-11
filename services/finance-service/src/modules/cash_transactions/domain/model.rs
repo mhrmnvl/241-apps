@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use crate::modules::cash_accounts::CashAccountRow;
@@ -18,7 +19,7 @@ pub struct FinanceProofFileRecord {
     pub size_bytes: i32,
     pub storage_key: String,
     pub uploaded_by: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,7 +27,7 @@ pub struct CashTransactionRecord {
     pub id: Uuid,
     pub document_number: String,
     pub direction: CategoryDirection,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub cash_account_id: Uuid,
     pub fund_id: Uuid,
     pub category_id: Uuid,
@@ -38,14 +39,14 @@ pub struct CashTransactionRecord {
     pub status: CashTransactionStatus,
     pub budget_warning_confirmed: bool,
     pub created_by: Uuid,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub approved_by: Option<Uuid>,
-    pub approved_at: Option<DateTime<Utc>>,
+    pub approved_at: Option<Timestamp>,
     pub rejection_reason: Option<String>,
     pub void_reason: Option<String>,
     pub journal_entry_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

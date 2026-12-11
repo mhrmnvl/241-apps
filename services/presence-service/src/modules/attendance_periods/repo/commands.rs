@@ -45,7 +45,7 @@ pub(in crate::modules::attendance_periods) async fn close_period_tx(
     let row: AttendancePeriodRow = sqlx::query_as(sqlx::AssertSqlSafe(upsert_sql))
         .bind(params.year)
         .bind(params.month)
-        .bind(params.closed_at)
+        .bind(jiff_sqlx::Timestamp::from(params.closed_at))
         .bind(params.actor_id)
         .fetch_one(&mut *tx)
         .await?;

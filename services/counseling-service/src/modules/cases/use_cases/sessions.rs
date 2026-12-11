@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::Serialize;
 use serde_json::json;
@@ -20,7 +21,7 @@ use crate::state::CounselingState;
 pub(crate) struct CounselingSessionDto {
     pub id: Uuid,
     pub case_id: Uuid,
-    pub session_date: NaiveDate,
+    pub session_date: Date,
     pub session_time: Option<String>,
     pub method: SessionMethod,
     pub location: Option<String>,
@@ -28,11 +29,11 @@ pub(crate) struct CounselingSessionDto {
     pub confidential_notes: String,
     pub assessment: Option<String>,
     pub action_plan: Option<String>,
-    pub next_follow_up_date: Option<NaiveDate>,
+    pub next_follow_up_date: Option<Date>,
     pub counselor_user_id: Uuid,
     pub counselor_name: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 fn map_session_dto(record: SessionRecord, names: &HashMap<Uuid, String>) -> CounselingSessionDto {

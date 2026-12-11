@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -86,7 +86,7 @@ pub(crate) struct AssessmentItemDto {
     pub max_score: f64,
     pub material: Option<String>,
     pub kktp: Option<i32>,
-    pub assessment_date: Option<NaiveDate>,
+    pub assessment_date: Option<Date>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub graded_count: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]

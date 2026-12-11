@@ -1,4 +1,4 @@
-use chrono::NaiveTime;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -24,8 +24,8 @@ pub(crate) struct TimeSlotRow {
     pub id: Uuid,
     pub type_id: Uuid,
     pub name: String,
-    pub start_time: NaiveTime,
-    pub end_time: NaiveTime,
+    pub start_time: jiff_sqlx::Time,
+    pub end_time: jiff_sqlx::Time,
     pub slot_order: i32,
     pub type_code: String,
     pub type_name: String,
@@ -45,8 +45,8 @@ impl TimeSlotRow {
             id: self.id,
             type_id: self.type_id,
             name: self.name,
-            start_time: format_hh_mm(self.start_time),
-            end_time: format_hh_mm(self.end_time),
+            start_time: format_hh_mm(self.start_time.to_jiff()),
+            end_time: format_hh_mm(self.end_time.to_jiff()),
             order: self.slot_order,
             slot_type: TimeSlotTypeDto {
                 id: self.type_id,
@@ -116,8 +116,8 @@ pub(crate) async fn create(
          RETURNING id",
     )
     .bind(&input.name)
-    .bind(input.start_time)
-    .bind(input.end_time)
+    .bind(input.start_time.to_sqlx())
+    .bind(input.end_time.to_sqlx())
     .bind(input.order)
     .bind(input.type_id)
     .fetch_one(pool)
@@ -145,8 +145,8 @@ pub(crate) async fn update(
     )
     .bind(id)
     .bind(input.name.as_deref())
-    .bind(input.start_time)
-    .bind(input.end_time)
+    .bind(input.start_time.map(ToSqlx::to_sqlx))
+    .bind(input.end_time.map(ToSqlx::to_sqlx))
     .bind(input.order)
     .bind(input.type_id)
     .fetch_optional(pool)

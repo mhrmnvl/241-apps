@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -55,7 +55,7 @@ pub struct InventoryCategoryDto {
     pub name: String,
     pub parent_id: Option<Uuid>,
     pub depreciation_rate_percent: f64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -68,7 +68,7 @@ pub struct InventoryLocationDto {
     pub room: Option<String>,
     pub rack: Option<String>,
     pub description: Option<String>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -78,7 +78,7 @@ pub struct InventoryConditionDto {
     pub code: String,
     pub name: String,
     pub is_usable: bool,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -89,7 +89,7 @@ pub struct InventoryStatusDto {
     pub name: String,
     pub allow_transactions: bool,
     pub system_key: Option<InventoryStatusKey>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -99,7 +99,7 @@ pub struct InventoryFundingSourceDto {
     pub code: String,
     pub name: String,
     pub description: Option<String>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

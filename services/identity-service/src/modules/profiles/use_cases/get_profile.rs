@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -31,7 +31,7 @@ pub fn attach_avatar_url(state: &IdentityState, profile: &mut ProfileWithAvatarR
         &cfg.secret_access_key,
         &file.storage_key,
         cfg.expiry_secs,
-        Utc::now(),
+        Timestamp::now(),
     )
     .ok();
 }

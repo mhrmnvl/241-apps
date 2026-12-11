@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -26,7 +26,7 @@ pub(crate) struct LetterSettingsDto {
     pub logo_attachment: Option<AttachmentSummaryDto>,
     pub stamp_attachment: Option<AttachmentSummaryDto>,
     pub updated_by_user_id: Option<Uuid>,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -43,8 +43,8 @@ pub(crate) struct LetterSignerDto {
     pub signature_attachment: Option<AttachmentSummaryDto>,
     pub is_default: bool,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

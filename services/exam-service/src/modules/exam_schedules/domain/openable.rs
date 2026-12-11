@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -22,15 +22,15 @@ pub struct OpenableSchedule {
     pub delivery_mode: ExamDeliveryMode,
     pub package_id: Option<Uuid>,
     pub kind: ExamScheduleKind,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
 }
 
 pub fn exam_lifecycle(
     activity_status: ActivityStatus,
-    starts_at: DateTime<Utc>,
-    ends_at: DateTime<Utc>,
-    now: DateTime<Utc>,
+    starts_at: Timestamp,
+    ends_at: Timestamp,
+    now: Timestamp,
 ) -> ExamLifecycle {
     if activity_status != ActivityStatus::Active {
         return ExamLifecycle::Finished;
@@ -46,9 +46,9 @@ pub fn exam_lifecycle(
 
 pub const fn lifecycle_window(
     schedule_kind: ExamScheduleKind,
-    schedule_window: (DateTime<Utc>, DateTime<Utc>),
-    activity_window: Option<(DateTime<Utc>, DateTime<Utc>)>,
-) -> (DateTime<Utc>, DateTime<Utc>) {
+    schedule_window: (Timestamp, Timestamp),
+    activity_window: Option<(Timestamp, Timestamp)>,
+) -> (Timestamp, Timestamp) {
     match (schedule_kind, activity_window) {
         (ExamScheduleKind::Regular, Some(window)) => window,
         _ => schedule_window,
@@ -58,8 +58,8 @@ pub const fn lifecycle_window(
 pub fn schedule_lifecycle(
     schedule: &OpenableSchedule,
     activity_status: Option<ActivityStatus>,
-    activity_window: Option<(DateTime<Utc>, DateTime<Utc>)>,
-    now: DateTime<Utc>,
+    activity_window: Option<(Timestamp, Timestamp)>,
+    now: Timestamp,
 ) -> ExamLifecycle {
     let status = match schedule.kind {
         ExamScheduleKind::Makeup => ActivityStatus::Active,
@@ -92,7 +92,7 @@ pub fn schedule_lifecycle(
 pub fn assert_openable(
     schedule: &OpenableSchedule,
     activity_status: Option<ActivityStatus>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), ExamError> {
     if schedule.status != ExamScheduleStatus::Scheduled {
         return Err(ExamError::forbidden_code(
@@ -150,14 +150,17 @@ pub fn assert_uses_token(
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::TimeZone;
 
     use super::*;
 
-    fn ts(year: i32, month: u32, day: u32, hour: u32, min: u32, sec: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(year, month, day, hour, min, sec)
-            .single()
-            .unwrap_or_else(Utc::now)
+    fn ts(year: i16, month: i8, day: i8, hour: i8, min: i8, sec: i8) -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(
+                jiff::civil::Date::new(year, month, day)
+                    .unwrap_or(jiff::civil::Date::MIN)
+                    .at(hour, min, sec, 0),
+            )
+            .unwrap_or_else(|_| Timestamp::now())
     }
 
     fn base_openable() -> OpenableSchedule {

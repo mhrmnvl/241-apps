@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::modules::exam_sessions::{ExamAnswerRecord, ExamSession};
@@ -32,7 +32,7 @@ pub struct GradingItem {
     pub answer: Option<AnswerPayload>,
     pub score: Option<f64>,
     pub note: Option<String>,
-    pub graded_at: Option<DateTime<Utc>>,
+    pub graded_at: Option<Timestamp>,
     pub needs_grading: bool,
 }
 

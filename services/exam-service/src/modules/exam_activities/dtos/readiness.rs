@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -32,7 +32,7 @@ pub struct ActivityReadinessDto {
     pub activity_id: Uuid,
     pub subject_name: Option<String>,
     pub grade_name: Option<String>,
-    pub starts_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
     pub delivery_mode: ExamDeliveryMode,
     pub checks: Vec<ActivityReadinessCheckDto>,
 }
@@ -67,7 +67,7 @@ pub struct ExamPolicyPresetDto {
     pub exam_type: ExamType,
     pub category: ExamCategory,
     pub policy: ExamPolicy,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
 }
 
 impl From<PolicyPresetRecord> for ExamPolicyPresetDto {

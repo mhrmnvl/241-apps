@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::provisioning::PROVISIONING_HEADER;
 use reqwest::StatusCode;
@@ -43,7 +43,7 @@ pub struct AccountSummary {
     pub id: Uuid,
     pub identifier: String,
     #[serde(default)]
-    pub last_login_at: Option<DateTime<Utc>>,
+    pub last_login_at: Option<Timestamp>,
 }
 
 #[async_trait]

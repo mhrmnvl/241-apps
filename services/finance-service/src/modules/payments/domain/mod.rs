@@ -1,7 +1,8 @@
 mod policy;
 mod void_policy;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 pub use policy::{
@@ -28,7 +29,7 @@ pub struct PaymentProofFileRow {
     pub size_bytes: i32,
     pub storage_key: String,
     pub uploaded_by: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -38,14 +39,14 @@ pub struct PaymentAllocationRow {
     pub bill_id: Uuid,
     pub bill_item_id: Uuid,
     pub amount: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PaymentRow {
     pub id: Uuid,
     pub receipt_number: String,
-    pub payment_date: NaiveDate,
+    pub payment_date: Date,
     pub payer_user_id: Uuid,
     pub cash_account_id: Uuid,
     pub payment_method: PaymentMethod,
@@ -57,8 +58,8 @@ pub struct PaymentRow {
     pub void_reason: Option<String>,
     pub received_by: Uuid,
     pub journal_entry_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub allocations: Vec<PaymentAllocationRow>,
 }
 
@@ -85,7 +86,7 @@ pub struct PaymentAllocationInput {
 #[derive(Debug, Clone)]
 pub struct CreatePaymentInTxInput {
     pub payer_user_id: Uuid,
-    pub payment_date: NaiveDate,
+    pub payment_date: Date,
     pub cash_account_id: Uuid,
     pub payment_method: PaymentMethod,
     pub allocations: Vec<PaymentAllocationInput>,

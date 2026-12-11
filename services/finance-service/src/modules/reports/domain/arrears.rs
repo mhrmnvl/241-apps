@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::hash::BuildHasher;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::stage2_types::{
@@ -46,7 +46,7 @@ pub(super) fn effective_bill_remaining(bill: &BillRow, fund_id: Option<Uuid>) ->
 
 #[must_use]
 pub fn build_arrears_report<S: BuildHasher>(
-    as_of_date: NaiveDate,
+    as_of_date: Date,
     bills: &[BillRow],
     directory: &HashMap<Uuid, PayerDirectoryEntry, S>,
     fund_id: Option<Uuid>,
@@ -85,7 +85,7 @@ pub fn build_arrears_report<S: BuildHasher>(
 fn ingest_arrears_bill<S: BuildHasher>(
     by_payer: &mut HashMap<Uuid, ArrearsPayerItem>,
     bill: &BillRow,
-    as_of_date: NaiveDate,
+    as_of_date: Date,
     directory: &HashMap<Uuid, PayerDirectoryEntry, S>,
     fund_id: Option<Uuid>,
     overdue_only: bool,

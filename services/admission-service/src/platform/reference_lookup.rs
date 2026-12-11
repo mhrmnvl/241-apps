@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use serde::de::DeserializeOwned;
@@ -33,9 +33,9 @@ pub struct AcademicTimeline {
     #[serde(default)]
     pub year_name: Option<String>,
     #[serde(default)]
-    pub start_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
     #[serde(default)]
-    pub end_date: Option<NaiveDate>,
+    pub end_date: Option<Date>,
 }
 
 #[derive(Serialize)]
@@ -58,8 +58,8 @@ struct SemesterWire {
 struct ParsedSemester {
     sequence: i32,
     academic_year_name: Option<String>,
-    start_date: Option<NaiveDate>,
-    end_date: Option<NaiveDate>,
+    start_date: Option<Date>,
+    end_date: Option<Date>,
 }
 
 #[async_trait]
@@ -118,7 +118,7 @@ impl HttpReferenceLookup {
     }
 }
 
-fn parse_optional_semester_date(raw: Option<&str>) -> Result<Option<NaiveDate>, AppError> {
+fn parse_optional_semester_date(raw: Option<&str>) -> Result<Option<Date>, AppError> {
     let Some(trimmed) = raw.map(str::trim).filter(|value| !value.is_empty()) else {
         return Ok(None);
     };

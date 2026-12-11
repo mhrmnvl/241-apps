@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::response::PaginatedResponse;
 use serde::{Deserialize, Serialize};
@@ -89,9 +89,14 @@ pub(crate) async fn list_public_posts(
                 scope,
                 search_pattern: search_pattern.as_deref(),
             };
-            let (rows, total) =
-                public_queries::find_public_posts(&state.pool, &filter, Utc::now(), limit, offset)
-                    .await?;
+            let (rows, total) = public_queries::find_public_posts(
+                &state.pool,
+                &filter,
+                Timestamp::now(),
+                limit,
+                offset,
+            )
+            .await?;
             let data = hydrate_summary_list(state, rows).await?;
             Ok::<_, AppError>(CachedPostPage { data, total })
         })
@@ -116,7 +121,7 @@ pub(crate) async fn get_public_post(
     let resolved = state
         .public_cache
         .get_or_load(cache_key, || async {
-            let now = Utc::now();
+            let now = Timestamp::now();
             if let Some(row) =
                 public_queries::find_public_post_by_slug(&state.pool, post_type, slug, now).await?
             {
@@ -152,7 +157,7 @@ pub(crate) async fn get_related_posts(
     state
         .public_cache
         .get_or_load(cache_key, || async {
-            let now = Utc::now();
+            let now = Timestamp::now();
             let anchor =
                 public_queries::find_public_post_by_slug(&state.pool, post_type, slug, now)
                     .await?

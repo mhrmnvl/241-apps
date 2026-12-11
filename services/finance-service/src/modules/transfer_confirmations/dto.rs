@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -36,8 +37,8 @@ pub struct ListTransferConfirmationsQuery {
     pub status: Option<TransferConfirmationStatus>,
     pub target_cash_account_id: Option<Uuid>,
     pub payer_user_id: Option<Uuid>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub search: Option<String>,
 }
 
@@ -45,7 +46,7 @@ pub struct ListTransferConfirmationsQuery {
 #[serde(rename_all = "camelCase")]
 pub struct CreateMeTransferConfirmationForm {
     pub target_cash_account_id: Uuid,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub items: String,
     pub note: Option<String>,
     #[schema(value_type = String, format = Binary)]
@@ -58,7 +59,7 @@ pub struct ApproveTransferConfirmationRequest {
     #[serde(default)]
     pub cash_account_id: Option<Uuid>,
     #[serde(default)]
-    pub payment_date: Option<NaiveDate>,
+    pub payment_date: Option<Date>,
     #[serde(default)]
     pub allocations: Option<Vec<TransferConfirmationItemInputDto>>,
     #[serde(default)]
@@ -91,7 +92,7 @@ pub struct TransferConfirmationProofFileDto {
     pub original_name: String,
     pub mime_type: String,
     pub size_bytes: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -118,7 +119,7 @@ pub struct TransferConfirmationDto {
     pub target_cash_account_name: String,
     pub target_bank_name: Option<String>,
     pub target_account_number: Option<String>,
-    pub transfer_date: NaiveDate,
+    pub transfer_date: Date,
     pub amount: i64,
     pub proof_file_id: Uuid,
     pub proof_file: TransferConfirmationProofFileDto,
@@ -126,11 +127,11 @@ pub struct TransferConfirmationDto {
     pub status: TransferConfirmationStatus,
     pub rejection_reason: Option<String>,
     pub reviewed_by: Option<Uuid>,
-    pub reviewed_at: Option<DateTime<Utc>>,
+    pub reviewed_at: Option<Timestamp>,
     pub student_payment_id: Option<Uuid>,
     pub student_payment_receipt_number: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub items: Vec<TransferConfirmationItemDto>,
 }
 

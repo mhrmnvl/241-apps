@@ -2,7 +2,8 @@ pub mod data;
 
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -31,9 +32,14 @@ struct SemesterRow {
     type_name: String,
 }
 
-fn resolve_date(year: i32, month: u32, day: u32) -> Result<NaiveDate, String> {
-    NaiveDate::from_ymd_opt(year, month, day)
-        .ok_or_else(|| format!("invalid date {year}-{month:02}-{day:02}"))
+fn resolve_date(year: i32, month: u32, day: u32) -> Result<Date, String> {
+    let invalid = || format!("invalid date {year}-{month:02}-{day:02}");
+    Date::new(
+        i16::try_from(year).map_err(|_| invalid())?,
+        i8::try_from(month).map_err(|_| invalid())?,
+        i8::try_from(day).map_err(|_| invalid())?,
+    )
+    .map_err(|_| invalid())
 }
 
 fn resolve_entry_semester(
@@ -117,8 +123,8 @@ async fn insert_calendar_if_missing(
     .bind(semester_id)
     .bind(entry.title)
     .bind(type_id)
-    .bind(start_date)
-    .bind(end_date)
+    .bind(start_date.to_sqlx())
+    .bind(end_date.to_sqlx())
     .bind(entry.description)
     .execute(&mut **tx)
     .await?;

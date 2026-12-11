@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -34,7 +34,7 @@ async fn code_matches(
     state: &ExamState,
     session: &ExamSession,
     given: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<bool, ExamError> {
     if let Some(room_id) = session.room_id
         && let Some(room) = find_room_by_id(&state.pool, room_id).await?
@@ -108,7 +108,7 @@ pub async fn resume_exam_session(
     session_id: Uuid,
     platform: ClientPlatform,
     req: ResumeSessionRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<ResumeSessionResponseDto, ExamError> {
     validate_resume_input(&req)?;
     let found = repo::sessions::find_by_id(&state.pool, session_id)
@@ -125,7 +125,7 @@ pub async fn resume_exam_session(
     }
     let absent_expired = session
         .absent_since
-        .is_some_and(|since| (now - since).num_milliseconds() >= ABSENCE_LOCK_MS);
+        .is_some_and(|since| now.duration_since(since).as_millis() >= i128::from(ABSENCE_LOCK_MS));
     let (client, code_ok) = if absent_expired {
         (session.client, false)
     } else {

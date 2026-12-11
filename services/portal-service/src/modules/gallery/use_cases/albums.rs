@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use platform_core::response::PaginatedResponse;
@@ -153,7 +153,7 @@ async fn persist_album_update(
             description: description.as_deref(),
             event_date,
             cover_file_id,
-            now: Utc::now(),
+            now: Timestamp::now(),
         },
     )
     .await?

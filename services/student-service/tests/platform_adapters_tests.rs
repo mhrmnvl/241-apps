@@ -3,7 +3,6 @@ mod common;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use chrono::NaiveDate;
 use common::{
     MockIdentityPort, PROVISIONING_TOKEN as TOKEN, TestResult, build_single_server_state,
     make_http_client, make_service_client as make_client, sample_profile_summary,
@@ -38,7 +37,7 @@ fn make_account_adapter(
 }
 
 fn sample_provision_input() -> ProvisionAccountInput {
-    let birth_date = NaiveDate::from_ymd_opt(2011, 4, 12).unwrap_or(NaiveDate::MIN);
+    let birth_date = jiff::civil::date(2011, 4, 12);
     ProvisionAccountInput {
         identifier: "241001".to_owned(),
         password_hash: "$argon2id$v=19$m=19456,t=2,p=1$salt$hash".to_owned(),

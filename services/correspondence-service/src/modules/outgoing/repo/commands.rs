@@ -1,3 +1,4 @@
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -43,7 +44,7 @@ pub(in crate::modules::outgoing) async fn insert_letter_in_tx(
         .bind(rec.letter_year)
         .bind(rec.sequence_number)
         .bind(&rec.letter_number)
-        .bind(rec.letter_date)
+        .bind(rec.letter_date.to_sqlx())
         .bind(&rec.hijri_date_text)
         .bind(&rec.city)
         .bind(&rec.subject)
@@ -66,7 +67,7 @@ pub(in crate::modules::outgoing) async fn insert_letter_in_tx(
         .bind(rec.subject_entity_id)
         .bind(letterhead_json)
         .bind(signer_json)
-        .bind(rec.issued_at)
+        .bind(rec.issued_at.map(ToSqlx::to_sqlx))
         .bind(rec.issued_by_id)
         .bind(&rec.notes)
         .bind(rec.created_by_id)
@@ -128,7 +129,7 @@ pub(in crate::modules::outgoing) async fn update_letter_in_tx(
         .bind(input.template_id.value())
         .bind(input.mode.map(OutgoingLetterMode::as_db))
         .bind(input.layout_type.map(LetterLayoutType::as_db))
-        .bind(input.letter_date)
+        .bind(input.letter_date.map(ToSqlx::to_sqlx))
         .bind(input.letter_year)
         .bind(input.hijri_date_text.is_changed())
         .bind(input.hijri_date_text.value())

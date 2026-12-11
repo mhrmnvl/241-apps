@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
@@ -11,9 +10,9 @@ pub(super) struct UserRow {
     id: Uuid,
     identifier: String,
     is_active: bool,
-    last_login_at: Option<DateTime<Utc>>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    last_login_at: Option<jiff_sqlx::Timestamp>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<UserRow> for UserPublicResponseDto {
@@ -22,9 +21,9 @@ impl From<UserRow> for UserPublicResponseDto {
             id: r.id.to_string(),
             identifier: r.identifier,
             is_active: r.is_active,
-            last_login_at: r.last_login_at,
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            last_login_at: r.last_login_at.map(jiff_sqlx::Timestamp::to_jiff),
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
         }
     }
 }

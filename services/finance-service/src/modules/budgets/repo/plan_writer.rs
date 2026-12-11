@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -23,8 +23,8 @@ pub(in crate::modules::budgets) async fn insert_draft_tx(
         .bind(input.id)
         .bind(input.academic_year_id)
         .bind(&input.name)
-        .bind(input.start_date)
-        .bind(input.end_date)
+        .bind(jiff_sqlx::Date::from(input.start_date))
+        .bind(jiff_sqlx::Date::from(input.end_date))
         .bind(input.version)
         .bind(input.created_by)
         .fetch_one(&mut **tx)
@@ -51,8 +51,8 @@ pub(in crate::modules::budgets) async fn update_draft_tx(
     let plan: BudgetPlanDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.name)
-        .bind(input.start_date)
-        .bind(input.end_date)
+        .bind(jiff_sqlx::Date::from(input.start_date))
+        .bind(jiff_sqlx::Date::from(input.end_date))
         .fetch_one(&mut **tx)
         .await?;
 
@@ -89,7 +89,7 @@ pub(in crate::modules::budgets) async fn mark_approved_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     approved_by: Uuid,
-    approved_at: DateTime<Utc>,
+    approved_at: Timestamp,
 ) -> Result<BudgetPlanRecord, AppError> {
     let sql = format!(
         "UPDATE budget_plans \
@@ -100,7 +100,7 @@ pub(in crate::modules::budgets) async fn mark_approved_tx(
     let plan: BudgetPlanDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(approved_by)
-        .bind(approved_at)
+        .bind(jiff_sqlx::Timestamp::from(approved_at))
         .fetch_one(&mut **tx)
         .await?;
     let mut loaded = load_plans_with_lines(&mut **tx, vec![plan]).await?;

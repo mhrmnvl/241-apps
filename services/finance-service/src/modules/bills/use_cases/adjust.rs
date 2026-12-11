@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde_json::json;
 use sqlx::{Postgres, Transaction};
@@ -28,7 +28,7 @@ pub(in crate::modules::bills) async fn execute(
     let reason = validate_required_reason(&req.reason, "Alasan penyesuaian", MAX_REASON_LEN)?;
     let adjustment_date = req
         .adjustment_date
-        .unwrap_or_else(|| today_jakarta(state.tz));
+        .unwrap_or_else(|| today_jakarta(&state.tz));
 
     let mut tx = state.pool.begin().await?;
     let updated =
@@ -60,7 +60,7 @@ async fn apply_adjustment_in_tx(
     id: Uuid,
     req: &AdjustBillRequest,
     reason: &str,
-    adjustment_date: NaiveDate,
+    adjustment_date: Date,
     actor_id: Uuid,
 ) -> Result<BillRow, AppError> {
     let bill = find_by_id_for_update_tx(tx, id)
@@ -107,7 +107,7 @@ async fn post_adjustment_journal_tx(
     item: &BillItemRow,
     req: &AdjustBillRequest,
     reason: &str,
-    adjustment_date: NaiveDate,
+    adjustment_date: Date,
     actor_id: Uuid,
 ) -> Result<Uuid, AppError> {
     let (coa_code, source_type, label) = match req.kind {

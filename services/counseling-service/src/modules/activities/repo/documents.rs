@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -14,7 +14,7 @@ pub(in crate::modules::activities) struct ActivityDocumentRecord {
     pub title: String,
     pub notes: Option<String>,
     pub sort_order: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub attachment: AttachmentRecord,
 }
 
@@ -26,7 +26,7 @@ struct ActivityDocJoinRow {
     title: String,
     notes: Option<String>,
     sort_order: i32,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
     attachment_id: Uuid,
     owner_module: String,
     storage_key: String,
@@ -35,7 +35,7 @@ struct ActivityDocJoinRow {
     size_bytes: i64,
     sha256: String,
     uploaded_by_user_id: Uuid,
-    attachment_created_at: DateTime<Utc>,
+    attachment_created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<ActivityDocJoinRow> for ActivityDocumentRecord {
@@ -49,7 +49,7 @@ impl TryFrom<ActivityDocJoinRow> for ActivityDocumentRecord {
             title: row.title,
             notes: row.notes,
             sort_order: row.sort_order,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
             attachment: AttachmentRecord {
                 id: row.attachment_id,
                 owner_module: OwnerModule::from_db(&row.owner_module)?,
@@ -59,7 +59,7 @@ impl TryFrom<ActivityDocJoinRow> for ActivityDocumentRecord {
                 size_bytes: row.size_bytes,
                 sha256: row.sha256,
                 uploaded_by_user_id: row.uploaded_by_user_id,
-                created_at: row.attachment_created_at,
+                created_at: row.attachment_created_at.to_jiff(),
             },
         })
     }
@@ -113,7 +113,7 @@ pub(in crate::modules::activities) async fn insert_document_with_lock(
 
     crate::modules::attachments::lock_active_attachment_in_tx(&mut tx, input.attachment.id).await?;
 
-    let (id, created_at): (Uuid, DateTime<Utc>) = sqlx::query_as(
+    let (id, created_at): (Uuid, jiff_sqlx::Timestamp) = sqlx::query_as(
         "INSERT INTO activity_documents
             (activity_id, attachment_id, doc_type, title, notes, sort_order)
          VALUES ($1, $2, $3, $4, $5, $6)
@@ -128,6 +128,7 @@ pub(in crate::modules::activities) async fn insert_document_with_lock(
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;
+    let created_at = created_at.to_jiff();
 
     Ok(ActivityDocumentRecord {
         id,
@@ -170,11 +171,11 @@ mod tests {
 
     use async_trait::async_trait;
     use axum::http::StatusCode;
-    use chrono_tz::Asia::Jakarta;
     use platform_core::audit_log::HttpAuditLogClient;
     use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
     use platform_core::service_client::ServiceClient;
     use platform_core::storage::{ObjectStoragePort, StoredObject, UploadPolicy};
+    use platform_core::time::jakarta_tz;
     use tokio::sync::Mutex;
 
     use super::*;
@@ -234,7 +235,7 @@ mod tests {
         let client = ServiceClient::new(http.clone(), "prov".to_owned(), Duration::from_secs(2));
         Ok(CounselingState {
             pool,
-            tz: Jakarta,
+            tz: jakarta_tz(),
             provisioning_token: "prov".to_owned(),
             identity: Arc::new(HttpIdentityClient::new(
                 http.clone(),

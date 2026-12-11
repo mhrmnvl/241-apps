@@ -185,7 +185,7 @@ pub(in crate::modules::applications) async fn mark_enrolled(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -200,8 +200,8 @@ mod tests {
     ) -> Result<Uuid, sqlx::Error> {
         let wave_id = Uuid::new_v4();
         let app_id = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap_or(NaiveDate::MIN);
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).unwrap_or(NaiveDate::MIN);
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
              VALUES ($1, 'Gel', $2, $3, $4, $5, 10, 100000)",
@@ -209,8 +209,8 @@ mod tests {
         .bind(wave_id)
         .bind(format!("E{}", &wave_id.to_string()[..8]))
         .bind(Uuid::new_v4())
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .execute(pool)
         .await?;
         sqlx::query(
@@ -279,7 +279,7 @@ mod tests {
         let wins = [&m1, &m2].into_iter().filter(|r| r.is_ok()).count();
         assert_eq!(wins, 1);
 
-        let (st, sid, enrolled_at): (String, Option<Uuid>, Option<chrono::DateTime<chrono::Utc>>) =
+        let (st, sid, enrolled_at): (String, Option<Uuid>, Option<jiff_sqlx::Timestamp>) =
             sqlx::query_as(
                 "SELECT status, enrolled_student_id, enrolled_at FROM admission_applications WHERE id = $1",
             )

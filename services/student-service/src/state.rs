@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use platform_core::auth::HasIdentityPort;
 use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
@@ -16,7 +16,7 @@ use crate::shared::password::PasswordHasher;
 #[derive(Clone)]
 pub struct StudentState {
     pub pool: PgPool,
-    pub tz: Tz,
+    pub tz: TimeZone,
     pub provisioning_token: String,
     pub bulk_request_timeout: Duration,
     pub password_hasher: PasswordHasher,

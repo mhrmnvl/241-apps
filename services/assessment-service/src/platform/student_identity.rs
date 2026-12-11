@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
@@ -30,7 +30,7 @@ pub struct StudentBiodataSummary {
     #[serde(default)]
     pub previous_school_name: Option<String>,
     #[serde(default)]
-    pub admitted_at: Option<NaiveDate>,
+    pub admitted_at: Option<Date>,
     #[serde(default)]
     pub admitted_grade_name: Option<String>,
     #[serde(default)]

@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -23,9 +24,9 @@ pub struct CreateStudentFeeConcessionRequest {
     pub fee_type_id: Uuid,
     pub discount_type: DiscountType,
     pub discount_value: i64,
-    pub effective_from: NaiveDate,
+    pub effective_from: Date,
     #[serde(default)]
-    pub effective_to: Option<NaiveDate>,
+    pub effective_to: Option<Date>,
     pub reason: String,
     #[serde(default)]
     pub is_active: Option<bool>,
@@ -39,10 +40,10 @@ pub struct UpdateStudentFeeConcessionRequest {
     #[serde(default)]
     pub discount_value: Option<i64>,
     #[serde(default)]
-    pub effective_from: Option<NaiveDate>,
+    pub effective_from: Option<Date>,
     #[serde(default)]
-    #[schema(value_type = Option<NaiveDate>)]
-    pub effective_to: PatchField<NaiveDate>,
+    #[schema(value_type = Option<Date>)]
+    pub effective_to: PatchField<Date>,
     #[serde(default)]
     pub reason: Option<String>,
     #[serde(default)]
@@ -57,13 +58,13 @@ pub struct StudentFeeConcessionDto {
     pub fee_type_id: Uuid,
     pub discount_type: DiscountType,
     pub discount_value: i64,
-    pub effective_from: NaiveDate,
-    pub effective_to: Option<NaiveDate>,
+    pub effective_from: Date,
+    pub effective_to: Option<Date>,
     pub reason: String,
     pub is_active: bool,
     pub approved_by: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 impl From<ConcessionRow> for StudentFeeConcessionDto {

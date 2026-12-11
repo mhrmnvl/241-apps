@@ -9,7 +9,7 @@ use assessment_service::platform::enrollment_lookup::EnrollmentSummary;
 use assessment_service::platform::presence_lookup::{GateSuggestion, HttpPresenceLookup};
 use axum::Router;
 use axum::http::{Method, StatusCode};
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::RwLock;
@@ -297,7 +297,7 @@ pub async fn insert_attendance_row(
     status: &str,
     deleted: bool,
 ) -> TestResult {
-    let parsed = NaiveDate::parse_from_str(date, "%Y-%m-%d")?;
+    let parsed = date.parse::<Date>()?;
     sqlx::query(
         "INSERT INTO attendances (id, enrollment_id, schedule_id, date, status, deleted_at) \
          VALUES ($1, $2, $3, $4, $5, CASE WHEN $6 THEN NOW() ELSE NULL END)",
@@ -305,7 +305,7 @@ pub async fn insert_attendance_row(
     .bind(id)
     .bind(enrollment_id)
     .bind(schedule_id)
-    .bind(parsed)
+    .bind(jiff_sqlx::Date::from(parsed))
     .bind(status)
     .bind(deleted)
     .execute(pool)

@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde_json::Value;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -27,7 +28,7 @@ pub(in crate::modules::letters) struct LetterSettingsRecord {
     pub logo_attachment_id: Option<Uuid>,
     pub stamp_attachment_id: Option<Uuid>,
     pub updated_by_user_id: Option<Uuid>,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<&LetterSettingsRecord> for LetterheadDto {
@@ -62,8 +63,8 @@ pub(in crate::modules::letters) struct LetterSignerRecord {
     pub signature_attachment_id: Option<Uuid>,
     pub is_default: bool,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -94,7 +95,7 @@ pub(in crate::modules::letters) struct LetterAttachmentRecord {
     pub label: String,
     pub include_in_print: bool,
     pub sort_order: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub attachment: AttachmentRecord,
 }
 
@@ -102,7 +103,7 @@ pub(in crate::modules::letters) struct LetterAttachmentRecord {
 pub(in crate::modules::letters) struct LinkedLetterIncidentRecord {
     pub id: Uuid,
     pub kind: IncidentKind,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: Date,
     pub summary: String,
 }
 
@@ -118,8 +119,8 @@ pub(in crate::modules::letters) struct LinkedLetterCaseRecord {
 pub(in crate::modules::letters) struct LinkedLetterActivityRecord {
     pub id: Uuid,
     pub title: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: jiff_sqlx::Date,
+    pub end_date: jiff_sqlx::Date,
 }
 
 #[expect(
@@ -132,7 +133,7 @@ pub(in crate::modules::letters) struct NewLetter<'a> {
     pub semester_id: Option<Uuid>,
     pub academic_year_label: Option<&'a str>,
     pub letter_year: i32,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
     pub city: &'a str,
     pub subject: &'a str,
     pub attachment_label: &'a str,

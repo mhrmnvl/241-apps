@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::extract::{Path, State};
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_any_permission;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::ErrorEnvelope;
@@ -73,9 +73,15 @@ pub(crate) async fn handle_save_room_report(
     Json(req): Json<UpdateRoomReportRequest>,
 ) -> Result<ApiResponse<RoomReportDto>, ExamError> {
     assert_any_permission(&user, ROOM_WRITE_PERMS)?;
-    let report =
-        use_cases::report_write::save_room_report(&state, &user, room_id, slot_id, req, Utc::now())
-            .await?;
+    let report = use_cases::report_write::save_room_report(
+        &state,
+        &user,
+        room_id,
+        slot_id,
+        req,
+        Timestamp::now(),
+    )
+    .await?;
     Ok(ApiResponse::ok(report))
 }
 
@@ -108,7 +114,7 @@ pub(crate) async fn handle_record_room_absence(
         room_id,
         slot_id,
         req,
-        Utc::now(),
+        Timestamp::now(),
     )
     .await?;
     Ok(ApiResponse::created(report))
@@ -143,7 +149,7 @@ pub(crate) async fn handle_record_room_field_note(
         room_id,
         slot_id,
         req,
-        Utc::now(),
+        Timestamp::now(),
     )
     .await?;
     Ok(ApiResponse::created(report))
@@ -168,8 +174,13 @@ pub(crate) async fn handle_verify_room_report(
     State(state): State<ExamState>,
     Path((room_id, slot_id)): Path<(Uuid, Uuid)>,
 ) -> Result<ApiResponse<RoomReportDto>, ExamError> {
-    let report =
-        use_cases::report_write::verify_room_report(&state, &user, room_id, slot_id, Utc::now())
-            .await?;
+    let report = use_cases::report_write::verify_room_report(
+        &state,
+        &user,
+        room_id,
+        slot_id,
+        Timestamp::now(),
+    )
+    .await?;
     Ok(ApiResponse::created(report))
 }

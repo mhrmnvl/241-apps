@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use platform_core::auth::HasIdentityPort;
 use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
@@ -14,7 +14,7 @@ use crate::platform::student_lookup::StudentLookupPort;
 #[derive(Clone)]
 pub struct AcademicState {
     pub pool: PgPool,
-    pub tz: Tz,
+    pub tz: TimeZone,
     pub provisioning_token: String,
     pub rollover_request_timeout: Duration,
     pub identity: Arc<dyn IdentityPort>,

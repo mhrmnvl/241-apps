@@ -4,7 +4,7 @@ pub(in crate::modules::cashier_deposits) mod reader;
 pub(in crate::modules::cashier_deposits) mod unremitted;
 pub(in crate::modules::cashier_deposits) mod writer;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -60,8 +60,8 @@ pub(in crate::modules::cashier_deposits) struct ListUnremittedFilter {
     pub source_type: Option<CashierDepositSourceType>,
     pub received_by: Option<Uuid>,
     pub cash_account_id: Option<Uuid>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub search_pattern: Option<String>,
     pub savings_search_user_ids: Option<Vec<Uuid>>,
 }
@@ -71,8 +71,8 @@ pub(in crate::modules::cashier_deposits) struct ListDepositsFilter {
     pub offset: i64,
     pub status: Option<CashierDepositStatus>,
     pub submitted_by: Option<Uuid>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub search_pattern: Option<String>,
 }
 
@@ -86,7 +86,7 @@ pub(in crate::modules::cashier_deposits) struct DepositItemRepoInput {
 pub(in crate::modules::cashier_deposits) struct CreateDepositRepoInput {
     pub id: Uuid,
     pub deposit_number: String,
-    pub deposit_date: NaiveDate,
+    pub deposit_date: Date,
     pub submitted_by: Uuid,
     pub total_amount: i64,
     pub note: Option<String>,
@@ -95,7 +95,7 @@ pub(in crate::modules::cashier_deposits) struct CreateDepositRepoInput {
 
 pub(in crate::modules::cashier_deposits) struct UpdateDepositRepoInput {
     pub id: Uuid,
-    pub deposit_date: NaiveDate,
+    pub deposit_date: Date,
     pub total_amount: i64,
     pub note: Option<String>,
     pub items: Vec<DepositItemRepoInput>,
@@ -105,17 +105,17 @@ pub(in crate::modules::cashier_deposits) struct UpdateDepositRepoInput {
 pub(super) struct DepositDbRow {
     pub id: Uuid,
     pub deposit_number: String,
-    pub deposit_date: NaiveDate,
+    pub deposit_date: jiff_sqlx::Date,
     pub submitted_by: Uuid,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<jiff_sqlx::Timestamp>,
     pub received_by: Option<Uuid>,
-    pub received_at: Option<DateTime<Utc>>,
+    pub received_at: Option<jiff_sqlx::Timestamp>,
     pub total_amount: i64,
     pub status: String,
     pub note: Option<String>,
     pub rejection_reason: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl DepositDbRow {
@@ -130,17 +130,17 @@ impl DepositDbRow {
         Ok(CashierDepositRow {
             id: self.id,
             deposit_number: self.deposit_number,
-            deposit_date: self.deposit_date,
+            deposit_date: self.deposit_date.to_jiff(),
             submitted_by: self.submitted_by,
-            submitted_at: self.submitted_at,
+            submitted_at: self.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
             received_by: self.received_by,
-            received_at: self.received_at,
+            received_at: self.received_at.map(jiff_sqlx::Timestamp::to_jiff),
             total_amount: self.total_amount,
             status,
             note: self.note,
             rejection_reason: self.rejection_reason,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
             items,
         })
     }
@@ -156,20 +156,20 @@ pub(super) struct DepositItemJoinRow {
     pub cash_transaction_id: Option<Uuid>,
     pub amount: i64,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
     pub payment_receipt_number: Option<String>,
-    pub payment_date: Option<NaiveDate>,
+    pub payment_date: Option<jiff_sqlx::Date>,
     pub payment_payer_user_id: Option<Uuid>,
     pub payment_status: Option<String>,
     pub payment_payer_name: Option<String>,
     pub payment_payer_code: Option<String>,
     pub savings_slip_number: Option<String>,
-    pub savings_date: Option<NaiveDate>,
+    pub savings_date: Option<jiff_sqlx::Date>,
     pub savings_status: Option<String>,
     pub savings_note: Option<String>,
     pub savings_user_id: Option<Uuid>,
     pub cash_tx_doc_number: Option<String>,
-    pub cash_tx_date: Option<NaiveDate>,
+    pub cash_tx_date: Option<jiff_sqlx::Date>,
     pub cash_tx_status: Option<String>,
     pub cash_tx_description: Option<String>,
     pub cash_tx_counterparty: Option<String>,

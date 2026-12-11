@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use chrono::{DateTime, TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
@@ -28,10 +28,10 @@ struct SessionRow {
     requires_token_reentry: bool,
     extra_minutes: i32,
     allow_late_entry: bool,
-    deadline: DateTime<Utc>,
-    finalize_at: DateTime<Utc>,
-    submitted_at: Option<DateTime<Utc>>,
-    graded_at: Option<DateTime<Utc>>,
+    deadline: jiff_sqlx::Timestamp,
+    finalize_at: jiff_sqlx::Timestamp,
+    submitted_at: Option<jiff_sqlx::Timestamp>,
+    graded_at: Option<jiff_sqlx::Timestamp>,
 }
 
 impl TryFrom<SessionRow> for RecoverySession {
@@ -50,20 +50,20 @@ impl TryFrom<SessionRow> for RecoverySession {
             requires_token_reentry: r.requires_token_reentry,
             extra_minutes: r.extra_minutes,
             allow_late_entry: r.allow_late_entry,
-            deadline: r.deadline,
-            finalize_at: r.finalize_at,
-            submitted_at: r.submitted_at,
-            graded_at: r.graded_at,
+            deadline: r.deadline.to_jiff(),
+            finalize_at: r.finalize_at.to_jiff(),
+            submitted_at: r.submitted_at.map(jiff_sqlx::Timestamp::to_jiff),
+            graded_at: r.graded_at.map(jiff_sqlx::Timestamp::to_jiff),
         })
     }
 }
 
 fn validate_running_extensions(
     sessions: &[RecoverySession],
-    schedule_ends: &HashMap<Uuid, DateTime<Utc>>,
+    schedule_ends: &HashMap<Uuid, Timestamp>,
     added_minutes: i32,
 ) -> Result<(), ExamError> {
-    let delta = TimeDelta::minutes(i64::from(added_minutes));
+    let delta = SignedDuration::from_mins(i64::from(added_minutes));
     for session in sessions {
         assert_total_extra_minutes(session.extra_minutes + added_minutes)?;
         let Some(&ends_at) = schedule_ends.get(&session.schedule_id) else {
@@ -74,8 +74,9 @@ fn validate_running_extensions(
         };
         let limit = past_end_limit(ends_at);
         if session.deadline + delta > limit {
-            let left = (limit - session.deadline)
-                .num_milliseconds()
+            let left = limit
+                .duration_since(session.deadline)
+                .as_millis()
                 .div_euclid(60_000)
                 .max(0);
             let seat_label = session
@@ -100,7 +101,7 @@ async fn extend_one_session_tx(
     actor_id: Uuid,
     reason: &str,
 ) -> Result<RecoverySession, ExamError> {
-    let delta = TimeDelta::minutes(i64::from(added_minutes));
+    let delta = SignedDuration::from_mins(i64::from(added_minutes));
     let next_row: SessionRow = sqlx::query_as(
         "UPDATE exam_sessions
          SET extra_minutes = extra_minutes + $2, deadline = $3, finalize_at = $4, updated_at = NOW()
@@ -111,8 +112,8 @@ async fn extend_one_session_tx(
     )
     .bind(session.id)
     .bind(added_minutes)
-    .bind(session.deadline + delta)
-    .bind(session.finalize_at + delta)
+    .bind(jiff_sqlx::Timestamp::from(session.deadline + delta))
+    .bind(jiff_sqlx::Timestamp::from(session.finalize_at + delta))
     .fetch_one(&mut *conn)
     .await?;
     let next = RecoverySession::try_from(next_row)?;
@@ -161,12 +162,15 @@ pub(crate) async fn extend_room_time_atomic(
         return Ok(Vec::new());
     }
     let sched_ids: Vec<Uuid> = running.iter().map(|s| s.schedule_id).collect();
-    let ends_rows: Vec<(Uuid, DateTime<Utc>)> =
+    let ends_rows: Vec<(Uuid, jiff_sqlx::Timestamp)> =
         sqlx::query_as("SELECT id, ends_at FROM exam_schedules WHERE id = ANY($1)")
             .bind(&sched_ids)
             .fetch_all(&mut *tx)
             .await?;
-    let schedule_ends: HashMap<Uuid, DateTime<Utc>> = ends_rows.into_iter().collect();
+    let schedule_ends: HashMap<Uuid, Timestamp> = ends_rows
+        .into_iter()
+        .map(|(id, ends_at)| (id, ends_at.to_jiff()))
+        .collect();
     validate_running_extensions(&running, &schedule_ends, added_minutes)?;
 
     let mut updated = Vec::with_capacity(running.len());

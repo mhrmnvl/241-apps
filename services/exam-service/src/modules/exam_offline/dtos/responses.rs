@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -19,8 +19,8 @@ pub struct OfflineScheduleRowDto {
     pub classroom_name: Option<String>,
     pub offline_kind: ExamOfflineKind,
     pub max_score: f64,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub registered: usize,
     pub scored: usize,
     pub absent: usize,

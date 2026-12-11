@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -13,7 +14,7 @@ pub(crate) struct DashboardSemesterDto {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct DashboardTodayDto {
-    pub date: NaiveDate,
+    pub date: Date,
     pub is_weekly_holiday: bool,
 }
 
@@ -137,7 +138,7 @@ pub(crate) struct InstitutionAttendanceTodayDto {
     pub sick: i64,
     pub permit: i64,
     pub absent: i64,
-    pub date: DateTime<Utc>,
+    pub date: Timestamp,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

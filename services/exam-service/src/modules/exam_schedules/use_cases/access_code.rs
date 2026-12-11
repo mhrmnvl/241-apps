@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
@@ -14,7 +14,7 @@ use crate::state::ExamState;
 use super::assert_manageable_schedule;
 
 fn derive_for(state: &ExamState, schedule: &ExamSchedule) -> AccessCodeResult {
-    let scope = code_scope_of_schedule(schedule, Utc::now());
+    let scope = code_scope_of_schedule(schedule, Timestamp::now());
     let derived = derive_access_code(
         &state.access_code_secret,
         &scope.scope,

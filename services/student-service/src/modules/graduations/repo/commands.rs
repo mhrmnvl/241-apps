@@ -118,7 +118,7 @@ pub(crate) async fn update_graduation(
     .bind(id)
     .bind(input.academic_year_id)
     .bind(date_changed)
-    .bind(date_val)
+    .bind(date_val.map(jiff_sqlx::Date::from))
     .bind(cert_changed)
     .bind(cert_val)
     .bind(note_changed)

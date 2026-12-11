@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -13,7 +13,7 @@ pub async fn session_heartbeat(
     state: &ExamState,
     actor: &SessionActor,
     session_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<SessionHeartbeatDto, ExamError> {
     let session = load_owned(state, actor, session_id, now).await?;
     let patched = if session.status == ExamSessionStatus::InProgress {

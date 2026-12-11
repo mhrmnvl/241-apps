@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -28,7 +28,7 @@ pub async fn execute(
     user_agent: Option<&str>,
     ip_address: Option<&str>,
 ) -> Result<SsoExchangeOutput, AppError> {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let code_hash = sha256_hex(&dto.code);
     let record = repo::find_authorization_code(&state.pool, &code_hash)
         .await?
@@ -67,7 +67,7 @@ pub async fn execute(
 fn verify_code_record(
     record: &AuthCodeRecord,
     dto: &SsoExchangeDto,
-    now: chrono::DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<(), AppError> {
     let computed = pkce_s256_challenge(&dto.code_verifier);
     if record.expires_at <= now
@@ -84,7 +84,7 @@ async fn create_child_session(
     parent: &crate::modules::auth::domain::SessionRecord,
     app_key: &str,
     child_id: Uuid,
-    now: chrono::DateTime<Utc>,
+    now: Timestamp,
     user_agent: Option<&str>,
     ip_address: Option<&str>,
 ) -> Result<SsoExchangeOutput, AppError> {
@@ -103,7 +103,7 @@ async fn create_child_session(
         .sign_refresh(&uid, &cid, &parent.user_identifier)?;
     let token_hash = sha256_hex(&refresh_token);
     let expires_at = slid_expiry(now, state.jwt.refresh_ttl(), parent.absolute_expires_at);
-    let max_age = expires_at.signed_duration_since(now).num_seconds().max(0);
+    let max_age = expires_at.duration_since(now).as_secs().max(0);
 
     commands::create_session(
         &state.pool,

@@ -51,7 +51,11 @@ pub(super) fn map_template(row: &PgRow) -> Result<LetterTemplate, AppError> {
         is_active: row.try_get("is_active")?,
         created_by_id: row.try_get("created_by_id")?,
         updated_by_id: row.try_get("updated_by_id")?,
-        created_at: row.try_get("created_at")?,
-        updated_at: row.try_get("updated_at")?,
+        created_at: row
+            .try_get::<jiff_sqlx::Timestamp, _>("created_at")?
+            .to_jiff(),
+        updated_at: row
+            .try_get::<jiff_sqlx::Timestamp, _>("updated_at")?
+            .to_jiff(),
     })
 }

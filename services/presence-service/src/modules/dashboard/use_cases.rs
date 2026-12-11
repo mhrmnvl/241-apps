@@ -1,4 +1,3 @@
-use chrono::Datelike;
 use platform_core::error::AppError;
 use platform_core::time::jakarta_date;
 use uuid::Uuid;
@@ -15,7 +14,7 @@ use crate::state::PresenceState;
 pub(super) async fn attendance_today(
     state: &PresenceState,
 ) -> Result<AttendanceTodayDto, AppError> {
-    let today = jakarta_date(state.clock.now(), state.tz);
+    let today = jakarta_date(state.clock.now(), &state.tz);
     let counts = repo::count_employee_statuses_for_date(&state.pool, today).await?;
     let holders =
         credentials::count_active_holders(&state.pool, PresenceSubjectType::Employee).await?;
@@ -32,7 +31,7 @@ pub(super) async fn my_dashboard(
     user_id: Uuid,
     can_read_leaves: bool,
 ) -> Result<MyPresenceDashboardDto, AppError> {
-    let today_date = jakarta_date(state.clock.now(), state.tz);
+    let today_date = jakarta_date(state.clock.now(), &state.tz);
     let today = daily_records::find_by_user_and_date(&state.pool, user_id, today_date)
         .await?
         .map(|row| MyTodayPresenceDto {
@@ -41,7 +40,7 @@ pub(super) async fn my_dashboard(
             clock_out: row.check_out_at,
         });
     let leave_balance = if can_read_leaves {
-        leave::find_balances_for_user(&state.pool, user_id, today_date.year())
+        leave::find_balances_for_user(&state.pool, user_id, i32::from(today_date.year()))
             .await?
             .into_iter()
             .map(|row| MyLeaveBalanceItemDto {

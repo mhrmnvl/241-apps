@@ -1,5 +1,6 @@
-use chrono::{DateTime, Duration, NaiveDate, TimeZone, Utc};
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -11,8 +12,8 @@ pub const MAX_DURATION_MINUTES: i32 = 24 * 60;
 
 pub struct CreateValidationInput<'a> {
     pub duration_minutes: i32,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub delivery_mode: ExamDeliveryMode,
     pub offline_kind: Option<ExamOfflineKind>,
     pub package_id: Option<Uuid>,
@@ -108,37 +109,42 @@ fn is_iso_date_format(value: &str) -> bool {
 
 pub fn parse_jakarta_day_range(
     date_str: &str,
-    tz: Tz,
-) -> Result<(DateTime<Utc>, DateTime<Utc>), ExamError> {
+    tz: &TimeZone,
+) -> Result<(Timestamp, Timestamp), ExamError> {
     if !is_iso_date_format(date_str) {
         return Err(ExamError::bad_request("Tanggal tidak valid"));
     }
-    let date = NaiveDate::parse_from_str(date_str, "%Y-%m-%d")
+    let date = date_str
+        .parse::<Date>()
         .map_err(|_| ExamError::bad_request("Tanggal tidak valid"))?;
-    let next_date = date + Duration::days(1);
-    let from_local = date
-        .and_hms_opt(0, 0, 0)
-        .and_then(|dt| tz.from_local_datetime(&dt).earliest())
-        .ok_or_else(|| ExamError::bad_request("Tanggal tidak valid"))?;
-    let to_local = next_date
-        .and_hms_opt(0, 0, 0)
-        .and_then(|dt| tz.from_local_datetime(&dt).earliest())
-        .ok_or_else(|| ExamError::bad_request("Tanggal tidak valid"))?;
-    Ok((from_local.with_timezone(&Utc), to_local.with_timezone(&Utc)))
+    let next_date = date
+        .tomorrow()
+        .map_err(|_| ExamError::bad_request("Tanggal tidak valid"))?;
+    let from = tz
+        .to_timestamp(date.at(0, 0, 0, 0))
+        .map_err(|_| ExamError::bad_request("Tanggal tidak valid"))?;
+    let to = tz
+        .to_timestamp(next_date.at(0, 0, 0, 0))
+        .map_err(|_| ExamError::bad_request("Tanggal tidak valid"))?;
+    Ok((from, to))
 }
 
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::{TimeZone, Utc};
-    use chrono_tz::Asia::Jakarta;
+    use jiff::Timestamp;
+    use platform_core::time::jakarta_tz;
 
     use super::*;
 
-    fn ts(year: i32, month: u32, day: u32, hour: u32, min: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(year, month, day, hour, min, 0)
-            .single()
-            .unwrap_or_else(Utc::now)
+    fn ts(year: i16, month: i8, day: i8, hour: i8, min: i8) -> Timestamp {
+        TimeZone::UTC
+            .to_timestamp(
+                Date::new(year, month, day)
+                    .unwrap_or(Date::MIN)
+                    .at(hour, min, 0, 0),
+            )
+            .unwrap_or_else(|_| Timestamp::now())
     }
 
     #[test]
@@ -240,12 +246,13 @@ mod tests {
 
     #[test]
     fn parses_jakarta_day_range_and_rejects_impossible_dates() {
-        let range = parse_jakarta_day_range("2026-11-10", Jakarta);
+        let tz = jakarta_tz();
+        let range = parse_jakarta_day_range("2026-11-10", &tz);
         assert_eq!(
             range.ok(),
             Some((ts(2026, 11, 9, 17, 0), ts(2026, 11, 10, 17, 0)))
         );
-        assert!(parse_jakarta_day_range("2028-02-29", Jakarta).is_ok());
+        assert!(parse_jakarta_day_range("2028-02-29", &tz).is_ok());
         for bad in [
             "2026-02-29",
             "2026-02-31",
@@ -254,7 +261,7 @@ mod tests {
             "2026-1-1",
         ] {
             assert_eq!(
-                parse_jakarta_day_range(bad, Jakarta)
+                parse_jakarta_day_range(bad, &tz)
                     .err()
                     .map(|e| e.status_code()),
                 Some(StatusCode::BAD_REQUEST)

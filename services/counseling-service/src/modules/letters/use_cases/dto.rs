@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -33,7 +34,7 @@ pub(crate) struct LetterAttachmentDto {
     pub label: String,
     pub include_in_print: bool,
     pub sort_order: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub attachment: AttachmentSummaryDto,
 }
 
@@ -42,7 +43,7 @@ pub(crate) struct LetterAttachmentDto {
 pub(crate) struct LinkedLetterIncidentDto {
     pub id: Uuid,
     pub kind: IncidentKind,
-    pub occurred_on: NaiveDate,
+    pub occurred_on: Date,
     pub summary: String,
 }
 
@@ -60,8 +61,8 @@ pub(crate) struct LinkedLetterCaseDto {
 pub(crate) struct LinkedLetterActivityDto {
     pub id: Uuid,
     pub title: String,
-    pub start_date: NaiveDate,
-    pub end_date: NaiveDate,
+    pub start_date: Date,
+    pub end_date: Date,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -76,7 +77,7 @@ pub(crate) struct LetterSummaryDto {
     pub letter_year: i32,
     pub sequence_number: Option<i32>,
     pub letter_number: Option<String>,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
     pub city: String,
     pub subject: String,
     pub attachment_label: String,
@@ -93,12 +94,12 @@ pub(crate) struct LetterSummaryDto {
     pub incident_id: Option<Uuid>,
     pub case_id: Option<Uuid>,
     pub activity_id: Option<Uuid>,
-    pub issued_at: Option<DateTime<Utc>>,
-    pub voided_at: Option<DateTime<Utc>>,
+    pub issued_at: Option<Timestamp>,
+    pub voided_at: Option<Timestamp>,
     pub created_by_user_id: Uuid,
     pub created_by_name: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -117,7 +118,7 @@ pub(crate) struct LetterDetailDto {
     pub letter_year: i32,
     pub sequence_number: Option<i32>,
     pub letter_number: Option<String>,
-    pub letter_date: NaiveDate,
+    pub letter_date: Date,
     pub city: String,
     pub subject: String,
     pub attachment_label: String,
@@ -150,10 +151,10 @@ pub(crate) struct LetterDetailDto {
     pub subjects: Vec<LetterSubjectDto>,
     pub attachments: Vec<LetterAttachmentDto>,
     pub signed_archive: Option<AttachmentSummaryDto>,
-    pub issued_at: Option<DateTime<Utc>>,
+    pub issued_at: Option<Timestamp>,
     pub issued_by_user_id: Option<Uuid>,
     pub issued_by_name: Option<String>,
-    pub voided_at: Option<DateTime<Utc>>,
+    pub voided_at: Option<Timestamp>,
     pub voided_by_user_id: Option<Uuid>,
     pub voided_by_name: Option<String>,
     pub void_reason: Option<String>,
@@ -161,6 +162,6 @@ pub(crate) struct LetterDetailDto {
     pub created_by_user_id: Uuid,
     pub created_by_name: Option<String>,
     pub updated_by_user_id: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }

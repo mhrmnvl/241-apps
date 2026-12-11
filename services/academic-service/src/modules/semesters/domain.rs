@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
@@ -41,8 +41,8 @@ pub(crate) struct SemesterDto {
     pub semester_type: SemesterTypeRefDto,
     pub is_active: bool,
     pub academic_year: SemesterAcademicYearRefDto,
-    pub start_date: Option<NaiveDate>,
-    pub end_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
+    pub end_date: Option<Date>,
     #[serde(rename = "_count", skip_serializing_if = "Option::is_none")]
     pub count: Option<SemesterCountDto>,
 }
@@ -56,8 +56,8 @@ pub(crate) struct SemesterContextDto {
     pub type_id: Uuid,
     pub type_name: String,
     pub is_active: bool,
-    pub start_date: Option<NaiveDate>,
-    pub end_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
+    pub end_date: Option<Date>,
     pub sequence: i32,
 }
 
@@ -83,8 +83,8 @@ pub(crate) struct CreateSemesterInput {
 pub(crate) struct ValidatedCreateSemester {
     pub academic_year_id: Uuid,
     pub type_id: Uuid,
-    pub start_date: Option<NaiveDate>,
-    pub end_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
+    pub end_date: Option<Date>,
     pub is_active: bool,
 }
 
@@ -105,8 +105,8 @@ pub(crate) struct UpdateSemesterInput {
 pub(crate) struct ValidatedUpdateSemester {
     pub academic_year_id: Option<Uuid>,
     pub type_id: Option<Uuid>,
-    pub start_date: PatchField<NaiveDate>,
-    pub end_date: PatchField<NaiveDate>,
+    pub start_date: PatchField<Date>,
+    pub end_date: PatchField<Date>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -123,8 +123,8 @@ pub(crate) struct PagedSemesters {
 }
 
 pub(crate) fn validate_date_range(
-    start_date: Option<NaiveDate>,
-    end_date: Option<NaiveDate>,
+    start_date: Option<Date>,
+    end_date: Option<Date>,
 ) -> Result<(), AppError> {
     if let (Some(start), Some(end)) = (start_date, end_date)
         && end <= start
@@ -136,10 +136,7 @@ pub(crate) fn validate_date_range(
     Ok(())
 }
 
-pub(crate) fn merge_patch_date(
-    current: Option<NaiveDate>,
-    patch: &PatchField<NaiveDate>,
-) -> Option<NaiveDate> {
+pub(crate) fn merge_patch_date(current: Option<Date>, patch: &PatchField<Date>) -> Option<Date> {
     match patch {
         PatchField::Unchanged => current,
         PatchField::Clear => None,
@@ -147,7 +144,7 @@ pub(crate) fn merge_patch_date(
     }
 }
 
-fn parse_patch_date(field: PatchField<String>) -> Result<PatchField<NaiveDate>, AppError> {
+fn parse_patch_date(field: PatchField<String>) -> Result<PatchField<Date>, AppError> {
     match field {
         PatchField::Unchanged => Ok(PatchField::Unchanged),
         PatchField::Clear => Ok(PatchField::Clear),
@@ -222,8 +219,8 @@ mod tests {
             is_active: None,
         }
         .validate()?;
-        assert_eq!(created.start_date, NaiveDate::from_ymd_opt(2025, 7, 14));
-        assert_eq!(created.end_date, NaiveDate::from_ymd_opt(2025, 12, 20));
+        assert_eq!(created.start_date, Some(jiff::civil::date(2025, 7, 14)));
+        assert_eq!(created.end_date, Some(jiff::civil::date(2025, 12, 20)));
         assert!(!created.is_active);
 
         let equal_dates = CreateSemesterInput {
@@ -243,7 +240,7 @@ mod tests {
         assert_eq!(validated.start_date, PatchField::Clear);
         assert_eq!(validated.end_date, PatchField::Unchanged);
         assert_eq!(
-            merge_patch_date(NaiveDate::from_ymd_opt(2025, 7, 14), &validated.start_date),
+            merge_patch_date(Some(jiff::civil::date(2025, 7, 14)), &validated.start_date),
             None
         );
 

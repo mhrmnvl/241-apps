@@ -1,4 +1,5 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -13,8 +14,8 @@ pub(in super::super) struct InsertAssignmentParams {
     pub component_id: Uuid,
     pub amount: Option<i64>,
     pub rate: Option<i64>,
-    pub effective_from: NaiveDate,
-    pub day_before: NaiveDate,
+    pub effective_from: Date,
+    pub day_before: Date,
     pub created_by: Uuid,
 }
 
@@ -35,8 +36,8 @@ struct InsertedRow {
     component_id: Uuid,
     amount: Option<i64>,
     rate: Option<i64>,
-    effective_from: NaiveDate,
-    effective_to: Option<NaiveDate>,
+    effective_from: jiff_sqlx::Date,
+    effective_to: Option<jiff_sqlx::Date>,
     created_by: Uuid,
 }
 
@@ -80,8 +81,8 @@ async fn lock_and_close_open_rows(
     )
     .bind(params.user_id)
     .bind(params.component_id)
-    .bind(params.day_before)
-    .bind(params.effective_from)
+    .bind(params.day_before.to_sqlx())
+    .bind(params.effective_from.to_sqlx())
     .execute(&mut **tx)
     .await?;
     Ok(())
@@ -105,7 +106,7 @@ pub(in super::super) async fn insert(
     .bind(params.component_id)
     .bind(params.amount)
     .bind(params.rate)
-    .bind(params.effective_from)
+    .bind(params.effective_from.to_sqlx())
     .bind(params.created_by)
     .fetch_one(&mut *tx)
     .await?;
@@ -116,8 +117,8 @@ pub(in super::super) async fn insert(
         component_id: row.component_id,
         amount: row.amount,
         rate: row.rate,
-        effective_from: row.effective_from,
-        effective_to: row.effective_to,
+        effective_from: row.effective_from.to_jiff(),
+        effective_to: row.effective_to.map(jiff_sqlx::Date::to_jiff),
         created_by: row.created_by,
         component,
     })

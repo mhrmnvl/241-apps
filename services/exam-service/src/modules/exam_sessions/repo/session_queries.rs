@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -67,7 +67,7 @@ pub async fn find_page_by_schedule(
 
 pub async fn find_due_ids(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
     limit: i64,
     exclude_ids: &[Uuid],
 ) -> Result<Vec<Uuid>, ExamError> {
@@ -79,7 +79,7 @@ pub async fn find_due_ids(
          ORDER BY finalize_at ASC, id ASC
          LIMIT $3",
     )
-    .bind(now)
+    .bind(jiff_sqlx::Timestamp::from(now))
     .bind(exclude_ids)
     .bind(limit)
     .fetch_all(pool)

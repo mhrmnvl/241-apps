@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde_json::json;
@@ -24,7 +24,8 @@ pub(crate) async fn execute(
         .await?
         .ok_or_else(|| AppError::not_found("Disposisi tidak ditemukan"))?;
     let next_status = validated.status.unwrap_or(existing.status);
-    let next_completed_at = resolve_completed_at(existing.completed_at, next_status, Utc::now());
+    let next_completed_at =
+        resolve_completed_at(existing.completed_at, next_status, Timestamp::now());
     let updated = repo::update_disposition_in_tx(
         &mut tx,
         id,

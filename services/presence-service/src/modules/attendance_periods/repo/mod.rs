@@ -1,7 +1,8 @@
 pub(super) mod commands;
 pub(super) mod queries;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -18,10 +19,10 @@ pub(super) struct AttendancePeriodRow {
     pub year: i32,
     pub month: i32,
     pub status: String,
-    pub closed_at: Option<DateTime<Utc>>,
+    pub closed_at: Option<jiff_sqlx::Timestamp>,
     pub closed_by: Option<Uuid>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<AttendancePeriodRow> for AttendancePeriodDto {
@@ -33,10 +34,10 @@ impl TryFrom<AttendancePeriodRow> for AttendancePeriodDto {
             year: row.year,
             month: row.month,
             status: AttendancePeriodStatus::parse_db(&row.status)?,
-            closed_at: row.closed_at,
+            closed_at: row.closed_at.map(jiff_sqlx::Timestamp::to_jiff),
             closed_by: row.closed_by,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
+            created_at: row.created_at.to_jiff(),
+            updated_at: row.updated_at.to_jiff(),
         })
     }
 }
@@ -49,10 +50,10 @@ pub(super) struct IncompletePage {
 pub(super) struct ClosePeriodParams {
     pub year: i32,
     pub month: i32,
-    pub first: NaiveDate,
-    pub last: NaiveDate,
+    pub first: Date,
+    pub last: Date,
     pub actor_id: Uuid,
-    pub closed_at: DateTime<Utc>,
+    pub closed_at: Timestamp,
 }
 
 pub(super) enum CloseTxOutcome {

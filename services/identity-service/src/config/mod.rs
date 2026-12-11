@@ -4,7 +4,7 @@ mod parse;
 use std::collections::HashMap;
 use std::time::Duration;
 
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use platform_core::config::{ConfigError, DbConfig};
 use platform_core::storage::S3StorageConfig;
 
@@ -46,7 +46,7 @@ pub struct IdentityConfig {
     pub node_env: String,
     pub port: u16,
     pub tokio_worker_threads: usize,
-    pub school_time_zone: Tz,
+    pub school_time_zone: TimeZone,
     pub trust_proxy: u32,
     pub db: DbConfig,
     pub password_hash_concurrency: usize,
@@ -75,9 +75,9 @@ impl IdentityConfig {
     }
 
     pub fn from_map(map: &HashMap<String, String>) -> Result<Self, ConfigError> {
-        let school_time_zone = parse_string(map, "SCHOOL_TIME_ZONE", "Asia/Jakarta")
-            .parse::<Tz>()
-            .map_err(|err| ConfigError::Invalid("SCHOOL_TIME_ZONE", err.to_string()))?;
+        let school_time_zone =
+            TimeZone::get(&parse_string(map, "SCHOOL_TIME_ZONE", "Asia/Jakarta"))
+                .map_err(|err| ConfigError::Invalid("SCHOOL_TIME_ZONE", err.to_string()))?;
         let (storage, s3_presign) = parse_optional_s3(map)?;
         let throttle = parse_throttle(map)?;
         let jwt = parse_jwt_cfg(map)?;

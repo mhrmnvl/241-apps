@@ -4,7 +4,7 @@ use axum::http::header::{CACHE_CONTROL, LOCATION};
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
@@ -90,7 +90,7 @@ pub(crate) async fn handle_get_media_usage(
 ) -> Result<ApiResponse<MediaUsageDto>, AppError> {
     assert_permissions(&user, &["portal-posts.read"])?;
     Ok(ApiResponse::ok(
-        use_cases::get_media_usage(&state.pool, file_id, Utc::now()).await?,
+        use_cases::get_media_usage(&state.pool, file_id, Timestamp::now()).await?,
     ))
 }
 
@@ -110,7 +110,7 @@ pub(crate) async fn handle_redirect_public_media(
     Query(query): Query<PublicMediaQuery>,
 ) -> Result<Response, AppError> {
     let _ = query.variant;
-    let url = use_cases::resolve_public_media_url(&state, file_id, Utc::now()).await?;
+    let url = use_cases::resolve_public_media_url(&state, file_id, Timestamp::now()).await?;
     let location = HeaderValue::from_str(&url)
         .map_err(|_| AppError::internal("URL media presigned tidak valid"))?;
     Ok((

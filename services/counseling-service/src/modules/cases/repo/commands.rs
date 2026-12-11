@@ -1,4 +1,4 @@
-use chrono::{Datelike, NaiveDate};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -14,7 +14,7 @@ use crate::modules::cases::repo::{CaseRecord, NewCase};
 #[derive(FromRow)]
 struct CurrentCaseState {
     status: String,
-    closed_on: Option<NaiveDate>,
+    closed_on: Option<jiff_sqlx::Date>,
 }
 
 async fn allocate_case_number_in_tx(
@@ -40,7 +40,7 @@ pub(in crate::modules::cases) async fn insert_case(
     incident_ids: &[Uuid],
 ) -> Result<CaseRecord, AppError> {
     let mut tx = pool.begin().await?;
-    let case_number = allocate_case_number_in_tx(&mut tx, row.opened_on.year()).await?;
+    let case_number = allocate_case_number_in_tx(&mut tx, i32::from(row.opened_on.year())).await?;
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO counseling_cases
             (case_number, student_id, student_user_id, student_nis_snapshot, student_name_snapshot,
@@ -63,8 +63,8 @@ pub(in crate::modules::cases) async fn insert_case(
     .bind(row.summary)
     .bind(row.status.as_db())
     .bind(row.assigned_counselor_user_id)
-    .bind(row.opened_on)
-    .bind(row.closed_on)
+    .bind(jiff_sqlx::Date::from(row.opened_on))
+    .bind((row.closed_on).map(jiff_sqlx::Date::from))
     .bind(row.created_by_user_id)
     .fetch_one(&mut *tx)
     .await?;
@@ -78,7 +78,7 @@ pub(in crate::modules::cases) async fn update_case(
     id: Uuid,
     actor_uuid: Uuid,
     input: &UpdateCaseInput,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<CaseRecord, AppError> {
     let mut tx = pool.begin().await?;
     let current: Option<CurrentCaseState> = sqlx::query_as(
@@ -91,7 +91,7 @@ pub(in crate::modules::cases) async fn update_case(
     let current_status = CaseStatus::from_db(&current.status)?;
     let closed_patch = resolve_closed_on_patch(
         current_status,
-        current.closed_on,
+        current.closed_on.map(jiff_sqlx::Date::to_jiff),
         input.status,
         input.closed_on.clone(),
         today,
@@ -120,9 +120,9 @@ pub(in crate::modules::cases) async fn update_case(
     .bind(input.status.map(CaseStatus::as_db))
     .bind(input.assigned_counselor_user_id.is_changed())
     .bind(input.assigned_counselor_user_id.value().copied())
-    .bind(input.opened_on)
+    .bind((input.opened_on).map(jiff_sqlx::Date::from))
     .bind(closed_patch.is_changed())
-    .bind(closed_patch.value().copied())
+    .bind((closed_patch.value().copied()).map(jiff_sqlx::Date::from))
     .bind(actor_uuid)
     .execute(&mut *tx)
     .await?;
@@ -154,7 +154,7 @@ pub(in crate::modules::cases) async fn soft_delete_case(
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
 
     use super::*;
     use crate::modules::cases::domain::CreateCaseInput;
@@ -173,7 +173,7 @@ mod tests {
             summary: None,
             status: Some(CaseStatus::Open),
             assigned_counselor_user_id: None,
-            opened_on: NaiveDate::from_ymd_opt(year, 8, 12),
+            opened_on: Date::new(i16::try_from(year).unwrap_or(2026), 8, 12).ok(),
             closed_on: None,
             incident_ids: None,
         }
@@ -201,7 +201,8 @@ mod tests {
         idx: usize,
     ) -> Result<CaseRecord, AppError> {
         let input = build_input(student_id, year, idx);
-        let opened = NaiveDate::from_ymd_opt(year, 8, 12).unwrap_or_default();
+        let opened = Date::new(i16::try_from(year).unwrap_or(2026), 8, 12)
+            .unwrap_or_else(|_| jiff::civil::date(2026, 8, 12));
         let row = NewCase::from_input(
             &input,
             Uuid::new_v4(),
@@ -264,7 +265,7 @@ mod tests {
             .await?;
 
         let input = build_input(student_a, 2026, 1);
-        let opened = NaiveDate::from_ymd_opt(2026, 8, 12).ok_or("bad date")?;
+        let opened = jiff::civil::date(2026, 8, 12);
         let row = NewCase::from_input(
             &input,
             Uuid::new_v4(),

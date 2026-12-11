@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::pagination::SortOrder;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -12,9 +12,9 @@ pub(crate) struct ListGatePassesQuery {
     pub student_id: Option<Uuid>,
     pub classroom_id: Option<Uuid>,
     pub semester_id: Option<Uuid>,
-    pub pass_date: Option<NaiveDate>,
-    pub date_from: Option<NaiveDate>,
-    pub date_to: Option<NaiveDate>,
+    pub pass_date: Option<Date>,
+    pub date_from: Option<Date>,
+    pub date_to: Option<Date>,
     pub direction: Option<GatePassDirection>,
     pub status: Option<GatePassStatus>,
     pub search: Option<String>,

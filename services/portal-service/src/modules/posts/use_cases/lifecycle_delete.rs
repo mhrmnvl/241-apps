@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::audit_log::safe_write_audit;
 use platform_core::error::AppError;
 use sqlx::PgPool;
@@ -15,7 +15,7 @@ pub(crate) async fn delete_post(
     id: Uuid,
 ) -> Result<(), AppError> {
     let mut tx = state.pool.begin().await?;
-    let deleted = lifecycle_commands::soft_delete_post_tx(&mut tx, id, Utc::now())
+    let deleted = lifecycle_commands::soft_delete_post_tx(&mut tx, id, Timestamp::now())
         .await?
         .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
     tx.commit().await?;
@@ -41,7 +41,7 @@ pub(crate) async fn restore_post(
     state: &PortalState,
     id: Uuid,
 ) -> Result<PostAdminDetailDto, AppError> {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let mut tx = state.pool.begin().await?;
     let deleted_at = lifecycle_commands::lock_post_deleted_state_tx(&mut tx, id)
         .await?
@@ -59,7 +59,7 @@ pub(crate) async fn restore_post(
 
 pub(crate) async fn normalize_due_scheduled(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<u64, AppError> {
     lifecycle_commands::normalize_due_scheduled(pool, now).await
 }

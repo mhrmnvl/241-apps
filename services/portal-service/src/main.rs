@@ -1,7 +1,7 @@
 use std::net::SocketAddr;
 use std::time::Duration;
 
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::config::{DbConfig, optional_parsed};
 use platform_core::db::create_pool;
 use platform_core::error::AppError;
@@ -116,7 +116,7 @@ fn collect_normalized(target: &str, res: Result<u64, AppError>) -> u64 {
 }
 
 async fn normalize_tick(pool: &PgPool, public_cache: &PublicCache) {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let updated = collect_normalized("post", posts::normalize_due_scheduled(pool, now).await)
         .saturating_add(collect_normalized(
             "agenda",

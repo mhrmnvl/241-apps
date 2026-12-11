@@ -4,7 +4,7 @@ pub(super) mod preflight;
 pub(super) mod record_batch;
 pub(super) mod record_scan;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -28,7 +28,7 @@ pub(super) async fn replay_existing(
 
 pub(super) async fn reject_with(
     pool: &PgPool,
-    base: (Uuid, Option<Uuid>, &str, Uuid, DateTime<Utc>),
+    base: (Uuid, Option<Uuid>, &str, Uuid, Timestamp),
     outcome: ScanOutcome,
     reason: &str,
 ) -> Result<ScanResultDto, AppError> {

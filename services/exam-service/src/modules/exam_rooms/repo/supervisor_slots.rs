@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
@@ -11,15 +11,17 @@ use super::acquire_xact_lock;
 async fn seed_room_windows_tx(
     conn: &mut PgConnection,
     room_id: Uuid,
-    windows: &BTreeSet<(DateTime<Utc>, DateTime<Utc>)>,
+    windows: &BTreeSet<(Timestamp, Timestamp)>,
 ) -> Result<(usize, usize), ExamError> {
-    let existing: BTreeSet<(DateTime<Utc>, DateTime<Utc>)> =
+    let existing_rows: Vec<(jiff_sqlx::Timestamp, jiff_sqlx::Timestamp)> =
         sqlx::query_as("SELECT starts_at, ends_at FROM exam_room_supervisors WHERE room_id = $1")
             .bind(room_id)
             .fetch_all(&mut *conn)
-            .await?
-            .into_iter()
-            .collect();
+            .await?;
+    let existing: BTreeSet<(Timestamp, Timestamp)> = existing_rows
+        .into_iter()
+        .map(|(s, e)| (s.to_jiff(), e.to_jiff()))
+        .collect();
     let (mut created, mut skipped) = (0_usize, 0_usize);
     for &(starts_at, ends_at) in windows {
         if existing.contains(&(starts_at, ends_at)) {
@@ -31,8 +33,8 @@ async fn seed_room_windows_tx(
              VALUES ($1, $2, $3, NULL, NULL)",
         )
         .bind(room_id)
-        .bind(starts_at)
-        .bind(ends_at)
+        .bind(jiff_sqlx::Timestamp::from(starts_at))
+        .bind(jiff_sqlx::Timestamp::from(ends_at))
         .execute(&mut *conn)
         .await?;
         created += 1;
@@ -59,14 +61,16 @@ pub(crate) async fn generate_room_slots_atomic(
     .bind(event_id)
     .fetch_all(&mut *tx)
     .await?;
-    let windows: BTreeSet<(DateTime<Utc>, DateTime<Utc>)> = sqlx::query_as(
+    let window_rows: Vec<(jiff_sqlx::Timestamp, jiff_sqlx::Timestamp)> = sqlx::query_as(
         "SELECT starts_at, ends_at FROM exam_activities WHERE event_id = $1 ORDER BY starts_at ASC, id ASC",
     )
     .bind(event_id)
     .fetch_all(&mut *tx)
-    .await?
-    .into_iter()
-    .collect();
+    .await?;
+    let windows: BTreeSet<(Timestamp, Timestamp)> = window_rows
+        .into_iter()
+        .map(|(s, e)| (s.to_jiff(), e.to_jiff()))
+        .collect();
     let (mut created, mut skipped) = (0_usize, 0_usize);
     for room_id in room_ids {
         let (c, s) = seed_room_windows_tx(&mut tx, room_id, &windows).await?;

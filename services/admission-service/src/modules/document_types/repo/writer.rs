@@ -120,7 +120,7 @@ pub(in crate::modules::document_types) async fn delete_document_type(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -144,8 +144,8 @@ mod tests {
         let app_id = Uuid::new_v4();
         let user_id = Uuid::new_v4();
         let file_id = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("d")?;
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("d")?;
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
 
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
@@ -153,8 +153,8 @@ mod tests {
         )
         .bind(wave_id)
         .bind(ay_id)
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .execute(&pool)
         .await?;
         sqlx::query(

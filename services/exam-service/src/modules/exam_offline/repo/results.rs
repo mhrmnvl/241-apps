@@ -1,4 +1,4 @@
-use chrono::{DateTime, Duration as ChronoDuration, SubsecRound, Utc};
+use jiff::{SignedDuration, Timestamp};
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -9,10 +9,10 @@ use crate::modules::exam_offline::domain::{
 
 use super::{OfflineResultRow, RESULT_COLS};
 
-fn monotonic_timestamp(requested: DateTime<Utc>, previous: Option<DateTime<Utc>>) -> DateTime<Utc> {
-    let truncated = requested.trunc_subsecs(6);
-    match previous.map(|p| p.trunc_subsecs(6)) {
-        Some(prev) if truncated <= prev => prev + ChronoDuration::microseconds(1),
+fn monotonic_timestamp(requested: Timestamp, previous: Option<Timestamp>) -> Timestamp {
+    let truncated = crate::shared::trunc_micros(requested);
+    match previous.map(crate::shared::trunc_micros) {
+        Some(prev) if truncated <= prev => prev + SignedDuration::from_micros(1),
         _ => truncated,
     }
 }
@@ -23,7 +23,7 @@ pub(crate) struct OfflineScoreWrite {
     pub(crate) raw_score: Option<f64>,
     pub(crate) note: Option<String>,
     pub(crate) entered_by_id: Uuid,
-    pub(crate) entered_at: DateTime<Utc>,
+    pub(crate) entered_at: Timestamp,
 }
 
 pub(crate) async fn list_by_schedules(
@@ -51,7 +51,7 @@ async fn upsert_result_tx(
     input: &OfflineScoreWrite,
     note: &str,
     pub_edit: PublicationEdit,
-    entered_at: DateTime<Utc>,
+    entered_at: Timestamp,
 ) -> Result<OfflineResult, ExamError> {
     let reset_pub = pub_edit != PublicationEdit::Keep;
     let pub_status = match pub_edit {
@@ -82,7 +82,7 @@ async fn upsert_result_tx(
         .bind(input.raw_score)
         .bind(note)
         .bind(input.entered_by_id)
-        .bind(entered_at)
+        .bind(jiff_sqlx::Timestamp::from(entered_at))
         .bind(pub_status)
         .bind(reset_pub)
         .fetch_one(&mut **tx)
@@ -140,7 +140,7 @@ pub(crate) async fn save_offline_result_atomic(
 
 #[cfg(test)]
 mod tests {
-    use chrono::{Duration as ChronoDuration, SubsecRound, Utc};
+    use jiff::{SignedDuration, Timestamp};
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -159,7 +159,7 @@ mod tests {
         let activity_id = Uuid::new_v4();
         let schedule_id = Uuid::new_v4();
         let student_id = Uuid::new_v4();
-        let t0 = Utc::now().trunc_subsecs(6);
+        let t0 = crate::shared::trunc_micros(Timestamp::now());
 
         sqlx::query(
             "INSERT INTO exam_events (id, semester_id, name, type, starts_at, ends_at, status, created_by_id)
@@ -167,8 +167,8 @@ mod tests {
         )
         .bind(event_id)
         .bind(semester_id)
-        .bind(t0 - ChronoDuration::days(1))
-        .bind(t0 + ChronoDuration::days(1))
+        .bind(jiff_sqlx::Timestamp::from(t0 - SignedDuration::from_hours(24)))
+        .bind(jiff_sqlx::Timestamp::from(t0 + SignedDuration::from_hours(24)))
         .bind(actor_id)
         .execute(&pool)
         .await?;
@@ -183,8 +183,8 @@ mod tests {
         .bind(event_id)
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
-        .bind(t0 - ChronoDuration::hours(2))
-        .bind(t0 + ChronoDuration::hours(2))
+        .bind(jiff_sqlx::Timestamp::from(t0 - SignedDuration::from_hours(2)))
+        .bind(jiff_sqlx::Timestamp::from(t0 + SignedDuration::from_hours(2)))
         .bind(actor_id)
         .execute(&pool)
         .await?;
@@ -198,8 +198,8 @@ mod tests {
         .bind(Uuid::new_v4())
         .bind(semester_id)
         .bind(event_id)
-        .bind(t0 - ChronoDuration::hours(2))
-        .bind(t0 + ChronoDuration::hours(2))
+        .bind(jiff_sqlx::Timestamp::from(t0 - SignedDuration::from_hours(2)))
+        .bind(jiff_sqlx::Timestamp::from(t0 + SignedDuration::from_hours(2)))
         .bind(activity_id)
         .bind(actor_id)
         .execute(&pool)
@@ -213,7 +213,7 @@ mod tests {
         .bind(schedule_id)
         .bind(student_id)
         .bind(actor_id)
-        .bind(t0)
+        .bind(jiff_sqlx::Timestamp::from(t0))
         .execute(&pool)
         .await?;
 
@@ -229,7 +229,7 @@ mod tests {
             },
         )
         .await?;
-        assert_eq!(saved.entered_at, t0 + ChronoDuration::microseconds(1));
+        assert_eq!(saved.entered_at, t0 + SignedDuration::from_micros(1));
         assert!(!mark_sent(&pool, saved.id, t0, t0).await?);
 
         let st: Option<String> =
@@ -257,7 +257,7 @@ mod tests {
             Some(OfflinePublicationStatus::Pending)
         );
         assert_eq!(requeued.sent_at, None);
-        assert_eq!(requeued.entered_at, t0 + ChronoDuration::microseconds(2));
+        assert_eq!(requeued.entered_at, t0 + SignedDuration::from_micros(2));
         Ok(())
     }
 }

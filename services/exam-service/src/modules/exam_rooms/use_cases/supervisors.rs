@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use serde_json::json;
 use uuid::Uuid;
@@ -98,7 +98,7 @@ pub(crate) async fn substitute_supervisor(
         req.actual_user_id,
         actor_id,
         &reason,
-        Utc::now(),
+        Timestamp::now(),
     )
     .await?
     .ok_or_else(|| ExamError::not_found("Jadwal pengawas tidak ditemukan"))?;

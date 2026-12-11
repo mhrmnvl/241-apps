@@ -1,4 +1,3 @@
-use chrono::NaiveDate;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -17,7 +16,7 @@ struct LockedLetterIssueRow {
     letter_type: String,
     status: String,
     letter_year: i32,
-    letter_date: NaiveDate,
+    letter_date: jiff_sqlx::Date,
     primary_signer_id: Option<Uuid>,
     secondary_signer_id: Option<Uuid>,
 }
@@ -140,7 +139,7 @@ async fn prepare_issued_mutation(
         institution_code: &settings.institution_code,
         academic_year_code: &settings.academic_year_code,
         letter_type,
-        letter_date: row.letter_date,
+        letter_date: row.letter_date.to_jiff(),
     })?;
     let lh_json = serde_json::to_value(LetterheadDto::from(&settings))
         .map_err(|e| AppError::internal(format!("failed to serialize letterhead_snapshot: {e}")))?;

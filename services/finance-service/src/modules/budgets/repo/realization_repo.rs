@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgExecutor};
 use uuid::Uuid;
@@ -144,15 +144,15 @@ impl TryFrom<CashRealizationSqlRow> for CashRealizationAggregateRow {
 
 pub(in crate::modules::budgets) async fn read_cash_realization<'e, E>(
     executor: E,
-    start_date: NaiveDate,
-    end_date: NaiveDate,
+    start_date: Date,
+    end_date: Date,
 ) -> Result<Vec<CashRealizationAggregateRow>, AppError>
 where
     E: PgExecutor<'e>,
 {
     let rows: Vec<CashRealizationSqlRow> = sqlx::query_as(CASH_REALIZATION_SQL)
-        .bind(start_date)
-        .bind(end_date)
+        .bind(jiff_sqlx::Date::from(start_date))
+        .bind(jiff_sqlx::Date::from(end_date))
         .fetch_all(executor)
         .await?;
 
@@ -163,8 +163,8 @@ where
 
 pub(in crate::modules::budgets) async fn read_category_outflow_realized_tx<'e, E>(
     executor: E,
-    start_date: NaiveDate,
-    end_date: NaiveDate,
+    start_date: Date,
+    end_date: Date,
     fund_id: Uuid,
     category_id: Uuid,
 ) -> Result<i64, AppError>
@@ -172,8 +172,8 @@ where
     E: PgExecutor<'e>,
 {
     let realized: i64 = sqlx::query_scalar(CATEGORY_OUTFLOW_REALIZED_SQL)
-        .bind(start_date)
-        .bind(end_date)
+        .bind(jiff_sqlx::Date::from(start_date))
+        .bind(jiff_sqlx::Date::from(end_date))
         .bind(fund_id)
         .bind(category_id)
         .fetch_one(executor)

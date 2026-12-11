@@ -5,8 +5,6 @@ use std::time::Duration;
 use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::NaiveDate;
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::modules::ledger::{
     BalanceCheckMode, PostJournalInput, PostJournalLineInput, ReverseJournalInput,
@@ -20,11 +18,13 @@ use finance_service::platform::payroll_runs::HttpPayrollRuns;
 use finance_service::platform::student_lookup::HttpStudentLookup;
 use finance_service::shared::enums::{DocPrefix, JournalSourceType, JournalStatus};
 use finance_service::state::FinanceState;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -120,7 +120,7 @@ fn build_state(
     ));
     Ok(FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         identity,
         audit_log: audit,
@@ -229,12 +229,12 @@ async fn fund_id(pool: &PgPool, code: &str) -> Result<Uuid, sqlx::Error> {
         .await
 }
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    NaiveDate::from_ymd_opt(y, m, day).ok_or_else(|| "invalid date".into())
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 fn cash_inflow_input(
-    date: NaiveDate,
+    date: Date,
     cash_coa: Uuid,
     rev_coa: Uuid,
     fund: Uuid,
@@ -273,7 +273,7 @@ fn cash_inflow_input(
 }
 
 fn cash_outflow_input(
-    date: NaiveDate,
+    date: Date,
     cash_coa: Uuid,
     exp_coa: Uuid,
     fund: Uuid,

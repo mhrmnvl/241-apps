@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
@@ -12,7 +11,7 @@ struct ConditionRow {
     code: String,
     name: String,
     is_usable: bool,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<ConditionRow> for InventoryConditionDto {
@@ -22,7 +21,7 @@ impl From<ConditionRow> for InventoryConditionDto {
             code: row.code,
             name: row.name,
             is_usable: row.is_usable,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         }
     }
 }

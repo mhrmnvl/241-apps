@@ -5,11 +5,12 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::header::{AUTHORIZATION, CONTENT_TYPE};
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration as ChronoDuration, Utc};
 use identity_service::catalog;
 use identity_service::config::{IdentityConfig, S3PresignConfig};
 use identity_service::modules::{accounts, profiles, reference_data, school_units, sso};
 use identity_service::state::IdentityState;
+use jiff::{SignedDuration, Timestamp};
+use jiff_sqlx::ToSqlx;
 use platform_core::storage::{HttpS3Storage, S3StorageConfig};
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -82,7 +83,7 @@ async fn seed_user_with_profile(
         .await?;
     sqlx::query("INSERT INTO profiles (user_id, name, nik, gender, birth_place, birth_date, email, phone, religion_id, marital_status) VALUES ($1, 'Ahmad Fauzi', $2, 'MALE', 'Bandung', '1990-05-10', 'ahmad@mts241.sch.id', '08123456789', $3, 'MARRIED')")
         .bind(uid).bind(nik).bind(religion_id).execute(pool).await?;
-    let exp = Utc::now() + ChronoDuration::hours(24);
+    let exp = (Timestamp::now() + SignedDuration::from_hours(24)).to_sqlx();
     sqlx::query("INSERT INTO auth_sessions (id, user_id, token_hash, expires_at, absolute_expires_at) VALUES ($1, $2, 'h', $3, $3)")
         .bind(sid).bind(uid).bind(exp).execute(pool).await?;
     let tok = state

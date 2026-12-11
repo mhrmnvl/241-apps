@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use chrono::Utc;
+use jiff::Timestamp;
 use reqwest::StatusCode;
 use reqwest::header::{AUTHORIZATION, CONTENT_TYPE};
 
@@ -90,7 +90,7 @@ impl HttpS3Storage {
             region: &self.cfg.region,
             access_key_id: &self.cfg.access_key_id,
             secret_access_key: &self.cfg.secret_access_key,
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
         })?;
 
         let mut req = self

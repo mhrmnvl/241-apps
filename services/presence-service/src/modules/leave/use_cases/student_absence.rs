@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
@@ -23,7 +23,7 @@ async fn persist_student_absence_tx(
     student_user_id: Uuid,
     leave_type: &LeaveTypeRow,
     params: InsertLeaveRequestParams,
-    days: &[NaiveDate],
+    days: &[Date],
 ) -> Result<LeaveRequestRow, PresenceHttpError> {
     let months = distinct_year_months(days);
     let mut tx = state.pool.begin().await?;
@@ -55,7 +55,7 @@ async fn persist_student_absence_tx(
 async fn load_validated_context(
     state: &PresenceState,
     input: &CreateStudentAbsenceInput,
-) -> Result<(NaiveDate, NaiveDate, String, LeaveTypeRow, Vec<NaiveDate>), PresenceHttpError> {
+) -> Result<(Date, Date, String, LeaveTypeRow, Vec<Date>), PresenceHttpError> {
     let start_date = parse_flexible_date(&input.start_date)?;
     let end_date = input
         .end_date

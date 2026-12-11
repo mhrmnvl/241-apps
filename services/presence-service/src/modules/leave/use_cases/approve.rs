@@ -1,4 +1,3 @@
-use chrono::Datelike;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -29,7 +28,7 @@ async fn enforce_quota_in_tx(
     if !leave_type.consumes_quota {
         return Ok(());
     }
-    let year = req.start_date.year();
+    let year = i32::from(req.start_date.year());
     acquire_quota_lock_in_tx(tx, req.requester_id, req.leave_type_id, year).await?;
     let quota = resolve_effective_quota_in_tx(
         tx,
@@ -47,7 +46,7 @@ async fn lock_and_check_approve_tx(
     tx: &mut Transaction<'_, Postgres>,
     approver_id: Uuid,
     id: Uuid,
-) -> Result<(LeaveRequestRow, LeaveTypeRow, Vec<chrono::NaiveDate>), PresenceHttpError> {
+) -> Result<(LeaveRequestRow, LeaveTypeRow, Vec<jiff::civil::Date>), PresenceHttpError> {
     let locked = lock_request_for_update_in_tx(tx, id)
         .await?
         .ok_or_else(|| AppError::not_found("Pengajuan cuti/izin tidak ditemukan"))?;
@@ -85,7 +84,7 @@ async fn apply_approve_tx(
     approver_id: Uuid,
     id: Uuid,
     subject_type: PresenceSubjectType,
-) -> Result<(LeaveRequestRow, LeaveTypeRow, Vec<chrono::NaiveDate>), PresenceHttpError> {
+) -> Result<(LeaveRequestRow, LeaveTypeRow, Vec<jiff::civil::Date>), PresenceHttpError> {
     let mut tx = state.pool.begin().await?;
     let (locked, leave_type, days) = lock_and_check_approve_tx(&mut tx, approver_id, id).await?;
     let updated = update_decision_in_tx(

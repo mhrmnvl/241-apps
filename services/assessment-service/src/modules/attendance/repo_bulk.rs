@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::PgPool;
@@ -15,7 +15,7 @@ pub(crate) struct BulkAttendanceUpsertItem {
 
 pub(crate) async fn bulk_upsert_tx(
     pool: &PgPool,
-    date: NaiveDate,
+    date: Date,
     schedule_id: Option<Uuid>,
     records: &[BulkAttendanceUpsertItem],
 ) -> Result<i64, AppError> {
@@ -32,7 +32,7 @@ pub(crate) async fn bulk_upsert_tx(
         )
         .bind(record.enrollment_id)
         .bind(schedule_id)
-        .bind(date)
+        .bind(jiff_sqlx::Date::from(date))
         .bind(record.status.as_str())
         .bind(note_mode)
         .bind(note_val)

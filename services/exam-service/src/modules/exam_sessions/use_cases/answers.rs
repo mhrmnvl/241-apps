@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -81,7 +81,7 @@ pub async fn save_answer(
     actor: &SessionActor,
     session_id: Uuid,
     req: SaveAnswerRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<SavedAnswerAckDto, ExamError> {
     validate_client_id(&req.client_id)?;
     let session = load_writable(state, actor, session_id, now).await?;
@@ -152,7 +152,7 @@ pub async fn save_answers_batch(
     actor: &SessionActor,
     session_id: Uuid,
     req: SaveAnswersBatchRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
     carried_by_submit: bool,
 ) -> Result<SaveAnswersBatchResponseDto, ExamError> {
     validate_batch_request(&req)?;

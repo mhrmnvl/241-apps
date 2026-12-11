@@ -6,8 +6,6 @@ use std::time::Duration;
 use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{Datelike, NaiveDate};
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::modules::ledger::{
     BalanceCheckMode, PostJournalInput, PostJournalLineInput, ReverseJournalInput, post_journal_tx,
@@ -31,11 +29,13 @@ use finance_service::platform::student_lookup::{
 use finance_service::shared::date::today_jakarta;
 use finance_service::shared::enums::{DocPrefix, JournalSourceType};
 use finance_service::state::FinanceState;
+use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -293,7 +293,7 @@ fn build_state(
     let client = ServiceClient::new(http, "test-token".to_owned(), Duration::from_secs(2));
     Ok(FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         identity: Arc::new(MapIdentity::with_entries(tokens)),
         audit_log: Arc::new(NoopAudit),
@@ -361,8 +361,8 @@ async fn lookup_cat_id(
     .await
 }
 
-fn d(y: i32, m: u32, day: u32) -> NaiveDate {
-    NaiveDate::from_ymd_opt(y, m, day).unwrap_or(NaiveDate::MIN)
+fn d(y: i16, m: i8, day: i8) -> Date {
+    Date::new(y, m, day).unwrap_or(Date::MIN)
 }
 
 #[sqlx::test(migrations = "./migrations")]
@@ -1956,11 +1956,11 @@ async fn arrears_student_bills_savings_recap_and_savings_card_reports_work_end_t
 async fn dashboard_budget_absorption_and_payroll_recovery_routing(pool: PgPool) -> TestResult {
     let actor = Uuid::new_v4();
     let ay_id = Uuid::new_v4();
-    let today = today_jakarta(Jakarta);
+    let today = today_jakarta(&jakarta_tz());
     let year = today.year();
     let start_date = format!("{year:04}-01-01");
     let end_date = format!("{year:04}-12-31");
-    let tx_date_str = today.format("%Y-%m-%d").to_string();
+    let tx_date_str = today.to_string();
     let target_month = format!("{year:04}-{:02}", today.month());
 
     let perms = &[

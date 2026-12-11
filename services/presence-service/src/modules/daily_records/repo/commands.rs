@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -12,10 +13,10 @@ use crate::modules::credentials::PresenceSubjectType;
 pub(in crate::modules::daily_records) struct InsertManualParams {
     pub user_id: Uuid,
     pub subject_type: PresenceSubjectType,
-    pub date: NaiveDate,
+    pub date: Date,
     pub status: PresenceDayStatus,
-    pub check_in_at: Option<DateTime<Utc>>,
-    pub check_out_at: Option<DateTime<Utc>>,
+    pub check_in_at: Option<Timestamp>,
+    pub check_out_at: Option<Timestamp>,
     pub work_pattern_id: Option<Uuid>,
     pub note: Option<String>,
 }
@@ -53,9 +54,9 @@ pub(in crate::modules::daily_records) async fn insert_manual_in_tx(
     let row: DailyPresenceDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(params.user_id)
         .bind(params.subject_type.as_str())
-        .bind(params.date)
-        .bind(params.check_in_at)
-        .bind(params.check_out_at)
+        .bind(jiff_sqlx::Date::from(params.date))
+        .bind((params.check_in_at).map(jiff_sqlx::Timestamp::from))
+        .bind((params.check_out_at).map(jiff_sqlx::Timestamp::from))
         .bind(check_in_source)
         .bind(check_out_source)
         .bind(params.status.as_str())
@@ -84,8 +85,8 @@ pub(in crate::modules::daily_records) async fn apply_patch_in_tx(
     );
     let updated: DailyPresenceDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
-        .bind(plan.check_in_at)
-        .bind(plan.check_out_at)
+        .bind((plan.check_in_at).map(jiff_sqlx::Timestamp::from))
+        .bind((plan.check_out_at).map(jiff_sqlx::Timestamp::from))
         .bind(plan.check_in_source.map(PresenceValueSource::as_str))
         .bind(plan.check_out_source.map(PresenceValueSource::as_str))
         .bind(plan.status.as_str())
@@ -130,8 +131,8 @@ pub(in crate::modules::daily_records) async fn upsert_scan_check_in_in_tx(
     let row: DailyPresenceDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(input.user_id)
         .bind(input.subject_type.as_str())
-        .bind(input.date)
-        .bind(input.check_in_at)
+        .bind(jiff_sqlx::Date::from(input.date))
+        .bind(jiff_sqlx::Timestamp::from(input.check_in_at))
         .bind(input.status.as_str())
         .bind(input.late_minutes)
         .bind(input.work_pattern_id)
@@ -143,7 +144,7 @@ pub(in crate::modules::daily_records) async fn upsert_scan_check_in_in_tx(
 pub(in crate::modules::daily_records) async fn record_scan_check_out_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-    check_out_at: DateTime<Utc>,
+    check_out_at: Timestamp,
     early_leave_minutes: i32,
 ) -> Result<DailyPresenceRow, AppError> {
     let sql = format!(
@@ -155,7 +156,7 @@ pub(in crate::modules::daily_records) async fn record_scan_check_out_in_tx(
     );
     let row: Option<DailyPresenceDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
-        .bind(check_out_at)
+        .bind(jiff_sqlx::Timestamp::from(check_out_at))
         .bind(early_leave_minutes)
         .fetch_optional(&mut **tx)
         .await?;
@@ -168,7 +169,7 @@ pub(in crate::modules::daily_records) async fn upsert_leave_day_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     user_id: Uuid,
     subject_type: PresenceSubjectType,
-    date: NaiveDate,
+    date: Date,
     status: PresenceDayStatus,
     leave_request_id: Uuid,
 ) -> Result<(), AppError> {
@@ -187,7 +188,7 @@ pub(in crate::modules::daily_records) async fn upsert_leave_day_in_tx(
     )
     .bind(user_id)
     .bind(subject_type.as_str())
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .bind(status.as_str())
     .bind(leave_request_id)
     .execute(&mut **tx)

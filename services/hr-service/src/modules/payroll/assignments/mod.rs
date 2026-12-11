@@ -3,7 +3,7 @@ mod repo;
 mod use_cases;
 
 use axum::Router;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -39,8 +39,8 @@ pub struct SalaryAssignmentDto {
     pub component_id: Uuid,
     pub amount: Option<i64>,
     pub rate: Option<i64>,
-    pub effective_from: NaiveDate,
-    pub effective_to: Option<NaiveDate>,
+    pub effective_from: Date,
+    pub effective_to: Option<Date>,
     pub created_by: Uuid,
     pub component: SalaryAssignmentComponentDto,
     pub holder: SalaryAssignmentHolderDto,
@@ -65,7 +65,7 @@ pub(super) fn router() -> Router<HrState> {
 pub async fn find_effective_on(
     pool: &PgPool,
     user_ids: &[Uuid],
-    on_date: NaiveDate,
+    on_date: Date,
 ) -> Result<Vec<EffectiveAssignment>, AppError> {
     repo::find_effective_on(pool, user_ids, on_date).await
 }

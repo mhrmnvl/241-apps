@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::BuildHasher;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use super::{
@@ -12,7 +12,7 @@ use crate::platform::student_lookup::{StudentLookupRef, StudentStatusFilter};
 
 #[must_use]
 pub fn compute_daily_receipts(
-    date: NaiveDate,
+    date: Date,
     sources: &DashboardDailyReceiptSources,
 ) -> DashboardDailyReceipts {
     let mut spp: i64 = 0;
@@ -113,7 +113,7 @@ mod tests {
 
     #[test]
     fn computes_daily_receipts_without_double_counting() {
-        let date = NaiveDate::from_ymd_opt(2026, 12, 7).unwrap_or(NaiveDate::MIN);
+        let date = jiff::civil::date(2026, 12, 7);
         let receipts = compute_daily_receipts(
             date,
             &DashboardDailyReceiptSources {

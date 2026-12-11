@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -29,8 +29,8 @@ pub struct ListUnremittedQuery {
     pub source_type: Option<CashierDepositSourceType>,
     pub received_by: Option<Uuid>,
     pub cash_account_id: Option<Uuid>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub search: Option<String>,
 }
 
@@ -42,15 +42,15 @@ pub struct ListCashierDepositsQuery {
     pub limit: Option<i64>,
     pub status: Option<CashierDepositStatus>,
     pub submitted_by: Option<Uuid>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub search: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateCashierDepositRequest {
-    pub deposit_date: NaiveDate,
+    pub deposit_date: Date,
     pub items: Vec<CashierDepositSourceItemRequest>,
     #[serde(default)]
     pub note: Option<String>,
@@ -59,7 +59,7 @@ pub struct CreateCashierDepositRequest {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct UpdateCashierDepositRequest {
-    pub deposit_date: NaiveDate,
+    pub deposit_date: Date,
     pub items: Vec<CashierDepositSourceItemRequest>,
     #[serde(default)]
     pub note: Option<String>,

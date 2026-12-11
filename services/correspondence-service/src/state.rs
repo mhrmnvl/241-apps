@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use chrono_tz::Tz;
+use jiff::tz::TimeZone;
 use platform_core::audit_log::AuditLogClient;
 use platform_core::auth::HasIdentityPort;
 use platform_core::identity::IdentityPort;
@@ -16,7 +16,7 @@ use crate::platform::student_lookup::StudentLookupPort;
 #[derive(Clone)]
 pub struct CorrespondenceState {
     pub pool: PgPool,
-    pub tz: Tz,
+    pub tz: TimeZone,
     pub provisioning_token: String,
     pub identity: Arc<dyn IdentityPort>,
     pub audit_log: Arc<dyn AuditLogClient>,

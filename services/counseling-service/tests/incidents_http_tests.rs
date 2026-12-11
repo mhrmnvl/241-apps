@@ -7,7 +7,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono_tz::Asia::Jakarta;
 use counseling_service::app::build_router;
 use counseling_service::platform::academic_lookup::HttpAcademicLookup;
 use counseling_service::platform::hr_lookup::HttpHrLookup;
@@ -19,6 +18,7 @@ use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Mutex;
@@ -115,7 +115,7 @@ fn make_app(
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     let state = CounselingState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: "prov-123".to_owned(),
         identity: Arc::new(HttpIdentityClient::new(
             http.clone(),

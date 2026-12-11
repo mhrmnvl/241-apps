@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
@@ -25,7 +25,10 @@ async fn insert_events_returning_tx(
     let types: Vec<&str> = events.iter().map(|e| e.event_type.as_str()).collect();
     let violations: Vec<bool> = events.iter().map(|e| e.is_violation).collect();
     let details: Vec<Option<&str>> = events.iter().map(|e| e.detail.as_deref()).collect();
-    let occurred: Vec<DateTime<Utc>> = events.iter().map(|e| e.occurred_at).collect();
+    let occurred: Vec<jiff_sqlx::Timestamp> = events
+        .iter()
+        .map(|e| jiff_sqlx::Timestamp::from(e.occurred_at))
+        .collect();
     let rows: Vec<EventRow> = sqlx::query_as(
         "INSERT INTO exam_session_events
          (session_id, client_id, type, is_violation, detail, occurred_at)
@@ -71,8 +74,8 @@ async fn fetch_requested_events_tx(
 fn build_events_patch(
     cur: &ExamSession,
     inserted: &[ExamSessionEvent],
-    recovered_at: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    recovered_at: Option<Timestamp>,
+    now: Timestamp,
 ) -> SessionPatch {
     let effective: Vec<&ExamSessionEvent> = inserted
         .iter()
@@ -99,7 +102,7 @@ pub async fn record_session_events_tx(
     pool: &PgPool,
     session_id: Uuid,
     events: &[NewExamSessionEvent],
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<(Vec<ExamSessionEvent>, ExamSession)>, ExamError> {
     let mut tx = pool.begin().await?;
     let Some(cur) = lock_session_tx(&mut tx, session_id).await? else {
@@ -111,14 +114,19 @@ pub async fn record_session_events_tx(
         return Ok(Some((stored, cur)));
     }
     let inserted = insert_events_returning_tx(&mut tx, session_id, events).await?;
-    let recovered_at: Option<DateTime<Utc>> = sqlx::query_scalar(
+    let recovered_at: Option<jiff_sqlx::Timestamp> = sqlx::query_scalar(
         "SELECT MAX(created_at) FROM exam_session_audit_logs
          WHERE session_id = $1 AND action IN ('REOPEN_SESSION', 'RESET_SESSION')",
     )
     .bind(session_id)
     .fetch_one(&mut *tx)
     .await?;
-    let patch = build_events_patch(&cur, &inserted, recovered_at, now);
+    let patch = build_events_patch(
+        &cur,
+        &inserted,
+        recovered_at.map(jiff_sqlx::Timestamp::to_jiff),
+        now,
+    );
     let updated = update_session_with_patch(&mut tx, &cur, &patch).await?;
     let stored = fetch_requested_events_tx(&mut tx, session_id, events).await?;
     tx.commit().await?;

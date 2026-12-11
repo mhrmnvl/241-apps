@@ -1,4 +1,4 @@
-use chrono::{DateTime, SubsecRound, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -16,7 +16,7 @@ const TRANSIENT_PREPARE_MSG: &str = "Data nilai tidak bisa dilengkapi, coba lagi
 async fn record_failure(
     state: &ExamState,
     result: &OfflineResult,
-    at: DateTime<Utc>,
+    at: Timestamp,
     reason: &str,
     permanent: bool,
 ) {
@@ -37,7 +37,7 @@ async fn record_failure(
 async fn apply_outcome(
     state: &ExamState,
     result: &OfflineResult,
-    now: DateTime<Utc>,
+    now: Timestamp,
     outcome: PublishOutcome,
 ) {
     match outcome {
@@ -51,7 +51,7 @@ async fn apply_outcome(
     }
 }
 
-async fn publish_one(state: &ExamState, result: &OfflineResult, now: DateTime<Utc>) {
+async fn publish_one(state: &ExamState, result: &OfflineResult, now: Timestamp) {
     let payload = match build_offline_payload(state, result).await {
         Ok(p) => p,
         Err(PrepareError::Permanent(reason)) => {
@@ -70,9 +70,9 @@ async fn publish_one(state: &ExamState, result: &OfflineResult, now: DateTime<Ut
 
 pub async fn publish_pending_offline_scores(
     state: &ExamState,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<usize, ExamError> {
-    let at = now.trunc_subsecs(6);
+    let at = crate::shared::trunc_micros(now);
     let mut seen: Vec<Uuid> = Vec::new();
     let mut attempted = 0_usize;
     let batch_limit = usize::try_from(OFFLINE_PUBLISH_BATCH).unwrap_or(50);

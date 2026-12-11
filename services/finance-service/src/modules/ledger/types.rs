@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use crate::shared::enums::{DocPrefix, JournalSourceType, JournalStatus};
@@ -28,7 +29,7 @@ pub enum BalanceCheckMode {
 
 #[derive(Debug, Clone)]
 pub struct PostJournalInput {
-    pub entry_date: NaiveDate,
+    pub entry_date: Date,
     pub description: String,
     pub source_type: JournalSourceType,
     pub source_id: Option<Uuid>,
@@ -44,7 +45,7 @@ pub struct PostJournalInput {
 pub struct ReverseJournalInput {
     pub journal_entry_id: Uuid,
     pub reversed_by: Uuid,
-    pub reversal_date: Option<NaiveDate>,
+    pub reversal_date: Option<Date>,
     pub description: Option<String>,
     pub check_balances: bool,
 }
@@ -65,7 +66,7 @@ pub struct PostedJournalLine {
 pub struct PostedJournal {
     pub id: Uuid,
     pub entry_number: String,
-    pub entry_date: NaiveDate,
+    pub entry_date: Date,
     pub description: String,
     pub source_type: JournalSourceType,
     pub source_id: Option<Uuid>,
@@ -74,7 +75,7 @@ pub struct PostedJournal {
     pub reverses_entry_id: Option<Uuid>,
     pub reversed_by_entry_id: Option<Uuid>,
     pub created_by: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     pub lines: Vec<PostedJournalLine>,
 }
 

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::response::PaginatedResponse;
 use serde::{Deserialize, Serialize};
@@ -27,7 +27,7 @@ pub(crate) async fn list_public_agendas(
     let page_data = state
         .public_cache
         .get_or_load(cache_key, || async {
-            let now = Utc::now();
+            let now = Timestamp::now();
             let (rows, total) =
                 public_repo::find_public_agendas(&state.pool, scope, now, limit, offset).await?;
             let data = rows
@@ -53,7 +53,7 @@ pub(crate) async fn get_public_agenda(
     state
         .public_cache
         .get_or_load(cache_key, || async {
-            let now = Utc::now();
+            let now = Timestamp::now();
             let row = public_repo::find_public_agenda_by_slug(&state.pool, slug, now)
                 .await?
                 .ok_or_else(|| AppError::not_found("Agenda tidak ditemukan"))?;
@@ -65,7 +65,7 @@ pub(crate) async fn get_public_agenda(
 pub(crate) async fn find_upcoming(
     pool: &PgPool,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<AgendaSummaryDto>, AppError> {
     let bounded = limit.clamp(1, 50);
     let rows = public_repo::find_upcoming(pool, bounded, now).await?;
@@ -79,7 +79,7 @@ pub(crate) async fn search_public(
     pool: &PgPool,
     query: &str,
     limit: i64,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Vec<AgendaSummaryDto>, AppError> {
     let Some(pattern) = escape_like_pattern(Some(query)) else {
         return Ok(Vec::new());
@@ -94,15 +94,15 @@ pub(crate) async fn search_public(
 
 pub(crate) async fn find_visible_for_sitemap(
     pool: &PgPool,
-    now: DateTime<Utc>,
-) -> Result<Vec<(String, DateTime<Utc>)>, AppError> {
+    now: Timestamp,
+) -> Result<Vec<(String, Timestamp)>, AppError> {
     public_repo::find_visible_for_sitemap(pool, now).await
 }
 
 pub(crate) async fn find_public_meta(
     pool: &PgPool,
     slug: &str,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<Option<AgendaMetaRecord>, AppError> {
     public_repo::find_public_meta(pool, slug, now).await
 }

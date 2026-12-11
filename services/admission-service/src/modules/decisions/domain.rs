@@ -1,7 +1,7 @@
 use std::fmt;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -98,9 +98,9 @@ pub struct DecisionRowDto {
     pub applicant_name: String,
     pub wave_name: String,
     pub status: AdmissionStatus,
-    pub submitted_at: Option<DateTime<Utc>>,
-    pub verified_at: Option<DateTime<Utc>>,
-    pub decided_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
+    pub verified_at: Option<Timestamp>,
+    pub decided_at: Option<Timestamp>,
     pub decision_note: Option<String>,
     pub payment_status: Option<AdmissionPaymentStatus>,
     pub summary: DocumentSummaryDto,
@@ -129,7 +129,7 @@ pub struct DecisionMetaDto {
 pub struct DecisionOutcomeDto {
     pub application_id: Uuid,
     pub status: AdmissionStatus,
-    pub decided_at: Option<DateTime<Utc>>,
+    pub decided_at: Option<Timestamp>,
     pub decision_note: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub verified: Option<bool>,

@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use uuid::Uuid;
 
 use crate::shared::enums::ParentRelation;
@@ -17,7 +17,7 @@ pub struct ParentFacts<'a> {
     pub name: &'a str,
     pub nik: Option<&'a str>,
     pub birth_place: Option<&'a str>,
-    pub birth_date: Option<NaiveDate>,
+    pub birth_date: Option<Date>,
     pub occupation_id: Option<Uuid>,
     pub phone: Option<&'a str>,
     pub life_status_id: Option<Uuid>,
@@ -268,7 +268,7 @@ mod tests {
     fn parent_gaps_detects_intra_application_duplicate_niks() {
         let alive = Uuid::new_v4();
         let job = Uuid::new_v4();
-        let bd = NaiveDate::from_ymd_opt(1980, 1, 1);
+        let bd = Some(jiff::civil::date(1980, 1, 1));
         let status = |id: Option<Uuid>| (id == Some(alive)).then_some(LIFE_STATUS_ALIVE);
         let mk = |rel, phone, primary| ParentFacts {
             relation: rel,

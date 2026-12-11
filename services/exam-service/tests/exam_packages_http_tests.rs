@@ -6,8 +6,6 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::{Duration as ChronoDuration, Utc};
-use chrono_tz::Asia::Jakarta;
 use exam_service::modules::exam_packages::{
     ExamPackageStatus, ExamPackagesApi, PackageEdit, add_questions_atomic, bulk_router,
     find_package_detail, find_package_status, find_packages_by_ids, load_paper_sources_for_package,
@@ -25,11 +23,13 @@ use exam_service::platform::identity::HttpIdentityDirectory;
 use exam_service::platform::student::HttpStudentLookup;
 use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::{PgPool, Row};
 use tokio::sync::Semaphore;
@@ -61,7 +61,7 @@ fn make_state(pool: PgPool, mock_uri: &str) -> Result<ExamState, reqwest::Error>
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: "secret-at-least-thirty-two-chars!!".to_owned(),
         allowed_origins: vec!["https://exam.example".to_owned()],
         bulk_request_timeout: Duration::from_secs(60),
@@ -689,7 +689,7 @@ async fn questions_crud_versioning_order_take_copy_and_print(pool: PgPool) -> Te
             "authorEmployeeId": other_emp,
             "type": "SHORT_ANSWER",
             "bodyHtml": "<p>Ibu kota</p>",
-            "content": { "answer": { "accepted": ["Jakarta"], "ignoreCase": true, "ignoreHarakat": false } },
+            "content": { "answer": { "accepted": ["jakarta_tz()"], "ignoreCase": true, "ignoreHarakat": false } },
             "points": 3.0
         })),
     )
@@ -1188,7 +1188,7 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
     .await?;
 
     let schedule_id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     sqlx::query(
         "INSERT INTO exam_schedules (id, package_id, classroom_id, semester_id, starts_at, ends_at, duration_minutes, created_by_id)
          VALUES ($1, $2, $3, $4, $5, $6, 60, $7)",
@@ -1197,8 +1197,8 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
     .bind(pkg_id)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now + ChronoDuration::hours(2))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_hours(2)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(2)))
     .bind(admin)
     .execute(&pool)
     .await?;
@@ -1219,11 +1219,11 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
         .bind(format!("seed-{idx}"))
-        .bind(now - ChronoDuration::hours(1))
-        .bind(now)
-        .bind(now + ChronoDuration::minutes(10))
+        .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_hours(1)))
+        .bind(jiff_sqlx::Timestamp::from(now))
+        .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_mins(10)))
         .bind(status)
-        .bind(submitted_at)
+        .bind((submitted_at).map(jiff_sqlx::Timestamp::from))
         .bind((status != "IN_PROGRESS").then_some(3.0_f64))
         .bind((status != "IN_PROGRESS").then_some(5.0_f64))
         .execute(&pool)
@@ -1251,7 +1251,7 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
         )
         .bind(Uuid::new_v4())
         .bind(sid)
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .execute(&pool)
         .await?;
         session_ids.push(sid);
@@ -1312,7 +1312,7 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
         assert_eq!(row.get::<Option<f64>, _>("max_score"), Some(5.0));
         assert_eq!(row.get::<String, _>("status"), "GRADED");
         assert!(
-            row.get::<Option<chrono::DateTime<Utc>>, _>("graded_at")
+            row.get::<Option<jiff_sqlx::Timestamp>, _>("graded_at")
                 .is_some()
         );
 
@@ -1328,7 +1328,7 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
         assert!(pub_row.get::<Option<String>, _>("last_error").is_none());
         assert!(
             pub_row
-                .get::<Option<chrono::DateTime<Utc>>, _>("sent_at")
+                .get::<Option<jiff_sqlx::Timestamp>, _>("sent_at")
                 .is_none()
         );
     }
@@ -1364,7 +1364,7 @@ async fn adjust_key_rescores_finished_sessions_requeues_publications_and_audits(
     assert_eq!(s_submitted.get::<String, _>("status"), "SUBMITTED");
     assert!(
         s_submitted
-            .get::<Option<chrono::DateTime<Utc>>, _>("graded_at")
+            .get::<Option<jiff_sqlx::Timestamp>, _>("graded_at")
             .is_none()
     );
 
@@ -1463,9 +1463,9 @@ async fn approve_locks_scheduled_package_pagination_ties_and_take_guards(
     .await?;
     let id1 = Uuid::parse_str(p1["data"]["id"].as_str().ok_or("id1")?)?;
     let id2 = Uuid::parse_str(p2["data"]["id"].as_str().ok_or("id2")?)?;
-    let fixed_ts = Utc::now();
+    let fixed_ts = Timestamp::now();
     sqlx::query("UPDATE exam_packages SET updated_at = $1 WHERE id IN ($2, $3)")
-        .bind(fixed_ts)
+        .bind(jiff_sqlx::Timestamp::from(fixed_ts))
         .bind(id1)
         .bind(id2)
         .execute(&pool)
@@ -1557,8 +1557,8 @@ async fn approve_locks_scheduled_package_pagination_ties_and_take_guards(
     .bind(id1)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(fixed_ts)
-    .bind(fixed_ts + ChronoDuration::hours(1))
+    .bind(jiff_sqlx::Timestamp::from(fixed_ts))
+    .bind(jiff_sqlx::Timestamp::from(fixed_ts + SignedDuration::from_hours(1)))
     .bind(author)
     .execute(&pool)
     .await?;
@@ -1643,7 +1643,7 @@ async fn concurrent_two_item_adjust_key_preserves_both_adjustments_in_session_sc
     let q2 = Uuid::parse_str(a2["data"]["items"][1]["questionId"].as_str().ok_or("q2")?)?;
 
     let schedule_id = Uuid::new_v4();
-    let now = Utc::now();
+    let now = Timestamp::now();
     sqlx::query(
         "INSERT INTO exam_schedules (id, package_id, classroom_id, semester_id, starts_at, ends_at, duration_minutes, created_by_id)
          VALUES ($1, $2, $3, $4, $5, $6, 60, $7)",
@@ -1652,8 +1652,8 @@ async fn concurrent_two_item_adjust_key_preserves_both_adjustments_in_session_sc
     .bind(pkg_id)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(now - ChronoDuration::hours(2))
-    .bind(now + ChronoDuration::hours(2))
+    .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_hours(2)))
+    .bind(jiff_sqlx::Timestamp::from(now + SignedDuration::from_hours(2)))
     .bind(admin)
     .execute(&pool)
     .await?;
@@ -1670,9 +1670,9 @@ async fn concurrent_two_item_adjust_key_preserves_both_adjustments_in_session_sc
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
         .bind(format!("seed-{idx}"))
-        .bind(now - ChronoDuration::hours(1))
-        .bind(now)
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now - SignedDuration::from_hours(1)))
+        .bind(jiff_sqlx::Timestamp::from(now))
+        .bind(jiff_sqlx::Timestamp::from(now))
         .execute(&pool)
         .await?;
         sqlx::query(
@@ -1695,7 +1695,7 @@ async fn concurrent_two_item_adjust_key_preserves_both_adjustments_in_session_sc
         )
         .bind(Uuid::new_v4())
         .bind(sid)
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .execute(&pool)
         .await?;
         sids.push(sid);

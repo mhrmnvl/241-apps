@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::{FromRow, PgConnection, PgExecutor, PgPool};
@@ -14,7 +13,7 @@ struct CategoryRow {
     name: String,
     parent_id: Option<Uuid>,
     depreciation_rate_bps: i16,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<CategoryRow> for InventoryCategoryDto {
@@ -25,7 +24,7 @@ impl From<CategoryRow> for InventoryCategoryDto {
             name: row.name,
             parent_id: row.parent_id,
             depreciation_rate_percent: bps_to_percent(row.depreciation_rate_bps),
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         }
     }
 }

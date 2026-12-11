@@ -90,7 +90,7 @@ async fn build_state(cfg: AssessmentConfig) -> Result<AssessmentState, Box<dyn s
 
     Ok(AssessmentState {
         pool,
-        tz: cfg.platform.school_time_zone,
+        tz: cfg.platform.school_time_zone.clone(),
         provisioning_token: token.clone(),
         principal_role_code: cfg.principal_role_code,
         bulk_request_timeout: cfg.bulk_request_timeout,

@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use platform_core::patch::PatchField;
@@ -12,7 +12,7 @@ pub(crate) struct AttendanceRow {
     pub id: Uuid,
     pub enrollment_id: Uuid,
     pub schedule_id: Option<Uuid>,
-    pub date: NaiveDate,
+    pub date: jiff_sqlx::Date,
     pub status: String,
     pub note: Option<String>,
 }
@@ -27,7 +27,7 @@ pub(crate) struct AttendanceListSqlFilter<'a> {
     pub enrollment_ids: Option<&'a [Uuid]>,
     pub schedule_id: Option<Uuid>,
     pub status: Option<AttendanceStatus>,
-    pub date: Option<NaiveDate>,
+    pub date: Option<Date>,
 }
 
 const ATTENDANCE_COLS: &str = "id, enrollment_id, schedule_id, date, status, note";
@@ -38,7 +38,8 @@ fn push_filters(qb: &mut QueryBuilder<Postgres>, filter: &AttendanceListSqlFilte
         qb.push(" AND status = ").push_bind(status.as_str());
     }
     if let Some(date) = filter.date {
-        qb.push(" AND date = ").push_bind(date);
+        qb.push(" AND date = ")
+            .push_bind(jiff_sqlx::Date::from(date));
     }
     if let Some(schedule_id) = filter.schedule_id {
         qb.push(" AND schedule_id = ").push_bind(schedule_id);
@@ -89,15 +90,15 @@ pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<Attenda
 pub(crate) async fn find_existing_key(
     pool: &PgPool,
     enrollment_id: Uuid,
-    date: NaiveDate,
+    date: Date,
     schedule_id: Option<Uuid>,
 ) -> Result<ExistingAttendanceState, AppError> {
-    let row: Option<(Uuid, Option<DateTime<Utc>>)> = sqlx::query_as(
+    let row: Option<(Uuid, Option<jiff_sqlx::Timestamp>)> = sqlx::query_as(
         "SELECT id, deleted_at FROM attendances \
          WHERE enrollment_id = $1 AND date = $2 AND schedule_id IS NOT DISTINCT FROM $3",
     )
     .bind(enrollment_id)
-    .bind(date)
+    .bind(jiff_sqlx::Date::from(date))
     .bind(schedule_id)
     .fetch_optional(pool)
     .await?;
@@ -112,7 +113,7 @@ pub(crate) async fn insert(
     pool: &PgPool,
     enrollment_id: Uuid,
     schedule_id: Option<Uuid>,
-    date: NaiveDate,
+    date: Date,
     status: AttendanceStatus,
     note: Option<&str>,
 ) -> Result<AttendanceRow, AppError> {
@@ -123,7 +124,7 @@ pub(crate) async fn insert(
     Ok(sqlx::query_as::<_, AttendanceRow>(sqlx::AssertSqlSafe(sql))
         .bind(enrollment_id)
         .bind(schedule_id)
-        .bind(date)
+        .bind(jiff_sqlx::Date::from(date))
         .bind(status.as_str())
         .bind(note)
         .fetch_one(pool)

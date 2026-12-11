@@ -2,7 +2,7 @@ pub(super) mod proof_repo;
 pub(super) mod reader;
 pub(super) mod writer;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::pagination::SortOrder;
 use sqlx::FromRow;
@@ -30,7 +30,7 @@ pub(super) const ALLOC_COLS: &str = "id, payment_id, bill_id, bill_item_id, amou
 pub(super) struct PaymentJoinRow {
     pub id: Uuid,
     pub receipt_number: String,
-    pub payment_date: NaiveDate,
+    pub payment_date: jiff_sqlx::Date,
     pub payer_user_id: Uuid,
     pub cash_account_id: Uuid,
     pub payment_method: String,
@@ -41,15 +41,15 @@ pub(super) struct PaymentJoinRow {
     pub void_reason: Option<String>,
     pub received_by: Uuid,
     pub journal_entry_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
     pub pf_id: Option<Uuid>,
     pub pf_original_name: Option<String>,
     pub pf_mime_type: Option<String>,
     pub pf_size_bytes: Option<i32>,
     pub pf_storage_key: Option<String>,
     pub pf_uploaded_by: Option<Uuid>,
-    pub pf_created_at: Option<DateTime<Utc>>,
+    pub pf_created_at: Option<jiff_sqlx::Timestamp>,
 }
 
 #[derive(FromRow)]
@@ -59,7 +59,7 @@ pub(super) struct AllocationDbRow {
     pub bill_id: Uuid,
     pub bill_item_id: Uuid,
     pub amount: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<AllocationDbRow> for PaymentAllocationRow {
@@ -70,7 +70,7 @@ impl From<AllocationDbRow> for PaymentAllocationRow {
             bill_id: row.bill_id,
             bill_item_id: row.bill_item_id,
             amount: row.amount,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         }
     }
 }
@@ -84,7 +84,7 @@ impl PaymentJoinRow {
             size_bytes: self.pf_size_bytes?,
             storage_key: self.pf_storage_key.take()?,
             uploaded_by: self.pf_uploaded_by?,
-            created_at: self.pf_created_at?,
+            created_at: (self.pf_created_at?).to_jiff(),
         })
     }
 
@@ -104,7 +104,7 @@ impl PaymentJoinRow {
         Ok(PaymentRow {
             id: self.id,
             receipt_number: self.receipt_number,
-            payment_date: self.payment_date,
+            payment_date: self.payment_date.to_jiff(),
             payer_user_id: self.payer_user_id,
             cash_account_id: self.cash_account_id,
             payment_method,
@@ -116,8 +116,8 @@ impl PaymentJoinRow {
             void_reason: self.void_reason,
             received_by: self.received_by,
             journal_entry_id: self.journal_entry_id,
-            created_at: self.created_at,
-            updated_at: self.updated_at,
+            created_at: self.created_at.to_jiff(),
+            updated_at: self.updated_at.to_jiff(),
             allocations,
         })
     }
@@ -129,8 +129,8 @@ pub(in crate::modules::payments) struct ListPaymentsFilter {
     pub sort_by: PaymentSortBy,
     pub sort_order: SortOrder,
     pub payer_user_id: Option<Uuid>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
+    pub from_date: Option<Date>,
+    pub to_date: Option<Date>,
     pub cash_account_id: Option<Uuid>,
     pub status: Option<PaymentStatus>,
 }
@@ -145,7 +145,7 @@ pub(in crate::modules::payments) struct CreatePaymentAllocationRepoInput {
 pub(in crate::modules::payments) struct CreatePaymentRepoInput {
     pub id: Uuid,
     pub receipt_number: String,
-    pub payment_date: NaiveDate,
+    pub payment_date: Date,
     pub payer_user_id: Uuid,
     pub cash_account_id: Uuid,
     pub payment_method: PaymentMethod,

@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use chrono::{Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -82,7 +82,7 @@ async fn insert_activity(
     delivery_mode: &str,
     offline_kind: Option<&str>,
 ) -> Result<(), sqlx::Error> {
-    let now = Utc::now();
+    let now = Timestamp::now();
     sqlx::query(
         "INSERT INTO exam_activities \
          (semester_id, grade_id, subject_id, package_id, type, policy, starts_at, ends_at, \
@@ -94,8 +94,10 @@ async fn insert_activity(
     .bind(Uuid::new_v4())
     .bind(package_id)
     .bind(serde_json::json!({"violationLimit": 3}))
-    .bind(now)
-    .bind(now + Duration::hours(2))
+    .bind(jiff_sqlx::Timestamp::from(now))
+    .bind(jiff_sqlx::Timestamp::from(
+        now + SignedDuration::from_hours(2),
+    ))
     .bind(delivery_mode)
     .bind(offline_kind)
     .bind(Uuid::new_v4())
@@ -113,7 +115,7 @@ async fn insert_schedule(
     makeup_of_id: Option<Uuid>,
     actor: Uuid,
 ) -> Result<(), sqlx::Error> {
-    let now = Utc::now();
+    let now = Timestamp::now();
     sqlx::query(
         "INSERT INTO exam_schedules \
          (id, package_id, delivery_mode, classroom_id, semester_id, starts_at, ends_at, \
@@ -125,8 +127,10 @@ async fn insert_schedule(
     .bind(delivery_mode)
     .bind(Uuid::new_v4())
     .bind(Uuid::new_v4())
-    .bind(now)
-    .bind(now + Duration::hours(2))
+    .bind(jiff_sqlx::Timestamp::from(now))
+    .bind(jiff_sqlx::Timestamp::from(
+        now + SignedDuration::from_hours(2),
+    ))
     .bind(kind)
     .bind(makeup_of_id)
     .bind(actor)
@@ -274,7 +278,7 @@ async fn schedule_offline_and_makeup_checks_enforce_invariants(pool: PgPool) -> 
 
 #[sqlx::test(migrations = "./migrations")]
 async fn attendance_scope_key_unique_constraint_rejects_duplicates(pool: PgPool) -> TestResult {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let actor = Uuid::new_v4();
     let event_id = Uuid::new_v4();
     sqlx::query(
@@ -283,8 +287,10 @@ async fn attendance_scope_key_unique_constraint_rejects_duplicates(pool: PgPool)
     )
     .bind(event_id)
     .bind(Uuid::new_v4())
-    .bind(now)
-    .bind(now + Duration::hours(2))
+    .bind(jiff_sqlx::Timestamp::from(now))
+    .bind(jiff_sqlx::Timestamp::from(
+        now + SignedDuration::from_hours(2),
+    ))
     .bind(actor)
     .execute(&pool)
     .await?;
@@ -296,14 +302,14 @@ async fn attendance_scope_key_unique_constraint_rejects_duplicates(pool: PgPool)
         .bind(event_id)
         .bind("exam/attendance/1")
         .bind(actor)
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .execute(&pool)
         .await?;
     let dup = sqlx::query(sql)
         .bind(event_id)
         .bind("exam/attendance/2")
         .bind(actor)
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .execute(&pool)
         .await
         .err()
@@ -314,8 +320,8 @@ async fn attendance_scope_key_unique_constraint_rejects_duplicates(pool: PgPool)
 
 #[sqlx::test(migrations = "./migrations")]
 async fn session_and_answer_unique_constraints_reject_duplicates(pool: PgPool) -> TestResult {
-    let now = Utc::now();
-    let ends = now + Duration::hours(2);
+    let now = Timestamp::now();
+    let ends = now + SignedDuration::from_hours(2);
     let actor = Uuid::new_v4();
     let pkg = Uuid::new_v4();
     let sched = Uuid::new_v4();
@@ -335,8 +341,8 @@ async fn session_and_answer_unique_constraints_reject_duplicates(pool: PgPool) -
         .bind(student)
         .bind(Uuid::new_v4())
         .bind("seed-1")
-        .bind(now)
-        .bind(ends)
+        .bind(jiff_sqlx::Timestamp::from(now))
+        .bind(jiff_sqlx::Timestamp::from(ends))
         .execute(&pool)
         .await?;
     let dup_sess = sqlx::query(sess_sql)
@@ -345,8 +351,8 @@ async fn session_and_answer_unique_constraints_reject_duplicates(pool: PgPool) -
         .bind(student)
         .bind(Uuid::new_v4())
         .bind("seed-2")
-        .bind(now)
-        .bind(ends)
+        .bind(jiff_sqlx::Timestamp::from(now))
+        .bind(jiff_sqlx::Timestamp::from(ends))
         .execute(&pool)
         .await
         .err()

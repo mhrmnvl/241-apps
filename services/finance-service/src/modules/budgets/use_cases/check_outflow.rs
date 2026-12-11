@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -12,7 +12,7 @@ use crate::shared::lock_keys::budget_check_lock_key;
 
 pub async fn check_outflow_tx(
     tx: &mut Transaction<'_, Postgres>,
-    date: NaiveDate,
+    date: Date,
     fund_id: Uuid,
     category_id: Uuid,
     amount: i64,
@@ -32,8 +32,8 @@ pub async fn check_outflow_tx(
 
     let realized_before = realization_repo::read_category_outflow_realized_tx(
         &mut **tx,
-        plan.start_date,
-        plan.end_date,
+        plan.start_date.to_jiff(),
+        plan.end_date.to_jiff(),
         fund_id,
         category_id,
     )
@@ -62,7 +62,7 @@ pub async fn check_outflow_tx(
 
 pub async fn get_active_budget_summary(
     pool: &PgPool,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<ActiveBudgetSummary, AppError> {
     let Some(plan) = plan_repo::find_active_approved_plan(pool, today).await? else {
         return Ok(ActiveBudgetSummary {

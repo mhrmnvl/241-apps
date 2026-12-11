@@ -1,4 +1,3 @@
-use chrono::{DateTime, NaiveDate, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -11,7 +10,7 @@ use crate::modules::accounts::domain::{
 struct AccountSummaryRow {
     id: Uuid,
     identifier: String,
-    last_login_at: Option<DateTime<Utc>>,
+    last_login_at: Option<jiff_sqlx::Timestamp>,
 }
 
 #[derive(FromRow)]
@@ -22,7 +21,7 @@ pub struct AccountProfileRow {
     pub nik: String,
     pub gender: String,
     pub birth_place: String,
-    pub birth_date: NaiveDate,
+    pub birth_date: jiff_sqlx::Date,
     pub email: Option<String>,
     pub phone: Option<String>,
 }
@@ -36,7 +35,7 @@ impl From<AccountProfileRow> for AccountProfileResponseDto {
             nik: r.nik,
             gender: r.gender,
             birth_place: r.birth_place,
-            birth_date: r.birth_date,
+            birth_date: r.birth_date.to_jiff(),
             email: r.email,
             phone: r.phone,
         }
@@ -48,9 +47,9 @@ pub struct UserPublicRow {
     pub id: Uuid,
     pub identifier: String,
     pub is_active: bool,
-    pub last_login_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub last_login_at: Option<jiff_sqlx::Timestamp>,
+    pub created_at: jiff_sqlx::Timestamp,
+    pub updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<UserPublicRow> for UserPublicResponseDto {
@@ -59,9 +58,9 @@ impl From<UserPublicRow> for UserPublicResponseDto {
             id: r.id.to_string(),
             identifier: r.identifier,
             is_active: r.is_active,
-            last_login_at: r.last_login_at,
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            last_login_at: r.last_login_at.map(jiff_sqlx::Timestamp::to_jiff),
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
         }
     }
 }
@@ -106,7 +105,7 @@ pub async fn find_account_summary(
     Ok(row.map(|r| AccountSummaryResponseDto {
         id: r.id.to_string(),
         identifier: r.identifier,
-        last_login_at: r.last_login_at,
+        last_login_at: r.last_login_at.map(jiff_sqlx::Timestamp::to_jiff),
     }))
 }
 

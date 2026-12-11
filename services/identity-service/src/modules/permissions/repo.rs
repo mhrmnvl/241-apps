@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use sqlx::{FromRow, PgPool};
@@ -16,8 +15,8 @@ struct PermissionRow {
     action: String,
     code: String,
     description: Option<String>,
-    created_at: DateTime<Utc>,
-    updated_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
+    updated_at: jiff_sqlx::Timestamp,
 }
 
 impl From<PermissionRow> for PermissionItemResponseDto {
@@ -28,8 +27,8 @@ impl From<PermissionRow> for PermissionItemResponseDto {
             action: r.action,
             code: r.code,
             description: r.description,
-            created_at: r.created_at,
-            updated_at: r.updated_at,
+            created_at: r.created_at.to_jiff(),
+            updated_at: r.updated_at.to_jiff(),
         }
     }
 }
@@ -53,8 +52,8 @@ pub async fn list_all(pool: &PgPool) -> Result<Vec<PermissionCatalogItemResponse
                 action: r.action,
                 code: r.code,
                 description: r.description,
-                created_at: r.created_at,
-                updated_at: r.updated_at,
+                created_at: r.created_at.to_jiff(),
+                updated_at: r.updated_at.to_jiff(),
             }
         })
         .collect())

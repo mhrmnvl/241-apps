@@ -21,8 +21,8 @@ path = "src/bin/emit_openapi.rs"
 argon2.workspace = true
 async-trait.workspace = true
 axum.workspace = true
-chrono.workspace = true
-chrono-tz.workspace = true
+jiff.workspace = true
+jiff-sqlx.workspace = true
 http.workspace = true
 platform-core = { path = "../../crates/platform-core" }
 reqwest.workspace = true

@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -12,7 +12,7 @@ pub(in crate::modules::incidents) struct IncidentEvidenceRecord {
     pub attachment: AttachmentRecord,
     pub caption: Option<String>,
     pub sort_order: i32,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(FromRow)]
@@ -21,7 +21,7 @@ struct EvidenceJoinRow {
     incident_id: Uuid,
     caption: Option<String>,
     sort_order: i32,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
     attachment_id: Uuid,
     owner_module: String,
     storage_key: String,
@@ -30,7 +30,7 @@ struct EvidenceJoinRow {
     size_bytes: i64,
     sha256: String,
     uploaded_by_user_id: Uuid,
-    attachment_created_at: DateTime<Utc>,
+    attachment_created_at: jiff_sqlx::Timestamp,
 }
 
 impl TryFrom<EvidenceJoinRow> for IncidentEvidenceRecord {
@@ -49,11 +49,11 @@ impl TryFrom<EvidenceJoinRow> for IncidentEvidenceRecord {
                 size_bytes: row.size_bytes,
                 sha256: row.sha256,
                 uploaded_by_user_id: row.uploaded_by_user_id,
-                created_at: row.attachment_created_at,
+                created_at: row.attachment_created_at.to_jiff(),
             },
             caption: row.caption,
             sort_order: row.sort_order,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         })
     }
 }
@@ -100,7 +100,7 @@ pub(in crate::modules::incidents) async fn insert_evidence_with_lock(
 
     crate::modules::attachments::lock_active_attachment_in_tx(&mut tx, attachment.id).await?;
 
-    let (id, created_at): (Uuid, DateTime<Utc>) = sqlx::query_as(
+    let (id, created_at): (Uuid, jiff_sqlx::Timestamp) = sqlx::query_as(
         "INSERT INTO incident_evidences (incident_id, attachment_id, caption, sort_order)
          VALUES ($1, $2, $3, $4)
          RETURNING id, created_at",
@@ -112,6 +112,7 @@ pub(in crate::modules::incidents) async fn insert_evidence_with_lock(
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;
+    let created_at = created_at.to_jiff();
 
     Ok(IncidentEvidenceRecord {
         id,
@@ -151,11 +152,11 @@ mod tests {
     use std::time::Duration;
 
     use async_trait::async_trait;
-    use chrono_tz::Asia::Jakarta;
     use platform_core::audit_log::HttpAuditLogClient;
     use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
     use platform_core::service_client::ServiceClient;
     use platform_core::storage::{ObjectStoragePort, StoredObject, UploadPolicy};
+    use platform_core::time::jakarta_tz;
     use tokio::sync::Mutex;
 
     use super::*;
@@ -215,7 +216,7 @@ mod tests {
         let client = ServiceClient::new(http.clone(), "prov".to_owned(), Duration::from_secs(2));
         Ok(CounselingState {
             pool,
-            tz: Jakarta,
+            tz: jakarta_tz(),
             provisioning_token: "prov".to_owned(),
             identity: Arc::new(HttpIdentityClient::new(
                 http.clone(),

@@ -3,7 +3,7 @@ pub mod enums;
 pub mod openable;
 pub mod window;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -40,8 +40,8 @@ pub struct ExamSchedule {
     pub semester_id: Uuid,
     pub event_id: Option<Uuid>,
     pub event_name: Option<String>,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub duration_minutes: i32,
     pub exam_type: ExamType,
     pub kind: ExamScheduleKind,
@@ -54,8 +54,8 @@ pub struct ExamSchedule {
     pub min_submit_minutes: i32,
     pub status: ExamScheduleStatus,
     pub created_by_id: Uuid,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -72,7 +72,7 @@ pub struct ScheduleParticipant {
     pub reason: MakeupReason,
     pub note: Option<String>,
     pub added_by_id: Uuid,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -86,7 +86,7 @@ pub struct NewParticipant {
 pub struct AccessCodeResult {
     pub access_code: String,
     pub rotation: i32,
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: Timestamp,
     pub slot_index: i64,
 }
 
@@ -110,7 +110,7 @@ pub struct ParticipantRow {
     pub status: ParticipantStatus,
 }
 
-pub fn code_scope_of_schedule(schedule: &ExamSchedule, now: DateTime<Utc>) -> CodeScope {
+pub fn code_scope_of_schedule(schedule: &ExamSchedule, now: Timestamp) -> CodeScope {
     code_scope_of(
         &CodeScopeSource {
             id: schedule.id,
@@ -125,16 +125,19 @@ pub fn code_scope_of_schedule(schedule: &ExamSchedule, now: DateTime<Utc>) -> Co
 
 #[cfg(test)]
 mod tests {
-    use chrono::TimeZone;
 
     use crate::shared::access_code::STATIC_SLOT_ORIGIN;
 
     use super::*;
 
-    fn ts(year: i32, month: u32, day: u32, hour: u32, min: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(year, month, day, hour, min, 0)
-            .single()
-            .unwrap_or_else(Utc::now)
+    fn ts(year: i16, month: i8, day: i8, hour: i8, min: i8) -> Timestamp {
+        jiff::tz::TimeZone::UTC
+            .to_timestamp(
+                jiff::civil::Date::new(year, month, day)
+                    .unwrap_or(jiff::civil::Date::MIN)
+                    .at(hour, min, 0, 0),
+            )
+            .unwrap_or_else(|_| Timestamp::now())
     }
 
     fn sample_schedule() -> ExamSchedule {

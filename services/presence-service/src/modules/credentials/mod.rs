@@ -6,8 +6,8 @@ mod use_cases;
 pub use domain::{CredentialLookup, CredentialStatus, PresenceSubjectType};
 
 use axum::Router;
-use chrono::NaiveDate;
-use chrono_tz::Tz;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -36,8 +36,8 @@ pub async fn find_active_subject_type(
 pub async fn was_valid_on_date(
     pool: &PgPool,
     user_id: Uuid,
-    date: NaiveDate,
-    tz: Tz,
+    date: Date,
+    tz: &TimeZone,
 ) -> Result<bool, AppError> {
     repo::queries::was_valid_on_date(pool, user_id, date, tz).await
 }

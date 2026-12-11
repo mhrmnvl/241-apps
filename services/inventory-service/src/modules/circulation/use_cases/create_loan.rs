@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
-use chrono_tz::Tz;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
 use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 use serde::Deserialize;
@@ -18,7 +18,7 @@ use crate::modules::reference_data::domain::InventoryStatusKey;
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateLoanInput {
-    pub expected_return_date: NaiveDate,
+    pub expected_return_date: Date,
     pub purpose: String,
     pub unit_ids: Vec<Uuid>,
 }
@@ -26,7 +26,7 @@ pub struct CreateLoanInput {
 struct LoanDraft<'a> {
     loan_number: &'a str,
     requester_id: Uuid,
-    expected_return_date: NaiveDate,
+    expected_return_date: Date,
     purpose: &'a str,
     unit_ids: &'a [Uuid],
 }
@@ -137,9 +137,9 @@ async fn create_auto_approved_loan(
 
 async fn create_in_tx(
     tx: &mut PgConnection,
-    today: NaiveDate,
+    today: Date,
     requester_id: Uuid,
-    expected_return_date: NaiveDate,
+    expected_return_date: Date,
     purpose: &str,
     unit_ids: &[Uuid],
 ) -> Result<InventoryLoanDto, AppError> {
@@ -166,7 +166,7 @@ async fn create_in_tx(
 
 pub(in crate::modules::circulation) async fn execute(
     pool: &PgPool,
-    tz: Tz,
+    tz: &TimeZone,
     requester_id: Uuid,
     input: CreateLoanInput,
 ) -> Result<InventoryLoanDto, AppError> {

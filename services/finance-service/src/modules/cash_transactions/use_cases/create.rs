@@ -1,4 +1,4 @@
-use chrono::Utc;
+use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
@@ -129,7 +129,7 @@ async fn create_and_post_tx(
             created_by: actor_id,
             submitted_at: None,
             approved_by: Some(actor_id),
-            approved_at: Some(Utc::now()),
+            approved_at: Some(Timestamp::now()),
             journal_entry_id: Some(entry.id),
         },
     )
@@ -146,7 +146,10 @@ async fn create_unposted_tx(
     assert_open_period_tx(tx, req.transaction_date).await?;
     let doc_no = next_document_number_tx(tx, DocPrefix::Kk, req.transaction_date).await?;
     let (status, submitted_at) = if req.submit_immediately {
-        (CashTransactionStatus::PendingApproval, Some(Utc::now()))
+        (
+            CashTransactionStatus::PendingApproval,
+            Some(Timestamp::now()),
+        )
     } else {
         (CashTransactionStatus::Draft, None)
     };

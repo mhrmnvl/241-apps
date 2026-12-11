@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -16,7 +18,7 @@ pub(in crate::modules::incoming) struct NewDispositionRecord {
     pub assignee_name_snapshot: String,
     pub assignee_position_snapshot: Option<String>,
     pub instruction: String,
-    pub due_date: Option<NaiveDate>,
+    pub due_date: Option<Date>,
     pub assigned_by_id: Uuid,
 }
 
@@ -81,7 +83,7 @@ pub(in crate::modules::incoming) async fn insert_disposition_in_tx(
         .bind(&record.assignee_name_snapshot)
         .bind(&record.assignee_position_snapshot)
         .bind(&record.instruction)
-        .bind(record.due_date)
+        .bind(record.due_date.map(ToSqlx::to_sqlx))
         .bind(record.assigned_by_id)
         .fetch_one(&mut **tx)
         .await?;
@@ -114,7 +116,7 @@ pub(in crate::modules::incoming) async fn update_disposition_in_tx(
     actor_id: Uuid,
     input: &ValidatedUpdateDisposition,
     next_status: DispositionStatus,
-    next_completed_at: Option<DateTime<Utc>>,
+    next_completed_at: Option<Timestamp>,
 ) -> Result<DispositionDto, AppError> {
     let sql = format!(
         "UPDATE letter_dispositions
@@ -133,11 +135,11 @@ pub(in crate::modules::incoming) async fn update_disposition_in_tx(
         .bind(actor_id)
         .bind(&input.instruction)
         .bind(input.due_date.is_changed())
-        .bind(input.due_date.value())
+        .bind(input.due_date.value().copied().map(ToSqlx::to_sqlx))
         .bind(next_status.as_db())
         .bind(input.completion_note.is_changed())
         .bind(input.completion_note.value())
-        .bind(next_completed_at)
+        .bind(next_completed_at.map(ToSqlx::to_sqlx))
         .fetch_one(&mut **tx)
         .await?;
     map_disposition(&row)

@@ -1,4 +1,4 @@
-use chrono::{Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -19,7 +19,7 @@ pub(in crate::modules::payments) async fn insert_payment_tx(
     )
     .bind(input.id)
     .bind(&input.receipt_number)
-    .bind(input.payment_date)
+    .bind(jiff_sqlx::Date::from(input.payment_date))
     .bind(input.payer_user_id)
     .bind(input.cash_account_id)
     .bind(input.payment_method.as_str())
@@ -31,10 +31,10 @@ pub(in crate::modules::payments) async fn insert_payment_tx(
     .execute(&mut **tx)
     .await?;
 
-    let base_time = Utc::now();
+    let base_time = Timestamp::now();
     for (idx, alloc) in input.allocations.iter().enumerate() {
         let offset_ms = i64::try_from(idx).unwrap_or(0);
-        let created_at = base_time + Duration::milliseconds(offset_ms);
+        let created_at = base_time + SignedDuration::from_millis(offset_ms);
         sqlx::query(
             "INSERT INTO student_payment_allocations \
                 (id, payment_id, bill_id, bill_item_id, amount, created_at) \
@@ -45,7 +45,7 @@ pub(in crate::modules::payments) async fn insert_payment_tx(
         .bind(alloc.bill_id)
         .bind(alloc.bill_item_id)
         .bind(alloc.amount)
-        .bind(created_at)
+        .bind(jiff_sqlx::Timestamp::from(created_at))
         .execute(&mut **tx)
         .await?;
     }

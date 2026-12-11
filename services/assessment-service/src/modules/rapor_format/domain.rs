@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -57,7 +57,7 @@ fn validate_print_date(raw: Option<String>) -> Result<Option<String>, AppError> 
     let Some(date) = raw else {
         return Ok(None);
     };
-    if date.len() != 10 || NaiveDate::parse_from_str(&date, "%Y-%m-%d").is_err() {
+    if date.len() != 10 || date.parse::<Date>().is_err() {
         return Err(AppError::bad_request(
             "printDate must be a valid YYYY-MM-DD date",
         ));

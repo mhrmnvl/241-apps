@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use chrono_tz::Asia::Jakarta;
 use platform_core::config::ConfigError;
+use platform_core::time::jakarta_tz;
 use sqlx::PgPool;
 use sqlx::postgres::PgQueryResult;
 use student_service::config::StudentConfig;
@@ -341,7 +341,7 @@ fn config_uses_expected_defaults() -> TestResult {
     let cfg = StudentConfig::from_env_with(|key| env.get(key).cloned())?;
     assert_eq!(cfg.platform.port, 3900);
     assert_eq!(cfg.platform.tokio_worker_threads, 1);
-    assert_eq!(cfg.platform.school_time_zone, Jakarta);
+    assert_eq!(cfg.platform.school_time_zone, jakarta_tz());
     assert_eq!(cfg.platform.db.max_connections, 5);
     assert_eq!(cfg.academic_service_url, "http://127.0.0.1:3200");
     assert_eq!(cfg.assessment_service_url, "http://127.0.0.1:4000");

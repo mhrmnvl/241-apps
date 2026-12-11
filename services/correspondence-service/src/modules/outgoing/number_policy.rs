@@ -1,4 +1,4 @@
-use chrono::{Datelike, NaiveDate};
+use jiff::civil::Date;
 
 const ROMAN_MONTHS: [&str; 12] = [
     "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
@@ -20,7 +20,7 @@ pub fn format_letter_number(
     padding: i32,
     institution_code: &str,
     category_code: &str,
-    letter_date: NaiveDate,
+    letter_date: Date,
 ) -> String {
     let width = usize::try_from(padding.max(1)).unwrap_or(1);
     let seq = format!("{sequence:0width$}");

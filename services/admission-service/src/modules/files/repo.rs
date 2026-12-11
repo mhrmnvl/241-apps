@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
@@ -16,7 +15,7 @@ struct FileDbRow {
     mime_type: String,
     size_bytes: i32,
     storage_key: String,
-    created_at: DateTime<Utc>,
+    created_at: jiff_sqlx::Timestamp,
 }
 
 impl From<FileDbRow> for FileRow {
@@ -31,7 +30,7 @@ impl From<FileDbRow> for FileRow {
             mime_type: row.mime_type,
             size_bytes: row.size_bytes,
             storage_key: row.storage_key,
-            created_at: row.created_at,
+            created_at: row.created_at.to_jiff(),
         }
     }
 }
@@ -117,7 +116,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use sqlx::PgPool;
     use uuid::Uuid;
 
@@ -131,8 +130,8 @@ mod tests {
         let wave_id = Uuid::new_v4();
         let app_id = Uuid::new_v4();
         let user_id = Uuid::new_v4();
-        let start = NaiveDate::from_ymd_opt(2026, 1, 1).ok_or("date")?;
-        let end = NaiveDate::from_ymd_opt(2026, 12, 31).ok_or("date")?;
+        let start = jiff::civil::date(2026, 1, 1);
+        let end = jiff::civil::date(2026, 12, 31);
 
         sqlx::query(
             "INSERT INTO admission_waves (id, name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
@@ -140,8 +139,8 @@ mod tests {
         )
         .bind(wave_id)
         .bind(ay_id)
-        .bind(start)
-        .bind(end)
+        .bind(jiff_sqlx::Date::from(start))
+        .bind(jiff_sqlx::Date::from(end))
         .execute(&pool)
         .await?;
         sqlx::query(

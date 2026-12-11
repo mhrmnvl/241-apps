@@ -1,8 +1,9 @@
 use std::str::FromStr;
 
-use chrono::{DateTime, Duration, NaiveDate, TimeZone, Utc};
-use chrono_tz::Asia::Jakarta;
-use chrono_tz::Tz;
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
+use platform_core::time::jakarta_tz;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -71,7 +72,7 @@ pub struct AttendanceFile {
     pub size_bytes: i32,
     pub original_name: String,
     pub uploaded_by_id: Uuid,
-    pub uploaded_at: DateTime<Utc>,
+    pub uploaded_at: Timestamp,
 }
 
 #[derive(Debug, Clone)]
@@ -86,7 +87,7 @@ pub struct NewAttendanceFile {
     pub size_bytes: i32,
     pub original_name: String,
     pub uploaded_by_id: Uuid,
-    pub uploaded_at: DateTime<Utc>,
+    pub uploaded_at: Timestamp,
 }
 
 pub fn attendance_scope_key(scope: &AttendanceScope) -> String {
@@ -115,24 +116,17 @@ pub fn is_calendar_day(value: &str) -> bool {
     {
         return false;
     }
-    NaiveDate::parse_from_str(value, "%Y-%m-%d").is_ok()
+    value.parse::<Date>().is_ok()
 }
 
-pub fn wib_day(instant: DateTime<Utc>) -> String {
-    instant
-        .with_timezone(&Jakarta)
-        .format("%Y-%m-%d")
-        .to_string()
+pub fn wib_day(instant: Timestamp) -> String {
+    jakarta_tz().to_datetime(instant).date().to_string()
 }
 
-pub fn local_day_range(instant: DateTime<Utc>, tz: Tz) -> (DateTime<Utc>, DateTime<Utc>) {
-    let date = instant.with_timezone(&tz).date_naive();
-    let next_date = date + Duration::days(1);
-    let resolve = |d: NaiveDate| -> DateTime<Utc> {
-        d.and_hms_opt(0, 0, 0)
-            .and_then(|dt| tz.from_local_datetime(&dt).earliest())
-            .map_or(instant, |dt| dt.with_timezone(&Utc))
-    };
+pub fn local_day_range(instant: Timestamp, tz: &TimeZone) -> (Timestamp, Timestamp) {
+    let date = tz.to_datetime(instant).date();
+    let next_date = date.tomorrow().unwrap_or(date);
+    let resolve = |d: Date| -> Timestamp { tz.to_timestamp(d.at(0, 0, 0, 0)).unwrap_or(instant) };
     (resolve(date), resolve(next_date))
 }
 
@@ -143,17 +137,17 @@ pub fn sanitize_room_code(room_code: &str) -> String {
         .collect()
 }
 
-fn format_wib_stamp(instant: DateTime<Utc>) -> String {
-    instant
-        .with_timezone(&Jakarta)
-        .format("%Y%m%d-%H%M")
+fn format_wib_stamp(instant: Timestamp) -> String {
+    jakarta_tz()
+        .to_datetime(instant)
+        .strftime("%Y%m%d-%H%M")
         .to_string()
 }
 
 pub fn attendance_file_name(
     kind: AttendanceKind,
     room_code: Option<&str>,
-    uploaded_at: DateTime<Utc>,
+    uploaded_at: Timestamp,
     extension: &str,
 ) -> String {
     let stamp = format_wib_stamp(uploaded_at);
@@ -169,7 +163,7 @@ pub fn attendance_file_name(
     )
 }
 
-pub fn report_file_name(room_code: &str, uploaded_at: DateTime<Utc>, extension: &str) -> String {
+pub fn report_file_name(room_code: &str, uploaded_at: Timestamp, extension: &str) -> String {
     let stamp = format_wib_stamp(uploaded_at);
     let code = sanitize_room_code(room_code);
     format!("berita-acara-{code}-{stamp}.{extension}")
@@ -196,17 +190,20 @@ pub fn truncate_original_name(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
-    use chrono::TimeZone;
-    use chrono_tz::Asia::Jakarta;
+    use platform_core::time::jakarta_tz;
 
     use crate::shared::upload_magic::{REPORT_FILE_MAX_BYTES, ReportFileMime};
 
     use super::*;
 
-    fn ts(year: i32, month: u32, day: u32, hour: u32, min: u32, sec: u32) -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(year, month, day, hour, min, sec)
-            .single()
-            .unwrap_or_else(Utc::now)
+    fn ts(year: i16, month: i8, day: i8, hour: i8, min: i8, sec: i8) -> Timestamp {
+        TimeZone::UTC
+            .to_timestamp(
+                Date::new(year, month, day)
+                    .unwrap_or(Date::MIN)
+                    .at(hour, min, sec, 0),
+            )
+            .unwrap_or_else(|_| Timestamp::now())
     }
 
     #[test]
@@ -270,7 +267,7 @@ mod tests {
         assert_eq!(wib_day(ts(2026, 11, 17, 17, 0, 0)), "2026-11-18");
         assert_eq!(wib_day(ts(2026, 11, 17, 18, 30, 0)), "2026-11-18");
 
-        let (from, to) = local_day_range(ts(2026, 11, 5, 23, 45, 0), Jakarta);
+        let (from, to) = local_day_range(ts(2026, 11, 5, 23, 45, 0), &jakarta_tz());
         assert_eq!(from, ts(2026, 11, 5, 17, 0, 0));
         assert_eq!(to, ts(2026, 11, 6, 17, 0, 0));
     }

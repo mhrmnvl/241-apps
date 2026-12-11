@@ -1,4 +1,5 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -12,8 +13,8 @@ struct AuthCodeRow {
     app_key: String,
     redirect_uri: String,
     code_challenge: String,
-    expires_at: DateTime<Utc>,
-    used_at: Option<DateTime<Utc>>,
+    expires_at: jiff_sqlx::Timestamp,
+    used_at: Option<jiff_sqlx::Timestamp>,
     child_session_id: Option<Uuid>,
 }
 
@@ -25,8 +26,8 @@ impl From<AuthCodeRow> for AuthCodeRecord {
             app_key: r.app_key,
             redirect_uri: r.redirect_uri,
             code_challenge: r.code_challenge,
-            expires_at: r.expires_at,
-            used_at: r.used_at,
+            expires_at: r.expires_at.to_jiff(),
+            used_at: r.used_at.map(jiff_sqlx::Timestamp::to_jiff),
             child_session_id: r.child_session_id,
         }
     }
@@ -39,7 +40,7 @@ pub async fn create_authorization_code(
     app_key: &str,
     redirect_uri: &str,
     code_challenge: &str,
-    expires_at: DateTime<Utc>,
+    expires_at: Timestamp,
 ) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO sso_authorization_codes
@@ -51,7 +52,7 @@ pub async fn create_authorization_code(
     .bind(app_key)
     .bind(redirect_uri)
     .bind(code_challenge)
-    .bind(expires_at)
+    .bind(expires_at.to_sqlx())
     .execute(pool)
     .await?;
     Ok(())
@@ -77,14 +78,14 @@ pub async fn claim_authorization_code(
     pool: &PgPool,
     code_id: Uuid,
     child_session_id: Uuid,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<bool, AppError> {
     let res = sqlx::query(
         "UPDATE sso_authorization_codes
          SET used_at = $1, child_session_id = $2
          WHERE id = $3 AND used_at IS NULL AND expires_at > $1",
     )
-    .bind(now)
+    .bind(now.to_sqlx())
     .bind(child_session_id)
     .bind(code_id)
     .execute(pool)

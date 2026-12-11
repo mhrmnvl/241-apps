@@ -8,7 +8,7 @@ use axum::http::header::{CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, X_CONTENT_
 use axum::http::{Request, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::post;
-use chrono::{TimeZone, Utc};
+use jiff::Timestamp;
 use platform_core::config::ConfigError;
 use platform_core::error::AppError;
 use serde_json::{Value, json};
@@ -85,14 +85,14 @@ async fn assert_post_and_agenda_checks(pool: &PgPool) -> TestResult {
     .await;
     assert!(bad_post.is_err());
 
-    let start = Utc::now();
+    let start = Timestamp::now();
     let bad_agenda = sqlx::query(
         "INSERT INTO portal_agenda_entries
          (title, slug, description, start_time, end_time, location, author_id)
          VALUES ('A', 'a', 'D', $1, $2, 'Aula', $3)",
     )
-    .bind(start)
-    .bind(start)
+    .bind(jiff_sqlx::Timestamp::from(start))
+    .bind(jiff_sqlx::Timestamp::from(start))
     .bind(author_id)
     .execute(pool)
     .await;
@@ -293,7 +293,7 @@ fn assert_presign_query_fields(url: &str) -> TestResult {
     Ok(())
 }
 
-fn assert_aws_sigv4_ref_vector(ref_ts: chrono::DateTime<Utc>) -> TestResult {
+fn assert_aws_sigv4_ref_vector(ref_ts: Timestamp) -> TestResult {
     let aws_ref = presign_get_url(
         "https://examplebucket.s3.amazonaws.com",
         "us-east-1",
@@ -312,10 +312,7 @@ fn assert_aws_sigv4_ref_vector(ref_ts: chrono::DateTime<Utc>) -> TestResult {
 
 #[test]
 fn s3_presign_matches_sigv4_query_format_and_respects_public_endpoint() -> TestResult {
-    let ref_ts = Utc
-        .with_ymd_and_hms(2013, 5, 24, 0, 0, 0)
-        .single()
-        .ok_or("invalid ref timestamp")?;
+    let ref_ts: Timestamp = "2013-05-24T00:00:00Z".parse()?;
     assert_aws_sigv4_ref_vector(ref_ts)?;
 
     let url = presign_get_url(

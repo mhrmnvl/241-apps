@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -11,7 +12,7 @@ pub(in crate::modules::cash_transactions) struct InsertCashTxParams {
     pub id: Uuid,
     pub document_number: String,
     pub direction: CategoryDirection,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub cash_account_id: Uuid,
     pub fund_id: Uuid,
     pub category_id: Uuid,
@@ -21,15 +22,15 @@ pub(in crate::modules::cash_transactions) struct InsertCashTxParams {
     pub status: CashTransactionStatus,
     pub budget_warning_confirmed: bool,
     pub created_by: Uuid,
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     pub approved_by: Option<Uuid>,
-    pub approved_at: Option<DateTime<Utc>>,
+    pub approved_at: Option<Timestamp>,
     pub journal_entry_id: Option<Uuid>,
 }
 
 pub(in crate::modules::cash_transactions) struct UpdateCashTxParams {
     pub id: Uuid,
-    pub transaction_date: NaiveDate,
+    pub transaction_date: Date,
     pub cash_account_id: Uuid,
     pub fund_id: Uuid,
     pub category_id: Uuid,
@@ -41,7 +42,7 @@ pub(in crate::modules::cash_transactions) struct UpdateCashTxParams {
 pub(in crate::modules::cash_transactions) struct ApproveCashTxParams {
     pub id: Uuid,
     pub approved_by: Uuid,
-    pub approved_at: DateTime<Utc>,
+    pub approved_at: Timestamp,
     pub journal_entry_id: Uuid,
     pub budget_warning_confirmed: bool,
 }
@@ -60,7 +61,7 @@ pub(in crate::modules::cash_transactions) async fn insert_tx(
     .bind(params.id)
     .bind(&params.document_number)
     .bind(params.direction.as_str())
-    .bind(params.transaction_date)
+    .bind(jiff_sqlx::Date::from(params.transaction_date))
     .bind(params.cash_account_id)
     .bind(params.fund_id)
     .bind(params.category_id)
@@ -70,9 +71,9 @@ pub(in crate::modules::cash_transactions) async fn insert_tx(
     .bind(params.status.as_str())
     .bind(params.budget_warning_confirmed)
     .bind(params.created_by)
-    .bind(params.submitted_at)
+    .bind((params.submitted_at).map(jiff_sqlx::Timestamp::from))
     .bind(params.approved_by)
-    .bind(params.approved_at)
+    .bind((params.approved_at).map(jiff_sqlx::Timestamp::from))
     .bind(params.journal_entry_id)
     .execute(&mut **tx)
     .await?;
@@ -91,7 +92,7 @@ pub(in crate::modules::cash_transactions) async fn update_tx(
          WHERE id = $1",
     )
     .bind(params.id)
-    .bind(params.transaction_date)
+    .bind(jiff_sqlx::Date::from(params.transaction_date))
     .bind(params.cash_account_id)
     .bind(params.fund_id)
     .bind(params.category_id)
@@ -106,7 +107,7 @@ pub(in crate::modules::cash_transactions) async fn update_tx(
 pub(in crate::modules::cash_transactions) async fn submit_tx(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-    submitted_at: DateTime<Utc>,
+    submitted_at: Timestamp,
 ) -> Result<CashTransactionRecord, AppError> {
     sqlx::query(
         "UPDATE cash_transactions \
@@ -114,7 +115,7 @@ pub(in crate::modules::cash_transactions) async fn submit_tx(
          WHERE id = $1",
     )
     .bind(id)
-    .bind(submitted_at)
+    .bind(jiff_sqlx::Timestamp::from(submitted_at))
     .execute(&mut **tx)
     .await?;
     reload_tx(tx, id).await
@@ -132,7 +133,7 @@ pub(in crate::modules::cash_transactions) async fn approve_tx(
     )
     .bind(params.id)
     .bind(params.approved_by)
-    .bind(params.approved_at)
+    .bind(jiff_sqlx::Timestamp::from(params.approved_at))
     .bind(params.journal_entry_id)
     .bind(params.budget_warning_confirmed)
     .execute(&mut **tx)

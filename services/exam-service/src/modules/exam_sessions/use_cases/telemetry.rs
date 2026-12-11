@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use crate::error::ExamError;
@@ -18,7 +18,7 @@ pub async fn record_violations(
     actor: &SessionActor,
     session_id: Uuid,
     count: i32,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<i32, ExamError> {
     if !(0..=1_000).contains(&count) {
         return Err(ExamError::bad_request("count harus 0 sampai 1000"));
@@ -68,7 +68,7 @@ pub async fn record_session_events(
     actor: &SessionActor,
     session_id: Uuid,
     req: RecordSessionEventsRequest,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Result<RecordSessionEventsResponseDto, ExamError> {
     let new_events = validate_events_request(&req)?;
     let session = load_owned(state, actor, session_id, now).await?;

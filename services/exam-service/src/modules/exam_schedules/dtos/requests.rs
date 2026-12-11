@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Deserializer};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -30,8 +30,8 @@ pub struct ExamScheduleQuery {
     #[param(rename = "packageId")]
     pub package_id: Option<Uuid>,
     pub status: Option<ExamScheduleStatus>,
-    pub from: Option<DateTime<Utc>>,
-    pub to: Option<DateTime<Utc>>,
+    pub from: Option<Timestamp>,
+    pub to: Option<Timestamp>,
     pub category: Option<ExamCategory>,
 }
 
@@ -40,8 +40,8 @@ pub struct ExamScheduleQuery {
 pub struct CreateExamScheduleRequest {
     pub package_id: Uuid,
     pub classroom_id: Uuid,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     #[schema(minimum = 1, maximum = 1440)]
     pub duration_minutes: i32,
     #[serde(default)]
@@ -56,8 +56,8 @@ pub struct CreateExamScheduleRequest {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UpdateExamScheduleRequest {
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     #[schema(minimum = 1, maximum = 1440)]
     pub duration_minutes: i32,
     #[serde(default)]
@@ -85,8 +85,8 @@ pub struct MakeupParticipantRequest {
 pub struct CreateMakeupRequest {
     #[serde(default)]
     pub package_id: Option<Uuid>,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     #[schema(minimum = 1, maximum = 1440)]
     pub duration_minutes: i32,
     #[schema(max_items = 100)]

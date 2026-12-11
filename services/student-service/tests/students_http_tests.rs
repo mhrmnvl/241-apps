@@ -6,9 +6,8 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono::Utc;
-use chrono_tz::Asia::Jakarta;
 use platform_core::identity::Identity;
+use platform_core::time::jakarta_tz;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -638,13 +637,16 @@ async fn verify_enroll_retry_and_idempotency(
     assert_eq!(body_ok["data"]["parentsLinked"], 1);
     assert_eq!(body_ok["data"]["enrollmentCreated"], true);
 
-    let today_jakarta = Utc::now().with_timezone(&Jakarta).date_naive();
-    let (admitted_at, admitted_grade): (Option<chrono::NaiveDate>, Option<Uuid>) =
+    let today_jakarta = platform_core::time::today_jakarta(&jakarta_tz());
+    let (admitted_at, admitted_grade): (Option<jiff_sqlx::Date>, Option<Uuid>) =
         sqlx::query_as("SELECT admitted_at, admitted_grade_id FROM students WHERE user_id = $1")
             .bind(user_a)
             .fetch_one(pool)
             .await?;
-    assert_eq!(admitted_at, Some(today_jakarta));
+    assert_eq!(
+        admitted_at.map(jiff_sqlx::Date::to_jiff),
+        Some(today_jakarta)
+    );
     assert_eq!(admitted_grade, Some(grade_id));
 
     let (status_repeat, body_repeat) = send_json(
@@ -944,7 +946,7 @@ async fn verify_soft_delete(
     )
     .await?;
     assert_eq!(get_status, StatusCode::NOT_FOUND);
-    let deleted_at: Option<chrono::DateTime<Utc>> =
+    let deleted_at: Option<jiff_sqlx::Timestamp> =
         sqlx::query_scalar("SELECT deleted_at FROM students WHERE id = $1")
             .bind(student_id)
             .fetch_one(pool)

@@ -16,11 +16,11 @@ use async_trait::async_trait;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
-use chrono_tz::Asia::Jakarta;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry, HttpAuditLogClient};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
+use platform_core::time::jakarta_tz;
 use serde_json::Value;
 use sqlx::PgPool;
 use tokio::sync::RwLock;
@@ -133,7 +133,7 @@ pub fn build_wiremock_state(
     let client = ServiceClient::new(http.clone(), PROVISIONING_TOKEN.to_owned(), timeout);
     Ok(AssessmentState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         provisioning_token: PROVISIONING_TOKEN.to_owned(),
         principal_role_code: None,
         bulk_request_timeout: Duration::from_secs(60),

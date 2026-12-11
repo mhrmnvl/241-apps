@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use chrono::{DateTime, Utc};
 use hmac::{Hmac, KeyInit, Mac};
+use jiff::Timestamp;
 use sha2::{Digest, Sha256};
 
 use crate::error::AppError;
@@ -17,7 +17,7 @@ pub struct SigV4Input<'a> {
     pub region: &'a str,
     pub access_key_id: &'a str,
     pub secret_access_key: &'a str,
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -30,8 +30,8 @@ pub struct SignedRequest {
 
 pub fn sign_request(input: &SigV4Input<'_>) -> Result<SignedRequest, AppError> {
     let host = host_header(input.url)?;
-    let amz_date = input.timestamp.format("%Y%m%dT%H%M%SZ").to_string();
-    let date_stamp = input.timestamp.format("%Y%m%d").to_string();
+    let amz_date = input.timestamp.strftime("%Y%m%dT%H%M%SZ").to_string();
+    let date_stamp = input.timestamp.strftime("%Y%m%d").to_string();
     let payload_sha256 = sha256_hex(input.payload);
     let (canonical_headers, signed_headers) =
         build_headers(&host, &payload_sha256, &amz_date, input.content_type);
@@ -218,7 +218,7 @@ fn hex_val(byte: u8) -> Option<u8> {
 
 #[cfg(test)]
 mod tests {
-    use chrono::{TimeZone, Utc};
+    use jiff::Timestamp;
 
     use super::*;
 
@@ -227,10 +227,7 @@ mod tests {
     #[test]
     fn signs_put_request_matching_reference_vector() -> TestResult {
         let url = reqwest::Url::parse("https://examplebucket.s3.amazonaws.com/test.txt")?;
-        let timestamp = Utc
-            .with_ymd_and_hms(2013, 5, 24, 0, 0, 0)
-            .single()
-            .ok_or("invalid timestamp")?;
+        let timestamp: Timestamp = "2013-05-24T00:00:00Z".parse()?;
         let signed = sign_request(&SigV4Input {
             method: "PUT",
             url: &url,
@@ -261,10 +258,7 @@ mod tests {
         assert_eq!(encoded_key, "folder%201/a%2Bb%20100%25.pdf");
 
         let url = reqwest::Url::parse("http://127.0.0.1:9000/my-bucket/folder 1/a+b.pdf")?;
-        let timestamp = Utc
-            .with_ymd_and_hms(2026, 12, 8, 8, 30, 0)
-            .single()
-            .ok_or("invalid timestamp")?;
+        let timestamp: Timestamp = "2026-12-08T08:30:00Z".parse()?;
         let signed = sign_request(&SigV4Input {
             method: "GET",
             url: &url,
@@ -293,10 +287,7 @@ mod tests {
     fn canonicalizes_and_sorts_query_parameters() -> TestResult {
         let url =
             reqwest::Url::parse("http://127.0.0.1:9000/my-bucket?prefix=cases/2026 1&list-type=2")?;
-        let timestamp = Utc
-            .with_ymd_and_hms(2026, 12, 8, 8, 30, 0)
-            .single()
-            .ok_or("invalid timestamp")?;
+        let timestamp: Timestamp = "2026-12-08T08:30:00Z".parse()?;
         let signed = sign_request(&SigV4Input {
             method: "GET",
             url: &url,

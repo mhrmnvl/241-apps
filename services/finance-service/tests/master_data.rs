@@ -5,8 +5,6 @@ use std::time::Duration;
 use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
-use chrono::NaiveDate;
-use chrono_tz::Asia::Jakarta;
 use finance_service::app::build_router;
 use finance_service::modules::accounts::{
     allocate_cash_posting_coa_tx, find_account_by_code_tx, find_account_by_id_tx,
@@ -34,6 +32,7 @@ use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -121,7 +120,7 @@ fn build_state(
     ));
     Ok(FinanceState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         identity,
         audit_log: Arc::new(RecordingAudit::default()),
@@ -583,7 +582,7 @@ async fn cash_accounts_auto_allocation_concurrency_default_and_balances(
     post_journal_tx(
         &mut tx,
         PostJournalInput {
-            entry_date: NaiveDate::from_ymd_opt(2026, 7, 15).ok_or("bad date")?,
+            entry_date: jiff::civil::date(2026, 7, 15),
             description: "Setoran awal kas".to_owned(),
             source_type: JournalSourceType::CashInflow,
             source_id: None,
@@ -837,7 +836,7 @@ async fn funds_system_guards_categories_coa_alignment_and_live_balances(
     post_journal_tx(
         &mut tx,
         PostJournalInput {
-            entry_date: NaiveDate::from_ymd_opt(2026, 7, 16).ok_or("bad date")?,
+            entry_date: jiff::civil::date(2026, 7, 16),
             description: "Penerimaan SPP".to_owned(),
             source_type: JournalSourceType::CashInflow,
             source_id: None,
@@ -1316,7 +1315,7 @@ async fn journal_lines_block_fund_restriction_and_account_type_posting_delete(
     post_journal_tx(
         &mut tx,
         PostJournalInput {
-            entry_date: NaiveDate::from_ymd_opt(2026, 8, 10).ok_or("bad date")?,
+            entry_date: jiff::civil::date(2026, 8, 10),
             description: "Jurnal uji proteksi referensi".to_owned(),
             source_type: JournalSourceType::CashInflow,
             source_id: None,

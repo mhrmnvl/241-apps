@@ -45,7 +45,7 @@ async fn execute_void_tx(
     state: &FinanceState,
     id: Uuid,
     void_reason: &str,
-    reversal_date: Option<chrono::NaiveDate>,
+    reversal_date: Option<jiff::civil::Date>,
     actor_id: Uuid,
 ) -> Result<crate::modules::payments::domain::PaymentRow, AppError> {
     let mut tx = state.pool.begin().await?;

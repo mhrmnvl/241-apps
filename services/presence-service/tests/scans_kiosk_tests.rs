@@ -3,13 +3,14 @@ mod common;
 use axum::Router;
 use axum::http::header::{AUTHORIZATION, COOKIE, SET_COOKIE};
 use axum::http::{HeaderName, Method, StatusCode};
-use chrono::{DateTime, NaiveDate, TimeDelta, TimeZone, Utc};
-use chrono_tz::Asia::Jakarta;
 use common::{
     TestHarness, TestResult, mock_introspect, mock_profiles_batch, send_json, send_request,
     send_request_raw,
 };
+use jiff::civil::Date;
+use jiff::{SignedDuration, Timestamp};
 use platform_core::identity::Identity;
+use platform_core::time::jakarta_tz;
 use presence_service::app::build_router;
 use presence_service::platform::profile_lookup::ProfileSummary;
 use presence_service::shared::device_auth::{DEVICE_TOKEN_COOKIE, issue_device_token};
@@ -20,22 +21,18 @@ use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 fn jkt(
-    y: i32,
-    m: u32,
-    day: u32,
-    h: u32,
-    min: u32,
-    s: u32,
-) -> Result<DateTime<Utc>, Box<dyn std::error::Error>> {
-    let local = Jakarta
-        .with_ymd_and_hms(y, m, day, h, min, s)
-        .single()
-        .ok_or("invalid jakarta timestamp")?;
-    Ok(local.with_timezone(&Utc))
+    y: i16,
+    m: i8,
+    day: i8,
+    h: i8,
+    min: i8,
+    s: i8,
+) -> Result<Timestamp, Box<dyn std::error::Error>> {
+    Ok(jakarta_tz().to_timestamp(d(y, m, day)?.at(h, min, s, 0))?)
 }
 
-fn d(y: i32, m: u32, day: u32) -> Result<NaiveDate, Box<dyn std::error::Error>> {
-    Ok(NaiveDate::from_ymd_opt(y, m, day).ok_or("invalid test date")?)
+fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
+    Ok(Date::new(y, m, day)?)
 }
 
 fn make_super_admin_identity(user_id: Uuid) -> Identity {
@@ -113,13 +110,13 @@ async fn seed_credential(
     subject_type: &str,
     code: &str,
     status: &str,
-    issued_at: DateTime<Utc>,
+    issued_at: Timestamp,
 ) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
     let revoked_at = if status == "ACTIVE" {
         None
     } else {
-        Some(issued_at + TimeDelta::hours(1))
+        Some(issued_at + SignedDuration::from_hours(1))
     };
     sqlx::query(
         "INSERT INTO presence_credentials \
@@ -131,8 +128,8 @@ async fn seed_credential(
     .bind(subject_type)
     .bind(code)
     .bind(status)
-    .bind(issued_at)
-    .bind(revoked_at)
+    .bind(jiff_sqlx::Timestamp::from(issued_at))
+    .bind((revoked_at).map(jiff_sqlx::Timestamp::from))
     .execute(pool)
     .await?;
     Ok(id)
@@ -374,7 +371,7 @@ async fn scan_maps_jakarta_midnight_and_early_morning_to_local_date(pool: PgPool
         "EMPLOYEE",
         "CARD-MIDNIGHT",
         "ACTIVE",
-        t_midnight - TimeDelta::days(5),
+        t_midnight - SignedDuration::from_hours(120),
     )
     .await?;
     seed_credential(
@@ -383,7 +380,7 @@ async fn scan_maps_jakarta_midnight_and_early_morning_to_local_date(pool: PgPool
         "STUDENT",
         "CARD-EARLY",
         "ACTIVE",
-        t_early - TimeDelta::days(5),
+        t_early - SignedDuration::from_hours(120),
     )
     .await?;
     harness
@@ -415,18 +412,18 @@ async fn scan_maps_jakarta_midnight_and_early_morning_to_local_date(pool: PgPool
     assert_eq!(s2, StatusCode::CREATED);
     assert_eq!(b2["data"]["outcome"], "ACCEPTED");
 
-    let date1: NaiveDate =
+    let date1: jiff_sqlx::Date =
         sqlx::query_scalar("SELECT date FROM daily_presences WHERE user_id = $1")
             .bind(user1)
             .fetch_one(&pool)
             .await?;
-    let date2: NaiveDate =
+    let date2: jiff_sqlx::Date =
         sqlx::query_scalar("SELECT date FROM daily_presences WHERE user_id = $1")
             .bind(user2)
             .fetch_one(&pool)
             .await?;
-    assert_eq!(date1, d(2026, 8, 10)?);
-    assert_eq!(date2, d(2026, 8, 10)?);
+    assert_eq!(date1.to_jiff(), d(2026, 8, 10)?);
+    assert_eq!(date2.to_jiff(), d(2026, 8, 10)?);
     Ok(())
 }
 
@@ -443,7 +440,7 @@ async fn scan_check_in_duplicate_and_check_out_follow_pipeline(pool: PgPool) -> 
         "EMPLOYEE",
         "CARD-BUDI",
         "ACTIVE",
-        t_checkin - TimeDelta::days(2),
+        t_checkin - SignedDuration::from_hours(48),
     )
     .await?;
     harness
@@ -482,14 +479,17 @@ async fn scan_check_in_duplicate_and_check_out_follow_pipeline(pool: PgPool) -> 
     assert!(b_in["data"].get("leaveConflict").is_none());
     assert!(b_in["data"].get("rejectionReason").is_none());
 
-    let last_seen: Option<DateTime<Utc>> =
+    let last_seen: Option<jiff_sqlx::Timestamp> =
         sqlx::query_scalar("SELECT last_seen_at FROM presence_devices WHERE id = $1")
             .bind(dev_id)
             .fetch_one(&pool)
             .await?;
-    assert_eq!(last_seen, Some(t_checkin));
+    assert_eq!(
+        last_seen.map(jiff_sqlx::Timestamp::to_jiff),
+        Some(t_checkin)
+    );
 
-    harness.clock.set(t_checkin + TimeDelta::seconds(45));
+    harness.clock.set(t_checkin + SignedDuration::from_secs(45));
     let (s_dup, b_dup) = post_scan(
         &harness.router,
         &bearer_headers(&dev_tok),
@@ -505,11 +505,11 @@ async fn scan_check_in_duplicate_and_check_out_follow_pipeline(pool: PgPool) -> 
     assert!(b_dup["data"].get("leaveConflict").is_none());
     assert!(b_dup["data"].get("rejectionReason").is_none());
 
-    let dp_before_out: (Option<DateTime<Utc>>, Option<Uuid>) = sqlx::query_as(
+    let dp_before_out: (Option<jiff_sqlx::Timestamp>, Option<Uuid>) = sqlx::query_as(
         "SELECT check_out_at, work_pattern_id FROM daily_presences WHERE user_id = $1 AND date = $2",
     )
     .bind(user_id)
-    .bind(d(2026, 8, 10)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
     .fetch_one(&pool)
     .await?;
     assert_eq!(dp_before_out, (None, Some(pat_id)));
@@ -530,16 +530,22 @@ async fn scan_check_in_duplicate_and_check_out_follow_pipeline(pool: PgPool) -> 
     assert_eq!(b_out["data"]["recordedAt"], "2026-08-10T06:30:00Z");
     assert!(b_out["data"].get("leaveConflict").is_none());
 
-    let (check_out_at, check_out_src, early_leave): (Option<DateTime<Utc>>, Option<String>, i32) =
-        sqlx::query_as(
-            "SELECT check_out_at, check_out_source, early_leave_minutes \
+    let (check_out_at, check_out_src, early_leave): (
+        Option<jiff_sqlx::Timestamp>,
+        Option<String>,
+        i32,
+    ) = sqlx::query_as(
+        "SELECT check_out_at, check_out_source, early_leave_minutes \
              FROM daily_presences WHERE user_id = $1 AND date = $2",
-        )
-        .bind(user_id)
-        .bind(d(2026, 8, 10)?)
-        .fetch_one(&pool)
-        .await?;
-    assert_eq!(check_out_at, Some(t_checkout));
+    )
+    .bind(user_id)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(
+        check_out_at.map(jiff_sqlx::Timestamp::to_jiff),
+        Some(t_checkout)
+    );
     assert_eq!(check_out_src.as_deref(), Some("SCAN"));
     assert_eq!(early_leave, 30);
 
@@ -566,7 +572,7 @@ async fn scan_exact_60s_boundary_is_not_duplicate(pool: PgPool) -> TestResult {
         "EMPLOYEE",
         "CARD-60S",
         "ACTIVE",
-        t0 - TimeDelta::days(1),
+        t0 - SignedDuration::from_hours(24),
     )
     .await?;
     harness
@@ -584,7 +590,7 @@ async fn scan_exact_60s_boundary_is_not_duplicate(pool: PgPool) -> TestResult {
     assert_eq!(s1, StatusCode::CREATED);
     assert_eq!(b1["data"]["direction"], "CHECK_IN");
 
-    harness.clock.set(t0 + TimeDelta::seconds(60));
+    harness.clock.set(t0 + SignedDuration::from_secs(60));
     let (s2, b2) = post_scan(
         &harness.router,
         &bearer_headers(&dev_tok),
@@ -610,7 +616,7 @@ async fn scan_idempotent_replay_and_concurrent_race_return_201_cleanly(pool: PgP
         "STUDENT",
         "CARD-RACE",
         "ACTIVE",
-        t_scan - TimeDelta::days(1),
+        t_scan - SignedDuration::from_hours(24),
     )
     .await?;
     harness
@@ -651,7 +657,7 @@ async fn scan_idempotent_replay_and_concurrent_race_return_201_cleanly(pool: PgP
         "EMPLOYEE",
         "CARD-CONCURRENT",
         "ACTIVE",
-        t_scan - TimeDelta::days(1),
+        t_scan - SignedDuration::from_hours(24),
     )
     .await?;
     harness
@@ -721,7 +727,7 @@ async fn scan_rejections_omit_person_and_record_evidence(pool: PgPool) -> TestRe
         "EMPLOYEE",
         "CARD-REV",
         "REVOKED",
-        now - TimeDelta::days(3),
+        now - SignedDuration::from_hours(72),
     )
     .await?;
 
@@ -732,7 +738,7 @@ async fn scan_rejections_omit_person_and_record_evidence(pool: PgPool) -> TestRe
         "EMPLOYEE",
         "CARD-INACT",
         "ACTIVE",
-        now - TimeDelta::days(3),
+        now - SignedDuration::from_hours(72),
     )
     .await?;
     harness
@@ -789,7 +795,7 @@ async fn scan_rejections_omit_person_and_record_evidence(pool: PgPool) -> TestRe
     assert_eq!(bi["data"]["outcome"], "REJECTED_INACTIVE");
     assert!(bi["data"].get("person").is_none());
 
-    let too_old = now - TimeDelta::hours(8) - TimeDelta::seconds(1);
+    let too_old = now - SignedDuration::from_hours(8) - SignedDuration::from_secs(1);
     let (so, bo) = post_scan(
         &harness.router,
         &hdrs,
@@ -805,7 +811,7 @@ async fn scan_rejections_omit_person_and_record_evidence(pool: PgPool) -> TestRe
     assert!(bo["data"].get("person").is_none());
     assert_eq!(bo["data"]["recordedAt"], "2026-08-10T00:00:00Z");
 
-    let too_future = now + TimeDelta::seconds(31);
+    let too_future = now + SignedDuration::from_secs(31);
     let (sf, bf) = post_scan(
         &harness.router,
         &hdrs,
@@ -835,7 +841,7 @@ async fn scan_rejections_omit_person_and_record_evidence(pool: PgPool) -> TestRe
         "EMPLOYEE",
         "CARD-CLOSED",
         "ACTIVE",
-        now - TimeDelta::days(3),
+        now - SignedDuration::from_hours(72),
     )
     .await?;
     harness
@@ -891,7 +897,7 @@ async fn scan_on_approved_leave_row_preserves_status_and_sets_leave_conflict(
         "EMPLOYEE",
         "CARD-LEAVE",
         "ACTIVE",
-        t_checkin - TimeDelta::days(3),
+        t_checkin - SignedDuration::from_hours(72),
     )
     .await?;
     harness
@@ -912,7 +918,7 @@ async fn scan_on_approved_leave_row_preserves_status_and_sets_leave_conflict(
     .bind(leave_req_id)
     .bind(user_id)
     .bind(leave_type_id)
-    .bind(d(2026, 8, 10)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
     .execute(&pool)
     .await?;
     sqlx::query(
@@ -921,7 +927,7 @@ async fn scan_on_approved_leave_row_preserves_status_and_sets_leave_conflict(
          VALUES ($1, 'EMPLOYEE', $2, 'ON_LEAVE', 'MANUAL', $3, 0, 0)",
     )
     .bind(user_id)
-    .bind(d(2026, 8, 10)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
     .bind(leave_req_id)
     .execute(&pool)
     .await?;
@@ -940,16 +946,21 @@ async fn scan_on_approved_leave_row_preserves_status_and_sets_leave_conflict(
     assert_eq!(body["data"]["dayStatus"], "ON_LEAVE");
     assert_eq!(body["data"]["lateMinutes"], 0);
 
-    let row: (Option<DateTime<Utc>>, String, String, i32) = sqlx::query_as(
+    let row: (Option<jiff_sqlx::Timestamp>, String, String, i32) = sqlx::query_as(
         "SELECT check_in_at, status, status_source, late_minutes \
          FROM daily_presences WHERE user_id = $1 AND date = $2",
     )
     .bind(user_id)
-    .bind(d(2026, 8, 10)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
     .fetch_one(&pool)
     .await?;
     assert_eq!(
-        row,
+        (
+            row.0.map(jiff_sqlx::Timestamp::to_jiff),
+            row.1,
+            row.2,
+            row.3
+        ),
         (
             Some(t_checkin),
             "ON_LEAVE".to_owned(),
@@ -990,7 +1001,7 @@ async fn scan_profile_lookup_outage_returns_503_fail_closed(pool: PgPool) -> Tes
         "EMPLOYEE",
         "CARD-503",
         "ACTIVE",
-        now - TimeDelta::days(1),
+        now - SignedDuration::from_hours(24),
     )
     .await?;
 
@@ -1028,7 +1039,7 @@ async fn batch_flush_sorts_chronologically_settles_rejections_and_limits_500(
         "EMPLOYEE",
         "CARD-BATCH",
         "ACTIVE",
-        now - TimeDelta::days(3),
+        now - SignedDuration::from_hours(72),
     )
     .await?;
     harness
@@ -1056,7 +1067,7 @@ async fn batch_flush_sorts_chronologically_settles_rejections_and_limits_500(
     let ev_none = Uuid::new_v4();
     let t_in = jkt(2026, 8, 10, 7, 10, 0)?;
     let t_out = jkt(2026, 8, 10, 14, 15, 0)?;
-    let t_stale = now - TimeDelta::hours(9);
+    let t_stale = now - SignedDuration::from_hours(9);
 
     let (batch_status, batch_body) = send_request(
         &harness.router,
@@ -1066,7 +1077,7 @@ async fn batch_flush_sorts_chronologically_settles_rejections_and_limits_500(
         Some(json!({
             "scans": [
                 { "code": "CARD-BATCH", "clientEventId": ev_checkout, "occurredAt": t_out },
-                { "code": "CARD-MISSING", "clientEventId": ev_unknown, "occurredAt": t_in + TimeDelta::minutes(1) },
+                { "code": "CARD-MISSING", "clientEventId": ev_unknown, "occurredAt": t_in + SignedDuration::from_mins(1) },
                 { "code": "CARD-BATCH", "clientEventId": ev_stale, "occurredAt": t_stale },
                 { "code": "CARD-BATCH", "clientEventId": ev_checkin, "occurredAt": t_in },
                 { "code": "CARD-BATCH", "clientEventId": ev_none }
@@ -1093,15 +1104,15 @@ async fn batch_flush_sorts_chronologically_settles_rejections_and_limits_500(
     assert_eq!(items[4]["outcome"], "ACCEPTED");
     assert_eq!(items[4]["accepted"], true);
 
-    let (db_in, db_out): (Option<DateTime<Utc>>, Option<DateTime<Utc>>) = sqlx::query_as(
+    let (db_in, db_out): (Option<jiff_sqlx::Timestamp>, Option<jiff_sqlx::Timestamp>) = sqlx::query_as(
         "SELECT check_in_at, check_out_at FROM daily_presences WHERE user_id = $1 AND date = $2",
     )
     .bind(user_id)
-    .bind(d(2026, 8, 10)?)
+    .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
     .fetch_one(&pool)
     .await?;
-    assert_eq!(db_in, Some(t_in));
-    assert_eq!(db_out, Some(now));
+    assert_eq!(db_in.map(jiff_sqlx::Timestamp::to_jiff), Some(t_in));
+    assert_eq!(db_out.map(jiff_sqlx::Timestamp::to_jiff), Some(now));
     Ok(())
 }
 
@@ -1230,7 +1241,7 @@ async fn scan_log_enforces_permissions_jakarta_bounds_filters_and_tie_breaker(
         .bind(cred)
         .bind(code)
         .bind(Uuid::new_v4())
-        .bind(ts)
+        .bind(jiff_sqlx::Timestamp::from(ts))
         .bind(outcome)
         .execute(&pool)
         .await?;
@@ -1339,7 +1350,7 @@ async fn scan_validation_boundaries_and_wiremock_flow_work(pool: PgPool) -> Test
         "EMPLOYEE",
         "CARD-EDGE",
         "ACTIVE",
-        now - TimeDelta::days(3),
+        now - SignedDuration::from_hours(72),
     )
     .await?;
     seed_credential(
@@ -1348,7 +1359,7 @@ async fn scan_validation_boundaries_and_wiremock_flow_work(pool: PgPool) -> Test
         "EMPLOYEE",
         "CARD-REPLACED",
         "REPLACED",
-        now - TimeDelta::days(3),
+        now - SignedDuration::from_hours(72),
     )
     .await?;
 
@@ -1367,7 +1378,7 @@ async fn scan_validation_boundaries_and_wiremock_flow_work(pool: PgPool) -> Test
         json!({
             "code": "CARD-EDGE",
             "clientEventId": Uuid::new_v4(),
-            "occurredAt": now - TimeDelta::hours(8)
+            "occurredAt": now - SignedDuration::from_hours(8)
         }),
     )
     .await?;
@@ -1380,7 +1391,7 @@ async fn scan_validation_boundaries_and_wiremock_flow_work(pool: PgPool) -> Test
         json!({
             "code": "CARD-EDGE",
             "clientEventId": Uuid::new_v4(),
-            "occurredAt": now + TimeDelta::seconds(30)
+            "occurredAt": now + SignedDuration::from_secs(30)
         }),
     )
     .await?;
@@ -1395,7 +1406,7 @@ async fn scan_validation_boundaries_and_wiremock_flow_work(pool: PgPool) -> Test
         "STUDENT",
         "CARD-MISSING-PROF",
         "ACTIVE",
-        now - TimeDelta::days(3),
+        now - SignedDuration::from_hours(72),
     )
     .await?;
     let empty_prof_server = MockServer::start().await;
@@ -1464,7 +1475,7 @@ async fn scan_concurrent_distinct_event_double_tap_suppresses_second_as_duplicat
             "EMPLOYEE",
             &code,
             "ACTIVE",
-            now - TimeDelta::days(1),
+            now - SignedDuration::from_hours(24),
         )
         .await?;
         harness
@@ -1507,12 +1518,12 @@ async fn scan_concurrent_distinct_event_double_tap_suppresses_second_as_duplicat
             ]
         );
 
-        let (check_in, check_out): (Option<DateTime<Utc>>, Option<DateTime<Utc>>) =
+        let (check_in, check_out): (Option<jiff_sqlx::Timestamp>, Option<jiff_sqlx::Timestamp>) =
             sqlx::query_as(
                 "SELECT check_in_at, check_out_at FROM daily_presences WHERE user_id = $1 AND date = $2",
             )
             .bind(user_id)
-            .bind(d(2026, 8, 10)?)
+            .bind(jiff_sqlx::Date::from(d(2026, 8, 10)?))
             .fetch_one(&pool)
             .await?;
         assert!(check_in.is_some());

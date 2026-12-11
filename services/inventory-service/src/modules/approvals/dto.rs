@@ -1,4 +1,5 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -56,7 +57,7 @@ pub struct ApprovalStepDto {
     pub step_sequence: i32,
     pub approver_role_code: String,
     pub is_mandatory: bool,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -67,8 +68,8 @@ pub struct ApprovalWorkflowDto {
     pub target_entity: String,
     pub description: Option<String>,
     pub is_active: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub steps: Vec<ApprovalStepDto>,
 }
 
@@ -84,8 +85,8 @@ pub struct ApprovalLogDto {
     pub consequence_type: ApprovalConsequenceType,
     pub consequence_status: ApprovalConsequenceStatus,
     pub consequence_error: Option<String>,
-    pub consequence_updated_at: DateTime<Utc>,
-    pub created_at: DateTime<Utc>,
+    pub consequence_updated_at: Timestamp,
+    pub created_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -139,7 +140,7 @@ pub struct PendingApprovalLoanDetailsDto {
     pub id: Uuid,
     pub loan_number: String,
     pub purpose: String,
-    pub expected_return_date: NaiveDate,
+    pub expected_return_date: Date,
     pub items: Vec<PendingApprovalLoanItemDto>,
 }
 
@@ -151,8 +152,8 @@ pub struct PendingApprovalDto {
     pub reference_id: Uuid,
     pub status_id: Uuid,
     pub current_step_sequence: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
     pub workflow: Option<ApprovalWorkflowDto>,
     pub logs: Vec<ApprovalLogDto>,
     pub details: Option<PendingApprovalLoanDetailsDto>,

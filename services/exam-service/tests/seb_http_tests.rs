@@ -9,7 +9,6 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::DefaultBodyLimit;
 use axum::http::{Method, Request, StatusCode, header};
-use chrono_tz::Asia::Jakarta;
 use exam_service::modules::seb::{
     SebApi, SebProof, public_router, router, upload_router, verify_seb_proof,
 };
@@ -27,6 +26,7 @@ use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
@@ -84,7 +84,7 @@ fn make_state(
     let client = ServiceClient::new(http.clone(), "prov-123".to_owned(), Duration::from_secs(3));
     Ok(ExamState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         access_code_secret: "secret-at-least-thirty-two-chars!!".to_owned(),
         allowed_origins: vec![EXAM_ORIGIN.to_owned()],
         bulk_request_timeout: Duration::from_secs(60),

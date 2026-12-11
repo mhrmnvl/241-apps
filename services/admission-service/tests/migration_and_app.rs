@@ -27,14 +27,13 @@ use axum::body::{Body, to_bytes};
 use axum::extract::Multipart;
 use axum::http::{Method, Request, StatusCode, header};
 use axum::routing::post;
-use chrono::NaiveDate;
-use chrono_tz::Asia::Jakarta;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::auth::{AuthenticatedUser, HasIdentityPort};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
 use platform_core::provisioning::{HasProvisioningToken, PROVISIONING_HEADER, ProvisioningToken};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
+use platform_core::time::jakarta_tz;
 use serde::Serialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -283,7 +282,7 @@ fn build_test_state(pool: PgPool) -> AdmissionState {
     let platform = Arc::new(StubPlatform);
     AdmissionState {
         pool,
-        tz: Jakarta,
+        tz: jakarta_tz(),
         bulk_request_timeout: Duration::from_secs(60),
         provisioning_token: "prov-secret".to_owned(),
         identity: Arc::new(StubIdentity { tokens }),
@@ -338,16 +337,16 @@ async fn migration_creates_all_16_tables_and_7_document_types(pool: PgPool) -> T
 #[sqlx::test(migrations = "./migrations")]
 async fn check_constraints_enforce_wave_doc_type_and_money_invariants(pool: PgPool) -> TestResult {
     let ay_id = Uuid::new_v4();
-    let start = NaiveDate::from_ymd_opt(2026, 7, 1).ok_or("invalid start date")?;
-    let end = NaiveDate::from_ymd_opt(2026, 7, 31).ok_or("invalid end date")?;
+    let start = jiff::civil::date(2026, 7, 1);
+    let end = jiff::civil::date(2026, 7, 31);
 
     let neg_fee = sqlx::query(
         "INSERT INTO admission_waves (name, code, academic_year_id, start_date, end_date, quota, registration_fee) \
          VALUES ('Gel 1', 'G1', $1, $2, $3, 50, -1)",
     )
     .bind(ay_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Date::from(start))
+    .bind(jiff_sqlx::Date::from(end))
     .execute(&pool)
     .await;
     assert!(neg_fee.is_err(), "negative registration_fee must fail");
@@ -357,7 +356,7 @@ async fn check_constraints_enforce_wave_doc_type_and_money_invariants(pool: PgPo
          VALUES ('Gel 1', 'G2', $1, $2, $2, 50, 100000)",
     )
     .bind(ay_id)
-    .bind(start)
+    .bind(jiff_sqlx::Date::from(start))
     .execute(&pool)
     .await;
     assert!(bad_dates.is_err(), "end_date <= start_date must fail");
@@ -404,8 +403,8 @@ async fn check_constraints_enforce_wave_doc_type_and_money_invariants(pool: PgPo
     )
     .bind(wave_id)
     .bind(ay_id)
-    .bind(start)
-    .bind(end)
+    .bind(jiff_sqlx::Date::from(start))
+    .bind(jiff_sqlx::Date::from(end))
     .execute(&pool)
     .await?;
     sqlx::query(

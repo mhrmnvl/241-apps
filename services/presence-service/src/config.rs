@@ -1,8 +1,9 @@
 use std::str::FromStr;
 use std::time::Duration;
 
-use chrono_tz::Asia::Jakarta;
+use jiff::tz::TimeZone;
 use platform_core::config::{ConfigError, DbConfig, PlatformConfig};
+use platform_core::time::jakarta_tz;
 
 pub const DEFAULT_PORT: u16 = 3400;
 pub const DEFAULT_PROFILE_CACHE_TTL_MS: u64 = 60_000;
@@ -77,7 +78,7 @@ fn platform_from_lookup<F: Fn(&str) -> Option<String>>(
     Ok(PlatformConfig {
         port: opt(lookup, "PORT", DEFAULT_PORT)?,
         tokio_worker_threads: opt(lookup, "TOKIO_WORKER_THREADS", 1usize)?.max(1),
-        school_time_zone: opt(lookup, "SCHOOL_TIME_ZONE", Jakarta)?,
+        school_time_zone: opt_tz(lookup, "SCHOOL_TIME_ZONE", jakarta_tz())?,
         db,
         identity_service_url: req(lookup, "IDENTITY_SERVICE_URL")?,
         provisioning_service_token: req(lookup, "PROVISIONING_SERVICE_TOKEN")?,
@@ -136,6 +137,19 @@ where
             .trim()
             .parse::<T>()
             .map_err(|err| ConfigError::Invalid(key, err.to_string())),
+        _ => Ok(fallback),
+    }
+}
+
+fn opt_tz<F: Fn(&str) -> Option<String>>(
+    lookup: &F,
+    key: &'static str,
+    fallback: TimeZone,
+) -> Result<TimeZone, ConfigError> {
+    match lookup(key) {
+        Some(raw) if !raw.trim().is_empty() => {
+            TimeZone::get(raw.trim()).map_err(|err| ConfigError::Invalid(key, err.to_string()))
+        }
         _ => Ok(fallback),
     }
 }

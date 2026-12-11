@@ -1,7 +1,7 @@
 use std::fmt;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -126,7 +126,7 @@ pub struct LateDocumentRowDto {
     pub file_mime_type: Option<String>,
     pub state: LateDocumentState,
     pub urgency: LateDocumentUrgency,
-    pub limit_date: Option<DateTime<Utc>>,
+    pub limit_date: Option<Timestamp>,
     pub note: Option<String>,
 }
 
@@ -172,5 +172,5 @@ pub struct LateDocumentSavedDto {
     pub document_type_id: Uuid,
     pub status: AdmissionDocumentStatus,
     pub note: Option<String>,
-    pub verified_at: Option<DateTime<Utc>>,
+    pub verified_at: Option<Timestamp>,
 }

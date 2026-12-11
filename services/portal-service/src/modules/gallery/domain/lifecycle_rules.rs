@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
@@ -16,13 +16,13 @@ pub(crate) fn validate_version(version: i32) -> Result<i32, AppError> {
 
 pub(crate) struct PublishSchedule {
     pub status: ContentStatus,
-    pub published_at: DateTime<Utc>,
-    pub scheduled_at: Option<DateTime<Utc>>,
+    pub published_at: Timestamp,
+    pub scheduled_at: Option<Timestamp>,
 }
 
 pub(crate) fn validate_schedule_time(
-    scheduled_at: Option<DateTime<Utc>>,
-    now: DateTime<Utc>,
+    scheduled_at: Option<Timestamp>,
+    now: Timestamp,
 ) -> Result<PublishSchedule, AppError> {
     match scheduled_at {
         Some(target) => {

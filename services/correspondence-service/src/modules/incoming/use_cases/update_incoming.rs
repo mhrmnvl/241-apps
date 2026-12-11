@@ -1,4 +1,3 @@
-use chrono::Datelike;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde_json::json;
@@ -24,7 +23,7 @@ pub(crate) async fn execute(
         .await?
         .ok_or_else(|| AppError::not_found("Surat masuk tidak ditemukan"))?;
     if let Some(new_received_date) = validated.received_date
-        && new_received_date.year() != existing.agenda_year
+        && i32::from(new_received_date.year()) != existing.agenda_year
     {
         return Err(AppError::conflict(
             "INCOMING_YEAR_LOCKED",

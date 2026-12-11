@@ -144,7 +144,7 @@ pub(in crate::modules::letters) async fn list_letters_paged(
 
 #[cfg(test)]
 mod tests {
-    use chrono::NaiveDate;
+
     use platform_core::pagination::{NormalizedPagination, SortOrder};
     use serde_json::json;
 
@@ -166,7 +166,7 @@ mod tests {
             "endDate": "2026-09-03",
             "reason": "Lomba"
         });
-        let date = NaiveDate::from_ymd_opt(2026, 9, 1).ok_or("bad date")?;
+        let date = jiff::civil::date(2026, 9, 1);
         let mut seeded_ids = Vec::new();
         for idx in 1..=3 {
             let lid: Uuid = sqlx::query_scalar(
@@ -175,7 +175,7 @@ mod tests {
                  VALUES ('DISPENSATION', 2026, $1, 'Bandung', $2, 'STUDENT', $3, 'Isi', $4)
                  RETURNING id",
             )
-            .bind(date)
+            .bind(jiff_sqlx::Date::from(date))
             .bind(format!("Dispensasi #{idx}"))
             .bind(&details)
             .bind(user_id)

@@ -1,7 +1,6 @@
 use std::time::Duration;
 
 use axum::http::StatusCode;
-use chrono::DateTime;
 use exam_service::platform::academic::{AcademicLookupPort, HttpAcademicLookup};
 use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
 use exam_service::platform::hr::{HrLookupPort, HttpHrLookup};
@@ -9,6 +8,7 @@ use exam_service::platform::identity::{HttpIdentityDirectory, IdentityDirectoryP
 use exam_service::platform::student::{HttpStudentLookup, StudentLookupPort};
 use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::shared::score_payload::ExamScorePayload;
+use jiff::Timestamp;
 use platform_core::provisioning::PROVISIONING_HEADER;
 use platform_core::service_client::ServiceClient;
 use serde_json::{Value, json};
@@ -406,7 +406,7 @@ fn sample_score_payload() -> ExamScorePayload {
         raw_score: 8.0,
         max_score: 10.0,
         score: 80.0,
-        graded_at: DateTime::UNIX_EPOCH,
+        graded_at: Timestamp::UNIX_EPOCH,
     }
 }
 

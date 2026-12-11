@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
@@ -20,7 +20,7 @@ struct CandidateWaveRow {
     id: Uuid,
     name: String,
     academic_year_id: Uuid,
-    start_date: NaiveDate,
+    start_date: jiff_sqlx::Date,
     quota: i32,
     registration_fee: i64,
 }
@@ -29,8 +29,8 @@ async fn select_target_wave(
     tx: &mut Transaction<'_, Postgres>,
     source_wave_id: Uuid,
     academic_year_id: Uuid,
-    source_start_date: NaiveDate,
-    today: NaiveDate,
+    source_start_date: Date,
+    today: Date,
 ) -> Result<Option<(Uuid, TargetWaveSummary)>, AppError> {
     let rows: Vec<CandidateWaveRow> = sqlx::query_as(
         "SELECT id, name, academic_year_id, start_date, quota, registration_fee \
@@ -40,7 +40,7 @@ async fn select_target_wave(
          ORDER BY start_date ASC, id ASC",
     )
     .bind(academic_year_id)
-    .bind(today)
+    .bind(jiff_sqlx::Date::from(today))
     .bind(source_wave_id)
     .fetch_all(&mut **tx)
     .await?;
@@ -51,7 +51,7 @@ async fn select_target_wave(
         .map(|r| TargetWaveCandidate {
             id: r.id,
             academic_year_id: r.academic_year_id,
-            start_date: r.start_date,
+            start_date: r.start_date.to_jiff(),
             quota: r.quota,
             filled_count: filled_map.get(&r.id).copied().unwrap_or(0),
         })
@@ -122,8 +122,8 @@ pub(super) async fn rollover_unverified(
     tx: &mut Transaction<'_, Postgres>,
     source_wave_id: Uuid,
     academic_year_id: Uuid,
-    source_start_date: NaiveDate,
-    today: NaiveDate,
+    source_start_date: Date,
+    today: Date,
 ) -> Result<(Vec<Uuid>, Option<TargetWaveSummary>), AppError> {
     let Some((target_id, summary)) = select_target_wave(
         tx,

@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
@@ -21,7 +21,7 @@ use crate::state::FinanceState;
 struct BulkSppContext<'a> {
     req: &'a BulkSppRequest,
     fee_type: &'a FeeTypeRow,
-    issue_date: NaiveDate,
+    issue_date: Date,
     item_desc: String,
     note: Option<&'a str>,
     concessions: &'a [ConcessionRow],
@@ -39,7 +39,7 @@ pub(in crate::modules::bills) async fn execute(
     }
     let note = validate_optional_note(req.note.as_deref())?;
     let fee_type = load_and_validate_spp_fee_type(state, req.fee_type_id).await?;
-    let issue_date = req.issue_date.unwrap_or_else(|| today_jakarta(state.tz));
+    let issue_date = req.issue_date.unwrap_or_else(|| today_jakarta(&state.tz));
 
     let (targets, concessions) = tokio::try_join!(
         resolve_targets(state, &req),

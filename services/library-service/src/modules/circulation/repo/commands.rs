@@ -1,4 +1,6 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::Timestamp;
+use jiff::civil::Date;
+use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
@@ -11,8 +13,8 @@ pub(crate) struct NewLoanRecord<'a> {
     pub copy_id: Uuid,
     pub borrower_user_id: Uuid,
     pub borrower_type: BorrowerType,
-    pub borrowed_at: DateTime<Utc>,
-    pub due_date: NaiveDate,
+    pub borrowed_at: Timestamp,
+    pub due_date: Date,
     pub issued_by: Uuid,
     pub notes: Option<&'a str>,
 }
@@ -31,8 +33,8 @@ pub(crate) async fn insert_loan(
     .bind(record.borrower_user_id)
     .bind(record.borrower_type.as_db())
     .bind(LoanStatus::Active.as_db())
-    .bind(record.borrowed_at)
-    .bind(record.due_date)
+    .bind(record.borrowed_at.to_sqlx())
+    .bind(record.due_date.to_sqlx())
     .bind(record.issued_by)
     .bind(record.notes)
     .fetch_one(&mut **tx)
@@ -64,7 +66,7 @@ pub(crate) async fn update_copy_state(
 pub(crate) async fn mark_returned(
     tx: &mut Transaction<'_, Postgres>,
     loan_id: Uuid,
-    returned_at: DateTime<Utc>,
+    returned_at: Timestamp,
     return_condition: ReturnCondition,
     returned_by: Uuid,
     notes: Option<&str>,
@@ -81,7 +83,7 @@ pub(crate) async fn mark_returned(
     )
     .bind(loan_id)
     .bind(LoanStatus::Returned.as_db())
-    .bind(returned_at)
+    .bind(returned_at.to_sqlx())
     .bind(return_condition.as_db())
     .bind(returned_by)
     .bind(notes)
@@ -93,7 +95,7 @@ pub(crate) async fn mark_returned(
 pub(crate) async fn update_renewal(
     tx: &mut Transaction<'_, Postgres>,
     loan_id: Uuid,
-    new_due_date: NaiveDate,
+    new_due_date: Date,
 ) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE book_loans
@@ -101,7 +103,7 @@ pub(crate) async fn update_renewal(
          WHERE id = $1",
     )
     .bind(loan_id)
-    .bind(new_due_date)
+    .bind(new_due_date.to_sqlx())
     .execute(&mut **tx)
     .await?;
     Ok(())

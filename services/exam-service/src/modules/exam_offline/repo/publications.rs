@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -42,7 +42,7 @@ pub(crate) async fn queue_publication(
 
 pub(crate) async fn find_candidates(
     pool: &PgPool,
-    now: DateTime<Utc>,
+    now: Timestamp,
     limit: i64,
     exclude_ids: &[Uuid],
 ) -> Result<Vec<OfflineResult>, ExamError> {
@@ -62,7 +62,7 @@ pub(crate) async fn find_candidates(
     );
     let rows: Vec<OfflineResultRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(exclude_ids)
-        .bind(now)
+        .bind(jiff_sqlx::Timestamp::from(now))
         .bind(limit)
         .fetch_all(pool)
         .await?;
@@ -72,8 +72,8 @@ pub(crate) async fn find_candidates(
 pub(crate) async fn mark_sent(
     pool: &PgPool,
     id: Uuid,
-    at: DateTime<Utc>,
-    expected_entered_at: DateTime<Utc>,
+    at: Timestamp,
+    expected_entered_at: Timestamp,
 ) -> Result<bool, ExamError> {
     let res = sqlx::query(
         "UPDATE exam_offline_results
@@ -87,8 +87,8 @@ pub(crate) async fn mark_sent(
            AND publication_status = 'PENDING'",
     )
     .bind(id)
-    .bind(expected_entered_at)
-    .bind(at)
+    .bind(jiff_sqlx::Timestamp::from(expected_entered_at))
+    .bind(jiff_sqlx::Timestamp::from(at))
     .execute(pool)
     .await?;
     Ok(res.rows_affected() > 0)
@@ -97,10 +97,10 @@ pub(crate) async fn mark_sent(
 pub(crate) async fn mark_failed(
     pool: &PgPool,
     id: Uuid,
-    at: DateTime<Utc>,
+    at: Timestamp,
     reason: &str,
     permanent: bool,
-    expected_entered_at: DateTime<Utc>,
+    expected_entered_at: Timestamp,
 ) -> Result<bool, ExamError> {
     let next_status = if permanent { "FAILED" } else { "PENDING" };
     let res = sqlx::query(
@@ -115,9 +115,9 @@ pub(crate) async fn mark_failed(
            AND publication_status = 'PENDING'",
     )
     .bind(id)
-    .bind(expected_entered_at)
+    .bind(jiff_sqlx::Timestamp::from(expected_entered_at))
     .bind(next_status)
-    .bind(at)
+    .bind(jiff_sqlx::Timestamp::from(at))
     .bind(truncate_error(reason))
     .execute(pool)
     .await?;
