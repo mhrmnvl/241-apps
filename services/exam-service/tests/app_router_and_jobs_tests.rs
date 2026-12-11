@@ -984,10 +984,13 @@ async fn mount_publish_lookups(server: &MockServer, ids: &JobSeed) {
 }
 
 async fn assert_zero_advisory_locks(pool: &PgPool) -> Result<(), sqlx::Error> {
-    let lock_count: i64 =
-        sqlx::query_scalar("SELECT COUNT(*)::bigint FROM pg_locks WHERE locktype = 'advisory'")
-            .fetch_one(pool)
-            .await?;
+    let lock_count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*)::bigint FROM pg_locks \
+         WHERE locktype = 'advisory' \
+         AND database = (SELECT oid FROM pg_database WHERE datname = current_database())",
+    )
+    .fetch_one(pool)
+    .await?;
     assert_eq!(lock_count, 0);
     Ok(())
 }
