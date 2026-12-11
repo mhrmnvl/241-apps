@@ -15,6 +15,7 @@ members = [
   "services/finance-service",
   "services/admission-service",
   "services/portal-service",
+  "services/exam-service",
 ]
 
 [workspace.package]

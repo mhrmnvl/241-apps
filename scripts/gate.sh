@@ -31,6 +31,7 @@ cargo run --quiet --package assessment-service --bin assessment-emit-openapi -- 
 cargo run --quiet --package finance-service --bin finance-emit-openapi -- --check
 cargo run --quiet --package admission-service --bin admission-emit-openapi -- --check
 cargo run --quiet --package portal-service --bin portal-emit-openapi -- --check
+cargo run --quiet --package exam-service --bin exam-emit-openapi -- --check
 
 if command -v cargo-deny >/dev/null 2>&1; then
   cargo deny check

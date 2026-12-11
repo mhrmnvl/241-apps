@@ -227,6 +227,17 @@
         "eslint": "^10.8.1",
       },
     },
+    "packages/exam-api": {
+      "name": "@mts241alikhlash/exam-api",
+      "version": "0.1.0",
+      "dependencies": {
+        "openapi-fetch": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "typescript": "catalog:",
+      },
+    },
     "packages/finance-api": {
       "name": "@mts241alikhlash/finance-api",
       "version": "0.1.0",
@@ -573,6 +584,8 @@
     "@mts241alikhlash/counseling-api": ["@mts241alikhlash/counseling-api@workspace:packages/counseling-api"],
 
     "@mts241alikhlash/eslint-config": ["@mts241alikhlash/eslint-config@workspace:packages/eslint-config"],
+
+    "@mts241alikhlash/exam-api": ["@mts241alikhlash/exam-api@workspace:packages/exam-api"],
 
     "@mts241alikhlash/finance-api": ["@mts241alikhlash/finance-api@workspace:packages/finance-api"],
 
