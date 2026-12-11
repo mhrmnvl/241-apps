@@ -736,7 +736,7 @@ export interface components {
                 nip?: string | null;
                 nuptk?: string | null;
                 positions: components["schemas"]["EmployeePositionDto"][];
-                user?: null | components["schemas"]["EmployeeUserDto"];
+                user?: components["schemas"]["EmployeeUserDto"] | null;
                 /** Format: uuid */
                 userId: string;
             };
@@ -836,7 +836,7 @@ export interface components {
             data: {
                 /** Format: date-time */
                 approvedAt?: string | null;
-                approvedBy?: null | components["schemas"]["PayrollActorDto"];
+                approvedBy?: components["schemas"]["PayrollActorDto"] | null;
                 /** Format: date-time */
                 createdAt: string;
                 createdBy: components["schemas"]["PayrollActorDto"];
@@ -852,7 +852,7 @@ export interface components {
                 status: components["schemas"]["PayrollRunStatus"];
                 /** Format: date-time */
                 submittedAt?: string | null;
-                submittedBy?: null | components["schemas"]["PayrollActorDto"];
+                submittedBy?: components["schemas"]["PayrollActorDto"] | null;
                 totals: components["schemas"]["PayrollRunTotalsDto"];
                 /** Format: int32 */
                 year: number;
@@ -907,7 +907,7 @@ export interface components {
             data: {
                 /** Format: date-time */
                 approvedAt?: string | null;
-                approvedBy?: null | components["schemas"]["PayrollActorDto"];
+                approvedBy?: components["schemas"]["PayrollActorDto"] | null;
                 /** Format: date-time */
                 createdAt: string;
                 createdBy: components["schemas"]["PayrollActorDto"];
@@ -924,7 +924,7 @@ export interface components {
                 status: components["schemas"]["PayrollRunStatus"];
                 /** Format: date-time */
                 submittedAt?: string | null;
-                submittedBy?: null | components["schemas"]["PayrollActorDto"];
+                submittedBy?: components["schemas"]["PayrollActorDto"] | null;
                 totals: components["schemas"]["PayrollRunTotalsDto"];
                 /** Format: int32 */
                 year: number;
@@ -973,7 +973,7 @@ export interface components {
         ApiResponse_SalaryComponentDto: {
             data: {
                 code: string;
-                driver?: null | components["schemas"]["AttendanceDriver"];
+                driver?: components["schemas"]["AttendanceDriver"] | null;
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
@@ -1028,7 +1028,7 @@ export interface components {
             data: {
                 /** Format: date-time */
                 approvedAt?: string | null;
-                approvedBy?: null | components["schemas"]["PayrollActorDto"];
+                approvedBy?: components["schemas"]["PayrollActorDto"] | null;
                 /** Format: date-time */
                 createdAt: string;
                 createdBy: components["schemas"]["PayrollActorDto"];
@@ -1044,7 +1044,7 @@ export interface components {
                 status: components["schemas"]["PayrollRunStatus"];
                 /** Format: date-time */
                 submittedAt?: string | null;
-                submittedBy?: null | components["schemas"]["PayrollActorDto"];
+                submittedBy?: components["schemas"]["PayrollActorDto"] | null;
                 totals: components["schemas"]["PayrollRunTotalsDto"];
                 /** Format: int32 */
                 year: number;
@@ -1097,7 +1097,7 @@ export interface components {
         ApiResponse_Vec_SalaryComponentDto: {
             data: {
                 code: string;
-                driver?: null | components["schemas"]["AttendanceDriver"];
+                driver?: components["schemas"]["AttendanceDriver"] | null;
                 /** Format: uuid */
                 id: string;
                 isActive: boolean;
@@ -1131,7 +1131,7 @@ export interface components {
             phone?: string | null;
         };
         BulkImportEmployeeRowResultDto: {
-            data?: null | components["schemas"]["BulkImportEmployeeRowDto"];
+            data?: components["schemas"]["BulkImportEmployeeRowDto"] | null;
             error?: string | null;
             /** Format: uuid */
             existingId?: string | null;
@@ -1180,7 +1180,7 @@ export interface components {
             name: string;
         };
         CreatePayrollRunInput: {
-            kind?: null | components["schemas"]["PayrollRunKind"];
+            kind?: components["schemas"]["PayrollRunKind"] | null;
             /** Format: int32 */
             month: number;
             note?: string | null;
@@ -1210,7 +1210,7 @@ export interface components {
         };
         CreateSalaryComponentInput: {
             code: string;
-            driver?: null | components["schemas"]["AttendanceDriver"];
+            driver?: components["schemas"]["AttendanceDriver"] | null;
             name: string;
             type: components["schemas"]["SalaryComponentType"];
         };
@@ -1231,7 +1231,7 @@ export interface components {
             nip?: string | null;
             nuptk?: string | null;
             positions: components["schemas"]["EmployeePositionDto"][];
-            user?: null | components["schemas"]["EmployeeUserDto"];
+            user?: components["schemas"]["EmployeeUserDto"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -1301,7 +1301,7 @@ export interface components {
             id: string;
             identifier: string;
             isActive: boolean;
-            profile?: null | components["schemas"]["EmployeeProfileRefDto"];
+            profile?: components["schemas"]["EmployeeProfileRefDto"] | null;
         };
         EmploymentTypeDto: {
             code: string;
@@ -1348,7 +1348,7 @@ export interface components {
                 nip?: string | null;
                 nuptk?: string | null;
                 positions: components["schemas"]["EmployeePositionDto"][];
-                user?: null | components["schemas"]["EmployeeUserDto"];
+                user?: components["schemas"]["EmployeeUserDto"] | null;
                 /** Format: uuid */
                 userId: string;
             }[];
@@ -1410,7 +1410,7 @@ export interface components {
         PayrollRunDto: {
             /** Format: date-time */
             approvedAt?: string | null;
-            approvedBy?: null | components["schemas"]["PayrollActorDto"];
+            approvedBy?: components["schemas"]["PayrollActorDto"] | null;
             /** Format: date-time */
             createdAt: string;
             createdBy: components["schemas"]["PayrollActorDto"];
@@ -1426,7 +1426,7 @@ export interface components {
             status: components["schemas"]["PayrollRunStatus"];
             /** Format: date-time */
             submittedAt?: string | null;
-            submittedBy?: null | components["schemas"]["PayrollActorDto"];
+            submittedBy?: components["schemas"]["PayrollActorDto"] | null;
             totals: components["schemas"]["PayrollRunTotalsDto"];
             /** Format: int32 */
             year: number;
@@ -1495,7 +1495,7 @@ export interface components {
             componentCode: string;
             componentName: string;
             componentType: components["schemas"]["SalaryComponentType"];
-            driver?: null | components["schemas"]["AttendanceDriver"];
+            driver?: components["schemas"]["AttendanceDriver"] | null;
             /** Format: int32 */
             driverCount?: number | null;
             /** Format: int64 */
@@ -1552,7 +1552,7 @@ export interface components {
         RecalculatedPayrollRunDto: {
             /** Format: date-time */
             approvedAt?: string | null;
-            approvedBy?: null | components["schemas"]["PayrollActorDto"];
+            approvedBy?: components["schemas"]["PayrollActorDto"] | null;
             /** Format: date-time */
             createdAt: string;
             createdBy: components["schemas"]["PayrollActorDto"];
@@ -1569,7 +1569,7 @@ export interface components {
             status: components["schemas"]["PayrollRunStatus"];
             /** Format: date-time */
             submittedAt?: string | null;
-            submittedBy?: null | components["schemas"]["PayrollActorDto"];
+            submittedBy?: components["schemas"]["PayrollActorDto"] | null;
             totals: components["schemas"]["PayrollRunTotalsDto"];
             /** Format: int32 */
             year: number;
@@ -1598,7 +1598,7 @@ export interface components {
         };
         SalaryAssignmentComponentDto: {
             code: string;
-            driver?: null | components["schemas"]["AttendanceDriver"];
+            driver?: components["schemas"]["AttendanceDriver"] | null;
             /** Format: uuid */
             id: string;
             name: string;
@@ -1631,7 +1631,7 @@ export interface components {
         };
         SalaryComponentDto: {
             code: string;
-            driver?: null | components["schemas"]["AttendanceDriver"];
+            driver?: components["schemas"]["AttendanceDriver"] | null;
             /** Format: uuid */
             id: string;
             isActive: boolean;
@@ -1673,10 +1673,10 @@ export interface components {
         };
         UpdateSalaryComponentInput: {
             code?: string | null;
-            driver?: null | components["schemas"]["AttendanceDriver"];
+            driver?: components["schemas"]["AttendanceDriver"] | null;
             isActive?: boolean | null;
             name?: string | null;
-            type?: null | components["schemas"]["SalaryComponentType"];
+            type?: components["schemas"]["SalaryComponentType"] | null;
         };
     };
     responses: never;

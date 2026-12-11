@@ -498,12 +498,12 @@ export interface components {
                 _count: components["schemas"]["InventoryAssetCountDto"];
                 assetNumber: string;
                 brand?: string | null;
-                category?: null | components["schemas"]["InventoryRefSummaryDto"];
+                category?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 categoryId: string;
                 /** Format: date-time */
                 createdAt: string;
-                fundingSource?: null | components["schemas"]["InventoryRefSummaryDto"];
+                fundingSource?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 fundingSourceId?: string | null;
                 /** Format: uuid */
@@ -530,11 +530,11 @@ export interface components {
         };
         ApiResponse_InventoryAssetUnitDto: {
             data: {
-                asset?: null | components["schemas"]["AssetUnitAssetRefDto"];
+                asset?: components["schemas"]["AssetUnitAssetRefDto"] | null;
                 /** Format: uuid */
                 assetId: string;
                 barcode?: string | null;
-                condition?: null | components["schemas"]["InventoryRefSummaryDto"];
+                condition?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 conditionId: string;
                 /** Format: date-time */
@@ -545,11 +545,11 @@ export interface components {
                 custodianId?: string | null;
                 /** Format: uuid */
                 id: string;
-                location?: null | components["schemas"]["InventoryRefSummaryDto"];
+                location?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 locationId: string;
                 notes?: string | null;
-                status?: null | components["schemas"]["InventoryRefSummaryDto"];
+                status?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 statusId: string;
                 unitNumber: string;
@@ -622,7 +622,7 @@ export interface components {
                 purpose: string;
                 /** Format: uuid */
                 requesterId: string;
-                status?: null | components["schemas"]["InventoryStatusDto"];
+                status?: components["schemas"]["InventoryStatusDto"] | null;
                 /** Format: uuid */
                 statusId: string;
                 /** Format: date-time */
@@ -672,7 +672,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 name: string;
-                systemKey?: null | components["schemas"]["InventoryStatusKey"];
+                systemKey?: components["schemas"]["InventoryStatusKey"] | null;
             };
             message: string;
             /** Format: int32 */
@@ -709,11 +709,11 @@ export interface components {
         };
         ApiResponse_Vec_InventoryAssetUnitDto: {
             data: {
-                asset?: null | components["schemas"]["AssetUnitAssetRefDto"];
+                asset?: components["schemas"]["AssetUnitAssetRefDto"] | null;
                 /** Format: uuid */
                 assetId: string;
                 barcode?: string | null;
-                condition?: null | components["schemas"]["InventoryRefSummaryDto"];
+                condition?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 conditionId: string;
                 /** Format: date-time */
@@ -724,11 +724,11 @@ export interface components {
                 custodianId?: string | null;
                 /** Format: uuid */
                 id: string;
-                location?: null | components["schemas"]["InventoryRefSummaryDto"];
+                location?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 locationId: string;
                 notes?: string | null;
-                status?: null | components["schemas"]["InventoryRefSummaryDto"];
+                status?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 statusId: string;
                 unitNumber: string;
@@ -812,7 +812,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 name: string;
-                systemKey?: null | components["schemas"]["InventoryStatusKey"];
+                systemKey?: components["schemas"]["InventoryStatusKey"] | null;
             }[];
             message: string;
             /** Format: int32 */
@@ -824,7 +824,7 @@ export interface components {
                 createdAt: string;
                 /** Format: int32 */
                 currentStepSequence: number;
-                details?: null | components["schemas"]["PendingApprovalLoanDetailsDto"];
+                details?: components["schemas"]["PendingApprovalLoanDetailsDto"] | null;
                 /** Format: uuid */
                 id: string;
                 logs: components["schemas"]["ApprovalLogDto"][];
@@ -834,7 +834,7 @@ export interface components {
                 statusId: string;
                 /** Format: date-time */
                 updatedAt: string;
-                workflow?: null | components["schemas"]["ApprovalWorkflowDto"];
+                workflow?: components["schemas"]["ApprovalWorkflowDto"] | null;
                 /** Format: uuid */
                 workflowId: string;
             }[];
@@ -933,7 +933,7 @@ export interface components {
         };
         AssetUnitAssetRefDto: {
             assetNumber: string;
-            category?: null | components["schemas"]["InventoryRefSummaryDto"];
+            category?: components["schemas"]["InventoryRefSummaryDto"] | null;
             /** Format: uuid */
             id: string;
             name: string;
@@ -965,11 +965,11 @@ export interface components {
             version: number;
         };
         CirculationUnitDto: {
-            asset?: null | components["schemas"]["CirculationUnitAssetDto"];
+            asset?: components["schemas"]["CirculationUnitAssetDto"] | null;
             /** Format: uuid */
             assetId: string;
             barcode?: string | null;
-            condition?: null | components["schemas"]["InventoryConditionDto"];
+            condition?: components["schemas"]["InventoryConditionDto"] | null;
             /** Format: uuid */
             conditionId: string;
             /** Format: date-time */
@@ -980,11 +980,11 @@ export interface components {
             custodianId?: string | null;
             /** Format: uuid */
             id: string;
-            location?: null | components["schemas"]["InventoryLocationDto"];
+            location?: components["schemas"]["InventoryLocationDto"] | null;
             /** Format: uuid */
             locationId: string;
             notes?: string | null;
-            status?: null | components["schemas"]["InventoryStatusDto"];
+            status?: components["schemas"]["InventoryStatusDto"] | null;
             /** Format: uuid */
             statusId: string;
             unitNumber: string;
@@ -1055,7 +1055,7 @@ export interface components {
             allowTransactions?: boolean;
             code: string;
             name: string;
-            systemKey?: null | components["schemas"]["InventoryStatusKey"];
+            systemKey?: components["schemas"]["InventoryStatusKey"] | null;
         };
         CreateWorkflowInput: {
             description?: string | null;
@@ -1095,12 +1095,12 @@ export interface components {
             _count: components["schemas"]["InventoryAssetCountDto"];
             assetNumber: string;
             brand?: string | null;
-            category?: null | components["schemas"]["InventoryRefSummaryDto"];
+            category?: components["schemas"]["InventoryRefSummaryDto"] | null;
             /** Format: uuid */
             categoryId: string;
             /** Format: date-time */
             createdAt: string;
-            fundingSource?: null | components["schemas"]["InventoryRefSummaryDto"];
+            fundingSource?: components["schemas"]["InventoryRefSummaryDto"] | null;
             /** Format: uuid */
             fundingSourceId?: string | null;
             /** Format: uuid */
@@ -1122,11 +1122,11 @@ export interface components {
             version: number;
         };
         InventoryAssetUnitDto: {
-            asset?: null | components["schemas"]["AssetUnitAssetRefDto"];
+            asset?: components["schemas"]["AssetUnitAssetRefDto"] | null;
             /** Format: uuid */
             assetId: string;
             barcode?: string | null;
-            condition?: null | components["schemas"]["InventoryRefSummaryDto"];
+            condition?: components["schemas"]["InventoryRefSummaryDto"] | null;
             /** Format: uuid */
             conditionId: string;
             /** Format: date-time */
@@ -1137,11 +1137,11 @@ export interface components {
             custodianId?: string | null;
             /** Format: uuid */
             id: string;
-            location?: null | components["schemas"]["InventoryRefSummaryDto"];
+            location?: components["schemas"]["InventoryRefSummaryDto"] | null;
             /** Format: uuid */
             locationId: string;
             notes?: string | null;
-            status?: null | components["schemas"]["InventoryRefSummaryDto"];
+            status?: components["schemas"]["InventoryRefSummaryDto"] | null;
             /** Format: uuid */
             statusId: string;
             unitNumber: string;
@@ -1207,7 +1207,7 @@ export interface components {
             transactionType: components["schemas"]["InventoryTransactionTypeDto"];
             /** Format: uuid */
             transactionTypeId: string;
-            unit?: null | components["schemas"]["CirculationUnitDto"];
+            unit?: components["schemas"]["CirculationUnitDto"] | null;
             /** Format: uuid */
             unitId: string;
         };
@@ -1225,7 +1225,7 @@ export interface components {
             purpose: string;
             /** Format: uuid */
             requesterId: string;
-            status?: null | components["schemas"]["InventoryStatusDto"];
+            status?: components["schemas"]["InventoryStatusDto"] | null;
             /** Format: uuid */
             statusId: string;
             /** Format: date-time */
@@ -1241,7 +1241,7 @@ export interface components {
             notes?: string | null;
             /** Format: uuid */
             returnedConditionId?: string | null;
-            unit?: null | components["schemas"]["CirculationUnitDto"];
+            unit?: components["schemas"]["CirculationUnitDto"] | null;
             /** Format: uuid */
             unitId: string;
         };
@@ -1283,7 +1283,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
-            systemKey?: null | components["schemas"]["InventoryStatusKey"];
+            systemKey?: components["schemas"]["InventoryStatusKey"] | null;
         };
         /** @enum {string} */
         InventoryStatusKey: "AVAILABLE" | "LOAN_PENDING" | "LOAN_APPROVED" | "LOANED" | "LOAN_RETURNED" | "LOAN_REJECTED";
@@ -1308,12 +1308,12 @@ export interface components {
                 _count: components["schemas"]["InventoryAssetCountDto"];
                 assetNumber: string;
                 brand?: string | null;
-                category?: null | components["schemas"]["InventoryRefSummaryDto"];
+                category?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 categoryId: string;
                 /** Format: date-time */
                 createdAt: string;
-                fundingSource?: null | components["schemas"]["InventoryRefSummaryDto"];
+                fundingSource?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 fundingSourceId?: string | null;
                 /** Format: uuid */
@@ -1341,11 +1341,11 @@ export interface components {
         };
         PaginatedResponse_InventoryAssetUnitDto: {
             data: {
-                asset?: null | components["schemas"]["AssetUnitAssetRefDto"];
+                asset?: components["schemas"]["AssetUnitAssetRefDto"] | null;
                 /** Format: uuid */
                 assetId: string;
                 barcode?: string | null;
-                condition?: null | components["schemas"]["InventoryRefSummaryDto"];
+                condition?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 conditionId: string;
                 /** Format: date-time */
@@ -1356,11 +1356,11 @@ export interface components {
                 custodianId?: string | null;
                 /** Format: uuid */
                 id: string;
-                location?: null | components["schemas"]["InventoryRefSummaryDto"];
+                location?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 locationId: string;
                 notes?: string | null;
-                status?: null | components["schemas"]["InventoryRefSummaryDto"];
+                status?: components["schemas"]["InventoryRefSummaryDto"] | null;
                 /** Format: uuid */
                 statusId: string;
                 unitNumber: string;
@@ -1402,7 +1402,7 @@ export interface components {
                 transactionType: components["schemas"]["InventoryTransactionTypeDto"];
                 /** Format: uuid */
                 transactionTypeId: string;
-                unit?: null | components["schemas"]["CirculationUnitDto"];
+                unit?: components["schemas"]["CirculationUnitDto"] | null;
                 /** Format: uuid */
                 unitId: string;
             }[];
@@ -1426,7 +1426,7 @@ export interface components {
                 purpose: string;
                 /** Format: uuid */
                 requesterId: string;
-                status?: null | components["schemas"]["InventoryStatusDto"];
+                status?: components["schemas"]["InventoryStatusDto"] | null;
                 /** Format: uuid */
                 statusId: string;
                 /** Format: date-time */
@@ -1452,7 +1452,7 @@ export interface components {
             createdAt: string;
             /** Format: int32 */
             currentStepSequence: number;
-            details?: null | components["schemas"]["PendingApprovalLoanDetailsDto"];
+            details?: components["schemas"]["PendingApprovalLoanDetailsDto"] | null;
             /** Format: uuid */
             id: string;
             logs: components["schemas"]["ApprovalLogDto"][];
@@ -1462,7 +1462,7 @@ export interface components {
             statusId: string;
             /** Format: date-time */
             updatedAt: string;
-            workflow?: null | components["schemas"]["ApprovalWorkflowDto"];
+            workflow?: components["schemas"]["ApprovalWorkflowDto"] | null;
             /** Format: uuid */
             workflowId: string;
         };
@@ -1483,12 +1483,12 @@ export interface components {
         PendingApprovalLoanItemDto: {
             /** Format: uuid */
             id: string;
-            unit?: null | components["schemas"]["PendingApprovalLoanItemUnitDto"];
+            unit?: components["schemas"]["PendingApprovalLoanItemUnitDto"] | null;
             /** Format: uuid */
             unitId: string;
         };
         PendingApprovalLoanItemUnitDto: {
-            asset?: null | components["schemas"]["PendingApprovalLoanItemAssetDto"];
+            asset?: components["schemas"]["PendingApprovalLoanItemAssetDto"] | null;
             /** Format: uuid */
             id: string;
             unitNumber: string;
@@ -1559,7 +1559,7 @@ export interface components {
             allowTransactions?: boolean | null;
             code?: string | null;
             name?: string | null;
-            systemKey?: null | components["schemas"]["InventoryStatusKey"];
+            systemKey?: components["schemas"]["InventoryStatusKey"] | null;
         };
         UpdateUnitInput: {
             barcode?: string | null;

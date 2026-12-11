@@ -88,7 +88,7 @@ pub(in crate::modules::payments) async fn find_payment_queue(
     let sql = format!(
         "{QUEUE_SELECT} AND p.status = $3 ORDER BY p.updated_at {dir}, p.id ASC LIMIT $4 OFFSET $5"
     );
-    let rows: Vec<PaymentQueueDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<PaymentQueueDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(wave_id)
         .bind(pattern.as_deref())
         .bind(status.as_str())

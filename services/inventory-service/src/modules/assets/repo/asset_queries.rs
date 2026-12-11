@@ -115,9 +115,9 @@ fn assemble_asset(row: AssetJoinedRow, units: Vec<InventoryAssetUnitDto>) -> Inv
 }
 
 async fn count_assets(conn: &mut PgConnection, filter: &AssetFilter) -> Result<i64, AppError> {
-    let total: i64 = sqlx::query_scalar(&format!(
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT COUNT(*) FROM inventory_assets a {ASSET_LIST_WHERE}"
-    ))
+    )))
     .bind(filter.keyword_pattern.as_deref())
     .bind(filter.category_id)
     .bind(filter.funding_source_id)
@@ -134,12 +134,12 @@ async fn fetch_asset_rows(
     filter: &AssetFilter,
     page: NormalizedPagination,
 ) -> Result<Vec<AssetJoinedRow>, AppError> {
-    let rows: Vec<AssetJoinedRow> = sqlx::query_as(&format!(
+    let rows: Vec<AssetJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{ASSET_SELECT_FROM}
          {ASSET_LIST_WHERE}
          ORDER BY a.created_at DESC, a.id ASC
          LIMIT $7 OFFSET $8"
-    ))
+    )))
     .bind(filter.keyword_pattern.as_deref())
     .bind(filter.category_id)
     .bind(filter.funding_source_id)
@@ -176,9 +176,9 @@ pub(in crate::modules::assets) async fn get_asset(
     conn: &mut PgConnection,
     id: Uuid,
 ) -> Result<Option<InventoryAssetDto>, AppError> {
-    let row: Option<AssetJoinedRow> = sqlx::query_as(&format!(
+    let row: Option<AssetJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{ASSET_SELECT_FROM} WHERE a.id = $1 AND a.deleted_at IS NULL"
-    ))
+    )))
     .bind(id)
     .fetch_optional(&mut *conn)
     .await?;

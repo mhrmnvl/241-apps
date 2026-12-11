@@ -56,7 +56,7 @@ async fn insert_basic_student(
          VALUES ($1, $2, $3, 'ACTIVE', $4) \
          RETURNING {STUDENT_SELECT_COLS}"
     );
-    sqlx::query_as::<_, StudentRow>(&sql)
+    sqlx::query_as::<_, StudentRow>(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .bind(nis)
         .bind(nisn)

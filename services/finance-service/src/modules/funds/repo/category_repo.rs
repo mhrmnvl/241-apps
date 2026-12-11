@@ -24,7 +24,7 @@ pub(in crate::modules::funds) async fn find_all_by_fund(
            AND ($4::bool IS NULL OR is_active = $4) \
          ORDER BY direction ASC, code ASC, id ASC"
     );
-    let rows: Vec<CategoryDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<CategoryDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(fund_id)
         .bind(direction.map(CategoryDirection::as_str))
         .bind(scope.map(CategoryScope::as_str))
@@ -44,7 +44,7 @@ where
     let sql = format!(
         "SELECT {SELECT_COLS} FROM transaction_categories WHERE id = $1 AND deleted_at IS NULL"
     );
-    let row: Option<CategoryDbRow> = sqlx::query_as(&sql)
+    let row: Option<CategoryDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(executor)
         .await?;
@@ -66,7 +66,7 @@ where
          WHERE fund_id = ANY($1) AND deleted_at IS NULL AND is_active = true \
          ORDER BY fund_id ASC, direction ASC, code ASC, id ASC"
     );
-    let rows: Vec<CategoryDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<CategoryDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(fund_ids)
         .fetch_all(executor)
         .await?;
@@ -82,7 +82,7 @@ pub(in crate::modules::funds) async fn find_by_id_in_fund(
         "SELECT {SELECT_COLS} FROM transaction_categories \
          WHERE id = $1 AND fund_id = $2 AND deleted_at IS NULL"
     );
-    let row: Option<CategoryDbRow> = sqlx::query_as(&sql)
+    let row: Option<CategoryDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(fund_id)
         .fetch_optional(pool)
@@ -99,7 +99,7 @@ pub(in crate::modules::funds) async fn find_by_code_in_fund(
         "SELECT {SELECT_COLS} FROM transaction_categories \
          WHERE fund_id = $1 AND code = $2 AND deleted_at IS NULL"
     );
-    let row: Option<CategoryDbRow> = sqlx::query_as(&sql)
+    let row: Option<CategoryDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(fund_id)
         .bind(code)
         .fetch_optional(pool)
@@ -117,7 +117,7 @@ pub(in crate::modules::funds) async fn create(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
          RETURNING {SELECT_COLS}"
     );
-    let row: CategoryDbRow = sqlx::query_as(&sql)
+    let row: CategoryDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(input.fund_id)
         .bind(&input.code)
@@ -149,7 +149,7 @@ pub(in crate::modules::funds) async fn update(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
-    let row: CategoryDbRow = sqlx::query_as(&sql)
+    let row: CategoryDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.code)
         .bind(&input.name)
@@ -177,7 +177,7 @@ pub(in crate::modules::funds) async fn set_status(
         "UPDATE transaction_categories SET is_active = $2, updated_at = NOW() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
     );
-    let row: CategoryDbRow = sqlx::query_as(&sql)
+    let row: CategoryDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(is_active)
         .fetch_one(pool)

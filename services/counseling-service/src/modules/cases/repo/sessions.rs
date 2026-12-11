@@ -23,7 +23,10 @@ pub(in crate::modules::cases) async fn list_for_case(
          WHERE case_id = $1 AND deleted_at IS NULL
          ORDER BY session_date DESC, created_at DESC, id ASC"
     );
-    let rows: Vec<SessionRecordRow> = sqlx::query_as(&sql).bind(case_id).fetch_all(pool).await?;
+    let rows: Vec<SessionRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(case_id)
+        .fetch_all(pool)
+        .await?;
     rows.into_iter().map(SessionRecord::try_from).collect()
 }
 
@@ -50,7 +53,7 @@ pub(in crate::modules::cases) async fn insert_session(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
          RETURNING {SESSION_COLUMNS}"
     );
-    let created: SessionRecordRow = sqlx::query_as(&sql)
+    let created: SessionRecordRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(case_id)
         .bind(row.session_date)
         .bind(row.session_time)

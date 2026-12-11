@@ -114,7 +114,10 @@ pub(crate) async fn list_details_by_ids(
          WHERE c.id = ANY($1) AND c.deleted_at IS NULL
          ORDER BY g.level ASC, c.code ASC, c.id ASC"
     );
-    let rows: Vec<ClassroomDetailRow> = sqlx::query_as(&sql).bind(ids).fetch_all(pool).await?;
+    let rows: Vec<ClassroomDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(ids)
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(ClassroomDetailDto::from).collect())
 }
 
@@ -127,7 +130,7 @@ pub(crate) async fn list_details_by_academic_year(
          WHERE c.academic_year_id = $1 AND c.deleted_at IS NULL
          ORDER BY g.level ASC, c.code ASC, c.id ASC"
     );
-    let rows: Vec<ClassroomDetailRow> = sqlx::query_as(&sql)
+    let rows: Vec<ClassroomDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(academic_year_id)
         .fetch_all(pool)
         .await?;
@@ -139,8 +142,10 @@ pub(crate) async fn find_detail_by_id(
     id: Uuid,
 ) -> Result<Option<ClassroomDetailDto>, AppError> {
     let sql = format!("{CLASSROOM_DETAIL_SELECT} WHERE c.id = $1 AND c.deleted_at IS NULL");
-    let row: Option<ClassroomDetailRow> =
-        sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<ClassroomDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row.map(ClassroomDetailDto::from))
 }
 

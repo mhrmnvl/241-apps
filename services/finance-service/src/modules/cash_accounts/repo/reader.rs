@@ -19,7 +19,7 @@ pub(in crate::modules::cash_accounts) async fn find_all(
            AND ($2::bool IS NULL OR is_active = $2) \
          ORDER BY is_default DESC, code ASC, id ASC"
     );
-    let rows: Vec<CashAccountDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<CashAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(type_str)
         .bind(is_active)
         .fetch_all(pool)
@@ -36,7 +36,7 @@ where
 {
     let sql =
         format!("SELECT {SELECT_COLS} FROM cash_accounts WHERE id = $1 AND deleted_at IS NULL");
-    let row: Option<CashAccountDbRow> = sqlx::query_as(&sql)
+    let row: Option<CashAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(executor)
         .await?;
@@ -52,7 +52,9 @@ where
          WHERE deleted_at IS NULL AND is_active = true AND type = 'BANK' \
          ORDER BY is_default DESC, code ASC, id ASC"
     );
-    let rows: Vec<CashAccountDbRow> = sqlx::query_as(&sql).fetch_all(executor).await?;
+    let rows: Vec<CashAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_all(executor)
+        .await?;
     rows.into_iter().map(CashAccountRow::try_from).collect()
 }
 
@@ -65,7 +67,7 @@ where
 {
     let sql =
         format!("SELECT {SELECT_COLS} FROM cash_accounts WHERE code = $1 AND deleted_at IS NULL");
-    let row: Option<CashAccountDbRow> = sqlx::query_as(&sql)
+    let row: Option<CashAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(code)
         .fetch_optional(executor)
         .await?;
@@ -82,7 +84,7 @@ where
     let sql = format!(
         "SELECT {SELECT_COLS} FROM cash_accounts WHERE coa_account_id = $1 AND deleted_at IS NULL"
     );
-    let row: Option<CashAccountDbRow> = sqlx::query_as(&sql)
+    let row: Option<CashAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(coa_account_id)
         .fetch_optional(executor)
         .await?;

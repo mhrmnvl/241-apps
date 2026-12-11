@@ -615,7 +615,9 @@ async fn install_fail_update_trigger(pool: &PgPool, table: &str) -> Result<(), s
         "CREATE TRIGGER trg_fail_{table} BEFORE UPDATE ON {table} \
          FOR EACH ROW EXECUTE FUNCTION fail_test_update()"
     );
-    sqlx::query(&trig_sql).execute(pool).await?;
+    sqlx::query(sqlx::AssertSqlSafe(trig_sql))
+        .execute(pool)
+        .await?;
     Ok(())
 }
 

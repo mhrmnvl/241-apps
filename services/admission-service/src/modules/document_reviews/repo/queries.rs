@@ -87,7 +87,7 @@ async fn count_tabs(
            AND ($1::uuid IS NULL OR a.wave_id = $1) \
            AND ($2::text IS NULL OR a.full_name ILIKE $2 ESCAPE '\\' OR a.registration_number ILIKE $2 ESCAPE '\\')"
     );
-    let (waiting, revision, done): (i64, i64, i64) = sqlx::query_as(&sql)
+    let (waiting, revision, done): (i64, i64, i64) = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(wave_id)
         .bind(pattern)
         .fetch_one(pool)
@@ -170,7 +170,7 @@ pub(in crate::modules::document_reviews) async fn find_queue(
          ORDER BY a.registration_number ASC, a.id ASC \
          LIMIT $3 OFFSET $4"
     );
-    let rows: Vec<QueueAppDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<QueueAppDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(wave_id)
         .bind(pattern.as_deref())
         .bind(limit)

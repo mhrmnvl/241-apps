@@ -150,7 +150,9 @@ async fn migration_creates_41_tables_singleton_and_income_range_uuids(pool: PgPo
 
     for (table, expected_count) in EXPECTED_SIMPLE_LIST_COUNTS {
         let sql = format!("SELECT count(*) FROM {table} WHERE deleted_at IS NULL");
-        let count: i64 = sqlx::query_scalar(&sql).fetch_one(&pool).await?;
+        let count: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
+            .fetch_one(&pool)
+            .await?;
         assert_eq!(
             count, expected_count,
             "unexpected baseline count for {table}"

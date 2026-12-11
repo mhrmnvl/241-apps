@@ -75,7 +75,7 @@ pub(in crate::modules::leave) async fn insert_request_with_days_in_tx(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
          RETURNING {REQUEST_COLUMNS}"
     );
-    let row: LeaveRequestDbRow = sqlx::query_as(&sql)
+    let row: LeaveRequestDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(params.requester_id)
         .bind(params.leave_type_id)
         .bind(params.start_date)

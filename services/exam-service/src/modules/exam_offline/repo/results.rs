@@ -39,7 +39,7 @@ pub(crate) async fn list_by_schedules(
          WHERE schedule_id = ANY($1)
          ORDER BY schedule_id ASC, id ASC"
     );
-    let rows: Vec<OfflineResultRow> = sqlx::query_as(&sql)
+    let rows: Vec<OfflineResultRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(schedule_ids)
         .fetch_all(pool)
         .await?;
@@ -76,7 +76,7 @@ async fn upsert_result_tx(
              updated_at = NOW()
          RETURNING {RESULT_COLS}"
     );
-    let row: OfflineResultRow = sqlx::query_as(&sql)
+    let row: OfflineResultRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(input.schedule_id)
         .bind(input.student_id)
         .bind(input.raw_score)
@@ -106,7 +106,7 @@ pub(crate) async fn save_offline_result_atomic(
          WHERE schedule_id = $1 AND student_id = $2
          FOR UPDATE"
     );
-    let existing_row: Option<OfflineResultRow> = sqlx::query_as(&lock_sql)
+    let existing_row: Option<OfflineResultRow> = sqlx::query_as(sqlx::AssertSqlSafe(lock_sql))
         .bind(input.schedule_id)
         .bind(input.student_id)
         .fetch_optional(&mut *tx)

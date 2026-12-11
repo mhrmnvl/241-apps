@@ -60,7 +60,7 @@ pub(crate) async fn list_paged(
          ORDER BY ay.name DESC, cs.id ASC
          LIMIT $4 OFFSET $5"
     );
-    let rows: Vec<ContextSupervisorRow> = sqlx::query_as(&sql)
+    let rows: Vec<ContextSupervisorRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.classroom_id)
         .bind(filter.employee_id)
         .bind(resolved_semester_id)
@@ -84,8 +84,10 @@ pub(crate) async fn find_by_id(
            AND s.deleted_at IS NULL
            AND ay.deleted_at IS NULL"
     );
-    let row: Option<ContextSupervisorRow> =
-        sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<ContextSupervisorRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row)
 }
 

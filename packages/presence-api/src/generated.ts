@@ -849,10 +849,10 @@ export interface components {
             data: {
                 /** Format: date-time */
                 checkInAt?: string | null;
-                checkInSource?: null | components["schemas"]["PresenceValueSource"];
+                checkInSource?: components["schemas"]["PresenceValueSource"] | null;
                 /** Format: date-time */
                 checkOutAt?: string | null;
-                checkOutSource?: null | components["schemas"]["PresenceValueSource"];
+                checkOutSource?: components["schemas"]["PresenceValueSource"] | null;
                 corrections: components["schemas"]["PresenceCorrectionDto"][];
                 /** Format: date-time */
                 createdAt: string;
@@ -885,10 +885,10 @@ export interface components {
             data: {
                 /** Format: date-time */
                 checkInAt?: string | null;
-                checkInSource?: null | components["schemas"]["PresenceValueSource"];
+                checkInSource?: components["schemas"]["PresenceValueSource"] | null;
                 /** Format: date-time */
                 checkOutAt?: string | null;
-                checkOutSource?: null | components["schemas"]["PresenceValueSource"];
+                checkOutSource?: components["schemas"]["PresenceValueSource"] | null;
                 /** Format: date-time */
                 createdAt: string;
                 /** Format: date */
@@ -947,7 +947,7 @@ export interface components {
         };
         ApiResponse_LeaveRequestDto: {
             data: {
-                approver?: null | components["schemas"]["LeaveActorDto"];
+                approver?: components["schemas"]["LeaveActorDto"] | null;
                 /** Format: uuid */
                 approverId?: string | null;
                 /** Format: date-time */
@@ -1014,7 +1014,7 @@ export interface components {
         ApiResponse_MyPresenceDashboardDto: {
             data: {
                 leaveBalance: components["schemas"]["MyLeaveBalanceItemDto"][];
-                today?: null | components["schemas"]["MyTodayPresenceDto"];
+                today?: components["schemas"]["MyTodayPresenceDto"] | null;
             };
             message: string;
             /** Format: int32 */
@@ -1083,7 +1083,7 @@ export interface components {
                 lateMinutes: number;
                 leaveConflict?: boolean | null;
                 outcome: components["schemas"]["ScanOutcome"];
-                person?: null | components["schemas"]["ScanPersonDto"];
+                person?: components["schemas"]["ScanPersonDto"] | null;
                 /** Format: date-time */
                 recordedAt: string;
                 rejectionReason?: string | null;
@@ -1188,7 +1188,7 @@ export interface components {
         };
         ApiResponse_Vec_LeaveRequestDto: {
             data: {
-                approver?: null | components["schemas"]["LeaveActorDto"];
+                approver?: components["schemas"]["LeaveActorDto"] | null;
                 /** Format: uuid */
                 approverId?: string | null;
                 /** Format: date-time */
@@ -1600,10 +1600,10 @@ export interface components {
         DailyPresenceDetailDto: {
             /** Format: date-time */
             checkInAt?: string | null;
-            checkInSource?: null | components["schemas"]["PresenceValueSource"];
+            checkInSource?: components["schemas"]["PresenceValueSource"] | null;
             /** Format: date-time */
             checkOutAt?: string | null;
-            checkOutSource?: null | components["schemas"]["PresenceValueSource"];
+            checkOutSource?: components["schemas"]["PresenceValueSource"] | null;
             corrections: components["schemas"]["PresenceCorrectionDto"][];
             /** Format: date-time */
             createdAt: string;
@@ -1631,10 +1631,10 @@ export interface components {
         DailyPresenceDto: {
             /** Format: date-time */
             checkInAt?: string | null;
-            checkInSource?: null | components["schemas"]["PresenceValueSource"];
+            checkInSource?: components["schemas"]["PresenceValueSource"] | null;
             /** Format: date-time */
             checkOutAt?: string | null;
-            checkOutSource?: null | components["schemas"]["PresenceValueSource"];
+            checkOutSource?: components["schemas"]["PresenceValueSource"] | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date */
@@ -1667,10 +1667,10 @@ export interface components {
         DailyPresenceListItemDto: {
             /** Format: date-time */
             checkInAt?: string | null;
-            checkInSource?: null | components["schemas"]["PresenceValueSource"];
+            checkInSource?: components["schemas"]["PresenceValueSource"] | null;
             /** Format: date-time */
             checkOutAt?: string | null;
-            checkOutSource?: null | components["schemas"]["PresenceValueSource"];
+            checkOutSource?: components["schemas"]["PresenceValueSource"] | null;
             corrected: boolean;
             /** Format: date-time */
             createdAt: string;
@@ -1774,7 +1774,7 @@ export interface components {
             year: number;
         };
         LeaveRequestDto: {
-            approver?: null | components["schemas"]["LeaveActorDto"];
+            approver?: components["schemas"]["LeaveActorDto"] | null;
             /** Format: uuid */
             approverId?: string | null;
             /** Format: date-time */
@@ -1867,7 +1867,7 @@ export interface components {
         };
         MyPresenceDashboardDto: {
             leaveBalance: components["schemas"]["MyLeaveBalanceItemDto"][];
-            today?: null | components["schemas"]["MyTodayPresenceDto"];
+            today?: components["schemas"]["MyTodayPresenceDto"] | null;
         };
         MyTodayPresenceDto: {
             /** Format: date-time */
@@ -1927,10 +1927,10 @@ export interface components {
             data: {
                 /** Format: date-time */
                 checkInAt?: string | null;
-                checkInSource?: null | components["schemas"]["PresenceValueSource"];
+                checkInSource?: components["schemas"]["PresenceValueSource"] | null;
                 /** Format: date-time */
                 checkOutAt?: string | null;
-                checkOutSource?: null | components["schemas"]["PresenceValueSource"];
+                checkOutSource?: components["schemas"]["PresenceValueSource"] | null;
                 corrected: boolean;
                 /** Format: date-time */
                 createdAt: string;
@@ -2180,7 +2180,7 @@ export interface components {
             lateMinutes: number;
             leaveConflict?: boolean | null;
             outcome: components["schemas"]["ScanOutcome"];
-            person?: null | components["schemas"]["ScanPersonDto"];
+            person?: components["schemas"]["ScanPersonDto"] | null;
             /** Format: date-time */
             recordedAt: string;
             rejectionReason?: string | null;
@@ -2192,7 +2192,7 @@ export interface components {
             checkOutAt?: string | null;
             note?: string | null;
             reason: string;
-            status?: null | components["schemas"]["PresenceDayStatus"];
+            status?: components["schemas"]["PresenceDayStatus"] | null;
         };
         UpdateDeviceInput: {
             isActive?: boolean | null;
@@ -2202,12 +2202,12 @@ export interface components {
         UpdateLeaveTypeInput: {
             /** Format: int32 */
             annualQuota?: number | null;
-            appliesTo?: null | components["schemas"]["PresenceSubjectType"];
+            appliesTo?: components["schemas"]["PresenceSubjectType"] | null;
             consumesQuota?: boolean | null;
             isActive?: boolean | null;
             name?: string | null;
             requiresDocument?: boolean | null;
-            treatment?: null | components["schemas"]["LeaveTreatment"];
+            treatment?: components["schemas"]["LeaveTreatment"] | null;
         };
         UpdateNonWorkingDayInput: {
             name: string;

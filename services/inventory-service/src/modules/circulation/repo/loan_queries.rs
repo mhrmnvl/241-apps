@@ -155,21 +155,21 @@ pub(in crate::modules::circulation) async fn list_loans(
     filter: &LoanFilter,
     page: NormalizedPagination,
 ) -> Result<(Vec<InventoryLoanDto>, i64), AppError> {
-    let total: i64 = sqlx::query_scalar(&format!(
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT COUNT(*) FROM inventory_loans l {LOAN_LIST_WHERE}"
-    ))
+    )))
     .bind(filter.keyword_pattern.as_deref())
     .bind(filter.status_id)
     .bind(filter.requester_id)
     .fetch_one(&mut *conn)
     .await?;
 
-    let rows: Vec<LoanJoinedRow> = sqlx::query_as(&format!(
+    let rows: Vec<LoanJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{LOAN_SELECT_FROM}
          {LOAN_LIST_WHERE}
          ORDER BY l.created_at DESC, l.id ASC
          LIMIT $4 OFFSET $5"
-    ))
+    )))
     .bind(filter.keyword_pattern.as_deref())
     .bind(filter.status_id)
     .bind(filter.requester_id)
@@ -186,10 +186,12 @@ pub(in crate::modules::circulation) async fn get_loan(
     conn: &mut PgConnection,
     id: Uuid,
 ) -> Result<Option<InventoryLoanDto>, AppError> {
-    let row: Option<LoanJoinedRow> = sqlx::query_as(&format!("{LOAN_SELECT_FROM} WHERE l.id = $1"))
-        .bind(id)
-        .fetch_optional(&mut *conn)
-        .await?;
+    let row: Option<LoanJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "{LOAN_SELECT_FROM} WHERE l.id = $1"
+    )))
+    .bind(id)
+    .fetch_optional(&mut *conn)
+    .await?;
     let Some(row) = row else {
         return Ok(None);
     };

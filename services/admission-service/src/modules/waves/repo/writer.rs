@@ -27,7 +27,7 @@ pub(in crate::modules::waves) async fn create_wave(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
          RETURNING {WAVE_COLS}"
     );
-    let row: WaveDbRow = sqlx::query_as(&sql)
+    let row: WaveDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(&input.name)
         .bind(&input.code)
@@ -56,7 +56,7 @@ pub(in crate::modules::waves) async fn update_wave(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {WAVE_COLS}"
     );
-    let row: WaveDbRow = sqlx::query_as(&sql)
+    let row: WaveDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.name)
         .bind(&input.code)
@@ -110,7 +110,10 @@ pub(in crate::modules::waves) async fn soft_delete_wave(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {WAVE_COLS}"
     );
-    let row: WaveDbRow = sqlx::query_as(&sql).bind(id).fetch_one(&mut *tx).await?;
+    let row: WaveDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_one(&mut *tx)
+        .await?;
     tx.commit().await?;
     Ok(WaveRow::from(row))
 }

@@ -36,7 +36,7 @@ pub(crate) async fn list_pages(
          WHERE ($1 OR p.deleted_at IS NULL)
          ORDER BY p.updated_at DESC, p.id ASC"
     );
-    let rows: Vec<PageDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<PageDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(include_deleted)
         .fetch_all(pool)
         .await?;
@@ -52,7 +52,10 @@ pub(crate) async fn find_active_page_by_id(
          FROM portal_pages p
          WHERE p.id = $1 AND p.deleted_at IS NULL"
     );
-    let row: Option<PageDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<PageDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(PageDbRow::into_record).transpose()
 }
 
@@ -66,7 +69,7 @@ pub(crate) async fn lock_active_page_tx(
          WHERE p.id = $1 AND p.deleted_at IS NULL
          FOR UPDATE OF p"
     );
-    let row: Option<PageDbRow> = sqlx::query_as(&sql)
+    let row: Option<PageDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;

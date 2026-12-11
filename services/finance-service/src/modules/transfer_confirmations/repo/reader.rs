@@ -34,7 +34,7 @@ pub(in crate::modules::transfer_confirmations) async fn find_paginated(
 ) -> Result<(Vec<TransferConfirmationRow>, i64), AppError> {
     let status = filter.status.map(TransferConfirmationStatus::as_str);
     let count_sql = format!("SELECT COUNT(*) FROM transfer_confirmations tc WHERE {WHERE_CLAUSE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.payer_user_id)
         .bind(status)
         .bind(filter.target_cash_account_id)
@@ -52,7 +52,7 @@ pub(in crate::modules::transfer_confirmations) async fn find_paginated(
          ORDER BY tc.created_at DESC, tc.id ASC LIMIT $7 OFFSET $8"
     );
     let mut conn = pool.acquire().await?;
-    let rows: Vec<ConfirmationJoinRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<ConfirmationJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.payer_user_id)
         .bind(status)
         .bind(filter.target_cash_account_id)
@@ -82,7 +82,7 @@ pub(in crate::modules::transfer_confirmations) async fn find_by_id_for_payer(
 ) -> Result<Option<TransferConfirmationRow>, AppError> {
     let sql = format!("{SELECT_CONFIRMATION_JOIN_SQL} WHERE tc.id = $1 AND tc.payer_user_id = $2");
     let mut conn = pool.acquire().await?;
-    let row: Option<ConfirmationJoinRow> = sqlx::query_as(&sql)
+    let row: Option<ConfirmationJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(payer_user_id)
         .fetch_optional(&mut *conn)
@@ -99,7 +99,7 @@ pub(in crate::modules::transfer_confirmations) async fn find_by_id_on_conn(
     id: Uuid,
 ) -> Result<Option<TransferConfirmationRow>, AppError> {
     let sql = format!("{SELECT_CONFIRMATION_JOIN_SQL} WHERE tc.id = $1");
-    let row: Option<ConfirmationJoinRow> = sqlx::query_as(&sql)
+    let row: Option<ConfirmationJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut *conn)
         .await?;

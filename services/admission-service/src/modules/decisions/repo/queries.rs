@@ -159,7 +159,7 @@ pub(in crate::modules::decisions) async fn find_queue(
          ORDER BY {order_sql} \
          LIMIT $3 OFFSET $4"
     );
-    let rows: Vec<DecisionDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<DecisionDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(wave_id)
         .bind(pattern.as_deref())
         .bind(limit)

@@ -94,7 +94,7 @@ pub(in crate::modules::downloads) async fn update_download(
         lock_title_and_check(&mut tx, title, Some(id)).await?;
     }
     let lock_sql = format!("{SELECT_COLUMNS} WHERE id = $1 FOR UPDATE");
-    let current: DownloadDbRow = sqlx::query_as(&lock_sql)
+    let current: DownloadDbRow = sqlx::query_as(sqlx::AssertSqlSafe(lock_sql))
         .bind(id)
         .fetch_optional(&mut *tx)
         .await?
@@ -166,8 +166,10 @@ pub(in crate::modules::downloads) async fn delete_download(
     id: Uuid,
 ) -> Result<DownloadRow, AppError> {
     let sql = format!("{SELECT_COLUMNS} WHERE id = $1");
-    let existing: Option<DownloadDbRow> =
-        sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let existing: Option<DownloadDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     let row = existing.ok_or_else(|| AppError::not_found("Berkas tidak ditemukan"))?;
     let done = sqlx::query("DELETE FROM admission_downloads WHERE id = $1")
         .bind(id)

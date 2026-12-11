@@ -38,7 +38,7 @@ async fn find_answer_tx(
     let sql = format!(
         "SELECT {ANSWER_COLS} FROM exam_answers WHERE session_id = $1 AND question_id = $2"
     );
-    let row: Option<AnswerRow> = sqlx::query_as(&sql)
+    let row: Option<AnswerRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(session_id)
         .bind(question_id)
         .fetch_optional(&mut **tx)
@@ -66,7 +66,7 @@ async fn upsert_graded_answer_tx(
              updated_at = NOW()
          RETURNING {ANSWER_COLS}"
     );
-    let row: AnswerRow = sqlx::query_as(&sql)
+    let row: AnswerRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(input.session_id)
         .bind(q_id)
         .bind(json!({ "text": "" }))
@@ -87,7 +87,7 @@ async fn load_scoring_answers_tx(
     let ans_sql = format!(
         "SELECT {ANSWER_COLS} FROM exam_answers WHERE session_id = $1 ORDER BY created_at ASC, id ASC"
     );
-    let raw_answers: Vec<AnswerRow> = sqlx::query_as(&ans_sql)
+    let raw_answers: Vec<AnswerRow> = sqlx::query_as(sqlx::AssertSqlSafe(ans_sql))
         .bind(session_id)
         .fetch_all(&mut **tx)
         .await?;
@@ -133,7 +133,7 @@ async fn lock_finished_session_tx(
     session_id: Uuid,
 ) -> Result<Option<ExamSession>, ExamError> {
     let lock_sql = format!("SELECT {SESSION_COLS} FROM exam_sessions WHERE id = $1 FOR UPDATE");
-    let current_row: Option<SessionRow> = sqlx::query_as(&lock_sql)
+    let current_row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(lock_sql))
         .bind(session_id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -179,7 +179,7 @@ pub(crate) async fn apply_grade(
          WHERE id = $1
          RETURNING {SESSION_COLS}"
     );
-    let updated_row: SessionRow = sqlx::query_as(&update_sql)
+    let updated_row: SessionRow = sqlx::query_as(sqlx::AssertSqlSafe(update_sql))
         .bind(input.session_id)
         .bind(result.raw_score)
         .bind(result.max_score)

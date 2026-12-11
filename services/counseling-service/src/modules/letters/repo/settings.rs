@@ -18,7 +18,9 @@ pub(in crate::modules::letters) async fn get_settings(
 ) -> Result<LetterSettingsRecord, AppError> {
     let sql =
         format!("SELECT {SETTINGS_COLS} FROM counseling_letter_settings WHERE key = 'default'");
-    let row: Option<LetterSettingsRecord> = sqlx::query_as(&sql).fetch_optional(pool).await?;
+    let row: Option<LetterSettingsRecord> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_optional(pool)
+        .await?;
     row.ok_or_else(|| AppError::not_found("Pengaturan kop surat tidak ditemukan"))
 }
 
@@ -45,7 +47,7 @@ pub(in crate::modules::letters) async fn update_settings(
          WHERE key = 'default'
          RETURNING {SETTINGS_COLS}"
     );
-    let row: Option<LetterSettingsRecord> = sqlx::query_as(&sql)
+    let row: Option<LetterSettingsRecord> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(&input.institution_code)
         .bind(&input.academic_year_code)
         .bind(&input.number_pattern)
@@ -91,7 +93,7 @@ pub(in crate::modules::letters) async fn update_asset(
          WHERE key = 'default'
          RETURNING {SETTINGS_COLS}"
     );
-    let updated: LetterSettingsRecord = sqlx::query_as(&sql)
+    let updated: LetterSettingsRecord = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(attachment_id)
         .bind(actor_uuid)
         .fetch_one(&mut *tx)

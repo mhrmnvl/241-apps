@@ -51,7 +51,7 @@ pub async fn find_user_by_identifier(
     identifier: &str,
 ) -> Result<Option<VerifiedUser>, AppError> {
     let sql = format!("{USER_SELECT} WHERE u.identifier = $1");
-    let row: Option<UserRow> = sqlx::query_as(&sql)
+    let row: Option<UserRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(identifier)
         .fetch_optional(pool)
         .await?;
@@ -63,7 +63,7 @@ pub async fn find_user_by_id(
     user_id: Uuid,
 ) -> Result<Option<VerifiedUser>, AppError> {
     let sql = format!("{USER_SELECT} WHERE u.id = $1");
-    let row: Option<UserRow> = sqlx::query_as(&sql)
+    let row: Option<UserRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .fetch_optional(pool)
         .await?;
@@ -77,7 +77,7 @@ pub async fn find_user_by_email(
     let sql = format!(
         "{USER_SELECT} WHERE lower(p.email) = lower($1) OR lower(u.identifier) = lower($1) ORDER BY (p.email IS NOT NULL) DESC LIMIT 1"
     );
-    let row: Option<UserRow> = sqlx::query_as(&sql)
+    let row: Option<UserRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(email)
         .fetch_optional(pool)
         .await?;

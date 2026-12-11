@@ -69,7 +69,7 @@ pub(crate) async fn has_duplicate(
 
 async fn find_conflict_by_column(
     pool: &PgPool,
-    column: &str,
+    column: &'static str,
     entity_id: Uuid,
     semester_id: Uuid,
     time_slot_id: Uuid,
@@ -84,7 +84,7 @@ async fn find_conflict_by_column(
            AND ($5::uuid IS NULL OR sch.id <> $5)
          LIMIT 1"
     );
-    let row: Option<ScheduleConflictRow> = sqlx::query_as(&sql)
+    let row: Option<ScheduleConflictRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(entity_id)
         .bind(semester_id)
         .bind(time_slot_id)

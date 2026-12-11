@@ -44,7 +44,7 @@ pub(crate) async fn find_admin_albums(
          ORDER BY a.event_date DESC, a.id ASC
          LIMIT $3 OFFSET $4"
     );
-    let rows: Vec<AlbumListDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<AlbumListDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(include_deleted)
         .bind(search_pattern)
         .bind(limit)
@@ -67,7 +67,10 @@ pub(crate) async fn find_active_album_by_id(
          FROM portal_gallery_albums a
          WHERE a.id = $1 AND a.deleted_at IS NULL"
     );
-    let row: Option<AlbumDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<AlbumDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(AlbumDbRow::into_record).transpose()
 }
 
@@ -81,7 +84,7 @@ pub(crate) async fn lock_active_album_tx(
          WHERE a.id = $1 AND a.deleted_at IS NULL
          FOR UPDATE"
     );
-    let row: Option<AlbumDbRow> = sqlx::query_as(&sql)
+    let row: Option<AlbumDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;

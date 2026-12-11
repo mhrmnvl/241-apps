@@ -61,7 +61,7 @@ pub(in crate::modules::me_dispositions) async fn update_mine_in_tx(
            AND i.deleted_at IS NULL
          RETURNING {JOINED_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(assignee_user_id)
         .bind(next_status.as_db())

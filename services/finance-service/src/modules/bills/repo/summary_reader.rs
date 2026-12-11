@@ -126,7 +126,7 @@ pub async fn list_bills_for_payer(
          ORDER BY sb.issue_date ASC, sb.created_at ASC, sb.id ASC"
     );
     let mut conn = pool.acquire().await?;
-    let rows: Vec<BillDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<BillDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(payer_user_id)
         .bind(academic_year_id)
         .bind(fund_id)
@@ -146,7 +146,7 @@ pub async fn find_bills_by_ids(pool: &PgPool, ids: &[Uuid]) -> Result<Vec<BillRo
         "SELECT {BILL_COLS} FROM student_bills sb WHERE sb.id = ANY($1) ORDER BY sb.id ASC"
     );
     let mut conn = pool.acquire().await?;
-    let rows: Vec<BillDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<BillDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(&unique)
         .fetch_all(&mut *conn)
         .await?;

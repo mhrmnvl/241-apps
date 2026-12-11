@@ -185,10 +185,10 @@
               "returnCondition": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/ReturnCondition"
                   },
                   {
-                    "$ref": "#/components/schemas/ReturnCondition"
+                    "type": "null"
                   }
                 ]
               },
@@ -1329,10 +1329,10 @@
           "returnCondition": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ReturnCondition"
               },
               {
-                "$ref": "#/components/schemas/ReturnCondition"
+                "type": "null"
               }
             ]
           },
@@ -2192,10 +2192,10 @@
                 "returnCondition": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/ReturnCondition"
                     },
                     {
-                      "$ref": "#/components/schemas/ReturnCondition"
+                      "type": "null"
                     }
                   ]
                 },
@@ -2652,10 +2652,10 @@
           "condition": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CopyCondition"
               },
               {
-                "$ref": "#/components/schemas/CopyCondition"
+                "type": "null"
               }
             ]
           },
@@ -2668,10 +2668,10 @@
           "status": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CopyStatus"
               },
               {
-                "$ref": "#/components/schemas/CopyStatus"
+                "type": "null"
               }
             ]
           }
@@ -2830,8 +2830,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_BorrowerClearance"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -2850,8 +2849,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_BookCategory"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -2878,8 +2876,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookCategory"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -2909,8 +2906,7 @@
                   "$ref": "#/components/schemas/ApiResponse_bool"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -2948,8 +2944,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookCategory"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -2979,8 +2974,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BorrowerClearance"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3022,8 +3016,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ClassroomClearanceReport"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3052,8 +3045,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookCopy"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3083,8 +3075,7 @@
                   "$ref": "#/components/schemas/ApiResponse_bool"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3122,8 +3113,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookCopy"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3142,8 +3132,7 @@
                   "$ref": "#/components/schemas/ApiResponse_LibraryDashboard"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3162,10 +3151,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/FineStatus"
                 },
                 {
-                  "$ref": "#/components/schemas/FineStatus"
+                  "type": "null"
                 }
               ]
             }
@@ -3215,8 +3204,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_LoanFine"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3246,8 +3234,7 @@
                   "$ref": "#/components/schemas/ApiResponse_LoanFine"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3287,8 +3274,7 @@
                   "$ref": "#/components/schemas/ApiResponse_LoanFine"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3307,10 +3293,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/LoanStatus"
                 },
                 {
-                  "$ref": "#/components/schemas/LoanStatus"
+                  "type": "null"
                 }
               ]
             }
@@ -3345,10 +3331,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/BorrowerType"
                 },
                 {
-                  "$ref": "#/components/schemas/BorrowerType"
+                  "type": "null"
                 }
               ]
             }
@@ -3371,10 +3357,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/LoanSortBy"
                 },
                 {
-                  "$ref": "#/components/schemas/LoanSortBy"
+                  "type": "null"
                 }
               ]
             }
@@ -3386,10 +3372,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/SortOrder"
                 },
                 {
-                  "$ref": "#/components/schemas/SortOrder"
+                  "type": "null"
                 }
               ]
             }
@@ -3427,8 +3413,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_BookLoan"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3455,8 +3440,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookLoan"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3485,8 +3469,7 @@
                   "$ref": "#/components/schemas/ApiResponse_LoanSettlement"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3516,8 +3499,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookLoan"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3557,8 +3539,7 @@
                   "$ref": "#/components/schemas/ApiResponse_LoanSettlement"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3588,8 +3569,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookLoan"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3629,8 +3609,7 @@
                   "$ref": "#/components/schemas/ApiResponse_LoanSettlement"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3649,8 +3628,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_LibraryPolicy"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3689,8 +3667,7 @@
                   "$ref": "#/components/schemas/ApiResponse_LibraryPolicy"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3743,8 +3720,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_BorrowerSearchItem"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3763,8 +3739,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ClassroomRef"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3783,8 +3758,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_SemesterRef"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3837,10 +3811,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/TitleSortBy"
                 },
                 {
-                  "$ref": "#/components/schemas/TitleSortBy"
+                  "type": "null"
                 }
               ]
             }
@@ -3852,10 +3826,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/SortOrder"
                 },
                 {
-                  "$ref": "#/components/schemas/SortOrder"
+                  "type": "null"
                 }
               ]
             }
@@ -3893,8 +3867,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_BookTitle"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3921,8 +3894,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookTitle"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3952,8 +3924,7 @@
                   "$ref": "#/components/schemas/ApiResponse_bool"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -3981,8 +3952,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookTitle"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -4020,8 +3990,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookTitle"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -4051,8 +4020,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_BookCopy"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -4090,8 +4058,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BookCopy"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -4110,10 +4077,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/FineStatus"
                 },
                 {
-                  "$ref": "#/components/schemas/FineStatus"
+                  "type": "null"
                 }
               ]
             }
@@ -4151,8 +4118,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_LoanFine"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -4171,10 +4137,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/LoanStatus"
                 },
                 {
-                  "$ref": "#/components/schemas/LoanStatus"
+                  "type": "null"
                 }
               ]
             }
@@ -4212,8 +4178,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_BookLoan"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [

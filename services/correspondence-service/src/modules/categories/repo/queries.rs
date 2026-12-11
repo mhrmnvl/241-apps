@@ -35,7 +35,10 @@ pub(in crate::modules::categories) async fn find_by_id(
     let sql = format!(
         "SELECT {CATEGORY_COLS} FROM letter_categories WHERE id = $1 AND deleted_at IS NULL"
     );
-    let row = sqlx::query(&sql).bind(id).fetch_optional(pool).await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.as_ref().map(map_category).transpose()
 }
 

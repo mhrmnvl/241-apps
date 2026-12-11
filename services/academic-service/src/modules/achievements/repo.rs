@@ -56,7 +56,7 @@ pub(crate) async fn list_by_semester(
          WHERE a.semester_id = $1 AND a.deleted_at IS NULL
          {ORDER_BY}"
     );
-    let rows: Vec<AchievementRow> = sqlx::query_as(&sql)
+    let rows: Vec<AchievementRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(semester_id)
         .fetch_all(pool)
         .await?;
@@ -75,7 +75,7 @@ pub(crate) async fn list_by_enrollments(
            AND a.enrollment_id = ANY($2)
          {ORDER_BY}"
     );
-    let rows: Vec<AchievementRow> = sqlx::query_as(&sql)
+    let rows: Vec<AchievementRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(semester_id)
         .bind(enrollment_ids)
         .fetch_all(pool)

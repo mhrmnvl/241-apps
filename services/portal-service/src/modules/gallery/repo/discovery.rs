@@ -34,7 +34,7 @@ pub(crate) async fn find_latest_public_albums(
          ORDER BY a.event_date DESC, a.id ASC
          LIMIT $2"
     );
-    let rows: Vec<PublicAlbumDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<PublicAlbumDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(limit)
         .fetch_all(pool)
@@ -56,7 +56,7 @@ pub(crate) async fn search_public_albums(
          ORDER BY a.event_date DESC, a.id ASC
          LIMIT $3"
     );
-    let rows: Vec<PublicAlbumDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<PublicAlbumDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(pattern)
         .bind(limit)
@@ -75,7 +75,10 @@ pub(crate) async fn find_visible_for_sitemap(
          WHERE {VISIBLE_WHERE}
          ORDER BY a.event_date DESC, a.id ASC"
     );
-    let rows: Vec<SitemapAlbumRow> = sqlx::query_as(&sql).bind(now).fetch_all(pool).await?;
+    let rows: Vec<SitemapAlbumRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(now)
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(|r| (r.slug, r.updated_at)).collect())
 }
 
@@ -89,7 +92,7 @@ pub(crate) async fn find_public_meta(
          FROM portal_gallery_albums a
          WHERE {VISIBLE_WHERE} AND a.slug = $2"
     );
-    let row: Option<MetaAlbumRow> = sqlx::query_as(&sql)
+    let row: Option<MetaAlbumRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(slug)
         .fetch_optional(pool)

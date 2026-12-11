@@ -12,7 +12,7 @@ async fn fetch_detail_in_tx(
     id: Uuid,
 ) -> Result<AcademicCalendarDto, AppError> {
     let sql = format!("{CALENDAR_DETAIL_SELECT} WHERE ac.id = $1 AND ac.deleted_at IS NULL");
-    let row: Option<CalendarDetailRow> = sqlx::query_as(&sql)
+    let row: Option<CalendarDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;

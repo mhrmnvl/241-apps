@@ -41,7 +41,9 @@ pub(super) async fn list_all(pool: &PgPool) -> Result<Vec<BankAccountRow>, AppEr
          WHERE deleted_at IS NULL \
          ORDER BY sort_order ASC, bank_name ASC, id ASC"
     );
-    let rows: Vec<BankAccountDbRow> = sqlx::query_as(&sql).fetch_all(pool).await?;
+    let rows: Vec<BankAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(BankAccountRow::from).collect())
 }
 
@@ -51,7 +53,9 @@ pub async fn list_active_bank_accounts(pool: &PgPool) -> Result<Vec<BankAccountR
          WHERE deleted_at IS NULL AND is_active = true \
          ORDER BY sort_order ASC, bank_name ASC, id ASC"
     );
-    let rows: Vec<BankAccountDbRow> = sqlx::query_as(&sql).fetch_all(pool).await?;
+    let rows: Vec<BankAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(BankAccountRow::from).collect())
 }
 
@@ -62,7 +66,10 @@ pub(super) async fn find_by_id(
     let sql = format!(
         "SELECT {SELECT_COLS} FROM admission_bank_accounts WHERE id = $1 AND deleted_at IS NULL"
     );
-    let row: Option<BankAccountDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<BankAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row.map(BankAccountRow::from))
 }
 
@@ -74,7 +81,10 @@ pub async fn find_active_bank_account(
         "SELECT {SELECT_COLS} FROM admission_bank_accounts \
          WHERE id = $1 AND deleted_at IS NULL AND is_active = true"
     );
-    let row: Option<BankAccountDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<BankAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row.map(BankAccountRow::from))
 }
 
@@ -92,7 +102,7 @@ pub(super) async fn create(
          VALUES ($1, $2, $3, $4, $5, $6) \
          RETURNING {SELECT_COLS}"
     );
-    let row: BankAccountDbRow = sqlx::query_as(&sql)
+    let row: BankAccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(bank_name)
         .bind(account_number)
@@ -120,7 +130,7 @@ pub(super) async fn update(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
-    let row: BankAccountDbRow = sqlx::query_as(&sql)
+    let row: BankAccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(bank_name)
         .bind(account_number)

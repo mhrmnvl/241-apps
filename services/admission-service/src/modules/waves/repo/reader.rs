@@ -93,7 +93,7 @@ where
          WHERE id = $1 AND is_active = true AND deleted_at IS NULL \
            AND start_date <= $2 AND end_date >= $2"
     );
-    let row: Option<WaveDbRow> = sqlx::query_as(&sql)
+    let row: Option<WaveDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(wave_id)
         .bind(today)
         .fetch_optional(executor)
@@ -121,13 +121,13 @@ pub(in crate::modules::waves) async fn find_active_open_waves(
     pool: &PgPool,
     today: NaiveDate,
 ) -> Result<Vec<WaveRow>, AppError> {
-    let sql = format!(
+    let sql = sqlx::AssertSqlSafe(format!(
         "SELECT {WAVE_COLS} FROM admission_waves \
          WHERE is_active = true AND deleted_at IS NULL \
            AND start_date <= $1 AND end_date >= $1 \
          ORDER BY start_date ASC, id ASC"
-    );
-    let rows: Vec<WaveDbRow> = sqlx::query_as(&sql).bind(today).fetch_all(pool).await?;
+    ));
+    let rows: Vec<WaveDbRow> = sqlx::query_as(sql).bind(today).fetch_all(pool).await?;
     Ok(rows.into_iter().map(WaveRow::from).collect())
 }
 
@@ -204,8 +204,10 @@ pub(in crate::modules::waves) async fn find_by_code(
     pool: &PgPool,
     code: &str,
 ) -> Result<Option<WaveRow>, AppError> {
-    let sql = format!("SELECT {WAVE_COLS} FROM admission_waves WHERE code = $1");
-    let row: Option<WaveDbRow> = sqlx::query_as(&sql).bind(code).fetch_optional(pool).await?;
+    let sql = sqlx::AssertSqlSafe(format!(
+        "SELECT {WAVE_COLS} FROM admission_waves WHERE code = $1"
+    ));
+    let row: Option<WaveDbRow> = sqlx::query_as(sql).bind(code).fetch_optional(pool).await?;
     Ok(row.map(WaveRow::from))
 }
 

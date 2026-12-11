@@ -34,7 +34,10 @@ impl From<CalendarStateRow> for CalendarState {
 
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<AcademicCalendarDto, AppError> {
     let sql = format!("{CALENDAR_DETAIL_SELECT} WHERE ac.id = $1 AND ac.deleted_at IS NULL");
-    let row: Option<CalendarDetailRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<CalendarDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     let row = row.ok_or_else(|| AppError::not_found("Entri kalender akademik tidak ditemukan"))?;
     let mut items = vec![AcademicCalendarDto::from(row)];
     hydrate_classrooms(pool, &mut items).await?;
@@ -88,7 +91,7 @@ pub(crate) async fn list_paged(
          ORDER BY ac.start_date ASC, ac.id ASC
          LIMIT $4 OFFSET $5"
     );
-    let rows: Vec<CalendarDetailRow> = sqlx::query_as(&sql)
+    let rows: Vec<CalendarDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.academic_year)
         .bind(filter.semester)
         .bind(filter.calendar_type)

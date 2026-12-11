@@ -60,10 +60,10 @@ pub(crate) fn resolve_enrollment_filter(
     }
 }
 
-fn push_score_filters<'a>(
-    qb: &mut QueryBuilder<'a, Postgres>,
+fn push_score_filters(
+    qb: &mut QueryBuilder<Postgres>,
     assessment_item_id: Option<Uuid>,
-    enrollment_filter: Option<&'a [Uuid]>,
+    enrollment_filter: Option<&[Uuid]>,
 ) {
     qb.push(" WHERE ss.deleted_at IS NULL AND ai.deleted_at IS NULL");
     if let Some(aid) = assessment_item_id {
@@ -113,10 +113,12 @@ pub(crate) async fn find_score_by_id(
     let sql = format!(
         "{SCORE_SELECT} WHERE ss.id = $1 AND ss.deleted_at IS NULL AND ai.deleted_at IS NULL"
     );
-    Ok(sqlx::query_as::<_, StudentScoreRow>(&sql)
-        .bind(id)
-        .fetch_optional(pool)
-        .await?)
+    Ok(
+        sqlx::query_as::<_, StudentScoreRow>(sqlx::AssertSqlSafe(sql))
+            .bind(id)
+            .fetch_optional(pool)
+            .await?,
+    )
 }
 
 pub(crate) async fn find_scores_for_item_enrollments(

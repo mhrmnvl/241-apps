@@ -1402,7 +1402,7 @@ export interface components {
         ApiResponse_Option_SchoolUnitProfileResponseDto: {
             data: null | {
                 address?: string | null;
-                addressParts?: null | components["schemas"]["SchoolUnitAddressPartsDto"];
+                addressParts?: components["schemas"]["SchoolUnitAddressPartsDto"] | null;
                 email?: string | null;
                 /** Format: double */
                 latitude?: number | null;
@@ -1474,12 +1474,12 @@ export interface components {
         };
         ApiResponse_ProfileWithAvatarResponseDto: {
             data: {
-                avatarFile?: null | components["schemas"]["ProfileAvatarFileDto"];
+                avatarFile?: components["schemas"]["ProfileAvatarFileDto"] | null;
                 avatarUrl?: string | null;
                 /** Format: date */
                 birthDate: string;
                 birthPlace: string;
-                bloodType?: null | components["schemas"]["ProfileRefItemDto"];
+                bloodType?: components["schemas"]["ProfileRefItemDto"] | null;
                 email?: string | null;
                 gender: string;
                 id: string;
@@ -1491,7 +1491,7 @@ export interface components {
                 noKk?: string | null;
                 npwp?: string | null;
                 phone?: string | null;
-                religion?: null | components["schemas"]["ProfileRefItemDto"];
+                religion?: components["schemas"]["ProfileRefItemDto"] | null;
                 userId: string;
             };
             message: string;
@@ -1567,7 +1567,7 @@ export interface components {
                 socialMedias: components["schemas"]["SchoolUnitSocialMediaDetailDto"][];
                 status: string;
                 surname: string;
-                type?: null | components["schemas"]["SchoolUnitTypeSummaryDto"];
+                type?: components["schemas"]["SchoolUnitTypeSummaryDto"] | null;
                 typeId?: string | null;
                 website: string;
             };
@@ -2223,12 +2223,12 @@ export interface components {
             userId: string;
         };
         ProfileWithAvatarResponseDto: {
-            avatarFile?: null | components["schemas"]["ProfileAvatarFileDto"];
+            avatarFile?: components["schemas"]["ProfileAvatarFileDto"] | null;
             avatarUrl?: string | null;
             /** Format: date */
             birthDate: string;
             birthPlace: string;
-            bloodType?: null | components["schemas"]["ProfileRefItemDto"];
+            bloodType?: components["schemas"]["ProfileRefItemDto"] | null;
             email?: string | null;
             gender: string;
             id: string;
@@ -2240,7 +2240,7 @@ export interface components {
             noKk?: string | null;
             npwp?: string | null;
             phone?: string | null;
-            religion?: null | components["schemas"]["ProfileRefItemDto"];
+            religion?: components["schemas"]["ProfileRefItemDto"] | null;
             userId: string;
         };
         ProvisionAccountAddressDto: {
@@ -2257,11 +2257,11 @@ export interface components {
         ProvisionAccountDto: {
             identifier: string;
             passwordHash: string;
-            profile?: null | components["schemas"]["ProvisionAccountProfileDto"];
+            profile?: components["schemas"]["ProvisionAccountProfileDto"] | null;
             roleCode?: string | null;
         };
         ProvisionAccountProfileDto: {
-            address?: null | components["schemas"]["ProvisionAccountAddressDto"];
+            address?: components["schemas"]["ProvisionAccountAddressDto"] | null;
             birthDate: string;
             birthPlace: string;
             email?: string | null;
@@ -2369,7 +2369,7 @@ export interface components {
             socialMedias: components["schemas"]["SchoolUnitSocialMediaDetailDto"][];
             status: string;
             surname: string;
-            type?: null | components["schemas"]["SchoolUnitTypeSummaryDto"];
+            type?: components["schemas"]["SchoolUnitTypeSummaryDto"] | null;
             typeId?: string | null;
             website: string;
         };
@@ -2381,7 +2381,7 @@ export interface components {
         };
         SchoolUnitProfileResponseDto: {
             address?: string | null;
-            addressParts?: null | components["schemas"]["SchoolUnitAddressPartsDto"];
+            addressParts?: components["schemas"]["SchoolUnitAddressPartsDto"] | null;
             email?: string | null;
             /** Format: double */
             latitude?: number | null;

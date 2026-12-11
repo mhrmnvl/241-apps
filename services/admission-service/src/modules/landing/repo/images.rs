@@ -50,7 +50,10 @@ pub(in crate::modules::landing) async fn find_image(
     id: Uuid,
 ) -> Result<Option<LandingImageRow>, AppError> {
     let sql = format!("{SELECT_IMAGE_COLUMNS} WHERE id = $1");
-    let row: Option<LandingImageDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<LandingImageDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row.map(LandingImageRow::from))
 }
 
@@ -62,7 +65,10 @@ pub(in crate::modules::landing) async fn find_images_by_ids(
         return Ok(Vec::new());
     }
     let sql = format!("{SELECT_IMAGE_COLUMNS} WHERE id = ANY($1)");
-    let rows: Vec<LandingImageDbRow> = sqlx::query_as(&sql).bind(ids).fetch_all(pool).await?;
+    let rows: Vec<LandingImageDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(ids)
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(LandingImageRow::from).collect())
 }
 

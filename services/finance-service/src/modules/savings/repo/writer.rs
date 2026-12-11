@@ -36,7 +36,7 @@ pub(in crate::modules::savings) async fn find_or_create_account_for_update_tx(
     let sql = format!(
         "SELECT {ACCOUNT_COLS} FROM student_savings_accounts WHERE user_id = $1 FOR UPDATE"
     );
-    let row: SavingsAccountDbRow = sqlx::query_as(&sql)
+    let row: SavingsAccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .fetch_one(&mut **tx)
         .await?;
@@ -149,6 +149,9 @@ async fn load_tx_by_id_tx(
     id: Uuid,
 ) -> Result<SavingsTransactionRow, AppError> {
     let sql = format!("SELECT {TX_COLS} FROM student_savings_transactions WHERE id = $1");
-    let row: SavingsTransactionDbRow = sqlx::query_as(&sql).bind(id).fetch_one(&mut **tx).await?;
+    let row: SavingsTransactionDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_one(&mut **tx)
+        .await?;
     SavingsTransactionRow::try_from(row)
 }

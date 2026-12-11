@@ -51,7 +51,10 @@ pub(in crate::modules::gate_passes) async fn find_by_id(
          FROM student_gate_passes gp
          WHERE gp.id = $1 AND gp.deleted_at IS NULL"
     );
-    let row: Option<GatePassRecordRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<GatePassRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     let row = row.ok_or_else(|| AppError::not_found("Catatan izin keluar tidak ditemukan"))?;
     GatePassRecord::try_from(row)
 }
@@ -62,7 +65,7 @@ async fn count_filtered(
     pattern: Option<&str>,
 ) -> Result<i64, AppError> {
     let sql = format!("SELECT COUNT(*) {GATE_PASS_FROM_WHERE}");
-    let total: i64 = sqlx::query_scalar(&sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(filter.student_id)
         .bind(filter.classroom_id)
         .bind(filter.semester_id)
@@ -92,7 +95,7 @@ pub(in crate::modules::gate_passes) async fn list_paged(
          ORDER BY {order_col} {order_dir}, gp.id ASC
          LIMIT $10 OFFSET $11"
     );
-    let rows: Vec<GatePassRecordRow> = sqlx::query_as(&sql)
+    let rows: Vec<GatePassRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.student_id)
         .bind(filter.classroom_id)
         .bind(filter.semester_id)

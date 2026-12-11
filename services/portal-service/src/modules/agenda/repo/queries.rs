@@ -40,7 +40,7 @@ pub(crate) async fn find_admin_agendas(
          ORDER BY a.start_time DESC, a.id ASC
          LIMIT $4 OFFSET $5"
     );
-    let rows: Vec<AgendaDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.include_deleted)
         .bind(filter.status.map(ContentStatus::as_str))
         .bind(filter.search_pattern)
@@ -61,7 +61,10 @@ pub(crate) async fn find_active_agenda_by_id(
          FROM portal_agenda_entries a
          WHERE a.id = $1 AND a.deleted_at IS NULL"
     );
-    let row: Option<AgendaDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(AgendaDbRow::into_record).transpose()
 }
 
@@ -75,7 +78,7 @@ pub(crate) async fn lock_active_agenda_tx(
          WHERE a.id = $1 AND a.deleted_at IS NULL
          FOR UPDATE"
     );
-    let row: Option<AgendaDbRow> = sqlx::query_as(&sql)
+    let row: Option<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;

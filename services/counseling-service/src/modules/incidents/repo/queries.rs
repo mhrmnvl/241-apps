@@ -105,7 +105,10 @@ pub(in crate::modules::incidents) async fn find_by_id(
          LEFT JOIN ethics_rules er ON er.id = si.ethics_rule_id
          WHERE si.id = $1 AND si.deleted_at IS NULL"
     );
-    let row: Option<IncidentRecordRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<IncidentRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     let row = row.ok_or_else(|| AppError::not_found("Catatan insiden tidak ditemukan"))?;
     IncidentRecord::try_from(row)
 }
@@ -116,7 +119,7 @@ async fn count_filtered(
     pattern: Option<&str>,
 ) -> Result<i64, AppError> {
     let sql = format!("SELECT COUNT(*) {INCIDENT_FROM_WHERE}");
-    let total: i64 = sqlx::query_scalar(&sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(filter.kind.map(IncidentKind::as_db))
         .bind(filter.student_id)
         .bind(filter.classroom_id)
@@ -146,7 +149,7 @@ pub(in crate::modules::incidents) async fn list_paged(
          ORDER BY {order_col} {order_dir}, si.id ASC
          LIMIT $10 OFFSET $11"
     );
-    let rows: Vec<IncidentRecordRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<IncidentRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.kind.map(IncidentKind::as_db))
         .bind(filter.student_id)
         .bind(filter.classroom_id)

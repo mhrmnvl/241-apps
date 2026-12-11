@@ -1,9 +1,11 @@
 use std::fmt::Display;
 use std::io::Cursor;
 
-use calamine::{Data, DataType, Reader, Xlsx};
+use calamine::{Data, Reader, Xlsx};
 use platform_core::error::AppError;
+use platform_core::time::{excel_days_to_iso_date, excel_serial_to_iso_date};
 
+use crate::shared::date::parse_flexible_date;
 use crate::shared::password::random_password;
 
 pub const MAX_IMPORT_BYTES: usize = 5 * 1024 * 1024;
@@ -123,22 +125,20 @@ fn cell_to_string(cell: &Data) -> String {
         Data::Int(v) => v.to_string(),
         Data::Float(v) => v.to_string(),
         Data::Bool(v) => v.to_string(),
-        Data::DateTime(_) => cell
-            .as_date()
-            .map(|d| d.format("%Y-%m-%d").to_string())
-            .unwrap_or_default(),
+        Data::DateTime(dt) => excel_serial_to_iso_date(dt.as_f64()).unwrap_or_default(),
         Data::Empty | Data::Error(_) => String::new(),
     }
 }
 
 fn cell_to_date_string(cell: &Data) -> String {
     match cell {
-        Data::DateTime(_) | Data::DateTimeIso(_) | Data::Int(_) | Data::Float(_) => {
-            cell.as_date().map_or_else(
-                || cell_to_string(cell),
-                |d| d.format("%Y-%m-%d").to_string(),
-            )
-        }
+        Data::DateTime(dt) => excel_serial_to_iso_date(dt.as_f64()).unwrap_or_default(),
+        Data::DateTimeIso(text) => parse_flexible_date(text).map_or_else(
+            |_| text.trim().to_owned(),
+            |d| d.format("%Y-%m-%d").to_string(),
+        ),
+        Data::Int(v) => excel_days_to_iso_date(*v).unwrap_or_else(|| v.to_string()),
+        Data::Float(v) => excel_serial_to_iso_date(*v).unwrap_or_else(|| v.to_string()),
         _ => cell_to_string(cell),
     }
 }

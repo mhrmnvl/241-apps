@@ -41,7 +41,10 @@ pub(in crate::modules::letters) async fn list_signers(
            AND ($1::bool IS NULL OR is_active = $1)
          ORDER BY is_default DESC, role_slot ASC, name ASC, id ASC"
     );
-    Ok(sqlx::query_as(&sql).bind(is_active).fetch_all(pool).await?)
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(is_active)
+        .fetch_all(pool)
+        .await?)
 }
 
 pub(in crate::modules::letters) async fn find_active_signer_by_id(
@@ -53,8 +56,10 @@ pub(in crate::modules::letters) async fn find_active_signer_by_id(
          FROM counseling_signers
          WHERE id = $1 AND deleted_at IS NULL"
     );
-    let row: Option<LetterSignerRecord> =
-        sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<LetterSignerRecord> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.ok_or_else(|| AppError::not_found("Penandatangan surat tidak ditemukan"))
 }
 
@@ -71,7 +76,7 @@ pub(in crate::modules::letters) async fn find_default_signer_by_slot(
            AND deleted_at IS NULL
          LIMIT 1"
     );
-    Ok(sqlx::query_as(&sql)
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(role_slot)
         .fetch_optional(pool)
         .await?)
@@ -93,7 +98,7 @@ pub(in crate::modules::letters) async fn create_signer(
          VALUES ($1, $2, $3, $4, $5, $6::text, $7, $8)
          RETURNING {SIGNER_COLS}"
     );
-    let row: LetterSignerRecord = sqlx::query_as(&sql)
+    let row: LetterSignerRecord = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(input.employee_id)
         .bind(input.user_id)
         .bind(&input.name)

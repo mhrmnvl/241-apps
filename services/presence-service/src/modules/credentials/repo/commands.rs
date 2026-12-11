@@ -31,7 +31,7 @@ async fn insert_card_in_tx(
          VALUES ($1, $2, $3, 'ACTIVE', $4, $5) \
          RETURNING {CREDENTIAL_CODE_COLUMNS}"
     );
-    sqlx::query_as(&sql)
+    sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(params.user_id)
         .bind(params.subject_type)
         .bind(params.code)
@@ -73,7 +73,7 @@ pub(in crate::modules::credentials) async fn insert_active(
          VALUES ($1, $2, $3, 'ACTIVE', $4, $5) \
          RETURNING {CREDENTIAL_CODE_COLUMNS}"
     );
-    sqlx::query_as(&sql)
+    sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .bind(subject_type.as_str())
         .bind(code)
@@ -111,7 +111,7 @@ pub(in crate::modules::credentials) async fn revoke_active(
          WHERE id = $1 \
          RETURNING {CREDENTIAL_COLUMNS}"
     );
-    let updated: CredentialRow = sqlx::query_as(&update_sql)
+    let updated: CredentialRow = sqlx::query_as(sqlx::AssertSqlSafe(update_sql))
         .bind(id)
         .bind(revoked_at)
         .bind(reason)

@@ -41,7 +41,7 @@ pub(crate) async fn find_public_page_by_slug(
          FROM portal_pages p
          WHERE {VISIBLE_WHERE} AND p.slug = $2"
     );
-    let row: Option<PageDbRow> = sqlx::query_as(&sql)
+    let row: Option<PageDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(slug)
         .fetch_optional(pool)
@@ -63,7 +63,7 @@ pub(crate) async fn search_public_pages(
          ORDER BY p.updated_at DESC, p.id ASC
          LIMIT $3"
     );
-    let rows: Vec<PageDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<PageDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(pattern)
         .bind(limit)
@@ -82,7 +82,10 @@ pub(crate) async fn find_visible_for_sitemap(
          WHERE {VISIBLE_WHERE}
          ORDER BY p.updated_at DESC, p.id ASC"
     );
-    let rows: Vec<SitemapPageRow> = sqlx::query_as(&sql).bind(now).fetch_all(pool).await?;
+    let rows: Vec<SitemapPageRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(now)
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(|r| (r.slug, r.updated_at)).collect())
 }
 
@@ -96,7 +99,7 @@ pub(crate) async fn find_public_meta(
          FROM portal_pages p
          WHERE {VISIBLE_WHERE} AND p.slug = $2"
     );
-    let row: Option<MetaPageRow> = sqlx::query_as(&sql)
+    let row: Option<MetaPageRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(slug)
         .fetch_optional(pool)
@@ -125,7 +128,10 @@ pub(crate) async fn list_public_nav_items(
            AND (n.page_id IS NULL OR ({VISIBLE_WHERE}))
          ORDER BY n.display_order ASC, n.id ASC"
     );
-    let rows: Vec<PublicNavDbRow> = sqlx::query_as(&sql).bind(now).fetch_all(pool).await?;
+    let rows: Vec<PublicNavDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(now)
+        .fetch_all(pool)
+        .await?;
     Ok(rows
         .into_iter()
         .map(|row| PublicNavRecord {

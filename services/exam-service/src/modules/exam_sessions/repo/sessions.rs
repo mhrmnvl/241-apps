@@ -31,7 +31,10 @@ pub struct NewExamSession {
 
 pub async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSession>, ExamError> {
     let sql = format!("SELECT {SESSION_COLS} FROM exam_sessions WHERE id = $1");
-    let row: Option<SessionRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(TryInto::try_into).transpose()
 }
 
@@ -43,7 +46,7 @@ pub async fn find_by_schedule_and_student(
     let sql = format!(
         "SELECT {SESSION_COLS} FROM exam_sessions WHERE schedule_id = $1 AND student_id = $2"
     );
-    let row: Option<SessionRow> = sqlx::query_as(&sql)
+    let row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(schedule_id)
         .bind(student_id)
         .fetch_optional(pool)
@@ -64,7 +67,7 @@ pub async fn create_initial(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
          RETURNING {SESSION_COLS}"
     );
-    let res: Result<SessionRow, sqlx::Error> = sqlx::query_as(&sql)
+    let res: Result<SessionRow, sqlx::Error> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(input.schedule_id)
         .bind(input.student_id)
         .bind(input.user_id)

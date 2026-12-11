@@ -43,7 +43,7 @@ pub(crate) async fn list_with_enrollments(
            ) \
          ORDER BY s.id ASC"
     );
-    let rows = sqlx::query_as::<_, StudentRow>(&sql)
+    let rows = sqlx::query_as::<_, StudentRow>(sqlx::AssertSqlSafe(sql))
         .bind(status)
         .bind(spec.grade_id)
         .bind(spec.semester_id)
@@ -59,7 +59,7 @@ pub(crate) async fn find_by_id_with_enrollments(
 ) -> Result<Option<StudentWithEnrollments>, AppError> {
     let sql =
         format!("SELECT {STUDENT_SELECT_COLS} FROM students WHERE id = $1 AND deleted_at IS NULL");
-    let Some(row) = sqlx::query_as::<_, StudentRow>(&sql)
+    let Some(row) = sqlx::query_as::<_, StudentRow>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(pool)
         .await?
@@ -77,7 +77,7 @@ pub(crate) async fn find_by_user_id_with_enrollments(
     let sql = format!(
         "SELECT {STUDENT_SELECT_COLS} FROM students WHERE user_id = $1 AND deleted_at IS NULL"
     );
-    let Some(row) = sqlx::query_as::<_, StudentRow>(&sql)
+    let Some(row) = sqlx::query_as::<_, StudentRow>(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .fetch_optional(pool)
         .await?

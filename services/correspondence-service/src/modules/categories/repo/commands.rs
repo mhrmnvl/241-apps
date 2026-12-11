@@ -65,7 +65,7 @@ pub(in crate::modules::categories) async fn create(
          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING {CATEGORY_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(&input.name)
         .bind(&input.code)
         .bind(input.default_layout.as_db())
@@ -99,7 +99,7 @@ pub(in crate::modules::categories) async fn update(
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING {CATEGORY_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.name)
         .bind(&input.code)

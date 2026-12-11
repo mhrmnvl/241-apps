@@ -41,7 +41,7 @@ pub(super) async fn fetch_detail_in_tx(
     id: Uuid,
 ) -> Result<SemesterDto, AppError> {
     let sql = format!("{SEMESTER_DETAIL_SELECT} WHERE s.id = $1 AND s.deleted_at IS NULL");
-    let row: Option<SemesterDetailRow> = sqlx::query_as(&sql)
+    let row: Option<SemesterDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;

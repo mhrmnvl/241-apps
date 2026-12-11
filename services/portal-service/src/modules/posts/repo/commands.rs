@@ -96,7 +96,7 @@ pub(crate) async fn lock_active_post_tx(
          WHERE p.id = $1 AND p.deleted_at IS NULL
          FOR UPDATE OF p"
     );
-    let row: Option<PostDbRow> = sqlx::query_as(&sql)
+    let row: Option<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -108,7 +108,7 @@ pub(crate) async fn find_post_by_id_tx(
     id: Uuid,
 ) -> Result<Option<PostRecord>, AppError> {
     let sql = format!("{SELECT_POST_JOIN_CATEGORY} WHERE p.id = $1 AND p.deleted_at IS NULL");
-    let row: Option<PostDbRow> = sqlx::query_as(&sql)
+    let row: Option<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;

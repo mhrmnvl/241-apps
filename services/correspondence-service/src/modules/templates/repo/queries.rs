@@ -33,7 +33,7 @@ pub(in crate::modules::templates) async fn list(
            )
          ORDER BY name ASC, id ASC"
     );
-    let rows = sqlx::query(&sql)
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(filter.category_id)
         .bind(filter.layout_type.map(LetterLayoutType::as_db))
         .bind(filter.include_inactive)
@@ -50,6 +50,9 @@ pub(in crate::modules::templates) async fn find_by_id(
     let sql = format!(
         "SELECT {TEMPLATE_COLS} FROM letter_templates WHERE id = $1 AND deleted_at IS NULL"
     );
-    let row = sqlx::query(&sql).bind(id).fetch_optional(pool).await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.as_ref().map(map_template).transpose()
 }

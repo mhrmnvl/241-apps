@@ -66,7 +66,9 @@ pub(crate) async fn list_all(pool: &PgPool) -> Result<Vec<TimeSlotDto>, AppError
          WHERE ts.deleted_at IS NULL AND tst.deleted_at IS NULL
          ORDER BY ts.\"order\" ASC, ts.id ASC"
     );
-    let rows: Vec<TimeSlotRow> = sqlx::query_as(&sql).fetch_all(pool).await?;
+    let rows: Vec<TimeSlotRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_all(pool)
+        .await?;
     rows.into_iter().map(TimeSlotRow::into_dto).collect()
 }
 
@@ -78,7 +80,10 @@ pub(crate) async fn find_row_by_id(
         "{TIME_SLOT_SELECT}
          WHERE ts.id = $1 AND ts.deleted_at IS NULL AND tst.deleted_at IS NULL"
     );
-    let row: Option<TimeSlotRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<TimeSlotRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row)
 }
 

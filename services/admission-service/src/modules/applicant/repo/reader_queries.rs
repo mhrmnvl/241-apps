@@ -122,7 +122,7 @@ where
 {
     let sql =
         format!("{DOC_SELECT} WHERE d.application_id = $1 ORDER BY dt.sort_order ASC, d.id ASC");
-    let rows: Vec<DocumentDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<DocumentDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(application_id)
         .fetch_all(executor)
         .await?;
@@ -139,7 +139,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("{DOC_SELECT} WHERE d.id = $1");
-    let row: DocumentDbRow = sqlx::query_as(&sql)
+    let row: DocumentDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(document_id)
         .fetch_one(executor)
         .await?;
@@ -166,7 +166,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("{PAY_SELECT} WHERE p.application_id = $1");
-    let row: Option<PaymentDbRow> = sqlx::query_as(&sql)
+    let row: Option<PaymentDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(application_id)
         .fetch_optional(executor)
         .await?;
@@ -181,7 +181,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("{PAY_SELECT} WHERE p.id = $1");
-    let row: PaymentDbRow = sqlx::query_as(&sql)
+    let row: PaymentDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(payment_id)
         .fetch_one(executor)
         .await?;

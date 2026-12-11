@@ -35,7 +35,7 @@ pub(crate) async fn list_paginated(
          LIMIT $5 OFFSET $6"
     );
 
-    let rows = sqlx::query_as::<_, StudentParentRow>(&sql)
+    let rows = sqlx::query_as::<_, StudentParentRow>(sqlx::AssertSqlSafe(sql))
         .bind(filter.student_id)
         .bind(filter.parent_id)
         .bind(relation)
@@ -66,7 +66,7 @@ pub(crate) async fn list_all_matching(
          ORDER BY sp.is_primary DESC, sp.relation ASC, sp.id ASC"
     );
 
-    let rows = sqlx::query_as::<_, StudentParentRow>(&sql)
+    let rows = sqlx::query_as::<_, StudentParentRow>(sqlx::AssertSqlSafe(sql))
         .bind(filter.student_id)
         .bind(filter.parent_id)
         .bind(relation)
@@ -82,7 +82,7 @@ pub(crate) async fn find_by_id(
     id: Uuid,
 ) -> Result<Option<StudentParentRow>, AppError> {
     let sql = format!("{SELECT_LINK_ROW_SQL} AND sp.id = $1");
-    let row = sqlx::query_as::<_, StudentParentRow>(&sql)
+    let row = sqlx::query_as::<_, StudentParentRow>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(pool)
         .await?;
@@ -94,7 +94,7 @@ pub(super) async fn find_by_id_in_tx(
     id: Uuid,
 ) -> Result<Option<StudentParentRow>, AppError> {
     let sql = format!("{SELECT_LINK_ROW_SQL} AND sp.id = $1");
-    let row = sqlx::query_as::<_, StudentParentRow>(&sql)
+    let row = sqlx::query_as::<_, StudentParentRow>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;

@@ -97,7 +97,7 @@ pub(crate) async fn upsert_exam_score(
     Ok(row)
 }
 
-fn push_filters(qb: &mut QueryBuilder<'_, Postgres>, filter: &ExamScorePageFilter) {
+fn push_filters(qb: &mut QueryBuilder<Postgres>, filter: &ExamScorePageFilter) {
     qb.push(" WHERE TRUE");
     if let Some(sem_id) = filter.semester_id {
         qb.push(" AND semester_id = ").push_bind(sem_id);

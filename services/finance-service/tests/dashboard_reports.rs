@@ -337,9 +337,12 @@ async fn send_req(
     Ok((status, parsed))
 }
 
-async fn lookup_id(pool: &PgPool, table: &str, code: &str) -> Result<Uuid, sqlx::Error> {
+async fn lookup_id(pool: &PgPool, table: &'static str, code: &str) -> Result<Uuid, sqlx::Error> {
     let sql = format!("SELECT id FROM {table} WHERE code = $1 AND deleted_at IS NULL");
-    sqlx::query_scalar(&sql).bind(code).fetch_one(pool).await
+    sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
+        .bind(code)
+        .fetch_one(pool)
+        .await
 }
 
 async fn lookup_cat_id(

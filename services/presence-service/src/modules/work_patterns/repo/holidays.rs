@@ -45,7 +45,7 @@ pub(in crate::modules::work_patterns) async fn list_holidays(
            AND ($2::date IS NULL OR date <= $2) \
          ORDER BY date ASC, id ASC"
     );
-    let rows: Vec<NonWorkingDayRow> = sqlx::query_as(&sql)
+    let rows: Vec<NonWorkingDayRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(from)
         .bind(to)
         .fetch_all(pool)
@@ -88,7 +88,7 @@ pub(in crate::modules::work_patterns) async fn update_holiday(
         "UPDATE non_working_days SET name = $2, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {HOLIDAY_COLUMNS}"
     );
-    let row: Option<NonWorkingDayRow> = sqlx::query_as(&sql)
+    let row: Option<NonWorkingDayRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(name)
         .fetch_optional(pool)
@@ -105,7 +105,10 @@ pub(in crate::modules::work_patterns) async fn soft_delete_holiday(
         "UPDATE non_working_days SET deleted_at = now(), updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {HOLIDAY_COLUMNS}"
     );
-    let row: Option<NonWorkingDayRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<NonWorkingDayRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(NonWorkingDayDto::from)
         .ok_or_else(|| AppError::not_found("Hari libur tidak ditemukan"))
 }

@@ -23,7 +23,7 @@ pub(in crate::modules::accounts) async fn create(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, false, $9) \
          RETURNING {SELECT_COLS}"
     );
-    let row: AccountDbRow = sqlx::query_as(&sql)
+    let row: AccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(&input.code)
         .bind(&input.name)
@@ -51,7 +51,7 @@ pub(in crate::modules::accounts) async fn update(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
-    let row: AccountDbRow = sqlx::query_as(&sql)
+    let row: AccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.code)
         .bind(&input.name)
@@ -76,7 +76,7 @@ pub(in crate::modules::accounts) async fn set_status(
         "UPDATE accounts SET is_active = $2, updated_at = NOW() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
     );
-    let row: AccountDbRow = sqlx::query_as(&sql)
+    let row: AccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(is_active)
         .fetch_one(pool)
@@ -132,7 +132,7 @@ pub async fn allocate_cash_posting_coa_tx(
          VALUES ($1, $2, $3, 'ASSET', 'DEBIT', NULL, $4, true, false, true) \
          RETURNING {SELECT_COLS}"
     );
-    let row: AccountDbRow = sqlx::query_as(&sql)
+    let row: AccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(&next_code)
         .bind(name)

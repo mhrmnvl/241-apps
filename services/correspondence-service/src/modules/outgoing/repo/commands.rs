@@ -34,7 +34,7 @@ pub(in crate::modules::outgoing) async fn insert_letter_in_tx(
             $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35
          ) RETURNING {OUTGOING_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(rec.category_id)
         .bind(rec.template_id)
         .bind(rec.mode.as_db())
@@ -120,7 +120,7 @@ pub(in crate::modules::outgoing) async fn update_letter_in_tx(
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING {OUTGOING_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(actor_id)
         .bind(input.category_id)

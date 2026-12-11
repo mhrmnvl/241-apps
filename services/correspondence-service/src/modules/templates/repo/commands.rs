@@ -73,7 +73,7 @@ async fn apply_template_update(
 ) -> Result<LetterTemplate, AppError> {
     let decree_json = serialize_decree_sections(input.decree_sections.value())?;
     let sql = format!("{UPDATE_TEMPLATE_BODY} RETURNING {TEMPLATE_COLS}");
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(input.category_id)
         .bind(&input.name)
@@ -109,7 +109,7 @@ pub(in crate::modules::templates) async fn create(
 ) -> Result<LetterTemplate, AppError> {
     let decree_json = serialize_decree_sections(input.decree_sections.as_ref())?;
     let sql = format!("{INSERT_TEMPLATE_BODY} RETURNING {TEMPLATE_COLS}");
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(input.category_id)
         .bind(&input.name)
         .bind(input.layout_type.as_db())

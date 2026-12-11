@@ -60,7 +60,7 @@ pub(crate) async fn find_candidates(
          ORDER BY last_attempt_at ASC NULLS FIRST, id ASC
          LIMIT $3"
     );
-    let rows: Vec<OfflineResultRow> = sqlx::query_as(&sql)
+    let rows: Vec<OfflineResultRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(exclude_ids)
         .bind(now)
         .bind(limit)

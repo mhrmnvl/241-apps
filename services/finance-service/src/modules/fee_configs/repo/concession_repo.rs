@@ -45,7 +45,7 @@ pub(in crate::modules::fee_configs) async fn list_concessions(
            AND ($3::bool IS NULL OR is_active = $3) \
          ORDER BY created_at DESC, id DESC"
     );
-    let rows: Vec<ConcessionDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<ConcessionDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .bind(fee_type_id)
         .bind(is_active)
@@ -69,7 +69,7 @@ where
            AND ($2::uuid IS NULL OR fee_type_id = $2) \
          ORDER BY created_at DESC, id DESC"
     );
-    let rows: Vec<ConcessionDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<ConcessionDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .bind(fee_type_id)
         .fetch_all(executor)
@@ -82,7 +82,7 @@ pub(in crate::modules::fee_configs) async fn find_concession_by_id_for_update_tx
     id: Uuid,
 ) -> Result<Option<ConcessionRow>, AppError> {
     let sql = format!("SELECT {SELECT_COLS} FROM student_fee_concessions WHERE id = $1 FOR UPDATE");
-    let row: Option<ConcessionDbRow> = sqlx::query_as(&sql)
+    let row: Option<ConcessionDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -100,7 +100,7 @@ pub(in crate::modules::fee_configs) async fn insert_concession(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
          RETURNING {SELECT_COLS}"
     );
-    let row: ConcessionDbRow = sqlx::query_as(&sql)
+    let row: ConcessionDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(input.user_id)
         .bind(input.fee_type_id)
@@ -128,7 +128,7 @@ pub(in crate::modules::fee_configs) async fn update_concession_tx(
          WHERE id = $1 \
          RETURNING {SELECT_COLS}"
     );
-    let row: ConcessionDbRow = sqlx::query_as(&sql)
+    let row: ConcessionDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(input.discount_type.as_str())
         .bind(input.discount_value)

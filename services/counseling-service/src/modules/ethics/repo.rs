@@ -59,7 +59,10 @@ fn search_pattern(raw: Option<&str>) -> Option<String> {
 pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<EthicsRule, AppError> {
     let sql =
         format!("SELECT {RULE_COLUMNS} FROM ethics_rules WHERE id = $1 AND deleted_at IS NULL");
-    let row: Option<EthicsRuleRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<EthicsRuleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     let row = row.ok_or_else(|| AppError::not_found("Aturan kode etik tidak ditemukan"))?;
     EthicsRule::try_from(row)
 }
@@ -96,7 +99,7 @@ pub(super) async fn list_paged(
          ORDER BY {order_col} {order_dir}, id ASC
          LIMIT $4 OFFSET $5"
     );
-    let rows: Vec<EthicsRuleRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<EthicsRuleRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(severity)
         .bind(filter.is_active)
         .bind(&pattern)
@@ -121,7 +124,7 @@ pub(super) async fn insert(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          RETURNING {RULE_COLUMNS}"
     );
-    let row: EthicsRuleRow = sqlx::query_as(&sql)
+    let row: EthicsRuleRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(&input.code)
         .bind(&input.article)
         .bind(&input.title)
@@ -156,7 +159,7 @@ pub(super) async fn update(
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING {RULE_COLUMNS}"
     );
-    let row: Option<EthicsRuleRow> = sqlx::query_as(&sql)
+    let row: Option<EthicsRuleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.code)
         .bind(&input.article)

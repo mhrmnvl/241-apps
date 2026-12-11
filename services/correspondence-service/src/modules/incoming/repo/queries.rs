@@ -49,7 +49,7 @@ async fn count_filtered(
     search_pattern: Option<&str>,
 ) -> Result<i64, AppError> {
     let sql = format!("SELECT COUNT(*) FROM incoming_letters WHERE {FILTER_WHERE}");
-    Ok(sqlx::query_scalar(&sql)
+    Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(filter.year)
         .bind(urgency_str)
         .bind(disp_filter_str)
@@ -85,7 +85,7 @@ pub(in crate::modules::incoming) async fn list_paginated(
          ORDER BY {sort_col} {sort_dir}, id ASC
          LIMIT $6 OFFSET $7"
     );
-    let rows = sqlx::query(&sql)
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(filter.year)
         .bind(urgency_str)
         .bind(disp_filter_str)
@@ -116,7 +116,10 @@ pub(in crate::modules::incoming) async fn find_by_id(
     let sql = format!(
         "SELECT {INCOMING_COLS} FROM incoming_letters WHERE id = $1 AND deleted_at IS NULL"
     );
-    let row = sqlx::query(&sql).bind(id).fetch_optional(pool).await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     let Some(mut letter) = row.as_ref().map(map_incoming_letter).transpose()? else {
         return Ok(None);
     };
@@ -144,7 +147,10 @@ pub(in crate::modules::incoming) async fn lock_by_id_for_update(
     let sql = format!(
         "SELECT {INCOMING_COLS} FROM incoming_letters WHERE id = $1 AND deleted_at IS NULL FOR UPDATE"
     );
-    let row = sqlx::query(&sql).bind(id).fetch_optional(&mut **tx).await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(&mut **tx)
+        .await?;
     row.as_ref().map(map_incoming_letter).transpose()
 }
 

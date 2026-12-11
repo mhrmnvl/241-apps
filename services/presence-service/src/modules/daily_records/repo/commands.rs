@@ -50,7 +50,7 @@ pub(in crate::modules::daily_records) async fn insert_manual_in_tx(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'MANUAL', 0, 0, $9, $10) \
          RETURNING {DAILY_PRESENCE_COLUMNS}"
     );
-    let row: DailyPresenceDbRow = sqlx::query_as(&sql)
+    let row: DailyPresenceDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(params.user_id)
         .bind(params.subject_type.as_str())
         .bind(params.date)
@@ -82,7 +82,7 @@ pub(in crate::modules::daily_records) async fn apply_patch_in_tx(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {DAILY_PRESENCE_COLUMNS}"
     );
-    let updated: DailyPresenceDbRow = sqlx::query_as(&sql)
+    let updated: DailyPresenceDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(plan.check_in_at)
         .bind(plan.check_out_at)
@@ -127,7 +127,7 @@ pub(in crate::modules::daily_records) async fn upsert_scan_check_in_in_tx(
              updated_at = now() \
          RETURNING {DAILY_PRESENCE_COLUMNS}"
     );
-    let row: DailyPresenceDbRow = sqlx::query_as(&sql)
+    let row: DailyPresenceDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(input.user_id)
         .bind(input.subject_type.as_str())
         .bind(input.date)
@@ -153,7 +153,7 @@ pub(in crate::modules::daily_records) async fn record_scan_check_out_in_tx(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {DAILY_PRESENCE_COLUMNS}"
     );
-    let row: Option<DailyPresenceDbRow> = sqlx::query_as(&sql)
+    let row: Option<DailyPresenceDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(check_out_at)
         .bind(early_leave_minutes)

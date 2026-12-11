@@ -62,7 +62,7 @@ pub(crate) async fn find_admin_posts(
          ORDER BY p.updated_at DESC, p.id ASC
          LIMIT $6 OFFSET $7"
     );
-    let rows: Vec<PostDbRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.include_deleted)
         .bind(filter.post_type.map(PostType::as_str))
         .bind(filter.status.map(ContentStatus::as_str))
@@ -81,7 +81,10 @@ pub(crate) async fn find_active_post_by_id(
     id: Uuid,
 ) -> Result<Option<PostRecord>, AppError> {
     let sql = format!("{SELECT_POST_JOIN_CATEGORY} WHERE p.id = $1 AND p.deleted_at IS NULL");
-    let row: Option<PostDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(PostDbRow::into_record).transpose()
 }
 

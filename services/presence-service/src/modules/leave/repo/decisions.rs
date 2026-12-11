@@ -14,7 +14,7 @@ pub(in crate::modules::leave) async fn lock_request_for_update_in_tx(
         "SELECT {REQUEST_COLUMNS} FROM leave_requests \
          WHERE id = $1 AND deleted_at IS NULL FOR UPDATE"
     );
-    let row: Option<LeaveRequestDbRow> = sqlx::query_as(&sql)
+    let row: Option<LeaveRequestDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -36,7 +36,7 @@ pub(in crate::modules::leave) async fn update_decision_in_tx(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {REQUEST_COLUMNS}"
     );
-    let row: LeaveRequestDbRow = sqlx::query_as(&sql)
+    let row: LeaveRequestDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(status.as_str())
         .bind(approver_id)

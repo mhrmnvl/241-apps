@@ -994,7 +994,7 @@ export interface components {
         };
         ApiResponse_AssessmentItemDto: {
             data: {
-                _count?: null | components["schemas"]["AssessmentItemCountDto"];
+                _count?: components["schemas"]["AssessmentItemCountDto"] | null;
                 /** Format: date */
                 assessmentDate?: string | null;
                 /** Format: int64 */
@@ -1009,7 +1009,7 @@ export interface components {
                 name: string;
                 /** Format: int64 */
                 studentCount?: number | null;
-                teachingAssignment?: null | components["schemas"]["AssessmentTeachingAssignmentRefDto"];
+                teachingAssignment?: components["schemas"]["AssessmentTeachingAssignmentRefDto"] | null;
                 /** Format: uuid */
                 teachingAssignmentId: string;
                 type: components["schemas"]["AssessmentType"];
@@ -1033,13 +1033,13 @@ export interface components {
             data: {
                 /** Format: date */
                 date: string;
-                enrollment?: null | components["schemas"]["AttendanceEnrollmentDto"];
+                enrollment?: components["schemas"]["AttendanceEnrollmentDto"] | null;
                 /** Format: uuid */
                 enrollmentId: string;
                 /** Format: uuid */
                 id: string;
                 note?: string | null;
-                schedule?: null | components["schemas"]["AttendanceScheduleDto"];
+                schedule?: components["schemas"]["AttendanceScheduleDto"] | null;
                 /** Format: uuid */
                 scheduleId?: string | null;
                 status: components["schemas"]["AttendanceStatus"];
@@ -1172,7 +1172,7 @@ export interface components {
                 attendanceToday: components["schemas"]["InstitutionAttendanceTodayDto"];
                 examScores: components["schemas"]["InstitutionExamScoresDto"];
                 scoreCompleteness: components["schemas"]["ScoreCompletenessDto"][];
-                semester?: null | components["schemas"]["DashboardSemesterDto"];
+                semester?: components["schemas"]["DashboardSemesterDto"] | null;
             };
             message: string;
             /** Format: int32 */
@@ -1197,9 +1197,9 @@ export interface components {
         };
         ApiResponse_MyDashboardDto: {
             data: {
-                employee?: null | components["schemas"]["MyEmployeeDashboardDto"];
-                semester?: null | components["schemas"]["DashboardSemesterDto"];
-                student?: null | components["schemas"]["MyStudentDashboardDto"];
+                employee?: components["schemas"]["MyEmployeeDashboardDto"] | null;
+                semester?: components["schemas"]["DashboardSemesterDto"] | null;
+                student?: components["schemas"]["MyStudentDashboardDto"] | null;
                 today: components["schemas"]["DashboardTodayDto"];
             };
             message: string;
@@ -1298,7 +1298,7 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
                 employeeNote?: string | null;
-                enrollment?: null | components["schemas"]["ReportCardEnrollmentDto"];
+                enrollment?: components["schemas"]["ReportCardEnrollmentDto"] | null;
                 /** Format: uuid */
                 enrollmentId: string;
                 /** Format: uuid */
@@ -1321,7 +1321,7 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
                 employeeNote?: string | null;
-                enrollment?: null | components["schemas"]["ReportCardEnrollmentDto"];
+                enrollment?: components["schemas"]["ReportCardEnrollmentDto"] | null;
                 /** Format: uuid */
                 enrollmentId: string;
                 /** Format: uuid */
@@ -1368,7 +1368,7 @@ export interface components {
         };
         ApiResponse_StudentScoreDto: {
             data: {
-                assessmentItem?: null | components["schemas"]["StudentScoreAssessmentItemDto"];
+                assessmentItem?: components["schemas"]["StudentScoreAssessmentItemDto"] | null;
                 /** Format: uuid */
                 assessmentItemId: string;
                 /** Format: date-time */
@@ -1377,7 +1377,7 @@ export interface components {
                 correctedById?: string | null;
                 /** Format: date-time */
                 createdAt: string;
-                enrollment?: null | components["schemas"]["StudentScoreEnrollmentDto"];
+                enrollment?: components["schemas"]["StudentScoreEnrollmentDto"] | null;
                 /** Format: uuid */
                 enrollmentId: string;
                 /** Format: uuid */
@@ -1520,7 +1520,7 @@ export interface components {
                 description?: string | null;
                 /** Format: uuid */
                 enrollmentId: string;
-                grade?: null | components["schemas"]["PredicateLetter"];
+                grade?: components["schemas"]["PredicateLetter"] | null;
                 gradeName?: string | null;
                 studentGender?: string | null;
                 studentName?: string | null;
@@ -1610,7 +1610,7 @@ export interface components {
         AssessmentEmployeeRefDto: {
             /** Format: uuid */
             id: string;
-            user?: null | components["schemas"]["AssessmentUserRefDto"];
+            user?: components["schemas"]["AssessmentUserRefDto"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -1619,7 +1619,7 @@ export interface components {
             studentScores: number;
         };
         AssessmentItemDto: {
-            _count?: null | components["schemas"]["AssessmentItemCountDto"];
+            _count?: components["schemas"]["AssessmentItemCountDto"] | null;
             /** Format: date */
             assessmentDate?: string | null;
             /** Format: int64 */
@@ -1634,7 +1634,7 @@ export interface components {
             name: string;
             /** Format: int64 */
             studentCount?: number | null;
-            teachingAssignment?: null | components["schemas"]["AssessmentTeachingAssignmentRefDto"];
+            teachingAssignment?: components["schemas"]["AssessmentTeachingAssignmentRefDto"] | null;
             /** Format: uuid */
             teachingAssignmentId: string;
             type: components["schemas"]["AssessmentType"];
@@ -1648,10 +1648,10 @@ export interface components {
             name: string;
         };
         AssessmentTeachingAssignmentRefDto: {
-            classroom?: null | components["schemas"]["AssessmentClassroomRefDto"];
+            classroom?: components["schemas"]["AssessmentClassroomRefDto"] | null;
             /** Format: uuid */
             classroomId: string;
-            employee?: null | components["schemas"]["AssessmentEmployeeRefDto"];
+            employee?: components["schemas"]["AssessmentEmployeeRefDto"] | null;
             /** Format: uuid */
             employeeId: string;
             /** Format: uuid */
@@ -1660,7 +1660,7 @@ export interface components {
             passingScore?: number | null;
             /** Format: uuid */
             semesterId: string;
-            subject?: null | components["schemas"]["AssessmentSubjectRefDto"];
+            subject?: components["schemas"]["AssessmentSubjectRefDto"] | null;
             /** Format: uuid */
             subjectId: string;
         };
@@ -1674,7 +1674,7 @@ export interface components {
             id: string;
             identifier: string;
             isActive: boolean;
-            profile?: null | components["schemas"]["AssessmentUserProfileRefDto"];
+            profile?: components["schemas"]["AssessmentUserProfileRefDto"] | null;
         };
         AssessmentWeightDto: {
             type: components["schemas"]["AssessmentType"];
@@ -1699,13 +1699,13 @@ export interface components {
         AttendanceDto: {
             /** Format: date */
             date: string;
-            enrollment?: null | components["schemas"]["AttendanceEnrollmentDto"];
+            enrollment?: components["schemas"]["AttendanceEnrollmentDto"] | null;
             /** Format: uuid */
             enrollmentId: string;
             /** Format: uuid */
             id: string;
             note?: string | null;
-            schedule?: null | components["schemas"]["AttendanceScheduleDto"];
+            schedule?: components["schemas"]["AttendanceScheduleDto"] | null;
             /** Format: uuid */
             scheduleId?: string | null;
             status: components["schemas"]["AttendanceStatus"];
@@ -1717,7 +1717,7 @@ export interface components {
             id: string;
             /** Format: uuid */
             semesterId: string;
-            student?: null | components["schemas"]["AttendanceStudentRefDto"];
+            student?: components["schemas"]["AttendanceStudentRefDto"] | null;
             /** Format: uuid */
             studentId: string;
         };
@@ -1743,7 +1743,7 @@ export interface components {
         AttendanceScheduleDto: {
             /** Format: uuid */
             id: string;
-            teachingAssignment?: null | components["schemas"]["AttendanceTeachingAssignmentDto"];
+            teachingAssignment?: components["schemas"]["AttendanceTeachingAssignmentDto"] | null;
             /** Format: uuid */
             teachingAssignmentId: string;
             /** Format: uuid */
@@ -1754,7 +1754,7 @@ export interface components {
         AttendanceStudentRefDto: {
             /** Format: uuid */
             id: string;
-            user?: null | components["schemas"]["AttendanceUserDto"];
+            user?: components["schemas"]["AttendanceUserDto"] | null;
             userId: string;
         };
         AttendanceSubjectRefDto: {
@@ -1781,10 +1781,10 @@ export interface components {
             unscannedEnrollmentIds: string[];
         };
         AttendanceTeachingAssignmentDto: {
-            classroom?: null | components["schemas"]["AttendanceClassroomRefDto"];
+            classroom?: components["schemas"]["AttendanceClassroomRefDto"] | null;
             /** Format: uuid */
             id: string;
-            subject?: null | components["schemas"]["AttendanceSubjectRefDto"];
+            subject?: components["schemas"]["AttendanceSubjectRefDto"] | null;
         };
         AttendanceTrendDto: {
             /** Format: int64 */
@@ -1812,7 +1812,7 @@ export interface components {
             id: string;
             identifier: string;
             isActive: boolean;
-            profile?: null | components["schemas"]["AttendanceUserProfileDto"];
+            profile?: components["schemas"]["AttendanceUserProfileDto"] | null;
         };
         AttendanceUserProfileDto: {
             name: string;
@@ -1909,7 +1909,7 @@ export interface components {
         CocurricularLevelInput: {
             /** Format: uuid */
             enrollmentId: string;
-            level?: null | components["schemas"]["CocurricularLevel"];
+            level?: components["schemas"]["CocurricularLevel"] | null;
         };
         CocurricularStudentDto: {
             /** Format: uuid */
@@ -2146,7 +2146,7 @@ export interface components {
             description?: string | null;
             /** Format: uuid */
             enrollmentId: string;
-            grade?: null | components["schemas"]["PredicateLetter"];
+            grade?: components["schemas"]["PredicateLetter"] | null;
             gradeName?: string | null;
             studentGender?: string | null;
             studentName?: string | null;
@@ -2157,7 +2157,7 @@ export interface components {
             description?: string | null;
             /** Format: uuid */
             enrollmentId: string;
-            grade?: null | components["schemas"]["PredicateLetter"];
+            grade?: components["schemas"]["PredicateLetter"] | null;
         };
         ExtracurricularScoreSummaryDto: {
             canManage: boolean;
@@ -2202,7 +2202,7 @@ export interface components {
             missingTypes: components["schemas"]["AssessmentType"][];
             /** Format: double */
             practical?: number | null;
-            predicate?: null | components["schemas"]["PredicateLetter"];
+            predicate?: components["schemas"]["PredicateLetter"] | null;
             /** Format: double */
             score?: number | null;
             studentName?: string | null;
@@ -2222,7 +2222,7 @@ export interface components {
             students: components["schemas"]["FinalScoreStudentDto"][];
             /** Format: uuid */
             subjectId: string;
-            submission?: null | components["schemas"]["FinalScoreSubmissionDto"];
+            submission?: components["schemas"]["FinalScoreSubmissionDto"] | null;
         };
         FinalScoreSubmissionDto: {
             /** Format: date-time */
@@ -2270,7 +2270,7 @@ export interface components {
         };
         HomeroomExtracurricularDto: {
             description?: string | null;
-            grade?: null | components["schemas"]["PredicateLetter"];
+            grade?: components["schemas"]["PredicateLetter"] | null;
             name: string;
             /** Format: double */
             score?: number | null;
@@ -2281,11 +2281,11 @@ export interface components {
             achievements: components["schemas"]["HomeroomAchievementDto"][];
             birthDate?: string | null;
             birthPlace?: string | null;
-            cleanliness?: null | components["schemas"]["PredicateLetter"];
+            cleanliness?: components["schemas"]["PredicateLetter"] | null;
             cocurricularNote?: string | null;
             cocurriculars: components["schemas"]["HomeroomCocurricularDto"][];
-            diligence?: null | components["schemas"]["PredicateLetter"];
-            discipline?: null | components["schemas"]["PredicateLetter"];
+            diligence?: components["schemas"]["PredicateLetter"] | null;
+            discipline?: components["schemas"]["PredicateLetter"] | null;
             /** Format: uuid */
             enrollmentId: string;
             /** Format: int32 */
@@ -2293,37 +2293,37 @@ export interface components {
             extracurriculars: components["schemas"]["HomeroomExtracurricularDto"][];
             gender?: string | null;
             homeroomNote?: string | null;
-            moralConduct?: null | components["schemas"]["PredicateLetter"];
-            neatness?: null | components["schemas"]["PredicateLetter"];
-            promotionStatus?: null | components["schemas"]["PromotionStatus"];
+            moralConduct?: components["schemas"]["PredicateLetter"] | null;
+            neatness?: components["schemas"]["PredicateLetter"] | null;
+            promotionStatus?: components["schemas"]["PromotionStatus"] | null;
             promotionTarget?: string | null;
             /** Format: int32 */
             sickDays: number;
             studentName?: string | null;
             studentNis?: string | null;
             studentNisn?: string | null;
-            worshipConduct?: null | components["schemas"]["PredicateLetter"];
+            worshipConduct?: components["schemas"]["PredicateLetter"] | null;
         };
         HomeroomStudentInput: {
             /** Format: int32 */
             absentDays?: number | null;
-            cleanliness?: null | components["schemas"]["PredicateLetter"];
+            cleanliness?: components["schemas"]["PredicateLetter"] | null;
             cocurricularNote?: string | null;
-            diligence?: null | components["schemas"]["PredicateLetter"];
-            discipline?: null | components["schemas"]["PredicateLetter"];
+            diligence?: components["schemas"]["PredicateLetter"] | null;
+            discipline?: components["schemas"]["PredicateLetter"] | null;
             /** Format: uuid */
             enrollmentId: string;
             /** Format: int32 */
             excusedDays?: number | null;
             extracurriculars?: components["schemas"]["HomeroomExtracurricularDto"][];
             homeroomNote?: string | null;
-            moralConduct?: null | components["schemas"]["PredicateLetter"];
-            neatness?: null | components["schemas"]["PredicateLetter"];
-            promotionStatus?: null | components["schemas"]["PromotionStatus"];
+            moralConduct?: components["schemas"]["PredicateLetter"] | null;
+            neatness?: components["schemas"]["PredicateLetter"] | null;
+            promotionStatus?: components["schemas"]["PromotionStatus"] | null;
             promotionTarget?: string | null;
             /** Format: int32 */
             sickDays?: number | null;
-            worshipConduct?: null | components["schemas"]["PredicateLetter"];
+            worshipConduct?: components["schemas"]["PredicateLetter"] | null;
         };
         InstitutionAttendanceTodayDto: {
             /** Format: int64 */
@@ -2341,7 +2341,7 @@ export interface components {
             attendanceToday: components["schemas"]["InstitutionAttendanceTodayDto"];
             examScores: components["schemas"]["InstitutionExamScoresDto"];
             scoreCompleteness: components["schemas"]["ScoreCompletenessDto"][];
-            semester?: null | components["schemas"]["DashboardSemesterDto"];
+            semester?: components["schemas"]["DashboardSemesterDto"] | null;
         };
         InstitutionExamScoresDto: {
             /** Format: int64 */
@@ -2391,9 +2391,9 @@ export interface components {
             score?: number | null;
         };
         MyDashboardDto: {
-            employee?: null | components["schemas"]["MyEmployeeDashboardDto"];
-            semester?: null | components["schemas"]["DashboardSemesterDto"];
-            student?: null | components["schemas"]["MyStudentDashboardDto"];
+            employee?: components["schemas"]["MyEmployeeDashboardDto"] | null;
+            semester?: components["schemas"]["DashboardSemesterDto"] | null;
+            student?: components["schemas"]["MyStudentDashboardDto"] | null;
             today: components["schemas"]["DashboardTodayDto"];
         };
         MyEmployeeDashboardDto: {
@@ -2406,14 +2406,14 @@ export interface components {
         };
         MyStudentDashboardDto: {
             attendance: components["schemas"]["DashboardAttendanceRecapDto"];
-            classroom?: null | components["schemas"]["DashboardClassroomDto"];
-            latestReportCard?: null | components["schemas"]["DashboardReportCardDto"];
+            classroom?: components["schemas"]["DashboardClassroomDto"] | null;
+            latestReportCard?: components["schemas"]["DashboardReportCardDto"] | null;
             latestScores: components["schemas"]["DashboardScoreDto"][];
             todayLessons: components["schemas"]["DashboardLessonDto"][];
         };
         PaginatedResponse_AssessmentItemDto: {
             data: {
-                _count?: null | components["schemas"]["AssessmentItemCountDto"];
+                _count?: components["schemas"]["AssessmentItemCountDto"] | null;
                 /** Format: date */
                 assessmentDate?: string | null;
                 /** Format: int64 */
@@ -2428,7 +2428,7 @@ export interface components {
                 name: string;
                 /** Format: int64 */
                 studentCount?: number | null;
-                teachingAssignment?: null | components["schemas"]["AssessmentTeachingAssignmentRefDto"];
+                teachingAssignment?: components["schemas"]["AssessmentTeachingAssignmentRefDto"] | null;
                 /** Format: uuid */
                 teachingAssignmentId: string;
                 type: components["schemas"]["AssessmentType"];
@@ -2444,13 +2444,13 @@ export interface components {
             data: {
                 /** Format: date */
                 date: string;
-                enrollment?: null | components["schemas"]["AttendanceEnrollmentDto"];
+                enrollment?: components["schemas"]["AttendanceEnrollmentDto"] | null;
                 /** Format: uuid */
                 enrollmentId: string;
                 /** Format: uuid */
                 id: string;
                 note?: string | null;
-                schedule?: null | components["schemas"]["AttendanceScheduleDto"];
+                schedule?: components["schemas"]["AttendanceScheduleDto"] | null;
                 /** Format: uuid */
                 scheduleId?: string | null;
                 status: components["schemas"]["AttendanceStatus"];
@@ -2503,7 +2503,7 @@ export interface components {
         };
         PaginatedResponse_StudentScoreDto: {
             data: {
-                assessmentItem?: null | components["schemas"]["StudentScoreAssessmentItemDto"];
+                assessmentItem?: components["schemas"]["StudentScoreAssessmentItemDto"] | null;
                 /** Format: uuid */
                 assessmentItemId: string;
                 /** Format: date-time */
@@ -2512,7 +2512,7 @@ export interface components {
                 correctedById?: string | null;
                 /** Format: date-time */
                 createdAt: string;
-                enrollment?: null | components["schemas"]["StudentScoreEnrollmentDto"];
+                enrollment?: components["schemas"]["StudentScoreEnrollmentDto"] | null;
                 /** Format: uuid */
                 enrollmentId: string;
                 /** Format: uuid */
@@ -2566,7 +2566,7 @@ export interface components {
         PrintedPersonalityDto: {
             aspect: string;
             description: string;
-            letter?: null | components["schemas"]["PredicateLetter"];
+            letter?: components["schemas"]["PredicateLetter"] | null;
         };
         PrintedStudentDto: {
             absence: components["schemas"]["PrintedAbsenceDto"];
@@ -2791,7 +2791,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             employeeNote?: string | null;
-            enrollment?: null | components["schemas"]["ReportCardEnrollmentDto"];
+            enrollment?: components["schemas"]["ReportCardEnrollmentDto"] | null;
             /** Format: uuid */
             enrollmentId: string;
             /** Format: uuid */
@@ -2809,7 +2809,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             employeeNote?: string | null;
-            enrollment?: null | components["schemas"]["ReportCardEnrollmentDto"];
+            enrollment?: components["schemas"]["ReportCardEnrollmentDto"] | null;
             /** Format: uuid */
             enrollmentId: string;
             /** Format: uuid */
@@ -2829,31 +2829,31 @@ export interface components {
             name?: string | null;
         };
         ReportCardEnrollmentDto: {
-            classroom?: null | components["schemas"]["ReportCardEnrollmentClassroomDto"];
+            classroom?: components["schemas"]["ReportCardEnrollmentClassroomDto"] | null;
             /** Format: uuid */
             classroomId: string;
             /** Format: uuid */
             id: string;
-            semester?: null | components["schemas"]["ReportCardEnrollmentSemesterDto"];
+            semester?: components["schemas"]["ReportCardEnrollmentSemesterDto"] | null;
             /** Format: uuid */
             semesterId: string;
-            student?: null | components["schemas"]["ReportCardEnrollmentStudentDto"];
+            student?: components["schemas"]["ReportCardEnrollmentStudentDto"] | null;
         };
         ReportCardEnrollmentProfileDto: {
             gender?: string | null;
             name?: string | null;
         };
         ReportCardEnrollmentSemesterDto: {
-            academicYear?: null | components["schemas"]["ReportCardNamedRefDto"];
-            type?: null | components["schemas"]["ReportCardNamedRefDto"];
+            academicYear?: components["schemas"]["ReportCardNamedRefDto"] | null;
+            type?: components["schemas"]["ReportCardNamedRefDto"] | null;
         };
         ReportCardEnrollmentStudentDto: {
             nis?: string | null;
             nisn?: string | null;
-            user?: null | components["schemas"]["ReportCardEnrollmentUserDto"];
+            user?: components["schemas"]["ReportCardEnrollmentUserDto"] | null;
         };
         ReportCardEnrollmentUserDto: {
-            profile?: null | components["schemas"]["ReportCardEnrollmentProfileDto"];
+            profile?: components["schemas"]["ReportCardEnrollmentProfileDto"] | null;
         };
         ReportCardListMeta: {
             /** Format: int64 */
@@ -2917,7 +2917,7 @@ export interface components {
             classroomId: string;
             eventName?: string | null;
             examTitle: string;
-            examType?: null | components["schemas"]["ExamAdjustmentType"];
+            examType?: components["schemas"]["ExamAdjustmentType"] | null;
             scores: components["schemas"]["ExamScoreAdjustmentInputRequest"][];
             /** Format: uuid */
             semesterId: string;
@@ -3006,7 +3006,7 @@ export interface components {
             /** Format: double */
             maxScore: number;
             name: string;
-            teachingAssignment?: null | components["schemas"]["AssessmentTeachingAssignmentRefDto"];
+            teachingAssignment?: components["schemas"]["AssessmentTeachingAssignmentRefDto"] | null;
             /** Format: uuid */
             teachingAssignmentId: string;
             type: components["schemas"]["AssessmentType"];
@@ -3018,7 +3018,7 @@ export interface components {
             saved: number;
         };
         StudentScoreDto: {
-            assessmentItem?: null | components["schemas"]["StudentScoreAssessmentItemDto"];
+            assessmentItem?: components["schemas"]["StudentScoreAssessmentItemDto"] | null;
             /** Format: uuid */
             assessmentItemId: string;
             /** Format: date-time */
@@ -3027,7 +3027,7 @@ export interface components {
             correctedById?: string | null;
             /** Format: date-time */
             createdAt: string;
-            enrollment?: null | components["schemas"]["StudentScoreEnrollmentDto"];
+            enrollment?: components["schemas"]["StudentScoreEnrollmentDto"] | null;
             /** Format: uuid */
             enrollmentId: string;
             /** Format: uuid */
@@ -3045,7 +3045,7 @@ export interface components {
             id: string;
             /** Format: uuid */
             semesterId: string;
-            student?: null | components["schemas"]["StudentScoreStudentRefDto"];
+            student?: components["schemas"]["StudentScoreStudentRefDto"] | null;
             /** Format: uuid */
             studentId: string;
         };
@@ -3071,7 +3071,7 @@ export interface components {
         StudentScoreStudentRefDto: {
             /** Format: uuid */
             id: string;
-            user?: null | components["schemas"]["AssessmentUserRefDto"];
+            user?: components["schemas"]["AssessmentUserRefDto"] | null;
             userId: string;
         };
         SubjectFinalScorePrintDto: {
@@ -3115,13 +3115,13 @@ export interface components {
             /** Format: double */
             maxScore?: number | null;
             name?: string | null;
-            type?: null | components["schemas"]["AssessmentType"];
+            type?: components["schemas"]["AssessmentType"] | null;
             /** Format: double */
             weight?: number | null;
         };
         UpdateAttendanceRequest: {
             note?: string | null;
-            status?: null | components["schemas"]["AttendanceStatus"];
+            status?: components["schemas"]["AttendanceStatus"] | null;
         };
         UpdateCocurricularActivityRequest: {
             description?: string | null;

@@ -55,10 +55,10 @@
           "status": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EnrollmentStatus"
               },
               {
-                "$ref": "#/components/schemas/EnrollmentStatus"
+                "type": "null"
               }
             ]
           },
@@ -417,10 +417,10 @@
               "classroom": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/EnrollmentClassroomDto"
                   },
                   {
-                    "$ref": "#/components/schemas/EnrollmentClassroomDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -452,10 +452,10 @@
               "semester": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/EnrollmentSemesterDto"
                   },
                   {
-                    "$ref": "#/components/schemas/EnrollmentSemesterDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -469,10 +469,10 @@
               "student": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/EnrollmentStudentDto"
                   },
                   {
-                    "$ref": "#/components/schemas/EnrollmentStudentDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -514,10 +514,10 @@
               "academicYear": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/GraduationYearDto"
                   },
                   {
-                    "$ref": "#/components/schemas/GraduationYearDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -617,10 +617,10 @@
                   "status": {
                     "oneOf": [
                       {
-                        "type": "null"
+                        "$ref": "#/components/schemas/EnrollmentStatus"
                       },
                       {
-                        "$ref": "#/components/schemas/EnrollmentStatus"
+                        "type": "null"
                       }
                     ]
                   },
@@ -707,20 +707,20 @@
                   "semester": {
                     "oneOf": [
                       {
-                        "type": "null"
+                        "$ref": "#/components/schemas/SemesterContext"
                       },
                       {
-                        "$ref": "#/components/schemas/SemesterContext"
+                        "type": "null"
                       }
                     ]
                   },
                   "structure": {
                     "oneOf": [
                       {
-                        "type": "null"
+                        "$ref": "#/components/schemas/ContextStructureItem"
                       },
                       {
-                        "$ref": "#/components/schemas/ContextStructureItem"
+                        "type": "null"
                       }
                     ]
                   },
@@ -733,10 +733,10 @@
                   "supervisor": {
                     "oneOf": [
                       {
-                        "type": "null"
+                        "$ref": "#/components/schemas/ContextSupervisorItem"
                       },
                       {
-                        "$ref": "#/components/schemas/ContextSupervisorItem"
+                        "type": "null"
                       }
                     ]
                   }
@@ -773,10 +773,10 @@
               "_count": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/ParentCountDto"
                   },
                   {
-                    "$ref": "#/components/schemas/ParentCountDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -790,10 +790,10 @@
               "education": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/ParentNamedRefDto"
                   },
                   {
-                    "$ref": "#/components/schemas/ParentNamedRefDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -817,10 +817,10 @@
               "income": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/IncomeRange"
                   },
                   {
-                    "$ref": "#/components/schemas/IncomeRange"
+                    "type": "null"
                   }
                 ]
               },
@@ -833,10 +833,10 @@
               "occupation": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/ParentNamedRefDto"
                   },
                   {
-                    "$ref": "#/components/schemas/ParentNamedRefDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -1168,10 +1168,10 @@
               "status": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StudentStatus"
                   },
                   {
-                    "$ref": "#/components/schemas/StudentStatus"
+                    "type": "null"
                   }
                 ]
               },
@@ -1289,20 +1289,20 @@
               "familyStatus": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/FamilyStatus"
                   },
                   {
-                    "$ref": "#/components/schemas/FamilyStatus"
+                    "type": "null"
                   }
                 ]
               },
               "grade": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StudentGradeDto"
                   },
                   {
-                    "$ref": "#/components/schemas/StudentGradeDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -1393,10 +1393,10 @@
               "academicYear": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/GraduationYearDto"
                   },
                   {
-                    "$ref": "#/components/schemas/GraduationYearDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -1434,10 +1434,10 @@
               "student": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/GraduationStudentDto"
                   },
                   {
-                    "$ref": "#/components/schemas/GraduationStudentDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -1489,10 +1489,10 @@
               "parent": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StudentParentParentDto"
                   },
                   {
-                    "$ref": "#/components/schemas/StudentParentParentDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -1506,10 +1506,10 @@
               "student": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StudentParentStudentDto"
                   },
                   {
-                    "$ref": "#/components/schemas/StudentParentStudentDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -1598,10 +1598,10 @@
                 "status": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/EnrollmentStatus"
                     },
                     {
-                      "$ref": "#/components/schemas/EnrollmentStatus"
+                      "type": "null"
                     }
                   ]
                 },
@@ -1878,20 +1878,20 @@
                 "father": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/StudentBiodataPartyDto"
                     },
                     {
-                      "$ref": "#/components/schemas/StudentBiodataPartyDto"
+                      "type": "null"
                     }
                   ]
                 },
                 "guardian": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/StudentBiodataPartyDto"
                     },
                     {
-                      "$ref": "#/components/schemas/StudentBiodataPartyDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -1902,10 +1902,10 @@
                 "mother": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/StudentBiodataPartyDto"
                     },
                     {
-                      "$ref": "#/components/schemas/StudentBiodataPartyDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -2246,10 +2246,10 @@
           "data": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/BulkImportStudentRowDto"
               },
               {
-                "$ref": "#/components/schemas/BulkImportStudentRowDto"
+                "type": "null"
               }
             ]
           },
@@ -2521,10 +2521,10 @@
           "academicYear": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextAcademicYearRef"
               },
               {
-                "$ref": "#/components/schemas/ContextAcademicYearRef"
+                "type": "null"
               }
             ]
           },
@@ -2554,10 +2554,10 @@
           "grade": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextGradeRef"
               },
               {
-                "$ref": "#/components/schemas/ContextGradeRef"
+                "type": "null"
               }
             ]
           },
@@ -2606,10 +2606,10 @@
           "grade": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextGradeRef"
               },
               {
-                "$ref": "#/components/schemas/ContextGradeRef"
+                "type": "null"
               }
             ]
           },
@@ -2657,10 +2657,10 @@
           "user": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextUserRef"
               },
               {
-                "$ref": "#/components/schemas/ContextUserRef"
+                "type": "null"
               }
             ]
           },
@@ -2715,10 +2715,10 @@
           "academicYear": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextAcademicYearRef"
               },
               {
-                "$ref": "#/components/schemas/ContextAcademicYearRef"
+                "type": "null"
               }
             ]
           },
@@ -2763,10 +2763,10 @@
           "classroom": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextClassroomRef"
               },
               {
-                "$ref": "#/components/schemas/ContextClassroomRef"
+                "type": "null"
               }
             ]
           },
@@ -2781,10 +2781,10 @@
           "president": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextStudentRef"
               },
               {
-                "$ref": "#/components/schemas/ContextStudentRef"
+                "type": "null"
               }
             ]
           },
@@ -2798,10 +2798,10 @@
           "secretary": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextStudentRef"
               },
               {
-                "$ref": "#/components/schemas/ContextStudentRef"
+                "type": "null"
               }
             ]
           },
@@ -2815,10 +2815,10 @@
           "semester": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextSemesterRef"
               },
               {
-                "$ref": "#/components/schemas/ContextSemesterRef"
+                "type": "null"
               }
             ]
           },
@@ -2829,10 +2829,10 @@
           "treasurer": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextStudentRef"
               },
               {
-                "$ref": "#/components/schemas/ContextStudentRef"
+                "type": "null"
               }
             ]
           },
@@ -2846,10 +2846,10 @@
           "vicePresident": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextStudentRef"
               },
               {
-                "$ref": "#/components/schemas/ContextStudentRef"
+                "type": "null"
               }
             ]
           },
@@ -2880,10 +2880,10 @@
           "user": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextUserRef"
               },
               {
-                "$ref": "#/components/schemas/ContextUserRef"
+                "type": "null"
               }
             ]
           },
@@ -2926,10 +2926,10 @@
           "classroom": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextClassroomRef"
               },
               {
-                "$ref": "#/components/schemas/ContextClassroomRef"
+                "type": "null"
               }
             ]
           },
@@ -2940,10 +2940,10 @@
           "employee": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextEmployeeRef"
               },
               {
-                "$ref": "#/components/schemas/ContextEmployeeRef"
+                "type": "null"
               }
             ]
           },
@@ -2958,10 +2958,10 @@
           "semester": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextSemesterRef"
               },
               {
-                "$ref": "#/components/schemas/ContextSemesterRef"
+                "type": "null"
               }
             ]
           },
@@ -2983,10 +2983,10 @@
           "classroom": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextClassroomRef"
               },
               {
-                "$ref": "#/components/schemas/ContextClassroomRef"
+                "type": "null"
               }
             ]
           },
@@ -2997,10 +2997,10 @@
           "employee": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextEmployeeRef"
               },
               {
-                "$ref": "#/components/schemas/ContextEmployeeRef"
+                "type": "null"
               }
             ]
           },
@@ -3022,10 +3022,10 @@
           "semester": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextSemesterRef"
               },
               {
-                "$ref": "#/components/schemas/ContextSemesterRef"
+                "type": "null"
               }
             ]
           },
@@ -3036,10 +3036,10 @@
           "subject": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextSubjectRef"
               },
               {
-                "$ref": "#/components/schemas/ContextSubjectRef"
+                "type": "null"
               }
             ]
           },
@@ -3072,10 +3072,10 @@
           "profile": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextProfileName"
               },
               {
-                "$ref": "#/components/schemas/ContextProfileName"
+                "type": "null"
               }
             ]
           }
@@ -3168,10 +3168,10 @@
           "income": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/IncomeRange"
               },
               {
-                "$ref": "#/components/schemas/IncomeRange"
+                "type": "null"
               }
             ]
           },
@@ -3345,10 +3345,10 @@
           "address": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/PersonAddressInput"
               },
               {
-                "$ref": "#/components/schemas/PersonAddressInput"
+                "type": "null"
               }
             ]
           },
@@ -3452,10 +3452,10 @@
           "address": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/PersonAddressInput"
               },
               {
-                "$ref": "#/components/schemas/PersonAddressInput"
+                "type": "null"
               }
             ]
           },
@@ -3592,10 +3592,10 @@
           "income": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/IncomeRange"
               },
               {
-                "$ref": "#/components/schemas/IncomeRange"
+                "type": "null"
               }
             ]
           },
@@ -3700,10 +3700,10 @@
           "grade": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EnrollmentClassroomGradeDto"
               },
               {
-                "$ref": "#/components/schemas/EnrollmentClassroomGradeDto"
+                "type": "null"
               }
             ]
           },
@@ -3765,10 +3765,10 @@
           "classroom": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EnrollmentClassroomDto"
               },
               {
-                "$ref": "#/components/schemas/EnrollmentClassroomDto"
+                "type": "null"
               }
             ]
           },
@@ -3800,10 +3800,10 @@
           "semester": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EnrollmentSemesterDto"
               },
               {
-                "$ref": "#/components/schemas/EnrollmentSemesterDto"
+                "type": "null"
               }
             ]
           },
@@ -3817,10 +3817,10 @@
           "student": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EnrollmentStudentDto"
               },
               {
-                "$ref": "#/components/schemas/EnrollmentStudentDto"
+                "type": "null"
               }
             ]
           },
@@ -3875,10 +3875,10 @@
           "academicYear": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EnrollmentSemesterAcademicYearDto"
               },
               {
-                "$ref": "#/components/schemas/EnrollmentSemesterAcademicYearDto"
+                "type": "null"
               }
             ]
           },
@@ -3896,10 +3896,10 @@
           "type": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EnrollmentSemesterTypeDto"
               },
               {
-                "$ref": "#/components/schemas/EnrollmentSemesterTypeDto"
+                "type": "null"
               }
             ]
           }
@@ -3950,10 +3950,10 @@
           "user": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EnrollmentStudentUserDto"
               },
               {
-                "$ref": "#/components/schemas/EnrollmentStudentUserDto"
+                "type": "null"
               }
             ]
           },
@@ -3995,10 +3995,10 @@
           "profile": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EnrollmentStudentProfileDto"
               },
               {
-                "$ref": "#/components/schemas/EnrollmentStudentProfileDto"
+                "type": "null"
               }
             ]
           }
@@ -4083,10 +4083,10 @@
           "previousHold": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/GraduationPreviousHoldDto"
               },
               {
-                "$ref": "#/components/schemas/GraduationPreviousHoldDto"
+                "type": "null"
               }
             ]
           },
@@ -4113,10 +4113,10 @@
           "academicYear": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/GraduationYearDto"
               },
               {
-                "$ref": "#/components/schemas/GraduationYearDto"
+                "type": "null"
               }
             ]
           },
@@ -4215,10 +4215,10 @@
           "user": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/GraduationStudentUserDto"
               },
               {
-                "$ref": "#/components/schemas/GraduationStudentUserDto"
+                "type": "null"
               }
             ]
           },
@@ -4259,10 +4259,10 @@
           "profile": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/GraduationStudentProfileDto"
               },
               {
-                "$ref": "#/components/schemas/GraduationStudentProfileDto"
+                "type": "null"
               }
             ]
           }
@@ -4403,20 +4403,20 @@
           "semester": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/SemesterContext"
               },
               {
-                "$ref": "#/components/schemas/SemesterContext"
+                "type": "null"
               }
             ]
           },
           "structure": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextStructureItem"
               },
               {
-                "$ref": "#/components/schemas/ContextStructureItem"
+                "type": "null"
               }
             ]
           },
@@ -4429,10 +4429,10 @@
           "supervisor": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ContextSupervisorItem"
               },
               {
-                "$ref": "#/components/schemas/ContextSupervisorItem"
+                "type": "null"
               }
             ]
           }
@@ -4452,10 +4452,10 @@
                 "classroom": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/EnrollmentClassroomDto"
                     },
                     {
-                      "$ref": "#/components/schemas/EnrollmentClassroomDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4487,10 +4487,10 @@
                 "semester": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/EnrollmentSemesterDto"
                     },
                     {
-                      "$ref": "#/components/schemas/EnrollmentSemesterDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4504,10 +4504,10 @@
                 "student": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/EnrollmentStudentDto"
                     },
                     {
-                      "$ref": "#/components/schemas/EnrollmentStudentDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4556,10 +4556,10 @@
                 "_count": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/ParentCountDto"
                     },
                     {
-                      "$ref": "#/components/schemas/ParentCountDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4573,10 +4573,10 @@
                 "education": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/ParentNamedRefDto"
                     },
                     {
-                      "$ref": "#/components/schemas/ParentNamedRefDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4600,10 +4600,10 @@
                 "income": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/IncomeRange"
                     },
                     {
-                      "$ref": "#/components/schemas/IncomeRange"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4616,10 +4616,10 @@
                 "occupation": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/ParentNamedRefDto"
                     },
                     {
-                      "$ref": "#/components/schemas/ParentNamedRefDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4710,20 +4710,20 @@
                 "familyStatus": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/FamilyStatus"
                     },
                     {
-                      "$ref": "#/components/schemas/FamilyStatus"
+                      "type": "null"
                     }
                   ]
                 },
                 "grade": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/StudentGradeDto"
                     },
                     {
-                      "$ref": "#/components/schemas/StudentGradeDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4821,10 +4821,10 @@
                 "academicYear": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/GraduationYearDto"
                     },
                     {
-                      "$ref": "#/components/schemas/GraduationYearDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4862,10 +4862,10 @@
                 "student": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/GraduationStudentDto"
                     },
                     {
-                      "$ref": "#/components/schemas/GraduationStudentDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4924,10 +4924,10 @@
                 "parent": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/StudentParentParentDto"
                     },
                     {
-                      "$ref": "#/components/schemas/StudentParentParentDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -4941,10 +4941,10 @@
                 "student": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/StudentParentStudentDto"
                     },
                     {
-                      "$ref": "#/components/schemas/StudentParentStudentDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -5023,10 +5023,10 @@
           "_count": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ParentCountDto"
               },
               {
-                "$ref": "#/components/schemas/ParentCountDto"
+                "type": "null"
               }
             ]
           },
@@ -5040,10 +5040,10 @@
           "education": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ParentNamedRefDto"
               },
               {
-                "$ref": "#/components/schemas/ParentNamedRefDto"
+                "type": "null"
               }
             ]
           },
@@ -5067,10 +5067,10 @@
           "income": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/IncomeRange"
               },
               {
-                "$ref": "#/components/schemas/IncomeRange"
+                "type": "null"
               }
             ]
           },
@@ -5083,10 +5083,10 @@
           "occupation": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ParentNamedRefDto"
               },
               {
-                "$ref": "#/components/schemas/ParentNamedRefDto"
+                "type": "null"
               }
             ]
           },
@@ -5196,10 +5196,10 @@
           "income": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/IncomeRange"
               },
               {
-                "$ref": "#/components/schemas/IncomeRange"
+                "type": "null"
               }
             ]
           },
@@ -5794,20 +5794,20 @@
           "father": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentBiodataPartyDto"
               },
               {
-                "$ref": "#/components/schemas/StudentBiodataPartyDto"
+                "type": "null"
               }
             ]
           },
           "guardian": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentBiodataPartyDto"
               },
               {
-                "$ref": "#/components/schemas/StudentBiodataPartyDto"
+                "type": "null"
               }
             ]
           },
@@ -5818,10 +5818,10 @@
           "mother": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentBiodataPartyDto"
               },
               {
-                "$ref": "#/components/schemas/StudentBiodataPartyDto"
+                "type": "null"
               }
             ]
           },
@@ -5864,10 +5864,10 @@
           "status": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentStatus"
               },
               {
-                "$ref": "#/components/schemas/StudentStatus"
+                "type": "null"
               }
             ]
           },
@@ -5981,20 +5981,20 @@
           "familyStatus": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/FamilyStatus"
               },
               {
-                "$ref": "#/components/schemas/FamilyStatus"
+                "type": "null"
               }
             ]
           },
           "grade": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentGradeDto"
               },
               {
-                "$ref": "#/components/schemas/StudentGradeDto"
+                "type": "null"
               }
             ]
           },
@@ -6110,10 +6110,10 @@
           "academicYear": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/GraduationYearDto"
               },
               {
-                "$ref": "#/components/schemas/GraduationYearDto"
+                "type": "null"
               }
             ]
           },
@@ -6151,10 +6151,10 @@
           "student": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/GraduationStudentDto"
               },
               {
-                "$ref": "#/components/schemas/GraduationStudentDto"
+                "type": "null"
               }
             ]
           },
@@ -6251,10 +6251,10 @@
           "parent": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentParentParentDto"
               },
               {
-                "$ref": "#/components/schemas/StudentParentParentDto"
+                "type": "null"
               }
             ]
           },
@@ -6268,10 +6268,10 @@
           "student": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentParentStudentDto"
               },
               {
-                "$ref": "#/components/schemas/StudentParentStudentDto"
+                "type": "null"
               }
             ]
           },
@@ -6317,10 +6317,10 @@
           "education": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentParentNamedRefDto"
               },
               {
-                "$ref": "#/components/schemas/StudentParentNamedRefDto"
+                "type": "null"
               }
             ]
           },
@@ -6350,10 +6350,10 @@
           "occupation": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentParentNamedRefDto"
               },
               {
-                "$ref": "#/components/schemas/StudentParentNamedRefDto"
+                "type": "null"
               }
             ]
           },
@@ -6387,10 +6387,10 @@
           "user": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentParentStudentUserDto"
               },
               {
-                "$ref": "#/components/schemas/StudentParentStudentUserDto"
+                "type": "null"
               }
             ]
           },
@@ -6420,10 +6420,10 @@
           "profile": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentParentStudentUserProfileDto"
               },
               {
-                "$ref": "#/components/schemas/StudentParentStudentUserProfileDto"
+                "type": "null"
               }
             ]
           }
@@ -6521,10 +6521,10 @@
           "profile": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentUserProfileDto"
               },
               {
-                "$ref": "#/components/schemas/StudentUserProfileDto"
+                "type": "null"
               }
             ]
           }
@@ -6632,10 +6632,10 @@
           "status": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EnrollmentStatus"
               },
               {
-                "$ref": "#/components/schemas/EnrollmentStatus"
+                "type": "null"
               }
             ]
           }
@@ -6672,10 +6672,10 @@
           "income": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/IncomeRange"
               },
               {
-                "$ref": "#/components/schemas/IncomeRange"
+                "type": "null"
               }
             ]
           },
@@ -6762,10 +6762,10 @@
           "familyStatus": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/FamilyStatus"
               },
               {
-                "$ref": "#/components/schemas/FamilyStatus"
+                "type": "null"
               }
             ]
           },
@@ -6816,10 +6816,10 @@
           "status": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentStatus"
               },
               {
-                "$ref": "#/components/schemas/StudentStatus"
+                "type": "null"
               }
             ]
           }
@@ -6837,10 +6837,10 @@
           "relation": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ParentRelation"
               },
               {
-                "$ref": "#/components/schemas/ParentRelation"
+                "type": "null"
               }
             ]
           }
@@ -6957,8 +6957,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_ParentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -6967,8 +6966,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -6995,8 +6993,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ParentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -7005,8 +7002,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -7015,8 +7011,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -7025,8 +7020,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -7035,8 +7029,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7066,8 +7059,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ParentOccupationCountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -7076,8 +7068,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7110,8 +7101,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -7120,8 +7110,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7149,8 +7138,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ParentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -7159,8 +7147,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -7169,8 +7156,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7208,8 +7194,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ParentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -7218,8 +7203,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -7228,8 +7212,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -7238,8 +7221,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -7248,8 +7230,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7340,10 +7321,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/EnrollmentStatus"
                 },
                 {
-                  "$ref": "#/components/schemas/EnrollmentStatus"
+                  "type": "null"
                 }
               ]
             }
@@ -7357,8 +7338,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_EnrollmentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -7367,8 +7347,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7395,8 +7374,7 @@
                   "$ref": "#/components/schemas/ApiResponse_EnrollmentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -7405,8 +7383,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -7415,8 +7392,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -7425,8 +7401,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7468,8 +7443,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Option_ActiveEnrollmentSummaryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -7478,8 +7452,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7508,8 +7481,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BulkCreateResultDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -7518,8 +7490,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -7528,8 +7499,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7558,8 +7528,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BulkTransferResultDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -7568,8 +7537,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -7578,8 +7546,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7633,8 +7600,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ActiveEnrollmentSummaryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -7643,8 +7609,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7673,8 +7638,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ActiveEnrollmentSummaryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -7683,8 +7647,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -7693,8 +7656,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7723,8 +7685,7 @@
                   "$ref": "#/components/schemas/ApiResponse_EnrollmentCountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -7733,8 +7694,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -7743,8 +7703,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7774,8 +7733,7 @@
                   "$ref": "#/components/schemas/ApiResponse_EnrollmentCountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -7784,8 +7742,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7814,8 +7771,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ClassroomCountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -7824,8 +7780,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -7834,8 +7789,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7865,8 +7819,7 @@
                   "$ref": "#/components/schemas/ApiResponse_EnrollmentCountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -7875,8 +7828,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7905,8 +7857,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_SemesterCountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -7915,8 +7866,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -7925,8 +7875,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7955,8 +7904,7 @@
                   "$ref": "#/components/schemas/ApiResponse_RolloverResultDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -7965,8 +7913,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7995,8 +7942,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ActiveEnrollmentSummaryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -8005,8 +7951,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -8015,8 +7960,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8046,8 +7990,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Option_ActiveEnrollmentSummaryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -8056,8 +7999,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8090,8 +8032,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8100,8 +8041,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8129,8 +8069,7 @@
                   "$ref": "#/components/schemas/ApiResponse_EnrollmentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8139,8 +8078,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8149,8 +8087,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8188,8 +8125,7 @@
                   "$ref": "#/components/schemas/ApiResponse_EnrollmentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -8198,8 +8134,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8208,8 +8143,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8218,8 +8152,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8259,8 +8192,7 @@
                   "$ref": "#/components/schemas/ApiResponse_EnrollmentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -8269,8 +8201,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8279,8 +8210,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8289,8 +8219,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8330,8 +8259,7 @@
                   "$ref": "#/components/schemas/ApiResponse_EnrollmentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -8340,8 +8268,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8350,8 +8277,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8360,8 +8286,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8429,8 +8354,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_StudentGraduationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8439,8 +8363,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8467,8 +8390,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentGraduationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -8477,8 +8399,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8487,8 +8408,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8497,8 +8417,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -8507,8 +8426,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8537,8 +8455,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BulkGraduationResultDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -8547,8 +8464,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8557,8 +8473,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8567,8 +8482,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8587,8 +8501,7 @@
                   "$ref": "#/components/schemas/ApiResponse_GraduationCandidateListDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8597,8 +8510,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8631,8 +8543,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_GraduationHoldDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8641,8 +8552,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8675,8 +8585,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8685,8 +8594,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8714,8 +8622,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentGraduationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8724,8 +8631,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8734,8 +8640,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8773,8 +8678,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentGraduationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -8783,8 +8687,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8793,8 +8696,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8803,8 +8705,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -8813,8 +8714,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8881,10 +8781,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/ParentRelation"
                 },
                 {
-                  "$ref": "#/components/schemas/ParentRelation"
+                  "type": "null"
                 }
               ]
             }
@@ -8920,8 +8820,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_StudentParentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8930,8 +8829,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -8958,8 +8856,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentParentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -8968,8 +8865,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -8978,8 +8874,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -8988,8 +8883,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -8998,8 +8892,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9032,8 +8925,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -9042,8 +8934,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9071,8 +8962,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentParentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -9081,8 +8971,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -9091,8 +8980,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9130,8 +9018,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentParentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9140,8 +9027,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -9150,8 +9036,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -9160,8 +9045,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9190,8 +9074,7 @@
                   "$ref": "#/components/schemas/ApiResponse_PromotionResultDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9200,8 +9083,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -9210,8 +9092,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -9220,8 +9101,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9250,8 +9130,7 @@
                   "$ref": "#/components/schemas/ApiResponse_PromotionPreviewDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9260,8 +9139,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -9270,8 +9148,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9300,8 +9177,7 @@
                   "$ref": "#/components/schemas/ApiResponse_PromotionRecommendationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9310,8 +9186,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -9320,8 +9195,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9399,10 +9273,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/StudentStatus"
                 },
                 {
-                  "$ref": "#/components/schemas/StudentStatus"
+                  "type": "null"
                 }
               ]
             }
@@ -9425,10 +9299,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/StudentSortKey"
                 },
                 {
-                  "$ref": "#/components/schemas/StudentSortKey"
+                  "type": "null"
                 }
               ]
             }
@@ -9440,10 +9314,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/SortOrder"
                 },
                 {
-                  "$ref": "#/components/schemas/SortOrder"
+                  "type": "null"
                 }
               ]
             }
@@ -9457,8 +9331,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_StudentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9467,8 +9340,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -9477,8 +9349,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9505,8 +9376,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentCreatedDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9515,8 +9385,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -9525,8 +9394,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -9535,8 +9403,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9565,8 +9432,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_StudentBiodataDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9575,8 +9441,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -9585,8 +9450,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9615,8 +9479,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BulkImportStudentsResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9625,8 +9488,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -9635,8 +9497,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -9645,8 +9506,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9675,8 +9535,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ResolveBulkImportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9685,8 +9544,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -9695,8 +9553,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -9705,8 +9562,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9748,8 +9604,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ParticipantNumberDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9758,8 +9613,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -9768,8 +9622,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9798,8 +9651,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_StudentRefDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9808,8 +9660,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -9818,8 +9669,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9849,8 +9699,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentByUserDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -9859,8 +9708,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9879,10 +9727,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/StudentStatus"
                 },
                 {
-                  "$ref": "#/components/schemas/StudentStatus"
+                  "type": "null"
                 }
               ]
             }
@@ -9896,8 +9744,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_StudentDirectoryItemDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9906,8 +9753,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -9916,8 +9762,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -9946,8 +9791,7 @@
                   "$ref": "#/components/schemas/ApiResponse_EnrollExistingAccountResultDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -9956,8 +9800,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -9966,8 +9809,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -9976,8 +9818,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -9986,8 +9827,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10048,8 +9888,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -10058,8 +9897,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -10068,8 +9906,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10094,8 +9931,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -10104,8 +9940,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10135,10 +9970,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/StudentStatus"
                 },
                 {
-                  "$ref": "#/components/schemas/StudentStatus"
+                  "type": "null"
                 }
               ]
             }
@@ -10188,8 +10023,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_StudentInternalSearchItemDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -10198,8 +10032,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -10208,8 +10041,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10228,8 +10060,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -10238,8 +10069,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -10248,8 +10078,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10268,8 +10097,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Option_MyClassroomDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -10278,8 +10106,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10298,8 +10125,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ParticipantNumberDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -10308,8 +10134,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -10318,8 +10143,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10348,8 +10172,7 @@
                   "$ref": "#/components/schemas/ApiResponse_IssueParticipantNumbersResult"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -10358,8 +10181,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -10368,8 +10190,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "422": {
             "content": {
@@ -10378,8 +10199,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -10388,8 +10208,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10418,8 +10237,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ParticipantNumberEntryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -10428,8 +10246,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -10438,8 +10255,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10458,8 +10274,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentPublicSummaryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -10468,8 +10283,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10498,8 +10312,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -10508,8 +10321,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -10518,8 +10330,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -10528,8 +10339,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10562,8 +10372,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -10572,8 +10381,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10601,8 +10409,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -10611,8 +10418,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -10621,8 +10427,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10660,8 +10465,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -10670,8 +10474,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -10680,8 +10483,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -10690,8 +10492,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -10700,8 +10501,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10743,8 +10543,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ParticipantNumberDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -10753,8 +10552,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -10763,8 +10561,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -10773,8 +10570,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -10812,8 +10608,7 @@
                   "$ref": "#/components/schemas/ApiResponse_AccountRecord"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -10822,8 +10617,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -10832,8 +10626,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -10842,8 +10635,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [

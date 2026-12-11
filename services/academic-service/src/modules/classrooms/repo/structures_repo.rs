@@ -58,7 +58,7 @@ pub(crate) async fn list_paged(
          ORDER BY cst.classroom_id ASC, cst.id ASC
          LIMIT $3 OFFSET $4"
     );
-    let rows: Vec<ContextStructureRow> = sqlx::query_as(&sql)
+    let rows: Vec<ContextStructureRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.classroom_id)
         .bind(resolved_semester_id)
         .bind(page.limit)
@@ -81,8 +81,10 @@ pub(crate) async fn find_by_id(
            AND s.deleted_at IS NULL
            AND ay.deleted_at IS NULL"
     );
-    let row: Option<ContextStructureRow> =
-        sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<ContextStructureRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row)
 }
 

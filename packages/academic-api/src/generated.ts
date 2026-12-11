@@ -2900,7 +2900,7 @@ export interface components {
             endTime?: string | null;
             /** Format: uuid */
             id: string;
-            semester?: null | components["schemas"]["CalendarSemesterRefDto"];
+            semester?: components["schemas"]["CalendarSemesterRefDto"] | null;
             /** Format: uuid */
             semesterId?: string | null;
             /** Format: date */
@@ -2935,7 +2935,7 @@ export interface components {
             subjects: components["schemas"]["AcademicPublicSubjectDto"][];
         };
         AcademicPublicSummaryDto: {
-            academicYear?: null | components["schemas"]["AcademicPublicYearDto"];
+            academicYear?: components["schemas"]["AcademicPublicYearDto"] | null;
             /** Format: int64 */
             classroomCount: number;
             classrooms: string[];
@@ -3020,7 +3020,7 @@ export interface components {
                 endTime?: string | null;
                 /** Format: uuid */
                 id: string;
-                semester?: null | components["schemas"]["CalendarSemesterRefDto"];
+                semester?: components["schemas"]["CalendarSemesterRefDto"] | null;
                 /** Format: uuid */
                 semesterId?: string | null;
                 /** Format: date */
@@ -3037,7 +3037,7 @@ export interface components {
         };
         ApiResponse_AcademicPublicSummaryDto: {
             data: {
-                academicYear?: null | components["schemas"]["AcademicPublicYearDto"];
+                academicYear?: components["schemas"]["AcademicPublicYearDto"] | null;
                 /** Format: int64 */
                 classroomCount: number;
                 classrooms: string[];
@@ -3122,19 +3122,19 @@ export interface components {
                 classroomId: string;
                 /** Format: uuid */
                 id: string;
-                president?: null | components["schemas"]["StudentPersonRef"];
+                president?: components["schemas"]["StudentPersonRef"] | null;
                 /** Format: uuid */
                 presidentId?: string | null;
-                secretary?: null | components["schemas"]["StudentPersonRef"];
+                secretary?: components["schemas"]["StudentPersonRef"] | null;
                 /** Format: uuid */
                 secretaryId?: string | null;
                 semester: components["schemas"]["ClassroomContextSemesterRefDto"];
                 /** Format: uuid */
                 semesterId: string;
-                treasurer?: null | components["schemas"]["StudentPersonRef"];
+                treasurer?: components["schemas"]["StudentPersonRef"] | null;
                 /** Format: uuid */
                 treasurerId?: string | null;
-                vicePresident?: null | components["schemas"]["StudentPersonRef"];
+                vicePresident?: components["schemas"]["StudentPersonRef"] | null;
                 /** Format: uuid */
                 vicePresidentId?: string | null;
             };
@@ -3147,7 +3147,7 @@ export interface components {
                 classroom: components["schemas"]["ClassroomBasicRefDto"];
                 /** Format: uuid */
                 classroomId: string;
-                employee?: null | components["schemas"]["EmployeePersonRef"];
+                employee?: components["schemas"]["EmployeePersonRef"] | null;
                 /** Format: uuid */
                 employeeId: string;
                 /** Format: uuid */
@@ -3317,9 +3317,9 @@ export interface components {
         ApiResponse_Option_ClassroomContextDto: {
             data: null | {
                 classroom: components["schemas"]["ClassroomDto"];
-                structure?: null | components["schemas"]["ClassroomContextStructureDto"];
+                structure?: components["schemas"]["ClassroomContextStructureDto"] | null;
                 subjects: components["schemas"]["ClassroomContextSubjectDto"][];
-                supervisor?: null | components["schemas"]["ClassroomContextSupervisorDto"];
+                supervisor?: components["schemas"]["ClassroomContextSupervisorDto"] | null;
             };
             message: string;
             /** Format: int32 */
@@ -3452,7 +3452,7 @@ export interface components {
         };
         ApiResponse_SemesterDto: {
             data: {
-                _count?: null | components["schemas"]["SemesterCountDto"];
+                _count?: components["schemas"]["SemesterCountDto"] | null;
                 academicYear: components["schemas"]["SemesterAcademicYearRefDto"];
                 /** Format: uuid */
                 academicYearId: string;
@@ -3534,7 +3534,7 @@ export interface components {
                 classroom: components["schemas"]["TeachingAssignmentClassroomRefDto"];
                 /** Format: uuid */
                 classroomId: string;
-                employee?: null | components["schemas"]["TeachingAssignmentEmployeeDto"];
+                employee?: components["schemas"]["TeachingAssignmentEmployeeDto"] | null;
                 /** Format: uuid */
                 employeeId: string;
                 /** Format: uuid */
@@ -4012,9 +4012,9 @@ export interface components {
         };
         ClassroomContextDto: {
             classroom: components["schemas"]["ClassroomDto"];
-            structure?: null | components["schemas"]["ClassroomContextStructureDto"];
+            structure?: components["schemas"]["ClassroomContextStructureDto"] | null;
             subjects: components["schemas"]["ClassroomContextSubjectDto"][];
-            supervisor?: null | components["schemas"]["ClassroomContextSupervisorDto"];
+            supervisor?: components["schemas"]["ClassroomContextSupervisorDto"] | null;
         };
         ClassroomContextSemesterRefDto: {
             academicYear: components["schemas"]["ClassroomAcademicYearRefDto"];
@@ -4036,19 +4036,19 @@ export interface components {
             classroomId: string;
             /** Format: uuid */
             id: string;
-            president?: null | components["schemas"]["StudentPersonRef"];
+            president?: components["schemas"]["StudentPersonRef"] | null;
             /** Format: uuid */
             presidentId?: string | null;
-            secretary?: null | components["schemas"]["StudentPersonRef"];
+            secretary?: components["schemas"]["StudentPersonRef"] | null;
             /** Format: uuid */
             secretaryId?: string | null;
             semester: components["schemas"]["ClassroomContextSemesterRefDto"];
             /** Format: uuid */
             semesterId: string;
-            treasurer?: null | components["schemas"]["StudentPersonRef"];
+            treasurer?: components["schemas"]["StudentPersonRef"] | null;
             /** Format: uuid */
             treasurerId?: string | null;
-            vicePresident?: null | components["schemas"]["StudentPersonRef"];
+            vicePresident?: components["schemas"]["StudentPersonRef"] | null;
             /** Format: uuid */
             vicePresidentId?: string | null;
         };
@@ -4056,7 +4056,7 @@ export interface components {
             classroom: components["schemas"]["ClassroomContextClassroomRefDto"];
             /** Format: uuid */
             classroomId: string;
-            employee?: null | components["schemas"]["EmployeePersonRef"];
+            employee?: components["schemas"]["EmployeePersonRef"] | null;
             /** Format: uuid */
             employeeId: string;
             /** Format: uuid */
@@ -4080,7 +4080,7 @@ export interface components {
             classroom: components["schemas"]["ClassroomBasicRefDto"];
             /** Format: uuid */
             classroomId: string;
-            employee?: null | components["schemas"]["EmployeePersonRef"];
+            employee?: components["schemas"]["EmployeePersonRef"] | null;
             /** Format: uuid */
             employeeId: string;
             /** Format: uuid */
@@ -4141,7 +4141,7 @@ export interface components {
         ClassroomSupervisorInlineDto: {
             /** Format: uuid */
             classroomId: string;
-            employee?: null | components["schemas"]["EmployeePersonRef"];
+            employee?: components["schemas"]["EmployeePersonRef"] | null;
             /** Format: uuid */
             employeeId: string;
             /** Format: uuid */
@@ -4382,7 +4382,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             nip?: string | null;
-            user?: null | components["schemas"]["UserRefDto"];
+            user?: components["schemas"]["UserRefDto"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -4503,7 +4503,7 @@ export interface components {
                 endTime?: string | null;
                 /** Format: uuid */
                 id: string;
-                semester?: null | components["schemas"]["CalendarSemesterRefDto"];
+                semester?: components["schemas"]["CalendarSemesterRefDto"] | null;
                 /** Format: uuid */
                 semesterId?: string | null;
                 /** Format: date */
@@ -4552,19 +4552,19 @@ export interface components {
                 classroomId: string;
                 /** Format: uuid */
                 id: string;
-                president?: null | components["schemas"]["StudentPersonRef"];
+                president?: components["schemas"]["StudentPersonRef"] | null;
                 /** Format: uuid */
                 presidentId?: string | null;
-                secretary?: null | components["schemas"]["StudentPersonRef"];
+                secretary?: components["schemas"]["StudentPersonRef"] | null;
                 /** Format: uuid */
                 secretaryId?: string | null;
                 semester: components["schemas"]["ClassroomContextSemesterRefDto"];
                 /** Format: uuid */
                 semesterId: string;
-                treasurer?: null | components["schemas"]["StudentPersonRef"];
+                treasurer?: components["schemas"]["StudentPersonRef"] | null;
                 /** Format: uuid */
                 treasurerId?: string | null;
-                vicePresident?: null | components["schemas"]["StudentPersonRef"];
+                vicePresident?: components["schemas"]["StudentPersonRef"] | null;
                 /** Format: uuid */
                 vicePresidentId?: string | null;
             }[];
@@ -4578,7 +4578,7 @@ export interface components {
                 classroom: components["schemas"]["ClassroomBasicRefDto"];
                 /** Format: uuid */
                 classroomId: string;
-                employee?: null | components["schemas"]["EmployeePersonRef"];
+                employee?: components["schemas"]["EmployeePersonRef"] | null;
                 /** Format: uuid */
                 employeeId: string;
                 /** Format: uuid */
@@ -4704,7 +4704,7 @@ export interface components {
         };
         PaginatedResponse_SemesterDto: {
             data: {
-                _count?: null | components["schemas"]["SemesterCountDto"];
+                _count?: components["schemas"]["SemesterCountDto"] | null;
                 academicYear: components["schemas"]["SemesterAcademicYearRefDto"];
                 /** Format: uuid */
                 academicYearId: string;
@@ -4771,7 +4771,7 @@ export interface components {
                 classroom: components["schemas"]["TeachingAssignmentClassroomRefDto"];
                 /** Format: uuid */
                 classroomId: string;
-                employee?: null | components["schemas"]["TeachingAssignmentEmployeeDto"];
+                employee?: components["schemas"]["TeachingAssignmentEmployeeDto"] | null;
                 /** Format: uuid */
                 employeeId: string;
                 /** Format: uuid */
@@ -4943,7 +4943,7 @@ export interface components {
             classroom: components["schemas"]["ScheduleClassroomRefDto"];
             /** Format: uuid */
             classroomId: string;
-            employee?: null | components["schemas"]["EmployeePersonRef"];
+            employee?: components["schemas"]["EmployeePersonRef"] | null;
             /** Format: uuid */
             employeeId: string;
             /** Format: uuid */
@@ -4994,7 +4994,7 @@ export interface components {
             teachingAssignments: number;
         };
         SemesterDto: {
-            _count?: null | components["schemas"]["SemesterCountDto"];
+            _count?: components["schemas"]["SemesterCountDto"] | null;
             academicYear: components["schemas"]["SemesterAcademicYearRefDto"];
             /** Format: uuid */
             academicYearId: string;
@@ -5061,7 +5061,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             nis: string;
-            user?: null | components["schemas"]["UserRefDto"];
+            user?: components["schemas"]["UserRefDto"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -5072,7 +5072,7 @@ export interface components {
         };
         SubjectAssignmentEmployeeDto: {
             nip?: string | null;
-            user?: null | components["schemas"]["SubjectAssignmentEmployeeUserDto"];
+            user?: components["schemas"]["SubjectAssignmentEmployeeUserDto"] | null;
         };
         SubjectAssignmentEmployeeUserDto: {
             profile: components["schemas"]["UserProfileNameDto"];
@@ -5187,7 +5187,7 @@ export interface components {
             classroom: components["schemas"]["TeachingAssignmentClassroomRefDto"];
             /** Format: uuid */
             classroomId: string;
-            employee?: null | components["schemas"]["TeachingAssignmentEmployeeDto"];
+            employee?: components["schemas"]["TeachingAssignmentEmployeeDto"] | null;
             /** Format: uuid */
             employeeId: string;
             /** Format: uuid */
@@ -5204,7 +5204,7 @@ export interface components {
         TeachingAssignmentEmployeeDto: {
             /** Format: uuid */
             id: string;
-            user?: null | components["schemas"]["UserRefDto"];
+            user?: components["schemas"]["UserRefDto"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -5375,7 +5375,7 @@ export interface components {
             name?: string | null;
         };
         UpdateScheduleInput: {
-            day?: null | components["schemas"]["Day"];
+            day?: components["schemas"]["Day"] | null;
             room?: string | null;
             /** Format: uuid */
             teachingAssignmentId?: string | null;
@@ -12705,7 +12705,7 @@ export interface operations {
     handle_list_schedules: {
         parameters: {
             query?: {
-                day?: null | components["schemas"]["Day"];
+                day?: components["schemas"]["Day"] | null;
                 limit?: number | null;
                 page?: number | null;
                 semesterId?: string | null;

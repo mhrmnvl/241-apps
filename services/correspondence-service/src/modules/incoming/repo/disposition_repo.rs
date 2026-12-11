@@ -34,7 +34,10 @@ pub(in crate::modules::incoming) async fn list_by_incoming_ids(
            AND deleted_at IS NULL
          ORDER BY created_at ASC, id ASC"
     );
-    let rows = sqlx::query(&sql).bind(ids).fetch_all(pool).await?;
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(ids)
+        .fetch_all(pool)
+        .await?;
     let mut grouped: HashMap<Uuid, Vec<DispositionDto>> = HashMap::new();
     for row in &rows {
         let dto = map_disposition(row)?;
@@ -54,7 +57,7 @@ pub(in crate::modules::incoming) async fn list_by_incoming_id_in_tx(
            AND deleted_at IS NULL
          ORDER BY created_at ASC, id ASC"
     );
-    let rows = sqlx::query(&sql)
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(incoming_letter_id)
         .fetch_all(&mut **tx)
         .await?;
@@ -72,7 +75,7 @@ pub(in crate::modules::incoming) async fn insert_disposition_in_tx(
          ) VALUES ($1, $2, $3, $4, $5, $6, 'PENDING', $7)
          RETURNING {DISPOSITION_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(record.incoming_letter_id)
         .bind(record.assignee_user_id)
         .bind(&record.assignee_name_snapshot)
@@ -98,7 +101,10 @@ pub(in crate::modules::incoming) async fn lock_active_disposition_for_update(
            AND i.deleted_at IS NULL
          FOR UPDATE OF d"
     );
-    let row = sqlx::query(&sql).bind(id).fetch_optional(&mut **tx).await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(&mut **tx)
+        .await?;
     row.as_ref().map(map_disposition).transpose()
 }
 
@@ -122,7 +128,7 @@ pub(in crate::modules::incoming) async fn update_disposition_in_tx(
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING {DISPOSITION_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(actor_id)
         .bind(&input.instruction)

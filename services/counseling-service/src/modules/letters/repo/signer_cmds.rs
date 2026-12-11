@@ -49,7 +49,7 @@ pub(in crate::modules::letters) async fn update_signer(
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING {SIGNER_COLS}"
     );
-    let updated: LetterSignerRecord = sqlx::query_as(&sql)
+    let updated: LetterSignerRecord = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(input.employee_id.is_changed())
         .bind(input.employee_id.value().copied())
@@ -109,7 +109,7 @@ pub(in crate::modules::letters) async fn update_signer_signature(
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING {SIGNER_COLS}"
     );
-    let updated: LetterSignerRecord = sqlx::query_as(&sql)
+    let updated: LetterSignerRecord = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(attachment_id)
         .fetch_one(&mut *tx)

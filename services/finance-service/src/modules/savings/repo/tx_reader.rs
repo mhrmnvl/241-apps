@@ -52,7 +52,7 @@ pub(in crate::modules::savings) async fn find_account_and_tx_for_update_tx(
     };
     let acc_sql =
         format!("SELECT {ACCOUNT_COLS} FROM student_savings_accounts WHERE id = $1 FOR UPDATE");
-    let acc_row: Option<SavingsAccountDbRow> = sqlx::query_as(&acc_sql)
+    let acc_row: Option<SavingsAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(acc_sql))
         .bind(account_id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -61,7 +61,7 @@ pub(in crate::modules::savings) async fn find_account_and_tx_for_update_tx(
     };
     let tx_sql =
         format!("SELECT {TX_COLS} FROM student_savings_transactions WHERE id = $1 FOR UPDATE");
-    let tx_row: Option<SavingsTransactionDbRow> = sqlx::query_as(&tx_sql)
+    let tx_row: Option<SavingsTransactionDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(tx_sql))
         .bind(tx_id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -78,7 +78,7 @@ pub(in crate::modules::savings) async fn find_paginated_transactions(
     let tx_type = filter.tx_type.map(SavingsTxType::as_str);
     let status = filter.status.map(SavingsTxStatus::as_str);
     let count_sql = format!("SELECT COUNT(*) FROM student_savings_transactions WHERE {TX_WHERE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.savings_account_id)
         .bind(tx_type)
         .bind(status)
@@ -94,7 +94,7 @@ pub(in crate::modules::savings) async fn find_paginated_transactions(
         "SELECT {TX_COLS} FROM student_savings_transactions WHERE {TX_WHERE} \
          ORDER BY {order} LIMIT $6 OFFSET $7"
     );
-    let rows: Vec<SavingsTransactionDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<SavingsTransactionDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.savings_account_id)
         .bind(tx_type)
         .bind(status)

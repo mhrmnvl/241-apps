@@ -62,8 +62,10 @@ pub(in crate::modules::daily_records) async fn find_by_id(
     let sql = format!(
         "SELECT {DAILY_PRESENCE_COLUMNS} FROM daily_presences WHERE id = $1 AND deleted_at IS NULL"
     );
-    let row: Option<DailyPresenceDbRow> =
-        sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<DailyPresenceDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(DailyPresenceRow::try_from).transpose()
 }
 
@@ -75,7 +77,7 @@ pub(in crate::modules::daily_records) async fn find_by_id_for_update_in_tx(
         "SELECT {DAILY_PRESENCE_COLUMNS} FROM daily_presences \
          WHERE id = $1 AND deleted_at IS NULL FOR UPDATE"
     );
-    let row: Option<DailyPresenceDbRow> = sqlx::query_as(&sql)
+    let row: Option<DailyPresenceDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -91,7 +93,7 @@ pub(in crate::modules::daily_records) async fn find_by_user_and_date(
         "SELECT {DAILY_PRESENCE_COLUMNS} FROM daily_presences \
          WHERE user_id = $1 AND date = $2 AND deleted_at IS NULL"
     );
-    let row: Option<DailyPresenceDbRow> = sqlx::query_as(&sql)
+    let row: Option<DailyPresenceDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .bind(date)
         .fetch_optional(pool)
@@ -108,7 +110,7 @@ pub(in crate::modules::daily_records) async fn find_by_user_and_date_for_update_
         "SELECT {DAILY_PRESENCE_COLUMNS} FROM daily_presences \
          WHERE user_id = $1 AND date = $2 AND deleted_at IS NULL FOR UPDATE"
     );
-    let row: Option<DailyPresenceDbRow> = sqlx::query_as(&sql)
+    let row: Option<DailyPresenceDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .bind(date)
         .fetch_optional(&mut **tx)
@@ -159,7 +161,7 @@ pub(in crate::modules::daily_records) async fn list_for_user_in_range(
          WHERE user_id = $1 AND deleted_at IS NULL AND date BETWEEN $2 AND $3 \
          ORDER BY date ASC, id ASC"
     );
-    let rows: Vec<DailyPresenceDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<DailyPresenceDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .bind(first)
         .bind(last)

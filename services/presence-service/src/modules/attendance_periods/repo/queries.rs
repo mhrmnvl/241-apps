@@ -24,7 +24,10 @@ pub(in crate::modules::attendance_periods) async fn list_periods(
          WHERE ($1::int4 IS NULL OR year = $1) \
          ORDER BY year DESC, month DESC, id ASC"
     );
-    let rows: Vec<AttendancePeriodRow> = sqlx::query_as(&sql).bind(year).fetch_all(pool).await?;
+    let rows: Vec<AttendancePeriodRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(year)
+        .fetch_all(pool)
+        .await?;
     rows.into_iter()
         .map(AttendancePeriodDto::try_from)
         .collect()

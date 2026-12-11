@@ -65,7 +65,10 @@ const TITLE_SELECT: &str = "
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<BookTitle, AppError> {
     let sql =
         format!("{TITLE_SELECT} WHERE t.id = $1 AND t.deleted_at IS NULL GROUP BY t.id, c.name");
-    let row: TitleRow = sqlx::query_as(&sql).bind(id).fetch_one(pool).await?;
+    let row: TitleRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_one(pool)
+        .await?;
     Ok(BookTitle::from(row))
 }
 
@@ -112,7 +115,7 @@ pub(crate) async fn list_paged(
          ORDER BY {order_col} {order_dir} NULLS LAST, t.id ASC
          LIMIT $4 OFFSET $5"
     );
-    let rows: Vec<TitleRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<TitleRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.category_id)
         .bind(&pattern)
         .bind(filter.available_only)

@@ -95,11 +95,11 @@ async fn fetch_link(
     id: Uuid,
 ) -> Result<EmployeePositionDto, AppError> {
     let sql = format!("{LINK_SELECT} WHERE ep.id = $1 AND ep.deleted_at IS NULL");
-    Ok(sqlx::query_as::<_, EmployeePositionRow>(&sql)
+    let row: EmployeePositionRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_one(&mut **tx)
-        .await?
-        .into())
+        .await?;
+    Ok(row.into())
 }
 
 pub(super) async fn list_by_employee(
@@ -115,11 +115,11 @@ pub(super) async fn list_by_employee(
     if !exists {
         return Err(AppError::not_found("Pegawai tidak ditemukan"));
     }
-    let sql = format!(
+    let sql = sqlx::AssertSqlSafe(format!(
         "{LINK_SELECT} WHERE ep.employee_id = $1 AND ep.deleted_at IS NULL AND p.is_active = true \
          ORDER BY ep.is_primary DESC, ep.hire_date DESC, ep.id ASC"
-    );
-    let rows: Vec<EmployeePositionRow> = sqlx::query_as(&sql).bind(emp_id).fetch_all(pool).await?;
+    ));
+    let rows: Vec<EmployeePositionRow> = sqlx::query_as(sql).bind(emp_id).fetch_all(pool).await?;
     Ok(rows.into_iter().map(EmployeePositionDto::from).collect())
 }
 

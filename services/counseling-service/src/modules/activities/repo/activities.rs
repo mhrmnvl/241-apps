@@ -63,7 +63,10 @@ pub(in crate::modules::activities) async fn find_by_id(
     let sql = format!(
         "SELECT {ACTIVITY_COLUMNS} FROM student_activities sa WHERE sa.id = $1 AND sa.deleted_at IS NULL"
     );
-    let row: Option<ActivityRecordRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<ActivityRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     let row = row.ok_or_else(|| AppError::not_found("Kegiatan kesantrian tidak ditemukan"))?;
     ActivityRecord::try_from(row)
 }
@@ -75,7 +78,7 @@ pub(in crate::modules::activities) async fn list_paged(
 ) -> Result<(Vec<ActivityRecord>, i64), AppError> {
     let pattern = search_pattern(filter.search.as_deref());
     let count_sql = format!("SELECT COUNT(*) {ACTIVITY_FROM_WHERE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.category.map(ActivityCategory::as_db))
         .bind(filter.semester_id)
         .bind(filter.status.map(ActivityStatus::as_db))
@@ -89,7 +92,7 @@ pub(in crate::modules::activities) async fn list_paged(
          ORDER BY {order_col} {order_dir}, sa.id ASC
          LIMIT $5 OFFSET $6"
     );
-    let rows: Vec<ActivityRecordRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<ActivityRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.category.map(ActivityCategory::as_db))
         .bind(filter.semester_id)
         .bind(filter.status.map(ActivityStatus::as_db))

@@ -59,7 +59,7 @@ async fn load_tx_answers(
     let ans_sql = format!(
         "SELECT {ANSWER_COLS} FROM exam_answers WHERE session_id = $1 ORDER BY created_at ASC, id ASC"
     );
-    let raw_answers: Vec<AnswerRow> = sqlx::query_as(&ans_sql)
+    let raw_answers: Vec<AnswerRow> = sqlx::query_as(sqlx::AssertSqlSafe(ans_sql))
         .bind(session_id)
         .fetch_all(&mut **tx)
         .await?;
@@ -79,7 +79,7 @@ async fn apply_closure_tx(
          WHERE id = $1
          RETURNING {SESSION_COLS}"
     );
-    let updated: SessionRow = sqlx::query_as(&update_sql)
+    let updated: SessionRow = sqlx::query_as(sqlx::AssertSqlSafe(update_sql))
         .bind(current.id)
         .bind(session_status_str(closure.status))
         .bind(closure.submitted_at)
@@ -128,7 +128,7 @@ where
 {
     let mut tx = pool.begin().await?;
     let lock_sql = format!("SELECT {SESSION_COLS} FROM exam_sessions WHERE id = $1 FOR UPDATE");
-    let current_row: Option<SessionRow> = sqlx::query_as(&lock_sql)
+    let current_row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(lock_sql))
         .bind(session_id)
         .fetch_optional(&mut *tx)
         .await?;

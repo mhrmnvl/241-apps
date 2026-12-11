@@ -875,7 +875,7 @@ export interface components {
             id: string;
             /** Format: uuid */
             semesterId: string;
-            status?: null | components["schemas"]["EnrollmentStatus"];
+            status?: components["schemas"]["EnrollmentStatus"] | null;
             studentGender?: string | null;
             /** Format: uuid */
             studentId: string;
@@ -968,7 +968,7 @@ export interface components {
         };
         ApiResponse_EnrollmentDto: {
             data: {
-                classroom?: null | components["schemas"]["EnrollmentClassroomDto"];
+                classroom?: components["schemas"]["EnrollmentClassroomDto"] | null;
                 /** Format: uuid */
                 classroomId: string;
                 /** Format: date-time */
@@ -978,11 +978,11 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 note?: string | null;
-                semester?: null | components["schemas"]["EnrollmentSemesterDto"];
+                semester?: components["schemas"]["EnrollmentSemesterDto"] | null;
                 /** Format: uuid */
                 semesterId: string;
                 status: components["schemas"]["EnrollmentStatus"];
-                student?: null | components["schemas"]["EnrollmentStudentDto"];
+                student?: components["schemas"]["EnrollmentStudentDto"] | null;
                 /** Format: uuid */
                 studentId: string;
             };
@@ -992,7 +992,7 @@ export interface components {
         };
         ApiResponse_GraduationCandidateListDto: {
             data: {
-                academicYear?: null | components["schemas"]["GraduationYearDto"];
+                academicYear?: components["schemas"]["GraduationYearDto"] | null;
                 finalGradeName?: string | null;
                 students: components["schemas"]["GraduationCandidateDto"][];
             };
@@ -1017,7 +1017,7 @@ export interface components {
                 id: string;
                 /** Format: uuid */
                 semesterId: string;
-                status?: null | components["schemas"]["EnrollmentStatus"];
+                status?: components["schemas"]["EnrollmentStatus"] | null;
                 studentGender?: string | null;
                 /** Format: uuid */
                 studentId: string;
@@ -1035,10 +1035,10 @@ export interface components {
             data: null | {
                 classmates: components["schemas"]["EnrollmentDto"][];
                 classroom: components["schemas"]["ContextClassroomItem"];
-                semester?: null | components["schemas"]["SemesterContext"];
-                structure?: null | components["schemas"]["ContextStructureItem"];
+                semester?: components["schemas"]["SemesterContext"] | null;
+                structure?: components["schemas"]["ContextStructureItem"] | null;
                 subjects: components["schemas"]["ContextTeachingAssignment"][];
-                supervisor?: null | components["schemas"]["ContextSupervisorItem"];
+                supervisor?: components["schemas"]["ContextSupervisorItem"] | null;
             };
             message: string;
             /** Format: int32 */
@@ -1046,20 +1046,20 @@ export interface components {
         };
         ApiResponse_ParentDto: {
             data: {
-                _count?: null | components["schemas"]["ParentCountDto"];
+                _count?: components["schemas"]["ParentCountDto"] | null;
                 /** Format: date */
                 birthDate: string;
                 birthPlace: string;
-                education?: null | components["schemas"]["ParentNamedRefDto"];
+                education?: components["schemas"]["ParentNamedRefDto"] | null;
                 /** Format: uuid */
                 educationId?: string | null;
                 email?: string | null;
                 /** Format: uuid */
                 id: string;
-                income?: null | components["schemas"]["IncomeRange"];
+                income?: components["schemas"]["IncomeRange"] | null;
                 name: string;
                 nik: string;
-                occupation?: null | components["schemas"]["ParentNamedRefDto"];
+                occupation?: components["schemas"]["ParentNamedRefDto"] | null;
                 /** Format: uuid */
                 occupationId: string;
                 phone?: string | null;
@@ -1140,7 +1140,7 @@ export interface components {
         };
         ApiResponse_StudentByUserDto: {
             data: {
-                status?: null | components["schemas"]["StudentStatus"];
+                status?: components["schemas"]["StudentStatus"] | null;
                 /** Format: uuid */
                 studentId?: string | null;
             };
@@ -1173,8 +1173,8 @@ export interface components {
                 /** Format: int32 */
                 childOrder?: number | null;
                 enrollments: components["schemas"]["StudentEnrollmentItemDto"][];
-                familyStatus?: null | components["schemas"]["FamilyStatus"];
-                grade?: null | components["schemas"]["StudentGradeDto"];
+                familyStatus?: components["schemas"]["FamilyStatus"] | null;
+                grade?: components["schemas"]["StudentGradeDto"] | null;
                 /** Format: uuid */
                 gradeId?: string | null;
                 /** Format: uuid */
@@ -1197,7 +1197,7 @@ export interface components {
         };
         ApiResponse_StudentGraduationDto: {
             data: {
-                academicYear?: null | components["schemas"]["GraduationYearDto"];
+                academicYear?: components["schemas"]["GraduationYearDto"] | null;
                 /** Format: uuid */
                 academicYearId: string;
                 certificateNo?: string | null;
@@ -1208,7 +1208,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 note?: string | null;
-                student?: null | components["schemas"]["GraduationStudentDto"];
+                student?: components["schemas"]["GraduationStudentDto"] | null;
                 /** Format: uuid */
                 studentId: string;
                 /** Format: date-time */
@@ -1223,11 +1223,11 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 isPrimary: boolean;
-                parent?: null | components["schemas"]["StudentParentParentDto"];
+                parent?: components["schemas"]["StudentParentParentDto"] | null;
                 /** Format: uuid */
                 parentId: string;
                 relation: components["schemas"]["ParentRelation"];
-                student?: null | components["schemas"]["StudentParentStudentDto"];
+                student?: components["schemas"]["StudentParentStudentDto"] | null;
                 /** Format: uuid */
                 studentId: string;
             };
@@ -1254,7 +1254,7 @@ export interface components {
                 id: string;
                 /** Format: uuid */
                 semesterId: string;
-                status?: null | components["schemas"]["EnrollmentStatus"];
+                status?: components["schemas"]["EnrollmentStatus"] | null;
                 studentGender?: string | null;
                 /** Format: uuid */
                 studentId: string;
@@ -1327,11 +1327,11 @@ export interface components {
                 /** Format: int32 */
                 childOrder?: number | null;
                 familyStatus?: string | null;
-                father?: null | components["schemas"]["StudentBiodataPartyDto"];
-                guardian?: null | components["schemas"]["StudentBiodataPartyDto"];
+                father?: components["schemas"]["StudentBiodataPartyDto"] | null;
+                guardian?: components["schemas"]["StudentBiodataPartyDto"] | null;
                 /** Format: uuid */
                 id: string;
-                mother?: null | components["schemas"]["StudentBiodataPartyDto"];
+                mother?: components["schemas"]["StudentBiodataPartyDto"] | null;
                 previousSchoolName?: string | null;
                 /** Format: uuid */
                 userId: string;
@@ -1417,7 +1417,7 @@ export interface components {
         /** @enum {string} */
         BulkImportResolveAction: "update" | "skip";
         BulkImportRowResultDto: {
-            data?: null | components["schemas"]["BulkImportStudentRowDto"];
+            data?: components["schemas"]["BulkImportStudentRowDto"] | null;
             error?: string | null;
             /** Format: uuid */
             existingId?: string | null;
@@ -1484,7 +1484,7 @@ export interface components {
             name: string;
         };
         ContextClassroomItem: {
-            academicYear?: null | components["schemas"]["ContextAcademicYearRef"];
+            academicYear?: components["schemas"]["ContextAcademicYearRef"] | null;
             /** Format: uuid */
             academicYearId: string;
             /** Format: int32 */
@@ -1492,7 +1492,7 @@ export interface components {
             classroomSupervisors?: components["schemas"]["ContextSupervisorItem"][] | null;
             code: string;
             displayName?: string;
-            grade?: null | components["schemas"]["ContextGradeRef"];
+            grade?: components["schemas"]["ContextGradeRef"] | null;
             /** Format: uuid */
             gradeId: string;
             /** Format: uuid */
@@ -1506,7 +1506,7 @@ export interface components {
             /** Format: int32 */
             capacity?: number;
             code: string;
-            grade?: null | components["schemas"]["ContextGradeRef"];
+            grade?: components["schemas"]["ContextGradeRef"] | null;
             /** Format: uuid */
             gradeId: string;
             /** Format: uuid */
@@ -1518,7 +1518,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             nip?: string | null;
-            user?: null | components["schemas"]["ContextUserRef"];
+            user?: components["schemas"]["ContextUserRef"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -1534,7 +1534,7 @@ export interface components {
             name: string;
         };
         ContextSemesterRef: {
-            academicYear?: null | components["schemas"]["ContextAcademicYearRef"];
+            academicYear?: components["schemas"]["ContextAcademicYearRef"] | null;
             /** Format: uuid */
             academicYearId: string;
             endDate?: string | null;
@@ -1546,24 +1546,24 @@ export interface components {
             typeId: string;
         };
         ContextStructureItem: {
-            classroom?: null | components["schemas"]["ContextClassroomRef"];
+            classroom?: components["schemas"]["ContextClassroomRef"] | null;
             /** Format: uuid */
             classroomId: string;
             /** Format: uuid */
             id: string;
-            president?: null | components["schemas"]["ContextStudentRef"];
+            president?: components["schemas"]["ContextStudentRef"] | null;
             /** Format: uuid */
             presidentId?: string | null;
-            secretary?: null | components["schemas"]["ContextStudentRef"];
+            secretary?: components["schemas"]["ContextStudentRef"] | null;
             /** Format: uuid */
             secretaryId?: string | null;
-            semester?: null | components["schemas"]["ContextSemesterRef"];
+            semester?: components["schemas"]["ContextSemesterRef"] | null;
             /** Format: uuid */
             semesterId: string;
-            treasurer?: null | components["schemas"]["ContextStudentRef"];
+            treasurer?: components["schemas"]["ContextStudentRef"] | null;
             /** Format: uuid */
             treasurerId?: string | null;
-            vicePresident?: null | components["schemas"]["ContextStudentRef"];
+            vicePresident?: components["schemas"]["ContextStudentRef"] | null;
             /** Format: uuid */
             vicePresidentId?: string | null;
         };
@@ -1571,7 +1571,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             nis: string;
-            user?: null | components["schemas"]["ContextUserRef"];
+            user?: components["schemas"]["ContextUserRef"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -1582,33 +1582,33 @@ export interface components {
             name: string;
         };
         ContextSupervisorItem: {
-            classroom?: null | components["schemas"]["ContextClassroomRef"];
+            classroom?: components["schemas"]["ContextClassroomRef"] | null;
             /** Format: uuid */
             classroomId: string;
-            employee?: null | components["schemas"]["ContextEmployeeRef"];
+            employee?: components["schemas"]["ContextEmployeeRef"] | null;
             /** Format: uuid */
             employeeId: string;
             /** Format: uuid */
             id: string;
-            semester?: null | components["schemas"]["ContextSemesterRef"];
+            semester?: components["schemas"]["ContextSemesterRef"] | null;
             /** Format: uuid */
             semesterId: string;
         };
         ContextTeachingAssignment: {
-            classroom?: null | components["schemas"]["ContextClassroomRef"];
+            classroom?: components["schemas"]["ContextClassroomRef"] | null;
             /** Format: uuid */
             classroomId: string;
-            employee?: null | components["schemas"]["ContextEmployeeRef"];
+            employee?: components["schemas"]["ContextEmployeeRef"] | null;
             /** Format: uuid */
             employeeId: string;
             /** Format: uuid */
             id: string;
             /** Format: double */
             passingScore?: number | null;
-            semester?: null | components["schemas"]["ContextSemesterRef"];
+            semester?: components["schemas"]["ContextSemesterRef"] | null;
             /** Format: uuid */
             semesterId: string;
-            subject?: null | components["schemas"]["ContextSubjectRef"];
+            subject?: components["schemas"]["ContextSubjectRef"] | null;
             /** Format: uuid */
             subjectId: string;
         };
@@ -1617,7 +1617,7 @@ export interface components {
             id: string;
             identifier: string;
             isActive: boolean;
-            profile?: null | components["schemas"]["ContextProfileName"];
+            profile?: components["schemas"]["ContextProfileName"] | null;
         };
         CountByClassroomsInput: {
             classroomIds: string[];
@@ -1641,7 +1641,7 @@ export interface components {
             /** Format: uuid */
             educationId?: string | null;
             email?: string | null;
-            income?: null | components["schemas"]["IncomeRange"];
+            income?: components["schemas"]["IncomeRange"] | null;
             name: string;
             nik: string;
             /** Format: uuid */
@@ -1683,7 +1683,7 @@ export interface components {
             studentId: string;
         };
         CreateStudentWithRelationsInput: {
-            address?: null | components["schemas"]["PersonAddressInput"];
+            address?: components["schemas"]["PersonAddressInput"] | null;
             birthDate: string;
             birthPlace: string;
             /** Format: uuid */
@@ -1705,7 +1705,7 @@ export interface components {
             note?: string | null;
         };
         EnrollExistingAccountInput: {
-            address?: null | components["schemas"]["PersonAddressInput"];
+            address?: components["schemas"]["PersonAddressInput"] | null;
             /** Format: uuid */
             applicationId?: string | null;
             /** Format: int32 */
@@ -1741,7 +1741,7 @@ export interface components {
             capacity: number;
             code: string;
             displayName: string;
-            grade?: null | components["schemas"]["EnrollmentClassroomGradeDto"];
+            grade?: components["schemas"]["EnrollmentClassroomGradeDto"] | null;
             /** Format: uuid */
             gradeId: string;
             /** Format: uuid */
@@ -1758,7 +1758,7 @@ export interface components {
             count: number;
         };
         EnrollmentDto: {
-            classroom?: null | components["schemas"]["EnrollmentClassroomDto"];
+            classroom?: components["schemas"]["EnrollmentClassroomDto"] | null;
             /** Format: uuid */
             classroomId: string;
             /** Format: date-time */
@@ -1768,11 +1768,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             note?: string | null;
-            semester?: null | components["schemas"]["EnrollmentSemesterDto"];
+            semester?: components["schemas"]["EnrollmentSemesterDto"] | null;
             /** Format: uuid */
             semesterId: string;
             status: components["schemas"]["EnrollmentStatus"];
-            student?: null | components["schemas"]["EnrollmentStudentDto"];
+            student?: components["schemas"]["EnrollmentStudentDto"] | null;
             /** Format: uuid */
             studentId: string;
         };
@@ -1785,13 +1785,13 @@ export interface components {
             name: string;
         };
         EnrollmentSemesterDto: {
-            academicYear?: null | components["schemas"]["EnrollmentSemesterAcademicYearDto"];
+            academicYear?: components["schemas"]["EnrollmentSemesterAcademicYearDto"] | null;
             /** Format: uuid */
             academicYearId: string;
             /** Format: uuid */
             id: string;
             isActive: boolean;
-            type?: null | components["schemas"]["EnrollmentSemesterTypeDto"];
+            type?: components["schemas"]["EnrollmentSemesterTypeDto"] | null;
         };
         EnrollmentSemesterTypeDto: {
             /** Format: uuid */
@@ -1804,7 +1804,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             nis: string;
-            user?: null | components["schemas"]["EnrollmentStudentUserDto"];
+            user?: components["schemas"]["EnrollmentStudentUserDto"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -1816,7 +1816,7 @@ export interface components {
             id: string;
             identifier: string;
             isActive: boolean;
-            profile?: null | components["schemas"]["EnrollmentStudentProfileDto"];
+            profile?: components["schemas"]["EnrollmentStudentProfileDto"] | null;
         };
         EnrollParentInput: {
             birthDate: string;
@@ -1824,7 +1824,7 @@ export interface components {
             /** Format: uuid */
             educationId?: string | null;
             email?: string | null;
-            income?: null | components["schemas"]["IncomeRange"];
+            income?: components["schemas"]["IncomeRange"] | null;
             isPrimary?: boolean | null;
             name: string;
             nik: string;
@@ -1866,13 +1866,13 @@ export interface components {
             classroomName: string;
             gradeName: string;
             nis: string;
-            previousHold?: null | components["schemas"]["GraduationPreviousHoldDto"];
+            previousHold?: components["schemas"]["GraduationPreviousHoldDto"] | null;
             /** Format: uuid */
             studentId: string;
             studentName: string;
         };
         GraduationCandidateListDto: {
-            academicYear?: null | components["schemas"]["GraduationYearDto"];
+            academicYear?: components["schemas"]["GraduationYearDto"] | null;
             finalGradeName?: string | null;
             students: components["schemas"]["GraduationCandidateDto"][];
         };
@@ -1901,7 +1901,7 @@ export interface components {
         GraduationStudentDto: {
             /** Format: uuid */
             id: string;
-            user?: null | components["schemas"]["GraduationStudentUserDto"];
+            user?: components["schemas"]["GraduationStudentUserDto"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -1913,7 +1913,7 @@ export interface components {
             id: string;
             identifier: string;
             isActive: boolean;
-            profile?: null | components["schemas"]["GraduationStudentProfileDto"];
+            profile?: components["schemas"]["GraduationStudentProfileDto"] | null;
         };
         GraduationYearDto: {
             /** Format: uuid */
@@ -1948,14 +1948,14 @@ export interface components {
         MyClassroomDto: {
             classmates: components["schemas"]["EnrollmentDto"][];
             classroom: components["schemas"]["ContextClassroomItem"];
-            semester?: null | components["schemas"]["SemesterContext"];
-            structure?: null | components["schemas"]["ContextStructureItem"];
+            semester?: components["schemas"]["SemesterContext"] | null;
+            structure?: components["schemas"]["ContextStructureItem"] | null;
             subjects: components["schemas"]["ContextTeachingAssignment"][];
-            supervisor?: null | components["schemas"]["ContextSupervisorItem"];
+            supervisor?: components["schemas"]["ContextSupervisorItem"] | null;
         };
         PaginatedResponse_EnrollmentDto: {
             data: {
-                classroom?: null | components["schemas"]["EnrollmentClassroomDto"];
+                classroom?: components["schemas"]["EnrollmentClassroomDto"] | null;
                 /** Format: uuid */
                 classroomId: string;
                 /** Format: date-time */
@@ -1965,11 +1965,11 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 note?: string | null;
-                semester?: null | components["schemas"]["EnrollmentSemesterDto"];
+                semester?: components["schemas"]["EnrollmentSemesterDto"] | null;
                 /** Format: uuid */
                 semesterId: string;
                 status: components["schemas"]["EnrollmentStatus"];
-                student?: null | components["schemas"]["EnrollmentStudentDto"];
+                student?: components["schemas"]["EnrollmentStudentDto"] | null;
                 /** Format: uuid */
                 studentId: string;
             }[];
@@ -1980,20 +1980,20 @@ export interface components {
         };
         PaginatedResponse_ParentDto: {
             data: {
-                _count?: null | components["schemas"]["ParentCountDto"];
+                _count?: components["schemas"]["ParentCountDto"] | null;
                 /** Format: date */
                 birthDate: string;
                 birthPlace: string;
-                education?: null | components["schemas"]["ParentNamedRefDto"];
+                education?: components["schemas"]["ParentNamedRefDto"] | null;
                 /** Format: uuid */
                 educationId?: string | null;
                 email?: string | null;
                 /** Format: uuid */
                 id: string;
-                income?: null | components["schemas"]["IncomeRange"];
+                income?: components["schemas"]["IncomeRange"] | null;
                 name: string;
                 nik: string;
-                occupation?: null | components["schemas"]["ParentNamedRefDto"];
+                occupation?: components["schemas"]["ParentNamedRefDto"] | null;
                 /** Format: uuid */
                 occupationId: string;
                 phone?: string | null;
@@ -2013,8 +2013,8 @@ export interface components {
                 /** Format: int32 */
                 childOrder?: number | null;
                 enrollments: components["schemas"]["StudentEnrollmentItemDto"][];
-                familyStatus?: null | components["schemas"]["FamilyStatus"];
-                grade?: null | components["schemas"]["StudentGradeDto"];
+                familyStatus?: components["schemas"]["FamilyStatus"] | null;
+                grade?: components["schemas"]["StudentGradeDto"] | null;
                 /** Format: uuid */
                 gradeId?: string | null;
                 /** Format: uuid */
@@ -2038,7 +2038,7 @@ export interface components {
         };
         PaginatedResponse_StudentGraduationDto: {
             data: {
-                academicYear?: null | components["schemas"]["GraduationYearDto"];
+                academicYear?: components["schemas"]["GraduationYearDto"] | null;
                 /** Format: uuid */
                 academicYearId: string;
                 certificateNo?: string | null;
@@ -2049,7 +2049,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 note?: string | null;
-                student?: null | components["schemas"]["GraduationStudentDto"];
+                student?: components["schemas"]["GraduationStudentDto"] | null;
                 /** Format: uuid */
                 studentId: string;
                 /** Format: date-time */
@@ -2065,11 +2065,11 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 isPrimary: boolean;
-                parent?: null | components["schemas"]["StudentParentParentDto"];
+                parent?: components["schemas"]["StudentParentParentDto"] | null;
                 /** Format: uuid */
                 parentId: string;
                 relation: components["schemas"]["ParentRelation"];
-                student?: null | components["schemas"]["StudentParentStudentDto"];
+                student?: components["schemas"]["StudentParentStudentDto"] | null;
                 /** Format: uuid */
                 studentId: string;
             }[];
@@ -2091,20 +2091,20 @@ export interface components {
             studentParents: number;
         };
         ParentDto: {
-            _count?: null | components["schemas"]["ParentCountDto"];
+            _count?: components["schemas"]["ParentCountDto"] | null;
             /** Format: date */
             birthDate: string;
             birthPlace: string;
-            education?: null | components["schemas"]["ParentNamedRefDto"];
+            education?: components["schemas"]["ParentNamedRefDto"] | null;
             /** Format: uuid */
             educationId?: string | null;
             email?: string | null;
             /** Format: uuid */
             id: string;
-            income?: null | components["schemas"]["IncomeRange"];
+            income?: components["schemas"]["IncomeRange"] | null;
             name: string;
             nik: string;
-            occupation?: null | components["schemas"]["ParentNamedRefDto"];
+            occupation?: components["schemas"]["ParentNamedRefDto"] | null;
             /** Format: uuid */
             occupationId: string;
             phone?: string | null;
@@ -2132,7 +2132,7 @@ export interface components {
             /** Format: uuid */
             educationId?: string | null;
             email?: string | null;
-            income?: null | components["schemas"]["IncomeRange"];
+            income?: components["schemas"]["IncomeRange"] | null;
             isPrimary?: boolean | null;
             name: string;
             nik: string;
@@ -2288,11 +2288,11 @@ export interface components {
             /** Format: int32 */
             childOrder?: number | null;
             familyStatus?: string | null;
-            father?: null | components["schemas"]["StudentBiodataPartyDto"];
-            guardian?: null | components["schemas"]["StudentBiodataPartyDto"];
+            father?: components["schemas"]["StudentBiodataPartyDto"] | null;
+            guardian?: components["schemas"]["StudentBiodataPartyDto"] | null;
             /** Format: uuid */
             id: string;
-            mother?: null | components["schemas"]["StudentBiodataPartyDto"];
+            mother?: components["schemas"]["StudentBiodataPartyDto"] | null;
             previousSchoolName?: string | null;
             /** Format: uuid */
             userId: string;
@@ -2302,7 +2302,7 @@ export interface components {
             occupation?: string | null;
         };
         StudentByUserDto: {
-            status?: null | components["schemas"]["StudentStatus"];
+            status?: components["schemas"]["StudentStatus"] | null;
             /** Format: uuid */
             studentId?: string | null;
         };
@@ -2335,8 +2335,8 @@ export interface components {
             /** Format: int32 */
             childOrder?: number | null;
             enrollments: components["schemas"]["StudentEnrollmentItemDto"][];
-            familyStatus?: null | components["schemas"]["FamilyStatus"];
-            grade?: null | components["schemas"]["StudentGradeDto"];
+            familyStatus?: components["schemas"]["FamilyStatus"] | null;
+            grade?: components["schemas"]["StudentGradeDto"] | null;
             /** Format: uuid */
             gradeId?: string | null;
             /** Format: uuid */
@@ -2367,7 +2367,7 @@ export interface components {
             name: string;
         };
         StudentGraduationDto: {
-            academicYear?: null | components["schemas"]["GraduationYearDto"];
+            academicYear?: components["schemas"]["GraduationYearDto"] | null;
             /** Format: uuid */
             academicYearId: string;
             certificateNo?: string | null;
@@ -2378,7 +2378,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             note?: string | null;
-            student?: null | components["schemas"]["GraduationStudentDto"];
+            student?: components["schemas"]["GraduationStudentDto"] | null;
             /** Format: uuid */
             studentId: string;
             /** Format: date-time */
@@ -2404,11 +2404,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             isPrimary: boolean;
-            parent?: null | components["schemas"]["StudentParentParentDto"];
+            parent?: components["schemas"]["StudentParentParentDto"] | null;
             /** Format: uuid */
             parentId: string;
             relation: components["schemas"]["ParentRelation"];
-            student?: null | components["schemas"]["StudentParentStudentDto"];
+            student?: components["schemas"]["StudentParentStudentDto"] | null;
             /** Format: uuid */
             studentId: string;
         };
@@ -2421,7 +2421,7 @@ export interface components {
             /** Format: date */
             birthDate: string;
             birthPlace: string;
-            education?: null | components["schemas"]["StudentParentNamedRefDto"];
+            education?: components["schemas"]["StudentParentNamedRefDto"] | null;
             /** Format: uuid */
             educationId?: string | null;
             email?: string | null;
@@ -2429,7 +2429,7 @@ export interface components {
             id: string;
             name: string;
             nik: string;
-            occupation?: null | components["schemas"]["StudentParentNamedRefDto"];
+            occupation?: components["schemas"]["StudentParentNamedRefDto"] | null;
             /** Format: uuid */
             occupationId: string;
             phone?: string | null;
@@ -2437,7 +2437,7 @@ export interface components {
         StudentParentStudentDto: {
             /** Format: uuid */
             id: string;
-            user?: null | components["schemas"]["StudentParentStudentUserDto"];
+            user?: components["schemas"]["StudentParentStudentUserDto"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -2446,7 +2446,7 @@ export interface components {
             id: string;
             identifier: string;
             isActive: boolean;
-            profile?: null | components["schemas"]["StudentParentStudentUserProfileDto"];
+            profile?: components["schemas"]["StudentParentStudentUserProfileDto"] | null;
         };
         StudentParentStudentUserProfileDto: {
             name: string;
@@ -2473,7 +2473,7 @@ export interface components {
             id: string;
             identifier: string;
             isActive: boolean;
-            profile?: null | components["schemas"]["StudentUserProfileDto"];
+            profile?: components["schemas"]["StudentUserProfileDto"] | null;
         };
         StudentUserProfileDto: {
             birthDate?: string | null;
@@ -2496,7 +2496,7 @@ export interface components {
             note?: string | null;
             /** Format: uuid */
             semesterId?: string | null;
-            status?: null | components["schemas"]["EnrollmentStatus"];
+            status?: components["schemas"]["EnrollmentStatus"] | null;
         };
         UpdateParentInput: {
             birthDate?: string | null;
@@ -2504,7 +2504,7 @@ export interface components {
             /** Format: uuid */
             educationId?: string | null;
             email?: string | null;
-            income?: null | components["schemas"]["IncomeRange"];
+            income?: components["schemas"]["IncomeRange"] | null;
             name?: string | null;
             nik?: string | null;
             /** Format: uuid */
@@ -2524,7 +2524,7 @@ export interface components {
             admittedGradeId?: string | null;
             /** Format: int32 */
             childOrder?: number | null;
-            familyStatus?: null | components["schemas"]["FamilyStatus"];
+            familyStatus?: components["schemas"]["FamilyStatus"] | null;
             /** Format: uuid */
             gradeId?: string | null;
             nis?: string | null;
@@ -2534,11 +2534,11 @@ export interface components {
             previousSchoolNpsn?: string | null;
             /** Format: int32 */
             siblingCount?: number | null;
-            status?: null | components["schemas"]["StudentStatus"];
+            status?: components["schemas"]["StudentStatus"] | null;
         };
         UpdateStudentParentInput: {
             isPrimary?: boolean | null;
-            relation?: null | components["schemas"]["ParentRelation"];
+            relation?: components["schemas"]["ParentRelation"] | null;
         };
         /** @enum {string} */
         UserGender: "MALE" | "FEMALE";
@@ -2834,7 +2834,7 @@ export interface operations {
                 limit?: number | null;
                 page?: number | null;
                 semesterId?: string | null;
-                status?: null | components["schemas"]["EnrollmentStatus"];
+                status?: components["schemas"]["EnrollmentStatus"] | null;
                 studentId?: string | null;
             };
             header?: never;
@@ -3909,7 +3909,7 @@ export interface operations {
                 limit?: number | null;
                 page?: number | null;
                 parentId?: string | null;
-                relation?: null | components["schemas"]["ParentRelation"];
+                relation?: components["schemas"]["ParentRelation"] | null;
                 search?: string | null;
                 studentId?: string | null;
             };
@@ -4248,9 +4248,9 @@ export interface operations {
                 page?: number | null;
                 search?: string | null;
                 semesterId?: string | null;
-                sortBy?: null | components["schemas"]["StudentSortKey"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
-                status?: null | components["schemas"]["StudentStatus"];
+                sortBy?: components["schemas"]["StudentSortKey"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
+                status?: components["schemas"]["StudentStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -4798,7 +4798,7 @@ export interface operations {
     handle_directory: {
         parameters: {
             query?: {
-                status?: null | components["schemas"]["StudentStatus"];
+                status?: components["schemas"]["StudentStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -4978,7 +4978,7 @@ export interface operations {
                 gradeId?: string | null;
                 limit?: number | null;
                 search?: string | null;
-                status?: null | components["schemas"]["StudentStatus"];
+                status?: components["schemas"]["StudentStatus"] | null;
             };
             header?: never;
             path?: never;

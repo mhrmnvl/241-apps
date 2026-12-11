@@ -251,7 +251,7 @@ struct SeedIds {
     cat_bos_honor: Uuid,
 }
 
-async fn scalar_uuid(pool: &PgPool, sql: &str) -> Result<Uuid, sqlx::Error> {
+async fn scalar_uuid(pool: &PgPool, sql: &'static str) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar(sql).fetch_one(pool).await
 }
 

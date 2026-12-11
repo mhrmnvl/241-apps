@@ -31,7 +31,9 @@ pub(in crate::modules::work_patterns) async fn list_with_days(
         "SELECT {PATTERN_COLUMNS} FROM work_patterns \
          WHERE deleted_at IS NULL ORDER BY is_default DESC, name ASC, id ASC"
     );
-    let patterns: Vec<WorkPatternRow> = sqlx::query_as(&pattern_sql).fetch_all(pool).await?;
+    let patterns: Vec<WorkPatternRow> = sqlx::query_as(sqlx::AssertSqlSafe(pattern_sql))
+        .fetch_all(pool)
+        .await?;
     if patterns.is_empty() {
         return Ok(Vec::new());
     }
@@ -40,8 +42,10 @@ pub(in crate::modules::work_patterns) async fn list_with_days(
         "SELECT {DAY_COLUMNS} FROM work_pattern_days \
          WHERE work_pattern_id = ANY($1) ORDER BY work_pattern_id ASC, weekday ASC"
     );
-    let day_rows: Vec<WorkPatternDayRow> =
-        sqlx::query_as(&day_sql).bind(&ids).fetch_all(pool).await?;
+    let day_rows: Vec<WorkPatternDayRow> = sqlx::query_as(sqlx::AssertSqlSafe(day_sql))
+        .bind(&ids)
+        .fetch_all(pool)
+        .await?;
     let mut days_by_pattern: HashMap<Uuid, Vec<WorkPatternDayDto>> = HashMap::new();
     for day in day_rows {
         days_by_pattern
@@ -77,10 +81,10 @@ pub(in crate::modules::work_patterns) async fn insert_pattern(
     grace_minutes: i32,
     is_default: bool,
 ) -> Result<WorkPatternDto, AppError> {
-    let row: WorkPatternRow = sqlx::query_as(&format!(
+    let row: WorkPatternRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "INSERT INTO work_patterns (name, grace_minutes, is_default) \
          VALUES ($1, $2, $3) RETURNING {PATTERN_COLUMNS}"
-    ))
+    )))
     .bind(name)
     .bind(grace_minutes)
     .bind(is_default)
@@ -121,12 +125,12 @@ pub(in crate::modules::work_patterns) async fn update_pattern(
     if is_default == Some(true) {
         ensure_no_other_default(&mut tx, id).await?;
     }
-    let row: WorkPatternRow = sqlx::query_as(&format!(
+    let row: WorkPatternRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "UPDATE work_patterns \
          SET name = COALESCE($2, name), grace_minutes = COALESCE($3, grace_minutes), \
              is_default = COALESCE($4, is_default), updated_at = now() \
          WHERE id = $1 RETURNING {PATTERN_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .bind(name)
     .bind(grace_minutes)
@@ -161,10 +165,10 @@ pub(in crate::modules::work_patterns) async fn soft_delete_pattern(
             "Pola kerja masih digunakan oleh penugasan aktif",
         ));
     }
-    let row: WorkPatternRow = sqlx::query_as(&format!(
+    let row: WorkPatternRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "UPDATE work_patterns SET deleted_at = now(), updated_at = now() \
          WHERE id = $1 RETURNING {PATTERN_COLUMNS}"
-    ))
+    )))
     .bind(id)
     .fetch_one(&mut *tx)
     .await?;
@@ -193,7 +197,7 @@ pub(in crate::modules::work_patterns) async fn replace_days(
          SELECT $1, * FROM UNNEST($2::int4[], $3::bool[], $4::text[], $5::text[]) \
          RETURNING {DAY_COLUMNS}"
     );
-    let mut inserted: Vec<WorkPatternDayRow> = sqlx::query_as(&insert_sql)
+    let mut inserted: Vec<WorkPatternDayRow> = sqlx::query_as(sqlx::AssertSqlSafe(insert_sql))
         .bind(id)
         .bind(&weekdays)
         .bind(&working)

@@ -17,7 +17,10 @@ pub(crate) async fn find_session_by_id(
     id: Uuid,
 ) -> Result<Option<ExamSession>, ExamError> {
     let sql = format!("SELECT {SESSION_COLS} FROM exam_sessions WHERE id = $1");
-    let row: Option<SessionRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(TryInto::try_into).transpose()
 }
 
@@ -80,7 +83,7 @@ pub(crate) async fn find_page_by_schedules(
          ORDER BY started_at ASC, id ASC
          LIMIT $3 OFFSET $4"
     );
-    let rows: Vec<SessionRow> = sqlx::query_as(&sql)
+    let rows: Vec<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(schedule_ids)
         .bind(status_str)
         .bind(limit)
@@ -108,7 +111,7 @@ pub(crate) async fn list_by_schedule_statuses(
          WHERE schedule_id = $1 AND status = ANY($2)
          ORDER BY started_at ASC, id ASC"
     );
-    let rows: Vec<SessionRow> = sqlx::query_as(&sql)
+    let rows: Vec<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(schedule_id)
         .bind(statuses)
         .fetch_all(pool)
@@ -126,7 +129,7 @@ pub(crate) async fn list_answers(
          WHERE session_id = $1
          ORDER BY created_at ASC, id ASC"
     );
-    let rows: Vec<AnswerRow> = sqlx::query_as(&sql)
+    let rows: Vec<AnswerRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(session_id)
         .fetch_all(pool)
         .await?;
@@ -146,7 +149,7 @@ pub(crate) async fn list_answers_by_session_ids(
          WHERE session_id = ANY($1)
          ORDER BY created_at ASC, id ASC"
     );
-    let rows: Vec<AnswerRow> = sqlx::query_as(&sql)
+    let rows: Vec<AnswerRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(session_ids)
         .fetch_all(pool)
         .await?;

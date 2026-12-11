@@ -9,7 +9,9 @@ pub(in crate::modules::downloads) async fn find_all(
     pool: &PgPool,
 ) -> Result<Vec<DownloadRow>, AppError> {
     let sql = format!("{SELECT_COLUMNS} ORDER BY sort_order ASC, title ASC, id ASC");
-    let rows: Vec<DownloadDbRow> = sqlx::query_as(&sql).fetch_all(pool).await?;
+    let rows: Vec<DownloadDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(DownloadRow::from).collect())
 }
 
@@ -19,7 +21,9 @@ pub(in crate::modules::downloads) async fn find_active(
     let sql = format!(
         "{SELECT_COLUMNS} WHERE is_active = true ORDER BY sort_order ASC, title ASC, id ASC"
     );
-    let rows: Vec<DownloadDbRow> = sqlx::query_as(&sql).fetch_all(pool).await?;
+    let rows: Vec<DownloadDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(DownloadRow::from).collect())
 }
 
@@ -28,7 +32,10 @@ pub(in crate::modules::downloads) async fn find_by_id(
     id: Uuid,
 ) -> Result<Option<DownloadRow>, AppError> {
     let sql = format!("{SELECT_COLUMNS} WHERE id = $1");
-    let row: Option<DownloadDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<DownloadDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row.map(DownloadRow::from))
 }
 

@@ -27,7 +27,7 @@ pub(in crate::modules::savings) async fn find_paginated_accounts(
     filter: &ListSavingsAccountsFilter,
 ) -> Result<(Vec<SavingsAccountRow>, i64, i64), AppError> {
     let count_sql = format!("SELECT COUNT(*) FROM student_savings_accounts WHERE {ACCOUNT_WHERE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.user_ids.as_deref())
         .bind(filter.is_active)
         .fetch_one(pool)
@@ -41,7 +41,7 @@ pub(in crate::modules::savings) async fn find_paginated_accounts(
         "SELECT {ACCOUNT_COLS} FROM student_savings_accounts WHERE {ACCOUNT_WHERE} \
          ORDER BY {order} LIMIT $3 OFFSET $4"
     );
-    let rows: Vec<SavingsAccountDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<SavingsAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.user_ids.as_deref())
         .bind(filter.is_active)
         .bind(filter.limit)
@@ -72,7 +72,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("SELECT {ACCOUNT_COLS} FROM student_savings_accounts WHERE user_id = $1");
-    let row: Option<SavingsAccountDbRow> = sqlx::query_as(&sql)
+    let row: Option<SavingsAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .fetch_optional(executor)
         .await?;
@@ -86,7 +86,7 @@ pub(in crate::modules::savings) async fn find_account_by_user_id_for_update_tx(
     let sql = format!(
         "SELECT {ACCOUNT_COLS} FROM student_savings_accounts WHERE user_id = $1 FOR UPDATE"
     );
-    let row: Option<SavingsAccountDbRow> = sqlx::query_as(&sql)
+    let row: Option<SavingsAccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .fetch_optional(&mut **tx)
         .await?;

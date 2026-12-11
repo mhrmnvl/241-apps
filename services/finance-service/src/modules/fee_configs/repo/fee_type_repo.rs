@@ -41,7 +41,7 @@ pub(in crate::modules::fee_configs) async fn list_fee_types(
            AND ($4::text IS NULL OR code ILIKE $4 ESCAPE '\\' OR name ILIKE $4 ESCAPE '\\') \
          ORDER BY code ASC, id ASC"
     );
-    let rows: Vec<FeeTypeDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<FeeTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.is_active)
         .bind(filter.fund_id)
         .bind(filter.billing_cycle.map(BillingCycle::as_str))
@@ -59,7 +59,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("SELECT {SELECT_COLS} FROM fee_types WHERE id = $1 AND deleted_at IS NULL");
-    let row: Option<FeeTypeDbRow> = sqlx::query_as(&sql)
+    let row: Option<FeeTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(executor)
         .await?;
@@ -73,7 +73,7 @@ pub(in crate::modules::fee_configs) async fn find_fee_type_by_id_for_update_tx(
     let sql = format!(
         "SELECT {SELECT_COLS} FROM fee_types WHERE id = $1 AND deleted_at IS NULL FOR UPDATE"
     );
-    let row: Option<FeeTypeDbRow> = sqlx::query_as(&sql)
+    let row: Option<FeeTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -95,7 +95,10 @@ where
          WHERE id = ANY($1) AND deleted_at IS NULL \
          ORDER BY code ASC, id ASC"
     );
-    let rows: Vec<FeeTypeDbRow> = sqlx::query_as(&sql).bind(ids).fetch_all(executor).await?;
+    let rows: Vec<FeeTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(ids)
+        .fetch_all(executor)
+        .await?;
     rows.into_iter().map(FeeTypeRow::try_from).collect()
 }
 
@@ -107,7 +110,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("SELECT {SELECT_COLS} FROM fee_types WHERE code = $1 AND deleted_at IS NULL");
-    let row: Option<FeeTypeDbRow> = sqlx::query_as(&sql)
+    let row: Option<FeeTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(code)
         .fetch_optional(executor)
         .await?;
@@ -125,7 +128,7 @@ pub(in crate::modules::fee_configs) async fn insert_fee_type(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
          RETURNING {SELECT_COLS}"
     );
-    let row: FeeTypeDbRow = sqlx::query_as(&sql)
+    let row: FeeTypeDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(&input.code)
         .bind(&input.name)
@@ -155,7 +158,7 @@ pub(in crate::modules::fee_configs) async fn update_fee_type_tx(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
-    let row: FeeTypeDbRow = sqlx::query_as(&sql)
+    let row: FeeTypeDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.code)
         .bind(&input.name)

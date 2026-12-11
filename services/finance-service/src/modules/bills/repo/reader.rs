@@ -52,7 +52,7 @@ pub(in crate::modules::bills) async fn find_paginated(
     let payer_kind = filter.payer_kind.map(PayerKind::as_str);
     let status = filter.status.map(BillStatus::as_str);
     let count_sql = format!("SELECT COUNT(*) FROM student_bills sb WHERE {WHERE_CLAUSE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.payer_user_id)
         .bind(payer_kind)
         .bind(filter.fund_id)
@@ -77,7 +77,7 @@ pub(in crate::modules::bills) async fn find_paginated(
          ORDER BY {order_clause} LIMIT $13 OFFSET $14"
     );
     let mut conn = pool.acquire().await?;
-    let bills: Vec<BillDbRow> = sqlx::query_as(&list_sql)
+    let bills: Vec<BillDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.payer_user_id)
         .bind(payer_kind)
         .bind(filter.fund_id)
@@ -111,7 +111,7 @@ pub(in crate::modules::bills) async fn find_by_id_on_conn(
     id: Uuid,
 ) -> Result<Option<BillRow>, AppError> {
     let sql = format!("SELECT {BILL_COLS} FROM student_bills sb WHERE sb.id = $1");
-    let row: Option<BillDbRow> = sqlx::query_as(&sql)
+    let row: Option<BillDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut *conn)
         .await?;
@@ -157,7 +157,7 @@ pub async fn lock_bills_for_update_tx(
     let sql = format!(
         "SELECT {BILL_COLS} FROM student_bills sb WHERE sb.id = ANY($1) ORDER BY sb.id ASC"
     );
-    let rows: Vec<BillDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<BillDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(&sorted)
         .fetch_all(&mut **tx)
         .await?;
@@ -176,7 +176,7 @@ pub(super) async fn attach_children_on_conn(
         "SELECT {ITEM_COLS} FROM student_bill_items \
          WHERE bill_id = ANY($1) ORDER BY created_at ASC, id ASC"
     );
-    let raw_items: Vec<BillItemDbRow> = sqlx::query_as(&item_sql)
+    let raw_items: Vec<BillItemDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(item_sql))
         .bind(&bill_ids)
         .fetch_all(&mut *conn)
         .await?;
@@ -184,7 +184,7 @@ pub(super) async fn attach_children_on_conn(
         "SELECT {ADJ_COLS} FROM student_bill_adjustments \
          WHERE bill_id = ANY($1) ORDER BY created_at ASC, id ASC"
     );
-    let raw_adjs: Vec<BillAdjustmentDbRow> = sqlx::query_as(&adj_sql)
+    let raw_adjs: Vec<BillAdjustmentDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(adj_sql))
         .bind(&bill_ids)
         .fetch_all(&mut *conn)
         .await?;

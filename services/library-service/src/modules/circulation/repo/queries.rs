@@ -77,7 +77,10 @@ pub(crate) async fn find_by_id(
     today: NaiveDate,
 ) -> Result<BookLoan, AppError> {
     let sql = format!("{LOAN_SELECT} WHERE l.id = $1");
-    let row: LoanRow = sqlx::query_as(&sql).bind(id).fetch_one(pool).await?;
+    let row: LoanRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_one(pool)
+        .await?;
     row.into_domain(today)
 }
 
@@ -151,7 +154,7 @@ pub(crate) async fn list_paged(
          ORDER BY {order_col} {order_dir}, l.id ASC
          LIMIT $7 OFFSET $8"
     );
-    let rows: Vec<LoanRow> = sqlx::query_as(&sql)
+    let rows: Vec<LoanRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.status.map(LoanStatus::as_db))
         .bind(filter.overdue_only)
         .bind(today)

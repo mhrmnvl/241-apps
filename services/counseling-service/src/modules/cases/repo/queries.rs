@@ -68,7 +68,10 @@ pub(in crate::modules::cases) async fn find_by_id(
          FROM counseling_cases cc
          WHERE cc.id = $1 AND cc.deleted_at IS NULL"
     );
-    let row: Option<CaseRecordRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<CaseRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     let row = row.ok_or_else(|| AppError::not_found("Kasus konseling tidak ditemukan"))?;
     CaseRecord::try_from(row)
 }
@@ -103,7 +106,7 @@ async fn count_filtered(
     pattern: Option<&str>,
 ) -> Result<i64, AppError> {
     let sql = format!("SELECT COUNT(*) {CASE_FROM_WHERE}");
-    let total: i64 = sqlx::query_scalar(&sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(filter.student_id)
         .bind(filter.category.map(CaseCategory::as_db))
         .bind(filter.status.map(CaseStatus::as_db))
@@ -130,7 +133,7 @@ pub(in crate::modules::cases) async fn list_paged(
          ORDER BY {order_col} {order_dir}, cc.id ASC
          LIMIT $7 OFFSET $8"
     );
-    let rows: Vec<CaseRecordRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<CaseRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.student_id)
         .bind(filter.category.map(CaseCategory::as_db))
         .bind(filter.status.map(CaseStatus::as_db))

@@ -1111,9 +1111,9 @@ export interface components {
                 letterType: components["schemas"]["LetterType"];
                 /** Format: int32 */
                 letterYear: number;
-                linkedActivity?: null | components["schemas"]["LinkedLetterActivityDto"];
-                linkedCase?: null | components["schemas"]["LinkedLetterCaseDto"];
-                linkedIncident?: null | components["schemas"]["LinkedLetterIncidentDto"];
+                linkedActivity?: components["schemas"]["LinkedLetterActivityDto"] | null;
+                linkedCase?: components["schemas"]["LinkedLetterCaseDto"] | null;
+                linkedIncident?: components["schemas"]["LinkedLetterIncidentDto"] | null;
                 notes?: string | null;
                 parentName?: string | null;
                 /** Format: uuid */
@@ -1126,7 +1126,7 @@ export interface components {
                 semesterId?: string | null;
                 /** Format: int32 */
                 sequenceNumber?: number | null;
-                signedArchive?: null | components["schemas"]["AttachmentSummaryDto"];
+                signedArchive?: components["schemas"]["AttachmentSummaryDto"] | null;
                 signers: components["schemas"]["LetterSignerSnapshotDto"][];
                 status: components["schemas"]["LetterStatus"];
                 /** Format: uuid */
@@ -1170,12 +1170,12 @@ export interface components {
                 id: string;
                 institutionCode: string;
                 institutionTitle: string;
-                logoAttachment?: null | components["schemas"]["AttachmentSummaryDto"];
+                logoAttachment?: components["schemas"]["AttachmentSummaryDto"] | null;
                 /** Format: uuid */
                 logoAttachmentId?: string | null;
                 numberPattern: string;
                 phone?: string | null;
-                stampAttachment?: null | components["schemas"]["AttachmentSummaryDto"];
+                stampAttachment?: components["schemas"]["AttachmentSummaryDto"] | null;
                 /** Format: uuid */
                 stampAttachmentId?: string | null;
                 /** Format: date-time */
@@ -1200,7 +1200,7 @@ export interface components {
                 name: string;
                 nip?: string | null;
                 roleSlot: components["schemas"]["SignerRoleSlot"];
-                signatureAttachment?: null | components["schemas"]["AttachmentSummaryDto"];
+                signatureAttachment?: components["schemas"]["AttachmentSummaryDto"] | null;
                 /** Format: uuid */
                 signatureAttachmentId?: string | null;
                 title: string;
@@ -1368,7 +1368,7 @@ export interface components {
                 name: string;
                 nip?: string | null;
                 roleSlot: components["schemas"]["SignerRoleSlot"];
-                signatureAttachment?: null | components["schemas"]["AttachmentSummaryDto"];
+                signatureAttachment?: components["schemas"]["AttachmentSummaryDto"] | null;
                 /** Format: uuid */
                 signatureAttachmentId?: string | null;
                 title: string;
@@ -1593,7 +1593,7 @@ export interface components {
             semesterId?: string | null;
             /** Format: date */
             startDate: string;
-            status?: null | components["schemas"]["ActivityStatus"];
+            status?: components["schemas"]["ActivityStatus"] | null;
             summary?: string | null;
             title: string;
         };
@@ -1609,7 +1609,7 @@ export interface components {
             /** Format: uuid */
             semesterId?: string | null;
             source: components["schemas"]["CaseSource"];
-            status?: null | components["schemas"]["CaseStatus"];
+            status?: components["schemas"]["CaseStatus"] | null;
             /** Format: uuid */
             studentId: string;
             summary?: string | null;
@@ -1660,7 +1660,7 @@ export interface components {
             reportedByUserId?: string | null;
             /** Format: uuid */
             semesterId?: string | null;
-            severity?: null | components["schemas"]["EthicsSeverity"];
+            severity?: components["schemas"]["EthicsSeverity"] | null;
             /** Format: uuid */
             studentId: string;
             summary: string;
@@ -1696,7 +1696,7 @@ export interface components {
             /** Format: uuid */
             studentId?: string | null;
             subject: string;
-            subjectKind?: null | components["schemas"]["LetterSubjectKind"];
+            subjectKind?: components["schemas"]["LetterSubjectKind"] | null;
             subjects?: components["schemas"]["LetterSubjectInput"][] | null;
             useDigitalSignature?: boolean | null;
             useDigitalStamp?: boolean | null;
@@ -2017,9 +2017,9 @@ export interface components {
             letterType: components["schemas"]["LetterType"];
             /** Format: int32 */
             letterYear: number;
-            linkedActivity?: null | components["schemas"]["LinkedLetterActivityDto"];
-            linkedCase?: null | components["schemas"]["LinkedLetterCaseDto"];
-            linkedIncident?: null | components["schemas"]["LinkedLetterIncidentDto"];
+            linkedActivity?: components["schemas"]["LinkedLetterActivityDto"] | null;
+            linkedCase?: components["schemas"]["LinkedLetterCaseDto"] | null;
+            linkedIncident?: components["schemas"]["LinkedLetterIncidentDto"] | null;
             notes?: string | null;
             parentName?: string | null;
             /** Format: uuid */
@@ -2032,7 +2032,7 @@ export interface components {
             semesterId?: string | null;
             /** Format: int32 */
             sequenceNumber?: number | null;
-            signedArchive?: null | components["schemas"]["AttachmentSummaryDto"];
+            signedArchive?: components["schemas"]["AttachmentSummaryDto"] | null;
             signers: components["schemas"]["LetterSignerSnapshotDto"][];
             status: components["schemas"]["LetterStatus"];
             /** Format: uuid */
@@ -2138,12 +2138,12 @@ export interface components {
             id: string;
             institutionCode: string;
             institutionTitle: string;
-            logoAttachment?: null | components["schemas"]["AttachmentSummaryDto"];
+            logoAttachment?: components["schemas"]["AttachmentSummaryDto"] | null;
             /** Format: uuid */
             logoAttachmentId?: string | null;
             numberPattern: string;
             phone?: string | null;
-            stampAttachment?: null | components["schemas"]["AttachmentSummaryDto"];
+            stampAttachment?: components["schemas"]["AttachmentSummaryDto"] | null;
             /** Format: uuid */
             stampAttachmentId?: string | null;
             /** Format: date-time */
@@ -2163,7 +2163,7 @@ export interface components {
             name: string;
             nip?: string | null;
             roleSlot: components["schemas"]["SignerRoleSlot"];
-            signatureAttachment?: null | components["schemas"]["AttachmentSummaryDto"];
+            signatureAttachment?: components["schemas"]["AttachmentSummaryDto"] | null;
             /** Format: uuid */
             signatureAttachmentId?: string | null;
             title: string;
@@ -2627,11 +2627,11 @@ export interface components {
             occupation?: string | null;
         };
         StudentBiodataRef: {
-            father?: null | components["schemas"]["StudentBiodataPartyRef"];
-            guardian?: null | components["schemas"]["StudentBiodataPartyRef"];
+            father?: components["schemas"]["StudentBiodataPartyRef"] | null;
+            guardian?: components["schemas"]["StudentBiodataPartyRef"] | null;
             /** Format: uuid */
             id: string;
-            mother?: null | components["schemas"]["StudentBiodataPartyRef"];
+            mother?: components["schemas"]["StudentBiodataPartyRef"] | null;
             /** Format: uuid */
             userId: string;
         };
@@ -2828,7 +2828,7 @@ export interface components {
         };
         UpdateActivityInput: {
             academicYearLabel?: string | null;
-            category?: null | components["schemas"]["ActivityCategory"];
+            category?: components["schemas"]["ActivityCategory"] | null;
             /** Format: date */
             endDate?: string | null;
             location?: string | null;
@@ -2840,20 +2840,20 @@ export interface components {
             semesterId?: string | null;
             /** Format: date */
             startDate?: string | null;
-            status?: null | components["schemas"]["ActivityStatus"];
+            status?: components["schemas"]["ActivityStatus"] | null;
             summary?: string | null;
             title?: string | null;
         };
         UpdateCaseInput: {
             /** Format: uuid */
             assignedCounselorUserId?: string | null;
-            category?: null | components["schemas"]["CaseCategory"];
+            category?: components["schemas"]["CaseCategory"] | null;
             /** Format: date */
             closedOn?: string | null;
             /** Format: date */
             openedOn?: string | null;
-            source?: null | components["schemas"]["CaseSource"];
-            status?: null | components["schemas"]["CaseStatus"];
+            source?: components["schemas"]["CaseSource"] | null;
+            status?: components["schemas"]["CaseStatus"] | null;
             summary?: string | null;
             title?: string | null;
         };
@@ -2865,7 +2865,7 @@ export interface components {
             isActive?: boolean | null;
             /** Format: int32 */
             points?: number | null;
-            severity?: null | components["schemas"]["EthicsSeverity"];
+            severity?: components["schemas"]["EthicsSeverity"] | null;
             /** Format: int32 */
             sortOrder?: number | null;
             title?: string | null;
@@ -2873,7 +2873,7 @@ export interface components {
         UpdateGatePassInput: {
             actualReturnTime?: string | null;
             departureTime?: string | null;
-            direction?: null | components["schemas"]["GatePassDirection"];
+            direction?: components["schemas"]["GatePassDirection"] | null;
             expectedReturnTime?: string | null;
             notes?: string | null;
             /** Format: date */
@@ -2881,8 +2881,8 @@ export interface components {
             pickupPersonName?: string | null;
             pickupPersonRelation?: string | null;
             reason?: string | null;
-            reasonCategory?: null | components["schemas"]["GatePassReasonCategory"];
-            status?: null | components["schemas"]["GatePassStatus"];
+            reasonCategory?: components["schemas"]["GatePassReasonCategory"] | null;
+            status?: components["schemas"]["GatePassStatus"] | null;
         };
         UpdateIncidentInput: {
             actionTaken?: string | null;
@@ -2895,8 +2895,8 @@ export interface components {
             occurredTime?: string | null;
             /** Format: int32 */
             points?: number | null;
-            severity?: null | components["schemas"]["EthicsSeverity"];
-            status?: null | components["schemas"]["IncidentStatus"];
+            severity?: components["schemas"]["EthicsSeverity"] | null;
+            status?: components["schemas"]["IncidentStatus"] | null;
             summary?: string | null;
         };
         UpdateLetterAttachmentInput: {
@@ -2922,7 +2922,7 @@ export interface components {
             /** Format: uuid */
             caseId?: string | null;
             city?: string | null;
-            details?: null | components["schemas"]["LetterDetailsDto"];
+            details?: components["schemas"]["LetterDetailsDto"] | null;
             /** Format: uuid */
             incidentId?: string | null;
             includeParentSignature?: boolean | null;
@@ -2942,7 +2942,7 @@ export interface components {
             /** Format: uuid */
             studentId?: string | null;
             subject?: string | null;
-            subjectKind?: null | components["schemas"]["LetterSubjectKind"];
+            subjectKind?: components["schemas"]["LetterSubjectKind"] | null;
             subjects?: components["schemas"]["LetterSubjectInput"][] | null;
             useDigitalSignature?: boolean | null;
             useDigitalStamp?: boolean | null;
@@ -2968,7 +2968,7 @@ export interface components {
             /** Format: uuid */
             counselorUserId?: string | null;
             location?: string | null;
-            method?: null | components["schemas"]["SessionMethod"];
+            method?: components["schemas"]["SessionMethod"] | null;
             /** Format: date */
             nextFollowUpDate?: string | null;
             /** Format: date */
@@ -2982,7 +2982,7 @@ export interface components {
             isDefault?: boolean | null;
             name?: string | null;
             nip?: string | null;
-            roleSlot?: null | components["schemas"]["SignerRoleSlot"];
+            roleSlot?: components["schemas"]["SignerRoleSlot"] | null;
             title?: string | null;
             /** Format: uuid */
             userId?: string | null;
@@ -3030,14 +3030,14 @@ export interface operations {
     handle_list_activities: {
         parameters: {
             query?: {
-                category?: null | components["schemas"]["ActivityCategory"];
+                category?: components["schemas"]["ActivityCategory"] | null;
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
                 semesterId?: string | null;
-                sortBy?: null | components["schemas"]["ActivitySortBy"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
-                status?: null | components["schemas"]["ActivityStatus"];
+                sortBy?: components["schemas"]["ActivitySortBy"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
+                status?: components["schemas"]["ActivityStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -3356,14 +3356,14 @@ export interface operations {
         parameters: {
             query?: {
                 assignedCounselorUserId?: string | null;
-                category?: null | components["schemas"]["CaseCategory"];
+                category?: components["schemas"]["CaseCategory"] | null;
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
                 semesterId?: string | null;
-                sortBy?: null | components["schemas"]["CaseSortBy"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
-                status?: null | components["schemas"]["CaseStatus"];
+                sortBy?: components["schemas"]["CaseSortBy"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
+                status?: components["schemas"]["CaseStatus"] | null;
                 studentId?: string | null;
             };
             header?: never;
@@ -3819,9 +3819,9 @@ export interface operations {
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
-                severity?: null | components["schemas"]["EthicsSeverity"];
-                sortBy?: null | components["schemas"]["EthicsSortBy"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
+                severity?: components["schemas"]["EthicsSeverity"] | null;
+                sortBy?: components["schemas"]["EthicsSortBy"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
             };
             header?: never;
             path?: never;
@@ -3935,15 +3935,15 @@ export interface operations {
                 classroomId?: string | null;
                 dateFrom?: string | null;
                 dateTo?: string | null;
-                direction?: null | components["schemas"]["GatePassDirection"];
+                direction?: components["schemas"]["GatePassDirection"] | null;
                 limit?: number | null;
                 page?: number | null;
                 passDate?: string | null;
                 search?: string | null;
                 semesterId?: string | null;
-                sortBy?: null | components["schemas"]["GatePassSortBy"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
-                status?: null | components["schemas"]["GatePassStatus"];
+                sortBy?: components["schemas"]["GatePassSortBy"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
+                status?: components["schemas"]["GatePassStatus"] | null;
                 studentId?: string | null;
             };
             header?: never;
@@ -4146,15 +4146,15 @@ export interface operations {
                 classroomId?: string | null;
                 dateFrom?: string | null;
                 dateTo?: string | null;
-                kind?: null | components["schemas"]["IncidentKind"];
+                kind?: components["schemas"]["IncidentKind"] | null;
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
                 semesterId?: string | null;
-                severity?: null | components["schemas"]["EthicsSeverity"];
-                sortBy?: null | components["schemas"]["IncidentSortBy"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
-                status?: null | components["schemas"]["IncidentStatus"];
+                severity?: components["schemas"]["EthicsSeverity"] | null;
+                sortBy?: components["schemas"]["IncidentSortBy"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
+                status?: components["schemas"]["IncidentStatus"] | null;
                 studentId?: string | null;
             };
             header?: never;
@@ -4625,15 +4625,15 @@ export interface operations {
         parameters: {
             query?: {
                 activityId?: string | null;
-                letterType?: null | components["schemas"]["LetterType"];
+                letterType?: components["schemas"]["LetterType"] | null;
                 letterYear?: number | null;
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
                 semesterId?: string | null;
-                sortBy?: null | components["schemas"]["LetterSortBy"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
-                status?: null | components["schemas"]["LetterStatus"];
+                sortBy?: components["schemas"]["LetterSortBy"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
+                status?: components["schemas"]["LetterStatus"] | null;
                 studentId?: string | null;
             };
             header?: never;

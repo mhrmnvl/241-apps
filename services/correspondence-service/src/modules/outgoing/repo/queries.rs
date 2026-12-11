@@ -68,7 +68,7 @@ pub(in crate::modules::outgoing) async fn list_paginated(
          ORDER BY {sort_col} {sort_dir}, id ASC
          LIMIT $5 OFFSET $6"
     );
-    let rows = sqlx::query(&sql)
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(filter.year)
         .bind(filter.category_id)
         .bind(status_str)
@@ -91,7 +91,10 @@ pub(in crate::modules::outgoing) async fn find_by_id(
     let sql = format!(
         "SELECT {OUTGOING_COLS} FROM outgoing_letters WHERE id = $1 AND deleted_at IS NULL"
     );
-    let row = sqlx::query(&sql).bind(id).fetch_optional(pool).await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.as_ref().map(map_outgoing_letter).transpose()
 }
 
@@ -102,6 +105,9 @@ pub(in crate::modules::outgoing) async fn lock_by_id_for_update(
     let sql = format!(
         "SELECT {OUTGOING_COLS} FROM outgoing_letters WHERE id = $1 AND deleted_at IS NULL FOR UPDATE"
     );
-    let row = sqlx::query(&sql).bind(id).fetch_optional(&mut **tx).await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(&mut **tx)
+        .await?;
     row.as_ref().map(map_outgoing_letter).transpose()
 }

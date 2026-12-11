@@ -20,7 +20,7 @@ pub(crate) enum BatchOutcome {
 
 async fn find_conflict_tx(
     tx: &mut Transaction<'_, Postgres>,
-    column: &str,
+    column: &'static str,
     entity_id: Uuid,
     semester_id: Uuid,
     time_slot_id: Uuid,
@@ -33,7 +33,7 @@ async fn find_conflict_tx(
            AND sch.time_slot_id = $3 AND sch.day = $4
          LIMIT 1"
     );
-    let row: Option<ScheduleConflictRow> = sqlx::query_as(&sql)
+    let row: Option<ScheduleConflictRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(entity_id)
         .bind(semester_id)
         .bind(time_slot_id)

@@ -68,7 +68,7 @@ pub(in crate::modules::leave) async fn list_leave_types(
          WHERE deleted_at IS NULL AND ($1::bool OR is_active = true) \
          ORDER BY name ASC, id ASC"
     );
-    let rows: Vec<LeaveTypeDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<LeaveTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(include_inactive)
         .fetch_all(pool)
         .await?;
@@ -87,7 +87,7 @@ where
         "SELECT {TYPE_COLUMNS} FROM leave_types \
          WHERE id = $1 AND deleted_at IS NULL AND ($2::bool = false OR is_active = true)"
     );
-    let row: Option<LeaveTypeDbRow> = sqlx::query_as(&sql)
+    let row: Option<LeaveTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(require_active)
         .fetch_optional(executor)
@@ -102,7 +102,7 @@ pub(in crate::modules::leave) async fn find_leave_type_for_update_in_tx(
     let sql = format!(
         "SELECT {TYPE_COLUMNS} FROM leave_types WHERE id = $1 AND deleted_at IS NULL FOR UPDATE"
     );
-    let row: Option<LeaveTypeDbRow> = sqlx::query_as(&sql)
+    let row: Option<LeaveTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -119,7 +119,7 @@ pub(in crate::modules::leave) async fn insert_leave_type(
          VALUES ($1, $2, $3, $4, $5, $6, $7, true) \
          RETURNING {TYPE_COLUMNS}"
     );
-    let row: LeaveTypeDbRow = sqlx::query_as(&sql)
+    let row: LeaveTypeDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(params.code)
         .bind(params.name)
         .bind(params.treatment.as_str())
@@ -144,7 +144,7 @@ pub(in crate::modules::leave) async fn apply_leave_type_update_in_tx(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {TYPE_COLUMNS}"
     );
-    let row: LeaveTypeDbRow = sqlx::query_as(&sql)
+    let row: LeaveTypeDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(params.name)
         .bind(params.treatment.as_str())
@@ -182,7 +182,7 @@ pub(in crate::modules::leave) async fn soft_delete_leave_type(
         "UPDATE leave_types SET deleted_at = now(), is_active = false \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {TYPE_COLUMNS}"
     );
-    let deleted: LeaveTypeDbRow = sqlx::query_as(&sql)
+    let deleted: LeaveTypeDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(found.id)
         .fetch_one(&mut *tx)
         .await?;

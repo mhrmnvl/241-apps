@@ -40,7 +40,7 @@ pub(in crate::modules::me_dispositions) async fn list_mine(
          INNER JOIN incoming_letters i ON i.id = d.incoming_letter_id
          WHERE {LIST_WHERE}"
     );
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(assignee_user_id)
         .bind(status_str)
         .bind(&search_pattern)
@@ -55,7 +55,7 @@ pub(in crate::modules::me_dispositions) async fn list_mine(
          ORDER BY d.created_at DESC, d.id ASC
          LIMIT $5 OFFSET $6"
     );
-    let rows = sqlx::query(&list_sql)
+    let rows = sqlx::query(sqlx::AssertSqlSafe(list_sql))
         .bind(assignee_user_id)
         .bind(status_str)
         .bind(&search_pattern)
@@ -85,7 +85,7 @@ pub(in crate::modules::me_dispositions) async fn find_mine_by_id(
            AND d.deleted_at IS NULL
            AND i.deleted_at IS NULL"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(assignee_user_id)
         .fetch_optional(pool)

@@ -35,7 +35,7 @@ pub(in crate::modules::employees) async fn find_all_for_list(
            ))
          ORDER BY e.id ASC"
     );
-    let rows: Vec<EmployeeBaseRow> = sqlx::query_as(&sql)
+    let rows: Vec<EmployeeBaseRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(employment_type_id)
         .bind(academic_ids)
         .bind(position_category_id)
@@ -57,8 +57,10 @@ pub(in crate::modules::employees) async fn find_by_id(
     id: Uuid,
 ) -> Result<Option<EmployeeRecord>, AppError> {
     let sql = format!("{BASE_SELECT} WHERE e.id = $1 AND e.deleted_at IS NULL");
-    let Some(base): Option<EmployeeBaseRow> =
-        sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?
+    let Some(base): Option<EmployeeBaseRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?
     else {
         return Ok(None);
     };
@@ -72,7 +74,7 @@ pub(in crate::modules::employees) async fn find_by_user_id(
     user_id: Uuid,
 ) -> Result<Option<EmployeeRecord>, AppError> {
     let sql = format!("{BASE_SELECT} WHERE e.user_id = $1 AND e.deleted_at IS NULL");
-    let Some(base): Option<EmployeeBaseRow> = sqlx::query_as(&sql)
+    let Some(base): Option<EmployeeBaseRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .fetch_optional(pool)
         .await?

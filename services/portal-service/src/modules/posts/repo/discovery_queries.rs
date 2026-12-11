@@ -40,7 +40,7 @@ pub(crate) async fn find_latest_public_posts(
          ORDER BY p.pinned_at DESC NULLS LAST, p.published_at DESC, p.id ASC
          LIMIT $3"
     );
-    let rows: Vec<PostDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(post_type.as_str())
         .bind(limit)
@@ -62,7 +62,7 @@ pub(crate) async fn search_public_posts(
          ORDER BY p.pinned_at DESC NULLS LAST, p.published_at DESC, p.id ASC
          LIMIT $3"
     );
-    let rows: Vec<PostDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(pattern)
         .bind(limit)
@@ -81,7 +81,10 @@ pub(crate) async fn find_visible_for_sitemap(
          WHERE {VISIBLE_WHERE}
          ORDER BY p.published_at DESC, p.id ASC"
     );
-    let rows: Vec<SitemapRow> = sqlx::query_as(&sql).bind(now).fetch_all(pool).await?;
+    let rows: Vec<SitemapRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(now)
+        .fetch_all(pool)
+        .await?;
     rows.into_iter()
         .map(|row| Ok((parse_post_type(&row.post_type)?, row.slug, row.updated_at)))
         .collect()
@@ -98,7 +101,7 @@ pub(crate) async fn find_public_meta(
          FROM portal_posts p
          WHERE {VISIBLE_WHERE} AND p.type = $2 AND p.slug = $3"
     );
-    let row: Option<MetaDbRow> = sqlx::query_as(&sql)
+    let row: Option<MetaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(post_type.as_str())
         .bind(slug)

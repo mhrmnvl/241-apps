@@ -903,10 +903,10 @@
                   "addressParts": {
                     "oneOf": [
                       {
-                        "type": "null"
+                        "$ref": "#/components/schemas/SchoolUnitAddressPartsDto"
                       },
                       {
-                        "$ref": "#/components/schemas/SchoolUnitAddressPartsDto"
+                        "type": "null"
                       }
                     ]
                   },
@@ -1206,10 +1206,10 @@
               "avatarFile": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/ProfileAvatarFileDto"
                   },
                   {
-                    "$ref": "#/components/schemas/ProfileAvatarFileDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -1229,10 +1229,10 @@
               "bloodType": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/ProfileRefItemDto"
                   },
                   {
-                    "$ref": "#/components/schemas/ProfileRefItemDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -1287,10 +1287,10 @@
               "religion": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/ProfileRefItemDto"
                   },
                   {
-                    "$ref": "#/components/schemas/ProfileRefItemDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -1596,10 +1596,10 @@
               "type": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/SchoolUnitTypeSummaryDto"
                   },
                   {
-                    "$ref": "#/components/schemas/SchoolUnitTypeSummaryDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -4181,10 +4181,10 @@
           "avatarFile": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ProfileAvatarFileDto"
               },
               {
-                "$ref": "#/components/schemas/ProfileAvatarFileDto"
+                "type": "null"
               }
             ]
           },
@@ -4204,10 +4204,10 @@
           "bloodType": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ProfileRefItemDto"
               },
               {
-                "$ref": "#/components/schemas/ProfileRefItemDto"
+                "type": "null"
               }
             ]
           },
@@ -4262,10 +4262,10 @@
           "religion": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ProfileRefItemDto"
               },
               {
-                "$ref": "#/components/schemas/ProfileRefItemDto"
+                "type": "null"
               }
             ]
           },
@@ -4339,10 +4339,10 @@
           "profile": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ProvisionAccountProfileDto"
               },
               {
-                "$ref": "#/components/schemas/ProvisionAccountProfileDto"
+                "type": "null"
               }
             ]
           },
@@ -4364,10 +4364,10 @@
           "address": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ProvisionAccountAddressDto"
               },
               {
-                "$ref": "#/components/schemas/ProvisionAccountAddressDto"
+                "type": "null"
               }
             ]
           },
@@ -4806,10 +4806,10 @@
           "type": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/SchoolUnitTypeSummaryDto"
               },
               {
-                "$ref": "#/components/schemas/SchoolUnitTypeSummaryDto"
+                "type": "null"
               }
             ]
           },
@@ -4878,10 +4878,10 @@
           "addressParts": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/SchoolUnitAddressPartsDto"
               },
               {
-                "$ref": "#/components/schemas/SchoolUnitAddressPartsDto"
+                "type": "null"
               }
             ]
           },
@@ -5689,18 +5689,11 @@
                   "$ref": "#/components/schemas/ApiResponse_AccountProvisionResultResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "400": {},
+          "401": {},
+          "409": {}
         },
         "security": [
           {
@@ -5747,12 +5740,9 @@
                   "$ref": "#/components/schemas/ApiResponse_AccountLookupResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -5785,15 +5775,10 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ResetPasswordEntryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          }
+          "400": {},
+          "401": {}
         },
         "security": [
           {
@@ -5821,15 +5806,9 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "404": {}
         },
         "security": [
           {
@@ -5862,15 +5841,10 @@
                   "$ref": "#/components/schemas/ApiResponse_AccountSummaryResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "404": {}
         },
         "security": [
           {
@@ -5913,15 +5887,10 @@
                   "$ref": "#/components/schemas/ApiResponse_UserPublicResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "404": {}
         },
         "security": [
           {
@@ -5966,21 +5935,12 @@
                   "$ref": "#/components/schemas/ApiResponse_AccountProfileResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "400": {},
+          "401": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {
@@ -6018,15 +5978,9 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "404": {}
         },
         "security": [
           {
@@ -6059,18 +6013,11 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileAddressResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "400": {},
+          "401": {},
+          "404": {}
         },
         "security": [
           {
@@ -6103,15 +6050,10 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_AddressesForUserDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          }
+          "400": {},
+          "401": {}
         },
         "security": [
           {
@@ -6205,15 +6147,10 @@
                   "$ref": "#/components/schemas/PaginatedResponse_AuditLogEntryResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -6244,12 +6181,9 @@
                   "$ref": "#/components/schemas/ApiResponse_AuditLogEntryResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -6272,15 +6206,10 @@
                   "$ref": "#/components/schemas/ApiResponse_AuditLogStatsResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -6313,15 +6242,10 @@
                   "$ref": "#/components/schemas/ApiResponse_AuthResultResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          }
+          "400": {},
+          "401": {}
         },
         "security": [
           {
@@ -6354,12 +6278,9 @@
                   "$ref": "#/components/schemas/ApiResponse_AuthPasswordResetRequestResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "429": {
-            "description": ""
-          }
+          "429": {}
         },
         "tags": [
           "Authentication"
@@ -6459,12 +6380,9 @@
                   "$ref": "#/components/schemas/ApiResponse_AuthIntrospectionResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -6497,18 +6415,11 @@
                   "$ref": "#/components/schemas/ApiResponse_AuthLoginResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "429": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "429": {}
         },
         "tags": [
           "Authentication"
@@ -6526,12 +6437,9 @@
                   "$ref": "#/components/schemas/ApiResponse_AuthMessageResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -6554,12 +6462,9 @@
                   "$ref": "#/components/schemas/ApiResponse_AuthMeResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -6592,21 +6497,12 @@
                   "$ref": "#/components/schemas/ApiResponse_NativeAuthResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "429": {
-            "description": ""
-          }
+          "400": {},
+          "401": {},
+          "403": {},
+          "429": {}
         },
         "tags": [
           "Native Authentication"
@@ -6627,12 +6523,8 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "429": {
-            "description": ""
-          }
+          "204": {},
+          "429": {}
         },
         "tags": [
           "Native Authentication"
@@ -6660,18 +6552,11 @@
                   "$ref": "#/components/schemas/ApiResponse_NativeAuthResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "429": {
-            "description": ""
-          }
+          "400": {},
+          "401": {},
+          "429": {}
         },
         "tags": [
           "Native Authentication"
@@ -6689,12 +6574,9 @@
                   "$ref": "#/components/schemas/ApiResponse_AuthRefreshResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "tags": [
           "Authentication"
@@ -6722,15 +6604,10 @@
                   "$ref": "#/components/schemas/ApiResponse_AuthResultResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "429": {
-            "description": ""
-          }
+          "400": {},
+          "429": {}
         },
         "tags": [
           "Authentication"
@@ -6790,15 +6667,10 @@
                   "$ref": "#/components/schemas/PaginatedResponse_BloodTypeResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -6829,18 +6701,11 @@
                   "$ref": "#/components/schemas/ApiResponse_BloodTypeResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "409": {}
         },
         "security": [
           {
@@ -6873,15 +6738,10 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_BloodTypeResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          }
+          "400": {},
+          "401": {}
         },
         "security": [
           {
@@ -6909,21 +6769,11 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {
@@ -6956,18 +6806,11 @@
                   "$ref": "#/components/schemas/ApiResponse_BloodTypeResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -7010,21 +6853,12 @@
                   "$ref": "#/components/schemas/ApiResponse_BloodTypeResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {
@@ -7047,8 +6881,7 @@
                   "$ref": "#/components/schemas/HealthResponse"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -7067,15 +6900,10 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_PermissionCatalogItemResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -7106,18 +6934,11 @@
                   "$ref": "#/components/schemas/ApiResponse_PermissionItemResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "409": {}
         },
         "security": [
           {
@@ -7155,21 +6976,11 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {
@@ -7207,18 +7018,10 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -7241,15 +7044,10 @@
                   "$ref": "#/components/schemas/ApiResponse_PermissionSyncResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -7277,18 +7075,10 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -7331,18 +7121,11 @@
                   "$ref": "#/components/schemas/ApiResponse_PermissionItemResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -7375,15 +7158,10 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ProfileSummaryResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          }
+          "400": {},
+          "401": {}
         },
         "security": [
           {
@@ -7417,12 +7195,9 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_String"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -7445,12 +7220,9 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileWithAvatarResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "404": {
-            "description": ""
-          }
+          "404": {}
         },
         "security": [
           {
@@ -7481,18 +7253,11 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileWithAvatarResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "400": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {
@@ -7515,8 +7280,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ProfileAddressResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "security": [
@@ -7548,12 +7312,9 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileAddressResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          }
+          "400": {}
         },
         "security": [
           {
@@ -7581,12 +7342,8 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "404": {}
         },
         "security": [
           {
@@ -7629,15 +7386,10 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileAddressResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "400": {},
+          "404": {}
         },
         "security": [
           {
@@ -7660,12 +7412,9 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileWithAvatarResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "503": {
-            "description": ""
-          }
+          "503": {}
         },
         "security": [
           {
@@ -7686,15 +7435,10 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileWithAvatarResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "503": {
-            "description": ""
-          }
+          "400": {},
+          "503": {}
         },
         "security": [
           {
@@ -7729,18 +7473,11 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileWithAvatarResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -7783,24 +7520,13 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileWithAvatarResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "400": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {
@@ -7835,18 +7561,11 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ProfileAddressResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -7889,21 +7608,12 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileAddressResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "400": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -7941,18 +7651,10 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -8005,21 +7707,12 @@
                   "$ref": "#/components/schemas/ApiResponse_ProfileAddressResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "400": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -8052,15 +7745,10 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_RegionNodeResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          }
+          "400": {},
+          "401": {}
         },
         "security": [
           {
@@ -8083,12 +7771,9 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_RegionNodeResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -8122,12 +7807,9 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_RegionNodeResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -8192,15 +7874,10 @@
                   "$ref": "#/components/schemas/PaginatedResponse_ReligionResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -8231,18 +7908,11 @@
                   "$ref": "#/components/schemas/ApiResponse_ReligionResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "409": {}
         },
         "security": [
           {
@@ -8265,12 +7935,9 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ReligionResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -8303,15 +7970,10 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ReligionResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          }
+          "400": {},
+          "401": {}
         },
         "security": [
           {
@@ -8339,21 +8001,11 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {
@@ -8386,18 +8038,11 @@
                   "$ref": "#/components/schemas/ApiResponse_ReligionResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -8440,21 +8085,12 @@
                   "$ref": "#/components/schemas/ApiResponse_ReligionResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {
@@ -8477,15 +8113,10 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_RoleWithPermissionsResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -8516,18 +8147,11 @@
                   "$ref": "#/components/schemas/ApiResponse_RoleWithPermissionsResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "409": {}
         },
         "security": [
           {
@@ -8555,18 +8179,10 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -8599,18 +8215,11 @@
                   "$ref": "#/components/schemas/ApiResponse_RoleWithPermissionsResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -8653,18 +8262,11 @@
                   "$ref": "#/components/schemas/ApiResponse_RoleWithPermissionsResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -8702,21 +8304,11 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {
@@ -8754,18 +8346,10 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -8781,18 +8365,10 @@
       "delete": {
         "operationId": "delete_school_unit_address",
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -8813,18 +8389,11 @@
                   "$ref": "#/components/schemas/ApiResponse_Option_SchoolUnitAddressResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -8855,18 +8424,11 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitAddressResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -8897,18 +8459,11 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitAddressResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "409": {}
         },
         "security": [
           {
@@ -8931,15 +8486,10 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_SchoolUnitSocialMediaItemResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -8970,18 +8520,11 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitSocialMediaItemResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "409": {}
         },
         "security": [
           {
@@ -9009,18 +8552,10 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -9063,18 +8598,11 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitSocialMediaItemResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -9097,15 +8625,10 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_SchoolUnitTypeItemResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -9136,18 +8659,11 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitTypeItemResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "409": {}
         },
         "security": [
           {
@@ -9182,18 +8698,11 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitTypeDeletedResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -9226,18 +8735,11 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitTypeItemResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -9280,18 +8782,11 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitTypeItemResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -9314,18 +8809,11 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitDetailResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -9356,21 +8844,12 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitDetailResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {
@@ -9401,18 +8880,11 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitDetailResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "409": {}
         },
         "security": [
           {
@@ -9435,15 +8907,10 @@
                   "$ref": "#/components/schemas/ApiResponse_SchoolUnitLetterheadResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "404": {}
         },
         "security": [
           {
@@ -9466,12 +8933,9 @@
                   "$ref": "#/components/schemas/ApiResponse_Option_SchoolUnitProfileResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -9506,18 +8970,11 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_AuthSessionResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -9545,18 +9002,10 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -9584,18 +9033,10 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "200": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -9622,9 +9063,7 @@
           }
         ],
         "responses": {
-          "302": {
-            "description": ""
-          }
+          "302": {}
         },
         "tags": [
           "Single sign-on"
@@ -9642,12 +9081,9 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_SsoAppResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          }
+          "401": {}
         },
         "security": [
           {
@@ -9701,12 +9137,8 @@
           }
         ],
         "responses": {
-          "302": {
-            "description": ""
-          },
-          "400": {
-            "description": ""
-          }
+          "302": {},
+          "400": {}
         },
         "tags": [
           "Single sign-on"
@@ -9734,12 +9166,9 @@
                   "$ref": "#/components/schemas/ApiResponse_SsoExchangeResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "400": {
-            "description": ""
-          }
+          "400": {}
         },
         "tags": [
           "Single sign-on"
@@ -9750,12 +9179,8 @@
       "get": {
         "operationId": "google",
         "responses": {
-          "302": {
-            "description": ""
-          },
-          "503": {
-            "description": ""
-          }
+          "302": {},
+          "503": {}
         },
         "tags": [
           "Single sign-on"
@@ -9776,18 +9201,10 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "429": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "429": {}
         },
         "tags": [
           "Single sign-on"
@@ -9798,9 +9215,7 @@
       "get": {
         "operationId": "start",
         "responses": {
-          "302": {
-            "description": ""
-          }
+          "302": {}
         },
         "tags": [
           "Single sign-on"
@@ -9866,15 +9281,10 @@
                   "$ref": "#/components/schemas/PaginatedResponse_UserPublicResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -9905,18 +9315,11 @@
                   "$ref": "#/components/schemas/ApiResponse_UserPublicResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "409": {}
         },
         "security": [
           {
@@ -9939,15 +9342,10 @@
                   "$ref": "#/components/schemas/ApiResponse_UserStatsResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          }
+          "401": {},
+          "403": {}
         },
         "security": [
           {
@@ -9975,18 +9373,10 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": ""
-          },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -10019,18 +9409,11 @@
                   "$ref": "#/components/schemas/ApiResponse_UserPublicResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {}
         },
         "security": [
           {
@@ -10073,21 +9456,12 @@
                   "$ref": "#/components/schemas/ApiResponse_UserPublicResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
-          "401": {
-            "description": ""
-          },
-          "403": {
-            "description": ""
-          },
-          "404": {
-            "description": ""
-          },
-          "409": {
-            "description": ""
-          }
+          "401": {},
+          "403": {},
+          "404": {},
+          "409": {}
         },
         "security": [
           {

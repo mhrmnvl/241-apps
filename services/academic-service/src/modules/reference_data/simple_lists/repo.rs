@@ -60,14 +60,14 @@ pub(super) async fn list_paged(
                   AND ($2::text IS NULL OR name ILIKE $2)";
 
     let count_sql = format!("SELECT COUNT(*) FROM {table} {filter}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(is_active)
         .bind(&pattern)
         .fetch_one(pool)
         .await?;
 
     let select_sql = format!("SELECT {COLS} FROM {table} {filter} {ORDER_BY} LIMIT $3 OFFSET $4");
-    let rows: Vec<SimpleListRow> = sqlx::query_as(&select_sql)
+    let rows: Vec<SimpleListRow> = sqlx::query_as(sqlx::AssertSqlSafe(select_sql))
         .bind(is_active)
         .bind(&pattern)
         .bind(page.limit)
@@ -85,7 +85,10 @@ pub(super) async fn find_by_id(
 ) -> Result<Option<SimpleListRow>, AppError> {
     let table = kind.table_name();
     let sql = format!("SELECT {COLS} FROM {table} WHERE id = $1 AND deleted_at IS NULL");
-    Ok(sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?)
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?)
 }
 
 pub(super) async fn find_any_by_id(
@@ -95,7 +98,10 @@ pub(super) async fn find_any_by_id(
 ) -> Result<Option<SimpleListRow>, AppError> {
     let table = kind.table_name();
     let sql = format!("SELECT {COLS} FROM {table} WHERE id = $1");
-    Ok(sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?)
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?)
 }
 
 pub(super) async fn find_many_by_ids(
@@ -108,7 +114,10 @@ pub(super) async fn find_many_by_ids(
     }
     let table = kind.table_name();
     let sql = format!("SELECT {COLS} FROM {table} WHERE id = ANY($1) {ORDER_BY}");
-    Ok(sqlx::query_as(&sql).bind(ids).fetch_all(pool).await?)
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(ids)
+        .fetch_all(pool)
+        .await?)
 }
 
 pub(super) async fn find_active(
@@ -119,7 +128,9 @@ pub(super) async fn find_active(
     let sql = format!(
         "SELECT {COLS} FROM {table} WHERE deleted_at IS NULL AND is_active = true {ORDER_BY}"
     );
-    Ok(sqlx::query_as(&sql).fetch_all(pool).await?)
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_all(pool)
+        .await?)
 }
 
 pub(super) async fn exists_by_name_ci(
@@ -133,7 +144,7 @@ pub(super) async fn exists_by_name_ci(
         "SELECT EXISTS(SELECT 1 FROM {table} WHERE deleted_at IS NULL \
          AND LOWER(name) = LOWER($1) AND ($2::uuid IS NULL OR id <> $2))"
     );
-    Ok(sqlx::query_scalar(&sql)
+    Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(name)
         .bind(exclude_id)
         .fetch_one(pool)
@@ -149,7 +160,7 @@ pub(super) async fn create(
     let sql = format!(
         "INSERT INTO {table} (name, sort_order, is_active) VALUES ($1, $2, $3) RETURNING {COLS}"
     );
-    Ok(sqlx::query_as(&sql)
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(&input.name)
         .bind(input.sort_order.unwrap_or(0))
         .bind(input.is_active.unwrap_or(true))
@@ -168,7 +179,7 @@ pub(super) async fn update(
         "UPDATE {table} SET name = COALESCE($2, name), sort_order = COALESCE($3, sort_order), \
          is_active = COALESCE($4, is_active) WHERE id = $1 AND deleted_at IS NULL RETURNING {COLS}"
     );
-    Ok(sqlx::query_as(&sql)
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.name)
         .bind(input.sort_order)
@@ -184,7 +195,7 @@ pub(super) async fn soft_delete(
 ) -> Result<bool, AppError> {
     let table = kind.table_name();
     let sql = format!("UPDATE {table} SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL");
-    let affected = sqlx::query(&sql)
+    let affected = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .execute(pool)
         .await?

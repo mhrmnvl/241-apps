@@ -37,7 +37,7 @@ pub(in crate::modules::outgoing) async fn issue_locked_letter_in_tx(
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING {OUTGOING_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(actor_id)
         .bind(OutgoingLetterStatus::Issued.as_db())
@@ -67,7 +67,7 @@ pub(in crate::modules::outgoing) async fn void_locked_letter_in_tx(
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING {OUTGOING_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(actor_id)
         .bind(OutgoingLetterStatus::Void.as_db())

@@ -71,7 +71,7 @@ pub async fn find_session_with_user(
     session_id: Uuid,
 ) -> Result<Option<SessionRecord>, AppError> {
     let sql = format!("{SESSION_SELECT} WHERE s.id = $1");
-    let row: Option<SessionSqlRow> = sqlx::query_as(&sql)
+    let row: Option<SessionSqlRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(session_id)
         .fetch_optional(pool)
         .await?;
@@ -83,7 +83,7 @@ pub async fn find_session_by_token_hash(
     token_hash: &str,
 ) -> Result<Option<SessionRecord>, AppError> {
     let sql = format!("{SESSION_SELECT} WHERE s.token_hash = $1 LIMIT 1");
-    let row: Option<SessionSqlRow> = sqlx::query_as(&sql)
+    let row: Option<SessionSqlRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(token_hash)
         .fetch_optional(pool)
         .await?;

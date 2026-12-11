@@ -48,7 +48,7 @@ pub(in crate::modules::cash_transactions) async fn find_paginated(
     let dir_str = filter.direction.map(CategoryDirection::as_str);
     let status_str = filter.status.map(CashTransactionStatus::as_str);
     let count_sql = format!("SELECT COUNT(*) FROM cash_transactions ct WHERE {WHERE_CLAUSE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.from_date)
         .bind(filter.to_date)
         .bind(dir_str)
@@ -67,7 +67,7 @@ pub(in crate::modules::cash_transactions) async fn find_paginated(
     let list_sql = format!(
         "{SELECT_JOIN_SQL} WHERE {WHERE_CLAUSE} ORDER BY {order_clause} LIMIT $9 OFFSET $10"
     );
-    let rows: Vec<CashTransactionJoinRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<CashTransactionJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.from_date)
         .bind(filter.to_date)
         .bind(dir_str)
@@ -95,7 +95,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("{SELECT_JOIN_SQL} WHERE ct.id = $1");
-    let row: Option<CashTransactionJoinRow> = sqlx::query_as(&sql)
+    let row: Option<CashTransactionJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(executor)
         .await?;
@@ -107,7 +107,7 @@ pub(in crate::modules::cash_transactions) async fn find_by_id_for_update_tx(
     id: Uuid,
 ) -> Result<Option<CashTransactionRecord>, AppError> {
     let sql = format!("{SELECT_JOIN_SQL} WHERE ct.id = $1 FOR UPDATE OF ct");
-    let row: Option<CashTransactionJoinRow> = sqlx::query_as(&sql)
+    let row: Option<CashTransactionJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;

@@ -90,7 +90,7 @@ pub async fn find_application_detail_by_user(
     let sql = format!(
         "SELECT {APP_SELECT_COLS} FROM admission_applications WHERE user_id = $1 AND deleted_at IS NULL"
     );
-    let Some(row) = sqlx::query_as::<_, AppDbRow>(&sql)
+    let Some(row) = sqlx::query_as::<_, AppDbRow>(sqlx::AssertSqlSafe(sql))
         .bind(user_id)
         .fetch_optional(&mut *conn)
         .await?
@@ -110,7 +110,7 @@ pub async fn find_application_detail_by_id(
     let sql = format!(
         "SELECT {APP_SELECT_COLS} FROM admission_applications WHERE id = $1 AND deleted_at IS NULL"
     );
-    let Some(row) = sqlx::query_as::<_, AppDbRow>(&sql)
+    let Some(row) = sqlx::query_as::<_, AppDbRow>(sqlx::AssertSqlSafe(sql))
         .bind(application_id)
         .fetch_optional(&mut *conn)
         .await?

@@ -73,11 +73,7 @@ pub async fn list_users(
     Ok((rows.into_iter().map(Into::into).collect(), total))
 }
 
-fn apply_filters<'a>(
-    qb: &mut QueryBuilder<'a, Postgres>,
-    role_code: Option<&'a str>,
-    search: Option<&'a str>,
-) {
+fn apply_filters(qb: &mut QueryBuilder<Postgres>, role_code: Option<&str>, search: Option<&str>) {
     if let Some(code) = role_code.map(str::trim).filter(|s| !s.is_empty()) {
         qb.push(
             " AND EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.code = ",

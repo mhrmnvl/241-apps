@@ -88,7 +88,7 @@ pub async fn list_by_profile_id(
     let sql = format!(
         "SELECT {ADDR_COLS} FROM addresses WHERE profile_id = $1 AND deleted_at IS NULL ORDER BY is_primary DESC, id ASC"
     );
-    let rows: Vec<AddressRow> = sqlx::query_as(&sql)
+    let rows: Vec<AddressRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(profile_id)
         .fetch_all(pool)
         .await?;
@@ -103,7 +103,7 @@ pub async fn find_for_profile(
     let sql = format!(
         "SELECT {ADDR_COLS} FROM addresses WHERE id = $1 AND profile_id = $2 AND deleted_at IS NULL"
     );
-    let row: Option<AddressRow> = sqlx::query_as(&sql)
+    let row: Option<AddressRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(address_id)
         .bind(profile_id)
         .fetch_optional(pool)
@@ -140,7 +140,7 @@ pub async fn insert_address(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
          RETURNING {ADDR_COLS}"
     );
-    let row: AddressRow = sqlx::query_as(&sql)
+    let row: AddressRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(profile_id)
         .bind(&f.street)
         .bind(&f.rt)
@@ -176,7 +176,7 @@ pub async fn update_address(
          WHERE id = $17 AND deleted_at IS NULL
          RETURNING {ADDR_COLS}"
     );
-    let row: AddressRow = sqlx::query_as(&sql)
+    let row: AddressRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(&f.street)
         .bind(&f.rt)
         .bind(&f.rw)

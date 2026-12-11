@@ -145,7 +145,7 @@ pub(in crate::modules::applications) async fn list_applications(
          ORDER BY a.created_at DESC, a.id ASC \
          LIMIT $4 OFFSET $5"
     );
-    let rows: Vec<AppSummaryDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<AppSummaryDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(status_str)
         .bind(wave_id)
         .bind(pattern.as_deref())

@@ -43,7 +43,7 @@ async fn count_public_posts(
          WHERE {VISIBLE_WHERE}
          {PUBLIC_FILTER_PREDICATES}"
     );
-    let total: i64 = sqlx::query_scalar(&sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(filter.post_type.as_str())
         .bind(filter.category_slug)
@@ -70,7 +70,7 @@ pub(crate) async fn find_public_posts(
          ORDER BY p.pinned_at DESC NULLS LAST, p.published_at DESC, p.id ASC
          LIMIT $7 OFFSET $8"
     );
-    let rows: Vec<PostDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(filter.post_type.as_str())
         .bind(filter.category_slug)
@@ -93,7 +93,7 @@ pub(crate) async fn find_public_post_by_slug(
     let sql = format!(
         "{SELECT_POST_JOIN_CATEGORY} WHERE {VISIBLE_WHERE} AND p.type = $2 AND p.slug = $3"
     );
-    let row: Option<PostDbRow> = sqlx::query_as(&sql)
+    let row: Option<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(post_type.as_str())
         .bind(slug)
@@ -120,7 +120,7 @@ pub(crate) async fn find_related_public_posts(
            p.id ASC
          LIMIT 4"
     );
-    let rows: Vec<PostDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<PostDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(post_type.as_str())
         .bind(anchor_id)

@@ -116,24 +116,24 @@ pub(in crate::modules::assets) async fn list_units(
     page: NormalizedPagination,
 ) -> Result<(Vec<InventoryAssetUnitDto>, i64), AppError> {
     let pattern = ilike_pattern(search);
-    let total: i64 = sqlx::query_scalar(&format!(
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT COUNT(*)
          FROM inventory_asset_units u
          JOIN inventory_assets a ON a.id = u.asset_id
          JOIN inventory_statuses s ON s.id = u.status_id
          {UNIT_LIST_WHERE}"
-    ))
+    )))
     .bind(lendable)
     .bind(pattern.as_deref())
     .fetch_one(&mut *conn)
     .await?;
 
-    let rows: Vec<UnitJoinedRow> = sqlx::query_as(&format!(
+    let rows: Vec<UnitJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{UNIT_SELECT_FROM}
          {UNIT_LIST_WHERE}
          ORDER BY a.name ASC, u.unit_number ASC, u.id ASC
          LIMIT $3 OFFSET $4"
-    ))
+    )))
     .bind(lendable)
     .bind(pattern.as_deref())
     .bind(page.limit)
@@ -151,11 +151,11 @@ pub(in crate::modules::assets) async fn list_units_for_asset(
     conn: &mut PgConnection,
     asset_id: Uuid,
 ) -> Result<Vec<InventoryAssetUnitDto>, AppError> {
-    let rows: Vec<UnitJoinedRow> = sqlx::query_as(&format!(
+    let rows: Vec<UnitJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{UNIT_SELECT_FROM}
          WHERE u.asset_id = $1 AND u.deleted_at IS NULL AND a.deleted_at IS NULL
          ORDER BY u.unit_number ASC, u.id ASC"
-    ))
+    )))
     .bind(asset_id)
     .fetch_all(conn)
     .await?;
@@ -169,11 +169,11 @@ pub(in crate::modules::assets) async fn fetch_units_by_asset_ids(
     if asset_ids.is_empty() {
         return Ok(HashMap::new());
     }
-    let rows: Vec<UnitJoinedRow> = sqlx::query_as(&format!(
+    let rows: Vec<UnitJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{UNIT_SELECT_FROM}
          WHERE u.asset_id = ANY($1) AND u.deleted_at IS NULL AND a.deleted_at IS NULL
          ORDER BY u.unit_number ASC, u.id ASC"
-    ))
+    )))
     .bind(asset_ids)
     .fetch_all(conn)
     .await?;
@@ -190,10 +190,10 @@ pub(in crate::modules::assets) async fn get_unit(
     conn: &mut PgConnection,
     id: Uuid,
 ) -> Result<Option<InventoryAssetUnitDto>, AppError> {
-    let row: Option<UnitJoinedRow> = sqlx::query_as(&format!(
+    let row: Option<UnitJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{UNIT_SELECT_FROM}
          WHERE u.id = $1 AND u.deleted_at IS NULL AND a.deleted_at IS NULL"
-    ))
+    )))
     .bind(id)
     .fetch_optional(conn)
     .await?;

@@ -1341,7 +1341,7 @@ export interface components {
             transferDate: string;
         };
         AdminRegisterApplicantRequest: {
-            admissionType?: null | components["schemas"]["AdmissionType"];
+            admissionType?: components["schemas"]["AdmissionType"] | null;
             email: string;
             fullName: string;
             password: string;
@@ -1362,7 +1362,7 @@ export interface components {
             documentType: components["schemas"]["DocumentTypeSummaryDto"];
             /** Format: uuid */
             documentTypeId: string;
-            file?: null | components["schemas"]["FileSummaryDto"];
+            file?: components["schemas"]["FileSummaryDto"] | null;
             /** Format: uuid */
             fileId?: string | null;
             /** Format: uuid */
@@ -1392,7 +1392,7 @@ export interface components {
             amount: number;
             /** Format: uuid */
             applicationId: string;
-            bankAccount?: null | components["schemas"]["BankAccountRefDto"];
+            bankAccount?: components["schemas"]["BankAccountRefDto"] | null;
             /** Format: uuid */
             bankAccountId?: string | null;
             bankName?: string | null;
@@ -1401,7 +1401,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             note?: string | null;
-            proofFile?: null | components["schemas"]["FileSummaryDto"];
+            proofFile?: components["schemas"]["FileSummaryDto"] | null;
             /** Format: uuid */
             proofFileId?: string | null;
             senderAccountName?: string | null;
@@ -1443,7 +1443,7 @@ export interface components {
             title: string;
             /** Format: date-time */
             updatedAt: string;
-            wave?: null | components["schemas"]["AnnouncementWaveDto"];
+            wave?: components["schemas"]["AnnouncementWaveDto"] | null;
             /** Format: uuid */
             waveId?: string | null;
         };
@@ -1486,7 +1486,7 @@ export interface components {
                 documentType: components["schemas"]["DocumentTypeSummaryDto"];
                 /** Format: uuid */
                 documentTypeId: string;
-                file?: null | components["schemas"]["FileSummaryDto"];
+                file?: components["schemas"]["FileSummaryDto"] | null;
                 /** Format: uuid */
                 fileId?: string | null;
                 /** Format: uuid */
@@ -1508,7 +1508,7 @@ export interface components {
                 amount: number;
                 /** Format: uuid */
                 applicationId: string;
-                bankAccount?: null | components["schemas"]["BankAccountRefDto"];
+                bankAccount?: components["schemas"]["BankAccountRefDto"] | null;
                 /** Format: uuid */
                 bankAccountId?: string | null;
                 bankName?: string | null;
@@ -1517,7 +1517,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 note?: string | null;
-                proofFile?: null | components["schemas"]["FileSummaryDto"];
+                proofFile?: components["schemas"]["FileSummaryDto"] | null;
                 /** Format: uuid */
                 proofFileId?: string | null;
                 senderAccountName?: string | null;
@@ -1563,7 +1563,7 @@ export interface components {
                 title: string;
                 /** Format: date-time */
                 updatedAt: string;
-                wave?: null | components["schemas"]["AnnouncementWaveDto"];
+                wave?: components["schemas"]["AnnouncementWaveDto"] | null;
                 /** Format: uuid */
                 waveId?: string | null;
             };
@@ -1574,7 +1574,7 @@ export interface components {
         ApiResponse_ApplicationDetailDto: {
             data: {
                 achievements: components["schemas"]["ApplicationAchievementDto"][];
-                admissionType?: null | components["schemas"]["AdmissionType"];
+                admissionType?: components["schemas"]["AdmissionType"] | null;
                 aspiration?: string | null;
                 /** Format: date-time */
                 birthDate?: string | null;
@@ -1602,7 +1602,7 @@ export interface components {
                 /** Format: uuid */
                 financingSourceId?: string | null;
                 fullName: string;
-                gender?: null | components["schemas"]["UserGender"];
+                gender?: components["schemas"]["UserGender"] | null;
                 /** Format: int32 */
                 graduationYear?: number | null;
                 hobby?: string | null;
@@ -1613,7 +1613,7 @@ export interface components {
                 nis?: string | null;
                 nisn?: string | null;
                 parents: components["schemas"]["ApplicationParentDto"][];
-                payment?: null | components["schemas"]["AdmissionPaymentDto"];
+                payment?: components["schemas"]["AdmissionPaymentDto"] | null;
                 phone?: string | null;
                 postalCode?: string | null;
                 previousSchoolAddress?: string | null;
@@ -1623,7 +1623,7 @@ export interface components {
                 provinceCode?: string | null;
                 regencyCode?: string | null;
                 registrationNumber: string;
-                religion?: null | components["schemas"]["NamedRefDto"];
+                religion?: components["schemas"]["NamedRefDto"] | null;
                 /** Format: uuid */
                 religionId?: string | null;
                 revisionNote?: string | null;
@@ -1652,7 +1652,7 @@ export interface components {
                 travelTimeId?: string | null;
                 /** Format: date-time */
                 updatedAt: string;
-                user?: null | components["schemas"]["ApplicationUserSummaryDto"];
+                user?: components["schemas"]["ApplicationUserSummaryDto"] | null;
                 /** Format: uuid */
                 userId: string;
                 /** Format: date-time */
@@ -1661,7 +1661,7 @@ export interface components {
                 verifiedById?: string | null;
                 village?: string | null;
                 villageCode?: string | null;
-                wave?: null | components["schemas"]["ApplicationWaveDto"];
+                wave?: components["schemas"]["ApplicationWaveDto"] | null;
                 /** Format: uuid */
                 waveId: string;
             };
@@ -1718,7 +1718,7 @@ export interface components {
                 applicantName: string;
                 /** Format: uuid */
                 applicationId: string;
-                paymentStatus?: null | components["schemas"]["AdmissionPaymentStatus"];
+                paymentStatus?: components["schemas"]["AdmissionPaymentStatus"] | null;
                 readOnly: boolean;
                 registrationNumber: string;
                 revisionNote?: string | null;
@@ -2063,7 +2063,7 @@ export interface components {
                 title: string;
                 /** Format: date-time */
                 updatedAt: string;
-                wave?: null | components["schemas"]["AnnouncementWaveDto"];
+                wave?: components["schemas"]["AnnouncementWaveDto"] | null;
                 /** Format: uuid */
                 waveId?: string | null;
             }[];
@@ -2172,7 +2172,7 @@ export interface components {
                 applicantName: string;
                 /** Format: uuid */
                 applicationId: string;
-                bankAccount?: null | components["schemas"]["BankAccountRefDto"];
+                bankAccount?: components["schemas"]["BankAccountRefDto"] | null;
                 /** Format: uuid */
                 paymentId: string;
                 registrationNumber: string;
@@ -2189,8 +2189,8 @@ export interface components {
         };
         ApiResponse_WaveDto: {
             data: {
-                _count?: null | components["schemas"]["WaveCountDto"];
-                academicYear?: null | components["schemas"]["AcademicYearRefDto"];
+                _count?: components["schemas"]["WaveCountDto"] | null;
+                academicYear?: components["schemas"]["AcademicYearRefDto"] | null;
                 /** Format: uuid */
                 academicYearId: string;
                 code: string;
@@ -2224,7 +2224,7 @@ export interface components {
             /** Format: uuid */
             competitionLevelId?: string | null;
             competitionName: string;
-            file?: null | components["schemas"]["FileSummaryDto"];
+            file?: components["schemas"]["FileSummaryDto"] | null;
             /** Format: uuid */
             fileId?: string | null;
             /** Format: uuid */
@@ -2238,7 +2238,7 @@ export interface components {
         };
         ApplicationDetailDto: {
             achievements: components["schemas"]["ApplicationAchievementDto"][];
-            admissionType?: null | components["schemas"]["AdmissionType"];
+            admissionType?: components["schemas"]["AdmissionType"] | null;
             aspiration?: string | null;
             /** Format: date-time */
             birthDate?: string | null;
@@ -2266,7 +2266,7 @@ export interface components {
             /** Format: uuid */
             financingSourceId?: string | null;
             fullName: string;
-            gender?: null | components["schemas"]["UserGender"];
+            gender?: components["schemas"]["UserGender"] | null;
             /** Format: int32 */
             graduationYear?: number | null;
             hobby?: string | null;
@@ -2277,7 +2277,7 @@ export interface components {
             nis?: string | null;
             nisn?: string | null;
             parents: components["schemas"]["ApplicationParentDto"][];
-            payment?: null | components["schemas"]["AdmissionPaymentDto"];
+            payment?: components["schemas"]["AdmissionPaymentDto"] | null;
             phone?: string | null;
             postalCode?: string | null;
             previousSchoolAddress?: string | null;
@@ -2287,7 +2287,7 @@ export interface components {
             provinceCode?: string | null;
             regencyCode?: string | null;
             registrationNumber: string;
-            religion?: null | components["schemas"]["NamedRefDto"];
+            religion?: components["schemas"]["NamedRefDto"] | null;
             /** Format: uuid */
             religionId?: string | null;
             revisionNote?: string | null;
@@ -2316,7 +2316,7 @@ export interface components {
             travelTimeId?: string | null;
             /** Format: date-time */
             updatedAt: string;
-            user?: null | components["schemas"]["ApplicationUserSummaryDto"];
+            user?: components["schemas"]["ApplicationUserSummaryDto"] | null;
             /** Format: uuid */
             userId: string;
             /** Format: date-time */
@@ -2325,7 +2325,7 @@ export interface components {
             verifiedById?: string | null;
             village?: string | null;
             villageCode?: string | null;
-            wave?: null | components["schemas"]["ApplicationWaveDto"];
+            wave?: components["schemas"]["ApplicationWaveDto"] | null;
             /** Format: uuid */
             waveId: string;
         };
@@ -2342,7 +2342,7 @@ export interface components {
             districtCode?: string | null;
             /** Format: uuid */
             domicileId?: string | null;
-            education?: null | components["schemas"]["NamedRefDto"];
+            education?: components["schemas"]["NamedRefDto"] | null;
             /** Format: uuid */
             educationId?: string | null;
             /** Format: uuid */
@@ -2354,7 +2354,7 @@ export interface components {
             lifeStatusId?: string | null;
             name: string;
             nik?: string | null;
-            occupation?: null | components["schemas"]["NamedRefDto"];
+            occupation?: components["schemas"]["NamedRefDto"] | null;
             /** Format: uuid */
             occupationId?: string | null;
             phone?: string | null;
@@ -2386,7 +2386,7 @@ export interface components {
             /** Format: uuid */
             categoryId?: string | null;
             duration?: string | null;
-            file?: null | components["schemas"]["FileSummaryDto"];
+            file?: components["schemas"]["FileSummaryDto"] | null;
             /** Format: uuid */
             fileId?: string | null;
             /** Format: uuid */
@@ -2427,7 +2427,7 @@ export interface components {
             /** Format: uuid */
             enrolledStudentId?: string | null;
             fullName: string;
-            gender?: null | components["schemas"]["UserGender"];
+            gender?: components["schemas"]["UserGender"] | null;
             /** Format: int32 */
             graduationYear?: number | null;
             /** Format: uuid */
@@ -2435,7 +2435,7 @@ export interface components {
             nickname?: string | null;
             nik?: string | null;
             nisn?: string | null;
-            payment?: null | components["schemas"]["ApplicationSummaryPaymentDto"];
+            payment?: components["schemas"]["ApplicationSummaryPaymentDto"] | null;
             phone?: string | null;
             postalCode?: string | null;
             previousSchoolAddress?: string | null;
@@ -2484,7 +2484,7 @@ export interface components {
             lastLoginAt?: string | null;
         };
         ApplicationWaveDto: {
-            academicYear?: null | components["schemas"]["AcademicYearRefDto"];
+            academicYear?: components["schemas"]["AcademicYearRefDto"] | null;
             /** Format: uuid */
             academicYearId: string;
             code: string;
@@ -2563,7 +2563,7 @@ export interface components {
             /** Format: int32 */
             lateDueMonths?: number | null;
             name: string;
-            requirement?: null | components["schemas"]["AdmissionDocumentRequirement"];
+            requirement?: components["schemas"]["AdmissionDocumentRequirement"] | null;
         };
         CreateWaveRequest: {
             /** Format: uuid */
@@ -2620,7 +2620,7 @@ export interface components {
             /** Format: date-time */
             decidedAt?: string | null;
             decisionNote?: string | null;
-            paymentStatus?: null | components["schemas"]["AdmissionPaymentStatus"];
+            paymentStatus?: components["schemas"]["AdmissionPaymentStatus"] | null;
             registrationNumber: string;
             status: components["schemas"]["AdmissionStatus"];
             /** Format: date-time */
@@ -2644,7 +2644,7 @@ export interface components {
             applicantName: string;
             /** Format: uuid */
             applicationId: string;
-            paymentStatus?: null | components["schemas"]["AdmissionPaymentStatus"];
+            paymentStatus?: components["schemas"]["AdmissionPaymentStatus"] | null;
             readOnly: boolean;
             registrationNumber: string;
             revisionNote?: string | null;
@@ -2820,7 +2820,7 @@ export interface components {
         EnrollmentRowDto: {
             /** Format: uuid */
             academicYearId: string;
-            admissionType?: null | components["schemas"]["AdmissionType"];
+            admissionType?: components["schemas"]["AdmissionType"] | null;
             applicantName: string;
             /** Format: uuid */
             applicationId: string;
@@ -2921,7 +2921,7 @@ export interface components {
             applicantName: string;
             /** Format: uuid */
             applicationId: string;
-            bankAccount?: null | components["schemas"]["BankAccountRefDto"];
+            bankAccount?: components["schemas"]["BankAccountRefDto"] | null;
             /** Format: uuid */
             paymentId: string;
             registrationNumber: string;
@@ -2985,7 +2985,7 @@ export interface components {
             total: number;
             /** Format: int64 */
             totalPages: number;
-            year?: null | components["schemas"]["LateDocumentYearDto"];
+            year?: components["schemas"]["LateDocumentYearDto"] | null;
         };
         /** @enum {string} */
         LateDocumentMissingDate: "start" | "end";
@@ -3188,12 +3188,12 @@ export interface components {
             /** Format: uuid */
             applicationId: string;
             applicationStatus: components["schemas"]["AdmissionStatus"];
-            bankAccount?: null | components["schemas"]["BankAccountRefDto"];
+            bankAccount?: components["schemas"]["BankAccountRefDto"] | null;
             bankName?: string | null;
             note?: string | null;
             /** Format: uuid */
             paymentId: string;
-            proofFile?: null | components["schemas"]["PaymentQueueProofFileDto"];
+            proofFile?: components["schemas"]["PaymentQueueProofFileDto"] | null;
             proofUploadedByStaff: boolean;
             registrationNumber: string;
             senderAccountName?: string | null;
@@ -3243,7 +3243,7 @@ export interface components {
             nisn: string;
         };
         PublicRegisterApplicantRequest: {
-            admissionType?: null | components["schemas"]["AdmissionType"];
+            admissionType?: components["schemas"]["AdmissionType"] | null;
             email: string;
             fullName: string;
             password: string;
@@ -3267,7 +3267,7 @@ export interface components {
                 title: string;
                 /** Format: date-time */
                 updatedAt: string;
-                wave?: null | components["schemas"]["AnnouncementWaveDto"];
+                wave?: components["schemas"]["AnnouncementWaveDto"] | null;
                 /** Format: uuid */
                 waveId?: string | null;
             }[];
@@ -3308,7 +3308,7 @@ export interface components {
                 /** Format: uuid */
                 enrolledStudentId?: string | null;
                 fullName: string;
-                gender?: null | components["schemas"]["UserGender"];
+                gender?: components["schemas"]["UserGender"] | null;
                 /** Format: int32 */
                 graduationYear?: number | null;
                 /** Format: uuid */
@@ -3316,7 +3316,7 @@ export interface components {
                 nickname?: string | null;
                 nik?: string | null;
                 nisn?: string | null;
-                payment?: null | components["schemas"]["ApplicationSummaryPaymentDto"];
+                payment?: components["schemas"]["ApplicationSummaryPaymentDto"] | null;
                 phone?: string | null;
                 postalCode?: string | null;
                 previousSchoolAddress?: string | null;
@@ -3370,7 +3370,7 @@ export interface components {
                 /** Format: date-time */
                 decidedAt?: string | null;
                 decisionNote?: string | null;
-                paymentStatus?: null | components["schemas"]["AdmissionPaymentStatus"];
+                paymentStatus?: components["schemas"]["AdmissionPaymentStatus"] | null;
                 registrationNumber: string;
                 status: components["schemas"]["AdmissionStatus"];
                 /** Format: date-time */
@@ -3427,7 +3427,7 @@ export interface components {
             data: {
                 /** Format: uuid */
                 academicYearId: string;
-                admissionType?: null | components["schemas"]["AdmissionType"];
+                admissionType?: components["schemas"]["AdmissionType"] | null;
                 applicantName: string;
                 /** Format: uuid */
                 applicationId: string;
@@ -3494,7 +3494,7 @@ export interface components {
                 total: number;
                 /** Format: int64 */
                 totalPages: number;
-                year?: null | components["schemas"]["LateDocumentYearDto"];
+                year?: components["schemas"]["LateDocumentYearDto"] | null;
             };
             /** Format: int32 */
             statusCode: number;
@@ -3529,12 +3529,12 @@ export interface components {
                 /** Format: uuid */
                 applicationId: string;
                 applicationStatus: components["schemas"]["AdmissionStatus"];
-                bankAccount?: null | components["schemas"]["BankAccountRefDto"];
+                bankAccount?: components["schemas"]["BankAccountRefDto"] | null;
                 bankName?: string | null;
                 note?: string | null;
                 /** Format: uuid */
                 paymentId: string;
-                proofFile?: null | components["schemas"]["PaymentQueueProofFileDto"];
+                proofFile?: components["schemas"]["PaymentQueueProofFileDto"] | null;
                 proofUploadedByStaff: boolean;
                 registrationNumber: string;
                 senderAccountName?: string | null;
@@ -3569,7 +3569,7 @@ export interface components {
         QueueResponse_WaveSummaryDto_PageMeta: {
             data: {
                 _count: components["schemas"]["WaveCountDto"];
-                academicYear?: null | components["schemas"]["AcademicYearRefDto"];
+                academicYear?: components["schemas"]["AcademicYearRefDto"] | null;
                 /** Format: uuid */
                 academicYearId: string;
                 code: string;
@@ -3643,7 +3643,7 @@ export interface components {
         };
         ReviewDocumentSlotDto: {
             code: string;
-            document?: null | components["schemas"]["ReviewDocumentDto"];
+            document?: components["schemas"]["ReviewDocumentDto"] | null;
             /** Format: uuid */
             documentTypeId: string;
             isRequired: boolean;
@@ -3755,7 +3755,7 @@ export interface components {
             /** Format: int32 */
             lateDueMonths?: number | null;
             name?: string | null;
-            requirement?: null | components["schemas"]["AdmissionDocumentRequirement"];
+            requirement?: components["schemas"]["AdmissionDocumentRequirement"] | null;
         };
         UpdateMyApplicationRequest: {
             achievements?: components["schemas"]["UpdateApplicationAchievementRequest"][] | null;
@@ -3770,7 +3770,7 @@ export interface components {
             /** Format: uuid */
             financingSourceId?: string | null;
             fullName?: string | null;
-            gender?: null | components["schemas"]["UserGender"];
+            gender?: components["schemas"]["UserGender"] | null;
             /** Format: int32 */
             graduationYear?: number | null;
             hobby?: string | null;
@@ -3851,8 +3851,8 @@ export interface components {
             applications: number;
         };
         WaveDto: {
-            _count?: null | components["schemas"]["WaveCountDto"];
-            academicYear?: null | components["schemas"]["AcademicYearRefDto"];
+            _count?: components["schemas"]["WaveCountDto"] | null;
+            academicYear?: components["schemas"]["AcademicYearRefDto"] | null;
             /** Format: uuid */
             academicYearId: string;
             code: string;
@@ -3892,7 +3892,7 @@ export interface components {
         };
         WaveSummaryDto: {
             _count: components["schemas"]["WaveCountDto"];
-            academicYear?: null | components["schemas"]["AcademicYearRefDto"];
+            academicYear?: components["schemas"]["AcademicYearRefDto"] | null;
             /** Format: uuid */
             academicYearId: string;
             code: string;

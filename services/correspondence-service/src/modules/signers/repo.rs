@@ -60,7 +60,7 @@ pub(super) async fn list(
          WHERE deleted_at IS NULL AND ($1::bool OR is_active = true)
          ORDER BY is_default DESC, is_active DESC, name ASC, id ASC"
     );
-    let rows = sqlx::query(&sql)
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(include_inactive)
         .fetch_all(pool)
         .await?;
@@ -77,7 +77,10 @@ pub(super) async fn find_by_id(
     let sql = format!(
         "SELECT {SIGNER_COLS} FROM correspondence_signers WHERE id = $1 AND deleted_at IS NULL"
     );
-    let row = sqlx::query(&sql).bind(id).fetch_optional(pool).await?;
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.as_ref()
         .map(map_signer)
         .transpose()
@@ -97,7 +100,7 @@ pub(super) async fn create(
         "INSERT INTO correspondence_signers (employee_id, user_id, name, title, nip, is_default, is_active)
          VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING {SIGNER_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(input.employee_id)
         .bind(input.user_id)
         .bind(&input.name)
@@ -142,7 +145,7 @@ pub(super) async fn update(
              is_default = $10, is_active = $11, updated_at = now()
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SIGNER_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(input.employee_id.is_changed())
         .bind(input.employee_id.value())
@@ -183,7 +186,7 @@ pub(super) async fn set_signature_key(
                WHERE id = $1 AND deleted_at IS NULL FOR UPDATE) AS prev
          WHERE cs.id = prev.id RETURNING {SIGNER_ALIAS_COLS}, prev.previous_key"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(new_key)
         .fetch_optional(pool)

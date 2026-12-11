@@ -41,7 +41,7 @@ pub(in crate::modules::announcements) async fn find_all_paginated(
          ORDER BY a.created_at DESC, a.id ASC \
          LIMIT $4 OFFSET $5"
     );
-    let rows: Vec<AnnouncementDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<AnnouncementDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(wave_id)
         .bind(is_published)
         .bind(pattern.as_deref())
@@ -70,7 +70,7 @@ pub(in crate::modules::announcements) async fn find_published_for_user(
          ORDER BY a.published_at DESC NULLS LAST, a.id ASC \
          LIMIT 20"
     );
-    let rows: Vec<AnnouncementDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<AnnouncementDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(user_wave_id)
         .fetch_all(pool)
         .await?;
@@ -85,7 +85,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("{BASE_SELECT} WHERE a.id = $1 AND a.deleted_at IS NULL");
-    let row: Option<AnnouncementDbRow> = sqlx::query_as(&sql)
+    let row: Option<AnnouncementDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(executor)
         .await?;

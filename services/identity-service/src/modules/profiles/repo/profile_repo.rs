@@ -116,9 +116,13 @@ pub async fn is_field_taken(
     value: &str,
     exclude_user_id: Uuid,
 ) -> Result<bool, AppError> {
-    let sql =
-        format!("SELECT EXISTS(SELECT 1 FROM profiles WHERE {column} = $1 AND user_id <> $2)");
-    let taken: bool = sqlx::query_scalar(&sql)
+    let sql = match column {
+        "nik" => "SELECT EXISTS(SELECT 1 FROM profiles WHERE nik = $1 AND user_id <> $2)",
+        "email" => "SELECT EXISTS(SELECT 1 FROM profiles WHERE email = $1 AND user_id <> $2)",
+        "phone" => "SELECT EXISTS(SELECT 1 FROM profiles WHERE phone = $1 AND user_id <> $2)",
+        _ => return Err(AppError::internal("unsupported profile uniqueness column")),
+    };
+    let taken: bool = sqlx::query_scalar(sql)
         .bind(value)
         .bind(exclude_user_id)
         .fetch_one(pool)
@@ -127,8 +131,16 @@ pub async fn is_field_taken(
 }
 
 pub async fn reference_exists(pool: &PgPool, table: &str, id: Uuid) -> Result<bool, AppError> {
-    let sql = format!("SELECT EXISTS(SELECT 1 FROM {table} WHERE id = $1 AND deleted_at IS NULL)");
-    let exists: bool = sqlx::query_scalar(&sql).bind(id).fetch_one(pool).await?;
+    let sql = match table {
+        "religions" => {
+            "SELECT EXISTS(SELECT 1 FROM religions WHERE id = $1 AND deleted_at IS NULL)"
+        }
+        "blood_types" => {
+            "SELECT EXISTS(SELECT 1 FROM blood_types WHERE id = $1 AND deleted_at IS NULL)"
+        }
+        _ => return Err(AppError::internal("unsupported profile reference table")),
+    };
+    let exists: bool = sqlx::query_scalar(sql).bind(id).fetch_one(pool).await?;
     Ok(exists)
 }
 

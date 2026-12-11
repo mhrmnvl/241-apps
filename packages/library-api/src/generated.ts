@@ -500,7 +500,7 @@ export interface components {
                 notes?: string | null;
                 /** Format: int32 */
                 renewalCount: number;
-                returnCondition?: null | components["schemas"]["ReturnCondition"];
+                returnCondition?: components["schemas"]["ReturnCondition"] | null;
                 /** Format: date-time */
                 returnedAt?: string | null;
                 /** Format: uuid */
@@ -836,7 +836,7 @@ export interface components {
             notes?: string | null;
             /** Format: int32 */
             renewalCount: number;
-            returnCondition?: null | components["schemas"]["ReturnCondition"];
+            returnCondition?: components["schemas"]["ReturnCondition"] | null;
             /** Format: date-time */
             returnedAt?: string | null;
             /** Format: uuid */
@@ -1085,7 +1085,7 @@ export interface components {
                 notes?: string | null;
                 /** Format: int32 */
                 renewalCount: number;
-                returnCondition?: null | components["schemas"]["ReturnCondition"];
+                returnCondition?: components["schemas"]["ReturnCondition"] | null;
                 /** Format: date-time */
                 returnedAt?: string | null;
                 /** Format: uuid */
@@ -1208,9 +1208,9 @@ export interface components {
             name?: string | null;
         };
         UpdateCopyInput: {
-            condition?: null | components["schemas"]["CopyCondition"];
+            condition?: components["schemas"]["CopyCondition"] | null;
             notes?: string | null;
-            status?: null | components["schemas"]["CopyStatus"];
+            status?: components["schemas"]["CopyStatus"] | null;
         };
         UpdatePolicyInput: {
             blockBorrowOnOverdue: boolean;
@@ -1499,7 +1499,7 @@ export interface operations {
                 borrowerUserId?: string | null;
                 limit?: number | null;
                 page?: number | null;
-                status?: null | components["schemas"]["FineStatus"];
+                status?: components["schemas"]["FineStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -1566,15 +1566,15 @@ export interface operations {
     handle_list_loans: {
         parameters: {
             query?: {
-                borrowerType?: null | components["schemas"]["BorrowerType"];
+                borrowerType?: components["schemas"]["BorrowerType"] | null;
                 borrowerUserId?: string | null;
                 limit?: number | null;
                 overdueOnly?: boolean | null;
                 page?: number | null;
                 search?: string | null;
-                sortBy?: null | components["schemas"]["LoanSortBy"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
-                status?: null | components["schemas"]["LoanStatus"];
+                sortBy?: components["schemas"]["LoanSortBy"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
+                status?: components["schemas"]["LoanStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -1843,8 +1843,8 @@ export interface operations {
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
-                sortBy?: null | components["schemas"]["TitleSortBy"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
+                sortBy?: components["schemas"]["TitleSortBy"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
             };
             header?: never;
             path?: never;
@@ -2003,7 +2003,7 @@ export interface operations {
             query?: {
                 limit?: number | null;
                 page?: number | null;
-                status?: null | components["schemas"]["FineStatus"];
+                status?: components["schemas"]["FineStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -2026,7 +2026,7 @@ export interface operations {
             query?: {
                 limit?: number | null;
                 page?: number | null;
-                status?: null | components["schemas"]["LoanStatus"];
+                status?: components["schemas"]["LoanStatus"] | null;
             };
             header?: never;
             path?: never;

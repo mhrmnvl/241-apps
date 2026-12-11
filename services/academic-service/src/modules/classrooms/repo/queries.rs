@@ -17,8 +17,10 @@ pub(crate) async fn find_by_id_optional(
     id: Uuid,
 ) -> Result<Option<ClassroomDto>, AppError> {
     let sql = format!("{CLASSROOM_JOINED_SELECT} WHERE c.id = $1 AND c.deleted_at IS NULL");
-    let row: Option<ClassroomJoinedRow> =
-        sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<ClassroomJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row.map(ClassroomDto::from))
 }
 
@@ -64,7 +66,7 @@ pub(crate) async fn list_paged(
          ORDER BY g.level ASC, c.code ASC, c.id ASC
          LIMIT $5 OFFSET $6"
     );
-    let rows: Vec<ClassroomJoinedRow> = sqlx::query_as(&sql)
+    let rows: Vec<ClassroomJoinedRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(resolved_academic_year_id)
         .bind(filter.grade_id)
         .bind(filter.is_active)

@@ -47,7 +47,7 @@ pub(in crate::modules::payments) async fn find_paginated(
 ) -> Result<(Vec<PaymentRow>, i64), AppError> {
     let status = filter.status.map(PaymentStatus::as_str);
     let count_sql = format!("SELECT COUNT(*) FROM student_payments sp WHERE {WHERE_CLAUSE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.payer_user_id)
         .bind(filter.from_date)
         .bind(filter.to_date)
@@ -64,7 +64,7 @@ pub(in crate::modules::payments) async fn find_paginated(
         "{SELECT_PAYMENT_JOIN_SQL} WHERE {WHERE_CLAUSE} ORDER BY {order_clause} LIMIT $6 OFFSET $7"
     );
     let mut conn = pool.acquire().await?;
-    let rows: Vec<PaymentJoinRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<PaymentJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.payer_user_id)
         .bind(filter.from_date)
         .bind(filter.to_date)
@@ -91,7 +91,7 @@ pub(in crate::modules::payments) async fn find_by_id_on_conn(
     id: Uuid,
 ) -> Result<Option<PaymentRow>, AppError> {
     let sql = format!("{SELECT_PAYMENT_JOIN_SQL} WHERE sp.id = $1");
-    let row: Option<PaymentJoinRow> = sqlx::query_as(&sql)
+    let row: Option<PaymentJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut *conn)
         .await?;
@@ -175,7 +175,7 @@ pub async fn list_payments_for_payer(
          ORDER BY sp.payment_date ASC, sp.created_at ASC, sp.id ASC"
     );
     let mut conn = pool.acquire().await?;
-    let rows: Vec<PaymentJoinRow> = sqlx::query_as(&sql)
+    let rows: Vec<PaymentJoinRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(payer_user_id)
         .fetch_all(&mut *conn)
         .await?;
@@ -194,7 +194,7 @@ async fn attach_allocations_on_conn(
         "SELECT {ALLOC_COLS} FROM student_payment_allocations \
          WHERE payment_id = ANY($1) ORDER BY created_at ASC, id ASC"
     );
-    let raw: Vec<AllocationDbRow> = sqlx::query_as(&sql)
+    let raw: Vec<AllocationDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(&ids)
         .fetch_all(&mut *conn)
         .await?;

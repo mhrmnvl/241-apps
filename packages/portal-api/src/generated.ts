@@ -1024,12 +1024,12 @@ export interface components {
         };
         AdminSchoolProfileDto: {
             defaults: components["schemas"]["SchoolProfileEditorialDto"];
-            draft?: null | components["schemas"]["SchoolProfileEditorialDto"];
+            draft?: components["schemas"]["SchoolProfileEditorialDto"] | null;
             /** Format: date-time */
             draftUpdatedAt?: string | null;
             hasUnpublishedChanges: boolean;
             liveSnapshot: components["schemas"]["SchoolLiveSnapshotDto"];
-            published?: null | components["schemas"]["SchoolProfileEditorialDto"];
+            published?: components["schemas"]["SchoolProfileEditorialDto"] | null;
             /** Format: date-time */
             publishedAt?: string | null;
         };
@@ -1105,12 +1105,12 @@ export interface components {
         ApiResponse_AdminSchoolProfileDto: {
             data: {
                 defaults: components["schemas"]["SchoolProfileEditorialDto"];
-                draft?: null | components["schemas"]["SchoolProfileEditorialDto"];
+                draft?: components["schemas"]["SchoolProfileEditorialDto"] | null;
                 /** Format: date-time */
                 draftUpdatedAt?: string | null;
                 hasUnpublishedChanges: boolean;
                 liveSnapshot: components["schemas"]["SchoolLiveSnapshotDto"];
-                published?: null | components["schemas"]["SchoolProfileEditorialDto"];
+                published?: components["schemas"]["SchoolProfileEditorialDto"] | null;
                 /** Format: date-time */
                 publishedAt?: string | null;
             };
@@ -1372,7 +1372,7 @@ export interface components {
                 authorId: string;
                 authorName: string;
                 body: string;
-                category?: null | components["schemas"]["PostCategoryRefDto"];
+                category?: components["schemas"]["PostCategoryRefDto"] | null;
                 coverAltText?: string | null;
                 /** Format: uuid */
                 coverFileId?: string | null;
@@ -1428,7 +1428,7 @@ export interface components {
                 attachmentUrl?: string | null;
                 authorName: string;
                 body: string;
-                category?: null | components["schemas"]["PostCategoryRefDto"];
+                category?: components["schemas"]["PostCategoryRefDto"] | null;
                 coverAltText?: string | null;
                 coverImageUrl?: string | null;
                 /** Format: date-time */
@@ -1502,11 +1502,11 @@ export interface components {
         };
         ApiResponse_PublicSchoolProfileDto: {
             data: {
-                academic?: null | components["schemas"]["SchoolAcademicSnapshot"];
+                academic?: components["schemas"]["SchoolAcademicSnapshot"] | null;
                 editorial: components["schemas"]["SchoolProfileEditorialDto"];
-                hr?: null | components["schemas"]["SchoolHrSnapshot"];
-                identity?: null | components["schemas"]["SchoolIdentitySnapshot"];
-                student?: null | components["schemas"]["SchoolStudentSnapshot"];
+                hr?: components["schemas"]["SchoolHrSnapshot"] | null;
+                identity?: components["schemas"]["SchoolIdentitySnapshot"] | null;
+                student?: components["schemas"]["SchoolStudentSnapshot"] | null;
                 /** Format: date-time */
                 syncedAt: string;
             };
@@ -1640,7 +1640,7 @@ export interface components {
         ApiResponse_Vec_PostSummaryDto: {
             data: {
                 authorName: string;
-                category?: null | components["schemas"]["PostCategoryRefDto"];
+                category?: components["schemas"]["PostCategoryRefDto"] | null;
                 coverAltText?: string | null;
                 coverImageUrl?: string | null;
                 /** Format: uuid */
@@ -2110,7 +2110,7 @@ export interface components {
         PaginatedResponse_PostAdminSummaryDto: {
             data: {
                 authorName: string;
-                category?: null | components["schemas"]["PostCategoryRefDto"];
+                category?: components["schemas"]["PostCategoryRefDto"] | null;
                 /** Format: date-time */
                 deletedAt?: string | null;
                 /** Format: uuid */
@@ -2136,7 +2136,7 @@ export interface components {
         PaginatedResponse_PostSummaryDto: {
             data: {
                 authorName: string;
-                category?: null | components["schemas"]["PostCategoryRefDto"];
+                category?: components["schemas"]["PostCategoryRefDto"] | null;
                 coverAltText?: string | null;
                 coverImageUrl?: string | null;
                 /** Format: uuid */
@@ -2212,7 +2212,7 @@ export interface components {
             authorId: string;
             authorName: string;
             body: string;
-            category?: null | components["schemas"]["PostCategoryRefDto"];
+            category?: components["schemas"]["PostCategoryRefDto"] | null;
             coverAltText?: string | null;
             /** Format: uuid */
             coverFileId?: string | null;
@@ -2246,7 +2246,7 @@ export interface components {
         };
         PostAdminSummaryDto: {
             authorName: string;
-            category?: null | components["schemas"]["PostCategoryRefDto"];
+            category?: components["schemas"]["PostCategoryRefDto"] | null;
             /** Format: date-time */
             deletedAt?: string | null;
             /** Format: uuid */
@@ -2284,7 +2284,7 @@ export interface components {
             attachmentUrl?: string | null;
             authorName: string;
             body: string;
-            category?: null | components["schemas"]["PostCategoryRefDto"];
+            category?: components["schemas"]["PostCategoryRefDto"] | null;
             coverAltText?: string | null;
             coverImageUrl?: string | null;
             /** Format: date-time */
@@ -2305,7 +2305,7 @@ export interface components {
         };
         PostSummaryDto: {
             authorName: string;
-            category?: null | components["schemas"]["PostCategoryRefDto"];
+            category?: components["schemas"]["PostCategoryRefDto"] | null;
             coverAltText?: string | null;
             coverImageUrl?: string | null;
             /** Format: uuid */
@@ -2385,11 +2385,11 @@ export interface components {
             slug: string;
         };
         PublicSchoolProfileDto: {
-            academic?: null | components["schemas"]["SchoolAcademicSnapshot"];
+            academic?: components["schemas"]["SchoolAcademicSnapshot"] | null;
             editorial: components["schemas"]["SchoolProfileEditorialDto"];
-            hr?: null | components["schemas"]["SchoolHrSnapshot"];
-            identity?: null | components["schemas"]["SchoolIdentitySnapshot"];
-            student?: null | components["schemas"]["SchoolStudentSnapshot"];
+            hr?: components["schemas"]["SchoolHrSnapshot"] | null;
+            identity?: components["schemas"]["SchoolIdentitySnapshot"] | null;
+            student?: components["schemas"]["SchoolStudentSnapshot"] | null;
             /** Format: date-time */
             syncedAt: string;
         };
@@ -2450,7 +2450,7 @@ export interface components {
             subjectGroups: components["schemas"]["SchoolAcademicSubjectGroupSnapshot"][];
         };
         SchoolAcademicSnapshot: {
-            academicYear?: null | components["schemas"]["SchoolAcademicYearSnapshot"];
+            academicYear?: components["schemas"]["SchoolAcademicYearSnapshot"] | null;
             /** Format: int64 */
             classroomCount: number;
             classrooms: string[];
@@ -2493,7 +2493,7 @@ export interface components {
         };
         SchoolIdentitySnapshot: {
             address?: string | null;
-            addressParts?: null | components["schemas"]["SchoolAddressPartsSnapshot"];
+            addressParts?: components["schemas"]["SchoolAddressPartsSnapshot"] | null;
             email?: string | null;
             /** Format: double */
             latitude?: number | null;
@@ -2516,15 +2516,15 @@ export interface components {
             userId: string;
         };
         SchoolLiveSnapshotDto: {
-            academic?: null | components["schemas"]["SchoolAcademicSnapshot"];
-            hr?: null | components["schemas"]["SchoolHrSnapshot"];
-            identity?: null | components["schemas"]["SchoolIdentitySnapshot"];
-            student?: null | components["schemas"]["SchoolStudentSnapshot"];
+            academic?: components["schemas"]["SchoolAcademicSnapshot"] | null;
+            hr?: components["schemas"]["SchoolHrSnapshot"] | null;
+            identity?: components["schemas"]["SchoolIdentitySnapshot"] | null;
+            student?: components["schemas"]["SchoolStudentSnapshot"] | null;
             /** Format: date-time */
             syncedAt: string;
         };
         SchoolProfileAboutDto: {
-            accreditation?: null | components["schemas"]["SchoolProfileAccreditationDto"];
+            accreditation?: components["schemas"]["SchoolProfileAccreditationDto"] | null;
             history?: string | null;
             missions?: string[];
             principalGreetingBody?: string | null;

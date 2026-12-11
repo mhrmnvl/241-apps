@@ -70,10 +70,10 @@ async fn hydrate_workflows(
         return Ok(Vec::new());
     }
     let ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
-    let query = format!(
+    let query = sqlx::AssertSqlSafe(format!(
         "SELECT {STEP_COLS} FROM approval_steps WHERE workflow_id = ANY($1) ORDER BY step_sequence ASC, id ASC"
-    );
-    let step_rows: Vec<StepRow> = sqlx::query_as(&query).bind(&ids).fetch_all(conn).await?;
+    ));
+    let step_rows: Vec<StepRow> = sqlx::query_as(query).bind(&ids).fetch_all(conn).await?;
     let mut steps_map: HashMap<Uuid, Vec<ApprovalStepDto>> = HashMap::new();
     for row in step_rows {
         steps_map
@@ -98,7 +98,7 @@ pub(in crate::modules::approvals) async fn fetch_workflows_by_ids(
         return Ok(HashMap::new());
     }
     let query = format!("SELECT {WF_COLS} FROM approval_workflows WHERE id = ANY($1)");
-    let rows: Vec<WorkflowRow> = sqlx::query_as(&query)
+    let rows: Vec<WorkflowRow> = sqlx::query_as(sqlx::AssertSqlSafe(query))
         .bind(workflow_ids)
         .fetch_all(&mut *conn)
         .await?;
@@ -110,7 +110,9 @@ pub(in crate::modules::approvals) async fn list_workflows(
     conn: &mut PgConnection,
 ) -> Result<Vec<ApprovalWorkflowDto>, AppError> {
     let query = format!("SELECT {WF_COLS} FROM approval_workflows ORDER BY name ASC, id ASC");
-    let rows: Vec<WorkflowRow> = sqlx::query_as(&query).fetch_all(&mut *conn).await?;
+    let rows: Vec<WorkflowRow> = sqlx::query_as(sqlx::AssertSqlSafe(query))
+        .fetch_all(&mut *conn)
+        .await?;
     hydrate_workflows(conn, rows).await
 }
 
@@ -146,7 +148,7 @@ pub(in crate::modules::approvals) async fn insert_workflow_with_steps(
         "INSERT INTO approval_workflows (name, target_entity, description, is_active)
          VALUES ($1, $2, $3, true) RETURNING {WF_COLS}"
     );
-    let wf: WorkflowRow = sqlx::query_as(&wf_query)
+    let wf: WorkflowRow = sqlx::query_as(sqlx::AssertSqlSafe(wf_query))
         .bind(name)
         .bind(target_entity)
         .bind(description)
@@ -165,7 +167,7 @@ pub(in crate::modules::approvals) async fn insert_workflow_with_steps(
          FROM UNNEST($2::int4[], $3::varchar[], $4::bool[]) AS v(seq, role_code, is_mandatory)
          RETURNING {STEP_COLS}"
     );
-    let step_rows: Vec<StepRow> = sqlx::query_as(&step_query)
+    let step_rows: Vec<StepRow> = sqlx::query_as(sqlx::AssertSqlSafe(step_query))
         .bind(wf.id)
         .bind(&seqs)
         .bind(&codes)

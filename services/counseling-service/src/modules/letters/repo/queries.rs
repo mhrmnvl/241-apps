@@ -67,7 +67,10 @@ pub(in crate::modules::letters) async fn find_letter_by_id(
          FROM counseling_letters cl
          WHERE cl.id = $1 AND cl.deleted_at IS NULL"
     );
-    let row: Option<LetterRecordRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<LetterRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     let row = row.ok_or_else(|| AppError::not_found("Surat tidak ditemukan"))?;
     LetterRecord::try_from(row)
 }
@@ -92,7 +95,7 @@ async fn count_filtered(
     pattern: Option<&str>,
 ) -> Result<i64, AppError> {
     let sql = format!("SELECT COUNT(*) {LETTER_FROM_WHERE}");
-    let total: i64 = sqlx::query_scalar(&sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(filter.letter_type.map(LetterType::as_db))
         .bind(filter.status.map(LetterStatus::as_db))
         .bind(filter.student_id)
@@ -120,7 +123,7 @@ pub(in crate::modules::letters) async fn list_letters_paged(
          ORDER BY {order_col} {order_dir}, cl.id ASC
          LIMIT $8 OFFSET $9"
     );
-    let rows: Vec<LetterRecordRow> = sqlx::query_as(&sql)
+    let rows: Vec<LetterRecordRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.letter_type.map(LetterType::as_db))
         .bind(filter.status.map(LetterStatus::as_db))
         .bind(filter.student_id)

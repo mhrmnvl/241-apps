@@ -82,7 +82,7 @@ pub async fn list_audit_logs(
     Ok((rows.into_iter().map(Into::into).collect(), total))
 }
 
-fn apply_filters<'a>(qb: &mut QueryBuilder<'a, Postgres>, query: &'a ListAuditLogsQuery) {
+fn apply_filters(qb: &mut QueryBuilder<Postgres>, query: &ListAuditLogsQuery) {
     if let Some(uid) = query.user_id {
         qb.push(" AND user_id = ").push_bind(uid);
     }

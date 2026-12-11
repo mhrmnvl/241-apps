@@ -33,7 +33,7 @@ async fn update_submit_row_tx(
          WHERE id = $1 AND status = 'DRAFT'
          RETURNING {REPORT_COLS}"
     );
-    sqlx::query_as::<_, ReportRow>(&sql)
+    sqlx::query_as::<_, ReportRow>(sqlx::AssertSqlSafe(sql))
         .bind(report_id)
         .bind(actor_id)
         .bind(at)
@@ -99,7 +99,7 @@ async fn update_attachment_row_tx(
          WHERE id = $1 AND status = 'SUBMITTED'
          RETURNING {REPORT_COLS}"
     );
-    sqlx::query_as::<_, ReportRow>(&sql)
+    sqlx::query_as::<_, ReportRow>(sqlx::AssertSqlSafe(sql))
         .bind(report_id)
         .bind(&attachment.storage_key)
         .bind(&attachment.mime_type)

@@ -25,7 +25,7 @@ pub(in crate::modules::cashier_deposits) async fn find_paginated(
 ) -> Result<(Vec<CashierDepositRow>, i64), AppError> {
     let status = filter.status.map(CashierDepositStatus::as_str);
     let count_sql = format!("SELECT COUNT(*) FROM cashier_deposits WHERE {WHERE_CLAUSE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(status)
         .bind(filter.submitted_by)
         .bind(filter.from_date)
@@ -42,7 +42,7 @@ pub(in crate::modules::cashier_deposits) async fn find_paginated(
          ORDER BY deposit_date DESC, created_at DESC, id ASC LIMIT $6 OFFSET $7"
     );
     let mut conn = pool.acquire().await?;
-    let rows: Vec<DepositDbRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<DepositDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(status)
         .bind(filter.submitted_by)
         .bind(filter.from_date)
@@ -69,7 +69,7 @@ pub(in crate::modules::cashier_deposits) async fn find_by_id_on_conn(
     id: Uuid,
 ) -> Result<Option<CashierDepositRow>, AppError> {
     let sql = format!("SELECT {DEPOSIT_COLS} FROM cashier_deposits WHERE id = $1");
-    let row: Option<DepositDbRow> = sqlx::query_as(&sql)
+    let row: Option<DepositDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut *conn)
         .await?;

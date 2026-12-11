@@ -39,7 +39,7 @@ pub(in crate::modules::incoming) async fn insert_incoming_in_tx(
          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING {INCOMING_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(input.agenda_year)
         .bind(agenda_number)
         .bind(&input.origin_letter_number)
@@ -75,7 +75,7 @@ pub(in crate::modules::incoming) async fn update_incoming_in_tx(
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING {INCOMING_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(actor_id)
         .bind(&input.origin_letter_number)
@@ -150,7 +150,7 @@ pub(in crate::modules::incoming) async fn set_incoming_file(
          WHERE id = $1 AND deleted_at IS NULL
          RETURNING {INCOMING_COLS}"
     );
-    let row = sqlx::query(&sql)
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(actor_id)
         .bind(&meta.storage_key)

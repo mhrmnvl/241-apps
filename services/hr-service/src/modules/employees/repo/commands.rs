@@ -76,7 +76,10 @@ async fn fetch_record_in_tx(
     id: Uuid,
 ) -> Result<EmployeeRecord, AppError> {
     let sql = format!("{BASE_SELECT} WHERE e.id = $1 AND e.deleted_at IS NULL");
-    let base: EmployeeBaseRow = sqlx::query_as(&sql).bind(id).fetch_one(&mut **tx).await?;
+    let base: EmployeeBaseRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_one(&mut **tx)
+        .await?;
     let mut positions = fetch_active_positions(&mut **tx, &[base.id], false).await?;
     let pos = positions.remove(&base.id).unwrap_or_default();
     Ok(into_record(base, pos))

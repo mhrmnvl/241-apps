@@ -32,7 +32,7 @@ pub(crate) struct AttendanceListSqlFilter<'a> {
 
 const ATTENDANCE_COLS: &str = "id, enrollment_id, schedule_id, date, status, note";
 
-fn push_filters<'a>(qb: &mut QueryBuilder<'a, Postgres>, filter: &AttendanceListSqlFilter<'a>) {
+fn push_filters(qb: &mut QueryBuilder<Postgres>, filter: &AttendanceListSqlFilter<'_>) {
     qb.push(" WHERE deleted_at IS NULL");
     if let Some(status) = filter.status {
         qb.push(" AND status = ").push_bind(status.as_str());
@@ -80,7 +80,7 @@ pub(crate) async fn find_page(
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<AttendanceRow>, AppError> {
     let sql =
         format!("SELECT {ATTENDANCE_COLS} FROM attendances WHERE id = $1 AND deleted_at IS NULL");
-    Ok(sqlx::query_as::<_, AttendanceRow>(&sql)
+    Ok(sqlx::query_as::<_, AttendanceRow>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(pool)
         .await?)
@@ -120,7 +120,7 @@ pub(crate) async fn insert(
         "INSERT INTO attendances (enrollment_id, schedule_id, date, status, note) \
          VALUES ($1, $2, $3, $4, $5) RETURNING {ATTENDANCE_COLS}"
     );
-    Ok(sqlx::query_as::<_, AttendanceRow>(&sql)
+    Ok(sqlx::query_as::<_, AttendanceRow>(sqlx::AssertSqlSafe(sql))
         .bind(enrollment_id)
         .bind(schedule_id)
         .bind(date)
@@ -140,7 +140,7 @@ pub(crate) async fn restore(
         "UPDATE attendances SET status = $2, note = $3, deleted_at = NULL \
          WHERE id = $1 RETURNING {ATTENDANCE_COLS}"
     );
-    Ok(sqlx::query_as::<_, AttendanceRow>(&sql)
+    Ok(sqlx::query_as::<_, AttendanceRow>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(status.as_str())
         .bind(note)
@@ -162,7 +162,7 @@ pub(crate) async fn update(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {ATTENDANCE_COLS}"
     );
-    Ok(sqlx::query_as::<_, AttendanceRow>(&sql)
+    Ok(sqlx::query_as::<_, AttendanceRow>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(status.map(AttendanceStatus::as_str))
         .bind(note_mode)

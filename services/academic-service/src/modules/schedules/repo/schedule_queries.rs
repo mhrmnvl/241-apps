@@ -32,7 +32,7 @@ pub(crate) async fn list_paged(
            AND ($3::uuid IS NULL OR sch.time_slot_id = $3)
            AND ($4::uuid IS NULL OR ta.semester_id = $4)"
     );
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.teaching_assignment_id)
         .bind(day_str)
         .bind(filter.time_slot_id)
@@ -50,7 +50,7 @@ pub(crate) async fn list_paged(
          ORDER BY {DAY_ORDER_SQL}
          LIMIT $5 OFFSET $6"
     );
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&rows_sql)
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(rows_sql))
         .bind(filter.teaching_assignment_id)
         .bind(day_str)
         .bind(filter.time_slot_id)
@@ -65,7 +65,10 @@ pub(crate) async fn list_paged(
 
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ScheduleRow>, AppError> {
     let sql = format!("{SCHEDULE_SELECT} WHERE sch.id = $1 AND {LIVE_SCHEDULE_PREDICATE}");
-    let row: Option<ScheduleRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row)
 }
 
@@ -81,7 +84,7 @@ pub(crate) async fn find_by_classroom_and_semester(
            AND ta.semester_id = $2
          ORDER BY {DAY_ORDER_SQL}"
     );
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&sql)
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(classroom_id)
         .bind(semester_id)
         .fetch_all(pool)
@@ -102,7 +105,7 @@ pub(crate) async fn find_by_employee_and_semester(
          ORDER BY {DAY_ORDER_SQL}
          LIMIT $3"
     );
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&sql)
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(employee_id)
         .bind(semester_id)
         .bind(MY_SCHEDULE_LIMIT)

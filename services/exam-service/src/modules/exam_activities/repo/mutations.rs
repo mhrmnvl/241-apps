@@ -13,7 +13,7 @@ async fn lock_activity_tx(
     id: Uuid,
 ) -> Result<Option<ActivityRow>, ExamError> {
     let lock_sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1 FOR UPDATE");
-    let row = sqlx::query_as::<_, ActivityRow>(&lock_sql)
+    let row = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(lock_sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -35,7 +35,7 @@ pub(crate) async fn update_status(
         "UPDATE exam_activities SET status = $2, updated_at = NOW()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
     );
-    let updated = sqlx::query_as::<_, ActivityRow>(&upd_sql)
+    let updated = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(upd_sql))
         .bind(id)
         .bind(status.as_str())
         .fetch_one(&mut *tx)
@@ -69,7 +69,7 @@ pub(crate) async fn update_auto_status(
         "UPDATE exam_activities SET auto_status = $2, updated_at = NOW()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
     );
-    let updated = sqlx::query_as::<_, ActivityRow>(&upd_sql)
+    let updated = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(upd_sql))
         .bind(id)
         .bind(auto_status)
         .fetch_one(&mut *tx)
@@ -113,7 +113,7 @@ pub(crate) async fn update_policy(
         "UPDATE exam_activities SET policy = $2, updated_at = NOW()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
     );
-    let updated = sqlx::query_as::<_, ActivityRow>(&upd_sql)
+    let updated = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(upd_sql))
         .bind(id)
         .bind(&policy_json)
         .fetch_one(&mut *tx)
@@ -146,7 +146,7 @@ pub(crate) async fn rotate_token(
         "UPDATE exam_activities SET token_rotation = token_rotation + 1, updated_at = NOW()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
     );
-    let updated = sqlx::query_as::<_, ActivityRow>(&upd_sql)
+    let updated = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(upd_sql))
         .bind(id)
         .fetch_one(&mut *tx)
         .await?

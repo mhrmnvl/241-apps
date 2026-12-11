@@ -174,7 +174,7 @@ pub(super) async fn list_paged(
 ) -> Result<(Vec<ScanWithDeviceRow>, i64), AppError> {
     let count_sql = format!("SELECT COUNT(*) FROM presence_scans s {LIST_WHERE}");
     let outcome_str = filter.outcome.map(ScanOutcome::as_str);
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.device_id)
         .bind(filter.credential_id)
         .bind(outcome_str)
@@ -188,7 +188,7 @@ pub(super) async fn list_paged(
          FROM presence_scans s JOIN presence_devices d ON d.id = s.device_id \
          {LIST_WHERE} ORDER BY s.occurred_at DESC, s.id ASC LIMIT $6 OFFSET $7"
     );
-    let rows: Vec<ScanListDbRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<ScanListDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.device_id)
         .bind(filter.credential_id)
         .bind(outcome_str)

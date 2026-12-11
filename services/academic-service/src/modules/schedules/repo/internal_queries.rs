@@ -98,7 +98,7 @@ pub(crate) async fn find_lessons(
            AND ($4::uuid IS NULL OR ta.employee_id = $4)
          ORDER BY ts.\"order\" ASC, sch.id ASC"
     );
-    let rows: Vec<TimetableLessonRow> = sqlx::query_as(&sql)
+    let rows: Vec<TimetableLessonRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(day.as_str())
         .bind(semester_id)
         .bind(classroom_id)

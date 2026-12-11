@@ -27,7 +27,7 @@ pub async fn list_by_student_and_schedules(
         "SELECT {SESSION_COLS} FROM exam_sessions
          WHERE student_id = $1 AND schedule_id = ANY($2)"
     );
-    let rows: Vec<SessionRow> = sqlx::query_as(&sql)
+    let rows: Vec<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(student_id)
         .bind(schedule_ids)
         .fetch_all(pool)
@@ -47,7 +47,7 @@ pub async fn find_page_by_schedule(
          ORDER BY started_at ASC, id ASC
          LIMIT $2 OFFSET $3"
     );
-    let rows: Vec<SessionRow> = sqlx::query_as(&sql)
+    let rows: Vec<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(schedule_id)
         .bind(limit)
         .bind(offset)

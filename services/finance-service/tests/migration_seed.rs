@@ -123,9 +123,11 @@ fn build_test_state(pool: PgPool) -> Result<FinanceState, Box<dyn std::error::Er
     })
 }
 
-async fn count_rows(pool: &PgPool, table: &str) -> Result<i64, sqlx::Error> {
+async fn count_rows(pool: &PgPool, table: &'static str) -> Result<i64, sqlx::Error> {
     let sql = format!("SELECT COUNT(*) FROM {table}");
-    sqlx::query_scalar::<_, i64>(&sql).fetch_one(pool).await
+    sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(sql))
+        .fetch_one(pool)
+        .await
 }
 
 async fn seed_ids(pool: &PgPool) -> Result<(Uuid, Uuid, Uuid), sqlx::Error> {

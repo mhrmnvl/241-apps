@@ -26,7 +26,7 @@ pub(in crate::modules::accounts) async fn find_all(
            AND ($4::text IS NULL OR code ILIKE $4 ESCAPE '\\' OR name ILIKE $4 ESCAPE '\\') \
          ORDER BY code ASC, id ASC"
     );
-    let rows: Vec<AccountDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<AccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(type_str)
         .bind(filter.is_posting)
         .bind(filter.is_active)
@@ -44,7 +44,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("SELECT {SELECT_COLS} FROM accounts WHERE id = $1 AND deleted_at IS NULL");
-    let row: Option<AccountDbRow> = sqlx::query_as(&sql)
+    let row: Option<AccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(executor)
         .await?;
@@ -59,7 +59,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("SELECT {SELECT_COLS} FROM accounts WHERE code = $1 AND deleted_at IS NULL");
-    let row: Option<AccountDbRow> = sqlx::query_as(&sql)
+    let row: Option<AccountDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(code)
         .fetch_optional(executor)
         .await?;

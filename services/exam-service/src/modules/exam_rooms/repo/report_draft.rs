@@ -57,7 +57,7 @@ pub(crate) async fn save_report_draft(
          WHERE id = $1 AND status = 'DRAFT'
          RETURNING {REPORT_COLS}"
     );
-    let updated: ReportRow = sqlx::query_as(&sql)
+    let updated: ReportRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(report_id)
         .bind(next_cond)
         .bind(next_notes)
@@ -87,7 +87,7 @@ pub(crate) async fn reopen_and_save_report(
              condition = $2, incident_notes = $3, updated_at = NOW()
          WHERE id = $1 RETURNING {REPORT_COLS}"
     );
-    let updated: ReportRow = sqlx::query_as(&sql)
+    let updated: ReportRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(report_id)
         .bind(next_cond)
         .bind(next_notes)
@@ -129,7 +129,7 @@ pub(crate) async fn verify_report_tx(
          WHERE id = $1 AND status = 'SUBMITTED'
          RETURNING {REPORT_COLS}"
     );
-    let updated: ExamRoomReport = sqlx::query_as::<_, ReportRow>(&sql)
+    let updated: ExamRoomReport = sqlx::query_as::<_, ReportRow>(sqlx::AssertSqlSafe(sql))
         .bind(report_id)
         .bind(actor_id)
         .bind(at)

@@ -45,7 +45,9 @@ const COLUMNS: &str = "id, weekly_holidays, default_passing_score, school_name, 
 
 pub(super) async fn find_singleton(pool: &PgPool) -> Result<Option<AcademicSettingDto>, AppError> {
     let sql = format!("SELECT {COLUMNS} FROM academic_settings WHERE singleton = true LIMIT 1");
-    let row: Option<AcademicSettingRow> = sqlx::query_as(&sql).fetch_optional(pool).await?;
+    let row: Option<AcademicSettingRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_optional(pool)
+        .await?;
     Ok(row.map(AcademicSettingDto::from))
 }
 
@@ -53,7 +55,9 @@ pub(super) async fn find_summary(
     pool: &PgPool,
 ) -> Result<Option<AcademicSettingSummaryDto>, AppError> {
     let sql = format!("SELECT {COLUMNS} FROM academic_settings WHERE singleton = true LIMIT 1");
-    let row: Option<AcademicSettingRow> = sqlx::query_as(&sql).fetch_optional(pool).await?;
+    let row: Option<AcademicSettingRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_optional(pool)
+        .await?;
     Ok(row.map(AcademicSettingSummaryDto::from))
 }
 
@@ -71,7 +75,7 @@ pub(super) async fn update_singleton(
          WHERE singleton = true
          RETURNING {COLUMNS}"
     );
-    let row: Option<AcademicSettingRow> = sqlx::query_as(&sql)
+    let row: Option<AcademicSettingRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(&input.weekly_holidays)
         .bind(input.default_passing_score)
         .bind(input.school_name.is_changed())

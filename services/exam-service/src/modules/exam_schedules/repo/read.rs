@@ -9,7 +9,10 @@ use super::{SCHEDULE_SELECT, ScheduleRow, dedup_uuids};
 
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSchedule>, ExamError> {
     let sql = format!("{SCHEDULE_SELECT} WHERE s.id = $1");
-    let row: Option<ScheduleRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(ScheduleRow::into_entity).transpose()
 }
 
@@ -22,7 +25,10 @@ pub(crate) async fn find_by_ids(
         return Ok(Vec::new());
     }
     let sql = format!("{SCHEDULE_SELECT} WHERE s.id = ANY($1) ORDER BY s.starts_at ASC, s.id ASC");
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&sql).bind(&unique).fetch_all(pool).await?;
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(&unique)
+        .fetch_all(pool)
+        .await?;
     rows.into_iter().map(ScheduleRow::into_entity).collect()
 }
 
@@ -39,7 +45,7 @@ pub(crate) async fn find_for_classroom(
            AND s.kind = 'REGULAR'
          ORDER BY s.starts_at ASC, s.id ASC"
     );
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&sql)
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(classroom_id)
         .bind(semester_id)
         .fetch_all(pool)
@@ -56,7 +62,7 @@ pub(crate) async fn find_makeups_of(
          WHERE s.kind = 'MAKEUP' AND s.makeup_of_id = $1
          ORDER BY s.starts_at ASC, s.id ASC"
     );
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&sql)
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(original_id)
         .fetch_all(pool)
         .await?;
@@ -79,7 +85,7 @@ pub(crate) async fn find_makeups_for_student(
            )
          ORDER BY s.starts_at ASC, s.id ASC"
     );
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&sql)
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(student_id)
         .bind(semester_id)
         .fetch_all(pool)
@@ -99,7 +105,7 @@ pub(crate) async fn list_offline_by_semester(
            AND s.status <> 'CANCELLED'
          ORDER BY s.starts_at ASC, s.id ASC"
     );
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&sql)
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(semester_id)
         .fetch_all(pool)
         .await?;
@@ -120,7 +126,7 @@ pub(crate) async fn list_schedules_for_event_window(
            AND s.ends_at > $2
          ORDER BY s.starts_at ASC, s.id ASC"
     );
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&sql)
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(event_id)
         .bind(from)
         .bind(to)

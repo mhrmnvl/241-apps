@@ -19,7 +19,7 @@ pub(in crate::modules::budgets) async fn insert_draft_tx(
          VALUES ($1, $2, $3, $4, $5, $6, 'DRAFT', $7) \
          RETURNING {PLAN_SELECT_COLS}"
     );
-    let plan: BudgetPlanDbRow = sqlx::query_as(&sql)
+    let plan: BudgetPlanDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(input.id)
         .bind(input.academic_year_id)
         .bind(&input.name)
@@ -48,7 +48,7 @@ pub(in crate::modules::budgets) async fn update_draft_tx(
          WHERE id = $1 \
          RETURNING {PLAN_SELECT_COLS}"
     );
-    let plan: BudgetPlanDbRow = sqlx::query_as(&sql)
+    let plan: BudgetPlanDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.name)
         .bind(input.start_date)
@@ -97,7 +97,7 @@ pub(in crate::modules::budgets) async fn mark_approved_tx(
          WHERE id = $1 \
          RETURNING {PLAN_SELECT_COLS}"
     );
-    let plan: BudgetPlanDbRow = sqlx::query_as(&sql)
+    let plan: BudgetPlanDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(approved_by)
         .bind(approved_at)

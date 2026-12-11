@@ -58,7 +58,10 @@ pub(super) async fn find_all(
          WHERE ($1::int IS NULL OR year = $1) \
          ORDER BY year DESC, month DESC, id ASC"
     );
-    let rows: Vec<FiscalPeriodRow> = sqlx::query_as(&sql).bind(year).fetch_all(pool).await?;
+    let rows: Vec<FiscalPeriodRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(year)
+        .fetch_all(pool)
+        .await?;
     rows.into_iter().map(FiscalPeriod::try_from).collect()
 }
 
@@ -123,7 +126,7 @@ async fn upsert_closed_period_tx(
              SET status = 'CLOSED', closed_by = $1, closed_at = NOW(), updated_at = NOW() \
              WHERE id = $2 RETURNING {SELECT_COLS}"
         );
-        return Ok(sqlx::query_as(&sql)
+        return Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
             .bind(actor_id)
             .bind(id)
             .fetch_one(&mut **tx)
@@ -133,7 +136,7 @@ async fn upsert_closed_period_tx(
         "INSERT INTO fiscal_periods (id, year, month, status, closed_by, closed_at) \
          VALUES ($1, $2, $3, 'CLOSED', $4, NOW()) RETURNING {SELECT_COLS}"
     );
-    Ok(sqlx::query_as(&sql)
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(year)
         .bind(month)
@@ -174,7 +177,7 @@ pub(super) async fn reopen(
          SET status = 'OPEN', reopen_reason = $1, reopened_by = $2, reopened_at = NOW(), updated_at = NOW() \
          WHERE id = $3 RETURNING {SELECT_COLS}"
     );
-    let row: FiscalPeriodRow = sqlx::query_as(&sql)
+    let row: FiscalPeriodRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(reopen_reason)
         .bind(actor_id)
         .bind(id)

@@ -57,7 +57,7 @@ pub async fn lock_session_tx(
     session_id: Uuid,
 ) -> Result<Option<ExamSession>, ExamError> {
     let sql = format!("SELECT {SESSION_COLS} FROM exam_sessions WHERE id = $1 FOR UPDATE");
-    let row: Option<SessionRow> = sqlx::query_as(&sql)
+    let row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(session_id)
         .fetch_optional(conn)
         .await?;
@@ -81,7 +81,7 @@ pub async fn update_session_with_patch(
          WHERE id = $1
          RETURNING {SESSION_COLS}"
     );
-    let row: SessionRow = sqlx::query_as(&sql)
+    let row: SessionRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(cur.id)
         .bind(p.device_id.resolve(cur.device_id.clone()))
         .bind(session_status_str(p.status.unwrap_or(cur.status)))

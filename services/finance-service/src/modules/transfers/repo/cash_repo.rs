@@ -83,7 +83,7 @@ pub(in crate::modules::transfers) async fn find_paginated(
 ) -> Result<(Vec<CashTransferRecord>, i64), AppError> {
     let status_str = filter.status.map(TransferStatus::as_str);
     let count_sql = format!("SELECT COUNT(*) FROM cash_transfers WHERE {WHERE_CLAUSE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.from_date)
         .bind(filter.to_date)
         .bind(status_str)
@@ -99,7 +99,7 @@ pub(in crate::modules::transfers) async fn find_paginated(
     let list_sql = format!(
         "SELECT {COLS} FROM cash_transfers WHERE {WHERE_CLAUSE} ORDER BY {order} LIMIT $6 OFFSET $7"
     );
-    let rows: Vec<CashTransferSqlRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<CashTransferSqlRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.from_date)
         .bind(filter.to_date)
         .bind(status_str)
@@ -121,7 +121,7 @@ pub(in crate::modules::transfers) async fn find_by_id_for_update_tx(
     id: Uuid,
 ) -> Result<Option<CashTransferRecord>, AppError> {
     let sql = format!("SELECT {COLS} FROM cash_transfers WHERE id = $1 FOR UPDATE");
-    let row: Option<CashTransferSqlRow> = sqlx::query_as(&sql)
+    let row: Option<CashTransferSqlRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -139,7 +139,7 @@ pub(in crate::modules::transfers) async fn insert_tx(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'POSTED', $9, $10) \
          RETURNING {COLS}"
     );
-    let row: CashTransferSqlRow = sqlx::query_as(&sql)
+    let row: CashTransferSqlRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(params.id)
         .bind(&params.document_number)
         .bind(params.transfer_date)
@@ -166,7 +166,7 @@ pub(in crate::modules::transfers) async fn mark_voided_tx(
          WHERE id = $1 \
          RETURNING {COLS}"
     );
-    let row: CashTransferSqlRow = sqlx::query_as(&sql)
+    let row: CashTransferSqlRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(void_reason)
         .fetch_one(&mut **tx)

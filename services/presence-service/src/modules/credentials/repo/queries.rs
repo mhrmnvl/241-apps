@@ -39,7 +39,7 @@ pub(in crate::modules::credentials) async fn list_filtered(
         "SELECT {CREDENTIAL_COLUMNS} FROM presence_credentials {LIST_WHERE} \
          ORDER BY issued_at DESC, id ASC"
     );
-    let rows: Vec<CredentialRow> = sqlx::query_as(&sql)
+    let rows: Vec<CredentialRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(subject_type.map(PresenceSubjectType::as_str))
         .bind(status.map(CredentialStatus::as_str))
         .bind(user_id)
@@ -56,7 +56,7 @@ pub(in crate::modules::credentials) async fn list_paged(
     page: NormalizedPagination,
 ) -> Result<(Vec<CredentialRow>, i64), AppError> {
     let count_sql = format!("SELECT COUNT(*) FROM presence_credentials {LIST_WHERE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(subject_type.map(PresenceSubjectType::as_str))
         .bind(status.map(CredentialStatus::as_str))
         .bind(user_id)
@@ -67,7 +67,7 @@ pub(in crate::modules::credentials) async fn list_paged(
         "SELECT {CREDENTIAL_COLUMNS} FROM presence_credentials {LIST_WHERE} \
          ORDER BY issued_at DESC, id ASC LIMIT $4 OFFSET $5"
     );
-    let rows: Vec<CredentialRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<CredentialRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(subject_type.map(PresenceSubjectType::as_str))
         .bind(status.map(CredentialStatus::as_str))
         .bind(user_id)
@@ -87,7 +87,10 @@ pub(in crate::modules::credentials) async fn find_by_id(
         "SELECT {CREDENTIAL_COLUMNS} FROM presence_credentials \
          WHERE id = $1 AND deleted_at IS NULL"
     );
-    let row: Option<CredentialRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<CredentialRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row)
 }
 
@@ -100,8 +103,10 @@ pub(in crate::modules::credentials) async fn list_active_for_print(
          WHERE user_id = ANY($1) AND status = 'ACTIVE' AND deleted_at IS NULL \
          ORDER BY issued_at DESC, id ASC"
     );
-    let rows: Vec<CredentialWithCodeRow> =
-        sqlx::query_as(&sql).bind(user_ids).fetch_all(pool).await?;
+    let rows: Vec<CredentialWithCodeRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(user_ids)
+        .fetch_all(pool)
+        .await?;
     Ok(rows)
 }
 

@@ -62,7 +62,7 @@ pub(crate) async fn find_public_albums(
     offset: i64,
 ) -> Result<(Vec<AlbumSummaryDto>, i64), AppError> {
     let count_sql = format!("SELECT COUNT(*) FROM portal_gallery_albums a WHERE {VISIBLE_WHERE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(now)
         .fetch_one(pool)
         .await?;
@@ -74,7 +74,7 @@ pub(crate) async fn find_public_albums(
          ORDER BY a.event_date DESC, a.id ASC
          LIMIT $2 OFFSET $3"
     );
-    let rows: Vec<PublicAlbumDbRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<PublicAlbumDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(now)
         .bind(limit)
         .bind(offset)
@@ -96,7 +96,7 @@ pub(crate) async fn find_public_album_by_slug(
          FROM portal_gallery_albums a
          WHERE {VISIBLE_WHERE} AND a.slug = $2"
     );
-    let row: Option<PublicAlbumDbRow> = sqlx::query_as(&sql)
+    let row: Option<PublicAlbumDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(slug)
         .fetch_optional(pool)

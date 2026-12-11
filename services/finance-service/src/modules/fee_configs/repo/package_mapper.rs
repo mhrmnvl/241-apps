@@ -42,8 +42,10 @@ pub(super) async fn attach_items_to_packages(
          WHERE fee_package_id = ANY($1) \
          ORDER BY sort_order ASC, id ASC"
     );
-    let item_rows: Vec<FeePackageItemDbRow> =
-        sqlx::query_as(&sql).bind(&pkg_ids).fetch_all(pool).await?;
+    let item_rows: Vec<FeePackageItemDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(&pkg_ids)
+        .fetch_all(pool)
+        .await?;
     let mut by_pkg: HashMap<Uuid, Vec<FeePackageItemRow>> = HashMap::new();
     for item in item_rows.into_iter().map(FeePackageItemRow::from) {
         by_pkg.entry(item.fee_package_id).or_default().push(item);

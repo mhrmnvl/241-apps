@@ -105,7 +105,7 @@ pub(super) async fn list(
          ORDER BY CASE type WHEN 'BASE' THEN 1 WHEN 'ALLOWANCE' THEN 2 \
          WHEN 'ATTENDANCE_DRIVEN' THEN 3 WHEN 'DEDUCTION' THEN 4 ELSE 5 END, name ASC, id ASC"
     );
-    let rows: Vec<ComponentRow> = sqlx::query_as(&sql)
+    let rows: Vec<ComponentRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(include_inactive)
         .fetch_all(pool)
         .await?;
@@ -123,7 +123,7 @@ pub(super) async fn insert(
         "INSERT INTO salary_components (code, name, type, driver) \
          VALUES ($1, $2, $3, $4) RETURNING {SELECT_COLS}"
     );
-    let row: ComponentRow = sqlx::query_as(&sql)
+    let row: ComponentRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(code)
         .bind(name)
         .bind(comp_type.as_str())
@@ -140,10 +140,10 @@ pub(super) async fn update(
     params: ComponentUpdateParams,
 ) -> Result<SalaryComponentDto, PayrollHttpError> {
     let mut tx = pool.begin().await?;
-    let lock_sql = format!(
+    let lock_sql = sqlx::AssertSqlSafe(format!(
         "SELECT {SELECT_COLS} FROM salary_components WHERE id = $1 AND deleted_at IS NULL FOR UPDATE"
-    );
-    let existing_row: Option<ComponentRow> = sqlx::query_as(&lock_sql)
+    ));
+    let existing_row: Option<ComponentRow> = sqlx::query_as(lock_sql)
         .bind(id)
         .fetch_optional(&mut *tx)
         .await?;
@@ -166,7 +166,7 @@ pub(super) async fn update(
          SET code = $2, name = $3, type = $4, driver = $5, is_active = $6, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
     );
-    let updated: ComponentRow = sqlx::query_as(&upd_sql)
+    let updated: ComponentRow = sqlx::query_as(sqlx::AssertSqlSafe(upd_sql))
         .bind(id)
         .bind(&merged.code)
         .bind(&merged.name)
@@ -204,7 +204,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<SalaryCompone
         "UPDATE salary_components SET deleted_at = now(), is_active = false, updated_at = now() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
     );
-    let deleted: ComponentRow = sqlx::query_as(&del_sql)
+    let deleted: ComponentRow = sqlx::query_as(sqlx::AssertSqlSafe(del_sql))
         .bind(id)
         .fetch_one(&mut *tx)
         .await?;

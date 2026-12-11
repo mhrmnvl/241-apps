@@ -34,7 +34,7 @@ pub(crate) async fn list_paginated(
          ORDER BY g.created_at DESC, g.id ASC \
          LIMIT $2 OFFSET $3"
     );
-    let rows = sqlx::query_as::<_, GraduationRow>(&sql)
+    let rows = sqlx::query_as::<_, GraduationRow>(sqlx::AssertSqlSafe(sql))
         .bind(academic_year_id)
         .bind(page.limit)
         .bind(page.offset)
@@ -54,7 +54,7 @@ pub(crate) async fn list_all_matching(
            AND ($1::uuid IS NULL OR g.academic_year_id = $1) \
          ORDER BY g.created_at DESC, g.id ASC"
     );
-    let rows = sqlx::query_as::<_, GraduationRow>(&sql)
+    let rows = sqlx::query_as::<_, GraduationRow>(sqlx::AssertSqlSafe(sql))
         .bind(academic_year_id)
         .fetch_all(pool)
         .await?;
@@ -63,7 +63,7 @@ pub(crate) async fn list_all_matching(
 
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<GraduationRow>, AppError> {
     let sql = format!("{SELECT_GRADUATION} WHERE g.id = $1 AND g.deleted_at IS NULL");
-    let row = sqlx::query_as::<_, GraduationRow>(&sql)
+    let row = sqlx::query_as::<_, GraduationRow>(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(pool)
         .await?;

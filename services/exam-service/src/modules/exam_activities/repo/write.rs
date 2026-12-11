@@ -25,7 +25,7 @@ async fn insert_activity_tx(
             $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17
          ) RETURNING {ACTIVITY_COLS}"
     );
-    let row: ActivityRow = sqlx::query_as(&sql)
+    let row: ActivityRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(input.semester_id)
         .bind(input.event_id)
         .bind(input.grade_id)
@@ -89,7 +89,7 @@ pub(crate) async fn attach_package(
 ) -> Result<Option<ExamActivity>, ExamError> {
     let mut tx = pool.begin().await?;
     let lock_sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1 FOR UPDATE");
-    let Some(before_row) = sqlx::query_as::<_, ActivityRow>(&lock_sql)
+    let Some(before_row) = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(lock_sql))
         .bind(activity_id)
         .fetch_optional(&mut *tx)
         .await?
@@ -102,7 +102,7 @@ pub(crate) async fn attach_package(
         "UPDATE exam_activities SET package_id = $2, updated_at = NOW()
          WHERE id = $1 RETURNING {ACTIVITY_COLS}"
     );
-    let updated = sqlx::query_as::<_, ActivityRow>(&upd_sql)
+    let updated = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(upd_sql))
         .bind(activity_id)
         .bind(package_id)
         .fetch_one(&mut *tx)
@@ -138,7 +138,7 @@ pub(crate) async fn assign_classrooms(
 ) -> Result<Option<()>, ExamError> {
     let mut tx = pool.begin().await?;
     let lock_sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1 FOR UPDATE");
-    let Some(row) = sqlx::query_as::<_, ActivityRow>(&lock_sql)
+    let Some(row) = sqlx::query_as::<_, ActivityRow>(sqlx::AssertSqlSafe(lock_sql))
         .bind(activity_id)
         .fetch_optional(&mut *tx)
         .await?

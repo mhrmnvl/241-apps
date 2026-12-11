@@ -94,7 +94,7 @@ pub(crate) async fn find_report_by_slot(
         "SELECT {REPORT_COLS} FROM exam_room_reports
          WHERE room_id = $1 AND supervisor_slot_id = $2"
     );
-    let row: Option<ReportRow> = sqlx::query_as(&sql)
+    let row: Option<ReportRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(room_id)
         .bind(slot_id)
         .fetch_optional(pool)
@@ -114,7 +114,10 @@ pub(crate) async fn list_reports_by_slots(
          WHERE supervisor_slot_id = ANY($1)
          ORDER BY created_at ASC, id ASC"
     );
-    let rows: Vec<ReportRow> = sqlx::query_as(&sql).bind(slot_ids).fetch_all(pool).await?;
+    let rows: Vec<ReportRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(slot_ids)
+        .fetch_all(pool)
+        .await?;
     let mut out = HashMap::with_capacity(rows.len());
     for row in rows {
         let report: ExamRoomReport = row.try_into()?;

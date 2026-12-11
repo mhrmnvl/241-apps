@@ -70,7 +70,10 @@ pub(crate) async fn find_package_status(
 
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamActivity>, ExamError> {
     let sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = $1");
-    let row: Option<ActivityRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<ActivityRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(ActivityRow::into_entity).transpose()
 }
 
@@ -83,7 +86,10 @@ pub(crate) async fn find_by_ids(
         return Ok(Vec::new());
     }
     let sql = format!("SELECT {ACTIVITY_COLS} FROM exam_activities WHERE id = ANY($1)");
-    let rows: Vec<ActivityRow> = sqlx::query_as(&sql).bind(&unique).fetch_all(pool).await?;
+    let rows: Vec<ActivityRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(&unique)
+        .fetch_all(pool)
+        .await?;
     rows.into_iter().map(ActivityRow::into_entity).collect()
 }
 
@@ -99,7 +105,7 @@ pub(crate) async fn list_by_semester(
              WHERE semester_id = $1 AND type = ANY($2)
              ORDER BY starts_at ASC, id ASC"
         );
-        sqlx::query_as(&sql)
+        sqlx::query_as(sqlx::AssertSqlSafe(sql))
             .bind(semester_id)
             .bind(&types)
             .fetch_all(pool)
@@ -110,7 +116,7 @@ pub(crate) async fn list_by_semester(
              WHERE semester_id = $1
              ORDER BY starts_at ASC, id ASC"
         );
-        sqlx::query_as(&sql)
+        sqlx::query_as(sqlx::AssertSqlSafe(sql))
             .bind(semester_id)
             .fetch_all(pool)
             .await?

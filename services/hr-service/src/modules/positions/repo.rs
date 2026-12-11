@@ -1,6 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
-use sqlx::{FromRow, PgPool, Postgres, Transaction};
+use sqlx::{AssertSqlSafe, FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::domain::{ListPositionsFilter, PositionDto};
@@ -82,7 +82,7 @@ pub(super) async fn list_paged(
          JOIN position_categories c ON c.id = p.category_id AND c.deleted_at IS NULL \
          {LIST_WHERE}"
     );
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(AssertSqlSafe(count_sql))
         .bind(&pattern)
         .bind(filter.category_id)
         .bind(filter.is_active)
@@ -91,7 +91,7 @@ pub(super) async fn list_paged(
 
     let list_sql =
         format!("{POSITION_SELECT} {LIST_WHERE} ORDER BY p.name ASC, p.id ASC LIMIT $4 OFFSET $5");
-    let rows: Vec<PositionRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<PositionRow> = sqlx::query_as(AssertSqlSafe(list_sql))
         .bind(&pattern)
         .bind(filter.category_id)
         .bind(filter.is_active)
@@ -104,8 +104,10 @@ pub(super) async fn list_paged(
 }
 
 pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<PositionDto, AppError> {
-    let sql = format!("{POSITION_SELECT} WHERE p.id = $1 AND p.deleted_at IS NULL");
-    let row: Option<PositionRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let sql = AssertSqlSafe(format!(
+        "{POSITION_SELECT} WHERE p.id = $1 AND p.deleted_at IS NULL"
+    ));
+    let row: Option<PositionRow> = sqlx::query_as(sql).bind(id).fetch_optional(pool).await?;
     row.map(PositionDto::from)
         .ok_or_else(|| AppError::not_found("Jabatan tidak ditemukan"))
 }

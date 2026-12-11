@@ -41,7 +41,7 @@ pub(crate) async fn find_public_agendas(
          FROM portal_agenda_entries a
          WHERE {VISIBLE_WHERE} AND {scope_filter}"
     );
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(now)
         .fetch_one(pool)
         .await?;
@@ -53,7 +53,7 @@ pub(crate) async fn find_public_agendas(
          ORDER BY {order_by}
          LIMIT $2 OFFSET $3"
     );
-    let rows: Vec<AgendaDbRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(now)
         .bind(limit)
         .bind(offset)
@@ -72,7 +72,7 @@ pub(crate) async fn find_public_agenda_by_slug(
          FROM portal_agenda_entries a
          WHERE {VISIBLE_WHERE} AND a.slug = $2"
     );
-    let row: Option<AgendaDbRow> = sqlx::query_as(&sql)
+    let row: Option<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(slug)
         .fetch_optional(pool)
@@ -92,7 +92,7 @@ pub(crate) async fn find_upcoming(
          ORDER BY a.start_time ASC, a.id ASC
          LIMIT $2"
     );
-    let rows: Vec<AgendaDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(limit)
         .fetch_all(pool)
@@ -114,7 +114,7 @@ pub(crate) async fn search_public(
          ORDER BY a.start_time DESC, a.id ASC
          LIMIT $3"
     );
-    let rows: Vec<AgendaDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<AgendaDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(pattern)
         .bind(limit)
@@ -133,7 +133,10 @@ pub(crate) async fn find_visible_for_sitemap(
          WHERE {VISIBLE_WHERE}
          ORDER BY a.start_time DESC, a.id ASC"
     );
-    let rows: Vec<SitemapAgendaRow> = sqlx::query_as(&sql).bind(now).fetch_all(pool).await?;
+    let rows: Vec<SitemapAgendaRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(now)
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(|r| (r.slug, r.updated_at)).collect())
 }
 
@@ -147,7 +150,7 @@ pub(crate) async fn find_public_meta(
          FROM portal_agenda_entries a
          WHERE {VISIBLE_WHERE} AND a.slug = $2"
     );
-    let row: Option<MetaAgendaRow> = sqlx::query_as(&sql)
+    let row: Option<MetaAgendaRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now)
         .bind(slug)
         .fetch_optional(pool)

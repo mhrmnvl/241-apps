@@ -43,7 +43,7 @@ pub(crate) async fn list_paged(
            AND ($3::uuid IS NULL OR ta.subject_id = $3)
            AND ($4::uuid IS NULL OR ta.semester_id = $4)"
     );
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.employee_id)
         .bind(filter.classroom_id)
         .bind(filter.subject_id)
@@ -61,7 +61,7 @@ pub(crate) async fn list_paged(
          ORDER BY c.name ASC NULLS LAST, c.code ASC, ta.id ASC
          LIMIT $5 OFFSET $6"
     );
-    let rows: Vec<TeachingAssignmentRow> = sqlx::query_as(&rows_sql)
+    let rows: Vec<TeachingAssignmentRow> = sqlx::query_as(sqlx::AssertSqlSafe(rows_sql))
         .bind(filter.employee_id)
         .bind(filter.classroom_id)
         .bind(filter.subject_id)
@@ -79,8 +79,10 @@ pub(crate) async fn find_by_id(
     id: Uuid,
 ) -> Result<Option<TeachingAssignmentRow>, AppError> {
     let sql = format!("{TEACHING_ASSIGNMENT_SELECT} WHERE ta.id = $1 AND {LIVE_PREDICATE}");
-    let row: Option<TeachingAssignmentRow> =
-        sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<TeachingAssignmentRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     Ok(row)
 }
 
@@ -97,7 +99,10 @@ pub(crate) async fn find_by_ids_ordered(
          WHERE {LIVE_PREDICATE}
          ORDER BY ord_ids.ord ASC"
     );
-    let rows: Vec<TeachingAssignmentRow> = sqlx::query_as(&sql).bind(ids).fetch_all(pool).await?;
+    let rows: Vec<TeachingAssignmentRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(ids)
+        .fetch_all(pool)
+        .await?;
     Ok(rows)
 }
 

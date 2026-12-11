@@ -55,7 +55,7 @@ where
          VALUES ($1, $2, $3, $4, $5) \
          RETURNING {SELECT_COLS}"
     );
-    let row: NotificationDbRow = sqlx::query_as(&sql)
+    let row: NotificationDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(application_id)
         .bind(kind.as_str())
@@ -132,7 +132,7 @@ pub(super) async fn find_notifications(
          ORDER BY created_at DESC, id ASC \
          LIMIT 50"
     );
-    let rows: Vec<NotificationDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<NotificationDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(application_id)
         .fetch_all(pool)
         .await?;
@@ -178,7 +178,7 @@ pub(super) async fn mark_notification_read(
          WHERE id = $1 \
          RETURNING {SELECT_COLS}"
     );
-    let row: NotificationDbRow = sqlx::query_as(&sql)
+    let row: NotificationDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(notification_id)
         .bind(read_at)
         .fetch_one(pool)

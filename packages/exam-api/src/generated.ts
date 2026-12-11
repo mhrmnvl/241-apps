@@ -1817,9 +1817,9 @@ export interface components {
             eligible: boolean;
             name?: string | null;
             nis?: string | null;
-            reason?: null | components["schemas"]["MakeupRefusal"];
+            reason?: components["schemas"]["MakeupRefusal"] | null;
             reportedNote?: string | null;
-            reportedReason?: null | components["schemas"]["MakeupReason"];
+            reportedReason?: components["schemas"]["MakeupReason"] | null;
             /** Format: uuid */
             studentId: string;
         };
@@ -1968,7 +1968,7 @@ export interface components {
                 id: string;
                 /** Format: double */
                 maxScore: number;
-                offlineKind?: null | components["schemas"]["ExamOfflineKind"];
+                offlineKind?: components["schemas"]["ExamOfflineKind"] | null;
                 /** Format: uuid */
                 packageId?: string | null;
                 policy: components["schemas"]["ExamPolicy"];
@@ -2008,7 +2008,7 @@ export interface components {
                 id: string;
                 /** Format: double */
                 maxScore: number;
-                offlineKind?: null | components["schemas"]["ExamOfflineKind"];
+                offlineKind?: components["schemas"]["ExamOfflineKind"] | null;
                 /** Format: uuid */
                 packageId?: string | null;
                 policy: components["schemas"]["ExamPolicy"];
@@ -2240,7 +2240,7 @@ export interface components {
         ApiResponse_GradingItemDto: {
             data: {
                 acceptedAnswers?: string[] | null;
-                answer?: null | components["schemas"]["AnswerPayload"];
+                answer?: components["schemas"]["AnswerPayload"] | null;
                 bodyHtml: string;
                 choices?: components["schemas"]["GradingChoiceDto"][] | null;
                 correctKeys?: string[] | null;
@@ -2351,7 +2351,7 @@ export interface components {
                 name?: string | null;
                 note?: string | null;
                 participantNumber?: string | null;
-                publication?: null | components["schemas"]["OfflinePublicationStatus"];
+                publication?: components["schemas"]["OfflinePublicationStatus"] | null;
                 /** Format: double */
                 rawScore?: number | null;
                 state: components["schemas"]["OfflineStudentState"];
@@ -2696,9 +2696,9 @@ export interface components {
                 eligible: boolean;
                 name?: string | null;
                 nis?: string | null;
-                reason?: null | components["schemas"]["MakeupRefusal"];
+                reason?: components["schemas"]["MakeupRefusal"] | null;
                 reportedNote?: string | null;
-                reportedReason?: null | components["schemas"]["MakeupReason"];
+                reportedReason?: components["schemas"]["MakeupReason"] | null;
                 /** Format: uuid */
                 studentId: string;
             }[];
@@ -2791,7 +2791,7 @@ export interface components {
                 id: string;
                 /** Format: double */
                 maxScore: number;
-                offlineKind?: null | components["schemas"]["ExamOfflineKind"];
+                offlineKind?: components["schemas"]["ExamOfflineKind"] | null;
                 /** Format: uuid */
                 packageId?: string | null;
                 policy: components["schemas"]["ExamPolicy"];
@@ -2870,7 +2870,7 @@ export interface components {
             data: {
                 /** Format: uuid */
                 activityId?: string | null;
-                activityStatus?: null | components["schemas"]["ActivityStatus"];
+                activityStatus?: components["schemas"]["ActivityStatus"] | null;
                 category: components["schemas"]["ExamCategory"];
                 deliveryMode: components["schemas"]["ExamDeliveryMode"];
                 /** Format: int32 */
@@ -2887,7 +2887,7 @@ export interface components {
                 makeup: boolean;
                 /** Format: int32 */
                 minSubmitMinutes: number;
-                offlineKind?: null | components["schemas"]["ExamOfflineKind"];
+                offlineKind?: components["schemas"]["ExamOfflineKind"] | null;
                 participantNumber?: string | null;
                 roomName?: string | null;
                 /** Format: int32 */
@@ -2912,7 +2912,7 @@ export interface components {
                 name?: string | null;
                 note?: string | null;
                 participantNumber?: string | null;
-                publication?: null | components["schemas"]["OfflinePublicationStatus"];
+                publication?: components["schemas"]["OfflinePublicationStatus"] | null;
                 /** Format: double */
                 rawScore?: number | null;
                 state: components["schemas"]["OfflineStudentState"];
@@ -3090,7 +3090,7 @@ export interface components {
         };
         ApiResponse_Vec_SessionTimelineEntryDto: {
             data: {
-                action?: null | components["schemas"]["SessionAuditAction"];
+                action?: components["schemas"]["SessionAuditAction"] | null;
                 /** Format: uuid */
                 actorId?: string | null;
                 detail?: string | null;
@@ -3102,7 +3102,7 @@ export interface components {
                 /** Format: date-time */
                 occurredAt: string;
                 reason?: string | null;
-                type?: null | components["schemas"]["SessionEventType"];
+                type?: components["schemas"]["SessionEventType"] | null;
             }[];
             message: string;
             /** Format: int32 */
@@ -3212,7 +3212,7 @@ export interface components {
         /** @enum {string} */
         CallSuspensionReason: "CALL";
         CheckSebRequest: {
-            seb?: null | components["schemas"]["SebProof"];
+            seb?: components["schemas"]["SebProof"] | null;
         };
         CheckSebResponseDto: {
             configName?: string | null;
@@ -3235,7 +3235,7 @@ export interface components {
         CreateActivityRequest: {
             autoStatus?: boolean | null;
             classroomIds?: string[];
-            deliveryMode?: null | components["schemas"]["ExamDeliveryMode"];
+            deliveryMode?: components["schemas"]["ExamDeliveryMode"] | null;
             /** Format: int32 */
             durationMinutes: number;
             /** Format: date-time */
@@ -3246,10 +3246,10 @@ export interface components {
             gradeId: string;
             /** Format: double */
             maxScore?: number | null;
-            offlineKind?: null | components["schemas"]["ExamOfflineKind"];
+            offlineKind?: components["schemas"]["ExamOfflineKind"] | null;
             /** Format: uuid */
             packageId?: string | null;
-            presetName?: null | components["schemas"]["ExamType"];
+            presetName?: components["schemas"]["ExamType"] | null;
             /** Format: uuid */
             semesterId: string;
             /** Format: date-time */
@@ -3351,7 +3351,7 @@ export interface components {
             id: string;
             /** Format: double */
             maxScore: number;
-            offlineKind?: null | components["schemas"]["ExamOfflineKind"];
+            offlineKind?: components["schemas"]["ExamOfflineKind"] | null;
             /** Format: uuid */
             packageId?: string | null;
             policy: components["schemas"]["ExamPolicy"];
@@ -3386,7 +3386,7 @@ export interface components {
             id: string;
             /** Format: double */
             maxScore: number;
-            offlineKind?: null | components["schemas"]["ExamOfflineKind"];
+            offlineKind?: components["schemas"]["ExamOfflineKind"] | null;
             /** Format: uuid */
             packageId?: string | null;
             policy: components["schemas"]["ExamPolicy"];
@@ -3700,7 +3700,7 @@ export interface components {
         GenerateSeatRulesInput: {
             /** Format: int32 */
             lanesPerSide?: number | null;
-            order?: null | components["schemas"]["SeatOrder"];
+            order?: components["schemas"]["SeatOrder"] | null;
             seed?: string | null;
             separateGender?: boolean | null;
             spreadClassrooms?: boolean | null;
@@ -3712,7 +3712,7 @@ export interface components {
             mode: components["schemas"]["GenerateSeatsMode"];
             replaceExisting?: boolean | null;
             roomIds?: string[] | null;
-            rules?: null | components["schemas"]["GenerateSeatRulesInput"];
+            rules?: components["schemas"]["GenerateSeatRulesInput"] | null;
             students: components["schemas"]["GenerateSeatStudentInput"][];
         };
         GenerateSeatsResponseDto: {
@@ -3753,7 +3753,7 @@ export interface components {
         };
         GradingItemDto: {
             acceptedAnswers?: string[] | null;
-            answer?: null | components["schemas"]["AnswerPayload"];
+            answer?: components["schemas"]["AnswerPayload"] | null;
             bodyHtml: string;
             choices?: components["schemas"]["GradingChoiceDto"][] | null;
             correctKeys?: string[] | null;
@@ -3814,12 +3814,12 @@ export interface components {
             /** Format: double */
             maxScore?: number | null;
             participantNumber?: string | null;
-            publication?: null | components["schemas"]["ScorePublicationStatus"];
+            publication?: components["schemas"]["ScorePublicationStatus"] | null;
             /** Format: double */
             rawScore?: number | null;
             /** Format: uuid */
             sessionId?: string | null;
-            status?: null | components["schemas"]["ExamSessionStatus"];
+            status?: components["schemas"]["ExamSessionStatus"] | null;
             /** Format: uuid */
             studentId: string;
             studentName?: string | null;
@@ -3956,7 +3956,7 @@ export interface components {
         MyExamDto: {
             /** Format: uuid */
             activityId?: string | null;
-            activityStatus?: null | components["schemas"]["ActivityStatus"];
+            activityStatus?: components["schemas"]["ActivityStatus"] | null;
             category: components["schemas"]["ExamCategory"];
             deliveryMode: components["schemas"]["ExamDeliveryMode"];
             /** Format: int32 */
@@ -3973,7 +3973,7 @@ export interface components {
             makeup: boolean;
             /** Format: int32 */
             minSubmitMinutes: number;
-            offlineKind?: null | components["schemas"]["ExamOfflineKind"];
+            offlineKind?: components["schemas"]["ExamOfflineKind"] | null;
             participantNumber?: string | null;
             roomName?: string | null;
             /** Format: int32 */
@@ -4023,7 +4023,7 @@ export interface components {
             name?: string | null;
             note?: string | null;
             participantNumber?: string | null;
-            publication?: null | components["schemas"]["OfflinePublicationStatus"];
+            publication?: components["schemas"]["OfflinePublicationStatus"] | null;
             /** Format: double */
             rawScore?: number | null;
             state: components["schemas"]["OfflineStudentState"];
@@ -4215,12 +4215,12 @@ export interface components {
                 /** Format: double */
                 maxScore?: number | null;
                 participantNumber?: string | null;
-                publication?: null | components["schemas"]["ScorePublicationStatus"];
+                publication?: components["schemas"]["ScorePublicationStatus"] | null;
                 /** Format: double */
                 rawScore?: number | null;
                 /** Format: uuid */
                 sessionId?: string | null;
-                status?: null | components["schemas"]["ExamSessionStatus"];
+                status?: components["schemas"]["ExamSessionStatus"] | null;
                 /** Format: uuid */
                 studentId: string;
                 studentName?: string | null;
@@ -4323,7 +4323,7 @@ export interface components {
             name: string;
             students: components["schemas"]["PrintPackStudentDto"][];
             supervisors: components["schemas"]["PrintPackSupervisorDto"][];
-            technician?: null | components["schemas"]["PrintPackTechnicianDto"];
+            technician?: components["schemas"]["PrintPackTechnicianDto"] | null;
         };
         PrintPackStudentDto: {
             classroomName?: string | null;
@@ -4520,7 +4520,7 @@ export interface components {
             endsAt: string;
             /** Format: uuid */
             gradeId?: string | null;
-            offlineKind?: null | components["schemas"]["ExamOfflineKind"];
+            offlineKind?: components["schemas"]["ExamOfflineKind"] | null;
             packageTitle?: string | null;
             /** Format: int64 */
             registeredCount: number;
@@ -4553,7 +4553,7 @@ export interface components {
         ResumeSessionRequest: {
             accessCode: string;
             deviceId: string;
-            seb?: null | components["schemas"]["SebProof"];
+            seb?: components["schemas"]["SebProof"] | null;
         };
         ResumeSessionResponseDto: {
             /** Format: date-time */
@@ -4615,13 +4615,13 @@ export interface components {
             /** Format: date-time */
             serverTime: string;
             summary: components["schemas"]["RoomMonitorSummaryDto"];
-            token?: null | components["schemas"]["RoomMonitorTokenDto"];
+            token?: components["schemas"]["RoomMonitorTokenDto"] | null;
             /** Format: int64 */
             total: number;
-            window?: null | components["schemas"]["RoomMonitorWindowDto"];
+            window?: components["schemas"]["RoomMonitorWindowDto"] | null;
         };
         RoomMonitorParticipantDto: {
-            absence?: null | components["schemas"]["RoomMonitorAbsenceDto"];
+            absence?: components["schemas"]["RoomMonitorAbsenceDto"] | null;
             classroomName?: string | null;
             nis?: string | null;
             offline: boolean;
@@ -4630,7 +4630,7 @@ export interface components {
             scheduleId: string;
             /** Format: int32 */
             seatNumber: number;
-            session?: null | components["schemas"]["RoomMonitorSessionDto"];
+            session?: components["schemas"]["RoomMonitorSessionDto"] | null;
             /** Format: uuid */
             studentId: string;
             studentName?: string | null;
@@ -4671,7 +4671,7 @@ export interface components {
             extraMinutes: number;
             isCharging?: boolean | null;
             kioskMode: string;
-            lastEvent?: null | components["schemas"]["RoomMonitorLastEventDto"];
+            lastEvent?: components["schemas"]["RoomMonitorLastEventDto"] | null;
             /** Format: date-time */
             lastSeenAt?: string | null;
             lockedByViolation: boolean;
@@ -4892,7 +4892,7 @@ export interface components {
             /** Format: uuid */
             classroomId: string;
             desk: number;
-            gender?: null | components["schemas"]["SeatGender"];
+            gender?: components["schemas"]["SeatGender"] | null;
             /** Format: int32 */
             gradeLevel: number;
             lane: number;
@@ -4906,7 +4906,7 @@ export interface components {
         SeatPlanStudentDto: {
             /** Format: uuid */
             classroomId: string;
-            gender?: null | components["schemas"]["SeatGender"];
+            gender?: components["schemas"]["SeatGender"] | null;
             /** Format: int32 */
             gradeLevel: number;
             name: string;
@@ -4989,7 +4989,7 @@ export interface components {
             seconds: number;
         };
         SessionTimelineEntryDto: {
-            action?: null | components["schemas"]["SessionAuditAction"];
+            action?: components["schemas"]["SessionAuditAction"] | null;
             /** Format: uuid */
             actorId?: string | null;
             detail?: string | null;
@@ -5001,7 +5001,7 @@ export interface components {
             /** Format: date-time */
             occurredAt: string;
             reason?: string | null;
-            type?: null | components["schemas"]["SessionEventType"];
+            type?: components["schemas"]["SessionEventType"] | null;
         };
         SheetIdentityDto: {
             /** Format: int32 */
@@ -5042,7 +5042,7 @@ export interface components {
         StartSessionRequest: {
             accessCode: string;
             deviceId: string;
-            seb?: null | components["schemas"]["SebProof"];
+            seb?: components["schemas"]["SebProof"] | null;
         };
         SubmitSessionRequest: {
             /** Format: int64 */
@@ -5137,8 +5137,8 @@ export interface components {
             name?: string | null;
             /** Format: date-time */
             startsAt?: string | null;
-            status?: null | components["schemas"]["ExamEventStatus"];
-            type?: null | components["schemas"]["ExamType"];
+            status?: components["schemas"]["ExamEventStatus"] | null;
+            type?: components["schemas"]["ExamType"] | null;
         };
         UpdateExamRoomRequest: {
             building?: string | null;
@@ -5169,7 +5169,7 @@ export interface components {
             points?: number | null;
         };
         UpdateRoomReportRequest: {
-            condition?: null | components["schemas"]["RoomExecutionCondition"];
+            condition?: components["schemas"]["RoomExecutionCondition"] | null;
             incidentNotes?: string | null;
             reopen?: boolean | null;
         };
@@ -5193,7 +5193,7 @@ export interface operations {
     handle_list_activities: {
         parameters: {
             query?: {
-                category?: null | components["schemas"]["ExamCategory"];
+                category?: components["schemas"]["ExamCategory"] | null;
             };
             header?: never;
             path?: never;
@@ -5778,7 +5778,7 @@ export interface operations {
                 limit?: number | null;
                 page?: number | null;
                 semesterId?: string | null;
-                status?: null | components["schemas"]["ExamEventStatus"];
+                status?: components["schemas"]["ExamEventStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -5981,7 +5981,7 @@ export interface operations {
         parameters: {
             query?: {
                 day?: string | null;
-                kind?: null | components["schemas"]["AttendanceKind"];
+                kind?: components["schemas"]["AttendanceKind"] | null;
             };
             header?: never;
             path: {
@@ -7364,7 +7364,7 @@ export interface operations {
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
-                status?: null | components["schemas"]["ExamPackageStatus"];
+                status?: components["schemas"]["ExamPackageStatus"] | null;
                 subjectId?: string | null;
             };
             header?: never;
@@ -8757,7 +8757,7 @@ export interface operations {
                 page?: number | null;
                 search?: string | null;
                 slotId?: string | null;
-                status?: null | components["schemas"]["MonitorStatus"];
+                status?: components["schemas"]["MonitorStatus"] | null;
             };
             header?: never;
             path: {
@@ -9810,13 +9810,13 @@ export interface operations {
     list_exam_schedules: {
         parameters: {
             query?: {
-                category?: null | components["schemas"]["ExamCategory"];
+                category?: components["schemas"]["ExamCategory"] | null;
                 classroomId?: string | null;
                 from?: string | null;
                 limit?: number | null;
                 packageId?: string | null;
                 page?: number | null;
-                status?: null | components["schemas"]["ExamScheduleStatus"];
+                status?: components["schemas"]["ExamScheduleStatus"] | null;
                 to?: string | null;
             };
             header?: never;

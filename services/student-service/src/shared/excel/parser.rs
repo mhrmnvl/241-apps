@@ -3,6 +3,7 @@ use std::io::Cursor;
 
 use calamine::{Data, DataType, Range, Reader, Xlsx};
 use platform_core::error::AppError;
+use platform_core::time::excel_serial_to_iso_date;
 
 use super::{MAX_IMPORT_FILE_BYTES, ParsedStudentRow};
 use crate::shared::date::parse_flexible_date;
@@ -153,10 +154,7 @@ fn cell_to_string(cell: &Data) -> String {
         Data::String(value) => value.trim().to_owned(),
         Data::Int(value) => value.to_string(),
         Data::Float(value) => format_float(*value),
-        Data::DateTime(dt) => dt
-            .as_datetime()
-            .map(|naive| naive.format("%Y-%m-%d").to_string())
-            .unwrap_or_default(),
+        Data::DateTime(dt) => excel_serial_to_iso_date(dt.as_f64()).unwrap_or_default(),
         Data::DateTimeIso(value) => parse_flexible_date(value).map_or_else(
             |_| value.trim().to_owned(),
             |date| date.format("%Y-%m-%d").to_string(),

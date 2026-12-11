@@ -103,7 +103,7 @@ async fn count_all(
          LEFT JOIN exam_activities a ON a.id = s.activity_id
          {FIND_ALL_WHERE}"
     );
-    let total: i64 = sqlx::query_scalar(&sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(filter.classroom_id)
         .bind(filter.package_id)
         .bind(filter.status.map(ExamScheduleStatus::as_str))
@@ -131,7 +131,7 @@ pub(crate) async fn find_all(
     let sql = format!(
         "{SCHEDULE_SELECT} {FIND_ALL_WHERE} ORDER BY s.starts_at DESC, s.id ASC LIMIT $10 OFFSET $11"
     );
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&sql)
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.classroom_id)
         .bind(filter.package_id)
         .bind(filter.status.map(ExamScheduleStatus::as_str))
@@ -164,7 +164,7 @@ async fn count_for_grading(
          LEFT JOIN exam_packages p ON p.id = s.package_id
          {GRADING_WHERE}"
     );
-    let total: i64 = sqlx::query_scalar(&sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .bind(query.semester_id)
         .bind(types)
         .bind(query.now)
@@ -192,7 +192,7 @@ pub(crate) async fn find_for_grading(
     let sql = format!(
         "{SCHEDULE_SELECT} {GRADING_WHERE} ORDER BY s.starts_at DESC, s.id ASC LIMIT $7 OFFSET $8"
     );
-    let rows: Vec<ScheduleRow> = sqlx::query_as(&sql)
+    let rows: Vec<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(query.semester_id)
         .bind(&types)
         .bind(query.now)

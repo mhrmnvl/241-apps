@@ -7,11 +7,16 @@ use uuid::Uuid;
 use super::{BASE_SELECT, DocumentTypeDbRow};
 use crate::modules::document_types::domain::DocumentTypeRow;
 
-async fn query_list(pool: &PgPool, where_clause: &str) -> Result<Vec<DocumentTypeRow>, AppError> {
+async fn query_list(
+    pool: &PgPool,
+    where_clause: &'static str,
+) -> Result<Vec<DocumentTypeRow>, AppError> {
     let sql = format!(
         "{BASE_SELECT} {where_clause} GROUP BY dt.id ORDER BY dt.sort_order ASC, dt.name ASC, dt.id ASC"
     );
-    let rows: Vec<DocumentTypeDbRow> = sqlx::query_as(&sql).fetch_all(pool).await?;
+    let rows: Vec<DocumentTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_all(pool)
+        .await?;
     rows.into_iter().map(DocumentTypeRow::try_from).collect()
 }
 
@@ -26,7 +31,10 @@ pub(in crate::modules::document_types) async fn find_by_id(
     id: Uuid,
 ) -> Result<Option<DocumentTypeRow>, AppError> {
     let sql = format!("{BASE_SELECT} WHERE dt.id = $1 GROUP BY dt.id");
-    let row: Option<DocumentTypeDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<DocumentTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(DocumentTypeRow::try_from).transpose()
 }
 
@@ -50,8 +58,10 @@ pub async fn find_active_by_code(
     code: &str,
 ) -> Result<Option<DocumentTypeRow>, AppError> {
     let sql = format!("{BASE_SELECT} WHERE dt.code = $1 AND dt.is_active = true GROUP BY dt.id");
-    let row: Option<DocumentTypeDbRow> =
-        sqlx::query_as(&sql).bind(code).fetch_optional(pool).await?;
+    let row: Option<DocumentTypeDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(code)
+        .fetch_optional(pool)
+        .await?;
     row.map(DocumentTypeRow::try_from).transpose()
 }
 

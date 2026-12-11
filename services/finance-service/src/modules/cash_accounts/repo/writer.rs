@@ -32,7 +32,7 @@ pub(in crate::modules::cash_accounts) async fn create_tx(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
          RETURNING {SELECT_COLS}"
     );
-    let row: CashAccountDbRow = sqlx::query_as(&sql)
+    let row: CashAccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(&input.code)
         .bind(&input.name)
@@ -62,7 +62,7 @@ pub(in crate::modules::cash_accounts) async fn update_tx(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
-    let row: CashAccountDbRow = sqlx::query_as(&sql)
+    let row: CashAccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.code)
         .bind(&input.name)
@@ -87,7 +87,7 @@ pub(in crate::modules::cash_accounts) async fn set_status(
         "UPDATE cash_accounts SET is_active = $2, updated_at = NOW() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
     );
-    let row: CashAccountDbRow = sqlx::query_as(&sql)
+    let row: CashAccountDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(is_active)
         .fetch_one(pool)

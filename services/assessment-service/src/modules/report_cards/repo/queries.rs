@@ -57,9 +57,9 @@ pub(crate) async fn find_averages_by_enrollment_ids(
         .collect())
 }
 
-fn push_list_filters<'a>(
-    qb: &mut QueryBuilder<'a, Postgres>,
-    scoped_enrollment_ids: Option<&'a [Uuid]>,
+fn push_list_filters(
+    qb: &mut QueryBuilder<Postgres>,
+    scoped_enrollment_ids: Option<&[Uuid]>,
     is_published: Option<bool>,
 ) {
     qb.push(" WHERE deleted_at IS NULL");

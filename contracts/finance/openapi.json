@@ -75,10 +75,10 @@
           "restriction": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/FundRestriction"
               },
               {
-                "$ref": "#/components/schemas/FundRestriction"
+                "type": "null"
               }
             ]
           },
@@ -311,10 +311,10 @@
           "bankAccount": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/AdmissionPaymentBankAccountRef"
               },
               {
-                "$ref": "#/components/schemas/AdmissionPaymentBankAccountRef"
+                "type": "null"
               }
             ]
           },
@@ -388,10 +388,10 @@
           "bankAccount": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/AdmissionPaymentBankAccountRef"
               },
               {
-                "$ref": "#/components/schemas/AdmissionPaymentBankAccountRef"
+                "type": "null"
               }
             ]
           },
@@ -494,10 +494,10 @@
               "restriction": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/FundRestriction"
                   },
                   {
-                    "$ref": "#/components/schemas/FundRestriction"
+                    "type": "null"
                   }
                 ]
               },
@@ -1234,10 +1234,10 @@
               "proofFile": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/FinanceProofFileDto"
                   },
                   {
-                    "$ref": "#/components/schemas/FinanceProofFileDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -2007,10 +2007,10 @@
               "fund": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/FundCashbookHeaderDto"
                   },
                   {
-                    "$ref": "#/components/schemas/FundCashbookHeaderDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -2505,10 +2505,10 @@
               "payerKind": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/PayerKind"
                   },
                   {
-                    "$ref": "#/components/schemas/PayerKind"
+                    "type": "null"
                   }
                 ]
               },
@@ -3216,10 +3216,10 @@
               "proofFile": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/PaymentProofFileDto"
                   },
                   {
-                    "$ref": "#/components/schemas/PaymentProofFileDto"
+                    "type": "null"
                   }
                 ]
               },
@@ -3494,10 +3494,10 @@
               "payerKind": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/PayerKind"
                   },
                   {
-                    "$ref": "#/components/schemas/PayerKind"
+                    "type": "null"
                   }
                 ]
               },
@@ -3781,10 +3781,10 @@
                 "restriction": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/FundRestriction"
                     },
                     {
-                      "$ref": "#/components/schemas/FundRestriction"
+                      "type": "null"
                     }
                   ]
                 },
@@ -3915,10 +3915,10 @@
                 "bankAccount": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/AdmissionPaymentBankAccountRef"
                     },
                     {
-                      "$ref": "#/components/schemas/AdmissionPaymentBankAccountRef"
+                      "type": "null"
                     }
                   ]
                 },
@@ -5291,10 +5291,10 @@
           "studentStatus": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StudentStatusFilter"
               },
               {
-                "$ref": "#/components/schemas/StudentStatusFilter"
+                "type": "null"
               }
             ]
           },
@@ -6392,10 +6392,10 @@
           "proofFile": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/FinanceProofFileDto"
               },
               {
-                "$ref": "#/components/schemas/FinanceProofFileDto"
+                "type": "null"
               }
             ]
           },
@@ -6572,10 +6572,10 @@
           "categoryDirection": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CategoryDirection"
               },
               {
-                "$ref": "#/components/schemas/CategoryDirection"
+                "type": "null"
               }
             ]
           },
@@ -6595,10 +6595,10 @@
           "categoryScope": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CategoryScope"
               },
               {
-                "$ref": "#/components/schemas/CategoryScope"
+                "type": "null"
               }
             ]
           },
@@ -7010,10 +7010,10 @@
           "normalBalance": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/NormalBalance"
               },
               {
-                "$ref": "#/components/schemas/NormalBalance"
+                "type": "null"
               }
             ]
           },
@@ -7027,10 +7027,10 @@
           "restriction": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/FundRestriction"
               },
               {
-                "$ref": "#/components/schemas/FundRestriction"
+                "type": "null"
               }
             ]
           },
@@ -7274,10 +7274,10 @@
           "scope": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CategoryScope"
               },
               {
-                "$ref": "#/components/schemas/CategoryScope"
+                "type": "null"
               }
             ]
           }
@@ -7401,10 +7401,10 @@
           "kind": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/FundKind"
               },
               {
-                "$ref": "#/components/schemas/FundKind"
+                "type": "null"
               }
             ]
           },
@@ -8314,10 +8314,10 @@
           "direction": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CategoryDirection"
               },
               {
-                "$ref": "#/components/schemas/CategoryDirection"
+                "type": "null"
               }
             ]
           },
@@ -8328,10 +8328,10 @@
           "scope": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CategoryScope"
               },
               {
-                "$ref": "#/components/schemas/CategoryScope"
+                "type": "null"
               }
             ]
           }
@@ -8397,10 +8397,10 @@
           "fund": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/FundCashbookHeaderDto"
               },
               {
-                "$ref": "#/components/schemas/FundCashbookHeaderDto"
+                "type": "null"
               }
             ]
           },
@@ -9419,10 +9419,10 @@
                 "proofFile": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/FinanceProofFileDto"
                     },
                     {
-                      "$ref": "#/components/schemas/FinanceProofFileDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -10172,10 +10172,10 @@
                 "proofFile": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/PaymentProofFileDto"
                     },
                     {
-                      "$ref": "#/components/schemas/PaymentProofFileDto"
+                      "type": "null"
                     }
                   ]
                 },
@@ -10288,10 +10288,10 @@
                 "payerKind": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/PayerKind"
                     },
                     {
-                      "$ref": "#/components/schemas/PayerKind"
+                      "type": "null"
                     }
                   ]
                 },
@@ -10662,10 +10662,10 @@
           "payerKind": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/PayerKind"
               },
               {
-                "$ref": "#/components/schemas/PayerKind"
+                "type": "null"
               }
             ]
           },
@@ -12181,10 +12181,10 @@
           "proofFile": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/PaymentProofFileDto"
               },
               {
-                "$ref": "#/components/schemas/PaymentProofFileDto"
+                "type": "null"
               }
             ]
           },
@@ -12641,10 +12641,10 @@
           "payerKind": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/PayerKind"
               },
               {
-                "$ref": "#/components/schemas/PayerKind"
+                "type": "null"
               }
             ]
           },
@@ -13099,10 +13099,10 @@
           "normalBalance": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/NormalBalance"
               },
               {
-                "$ref": "#/components/schemas/NormalBalance"
+                "type": "null"
               }
             ]
           },
@@ -13116,20 +13116,20 @@
           "restriction": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/FundRestriction"
               },
               {
-                "$ref": "#/components/schemas/FundRestriction"
+                "type": "null"
               }
             ]
           },
           "type": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/AccountType"
               },
               {
-                "$ref": "#/components/schemas/AccountType"
+                "type": "null"
               }
             ]
           }
@@ -13217,10 +13217,10 @@
           "type": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CashAccountType"
               },
               {
-                "$ref": "#/components/schemas/CashAccountType"
+                "type": "null"
               }
             ]
           }
@@ -13322,10 +13322,10 @@
           "direction": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CategoryDirection"
               },
               {
-                "$ref": "#/components/schemas/CategoryDirection"
+                "type": "null"
               }
             ]
           },
@@ -13344,10 +13344,10 @@
           "scope": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CategoryScope"
               },
               {
-                "$ref": "#/components/schemas/CategoryScope"
+                "type": "null"
               }
             ]
           }
@@ -13404,10 +13404,10 @@
           "billingCycle": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/BillingCycle"
               },
               {
-                "$ref": "#/components/schemas/BillingCycle"
+                "type": "null"
               }
             ]
           },
@@ -13490,10 +13490,10 @@
           "kind": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/FundKind"
               },
               {
-                "$ref": "#/components/schemas/FundKind"
+                "type": "null"
               }
             ]
           },
@@ -13506,10 +13506,10 @@
           "restriction": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/FundRestriction"
               },
               {
-                "$ref": "#/components/schemas/FundRestriction"
+                "type": "null"
               }
             ]
           },
@@ -13528,10 +13528,10 @@
           "discountType": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/DiscountType"
               },
               {
-                "$ref": "#/components/schemas/DiscountType"
+                "type": "null"
               }
             ]
           },
@@ -13783,8 +13783,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_AccountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -13793,8 +13792,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -13803,8 +13801,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -13813,8 +13810,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -13841,8 +13837,7 @@
                   "$ref": "#/components/schemas/ApiResponse_AccountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -13851,8 +13846,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -13861,8 +13855,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -13871,8 +13864,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -13881,8 +13873,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -13891,8 +13882,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -13925,8 +13915,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -13935,8 +13924,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -13945,8 +13933,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -13955,8 +13942,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -13994,8 +13980,7 @@
                   "$ref": "#/components/schemas/ApiResponse_AccountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -14004,8 +13989,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14014,8 +13998,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14024,8 +14007,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -14034,8 +14016,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -14044,8 +14025,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14085,8 +14065,7 @@
                   "$ref": "#/components/schemas/ApiResponse_AccountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14095,8 +14074,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14105,8 +14083,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -14115,8 +14092,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -14125,8 +14101,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14275,8 +14250,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_StudentBillDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -14285,8 +14259,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14295,8 +14268,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14305,8 +14277,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14333,8 +14304,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentBillDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -14343,8 +14313,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14353,8 +14322,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14363,8 +14331,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -14373,8 +14340,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -14383,8 +14349,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -14393,8 +14358,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14423,8 +14387,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BulkSppResponse"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -14433,8 +14396,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14443,8 +14405,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14453,8 +14414,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -14463,8 +14423,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -14473,8 +14432,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -14483,8 +14441,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14514,8 +14471,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentBillDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14524,8 +14480,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14534,8 +14489,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -14544,8 +14498,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14585,8 +14538,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentBillDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -14595,8 +14547,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14605,8 +14556,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14615,8 +14565,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -14625,8 +14574,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -14635,8 +14583,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14676,8 +14623,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentBillDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -14686,8 +14632,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14696,8 +14641,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14706,8 +14650,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -14716,8 +14659,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -14726,8 +14668,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14765,8 +14706,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_BudgetPlanDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -14775,8 +14715,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14785,8 +14724,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14795,8 +14733,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14823,8 +14760,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BudgetPlanDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -14833,8 +14769,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14843,8 +14778,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14853,8 +14787,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -14863,8 +14796,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -14873,8 +14805,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -14883,8 +14814,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14914,8 +14844,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BudgetPlanDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -14924,8 +14853,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -14934,8 +14862,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -14944,8 +14871,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -14983,8 +14909,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BudgetPlanDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -14993,8 +14918,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15003,8 +14927,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15013,8 +14936,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -15023,8 +14945,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -15033,8 +14954,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15064,8 +14984,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BudgetPlanDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -15074,8 +14993,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15084,8 +15002,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15094,8 +15011,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -15104,8 +15020,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -15114,8 +15029,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15145,8 +15059,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BudgetRealizationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15155,8 +15068,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15165,8 +15077,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -15175,8 +15086,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15212,8 +15122,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15222,8 +15131,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -15232,8 +15140,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15263,8 +15170,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BudgetPlanDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15273,8 +15179,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15283,8 +15188,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -15293,8 +15197,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -15303,8 +15206,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15341,8 +15243,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_CashAccountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -15351,8 +15252,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15361,8 +15261,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15371,8 +15270,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15399,8 +15297,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashAccountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -15409,8 +15306,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15419,8 +15315,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15429,8 +15324,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -15439,8 +15333,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -15449,8 +15342,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15490,8 +15382,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashAccountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -15500,8 +15391,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15510,8 +15400,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15520,8 +15409,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -15530,8 +15418,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -15540,8 +15427,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15581,8 +15467,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashAccountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15591,8 +15476,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15601,8 +15485,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -15611,8 +15494,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15711,8 +15593,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_CashTransferDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -15721,8 +15602,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15731,8 +15611,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15741,8 +15620,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15769,8 +15647,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashTransferDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -15779,8 +15656,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15789,8 +15665,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15799,8 +15674,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -15809,8 +15683,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -15819,8 +15692,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15860,8 +15732,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashTransferDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -15870,8 +15741,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15880,8 +15750,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15890,8 +15759,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -15900,8 +15768,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -15910,8 +15777,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -15967,8 +15833,7 @@
                   "$ref": "#/components/schemas/ApiResponse_DashboardResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -15977,8 +15842,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -15987,8 +15851,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -15997,8 +15860,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16045,8 +15907,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_StudentFeeConcessionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16055,8 +15916,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16065,8 +15925,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16093,8 +15952,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentFeeConcessionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16103,8 +15961,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16113,8 +15970,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16123,8 +15979,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -16133,8 +15988,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -16143,8 +15997,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16184,8 +16037,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentFeeConcessionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16194,8 +16046,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16204,8 +16055,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16214,8 +16064,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -16224,8 +16073,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16262,8 +16110,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_FeePackageDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16272,8 +16119,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16282,8 +16128,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16292,8 +16137,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16320,8 +16164,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FeePackageDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16330,8 +16173,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16340,8 +16182,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16350,8 +16191,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -16360,8 +16200,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -16370,8 +16209,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16411,8 +16249,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FeePackageDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16421,8 +16258,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16431,8 +16267,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16441,8 +16276,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -16451,8 +16285,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -16461,8 +16294,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16516,8 +16348,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_FeeTypeDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16526,8 +16357,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16536,8 +16366,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16546,8 +16375,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16574,8 +16402,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FeeTypeDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16584,8 +16411,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16594,8 +16420,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16604,8 +16429,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -16614,8 +16438,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -16624,8 +16447,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16665,8 +16487,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FeeTypeDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16675,8 +16496,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16685,8 +16505,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16695,8 +16514,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -16705,8 +16523,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -16715,8 +16532,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16815,8 +16631,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_FundTransferDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16825,8 +16640,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16835,8 +16649,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16845,8 +16658,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16873,8 +16685,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FundTransferDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16883,8 +16694,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16893,8 +16703,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16903,8 +16712,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -16913,8 +16721,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -16923,8 +16730,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -16964,8 +16770,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FundTransferDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -16974,8 +16779,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -16984,8 +16788,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -16994,8 +16797,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -17004,8 +16806,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -17014,8 +16815,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17060,8 +16860,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_FundDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -17070,8 +16869,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17080,8 +16878,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17090,8 +16887,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17118,8 +16914,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FundDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -17128,8 +16923,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17138,8 +16932,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17148,8 +16941,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -17158,8 +16950,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17213,8 +17004,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_TransactionCategoryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -17223,8 +17013,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17233,8 +17022,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17243,8 +17031,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -17253,8 +17040,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17292,8 +17078,7 @@
                   "$ref": "#/components/schemas/ApiResponse_TransactionCategoryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -17302,8 +17087,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17312,8 +17096,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17322,8 +17105,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -17332,8 +17114,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -17342,8 +17123,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17392,8 +17172,7 @@
                   "$ref": "#/components/schemas/ApiResponse_TransactionCategoryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -17402,8 +17181,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17412,8 +17190,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17422,8 +17199,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -17432,8 +17208,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -17442,8 +17217,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17492,8 +17266,7 @@
                   "$ref": "#/components/schemas/ApiResponse_TransactionCategoryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -17502,8 +17275,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17512,8 +17284,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17522,8 +17293,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -17532,8 +17302,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17566,8 +17335,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17576,8 +17344,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -17586,8 +17353,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -17596,8 +17362,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17635,8 +17400,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FundDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -17645,8 +17409,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17655,8 +17418,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17665,8 +17427,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -17675,8 +17436,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -17685,8 +17445,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17726,8 +17485,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FundDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17736,8 +17494,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17746,8 +17503,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -17756,8 +17512,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -17766,8 +17521,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17797,8 +17551,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_AdmissionPaymentIntegrationItemDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -17807,8 +17560,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17817,8 +17569,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17827,8 +17578,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -17837,8 +17587,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17867,8 +17616,7 @@
                   "$ref": "#/components/schemas/ApiResponse_PostAdmissionPaymentsResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -17877,8 +17625,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17887,8 +17634,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17897,8 +17643,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -17907,8 +17652,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -17917,8 +17661,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -17927,8 +17670,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -17958,8 +17700,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_PayrollRunIntegrationItemDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -17968,8 +17709,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -17978,8 +17718,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -17988,8 +17727,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -17998,8 +17736,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -18028,8 +17765,7 @@
                   "$ref": "#/components/schemas/ApiResponse_PostPayrollRunResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -18038,8 +17774,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -18048,8 +17783,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -18058,8 +17792,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -18068,8 +17801,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -18078,8 +17810,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -18088,8 +17819,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -18204,8 +17934,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_JournalEntryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -18214,8 +17943,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -18224,8 +17952,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -18234,8 +17961,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -18262,8 +17988,7 @@
                   "$ref": "#/components/schemas/ApiResponse_JournalEntryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -18272,8 +17997,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -18282,8 +18006,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -18292,8 +18015,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -18302,8 +18024,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -18312,8 +18033,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -18342,8 +18062,7 @@
                   "$ref": "#/components/schemas/ApiResponse_JournalEntryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -18352,8 +18071,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -18362,8 +18080,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -18372,8 +18089,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -18382,8 +18098,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -18392,8 +18107,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -18423,8 +18137,7 @@
                   "$ref": "#/components/schemas/ApiResponse_JournalEntryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -18433,8 +18146,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -18443,8 +18155,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -18453,8 +18164,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -18494,8 +18204,7 @@
                   "$ref": "#/components/schemas/ApiResponse_JournalEntryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -18504,8 +18213,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -18514,8 +18222,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -18524,8 +18231,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -18534,8 +18240,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -18544,8 +18249,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -18644,8 +18348,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_StudentPaymentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -18654,8 +18357,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -18664,8 +18366,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -18674,8 +18375,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -18702,8 +18402,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentPaymentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -18712,8 +18411,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -18722,8 +18420,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -18732,8 +18429,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -18742,8 +18438,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -18752,8 +18447,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -18835,8 +18529,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_CashierDepositDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -18845,8 +18538,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -18855,8 +18547,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -18865,8 +18556,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -18893,8 +18583,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashierDepositDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -18903,8 +18592,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -18913,8 +18601,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -18923,8 +18610,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -18933,8 +18619,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -18943,8 +18628,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19017,8 +18701,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_UnremittedCashReceiptDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -19027,8 +18710,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19037,8 +18719,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19047,8 +18728,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19078,8 +18758,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashierDepositDetailDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19088,8 +18767,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19098,8 +18776,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19108,8 +18785,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19147,8 +18823,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashierDepositDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -19157,8 +18832,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19167,8 +18841,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19177,8 +18850,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19187,8 +18859,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -19197,8 +18868,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19228,8 +18898,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashierDepositDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19238,8 +18907,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19248,8 +18916,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19258,8 +18925,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -19268,8 +18934,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19309,8 +18974,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashierDepositDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -19319,8 +18983,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19329,8 +18992,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19339,8 +19001,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19349,8 +19010,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -19359,8 +19019,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19390,8 +19049,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashierDepositDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19400,8 +19058,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19410,8 +19067,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19420,8 +19076,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -19430,8 +19085,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19522,8 +19176,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_TransferConfirmationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -19532,8 +19185,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19542,8 +19194,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19552,8 +19203,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19581,10 +19231,10 @@
               "schema": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/ApproveTransferConfirmationRequest"
                   },
                   {
-                    "$ref": "#/components/schemas/ApproveTransferConfirmationRequest"
+                    "type": "null"
                   }
                 ]
               }
@@ -19599,8 +19249,7 @@
                   "$ref": "#/components/schemas/ApiResponse_TransferConfirmationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -19609,8 +19258,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19619,8 +19267,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19629,8 +19276,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19639,8 +19285,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -19649,8 +19294,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19686,8 +19330,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19696,8 +19339,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19706,8 +19348,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19747,8 +19388,7 @@
                   "$ref": "#/components/schemas/ApiResponse_TransferConfirmationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -19757,8 +19397,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19767,8 +19406,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19777,8 +19415,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19787,8 +19424,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -19797,8 +19433,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19828,8 +19463,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentPaymentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19838,8 +19472,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19848,8 +19481,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19858,8 +19490,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19895,8 +19526,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19905,8 +19535,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19915,8 +19544,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -19954,8 +19582,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentPaymentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -19964,8 +19591,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -19974,8 +19600,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -19984,8 +19609,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -19994,8 +19618,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -20004,8 +19627,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "413": {
             "content": {
@@ -20014,8 +19636,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20045,8 +19666,7 @@
                   "$ref": "#/components/schemas/ApiResponse_PaymentReceiptDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20055,8 +19675,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20065,8 +19684,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -20075,8 +19693,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20116,8 +19733,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentPaymentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -20126,8 +19742,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20136,8 +19751,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20146,8 +19760,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -20156,8 +19769,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -20166,8 +19778,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20197,8 +19808,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_FiscalPeriodDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -20207,8 +19817,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20217,8 +19826,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20227,8 +19835,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20267,8 +19874,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FiscalPeriodDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -20277,8 +19883,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20287,8 +19892,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20297,8 +19901,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -20307,8 +19910,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20357,8 +19959,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FiscalPeriodDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -20367,8 +19968,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20377,8 +19977,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20387,8 +19986,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -20397,8 +19995,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -20407,8 +20004,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20427,8 +20023,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_AcademicYearRefDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20437,8 +20032,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20447,8 +20041,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -20457,8 +20050,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20513,8 +20105,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_AdmissionApplicationRef"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -20523,8 +20114,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20533,8 +20123,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20543,8 +20132,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -20553,8 +20141,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20593,8 +20180,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_ClassroomRef"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -20603,8 +20189,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20613,8 +20198,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20623,8 +20207,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -20633,8 +20216,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20653,8 +20235,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_GradeRef"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20663,8 +20244,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20673,8 +20253,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -20683,8 +20262,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20703,8 +20281,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_SemesterRef"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20713,8 +20290,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20723,8 +20299,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -20733,8 +20308,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20798,8 +20372,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_StudentLookupRef"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -20808,8 +20381,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20818,8 +20390,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20828,8 +20399,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -20838,8 +20408,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20878,8 +20447,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ActivityReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -20888,8 +20456,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -20898,8 +20465,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -20908,8 +20474,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -20998,8 +20563,7 @@
                   "$ref": "#/components/schemas/ApiResponse_ArrearsReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -21008,8 +20572,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -21018,8 +20581,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -21028,8 +20590,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -21059,8 +20620,7 @@
                   "$ref": "#/components/schemas/ApiResponse_BalanceSheetReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -21069,8 +20629,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -21079,8 +20638,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -21089,8 +20647,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -21138,8 +20695,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashFlowReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -21148,8 +20704,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -21158,8 +20713,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -21168,8 +20722,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -21178,8 +20731,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -21236,8 +20788,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashbookReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -21246,8 +20797,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -21256,8 +20806,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -21266,8 +20815,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -21276,8 +20824,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -21325,8 +20872,7 @@
                   "$ref": "#/components/schemas/ApiResponse_FundCashbookReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -21335,8 +20881,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -21345,8 +20890,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -21355,8 +20899,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -21365,8 +20908,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -21423,8 +20965,7 @@
                   "$ref": "#/components/schemas/ApiResponse_GeneralLedgerReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -21433,8 +20974,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -21443,8 +20983,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -21453,8 +20992,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -21463,8 +21001,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -21521,8 +21058,7 @@
                   "$ref": "#/components/schemas/ApiResponse_SavingsCardReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -21531,8 +21067,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -21541,8 +21076,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -21551,8 +21085,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -21561,8 +21094,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -21571,8 +21103,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -21618,8 +21149,7 @@
                   "$ref": "#/components/schemas/ApiResponse_SavingsRecapReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -21628,8 +21158,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -21638,8 +21167,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -21648,8 +21176,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -21658,8 +21185,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -21716,8 +21242,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentBillsReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -21726,8 +21251,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -21736,8 +21260,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -21746,8 +21269,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -21756,8 +21278,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -21814,8 +21335,7 @@
                   "$ref": "#/components/schemas/ApiResponse_TrialBalanceReportResponseDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -21824,8 +21344,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -21834,8 +21353,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -21844,8 +21362,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -21854,8 +21371,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22010,8 +21526,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -22020,8 +21535,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -22030,8 +21544,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -22040,8 +21553,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -22050,8 +21562,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22122,8 +21633,7 @@
                   "$ref": "#/components/schemas/StudentSavingsAccountListResponse"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -22132,8 +21642,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -22142,8 +21651,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -22152,8 +21660,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22182,8 +21689,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentSavingsTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -22192,8 +21698,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -22202,8 +21707,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -22212,8 +21716,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -22222,8 +21725,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -22232,8 +21734,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -22242,8 +21743,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22283,8 +21783,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentSavingsTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -22293,8 +21792,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -22303,8 +21801,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -22313,8 +21810,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -22323,8 +21819,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -22333,8 +21828,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22363,8 +21857,7 @@
                   "$ref": "#/components/schemas/ApiResponse_StudentSavingsTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -22373,8 +21866,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -22383,8 +21875,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -22393,8 +21884,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -22403,8 +21893,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -22413,8 +21902,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "503": {
             "content": {
@@ -22423,8 +21911,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22522,8 +22009,7 @@
                   "$ref": "#/components/schemas/StudentSavingsTransactionListResponse"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -22532,8 +22018,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -22542,8 +22027,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -22552,8 +22036,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -22562,8 +22045,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22687,8 +22169,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_CashTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -22697,8 +22178,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -22707,8 +22187,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -22717,8 +22196,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22745,8 +22223,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -22755,8 +22232,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -22765,8 +22241,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -22775,8 +22250,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -22785,8 +22259,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -22795,8 +22268,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22826,8 +22298,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -22836,8 +22307,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -22846,8 +22316,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -22856,8 +22325,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22895,8 +22363,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -22905,8 +22372,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -22915,8 +22381,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -22925,8 +22390,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -22935,8 +22399,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -22945,8 +22408,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -22974,10 +22436,10 @@
               "schema": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/ApproveCashTransactionRequest"
                   },
                   {
-                    "$ref": "#/components/schemas/ApproveCashTransactionRequest"
+                    "type": "null"
                   }
                 ]
               }
@@ -22992,8 +22454,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -23002,8 +22463,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23012,8 +22472,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23022,8 +22481,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -23032,8 +22490,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -23042,8 +22499,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23079,8 +22535,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23089,8 +22544,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -23099,8 +22553,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23138,8 +22591,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -23148,8 +22600,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23158,8 +22609,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23168,8 +22618,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -23178,8 +22627,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -23188,8 +22636,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "413": {
             "content": {
@@ -23198,8 +22645,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23239,8 +22685,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -23249,8 +22694,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23259,8 +22703,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23269,8 +22712,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -23279,8 +22721,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -23289,8 +22730,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23320,8 +22760,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -23330,8 +22769,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23340,8 +22778,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23350,8 +22787,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -23360,8 +22796,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -23370,8 +22805,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23411,8 +22845,7 @@
                   "$ref": "#/components/schemas/ApiResponse_CashTransactionDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -23421,8 +22854,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23431,8 +22863,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23441,8 +22872,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -23451,8 +22881,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -23461,8 +22890,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23511,8 +22939,7 @@
                   "$ref": "#/components/schemas/ApiResponse_Vec_MeBankAccountDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23521,8 +22948,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23531,8 +22957,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23612,8 +23037,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_StudentBillDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -23622,8 +23046,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23632,8 +23055,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23642,8 +23064,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23724,8 +23145,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_StudentPaymentDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -23734,8 +23154,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23744,8 +23163,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23754,8 +23172,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23785,8 +23202,7 @@
                   "$ref": "#/components/schemas/ApiResponse_PaymentReceiptDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23795,8 +23211,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23805,8 +23220,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -23815,8 +23229,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23905,8 +23318,7 @@
                   "$ref": "#/components/schemas/MeSavingsListResponse"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -23915,8 +23327,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23925,8 +23336,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23935,8 +23345,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -23955,8 +23364,7 @@
                   "$ref": "#/components/schemas/ApiResponse_MeFinanceSummaryDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -23965,8 +23373,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -23975,8 +23382,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -24023,8 +23429,7 @@
                   "$ref": "#/components/schemas/PaginatedResponse_TransferConfirmationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -24033,8 +23438,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -24043,8 +23447,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -24053,8 +23456,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -24081,8 +23483,7 @@
                   "$ref": "#/components/schemas/ApiResponse_TransferConfirmationDto"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "400": {
             "content": {
@@ -24091,8 +23492,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "401": {
             "content": {
@@ -24101,8 +23501,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -24111,8 +23510,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -24121,8 +23519,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "409": {
             "content": {
@@ -24131,8 +23528,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "413": {
             "content": {
@@ -24141,8 +23537,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [
@@ -24178,8 +23573,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "403": {
             "content": {
@@ -24188,8 +23582,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           },
           "404": {
             "content": {
@@ -24198,8 +23591,7 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
-            },
-            "description": ""
+            }
           }
         },
         "tags": [

@@ -38,10 +38,10 @@ struct ItemCountRow {
     graded: i64,
 }
 
-fn push_item_filters<'a>(
-    qb: &mut QueryBuilder<'a, Postgres>,
+fn push_item_filters(
+    qb: &mut QueryBuilder<Postgres>,
     teaching_assignment_id: Option<Uuid>,
-    teaching_assignment_ids: &'a [Uuid],
+    teaching_assignment_ids: &[Uuid],
     assessment_type: Option<AssessmentType>,
 ) {
     qb.push(" WHERE deleted_at IS NULL AND is_final_override = FALSE");
@@ -102,10 +102,12 @@ pub(crate) async fn find_items_by_assignment(
          WHERE teaching_assignment_id = $1 AND deleted_at IS NULL \
          ORDER BY name ASC, id ASC"
     );
-    Ok(sqlx::query_as::<_, AssessmentItemRow>(&sql)
-        .bind(teaching_assignment_id)
-        .fetch_all(pool)
-        .await?)
+    Ok(
+        sqlx::query_as::<_, AssessmentItemRow>(sqlx::AssertSqlSafe(sql))
+            .bind(teaching_assignment_id)
+            .fetch_all(pool)
+            .await?,
+    )
 }
 
 pub(crate) async fn find_item_by_id(
@@ -114,10 +116,12 @@ pub(crate) async fn find_item_by_id(
 ) -> Result<Option<AssessmentItemRow>, AppError> {
     let sql =
         format!("SELECT {ITEM_COLS} FROM assessment_items WHERE id = $1 AND deleted_at IS NULL");
-    Ok(sqlx::query_as::<_, AssessmentItemRow>(&sql)
-        .bind(id)
-        .fetch_optional(pool)
-        .await?)
+    Ok(
+        sqlx::query_as::<_, AssessmentItemRow>(sqlx::AssertSqlSafe(sql))
+            .bind(id)
+            .fetch_optional(pool)
+            .await?,
+    )
 }
 
 pub(crate) async fn find_name_clash(

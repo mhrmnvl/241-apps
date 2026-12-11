@@ -23,7 +23,7 @@ pub(crate) async fn find_due_for_advance(
            )
          ORDER BY starts_at ASC, id ASC"
     );
-    let rows: Vec<ActivityRow> = sqlx::query_as(&sql)
+    let rows: Vec<ActivityRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(now + Duration::minutes(MAX_LEAD_MINUTES))
         .bind(now)
         .fetch_all(pool)

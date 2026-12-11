@@ -20,7 +20,7 @@ pub(in crate::modules::budgets) async fn find_all(
            AND ($2::text IS NULL OR status = $2) \
          ORDER BY start_date DESC, version DESC, id ASC"
     );
-    let rows: Vec<BudgetPlanDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<BudgetPlanDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(filter.academic_year_id)
         .bind(filter.status.map(BudgetPlanStatus::as_str))
         .fetch_all(pool)
@@ -33,7 +33,10 @@ pub(in crate::modules::budgets) async fn find_by_id_pool(
     id: Uuid,
 ) -> Result<Option<BudgetPlanRecord>, AppError> {
     let sql = format!("SELECT {PLAN_SELECT_COLS} FROM budget_plans WHERE id = $1");
-    let row: Option<BudgetPlanDbRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<BudgetPlanDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     let Some(plan) = row else {
         return Ok(None);
     };
@@ -46,7 +49,7 @@ pub(in crate::modules::budgets) async fn find_by_id_tx(
     id: Uuid,
 ) -> Result<Option<BudgetPlanRecord>, AppError> {
     let sql = format!("SELECT {PLAN_SELECT_COLS} FROM budget_plans WHERE id = $1");
-    let row: Option<BudgetPlanDbRow> = sqlx::query_as(&sql)
+    let row: Option<BudgetPlanDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
@@ -98,7 +101,7 @@ pub(in crate::modules::budgets) async fn find_active_approved_plan(
          ORDER BY start_date DESC, approved_at DESC NULLS LAST, version DESC, id ASC \
          LIMIT 1"
     );
-    let row: Option<BudgetPlanDbRow> = sqlx::query_as(&sql)
+    let row: Option<BudgetPlanDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(as_of_date)
         .fetch_optional(pool)
         .await?;

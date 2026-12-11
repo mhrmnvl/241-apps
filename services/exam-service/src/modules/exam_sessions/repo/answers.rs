@@ -24,7 +24,7 @@ pub async fn find_answer_by_client_id(
 ) -> Result<Option<ExamAnswerRecord>, ExamError> {
     let sql =
         format!("SELECT {ANSWER_COLS} FROM exam_answers WHERE session_id = $1 AND client_id = $2");
-    let row: Option<AnswerRow> = sqlx::query_as(&sql)
+    let row: Option<AnswerRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(session_id)
         .bind(client_id)
         .fetch_optional(pool)
@@ -39,7 +39,7 @@ pub async fn list_answers(
     let sql = format!(
         "SELECT {ANSWER_COLS} FROM exam_answers WHERE session_id = $1 ORDER BY created_at ASC, id ASC"
     );
-    let rows: Vec<AnswerRow> = sqlx::query_as(&sql)
+    let rows: Vec<AnswerRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(session_id)
         .fetch_all(pool)
         .await?;
@@ -88,7 +88,7 @@ pub(super) async fn upsert_answer_tx(
              updated_at = NOW()
          RETURNING {ANSWER_COLS}"
     );
-    sqlx::query_as(&sql)
+    sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(session_id)
         .bind(item.question_id)
         .bind(answer_val)

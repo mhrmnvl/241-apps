@@ -80,7 +80,7 @@ fn patch_pair(patch: &PatchField<String>) -> (bool, Option<&str>) {
 
 pub(super) async fn find_default(pool: &PgPool) -> Result<Option<CorrespondenceSetting>, AppError> {
     let sql = format!("SELECT {SETTING_COLS} FROM correspondence_settings WHERE key = $1");
-    let row: Option<SettingRow> = sqlx::query_as(&sql)
+    let row: Option<SettingRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(DEFAULT_SETTING_KEY)
         .fetch_optional(pool)
         .await?;
@@ -138,7 +138,7 @@ pub(super) async fn update_default(
              updated_by_id = $15, updated_at = now()
          WHERE key = $1 RETURNING {SETTING_COLS}"
     );
-    let row: SettingRow = sqlx::query_as(&sql)
+    let row: SettingRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(DEFAULT_SETTING_KEY)
         .bind(&input.institution_code)
         .bind(&input.default_city)
@@ -177,7 +177,7 @@ pub(super) async fn set_asset_key(
                WHERE key = $1 FOR UPDATE) AS prev
          WHERE cs.id = prev.id RETURNING {SETTING_ALIAS_COLS}, prev.previous_key"
     );
-    let row: SettingAssetUpdateRow = sqlx::query_as(&sql)
+    let row: SettingAssetUpdateRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(DEFAULT_SETTING_KEY)
         .bind(new_key)
         .bind(actor_id)

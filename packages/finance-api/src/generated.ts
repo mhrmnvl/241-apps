@@ -1616,7 +1616,7 @@ export interface components {
             normalBalance: components["schemas"]["NormalBalance"];
             /** Format: uuid */
             parentId?: string | null;
-            restriction?: null | components["schemas"]["FundRestriction"];
+            restriction?: components["schemas"]["FundRestriction"] | null;
             type: components["schemas"]["AccountType"];
             /** Format: date-time */
             updatedAt: string;
@@ -1679,7 +1679,7 @@ export interface components {
             applicantName: string;
             /** Format: uuid */
             applicationId: string;
-            bankAccount?: null | components["schemas"]["AdmissionPaymentBankAccountRef"];
+            bankAccount?: components["schemas"]["AdmissionPaymentBankAccountRef"] | null;
             importedEntryNumber?: string | null;
             /** Format: uuid */
             importedJournalId?: string | null;
@@ -1698,7 +1698,7 @@ export interface components {
             applicantName: string;
             /** Format: uuid */
             applicationId: string;
-            bankAccount?: null | components["schemas"]["AdmissionPaymentBankAccountRef"];
+            bankAccount?: components["schemas"]["AdmissionPaymentBankAccountRef"] | null;
             /** Format: uuid */
             paymentId: string;
             registrationNumber: string;
@@ -1725,7 +1725,7 @@ export interface components {
                 normalBalance: components["schemas"]["NormalBalance"];
                 /** Format: uuid */
                 parentId?: string | null;
-                restriction?: null | components["schemas"]["FundRestriction"];
+                restriction?: components["schemas"]["FundRestriction"] | null;
                 type: components["schemas"]["AccountType"];
                 /** Format: date-time */
                 updatedAt: string;
@@ -1997,7 +1997,7 @@ export interface components {
                 id: string;
                 /** Format: uuid */
                 journalEntryId?: string | null;
-                proofFile?: null | components["schemas"]["FinanceProofFileDto"];
+                proofFile?: components["schemas"]["FinanceProofFileDto"] | null;
                 /** Format: uuid */
                 proofFileId?: string | null;
                 rejectionReason?: string | null;
@@ -2162,7 +2162,7 @@ export interface components {
                 entries: components["schemas"]["CashbookEntryDto"][];
                 /** Format: date */
                 fromDate: string;
-                fund?: null | components["schemas"]["FundCashbookHeaderDto"];
+                fund?: components["schemas"]["FundCashbookHeaderDto"] | null;
                 /** Format: int64 */
                 openingBalance: number;
                 /** Format: date */
@@ -2311,7 +2311,7 @@ export interface components {
                 journalEntryId: string;
                 note?: string | null;
                 payerCode: string;
-                payerKind?: null | components["schemas"]["PayerKind"];
+                payerKind?: components["schemas"]["PayerKind"] | null;
                 payerName: string;
                 /** Format: uuid */
                 payerUserId: string;
@@ -2523,7 +2523,7 @@ export interface components {
                 /** Format: date */
                 paymentDate: string;
                 paymentMethod: components["schemas"]["PaymentMethod"];
-                proofFile?: null | components["schemas"]["PaymentProofFileDto"];
+                proofFile?: components["schemas"]["PaymentProofFileDto"] | null;
                 /** Format: uuid */
                 proofFileId?: string | null;
                 receiptNumber: string;
@@ -2606,7 +2606,7 @@ export interface components {
                 items: components["schemas"]["TransferConfirmationItemDto"][];
                 note?: string | null;
                 payerCode: string;
-                payerKind?: null | components["schemas"]["PayerKind"];
+                payerKind?: components["schemas"]["PayerKind"] | null;
                 payerName: string;
                 /** Format: uuid */
                 payerUserId: string;
@@ -2688,7 +2688,7 @@ export interface components {
                 normalBalance: components["schemas"]["NormalBalance"];
                 /** Format: uuid */
                 parentId?: string | null;
-                restriction?: null | components["schemas"]["FundRestriction"];
+                restriction?: components["schemas"]["FundRestriction"] | null;
                 type: components["schemas"]["AccountType"];
                 /** Format: date-time */
                 updatedAt: string;
@@ -2723,7 +2723,7 @@ export interface components {
                 applicantName: string;
                 /** Format: uuid */
                 applicationId: string;
-                bankAccount?: null | components["schemas"]["AdmissionPaymentBankAccountRef"];
+                bankAccount?: components["schemas"]["AdmissionPaymentBankAccountRef"] | null;
                 importedEntryNumber?: string | null;
                 /** Format: uuid */
                 importedJournalId?: string | null;
@@ -3112,7 +3112,7 @@ export interface components {
             registrationNumber?: string | null;
             /** Format: int64 */
             runningInstallmentRemaining: number;
-            studentStatus?: null | components["schemas"]["StudentStatusFilter"];
+            studentStatus?: components["schemas"]["StudentStatusFilter"] | null;
             /** Format: int64 */
             totalRemaining: number;
             waveName?: string | null;
@@ -3395,11 +3395,11 @@ export interface components {
             cashAccountId: string;
             cashAccountName: string;
             categoryCode?: string | null;
-            categoryDirection?: null | components["schemas"]["CategoryDirection"];
+            categoryDirection?: components["schemas"]["CategoryDirection"] | null;
             /** Format: uuid */
             categoryId?: string | null;
             categoryName?: string | null;
-            categoryScope?: null | components["schemas"]["CategoryScope"];
+            categoryScope?: components["schemas"]["CategoryScope"] | null;
             /** Format: int64 */
             credit: number;
             /** Format: int64 */
@@ -3553,7 +3553,7 @@ export interface components {
             id: string;
             /** Format: uuid */
             journalEntryId?: string | null;
-            proofFile?: null | components["schemas"]["FinanceProofFileDto"];
+            proofFile?: components["schemas"]["FinanceProofFileDto"] | null;
             /** Format: uuid */
             proofFileId?: string | null;
             rejectionReason?: string | null;
@@ -3620,10 +3620,10 @@ export interface components {
             isActive?: boolean | null;
             isPosting?: boolean | null;
             name: string;
-            normalBalance?: null | components["schemas"]["NormalBalance"];
+            normalBalance?: components["schemas"]["NormalBalance"] | null;
             /** Format: uuid */
             parentId?: string | null;
-            restriction?: null | components["schemas"]["FundRestriction"];
+            restriction?: components["schemas"]["FundRestriction"] | null;
             type: components["schemas"]["AccountType"];
         };
         CreateBudgetPlanRequest: {
@@ -3692,7 +3692,7 @@ export interface components {
             direction: components["schemas"]["CategoryDirection"];
             isActive?: boolean | null;
             name: string;
-            scope?: null | components["schemas"]["CategoryScope"];
+            scope?: components["schemas"]["CategoryScope"] | null;
         };
         CreateFeePackageRequest: {
             code: string;
@@ -3723,7 +3723,7 @@ export interface components {
             code: string;
             description?: string | null;
             isActive?: boolean | null;
-            kind?: null | components["schemas"]["FundKind"];
+            kind?: components["schemas"]["FundKind"] | null;
             name: string;
             restriction: components["schemas"]["FundRestriction"];
             /** Format: int32 */
@@ -4009,10 +4009,10 @@ export interface components {
             credit: number;
             /** Format: int64 */
             debit: number;
-            direction?: null | components["schemas"]["CategoryDirection"];
+            direction?: components["schemas"]["CategoryDirection"] | null;
             /** Format: int64 */
             net: number;
-            scope?: null | components["schemas"]["CategoryScope"];
+            scope?: components["schemas"]["CategoryScope"] | null;
         };
         FundCashbookHeaderDto: {
             code: string;
@@ -4029,7 +4029,7 @@ export interface components {
             entries: components["schemas"]["CashbookEntryDto"][];
             /** Format: date */
             fromDate: string;
-            fund?: null | components["schemas"]["FundCashbookHeaderDto"];
+            fund?: components["schemas"]["FundCashbookHeaderDto"] | null;
             /** Format: int64 */
             openingBalance: number;
             /** Format: date */
@@ -4371,7 +4371,7 @@ export interface components {
                 id: string;
                 /** Format: uuid */
                 journalEntryId?: string | null;
-                proofFile?: null | components["schemas"]["FinanceProofFileDto"];
+                proofFile?: components["schemas"]["FinanceProofFileDto"] | null;
                 /** Format: uuid */
                 proofFileId?: string | null;
                 rejectionReason?: string | null;
@@ -4558,7 +4558,7 @@ export interface components {
                 /** Format: date */
                 paymentDate: string;
                 paymentMethod: components["schemas"]["PaymentMethod"];
-                proofFile?: null | components["schemas"]["PaymentProofFileDto"];
+                proofFile?: components["schemas"]["PaymentProofFileDto"] | null;
                 /** Format: uuid */
                 proofFileId?: string | null;
                 receiptNumber: string;
@@ -4588,7 +4588,7 @@ export interface components {
                 items: components["schemas"]["TransferConfirmationItemDto"][];
                 note?: string | null;
                 payerCode: string;
-                payerKind?: null | components["schemas"]["PayerKind"];
+                payerKind?: components["schemas"]["PayerKind"] | null;
                 payerName: string;
                 /** Format: uuid */
                 payerUserId: string;
@@ -4695,7 +4695,7 @@ export interface components {
             journalEntryId: string;
             note?: string | null;
             payerCode: string;
-            payerKind?: null | components["schemas"]["PayerKind"];
+            payerKind?: components["schemas"]["PayerKind"] | null;
             payerName: string;
             /** Format: uuid */
             payerUserId: string;
@@ -5142,7 +5142,7 @@ export interface components {
             /** Format: date */
             paymentDate: string;
             paymentMethod: components["schemas"]["PaymentMethod"];
-            proofFile?: null | components["schemas"]["PaymentProofFileDto"];
+            proofFile?: components["schemas"]["PaymentProofFileDto"] | null;
             /** Format: uuid */
             proofFileId?: string | null;
             receiptNumber: string;
@@ -5280,7 +5280,7 @@ export interface components {
             items: components["schemas"]["TransferConfirmationItemDto"][];
             note?: string | null;
             payerCode: string;
-            payerKind?: null | components["schemas"]["PayerKind"];
+            payerKind?: components["schemas"]["PayerKind"] | null;
             payerName: string;
             /** Format: uuid */
             payerUserId: string;
@@ -5418,11 +5418,11 @@ export interface components {
             isActive?: boolean | null;
             isPosting?: boolean | null;
             name?: string | null;
-            normalBalance?: null | components["schemas"]["NormalBalance"];
+            normalBalance?: components["schemas"]["NormalBalance"] | null;
             /** Format: uuid */
             parentId?: string | null;
-            restriction?: null | components["schemas"]["FundRestriction"];
-            type?: null | components["schemas"]["AccountType"];
+            restriction?: components["schemas"]["FundRestriction"] | null;
+            type?: components["schemas"]["AccountType"] | null;
         };
         UpdateBudgetPlanRequest: {
             /** Format: date */
@@ -5440,7 +5440,7 @@ export interface components {
             isActive?: boolean | null;
             isDefault?: boolean | null;
             name?: string | null;
-            type?: null | components["schemas"]["CashAccountType"];
+            type?: components["schemas"]["CashAccountType"] | null;
         };
         UpdateCashierDepositRequest: {
             /** Format: date */
@@ -5466,10 +5466,10 @@ export interface components {
             /** Format: uuid */
             coaAccountId?: string | null;
             code?: string | null;
-            direction?: null | components["schemas"]["CategoryDirection"];
+            direction?: components["schemas"]["CategoryDirection"] | null;
             isActive?: boolean | null;
             name?: string | null;
-            scope?: null | components["schemas"]["CategoryScope"];
+            scope?: components["schemas"]["CategoryScope"] | null;
         };
         UpdateFeePackageRequest: {
             code?: string | null;
@@ -5481,7 +5481,7 @@ export interface components {
             name?: string | null;
         };
         UpdateFeeTypeRequest: {
-            billingCycle?: null | components["schemas"]["BillingCycle"];
+            billingCycle?: components["schemas"]["BillingCycle"] | null;
             /** Format: uuid */
             categoryId?: string | null;
             code?: string | null;
@@ -5500,14 +5500,14 @@ export interface components {
             code?: string | null;
             description?: string | null;
             isActive?: boolean | null;
-            kind?: null | components["schemas"]["FundKind"];
+            kind?: components["schemas"]["FundKind"] | null;
             name?: string | null;
-            restriction?: null | components["schemas"]["FundRestriction"];
+            restriction?: components["schemas"]["FundRestriction"] | null;
             /** Format: int32 */
             sortOrder?: number | null;
         };
         UpdateStudentFeeConcessionRequest: {
-            discountType?: null | components["schemas"]["DiscountType"];
+            discountType?: components["schemas"]["DiscountType"] | null;
             /** Format: int64 */
             discountValue?: number | null;
             /** Format: date */
@@ -9764,7 +9764,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": null | components["schemas"]["ApproveTransferConfirmationRequest"];
+                "application/json": components["schemas"]["ApproveTransferConfirmationRequest"] | null;
             };
         };
         responses: {
@@ -11624,7 +11624,7 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": null | components["schemas"]["ApproveCashTransactionRequest"];
+                "application/json": components["schemas"]["ApproveCashTransactionRequest"] | null;
             };
         };
         responses: {

@@ -20,8 +20,10 @@ pub(crate) async fn find_details_by_ids(
          WHERE ta.id = ANY($1) AND ta.deleted_at IS NULL
          ORDER BY c.name ASC NULLS LAST, c.code ASC, ta.id ASC"
     );
-    let rows: Vec<TeachingAssignmentDetailRow> =
-        sqlx::query_as(&sql).bind(ids).fetch_all(pool).await?;
+    let rows: Vec<TeachingAssignmentDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(ids)
+        .fetch_all(pool)
+        .await?;
     Ok(rows)
 }
 
@@ -37,7 +39,7 @@ pub(crate) async fn find_details_by_employee(
            AND ta.deleted_at IS NULL
          ORDER BY c.name ASC NULLS LAST, c.code ASC, ta.id ASC"
     );
-    let rows: Vec<TeachingAssignmentDetailRow> = sqlx::query_as(&sql)
+    let rows: Vec<TeachingAssignmentDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(employee_id)
         .bind(semester_id)
         .fetch_all(pool)

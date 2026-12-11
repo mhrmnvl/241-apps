@@ -16,10 +16,18 @@ fn search_pattern(raw: Option<&str>) -> Option<String> {
         .map(|value| format!("%{value}%"))
 }
 
-pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<SemesterDto, AppError> {
+async fn find_row_by_id(pool: &PgPool, id: Uuid) -> Result<Option<SemesterDetailRow>, AppError> {
     let sql = format!("{SEMESTER_DETAIL_SELECT} WHERE s.id = $1 AND s.deleted_at IS NULL");
-    let row: Option<SemesterDetailRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
-    let row = row.ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))?;
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?)
+}
+
+pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<SemesterDto, AppError> {
+    let row = find_row_by_id(pool, id)
+        .await?
+        .ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))?;
     Ok(SemesterDto::from(row))
 }
 
@@ -27,18 +35,18 @@ pub(crate) async fn find_context_by_id(
     pool: &PgPool,
     id: Uuid,
 ) -> Result<Option<SemesterContextDto>, AppError> {
-    let sql = format!("{SEMESTER_DETAIL_SELECT} WHERE s.id = $1 AND s.deleted_at IS NULL");
-    let row: Option<SemesterDetailRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
-    Ok(row.map(SemesterContextDto::from))
+    Ok(find_row_by_id(pool, id)
+        .await?
+        .map(SemesterContextDto::from))
 }
 
 pub(crate) async fn find_summary_by_id(
     pool: &PgPool,
     id: Uuid,
 ) -> Result<Option<SemesterSummaryDto>, AppError> {
-    let sql = format!("{SEMESTER_DETAIL_SELECT} WHERE s.id = $1 AND s.deleted_at IS NULL");
-    let row: Option<SemesterDetailRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
-    Ok(row.map(SemesterSummaryDto::from))
+    Ok(find_row_by_id(pool, id)
+        .await?
+        .map(SemesterSummaryDto::from))
 }
 
 pub(crate) async fn find_active_context(
@@ -49,7 +57,9 @@ pub(crate) async fn find_active_context(
          WHERE s.is_active = true AND s.deleted_at IS NULL AND ay.deleted_at IS NULL
          LIMIT 1"
     );
-    let row: Option<SemesterDetailRow> = sqlx::query_as(&sql).fetch_optional(pool).await?;
+    let row: Option<SemesterDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_optional(pool)
+        .await?;
     Ok(row.map(SemesterContextDto::from))
 }
 
@@ -59,7 +69,9 @@ pub(crate) async fn list_all_contexts(pool: &PgPool) -> Result<Vec<SemesterConte
          WHERE s.deleted_at IS NULL AND ay.deleted_at IS NULL
          ORDER BY ay.name DESC, st.sequence DESC, s.id ASC"
     );
-    let rows: Vec<SemesterDetailRow> = sqlx::query_as(&sql).fetch_all(pool).await?;
+    let rows: Vec<SemesterDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(SemesterContextDto::from).collect())
 }
 
@@ -72,7 +84,10 @@ pub(crate) async fn list_contexts_by_ids(
          WHERE s.id = ANY($1) AND s.deleted_at IS NULL
          ORDER BY ay.name DESC, st.sequence DESC, s.id ASC"
     );
-    let rows: Vec<SemesterDetailRow> = sqlx::query_as(&sql).bind(ids).fetch_all(pool).await?;
+    let rows: Vec<SemesterDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(ids)
+        .fetch_all(pool)
+        .await?;
     Ok(rows.into_iter().map(SemesterContextDto::from).collect())
 }
 
@@ -85,7 +100,7 @@ pub(crate) async fn list_contexts_by_academic_year(
          WHERE s.academic_year_id = $1 AND s.deleted_at IS NULL AND ay.deleted_at IS NULL
          ORDER BY st.sequence DESC, st.name ASC, s.id ASC"
     );
-    let rows: Vec<SemesterDetailRow> = sqlx::query_as(&sql)
+    let rows: Vec<SemesterDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(academic_year_id)
         .fetch_all(pool)
         .await?;
@@ -124,7 +139,7 @@ pub(crate) async fn list_paged(
          ORDER BY ay.name DESC, st.sequence ASC, st.name ASC, s.id ASC
          LIMIT $4 OFFSET $5"
     );
-    let rows: Vec<SemesterDetailRow> = sqlx::query_as(&sql)
+    let rows: Vec<SemesterDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(&pattern)
         .bind(filter.academic_year_id)
         .bind(filter.is_active)

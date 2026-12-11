@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::io::Cursor;
 
 use calamine::{DataRef, Dimensions, Xlsx};
+use platform_core::time::excel_serial_to_iso_datetime;
 
 use crate::error::ExamError;
 use crate::modules::question_imports::xlsx_guard::{UNREADABLE_XLSX, WIDE_MERGE};
@@ -31,7 +32,7 @@ fn data_ref_to_string(cell: &DataRef<'_>) -> String {
         DataRef::Int(i) => i.to_string(),
         DataRef::Float(f) => format_float(*f),
         DataRef::Bool(b) => if *b { "true" } else { "false" }.to_owned(),
-        DataRef::DateTime(dt) => dt.as_datetime().map_or_else(String::new, |d| d.to_string()),
+        DataRef::DateTime(dt) => excel_serial_to_iso_datetime(dt.as_f64()).unwrap_or_default(),
         DataRef::Error(_) | DataRef::Empty => String::new(),
     }
 }

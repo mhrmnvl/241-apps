@@ -73,7 +73,7 @@ pub(super) async fn find_nis_candidates_locked(
     academic_year_id: Uuid,
 ) -> Result<Vec<NisCandidateRow>, AppError> {
     let sql = format!("{CANDIDATE_SELECT_SQL} FOR UPDATE OF a");
-    let rows: Vec<CandidateDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<CandidateDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(academic_year_id)
         .fetch_all(&mut **tx)
         .await?;

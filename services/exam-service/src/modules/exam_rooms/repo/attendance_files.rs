@@ -73,7 +73,7 @@ async fn upsert_attendance_row_tx(
              uploaded_at = EXCLUDED.uploaded_at
          RETURNING {COLS}"
     );
-    sqlx::query_as::<_, AttendanceFileRow>(&sql)
+    sqlx::query_as::<_, AttendanceFileRow>(sqlx::AssertSqlSafe(sql))
         .bind(input.event_id)
         .bind(input.kind.as_str())
         .bind(input.room_id)
@@ -106,7 +106,7 @@ pub(crate) async fn upsert_attendance_file_with_audit(
     acquire_xact_lock(&mut tx, &format!("exam:attendance:{scope_key}")).await?;
     let prev_sql =
         format!("SELECT {COLS} FROM exam_attendance_files WHERE scope_key = $1 FOR UPDATE");
-    let previous = sqlx::query_as::<_, AttendanceFileRow>(&prev_sql)
+    let previous = sqlx::query_as::<_, AttendanceFileRow>(sqlx::AssertSqlSafe(prev_sql))
         .bind(&scope_key)
         .fetch_optional(&mut *tx)
         .await?
@@ -151,7 +151,7 @@ pub(crate) async fn list_attendance_files(
            AND ($3::text IS NULL OR day = $3)
          ORDER BY day ASC, uploaded_at ASC, id ASC"
     );
-    let rows: Vec<AttendanceFileRow> = sqlx::query_as(&sql)
+    let rows: Vec<AttendanceFileRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(event_id)
         .bind(kind.map(AttendanceKind::as_str))
         .bind(day)
@@ -166,7 +166,7 @@ pub(crate) async fn find_attendance_file_by_id(
     file_id: Uuid,
 ) -> Result<Option<AttendanceFile>, ExamError> {
     let sql = format!("SELECT {COLS} FROM exam_attendance_files WHERE id = $1 AND event_id = $2");
-    let row: Option<AttendanceFileRow> = sqlx::query_as(&sql)
+    let row: Option<AttendanceFileRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(file_id)
         .bind(event_id)
         .fetch_optional(pool)

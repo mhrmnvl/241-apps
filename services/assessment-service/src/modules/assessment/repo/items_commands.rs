@@ -16,17 +16,19 @@ pub(crate) async fn create_item(
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
          RETURNING {ITEM_COLS}"
     );
-    Ok(sqlx::query_as::<_, AssessmentItemRow>(&sql)
-        .bind(input.teaching_assignment_id)
-        .bind(&input.name)
-        .bind(input.assessment_type.as_str())
-        .bind(input.weight)
-        .bind(input.max_score)
-        .bind(&input.material)
-        .bind(input.kktp)
-        .bind(input.assessment_date)
-        .fetch_one(pool)
-        .await?)
+    Ok(
+        sqlx::query_as::<_, AssessmentItemRow>(sqlx::AssertSqlSafe(sql))
+            .bind(input.teaching_assignment_id)
+            .bind(&input.name)
+            .bind(input.assessment_type.as_str())
+            .bind(input.weight)
+            .bind(input.max_score)
+            .bind(&input.material)
+            .bind(input.kktp)
+            .bind(input.assessment_date)
+            .fetch_one(pool)
+            .await?,
+    )
 }
 
 pub(crate) async fn update_item(
@@ -69,9 +71,9 @@ pub(crate) async fn update_item(
         .await?)
 }
 
-fn push_patch_fields<'args>(
-    sep: &mut sqlx::query_builder::Separated<'_, 'args, Postgres, &'static str>,
-    patch: &'args ValidatedUpdateItem,
+fn push_patch_fields(
+    sep: &mut sqlx::query_builder::Separated<'_, Postgres, &'static str>,
+    patch: &ValidatedUpdateItem,
 ) -> bool {
     let mut changed = false;
     match &patch.material {

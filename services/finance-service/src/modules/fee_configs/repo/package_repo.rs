@@ -31,7 +31,7 @@ pub(in crate::modules::fee_configs) async fn list_packages(
            AND ($2::text IS NULL OR code ILIKE $2 ESCAPE '\\' OR name ILIKE $2 ESCAPE '\\') \
          ORDER BY code ASC, id ASC"
     );
-    let pkgs: Vec<FeePackageDbRow> = sqlx::query_as(&sql)
+    let pkgs: Vec<FeePackageDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(is_active)
         .bind(search_pattern)
         .fetch_all(pool)
@@ -106,7 +106,7 @@ pub(in crate::modules::fee_configs) async fn insert_package_tx(
          VALUES ($1, $2, $3, $4, $5, $6) \
          RETURNING {PKG_COLS}"
     );
-    let pkg: FeePackageDbRow = sqlx::query_as(&sql)
+    let pkg: FeePackageDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(pkg_id)
         .bind(&input.code)
         .bind(&input.name)
@@ -142,7 +142,7 @@ pub(in crate::modules::fee_configs) async fn update_package_tx(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {PKG_COLS}"
     );
-    let _: FeePackageDbRow = sqlx::query_as(&sql)
+    let _: FeePackageDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.code)
         .bind(&input.name)

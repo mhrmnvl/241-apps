@@ -615,7 +615,7 @@ async fn post_savings_tx(
 async fn insert_cashier_deposit(
     pool: &PgPool,
     source_type: &str,
-    source_col: &str,
+    source_col: &'static str,
     source_id: Uuid,
     amount: i64,
     status: &str,
@@ -638,7 +638,7 @@ async fn insert_cashier_deposit(
         "INSERT INTO cashier_deposit_items (id, deposit_id, source_type, {source_col}, amount, is_active) \
          VALUES ($1, $2, $3, $4, $5, true)"
     );
-    sqlx::query(&item_sql)
+    sqlx::query(sqlx::AssertSqlSafe(item_sql))
         .bind(Uuid::new_v4())
         .bind(dep_id)
         .bind(source_type)

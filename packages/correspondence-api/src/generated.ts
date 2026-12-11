@@ -688,7 +688,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById?: string | null;
-                decreeSections?: null | components["schemas"]["DecreeSections"];
+                decreeSections?: components["schemas"]["DecreeSections"] | null;
                 defaultAttachmentLabel: string;
                 defaultRecipientHtml?: string | null;
                 defaultSubject: string;
@@ -716,7 +716,7 @@ export interface components {
             data: {
                 activeAcademicYearName?: string | null;
                 degraded: boolean;
-                schoolProfile?: null | components["schemas"]["SchoolProfileRef"];
+                schoolProfile?: components["schemas"]["SchoolProfileRef"] | null;
             };
             message: string;
             /** Format: int32 */
@@ -771,7 +771,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
-                decreeSections?: null | components["schemas"]["DecreeSections"];
+                decreeSections?: components["schemas"]["DecreeSections"] | null;
                 hasAppendix: boolean;
                 hijriDateText?: string | null;
                 /** Format: uuid */
@@ -783,7 +783,7 @@ export interface components {
                 layoutType: components["schemas"]["LetterLayoutType"];
                 /** Format: date */
                 letterDate: string;
-                letterheadSnapshot?: null | components["schemas"]["LetterheadSnapshot"];
+                letterheadSnapshot?: components["schemas"]["LetterheadSnapshot"] | null;
                 letterNumber?: string | null;
                 /** Format: int32 */
                 letterYear: number;
@@ -799,7 +799,7 @@ export interface components {
                 showRecipientBlock: boolean;
                 /** Format: uuid */
                 signerId?: string | null;
-                signerSnapshot?: null | components["schemas"]["SignerSnapshot"];
+                signerSnapshot?: components["schemas"]["SignerSnapshot"] | null;
                 status: components["schemas"]["OutgoingLetterStatus"];
                 subject: string;
                 /** Format: uuid */
@@ -884,7 +884,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById?: string | null;
-                decreeSections?: null | components["schemas"]["DecreeSections"];
+                decreeSections?: components["schemas"]["DecreeSections"] | null;
                 defaultAttachmentLabel: string;
                 defaultRecipientHtml?: string | null;
                 defaultSubject: string;
@@ -960,7 +960,7 @@ export interface components {
         };
         CreateCategoryInput: {
             code: string;
-            defaultLayout?: null | components["schemas"]["LetterLayoutType"];
+            defaultLayout?: components["schemas"]["LetterLayoutType"] | null;
             description?: string | null;
             isActive?: boolean | null;
             name: string;
@@ -988,7 +988,7 @@ export interface components {
             senderName: string;
             subject: string;
             summary?: string | null;
-            urgency?: null | components["schemas"]["IncomingLetterUrgency"];
+            urgency?: components["schemas"]["IncomingLetterUrgency"] | null;
         };
         CreateOutgoingLetterInput: {
             appendixHtml?: string | null;
@@ -998,14 +998,14 @@ export interface components {
             /** Format: uuid */
             categoryId: string;
             city?: string | null;
-            decreeSections?: null | components["schemas"]["DecreeSections"];
+            decreeSections?: components["schemas"]["DecreeSections"] | null;
             hasAppendix?: boolean | null;
             hijriDateText?: string | null;
             issueImmediately?: boolean | null;
-            layoutType?: null | components["schemas"]["LetterLayoutType"];
+            layoutType?: components["schemas"]["LetterLayoutType"] | null;
             /** Format: date */
             letterDate?: string | null;
-            mode?: null | components["schemas"]["CreateOutgoingLetterMode"];
+            mode?: components["schemas"]["CreateOutgoingLetterMode"] | null;
             notes?: string | null;
             recipientHtml?: string | null;
             recipientSummary?: string | null;
@@ -1043,11 +1043,11 @@ export interface components {
             bodyHtml?: string | null;
             /** Format: uuid */
             categoryId: string;
-            decreeSections?: null | components["schemas"]["DecreeSections"];
+            decreeSections?: components["schemas"]["DecreeSections"] | null;
             defaultAttachmentLabel?: string | null;
             defaultRecipientHtml?: string | null;
             defaultSubject: string;
-            entitySource?: null | components["schemas"]["TemplateEntitySource"];
+            entitySource?: components["schemas"]["TemplateEntitySource"] | null;
             hasAppendix?: boolean | null;
             isActive?: boolean | null;
             layoutType: components["schemas"]["LetterLayoutType"];
@@ -1241,7 +1241,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             createdById?: string | null;
-            decreeSections?: null | components["schemas"]["DecreeSections"];
+            decreeSections?: components["schemas"]["DecreeSections"] | null;
             defaultAttachmentLabel: string;
             defaultRecipientHtml?: string | null;
             defaultSubject: string;
@@ -1264,7 +1264,7 @@ export interface components {
         LookupContext: {
             activeAcademicYearName?: string | null;
             degraded: boolean;
-            schoolProfile?: null | components["schemas"]["SchoolProfileRef"];
+            schoolProfile?: components["schemas"]["SchoolProfileRef"] | null;
         };
         LookupListResponse_EmployeeLookupItem: {
             data: {
@@ -1368,7 +1368,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             createdById: string;
-            decreeSections?: null | components["schemas"]["DecreeSections"];
+            decreeSections?: components["schemas"]["DecreeSections"] | null;
             hasAppendix: boolean;
             hijriDateText?: string | null;
             /** Format: uuid */
@@ -1380,7 +1380,7 @@ export interface components {
             layoutType: components["schemas"]["LetterLayoutType"];
             /** Format: date */
             letterDate: string;
-            letterheadSnapshot?: null | components["schemas"]["LetterheadSnapshot"];
+            letterheadSnapshot?: components["schemas"]["LetterheadSnapshot"] | null;
             letterNumber?: string | null;
             /** Format: int32 */
             letterYear: number;
@@ -1396,7 +1396,7 @@ export interface components {
             showRecipientBlock: boolean;
             /** Format: uuid */
             signerId?: string | null;
-            signerSnapshot?: null | components["schemas"]["SignerSnapshot"];
+            signerSnapshot?: components["schemas"]["SignerSnapshot"] | null;
             status: components["schemas"]["OutgoingLetterStatus"];
             subject: string;
             /** Format: uuid */
@@ -1509,7 +1509,7 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 createdById: string;
-                decreeSections?: null | components["schemas"]["DecreeSections"];
+                decreeSections?: components["schemas"]["DecreeSections"] | null;
                 hasAppendix: boolean;
                 hijriDateText?: string | null;
                 /** Format: uuid */
@@ -1521,7 +1521,7 @@ export interface components {
                 layoutType: components["schemas"]["LetterLayoutType"];
                 /** Format: date */
                 letterDate: string;
-                letterheadSnapshot?: null | components["schemas"]["LetterheadSnapshot"];
+                letterheadSnapshot?: components["schemas"]["LetterheadSnapshot"] | null;
                 letterNumber?: string | null;
                 /** Format: int32 */
                 letterYear: number;
@@ -1537,7 +1537,7 @@ export interface components {
                 showRecipientBlock: boolean;
                 /** Format: uuid */
                 signerId?: string | null;
-                signerSnapshot?: null | components["schemas"]["SignerSnapshot"];
+                signerSnapshot?: components["schemas"]["SignerSnapshot"] | null;
                 status: components["schemas"]["OutgoingLetterStatus"];
                 subject: string;
                 /** Format: uuid */
@@ -1575,10 +1575,10 @@ export interface components {
             categoryId: string;
             city?: string | null;
             hijriDateText?: string | null;
-            layoutType?: null | components["schemas"]["LetterLayoutType"];
+            layoutType?: components["schemas"]["LetterLayoutType"] | null;
             /** Format: date */
             letterDate?: string | null;
-            mode?: null | components["schemas"]["OutgoingLetterMode"];
+            mode?: components["schemas"]["OutgoingLetterMode"] | null;
             notes?: string | null;
             recipientSummary?: string | null;
             subject?: string | null;
@@ -1626,7 +1626,7 @@ export interface components {
         TemplateEntitySource: "NONE" | "STUDENT" | "EMPLOYEE" | "EMPLOYEES_MULTI";
         UpdateCategoryInput: {
             code?: string | null;
-            defaultLayout?: null | components["schemas"]["LetterLayoutType"];
+            defaultLayout?: components["schemas"]["LetterLayoutType"] | null;
             description?: string | null;
             isActive?: boolean | null;
             name?: string | null;
@@ -1641,7 +1641,7 @@ export interface components {
             /** Format: date */
             dueDate?: string | null;
             instruction?: string | null;
-            status?: null | components["schemas"]["DispositionStatus"];
+            status?: components["schemas"]["DispositionStatus"] | null;
         };
         UpdateIncomingLetterInput: {
             /** Format: date */
@@ -1652,11 +1652,11 @@ export interface components {
             senderName?: string | null;
             subject?: string | null;
             summary?: string | null;
-            urgency?: null | components["schemas"]["IncomingLetterUrgency"];
+            urgency?: components["schemas"]["IncomingLetterUrgency"] | null;
         };
         UpdateMyDispositionInput: {
             completionNote?: string | null;
-            status?: null | components["schemas"]["DispositionStatus"];
+            status?: components["schemas"]["DispositionStatus"] | null;
         };
         UpdateOutgoingLetterInput: {
             appendixHtml?: string | null;
@@ -1666,13 +1666,13 @@ export interface components {
             /** Format: uuid */
             categoryId?: string | null;
             city?: string | null;
-            decreeSections?: null | components["schemas"]["DecreeSections"];
+            decreeSections?: components["schemas"]["DecreeSections"] | null;
             hasAppendix?: boolean | null;
             hijriDateText?: string | null;
-            layoutType?: null | components["schemas"]["LetterLayoutType"];
+            layoutType?: components["schemas"]["LetterLayoutType"] | null;
             /** Format: date */
             letterDate?: string | null;
-            mode?: null | components["schemas"]["OutgoingLetterMode"];
+            mode?: components["schemas"]["OutgoingLetterMode"] | null;
             notes?: string | null;
             recipientHtml?: string | null;
             recipientSummary?: string | null;
@@ -1720,14 +1720,14 @@ export interface components {
             bodyHtml?: string | null;
             /** Format: uuid */
             categoryId?: string | null;
-            decreeSections?: null | components["schemas"]["DecreeSections"];
+            decreeSections?: components["schemas"]["DecreeSections"] | null;
             defaultAttachmentLabel?: string | null;
             defaultRecipientHtml?: string | null;
             defaultSubject?: string | null;
-            entitySource?: null | components["schemas"]["TemplateEntitySource"];
+            entitySource?: components["schemas"]["TemplateEntitySource"] | null;
             hasAppendix?: boolean | null;
             isActive?: boolean | null;
-            layoutType?: null | components["schemas"]["LetterLayoutType"];
+            layoutType?: components["schemas"]["LetterLayoutType"] | null;
             name?: string | null;
             showBasmalah?: boolean | null;
             showClosingMotto?: boolean | null;
@@ -2122,13 +2122,13 @@ export interface operations {
     handle_list_incoming_letters: {
         parameters: {
             query?: {
-                dispositionStatus?: null | components["schemas"]["IncomingDispositionStatusFilter"];
+                dispositionStatus?: components["schemas"]["IncomingDispositionStatusFilter"] | null;
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
-                sortBy?: null | components["schemas"]["IncomingLetterSortBy"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
-                urgency?: null | components["schemas"]["IncomingLetterUrgency"];
+                sortBy?: components["schemas"]["IncomingLetterSortBy"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
+                urgency?: components["schemas"]["IncomingLetterUrgency"] | null;
                 year?: number | null;
             };
             header?: never;
@@ -2577,7 +2577,7 @@ export interface operations {
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
-                status?: null | components["schemas"]["DispositionStatus"];
+                status?: components["schemas"]["DispositionStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -2742,9 +2742,9 @@ export interface operations {
                 limit?: number | null;
                 page?: number | null;
                 search?: string | null;
-                sortBy?: null | components["schemas"]["OutgoingLetterSortBy"];
-                sortOrder?: null | components["schemas"]["SortOrder"];
-                status?: null | components["schemas"]["OutgoingLetterStatus"];
+                sortBy?: components["schemas"]["OutgoingLetterSortBy"] | null;
+                sortOrder?: components["schemas"]["SortOrder"] | null;
+                status?: components["schemas"]["OutgoingLetterStatus"] | null;
                 year?: number | null;
             };
             header?: never;
@@ -3714,7 +3714,7 @@ export interface operations {
             query?: {
                 categoryId?: string | null;
                 includeInactive?: boolean | null;
-                layoutType?: null | components["schemas"]["LetterLayoutType"];
+                layoutType?: components["schemas"]["LetterLayoutType"] | null;
                 search?: string | null;
             };
             header?: never;

@@ -57,7 +57,7 @@ pub(super) async fn list_paged(
 ) -> Result<(Vec<DeviceDto>, i64), AppError> {
     let pattern = ilike_pattern(filter.search.as_deref());
     let count_sql = format!("SELECT COUNT(*) FROM presence_devices {LIST_WHERE}");
-    let total: i64 = sqlx::query_scalar(&count_sql)
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.is_active)
         .bind(&pattern)
         .fetch_one(pool)
@@ -67,7 +67,7 @@ pub(super) async fn list_paged(
         "SELECT {DEVICE_COLUMNS} FROM presence_devices {LIST_WHERE} \
          ORDER BY name ASC, id ASC LIMIT $3 OFFSET $4"
     );
-    let rows: Vec<DeviceRow> = sqlx::query_as(&list_sql)
+    let rows: Vec<DeviceRow> = sqlx::query_as(sqlx::AssertSqlSafe(list_sql))
         .bind(filter.is_active)
         .bind(&pattern)
         .bind(page.limit)
@@ -89,7 +89,7 @@ pub(super) async fn insert(
          VALUES ($1, $2, $3) \
          RETURNING {DEVICE_COLUMNS}"
     );
-    let row: DeviceRow = sqlx::query_as(&sql)
+    let row: DeviceRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(name)
         .bind(location)
         .bind(token_hash)
@@ -109,7 +109,7 @@ pub(super) async fn rotate_token(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {DEVICE_COLUMNS}"
     );
-    let row: Option<DeviceRow> = sqlx::query_as(&sql)
+    let row: Option<DeviceRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(token_hash)
         .fetch_optional(pool)
@@ -139,7 +139,7 @@ pub(super) async fn update(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {DEVICE_COLUMNS}"
     );
-    let row: Option<DeviceRow> = sqlx::query_as(&sql)
+    let row: Option<DeviceRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(name)
         .bind(set_location)
@@ -158,7 +158,10 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<DeviceDto, Ap
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {DEVICE_COLUMNS}"
     );
-    let row: Option<DeviceRow> = sqlx::query_as(&sql).bind(id).fetch_optional(pool).await?;
+    let row: Option<DeviceRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
     row.map(DeviceDto::from)
         .ok_or_else(|| AppError::not_found("Perangkat tidak ditemukan"))
 }

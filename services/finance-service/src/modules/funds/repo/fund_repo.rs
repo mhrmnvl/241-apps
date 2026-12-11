@@ -29,7 +29,7 @@ pub(in crate::modules::funds) async fn find_all(
            AND ($3::text IS NULL OR restriction = $3) \
          ORDER BY sort_order ASC, code ASC, id ASC"
     );
-    let rows: Vec<FundDbRow> = sqlx::query_as(&sql)
+    let rows: Vec<FundDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(is_active)
         .bind(kind.map(FundKind::as_str))
         .bind(restriction.map(FundRestriction::as_str))
@@ -43,7 +43,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("SELECT {SELECT_COLS} FROM funds WHERE id = $1 AND deleted_at IS NULL");
-    let row: Option<FundDbRow> = sqlx::query_as(&sql)
+    let row: Option<FundDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .fetch_optional(executor)
         .await?;
@@ -58,7 +58,7 @@ where
     E: PgExecutor<'e>,
 {
     let sql = format!("SELECT {SELECT_COLS} FROM funds WHERE code = $1 AND deleted_at IS NULL");
-    let row: Option<FundDbRow> = sqlx::query_as(&sql)
+    let row: Option<FundDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(code)
         .fetch_optional(executor)
         .await?;
@@ -80,7 +80,10 @@ where
          WHERE id = ANY($1) AND deleted_at IS NULL \
          ORDER BY sort_order ASC, code ASC, id ASC"
     );
-    let rows: Vec<FundDbRow> = sqlx::query_as(&sql).bind(ids).fetch_all(executor).await?;
+    let rows: Vec<FundDbRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(ids)
+        .fetch_all(executor)
+        .await?;
     rows.into_iter().map(FundRow::try_from).collect()
 }
 
@@ -94,7 +97,7 @@ pub(in crate::modules::funds) async fn create(
          VALUES ($1, $2, $3, $4, $5, $6, false, $7, $8) \
          RETURNING {SELECT_COLS}"
     );
-    let row: FundDbRow = sqlx::query_as(&sql)
+    let row: FundDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(Uuid::new_v4())
         .bind(&input.code)
         .bind(&input.name)
@@ -123,7 +126,7 @@ pub(in crate::modules::funds) async fn update(
          WHERE id = $1 AND deleted_at IS NULL \
          RETURNING {SELECT_COLS}"
     );
-    let row: FundDbRow = sqlx::query_as(&sql)
+    let row: FundDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(&input.code)
         .bind(&input.name)
@@ -149,7 +152,7 @@ pub(in crate::modules::funds) async fn set_status(
         "UPDATE funds SET is_active = $2, updated_at = NOW() \
          WHERE id = $1 AND deleted_at IS NULL RETURNING {SELECT_COLS}"
     );
-    let row: FundDbRow = sqlx::query_as(&sql)
+    let row: FundDbRow = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
         .bind(is_active)
         .fetch_one(pool)
