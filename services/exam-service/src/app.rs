@@ -6,7 +6,7 @@ use axum::Router;
 use axum::extract::{DefaultBodyLimit, Request, State};
 use axum::http::header::{
     ACCESS_CONTROL_ALLOW_CREDENTIALS, ACCESS_CONTROL_ALLOW_HEADERS, ACCESS_CONTROL_ALLOW_METHODS,
-    ACCESS_CONTROL_ALLOW_ORIGIN, ACCESS_CONTROL_EXPOSE_HEADERS, ORIGIN, VARY,
+    ACCESS_CONTROL_ALLOW_ORIGIN, ACCESS_CONTROL_EXPOSE_HEADERS, CONTENT_TYPE, ORIGIN, VARY,
 };
 use axum::http::{HeaderName, HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
@@ -20,6 +20,7 @@ use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetReques
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 
+use crate::error::ExamError;
 use crate::modules;
 use crate::state::ExamState;
 
@@ -28,6 +29,11 @@ pub const SYNC_BULK_BODY_LIMIT_BYTES: usize = 2 * 1024 * 1024;
 pub const UPLOAD_1MB_BODY_LIMIT_BYTES: usize = 2 * 1024 * 1024;
 pub const UPLOAD_2MB_BODY_LIMIT_BYTES: usize = 3 * 1024 * 1024;
 pub const UPLOAD_10MB_BODY_LIMIT_BYTES: usize = 11 * 1024 * 1024;
+
+const DEFAULT_TOO_LARGE_MSG: &str = "Ukuran permintaan melebihi batas maksimal";
+const UPLOAD_1MB_TOO_LARGE_MSG: &str = "Ukuran berkas maksimal 1 MB";
+const UPLOAD_2MB_TOO_LARGE_MSG: &str = "Ukuran gambar maksimal 2 MB";
+const UPLOAD_10MB_TOO_LARGE_MSG: &str = "Ukuran berkas maksimal 10 MB";
 
 const ALLOWED_CORS_METHODS: &str = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const ALLOWED_CORS_HEADERS: &str = concat!(
@@ -61,74 +67,108 @@ impl CorsOrigins {
     }
 }
 
-fn with_limits(
-    router: Router<ExamState>,
+async fn map_payload_too_large_mw(
+    State(too_large_msg): State<&'static str>,
+    req: Request,
+    next: Next,
+) -> Response {
+    let resp = next.run(req).await;
+    if resp.status() != StatusCode::PAYLOAD_TOO_LARGE {
+        return resp;
+    }
+    let is_json = resp
+        .headers()
+        .get(CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("application/json"));
+    if is_json {
+        return resp;
+    }
+    ExamError::payload_too_large(too_large_msg).into_response()
+}
+
+fn with_limits<S>(
+    router: Router<S>,
     body_limit: usize,
     timeout: Duration,
-) -> Router<ExamState> {
+    too_large_msg: &'static str,
+) -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
     router
         .layer(DefaultBodyLimit::max(body_limit))
         .layer(body_limit_layer(body_limit))
+        .layer(middleware::from_fn_with_state(
+            too_large_msg,
+            map_payload_too_large_mw,
+        ))
         .layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             timeout,
         ))
 }
 
+fn build_api_routes(standard_timeout: Duration, bulk_timeout: Duration) -> Router<ExamState> {
+    let tiers = [
+        (
+            modules::public_router(),
+            PUBLIC_BODY_LIMIT_BYTES,
+            standard_timeout,
+            DEFAULT_TOO_LARGE_MSG,
+        ),
+        (
+            modules::standard_router(),
+            DEFAULT_BODY_LIMIT_BYTES,
+            standard_timeout,
+            DEFAULT_TOO_LARGE_MSG,
+        ),
+        (
+            modules::sync_bulk_router(),
+            SYNC_BULK_BODY_LIMIT_BYTES,
+            bulk_timeout,
+            DEFAULT_TOO_LARGE_MSG,
+        ),
+        (
+            modules::upload_1mb_router(),
+            UPLOAD_1MB_BODY_LIMIT_BYTES,
+            bulk_timeout,
+            UPLOAD_1MB_TOO_LARGE_MSG,
+        ),
+        (
+            modules::upload_2mb_router(),
+            UPLOAD_2MB_BODY_LIMIT_BYTES,
+            bulk_timeout,
+            UPLOAD_2MB_TOO_LARGE_MSG,
+        ),
+        (
+            modules::upload_10mb_router(),
+            UPLOAD_10MB_BODY_LIMIT_BYTES,
+            bulk_timeout,
+            UPLOAD_10MB_TOO_LARGE_MSG,
+        ),
+    ];
+    tiers
+        .into_iter()
+        .fold(Router::new(), |acc, (sub, limit, timeout, msg)| {
+            acc.merge(with_limits(sub, limit, timeout, msg))
+        })
+}
+
 pub fn build_router(state: ExamState) -> Router {
     let standard_timeout = Duration::from_secs(DEFAULT_REQUEST_TIMEOUT_SECS);
     let bulk_timeout = state.bulk_request_timeout;
     let cors = CorsOrigins::from_origins(&state.allowed_origins);
-
-    let health_routes = health_router(state.pool.clone())
-        .layer(DefaultBodyLimit::max(PUBLIC_BODY_LIMIT_BYTES))
-        .layer(body_limit_layer(PUBLIC_BODY_LIMIT_BYTES))
-        .layer(TimeoutLayer::with_status_code(
-            StatusCode::REQUEST_TIMEOUT,
-            standard_timeout,
-        ));
-
-    let public_seb_routes = with_limits(
-        modules::public_router(),
+    let health = with_limits(
+        health_router(state.pool.clone()),
         PUBLIC_BODY_LIMIT_BYTES,
         standard_timeout,
+        DEFAULT_TOO_LARGE_MSG,
     );
-    let standard_routes = with_limits(
-        modules::standard_router(),
-        DEFAULT_BODY_LIMIT_BYTES,
-        standard_timeout,
-    );
-    let sync_bulk_routes = with_limits(
-        modules::sync_bulk_router(),
-        SYNC_BULK_BODY_LIMIT_BYTES,
-        bulk_timeout,
-    );
-    let small_upload_routes = with_limits(
-        modules::upload_1mb_router(),
-        UPLOAD_1MB_BODY_LIMIT_BYTES,
-        bulk_timeout,
-    );
-    let image_upload_routes = with_limits(
-        modules::upload_2mb_router(),
-        UPLOAD_2MB_BODY_LIMIT_BYTES,
-        bulk_timeout,
-    );
-    let large_upload_routes = with_limits(
-        modules::upload_10mb_router(),
-        UPLOAD_10MB_BODY_LIMIT_BYTES,
-        bulk_timeout,
-    );
-
-    let router = public_seb_routes
-        .merge(standard_routes)
-        .merge(sync_bulk_routes)
-        .merge(small_upload_routes)
-        .merge(image_upload_routes)
-        .merge(large_upload_routes)
+    let router = build_api_routes(standard_timeout, bulk_timeout)
         .with_state(state)
-        .merge(health_routes)
+        .merge(health)
         .layer(middleware::from_fn_with_state(cors, cors_mw));
-
     apply_shared_layers(router)
 }
 
@@ -147,8 +187,7 @@ async fn cors_mw(State(cors): State<CorsOrigins>, req: Request, next: Next) -> R
         .get(ORIGIN)
         .and_then(|v| v.to_str().ok())
         .map(ToOwned::to_owned);
-    let is_preflight = req.method() == Method::OPTIONS;
-    let mut resp = if is_preflight {
+    let mut resp = if req.method() == Method::OPTIONS {
         StatusCode::NO_CONTENT.into_response()
     } else {
         next.run(req).await
@@ -160,22 +199,14 @@ async fn cors_mw(State(cors): State<CorsOrigins>, req: Request, next: Next) -> R
             && let Ok(val) = HeaderValue::from_str(&origin)
         {
             headers.insert(ACCESS_CONTROL_ALLOW_ORIGIN, val);
-            headers.insert(
-                ACCESS_CONTROL_ALLOW_CREDENTIALS,
-                HeaderValue::from_static("true"),
-            );
-            headers.insert(
-                ACCESS_CONTROL_ALLOW_METHODS,
-                HeaderValue::from_static(ALLOWED_CORS_METHODS),
-            );
-            headers.insert(
-                ACCESS_CONTROL_ALLOW_HEADERS,
-                HeaderValue::from_static(ALLOWED_CORS_HEADERS),
-            );
-            headers.insert(
-                ACCESS_CONTROL_EXPOSE_HEADERS,
-                HeaderValue::from_static(EXPOSED_CORS_HEADERS),
-            );
+            for (name, value) in [
+                (ACCESS_CONTROL_ALLOW_CREDENTIALS, "true"),
+                (ACCESS_CONTROL_ALLOW_METHODS, ALLOWED_CORS_METHODS),
+                (ACCESS_CONTROL_ALLOW_HEADERS, ALLOWED_CORS_HEADERS),
+                (ACCESS_CONTROL_EXPOSE_HEADERS, EXPOSED_CORS_HEADERS),
+            ] {
+                headers.insert(name, HeaderValue::from_static(value));
+            }
         }
     }
     resp

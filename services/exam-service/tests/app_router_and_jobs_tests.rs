@@ -503,7 +503,7 @@ async fn send_sized(
     uri: &str,
     content_type: &str,
     size: usize,
-) -> Result<StatusCode, Box<dyn std::error::Error>> {
+) -> Result<axum::response::Response, Box<dyn std::error::Error>> {
     let payload = vec![b'a'; size];
     let resp = app
         .clone()
@@ -511,12 +511,46 @@ async fn send_sized(
             Request::builder()
                 .method(method)
                 .uri(uri)
+                .header(ORIGIN, ALLOWED_ORIGIN)
                 .header(CONTENT_TYPE, content_type)
                 .header(CONTENT_LENGTH, payload.len())
                 .body(Body::from(payload))?,
         )
         .await?;
-    Ok(resp.status())
+    Ok(resp)
+}
+
+async fn assert_413_json_envelope(
+    resp: axum::response::Response,
+    expected_msg: &str,
+) -> TestResult {
+    assert_eq!(resp.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(
+        resp.headers()
+            .get(ACCESS_CONTROL_ALLOW_ORIGIN)
+            .and_then(|v| v.to_str().ok()),
+        Some(ALLOWED_ORIGIN)
+    );
+    let content_type = resp
+        .headers()
+        .get(CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default();
+    assert!(
+        content_type.starts_with("application/json"),
+        "expected JSON 413 Content-Type, got {content_type:?}"
+    );
+    let bytes = to_bytes(resp.into_body(), 64 * 1024).await?;
+    let body: Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(
+        body,
+        json!({
+            "statusCode": 413,
+            "message": expected_msg,
+            "data": null
+        })
+    );
+    Ok(())
 }
 
 async fn assert_tier_limit(
@@ -526,15 +560,12 @@ async fn assert_tier_limit(
     content_type: &str,
     under_limit: usize,
     over_limit: usize,
+    expected_msg: &str,
 ) -> TestResult {
-    assert_eq!(
-        send_sized(app, verb.clone(), uri, content_type, over_limit).await?,
-        StatusCode::PAYLOAD_TOO_LARGE
-    );
-    assert_eq!(
-        send_sized(app, verb, uri, content_type, under_limit).await?,
-        StatusCode::UNAUTHORIZED
-    );
+    let over_resp = send_sized(app, verb.clone(), uri, content_type, over_limit).await?;
+    assert_413_json_envelope(over_resp, expected_msg).await?;
+    let under_resp = send_sized(app, verb, uri, content_type, under_limit).await?;
+    assert_eq!(under_resp.status(), StatusCode::UNAUTHORIZED);
     Ok(())
 }
 
@@ -543,7 +574,16 @@ async fn assert_upload_body_limits(app: &Router) -> TestResult {
     let mp = "multipart/form-data; boundary=b";
     let offline_uri = format!("/exam-offline/schedules/{}/import", Uuid::new_v4());
     for uri in ["/seb-configs", offline_uri.as_str()] {
-        assert_tier_limit(app, Method::POST, uri, mp, mib + 512 * 1024, 2 * mib + 128).await?;
+        assert_tier_limit(
+            app,
+            Method::POST,
+            uri,
+            mp,
+            mib + 512 * 1024,
+            2 * mib + 128,
+            "Ukuran berkas maksimal 1 MB",
+        )
+        .await?;
     }
     assert_tier_limit(
         app,
@@ -552,6 +592,7 @@ async fn assert_upload_body_limits(app: &Router) -> TestResult {
         mp,
         2 * mib + 512 * 1024,
         3 * mib + 128,
+        "Ukuran gambar maksimal 2 MB",
     )
     .await?;
     let report_uri = format!(
@@ -565,24 +606,32 @@ async fn assert_upload_body_limits(app: &Router) -> TestResult {
         (Method::POST, report_uri.as_str()),
         (Method::PUT, attendance_uri.as_str()),
     ] {
-        assert_tier_limit(app, verb, uri, mp, 4 * mib, 11 * mib + 128).await?;
+        assert_tier_limit(
+            app,
+            verb,
+            uri,
+            mp,
+            4 * mib,
+            11 * mib + 128,
+            "Ukuran berkas maksimal 10 MB",
+        )
+        .await?;
     }
     Ok(())
 }
 
 async fn assert_all_body_limit_tiers(app: &Router) -> TestResult {
     let mib = 1024 * 1024;
-    assert_eq!(
-        send_sized(
-            app,
-            Method::POST,
-            "/exam-packages",
-            "application/json",
-            mib + 128
-        )
-        .await?,
-        StatusCode::PAYLOAD_TOO_LARGE
-    );
+    let std_msg = "Ukuran permintaan melebihi batas maksimal";
+    let std_resp = send_sized(
+        app,
+        Method::POST,
+        "/exam-packages",
+        "application/json",
+        mib + 128,
+    )
+    .await?;
+    assert_413_json_envelope(std_resp, std_msg).await?;
     let batch_uri = format!("/student-exams/{}/answers/batch", Uuid::new_v4());
     assert_tier_limit(
         app,
@@ -591,6 +640,7 @@ async fn assert_all_body_limit_tiers(app: &Router) -> TestResult {
         "application/json",
         mib + 512 * 1024,
         2 * mib + 128,
+        std_msg,
     )
     .await?;
     assert_upload_body_limits(app).await

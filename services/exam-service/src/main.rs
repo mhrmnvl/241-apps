@@ -73,11 +73,11 @@ fn start_background_jobs(
 async fn run_server(cfg: ExamConfig) -> Result<(), Box<dyn std::error::Error>> {
     let port = cfg.platform.port;
     let pool = create_pool(&cfg.platform.db).await?;
-    let state = ExamState::from_config(&cfg, pool)?;
-    let (shutdown_tx, shutdown_rx) = watch::channel(false);
-    let job_handles = start_background_jobs(&cfg, &state, shutdown_rx);
+    let state = ExamState::from_config(&cfg, pool.clone())?;
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
     let listener = tokio::net::TcpListener::bind(addr).await?;
+    let (shutdown_tx, shutdown_rx) = watch::channel(false);
+    let job_handles = start_background_jobs(&cfg, &state, shutdown_rx);
     tracing::info!(port, "exam-service listening");
     let serve_result = axum::serve(listener, build_router(state))
         .with_graceful_shutdown(async move {
@@ -86,6 +86,7 @@ async fn run_server(cfg: ExamConfig) -> Result<(), Box<dyn std::error::Error>> {
         })
         .await;
     jobs::join_all(job_handles).await;
+    pool.close().await;
     serve_result?;
     Ok(())
 }
