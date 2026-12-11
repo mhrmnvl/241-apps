@@ -15,9 +15,18 @@ where
     Option::<String>::deserialize(deserializer).map(NotePatch::Set)
 }
 
+fn deserialize_required_nullable_f64<'de, D>(deserializer: D) -> Result<Option<f64>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    Option::<f64>::deserialize(deserializer)
+}
+
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SaveOfflineScoreRequest {
+    #[serde(deserialize_with = "deserialize_required_nullable_f64")]
+    #[schema(required = true, nullable = true)]
     pub raw_score: Option<f64>,
     #[serde(default, deserialize_with = "deserialize_note_patch")]
     #[schema(value_type = Option<String>, nullable = true, max_length = 300)]

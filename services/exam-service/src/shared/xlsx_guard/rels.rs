@@ -4,9 +4,8 @@ use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
 
 use crate::error::ExamError;
-use crate::modules::question_imports::xlsx_guard::{
-    UNREADABLE_XLSX, is_worksheet, strip_leading_slash,
-};
+
+use super::{UNREADABLE_XLSX, is_worksheet, strip_leading_slash};
 
 struct RelEntry {
     id: String,

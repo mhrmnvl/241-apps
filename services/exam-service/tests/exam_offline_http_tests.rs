@@ -519,6 +519,14 @@ fn openapi_registers_all_6_offline_operations_and_routers_merge_cleanly() -> Tes
             "PUT /exam-offline/schedules/{id}/students/{studentId}",
         ]
     );
+    let save_req = &json_val["components"]["schemas"]["SaveOfflineScoreRequest"];
+    let req_fields = save_req["required"]
+        .as_array()
+        .ok_or("missing SaveOfflineScoreRequest.required")?;
+    assert!(
+        req_fields.iter().any(|v| v == "rawScore"),
+        "expected rawScore in required: {save_req}"
+    );
     let _merged = router().merge(bulk_router()).merge(upload_router());
     Ok(())
 }
@@ -1013,5 +1021,173 @@ async fn concurrent_offline_edit_during_inflight_publish_preserves_pending_cas(
     assert_eq!(payloads.len(), 2);
     assert_eq!(payloads[0].raw_score, 40.0);
     assert_eq!(payloads[1].raw_score, 48.0);
+    Ok(())
+}
+
+async fn wait_for_pg_lock(pool: &PgPool) -> Result<(), sqlx::Error> {
+    for _ in 0..200 {
+        let waiting: bool = sqlx::query_scalar(
+            "SELECT EXISTS(
+                SELECT 1 FROM pg_stat_activity
+                WHERE datname = current_database()
+                  AND pid <> pg_backend_pid()
+                  AND wait_event IN ('advisory', 'transactionid')
+            )",
+        )
+        .fetch_one(pool)
+        .await?;
+        if waiting {
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn put_offline_score_requires_raw_score_and_preserves_existing_score(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let admin_id = Uuid::new_v4();
+    let year_id = Uuid::new_v4();
+    let w = seed_offline_world(&pool, admin_id).await?;
+    mount_identity(&server, "admin", admin_id, &["exam-grading.manage-all"]).await;
+    mount_offline_peers(&server, &w, year_id).await;
+    let app = make_app(make_state(pool.clone(), &server.uri(), None)?);
+    let url = format!(
+        "/exam-offline/schedules/{}/students/{}",
+        w.schedule_id, w.ani
+    );
+
+    let (st, _) = req_json(
+        &app,
+        Method::PUT,
+        &url,
+        Some("admin"),
+        Some(json!({ "rawScore": 41.5, "note": "awal" })),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK);
+
+    for bad_body in [json!({}), json!({ "note": "catatan" })] {
+        let (st, _) = req_json(&app, Method::PUT, &url, Some("admin"), Some(bad_body)).await?;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        let (score, note): (Option<f64>, String) = sqlx::query_as(
+            "SELECT raw_score, note FROM exam_offline_results WHERE schedule_id = $1 AND student_id = $2",
+        )
+        .bind(w.schedule_id)
+        .bind(w.ani)
+        .fetch_one(&pool)
+        .await?;
+        assert_eq!(score, Some(41.5));
+        assert_eq!(note, "awal");
+    }
+
+    let (st, cleared) = req_json(
+        &app,
+        Method::PUT,
+        &url,
+        Some("admin"),
+        Some(json!({ "rawScore": null })),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(cleared["data"]["rawScore"], Value::Null);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn concurrent_first_insert_put_preserves_note_under_advisory_xact_lock(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let admin_id = Uuid::new_v4();
+    let year_id = Uuid::new_v4();
+    let w = seed_offline_world(&pool, admin_id).await?;
+    mount_identity(&server, "admin", admin_id, &["exam-grading.manage-all"]).await;
+    mount_offline_peers(&server, &w, year_id).await;
+    let app = make_app(make_state(pool.clone(), &server.uri(), None)?);
+
+    let mut tx_a = pool.begin().await?;
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))")
+        .bind(w.schedule_id.to_string())
+        .bind(w.ani.to_string())
+        .execute(&mut *tx_a)
+        .await?;
+    sqlx::query(
+        "INSERT INTO exam_offline_results
+         (schedule_id, student_id, raw_score, note, entered_by_id, entered_at)
+         VALUES ($1, $2, 40.0, 'catatan penting', $3, NOW())",
+    )
+    .bind(w.schedule_id)
+    .bind(w.ani)
+    .bind(admin_id)
+    .execute(&mut *tx_a)
+    .await?;
+
+    let app_b = app.clone();
+    let url_ani = format!(
+        "/exam-offline/schedules/{}/students/{}",
+        w.schedule_id, w.ani
+    );
+    let task_b = tokio::spawn(async move {
+        req_json(
+            &app_b,
+            Method::PUT,
+            &url_ani,
+            Some("admin"),
+            Some(json!({ "rawScore": 42.0 })),
+        )
+        .await
+        .map(|(st, _)| st)
+        .map_err(|err| err.to_string())
+    });
+
+    wait_for_pg_lock(&pool).await?;
+    tx_a.commit().await?;
+    let st_b = task_b.await?.map_err(std::io::Error::other)?;
+    assert_eq!(st_b, StatusCode::OK);
+
+    let (score, note): (Option<f64>, String) = sqlx::query_as(
+        "SELECT raw_score, note FROM exam_offline_results WHERE schedule_id = $1 AND student_id = $2",
+    )
+    .bind(w.schedule_id)
+    .bind(w.ani)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(score, Some(42.0));
+    assert_eq!(note, "catatan penting");
+
+    let url_citra = format!(
+        "/exam-offline/schedules/{}/students/{}",
+        w.schedule_id, w.citra
+    );
+    let (r1, r2) = tokio::join!(
+        req_json(
+            &app,
+            Method::PUT,
+            &url_citra,
+            Some("admin"),
+            Some(json!({ "rawScore": 35.0, "note": "dari guru" })),
+        ),
+        req_json(
+            &app,
+            Method::PUT,
+            &url_citra,
+            Some("admin"),
+            Some(json!({ "rawScore": 36.0 })),
+        )
+    );
+    assert_eq!(r1?.0, StatusCode::OK);
+    assert_eq!(r2?.0, StatusCode::OK);
+    let citra_note: String = sqlx::query_scalar(
+        "SELECT note FROM exam_offline_results WHERE schedule_id = $1 AND student_id = $2",
+    )
+    .bind(w.schedule_id)
+    .bind(w.citra)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(citra_note, "dari guru");
     Ok(())
 }

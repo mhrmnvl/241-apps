@@ -1,8 +1,5 @@
 mod csv;
 mod xlsx;
-mod xlsx_guard;
-mod xlsx_rels;
-mod xlsx_xml;
 
 use crate::error::ExamError;
 use crate::modules::exam_offline::domain::OFFLINE_IMPORT_MAX_ROWS;
@@ -13,7 +10,6 @@ const ZIP_SIGNATURE: &[u8; 4] = &[0x50, 0x4b, 0x03, 0x04];
 
 pub(super) const RAW_ROW_LIMIT: usize = 10_000;
 pub(super) const TOO_MANY_ROWS: &str = "Maksimal 500 baris per berkas";
-pub(super) const UNREADABLE_XLSX: &str = "Berkas Excel tidak bisa dibaca";
 
 const MISMATCH_MSG: &str = "Isi berkas tidak sesuai dengan jenisnya";
 

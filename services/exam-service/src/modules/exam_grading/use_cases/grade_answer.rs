@@ -3,12 +3,10 @@ use platform_core::auth::AuthenticatedUser;
 use uuid::Uuid;
 
 use crate::error::ExamError;
-use crate::modules::exam_grading::domain::{
-    GradingItem, by_position, to_grading_item, validate_grade_input,
-};
+use crate::modules::exam_grading::domain::{GradingItem, by_position, to_grading_item};
 use crate::modules::exam_grading::dtos::GradeAnswerRequest;
 use crate::modules::exam_grading::repo::grade_tx::{GradeAnswerWrite, apply_grade};
-use crate::modules::exam_grading::repo::sessions::{find_session_by_id, list_answers};
+use crate::modules::exam_grading::repo::sessions::find_session_by_id;
 use crate::modules::exam_schedules::find_schedule_by_id;
 use crate::modules::exam_sessions::{ExamSession, ExamSessionStatus};
 use crate::state::ExamState;
@@ -60,18 +58,13 @@ pub(crate) async fn grade_answer(
     else {
         return Err(ExamError::bad_request("Soal bukan bagian dari ujian ini"));
     };
-    let existing = list_answers(&state.pool, session.id)
-        .await?
-        .into_iter()
-        .find(|row| row.question_id == question_id);
-    let note = validate_grade_input(source, existing.as_ref(), req.score, req.note.as_deref())?;
     let applied = apply_grade(
         &state.pool,
         &GradeAnswerWrite {
             session_id: session.id,
-            question_id,
+            source,
             score: req.score,
-            note,
+            note: req.note.as_deref(),
             graded_by_id: actor_id,
             at: now.trunc_subsecs(6),
         },

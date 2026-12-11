@@ -3,21 +3,13 @@ use quick_xml::{Reader, Writer};
 
 use crate::error::ExamError;
 
-use super::{RAW_ROW_LIMIT, TOO_MANY_ROWS, UNREADABLE_XLSX};
-
-const MAX_SHEET_ELEMENTS: usize = 60_000;
-
-#[derive(Default)]
-pub(super) struct OfflineSheetTally {
-    elements: usize,
-    rows: usize,
-}
+use super::UNREADABLE_XLSX;
 
 fn bad() -> ExamError {
     ExamError::bad_request(UNREADABLE_XLSX)
 }
 
-pub(super) fn local_name_str<'a>(e: &'a BytesStart<'a>) -> Result<&'a str, ExamError> {
+fn local_name_str<'a>(e: &'a BytesStart<'a>) -> Result<&'a str, ExamError> {
     let full: &str = e.name().into_inner();
     if full
         .bytes()
@@ -28,20 +20,25 @@ pub(super) fn local_name_str<'a>(e: &'a BytesStart<'a>) -> Result<&'a str, ExamE
     Ok(full.rsplit_once(':').map_or(full, |(_, local)| local))
 }
 
-fn validate_attrs(e: &BytesStart<'_>) -> Result<(), ExamError> {
+fn validate_attrs(e: &BytesStart<'_>) -> Result<Option<String>, ExamError> {
+    let mut merge_ref = None;
     for attr in e.attributes() {
         let attr = attr.map_err(|_| bad())?;
-        if attr.key.as_ref().bytes().any(|b| b == b'<' || b == b'>') {
+        let key: &str = attr.key.as_ref();
+        if key.bytes().any(|b| b == b'<' || b == b'>') {
             return Err(bad());
         }
-        let _ = quick_xml::escape::unescape(attr.value.as_ref()).map_err(|_| bad())?;
+        let val = quick_xml::escape::unescape(attr.value.as_ref()).map_err(|_| bad())?;
+        if key == "ref" {
+            merge_ref = Some(val.into_owned());
+        }
     }
-    Ok(())
+    Ok(merge_ref)
 }
 
 pub(super) fn assert_well_formed(
     part: &[u8],
-    mut on_open: impl FnMut(&str) -> Result<(), ExamError>,
+    mut on_open: impl FnMut(&str, Option<&str>) -> Result<(), ExamError>,
 ) -> Result<(), ExamError> {
     let xml = std::str::from_utf8(part).map_err(|_| bad())?;
     let mut reader = Reader::from_str(xml);
@@ -52,14 +49,14 @@ pub(super) fn assert_well_formed(
                 roots += usize::from(depth == 0);
                 depth += 1;
                 let local = local_name_str(&e)?;
-                validate_attrs(&e)?;
-                on_open(local)?;
+                let merge_ref = validate_attrs(&e)?;
+                on_open(local, merge_ref.as_deref())?;
             }
             Ok(Event::Empty(e)) => {
                 roots += usize::from(depth == 0);
                 let local = local_name_str(&e)?;
-                validate_attrs(&e)?;
-                on_open(local)?;
+                let merge_ref = validate_attrs(&e)?;
+                on_open(local, merge_ref.as_deref())?;
             }
             Ok(Event::End(_)) => depth = depth.checked_sub(1).ok_or_else(bad)?,
             Ok(Event::Eof) => break,
@@ -68,23 +65,6 @@ pub(super) fn assert_well_formed(
         }
     }
     (depth == 0 && roots == 1).then_some(()).ok_or_else(bad)
-}
-
-pub(super) fn tally_sheet_open(
-    local: &str,
-    tally: &mut OfflineSheetTally,
-) -> Result<(), ExamError> {
-    tally.elements += 1;
-    if local == "row" {
-        tally.rows += 1;
-        if tally.rows > RAW_ROW_LIMIT {
-            return Err(ExamError::bad_request(TOO_MANY_ROWS));
-        }
-    }
-    if tally.elements > MAX_SHEET_ELEMENTS {
-        return Err(ExamError::bad_request(TOO_MANY_ROWS));
-    }
-    Ok(())
 }
 
 pub(super) fn strip_layout(part: &[u8], drop_names: &[&str]) -> Result<Vec<u8>, ExamError> {

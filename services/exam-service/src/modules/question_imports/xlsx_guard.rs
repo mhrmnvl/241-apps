@@ -1,24 +1,25 @@
-mod rels;
-mod xml;
-
-use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use regex::Regex;
 
 use crate::error::ExamError;
-use crate::modules::question_imports::xlsx_guard::xml::{
-    SheetTally, assert_well_formed, strip_layout, tally_sheet_open,
+use crate::shared::archive_guard::{TOO_BIG, XmlBudget};
+pub use crate::shared::xlsx_guard::UNREADABLE_XLSX;
+use crate::shared::xlsx_guard::{
+    CountedPartLimit, XlsxGuardConfig, sanitize_xlsx, strip_leading_slash,
 };
-use crate::shared::archive_guard::{TOO_BIG, XmlBudget, inflate_archive, rebuild_archive};
 
 const MB: u64 = 1024 * 1024;
 const MAX_WORKSHEETS: usize = 8;
 const MAX_WORKSHEET_BYTES: usize = 2 * 1024 * 1024;
 const MAX_STRING_ELEMENTS: usize = 150_000;
 const MAX_STYLE_ELEMENTS: usize = 20_000;
+const MAX_CELLS: usize = 20_000;
+const MAX_ROWS: usize = 2_000;
+const MAX_SHEET_ELEMENTS: usize = 60_000;
+const MAX_MERGED_CELLS: usize = 5_000;
+const MAX_MERGE_ROW: usize = 2_000;
 
-pub const UNREADABLE_XLSX: &str = "Berkas Excel tidak bisa dibaca";
 pub const TOO_MANY_SHEETS: &str = "Berkas berisi terlalu banyak lembar";
 pub const WIDE_MERGE: &str =
     "Sel gabungan di berkas Excel terlalu luas. Pisahkan sel gabungan lalu unggah lagi";
@@ -49,28 +50,28 @@ const SHEET_LAYOUT: &[&str] = &[
     "extLst",
 ];
 const BOOK_LAYOUT: &[&str] = &["definedNames"];
+const COUNTED_PARTS: &[CountedPartLimit<'static>] = &[
+    CountedPartLimit {
+        part: "xl/sharedStrings.xml",
+        max_elements: MAX_STRING_ELEMENTS,
+        message: TOO_MANY_STRINGS,
+    },
+    CountedPartLimit {
+        part: "xl/styles.xml",
+        max_elements: MAX_STYLE_ELEMENTS,
+        message: TOO_MANY_STYLES,
+    },
+];
 
-static READ_AS_WS_RE: OnceLock<Option<Regex>> = OnceLock::new();
-static WS_RE: OnceLock<Option<Regex>> = OnceLock::new();
 static FLAT_MEDIA_RE: OnceLock<Option<Regex>> = OnceLock::new();
-static KEPT_RE: OnceLock<Option<Regex>> = OnceLock::new();
+static MERGE_REF_RE: OnceLock<Option<Regex>> = OnceLock::new();
 
-pub(super) fn strip_leading_slash(name: &str) -> &str {
-    name.strip_prefix('/').unwrap_or(name)
-}
-
-fn is_read_as_worksheet(name: &str) -> bool {
-    READ_AS_WS_RE
-        .get_or_init(|| Regex::new(r"(?i)xl/worksheets/sheet\d+\.xml").ok())
-        .as_ref()
-        .is_some_and(|re| re.is_match(name))
-}
-
-pub(super) fn is_worksheet(name: &str) -> bool {
-    WS_RE
-        .get_or_init(|| Regex::new(r"^/?xl/worksheets/sheet\d+\.xml$").ok())
-        .as_ref()
-        .is_some_and(|re| re.is_match(name))
+#[derive(Default)]
+struct SheetTally {
+    elements: usize,
+    cells: usize,
+    rows: usize,
+    merged: usize,
 }
 
 fn is_flat_media(name: &str) -> bool {
@@ -78,21 +79,6 @@ fn is_flat_media(name: &str) -> bool {
         .get_or_init(|| Regex::new(r"^/?xl/media/[^/]+$").ok())
         .as_ref()
         .is_some_and(|re| re.is_match(name))
-}
-
-fn is_kept_part(name: &str) -> bool {
-    is_read_as_worksheet(name)
-        || KEPT_RE
-            .get_or_init(|| {
-                Regex::new(concat!(
-                    r"^/?(\[Content_Types\]\.xml|_rels/\.rels|docProps/(?:app|core)\.xml|",
-                    r"xl/_rels/workbook\.xml\.rels|xl/styles\.xml|xl/theme/theme\d+\.xml|",
-                    r"xl/workbook\.xml|xl/sharedStrings\.xml|xl/worksheets/sheet\d+\.xml)$"
-                ))
-                .ok()
-            })
-            .as_ref()
-            .is_some_and(|re| re.is_match(name))
 }
 
 fn is_xlsx_xml(name: &str) -> bool {
@@ -113,90 +99,63 @@ const XLSX_XML_BUDGET: XmlBudget = XmlBudget {
     total: 8 * MB,
 };
 
-fn check_counted_part(
-    files: &BTreeMap<String, Vec<u8>>,
-    target: &str,
-    limit: usize,
-    message: &str,
-) -> Result<(), ExamError> {
-    let mut count = 0_usize;
-    for (name, bytes) in files {
-        if strip_leading_slash(name) == target {
-            assert_well_formed(bytes, |_, _| {
-                count += 1;
-                if count > limit {
-                    return Err(ExamError::bad_request(message));
-                }
-                Ok(())
-            })?;
-        }
+const QUESTION_XLSX_CONFIG: XlsxGuardConfig<'static> = XlsxGuardConfig {
+    xml_budget: &XLSX_XML_BUDGET,
+    archive_limits: None,
+    max_worksheets: Some((MAX_WORKSHEETS, TOO_MANY_SHEETS)),
+    max_worksheet_bytes: Some((MAX_WORKSHEET_BYTES, TOO_BIG)),
+    counted_parts: COUNTED_PARTS,
+    sheet_layout_drop: SHEET_LAYOUT,
+    book_layout_drop: BOOK_LAYOUT,
+};
+
+fn merged_area(ref_str: &str) -> Result<usize, ExamError> {
+    let re =
+        MERGE_REF_RE.get_or_init(|| Regex::new(r"^([A-Z])(\d{1,4})(?::([A-Z])(\d{1,4}))?$").ok());
+    let Some(caps) = re.as_ref().and_then(|r| r.captures(ref_str)) else {
+        return Err(ExamError::bad_request(WIDE_MERGE));
+    };
+    let from_col = caps[1].as_bytes()[0];
+    let from_row: usize = caps[2]
+        .parse()
+        .map_err(|_| ExamError::bad_request(WIDE_MERGE))?;
+    let to_col = caps.get(3).map_or(from_col, |m| m.as_str().as_bytes()[0]);
+    let to_row: usize = caps
+        .get(4)
+        .map_or(Ok(from_row), |m| m.as_str().parse())
+        .map_err(|_| ExamError::bad_request(WIDE_MERGE))?;
+    if from_row.min(to_row) < 1 || from_row.max(to_row) > MAX_MERGE_ROW {
+        return Err(ExamError::bad_request(WIDE_MERGE));
     }
-    Ok(())
+    Ok((usize::from(from_col.abs_diff(to_col)) + 1) * (from_row.abs_diff(to_row) + 1))
 }
 
-fn strip_parts(
-    files: &mut BTreeMap<String, Vec<u8>>,
-    names: &[String],
-    drop_names: &[&str],
+fn tally_sheet_open(
+    local: &str,
+    merge_ref: Option<&str>,
+    tally: &mut SheetTally,
 ) -> Result<(), ExamError> {
-    for name in names {
-        if let Some(data) = files.get(name) {
-            let cleaned = strip_layout(data, drop_names)?;
-            files.insert(name.clone(), cleaned);
-        }
+    tally.elements += 1;
+    match local {
+        "c" => tally.cells += 1,
+        "row" => tally.rows += 1,
+        "mergeCell" => tally.merged += merged_area(merge_ref.unwrap_or(""))?,
+        _ => {}
+    }
+    if tally.elements > MAX_SHEET_ELEMENTS || tally.cells > MAX_CELLS || tally.rows > MAX_ROWS {
+        return Err(ExamError::bad_request(TOO_MANY_CELLS));
+    }
+    if tally.merged > MAX_MERGED_CELLS {
+        return Err(ExamError::bad_request(WIDE_MERGE));
     }
     Ok(())
 }
 
 pub fn prepare_xlsx(bytes: &[u8]) -> Result<Vec<u8>, ExamError> {
-    let mut files = inflate_archive(bytes, &XLSX_XML_BUDGET, is_kept_part, None)?;
-    if files
-        .keys()
-        .any(|name| is_read_as_worksheet(name) && !is_worksheet(name))
-    {
-        return Err(ExamError::bad_request(UNREADABLE_XLSX));
-    }
-    let sheets: Vec<String> = files.keys().filter(|n| is_worksheet(n)).cloned().collect();
-    if sheets.len() > MAX_WORKSHEETS {
-        return Err(ExamError::bad_request(TOO_MANY_SHEETS));
-    }
-    let sheet_bytes: usize = sheets
-        .iter()
-        .filter_map(|n| files.get(n))
-        .map(Vec::len)
-        .sum();
-    if sheet_bytes > MAX_WORKSHEET_BYTES {
-        return Err(ExamError::bad_request(TOO_BIG));
-    }
-    let books: Vec<String> = files
-        .keys()
-        .filter(|n| strip_leading_slash(n) == "xl/workbook.xml")
-        .cloned()
-        .collect();
-    for name in &books {
-        if let Some(data) = files.get(name) {
-            assert_well_formed(data, |_, _| Ok(()))?;
-        }
-    }
-    rels::validate_package_rels(&files)?;
-    check_counted_part(
-        &files,
-        "xl/sharedStrings.xml",
-        MAX_STRING_ELEMENTS,
-        TOO_MANY_STRINGS,
-    )?;
-    check_counted_part(&files, "xl/styles.xml", MAX_STYLE_ELEMENTS, TOO_MANY_STYLES)?;
     let mut tally = SheetTally::default();
-    for name in &sheets {
-        if let Some(data) = files.get(name) {
-            assert_well_formed(data, |local, mref| {
-                tally_sheet_open(local, mref, &mut tally)
-            })?;
-        }
-    }
-    strip_parts(&mut files, &sheets, SHEET_LAYOUT)?;
-    strip_parts(&mut files, &books, BOOK_LAYOUT)?;
-    rebuild_archive(&files)
+    sanitize_xlsx(bytes, &QUESTION_XLSX_CONFIG, |local, mref| {
+        tally_sheet_open(local, mref, &mut tally)
+    })
 }
 
 #[cfg(test)]

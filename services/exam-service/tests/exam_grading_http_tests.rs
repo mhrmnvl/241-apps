@@ -1220,3 +1220,113 @@ async fn concurrent_regrade_during_inflight_publish_preserves_pending_cas(
     assert_eq!(attempts_after_race, 0);
     Ok(())
 }
+
+async fn wait_for_tx_lock(pool: &PgPool) -> Result<(), sqlx::Error> {
+    for _ in 0..200 {
+        let waiting: bool = sqlx::query_scalar(
+            "SELECT EXISTS(
+                SELECT 1 FROM pg_stat_activity
+                WHERE datname = current_database()
+                  AND pid <> pg_backend_pid()
+                  AND wait_event = 'transactionid'
+            )",
+        )
+        .fetch_one(pool)
+        .await?;
+        if waiting {
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn grade_answer_rejects_objective_answer_inserted_before_session_lock(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let admin_id = Uuid::new_v4();
+    let emp_id = Uuid::new_v4();
+    let sem_id = Uuid::new_v4();
+    let grade_id = Uuid::new_v4();
+    let subj_id = Uuid::new_v4();
+    let room_a = Uuid::new_v4();
+    let student_id = Uuid::new_v4();
+    mount_identity(&server, "admin", admin_id, &["exam-grading.manage-all"]).await;
+
+    let paper = seed_paper(&pool, subj_id, grade_id, emp_id, admin_id, "TOCTOU").await?;
+    let sched = seed_schedule(
+        &pool,
+        &ScheduleSeed {
+            package_id: paper.package,
+            classroom_id: room_a,
+            semester_id: sem_id,
+            kind: "REGULAR",
+            makeup_of_id: None,
+            event_id: None,
+            exam_type: "DAILY",
+            created_by: admin_id,
+        },
+    )
+    .await?;
+    let session_id = seed_session(
+        &pool,
+        &SessionSeed {
+            schedule_id: sched,
+            student_id,
+            enrollment_id: None,
+            status: "SUBMITTED",
+            raw_score: Some(0.0),
+            max_score: Some(16.0),
+            graded_at: None,
+        },
+    )
+    .await?;
+
+    let app = make_app(make_state(pool.clone(), &server.uri(), None)?);
+    let mut tx_a = pool.begin().await?;
+    let _: Uuid = sqlx::query_scalar("SELECT id FROM exam_sessions WHERE id = $1 FOR UPDATE")
+        .bind(session_id)
+        .fetch_one(&mut *tx_a)
+        .await?;
+
+    let app_b = app.clone();
+    let url = format!("/exam-grading/sessions/{session_id}/answers/{}", paper.mc);
+    let task_b = tokio::spawn(async move {
+        req_json(
+            &app_b,
+            Method::PATCH,
+            &url,
+            Some("admin"),
+            Some(json!({ "score": 2.0, "note": "alasan koreksi" })),
+        )
+        .await
+        .map_err(|err| err.to_string())
+    });
+
+    wait_for_tx_lock(&pool).await?;
+    sqlx::query(
+        "INSERT INTO exam_answers (session_id, question_id, answer, client_id, score)
+         VALUES ($1, $2, '{\"key\":\"A\"}'::jsonb, 'stu-1', 0.0)",
+    )
+    .bind(session_id)
+    .bind(paper.mc)
+    .execute(&mut *tx_a)
+    .await?;
+    tx_a.commit().await?;
+
+    let (st, body) = task_b.await?.map_err(std::io::Error::other)?;
+    assert_eq!(st, StatusCode::BAD_REQUEST);
+    assert_eq!(body["message"], "Soal ini dinilai otomatis");
+
+    let stored_score: Option<f64> = sqlx::query_scalar(
+        "SELECT score FROM exam_answers WHERE session_id = $1 AND question_id = $2",
+    )
+    .bind(session_id)
+    .bind(paper.mc)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(stored_score, Some(0.0));
+    Ok(())
+}

@@ -9,3 +9,4 @@ pub mod score_payload;
 pub mod shuffle;
 pub mod teacher_scope;
 pub mod upload_magic;
+pub mod xlsx_guard;

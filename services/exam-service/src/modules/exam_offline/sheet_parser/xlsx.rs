@@ -4,10 +4,89 @@ use std::io::Cursor;
 use calamine::{DataRef, Reader, Xlsx};
 
 use crate::error::ExamError;
-use crate::modules::exam_offline::domain::SCORE_SHEET_NAME;
+use crate::modules::exam_offline::domain::{OFFLINE_IMPORT_MAX_BYTES, SCORE_SHEET_NAME};
+use crate::shared::archive_guard::{ArchiveLimits, DEFAULT_XML_BUDGET};
+use crate::shared::xlsx_guard::{
+    CountedPartLimit, UNREADABLE_XLSX, XlsxGuardConfig, sanitize_xlsx,
+};
 
-use super::xlsx_guard::prepare_offline_xlsx;
-use super::{RAW_ROW_LIMIT, TOO_MANY_ROWS, Table, UNREADABLE_XLSX};
+use super::{RAW_ROW_LIMIT, TOO_MANY_ROWS, Table};
+
+const MAX_SHEET_ELEMENTS: usize = 60_000;
+const OFFLINE_TOO_BIG: &str = "Berkas terlalu besar untuk diimpor";
+
+const OFFLINE_LIMITS: ArchiveLimits = ArchiveLimits {
+    part_bytes: OFFLINE_IMPORT_MAX_BYTES as u64,
+    total_bytes: 4 * OFFLINE_IMPORT_MAX_BYTES as u64,
+    max_sheets: 3,
+    message: OFFLINE_TOO_BIG,
+};
+
+const OFFLINE_COUNTED_PARTS: &[CountedPartLimit<'static>] = &[
+    CountedPartLimit {
+        part: "xl/sharedStrings.xml",
+        max_elements: 150_000,
+        message: OFFLINE_TOO_BIG,
+    },
+    CountedPartLimit {
+        part: "xl/styles.xml",
+        max_elements: 20_000,
+        message: OFFLINE_TOO_BIG,
+    },
+];
+
+const OFFLINE_SHEET_LAYOUT: &[&str] = &[
+    "mergeCells",
+    "cols",
+    "dataValidations",
+    "conditionalFormatting",
+    "hyperlinks",
+    "drawing",
+    "legacyDrawing",
+    "legacyDrawingHF",
+    "picture",
+    "tableParts",
+    "extLst",
+];
+
+const OFFLINE_BOOK_LAYOUT: &[&str] = &["definedNames"];
+
+const OFFLINE_XLSX_CONFIG: XlsxGuardConfig<'static> = XlsxGuardConfig {
+    xml_budget: &DEFAULT_XML_BUDGET,
+    archive_limits: Some(&OFFLINE_LIMITS),
+    max_worksheets: None,
+    max_worksheet_bytes: None,
+    counted_parts: OFFLINE_COUNTED_PARTS,
+    sheet_layout_drop: OFFLINE_SHEET_LAYOUT,
+    book_layout_drop: OFFLINE_BOOK_LAYOUT,
+};
+
+#[derive(Default)]
+struct OfflineSheetTally {
+    elements: usize,
+    rows: usize,
+}
+
+fn tally_offline_sheet(local: &str, tally: &mut OfflineSheetTally) -> Result<(), ExamError> {
+    tally.elements += 1;
+    if local == "row" {
+        tally.rows += 1;
+        if tally.rows > RAW_ROW_LIMIT {
+            return Err(ExamError::bad_request(TOO_MANY_ROWS));
+        }
+    }
+    if tally.elements > MAX_SHEET_ELEMENTS {
+        return Err(ExamError::bad_request(TOO_MANY_ROWS));
+    }
+    Ok(())
+}
+
+fn prepare_offline_xlsx(bytes: &[u8]) -> Result<Vec<u8>, ExamError> {
+    let mut tally = OfflineSheetTally::default();
+    sanitize_xlsx(bytes, &OFFLINE_XLSX_CONFIG, |local, _| {
+        tally_offline_sheet(local, &mut tally)
+    })
+}
 
 fn format_float(value: f64) -> String {
     if !value.is_finite() {
