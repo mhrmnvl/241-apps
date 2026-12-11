@@ -1,7 +1,8 @@
 use axum::extract::Multipart;
 use platform_core::error::AppError;
 use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
-use sha2::{Digest, Sha256};
+
+use super::sha256_bytes_hex;
 
 pub const MAX_AVATAR_BYTES: usize = 5 * 1024 * 1024;
 const MAX_FILENAME_LEN: usize = 128;
@@ -42,7 +43,7 @@ pub fn validate_avatar_upload(name: &str, bytes: Vec<u8>) -> Result<ValidatedUpl
         ));
     }
     if is_avif_magic(&bytes) {
-        let sha256 = format!("{:x}", Sha256::digest(&bytes));
+        let sha256 = sha256_bytes_hex(&bytes);
         return Ok(ValidatedUpload {
             bytes,
             mime_type: "image/avif",

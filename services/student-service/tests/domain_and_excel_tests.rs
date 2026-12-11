@@ -1,6 +1,7 @@
 use std::io::Cursor;
 
-use argon2::{Argon2, PasswordHash, PasswordVerifier};
+use argon2::password_hash::phc::PasswordHash;
+use argon2::{Argon2, PasswordVerifier};
 use calamine::{DataType, Reader, SheetVisible, Xlsx};
 use chrono::NaiveDate;
 use platform_core::error::AppError;

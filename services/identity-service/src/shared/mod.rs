@@ -7,11 +7,22 @@ pub mod s3_presign;
 pub mod same_origin;
 pub mod upload;
 
+use std::fmt::Write as _;
+
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
 
+pub fn sha256_bytes_hex(bytes: &[u8]) -> String {
+    let digest = Sha256::digest(bytes);
+    let mut out = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        let _ = write!(out, "{byte:02x}");
+    }
+    out
+}
+
 pub fn sha256_hex(raw: &str) -> String {
-    format!("{:x}", Sha256::digest(raw.as_bytes()))
+    sha256_bytes_hex(raw.as_bytes())
 }
 
 pub fn constant_time_eq(left: &str, right: &str) -> bool {

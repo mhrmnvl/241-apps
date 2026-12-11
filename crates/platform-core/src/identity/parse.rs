@@ -1,11 +1,11 @@
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
 use crate::error::AppError;
 use crate::identity::Identity;
 use crate::provisioning::PROVISIONING_HEADER;
+use crate::storage::sigv4::sha256_hex;
 
 #[derive(Serialize)]
 struct IntrospectRequest<'a> {
@@ -58,8 +58,7 @@ pub(super) async fn fetch_introspect(
 }
 
 pub(super) fn hash_token(token: &str) -> String {
-    let digest = Sha256::digest(token.as_bytes());
-    format!("{digest:x}")
+    sha256_hex(token.as_bytes())
 }
 
 pub(super) fn parse_introspect_data(

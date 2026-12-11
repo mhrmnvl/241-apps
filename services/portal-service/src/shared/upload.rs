@@ -6,8 +6,8 @@ use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use platform_core::error::AppError;
 use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
-use sha2::{Digest, Sha256};
 
+use super::s3_presign::sha256_hex;
 use super::visibility::AppKey;
 
 pub const MAX_UPLOAD_BYTES: usize = 5 * 1024 * 1024;
@@ -71,7 +71,7 @@ pub fn validate_portal_upload(
     if bytes.len() <= MAX_UPLOAD_BYTES
         && (bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a"))
     {
-        let sha256 = format!("{:x}", Sha256::digest(&bytes));
+        let sha256 = sha256_hex(&bytes);
         return Ok(ValidatedPortalUpload {
             bytes,
             mime_type: "image/gif",

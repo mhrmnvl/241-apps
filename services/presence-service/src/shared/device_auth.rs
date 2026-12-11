@@ -1,3 +1,5 @@
+use std::fmt::Write as _;
+
 use axum::extract::FromRequestParts;
 use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::request::Parts;
@@ -7,7 +9,7 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use cookie::time::Duration as CookieDuration;
 use cookie::{Cookie, SameSite};
 use platform_core::error::AppError;
-use rand::RngCore;
+use rand::Rng;
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
 use uuid::Uuid;
@@ -34,14 +36,19 @@ struct DeviceAuthRow {
 
 pub fn issue_device_token() -> (String, String) {
     let mut raw = [0u8; 32];
-    rand::rngs::OsRng.fill_bytes(&mut raw);
+    rand::rng().fill_bytes(&mut raw);
     let plaintext = URL_SAFE_NO_PAD.encode(raw);
     let hash = hash_device_token(&plaintext);
     (plaintext, hash)
 }
 
 pub fn hash_device_token(token: &str) -> String {
-    format!("{:x}", Sha256::digest(token.as_bytes()))
+    let digest = Sha256::digest(token.as_bytes());
+    let mut out = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        let _ = write!(out, "{byte:02x}");
+    }
+    out
 }
 
 pub fn verify_device_token(plaintext: &str, expected_hash: &str) -> bool {

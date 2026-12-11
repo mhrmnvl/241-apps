@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use argon2::password_hash::rand_core::OsRng;
-use argon2::password_hash::{PasswordHash, PasswordHasher as _, PasswordVerifier, SaltString};
+use argon2::password_hash::phc::PasswordHash;
+use argon2::password_hash::{PasswordHasher as _, PasswordVerifier};
 use argon2::{Algorithm, Argon2, Params, Version};
 use platform_core::error::AppError;
-use rand::Rng;
+use rand::RngExt as _;
 use tokio::sync::Semaphore;
 
 const ARGON2_M_COST: u32 = 19_456;
@@ -72,9 +72,8 @@ pub fn hash_argon2id_sync(plaintext: &str) -> Result<String, AppError> {
     let params = Params::new(ARGON2_M_COST, ARGON2_T_COST, ARGON2_P_COST, None)
         .map_err(|err| AppError::internal(err.to_string()))?;
     let argon2 = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
-    let salt = SaltString::generate(&mut OsRng);
     argon2
-        .hash_password(plaintext.as_bytes(), &salt)
+        .hash_password(plaintext.as_bytes())
         .map(|h| h.to_string())
         .map_err(|err| AppError::internal(err.to_string()))
 }
@@ -111,7 +110,7 @@ fn verify_sync(plaintext: &str, stored_hash: &str) -> VerifyOutcome {
     }
 }
 
-fn argon2_needs_rehash(parsed: &PasswordHash<'_>) -> bool {
+fn argon2_needs_rehash(parsed: &PasswordHash) -> bool {
     let version_ok = parsed.version == Some(Version::V0x13 as u32);
     let m_ok = parsed.params.get("m").and_then(|v| v.decimal().ok()) == Some(ARGON2_M_COST);
     let t_ok = parsed.params.get("t").and_then(|v| v.decimal().ok()) == Some(ARGON2_T_COST);
@@ -139,10 +138,10 @@ pub fn validate_provisioned_hash(hash: &str) -> Result<(), AppError> {
 }
 
 pub fn random_readable_password() -> String {
-    let mut rng = rand::rngs::OsRng;
+    let mut rng = rand::rng();
     let mut out = String::with_capacity(10);
     for _ in 0..10 {
-        let idx = rng.gen_range(0..READABLE_ALPHABET.len());
+        let idx = rng.random_range(0..READABLE_ALPHABET.len());
         out.push(char::from(READABLE_ALPHABET[idx]));
     }
     out

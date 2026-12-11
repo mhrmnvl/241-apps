@@ -1,9 +1,11 @@
 use std::fmt::Write as _;
 
 use chrono::{DateTime, Utc};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use platform_core::error::AppError;
-use sha2::{Digest, Sha256};
+use sha2::Sha256;
+
+use super::sha256_bytes_hex;
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -43,8 +45,8 @@ pub fn presign_get_url(
     let canonical_request =
         format!("GET\n{canonical_uri}\n{canonical_query}\nhost:{host}\n\nhost\nUNSIGNED-PAYLOAD");
     let string_to_sign = format!(
-        "AWS4-HMAC-SHA256\n{amz_date}\n{scope}\n{:x}",
-        Sha256::digest(canonical_request.as_bytes())
+        "AWS4-HMAC-SHA256\n{amz_date}\n{scope}\n{}",
+        sha256_bytes_hex(canonical_request.as_bytes())
     );
     let signing_key = derive_signing_key(secret_key, &date_stamp, region)?;
     let signature = hex_lower(&hmac_sha256(&signing_key, string_to_sign.as_bytes())?);

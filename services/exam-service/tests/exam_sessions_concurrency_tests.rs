@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -369,7 +370,12 @@ fn seb_hash(url: &str, key: &str) -> String {
     let mut hasher = Sha256::new();
     hasher.update(url.as_bytes());
     hasher.update(key.as_bytes());
-    format!("{:x}", hasher.finalize())
+    let digest = hasher.finalize();
+    let mut out = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        let _ = write!(out, "{byte:02x}");
+    }
+    out
 }
 
 async fn start_native_session(

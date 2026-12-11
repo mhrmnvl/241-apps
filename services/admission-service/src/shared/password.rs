@@ -1,9 +1,8 @@
 use std::sync::Arc;
 
-use argon2::password_hash::{PasswordHasher as _, SaltString};
+use argon2::password_hash::PasswordHasher as _;
 use argon2::{Algorithm, Argon2, Params, Version};
 use platform_core::error::AppError;
-use rand::rngs::OsRng;
 use tokio::sync::Semaphore;
 
 const ARGON2_M_COST: u32 = 19_456;
@@ -43,16 +42,15 @@ pub fn hash_argon2id_sync(plaintext: &str) -> Result<String, AppError> {
     let params = Params::new(ARGON2_M_COST, ARGON2_T_COST, ARGON2_P_COST, None)
         .map_err(|err| AppError::internal(err.to_string()))?;
     let argon2 = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
-    let salt = SaltString::generate(&mut OsRng);
     argon2
-        .hash_password(plaintext.as_bytes(), &salt)
+        .hash_password(plaintext.as_bytes())
         .map(|hash| hash.to_string())
         .map_err(|err| AppError::internal(err.to_string()))
 }
 
 #[cfg(test)]
 mod tests {
-    use argon2::password_hash::PasswordHash;
+    use argon2::password_hash::phc::PasswordHash;
     use argon2::{Argon2, PasswordVerifier};
 
     use super::*;

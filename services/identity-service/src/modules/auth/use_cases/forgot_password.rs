@@ -2,7 +2,7 @@ use std::fmt::Write as _;
 
 use chrono::{Duration as ChronoDuration, Utc};
 use platform_core::error::AppError;
-use rand::RngCore;
+use rand::Rng;
 
 use crate::modules::auth::domain::AuthPasswordResetRequestResponseDto;
 use crate::modules::auth::repo::{commands, queries};
@@ -99,7 +99,7 @@ fn reset_origin(state: &IdentityState, role_codes: &[String]) -> String {
 
 fn random_hex_32() -> String {
     let mut bytes = [0u8; 32];
-    rand::rngs::OsRng.fill_bytes(&mut bytes);
+    rand::rng().fill_bytes(&mut bytes);
     let mut out = String::with_capacity(64);
     for b in bytes {
         let _ = write!(out, "{b:02x}");

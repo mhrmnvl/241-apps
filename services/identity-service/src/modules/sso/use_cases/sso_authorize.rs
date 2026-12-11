@@ -2,7 +2,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use chrono::{Duration as ChronoDuration, Utc};
 use platform_core::error::AppError;
-use rand::RngCore;
+use rand::Rng;
 
 use crate::catalog;
 use crate::modules::auth::use_cases::central_session::find_central_session;
@@ -44,7 +44,7 @@ pub async fn execute(
     }
 
     let mut raw = [0u8; 32];
-    rand::rngs::OsRng.fill_bytes(&mut raw);
+    rand::rng().fill_bytes(&mut raw);
     let code = URL_SAFE_NO_PAD.encode(raw);
     let code_hash = sha256_hex(&code);
     let expires_at = Utc::now() + ChronoDuration::seconds(60);

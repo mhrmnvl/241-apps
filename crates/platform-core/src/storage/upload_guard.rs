@@ -1,6 +1,5 @@
-use sha2::{Digest, Sha256};
-
 use crate::error::AppError;
+use crate::storage::sigv4::sha256_hex;
 
 const DOCX_MIME: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const XLSX_MIME: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -61,7 +60,7 @@ pub fn validate_upload(
     let clean_base = extract_clean_basename(original_name);
     let (mime_type, extension) = detect_file_type(&bytes, &clean_base, policy.allow_documents)?;
     let sanitized_name = finalize_filename(&clean_base, extension);
-    let sha256 = format!("{:x}", Sha256::digest(&bytes));
+    let sha256 = sha256_hex(&bytes);
 
     Ok(ValidatedUpload {
         bytes,

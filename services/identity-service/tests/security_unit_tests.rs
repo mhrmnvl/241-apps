@@ -7,7 +7,7 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use base64::Engine as _;
 use base64::engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD};
 use chrono::{TimeZone, Utc};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use identity_service::shared::cookies::{
     app_cookie_name, build_clear_cookie, build_session_cookie, central_cookie_name, read_cookie,
 };
@@ -18,9 +18,10 @@ use identity_service::shared::password::{
 use identity_service::shared::rate_limit::{RateLimiter, auth_secret_subject};
 use identity_service::shared::s3_presign::presign_get_url;
 use identity_service::shared::same_origin::SameOriginChecker;
+use identity_service::shared::sha256_bytes_hex;
 use identity_service::shared::upload::{MAX_AVATAR_BYTES, validate_avatar_upload};
 use serde_json::Value;
-use sha2::{Digest, Sha256};
+use sha2::Sha256;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 type HmacSha256 = Hmac<Sha256>;
@@ -364,7 +365,7 @@ fn s3_presign_matches_sigv4_query_signature_and_upload_validates_avif() -> TestR
     assert_eq!(validated_avif.extension, "avif");
     assert_eq!(
         validated_avif.sha256,
-        format!("{:x}", Sha256::digest(&validated_avif.bytes))
+        sha256_bytes_hex(&validated_avif.bytes)
     );
 
     let jpeg = validate_avatar_upload("p.jpg", vec![0xFF, 0xD8, 0xFF, 0xE0])?;
