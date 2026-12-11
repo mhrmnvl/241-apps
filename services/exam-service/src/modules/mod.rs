@@ -1,5 +1,7 @@
 pub mod exam_activities;
 pub mod exam_files;
+pub mod exam_grading;
+pub mod exam_offline;
 pub mod exam_packages;
 pub mod exam_rooms;
 pub mod exam_schedules;

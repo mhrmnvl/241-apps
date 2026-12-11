@@ -1,0 +1,100 @@
+use std::collections::{BTreeMap, HashMap};
+use std::io::Cursor;
+
+use calamine::{DataRef, Reader, Xlsx};
+
+use crate::error::ExamError;
+use crate::modules::exam_offline::domain::SCORE_SHEET_NAME;
+
+use super::xlsx_guard::prepare_offline_xlsx;
+use super::{RAW_ROW_LIMIT, TOO_MANY_ROWS, Table, UNREADABLE_XLSX};
+
+fn format_float(value: f64) -> String {
+    if !value.is_finite() {
+        String::new()
+    } else if value == 0.0 {
+        "0".to_owned()
+    } else if value.fract() == 0.0 {
+        format!("{value:.0}")
+    } else {
+        value.to_string()
+    }
+}
+
+fn data_ref_to_string(cell: &DataRef<'_>) -> String {
+    match cell {
+        DataRef::SharedString(s) => (*s).trim().to_owned(),
+        DataRef::String(s) | DataRef::DateTimeIso(s) | DataRef::DurationIso(s) => {
+            s.trim().to_owned()
+        }
+        DataRef::Int(i) => i.to_string(),
+        DataRef::Float(f) => format_float(*f),
+        DataRef::Bool(b) => if *b { "true" } else { "false" }.to_owned(),
+        DataRef::DateTime(dt) => dt.as_datetime().map_or_else(String::new, |d| d.to_string()),
+        DataRef::Error(_) | DataRef::Empty => String::new(),
+    }
+}
+
+pub(super) struct XlsxTable {
+    rows: BTreeMap<u32, HashMap<u32, String>>,
+    row_count: usize,
+}
+
+impl Table for XlsxTable {
+    fn row_count(&self) -> usize {
+        self.row_count
+    }
+
+    fn cell(&self, row: usize, column: usize) -> String {
+        let Ok(r) = u32::try_from(row.saturating_sub(1)) else {
+            return String::new();
+        };
+        let Ok(c) = u32::try_from(column.saturating_sub(1)) else {
+            return String::new();
+        };
+        self.rows
+            .get(&r)
+            .and_then(|cols| cols.get(&c))
+            .cloned()
+            .unwrap_or_default()
+    }
+}
+
+pub(super) fn read_xlsx(bytes: &[u8]) -> Result<XlsxTable, ExamError> {
+    let cleaned = prepare_offline_xlsx(bytes)?;
+    let mut book: Xlsx<_> = Xlsx::new(Cursor::new(cleaned.as_slice()))
+        .map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?;
+    let names = book.sheet_names();
+    let sheet_name = if names.iter().any(|n| n == SCORE_SHEET_NAME) {
+        SCORE_SHEET_NAME.to_owned()
+    } else {
+        names
+            .into_iter()
+            .next()
+            .ok_or_else(|| ExamError::bad_request("Berkas Excel tidak berisi lembar"))?
+    };
+    let mut reader = book
+        .worksheet_cells_reader(&sheet_name)
+        .map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?;
+    let mut rows: BTreeMap<u32, HashMap<u32, String>> = BTreeMap::new();
+    let mut max_row: usize = 0;
+    while let Some(cell) = reader
+        .next_cell()
+        .map_err(|_| ExamError::bad_request(UNREADABLE_XLSX))?
+    {
+        let text = data_ref_to_string(cell.get_value());
+        if !text.is_empty() {
+            let (r, c) = cell.get_position();
+            let one_based = usize::try_from(r).unwrap_or(usize::MAX).saturating_add(1);
+            if one_based > RAW_ROW_LIMIT {
+                return Err(ExamError::bad_request(TOO_MANY_ROWS));
+            }
+            max_row = max_row.max(one_based);
+            rows.entry(r).or_default().insert(c, text);
+        }
+    }
+    Ok(XlsxTable {
+        rows,
+        row_count: max_row,
+    })
+}
