@@ -9,6 +9,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteMeta, RouteRecordRaw } from 'vue-router'
 import { announcementRoutes } from '@/features/admission/announcements/routes'
 import { applicantRoutes } from '@/features/admission/applicant/routes'
+import { applicationRoutes } from '@/features/admission/applications/routes'
 import { bankAccountRoutes } from '@/features/admission/bank-accounts/routes'
 import { documentTypeRoutes } from '@/features/admission/document-types/routes'
 import { downloadRoutes } from '@/features/admission/downloads/routes'
@@ -56,6 +57,7 @@ export const routes: RouteRecordRaw[] = [
     children: [
       ...applicantRoutes,
       ...statsRoutes,
+      ...applicationRoutes,
       ...waveRoutes,
       ...bankAccountRoutes,
       ...documentTypeRoutes,
