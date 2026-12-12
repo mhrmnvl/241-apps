@@ -7,6 +7,7 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { dashboardRoutes } from '@/features/dashboard'
 
 const HOME = '/dashboard'
 
@@ -21,7 +22,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: appLayout,
-    children: [...profileRoutes],
+    children: [...dashboardRoutes, ...profileRoutes],
   },
   {
     path: '/:pathMatch(.*)*',
