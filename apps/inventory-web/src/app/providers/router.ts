@@ -8,6 +8,7 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { assetRoutes } from '@/features/inventory/assets/routes'
+import { circulationRoutes } from '@/features/inventory/circulation/routes'
 import { dashboardRoutes } from '@/features/inventory/dashboard/routes'
 import { referenceDataRoutes } from '@/features/inventory/reference-data/routes'
 
@@ -34,6 +35,7 @@ export const routes: RouteRecordRaw[] = [
     children: [
       ...dashboardRoutes,
       ...assetRoutes,
+      ...circulationRoutes,
       ...referenceDataRoutes,
       ...profileRoutes,
     ],

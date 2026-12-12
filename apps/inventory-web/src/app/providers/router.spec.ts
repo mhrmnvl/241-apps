@@ -192,4 +192,18 @@ describe('inventory router landingPath and guards', () => {
       expect(resolved.meta.requiredPermission).toBe(permission)
     }
   })
+
+  it('registers circulation routes with matching inventory-loans permissions', () => {
+    const expected: [string, string, string][] = [
+      ['/loans', 'inventory-loans', 'inventory-loans.read'],
+      ['/loans/create', 'inventory-loans-create', 'inventory-loans.create'],
+      ['/history', 'inventory-history', 'inventory-loans.read'],
+    ]
+    for (const [path, name, permission] of expected) {
+      const resolved = router.resolve(path)
+      expect(resolved.name).toBe(name)
+      expect(resolved.meta.requiresAuth).toBe(true)
+      expect(resolved.meta.requiredPermission).toBe(permission)
+    }
+  })
 })
