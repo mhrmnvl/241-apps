@@ -7,9 +7,15 @@ import {
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteMeta, RouteRecordRaw } from 'vue-router'
+import { announcementRoutes } from '@/features/admission/announcements/routes'
 import { applicantRoutes } from '@/features/admission/applicant/routes'
+import { bankAccountRoutes } from '@/features/admission/bank-accounts/routes'
+import { documentTypeRoutes } from '@/features/admission/document-types/routes'
+import { downloadRoutes } from '@/features/admission/downloads/routes'
 import { landingRoutes } from '@/features/admission/landing/routes'
 import { landingAdminRoutes } from '@/features/admission/landing-admin/routes'
+import { statsRoutes } from '@/features/admission/stats/routes'
+import { waveRoutes } from '@/features/admission/waves/routes'
 import {
   deniedRedirect,
   effectivePermissions,
@@ -47,7 +53,17 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '',
     component: () => import('@/layouts/AppLayout.vue'),
-    children: [...applicantRoutes, ...landingAdminRoutes, ...profileRoutes],
+    children: [
+      ...applicantRoutes,
+      ...statsRoutes,
+      ...waveRoutes,
+      ...bankAccountRoutes,
+      ...documentTypeRoutes,
+      ...downloadRoutes,
+      ...announcementRoutes,
+      ...landingAdminRoutes,
+      ...profileRoutes,
+    ],
   },
   {
     path: '/:pathMatch(.*)*',
