@@ -10,6 +10,8 @@ import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { budgetsRoutes } from '@/features/finance/budgets/routes'
 import { journalsRoutes } from '@/features/finance/journals/routes'
 import { settingsRoutes } from '@/features/finance/settings/routes'
+import { transactionsRoutes } from '@/features/finance/transactions/routes'
+import { transfersRoutes } from '@/features/finance/transfers/routes'
 
 const LANDING_CANDIDATES: readonly {
   path: string
@@ -71,6 +73,8 @@ export const routes: RouteRecordRaw[] = [
       ...budgetsRoutes,
       ...journalsRoutes,
       ...settingsRoutes,
+      ...transactionsRoutes,
+      ...transfersRoutes,
       ...profileRoutes,
     ],
   },
