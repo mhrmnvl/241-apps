@@ -4,6 +4,11 @@ import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 
 export type { DataTableColumnDef }
 
+export interface DeleteActionCallbacks {
+  closeAlert: () => void
+  setLoading: (state: boolean) => void
+}
+
 export interface ExternalSelectColumnOptions<T extends { id: string }> {
   rows: () => T[]
   isSelected: (id: string) => boolean
@@ -36,7 +41,8 @@ export function createExternalSelectColumn<T extends { id: string }>(
       return h(Checkbox, {
         modelValue,
         disabled: visible.length === 0,
-        'aria-label': options.ariaLabelAll ?? 'Pilih semua baris di halaman ini',
+        'aria-label':
+          options.ariaLabelAll ?? 'Pilih semua baris di halaman ini',
         'onUpdate:modelValue': (value: boolean | 'indeterminate') => {
           options.toggleAllVisible(value === true)
         },

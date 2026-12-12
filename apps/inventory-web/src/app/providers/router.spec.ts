@@ -16,9 +16,9 @@ describe('inventory router landingPath and guards', () => {
 
   it('redirects root path to /dashboard', () => {
     const resolved = router.resolve('/')
-    expect(resolved.matched.some((record) => record.redirect === '/dashboard')).toBe(
-      true,
-    )
+    expect(
+      resolved.matched.some((record) => record.redirect === '/dashboard'),
+    ).toBe(true)
     expect(router.resolve('/dashboard').name).toBe('dashboard')
   })
 
@@ -150,5 +150,23 @@ describe('inventory router landingPath and guards', () => {
         },
       }),
     ).toEqual({ path: '/profile' })
+  })
+
+  it('registers reference-data routes with inventory-reference-data.read permission', () => {
+    const expected: [string, string][] = [
+      ['/categories', 'inventory-categories'],
+      ['/funding-sources', 'inventory-funding-sources'],
+      ['/locations', 'inventory-locations'],
+      ['/conditions', 'inventory-conditions'],
+      ['/statuses', 'inventory-statuses'],
+    ]
+    for (const [path, name] of expected) {
+      const resolved = router.resolve(path)
+      expect(resolved.name).toBe(name)
+      expect(resolved.meta.requiresAuth).toBe(true)
+      expect(resolved.meta.requiredPermission).toBe(
+        'inventory-reference-data.read',
+      )
+    }
   })
 })

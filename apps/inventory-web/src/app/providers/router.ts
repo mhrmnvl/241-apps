@@ -8,6 +8,7 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { dashboardRoutes } from '@/features/inventory/dashboard/routes'
+import { referenceDataRoutes } from '@/features/inventory/reference-data/routes'
 
 export function landingPath(permissions: readonly string[]): string {
   if (
@@ -29,7 +30,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: appLayout,
-    children: [...dashboardRoutes, ...profileRoutes],
+    children: [...dashboardRoutes, ...referenceDataRoutes, ...profileRoutes],
   },
   ...ssoAuthRoutes,
   {
