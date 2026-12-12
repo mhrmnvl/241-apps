@@ -7,9 +7,12 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { bloodTypeRoutes } from '@/features/blood-type'
 import { dashboardRoutes } from '@/features/dashboard'
 import { permissionsRoutes } from '@/features/permission'
+import { religionRoutes } from '@/features/religion'
 import { rolesRoutes } from '@/features/role'
+import { schoolUnitTypeRoutes } from '@/features/school-unit-type'
 import { userRoleRoutes } from '@/features/user-role'
 
 const HOME = '/dashboard'
@@ -30,6 +33,9 @@ export const routes: RouteRecordRaw[] = [
       ...userRoleRoutes,
       ...rolesRoutes,
       ...permissionsRoutes,
+      ...schoolUnitTypeRoutes,
+      ...religionRoutes,
+      ...bloodTypeRoutes,
       ...profileRoutes,
     ],
   },

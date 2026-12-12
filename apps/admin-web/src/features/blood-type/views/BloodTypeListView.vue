@@ -1,0 +1,71 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { ReferenceCrudView } from '@/features/reference-data'
+import { usePaginatedReferenceParams } from '@/features/reference-data/composables/usePaginatedReferenceParams'
+import type { ReferenceFormPayload } from '@/features/reference-data'
+import { bloodTypeApi } from '../api/bloodTypeApi'
+
+const { can } = useRoleGuard()
+const queryClient = useQueryClient()
+const { page, limit, searchInput, queryParams, setPage, setPageSize } =
+  usePaginatedReferenceParams()
+
+const query = useQuery({
+  queryKey: ['blood-types', queryParams],
+  queryFn: () => bloodTypeApi.list(queryParams.value),
+})
+
+const createMutation = useMutation({
+  mutationFn: (payload: ReferenceFormPayload) =>
+    bloodTypeApi.create({ name: payload.name, isActive: payload.isActive }),
+  onSuccess: () => {
+    void queryClient.invalidateQueries({ queryKey: ['blood-types'] })
+  },
+})
+
+const updateMutation = useMutation({
+  mutationFn: ({ id, data }: { id: string; data: ReferenceFormPayload }) =>
+    bloodTypeApi.update(id, { name: data.name, isActive: data.isActive }),
+  onSuccess: () => {
+    void queryClient.invalidateQueries({ queryKey: ['blood-types'] })
+  },
+})
+
+const deleteMutation = useMutation({
+  mutationFn: (id: string) => bloodTypeApi.remove(id),
+  onSuccess: () => {
+    void queryClient.invalidateQueries({ queryKey: ['blood-types'] })
+  },
+})
+
+const items = computed(() => query.data.value?.data ?? [])
+const totalItems = computed(() => query.data.value?.meta.total ?? 0)
+</script>
+
+<template>
+  <ReferenceCrudView
+    v-model:search-value="searchInput"
+    title="Golongan Darah"
+    singular-label="Golongan Darah"
+    item-label="golongan darah"
+    :items="items"
+    :is-loading="query.isPending.value"
+    :is-error="query.isError.value"
+    name-label="Golongan Darah"
+    name-placeholder="Misal: A"
+    :can-create="can('blood-types.create')"
+    :can-update="can('blood-types.update')"
+    :can-delete="can('blood-types.delete')"
+    :total-items="totalItems"
+    :page="page"
+    :page-size="limit"
+    :on-retry="() => void query.refetch()"
+    :on-create="async (payload) => void (await createMutation.mutateAsync(payload))"
+    :on-update="async (input) => void (await updateMutation.mutateAsync(input))"
+    :on-delete="async (id) => void (await deleteMutation.mutateAsync(id))"
+    @update:page="setPage"
+    @update:page-size="setPageSize"
+  />
+</template>

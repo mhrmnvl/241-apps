@@ -1,4 +1,11 @@
-import { KeyRound, LayoutDashboard, Shield, Users } from '@lucide/vue'
+import {
+  Droplet,
+  KeyRound,
+  LayoutDashboard,
+  ListChecks,
+  Shield,
+  Users,
+} from '@lucide/vue'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 
 export type {
@@ -44,6 +51,39 @@ export const menuSections: MenuSection[] = [
         url: '/setting/permission',
         icon: KeyRound,
         requiredPermission: 'permissions.manage',
+      },
+    ],
+  },
+  {
+    key: 'institution',
+    label: 'Kelembagaan',
+    items: [
+      {
+        key: 'school-unit-types',
+        title: 'Jenis Satuan Pendidikan',
+        url: '/setting/school-unit-type',
+        icon: ListChecks,
+        requiredPermission: 'school-units.read',
+      },
+    ],
+  },
+  {
+    key: 'reference',
+    label: 'Data Referensi',
+    items: [
+      {
+        key: 'religions',
+        title: 'Agama',
+        url: '/setting/religion',
+        icon: ListChecks,
+        requiredPermission: 'religions.read',
+      },
+      {
+        key: 'blood-types',
+        title: 'Golongan Darah',
+        url: '/setting/blood-type',
+        icon: Droplet,
+        requiredPermission: 'blood-types.read',
       },
     ],
   },
