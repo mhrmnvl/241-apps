@@ -7,6 +7,7 @@ import {
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteMeta, RouteRecordRaw } from 'vue-router'
+import { applicantRoutes } from '@/features/admission/applicant/routes'
 import { landingRoutes } from '@/features/admission/landing/routes'
 import { landingAdminRoutes } from '@/features/admission/landing-admin/routes'
 import {
@@ -46,7 +47,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '',
     component: () => import('@/layouts/AppLayout.vue'),
-    children: [...landingAdminRoutes, ...profileRoutes],
+    children: [...applicantRoutes, ...landingAdminRoutes, ...profileRoutes],
   },
   {
     path: '/:pathMatch(.*)*',

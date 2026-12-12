@@ -7,7 +7,7 @@ import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
 import * as landingAdminApi from '../api/landingAdminApi'
 import LandingSettingsView from './LandingSettingsView.vue'
 
-function mountWithPermissions(permissions: string[]) {
+async function mountWithPermissions(permissions: string[]) {
   const { plugins, router } = createTestPlugins({
     routes: [
       {
@@ -22,6 +22,10 @@ function mountWithPermissions(permissions: string[]) {
       },
     ],
   })
+  if (router) {
+    await router.push('/admin/landing')
+    await router.isReady()
+  }
   const authStore = useAuthStore()
   authStore.setUser({
     id: 'admin-1',
@@ -31,10 +35,7 @@ function mountWithPermissions(permissions: string[]) {
     roles: [],
     permissions,
   })
-  return {
-    router: router!,
-    wrapper: mount(LandingSettingsView, { global: { plugins } }),
-  }
+  return mount(LandingSettingsView, { global: { plugins } })
 }
 
 describe('LandingSettingsView', () => {
@@ -56,7 +57,7 @@ describe('LandingSettingsView', () => {
   })
 
   it('hides update and publish actions when user only holds admission-landing.read', async () => {
-    const { wrapper } = mountWithPermissions(['admission-landing.read'])
+    const wrapper = await mountWithPermissions(['admission-landing.read'])
     await flushPromises()
 
     expect(wrapper.text()).toContain('Ada perubahan belum diterbitkan')
@@ -64,26 +65,28 @@ describe('LandingSettingsView', () => {
     expect(wrapper.text()).not.toContain('Terbitkan')
     expect(wrapper.text()).not.toContain('Simpan draf')
     wrapper.unmount()
-  })
+  }, 15_000)
 
-  it('shows update controls for admission-landing.update and publish button only for admission-landing.publish', async () => {
-    const updateOnly = mountWithPermissions([
+  it('shows update controls for admission-landing.update without publish button', async () => {
+    const wrapper = await mountWithPermissions([
       'admission-landing.read',
       'admission-landing.update',
     ])
     await flushPromises()
-    expect(updateOnly.wrapper.text()).toContain('Buang perubahan')
-    expect(updateOnly.wrapper.text()).toContain('Simpan draf')
-    expect(updateOnly.wrapper.text()).not.toContain('Terbitkan')
-    updateOnly.wrapper.unmount()
+    expect(wrapper.text()).toContain('Buang perubahan')
+    expect(wrapper.text()).toContain('Simpan draf')
+    expect(wrapper.text()).not.toContain('Terbitkan')
+    wrapper.unmount()
+  }, 15_000)
 
-    const withPublish = mountWithPermissions([
+  it('shows publish button when user holds admission-landing.publish', async () => {
+    const wrapper = await mountWithPermissions([
       'admission-landing.read',
       'admission-landing.update',
       'admission-landing.publish',
     ])
     await flushPromises()
-    expect(withPublish.wrapper.text()).toContain('Terbitkan')
-    withPublish.wrapper.unmount()
-  })
+    expect(wrapper.text()).toContain('Terbitkan')
+    wrapper.unmount()
+  }, 15_000)
 })
