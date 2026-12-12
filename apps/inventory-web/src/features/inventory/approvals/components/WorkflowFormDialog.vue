@@ -63,6 +63,9 @@ function addStep() {
 function removeStep(index: number) {
   if (draft.value.steps.length <= 1) return
   draft.value.steps.splice(index, 1)
+  if (draft.value.steps[0]) {
+    draft.value.steps[0].isMandatory = true
+  }
 }
 
 function handleSubmit() {

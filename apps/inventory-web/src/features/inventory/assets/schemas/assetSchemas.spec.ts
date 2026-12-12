@@ -139,6 +139,37 @@ describe('assetSchemas and payload builders', () => {
         notes: '',
       }).success,
     ).toBe(true)
+
+    expect(
+      createAssetSchema.safeParse({
+        name: 'Laptop',
+        categoryId: 'cat-1',
+        purchaseDate: '2026-02-01',
+        purchasePrice: '',
+        quantity: 1,
+        locationId: 'loc-1',
+        statusId: 'st-avail',
+        conditionId: 'cond-1',
+      }).success,
+    ).toBe(false)
+
+    expect(
+      updateAssetSchema.safeParse({
+        name: 'Laptop Baru',
+        categoryId: 'cat-1',
+        purchaseDate: '2026-02-01',
+        purchasePrice: '',
+      }).success,
+    ).toBe(false)
+
+    expect(
+      updateAssetSchema.safeParse({
+        name: 'Laptop Hibah',
+        categoryId: 'cat-1',
+        purchaseDate: '2026-02-01',
+        purchasePrice: 0,
+      }).success,
+    ).toBe(true)
   })
 
   it('builds UpdateAssetInput with explicit null clearing and zero create-only fields', () => {

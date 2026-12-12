@@ -126,6 +126,7 @@ const columns = computed(() =>
     </Card>
 
     <ReturnLoanDialog
+      v-if="can('inventory-loans.update')"
       v-model:open="isReturnOpen"
       :loan="selectedLoan"
       :is-submitting="returnMutation.isPending.value"

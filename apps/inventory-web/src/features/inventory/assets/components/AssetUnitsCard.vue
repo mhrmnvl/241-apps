@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
+import type { DeleteActionCallbacks } from '@/shared/table'
 import type { InventoryMetadata } from '../../reference-data/types'
 import {
   DEFAULT_PAPER_ID,
@@ -39,7 +40,9 @@ const props = defineProps<{
 const emit = defineEmits<{
   addUnit: []
   editUnit: [unit: InventoryAssetUnit]
-  deleteUnit: [unit: InventoryAssetUnit]
+  deleteUnit: [
+    payload: { unit: InventoryAssetUnit; callbacks: DeleteActionCallbacks },
+  ]
 }>()
 
 const paperSize = ref(DEFAULT_PAPER_ID)
@@ -72,8 +75,8 @@ const unitColumns = computed(() =>
     onEdit: (unit) => {
       emit('editUnit', unit)
     },
-    onDelete: (unit) => {
-      emit('deleteUnit', unit)
+    onDelete: (unit, callbacks) => {
+      emit('deleteUnit', { unit, callbacks })
     },
   }),
 )

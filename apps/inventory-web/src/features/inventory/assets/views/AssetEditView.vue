@@ -12,6 +12,7 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { toast } from 'vue-sonner'
+import type { DeleteActionCallbacks } from '@/shared/table'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import AssetForm from '../components/AssetForm.vue'
 import AssetUnitsCard from '../components/AssetUnitsCard.vue'
@@ -106,14 +107,21 @@ async function handleSaveUnit(payload: {
   }
 }
 
-async function handleDeleteUnit(unit: InventoryAssetUnit) {
+async function handleDeleteUnit(payload: {
+  unit: InventoryAssetUnit
+  callbacks: DeleteActionCallbacks
+}) {
+  payload.callbacks.setLoading(true)
   try {
     await removeUnitMutation.mutateAsync({
       assetId: assetId.value,
-      unitId: unit.id,
+      unitId: payload.unit.id,
     })
+    payload.callbacks.closeAlert()
   } catch {
     return
+  } finally {
+    payload.callbacks.setLoading(false)
   }
 }
 

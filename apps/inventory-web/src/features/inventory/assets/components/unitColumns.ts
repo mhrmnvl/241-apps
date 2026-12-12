@@ -1,8 +1,8 @@
 import { h } from 'vue'
-import { Pencil, Printer, Trash2 } from '@lucide/vue'
+import { Pencil, Printer } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
-import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
+import type { DataTableColumnDef, DeleteActionCallbacks } from '@/shared/table'
 import type { InventoryStatus } from '../../reference-data/types'
 import { isUnitLocked } from '../logic/unitHelpers'
 import type { InventoryAssetUnit } from '../types'
@@ -14,7 +14,10 @@ export interface UnitColumnActions {
   canDelete: boolean
   onPrint: (unit: InventoryAssetUnit) => void
   onEdit: (unit: InventoryAssetUnit) => void
-  onDelete: (unit: InventoryAssetUnit) => void
+  onDelete: (
+    unit: InventoryAssetUnit,
+    callbacks: DeleteActionCallbacks,
+  ) => void | Promise<void>
 }
 
 export function createUnitColumns(
@@ -82,7 +85,12 @@ export function createUnitColumns(
         const locked = isUnitLocked(unit, actions.statuses)
         return h(ActionCell, {
           hideEdit: true,
-          hideDelete: true,
+          hideDelete: actions.isSaving || !actions.canDelete || locked,
+          deleteTitle: 'Hapus Unit?',
+          deleteDescription: `Apakah Anda yakin ingin menghapus unit "${unit.unitNumber}"? Tindakan ini tidak dapat dibatalkan.`,
+          onDelete: (callbacks: DeleteActionCallbacks) => {
+            void actions.onDelete(unit, callbacks)
+          },
           items: [
             {
               label: 'Cetak label',
@@ -94,13 +102,6 @@ export function createUnitColumns(
               icon: Pencil,
               disabled: actions.isSaving || !actions.canUpdate,
               onClick: () => actions.onEdit(unit),
-            },
-            {
-              label: 'Hapus',
-              icon: Trash2,
-              destructive: true,
-              disabled: actions.isSaving || !actions.canDelete || locked,
-              onClick: () => actions.onDelete(unit),
             },
           ],
         })

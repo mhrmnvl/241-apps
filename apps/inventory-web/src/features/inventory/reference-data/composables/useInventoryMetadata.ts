@@ -1,4 +1,5 @@
-import { computed } from 'vue'
+import { computed, toValue } from 'vue'
+import type { MaybeRefOrGetter } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { extractInventoryError } from '@/shared/format'
@@ -9,10 +10,14 @@ export const METADATA_QUERY_KEY = ['inventory', 'metadata'] as const
 
 const METADATA_STALE_MS = 5 * 60 * 1000
 
-export function useInventoryMetadata(options?: { requireRead?: boolean }) {
+export function useInventoryMetadata(options?: {
+  requireRead?: MaybeRefOrGetter<boolean>
+}) {
   const { can } = useRoleGuard()
   const enabled = computed(
-    () => options?.requireRead === true || can('inventory-reference-data.read'),
+    () =>
+      toValue(options?.requireRead) === true ||
+      can('inventory-reference-data.read'),
   )
 
   const query = useQuery({

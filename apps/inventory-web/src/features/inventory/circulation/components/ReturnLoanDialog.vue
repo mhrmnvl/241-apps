@@ -36,7 +36,7 @@ const emit = defineEmits<{
   submit: [payload: { loanId: string; data: ReturnLoanInput }]
 }>()
 
-const metadataState = useInventoryMetadata({ requireRead: true })
+const metadataState = useInventoryMetadata({ requireRead: () => props.open })
 const items = ref<ReturnLoanDraftItem[]>([])
 const validationError = ref<string | null>(null)
 

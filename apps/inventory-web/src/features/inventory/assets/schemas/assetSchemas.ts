@@ -24,9 +24,17 @@ const baseAssetFields = {
     .max(100, 'Model tidak boleh lebih dari 100 karakter.')
     .default(''),
   purchaseDate: z.string().min(1, 'Mohon tentukan tanggal pembelian.'),
-  purchasePrice: z.coerce
-    .number({ error: 'Nilai pembelian harus berupa angka.' })
-    .min(0, 'Nilai pembelian tidak boleh kurang dari 0.'),
+  purchasePrice: z
+    .union([
+      z.number({ error: 'Nilai pembelian harus berupa angka.' }),
+      z.string().trim().min(1, 'Nilai pembelian wajib diisi.'),
+    ])
+    .transform((value) => Number(value))
+    .pipe(
+      z
+        .number({ error: 'Nilai pembelian harus berupa angka.' })
+        .min(0, 'Nilai pembelian tidak boleh kurang dari 0.'),
+    ),
   fundingSourceId: z.string().default(ASSET_NONE_FUNDING_VALUE),
   notes: z.string().default(''),
 }
