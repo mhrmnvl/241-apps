@@ -49,6 +49,71 @@ describe('portal router, adminLandingPath, and guards', () => {
     expect(missing.name).toBe('not-found')
   })
 
+  it('resolves all public, admin, preview, and static page routes without :pageSlug shadowing', () => {
+    const instance = createTestRouter()
+
+    const publicCases: readonly [string, string][] = [
+      ['/', 'portal-home'],
+      ['/news', 'public-news'],
+      ['/news/kegiatan-santri', 'public-news-detail'],
+      ['/articles', 'public-articles'],
+      ['/articles/fiqih-ibadah', 'public-article-detail'],
+      ['/announcements', 'public-announcements'],
+      ['/announcements/libur-ramadhan', 'public-announcement-detail'],
+      ['/agenda', 'public-agenda'],
+      ['/agenda/rapat-orang-tua', 'public-agenda-detail'],
+      ['/gallery', 'public-gallery'],
+      ['/gallery/wisuda-2026', 'public-gallery-detail'],
+      ['/tentang-kami', 'public-page'],
+    ]
+
+    for (const [path, expectedName] of publicCases) {
+      const resolved = instance.resolve(path)
+      expect(resolved.name).toBe(expectedName)
+      expect(resolved.matched[0]?.components?.default).toBe(publicLayout)
+      expect(resolved.meta.requiresAuth).toBeFalsy()
+    }
+
+    const adminCases: readonly [string, string, string][] = [
+      ['/admin/news', 'admin-news', 'portal-posts.read'],
+      ['/admin/articles', 'admin-articles', 'portal-posts.read'],
+      ['/admin/announcements', 'admin-announcements', 'portal-posts.read'],
+      ['/admin/content/new/berita', 'admin-post-new', 'portal-posts.create'],
+      ['/admin/content/post-1', 'admin-post-edit', 'portal-posts.update'],
+      ['/admin/categories', 'admin-categories', 'portal-categories.read'],
+      ['/admin/tags', 'admin-tags', 'portal-tags.read'],
+      ['/admin/pages', 'admin-pages', 'portal-pages.read'],
+      ['/admin/pages/new', 'admin-page-new', 'portal-pages.create'],
+      ['/admin/pages/page-1', 'admin-page-edit', 'portal-pages.update'],
+      ['/admin/menu', 'admin-menu', 'portal-pages.read'],
+      ['/admin/home', 'admin-homepage-settings', 'portal-settings.read'],
+      ['/admin/profile', 'admin-school-profile', 'portal-settings.read'],
+      ['/admin/agenda', 'admin-agenda', 'portal-agendas.read'],
+      ['/admin/agenda/new', 'admin-agenda-new', 'portal-agendas.create'],
+      ['/admin/agenda/ag-1', 'admin-agenda-edit', 'portal-agendas.update'],
+      ['/admin/gallery', 'admin-gallery', 'portal-albums.read'],
+      ['/admin/gallery/new', 'admin-album-new', 'portal-albums.create'],
+      ['/admin/gallery/alb-1', 'admin-album-edit', 'portal-albums.update'],
+    ]
+
+    for (const [path, expectedName, expectedPermission] of adminCases) {
+      const resolved = instance.resolve(path)
+      expect(resolved.name).toBe(expectedName)
+      expect(resolved.matched[0]?.components?.default).toBe(appLayout)
+      expect(resolved.meta.requiresAuth).toBe(true)
+      expect(resolved.meta.requiredPermission).toBe(expectedPermission)
+    }
+
+    const preview = instance.resolve('/admin/profile/preview')
+    expect(preview.name).toBe('admin-school-profile-preview')
+    expect(preview.meta.requiresAuth).toBe(true)
+    expect(preview.meta.requiredPermission).toBe('portal-settings.read')
+
+    for (const staticPath of ['/login', '/profile', '/dashboard']) {
+      expect(instance.resolve(staticPath).name).not.toBe('public-page')
+    }
+  })
+
   it('computes adminLandingPath priority across portal permissions', () => {
     expect(adminLandingPath(['portal-posts.read'])).toBe('/admin/news')
     expect(adminLandingPath(['portal-posts.read', 'portal-agendas.read'])).toBe(
