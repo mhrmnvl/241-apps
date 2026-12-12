@@ -1,6 +1,8 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { ssoAuthRoutes } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { examPresetRoutes } from '@/features/exam-preset'
+import { examSebRoutes } from '@/features/exam-seb'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('exam-rooms.supervise')) return '/exam/rooms'
@@ -30,7 +32,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: appLayout,
-    children: [...profileRoutes],
+    children: [...examPresetRoutes, ...examSebRoutes, ...profileRoutes],
   },
   ...ssoAuthRoutes,
   {
