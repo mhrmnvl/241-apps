@@ -12,6 +12,7 @@ import { dashboardRoutes } from '@/features/dashboard'
 import { permissionsRoutes } from '@/features/permission'
 import { religionRoutes } from '@/features/religion'
 import { rolesRoutes } from '@/features/role'
+import { schoolUnitRoutes } from '@/features/school-unit'
 import { schoolUnitTypeRoutes } from '@/features/school-unit-type'
 import { userRoleRoutes } from '@/features/user-role'
 
@@ -33,6 +34,7 @@ export const routes: RouteRecordRaw[] = [
       ...userRoleRoutes,
       ...rolesRoutes,
       ...permissionsRoutes,
+      ...schoolUnitRoutes,
       ...schoolUnitTypeRoutes,
       ...religionRoutes,
       ...bloodTypeRoutes,

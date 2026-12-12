@@ -1,0 +1,1 @@
+export { schoolUnitRoutes } from './routes'

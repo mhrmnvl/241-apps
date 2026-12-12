@@ -1,4 +1,5 @@
 import {
+  Building2,
   Droplet,
   KeyRound,
   LayoutDashboard,
@@ -58,6 +59,13 @@ export const menuSections: MenuSection[] = [
     key: 'institution',
     label: 'Kelembagaan',
     items: [
+      {
+        key: 'school-unit',
+        title: 'Profil Sekolah',
+        url: '/school-unit',
+        icon: Building2,
+        requiredPermission: 'school-units.read',
+      },
       {
         key: 'school-unit-types',
         title: 'Jenis Satuan Pendidikan',
