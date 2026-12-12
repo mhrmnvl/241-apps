@@ -1,0 +1,1 @@
+export { bloodTypeRoutes } from './routes'

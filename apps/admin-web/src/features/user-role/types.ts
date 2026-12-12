@@ -1,0 +1,13 @@
+import type { components } from '@mts241alikhlash/identity-api'
+
+export type UserAccount = components['schemas']['UserPublicResponseDto']
+export type UpdateUserPayload = components['schemas']['UpdateUserDto']
+export type RoleSummary =
+  components['schemas']['RoleWithPermissionsResponseDto']
+
+export interface ListUsersQuery {
+  page?: number
+  limit?: number
+  roleCode?: string
+  search?: string
+}
