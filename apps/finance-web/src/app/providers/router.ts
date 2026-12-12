@@ -7,6 +7,7 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { settingsRoutes } from '@/features/finance/settings/routes'
 
 const LANDING_CANDIDATES: readonly {
   path: string
@@ -64,7 +65,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: appLayout,
-    children: [...profileRoutes],
+    children: [...settingsRoutes, ...profileRoutes],
   },
   ...ssoAuthRoutes,
   {
