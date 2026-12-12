@@ -1,0 +1,155 @@
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { toast } from 'vue-sonner'
+import { useForm } from '@mts241alikhlash/ui/form'
+import {
+  useAddressSubform,
+  useDynamicEntryList,
+  useMultiStepForm,
+} from '@/features/shared/multi-step-form'
+import { extractErrorMessage } from '@/shared/api/errorMessage'
+import { todayJakartaDate } from '@/shared/date'
+import { useAllEmploymentTypes } from '../../employment-type/composables/useEmploymentTypes'
+import { useActivePositions } from '../../position/composables/usePositions'
+import { employeeCreateTypedSchema } from '../schemas/employeeSchemas'
+import type { EmployeePositionInput } from '../types'
+import {
+  buildEmployeeCreatePayload,
+  type EmployeeCreateFormValues,
+} from '../utils'
+import { useEmployeeMutations } from './useEmployeeMutations'
+import { usePositionCategoryFilter } from './usePositionCategoryFilter'
+
+type CreateFieldName = keyof EmployeeCreateFormValues
+
+const STEPS = [
+  { value: 1, title: 'Profil' },
+  { value: 2, title: 'Kepegawaian' },
+  { value: 3, title: 'Alamat' },
+  { value: 4, title: 'Jabatan' },
+  { value: 5, title: 'Ringkasan' },
+]
+
+const PROFIL_FIELDS: CreateFieldName[] = [
+  'name',
+  'nik',
+  'gender',
+  'birthPlace',
+  'birthDate',
+]
+const KEPEG_FIELDS: CreateFieldName[] = ['employmentTypeId']
+
+export function useEmployeeCreateForm() {
+  const router = useRouter()
+  const employmentTypesQuery = useAllEmploymentTypes()
+  const positionsQuery = useActivePositions()
+  const { createWithRelationsMutation } = useEmployeeMutations()
+
+  const employmentTypes = computed(() => employmentTypesQuery.data.value ?? [])
+  const positions = computed(() => positionsQuery.data.value ?? [])
+  const { kategori, categoryOptions, filteredPositions } =
+    usePositionCategoryFilter(positions)
+
+  const { values, validateField, setFieldValue } = useForm({
+    validationSchema: employeeCreateTypedSchema,
+    keepValuesOnUnmount: true,
+    initialValues: {
+      name: '',
+      nik: '',
+      gender: 'MALE' as const,
+      birthPlace: '',
+      birthDate: '',
+      email: '',
+      phone: '',
+      nip: '',
+      nuptk: '',
+      employmentTypeId: '',
+      positionId: '',
+    },
+  })
+
+  const { address, hasAddress, validateAddress } = useAddressSubform()
+  const {
+    items: extraPositions,
+    addItem: addPosition,
+    removeItem: removePosition,
+  } = useDynamicEntryList<EmployeePositionInput>(() => ({
+    positionId: '',
+    hireDate: todayJakartaDate(),
+    isPrimary: false,
+  }))
+
+  const wizard = useMultiStepForm<CreateFieldName>({
+    steps: STEPS,
+    validateField: (field) => validateField(field),
+    gates: [
+      { fields: PROFIL_FIELDS, unlocksStep: 2 },
+      { fields: KEPEG_FIELDS, unlocksStep: 3 },
+    ],
+    onCancel: () => void router.push('/staff'),
+  })
+
+  async function submit() {
+    if (!(await wizard.validateAllGates())) return
+    if (!validateAddress()) {
+      wizard.activeStep.value = 3
+      toast.error('Lengkapi alamat (desa, kecamatan, kota, provinsi, negara).')
+      return
+    }
+    const invalidPosition = extraPositions.value.find(
+      (p) => !p.positionId || !p.hireDate,
+    )
+    if (invalidPosition) {
+      wizard.activeStep.value = 4
+      toast.error('Lengkapi jabatan: pilih jabatan dan tanggal mulai.')
+      return
+    }
+    wizard.submitting.value = true
+    try {
+      const result = await createWithRelationsMutation.mutateAsync({
+        core: buildEmployeeCreatePayload(values),
+        address: hasAddress.value ? { ...address.value } : null,
+        positions: extraPositions.value,
+      })
+      toast.success('Pegawai baru berhasil disimpan.')
+      result.warnings.forEach((w) => toast.warning(w))
+      if (result.userId) {
+        void router.push(`/profile/EMPLOYEE/${result.userId}`)
+      } else {
+        void router.push('/staff')
+      }
+    } catch (error: unknown) {
+      toast.error(
+        extractErrorMessage(
+          error,
+          'Gagal menyimpan data guru. Periksa kembali isian Anda.',
+        ),
+      )
+    } finally {
+      wizard.submitting.value = false
+    }
+  }
+
+  return {
+    steps: STEPS,
+    activeStep: wizard.activeStep,
+    submitting: wizard.submitting,
+    mobileVisibleStepValues: wizard.mobileVisibleStepValues,
+    goToStep: wizard.goToStep,
+    next: wizard.next,
+    back: wizard.back,
+    values,
+    clearPrimaryPosition: () => setFieldValue('positionId', ''),
+    kategori,
+    categoryOptions,
+    filteredPositions,
+    address,
+    hasAddress,
+    extraPositions,
+    addPosition,
+    removePosition,
+    employmentTypes,
+    positions,
+    submit,
+  }
+}

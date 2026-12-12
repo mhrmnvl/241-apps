@@ -8,6 +8,7 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { dashboardRoutes } from '@/features/dashboard/routes'
+import { employeeRoutes } from '@/features/employee/employee/routes'
 import { employmentTypeRoutes } from '@/features/employee/employment-type/routes'
 import { positionRoutes } from '@/features/employee/position/routes'
 import { positionCategoryRoutes } from '@/features/employee/position-category/routes'
@@ -29,6 +30,7 @@ export const routes: RouteRecordRaw[] = [
     component: appLayout,
     children: [
       ...dashboardRoutes,
+      ...employeeRoutes,
       ...positionRoutes,
       ...positionCategoryRoutes,
       ...employmentTypeRoutes,
