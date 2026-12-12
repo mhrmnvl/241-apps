@@ -18,6 +18,8 @@ import { payslipRoutes } from '@/features/payroll/payslip/routes'
 import { payrollRunRoutes } from '@/features/payroll/run/routes'
 import { credentialRoutes } from '@/features/presence/credential/routes'
 import { presenceDeviceRoutes } from '@/features/presence/device/routes'
+import { employeeAttendanceRoutes } from '@/features/presence/employee-attendance/routes'
+import { kioskRoutes } from '@/features/presence/kiosk/routes'
 
 export function landingPath(_permissions: readonly string[]): string {
   return '/dashboard'
@@ -31,6 +33,7 @@ export const routes: RouteRecordRaw[] = [
     redirect: '/dashboard',
   },
   ...ssoAuthRoutes,
+  ...kioskRoutes,
   {
     path: '/',
     component: appLayout,
@@ -46,6 +49,7 @@ export const routes: RouteRecordRaw[] = [
       ...payslipRoutes,
       ...credentialRoutes,
       ...presenceDeviceRoutes,
+      ...employeeAttendanceRoutes,
       ...profileRoutes,
     ],
   },
