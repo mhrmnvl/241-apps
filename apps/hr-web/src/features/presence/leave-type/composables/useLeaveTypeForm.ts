@@ -69,8 +69,9 @@ export function useLeaveTypeForm(options: {
   function toggleConsumesQuota(next: boolean) {
     setFieldValue('consumesQuota', next)
     if (!next) {
-      if (typeof values.annualQuota === 'number') {
-        lastQuota.value = values.annualQuota
+      const parsed = Number(values.annualQuota)
+      if (Number.isFinite(parsed) && parsed > 0) {
+        lastQuota.value = parsed
       }
       setFieldValue('annualQuota', undefined)
     } else if (lastQuota.value !== undefined) {

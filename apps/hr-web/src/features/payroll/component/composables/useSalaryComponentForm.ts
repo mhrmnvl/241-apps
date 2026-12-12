@@ -65,5 +65,5 @@ export function useSalaryComponentForm(options: {
     options.onSubmit(buildSalaryComponentPayload(form))
   })
 
-  return { isEdit, canBeDriven, submit }
+  return { isEdit, canBeDriven, values, submit }
 }

@@ -19,15 +19,14 @@ import { vDigits } from '@/shared/directives/vDigits'
       name="name"
       label="Nama Lengkap"
       required
+      class="md:col-span-2"
     >
-      <div class="md:col-span-2">
-        <FormControl>
-          <Input
-            maxlength="100"
-            v-bind="componentField"
-          />
-        </FormControl>
-      </div>
+      <FormControl>
+        <Input
+          maxlength="100"
+          v-bind="componentField"
+        />
+      </FormControl>
     </FloatingField>
 
     <FloatingField

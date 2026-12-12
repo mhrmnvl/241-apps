@@ -94,7 +94,7 @@ function setPageSize(value: number) {
 
 const tableColumns = computed(() =>
   createCredentialColumns(
-    can('presence-credentials.delete'),
+    can('presence-credentials.update'),
     handleRequestRevoke,
   ),
 )
@@ -148,7 +148,7 @@ const tableColumns = computed(() =>
         />
 
         <RevokeCredentialDialog
-          v-if="can('presence-credentials.delete')"
+          v-if="can('presence-credentials.update')"
           v-model:open="revokeOpen"
           :credential="revokingTarget"
           :is-saving="revokeMutation.isPending.value"

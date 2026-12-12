@@ -24,6 +24,7 @@ const scannerInput = ref<HTMLInputElement | null>(null)
 let feedbackTimer: number | undefined
 let clockTimer: number | undefined
 let flushTimer: number | undefined
+let active = true
 
 function refocus() {
   scannerInput.value?.focus()
@@ -102,6 +103,7 @@ const subline = computed(() => {
 
 onMounted(async () => {
   await kioskService.migrateLegacyToken()
+  if (!active) return
   paired.value = kioskService.isPaired()
   void syncClock()
   void queue.refreshCount()
@@ -113,6 +115,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  active = false
   window.clearInterval(clockTimer)
   window.clearInterval(flushTimer)
   window.clearTimeout(feedbackTimer)
@@ -159,9 +162,9 @@ onUnmounted(() => {
       v-else-if="lastResult"
       class="flex w-full max-w-2xl flex-col items-center gap-6 rounded-2xl p-12 text-center"
       :class="{
-        'bg-success ring-4 ring-success': accepted,
+        'bg-success/15 ring-4 ring-success': accepted,
         'bg-slate-800 ring-4 ring-slate-600': duplicate || lastQueued,
-        'bg-destructive ring-4 ring-destructive': rejected,
+        'bg-destructive/15 ring-4 ring-destructive': rejected,
       }"
     >
       <img
@@ -189,7 +192,7 @@ onUnmounted(() => {
         </p>
         <p
           v-if="subline"
-          class="text-xl text-slate-400"
+          class="text-xl text-slate-200"
         >
           {{ subline }}
         </p>

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { toast } from 'vue-sonner'
+import { toRef } from 'vue'
 import { AlertTriangle, Check, Copy } from '@lucide/vue'
-import { AppCombobox, type ComboboxOption } from '@mts241alikhlash/ui'
+import { AppCombobox } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -13,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
+import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
 import {
@@ -23,16 +22,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import {
-  useEmployeeLookup,
-  useStudentLookup,
-} from '@/features/lookup/composables/useLookups'
-import { issueCredentialTypedSchema } from '../schemas/credentialSchema'
-import type {
-  CredentialWithCode,
-  IssueCredentialInput,
-  PresenceSubjectType,
-} from '../types'
+import { useIssueCredentialForm } from '../composables/useIssueCredentialForm'
+import type { CredentialWithCode, IssueCredentialInput } from '../types'
 
 const props = defineProps<{
   open: boolean
@@ -46,58 +37,12 @@ const emit = defineEmits<{
   clearIssued: []
 }>()
 
-const copied = ref(false)
-const studentsQuery = useStudentLookup()
-const employeesQuery = useEmployeeLookup()
-
-const { handleSubmit, resetForm, setFieldValue, values } = useForm({
-  validationSchema: issueCredentialTypedSchema,
-  initialValues: {
-    subjectType: 'STUDENT' as PresenceSubjectType,
-    userId: '',
-  },
+const form = useIssueCredentialForm({
+  open: toRef(props, 'open'),
+  lastIssued: toRef(props, 'lastIssued'),
+  onSubmit: (payload) => emit('submit', payload),
+  onClearIssued: () => emit('clearIssued'),
 })
-
-const subjectType = computed(() => values.subjectType ?? 'STUDENT')
-const loadingPersons = computed(() =>
-  subjectType.value === 'STUDENT'
-    ? studentsQuery.isPending.value
-    : employeesQuery.isPending.value,
-)
-
-const comboboxOptions = computed<ComboboxOption[]>(() => {
-  const list =
-    subjectType.value === 'STUDENT'
-      ? (studentsQuery.data.value ?? [])
-      : (employeesQuery.data.value ?? [])
-  return list.map((person) => ({ value: person.userId, label: person.name }))
-})
-
-watch(subjectType, () => {
-  setFieldValue('userId', '')
-})
-
-watch(
-  () => props.open,
-  (isOpen) => {
-    if (!isOpen) {
-      resetForm()
-      copied.value = false
-      emit('clearIssued')
-    }
-  },
-)
-
-const onSubmit = handleSubmit((form) => {
-  emit('submit', { userId: form.userId, subjectType: form.subjectType })
-})
-
-async function copyCode() {
-  if (!props.lastIssued) return
-  await navigator.clipboard.writeText(props.lastIssued.code)
-  copied.value = true
-  toast.success('Kode disalin.')
-}
 </script>
 
 <template>
@@ -137,10 +82,10 @@ async function copyCode() {
               <Button
                 type="button"
                 variant="outline"
-                @click="void copyCode()"
+                @click="void form.copyCode()"
               >
                 <Check
-                  v-if="copied"
+                  v-if="form.copied.value"
                   class="h-4 w-4"
                 />
                 <Copy
@@ -156,7 +101,7 @@ async function copyCode() {
           v-else
           id="issue-credential-form"
           class="space-y-4"
-          @submit.prevent="onSubmit"
+          @submit.prevent="form.submit"
         >
           <FloatingField
             v-slot="{ value, handleChange }"
@@ -190,21 +135,11 @@ async function copyCode() {
             <FormControl>
               <AppCombobox
                 :model-value="String(value ?? '')"
-                :options="comboboxOptions"
-                :placeholder="
-                  loadingPersons
-                    ? 'Memuat data...'
-                    : subjectType === 'STUDENT'
-                      ? 'Pilih siswa'
-                      : 'Pilih pegawai'
-                "
-                :search-placeholder="
-                  subjectType === 'STUDENT'
-                    ? 'Cari nama siswa...'
-                    : 'Cari nama pegawai...'
-                "
+                :options="form.comboboxOptions.value"
+                :placeholder="form.comboboxPlaceholder.value"
+                :search-placeholder="form.comboboxSearchPlaceholder.value"
                 empty-text="Data tidak ditemukan."
-                :disabled="loadingPersons"
+                :disabled="form.loadingPersons.value"
                 @update:model-value="handleChange"
               />
             </FormControl>
@@ -224,7 +159,7 @@ async function copyCode() {
           v-if="!lastIssued"
           type="submit"
           form="issue-credential-form"
-          :disabled="isSaving || loadingPersons"
+          :disabled="isSaving || form.loadingPersons.value"
         >
           Terbitkan
         </Button>

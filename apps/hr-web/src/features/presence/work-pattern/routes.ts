@@ -50,7 +50,7 @@ export const workPatternRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       title: 'Periode Kehadiran',
-      requiredPermission: 'presence-periods.read',
+      requiredPermission: 'presence-records.read',
       breadcrumbs: [
         { title: 'Beranda', href: '/dashboard' },
         { title: 'Periode Kehadiran' },

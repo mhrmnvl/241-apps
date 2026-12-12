@@ -141,9 +141,11 @@ const form = useSalaryComponentForm({
             label="Dasar Perhitungan"
           >
             <Select
-              :model-value="String(value ?? '')"
+              :model-value="value ? String(value) : '__NONE__'"
               :disabled="isSaving"
-              @update:model-value="handleChange"
+              @update:model-value="
+                handleChange($event === '__NONE__' ? undefined : $event)
+              "
             >
               <FormControl>
                 <SelectTrigger class="w-full">
@@ -151,6 +153,12 @@ const form = useSalaryComponentForm({
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
+                <SelectItem
+                  v-if="form.values.type === 'DEDUCTION'"
+                  value="__NONE__"
+                >
+                  Tanpa dasar (nominal tetap)
+                </SelectItem>
                 <SelectItem
                   v-for="(label, key) in DRIVER_LABEL"
                   :key="key"
@@ -168,17 +176,16 @@ const form = useSalaryComponentForm({
 
           <FormField
             v-if="form.isEdit.value"
-            v-slot="{ value, handleChange }"
+            v-slot="{ rawValue, handleChange }"
             name="isActive"
           >
             <FormItem
-              class="flex cursor-pointer select-none items-center justify-between rounded-lg border p-3"
-              @click="handleChange(!value)"
+              class="flex select-none items-center justify-between rounded-lg border p-3"
             >
               <FormLabel class="cursor-pointer font-medium">Aktif</FormLabel>
               <FormControl>
                 <Switch
-                  :model-value="Boolean(value)"
+                  :model-value="Boolean(rawValue)"
                   @update:model-value="handleChange"
                 />
               </FormControl>

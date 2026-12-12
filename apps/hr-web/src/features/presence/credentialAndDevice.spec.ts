@@ -170,7 +170,7 @@ describe('Presence credential & device views', () => {
     heldPermissions.clear()
     heldPermissions.add('presence-credentials.read')
     heldPermissions.add('presence-credentials.create')
-    heldPermissions.add('presence-credentials.delete')
+    heldPermissions.add('presence-credentials.update')
     const promptSpy = vi.fn()
     vi.stubGlobal('prompt', promptSpy)
 

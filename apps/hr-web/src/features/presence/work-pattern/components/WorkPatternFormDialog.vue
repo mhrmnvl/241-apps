@@ -13,7 +13,10 @@ import {
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
 import { Switch } from '@mts241alikhlash/ui/switch'
-import { defaultWeek } from '../schemas/workPatternSchemas'
+import {
+  defaultWeek,
+  mergeWorkPatternDays,
+} from '../schemas/workPatternSchemas'
 import { WEEKDAY_LABEL, type WorkPattern, type WorkPatternDay } from '../types'
 
 const props = defineProps<{
@@ -50,12 +53,7 @@ watch(
       name.value = editing.name
       graceMinutes.value = editing.graceMinutes
       isDefault.value = editing.isDefault
-      days.value = editing.days.map((d) => ({
-        weekday: d.weekday,
-        isWorkingDay: d.isWorkingDay,
-        startTime: d.startTime || '07:00',
-        endTime: d.endTime || '14:00',
-      }))
+      days.value = mergeWorkPatternDays(editing.days)
     } else {
       name.value = ''
       graceMinutes.value = 15

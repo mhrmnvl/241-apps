@@ -59,7 +59,7 @@ async function handleAssign(payload: CreateWorkPatternAssignmentInput) {
       <CardHeader standard>
         <CardTitle size="lg">Penetapan Pola Kerja</CardTitle>
         <Button
-          v-if="can('work-patterns.update')"
+          v-if="can('work-patterns.create')"
           @click="dialogOpen = true"
         >
           <Plus class="h-4 w-4" />
@@ -100,7 +100,7 @@ async function handleAssign(payload: CreateWorkPatternAssignmentInput) {
         </div>
 
         <AssignWorkPatternDialog
-          v-if="can('work-patterns.update')"
+          v-if="can('work-patterns.create')"
           v-model:open="dialogOpen"
           :patterns="patterns"
           :is-saving="createAssignmentMutation.isPending.value"

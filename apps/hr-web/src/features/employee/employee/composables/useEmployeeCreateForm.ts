@@ -36,8 +36,10 @@ const PROFIL_FIELDS: CreateFieldName[] = [
   'gender',
   'birthPlace',
   'birthDate',
+  'email',
+  'phone',
 ]
-const KEPEG_FIELDS: CreateFieldName[] = ['employmentTypeId']
+const KEPEG_FIELDS: CreateFieldName[] = ['nip', 'nuptk', 'employmentTypeId']
 
 export function useEmployeeCreateForm() {
   const router = useRouter()

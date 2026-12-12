@@ -22,19 +22,16 @@ const emit = defineEmits<{
 
 <template>
   <FormField
-    v-slot="{ value }"
+    v-slot="{ rawValue }"
     name="consumesQuota"
   >
-    <FormItem
-      class="flex cursor-pointer items-center justify-between rounded-lg border p-3"
-      @click="emit('toggleQuota', !value)"
-    >
+    <FormItem class="flex items-center justify-between rounded-lg border p-3">
       <FormLabel class="cursor-pointer font-medium">
         Memakai Kuota Tahunan
       </FormLabel>
       <FormControl>
         <Switch
-          :model-value="Boolean(value)"
+          :model-value="Boolean(rawValue)"
           @update:model-value="emit('toggleQuota', $event)"
         />
       </FormControl>
@@ -60,19 +57,16 @@ const emit = defineEmits<{
   </FloatingField>
 
   <FormField
-    v-slot="{ value, handleChange }"
+    v-slot="{ rawValue, handleChange }"
     name="requiresDocument"
   >
-    <FormItem
-      class="flex cursor-pointer items-center justify-between rounded-lg border p-3"
-      @click="handleChange(!value)"
-    >
+    <FormItem class="flex items-center justify-between rounded-lg border p-3">
       <FormLabel class="cursor-pointer font-medium">
         Wajib Surat Pendukung
       </FormLabel>
       <FormControl>
         <Switch
-          :model-value="Boolean(value)"
+          :model-value="Boolean(rawValue)"
           @update:model-value="handleChange"
         />
       </FormControl>
@@ -81,17 +75,14 @@ const emit = defineEmits<{
 
   <FormField
     v-if="isEdit"
-    v-slot="{ value, handleChange }"
+    v-slot="{ rawValue, handleChange }"
     name="isActive"
   >
-    <FormItem
-      class="flex cursor-pointer items-center justify-between rounded-lg border p-3"
-      @click="handleChange(!value)"
-    >
+    <FormItem class="flex items-center justify-between rounded-lg border p-3">
       <FormLabel class="cursor-pointer font-medium">Aktif</FormLabel>
       <FormControl>
         <Switch
-          :model-value="Boolean(value)"
+          :model-value="Boolean(rawValue)"
           @update:model-value="handleChange"
         />
       </FormControl>

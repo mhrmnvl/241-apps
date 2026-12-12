@@ -140,12 +140,13 @@ const onSubmit = handleSubmit((values) => {
           </FloatingField>
 
           <FloatingField
-            v-slot="{ value, handleChange }"
+            v-slot="{ rawValue, handleChange }"
             name="isActive"
             label="Status"
+            always-float
           >
             <Select
-              :model-value="String(value ?? true)"
+              :model-value="String(rawValue ?? true)"
               :disabled="isSaving"
               @update:model-value="handleChange($event === 'true')"
             >

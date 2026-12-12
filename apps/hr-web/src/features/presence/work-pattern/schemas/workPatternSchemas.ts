@@ -11,8 +11,24 @@ export function defaultWeek(): WorkPatternDay[] {
     { weekday: 4, isWorkingDay: true, startTime: '07:00', endTime: '14:00' },
     { weekday: 5, isWorkingDay: true, startTime: '07:00', endTime: '11:30' },
     { weekday: 6, isWorkingDay: true, startTime: '07:00', endTime: '14:00' },
-    { weekday: 7, isWorkingDay: false, startTime: '07:00', endTime: '14:00' },
+    { weekday: 0, isWorkingDay: false, startTime: '07:00', endTime: '14:00' },
   ]
+}
+
+export function mergeWorkPatternDays(
+  existing: readonly WorkPatternDay[],
+): WorkPatternDay[] {
+  const byWeekday = new Map(existing.map((d) => [d.weekday, d]))
+  return defaultWeek().map((fallback) => {
+    const found = byWeekday.get(fallback.weekday)
+    if (!found) return fallback
+    return {
+      weekday: fallback.weekday,
+      isWorkingDay: found.isWorkingDay,
+      startTime: found.startTime || fallback.startTime,
+      endTime: found.endTime || fallback.endTime,
+    }
+  })
 }
 
 export const assignWorkPatternSchema = z.object({

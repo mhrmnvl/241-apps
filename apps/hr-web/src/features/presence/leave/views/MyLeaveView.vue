@@ -26,7 +26,10 @@ const { can } = useRoleGuard()
 const open = ref(false)
 const leavesQuery = useMyLeaves()
 const balancesQuery = useMyLeaveBalances()
-const leaveTypesQuery = useLeaveTypes(false)
+const leaveTypesQuery = useLeaveTypes(
+  false,
+  () => open.value || can('leave-types.read'),
+)
 const { submitMutation, withdrawMutation } = useLeaveMutations()
 
 const myRequests = computed(() => leavesQuery.data.value ?? [])
@@ -62,7 +65,9 @@ async function handleWithdraw(id: string) {
 }
 
 const tableColumns = computed(() =>
-  createMyLeaveColumns((id) => void handleWithdraw(id)),
+  createMyLeaveColumns(can('leave-requests.create'), (id) => {
+    void handleWithdraw(id)
+  }),
 )
 </script>
 

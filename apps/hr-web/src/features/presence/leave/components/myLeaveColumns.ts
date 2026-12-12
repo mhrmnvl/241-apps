@@ -14,6 +14,7 @@ function formatDate(value: string): string {
 }
 
 export function createMyLeaveColumns(
+  canWithdraw: boolean,
   onWithdraw: (id: string) => void,
 ): DataTableColumnDef<LeaveRequest>[] {
   return [
@@ -77,7 +78,7 @@ export function createMyLeaveColumns(
       meta: { align: 'center' },
       cell: ({ row }) => {
         const req = row.original
-        if (req.status !== 'PENDING') return null
+        if (!canWithdraw || req.status !== 'PENDING') return null
         return h(
           Button,
           {

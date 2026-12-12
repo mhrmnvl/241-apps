@@ -39,7 +39,7 @@ const emit = defineEmits<{
   submit: [payload: CreateWorkPatternAssignmentInput]
 }>()
 
-const employeesQuery = useEmployeeLookup()
+const employeesQuery = useEmployeeLookup(() => props.open)
 const employeeOptions = computed<ComboboxOption[]>(() =>
   (employeesQuery.data.value ?? []).map((e) => ({
     value: e.userId,

@@ -1,3 +1,4 @@
+import { toValue, type MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { isHttpStatus } from '@/shared/api/errorMessage'
 import { leaveTypeApi } from '../api/leaveTypeApi'
@@ -9,10 +10,14 @@ export const leaveTypeKeys = {
     [...leaveTypeKeys.all, includeInactive] as const,
 }
 
-export function useLeaveTypes(includeInactive = true) {
+export function useLeaveTypes(
+  includeInactive = true,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
   return useQuery({
     queryKey: leaveTypeKeys.list(includeInactive),
     queryFn: () => leaveTypeApi.list(includeInactive),
+    enabled: () => toValue(enabled),
     retry: (count, error) => !isHttpStatus(error, 403) && count < 1,
   })
 }

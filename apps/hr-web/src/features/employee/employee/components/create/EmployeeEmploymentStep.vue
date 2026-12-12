@@ -120,28 +120,27 @@ const emit = defineEmits<{
       v-slot="{ value, handleChange }"
       name="positionId"
       label="Jabatan Utama"
+      class="md:col-span-2"
     >
-      <div class="md:col-span-2">
-        <Select
-          :model-value="String(value ?? '')"
-          @update:model-value="handleChange"
-        >
-          <FormControl>
-            <SelectTrigger class="w-full">
-              <SelectValue placeholder="Pilih jabatan..." />
-            </SelectTrigger>
-          </FormControl>
-          <SelectContent>
-            <SelectItem
-              v-for="pos in filteredPositions"
-              :key="pos.id"
-              :value="pos.id"
-            >
-              {{ pos.name }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Select
+        :model-value="String(value ?? '')"
+        @update:model-value="handleChange"
+      >
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Pilih jabatan..." />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem
+            v-for="pos in filteredPositions"
+            :key="pos.id"
+            :value="pos.id"
+          >
+            {{ pos.name }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </FloatingField>
   </div>
 </template>

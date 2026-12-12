@@ -27,7 +27,7 @@ function statusVariant(
 }
 
 export function createCredentialColumns(
-  canDelete: boolean,
+  canRevoke: boolean,
   onRevoke: (credential: Credential) => void,
 ): DataTableColumnDef<Credential>[] {
   const columns: DataTableColumnDef<Credential>[] = [
@@ -70,7 +70,7 @@ export function createCredentialColumns(
     },
   ]
 
-  if (canDelete) {
+  if (canRevoke) {
     columns.push({
       id: 'actions',
       header: 'Opsi',
