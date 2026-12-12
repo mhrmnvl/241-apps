@@ -21,9 +21,12 @@ const coordinateField = (label: string, bound: number) =>
   z
     .union([z.number(), z.string(), z.null(), z.undefined()])
     .transform((value, ctx): number | null => {
-      if (value === '' || value === null || value === undefined) return null
-      const parsed = typeof value === 'number' ? value : Number(value.trim())
-      if (Number.isNaN(parsed)) {
+      if (value === null || value === undefined) return null
+      const normalized = typeof value === 'string' ? value.trim() : value
+      if (normalized === '') return null
+      const parsed =
+        typeof normalized === 'number' ? normalized : Number(normalized)
+      if (!Number.isFinite(parsed)) {
         ctx.addIssue({
           code: 'custom',
           message: `${label} harus berupa angka.`,
