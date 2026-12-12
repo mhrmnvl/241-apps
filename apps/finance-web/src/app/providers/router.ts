@@ -11,6 +11,7 @@ import { billsRoutes } from '@/features/finance/bills/routes'
 import { budgetsRoutes } from '@/features/finance/budgets/routes'
 import { feeConfigsRoutes } from '@/features/finance/fee-configs/routes'
 import { journalsRoutes } from '@/features/finance/journals/routes'
+import { paymentsRoutes } from '@/features/finance/payments/routes'
 import { settingsRoutes } from '@/features/finance/settings/routes'
 import { transactionsRoutes } from '@/features/finance/transactions/routes'
 import { transfersRoutes } from '@/features/finance/transfers/routes'
@@ -76,6 +77,7 @@ export const routes: RouteRecordRaw[] = [
       ...budgetsRoutes,
       ...feeConfigsRoutes,
       ...journalsRoutes,
+      ...paymentsRoutes,
       ...settingsRoutes,
       ...transactionsRoutes,
       ...transfersRoutes,
