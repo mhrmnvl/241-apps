@@ -8,6 +8,7 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { dashboardRoutes } from '@/features/dashboard'
+import { permissionsRoutes } from '@/features/permission'
 import { rolesRoutes } from '@/features/role'
 import { userRoleRoutes } from '@/features/user-role'
 
@@ -28,6 +29,7 @@ export const routes: RouteRecordRaw[] = [
       ...dashboardRoutes,
       ...userRoleRoutes,
       ...rolesRoutes,
+      ...permissionsRoutes,
       ...profileRoutes,
     ],
   },
