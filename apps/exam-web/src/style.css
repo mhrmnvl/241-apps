@@ -1,0 +1,235 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@mts241alikhlash/ui/theme.css';
+
+@source '../node_modules/@mts241alikhlash/ui/src';
+@source '../node_modules/@mts241alikhlash/platform/src';
+@source '../node_modules/@mts241alikhlash/web-shared/src';
+
+@layer base {
+  :root {
+    --sidebar: var(--background);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+[data-slot='card'] > div.p-6,
+[data-slot='card'] > div.p-6.pt-4,
+[data-slot='card'] > div.p-6.pt-2,
+[data-slot='card'] > div.p-6.pt-1 {
+  padding-top: 0.25rem !important;
+}
+
+@media screen {
+  .print-only {
+    display: none;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  body.printing-cards * {
+    visibility: hidden;
+  }
+
+  body.printing-cards .exam-cards,
+  body.printing-cards .exam-cards * {
+    visibility: visible;
+  }
+
+  body.printing-cards .exam-cards {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  body.printing-report * {
+    visibility: hidden;
+  }
+
+  body.printing-report .print-only .exam-report,
+  body.printing-report .print-only .exam-report * {
+    visibility: visible;
+  }
+
+  body.printing-report .print-only .exam-report {
+    position: relative;
+    display: block;
+    max-width: none;
+    padding: 0 !important;
+    color: #000;
+    background: #fff;
+  }
+
+  body.printing-report .print-body > *:not(.print-only),
+  body.printing-report .print-body > *:not(.print-only) * {
+    display: none !important;
+  }
+
+  body.printing-report .print-only {
+    position: static;
+    width: 100%;
+    display: block !important;
+  }
+
+  body.printing-report .print-only > .exam-report + .exam-report {
+    break-before: page;
+  }
+
+  body.printing-report:has(> .report-print-root) > *:not(.report-print-root) {
+    display: none !important;
+  }
+
+  body.printing-report > .report-print-root {
+    position: static;
+    display: block !important;
+    width: 100%;
+  }
+
+  body.printing-sheet * {
+    visibility: hidden;
+  }
+
+  body.printing-sheet .print-sheet,
+  body.printing-sheet .print-sheet * {
+    visibility: visible;
+  }
+
+  body.printing-sheet .print-sheet {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+  }
+
+  body.printing-stack * {
+    visibility: hidden;
+  }
+
+  body.printing-stack .print-room,
+  body.printing-stack .print-room * {
+    visibility: visible;
+  }
+
+  body.printing-stack *:has(.print-stack) {
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  body.printing-stack .print-stack {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+
+  body.printing-stack .print-body > *:not(.print-only) {
+    display: none !important;
+  }
+
+  body.printing-stack .print-sheet {
+    display: block;
+    padding: 0;
+  }
+
+  body.printing-stack .card-sheet,
+  body.printing-sheet .card-sheet {
+    position: relative;
+    display: grid !important;
+    grid-template-columns: repeat(2, 92mm) !important;
+    grid-auto-rows: 58.1mm !important;
+    gap: 6mm 4mm !important;
+    justify-content: center;
+    padding: 3mm !important;
+  }
+
+  body.printing-stack .card-sheet > *,
+  body.printing-sheet .card-sheet > * {
+    position: relative;
+    width: 92mm !important;
+    height: 58.1mm !important;
+    max-width: none !important;
+    margin: 0 !important;
+    outline: 0.1mm dashed #000;
+    outline-offset: 1.5mm;
+  }
+
+  body.printing-stack .card-sheet > * > *,
+  body.printing-sheet .card-sheet > * > * {
+    --u: calc(92mm / 658.02) !important;
+  }
+
+  body.printing-stack .exam-card,
+  body.printing-stack .seat-card,
+  body.printing-sheet .exam-card,
+  body.printing-sheet .seat-card {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    font-synthesis: none;
+  }
+
+  body.printing-stack .print-stack > *:not(:last-child) {
+    break-after: page;
+  }
+
+  body.printing-stack .print-room {
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  body.printing-stack .print-room.grading-sheet,
+  body.printing-stack .print-room.question-key-sheet,
+  body.printing-stack .print-room.student-recap-sheet,
+  body.printing-stack .print-room.score-sheet {
+    break-inside: auto;
+  }
+
+  body.printing-stack .print-room:last-of-type {
+    break-after: auto;
+  }
+
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+}
+
+@font-face {
+  font-family: 'Tusker Grotesk';
+  src: url('./assets/fonts/TuskerGrotesk-3600Semibold.otf') format('opentype');
+  font-weight: 600;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Ruberoid';
+  src: url('./assets/fonts/Ruberoid-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Trajan Pro';
+  src: url('./assets/fonts/TrajanPro-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
