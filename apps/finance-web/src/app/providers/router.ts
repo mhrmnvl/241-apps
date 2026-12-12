@@ -7,7 +7,9 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { billsRoutes } from '@/features/finance/bills/routes'
 import { budgetsRoutes } from '@/features/finance/budgets/routes'
+import { feeConfigsRoutes } from '@/features/finance/fee-configs/routes'
 import { journalsRoutes } from '@/features/finance/journals/routes'
 import { settingsRoutes } from '@/features/finance/settings/routes'
 import { transactionsRoutes } from '@/features/finance/transactions/routes'
@@ -70,7 +72,9 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     component: appLayout,
     children: [
+      ...billsRoutes,
       ...budgetsRoutes,
+      ...feeConfigsRoutes,
       ...journalsRoutes,
       ...settingsRoutes,
       ...transactionsRoutes,
