@@ -8,6 +8,7 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { portalPostRoutes, portalPublicPostRoutes } from '@/features/post'
 import { portalTaxonomyRoutes } from '@/features/taxonomy'
 import { portalScrollBehavior } from './scrollBehavior'
 
@@ -56,13 +57,14 @@ export const routes: RouteRecordRaw[] = [
           fullBleed: true,
         },
       },
+      ...portalPublicPostRoutes,
     ],
   },
   ...ssoAuthRoutes,
   {
     path: '/',
     component: appLayout,
-    children: [...portalTaxonomyRoutes, ...profileRoutes],
+    children: [...portalPostRoutes, ...portalTaxonomyRoutes, ...profileRoutes],
   },
   {
     path: '/dashboard',
