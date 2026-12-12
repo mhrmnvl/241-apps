@@ -7,6 +7,7 @@ import {
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteMeta, RouteRecordRaw } from 'vue-router'
+import { landingRoutes } from '@/features/admission/landing/routes'
 import {
   deniedRedirect,
   effectivePermissions,
@@ -16,6 +17,7 @@ import {
 const guestAuthRoutes = authRoutes.filter((route) => route.name !== 'login')
 
 export const routes: RouteRecordRaw[] = [
+  ...landingRoutes,
   {
     path: '/login',
     name: 'login',
