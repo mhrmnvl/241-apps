@@ -4051,6 +4051,9 @@
                   "format": "date-time",
                   "type": "string"
                 },
+                "examType": {
+                  "$ref": "#/components/schemas/ExamType"
+                },
                 "maxScore": {
                   "format": "double",
                   "type": "number"
@@ -4078,6 +4081,10 @@
                   "minimum": 0,
                   "type": "integer"
                 },
+                "semesterId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
                 "startsAt": {
                   "format": "date-time",
                   "type": "string"
@@ -4092,6 +4099,8 @@
               "required": [
                 "scheduleId",
                 "activityId",
+                "semesterId",
+                "examType",
                 "offlineKind",
                 "maxScore",
                 "startsAt",
@@ -8104,6 +8113,9 @@
             "format": "date-time",
             "type": "string"
           },
+          "examType": {
+            "$ref": "#/components/schemas/ExamType"
+          },
           "maxScore": {
             "format": "double",
             "type": "number"
@@ -8131,6 +8143,10 @@
             "minimum": 0,
             "type": "integer"
           },
+          "semesterId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "startsAt": {
             "format": "date-time",
             "type": "string"
@@ -8145,6 +8161,8 @@
         "required": [
           "scheduleId",
           "activityId",
+          "semesterId",
+          "examType",
           "offlineKind",
           "maxScore",
           "startsAt",
@@ -10326,6 +10344,10 @@
               "null"
             ]
           },
+          "eventId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -10351,6 +10373,7 @@
         },
         "required": [
           "id",
+          "eventId",
           "code",
           "name",
           "capacity",

@@ -6,7 +6,7 @@ use crate::shared::policy::{ExamCategory, ExamType, category_of};
 use super::{ScheduleScope, forbidden_schedule};
 
 const ERR_FINAL_ACTIVITY: &str =
-    "Penilaian Akhir Semester hanya dapat dibuat oleh tata usaha atau kurikulum.";
+    "Asesmen Sumatif Akhir Semester (ASAS) hanya dapat dibuat oleh tata usaha atau kurikulum.";
 const ERR_EXAM_ACTIVITY: &str =
     "Kegiatan ujian hanya dapat dikelola oleh panitia atau admin ujian.";
 

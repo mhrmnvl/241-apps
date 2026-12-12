@@ -90,6 +90,7 @@ pub struct RoomMonitorParticipantDto {
 #[serde(rename_all = "camelCase")]
 pub struct RoomMonitorRoomDto {
     pub id: Uuid,
+    pub event_id: Uuid,
     pub code: String,
     pub name: String,
     pub capacity: i32,

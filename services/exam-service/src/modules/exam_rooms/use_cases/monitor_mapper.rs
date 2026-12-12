@@ -155,6 +155,7 @@ pub(crate) fn build_room_meta(
 ) -> RoomMonitorRoomDto {
     RoomMonitorRoomDto {
         id: room.id,
+        event_id: room.event_id,
         code: room.code.clone(),
         name: room.name.clone(),
         capacity: room.capacity,

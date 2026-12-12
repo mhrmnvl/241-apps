@@ -615,6 +615,11 @@ async fn offline_endpoints_cover_all_6_ops_and_legacy_conflict_and_limit_codes(
         schedules["data"][0]["scheduleId"],
         w.schedule_id.to_string()
     );
+    assert_eq!(
+        schedules["data"][0]["semesterId"],
+        w.semester_id.to_string()
+    );
+    assert_eq!(schedules["data"][0]["examType"], "MIDTERM");
     assert_eq!(schedules["data"][0]["registered"], 3);
     assert_eq!(schedules["data"][0]["absent"], 1);
     assert_eq!(schedules["data"][0]["missing"], 2);

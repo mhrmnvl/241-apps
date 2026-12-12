@@ -136,6 +136,8 @@ async fn build_schedule_rows(
         out.push(OfflineScheduleRow {
             schedule_id: schedule.id,
             activity_id: activity.id,
+            semester_id: schedule.semester_id,
+            exam_type: schedule.exam_type,
             subject_name: subject_name.get(&subject_id).cloned(),
             classroom_name: classroom_name
                 .get(&schedule.classroom_id)
@@ -176,20 +178,8 @@ pub(crate) async fn list_offline_schedules(
         .into_iter()
         .collect();
     let (subjects, classrooms, results, seats_by_event) = tokio::try_join!(
-        async {
-            state
-                .academic
-                .subjects_by_ids(&subject_ids)
-                .await
-                .map_err(ExamError::from)
-        },
-        async {
-            state
-                .academic
-                .classrooms_by_ids(&classroom_ids)
-                .await
-                .map_err(ExamError::from)
-        },
+        async { Ok::<_, ExamError>(state.academic.subjects_by_ids(&subject_ids).await?) },
+        async { Ok::<_, ExamError>(state.academic.classrooms_by_ids(&classroom_ids).await?) },
         list_by_schedules(&state.pool, &schedule_ids),
         list_seats_by_events(&state.pool, &event_ids),
     )?;

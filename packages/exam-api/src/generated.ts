@@ -2931,6 +2931,7 @@ export interface components {
                 classroomName?: string | null;
                 /** Format: date-time */
                 endsAt: string;
+                examType: components["schemas"]["ExamType"];
                 /** Format: double */
                 maxScore: number;
                 missing: number;
@@ -2940,6 +2941,8 @@ export interface components {
                 /** Format: uuid */
                 scheduleId: string;
                 scored: number;
+                /** Format: uuid */
+                semesterId: string;
                 /** Format: date-time */
                 startsAt: string;
                 subjectName?: string | null;
@@ -4037,6 +4040,7 @@ export interface components {
             classroomName?: string | null;
             /** Format: date-time */
             endsAt: string;
+            examType: components["schemas"]["ExamType"];
             /** Format: double */
             maxScore: number;
             missing: number;
@@ -4046,6 +4050,8 @@ export interface components {
             /** Format: uuid */
             scheduleId: string;
             scored: number;
+            /** Format: uuid */
+            semesterId: string;
             /** Format: date-time */
             startsAt: string;
             subjectName?: string | null;
@@ -4650,6 +4656,8 @@ export interface components {
             capacity: number;
             code: string;
             currentSupervisorName?: string | null;
+            /** Format: uuid */
+            eventId: string;
             /** Format: uuid */
             id: string;
             isSubstituted: boolean;

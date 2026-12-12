@@ -183,6 +183,22 @@ async fn seed_reference_data_creates_10_types_14_calendars_and_is_idempotent(
         date(2025, 8, 17),
     )
     .await?;
+    assert_calendar_row(
+        &pool,
+        "Asesmen Sumatif Tengah Semester Ganjil",
+        Some(odd_sem),
+        date(2025, 10, 7),
+        date(2025, 10, 11),
+    )
+    .await?;
+    assert_calendar_row(
+        &pool,
+        "Asesmen Sumatif Akhir Semester Genap",
+        Some(even_sem),
+        date(2026, 5, 26),
+        date(2026, 5, 30),
+    )
+    .await?;
 
     let second = reference_data::run(&pool).await?;
     assert_eq!(second.calendar_types_created, 0);

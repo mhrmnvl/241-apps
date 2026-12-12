@@ -9,12 +9,15 @@ use crate::modules::exam_offline::domain::{
     OfflinePublicationCounts, OfflinePublicationStatus, OfflineRosterRow, OfflineScheduleRow,
     OfflineStudentState,
 };
+use crate::shared::policy::ExamType;
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct OfflineScheduleRowDto {
     pub schedule_id: Uuid,
     pub activity_id: Uuid,
+    pub semester_id: Uuid,
+    pub exam_type: ExamType,
     pub subject_name: Option<String>,
     pub classroom_name: Option<String>,
     pub offline_kind: ExamOfflineKind,
@@ -33,6 +36,8 @@ impl From<OfflineScheduleRow> for OfflineScheduleRowDto {
         Self {
             schedule_id: r.schedule_id,
             activity_id: r.activity_id,
+            semester_id: r.semester_id,
+            exam_type: r.exam_type,
             subject_name: r.subject_name,
             classroom_name: r.classroom_name,
             offline_kind: r.offline_kind,

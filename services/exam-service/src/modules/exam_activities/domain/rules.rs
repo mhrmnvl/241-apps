@@ -8,10 +8,10 @@ use super::{ActivityTokenMode, ExamEventStatus};
 
 const ERR_EVENT_NOT_ALLOWED: &str = "Penilaian Harian dan Tugas tidak terhubung ke periode ujian.";
 const ERR_FINAL_ADMIN_ONLY: &str =
-    "Penilaian Akhir Semester hanya dapat dibuat oleh tata usaha atau kurikulum.";
+    "Asesmen Sumatif Akhir Semester (ASAS) hanya dapat dibuat oleh tata usaha atau kurikulum.";
 const ERR_EXAM_ADMIN_ONLY: &str =
-    "Penilaian Tengah Semester hanya dapat dibuat oleh panitia atau admin ujian.";
-const ERR_MIDTERM_OUTSIDE_EVENT: &str = "Penilaian Tengah Semester oleh panitia memerlukan periode UTS yang sedang aktif dan berada di dalam rentang waktunya.";
+    "Asesmen Sumatif Tengah Semester (ASTS) hanya dapat dibuat oleh panitia atau admin ujian.";
+const ERR_MIDTERM_OUTSIDE_EVENT: &str = "Asesmen Sumatif Tengah Semester (ASTS) oleh panitia memerlukan periode ASTS yang sedang aktif dan berada di dalam rentang waktunya.";
 const ERR_EVENT_REQUIRED: &str = "Kegiatan ujian wajib memilih periode ujian yang sejenis.";
 const ERR_EVENT_SEMESTER_MISMATCH: &str =
     "Periode ujian harus berada di semester yang sama dengan kegiatan.";
@@ -21,8 +21,7 @@ const ERR_PRESET_LOCKED_EXAM: &str = "Preset kegiatan ujian terkunci ke jenis uj
 const ERR_TOKEN_MODE_LOCKED: &str = "Kegiatan ujian wajib memakai token bergilir.";
 const ERR_PRESET_LOCKED_NON_EXAM: &str =
     "Kegiatan non-ujian hanya dapat memakai preset Penilaian Harian atau Tugas.";
-const ERR_EVENT_TYPE_NOT_EXAM: &str =
-    "Periode ujian hanya untuk Penilaian Tengah Semester atau Penilaian Akhir Semester.";
+const ERR_EVENT_TYPE_NOT_EXAM: &str = "Periode ujian hanya untuk Asesmen Sumatif Tengah Semester (ASTS) atau Asesmen Sumatif Akhir Semester (ASAS).";
 const ERR_EVENT_TYPE_LINKED: &str =
     "Jenis periode tidak dapat diganti karena sudah ada kegiatan atau jadwal yang terhubung.";
 

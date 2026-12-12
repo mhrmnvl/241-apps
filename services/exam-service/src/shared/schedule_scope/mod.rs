@@ -15,7 +15,8 @@ use crate::shared::teacher_scope::has_permission;
 pub use activity::ActivityScopeTarget;
 
 const ERR_SCHEDULE_FORBIDDEN: &str = "Anda tidak berwenang pada kegiatan atau jadwal ini";
-const ERR_FINAL_SCHEDULE: &str = "Penilaian Akhir Semester hanya dapat dikelola oleh admin ujian.";
+const ERR_FINAL_SCHEDULE: &str =
+    "Asesmen Sumatif Akhir Semester (ASAS) hanya dapat dikelola oleh admin ujian.";
 const ERR_EXAM_SCHEDULE: &str = "Jadwal ujian hanya dapat dikelola oleh panitia atau admin ujian.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

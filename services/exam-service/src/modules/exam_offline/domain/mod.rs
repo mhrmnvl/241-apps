@@ -10,6 +10,7 @@ use uuid::Uuid;
 
 use crate::error::ExamError;
 use crate::modules::exam_activities::ExamOfflineKind;
+use crate::shared::policy::ExamType;
 
 pub use ordering::compare_roster_rows;
 pub use policy::{
@@ -99,6 +100,8 @@ pub struct OfflineRosterRow {
 pub struct OfflineScheduleRow {
     pub schedule_id: Uuid,
     pub activity_id: Uuid,
+    pub semester_id: Uuid,
+    pub exam_type: ExamType,
     pub subject_name: Option<String>,
     pub classroom_name: Option<String>,
     pub offline_kind: ExamOfflineKind,

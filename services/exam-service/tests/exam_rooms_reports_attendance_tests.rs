@@ -1119,6 +1119,7 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
     assert_eq!(page1["data"][0]["session"]["lastEvent"]["type"], "LEFT_APP");
     assert_eq!(page1["data"][3]["absence"]["reason"], "SICK");
     assert_eq!(page1["meta"]["total"], 6);
+    assert_eq!(page1["meta"]["room"]["eventId"], event_id.to_string());
     assert_eq!(page1["meta"]["summary"]["totalRegistered"], 6);
     assert_eq!(page1["meta"]["summary"]["notStartedCount"], 2);
     assert_eq!(page1["meta"]["summary"]["inProgressCount"], 2);
