@@ -13,6 +13,7 @@ import {
   portalGalleryRoutes,
   portalPublicGalleryRoutes,
 } from '@/features/gallery'
+import { portalPageRoutes, portalPublicPageRoutes } from '@/features/page'
 import { portalPostRoutes, portalPublicPostRoutes } from '@/features/post'
 import { portalTaxonomyRoutes } from '@/features/taxonomy'
 import { portalScrollBehavior } from './scrollBehavior'
@@ -65,6 +66,7 @@ export const routes: RouteRecordRaw[] = [
       ...portalPublicPostRoutes,
       ...portalPublicAgendaRoutes,
       ...portalPublicGalleryRoutes,
+      ...portalPublicPageRoutes,
     ],
   },
   ...ssoAuthRoutes,
@@ -74,6 +76,7 @@ export const routes: RouteRecordRaw[] = [
     children: [
       ...portalPostRoutes,
       ...portalTaxonomyRoutes,
+      ...portalPageRoutes,
       ...portalAgendaRoutes,
       ...portalGalleryRoutes,
       ...profileRoutes,
