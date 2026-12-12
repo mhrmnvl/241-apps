@@ -7,6 +7,7 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { auditLogsRoutes } from '@/features/audit-log'
 import { bloodTypeRoutes } from '@/features/blood-type'
 import { dashboardRoutes } from '@/features/dashboard'
 import { fileRoutes } from '@/features/file'
@@ -40,6 +41,7 @@ export const routes: RouteRecordRaw[] = [
       ...religionRoutes,
       ...bloodTypeRoutes,
       ...fileRoutes,
+      ...auditLogsRoutes,
       ...profileRoutes,
     ],
   },

@@ -21,5 +21,5 @@ export interface TableColumn<TData extends object> {
   header: string
   enableSorting?: boolean
   meta?: TableColumnMeta<TData>
-  cell?: (context: { row: { original: TData } }) => VNodeChild
+  cell?: (context: { row: { original: TData; index: number } }) => VNodeChild
 }

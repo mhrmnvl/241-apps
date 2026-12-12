@@ -1,0 +1,134 @@
+import { h } from 'vue'
+import { Badge } from '@mts241alikhlash/ui/badge'
+import { Button } from '@mts241alikhlash/ui/button'
+import { formatDateTimeWib } from '@/shared/format'
+import type { TableColumn } from '@/shared/table'
+import type { AuditLog } from '../types'
+
+export type ActionBadgeVariant =
+  | 'default'
+  | 'outline'
+  | 'destructive'
+  | 'secondary'
+
+export function getActionBadgeVariant(action: string): ActionBadgeVariant {
+  const lower = action.toLowerCase()
+  if (
+    lower.includes('create') ||
+    lower.includes('store') ||
+    lower.includes('add')
+  ) {
+    return 'default'
+  }
+  if (
+    lower.includes('update') ||
+    lower.includes('edit') ||
+    lower.includes('patch')
+  ) {
+    return 'outline'
+  }
+  if (
+    lower.includes('delete') ||
+    lower.includes('destroy') ||
+    lower.includes('remove')
+  ) {
+    return 'destructive'
+  }
+  return 'secondary'
+}
+
+export function formatShortUserId(userId?: string | null): string {
+  if (!userId) return 'Sistem'
+  if (userId.length <= 14) return userId
+  return `${userId.slice(0, 8)}…`
+}
+
+interface AuditLogColumnOptions {
+  getPage: () => number
+  getLimit: () => number
+  onSelect: (log: AuditLog) => void
+}
+
+export function createAuditLogColumns(
+  options: AuditLogColumnOptions,
+): TableColumn<AuditLog>[] {
+  return [
+    {
+      id: 'no',
+      header: 'No',
+      enableSorting: false,
+      cell: ({ row }) =>
+        (options.getPage() - 1) * options.getLimit() + row.index + 1,
+    },
+    {
+      accessorKey: 'createdAt',
+      header: 'Waktu',
+      cell: ({ row }) => formatDateTimeWib(row.original.createdAt),
+    },
+    {
+      id: 'userId',
+      header: 'Pengguna',
+      cell: ({ row }) => {
+        const userId = row.original.userId
+        if (!userId) {
+          return h('span', { class: 'text-muted-foreground' }, 'Sistem')
+        }
+        return h(
+          'span',
+          {
+            class: 'font-mono text-xs',
+            title: userId,
+          },
+          formatShortUserId(userId),
+        )
+      },
+    },
+    {
+      accessorKey: 'action',
+      header: 'Aksi',
+      cell: ({ row }) =>
+        h(
+          Badge,
+          {
+            variant: getActionBadgeVariant(row.original.action),
+            class: 'font-medium',
+          },
+          () => row.original.action,
+        ),
+    },
+    {
+      accessorKey: 'resource',
+      header: 'Modul / Entitas',
+      cell: ({ row }) =>
+        h(
+          Badge,
+          {
+            variant: 'secondary',
+            class: 'border',
+          },
+          () => row.original.resource,
+        ),
+    },
+    {
+      accessorKey: 'ipAddress',
+      header: 'IP Address',
+      cell: ({ row }) => row.original.ipAddress ?? '-',
+    },
+    {
+      id: 'actions',
+      header: 'Opsi',
+      enableSorting: false,
+      cell: ({ row }) =>
+        h(
+          Button,
+          {
+            type: 'button',
+            variant: 'ghost',
+            size: 'sm',
+            onClick: () => options.onSelect(row.original),
+          },
+          () => 'Detail',
+        ),
+    },
+  ]
+}

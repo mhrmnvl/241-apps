@@ -5,6 +5,7 @@ import {
   KeyRound,
   LayoutDashboard,
   ListChecks,
+  ScrollText,
   Shield,
   Users,
 } from '@lucide/vue'
@@ -106,6 +107,19 @@ export const menuSections: MenuSection[] = [
         url: '/files',
         icon: FolderOpen,
         requiredPermission: 'files.read',
+      },
+    ],
+  },
+  {
+    key: 'audit',
+    label: 'Audit',
+    items: [
+      {
+        key: 'audit-logs',
+        title: 'Log Aktivitas',
+        url: '/setting/audit-log',
+        icon: ScrollText,
+        requiredPermission: 'audit-logs.read',
       },
     ],
   },
