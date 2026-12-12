@@ -7,6 +7,7 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { assetRoutes } from '@/features/inventory/assets/routes'
 import { dashboardRoutes } from '@/features/inventory/dashboard/routes'
 import { referenceDataRoutes } from '@/features/inventory/reference-data/routes'
 
@@ -30,7 +31,12 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: appLayout,
-    children: [...dashboardRoutes, ...referenceDataRoutes, ...profileRoutes],
+    children: [
+      ...dashboardRoutes,
+      ...assetRoutes,
+      ...referenceDataRoutes,
+      ...profileRoutes,
+    ],
   },
   ...ssoAuthRoutes,
   {

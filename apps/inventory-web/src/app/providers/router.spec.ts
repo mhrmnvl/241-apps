@@ -169,4 +169,27 @@ describe('inventory router landingPath and guards', () => {
       )
     }
   })
+
+  it('registers asset routes with matching inventory-assets permissions', () => {
+    const expected: [string, string, string][] = [
+      ['/assets', 'inventory-assets', 'inventory-assets.read'],
+      ['/assets/create', 'inventory-assets-create', 'inventory-assets.create'],
+      [
+        '/assets/asset-1/edit',
+        'inventory-assets-edit',
+        'inventory-assets.update',
+      ],
+      [
+        '/assets/label-printing',
+        'inventory-assets-label-printing',
+        'inventory-assets.read',
+      ],
+    ]
+    for (const [path, name, permission] of expected) {
+      const resolved = router.resolve(path)
+      expect(resolved.name).toBe(name)
+      expect(resolved.meta.requiresAuth).toBe(true)
+      expect(resolved.meta.requiredPermission).toBe(permission)
+    }
+  })
 })
