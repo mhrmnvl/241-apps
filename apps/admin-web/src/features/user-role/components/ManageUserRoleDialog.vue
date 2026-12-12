@@ -1,0 +1,198 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@mts241alikhlash/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@mts241alikhlash/ui/select'
+import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
+import { extractAdminError } from '@/shared/api/errorMessage'
+import { userRoleApi } from '../api/userRoleApi'
+import type { RoleSummary, UserAccount } from '../types'
+
+const props = defineProps<{
+  open: boolean
+  user: UserAccount
+  roles: RoleSummary[]
+}>()
+
+const emit = defineEmits<{
+  'update:open': [value: boolean]
+}>()
+
+const queryClient = useQueryClient()
+const selectedRoleId = computed({
+  get: () => roleIdModel.value,
+  set: (value: string) => {
+    roleIdModel.value = value
+    errorMessage.value = null
+  },
+})
+
+const roleIdModel = ref('')
+const errorMessage = ref<string | null>(null)
+
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (isOpen) {
+      roleIdModel.value = ''
+      errorMessage.value = null
+    }
+  },
+)
+
+const assignMutation = useMutation({
+  mutationFn: (roleId: string) =>
+    userRoleApi.assignRole(roleId, props.user.id),
+  onSuccess: () => {
+    void queryClient.invalidateQueries({ queryKey: ['users'] })
+    toast.success('Role berhasil ditetapkan ke pengguna.')
+    errorMessage.value = null
+  },
+  onError: (error: unknown) => {
+    errorMessage.value = extractAdminError(error, 'Gagal menetapkan role.')
+  },
+})
+
+const unassignMutation = useMutation({
+  mutationFn: (roleId: string) =>
+    userRoleApi.unassignRole(roleId, props.user.id),
+  onSuccess: () => {
+    void queryClient.invalidateQueries({ queryKey: ['users'] })
+    toast.success('Role berhasil dicabut dari pengguna.')
+    errorMessage.value = null
+  },
+  onError: (error: unknown) => {
+    if (error instanceof ServiceRequestError && error.response.status === 404) {
+      errorMessage.value = 'Pengguna tidak memiliki role tersebut.'
+      return
+    }
+    errorMessage.value = extractAdminError(error, 'Gagal mencabut role.')
+  },
+})
+
+const isPending = computed(
+  () => assignMutation.isPending.value || unassignMutation.isPending.value,
+)
+
+function handleAssign() {
+  if (!roleIdModel.value) return
+  assignMutation.mutate(roleIdModel.value)
+}
+
+function handleUnassign() {
+  if (!roleIdModel.value) return
+  unassignMutation.mutate(roleIdModel.value)
+}
+</script>
+
+<template>
+  <Dialog
+    :open="open"
+    @update:open="emit('update:open', $event)"
+  >
+    <DialogContent size="md">
+      <DialogHeader standard>
+        <DialogTitle>Kelola Role Pengguna</DialogTitle>
+        <DialogDescription>
+          Pilih role lalu tetapkan atau cabut untuk akun
+          <span class="font-semibold text-foreground">{{
+            user.identifier
+          }}</span
+          >.
+        </DialogDescription>
+      </DialogHeader>
+
+      <DialogBody class="space-y-4">
+        <p class="text-xs text-muted-foreground">
+          Status daftar role aktif per pengguna akan ditampilkan setelah
+          pembaruan layanan identitas.
+        </p>
+
+        <Alert
+          v-if="errorMessage"
+          variant="destructive"
+          role="alert"
+        >
+          <AlertDescription>{{ errorMessage }}</AlertDescription>
+        </Alert>
+
+        <Select
+          v-model="selectedRoleId"
+          :disabled="isPending || roles.length === 0"
+        >
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Pilih role" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="role in roles"
+              :key="role.id"
+              :value="role.id"
+            >
+              {{ role.name }} ({{ role.code }})
+            </SelectItem>
+          </SelectContent>
+        </Select>
+
+        <p
+          v-if="roles.length === 0"
+          class="text-center py-4 text-sm text-muted-foreground"
+        >
+          Tidak ada data role yang tersedia.
+        </p>
+      </DialogBody>
+
+      <DialogFooter
+        standard
+        class="justify-between"
+      >
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="isPending"
+          @click="emit('update:open', false)"
+        >
+          Tutup
+        </Button>
+        <div class="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="destructive"
+            data-testid="unassign-role-button"
+            :disabled="isPending || !selectedRoleId"
+            @click="handleUnassign"
+          >
+            {{ unassignMutation.isPending.value ? 'Mencabut...' : 'Cabut Role' }}
+          </Button>
+          <Button
+            type="button"
+            data-testid="assign-role-button"
+            :disabled="isPending || !selectedRoleId"
+            @click="handleAssign"
+          >
+            {{
+              assignMutation.isPending.value ? 'Menetapkan...' : 'Tetapkan Role'
+            }}
+          </Button>
+        </div>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+</template>

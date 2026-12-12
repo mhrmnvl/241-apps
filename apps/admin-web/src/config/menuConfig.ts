@@ -1,4 +1,4 @@
-import { LayoutDashboard } from '@lucide/vue'
+import { LayoutDashboard, Users } from '@lucide/vue'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 
 export type {
@@ -17,6 +17,19 @@ export const menuSections: MenuSection[] = [
         title: 'Dasbor',
         url: '/dashboard',
         icon: LayoutDashboard,
+      },
+    ],
+  },
+  {
+    key: 'access',
+    label: 'Akses & Pengguna',
+    items: [
+      {
+        key: 'users',
+        title: 'Kelola Pengguna',
+        url: '/setting/user',
+        icon: Users,
+        requiredPermission: 'users.read',
       },
     ],
   },

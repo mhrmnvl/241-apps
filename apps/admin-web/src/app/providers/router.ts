@@ -8,6 +8,7 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { dashboardRoutes } from '@/features/dashboard'
+import { userRoleRoutes } from '@/features/user-role'
 
 const HOME = '/dashboard'
 
@@ -22,7 +23,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: appLayout,
-    children: [...dashboardRoutes, ...profileRoutes],
+    children: [...dashboardRoutes, ...userRoleRoutes, ...profileRoutes],
   },
   {
     path: '/:pathMatch(.*)*',
