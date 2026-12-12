@@ -1,0 +1,98 @@
+import { computed, onScopeDispose, ref, watch } from 'vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
+import { clampPageLimit, extractInventoryError } from '@/shared/format'
+import { usePersistentSelection } from '@/shared/selection'
+import { assetApi } from '../../assets/api/assetApi'
+import {
+  ASSETS_QUERY_KEY,
+  ASSET_UNITS_QUERY_KEY,
+} from '../../assets/composables/useAssets'
+import type { InventoryAssetUnit } from '../../assets/types'
+import { circulationService } from '../services/circulationService'
+import { HISTORIES_QUERY_KEY, LOANS_QUERY_KEY } from './useLoans'
+import type { CreateLoanInput } from '../types'
+
+export function useLoanCreate() {
+  const queryClient = useQueryClient()
+  const page = ref(1)
+  const pageSize = ref(20)
+  const search = ref('')
+  const debouncedSearch = ref('')
+
+  let timer: ReturnType<typeof setTimeout> | undefined
+  watch(search, (value) => {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      debouncedSearch.value = value
+    }, 350)
+  })
+  onScopeDispose(() => {
+    if (timer) clearTimeout(timer)
+  })
+
+  watch([debouncedSearch, pageSize], () => {
+    page.value = 1
+  })
+
+  const queryParams = computed(() => ({
+    page: page.value,
+    limit: clampPageLimit(pageSize.value),
+    lendable: true,
+    search: debouncedSearch.value.trim() || undefined,
+  }))
+
+  const unitsQuery = useQuery({
+    queryKey: computed(() => [
+      ...ASSET_UNITS_QUERY_KEY,
+      'lendable',
+      queryParams.value,
+    ]),
+    queryFn: () => assetApi.listUnits(queryParams.value),
+  })
+
+  const selection = usePersistentSelection<InventoryAssetUnit>()
+
+  const createMutation = useMutation({
+    mutationFn: (payload: CreateLoanInput) =>
+      circulationService.createLoan(payload),
+    onSuccess: async () => {
+      toast.success('Pengajuan peminjaman berhasil dikirim.')
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: LOANS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: HISTORIES_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: ASSETS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: ASSET_UNITS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: ['inventory', 'approvals'] }),
+        queryClient.invalidateQueries({ queryKey: ['inventory', 'dashboard'] }),
+      ])
+    },
+    onError: (error: unknown) => {
+      toast.error(extractInventoryError(error, 'Gagal mengajukan peminjaman.'))
+    },
+  })
+
+  const units = computed(() => unitsQuery.data.value?.data ?? [])
+  const totalItems = computed(() => unitsQuery.data.value?.meta.total ?? 0)
+  const loadError = computed(() =>
+    unitsQuery.isError.value
+      ? extractInventoryError(
+          unitsQuery.error.value,
+          'Gagal memuat daftar unit tersedia. Pastikan akun Anda memiliki izin membaca data aset.',
+        )
+      : null,
+  )
+
+  return {
+    page,
+    pageSize,
+    search,
+    units,
+    totalItems,
+    isPending: unitsQuery.isPending,
+    loadError,
+    refetch: unitsQuery.refetch,
+    selection,
+    createMutation,
+  }
+}
