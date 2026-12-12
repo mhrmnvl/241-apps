@@ -140,7 +140,9 @@ useBreadcrumbs(() => {
             :on-payment-file-change="ctrl.uploads.onPaymentFileChange"
             :on-upload-payment="ctrl.uploads.uploadPayment"
             :on-go-to-step="ctrl.stepSave.goToStep"
-            :on-preview="ctrl.isAdminForm.value ? preview.show : undefined"
+            :on-preview="
+              ctrl.isAdminForm.value && isAdmin ? preview.show : undefined
+            "
           />
         </div>
         <p

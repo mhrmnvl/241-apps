@@ -80,7 +80,17 @@ describe('SignUpDialog', () => {
     vi.restoreAllMocks()
     pushMock.mockClear()
     vi.spyOn(referenceApi, 'getGrades').mockResolvedValue(grades)
-    vi.spyOn(authService, 'loginUser').mockResolvedValue(undefined as never)
+    vi.spyOn(authService, 'loginUser').mockResolvedValue({
+      accessToken: 'token-1',
+      user: {
+        id: 'u1',
+        identifier: 'ahmad@example.com',
+        isActive: true,
+        name: 'Ahmad Fauzi',
+        roles: [],
+        permissions: ['admissions.apply'],
+      },
+    })
     vi.spyOn(authApi, 'googleStartUrl').mockReturnValue(
       '/auth/google?intent=signup',
     )

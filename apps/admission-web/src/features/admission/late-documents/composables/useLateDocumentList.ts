@@ -59,9 +59,14 @@ export function useLateDocumentList(params: Ref<LateDocumentQuery>) {
     try {
       await uploadLateDocument(applicationId, documentTypeId, file)
       toast.success('Berkas susulan berhasil diunggah.')
-      await queryClient.invalidateQueries({
-        queryKey: admissionKeys.lateDocuments.all,
-      })
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: admissionKeys.lateDocuments.all,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: admissionKeys.applications.all,
+        }),
+      ])
       return true
     } catch (err: unknown) {
       toast.error(extractAdmissionError(err, 'Gagal mengunggah berkas.'))
@@ -88,9 +93,14 @@ export function useLateDocumentList(params: Ref<LateDocumentQuery>) {
           ? 'Berkas susulan disetujui.'
           : 'Berkas susulan ditolak.',
       )
-      await queryClient.invalidateQueries({
-        queryKey: admissionKeys.lateDocuments.all,
-      })
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: admissionKeys.lateDocuments.all,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: admissionKeys.applications.all,
+        }),
+      ])
       return true
     } catch (err: unknown) {
       toast.error(extractAdmissionError(err, 'Gagal menyimpan keputusan.'))

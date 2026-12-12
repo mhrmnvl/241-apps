@@ -23,8 +23,14 @@ export function useWaveList(queryParams: ComputedRef<WaveListQuery>) {
     queryFn: () => listWaves(queryParams.value),
   })
 
-  function invalidate(): Promise<void> {
-    return queryClient.invalidateQueries({ queryKey: admissionKeys.waves.all })
+  async function invalidate(): Promise<void> {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: admissionKeys.waves.all }),
+      queryClient.invalidateQueries({
+        queryKey: admissionKeys.public.activeWaves(),
+      }),
+      queryClient.invalidateQueries({ queryKey: admissionKeys.stats.all }),
+    ])
   }
 
   const saveMutation = useMutation({

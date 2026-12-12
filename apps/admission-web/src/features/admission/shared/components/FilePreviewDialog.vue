@@ -80,7 +80,7 @@ async function downloadFile(): Promise<void> {
     anchor.href = url
     anchor.download = current.originalName
     anchor.click()
-    URL.revokeObjectURL(url)
+    setTimeout(() => URL.revokeObjectURL(url), 0)
   } catch (err: unknown) {
     error.value = await extractAdmissionBlobError(
       err,

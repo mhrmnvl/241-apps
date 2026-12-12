@@ -111,7 +111,7 @@ export function buildEnrollmentColumns(
               },
               'data-test': 'nisn-input',
               inputmode: 'numeric',
-              maxlength: 20,
+              maxlength: 10,
               placeholder: 'Isi NISN',
               'aria-label': `NISN ${row.original.applicantName}`,
               class: 'w-36',

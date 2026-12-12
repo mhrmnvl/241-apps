@@ -54,7 +54,10 @@ export const admissionKeys = {
     all: ['admission', 'downloads'] as const,
   },
   landingAdmin: {
+    all: ['admission', 'landing-admin'] as const,
     draft: () => ['admission', 'landing-admin', 'draft'] as const,
+    draftPreview: () =>
+      ['admission', 'landing-admin', 'draft-preview'] as const,
   },
   payments: {
     all: ['admission', 'payments'] as const,

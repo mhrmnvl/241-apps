@@ -27,10 +27,18 @@ export function usePaymentQueue(queryParams: ComputedRef<PaymentQueueQuery>) {
     queryFn: () => getPaymentQueue(queryParams.value),
   })
 
-  function invalidate(): Promise<void> {
-    return queryClient.invalidateQueries({
-      queryKey: admissionKeys.payments.all,
-    })
+  async function invalidate(): Promise<void> {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: admissionKeys.payments.all }),
+      queryClient.invalidateQueries({
+        queryKey: admissionKeys.applications.all,
+      }),
+      queryClient.invalidateQueries({ queryKey: admissionKeys.stats.all }),
+      queryClient.invalidateQueries({
+        queryKey: admissionKeys.documentReviews.all,
+      }),
+      queryClient.invalidateQueries({ queryKey: admissionKeys.decisions.all }),
+    ])
   }
 
   const verifyMutation = useMutation({

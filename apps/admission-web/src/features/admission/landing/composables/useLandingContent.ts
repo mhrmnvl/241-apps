@@ -18,7 +18,7 @@ export function useLandingContent(mode: 'published' | 'draft' = 'published') {
   const query = useQuery({
     queryKey:
       mode === 'draft'
-        ? admissionKeys.landingAdmin.draft()
+        ? admissionKeys.landingAdmin.draftPreview()
         : admissionKeys.public.publishedLanding(),
     queryFn: async () => {
       if (mode === 'draft') {

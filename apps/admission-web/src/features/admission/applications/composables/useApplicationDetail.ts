@@ -28,9 +28,20 @@ export function useApplicationDetail(applicationId: ComputedRef<string>) {
   })
 
   async function invalidate(): Promise<void> {
-    await queryClient.invalidateQueries({
-      queryKey: admissionKeys.applications.all,
-    })
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: admissionKeys.applications.all,
+      }),
+      queryClient.invalidateQueries({ queryKey: admissionKeys.stats.all }),
+      queryClient.invalidateQueries({ queryKey: admissionKeys.payments.all }),
+      queryClient.invalidateQueries({
+        queryKey: admissionKeys.documentReviews.all,
+      }),
+      queryClient.invalidateQueries({ queryKey: admissionKeys.decisions.all }),
+      queryClient.invalidateQueries({
+        queryKey: admissionKeys.enrollments.all,
+      }),
+    ])
   }
 
   function makeAction<TInput, TResult>(

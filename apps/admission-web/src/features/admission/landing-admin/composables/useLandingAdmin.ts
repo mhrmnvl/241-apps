@@ -26,7 +26,7 @@ export function useLandingAdmin() {
     onSuccess: async () => {
       toast.success('Draf bagian berhasil disimpan.')
       await queryClient.invalidateQueries({
-        queryKey: admissionKeys.landingAdmin.draft(),
+        queryKey: admissionKeys.landingAdmin.all,
       })
     },
     onError: (err: unknown) => {
@@ -40,7 +40,7 @@ export function useLandingAdmin() {
       toast.success('Perubahan halaman depan berhasil diterbitkan.')
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: admissionKeys.landingAdmin.draft(),
+          queryKey: admissionKeys.landingAdmin.all,
         }),
         queryClient.invalidateQueries({
           queryKey: admissionKeys.public.publishedLanding(),
@@ -57,7 +57,7 @@ export function useLandingAdmin() {
     onSuccess: async () => {
       toast.success('Semua perubahan draf telah dibuang.')
       await queryClient.invalidateQueries({
-        queryKey: admissionKeys.landingAdmin.draft(),
+        queryKey: admissionKeys.landingAdmin.all,
       })
     },
     onError: (err: unknown) => {

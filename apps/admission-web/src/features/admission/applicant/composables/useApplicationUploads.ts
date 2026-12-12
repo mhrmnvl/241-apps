@@ -79,6 +79,12 @@ export function useApplicationUploads(options: UseApplicationUploadsOptions) {
   function onPaymentFileChange(event: Event): void {
     const input = event.target as HTMLInputElement
     const selected = input.files?.[0] ?? null
+    if (selected && !ALLOWED_MIME_TYPES.has(selected.type)) {
+      toast.error('Format berkas harus JPG, PNG, atau PDF.')
+      input.value = ''
+      paymentFile.value = null
+      return
+    }
     if (selected && selected.size > MAX_FILE_SIZE) {
       toast.error('Ukuran berkas melebihi batas maksimal 5 MB.')
       input.value = ''

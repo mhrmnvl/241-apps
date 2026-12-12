@@ -38,7 +38,8 @@ watch(
 
 watch(
   () => props.initial,
-  (next) => {
+  (next, prev) => {
+    if (JSON.stringify(next) === JSON.stringify(prev)) return
     form.resetTo(next)
   },
 )

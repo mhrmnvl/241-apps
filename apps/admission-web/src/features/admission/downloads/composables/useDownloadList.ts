@@ -19,10 +19,13 @@ export function useDownloadList() {
     queryFn: listDownloads,
   })
 
-  function invalidate(): Promise<void> {
-    return queryClient.invalidateQueries({
-      queryKey: admissionKeys.downloads.all,
-    })
+  async function invalidate(): Promise<void> {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: admissionKeys.downloads.all }),
+      queryClient.invalidateQueries({
+        queryKey: admissionKeys.public.activeDownloads(),
+      }),
+    ])
   }
 
   const saveMutation = useMutation({

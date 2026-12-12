@@ -25,9 +25,19 @@ export function useAddPayment(search: Ref<string>, enabled: Ref<boolean>) {
     mutationFn: (input: { payload: StaffPaymentPayload; file: File }) =>
       addStaffPayment(input.payload, input.file),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: admissionKeys.payments.all,
-      })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: admissionKeys.payments.all }),
+        queryClient.invalidateQueries({
+          queryKey: admissionKeys.applications.all,
+        }),
+        queryClient.invalidateQueries({ queryKey: admissionKeys.stats.all }),
+        queryClient.invalidateQueries({
+          queryKey: admissionKeys.documentReviews.all,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: admissionKeys.decisions.all,
+        }),
+      ])
       toast.success('Pembayaran berhasil dicatat dan diverifikasi.')
     },
     onError: (err: unknown) => {
