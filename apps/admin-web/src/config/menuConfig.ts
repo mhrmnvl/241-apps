@@ -1,6 +1,7 @@
 import {
   Building2,
   Droplet,
+  FolderOpen,
   KeyRound,
   LayoutDashboard,
   ListChecks,
@@ -92,6 +93,19 @@ export const menuSections: MenuSection[] = [
         url: '/setting/blood-type',
         icon: Droplet,
         requiredPermission: 'blood-types.read',
+      },
+    ],
+  },
+  {
+    key: 'files',
+    label: 'Berkas',
+    items: [
+      {
+        key: 'files-list',
+        title: 'Berkas & Dokumen',
+        url: '/files',
+        icon: FolderOpen,
+        requiredPermission: 'files.read',
       },
     ],
   },

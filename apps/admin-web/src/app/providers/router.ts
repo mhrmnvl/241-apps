@@ -9,6 +9,7 @@ import {
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { bloodTypeRoutes } from '@/features/blood-type'
 import { dashboardRoutes } from '@/features/dashboard'
+import { fileRoutes } from '@/features/file'
 import { permissionsRoutes } from '@/features/permission'
 import { religionRoutes } from '@/features/religion'
 import { rolesRoutes } from '@/features/role'
@@ -38,6 +39,7 @@ export const routes: RouteRecordRaw[] = [
       ...schoolUnitTypeRoutes,
       ...religionRoutes,
       ...bloodTypeRoutes,
+      ...fileRoutes,
       ...profileRoutes,
     ],
   },
