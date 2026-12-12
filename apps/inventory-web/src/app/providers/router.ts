@@ -7,6 +7,7 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { approvalRoutes } from '@/features/inventory/approvals/routes'
 import { assetRoutes } from '@/features/inventory/assets/routes'
 import { circulationRoutes } from '@/features/inventory/circulation/routes'
 import { dashboardRoutes } from '@/features/inventory/dashboard/routes'
@@ -36,6 +37,7 @@ export const routes: RouteRecordRaw[] = [
       ...dashboardRoutes,
       ...assetRoutes,
       ...circulationRoutes,
+      ...approvalRoutes,
       ...referenceDataRoutes,
       ...profileRoutes,
     ],

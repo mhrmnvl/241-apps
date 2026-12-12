@@ -206,4 +206,17 @@ describe('inventory router landingPath and guards', () => {
       expect(resolved.meta.requiredPermission).toBe(permission)
     }
   })
+
+  it('registers approval routes with inventory-approvals.read permission', () => {
+    const expected: [string, string][] = [
+      ['/approvals', 'inventory-approvals'],
+      ['/workflows', 'inventory-workflows'],
+    ]
+    for (const [path, name] of expected) {
+      const resolved = router.resolve(path)
+      expect(resolved.name).toBe(name)
+      expect(resolved.meta.requiresAuth).toBe(true)
+      expect(resolved.meta.requiredPermission).toBe('inventory-approvals.read')
+    }
+  })
 })
