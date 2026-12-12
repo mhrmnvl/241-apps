@@ -8,6 +8,7 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { portalTaxonomyRoutes } from '@/features/taxonomy'
 import { portalScrollBehavior } from './scrollBehavior'
 
 declare module 'vue-router' {
@@ -61,7 +62,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: appLayout,
-    children: [...profileRoutes],
+    children: [...portalTaxonomyRoutes, ...profileRoutes],
   },
   {
     path: '/dashboard',
