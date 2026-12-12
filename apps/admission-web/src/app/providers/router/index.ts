@@ -15,6 +15,7 @@ import { documentTypeRoutes } from '@/features/admission/document-types/routes'
 import { downloadRoutes } from '@/features/admission/downloads/routes'
 import { landingRoutes } from '@/features/admission/landing/routes'
 import { landingAdminRoutes } from '@/features/admission/landing-admin/routes'
+import { paymentRoutes } from '@/features/admission/payments/routes'
 import { statsRoutes } from '@/features/admission/stats/routes'
 import { waveRoutes } from '@/features/admission/waves/routes'
 import {
@@ -58,6 +59,7 @@ export const routes: RouteRecordRaw[] = [
       ...applicantRoutes,
       ...statsRoutes,
       ...applicationRoutes,
+      ...paymentRoutes,
       ...waveRoutes,
       ...bankAccountRoutes,
       ...documentTypeRoutes,

@@ -1,0 +1,33 @@
+import type { RouteRecordRaw } from 'vue-router'
+
+export const paymentRoutes: RouteRecordRaw[] = [
+  {
+    path: '/admin/payments',
+    name: 'admin-payments',
+    component: () => import('./views/PaymentListView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'admission-payments.read',
+      title: 'Verifikasi Pembayaran',
+      breadcrumbs: [
+        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Pembayaran', href: '/admin/payments' },
+      ],
+    },
+  },
+  {
+    path: '/admin/payments/new',
+    name: 'admin-payments-new',
+    component: () => import('./views/AddPaymentView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'admission-payments.create',
+      title: 'Catat Pembayaran',
+      breadcrumbs: [
+        { title: 'Admin PSB', href: '/admin' },
+        { title: 'Pembayaran', href: '/admin/payments' },
+        { title: 'Catat Pembayaran' },
+      ],
+    },
+  },
+]
