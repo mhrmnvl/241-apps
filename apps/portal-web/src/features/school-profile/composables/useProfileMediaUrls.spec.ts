@@ -63,4 +63,35 @@ describe('useProfileMediaUrls', () => {
     wrapper.unmount()
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-1')
   })
+
+  it('does not create or leak a blob URL when unmounted while fetchMediaBlob is in-flight', async () => {
+    let resolveBlob!: (blob: Blob) => void
+    vi.spyOn(schoolProfileAdminApi, 'fetchMediaBlob').mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveBlob = resolve
+        }),
+    )
+
+    let apiRef: ReturnType<typeof useProfileMediaUrls> | null = null
+    const Host = defineComponent({
+      setup() {
+        apiRef = useProfileMediaUrls()
+        return () => null
+      },
+    })
+
+    const wrapper = mount(Host)
+    expect(apiRef).not.toBeNull()
+    if (!apiRef) return
+    const composable: ReturnType<typeof useProfileMediaUrls> = apiRef
+
+    const inflight = composable.ensureMediaUrl('file-inflight')
+    wrapper.unmount()
+    resolveBlob(new Blob(['img'], { type: 'image/webp' }))
+    await inflight
+    await flushPromises()
+
+    expect(createObjectURL).not.toHaveBeenCalled()
+  })
 })

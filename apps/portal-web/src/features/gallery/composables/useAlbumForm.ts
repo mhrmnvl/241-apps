@@ -31,6 +31,7 @@ export function useAlbumForm() {
   const conflictDetected = ref(false)
   const missingPhotosWarning = ref(false)
   const libraryOpen = ref(false)
+  const hydratedFormKey = ref('')
 
   const form = useForm({
     validationSchema: albumFormSchema,
@@ -43,18 +44,22 @@ export function useAlbumForm() {
       if (!album) return
       version.value = album.version
       status.value = album.status
-      photos.value = [...album.photos].sort(
-        (a, b) => a.displayOrder - b.displayOrder,
-      )
+      photos.value = album.photos
+        .map((photo) => ({ ...photo }))
+        .sort((a, b) => a.displayOrder - b.displayOrder)
       conflictDetected.value = false
       missingPhotosWarning.value = false
-      form.resetForm({
-        values: {
-          title: album.title,
-          eventDate: album.eventDate.slice(0, 10),
-          description: album.description ?? '',
-        },
-      })
+      const nextKey = `${album.id}:${album.version}`
+      if (hydratedFormKey.value !== nextKey) {
+        hydratedFormKey.value = nextKey
+        form.resetForm({
+          values: {
+            title: album.title,
+            eventDate: album.eventDate.slice(0, 10),
+            description: album.description ?? '',
+          },
+        })
+      }
     },
     { immediate: true },
   )

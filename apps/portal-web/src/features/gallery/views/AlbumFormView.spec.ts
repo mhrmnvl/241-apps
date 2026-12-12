@@ -74,6 +74,7 @@ async function mountAlbumForm(routePath: string) {
       'portal-albums.read',
       'portal-albums.create',
       'portal-albums.update',
+      'portal-albums.publish',
     ]),
   )
   const queryClient = new QueryClient({

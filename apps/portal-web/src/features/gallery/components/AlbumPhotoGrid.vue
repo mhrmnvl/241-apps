@@ -21,13 +21,26 @@ const emit = defineEmits<{
 
 const { resolveMediaPreview } = useDraftMediaPreviews()
 const drafts = ref<Record<string, string>>({})
+const lastServerCaptions = new Map<string, string>()
 
 watch(
   () => props.photos,
   (list) => {
     const next: Record<string, string> = {}
+    const activeIds = new Set<string>()
     for (const photo of list) {
-      next[photo.id] = photo.caption ?? ''
+      activeIds.add(photo.id)
+      const serverCaption = photo.caption ?? ''
+      const prevServer = lastServerCaptions.get(photo.id)
+      const hasLocalDraft = photo.id in drafts.value
+      next[photo.id] =
+        !hasLocalDraft || prevServer !== serverCaption
+          ? serverCaption
+          : (drafts.value[photo.id] ?? serverCaption)
+      lastServerCaptions.set(photo.id, serverCaption)
+    }
+    for (const id of lastServerCaptions.keys()) {
+      if (!activeIds.has(id)) lastServerCaptions.delete(id)
     }
     drafts.value = next
   },

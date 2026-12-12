@@ -45,8 +45,8 @@ const busy = computed(
     deleteMutation.isPending.value,
 )
 
-async function handleCreate(payload: CreateNavItemInput) {
-  await createMutation.mutateAsync(payload)
+function handleCreate(payload: CreateNavItemInput) {
+  createMutation.mutate(payload)
 }
 
 async function handleMove(index: number, delta: -1 | 1) {
@@ -65,15 +65,15 @@ async function handleMove(index: number, delta: -1 | 1) {
   }
 }
 
-async function handleToggleActive(item: NavItem) {
-  await updateMutation.mutateAsync({
+function handleToggleActive(item: NavItem) {
+  updateMutation.mutate({
     id: item.id,
     body: { isActive: !item.isActive },
   })
 }
 
-async function handleRemove(item: NavItem) {
-  await deleteMutation.mutateAsync(item.id)
+function handleRemove(item: NavItem) {
+  deleteMutation.mutate(item.id)
 }
 </script>
 
@@ -88,7 +88,7 @@ async function handleRemove(item: NavItem) {
           v-if="canManage"
           :published-pages="publishedPages"
           :submitting="createMutation.isPending.value"
-          @create="(payload) => void handleCreate(payload)"
+          @create="handleCreate"
         />
 
         <NavigationOrderList
@@ -97,8 +97,8 @@ async function handleRemove(item: NavItem) {
           :can-manage="canManage"
           :busy="busy"
           @move="(index, delta) => void handleMove(index, delta)"
-          @toggle-active="(item) => void handleToggleActive(item)"
-          @remove="(item) => void handleRemove(item)"
+          @toggle-active="handleToggleActive"
+          @remove="handleRemove"
         />
       </CardContent>
     </Card>

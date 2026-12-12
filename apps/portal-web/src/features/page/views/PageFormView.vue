@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { AlertTriangle, EyeOff, Save, Send } from '@lucide/vue'
 import { useRouter } from 'vue-router'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -22,6 +24,8 @@ import { usePageForm } from '../composables/usePageForm'
 import { PAGE_STATUS_LABELS } from '../types'
 
 const router = useRouter()
+const { can } = useRoleGuard()
+const canPublish = computed(() => can('portal-pages.publish'))
 const {
   isEdit,
   version,
@@ -179,6 +183,7 @@ const {
             Simpan
           </Button>
           <Button
+            v-if="canPublish"
             type="button"
             class="ml-auto"
             :disabled="busy"

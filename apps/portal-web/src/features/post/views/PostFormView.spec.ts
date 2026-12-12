@@ -91,6 +91,7 @@ async function mountPostForm(routePath: string) {
       'portal-posts.read',
       'portal-posts.create',
       'portal-posts.update',
+      'portal-posts.publish',
     ]),
   )
   const queryClient = new QueryClient({

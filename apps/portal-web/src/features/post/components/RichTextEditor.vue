@@ -27,6 +27,14 @@ const props = withDefaults(
 const { previewMap, rememberPreview, resolveMediaPreview } =
   useDraftMediaPreviews()
 const libraryOpen = ref(false)
+const previewListeners = new Set<() => void>()
+
+function subscribePreview(listener: () => void) {
+  previewListeners.add(listener)
+  return () => {
+    previewListeners.delete(listener)
+  }
+}
 
 const editor = useEditor({
   content: model.value,
@@ -36,6 +44,7 @@ const editor = useEditor({
     PortalImage.configure({
       inline: false,
       resolveDisplaySrc: (src: string) => resolveMediaPreview(src, src),
+      subscribePreview,
     }),
     Link.configure({ openOnClick: false, autolink: true }),
   ],
@@ -66,15 +75,17 @@ watch(model, (value) => {
 watch(
   previewMap,
   () => {
-    const instance = editor.value
-    if (!instance) return
-    const { state } = instance
-    instance.view.dispatch(state.tr.setMeta('portal-preview-refresh', true))
+    for (const listener of previewListeners) {
+      listener()
+    }
   },
   { deep: false },
 )
 
-onBeforeUnmount(() => editor.value?.destroy())
+onBeforeUnmount(() => {
+  previewListeners.clear()
+  editor.value?.destroy()
+})
 
 function promptForLink() {
   const attrs = editor.value?.getAttributes('link')

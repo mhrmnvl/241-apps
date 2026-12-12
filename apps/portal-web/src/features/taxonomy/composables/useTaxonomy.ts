@@ -31,18 +31,22 @@ async function invalidateCategoryQueries(
   ])
 }
 
-export function useCategoriesQuery() {
+export function useCategoriesQuery(enabled: MaybeRefOrGetter<boolean> = true) {
   return useQuery({
     queryKey: CATEGORIES_KEY,
     queryFn: () => taxonomyApi.listCategories(),
+    enabled: () => toValue(enabled),
     staleTime: 60_000,
   })
 }
 
-export function usePublicCategoriesQuery() {
+export function usePublicCategoriesQuery(
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
   return useQuery({
     queryKey: PUBLIC_CATEGORIES_KEY,
     queryFn: () => taxonomyApi.listPublicCategories(),
+    enabled: () => toValue(enabled),
     staleTime: 60_000,
   })
 }

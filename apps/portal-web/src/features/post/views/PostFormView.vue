@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { AlertTriangle } from '@lucide/vue'
 import { useRouter } from 'vue-router'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -11,7 +12,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { useCategoriesQuery } from '@/features/taxonomy'
+import {
+  useCategoriesQuery,
+  usePublicCategoriesQuery,
+} from '@/features/taxonomy'
 import PostFormActionsBar from '../components/PostFormActionsBar.vue'
 import PostFormAnnouncementFields from '../components/PostFormAnnouncementFields.vue'
 import PostFormFields from '../components/PostFormFields.vue'
@@ -24,10 +28,19 @@ import {
 } from '../types'
 
 const router = useRouter()
-const categoriesQuery = useCategoriesQuery()
-const activeCategories = computed(() =>
-  (categoriesQuery.data.value ?? []).filter((cat) => cat.isActive),
+const { can } = useRoleGuard()
+const canReadAdminCategories = computed(() => can('portal-categories.read'))
+const canPublish = computed(() => can('portal-posts.publish'))
+const categoriesQuery = useCategoriesQuery(canReadAdminCategories)
+const publicCategoriesQuery = usePublicCategoriesQuery(
+  computed(() => !canReadAdminCategories.value),
 )
+const activeCategories = computed(() => {
+  const source = canReadAdminCategories.value
+    ? (categoriesQuery.data.value ?? [])
+    : (publicCategoriesQuery.data.value ?? [])
+  return source.filter((cat) => cat.isActive)
+})
 
 const {
   isEdit,
@@ -141,6 +154,7 @@ const {
           v-model:scheduled-at="scheduledAt"
           :is-edit="isEdit"
           :status="status"
+          :can-publish="canPublish"
           :saving="saving"
           :publishing="publishing"
           :busy="busy"

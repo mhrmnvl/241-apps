@@ -10,6 +10,7 @@ import type { ContentStatus } from '../types'
 const props = defineProps<{
   isEdit: boolean
   status: ContentStatus
+  canPublish: boolean
   saving: boolean
   publishing: boolean
   busy: boolean
@@ -38,7 +39,10 @@ const { date: scheduleDate, time: scheduleTime } = useDateTimeParts(
 
 <template>
   <div class="space-y-4 rounded-md border p-4">
-    <div class="flex items-center justify-between">
+    <div
+      v-if="canPublish"
+      class="flex items-center justify-between"
+    >
       <Label for="schedule-toggle">Jadwalkan waktu terbit</Label>
       <Switch
         id="schedule-toggle"
@@ -48,7 +52,7 @@ const { date: scheduleDate, time: scheduleTime } = useDateTimeParts(
     </div>
 
     <div
-      v-if="scheduleEnabled"
+      v-if="canPublish && scheduleEnabled"
       class="grid gap-3 sm:grid-cols-2"
     >
       <div class="space-y-1.5">
@@ -80,6 +84,7 @@ const { date: scheduleDate, time: scheduleTime } = useDateTimeParts(
       </Button>
 
       <Button
+        v-if="canPublish"
         type="button"
         :disabled="busy || (scheduleEnabled && !scheduledAt)"
         @click="emit('publish')"
@@ -94,7 +99,11 @@ const { date: scheduleDate, time: scheduleTime } = useDateTimeParts(
       </Button>
 
       <Button
-        v-if="isEdit && (status === 'PUBLISHED' || status === 'SCHEDULED')"
+        v-if="
+          canPublish &&
+          isEdit &&
+          (status === 'PUBLISHED' || status === 'SCHEDULED')
+        "
         type="button"
         variant="outline"
         :disabled="busy"
@@ -104,7 +113,7 @@ const { date: scheduleDate, time: scheduleTime } = useDateTimeParts(
       </Button>
 
       <Button
-        v-if="isEdit && status === 'PUBLISHED'"
+        v-if="canPublish && isEdit && status === 'PUBLISHED'"
         type="button"
         variant="outline"
         :disabled="busy"

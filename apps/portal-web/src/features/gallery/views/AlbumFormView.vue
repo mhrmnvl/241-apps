@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { AlertTriangle } from '@lucide/vue'
 import { useRouter } from 'vue-router'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { BackButton, DatePicker } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -19,6 +21,8 @@ import { useAlbumForm } from '../composables/useAlbumForm'
 import type { GalleryPhotoAdmin } from '../types'
 
 const router = useRouter()
+const { can } = useRoleGuard()
+const canPublish = computed(() => can('portal-albums.publish'))
 
 const {
   isEdit,
@@ -164,6 +168,7 @@ function onSaveCaption(
             Simpan draf
           </Button>
           <Button
+            v-if="canPublish"
             type="button"
             :disabled="busy || photos.length === 0"
             @click="void handlePublish()"
@@ -171,7 +176,7 @@ function onSaveCaption(
             Terbitkan
           </Button>
           <Button
-            v-if="isEdit && status === 'PUBLISHED'"
+            v-if="canPublish && isEdit && status === 'PUBLISHED'"
             type="button"
             variant="outline"
             :disabled="busy"

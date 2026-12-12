@@ -67,16 +67,20 @@ describe('imageUpload', () => {
   it('extracts the first file from input change events and resets input value', () => {
     const file = makeFile('cover.webp', 'image/webp', 512)
     const target = { files: [file], value: 'C:\\fakepath\\cover.webp' }
-    const event = { target } as unknown as Event
+    const event = new Event('change')
+    Object.defineProperty(event, 'target', { value: target })
 
     expect(extractFirstFile(event)).toBe(file)
     expect(target.value).toBe('')
 
-    expect(extractFirstFile({ target: null } as unknown as Event)).toBeNull()
-    expect(
-      extractFirstFile({
-        target: { files: [], value: 'a' },
-      } as unknown as Event),
-    ).toBeNull()
+    const nullTargetEvent = new Event('change')
+    Object.defineProperty(nullTargetEvent, 'target', { value: null })
+    expect(extractFirstFile(nullTargetEvent)).toBeNull()
+
+    const emptyEvent = new Event('change')
+    Object.defineProperty(emptyEvent, 'target', {
+      value: { files: [], value: 'a' },
+    })
+    expect(extractFirstFile(emptyEvent)).toBeNull()
   })
 })

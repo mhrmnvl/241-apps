@@ -7,6 +7,7 @@ export function useProfileMediaUrls() {
   const failedIds = ref<Record<string, boolean>>({})
   const ownedObjectUrls = new Set<string>()
   const pendingIds = new Set<string>()
+  let disposed = false
 
   function rememberUploadedUrl(fileId: string, url: string) {
     if (!url) return
@@ -34,10 +35,20 @@ export function useProfileMediaUrls() {
 
     try {
       const blob = await schoolProfileAdminApi.fetchMediaBlob(fileId)
+      if (disposed) return
       const objectUrl =
         typeof URL.createObjectURL === 'function'
           ? URL.createObjectURL(blob)
           : null
+      if (disposed) {
+        if (
+          objectUrl?.startsWith('blob:') &&
+          typeof URL.revokeObjectURL === 'function'
+        ) {
+          URL.revokeObjectURL(objectUrl)
+        }
+        return
+      }
       if (objectUrl) {
         if (objectUrl.startsWith('blob:')) {
           ownedObjectUrls.add(objectUrl)
@@ -50,12 +61,16 @@ export function useProfileMediaUrls() {
         failedIds.value = { ...failedIds.value, [fileId]: true }
       }
     } catch {
-      failedIds.value = { ...failedIds.value, [fileId]: true }
+      if (!disposed) {
+        failedIds.value = { ...failedIds.value, [fileId]: true }
+      }
     } finally {
       pendingIds.delete(fileId)
-      const nextLoading = { ...loadingIds.value }
-      delete nextLoading[fileId]
-      loadingIds.value = nextLoading
+      if (!disposed) {
+        const nextLoading = { ...loadingIds.value }
+        delete nextLoading[fileId]
+        loadingIds.value = nextLoading
+      }
     }
   }
 
@@ -87,6 +102,7 @@ export function useProfileMediaUrls() {
   }
 
   function revokeAll() {
+    disposed = true
     if (typeof URL.revokeObjectURL !== 'function') return
     for (const objectUrl of ownedObjectUrls) {
       URL.revokeObjectURL(objectUrl)

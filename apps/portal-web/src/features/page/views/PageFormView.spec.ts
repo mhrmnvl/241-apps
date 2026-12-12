@@ -64,6 +64,7 @@ async function mountPageForm(routePath: string) {
       'portal-pages.read',
       'portal-pages.create',
       'portal-pages.update',
+      'portal-pages.publish',
     ]),
   )
   const queryClient = new QueryClient({

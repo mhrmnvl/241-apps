@@ -8,6 +8,7 @@ import { AGENDA_STATUS_LABELS, type AgendaAdmin } from '../types'
 
 export interface AgendaColumnHandlers {
   canUpdate: boolean
+  canPublish: boolean
   canDelete: boolean
   onEdit: (agenda: AgendaAdmin) => void
   onPublish: (agenda: AgendaAdmin) => void
@@ -58,7 +59,7 @@ export function createAgendaColumns(
       cell: ({ row }) => {
         const agenda = row.original
         const items = []
-        if (handlers.canUpdate) {
+        if (handlers.canPublish) {
           if (agenda.status === 'PUBLISHED') {
             items.push({
               label: 'Tarik ke draf',

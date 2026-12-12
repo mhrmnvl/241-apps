@@ -8,6 +8,7 @@ import { CONTENT_STATUS_LABELS, type PostAdminSummary } from '../types'
 
 export interface PostColumnHandlers {
   canUpdate: boolean
+  canPublish: boolean
   canDelete: boolean
   onEdit: (post: PostAdminSummary) => void
   onPin: (post: PostAdminSummary) => void
@@ -65,7 +66,7 @@ export function createPostColumns(
           return h(ActionCell, {
             hideEdit: true,
             hideDelete: true,
-            items: handlers.canUpdate
+            items: handlers.canDelete
               ? [
                   {
                     label: 'Pulihkan',
@@ -78,7 +79,7 @@ export function createPostColumns(
         }
 
         const items = []
-        if (handlers.canUpdate) {
+        if (handlers.canPublish) {
           items.push({
             label: post.pinnedAt ? 'Lepas semat' : 'Sematkan',
             icon: post.pinnedAt ? PinOff : Pin,

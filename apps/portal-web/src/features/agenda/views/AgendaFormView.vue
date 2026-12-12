@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { AlertTriangle } from '@lucide/vue'
 import { useRouter } from 'vue-router'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -18,6 +20,8 @@ import AgendaScheduleFields from '../components/AgendaScheduleFields.vue'
 import { useAgendaForm } from '../composables/useAgendaForm'
 
 const router = useRouter()
+const { can } = useRoleGuard()
+const canPublish = computed(() => can('portal-agendas.publish'))
 const {
   isEdit,
   status,
@@ -127,6 +131,7 @@ const {
             Simpan
           </Button>
           <Button
+            v-if="canPublish"
             type="button"
             :disabled="busy"
             @click="void handlePublish()"
@@ -134,7 +139,7 @@ const {
             Terbitkan
           </Button>
           <Button
-            v-if="isEdit && status === 'PUBLISHED'"
+            v-if="canPublish && isEdit && status === 'PUBLISHED'"
             type="button"
             variant="outline"
             :disabled="busy"

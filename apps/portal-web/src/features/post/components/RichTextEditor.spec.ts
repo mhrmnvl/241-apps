@@ -11,6 +11,7 @@ import {
   rememberDraftMediaPreview,
   resetDraftMediaPreviewsForTest,
 } from '@/features/media'
+import { mediaApi } from '@/features/media/api/mediaApi'
 import RichTextEditor from './RichTextEditor.vue'
 
 vi.mock('@/features/media/api/mediaApi', () => ({
@@ -71,6 +72,68 @@ describe('RichTextEditor', () => {
     )
     expect(renderedImg.attributes('alt')).toBe('Foto kegiatan')
 
+    wrapper.unmount()
+  })
+
+  it('refreshes existing PortalImage NodeViews asynchronously when media library resolves after mount', async () => {
+    const fileId = '223e4567-e89b-12d3-a456-426614174000'
+    let resolveLibrary!: (
+      items: Awaited<ReturnType<typeof mediaApi.listLibrary>>,
+    ) => void
+    vi.mocked(mediaApi.listLibrary).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveLibrary = resolve
+        }),
+    )
+
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useAuthStore().setUser(
+      makeTestUser(['portal-posts.read', 'portal-posts.update']),
+    )
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+
+    const Host = defineComponent({
+      render: () =>
+        h(TooltipProvider, null, () =>
+          h(RichTextEditor, {
+            modelValue: `<p><img src="/portal/public/media/${fileId}" alt="Draf lama" /></p>`,
+          }),
+        ),
+    })
+
+    const wrapper = mount(Host, {
+      global: {
+        plugins: [pinia, [VueQueryPlugin, { queryClient }]],
+        stubs: { MediaLibraryDialog: true },
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.get('.ProseMirror img').attributes('src')).toBe(
+      `/portal/public/media/${fileId}`,
+    )
+
+    resolveLibrary([
+      {
+        id: fileId,
+        filename: 'draf.webp',
+        originalName: 'draf.webp',
+        mimeType: 'image/webp',
+        sizeBytes: 1024,
+        publicUrl: `/portal/public/media/${fileId}`,
+        previewUrl: 'https://s3.local/presigned-async-draft',
+        createdAt: '2026-12-12T00:00:00Z',
+      },
+    ])
+    await flushPromises()
+
+    expect(wrapper.get('.ProseMirror img').attributes('src')).toBe(
+      'https://s3.local/presigned-async-draft',
+    )
     wrapper.unmount()
   })
 })

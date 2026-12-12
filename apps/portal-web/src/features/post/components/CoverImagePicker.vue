@@ -20,26 +20,22 @@ const props = defineProps<{
 
 const { rememberPreview, resolveMediaPreview } = useDraftMediaPreviews()
 const libraryOpen = ref(false)
-const pickedUrl = ref<string | null>(null)
 
 const previewSrc = computed(() => {
-  if (pickedUrl.value) return pickedUrl.value
   if (!fileId.value) return props.previewUrl ?? null
   if (props.isPublished && props.previewUrl) return props.previewUrl
   return resolveMediaPreview(fileId.value, props.previewUrl ?? undefined)
 })
 
 function onSelect(selection: MediaSelection) {
+  rememberPreview(selection.fileId, selection.previewUrl)
   fileId.value = selection.fileId
   altText.value = selection.altText
-  pickedUrl.value = selection.previewUrl
-  rememberPreview(selection.fileId, selection.previewUrl)
 }
 
 function clear() {
   fileId.value = null
   altText.value = ''
-  pickedUrl.value = null
 }
 </script>
 

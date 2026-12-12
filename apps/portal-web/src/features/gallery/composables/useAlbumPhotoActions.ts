@@ -33,16 +33,20 @@ export function useAlbumPhotoActions(deps: AlbumPhotoActionDeps) {
   async function handleSelectPhoto(selection: MediaSelection) {
     if (!deps.editId.value) return
     rememberDraftMediaPreview(selection.fileId, selection.previewUrl)
-    const added = await deps.mutations.addPhotoMutation.mutateAsync({
-      id: deps.editId.value,
-      body: {
-        fileId: selection.fileId,
-        altText: selection.altText,
-        ...(selection.caption ? { caption: selection.caption } : {}),
-      },
-    })
-    deps.photos.value = [...deps.photos.value, added]
-    deps.missingPhotosWarning.value = false
+    try {
+      const added = await deps.mutations.addPhotoMutation.mutateAsync({
+        id: deps.editId.value,
+        body: {
+          fileId: selection.fileId,
+          altText: selection.altText,
+          ...(selection.caption ? { caption: selection.caption } : {}),
+        },
+      })
+      deps.photos.value = [...deps.photos.value, { ...added }]
+      deps.missingPhotosWarning.value = false
+    } catch {
+      return
+    }
   }
 
   async function handleSaveCaption(
@@ -51,8 +55,10 @@ export function useAlbumPhotoActions(deps: AlbumPhotoActionDeps) {
     rollback: () => void,
   ) {
     if (!deps.editId.value) return
-    const previous = photo.caption ?? null
-    photo.caption = caption || null
+    const previous = deps.photos.value
+    deps.photos.value = previous.map((item) =>
+      item.id === photo.id ? { ...item, caption: caption || null } : item,
+    )
     try {
       await deps.mutations.updatePhotoMutation.mutateAsync({
         id: deps.editId.value,
@@ -60,7 +66,7 @@ export function useAlbumPhotoActions(deps: AlbumPhotoActionDeps) {
         body: { caption: caption || null },
       })
     } catch {
-      photo.caption = previous
+      deps.photos.value = previous
       rollback()
     }
   }
@@ -90,11 +96,15 @@ export function useAlbumPhotoActions(deps: AlbumPhotoActionDeps) {
 
   async function handleRemovePhoto(photoId: string) {
     if (!deps.editId.value) return
-    await deps.mutations.removePhotoMutation.mutateAsync({
-      id: deps.editId.value,
-      photoId,
-    })
-    deps.photos.value = deps.photos.value.filter((p) => p.id !== photoId)
+    try {
+      await deps.mutations.removePhotoMutation.mutateAsync({
+        id: deps.editId.value,
+        photoId,
+      })
+      deps.photos.value = deps.photos.value.filter((p) => p.id !== photoId)
+    } catch {
+      return
+    }
   }
 
   return {

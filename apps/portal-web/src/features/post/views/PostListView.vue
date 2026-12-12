@@ -65,27 +65,27 @@ const limit = computed(() => postsQuery.data.value?.meta.limit ?? 10)
 const columns = computed(() =>
   createPostColumns({
     canUpdate: can('portal-posts.update'),
+    canPublish: can('portal-posts.publish'),
     canDelete: can('portal-posts.delete'),
     onEdit: (post: PostAdminSummary) =>
       void router.push({ name: 'admin-post-edit', params: { id: post.id } }),
     onPin: (post: PostAdminSummary) =>
-      void pinMutation.mutateAsync({
+      pinMutation.mutate({
         id: post.id,
         body: { version: post.version, pinned: !post.pinnedAt },
       }),
     onUnpublish: (post: PostAdminSummary) =>
-      void unpublishMutation.mutateAsync({
+      unpublishMutation.mutate({
         id: post.id,
         body: { version: post.version },
       }),
     onArchive: (post: PostAdminSummary) =>
-      void archiveMutation.mutateAsync({
+      archiveMutation.mutate({
         id: post.id,
         body: { version: post.version },
       }),
     onDelete: (post: PostAdminSummary) => deleteMutation.mutateAsync(post.id),
-    onRestore: (post: PostAdminSummary) =>
-      void restoreMutation.mutateAsync(post.id),
+    onRestore: (post: PostAdminSummary) => restoreMutation.mutate(post.id),
   }),
 )
 </script>

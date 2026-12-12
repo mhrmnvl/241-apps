@@ -29,7 +29,7 @@ async function invalidateGalleryQueries(
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: GALLERY_KEY }),
     queryClient.invalidateQueries({ queryKey: PUBLIC_GALLERY_KEY }),
-    queryClient.invalidateQueries({ queryKey: ['portal', 'public-homepage'] }),
+    queryClient.invalidateQueries({ queryKey: ['portal', 'homepage'] }),
   ])
 }
 

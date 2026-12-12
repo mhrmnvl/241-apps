@@ -8,6 +8,7 @@ import { PAGE_STATUS_LABELS, type PortalPage } from '../types'
 
 export interface PageColumnHandlers {
   canUpdate: boolean
+  canPublish: boolean
   canDelete: boolean
   onEdit: (page: PortalPage) => void
   onPublish: (page: PortalPage) => void
@@ -61,7 +62,7 @@ export function createPageColumns(
       cell: ({ row }) => {
         const page = row.original
         const items = []
-        if (handlers.canUpdate) {
+        if (handlers.canPublish) {
           if (page.status === 'PUBLISHED') {
             items.push({
               label: 'Tarik dari publikasi',

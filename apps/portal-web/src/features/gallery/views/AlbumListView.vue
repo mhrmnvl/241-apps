@@ -64,6 +64,7 @@ async function handlePublish(album: GalleryAlbumListItem) {
 const columns = computed(() =>
   createAlbumColumns({
     canUpdate: can('portal-albums.update'),
+    canPublish: can('portal-albums.publish'),
     canDelete: can('portal-albums.delete'),
     onEdit: (album: GalleryAlbumListItem) =>
       void router.push({
@@ -72,7 +73,7 @@ const columns = computed(() =>
       }),
     onPublish: (album: GalleryAlbumListItem) => void handlePublish(album),
     onUnpublish: (album: GalleryAlbumListItem) =>
-      void unpublishMutation.mutateAsync({
+      unpublishMutation.mutate({
         id: album.id,
         body: { version: album.version },
       }),

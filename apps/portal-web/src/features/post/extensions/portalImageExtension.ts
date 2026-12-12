@@ -5,6 +5,7 @@ export interface PortalImageOptions {
   allowBase64: boolean
   HTMLAttributes: Record<string, string>
   resolveDisplaySrc: (src: string) => string
+  subscribePreview: (listener: () => void) => () => void
 }
 
 export const PortalImage = Image.extend<PortalImageOptions>({
@@ -14,16 +15,24 @@ export const PortalImage = Image.extend<PortalImageOptions>({
       allowBase64: false,
       HTMLAttributes: {},
       resolveDisplaySrc: (src: string) => src,
+      subscribePreview: () => () => undefined,
     }
   },
 
   addNodeView() {
     const resolveDisplaySrc = this.options.resolveDisplaySrc
+    const subscribePreview = this.options.subscribePreview
     return ({ node }) => {
       const img = document.createElement('img')
+      let currentSrc = ''
+
+      const refreshSrc = () => {
+        img.src = currentSrc ? resolveDisplaySrc(currentSrc) : ''
+      }
+
       const applyAttributes = (attrs: Record<string, unknown>) => {
-        const rawSrc = typeof attrs.src === 'string' ? attrs.src : ''
-        img.src = rawSrc ? resolveDisplaySrc(rawSrc) : ''
+        currentSrc = typeof attrs.src === 'string' ? attrs.src : ''
+        refreshSrc()
         img.alt = typeof attrs.alt === 'string' ? attrs.alt : ''
         if (typeof attrs.title === 'string' && attrs.title) {
           img.title = attrs.title
@@ -34,6 +43,7 @@ export const PortalImage = Image.extend<PortalImageOptions>({
       }
 
       applyAttributes(node.attrs)
+      const unsubscribe = subscribePreview(refreshSrc)
 
       return {
         dom: img,
@@ -41,6 +51,9 @@ export const PortalImage = Image.extend<PortalImageOptions>({
           if (updatedNode.type.name !== node.type.name) return false
           applyAttributes(updatedNode.attrs)
           return true
+        },
+        destroy() {
+          unsubscribe()
         },
       }
     }

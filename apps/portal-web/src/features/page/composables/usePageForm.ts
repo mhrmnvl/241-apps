@@ -127,11 +127,11 @@ export function usePageForm() {
   }
 
   async function togglePublished() {
-    const id = editId.value ?? (await persist())
+    const isUnpublishing = status.value === 'PUBLISHED'
+    const id = isUnpublishing ? editId.value : await persist()
     if (!id) return
     try {
-      const mutation =
-        status.value === 'PUBLISHED' ? unpublishMutation : publishMutation
+      const mutation = isUnpublishing ? unpublishMutation : publishMutation
       const updated = await mutation.mutateAsync({
         id,
         body: { version: version.value },
@@ -140,9 +140,9 @@ export function usePageForm() {
       status.value = updated.status
     } catch (error: unknown) {
       if (isConflictError(error)) conflictDetected.value = true
-      toast.error(
-        getPortalErrorMessage(error, 'Gagal memperbarui status halaman.'),
-      )
+      if (!isUnpublishing) {
+        toast.error(getPortalErrorMessage(error, 'Gagal menerbitkan halaman.'))
+      }
     }
   }
 

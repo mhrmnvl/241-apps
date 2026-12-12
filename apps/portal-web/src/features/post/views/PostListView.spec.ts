@@ -83,6 +83,8 @@ describe('PostListView', () => {
         'portal-posts.read',
         'portal-posts.create',
         'portal-posts.update',
+        'portal-posts.publish',
+        'portal-posts.delete',
       ]),
     )
     const queryClient = new QueryClient({

@@ -59,6 +59,7 @@ async function mountAgendaForm(routePath: string) {
       'portal-agendas.read',
       'portal-agendas.create',
       'portal-agendas.update',
+      'portal-agendas.publish',
     ]),
   )
   const queryClient = new QueryClient({

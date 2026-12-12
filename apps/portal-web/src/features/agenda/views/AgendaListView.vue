@@ -64,6 +64,7 @@ async function handlePublish(agenda: AgendaAdmin) {
 const columns = computed(() =>
   createAgendaColumns({
     canUpdate: can('portal-agendas.update'),
+    canPublish: can('portal-agendas.publish'),
     canDelete: can('portal-agendas.delete'),
     onEdit: (agenda: AgendaAdmin) =>
       void router.push({
@@ -72,7 +73,7 @@ const columns = computed(() =>
       }),
     onPublish: (agenda: AgendaAdmin) => void handlePublish(agenda),
     onUnpublish: (agenda: AgendaAdmin) =>
-      void unpublishMutation.mutateAsync({
+      unpublishMutation.mutate({
         id: agenda.id,
         body: { version: agenda.version },
       }),

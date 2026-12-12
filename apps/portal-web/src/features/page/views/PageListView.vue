@@ -42,12 +42,13 @@ async function handlePublish(page: PortalPage) {
 const columns = computed(() =>
   createPageColumns({
     canUpdate: can('portal-pages.update'),
+    canPublish: can('portal-pages.publish'),
     canDelete: can('portal-pages.delete'),
     onEdit: (page: PortalPage) =>
       void router.push({ name: 'admin-page-edit', params: { id: page.id } }),
     onPublish: (page: PortalPage) => void handlePublish(page),
     onUnpublish: (page: PortalPage) =>
-      void unpublishMutation.mutateAsync({
+      unpublishMutation.mutate({
         id: page.id,
         body: { version: page.version },
       }),

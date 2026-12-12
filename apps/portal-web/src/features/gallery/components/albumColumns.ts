@@ -8,6 +8,7 @@ import { ALBUM_STATUS_LABELS, type GalleryAlbumListItem } from '../types'
 
 export interface AlbumColumnHandlers {
   canUpdate: boolean
+  canPublish: boolean
   canDelete: boolean
   onEdit: (album: GalleryAlbumListItem) => void
   onPublish: (album: GalleryAlbumListItem) => void
@@ -59,7 +60,7 @@ export function createAlbumColumns(
       cell: ({ row }) => {
         const album = row.original
         const items = []
-        if (handlers.canUpdate) {
+        if (handlers.canPublish) {
           if (album.status === 'PUBLISHED') {
             items.push({
               label: 'Tarik ke draf',

@@ -21,7 +21,7 @@ async function invalidateAgendaQueries(
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: AGENDA_KEY }),
     queryClient.invalidateQueries({ queryKey: PUBLIC_AGENDA_KEY }),
-    queryClient.invalidateQueries({ queryKey: ['portal', 'public-homepage'] }),
+    queryClient.invalidateQueries({ queryKey: ['portal', 'homepage'] }),
   ])
 }
 
