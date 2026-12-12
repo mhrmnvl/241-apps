@@ -17,7 +17,7 @@ export const paymentRoutes: RouteRecordRaw[] = [
   },
   {
     path: '/admin/payments/new',
-    name: 'admin-payments-new',
+    name: 'admin-payment-new',
     component: () => import('./views/AddPaymentView.vue'),
     meta: {
       requiresAuth: true,

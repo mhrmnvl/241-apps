@@ -141,4 +141,152 @@ describe('admission router and guard', () => {
     expect(resolved.name).toBe('dashboard')
     expect(resolved.meta.requiresAuth).toBe(true)
   })
+
+  it('registers all 21 admission views plus auth, profile, and fallback routes with exact permissions', () => {
+    const instance = createRouter({ history: createMemoryHistory(), routes })
+    const expected: {
+      path: string
+      name: string
+      permission?: string
+      requiresAuth?: boolean
+    }[] = [
+      { path: '/', name: 'landing' },
+      { path: '/login', name: 'login' },
+      {
+        path: '/admin/landing/preview',
+        name: 'admin-landing-preview',
+        permission: 'admission-landing.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/registration',
+        name: 'applicant-dashboard',
+        permission: 'admissions.apply',
+        requiresAuth: true,
+      },
+      {
+        path: '/registration/form',
+        name: 'applicant-form',
+        permission: 'admissions.apply',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin',
+        name: 'admin-stats',
+        permission: 'admissions.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/applicants',
+        name: 'admin-applications',
+        permission: 'admissions.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/applicants/app-1',
+        name: 'admin-application-detail',
+        permission: 'admissions.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/applicants/app-1/form',
+        name: 'admin-application-form',
+        permission: 'admissions.create',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/payments',
+        name: 'admin-payments',
+        permission: 'admission-payments.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/payments/new',
+        name: 'admin-payment-new',
+        permission: 'admission-payments.create',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/document-reviews',
+        name: 'admin-document-reviews',
+        permission: 'admission-documents.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/document-reviews/app-1',
+        name: 'admin-document-review',
+        permission: 'admission-documents.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/late-documents',
+        name: 'admin-late-documents',
+        permission: 'admission-late-documents.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/decisions',
+        name: 'admin-decisions',
+        permission: 'admission-decisions.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/enrollments',
+        name: 'admin-enrollments',
+        permission: 'admission-enrollments.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/waves',
+        name: 'admin-waves',
+        permission: 'admission-waves.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/bank-accounts',
+        name: 'admin-bank-accounts',
+        permission: 'admission-bank-accounts.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/document-types',
+        name: 'admin-document-types',
+        permission: 'admission-document-types.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/downloads',
+        name: 'admin-downloads',
+        permission: 'admission-downloads.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/announcements',
+        name: 'admin-announcements',
+        permission: 'admission-announcements.read',
+        requiresAuth: true,
+      },
+      {
+        path: '/admin/landing',
+        name: 'admin-landing',
+        permission: 'admission-landing.read',
+        requiresAuth: true,
+      },
+      { path: '/profile', name: 'profile-view', requiresAuth: true },
+      { path: '/unknown-route', name: 'not-found' },
+    ]
+
+    for (const item of expected) {
+      const resolved = instance.resolve(item.path)
+      expect(resolved.name, `route ${item.path}`).toBe(item.name)
+      if (item.requiresAuth) {
+        expect(resolved.meta.requiresAuth, `auth ${item.path}`).toBe(true)
+      }
+      if (item.permission) {
+        expect(resolved.meta.requiredPermission, `perm ${item.path}`).toBe(
+          item.permission,
+        )
+      }
+    }
+  })
 })

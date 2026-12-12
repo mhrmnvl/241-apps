@@ -3,7 +3,7 @@ import type { RouteRecordRaw } from 'vue-router'
 export const statsRoutes: RouteRecordRaw[] = [
   {
     path: '/admin',
-    name: 'admin-dashboard',
+    name: 'admin-stats',
     component: () => import('./views/AdmissionStatsView.vue'),
     meta: {
       requiresAuth: true,

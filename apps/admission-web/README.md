@@ -23,3 +23,12 @@ Aplikasi Penerimaan Santri Baru (PSB) MTs Persis 241 Al-Ikhlash: halaman depan p
 - Strict typing via `@mts241alikhlash/eslint-config`: larang `any`, `as unknown`, `as never`, `Promise<unknown>`, dan parameter `unknown` non-error/parser/type-guard di `.ts` maupun `.vue`.
 - Setiap file sumber non-test di `src/**/*.{ts,vue}` maksimal 220 baris non-kosong (`src/__tests__/file-size-budget.spec.ts`), nol komentar kode (`bun run check:comments`), dan nol cabang nama role (`src/__tests__/no-role-name-branching.spec.ts`).
 - Validasi lengkap sebelum selesai: `bun run --filter admission-web validate`.
+
+## Gotchas
+
+- **8 field alamat wajib (termasuk kode pos 5 digit):** formulir pendaftar (`addressSchema`) mewajibkan `street`, `rt`, `rw`, `postalCode` (`^\d{5}$`), `provinceCode`, `regencyCode`, `districtCode`, dan `villageCode` (termasuk orang tua hidup yang alamatnya tidak sama dengan santri) agar daftar ulang ke `student-service` selalu lengkap.
+- **`PatchField` explicit `null`:** perubahan formulir mengirim `null` eksplisit untuk field opsional yang dikosongkan agar `admission-service` Rust menghapus nilai di kolom terkait (bukan mengabaikannya).
+- **Landing JSONB `Record<string, never>`:** tipe OpenAPI untuk konten halaman depan (`hero`, `stats`, `about`, dst.) di-parse lewat decoder Zod di `landing/schemas/landingSchemas.ts` dengan fallback `LANDING_DEFAULTS` tanpa cast `as unknown`.
+- **QueueResponse `meta.counts`:** antrean pembayaran, verifikasi berkas, berkas susulan, keputusan, dan daftar ulang memakai `unwrapPage<Row, Meta>` agar `meta.counts`, `meta.years`, dan `meta.datesMissing` tetap bertipe ketat.
+- **Pemulihan sinkronisasi NIS 2-pass:** bila `POST /admissions/enrollments/nis` mengembalikan `failed.length > 0`, banner pemulihan memicu panggilan kedua `{ academicYearId, expectedChanges: 0, syncStudents: true }`.
+- **Fallback 403 `/academic-years`:** admin PSB tanpa izin `academic-years.read` tetap bisa membuka halaman statistik dan gelombang karena `getAcademicYears()` mengembalikan daftar kosong saat status `403/502/503`.

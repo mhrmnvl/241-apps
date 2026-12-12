@@ -3,7 +3,7 @@ import type { RouteRecordRaw } from 'vue-router'
 export const applicationRoutes: RouteRecordRaw[] = [
   {
     path: '/admin/applicants',
-    name: 'admin-applicants',
+    name: 'admin-applications',
     component: () => import('./views/ApplicationListView.vue'),
     meta: {
       requiresAuth: true,
@@ -17,7 +17,7 @@ export const applicationRoutes: RouteRecordRaw[] = [
   },
   {
     path: '/admin/applicants/:id',
-    name: 'admin-applicant-detail',
+    name: 'admin-application-detail',
     component: () => import('./views/ApplicationDetailView.vue'),
     meta: {
       requiresAuth: true,
@@ -32,7 +32,7 @@ export const applicationRoutes: RouteRecordRaw[] = [
   },
   {
     path: '/admin/applicants/:id/form',
-    name: 'admin-applicant-form',
+    name: 'admin-application-form',
     component: () => import('./views/AdminApplicationFormView.vue'),
     meta: {
       requiresAuth: true,

@@ -11,9 +11,11 @@ import { announcementRoutes } from '@/features/admission/announcements/routes'
 import { applicantRoutes } from '@/features/admission/applicant/routes'
 import { applicationRoutes } from '@/features/admission/applications/routes'
 import { bankAccountRoutes } from '@/features/admission/bank-accounts/routes'
+import { decisionRoutes } from '@/features/admission/decisions/routes'
 import { documentReviewRoutes } from '@/features/admission/document-reviews/routes'
 import { documentTypeRoutes } from '@/features/admission/document-types/routes'
 import { downloadRoutes } from '@/features/admission/downloads/routes'
+import { enrollmentRoutes } from '@/features/admission/enrollments/routes'
 import { landingRoutes } from '@/features/admission/landing/routes'
 import { landingAdminRoutes } from '@/features/admission/landing-admin/routes'
 import { lateDocumentRoutes } from '@/features/admission/late-documents/routes'
@@ -55,7 +57,7 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '',
+    path: '/',
     component: () => import('@/layouts/AppLayout.vue'),
     children: [
       ...applicantRoutes,
@@ -64,6 +66,8 @@ export const routes: RouteRecordRaw[] = [
       ...paymentRoutes,
       ...documentReviewRoutes,
       ...lateDocumentRoutes,
+      ...decisionRoutes,
+      ...enrollmentRoutes,
       ...waveRoutes,
       ...bankAccountRoutes,
       ...documentTypeRoutes,
