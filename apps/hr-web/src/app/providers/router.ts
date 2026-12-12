@@ -12,6 +12,8 @@ import { employeeRoutes } from '@/features/employee/employee/routes'
 import { employmentTypeRoutes } from '@/features/employee/employment-type/routes'
 import { positionRoutes } from '@/features/employee/position/routes'
 import { positionCategoryRoutes } from '@/features/employee/position-category/routes'
+import { salaryAssignmentRoutes } from '@/features/payroll/assignment/routes'
+import { salaryComponentRoutes } from '@/features/payroll/component/routes'
 
 export function landingPath(_permissions: readonly string[]): string {
   return '/dashboard'
@@ -34,6 +36,8 @@ export const routes: RouteRecordRaw[] = [
       ...positionRoutes,
       ...positionCategoryRoutes,
       ...employmentTypeRoutes,
+      ...salaryComponentRoutes,
+      ...salaryAssignmentRoutes,
       ...profileRoutes,
     ],
   },
