@@ -20,6 +20,9 @@ import { credentialRoutes } from '@/features/presence/credential/routes'
 import { presenceDeviceRoutes } from '@/features/presence/device/routes'
 import { employeeAttendanceRoutes } from '@/features/presence/employee-attendance/routes'
 import { kioskRoutes } from '@/features/presence/kiosk/routes'
+import { leaveRoutes } from '@/features/presence/leave/routes'
+import { leaveTypeRoutes } from '@/features/presence/leave-type/routes'
+import { workPatternRoutes } from '@/features/presence/work-pattern/routes'
 
 export function landingPath(_permissions: readonly string[]): string {
   return '/dashboard'
@@ -50,6 +53,9 @@ export const routes: RouteRecordRaw[] = [
       ...credentialRoutes,
       ...presenceDeviceRoutes,
       ...employeeAttendanceRoutes,
+      ...leaveTypeRoutes,
+      ...leaveRoutes,
+      ...workPatternRoutes,
       ...profileRoutes,
     ],
   },
