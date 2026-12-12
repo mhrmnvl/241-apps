@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { AlertCircle, CheckCircle2 } from '@lucide/vue'
+import { formatRupiah } from '../../shared/format'
+
+defineProps<{
+  totalDebit: number
+  totalCredit: number
+  isBalanced: boolean
+}>()
+</script>
+
+<template>
+  <div
+    class="flex flex-col gap-2 rounded-md border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div class="flex flex-wrap items-center gap-4 tabular-nums">
+      <div>
+        <span class="text-control text-muted-foreground">Total Debit: </span>
+        <span class="font-semibold text-foreground">
+          {{ formatRupiah(totalDebit) }}
+        </span>
+      </div>
+      <div>
+        <span class="text-control text-muted-foreground">Total Kredit: </span>
+        <span class="font-semibold text-foreground">
+          {{ formatRupiah(totalCredit) }}
+        </span>
+      </div>
+    </div>
+
+    <div
+      data-testid="journal-balance-indicator"
+      class="flex items-center gap-1.5 font-medium"
+      :class="isBalanced ? 'text-success' : 'text-destructive'"
+    >
+      <component
+        :is="isBalanced ? CheckCircle2 : AlertCircle"
+        class="size-4 shrink-0"
+        aria-hidden="true"
+      />
+      <span>
+        {{
+          isBalanced
+            ? 'Seimbang'
+            : `Belum Seimbang (Selisih ${formatRupiah(
+                Math.abs(totalDebit - totalCredit),
+              )})`
+        }}
+      </span>
+    </div>
+  </div>
+</template>
