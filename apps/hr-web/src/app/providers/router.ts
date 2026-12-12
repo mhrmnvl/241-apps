@@ -8,6 +8,9 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { dashboardRoutes } from '@/features/dashboard/routes'
+import { employmentTypeRoutes } from '@/features/employee/employment-type/routes'
+import { positionRoutes } from '@/features/employee/position/routes'
+import { positionCategoryRoutes } from '@/features/employee/position-category/routes'
 
 export function landingPath(_permissions: readonly string[]): string {
   return '/dashboard'
@@ -24,7 +27,13 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: appLayout,
-    children: [...dashboardRoutes, ...profileRoutes],
+    children: [
+      ...dashboardRoutes,
+      ...positionRoutes,
+      ...positionCategoryRoutes,
+      ...employmentTypeRoutes,
+      ...profileRoutes,
+    ],
   },
   {
     path: '/:pathMatch(.*)*',
