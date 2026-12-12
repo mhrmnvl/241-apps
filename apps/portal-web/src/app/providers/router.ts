@@ -18,6 +18,10 @@ import {
 } from '@/features/homepage'
 import { portalPageRoutes, portalPublicPageRoutes } from '@/features/page'
 import { portalPostRoutes, portalPublicPostRoutes } from '@/features/post'
+import {
+  portalSchoolProfilePreviewRoutes,
+  portalSchoolProfileRoutes,
+} from '@/features/school-profile'
 import { portalTaxonomyRoutes } from '@/features/taxonomy'
 import { portalScrollBehavior } from './scrollBehavior'
 
@@ -60,6 +64,7 @@ export const routes: RouteRecordRaw[] = [
     ],
   },
   ...ssoAuthRoutes,
+  ...portalSchoolProfilePreviewRoutes,
   {
     path: '/',
     component: appLayout,
@@ -68,6 +73,7 @@ export const routes: RouteRecordRaw[] = [
       ...portalTaxonomyRoutes,
       ...portalPageRoutes,
       ...portalHomepageAdminRoutes,
+      ...portalSchoolProfileRoutes,
       ...portalAgendaRoutes,
       ...portalGalleryRoutes,
       ...profileRoutes,

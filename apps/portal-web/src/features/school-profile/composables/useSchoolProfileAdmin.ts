@@ -1,0 +1,95 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
+import { landingKeys } from '@/features/landing'
+import {
+  getPortalErrorMessage,
+  isConflictError,
+} from '@/shared/api/errorParser'
+import { schoolProfileAdminApi } from '../api/schoolProfileAdminApi'
+import type { AdminSchoolProfile, SchoolProfileEditorial } from '../types'
+
+export const schoolProfileKeys = {
+  all: ['portal', 'school-profile'] as const,
+  admin: () => [...schoolProfileKeys.all, 'admin'] as const,
+}
+
+export function activeEditorial(
+  response: AdminSchoolProfile,
+): SchoolProfileEditorial {
+  return response.draft ?? response.published ?? response.defaults
+}
+
+export function useSchoolProfileAdminQuery() {
+  return useQuery({
+    queryKey: schoolProfileKeys.admin(),
+    queryFn: () => schoolProfileAdminApi.getProfile(),
+  })
+}
+
+export function useSchoolProfileMutations() {
+  const queryClient = useQueryClient()
+
+  function updateAdminCache(data: AdminSchoolProfile) {
+    queryClient.setQueryData(schoolProfileKeys.admin(), data)
+  }
+
+  const saveDraftMutation = useMutation({
+    mutationFn: (payload: SchoolProfileEditorial) =>
+      schoolProfileAdminApi.saveDraft(payload),
+    onSuccess: (data) => {
+      updateAdminCache(data)
+      toast.success('Draf profil madrasah disimpan')
+    },
+    onError: (error) => {
+      toast.error(
+        getPortalErrorMessage(error, 'Gagal menyimpan draf profil madrasah'),
+      )
+    },
+  })
+
+  const publishMutation = useMutation({
+    mutationFn: () => schoolProfileAdminApi.publish(),
+    onSuccess: async (data) => {
+      updateAdminCache(data)
+      toast.success('Profil madrasah berhasil diterbitkan')
+      await queryClient.invalidateQueries({
+        queryKey: landingKeys.schoolProfile(),
+      })
+    },
+    onError: async (error) => {
+      toast.error(
+        getPortalErrorMessage(error, 'Gagal menerbitkan profil madrasah'),
+      )
+      if (isConflictError(error)) {
+        await queryClient.invalidateQueries({
+          queryKey: schoolProfileKeys.admin(),
+        })
+      }
+    },
+  })
+
+  const discardMutation = useMutation({
+    mutationFn: () => schoolProfileAdminApi.discard(),
+    onSuccess: (data) => {
+      updateAdminCache(data)
+      toast.success('Perubahan draf dibuang')
+    },
+    onError: (error) => {
+      toast.error(getPortalErrorMessage(error, 'Gagal membuang perubahan draf'))
+    },
+  })
+
+  const uploadImageMutation = useMutation({
+    mutationFn: (file: File) => schoolProfileAdminApi.uploadImage(file),
+    onError: (error) => {
+      toast.error(getPortalErrorMessage(error, 'Gagal mengunggah gambar'))
+    },
+  })
+
+  return {
+    saveDraftMutation,
+    publishMutation,
+    discardMutation,
+    uploadImageMutation,
+  }
+}
