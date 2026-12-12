@@ -8,6 +8,11 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { portalAgendaRoutes, portalPublicAgendaRoutes } from '@/features/agenda'
+import {
+  portalGalleryRoutes,
+  portalPublicGalleryRoutes,
+} from '@/features/gallery'
 import { portalPostRoutes, portalPublicPostRoutes } from '@/features/post'
 import { portalTaxonomyRoutes } from '@/features/taxonomy'
 import { portalScrollBehavior } from './scrollBehavior'
@@ -58,13 +63,21 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       ...portalPublicPostRoutes,
+      ...portalPublicAgendaRoutes,
+      ...portalPublicGalleryRoutes,
     ],
   },
   ...ssoAuthRoutes,
   {
     path: '/',
     component: appLayout,
-    children: [...portalPostRoutes, ...portalTaxonomyRoutes, ...profileRoutes],
+    children: [
+      ...portalPostRoutes,
+      ...portalTaxonomyRoutes,
+      ...portalAgendaRoutes,
+      ...portalGalleryRoutes,
+      ...profileRoutes,
+    ],
   },
   {
     path: '/dashboard',
