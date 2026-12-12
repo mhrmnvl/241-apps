@@ -140,7 +140,9 @@ const onSubmit = handleSubmit((values) => {
             </FormControl>
           </FloatingField>
 
-          <div class="flex items-center justify-between rounded-md border px-3 py-2">
+          <div
+            class="flex items-center justify-between rounded-md border px-3 py-2"
+          >
             <Label for="reference-active-switch">Status Aktif</Label>
             <Switch
               id="reference-active-switch"

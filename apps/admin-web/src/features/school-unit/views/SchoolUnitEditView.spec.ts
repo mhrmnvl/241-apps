@@ -119,7 +119,9 @@ describe('SchoolUnitEditView', () => {
     await step1Inputs[6].setValue('info@mts241.sch.id')
     await step1Inputs[7].setValue('https://mts241.sch.id')
 
-    await wrapper.get('[data-testid="save-school-unit-button"]').trigger('click')
+    await wrapper
+      .get('[data-testid="save-school-unit-button"]')
+      .trigger('click')
     await flushPromises()
 
     expect(schoolUnitApi.createSchoolUnit).toHaveBeenCalledTimes(1)

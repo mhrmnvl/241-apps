@@ -25,7 +25,8 @@ export function useSchoolUnit() {
 
   const isNotSetUp = computed(
     () =>
-      unitQuery.isError.value && isSchoolUnitNotSetUpError(unitQuery.error.value),
+      unitQuery.isError.value &&
+      isSchoolUnitNotSetUpError(unitQuery.error.value),
   )
 
   const isSetUp = computed(() => Boolean(unitQuery.data.value))

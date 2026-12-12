@@ -72,7 +72,9 @@ describe('PermissionsView', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    await wrapper.get('[data-testid="sync-permissions-button"]').trigger('click')
+    await wrapper
+      .get('[data-testid="sync-permissions-button"]')
+      .trigger('click')
     await flushPromises()
 
     expect(permissionsApi.syncPermissions).toHaveBeenCalledTimes(1)

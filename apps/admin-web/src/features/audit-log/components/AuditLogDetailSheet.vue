@@ -185,7 +185,7 @@ async function copyMetadata() {
               <pre
                 v-if="formattedMetadata"
                 class="max-h-[350px] overflow-auto p-4 text-xs leading-relaxed text-foreground select-all"
-              >{{ formattedMetadata }}</pre>
+                >{{ formattedMetadata }}</pre>
               <div
                 v-else
                 class="p-6 text-center text-xs text-muted-foreground"

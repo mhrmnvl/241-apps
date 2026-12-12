@@ -26,7 +26,8 @@ export function createRoleColumns(
       accessorKey: 'code',
       header: 'Kode Role',
       meta: { mobileLabel: 'Kode Role' },
-      cell: ({ row }) => h(Badge, { variant: 'outline' }, () => row.original.code),
+      cell: ({ row }) =>
+        h(Badge, { variant: 'outline' }, () => row.original.code),
     },
     {
       id: 'permissionCount',

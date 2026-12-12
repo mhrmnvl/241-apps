@@ -62,7 +62,9 @@ const totalItems = computed(() => query.data.value?.meta.total ?? 0)
     :page="page"
     :page-size="limit"
     :on-retry="() => void query.refetch()"
-    :on-create="async (payload) => void (await createMutation.mutateAsync(payload))"
+    :on-create="
+      async (payload) => void (await createMutation.mutateAsync(payload))
+    "
     :on-update="async (input) => void (await updateMutation.mutateAsync(input))"
     :on-delete="async (id) => void (await deleteMutation.mutateAsync(id))"
     @update:page="setPage"

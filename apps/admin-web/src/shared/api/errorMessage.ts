@@ -21,7 +21,8 @@ const ADMIN_ERROR_CODES: Record<string, string> = {
   BLOOD_TYPE_EXISTS: 'Golongan darah sudah terdaftar.',
   BLOOD_TYPE_IN_USE:
     'Golongan darah masih digunakan pada data profil dan tidak dapat dihapus.',
-  FILE_IN_USE: 'Berkas masih digunakan oleh konten aktif dan tidak dapat dihapus.',
+  FILE_IN_USE:
+    'Berkas masih digunakan oleh konten aktif dan tidak dapat dihapus.',
   EMPTY_FILE: 'Berkas unggahan tidak boleh kosong.',
   FILE_TOO_LARGE: 'Ukuran berkas melebihi batas maksimal 5 MB.',
   INVALID_FILE_TYPE: 'Tipe berkas tidak diizinkan atau tidak valid.',

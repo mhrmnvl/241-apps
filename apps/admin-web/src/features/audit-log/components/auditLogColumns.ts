@@ -6,10 +6,7 @@ import type { TableColumn } from '@/shared/table'
 import type { AuditLog } from '../types'
 
 export type ActionBadgeVariant =
-  | 'default'
-  | 'outline'
-  | 'destructive'
-  | 'secondary'
+  'default' | 'outline' | 'destructive' | 'secondary'
 
 export function getActionBadgeVariant(action: string): ActionBadgeVariant {
   const lower = action.toLowerCase()

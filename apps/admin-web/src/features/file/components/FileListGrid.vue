@@ -145,8 +145,9 @@ function confirmDelete() {
         <AlertDialogHeader>
           <AlertDialogTitle>Hapus Berkas</AlertDialogTitle>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus berkas
-            "{{ pendingDelete?.originalName }}" secara permanen?
+            Apakah Anda yakin ingin menghapus berkas "{{
+              pendingDelete?.originalName
+            }}" secara permanen?
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

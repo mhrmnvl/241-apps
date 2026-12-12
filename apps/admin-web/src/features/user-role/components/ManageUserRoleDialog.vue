@@ -58,8 +58,7 @@ watch(
 )
 
 const assignMutation = useMutation({
-  mutationFn: (roleId: string) =>
-    userRoleApi.assignRole(roleId, props.user.id),
+  mutationFn: (roleId: string) => userRoleApi.assignRole(roleId, props.user.id),
   onSuccess: () => {
     void queryClient.invalidateQueries({ queryKey: ['users'] })
     toast.success('Role berhasil ditetapkan ke pengguna.')
@@ -114,8 +113,7 @@ function handleUnassign() {
           Pilih role lalu tetapkan atau cabut untuk akun
           <span class="font-semibold text-foreground">{{
             user.identifier
-          }}</span
-          >.
+          }}</span>.
         </DialogDescription>
       </DialogHeader>
 
@@ -179,7 +177,9 @@ function handleUnassign() {
             :disabled="isPending || !selectedRoleId"
             @click="handleUnassign"
           >
-            {{ unassignMutation.isPending.value ? 'Mencabut...' : 'Cabut Role' }}
+            {{
+              unassignMutation.isPending.value ? 'Mencabut...' : 'Cabut Role'
+            }}
           </Button>
           <Button
             type="button"

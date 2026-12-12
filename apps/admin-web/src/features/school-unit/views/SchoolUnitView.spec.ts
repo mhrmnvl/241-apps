@@ -64,7 +64,11 @@ async function mountView() {
 describe('SchoolUnitView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    held.perms = ['school-units.read', 'school-units.create', 'school-units.update']
+    held.perms = [
+      'school-units.read',
+      'school-units.create',
+      'school-units.update',
+    ]
   })
 
   it('keeps Ubah Data enabled when backend returns 404 School unit has not been set up yet', async () => {

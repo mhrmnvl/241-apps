@@ -42,8 +42,16 @@ async function mountFormView(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/setting/role', name: 'Roles', component: { template: '<div />' } },
-      { path: '/setting/role/create', name: 'RoleCreate', component: RoleFormView },
+      {
+        path: '/setting/role',
+        name: 'Roles',
+        component: { template: '<div />' },
+      },
+      {
+        path: '/setting/role/create',
+        name: 'RoleCreate',
+        component: RoleFormView,
+      },
       {
         path: '/setting/role/:id/edit',
         name: 'RoleEdit',

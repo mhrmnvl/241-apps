@@ -207,8 +207,16 @@ describe('UserRoleView and ManageUserRoleDialog', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        { path: '/setting/user', name: 'UserRole', component: { template: '<div />' } },
-        { path: '/setting/user/:id/edit', name: 'UserRoleEdit', component: { template: '<div />' } },
+        {
+          path: '/setting/user',
+          name: 'UserRole',
+          component: { template: '<div />' },
+        },
+        {
+          path: '/setting/user/:id/edit',
+          name: 'UserRoleEdit',
+          component: { template: '<div />' },
+        },
       ],
     })
     await router.push('/setting/user')

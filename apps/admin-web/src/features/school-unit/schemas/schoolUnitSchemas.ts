@@ -65,7 +65,8 @@ export const schoolUnitAddressSchema = z
     longitude: coordinateField('Longitude', 180),
   })
   .refine((v) => (v.latitude === null) === (v.longitude === null), {
-    message: 'Isi Latitude dan Longitude bersama-sama, atau kosongkan keduanya.',
+    message:
+      'Isi Latitude dan Longitude bersama-sama, atau kosongkan keduanya.',
     path: ['longitude'],
   })
 
