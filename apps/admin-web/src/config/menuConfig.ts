@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users } from '@lucide/vue'
+import { LayoutDashboard, Shield, Users } from '@lucide/vue'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 
 export type {
@@ -30,6 +30,13 @@ export const menuSections: MenuSection[] = [
         url: '/setting/user',
         icon: Users,
         requiredPermission: 'users.read',
+      },
+      {
+        key: 'roles',
+        title: 'Manajemen Role',
+        url: '/setting/role',
+        icon: Shield,
+        requiredPermission: 'roles.read',
       },
     ],
   },
