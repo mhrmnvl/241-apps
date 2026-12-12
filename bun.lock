@@ -84,6 +84,42 @@
         "vue-tsc": "catalog:",
       },
     },
+    "apps/admission-web": {
+      "name": "admission-web",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lucide/vue": "catalog:",
+        "@mts241alikhlash/academic-api": "workspace:*",
+        "@mts241alikhlash/admission-api": "workspace:*",
+        "@mts241alikhlash/identity-api": "workspace:*",
+        "@mts241alikhlash/platform": "workspace:*",
+        "@mts241alikhlash/ui": "workspace:*",
+        "@mts241alikhlash/web-shared": "workspace:*",
+        "@tailwindcss/vite": "catalog:",
+        "@tanstack/vue-query": "catalog:",
+        "pinia": "catalog:",
+        "tailwindcss": "catalog:",
+        "tw-animate-css": "catalog:",
+        "vue": "catalog:",
+        "vue-router": "catalog:",
+        "vue-sonner": "catalog:",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/eslint-config": "workspace:*",
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "@mts241alikhlash/vitest-config": "workspace:*",
+        "@types/node": "catalog:",
+        "@vitejs/plugin-vue": "catalog:",
+        "@vue/test-utils": "catalog:",
+        "eslint": "catalog:",
+        "happy-dom": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:",
+        "vitest": "catalog:",
+        "vue-tsc": "catalog:",
+      },
+    },
     "apps/correspondence-web": {
       "name": "correspondence-web",
       "version": "0.1.0",
@@ -987,6 +1023,8 @@
     "acorn-jsx": ["acorn-jsx@5.3.2", "", { "peerDependencies": { "acorn": "^6.0.0 || ^7.0.0 || ^8.0.0" } }, "sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ=="],
 
     "admin-web": ["admin-web@workspace:apps/admin-web"],
+
+    "admission-web": ["admission-web@workspace:apps/admission-web"],
 
     "agent-base": ["agent-base@7.1.4", "", {}, "sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ=="],
 
