@@ -16,8 +16,7 @@ export function useDashboard() {
   const canViewLoans = computed(() => can('inventory-loans.read'))
   const canViewApprovals = computed(() => can('inventory-approvals.read'))
   const hasAnyCard = computed(
-    () =>
-      canViewAssets.value || canViewLoans.value || canViewApprovals.value,
+    () => canViewAssets.value || canViewLoans.value || canViewApprovals.value,
   )
 
   const assetsQuery = useQuery({

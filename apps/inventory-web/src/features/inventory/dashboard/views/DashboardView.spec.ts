@@ -4,7 +4,11 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dashboardApi } from '../api/dashboardApi'
-import type { AssetDashboardSummary, LoanDashboardSummary, PendingApproval } from '../types'
+import type {
+  AssetDashboardSummary,
+  LoanDashboardSummary,
+  PendingApproval,
+} from '../types'
 import DashboardView from './DashboardView.vue'
 
 const held = vi.hoisted(() => ({ codes: [] as string[] }))

@@ -40,7 +40,10 @@ describe('createExternalSelectColumn', () => {
     expect(typeof renderHeader).toBe('function')
     expect(typeof renderCell).toBe('function')
 
-    if (typeof renderHeader !== 'function' || typeof renderCell !== 'function') {
+    if (
+      typeof renderHeader !== 'function' ||
+      typeof renderCell !== 'function'
+    ) {
       return
     }
 
@@ -54,9 +57,9 @@ describe('createExternalSelectColumn', () => {
     expect(headerWrapper.findComponent(Checkbox).props('modelValue')).toBe(
       false,
     )
-    expect(headerWrapper.get('[role="checkbox"]').attributes('aria-label')).toBe(
-      'Pilih semua aset',
-    )
+    expect(
+      headerWrapper.get('[role="checkbox"]').attributes('aria-label'),
+    ).toBe('Pilih semua aset')
 
     selection.toggleOne(visibleRows.value[0], true)
     const partialWrapper = mount(HeaderHost)

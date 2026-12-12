@@ -5,6 +5,7 @@ import {
   authSessionService,
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
+import { menuSections } from '@/config/menuConfig'
 import router, { inventoryRouteGuard, landingPath } from './router'
 
 describe('inventory router landingPath and guards', () => {
@@ -217,6 +218,54 @@ describe('inventory router landingPath and guards', () => {
       expect(resolved.name).toBe(name)
       expect(resolved.meta.requiresAuth).toBe(true)
       expect(resolved.meta.requiredPermission).toBe('inventory-approvals.read')
+    }
+  })
+
+  it('resolves every menuConfig URL and enforces the complete 15-route permission matrix', () => {
+    const menuUrls = menuSections.flatMap((section) =>
+      section.items.flatMap((item) =>
+        item.items ? item.items.map((sub) => sub.url) : [item.url],
+      ),
+    )
+    for (const url of menuUrls) {
+      expect(router.resolve(url).name, `missing route for ${url}`).not.toBe(
+        'not-found',
+      )
+    }
+
+    const matrix: [string, string, string | undefined][] = [
+      ['/dashboard', 'dashboard', undefined],
+      ['/assets', 'inventory-assets', 'inventory-assets.read'],
+      ['/assets/create', 'inventory-assets-create', 'inventory-assets.create'],
+      ['/assets/id-1/edit', 'inventory-assets-edit', 'inventory-assets.update'],
+      [
+        '/assets/label-printing',
+        'inventory-assets-label-printing',
+        'inventory-assets.read',
+      ],
+      ['/loans', 'inventory-loans', 'inventory-loans.read'],
+      ['/loans/create', 'inventory-loans-create', 'inventory-loans.create'],
+      ['/history', 'inventory-history', 'inventory-loans.read'],
+      ['/approvals', 'inventory-approvals', 'inventory-approvals.read'],
+      ['/workflows', 'inventory-workflows', 'inventory-approvals.read'],
+      ['/categories', 'inventory-categories', 'inventory-reference-data.read'],
+      [
+        '/funding-sources',
+        'inventory-funding-sources',
+        'inventory-reference-data.read',
+      ],
+      ['/locations', 'inventory-locations', 'inventory-reference-data.read'],
+      ['/conditions', 'inventory-conditions', 'inventory-reference-data.read'],
+      ['/statuses', 'inventory-statuses', 'inventory-reference-data.read'],
+    ]
+
+    expect(matrix).toHaveLength(15)
+    for (const [path, name, permission] of matrix) {
+      const resolved = router.resolve(path)
+      expect(resolved.name).toBe(name)
+      expect(resolved.meta.requiresAuth).toBe(true)
+      expect(resolved.meta.requiredPermission).toBe(permission)
+      expect(typeof resolved.meta.title).toBe('string')
     }
   })
 })

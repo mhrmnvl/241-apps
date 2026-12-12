@@ -10,7 +10,8 @@ const props = defineProps<{
 }>()
 
 const isEmpty = computed(
-  () => !props.loading && !props.error && (!props.data || props.data.total === 0),
+  () =>
+    !props.loading && !props.error && (!props.data || props.data.total === 0),
 )
 </script>
 
