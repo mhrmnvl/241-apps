@@ -1,0 +1,154 @@
+// @vitest-environment happy-dom
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  authSessionService,
+  useAuthStore,
+} from '@mts241alikhlash/platform/auth'
+import router, { inventoryRouteGuard, landingPath } from './router'
+
+describe('inventory router landingPath and guards', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.restoreAllMocks()
+    vi.spyOn(authSessionService, 'hydrateUser').mockReturnValue(null)
+  })
+
+  it('redirects root path to /dashboard', () => {
+    const resolved = router.resolve('/')
+    expect(resolved.matched.some((record) => record.redirect === '/dashboard')).toBe(
+      true,
+    )
+    expect(router.resolve('/dashboard').name).toBe('dashboard')
+  })
+
+  it('computes landingPath based on permissions', () => {
+    expect(landingPath(['inventory-assets.read'])).toBe('/dashboard')
+    expect(landingPath(['inventory-loans.read'])).toBe('/dashboard')
+    expect(landingPath(['inventory-approvals.read'])).toBe('/dashboard')
+    expect(landingPath(['inventory-reference-data.read'])).toBe('/categories')
+    expect(landingPath([])).toBe('/profile')
+    expect(landingPath(['unrelated.read'])).toBe('/profile')
+  })
+
+  it('redirects unauthenticated protected navigation to login', () => {
+    expect(inventoryRouteGuard(router.resolve('/dashboard'))).toEqual({
+      name: 'login',
+    })
+  })
+
+  it('hydrates user from authSessionService when store is empty', () => {
+    vi.spyOn(authSessionService, 'hydrateUser').mockReturnValue({
+      id: 'user-1',
+      identifier: 'staff1',
+      isActive: true,
+      name: 'Staf Inventaris',
+      roles: [],
+      permissions: ['inventory-assets.read'],
+    })
+
+    expect(inventoryRouteGuard(router.resolve('/dashboard'))).toBe(true)
+  })
+
+  it('redirects authenticated guestOnly navigation to landingPath', () => {
+    const store = useAuthStore()
+    store.setUser({
+      id: 'user-1',
+      identifier: 'asset-reader',
+      isActive: true,
+      name: 'Petugas Aset',
+      roles: [],
+      permissions: ['inventory-assets.read'],
+    })
+    expect(inventoryRouteGuard(router.resolve({ name: 'login' }))).toEqual({
+      path: '/dashboard',
+    })
+
+    store.setUser({
+      id: 'user-2',
+      identifier: 'ref-reader',
+      isActive: true,
+      name: 'Petugas Referensi',
+      roles: [],
+      permissions: ['inventory-reference-data.read'],
+    })
+    expect(inventoryRouteGuard(router.resolve({ name: 'login' }))).toEqual({
+      path: '/categories',
+    })
+
+    store.setUser({
+      id: 'user-3',
+      identifier: 'guest',
+      isActive: true,
+      name: 'Pengguna Baru',
+      roles: [],
+      permissions: [],
+    })
+    expect(inventoryRouteGuard(router.resolve({ name: 'login' }))).toEqual({
+      path: '/profile',
+    })
+  })
+
+  it('redirects missing requiredPermission or requiredAnyPermission without looping', () => {
+    const store = useAuthStore()
+    store.setUser({
+      id: 'user-4',
+      identifier: 'asset-only',
+      isActive: true,
+      name: 'Petugas Aset',
+      roles: [],
+      permissions: ['inventory-assets.read'],
+    })
+
+    expect(
+      inventoryRouteGuard({
+        path: '/workflows',
+        meta: {
+          requiresAuth: true,
+          requiredPermission: 'inventory-approvals.read',
+        },
+      }),
+    ).toEqual({ path: '/dashboard' })
+
+    expect(
+      inventoryRouteGuard({
+        path: '/restricted',
+        meta: {
+          requiresAuth: true,
+          requiredAnyPermission: [
+            'inventory-loans.create',
+            'inventory-approvals.update',
+          ],
+        },
+      }),
+    ).toEqual({ path: '/dashboard' })
+
+    expect(
+      inventoryRouteGuard({
+        path: '/dashboard',
+        meta: {
+          requiresAuth: true,
+          requiredPermission: 'inventory-approvals.create',
+        },
+      }),
+    ).toEqual({ path: '/profile' })
+
+    store.setUser({
+      id: 'user-5',
+      identifier: 'empty',
+      isActive: true,
+      name: 'Kosong',
+      roles: [],
+      permissions: [],
+    })
+    expect(
+      inventoryRouteGuard({
+        path: '/assets',
+        meta: {
+          requiresAuth: true,
+          requiredPermission: 'inventory-assets.read',
+        },
+      }),
+    ).toEqual({ path: '/profile' })
+  })
+})
