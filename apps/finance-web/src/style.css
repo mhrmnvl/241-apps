@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@mts241alikhlash/ui/theme.css';
+
+@source '../node_modules/@mts241alikhlash/ui/src';
+@source '../node_modules/@mts241alikhlash/platform/src';
+@source '../node_modules/@mts241alikhlash/web-shared/src';
+
+@layer base {
+  :root {
+    --sidebar: var(--background);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@media screen {
+  .print-only {
+    display: none;
+  }
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  [data-slot='sidebar'],
+  [data-app-topbar],
+  [data-slot='dialog-overlay'],
+  [data-slot='dialog-close'],
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  body.printing-report #app:not(:has(.print-report)) {
+    display: none !important;
+  }
+
+  body.printing-report [data-slot='dialog-content']:has(.print-report) {
+    transform: none !important;
+    translate: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    background: #fff !important;
+  }
+
+  [data-slot='sidebar-wrapper'],
+  [data-slot='sidebar-inset'],
+  [data-app-scroll],
+  body.printing-report *:has(.print-report) {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body.printing-report * {
+    visibility: hidden;
+  }
+
+  body.printing-report .print-report,
+  body.printing-report .print-report * {
+    visibility: visible;
+  }
+
+  body.printing-report .print-report {
+    position: relative;
+    display: block;
+    max-width: none;
+    padding: 0 !important;
+    color: #000;
+    background: #fff;
+  }
+
+  .print-report .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  .print-report thead {
+    display: table-header-group;
+  }
+
+  .print-report tr {
+    break-inside: avoid;
+  }
+
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+}
