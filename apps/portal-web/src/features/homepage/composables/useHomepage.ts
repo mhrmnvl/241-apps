@@ -1,0 +1,48 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
+import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { homepageApi } from '../api/homepageApi'
+import type { UpdateHomepageSectionInput } from '../types'
+
+export const homepageKeys = {
+  all: ['portal', 'homepage'] as const,
+  public: () => [...homepageKeys.all, 'public'] as const,
+  sections: () => [...homepageKeys.all, 'sections'] as const,
+}
+
+export function usePublicHomepageQuery() {
+  return useQuery({
+    queryKey: homepageKeys.public(),
+    queryFn: () => homepageApi.getPublic(),
+  })
+}
+
+export function useHomepageSectionsQuery() {
+  return useQuery({
+    queryKey: homepageKeys.sections(),
+    queryFn: () => homepageApi.getSections(),
+  })
+}
+
+export function useUpdateHomepageSectionMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({
+      key,
+      body,
+    }: {
+      key: string
+      body: UpdateHomepageSectionInput
+    }) => homepageApi.updateSection(key, body),
+    onSuccess: async () => {
+      toast.success('Pengaturan seksi beranda disimpan')
+      await queryClient.invalidateQueries({ queryKey: homepageKeys.all })
+    },
+    onError: (error) => {
+      toast.error(
+        getPortalErrorMessage(error, 'Gagal menyimpan pengaturan beranda'),
+      )
+    },
+  })
+}

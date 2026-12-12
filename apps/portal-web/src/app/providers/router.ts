@@ -1,5 +1,4 @@
 import '@mts241alikhlash/web-shared/types/router'
-import { defineComponent } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import {
@@ -13,6 +12,10 @@ import {
   portalGalleryRoutes,
   portalPublicGalleryRoutes,
 } from '@/features/gallery'
+import {
+  portalHomepageAdminRoutes,
+  portalHomeRoutes,
+} from '@/features/homepage'
 import { portalPageRoutes, portalPublicPageRoutes } from '@/features/page'
 import { portalPostRoutes, portalPublicPostRoutes } from '@/features/post'
 import { portalTaxonomyRoutes } from '@/features/taxonomy'
@@ -44,25 +47,12 @@ export function adminLandingPath(permissions: readonly string[]): string {
 export const publicLayout = () => import('@/layouts/PublicLayout.vue')
 export const appLayout = () => import('@/layouts/AppLayout.vue')
 
-const PortalHomePlaceholder = defineComponent({
-  name: 'PortalHomePlaceholder',
-  render: () => null,
-})
-
 export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: publicLayout,
     children: [
-      {
-        path: '',
-        name: 'portal-home',
-        component: PortalHomePlaceholder,
-        meta: {
-          title: 'MTs Persis 241 Al-Ikhlash',
-          fullBleed: true,
-        },
-      },
+      ...portalHomeRoutes,
       ...portalPublicPostRoutes,
       ...portalPublicAgendaRoutes,
       ...portalPublicGalleryRoutes,
@@ -77,6 +67,7 @@ export const routes: RouteRecordRaw[] = [
       ...portalPostRoutes,
       ...portalTaxonomyRoutes,
       ...portalPageRoutes,
+      ...portalHomepageAdminRoutes,
       ...portalAgendaRoutes,
       ...portalGalleryRoutes,
       ...profileRoutes,
