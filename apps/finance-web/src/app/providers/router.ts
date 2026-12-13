@@ -9,8 +9,10 @@ import {
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { billsRoutes } from '@/features/finance/bills/routes'
 import { budgetsRoutes } from '@/features/finance/budgets/routes'
+import { dashboardRoutes } from '@/features/finance/dashboard/routes'
 import { depositsRoutes } from '@/features/finance/deposits/routes'
 import { feeConfigsRoutes } from '@/features/finance/fee-configs/routes'
+import { integrationsRoutes } from '@/features/finance/integrations/routes'
 import { journalsRoutes } from '@/features/finance/journals/routes'
 import { paymentsRoutes } from '@/features/finance/payments/routes'
 import { savingsRoutes } from '@/features/finance/savings/routes'
@@ -75,10 +77,12 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     component: appLayout,
     children: [
+      ...dashboardRoutes,
       ...billsRoutes,
       ...budgetsRoutes,
       ...depositsRoutes,
       ...feeConfigsRoutes,
+      ...integrationsRoutes,
       ...journalsRoutes,
       ...paymentsRoutes,
       ...savingsRoutes,
