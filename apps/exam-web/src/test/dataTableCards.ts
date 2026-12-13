@@ -47,7 +47,22 @@ export function closeMenus() {
     .forEach((menu) => menu.remove())
 }
 
-type ActionProps = Record<string, (...args: unknown[]) => unknown>
+export interface ActionMenuItem {
+  label: string
+  disabled?: boolean
+  onClick: () => void
+}
+
+export interface ActionProps {
+  items?: ActionMenuItem[]
+  hideDelete?: boolean
+  hideEdit?: boolean
+  viewLabel?: string
+  onView?: () => void
+  onEdit?: () => void
+  onDelete?: (...args: unknown[]) => unknown
+  [key: string]: unknown
+}
 
 export function rowActionProps<T>(wrapper: Parent, original: T): ActionProps {
   const columns = wrapper
