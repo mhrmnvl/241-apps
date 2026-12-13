@@ -36,6 +36,21 @@ export const academicMenuSections: MenuSection[] = [
             requiredPermission: 'academic-calendar-types.read',
           },
           {
+            title: 'Hari Libur Mingguan',
+            url: '/setting/weekly-holiday',
+            requiredPermission: 'academic-settings.read',
+          },
+          {
+            title: 'Identitas Madrasah',
+            url: '/setting/school-identity',
+            requiredPermission: 'academic-settings.read',
+          },
+          {
+            title: 'Nilai KKM',
+            url: '/setting/passing-score',
+            requiredPermission: 'academic-settings.read',
+          },
+          {
             title: 'Tipe Kalender',
             url: '/setting/academic-calendar-type',
             requiredPermission: 'academic-calendar-types.read',

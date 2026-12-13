@@ -8,6 +8,8 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { academicCalendarTypeRoutes } from '@/features/academic/academic-calendar-type'
+import { academicInfoRoutes } from '@/features/academic/academic-info'
+import { academicSettingRoutes } from '@/features/academic/academic-setting'
 import { referenceListRoutes } from '@/features/academic/reference-list'
 import { semesterTypeRoutes } from '@/features/academic/semester-type'
 
@@ -37,6 +39,8 @@ export const routes: RouteRecordRaw[] = [
         path: '',
         redirect: '/academic/info',
       },
+      ...academicInfoRoutes,
+      ...academicSettingRoutes,
       ...academicCalendarTypeRoutes,
       ...semesterTypeRoutes,
       ...referenceListRoutes,

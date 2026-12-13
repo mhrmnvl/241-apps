@@ -31,6 +31,24 @@ describe('academic router landingPath and guards', () => {
     expect(router.resolve('/definitely-unknown-route').name).toBe('not-found')
   })
 
+  it('registers academic info and academic setting routes with exact permissions', () => {
+    const info = router.resolve('/academic/info')
+    expect(info.name).toBe('academic-info')
+    expect(info.meta.requiredPermission).toBe('academic-calendars.read')
+
+    for (const [path, name] of [
+      ['/setting/weekly-holiday', 'weekly-holiday'],
+      ['/setting/passing-score', 'passing-score'],
+      ['/setting/school-identity', 'school-identity'],
+    ] as const) {
+      const resolved = router.resolve(path)
+      expect(resolved.name, path).toBe(name)
+      expect(resolved.meta.requiredPermission, path).toBe(
+        'academic-settings.read',
+      )
+    }
+  })
+
   it('registers all 19 reference routes with exact permissions', () => {
     const calendarType = router.resolve('/setting/academic-calendar-type')
     expect(calendarType.name).toBe('AcademicCalendarTypeList')

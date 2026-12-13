@@ -76,6 +76,24 @@ describe('academic menuConfig', () => {
     ).toEqual(['/setting/semester-type', '/setting/academic-calendar-type'])
   })
 
+  it('shows academic settings menu items in Spec 8.1 order when user holds academic-settings.read', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref(['academic-settings.read']),
+    })
+    expect(filteredSections.value).toHaveLength(1)
+    expect(
+      filteredSections.value[0]?.items[0]?.items?.map((item) => ({
+        title: item.title,
+        url: item.url,
+      })),
+    ).toEqual([
+      { title: 'Hari Libur Mingguan', url: '/setting/weekly-holiday' },
+      { title: 'Identitas Madrasah', url: '/setting/school-identity' },
+      { title: 'Nilai KKM', url: '/setting/passing-score' },
+    ])
+  })
+
   it('hides all sections when user has zero permissions', () => {
     const { filteredSections } = useMenuVisibility(menuSections, {
       roles: ref([]),
