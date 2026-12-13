@@ -63,6 +63,26 @@ describe('academic router landingPath and guards', () => {
     expect(promotion.meta.requiredPermission).toBe('semesters.create')
   })
 
+  it('registers all 4 education calendar routes with exact permissions', () => {
+    const calendar = router.resolve('/academic/education-calendar')
+    expect(calendar.name).toBe('academic-calendar')
+    expect(calendar.meta.requiredPermission).toBe('academic-calendars.read')
+
+    const manage = router.resolve('/academic/education-calendar/manage')
+    expect(manage.name).toBe('academic-calendar-manage')
+    expect(manage.meta.requiredPermission).toBe('academic-calendars.create')
+
+    const create = router.resolve('/academic/education-calendar/manage/create')
+    expect(create.name).toBe('academic-calendar-create')
+    expect(create.meta.requiredPermission).toBe('academic-calendars.create')
+
+    const edit = router.resolve(
+      '/academic/education-calendar/manage/cal-1/edit',
+    )
+    expect(edit.name).toBe('academic-calendar-edit')
+    expect(edit.meta.requiredPermission).toBe('academic-calendars.update')
+  })
+
   it('registers all 19 reference routes with exact permissions', () => {
     const calendarType = router.resolve('/setting/academic-calendar-type')
     expect(calendarType.name).toBe('AcademicCalendarTypeList')

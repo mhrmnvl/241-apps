@@ -1,4 +1,9 @@
-import { CalendarDays, ClipboardList, ListChecks } from '@lucide/vue'
+import {
+  CalendarDays,
+  CalendarRange,
+  ClipboardList,
+  ListChecks,
+} from '@lucide/vue'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 import { REFERENCE_LISTS } from '@/features/academic/reference-list/lists'
 
@@ -33,6 +38,24 @@ export const academicMenuSections: MenuSection[] = [
             title: 'Kenaikan Kelas',
             url: '/academic/semester/promotion',
             requiredPermission: 'semesters.create',
+          },
+        ],
+      },
+      {
+        key: 'academic-calendars',
+        title: 'Kalender Pendidikan',
+        url: '#',
+        icon: CalendarRange,
+        items: [
+          {
+            title: 'Kalender',
+            url: '/academic/education-calendar',
+            requiredPermission: 'academic-calendars.read',
+          },
+          {
+            title: 'Manajemen Kalender',
+            url: '/academic/education-calendar/manage',
+            requiredPermission: 'academic-calendars.create',
           },
         ],
       },

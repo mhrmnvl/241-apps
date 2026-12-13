@@ -7,6 +7,7 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { academicCalendarRoutes } from '@/features/academic/academic-calendar'
 import { academicCalendarTypeRoutes } from '@/features/academic/academic-calendar-type'
 import { academicInfoRoutes } from '@/features/academic/academic-info'
 import { academicSettingRoutes } from '@/features/academic/academic-setting'
@@ -44,6 +45,7 @@ export const routes: RouteRecordRaw[] = [
       ...academicInfoRoutes,
       ...academicYearRoutes,
       ...semesterRoutes,
+      ...academicCalendarRoutes,
       ...academicSettingRoutes,
       ...academicCalendarTypeRoutes,
       ...semesterTypeRoutes,

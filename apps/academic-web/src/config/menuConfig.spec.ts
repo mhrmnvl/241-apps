@@ -132,6 +132,39 @@ describe('academic menuConfig', () => {
     ])
   })
 
+  it('shows Akademik -> Kalender Pendidikan items matching user permissions', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref([
+        'academic-calendars.read',
+        'academic-calendars.create',
+      ]),
+    })
+    expect(filteredSections.value).toHaveLength(1)
+    expect(filteredSections.value[0]?.key).toBe('academic')
+    expect(filteredSections.value[0]?.items[0]?.title).toBe(
+      'Kalender Pendidikan',
+    )
+    expect(
+      filteredSections.value[0]?.items[0]?.items?.map((item) => ({
+        title: item.title,
+        url: item.url,
+        requiredPermission: item.requiredPermission,
+      })),
+    ).toEqual([
+      {
+        title: 'Kalender',
+        url: '/academic/education-calendar',
+        requiredPermission: 'academic-calendars.read',
+      },
+      {
+        title: 'Manajemen Kalender',
+        url: '/academic/education-calendar/manage',
+        requiredPermission: 'academic-calendars.create',
+      },
+    ])
+  })
+
   it('hides all sections when user has zero permissions', () => {
     const { filteredSections } = useMenuVisibility(menuSections, {
       roles: ref([]),
