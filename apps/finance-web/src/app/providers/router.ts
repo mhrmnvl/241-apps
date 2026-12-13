@@ -9,9 +9,11 @@ import {
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { billsRoutes } from '@/features/finance/bills/routes'
 import { budgetsRoutes } from '@/features/finance/budgets/routes'
+import { depositsRoutes } from '@/features/finance/deposits/routes'
 import { feeConfigsRoutes } from '@/features/finance/fee-configs/routes'
 import { journalsRoutes } from '@/features/finance/journals/routes'
 import { paymentsRoutes } from '@/features/finance/payments/routes'
+import { savingsRoutes } from '@/features/finance/savings/routes'
 import { settingsRoutes } from '@/features/finance/settings/routes'
 import { transactionsRoutes } from '@/features/finance/transactions/routes'
 import { transfersRoutes } from '@/features/finance/transfers/routes'
@@ -75,9 +77,11 @@ export const routes: RouteRecordRaw[] = [
     children: [
       ...billsRoutes,
       ...budgetsRoutes,
+      ...depositsRoutes,
       ...feeConfigsRoutes,
       ...journalsRoutes,
       ...paymentsRoutes,
+      ...savingsRoutes,
       ...settingsRoutes,
       ...transactionsRoutes,
       ...transfersRoutes,
