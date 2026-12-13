@@ -19,6 +19,8 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import type { NamedOption } from '@/features/exam-bank/types'
+import ScheduleFormDialog from '@/features/exam-schedule/components/ScheduleFormDialog.vue'
+import type { ExamType } from '@/features/exam-shared/examType'
 import type { ExamPackageSummary } from '../types'
 import PackageCreateDialog from './PackageCreateDialog.vue'
 import PackageFilterFields from './PackageFilterFields.vue'
@@ -37,6 +39,7 @@ defineProps<{
   submitting: boolean
   submitError: string | null
   renameTarget: ExamPackageSummary | null
+  scheduleTarget: ExamPackageSummary | null
 }>()
 
 const emit = defineEmits<{
@@ -47,10 +50,12 @@ const emit = defineEmits<{
   'update:createOpen': [value: boolean]
   'update:submitTarget': [value: ExamPackageSummary | null]
   'update:renameTarget': [value: ExamPackageSummary | null]
+  'update:scheduleTarget': [value: ExamPackageSummary | null]
   resetFilters: []
   created: [id: string]
   confirmSubmit: []
   renamed: []
+  scheduled: [type: ExamType]
 }>()
 </script>
 
@@ -141,5 +146,17 @@ const emit = defineEmits<{
       (value: boolean) => !value && emit('update:renameTarget', null)
     "
     @renamed="emit('renamed')"
+  />
+
+  <ScheduleFormDialog
+    v-if="scheduleTarget"
+    :open="true"
+    :package-id="scheduleTarget.id"
+    :package-grade-id="scheduleTarget.gradeId"
+    :package-title="scheduleTarget.title"
+    @update:open="
+      (value: boolean) => !value && emit('update:scheduleTarget', null)
+    "
+    @saved="emit('scheduled', $event)"
   />
 </template>

@@ -6,6 +6,7 @@ import { examEventRoutes } from '@/features/exam-event'
 import { examPackageRoutes } from '@/features/exam-package'
 import { examParticipantRoutes } from '@/features/exam-participant'
 import { examPresetRoutes } from '@/features/exam-preset'
+import { examScheduleRoutes } from '@/features/exam-schedule'
 import { examSebRoutes } from '@/features/exam-seb'
 
 export function landingPath(permissions: readonly string[]): string {
@@ -42,6 +43,7 @@ export const routes: RouteRecordRaw[] = [
       ...examPackageRoutes,
       ...examParticipantRoutes,
       ...examPresetRoutes,
+      ...examScheduleRoutes,
       ...examSebRoutes,
       ...profileRoutes,
     ],

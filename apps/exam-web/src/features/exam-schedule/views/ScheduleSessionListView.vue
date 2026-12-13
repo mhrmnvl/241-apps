@@ -1,0 +1,134 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { BackButton, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
+import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
+import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
+import { buildSessionColumns } from '../components/sessionColumns'
+import { examScheduleService } from '../services/examScheduleService'
+import type { ScheduleSession } from '../types'
+
+const route = useRoute()
+const router = useRouter()
+const { hasPermission } = useAuthSession()
+
+const scheduleId = computed(() => String(route.params.scheduleId ?? ''))
+const { sectionPrefix } = useRouteCategory()
+const schedulesHref = computed(() => `${sectionPrefix.value}/schedules`)
+const title = computed(() =>
+  typeof route.query.judul === 'string' && route.query.judul !== ''
+    ? route.query.judul
+    : 'Sesi Ujian',
+)
+
+const sessions = ref<ScheduleSession[]>([])
+const loading = ref(false)
+const error = ref<string | null>(null)
+
+useBreadcrumbs(() => [
+  { title: 'Jadwal Ujian', href: schedulesHref.value },
+  { title: title.value },
+])
+
+const canRelease = computed(() => hasPermission('exam-sessions.release'))
+const canRecover = computed(
+  () =>
+    hasPermission('exam-rooms.technician') ||
+    hasPermission('exam-rooms.manage-all'),
+)
+const canReadHistory = computed(
+  () =>
+    hasPermission('exam-rooms.supervise') ||
+    hasPermission('exam-rooms.technician') ||
+    hasPermission('exam-rooms.read-all') ||
+    hasPermission('exam-rooms.manage-all'),
+)
+
+const columns = computed(() =>
+  buildSessionColumns({
+    classroomName:
+      typeof route.query.kelas === 'string' ? route.query.kelas : null,
+    canRelease: canRelease.value,
+    onRelease: () => undefined,
+    canRecover: canRecover.value,
+    onReset: () => undefined,
+    canReadHistory: canReadHistory.value,
+    onHistory: () => undefined,
+  }),
+)
+
+async function load() {
+  loading.value = true
+  const result = await examScheduleService.loadSessions(scheduleId.value)
+  loading.value = false
+  if (result.success) {
+    sessions.value = result.data
+    error.value = null
+  } else {
+    sessions.value = []
+    error.value = result.error
+  }
+}
+
+watch(scheduleId, () => void load())
+onMounted(load)
+</script>
+
+<template>
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+    >
+      <CardHeader standard>
+        <div class="flex items-center gap-3">
+          <BackButton
+            label="Kembali ke Jadwal Ujian"
+            @click="router.push(schedulesHref)"
+          />
+          <CardTitle size="lg">{{ title }}</CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col overflow-auto px-4 pt-2 pb-4"
+      >
+        <div
+          v-if="error"
+          class="m-4 space-y-3 rounded-md border p-4"
+          role="alert"
+        >
+          <p class="text-control">{{ error }}</p>
+          <Button
+            variant="outline"
+            @click="load"
+          >
+            Coba lagi
+          </Button>
+        </div>
+        <DataTable
+          v-else
+          mobile="cards"
+          hide-pagination
+          :columns="columns"
+          :data="sessions"
+          :is-loading="loading"
+          item-label="sesi"
+        >
+          <template #empty>
+            <DataTableEmpty message="Belum ada siswa yang memulai ujian ini." />
+          </template>
+        </DataTable>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
+  </div>
+</template>

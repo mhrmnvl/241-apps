@@ -13,6 +13,11 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import {
+  categoryOf,
+  sectionPrefixOf,
+  type ExamType,
+} from '@/features/exam-shared/examType'
 import PackageFilterFields from '../components/PackageFilterFields.vue'
 import PackageListDialogs from '../components/PackageListDialogs.vue'
 import { usePackageList } from '../composables/usePackageList'
@@ -39,6 +44,7 @@ const { packages, totalItems, loading, listError, filtersPending, refresh } =
 const {
   createOpen,
   renameTarget,
+  scheduleTarget,
   submitTarget,
   submitting,
   submitError,
@@ -46,6 +52,9 @@ const {
   openPackage,
   confirmSubmit,
 } = usePackageListActions(refresh)
+
+const onScheduled = (type: ExamType) =>
+  void router.push(`${sectionPrefixOf(categoryOf(type))}/schedules`)
 
 watch(
   [search, subjectId, gradeId, status],
@@ -183,6 +192,7 @@ onMounted(() => examPackageService.loadReferences())
       v-model:create-open="createOpen"
       v-model:submit-target="submitTarget"
       v-model:rename-target="renameTarget"
+      v-model:schedule-target="scheduleTarget"
       :subjects="subjectOptions"
       :grades="gradeOptions"
       :active-filters-count="activeFiltersCount"
@@ -192,6 +202,7 @@ onMounted(() => examPackageService.loadReferences())
       @created="router.push(`/exam/packages/${$event}`)"
       @confirm-submit="confirmSubmit"
       @renamed="refresh()"
+      @scheduled="onScheduled"
     />
   </div>
 </template>
