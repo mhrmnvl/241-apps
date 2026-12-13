@@ -1,0 +1,199 @@
+import { h } from 'vue'
+import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
+import type { GradingSchedule } from '../types'
+import type {
+  GradeNode,
+  SubjectNode,
+} from '../composables/useGradingScheduleTree'
+import { progressRank, withSortValues } from '../utils/sortRows'
+import { buildGradingScheduleColumns } from './gradingColumns'
+import {
+  buildPeriodColumns,
+  clock,
+  dateText,
+  progressOfRows,
+  sumOf,
+  withProgress,
+} from './gradingPeriodColumns'
+
+export { buildPeriodColumns }
+
+export function buildSubjectColumns(
+  onOpen: (row: SubjectNode) => void,
+): DataTableColumnDef<SubjectNode>[] {
+  const cols: DataTableColumnDef<SubjectNode>[] = [
+    {
+      id: 'subject',
+      header: 'Mata Pelajaran',
+      meta: { mobile: 'title', mobileValue: (row: SubjectNode) => row.subject },
+      cell: ({ row }) => row.original.subject,
+    },
+    {
+      id: 'date',
+      header: 'Tanggal',
+      meta: {
+        align: 'center',
+        mobileValue: (row: SubjectNode) => dateText(row.startsAt),
+        sortValue: (row: SubjectNode) => row.startsAt,
+      },
+      cell: ({ row }) => dateText(row.original.startsAt),
+    },
+    {
+      id: 'time',
+      header: 'Waktu',
+      meta: {
+        align: 'center',
+        mobileValue: (row: SubjectNode) =>
+          `${clock(row.startsAt)} - ${clock(row.endsAt)}`,
+      },
+      cell: ({ row }) =>
+        `${clock(row.original.startsAt)} - ${clock(row.original.endsAt)}`,
+    },
+    {
+      id: 'classes',
+      header: 'Jumlah Kelas',
+      meta: {
+        align: 'center',
+        mobileValue: (row: SubjectNode) => row.classes.length,
+      },
+      cell: ({ row }) => String(row.original.classes.length),
+    },
+    {
+      id: 'sessions',
+      header: 'Jumlah Siswa',
+      meta: {
+        align: 'center',
+        mobileValue: (row: SubjectNode) => sumOf(row.classes, 'sessions'),
+      },
+      cell: ({ row }) => String(sumOf(row.original.classes, 'sessions')),
+    },
+    {
+      id: 'awaiting',
+      header: 'Perlu Dinilai',
+      meta: {
+        align: 'center',
+        mobileValue: (row: SubjectNode) =>
+          sumOf(row.classes, 'awaitingGrading'),
+      },
+      cell: ({ row }) => String(sumOf(row.original.classes, 'awaitingGrading')),
+    },
+    {
+      id: 'actions',
+      header: 'Aksi',
+      enableSorting: false,
+      meta: { align: 'center' },
+      cell: ({ row }) =>
+        h(ActionCell, {
+          viewLabel: 'Buka',
+          hideEdit: true,
+          hideDelete: true,
+          onView: () => onOpen(row.original),
+        }),
+    },
+  ]
+  return withSortValues(
+    withProgress(cols, (row) => progressOfRows(row.classes)),
+    {
+      subject: (row) => row.subject,
+      date: (row) => row.startsAt.slice(0, 10),
+      time: (row) => row.startsAt,
+      classes: (row) => row.classes.length,
+      sessions: (row) => sumOf(row.classes, 'sessions'),
+      awaiting: (row) => sumOf(row.classes, 'awaitingGrading'),
+      progress: (row) => progressRank(progressOfRows(row.classes)),
+    },
+  )
+}
+
+export function buildGradeColumns(
+  onOpen: (row: GradeNode) => void,
+): DataTableColumnDef<GradeNode>[] {
+  const cols: DataTableColumnDef<GradeNode>[] = [
+    {
+      id: 'grade',
+      header: 'Tingkat',
+      meta: {
+        sortKind: 'grade',
+        mobile: 'title',
+        mobileValue: (row: GradeNode) => row.grade,
+      },
+      cell: ({ row }) => row.original.grade,
+    },
+    {
+      id: 'classes',
+      header: 'Jumlah Kelas',
+      meta: {
+        align: 'center',
+        mobileValue: (row: GradeNode) => row.classes.length,
+      },
+      cell: ({ row }) => String(row.original.classes.length),
+    },
+    {
+      id: 'sessions',
+      header: 'Jumlah Siswa',
+      meta: {
+        align: 'center',
+        mobileValue: (row: GradeNode) => sumOf(row.classes, 'sessions'),
+      },
+      cell: ({ row }) => String(sumOf(row.original.classes, 'sessions')),
+    },
+    {
+      id: 'awaiting',
+      header: 'Perlu Dinilai',
+      meta: {
+        align: 'center',
+        mobileValue: (row: GradeNode) => sumOf(row.classes, 'awaitingGrading'),
+      },
+      cell: ({ row }) => String(sumOf(row.original.classes, 'awaitingGrading')),
+    },
+    {
+      id: 'actions',
+      header: 'Aksi',
+      enableSorting: false,
+      meta: { align: 'center' },
+      cell: ({ row }) =>
+        h(ActionCell, {
+          viewLabel: 'Buka',
+          hideEdit: true,
+          hideDelete: true,
+          onView: () => onOpen(row.original),
+        }),
+    },
+  ]
+  return withSortValues(
+    withProgress(cols, (row) => progressOfRows(row.classes)),
+    {
+      grade: (row) => row.id,
+      classes: (row) => row.classes.length,
+      sessions: (row) => sumOf(row.classes, 'sessions'),
+      awaiting: (row) => sumOf(row.classes, 'awaitingGrading'),
+      progress: (row) => progressRank(progressOfRows(row.classes)),
+    },
+  )
+}
+
+export function buildClassColumns(options: {
+  subjectName: (schedule: GradingSchedule) => string
+  canParticipants: boolean
+  onParticipants: (schedule: GradingSchedule) => void
+  onOpen: (schedule: GradingSchedule) => void
+}): DataTableColumnDef<GradingSchedule>[] {
+  return withSortValues(
+    withProgress(buildGradingScheduleColumns(options), (row) =>
+      progressOfRows([row]),
+    ),
+    {
+      type: (row) => row.type,
+      title: (row) => options.subjectName(row),
+      grade: (row) => row.classroomName ?? '',
+      classroom: (row) => row.classroomName ?? '',
+      date: (row) => row.startsAt.slice(0, 10),
+      start: (row) => row.startsAt,
+      end: (row) => row.endsAt,
+      sessions: (row) => row.sessions,
+      awaiting: (row) => row.awaitingGrading,
+      graded: (row) => row.graded,
+      progress: (row) => progressRank(progressOfRows([row])),
+    },
+  )
+}

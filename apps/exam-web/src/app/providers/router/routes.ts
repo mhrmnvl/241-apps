@@ -3,6 +3,8 @@ import { ssoAuthRoutes } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { examActivityRoutes } from '@/features/exam-activity'
 import { examEventRoutes } from '@/features/exam-event'
+import { examGradingRoutes } from '@/features/exam-grading'
+import { examOfflineRoutes } from '@/features/exam-offline'
 import { examPackageRoutes } from '@/features/exam-package'
 import { examParticipantRoutes } from '@/features/exam-participant'
 import { examPresetRoutes } from '@/features/exam-preset'
@@ -41,6 +43,8 @@ export const routes: RouteRecordRaw[] = [
     children: [
       ...examActivityRoutes,
       ...examEventRoutes,
+      ...examGradingRoutes,
+      ...examOfflineRoutes,
       ...examPackageRoutes,
       ...examParticipantRoutes,
       ...examPresetRoutes,
