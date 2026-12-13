@@ -92,6 +92,11 @@ function handleConfirm() {
     return
   }
 
+  if (allocations.some((alloc) => !Number.isInteger(alloc.amount))) {
+    localError.value = 'Nominal alokasi harus berupa bilangan bulat.'
+    return
+  }
+
   emit('submit', {
     id: props.confirmation.id,
     body: {

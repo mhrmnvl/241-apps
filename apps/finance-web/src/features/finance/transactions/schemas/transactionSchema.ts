@@ -21,6 +21,7 @@ export function createTransactionFormSchema(
         categoryId: z.string().min(1, 'Kategori transaksi wajib dipilih'),
         amount: z
           .number({ message: 'Nominal harus lebih dari 0' })
+          .int('Nominal harus berupa bilangan bulat')
           .positive('Nominal harus lebih dari 0'),
         counterparty: z
           .string()

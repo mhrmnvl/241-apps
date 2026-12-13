@@ -77,8 +77,14 @@ export function createManualJournalSchema(
             z.object({
               accountId: z.string().min(1, 'Akun COA wajib dipilih'),
               fundId: z.string(),
-              debit: z.number().min(0, 'Debit tidak boleh negatif'),
-              credit: z.number().min(0, 'Kredit tidak boleh negatif'),
+              debit: z
+                .number()
+                .int('Debit harus berupa bilangan bulat')
+                .min(0, 'Debit tidak boleh negatif'),
+              credit: z
+                .number()
+                .int('Kredit harus berupa bilangan bulat')
+                .min(0, 'Kredit tidak boleh negatif'),
               memo: z.string().max(500, 'Catatan maksimal 500 karakter'),
             }),
           )

@@ -20,7 +20,11 @@ export const issueBillFormSchema = toTypedSchema(
       issueDate: z.string().min(1, 'Tanggal terbit wajib diisi'),
       dueDate: z.string().optional().default(''),
       isOpeningBalance: z.boolean(),
-      amount: z.number().optional().default(0),
+      amount: z
+        .number()
+        .int('Nominal tagihan harus berupa bilangan bulat')
+        .optional()
+        .default(0),
       note: z
         .string()
         .max(1000, 'Catatan maksimal 1000 karakter')
@@ -126,6 +130,7 @@ export function createAdjustBillSchema(
         itemId: z.string().min(1, 'Item tagihan wajib dipilih'),
         amount: z
           .number({ message: 'Nominal koreksi harus lebih dari 0' })
+          .int('Nominal koreksi harus berupa bilangan bulat')
           .positive('Nominal koreksi harus lebih dari 0'),
         adjustmentDate: z.string().optional().default(''),
         reason: z

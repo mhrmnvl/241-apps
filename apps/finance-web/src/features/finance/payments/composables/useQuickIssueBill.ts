@@ -150,8 +150,9 @@ export function useQuickIssueBill(
         submitError.value = 'Jenis biaya wajib dipilih.'
         return
       }
-      if (amount.value <= 0) {
-        submitError.value = 'Nominal tagihan harus lebih besar dari 0.'
+      if (!Number.isInteger(amount.value) || amount.value <= 0) {
+        submitError.value =
+          'Nominal tagihan harus bilangan bulat lebih besar dari 0.'
         return
       }
       const isMonthly = selectedFeeType.value.billingCycle === 'MONTHLY'

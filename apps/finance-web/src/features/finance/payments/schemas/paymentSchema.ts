@@ -41,6 +41,11 @@ export function validatePaymentAllocations(
     const item = itemsById.get(billItemId)
     if (!item) continue
 
+    if (!Number.isInteger(amount)) {
+      itemErrors[billItemId] = 'Nominal alokasi harus berupa bilangan bulat'
+      continue
+    }
+
     if (amount > item.remainingAmount) {
       itemErrors[billItemId] = 'Nominal alokasi melebihi sisa item tagihan'
       continue

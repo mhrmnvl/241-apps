@@ -82,6 +82,7 @@ function onToggle(key: string, event: Event) {
             <DatePicker
               id="edit-deposit-date"
               v-model="editDate"
+              :disabled="submitting"
             />
           </div>
           <div class="space-y-1.5">
@@ -89,6 +90,7 @@ function onToggle(key: string, event: Event) {
             <Input
               id="edit-deposit-note"
               v-model="editNote"
+              :disabled="submitting"
             />
           </div>
         </div>
@@ -106,7 +108,7 @@ function onToggle(key: string, event: Event) {
                   type="checkbox"
                   class="size-4 accent-primary"
                   :checked="Boolean(selectedKeys[item.key])"
-                  :disabled="item.isVoided"
+                  :disabled="submitting || item.isVoided"
                   @change="onToggle(item.key, $event)"
                 />
                 <Badge

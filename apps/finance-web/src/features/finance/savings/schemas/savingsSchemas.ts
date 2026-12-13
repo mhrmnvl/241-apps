@@ -8,6 +8,7 @@ export const depositSavingsSchema = toTypedSchema(
     cashAccountId: z.string().min(1, 'Akun kas wajib dipilih'),
     amount: z
       .number({ message: 'Nominal setoran harus lebih dari 0' })
+      .int('Nominal setoran harus berupa bilangan bulat')
       .positive('Nominal setoran harus lebih dari 0'),
     isOpeningBalance: z.boolean(),
     note: z
@@ -29,6 +30,7 @@ export function createWithdrawSavingsSchema(
         cashAccountId: z.string().min(1, 'Akun kas wajib dipilih'),
         amount: z
           .number({ message: 'Nominal penarikan harus lebih dari 0' })
+          .int('Nominal penarikan harus berupa bilangan bulat')
           .positive('Nominal penarikan harus lebih dari 0'),
         note: z
           .string()

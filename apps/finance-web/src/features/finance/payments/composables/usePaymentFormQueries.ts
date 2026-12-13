@@ -38,12 +38,12 @@ export function usePaymentFormQueries(selectedPayerUserId: Ref<string>) {
     queryFn: () => accountsService.listCashAccounts(),
   })
   const feeTypesQuery = useQuery({
-    queryKey: ['finance', 'fee-types'],
+    queryKey: ['finance', 'fee-configs', 'types'],
     queryFn: () => feeConfigsService.listFeeTypes(),
     enabled: canReadFeeConfigs,
   })
   const feePackagesQuery = useQuery({
-    queryKey: ['finance', 'fee-packages'],
+    queryKey: ['finance', 'fee-configs', 'packages'],
     queryFn: () => feeConfigsService.listFeePackages(),
     enabled: computed(() => canReadFeeConfigs.value && canCreateBills.value),
   })

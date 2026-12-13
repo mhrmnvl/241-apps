@@ -32,6 +32,7 @@ export function createFeeTypeFormSchema(
         billingCycle: z.enum(['MONTHLY', 'SEMESTER', 'ONE_TIME']),
         defaultAmount: z
           .number({ message: 'Tarif default tidak valid' })
+          .int('Tarif default harus berupa bilangan bulat')
           .min(0, 'Tarif default minimal 0'),
         isActive: z.boolean(),
       })
@@ -77,6 +78,7 @@ export const feePackageFormSchema = toTypedSchema(
             feeTypeId: z.string().min(1, 'Jenis biaya wajib dipilih'),
             amount: z
               .number({ message: 'Nominal harus lebih dari 0' })
+              .int('Nominal harus berupa bilangan bulat')
               .positive('Nominal harus lebih dari 0'),
           }),
         )

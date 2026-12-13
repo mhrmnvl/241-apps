@@ -122,8 +122,8 @@ export function useTransferConfirmationForm(params: {
     for (const line of payableLines.value) {
       if (!selectedMap[line.billItemId]) continue
       const amount = Number(amountMap[line.billItemId]) || 0
-      if (amount <= 0) {
-        formError.value = `Nominal untuk ${line.description} harus lebih dari Rp 0.`
+      if (!Number.isInteger(amount) || amount <= 0) {
+        formError.value = `Nominal untuk ${line.description} harus berupa bilangan bulat lebih dari Rp 0.`
         return
       }
       if (amount > line.remainingAmount) {
