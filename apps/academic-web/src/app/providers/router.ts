@@ -7,6 +7,9 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { academicCalendarTypeRoutes } from '@/features/academic/academic-calendar-type'
+import { referenceListRoutes } from '@/features/academic/reference-list'
+import { semesterTypeRoutes } from '@/features/academic/semester-type'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('academic-calendars.read')) return '/academic/info'
@@ -34,6 +37,9 @@ export const routes: RouteRecordRaw[] = [
         path: '',
         redirect: '/academic/info',
       },
+      ...academicCalendarTypeRoutes,
+      ...semesterTypeRoutes,
+      ...referenceListRoutes,
       ...profileRoutes,
     ],
   },

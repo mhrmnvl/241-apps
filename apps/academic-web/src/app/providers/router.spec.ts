@@ -5,6 +5,7 @@ import {
   authSessionService,
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
+import { REFERENCE_LISTS } from '@/features/academic/reference-list/lists'
 import router, { academicRouteGuard, landingPath } from './router'
 
 describe('academic router landingPath and guards', () => {
@@ -28,6 +29,28 @@ describe('academic router landingPath and guards', () => {
     )
     expect(router.resolve({ name: 'login' }).name).toBe('login')
     expect(router.resolve('/definitely-unknown-route').name).toBe('not-found')
+  })
+
+  it('registers all 19 reference routes with exact permissions', () => {
+    const calendarType = router.resolve('/setting/academic-calendar-type')
+    expect(calendarType.name).toBe('AcademicCalendarTypeList')
+    expect(calendarType.meta.requiredPermission).toBe(
+      'academic-calendar-types.read',
+    )
+
+    const semesterType = router.resolve('/setting/semester-type')
+    expect(semesterType.name).toBe('SemesterTypeList')
+    expect(semesterType.meta.requiredPermission).toBe(
+      'academic-calendar-types.read',
+    )
+
+    for (const list of REFERENCE_LISTS) {
+      const resolved = router.resolve(`/setting/${list.path}`)
+      expect(resolved.name, list.path).toBe(`ReferenceList:${list.path}`)
+      expect(resolved.meta.requiredPermission, list.path).toBe(
+        `${list.path}.read`,
+      )
+    }
   })
 
   it('computes landingPath across all permission profiles without infinite redirects', () => {

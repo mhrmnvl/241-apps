@@ -1,4 +1,6 @@
+import { ClipboardList, ListChecks } from '@lucide/vue'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
+import { REFERENCE_LISTS } from '@/features/academic/reference-list/lists'
 
 export type {
   MenuItem,
@@ -6,6 +8,42 @@ export type {
   SubMenuItem,
 } from '@mts241alikhlash/web-shared/types/menu.types'
 
-export const academicMenuSections: MenuSection[] = []
+export const academicMenuSections: MenuSection[] = [
+  {
+    key: 'settings',
+    label: 'Pengaturan',
+    items: [
+      {
+        key: 'settings-reference-lists',
+        title: 'Data Referensi Santri',
+        url: '#',
+        icon: ClipboardList,
+        items: REFERENCE_LISTS.map((list) => ({
+          title: list.menuLabel,
+          url: `/setting/${list.path}`,
+          requiredPermission: `${list.path}.read`,
+        })),
+      },
+      {
+        key: 'settings-academic-ref',
+        title: 'Data Akademik',
+        url: '#',
+        icon: ListChecks,
+        items: [
+          {
+            title: 'Tipe Semester',
+            url: '/setting/semester-type',
+            requiredPermission: 'academic-calendar-types.read',
+          },
+          {
+            title: 'Tipe Kalender',
+            url: '/setting/academic-calendar-type',
+            requiredPermission: 'academic-calendar-types.read',
+          },
+        ],
+      },
+    ],
+  },
+]
 
 export const menuSections = academicMenuSections

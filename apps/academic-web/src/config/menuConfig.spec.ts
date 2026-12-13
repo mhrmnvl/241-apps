@@ -40,6 +40,42 @@ describe('academic menuConfig', () => {
     }
   })
 
+  it('aligns every menu item permission with its resolved route permission', () => {
+    const entries = menuSections.flatMap((section) =>
+      section.items.flatMap((item) =>
+        (item.items ?? [item]).map((entry) => ({
+          url: entry.url,
+          requiredPermission: entry.requiredPermission,
+        })),
+      ),
+    )
+
+    for (const entry of entries) {
+      const resolved = router.resolve(entry.url)
+      if (resolved.meta.requiredPermission) {
+        expect(entry.requiredPermission, entry.url).toBe(
+          resolved.meta.requiredPermission,
+        )
+      }
+    }
+  })
+
+  it('shows Pengaturan section when user only holds academic-calendar-types.read', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref(['academic-calendar-types.read']),
+    })
+    expect(filteredSections.value).toHaveLength(1)
+    expect(filteredSections.value[0]?.key).toBe('settings')
+    expect(filteredSections.value[0]?.items).toHaveLength(1)
+    expect(filteredSections.value[0]?.items[0]?.key).toBe(
+      'settings-academic-ref',
+    )
+    expect(
+      filteredSections.value[0]?.items[0]?.items?.map((item) => item.url),
+    ).toEqual(['/setting/semester-type', '/setting/academic-calendar-type'])
+  })
+
   it('hides all sections when user has zero permissions', () => {
     const { filteredSections } = useMenuVisibility(menuSections, {
       roles: ref([]),
