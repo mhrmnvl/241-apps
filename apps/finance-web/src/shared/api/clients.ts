@@ -28,8 +28,8 @@ export function uploadProofFormData(file: File): {
 export interface CreateTransferConfirmationFormPayload {
   targetCashAccountId: string
   transferDate: string
-  items: { billItemId: string; amount: number }[]
-  note?: string
+  items: { billId: string; billItemId: string; amount: number }[]
+  note?: string | null
   file: File
 }
 

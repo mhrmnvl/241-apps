@@ -23,29 +23,30 @@ describe('shared service clients', () => {
     expect(formData.get('file')).toBe(file)
   })
 
-  it('serializes transfer confirmation multipart payload with JSON items and optional note', () => {
+  it('serializes transfer confirmation multipart payload with billId, billItemId, amount JSON items and optional note', () => {
     const file = new File(['img'], 'transfer.jpg', { type: 'image/jpeg' })
     const serialized = createTransferConfirmationFormData({
       targetCashAccountId: 'bank-1',
       transferDate: '2026-12-12',
-      items: [{ billItemId: 'bi-1', amount: 150000 }],
+      items: [{ billId: 'bill-1', billItemId: 'bi-1', amount: 150000 }],
       note: 'Transfer SPP Desember',
       file,
     })
 
+    const expectedItemsJson = JSON.stringify([
+      { billId: 'bill-1', billItemId: 'bi-1', amount: 150000 },
+    ])
     expect(serialized.body).toEqual({
       targetCashAccountId: 'bank-1',
       transferDate: '2026-12-12',
-      items: JSON.stringify([{ billItemId: 'bi-1', amount: 150000 }]),
+      items: expectedItemsJson,
       note: 'Transfer SPP Desember',
       file: 'transfer.jpg',
     })
     const formData = serialized.bodySerializer()
     expect(formData.get('targetCashAccountId')).toBe('bank-1')
     expect(formData.get('transferDate')).toBe('2026-12-12')
-    expect(formData.get('items')).toBe(
-      JSON.stringify([{ billItemId: 'bi-1', amount: 150000 }]),
-    )
+    expect(formData.get('items')).toBe(expectedItemsJson)
     expect(formData.get('note')).toBe('Transfer SPP Desember')
     expect(formData.get('file')).toBe(file)
   })

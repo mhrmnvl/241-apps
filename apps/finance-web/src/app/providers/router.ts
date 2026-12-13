@@ -20,6 +20,7 @@ import { savingsRoutes } from '@/features/finance/savings/routes'
 import { settingsRoutes } from '@/features/finance/settings/routes'
 import { transactionsRoutes } from '@/features/finance/transactions/routes'
 import { transfersRoutes } from '@/features/finance/transfers/routes'
+import { myFinanceRoutes } from '@/features/my-finance/routes'
 
 const LANDING_CANDIDATES: readonly {
   path: string
@@ -91,6 +92,7 @@ export const routes: RouteRecordRaw[] = [
       ...settingsRoutes,
       ...transactionsRoutes,
       ...transfersRoutes,
+      ...myFinanceRoutes,
       ...profileRoutes,
     ],
   },

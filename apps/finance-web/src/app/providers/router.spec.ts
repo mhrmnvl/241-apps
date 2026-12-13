@@ -5,9 +5,40 @@ import {
   authSessionService,
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
+import { menuSections } from '@/config/menuConfig'
 import router, { appLayout, financeRouteGuard, landingPath } from './router'
 
-describe('finance router landingPath and guards', () => {
+const EXPECTED_DOMAIN_ROUTE_NAMES = [
+  'finance-dashboard',
+  'finance-bills',
+  'finance-bill-detail',
+  'finance-budgets',
+  'finance-budget-detail',
+  'finance-deposits',
+  'finance-fee-configs',
+  'finance-integrations',
+  'finance-journals',
+  'finance-payments',
+  'finance-payments-new',
+  'finance-report-cashbook',
+  'finance-report-fund-cashbook',
+  'finance-report-accounting',
+  'finance-report-arrears',
+  'finance-report-savings',
+  'finance-savings',
+  'finance-savings-detail',
+  'finance-settings-funds',
+  'finance-settings-accounts',
+  'finance-settings-periods',
+  'finance-transactions',
+  'finance-transaction-create',
+  'finance-transaction-edit',
+  'finance-approvals',
+  'finance-transfers',
+  'finance-my-finance',
+] as const
+
+describe('finance router landingPath, 27 domain routes, and guards', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.restoreAllMocks()
@@ -33,6 +64,36 @@ describe('finance router landingPath and guards', () => {
     expect(landingPath(['finance-bills.read-own'])).toBe('/my-finance')
     expect(landingPath(['finance-savings.read-own'])).toBe('/my-finance')
     expect(landingPath([])).toBe('/profile')
+  })
+
+  it('registers all 27 domain routes inside appLayout and resolves every menuSections URL', () => {
+    expect(EXPECTED_DOMAIN_ROUTE_NAMES).toHaveLength(27)
+    for (const routeName of EXPECTED_DOMAIN_ROUTE_NAMES) {
+      expect(router.hasRoute(routeName), `missing route: ${routeName}`).toBe(
+        true,
+      )
+    }
+
+    const urls: string[] = []
+    for (const section of menuSections) {
+      for (const item of section.items) {
+        if (item.url && item.url !== '#') {
+          urls.push(item.url)
+        }
+        for (const child of item.items ?? []) {
+          if (child.url && child.url !== '#') {
+            urls.push(child.url)
+          }
+        }
+      }
+    }
+
+    expect(urls.length).toBeGreaterThanOrEqual(20)
+    for (const url of urls) {
+      const resolved = router.resolve(url)
+      expect(resolved.name, `unresolved menu url: ${url}`).not.toBe('not-found')
+      expect(resolved.matched[0]?.components?.default).toBe(appLayout)
+    }
   })
 
   it('resolves profile inside appLayout and redirects unauthenticated navigation to login', () => {
