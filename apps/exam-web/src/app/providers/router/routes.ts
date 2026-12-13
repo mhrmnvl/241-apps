@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { ssoAuthRoutes } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { examActivityRoutes } from '@/features/exam-activity'
 import { examEventRoutes } from '@/features/exam-event'
 import { examPackageRoutes } from '@/features/exam-package'
 import { examParticipantRoutes } from '@/features/exam-participant'
@@ -36,6 +37,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     component: appLayout,
     children: [
+      ...examActivityRoutes,
       ...examEventRoutes,
       ...examPackageRoutes,
       ...examParticipantRoutes,
