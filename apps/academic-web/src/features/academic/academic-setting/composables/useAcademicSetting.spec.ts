@@ -1,15 +1,30 @@
 // @vitest-environment happy-dom
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import { academicSettingApi } from '../api/academicSettingApi'
+import { FALLBACK_PASSING_SCORE } from '../constants/passing-score'
+import { DEFAULT_WEEKLY_HOLIDAY } from '../constants/weekdays'
 import {
   ACADEMIC_SETTING_QUERY_KEY,
   useAcademicSetting,
 } from './useAcademicSetting'
 
-function mountSetting() {
+function mountSetting(permissions: string[] = ['academic-settings.read']) {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useAuthStore().setUser({
+    id: 'user-1',
+    identifier: 'tester',
+    isActive: true,
+    name: 'Pengguna Uji',
+    roles: [],
+    permissions,
+  })
+
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -28,7 +43,7 @@ function mountSetting() {
 
   const wrapper = mount(Host, {
     global: {
-      plugins: [[VueQueryPlugin, { queryClient }]],
+      plugins: [pinia, [VueQueryPlugin, { queryClient }]],
     },
   })
 
@@ -65,7 +80,10 @@ describe('useAcademicSetting', () => {
       .spyOn(academicSettingApi, 'updateAcademicSetting')
       .mockResolvedValue(updated)
 
-    const { queryClient, state } = mountSetting()
+    const { queryClient, state } = mountSetting([
+      'academic-settings.read',
+      'academic-settings.update',
+    ])
     const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
     await flushPromises()
 
@@ -110,5 +128,23 @@ describe('useAcademicSetting', () => {
       queryKey: ACADEMIC_SETTING_QUERY_KEY,
     })
     expect(state.isDirty.value).toBe(false)
+  })
+
+  it('skips fetching and preserves defaults without stuck loading when user lacks academic-settings.read', async () => {
+    const getSpy = vi.spyOn(academicSettingApi, 'getAcademicSetting')
+
+    const { state } = mountSetting(['academic-calendars.read'])
+    await flushPromises()
+
+    expect(getSpy).not.toHaveBeenCalled()
+    expect(state.loading.value).toBe(false)
+    expect(state.loadError.value).toBeNull()
+    expect(state.weeklyHolidays.value).toEqual([DEFAULT_WEEKLY_HOLIDAY])
+    expect(state.defaultPassingScore.value).toBe(FALLBACK_PASSING_SCORE)
+    expect(state.draftHolidays.value).toEqual([DEFAULT_WEEKLY_HOLIDAY])
+    expect(state.draftPassingScore.value).toBe(FALLBACK_PASSING_SCORE)
+
+    await state.refetch()
+    expect(getSpy).not.toHaveBeenCalled()
   })
 })

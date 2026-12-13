@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { extractAcademicError } from '@/shared/api/errorMessage'
 import { academicSettingApi } from '../api/academicSettingApi'
 import {
@@ -24,10 +25,13 @@ function sameHolidays(a: readonly number[], b: readonly number[]): boolean {
 
 export function useAcademicSetting() {
   const queryClient = useQueryClient()
+  const { can } = useRoleGuard()
+  const canReadSettings = computed(() => can('academic-settings.read'))
 
   const query = useQuery({
     queryKey: ACADEMIC_SETTING_QUERY_KEY,
     queryFn: () => academicSettingApi.getAcademicSetting(),
+    enabled: canReadSettings,
   })
 
   const weeklyHolidays = computed<number[]>(
@@ -71,7 +75,7 @@ export function useAcademicSetting() {
     },
   })
 
-  const loading = computed(() => query.isPending.value)
+  const loading = computed(() => query.isLoading.value)
   const isSaving = computed(() => mutation.isPending.value)
   const loadError = computed(() =>
     query.isError.value
@@ -138,6 +142,7 @@ export function useAcademicSetting() {
   }
 
   async function refetch() {
+    if (!canReadSettings.value) return
     await query.refetch()
   }
 
