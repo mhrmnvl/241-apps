@@ -54,6 +54,22 @@ export const examRoomRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/exam/reports/:dayId?/:subjectId?',
+    name: 'ExamRoomReports',
+    component: () => import('./views/RoomReportListView.vue'),
+    meta: {
+      title: 'Berita Acara',
+      requiresAuth: true,
+      requiredAnyPermission: [
+        'exam-rooms.supervise',
+        'exam-rooms.technician',
+        'exam-rooms.read-all',
+        'exam-rooms.manage-all',
+      ],
+      breadcrumbs: crumbs('Berita Acara', '/exam/reports'),
+    },
+  },
+  {
     path: '/exam/rooms/:roomId',
     name: 'ExamRoomMonitor',
     component: () => import('./views/RoomMonitorDetailView.vue'),
@@ -67,6 +83,56 @@ export const examRoomRoutes: RouteRecordRaw[] = [
         'exam-rooms.manage-all',
       ],
       breadcrumbs: crumbs('Pemantauan Ruangan', '#'),
+    },
+  },
+  {
+    path: '/exam/rooms/:roomId/reports/:slotId/print',
+    name: 'ExamRoomReportPrint',
+    component: () => import('./views/RoomReportPrintView.vue'),
+    meta: {
+      title: 'Cetak Berita Acara',
+      requiresAuth: true,
+      requiredAnyPermission: [
+        'exam-rooms.supervise',
+        'exam-rooms.technician',
+        'exam-rooms.read-all',
+        'exam-rooms.manage-all',
+      ],
+      breadcrumbs: crumbs('Cetak Berita Acara', '#'),
+    },
+  },
+  {
+    path: '/exam/prints/cards',
+    name: 'ExamCardsPrintAll',
+    component: () => import('./views/RosterPrintAllView.vue'),
+    props: { kind: 'cards' },
+    meta: {
+      title: 'Kartu Peserta',
+      requiresAuth: true,
+      requiredAnyPermission: [
+        'exam-rooms.supervise',
+        'exam-rooms.technician',
+        'exam-rooms.read-all',
+        'exam-rooms.manage-all',
+      ],
+      breadcrumbs: crumbs('Kartu Peserta', '#'),
+    },
+  },
+  {
+    path: '/exam/prints/seats',
+    name: 'ExamSeatLabelsPrintAll',
+    component: () => import('./views/RosterPrintAllView.vue'),
+    props: { kind: 'labels' },
+    meta: {
+      title: 'Daftar Meja',
+      requiresAuth: true,
+      requiredAnyPermission: [
+        'exam-rooms.supervise',
+        'exam-rooms.technician',
+        'exam-rooms.read-all',
+        'exam-rooms.manage-all',
+      ],
+      breadcrumbs: crumbs('Daftar Meja', '#'),
     },
   },
 ]
