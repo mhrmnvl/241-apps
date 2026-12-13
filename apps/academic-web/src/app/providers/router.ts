@@ -10,7 +10,9 @@ import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { academicCalendarTypeRoutes } from '@/features/academic/academic-calendar-type'
 import { academicInfoRoutes } from '@/features/academic/academic-info'
 import { academicSettingRoutes } from '@/features/academic/academic-setting'
+import { academicYearRoutes } from '@/features/academic/academic-year'
 import { referenceListRoutes } from '@/features/academic/reference-list'
+import { semesterRoutes } from '@/features/academic/semester'
 import { semesterTypeRoutes } from '@/features/academic/semester-type'
 
 export function landingPath(permissions: readonly string[]): string {
@@ -40,6 +42,8 @@ export const routes: RouteRecordRaw[] = [
         redirect: '/academic/info',
       },
       ...academicInfoRoutes,
+      ...academicYearRoutes,
+      ...semesterRoutes,
       ...academicSettingRoutes,
       ...academicCalendarTypeRoutes,
       ...semesterTypeRoutes,

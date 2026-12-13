@@ -49,6 +49,20 @@ describe('academic router landingPath and guards', () => {
     }
   })
 
+  it('registers academic year, semester, and promotion routes with exact permissions', () => {
+    const academicYear = router.resolve('/academic/academic-year')
+    expect(academicYear.name).toBe('academic-year')
+    expect(academicYear.meta.requiredPermission).toBe('academic-years.update')
+
+    const semester = router.resolve('/academic/semester')
+    expect(semester.name).toBe('semester')
+    expect(semester.meta.requiredPermission).toBe('semesters.update')
+
+    const promotion = router.resolve('/academic/semester/promotion')
+    expect(promotion.name).toBe('promotion')
+    expect(promotion.meta.requiredPermission).toBe('semesters.create')
+  })
+
   it('registers all 19 reference routes with exact permissions', () => {
     const calendarType = router.resolve('/setting/academic-calendar-type')
     expect(calendarType.name).toBe('AcademicCalendarTypeList')

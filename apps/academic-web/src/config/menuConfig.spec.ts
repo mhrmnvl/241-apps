@@ -94,6 +94,44 @@ describe('academic menuConfig', () => {
     ])
   })
 
+  it('shows Akademik -> Periode Akademik items matching user permissions', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref([
+        'academic-years.update',
+        'semesters.update',
+        'semesters.create',
+      ]),
+    })
+    expect(filteredSections.value).toHaveLength(1)
+    expect(filteredSections.value[0]?.key).toBe('academic')
+    expect(filteredSections.value[0]?.label).toBe('Akademik')
+    expect(filteredSections.value[0]?.items[0]?.title).toBe('Periode Akademik')
+    expect(
+      filteredSections.value[0]?.items[0]?.items?.map((item) => ({
+        title: item.title,
+        url: item.url,
+        requiredPermission: item.requiredPermission,
+      })),
+    ).toEqual([
+      {
+        title: 'Tahun Ajaran',
+        url: '/academic/academic-year',
+        requiredPermission: 'academic-years.update',
+      },
+      {
+        title: 'Semester',
+        url: '/academic/semester',
+        requiredPermission: 'semesters.update',
+      },
+      {
+        title: 'Kenaikan Kelas',
+        url: '/academic/semester/promotion',
+        requiredPermission: 'semesters.create',
+      },
+    ])
+  })
+
   it('hides all sections when user has zero permissions', () => {
     const { filteredSections } = useMenuVisibility(menuSections, {
       roles: ref([]),
