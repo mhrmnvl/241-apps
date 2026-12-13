@@ -52,7 +52,7 @@ export function useAcademicYears() {
       }
       await academicYearApi.create(toAcademicYearCreatePayload(values))
     },
-    onSuccess: invalidate,
+    onSettled: invalidate,
   })
 
   const deleteMutation = useMutation({

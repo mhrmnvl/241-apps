@@ -15,19 +15,23 @@ export function reconcilePromotionDecisions(
   for (const item of items) {
     const kept = previous.get(item.studentId)
     const sameCohort = kept?.sourceClassroomId === item.sourceClassroomId
-    nextMap.set(
-      item.studentId,
-      sameCohort && kept
-        ? kept
-        : {
-            studentId: item.studentId,
-            sourceClassroomId: item.sourceClassroomId,
-            targetClassroomId: item.targetClassroomId ?? undefined,
-            action: item.recommendedAction,
-            approved: true,
-            declineReason: undefined,
-          },
-    )
+    if (sameCohort && kept) {
+      nextMap.set(
+        item.studentId,
+        kept.approved && !kept.targetClassroomId && item.targetClassroomId
+          ? { ...kept, targetClassroomId: item.targetClassroomId }
+          : kept,
+      )
+      continue
+    }
+    nextMap.set(item.studentId, {
+      studentId: item.studentId,
+      sourceClassroomId: item.sourceClassroomId,
+      targetClassroomId: item.targetClassroomId ?? undefined,
+      action: item.recommendedAction,
+      approved: true,
+      declineReason: undefined,
+    })
   }
   return nextMap
 }

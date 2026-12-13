@@ -43,6 +43,11 @@ function openForm(semester: Semester | null) {
   isFormOpen.value = true
 }
 
+function openRollover() {
+  semesterState.clearRolloverSummary()
+  isRolloverOpen.value = true
+}
+
 async function handleDelete(
   semester: Semester,
   { closeAlert, setLoading }: DeleteActionCallbacks,
@@ -82,7 +87,7 @@ async function handleConfirmAction() {
   if (!confirmAction.value) return
   const { type, item } = confirmAction.value
   const fresh = await semesterState.toggleSemesterStatus(type, item.id)
-  if (fresh && type === 'activate') {
+  if (fresh && type === 'activate' && can('semesters.create')) {
     const activated = fresh.find((row) => row.id === item.id)
     rolloverSuggestion.value = suggestRollover(activated, fresh)
   }
@@ -92,11 +97,14 @@ async function handleConfirmAction() {
 async function acceptRolloverSuggestion() {
   const suggestion = rolloverSuggestion.value
   if (!suggestion) return
-  rolloverSuggestion.value = null
-  await semesterState.rolloverSemester({
-    sourceSemesterId: suggestion.source.id,
-    targetSemesterId: suggestion.target.id,
-  })
+  try {
+    await semesterState.rolloverSemester({
+      sourceSemesterId: suggestion.source.id,
+      targetSemesterId: suggestion.target.id,
+    })
+  } finally {
+    rolloverSuggestion.value = null
+  }
 }
 
 watch(isFormOpen, (open) => {
@@ -126,7 +134,7 @@ watch(isRolloverOpen, (open) => {
           <Button
             type="button"
             variant="outline"
-            @click="isRolloverOpen = true"
+            @click="openRollover"
           >
             <Copy class="size-4" />
             Salin Data

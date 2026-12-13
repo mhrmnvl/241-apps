@@ -40,24 +40,23 @@ export function usePromotionWorkflow() {
     () =>
       academicYears.value.find(
         (year) => year.id === sourceAcademicYearId.value,
-      ) ?? derived.value.source,
+      ) ?? null,
   )
   const selectedTargetYear = computed(
     () =>
       academicYears.value.find(
         (year) => year.id === targetAcademicYearId.value,
-      ) ?? derived.value.target,
+      ) ?? null,
   )
 
+  let hasInitializedYears = false
   watch(
     derived,
     (next) => {
-      if (!sourceAcademicYearId.value && next.source) {
-        sourceAcademicYearId.value = next.source.id
-      }
-      if (!targetAcademicYearId.value && next.target) {
-        targetAcademicYearId.value = next.target.id
-      }
+      if (hasInitializedYears || !next.source) return
+      hasInitializedYears = true
+      sourceAcademicYearId.value = next.source.id
+      targetAcademicYearId.value = next.target?.id ?? ''
     },
     { immediate: true },
   )

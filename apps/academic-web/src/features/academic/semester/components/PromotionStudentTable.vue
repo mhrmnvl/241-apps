@@ -25,6 +25,7 @@ const props = defineProps<{
   recommendations: PromotionRecommendationItem[]
   isLoading?: boolean
   targetClassrooms?: PromotionClassroom[]
+  targetAcademicYearId?: string
   passingScore?: number
 }>()
 
@@ -35,10 +36,15 @@ const emit = defineEmits<{
 
 const { recommendations } = toRefs(props)
 const recommendationsRef = computed(() => recommendations.value ?? [])
+const targetYearIdRef = computed(() => props.targetAcademicYearId ?? '')
 
-const table = usePromotionTable(recommendationsRef, (decisions) => {
-  emit('update:decisions', decisions)
-})
+const table = usePromotionTable(
+  recommendationsRef,
+  (decisions) => {
+    emit('update:decisions', decisions)
+  },
+  targetYearIdRef,
+)
 
 watch(table.filterClass, (cls) => emit('update:filterClass', cls))
 

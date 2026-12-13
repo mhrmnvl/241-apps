@@ -81,6 +81,7 @@ const {
           :recommendations="recommendations"
           :is-loading="isLoadingRecommendations"
           :target-classrooms="targetClassrooms"
+          :target-academic-year-id="targetAcademicYearId"
           :passing-score="defaultPassingScore"
           @update:decisions="onDecisionsUpdate"
           @update:filter-class="selectedClass = $event"

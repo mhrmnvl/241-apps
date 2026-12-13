@@ -228,4 +228,77 @@ describe('usePromotionTable, a refetch is not always a new cohort', () => {
 
     expect(table.filterClass.value).toBe('')
   })
+
+  it('adopts newly created target classrooms after copying classrooms forward', async () => {
+    const missingTarget: PromotionRecommendationItem = {
+      ...student('a1', 'VII-A'),
+      targetClassroomId: null,
+      targetClassroomName: null,
+    }
+    const recommendations = ref<PromotionRecommendationItem[]>([
+      missingTarget,
+      {
+        ...student('a2', 'VII-A'),
+        targetClassroomId: null,
+        targetClassroomName: null,
+      },
+    ])
+
+    let emitted: PromotionStudentDecision[] = []
+    const table = usePromotionTable(recommendations, (decisions) => {
+      emitted = decisions
+    })
+    const decisionFor = (id: string) => emitted.find((d) => d.studentId === id)
+
+    table.filterClass.value = 'VII-A'
+    await nextTick()
+    expect(decisionFor('a1')?.targetClassroomId).toBeUndefined()
+
+    table.openDeclineDialog('a2')
+    table.declineReason.value = 'Nilai di bawah KKM'
+    table.confirmDecline()
+
+    recommendations.value = [student('a1', 'VII-A'), student('a2', 'VII-A')]
+    await nextTick()
+
+    expect(decisionFor('a1')?.approved).toBe(true)
+    expect(decisionFor('a1')?.targetClassroomId).toBe('viii-a-id')
+    expect(decisionFor('a2')?.approved).toBe(false)
+    expect(decisionFor('a2')?.targetClassroomId).toBeUndefined()
+  })
+
+  it('resets target classroom decisions when targetAcademicYearId switches', async () => {
+    const targetYearId = ref('ay-2027')
+    const recommendations = ref<PromotionRecommendationItem[]>([
+      {
+        ...student('a1', 'VII-A'),
+        targetClassroomId: 'viii-a-2027',
+        targetClassroomName: 'VIII-A',
+      },
+    ])
+
+    let emitted: PromotionStudentDecision[] = []
+    usePromotionTable(
+      recommendations,
+      (decisions) => {
+        emitted = decisions
+      },
+      targetYearId,
+    )
+    const decisionFor = (id: string) => emitted.find((d) => d.studentId === id)
+
+    expect(decisionFor('a1')?.targetClassroomId).toBe('viii-a-2027')
+
+    targetYearId.value = 'ay-2028'
+    recommendations.value = [
+      {
+        ...student('a1', 'VII-A'),
+        targetClassroomId: 'viii-a-2028',
+        targetClassroomName: 'VIII-A',
+      },
+    ]
+    await nextTick()
+
+    expect(decisionFor('a1')?.targetClassroomId).toBe('viii-a-2028')
+  })
 })

@@ -12,6 +12,7 @@ import type {
 export function usePromotionTable(
   recommendations: Ref<PromotionRecommendationItem[]>,
   onUpdateDecisions: (decisions: PromotionStudentDecision[]) => void,
+  targetAcademicYearId?: Ref<string>,
 ) {
   const decisions = ref<Map<string, PromotionStudentDecision>>(new Map())
   const searchQuery = ref('')
@@ -26,16 +27,31 @@ export function usePromotionTable(
     onUpdateDecisions(Array.from(decisions.value.values()))
   }
 
+  let lastTargetYearId = targetAcademicYearId?.value
+  let lastItems: PromotionRecommendationItem[] | undefined
+
   watch(
-    recommendations,
-    (items) => {
-      decisions.value = reconcilePromotionDecisions(items, decisions.value)
-      if (
-        !items.some((item) => item.sourceClassroomName === filterClass.value)
-      ) {
-        filterClass.value = ''
+    [recommendations, () => targetAcademicYearId?.value],
+    ([items, currentTargetYearId]) => {
+      const targetChanged = currentTargetYearId !== lastTargetYearId
+      const sameArray = items === lastItems
+      lastTargetYearId = currentTargetYearId
+      lastItems = items
+      if (targetChanged && sameArray) {
+        decisions.value = new Map()
         selectedIds.value = new Set()
+        emitDecisions()
+        return
       }
+      decisions.value = reconcilePromotionDecisions(
+        items,
+        targetChanged ? new Map() : decisions.value,
+      )
+      const classStillListed = items.some(
+        (item) => item.sourceClassroomName === filterClass.value,
+      )
+      if (!classStillListed) filterClass.value = ''
+      if (targetChanged || !classStillListed) selectedIds.value = new Set()
       emitDecisions()
     },
     { immediate: true },
