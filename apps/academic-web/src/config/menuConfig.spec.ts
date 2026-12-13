@@ -1,0 +1,50 @@
+// @vitest-environment happy-dom
+import { ref } from 'vue'
+import { describe, expect, it } from 'vitest'
+import { useMenuVisibility } from '@mts241alikhlash/web-shared/composables/useMenuVisibility'
+import router from '@/app/providers/router'
+import { menuSections } from './menuConfig'
+
+describe('academic menuConfig', () => {
+  it('omits section-level requiredPermission so child items control visibility', () => {
+    expect(Array.isArray(menuSections)).toBe(true)
+    for (const section of menuSections) {
+      expect(section.requiredPermission).toBeUndefined()
+      expect(section.requiredAnyPermission).toBeUndefined()
+    }
+  })
+
+  it('uses plain Indonesian labels without menu.* i18n keys', () => {
+    for (const section of menuSections) {
+      expect(section.label).not.toMatch(/^menu\./)
+      for (const item of section.items) {
+        expect(item.title).not.toMatch(/^menu\./)
+        for (const sub of item.items ?? []) {
+          expect(sub.title).not.toMatch(/^menu\./)
+        }
+      }
+    }
+  })
+
+  it('resolves every configured menu item URL to a registered route', () => {
+    const urls = menuSections.flatMap((section) =>
+      section.items.flatMap((item) =>
+        item.items ? item.items.map((sub) => sub.url) : [item.url],
+      ),
+    )
+
+    for (const url of urls) {
+      expect(router.resolve(url).name, `missing route for ${url}`).not.toBe(
+        'not-found',
+      )
+    }
+  })
+
+  it('hides all sections when user has zero permissions', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref([]),
+    })
+    expect(filteredSections.value).toEqual([])
+  })
+})
