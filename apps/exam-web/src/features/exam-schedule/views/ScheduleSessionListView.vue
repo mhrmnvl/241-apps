@@ -12,6 +12,11 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
+import {
+  SessionRecoveryDialog,
+  SessionTimelineDialog,
+} from '@/features/exam-room'
+import type { RecoveryAction } from '@/features/exam-room/types'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
 import { buildSessionColumns } from '../components/sessionColumns'
 import { examScheduleService } from '../services/examScheduleService'
@@ -33,6 +38,9 @@ const title = computed(() =>
 const sessions = ref<ScheduleSession[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
+const timelineSession = ref<ScheduleSession | null>(null)
+const recoverySession = ref<ScheduleSession | null>(null)
+const recoveryAction = ref<RecoveryAction>('reopen')
 
 useBreadcrumbs(() => [
   { title: 'Jadwal Ujian', href: schedulesHref.value },
@@ -58,11 +66,19 @@ const columns = computed(() =>
     classroomName:
       typeof route.query.kelas === 'string' ? route.query.kelas : null,
     canRelease: canRelease.value,
-    onRelease: () => undefined,
+    onRelease: (session) => {
+      recoverySession.value = session
+      recoveryAction.value = 'release'
+    },
     canRecover: canRecover.value,
-    onReset: () => undefined,
+    onReset: (session) => {
+      recoverySession.value = session
+      recoveryAction.value = 'reset'
+    },
     canReadHistory: canReadHistory.value,
-    onHistory: () => undefined,
+    onHistory: (session) => {
+      timelineSession.value = session
+    },
   }),
 )
 
@@ -130,5 +146,23 @@ onMounted(load)
       </CardContent>
       <CardFooter plain />
     </Card>
+
+    <SessionRecoveryDialog
+      :open="recoverySession !== null"
+      room-id=""
+      :student-id="recoverySession?.studentId ?? null"
+      :student-name="recoverySession?.studentName ?? null"
+      :session-id="recoverySession?.sessionId ?? null"
+      :action="recoveryAction"
+      @update:open="(value: boolean) => value || (recoverySession = null)"
+      @done="load()"
+    />
+
+    <SessionTimelineDialog
+      :open="timelineSession !== null"
+      :student-name="timelineSession?.studentName ?? null"
+      :session-id="timelineSession?.sessionId ?? null"
+      @update:open="(value: boolean) => value || (timelineSession = null)"
+    />
   </div>
 </template>

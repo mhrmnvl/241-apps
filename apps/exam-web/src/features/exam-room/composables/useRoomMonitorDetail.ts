@@ -1,0 +1,194 @@
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
+import { toast } from 'vue-sonner'
+import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
+import { buildRoomParticipantColumns } from '../components/roomParticipantColumns'
+import { abilitiesFor, examRoomService } from '../services/examRoomService'
+import type { RoomMonitorParticipant } from '../types'
+import { useRoomMonitor } from './useRoomMonitor'
+import { useRoomRecovery } from './useRoomRecovery'
+
+export const MONITOR_ALL = 100
+
+const paramText = (
+  value: LocationQueryValue | LocationQueryValue[] | undefined,
+): string | null => (typeof value === 'string' && value !== '' ? value : null)
+
+export function useRoomMonitorDetail() {
+  const route = useRoute()
+  const router = useRouter()
+  const { hasPermission, user } = useAuthSession()
+
+  const roomId = computed(() => String(route.params.roomId ?? ''))
+  const activeSlotId = ref('')
+  const slotId = computed(() =>
+    typeof route.query.slot === 'string' && route.query.slot !== ''
+      ? route.query.slot
+      : activeSlotId.value,
+  )
+
+  const monitor = useRoomMonitor({ roomId, slotId })
+  monitor.pageSize.value = MONITOR_ALL
+  const abilities = computed(() => abilitiesFor(hasPermission))
+
+  const notePicker = ref(false)
+  const filterOpen = ref(false)
+  const noteRefresh = ref(0)
+  const activeSlot = ref<{ startsAt: string; endsAt: string } | null>(null)
+  const noSlotAssigned = ref(false)
+
+  const timelineTarget = ref<RoomMonitorParticipant | null>(null)
+  const absenceTarget = ref<RoomMonitorParticipant | null>(null)
+  const fieldNoteTarget = ref<RoomMonitorParticipant | null>(null)
+  const recovery = useRoomRecovery()
+
+  function changed() {
+    void monitor.refresh()
+    noteRefresh.value += 1
+  }
+
+  const title = computed(() => {
+    const current = monitor.room.value
+    return current === null
+      ? 'Ruang Ujian'
+      : `${current.code} · ${current.name}`
+  })
+
+  const tokenMinutes = computed(() => {
+    const current = monitor.token.value
+    if (current === null) return null
+    const left = new Date(current.expiresAt).getTime() - monitor.nowMs.value
+    return Math.max(0, Math.ceil(left / 60000))
+  })
+
+  useBreadcrumbs(() => [
+    { title: 'Monitoring', href: '/exam/rooms' },
+    { title: title.value },
+  ])
+
+  const columns = computed(() =>
+    buildRoomParticipantColumns({
+      ...abilities.value,
+      onTimeline: (row) => {
+        timelineTarget.value = row
+      },
+      onAbsence: (row) => {
+        absenceTarget.value = row
+      },
+      onFieldNote: (row) => {
+        fieldNoteTarget.value = row
+      },
+      onRelease: (row) => recovery.openRecovery(row, 'release'),
+      onReopen: (row) => recovery.openRecovery(row, 'reopen'),
+      onReset: (row) => recovery.openRecovery(row, 'reset'),
+      onExtendTime: (row) => recovery.openRecovery(row, 'extend-time'),
+      onAllowLate: (row) => recovery.openRecovery(row, 'allow-late'),
+    }),
+  )
+
+  async function copyToken() {
+    const current = monitor.token.value
+    if (current === null) return
+    try {
+      await navigator.clipboard.writeText(current.accessCode)
+      toast.success('Token ruangan disalin.')
+    } catch {
+      toast.error('Token tidak dapat disalin.')
+    }
+  }
+
+  async function loadActiveSlot() {
+    const slots = await examRoomService.loadSupervisors(roomId.value)
+    const now = Date.now()
+    const current = slots.find(
+      (slot) =>
+        new Date(slot.startsAt).getTime() <= now &&
+        new Date(slot.endsAt).getTime() > now,
+    )
+    const mine = slots.filter(
+      (slot) =>
+        slot.actualUserId === user.value?.id ||
+        slot.scheduledUserId === user.value?.id,
+    )
+    const mineNow = mine.find((slot) => slot.slotId === current?.slotId)
+    const next = mine.find((slot) => new Date(slot.startsAt).getTime() > now)
+    const past = mine
+      .filter((slot) => new Date(slot.endsAt).getTime() <= now)
+      .sort(
+        (a, b) =>
+          new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime(),
+      )[0]
+    const byStart = [...slots].sort(
+      (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime(),
+    )
+    const upcoming = byStart.find(
+      (slot) => new Date(slot.startsAt).getTime() > now,
+    )
+    const latest = byStart
+      .filter((slot) => new Date(slot.endsAt).getTime() <= now)
+      .at(-1)
+    const overview =
+      abilities.value.recover || hasPermission('exam-rooms.read-all')
+        ? (current ?? upcoming ?? latest ?? slots[0])
+        : undefined
+    activeSlotId.value =
+      overview?.slotId ?? mineNow?.slotId ?? next?.slotId ?? past?.slotId ?? ''
+    activeSlot.value =
+      slots.find((slot) => slot.slotId === activeSlotId.value) ?? null
+    noSlotAssigned.value = activeSlotId.value === ''
+  }
+
+  onMounted(async () => {
+    monitor.start()
+    await loadActiveSlot()
+  })
+  onUnmounted(() => monitor.stop())
+
+  const periodId = computed(() => paramText(route.query.periode))
+  const dayId = computed(() => paramText(route.query.hari))
+  const subjectId = computed(() => paramText(route.query.mapel))
+
+  const backTarget = computed(() => {
+    const parts = [periodId.value, dayId.value, subjectId.value]
+      .filter((part): part is string => part !== null)
+      .map(encodeURIComponent)
+    if (route.query.from === 'monitoring') {
+      return parts.length === 0
+        ? '/exam/monitoring'
+        : `/exam/monitoring/${parts.join('/')}`
+    }
+    return periodId.value
+      ? `/exam/rooms/period/${parts.join('/')}`
+      : '/exam/rooms'
+  })
+
+  const backLabel = computed(() =>
+    route.query.from === 'monitoring'
+      ? 'Kembali ke Monitoring Semua Ruang'
+      : 'Kembali ke Monitoring',
+  )
+
+  return {
+    router,
+    roomId,
+    slotId,
+    monitor,
+    abilities,
+    notePicker,
+    filterOpen,
+    noteRefresh,
+    activeSlot,
+    noSlotAssigned,
+    timelineTarget,
+    absenceTarget,
+    fieldNoteTarget,
+    recovery,
+    tokenMinutes,
+    columns,
+    backTarget,
+    backLabel,
+    changed,
+    copyToken,
+  }
+}
