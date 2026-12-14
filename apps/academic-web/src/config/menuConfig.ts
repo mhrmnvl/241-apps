@@ -100,9 +100,22 @@ export const academicMenuSections: MenuSection[] = [
             requiredPermission: 'subjects.read',
           },
           {
+            title: 'Penugasan Mengajar',
+            url: '/learning/teaching-assignment',
+            requiredAnyPermission: [
+              'teaching-assignments.read',
+              'teaching-assignments.read-own',
+            ],
+          },
+          {
             title: 'Jam Pelajaran',
             url: '/learning/time-slot',
             requiredPermission: 'time-slots.update',
+          },
+          {
+            title: 'Jadwal Pelajaran',
+            url: '/learning/lesson',
+            requiredPermission: 'schedules.read',
           },
         ],
       },
@@ -173,6 +186,11 @@ export const academicMenuSections: MenuSection[] = [
         url: '#',
         icon: BookOpen,
         items: [
+          {
+            title: 'Jadwal Pelajaran',
+            url: '/academic/my/schedule',
+            requiredPermission: 'schedules.read-own',
+          },
           {
             title: 'Kelas Saya',
             url: '/academic/my/classroom',

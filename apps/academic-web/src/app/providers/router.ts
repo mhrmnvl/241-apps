@@ -16,11 +16,14 @@ import { classroomRoutes } from '@/features/academic/classroom'
 import { curriculumRoutes } from '@/features/academic/curriculum'
 import { curriculumSubjectRoutes } from '@/features/academic/curriculum-subject'
 import { gradeRoutes } from '@/features/academic/grade'
+import { lessonRoutes } from '@/features/academic/lesson'
 import { referenceListRoutes } from '@/features/academic/reference-list'
+import { scheduleRoutes } from '@/features/academic/schedule'
 import { semesterRoutes } from '@/features/academic/semester'
 import { semesterTypeRoutes } from '@/features/academic/semester-type'
 import { subjectRoutes } from '@/features/academic/subject'
 import { subjectLayoutRoutes } from '@/features/academic/subject-layout'
+import { teachingAssignmentRoutes } from '@/features/academic/teaching-assignment'
 import { timeSlotRoutes } from '@/features/academic/time-slot'
 
 export function landingPath(permissions: readonly string[]): string {
@@ -59,7 +62,10 @@ export const routes: RouteRecordRaw[] = [
       ...curriculumSubjectRoutes,
       ...subjectRoutes,
       ...subjectLayoutRoutes,
+      ...teachingAssignmentRoutes,
       ...timeSlotRoutes,
+      ...lessonRoutes,
+      ...scheduleRoutes,
       ...academicSettingRoutes,
       ...academicCalendarTypeRoutes,
       ...semesterTypeRoutes,

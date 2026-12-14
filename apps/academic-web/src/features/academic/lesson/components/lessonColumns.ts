@@ -1,0 +1,43 @@
+import { h } from 'vue'
+import { CalendarDays } from '@lucide/vue'
+import { Button } from '@mts241alikhlash/ui/button'
+import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
+import type { DataTableColumnDef } from '@/shared/table'
+import type { LessonClassItem, LessonColumnActions } from '../types'
+
+export function createLessonColumns(
+  actions: LessonColumnActions,
+): DataTableColumnDef<LessonClassItem>[] {
+  return [
+    {
+      id: 'code',
+      accessorKey: 'code',
+      header: 'Kode Kelas',
+      meta: { align: 'center' },
+      cell: ({ row }) => formatEntityName(row.original.code),
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      meta: { align: 'center' },
+      cell: ({ row }) => (row.original.isActive ? 'Aktif' : 'Nonaktif'),
+    },
+    {
+      id: 'actions',
+      header: 'Opsi',
+      cell: ({ row }) => {
+        const cls = row.original
+        return h(
+          Button,
+          {
+            type: 'button',
+            size: 'sm',
+            variant: 'outline',
+            onClick: () => actions.onManageSchedule?.(cls),
+          },
+          () => [h(CalendarDays, { class: 'size-4' }), 'Atur Jadwal'],
+        )
+      },
+    },
+  ]
+}

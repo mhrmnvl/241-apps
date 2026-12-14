@@ -137,6 +137,31 @@ describe('academic router landingPath and guards', () => {
     expect(myClassroom.meta.requiredPermission).toBe('classrooms.read-own')
   })
 
+  it('registers teaching-assignment, lesson, and schedule routes with exact permissions', () => {
+    const ta = router.resolve('/learning/teaching-assignment')
+    expect(ta.name).toBe('teaching-assignment')
+    expect(ta.meta.requiredAnyPermission).toEqual([
+      'teaching-assignments.read',
+      'teaching-assignments.read-own',
+    ])
+
+    const lesson = router.resolve('/learning/lesson')
+    expect(lesson.name).toBe('lesson')
+    expect(lesson.meta.requiredPermission).toBe('schedules.read')
+
+    const editor = router.resolve('/learning/lesson/cls-1')
+    expect(editor.name).toBe('classroom-schedule-editor')
+    expect(editor.meta.requiredPermission).toBe('schedules.read')
+
+    const mySchedule = router.resolve('/academic/my/schedule')
+    expect(mySchedule.name).toBe('my-schedule')
+    expect(mySchedule.meta.requiredPermission).toBe('schedules.read-own')
+
+    const scheduleView = router.resolve('/schedule')
+    expect(scheduleView.name).toBe('schedule-view')
+    expect(scheduleView.meta.requiredPermission).toBe('schedules.read')
+  })
+
   it('registers all 19 reference routes with exact permissions', () => {
     const calendarType = router.resolve('/setting/academic-calendar-type')
     expect(calendarType.name).toBe('AcademicCalendarTypeList')

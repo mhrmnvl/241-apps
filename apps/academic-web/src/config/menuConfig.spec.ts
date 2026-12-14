@@ -224,6 +224,27 @@ describe('academic menuConfig', () => {
     ).toEqual(['/academic/classroom'])
   })
 
+  it('shows teaching-assignment, lesson, and my-schedule items per permission', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref([
+        'teaching-assignments.read-own',
+        'schedules.read',
+        'schedules.read-own',
+      ]),
+    })
+    expect(filteredSections.value.map((s) => s.key)).toEqual([
+      'academic',
+      'student-view',
+    ])
+    expect(
+      filteredSections.value[0]?.items[0]?.items?.map((i) => i.url),
+    ).toEqual(['/learning/teaching-assignment', '/learning/lesson'])
+    expect(
+      filteredSections.value[1]?.items[0]?.items?.map((i) => i.url),
+    ).toEqual(['/academic/my/schedule'])
+  })
+
   it('hides all sections when user has zero permissions', () => {
     const { filteredSections } = useMenuVisibility(menuSections, {
       roles: ref([]),
