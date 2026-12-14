@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::shared::grading::{dense_rank, round2};
+use crate::shared::grading::{class_averages, dense_rank, round2};
 pub use crate::shared::rapor_biodata::{
     RaporExtracurricularInput, RaporHomeroomRecord, RaporStudentInput, RaporStudentSubjectInput,
     biodata_of, cocurricular_predicate,
@@ -129,12 +129,6 @@ fn build_personality(record: &RaporHomeroomRecord) -> Vec<PrintedPersonalityDto>
         .collect()
 }
 
-fn student_average(subjects: &[RaporStudentSubjectInput]) -> Option<f64> {
-    let count = u32::try_from(subjects.len()).ok().filter(|&n| n > 0)?;
-    let sum: f64 = subjects.iter().map(|s| s.score_value).sum();
-    Some(round2(sum / f64::from(count)))
-}
-
 fn assemble_one(
     student: RaporStudentInput,
     average: Option<f64>,
@@ -190,25 +184,25 @@ pub fn assemble_rapor(
     students: Vec<RaporStudentInput>,
     context: &AssembleContext,
 ) -> Result<Vec<PrintedStudentDto>, AppError> {
-    let class_averages = class_averages_by_subject(&students);
-    let averages: Vec<Option<f64>> = students
+    let sub_avgs = class_averages_by_subject(&students);
+    let score_lists: Vec<Vec<(Uuid, f64)>> = students
         .iter()
-        .map(|student| student_average(&student.subjects))
+        .map(|s| {
+            s.subjects
+                .iter()
+                .map(|x| (x.subject_id, x.score_value))
+                .collect()
+        })
         .collect();
+    let averages = class_averages(&score_lists);
     let ranks = dense_rank(&averages);
-    let class_size = students.len();
-    let mut out = Vec::with_capacity(class_size);
-    for ((student, average), rank) in students.into_iter().zip(averages).zip(ranks) {
-        out.push(assemble_one(
-            student,
-            average,
-            rank,
-            class_size,
-            &class_averages,
-            context,
-        )?);
-    }
-    Ok(out)
+    let n = students.len();
+    students
+        .into_iter()
+        .zip(averages)
+        .zip(ranks)
+        .map(|((s, avg), rank)| assemble_one(s, avg, rank, n, &sub_avgs, context))
+        .collect()
 }
 
 #[cfg(test)]

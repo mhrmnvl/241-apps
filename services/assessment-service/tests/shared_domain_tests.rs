@@ -261,35 +261,44 @@ fn grading_rdm_sumatif_layouts_and_zero_weight_marker() {
         (AssessmentType::Final, 90),
     ];
     let plan = sumatif_plan_of(&items, |x| x.0, &zero_midterm);
-    assert_eq!(plan.layout, SumatifLayout::Item);
-    assert_eq!(plan.groups.len(), 1);
-    assert_eq!(sumatif_of(&items, |x| x.0, |x| x.1, &zero_midterm), Some(80));
-
-    let equal_w = HashMap::from([
-        (AssessmentType::Daily, 30.0),
-        (AssessmentType::Assignment, 30.0),
-        (AssessmentType::Final, 40.0),
-    ]);
+    assert_eq!((plan.layout, plan.groups.len()), (SumatifLayout::Item, 1));
+    assert_eq!(
+        sumatif_of(&items, |x| x.0, |x| x.1, &zero_midterm),
+        Some(80)
+    );
     let eq_items = vec![
         (AssessmentType::Daily, 80),
         (AssessmentType::Daily, 81),
         (AssessmentType::Assignment, 90),
     ];
-    assert_eq!(sumatif_plan_of(&eq_items, |x| x.0, &equal_w).layout, SumatifLayout::Type);
+    let equal_w = HashMap::from([
+        (AssessmentType::Daily, 30.0),
+        (AssessmentType::Assignment, 30.0),
+        (AssessmentType::Final, 40.0),
+    ]);
+    assert_eq!(
+        sumatif_plan_of(&eq_items, |x| x.0, &equal_w).layout,
+        SumatifLayout::Type
+    );
     assert_eq!(sumatif_of(&eq_items, |x| x.0, |x| x.1, &equal_w), Some(86));
-
     let prop_w = HashMap::from([
         (AssessmentType::Daily, 40.0),
         (AssessmentType::Assignment, 20.0),
         (AssessmentType::Final, 40.0),
     ]);
-    assert_eq!(sumatif_plan_of(&eq_items, |x| x.0, &prop_w).layout, SumatifLayout::Item);
-    let comb_items = vec![(AssessmentType::Daily, 80), (AssessmentType::Assignment, 95)];
     assert_eq!(
-        sumatif_plan_of(&comb_items, |x| x.0, &prop_w).layout,
+        sumatif_plan_of(&eq_items, |x| x.0, &prop_w).layout,
+        SumatifLayout::Item
+    );
+    let comb = vec![
+        (AssessmentType::Daily, 80),
+        (AssessmentType::Assignment, 95),
+    ];
+    assert_eq!(
+        sumatif_plan_of(&comb, |x| x.0, &prop_w).layout,
         SumatifLayout::Combined
     );
-    assert_eq!(sumatif_of(&comb_items, |x| x.0, |x| x.1, &prop_w), Some(85));
+    assert_eq!(sumatif_of(&comb, |x| x.0, |x| x.1, &prop_w), Some(85));
 }
 
 #[test]
@@ -1088,10 +1097,12 @@ async fn find_latest_submissions_rehydrates_renamed_and_soft_deleted_item_names(
         .bind(item_active)
         .execute(&pool)
         .await?;
-    sqlx::query("UPDATE assessment_items SET name = 'Tugas Baru', deleted_at = NOW() WHERE id = $1")
-        .bind(item_deleted)
-        .execute(&pool)
-        .await?;
+    sqlx::query(
+        "UPDATE assessment_items SET name = 'Tugas Baru', deleted_at = NOW() WHERE id = $1",
+    )
+    .bind(item_deleted)
+    .execute(&pool)
+    .await?;
 
     let latest = find_latest_submissions(&pool, &[ta_id]).await?;
     let sub = latest.get(&ta_id).ok_or("missing submission")?;

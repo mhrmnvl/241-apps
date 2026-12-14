@@ -1,7 +1,7 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::shared::grading::dense_rank;
+use crate::shared::grading::{class_averages, dense_rank};
 
 pub(crate) const BULK_GENERATE_ENROLLMENT_LIMIT: i64 = 200;
 pub(crate) const MAX_AVERAGES_ENROLLMENT_IDS: usize = 1000;
@@ -11,18 +11,27 @@ pub(crate) const AUDIT_UNPUBLISHED: &str = "REPORT_CARD_UNPUBLISHED";
 pub(crate) const AUDIT_BULK_PUBLISHED: &str = "REPORT_CARDS_BULK_PUBLISHED";
 pub(crate) const AUDIT_BULK_UNPUBLISHED: &str = "REPORT_CARDS_BULK_UNPUBLISHED";
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct RankCandidate {
     pub id: Uuid,
     pub enrollment_id: Uuid,
     pub total_average: f64,
     pub current_rank: Option<i32>,
     pub is_published: bool,
+    pub subjects: Vec<(Uuid, f64)>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct DraftCardUpdate {
+    pub id: Uuid,
+    pub total_average: f64,
+    pub rank: Option<i32>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct DraftRankPlan {
-    pub updates: Vec<(Uuid, i32)>,
+    pub updates: Vec<DraftCardUpdate>,
+    pub target_average: Option<f64>,
     pub target_rank: Option<i32>,
 }
 
@@ -39,26 +48,37 @@ pub(crate) fn compute_draft_rank_updates(
     candidates: &[RankCandidate],
     target_enrollment_id: Option<Uuid>,
 ) -> DraftRankPlan {
-    let values: Vec<Option<f64>> = candidates
+    let subject_lists: Vec<Vec<(Uuid, f64)>> =
+        candidates.iter().map(|c| c.subjects.clone()).collect();
+    let computed_averages = class_averages(&subject_lists);
+    let effective: Vec<Option<f64>> = candidates
         .iter()
-        .map(|item| Some(item.total_average))
+        .zip(computed_averages)
+        .map(|(c, avg)| Some(avg.unwrap_or(c.total_average)))
         .collect();
-    let ranks = dense_rank(&values);
+    let ranks = dense_rank(&effective);
     let mut updates = Vec::new();
+    let mut target_average = None;
     let mut target_rank = None;
-    for (candidate, computed) in candidates.iter().zip(ranks) {
-        let Some(rank_value) = computed else {
-            continue;
-        };
-        if !candidate.is_published && candidate.current_rank != Some(rank_value) {
-            updates.push((candidate.id, rank_value));
+    for ((candidate, avg_opt), rank_val) in candidates.iter().zip(effective).zip(ranks) {
+        let total_average = avg_opt.unwrap_or(candidate.total_average);
+        let avg_changed = (total_average - candidate.total_average).abs() > 1e-9;
+        let rank_changed = rank_val != candidate.current_rank;
+        if !candidate.is_published && (avg_changed || rank_changed) {
+            updates.push(DraftCardUpdate {
+                id: candidate.id,
+                total_average,
+                rank: rank_val,
+            });
         }
         if target_enrollment_id == Some(candidate.enrollment_id) {
-            target_rank = Some(rank_value);
+            target_average = Some(total_average);
+            target_rank = rank_val;
         }
     }
     DraftRankPlan {
         updates,
+        target_average,
         target_rank,
     }
 }
@@ -69,12 +89,10 @@ mod tests {
 
     #[test]
     fn published_cards_enter_rank_pool_without_getting_mutated() {
-        let pub_id = Uuid::new_v4();
-        let pub_enr = Uuid::new_v4();
-        let draft_hi_id = Uuid::new_v4();
-        let draft_hi_enr = Uuid::new_v4();
-        let draft_lo_id = Uuid::new_v4();
-        let draft_lo_enr = Uuid::new_v4();
+        let (pub_id, pub_enr) = (Uuid::new_v4(), Uuid::new_v4());
+        let (draft_hi_id, draft_hi_enr) = (Uuid::new_v4(), Uuid::new_v4());
+        let (draft_lo_id, draft_lo_enr) = (Uuid::new_v4(), Uuid::new_v4());
+        let (sub_1, sub_2) = (Uuid::new_v4(), Uuid::new_v4());
         let plan = compute_draft_rank_updates(
             &[
                 RankCandidate {
@@ -83,6 +101,7 @@ mod tests {
                     total_average: 90.0,
                     current_rank: Some(1),
                     is_published: true,
+                    subjects: vec![(sub_1, 90.0), (sub_2, 90.0)],
                 },
                 RankCandidate {
                     id: draft_hi_id,
@@ -90,6 +109,7 @@ mod tests {
                     total_average: 95.0,
                     current_rank: None,
                     is_published: false,
+                    subjects: vec![(sub_1, 95.0), (sub_2, 95.0)],
                 },
                 RankCandidate {
                     id: draft_lo_id,
@@ -97,12 +117,28 @@ mod tests {
                     total_average: 80.0,
                     current_rank: Some(2),
                     is_published: false,
+                    subjects: vec![(sub_1, 80.0)],
                 },
             ],
             Some(draft_hi_enr),
         );
+        assert_eq!(plan.target_average, Some(95.0));
         assert_eq!(plan.target_rank, Some(1));
-        assert_eq!(plan.updates, vec![(draft_hi_id, 1), (draft_lo_id, 3)]);
+        assert_eq!(
+            plan.updates,
+            vec![
+                DraftCardUpdate {
+                    id: draft_hi_id,
+                    total_average: 95.0,
+                    rank: Some(1),
+                },
+                DraftCardUpdate {
+                    id: draft_lo_id,
+                    total_average: 40.0,
+                    rank: Some(3),
+                },
+            ]
+        );
     }
 
     #[test]

@@ -15,17 +15,11 @@ use crate::state::AssessmentState;
 const FINAL_SCORES_REFUSED_MSG: &str =
     "Only the homeroom teacher of this class or a teacher of its subjects can see its final scores";
 
-pub(super) enum EditableScope {
-    All,
-    Subset(HashSet<Uuid>),
-}
+pub(super) struct EditableScope(HashSet<Uuid>);
 
 impl EditableScope {
     pub(super) fn contains(&self, subject_id: Uuid) -> bool {
-        match self {
-            Self::All => true,
-            Self::Subset(set) => set.contains(&subject_id),
-        }
+        self.0.contains(&subject_id)
     }
 }
 
@@ -78,25 +72,22 @@ async fn resolve_editable(
     emp_id: Option<Uuid>,
     cached_taught: Option<Vec<TeachingAssignmentDetail>>,
 ) -> Result<EditableScope, AppError> {
-    if has_permission(user, PERM_SCORES_MANAGE) {
-        return Ok(EditableScope::All);
-    }
     if !has_permission(user, PERM_SCORES_UPDATE) {
-        return Ok(EditableScope::Subset(HashSet::new()));
+        return Ok(EditableScope(HashSet::new()));
     }
     if let Some(list) = cached_taught {
-        return Ok(EditableScope::Subset(
+        return Ok(EditableScope(
             list.into_iter().map(|a| a.subject_id).collect(),
         ));
     }
     let Some(eid) = emp_id else {
-        return Ok(EditableScope::Subset(HashSet::new()));
+        return Ok(EditableScope(HashSet::new()));
     };
     let taught = state
         .academic
         .list_teaching_assignments_by_employee(eid, semester_id)
         .await?;
-    Ok(EditableScope::Subset(
+    Ok(EditableScope(
         taught
             .into_iter()
             .filter(|a| a.classroom_id == classroom_id)
@@ -113,8 +104,7 @@ pub(super) async fn resolve_scope(
 ) -> Result<FinalScoresScope, AppError> {
     let full =
         has_permission(user, PERM_SCORES_MANAGE) || has_permission(user, PERM_HOMEROOM_READ_ALL);
-    let needs_emp = !full
-        || (!has_permission(user, PERM_SCORES_MANAGE) && has_permission(user, PERM_SCORES_UPDATE));
+    let needs_emp = !full || has_permission(user, PERM_SCORES_UPDATE);
     let emp_id = if needs_emp {
         state
             .hr

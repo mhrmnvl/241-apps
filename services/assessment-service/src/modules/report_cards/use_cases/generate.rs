@@ -31,7 +31,7 @@ pub(crate) async fn calculate_and_apply_classroom_ranks(
     classroom_id: Uuid,
     semester_id: Uuid,
     target_enrollment_id: Option<Uuid>,
-) -> Result<Option<i32>, AppError> {
+) -> Result<(Option<f64>, Option<i32>), AppError> {
     let query = EnrollmentSearchQuery {
         classroom_id: Some(classroom_id),
         semester_id: Some(semester_id),
@@ -39,13 +39,13 @@ pub(crate) async fn calculate_and_apply_classroom_ranks(
     };
     let enrollments = state.enrollments.search(&query).await?;
     if enrollments.is_empty() {
-        return Ok(None);
+        return Ok((None, None));
     }
     let enr_ids: Vec<Uuid> = enrollments.into_iter().map(|e| e.id).collect();
     let candidates = queries::find_rank_candidates(&state.pool, &enr_ids).await?;
     let plan = compute_draft_rank_updates(&candidates, target_enrollment_id);
-    commands::apply_draft_ranks_tx(&state.pool, &plan.updates).await?;
-    Ok(plan.target_rank)
+    commands::apply_draft_averages_and_ranks_tx(&state.pool, &plan.updates).await?;
+    Ok((plan.target_average, plan.target_rank))
 }
 
 fn grade_rows(
@@ -109,15 +109,18 @@ pub(crate) async fn generate_report_card(
     )
     .await?;
     if !skip_ranking && total_average.is_some() {
-        let rank = calculate_and_apply_classroom_ranks(
+        let (applied_avg, applied_rank) = calculate_and_apply_classroom_ranks(
             state,
             enrollment.classroom_id,
             enrollment.semester_id,
             Some(enrollment_id),
         )
         .await?;
-        if rank.is_some() {
-            card.rank = rank;
+        if applied_avg.is_some() {
+            card.total_average = applied_avg;
+        }
+        if applied_rank.is_some() {
+            card.rank = applied_rank;
         }
     }
     decorate_one(state, card).await

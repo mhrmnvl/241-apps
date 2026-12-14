@@ -12,8 +12,8 @@ use crate::modules::homeroom::dtos::{
 };
 use crate::modules::homeroom::dtos_final::{
     ClassFinalScoresDto, FinalScoreItemDto, FinalScoreStudentDto, FinalScoreSubjectDto,
-    FinalScoreSubmissionDto, ManualScoreInput, SaveManualScoresRequest, ScoreSubmissionResultDto,
-    SubjectFinalScorePrintDto,
+    FinalScoreSubmissionDto, FinalScoreWeightsDto, ManualScoreInput, SaveManualScoresRequest,
+    ScoreSubmissionResultDto, SubjectFinalScorePrintDto,
 };
 use crate::platform::academic_lookup::SupervisedClassroom;
 use crate::shared::types::{
@@ -54,6 +54,7 @@ use crate::state::AssessmentState;
         LeggerStudentDto,
         LeggerDto,
         FinalScoreItemDto,
+        FinalScoreWeightsDto,
         FinalScoreStudentDto,
         FinalScoreSubmissionDto,
         FinalScoreSubjectDto,

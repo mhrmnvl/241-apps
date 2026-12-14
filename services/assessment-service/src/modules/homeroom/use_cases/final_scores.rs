@@ -31,14 +31,10 @@ async fn load_scoped_scores(
     enrollment_ids: &[Uuid],
     scope: &FinalScoresScope,
 ) -> Result<ScopedRows, AppError> {
-    let live_all =
-        scores::find_live_scores_batch(&state.pool, state.academic.as_ref(), enrollment_ids)
-            .await?;
-    let submitted_all = if matches!(scope.editable, EditableScope::All) {
-        HashMap::new()
-    } else {
-        find_submitted_scores_batch(&state.pool, state.academic.as_ref(), enrollment_ids).await?
-    };
+    let (live_all, submitted_all) = tokio::try_join!(
+        scores::find_live_scores_batch(&state.pool, state.academic.as_ref(), enrollment_ids),
+        find_submitted_scores_batch(&state.pool, state.academic.as_ref(), enrollment_ids),
+    )?;
     let in_scope = |row: &ReportCardScoreRow| {
         scope
             .taught

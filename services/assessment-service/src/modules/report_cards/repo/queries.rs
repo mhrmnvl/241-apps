@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use sqlx::{PgPool, Postgres, QueryBuilder};
@@ -150,6 +152,13 @@ pub(crate) async fn find_by_enrollment_id(
     }
 }
 
+#[derive(sqlx::FromRow)]
+struct RankSubjectDbRow {
+    report_card_id: Uuid,
+    subject_id: Uuid,
+    score: f64,
+}
+
 pub(crate) async fn find_rank_candidates(
     pool: &PgPool,
     enrollment_ids: &[Uuid],
@@ -166,6 +175,21 @@ pub(crate) async fn find_rank_candidates(
     .bind(enrollment_ids)
     .fetch_all(pool)
     .await?;
+    let card_ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
+    let subject_rows = sqlx::query_as::<_, RankSubjectDbRow>(
+        "SELECT report_card_id, subject_id, score FROM report_card_subjects \
+         WHERE report_card_id = ANY($1) ORDER BY report_card_id ASC, subject_id ASC",
+    )
+    .bind(&card_ids)
+    .fetch_all(pool)
+    .await?;
+    let mut subjects_by_card: HashMap<Uuid, Vec<(Uuid, f64)>> = HashMap::new();
+    for sr in subject_rows {
+        subjects_by_card
+            .entry(sr.report_card_id)
+            .or_default()
+            .push((sr.subject_id, sr.score));
+    }
     Ok(rows
         .into_iter()
         .map(|row| RankCandidate {
@@ -174,6 +198,7 @@ pub(crate) async fn find_rank_candidates(
             total_average: row.total_average,
             current_rank: row.rank,
             is_published: row.is_published,
+            subjects: subjects_by_card.remove(&row.id).unwrap_or_default(),
         })
         .collect())
 }

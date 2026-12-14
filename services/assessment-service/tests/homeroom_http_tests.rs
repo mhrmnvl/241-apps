@@ -286,6 +286,7 @@ async fn setup_fixture(pool: PgPool) -> Result<Fixture, Box<dyn std::error::Erro
     let identity = MockIdentityPort::new()
         .with_user("homeroom", ids.u_hr, HR_SUPERVISOR)
         .with_user("teacher", ids.u_teacher, TEACHER_PERMS)
+        .with_user("operator-teacher", ids.u_teacher, HR_ADMIN)
         .with_user("other", ids.u_other, HR_SUPERVISOR)
         .with_user("admin", Uuid::new_v4(), HR_ADMIN)
         .with_user("non-emp", Uuid::new_v4(), HR_READ)
@@ -883,20 +884,37 @@ async fn final_scores_classrooms_and_scopes_for_teacher_homeroom_and_subject_pri
     let t_subs = t_body["data"]["subjects"].as_array().ok_or("subjects")?;
     assert_eq!(t_subs.len(), 1);
     assert_eq!(t_subs[0]["subjectId"], fx.sub_mtk.to_string());
+    assert_eq!(t_subs[0]["teachingAssignmentId"], fx.ta_mtk.to_string());
     assert_eq!(t_subs[0]["canEditManual"], true);
     assert_eq!(t_subs[0]["hasUnsentChanges"], true);
     let ali = &t_subs[0]["students"][0];
-    assert_eq!(ali["daily"], 80.0);
-    assert_eq!(ali["final"], 90.0);
+    assert_eq!(ali["sumatif"], 80);
+    assert_eq!(ali["sas"], 90);
+    assert_eq!(ali["weights"], json!({ "sumatif": 40.0, "sas": 60.0 }));
     assert_eq!(ali["score"], 86.0);
     assert_eq!(ali["items"][0]["name"], "ASAS");
+    assert_eq!(ali["items"][0]["value"], 90);
     assert_eq!(ali["items"][0]["adjusted"], true);
     assert_eq!(ali["items"][0]["originalScore"], 60.0);
+    assert!(ali["items"][0].get("weight").is_none());
     assert_eq!(ali["items"][1]["name"], "UH 1");
+    assert_eq!(ali["items"][1]["value"], 80);
     assert_eq!(ali["items"][1]["adjusted"], false);
     let budi = &t_subs[0]["students"][1];
+    assert_eq!(budi["sumatif"], 70);
+    assert_eq!(budi["sas"], 0);
     assert_eq!(budi["score"], 28.0);
-    assert_eq!(budi["missingTypes"], json!(["FINAL"]));
+    assert_eq!(budi["items"].as_array().map(Vec::len), Some(2));
+    assert_eq!(budi["items"][0]["name"], "ASAS");
+    assert!(budi["items"][0]["score"].is_null());
+    assert_eq!(budi["items"][0]["value"], 0);
+    assert_eq!(budi["items"][1]["score"], 70.0);
+    assert_eq!(budi["items"][1]["value"], 70);
+    let cici = &t_subs[0]["students"][2];
+    assert!(cici["sumatif"].is_null());
+    assert!(cici["sas"].is_null());
+    assert_eq!(cici["weights"], json!({ "sumatif": 1.0, "sas": 1.0 }));
+    assert_eq!(cici["items"], json!([]));
 
     assert_homeroom_and_subject_print(&fx, &url).await?;
     Ok(())
@@ -1026,7 +1044,7 @@ async fn manual_override_writes_reuses_and_clears_final_override_item(pool: PgPo
     );
     let (_, after_set) = get(&fx.ctx.app, &subject_url, Some("teacher")).await?;
     let ali = &after_set["data"]["subject"]["students"][0];
-    assert_eq!(ali["score"], 95.5);
+    assert_eq!(ali["score"], 96.0);
     assert_eq!(ali["manualScore"], 95.5);
     assert_eq!(ali["calculatedScore"], 70.0);
     assert_eq!(ali["items"].as_array().map(Vec::len), Some(1));
@@ -1202,5 +1220,84 @@ async fn assert_empty_classroom_submit_rejected(fx: &Fixture) -> TestResult {
     )
     .await?;
     assert_eq!(st_no_students, StatusCode::BAD_REQUEST);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn operator_sees_live_draft_only_for_own_subjects_and_submitted_for_others(
+    pool: PgPool,
+) -> TestResult {
+    let fx = setup_fixture(pool.clone()).await?;
+    seed_final_scores_data(&pool, &fx).await?;
+    let url = format!("/final-scores/classrooms/{}", fx.room_a);
+    let (st, body) = get(&fx.ctx.app, &url, Some("operator-teacher")).await?;
+    assert_eq!(st, StatusCode::OK);
+    let subs = body["data"]["subjects"].as_array().ok_or("subjects")?;
+    assert_eq!(subs.len(), 2);
+    let qh = &subs[0];
+    assert_eq!(qh["subjectId"], fx.sub_qh.to_string());
+    assert_eq!(qh["teachingAssignmentId"], fx.ta_qh.to_string());
+    assert_eq!(qh["canEditManual"], false);
+    assert_eq!(qh["hasUnsentChanges"], false);
+    assert_eq!(qh["students"][0]["score"], 88.0);
+    let mtk = &subs[1];
+    assert_eq!(mtk["subjectId"], fx.sub_mtk.to_string());
+    assert_eq!(mtk["teachingAssignmentId"], fx.ta_mtk.to_string());
+    assert_eq!(mtk["canEditManual"], true);
+    assert_eq!(mtk["hasUnsentChanges"], true);
+    assert_eq!(mtk["students"][0]["score"], 86.0);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn legger_counts_missing_subject_as_zero_in_class_average_and_rank(
+    pool: PgPool,
+) -> TestResult {
+    let fx = setup_fixture(pool.clone()).await?;
+    let item_mtk = seed_item(&pool, fx.ta_mtk, "ASAS", "FINAL", 1.0, 100.0).await?;
+    let item_qh = seed_item(&pool, fx.ta_qh, "ASAS", "FINAL", 1.0, 100.0).await?;
+    let item_c = seed_item(&pool, fx.ta_custom, "ASAS", "FINAL", 1.0, 100.0).await?;
+    let w = json!([{ "type": "FINAL", "weight": 100.0 }]);
+    seed_submission(
+        &pool,
+        fx.ta_mtk,
+        fx.u_teacher,
+        "2026-10-02T00:00:00Z",
+        w.clone(),
+        json!([
+            sub_row(fx.enr_ali, item_mtk, "ASAS", 88.0),
+            sub_row(fx.enr_budi, item_mtk, "ASAS", 88.0),
+        ]),
+    )
+    .await?;
+    seed_submission(
+        &pool,
+        fx.ta_qh,
+        fx.u_teacher,
+        "2026-10-02T00:00:00Z",
+        w.clone(),
+        json!([
+            sub_row(fx.enr_ali, item_qh, "ASAS", 88.0),
+            sub_row(fx.enr_budi, item_qh, "ASAS", 88.0),
+        ]),
+    )
+    .await?;
+    seed_submission(
+        &pool,
+        fx.ta_custom,
+        fx.u_teacher,
+        "2026-10-02T00:00:00Z",
+        w,
+        json!([sub_row(fx.enr_ali, item_c, "ASAS", 84.0)]),
+    )
+    .await?;
+    let url = format!("/homeroom/classrooms/{}/legger", fx.room_a);
+    let (st, body) = get(&fx.ctx.app, &url, Some("homeroom")).await?;
+    assert_eq!(st, StatusCode::OK);
+    let students = body["data"]["students"].as_array().ok_or("students")?;
+    assert_eq!(students[0]["average"], 86.67);
+    assert_eq!(students[0]["rank"], 1);
+    assert_eq!(students[1]["average"], 58.67);
+    assert_eq!(students[1]["rank"], 2);
     Ok(())
 }

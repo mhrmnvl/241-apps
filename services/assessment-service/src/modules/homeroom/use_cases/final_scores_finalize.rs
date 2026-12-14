@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{HashMap, HashSet};
 
 use uuid::Uuid;
 
@@ -7,7 +7,7 @@ use super::final_scores_scope::EditableScope;
 use crate::modules::homeroom::domain::cmp_name;
 use crate::modules::homeroom::domain_final::has_unsent_changes;
 use crate::modules::homeroom::dtos_final::{
-    FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreSubmissionDto,
+    FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreSubmissionDto, FinalScoreWeightsDto,
 };
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::submission_rows::ScoreSubmissionRecord;
@@ -18,18 +18,17 @@ fn empty_student_row(enrollment: &EnrollmentSummary) -> FinalScoreStudentDto {
         student_name: enrollment.student_name.clone(),
         student_nis: enrollment.student_nis.clone(),
         student_nisn: enrollment.student_nisn.clone(),
-        daily: None,
-        assignment: None,
-        practical: None,
-        midterm: None,
-        final_score: None,
+        sumatif: None,
+        sas: None,
         score: None,
         predicate: None,
         is_complete: None,
         manual_score: None,
         calculated_score: None,
-        type_weights: BTreeMap::new(),
-        missing_types: Vec::new(),
+        weights: FinalScoreWeightsDto {
+            sumatif: 1.0,
+            sas: 1.0,
+        },
         items: Vec::new(),
     }
 }
@@ -53,6 +52,7 @@ pub(super) fn finalize_subjects(
                 .and_then(|id| acc.live_by_assignment.get(&id))
                 .map_or(&[][..], Vec::as_slice);
             subject.can_edit_manual = can_edit;
+            subject.teaching_assignment_id = ta_id;
             subject.submission = sub.map(|s| FinalScoreSubmissionDto {
                 submitted_at: s.submitted_at,
                 submitted_by_name: s

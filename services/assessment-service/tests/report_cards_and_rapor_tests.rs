@@ -1412,3 +1412,113 @@ async fn single_publish_fetches_rekap_only_for_published_student_while_preservin
     assert_eq!(snap["rekap"][fx.sub_math.to_string()]["7-ganjil"], 88.0);
     Ok(())
 }
+
+async fn setup_mixed_published_rank_fixture(
+    pool: &PgPool,
+) -> Result<
+    (report_cards_and_rapor_tests::helpers::TestCtx, ClassFixture),
+    Box<dyn std::error::Error>,
+> {
+    let mut fx = build_class_fixture("Ganjil");
+    let (sub_extra, ta_extra) = (Uuid::new_v4(), Uuid::new_v4());
+    fx.world.teaching_assignments.insert(
+        ta_extra,
+        make_assignment(
+            ta_extra,
+            fx.cls_id,
+            sub_extra,
+            fx.sem_id,
+            (fx.grade_id, fx.ay_id),
+            "IPA",
+            Some(75),
+        ),
+    );
+    seed_submission(
+        pool,
+        fx.ta_fiqh,
+        &[(fx.enr_a, 90.0, None), (fx.enr_b, 90.0, None)],
+    )
+    .await?;
+    seed_submission(
+        pool,
+        fx.ta_math,
+        &[(fx.enr_a, 90.0, None), (fx.enr_b, 90.0, None)],
+    )
+    .await?;
+    seed_submission(pool, ta_extra, &[(fx.enr_a, 90.0, None)]).await?;
+    let world = std::mem::take(&mut fx.world);
+    let identity = MockIdentityPort::new().with_user("admin", Uuid::new_v4(), all_perms());
+    let ctx = setup_app(pool.clone(), world, identity, None).await?;
+    Ok((ctx, fx))
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn classroom_ranks_divide_by_distinct_subjects_including_published_without_mutating_published(
+    pool: PgPool,
+) -> TestResult {
+    let (ctx, fx) = setup_mixed_published_rank_fixture(&pool).await?;
+    let (_, gen_a) = post(
+        &ctx.app,
+        "/student-report-cards/generate",
+        Some("admin"),
+        json!({ "enrollmentId": fx.enr_a }),
+    )
+    .await?;
+    let id_a = gen_a["data"]["id"].as_str().ok_or("id_a")?;
+    assert_eq!(
+        patch(
+            &ctx.app,
+            &format!("/student-report-cards/{id_a}/publish"),
+            Some("admin"),
+            None
+        )
+        .await?
+        .0,
+        StatusCode::OK
+    );
+    let pub_before: (Option<f64>, Option<i32>, Option<Value>) = sqlx::query_as(
+        "SELECT total_average, rank, rapor_snapshot FROM report_cards WHERE enrollment_id = $1",
+    )
+    .bind(fx.enr_a)
+    .fetch_one(&pool)
+    .await?;
+
+    let (st_b, gen_b) = post(
+        &ctx.app,
+        "/student-report-cards/generate",
+        Some("admin"),
+        json!({ "enrollmentId": fx.enr_b }),
+    )
+    .await?;
+    assert_eq!(st_b, StatusCode::CREATED);
+    assert_eq!(gen_b["data"]["totalAverage"], 60.0);
+    assert_eq!(gen_b["data"]["rank"], 2);
+    let pub_after: (Option<f64>, Option<i32>, Option<Value>) = sqlx::query_as(
+        "SELECT total_average, rank, rapor_snapshot FROM report_cards WHERE enrollment_id = $1",
+    )
+    .bind(fx.enr_a)
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(pub_after, pub_before);
+
+    let (st_rapor, rapor) = get(
+        &ctx.app,
+        &format!(
+            "/report-card-formats/classrooms/{}/data?semesterId={}",
+            fx.cls_id, fx.sem_id
+        ),
+        Some("admin"),
+    )
+    .await?;
+    assert_eq!(st_rapor, StatusCode::OK);
+    let stu_b = rapor["data"]["students"]
+        .as_array()
+        .and_then(|arr| {
+            arr.iter()
+                .find(|s| s["enrollmentId"] == fx.enr_b.to_string())
+        })
+        .ok_or("missing student b")?;
+    assert_eq!(stu_b["average"], 60.0);
+    assert_eq!(stu_b["rank"], 2);
+    Ok(())
+}

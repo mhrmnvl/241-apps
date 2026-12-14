@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use uuid::Uuid;
 
@@ -114,47 +114,4 @@ pub fn calculate_subject_score(input: &SubjectGradeInput) -> Option<f64> {
     Some(f64::from(round_half_up(
         (sumatif_val * sumatif_weight + sas_val * sas_weight) / total,
     )))
-}
-
-pub fn scores_by_type(input: &SubjectGradeInput) -> HashMap<AssessmentType, f64> {
-    let mut by_type: HashMap<AssessmentType, Vec<&ScoredAssessment>> = HashMap::new();
-    for row in &input.assessments {
-        if row.max_score > 0.0 && row.item_weight > 0.0 {
-            by_type.entry(row.assessment_type).or_default().push(row);
-        }
-    }
-    by_type
-        .into_iter()
-        .filter_map(|(t, rows)| {
-            let total_w: f64 = rows.iter().map(|r| r.item_weight).sum();
-            let weighted: f64 = rows
-                .iter()
-                .map(|r| (r.score / r.max_score) * 100.0 * r.item_weight)
-                .sum();
-            (total_w > 0.0).then(|| (t, round2(weighted / total_w)))
-        })
-        .collect()
-}
-
-pub fn missing_types(input: &SubjectGradeInput) -> Vec<AssessmentType> {
-    if input.type_weights.is_empty() {
-        return Vec::new();
-    }
-    let scored: HashSet<AssessmentType> = input
-        .assessments
-        .iter()
-        .filter(|item| item.max_score > 0.0 && item.item_weight > 0.0)
-        .map(|item| item.assessment_type)
-        .collect();
-    let mut seen = HashSet::new();
-    input
-        .assessed_items
-        .iter()
-        .map(|item| item.assessment_type)
-        .filter(|&t| {
-            input.type_weights.get(&t).copied().unwrap_or(0.0) > 0.0
-                && !scored.contains(&t)
-                && seen.insert(t)
-        })
-        .collect()
 }

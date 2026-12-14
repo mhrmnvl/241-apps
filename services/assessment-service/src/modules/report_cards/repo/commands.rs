@@ -4,6 +4,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::queries::{ReportCardRow, find_by_id};
+use crate::modules::report_cards::domain::DraftCardUpdate;
 use crate::shared::grading::SubjectGradeRow;
 
 pub(crate) struct UpsertReportCardInput<'a> {
@@ -92,22 +93,23 @@ pub(crate) async fn upsert_with_subjects_tx(
         .ok_or_else(|| AppError::internal("failed to reload upserted report card"))
 }
 
-pub(crate) async fn apply_draft_ranks_tx(
+pub(crate) async fn apply_draft_averages_and_ranks_tx(
     pool: &PgPool,
-    updates: &[(Uuid, i32)],
+    updates: &[DraftCardUpdate],
 ) -> Result<(), AppError> {
     if updates.is_empty() {
         return Ok(());
     }
     let mut tx = pool.begin().await?;
-    for &(card_id, rank) in updates {
+    for update in updates {
         sqlx::query(
             "UPDATE report_cards \
-             SET rank = $1, updated_at = NOW() \
-             WHERE id = $2 AND is_published = FALSE AND deleted_at IS NULL",
+             SET total_average = $1, rank = $2, updated_at = NOW() \
+             WHERE id = $3 AND is_published = FALSE AND deleted_at IS NULL",
         )
-        .bind(rank)
-        .bind(card_id)
+        .bind(update.total_average)
+        .bind(update.rank)
+        .bind(update.id)
         .execute(&mut *tx)
         .await?;
     }

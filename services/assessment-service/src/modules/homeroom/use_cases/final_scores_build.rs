@@ -1,18 +1,18 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 
 use uuid::Uuid;
 
 use super::final_scores_scope::EditableScope;
 use crate::modules::homeroom::domain_final::calculated_of;
 use crate::modules::homeroom::dtos_final::{
-    FinalScoreItemDto, FinalScoreStudentDto, FinalScoreSubjectDto,
+    FinalScoreItemDto, FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreWeightsDto,
 };
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::grading::{
-    ReportCardScoreRow, ReportCardTeachingAssignment, SubjectGradeInput, calculate_subject_grades,
-    group_scores_by_subject, missing_types, scores_by_type,
+    ReportCardScoreRow, ReportCardTeachingAssignment, ScoredAssessment, SubjectGradeInput,
+    calculate_subject_grades, final_weights_of, group_scores_by_subject, rdm_parts,
+    to_rdm_item_value,
 };
-use crate::shared::types::AssessmentType;
 
 pub(super) struct ScoreAccumulators {
     pub subjects: HashMap<Uuid, FinalScoreSubjectDto>,
@@ -33,10 +33,45 @@ pub(super) fn blank_subject_shell(
         code,
         passing_score,
         can_edit_manual: false,
+        teaching_assignment_id: None,
         submission: None,
         has_unsent_changes: false,
         students: Vec::new(),
     }
+}
+
+fn build_item_dtos(
+    input: &SubjectGradeInput,
+    scores: &[ReportCardScoreRow],
+) -> Vec<FinalScoreItemDto> {
+    let scored_by_id: HashMap<Uuid, &ScoredAssessment> = input
+        .assessments
+        .iter()
+        .map(|row| (row.item_id, row))
+        .collect();
+    let score_by_item: HashMap<Uuid, &ReportCardScoreRow> = scores
+        .iter()
+        .filter(|row| row.assessment_item.teaching_assignment.subject.id == input.subject_id)
+        .map(|row| (row.assessment_item_id, row))
+        .collect();
+    input
+        .assessed_items
+        .iter()
+        .map(|item| {
+            let row = scored_by_id.get(&item.id).copied();
+            let live = score_by_item.get(&item.id).copied();
+            let score = row.map(|r| r.score);
+            FinalScoreItemDto {
+                name: item.name.clone(),
+                assessment_type: item.assessment_type,
+                score,
+                max_score: item.max_score,
+                value: to_rdm_item_value(score, item.max_score),
+                adjusted: live.is_some_and(|l| l.adjusted),
+                original_score: live.and_then(|l| l.original_score),
+            }
+        })
+        .collect()
 }
 
 fn build_student_row(
@@ -44,50 +79,28 @@ fn build_student_row(
     input: &SubjectGradeInput,
     scores: &[ReportCardScoreRow],
 ) -> FinalScoreStudentDto {
-    let types = scores_by_type(input);
+    let parts = rdm_parts(input);
+    let weights = final_weights_of(&input.type_weights);
     let grade = calculate_subject_grades(std::slice::from_ref(input))
         .into_iter()
         .next();
-    let type_weights: BTreeMap<String, f64> = input
-        .type_weights
-        .iter()
-        .map(|(k, v)| (k.as_str().to_owned(), *v))
-        .collect();
-    let items = scores
-        .iter()
-        .filter(|row| {
-            row.score.is_some()
-                && !row.assessment_item.is_final_override
-                && row.assessment_item.teaching_assignment.subject.id == input.subject_id
-        })
-        .map(|row| FinalScoreItemDto {
-            name: row.assessment_item.name.clone(),
-            assessment_type: row.assessment_item.assessment_type,
-            score: row.score.unwrap_or(0.0),
-            max_score: row.assessment_item.max_score,
-            weight: row.assessment_item.weight,
-            adjusted: row.adjusted,
-            original_score: row.original_score,
-        })
-        .collect();
     FinalScoreStudentDto {
         enrollment_id: enrollment.id,
         student_name: enrollment.student_name.clone(),
         student_nis: enrollment.student_nis.clone(),
         student_nisn: enrollment.student_nisn.clone(),
-        daily: types.get(&AssessmentType::Daily).copied(),
-        assignment: types.get(&AssessmentType::Assignment).copied(),
-        practical: types.get(&AssessmentType::Practical).copied(),
-        midterm: types.get(&AssessmentType::Midterm).copied(),
-        final_score: types.get(&AssessmentType::Final).copied(),
+        sumatif: parts.sumatif,
+        sas: parts.sas,
         score: grade.as_ref().map(|g| g.score_value),
         predicate: grade.as_ref().map(|g| g.predicate),
         is_complete: grade.as_ref().map(|g| g.is_complete),
         manual_score: input.manual_score,
         calculated_score: calculated_of(input),
-        type_weights,
-        missing_types: missing_types(input),
-        items,
+        weights: FinalScoreWeightsDto {
+            sumatif: weights.sumatif,
+            sas: weights.sas,
+        },
+        items: build_item_dtos(input, scores),
     }
 }
 

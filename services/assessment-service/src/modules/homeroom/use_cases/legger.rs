@@ -14,8 +14,8 @@ use crate::modules::homeroom::dtos::{
 use crate::modules::homeroom::repo::homeroom_extras;
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::grading::{
-    ReportCardScoreRow, SubjectGradeRow, calculate_subject_grades, calculate_total_average,
-    dense_rank, group_scores_by_subject, round2,
+    ReportCardScoreRow, SubjectGradeRow, calculate_subject_grades, class_averages, dense_rank,
+    group_scores_by_subject, round2,
 };
 use crate::shared::grading_query::resolve_passing_scores_for_rows;
 use crate::shared::rapor_builder::find_submitted_scores_batch;
@@ -107,29 +107,20 @@ fn grade_enrollments<'a>(
     enrollments: &'a [EnrollmentSummary],
     submitted: &HashMap<Uuid, Vec<ReportCardScoreRow>>,
     passing_map: &HashMap<(Uuid, Uuid, Uuid), i32>,
-    default_passing_score: i32,
+    default_passing: i32,
     attendance_map: &HashMap<Uuid, AbsenceTotalsDto>,
 ) -> Vec<GradedLeggerRow<'a>> {
-    enrollments
+    let mut rows: Vec<GradedLeggerRow<'a>> = enrollments
         .iter()
         .map(|enrollment| {
             let score_rows = submitted.get(&enrollment.id).map_or(&[][..], Vec::as_slice);
-            let grouped = group_scores_by_subject(score_rows, |assignment, subject_id| {
-                assignment
-                    .passing_score
-                    .or_else(|| {
-                        passing_map
-                            .get(&(
-                                assignment.classroom.grade_id,
-                                assignment.classroom.academic_year_id,
-                                subject_id,
-                            ))
-                            .copied()
-                    })
-                    .unwrap_or(default_passing_score)
+            let grouped = group_scores_by_subject(score_rows, |ta, sub_id| {
+                let key = (ta.classroom.grade_id, ta.classroom.academic_year_id, sub_id);
+                ta.passing_score
+                    .or_else(|| passing_map.get(&key).copied())
+                    .unwrap_or(default_passing)
             });
             let grades = calculate_subject_grades(&grouped);
-            let average = calculate_total_average(&grades);
             let absence = attendance_map
                 .get(&enrollment.id)
                 .copied()
@@ -137,11 +128,24 @@ fn grade_enrollments<'a>(
             GradedLeggerRow {
                 enrollment,
                 grades,
-                average,
+                average: None,
                 absence,
             }
         })
-        .collect()
+        .collect();
+    let per_student: Vec<Vec<(Uuid, f64)>> = rows
+        .iter()
+        .map(|r| {
+            r.grades
+                .iter()
+                .map(|g| (g.subject_id, g.score_value))
+                .collect()
+        })
+        .collect();
+    for (row, avg) in rows.iter_mut().zip(class_averages(&per_student)) {
+        row.average = avg;
+    }
+    rows
 }
 
 fn arrange_legger_subjects(candidates: HashMap<Uuid, LeggerSubjectDto>) -> Vec<LeggerSubjectDto> {

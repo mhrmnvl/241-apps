@@ -1,5 +1,3 @@
-use std::collections::BTreeMap;
-
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -13,11 +11,18 @@ pub(crate) struct FinalScoreItemDto {
     pub name: String,
     #[serde(rename = "type")]
     pub assessment_type: AssessmentType,
-    pub score: f64,
+    pub score: Option<f64>,
     pub max_score: f64,
-    pub weight: f64,
+    pub value: i32,
     pub adjusted: bool,
     pub original_score: Option<f64>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct FinalScoreWeightsDto {
+    pub sumatif: f64,
+    pub sas: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
@@ -27,19 +32,14 @@ pub(crate) struct FinalScoreStudentDto {
     pub student_name: Option<String>,
     pub student_nis: Option<String>,
     pub student_nisn: Option<String>,
-    pub daily: Option<f64>,
-    pub assignment: Option<f64>,
-    pub practical: Option<f64>,
-    pub midterm: Option<f64>,
-    #[serde(rename = "final")]
-    pub final_score: Option<f64>,
+    pub sumatif: Option<i32>,
+    pub sas: Option<i32>,
     pub score: Option<f64>,
     pub predicate: Option<PredicateLetter>,
     pub is_complete: Option<bool>,
     pub manual_score: Option<f64>,
     pub calculated_score: Option<f64>,
-    pub type_weights: BTreeMap<String, f64>,
-    pub missing_types: Vec<AssessmentType>,
+    pub weights: FinalScoreWeightsDto,
     pub items: Vec<FinalScoreItemDto>,
 }
 
@@ -58,6 +58,7 @@ pub(crate) struct FinalScoreSubjectDto {
     pub code: Option<String>,
     pub passing_score: i32,
     pub can_edit_manual: bool,
+    pub teaching_assignment_id: Option<Uuid>,
     pub submission: Option<FinalScoreSubmissionDto>,
     pub has_unsent_changes: bool,
     pub students: Vec<FinalScoreStudentDto>,
