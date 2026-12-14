@@ -1,0 +1,53 @@
+import { academicClient, assessmentClient, unwrap } from '@/shared/api/clients'
+import type {
+  ExtracurricularScore,
+  ExtracurricularScoreInput,
+  ExtracurricularScoreSummary,
+} from '../types'
+
+export const extracurricularApi = {
+  list: (semesterId?: string): Promise<ExtracurricularScoreSummary[]> =>
+    unwrap(
+      assessmentClient.GET('/extracurricular-scores', {
+        params: { query: { semesterId } },
+      }),
+    ),
+
+  scores: (id: string, semesterId?: string): Promise<ExtracurricularScore[]> =>
+    unwrap(
+      assessmentClient.GET('/extracurricular-scores/{id}', {
+        params: { path: { id }, query: { semesterId } },
+      }),
+    ),
+
+  save: (
+    id: string,
+    scores: ExtracurricularScoreInput[],
+    semesterId?: string,
+  ): Promise<ExtracurricularScore[]> =>
+    unwrap(
+      assessmentClient.PUT('/extracurricular-scores/{id}', {
+        params: { path: { id }, query: { semesterId } },
+        body: { scores },
+      }),
+    ),
+
+  members: (id: string, semesterId: string): Promise<string[]> =>
+    unwrap(
+      academicClient.GET('/extracurriculars/{id}/members', {
+        params: { path: { id }, query: { semesterId } },
+      }),
+    ),
+
+  saveMembers: (
+    id: string,
+    semesterId: string,
+    enrollmentIds: string[],
+  ): Promise<string[]> =>
+    unwrap(
+      academicClient.PUT('/extracurriculars/{id}/members', {
+        params: { path: { id }, query: { semesterId } },
+        body: { enrollmentIds },
+      }),
+    ),
+}

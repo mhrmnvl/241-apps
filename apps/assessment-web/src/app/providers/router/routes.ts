@@ -4,6 +4,8 @@ import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { assessmentItemRoutes } from '@/features/assessment/assessment-item'
 import { assessmentWeightRoutes } from '@/features/assessment/assessment-weight'
 import { attendanceRoutes } from '@/features/assessment/attendance'
+import { cocurricularRoutes } from '@/features/assessment/cocurricular'
+import { extracurricularRoutes } from '@/features/assessment/extracurricular'
 import { myDashboardRoutes } from '@/features/assessment/my-dashboard'
 import { studentScoreRoutes } from '@/features/assessment/student-score'
 import { examScoreRoutes } from '@/features/exam-score'
@@ -24,6 +26,8 @@ export const routes: RouteRecordRaw[] = [
       ...studentScoreRoutes,
       ...examScoreRoutes,
       ...attendanceRoutes,
+      ...extracurricularRoutes,
+      ...cocurricularRoutes,
       ...profileRoutes,
     ],
   },

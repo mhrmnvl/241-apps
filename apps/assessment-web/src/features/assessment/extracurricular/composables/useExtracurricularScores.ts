@@ -1,0 +1,168 @@
+import { computed, ref, watch } from 'vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { toast } from 'vue-sonner'
+import { semesterApi } from '@/features/lookup/semester'
+import { assessmentErrorMessage } from '@/shared/api/errorMessage'
+import { extracurricularApi } from '../api/extracurricularApi'
+import { extracurricularQueryKeys } from '../queryKeys'
+import type { ExtracurricularScore } from '../types'
+
+export function useExtracurricularScores() {
+  const { can } = useRoleGuard()
+  const queryClient = useQueryClient()
+
+  const canSemesters = computed(() => can('semesters.read'))
+  const canManageMembersPermission = computed(() =>
+    can('extracurriculars.manage', 'extracurricular-members.manage'),
+  )
+
+  const semesterId = ref('')
+  const selectedId = ref('')
+  const members = ref<ExtracurricularScore[]>([])
+  const dirty = ref(false)
+
+  const semestersQuery = useQuery({
+    queryKey: extracurricularQueryKeys.semesters,
+    queryFn: () => semesterApi.listAll(),
+    enabled: canSemesters,
+  })
+  const semesters = computed(() => semestersQuery.data.value ?? [])
+
+  watch(
+    semesters,
+    (list) => {
+      if (list.length === 0 || semesterId.value) return
+      const active = list.find((s) => s.isActive) ?? list[0]
+      if (active) semesterId.value = active.id
+    },
+    { immediate: true },
+  )
+
+  const listQuery = useQuery({
+    queryKey: computed(() => extracurricularQueryKeys.list(semesterId.value)),
+    queryFn: () => extracurricularApi.list(semesterId.value),
+    enabled: computed(() => semesterId.value.length > 0),
+  })
+  const items = computed(() => listQuery.data.value ?? [])
+
+  watch(
+    items,
+    (list) => {
+      if (!list.some((item) => item.id === selectedId.value)) {
+        selectedId.value = list.length === 1 && list[0] ? list[0].id : ''
+      }
+    },
+    { immediate: true },
+  )
+
+  const scoresQuery = useQuery({
+    queryKey: computed(() =>
+      extracurricularQueryKeys.scores(selectedId.value, semesterId.value),
+    ),
+    queryFn: () =>
+      extracurricularApi.scores(selectedId.value, semesterId.value),
+    enabled: computed(
+      () => selectedId.value.length > 0 && semesterId.value.length > 0,
+    ),
+  })
+
+  watch([semesterId, selectedId], () => {
+    dirty.value = false
+    if (!selectedId.value || !semesterId.value) members.value = []
+  })
+
+  watch(
+    () => scoresQuery.data.value,
+    (list) => {
+      members.value = (list ?? []).map((item) => ({ ...item }))
+      dirty.value = false
+    },
+    { immediate: true },
+  )
+
+  const selected = computed(
+    () => items.value.find((item) => item.id === selectedId.value) ?? null,
+  )
+  const canManage = computed(() => selected.value?.canManage ?? false)
+  const canManageMembers = computed(
+    () => Boolean(selected.value) && canManage.value && canManageMembersPermission.value,
+  )
+  const gradedCount = computed(
+    () =>
+      members.value.filter((m) => m.grade !== null && m.grade !== undefined)
+        .length,
+  )
+
+  function updateRow(
+    enrollmentId: string,
+    patch: Partial<ExtracurricularScore>,
+  ) {
+    members.value = members.value.map((row) =>
+      row.enrollmentId === enrollmentId ? { ...row, ...patch } : row,
+    )
+    dirty.value = true
+  }
+
+  const saveMutation = useMutation({
+    mutationFn: async () =>
+      extracurricularApi.save(
+        selectedId.value,
+        members.value.map((m) => ({
+          enrollmentId: m.enrollmentId,
+          grade: m.grade ?? null,
+          description: m.description ?? null,
+        })),
+        semesterId.value,
+      ),
+    onSuccess: async (updated) => {
+      members.value = updated.map((item) => ({ ...item }))
+      dirty.value = false
+      toast.success('Nilai ekstrakurikuler disimpan ke rapor.')
+      await queryClient.invalidateQueries({
+        queryKey: extracurricularQueryKeys.list(semesterId.value),
+      })
+    },
+    onError: (error: unknown) => {
+      toast.error(
+        assessmentErrorMessage(error, 'Gagal menyimpan nilai ekstrakurikuler.'),
+      )
+    },
+  })
+
+  async function refreshAfterMembersSaved() {
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: extracurricularQueryKeys.list(semesterId.value),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: extracurricularQueryKeys.scores(
+          selectedId.value,
+          semesterId.value,
+        ),
+      }),
+    ])
+  }
+
+  return {
+    semesters,
+    semesterId,
+    selectedId,
+    items,
+    selected,
+    members,
+    dirty,
+    canManage,
+    canManageMembers,
+    gradedCount,
+    loading: computed(
+      () =>
+        (semesterId.value.length > 0 && listQuery.isFetching.value) ||
+        (selectedId.value.length > 0 && scoresQuery.isFetching.value),
+    ),
+    saving: saveMutation.isPending,
+    updateRow,
+    save: () => saveMutation.mutateAsync(),
+    refreshAfterMembersSaved,
+  }
+}
