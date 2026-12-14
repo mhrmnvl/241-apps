@@ -80,7 +80,7 @@ export function useCalendarFormPage() {
       eventId.value ?? '',
     ]),
     queryFn: () => academicCalendarApi.getById(eventId.value!),
-    enabled: isEditMode,
+    enabled: computed(() => isEditMode.value && can('academic-calendars.read')),
     initialData: () => {
       if (!eventId.value) return undefined
       const cached = queryClient.getQueryData<CalendarEventData[]>(
@@ -95,7 +95,7 @@ export function useCalendarFormPage() {
   )
   const eventTitle = computed(() => loadedEvent.value?.title ?? '')
   const isLoadingEvent = computed(
-    () => isEditMode.value && detailQuery.isPending.value && !loadedEvent.value,
+    () => isEditMode.value && detailQuery.isLoading.value && !loadedEvent.value,
   )
 
   const selectableTypes = computed<CalendarTypeRef[]>(() => {

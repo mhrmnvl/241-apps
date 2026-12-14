@@ -77,6 +77,7 @@ export function useStudentParents() {
         isPrimary:
           isPrimary.value === 'all' ? undefined : isPrimary.value === 'true',
       }),
+    enabled: canReadStudents,
   })
 
   const studentsQuery = useQuery({
@@ -122,7 +123,7 @@ export function useStudentParents() {
   return {
     items: computed(() => listQuery.data.value?.data ?? []),
     totalItems: computed(() => listQuery.data.value?.meta.total ?? 0),
-    isLoading: computed(() => listQuery.isPending.value),
+    isLoading: computed(() => listQuery.isLoading.value),
     students: computed(() => studentsQuery.data.value ?? []),
     parents: computed(() => parentsQuery.data.value ?? []),
     canReadStudents,

@@ -124,7 +124,7 @@ const columns = computed(() =>
           mobile="cards"
           :columns="columns"
           :data="items"
-          :is-loading="isLoading && Boolean(semesterId)"
+          :is-loading="isLoading"
           item-label="ekstrakurikuler"
           hide-pagination
         >

@@ -93,7 +93,7 @@ export function useExtracurriculars() {
     semesterClassrooms,
     employees: computed(() => employeesQuery.data.value ?? []),
     items: computed(() => listQuery.data.value ?? []),
-    isLoading: computed(() => listQuery.isPending.value),
+    isLoading: computed(() => listQuery.isLoading.value),
     canReadSemesters,
     canReadEmployees,
     canReadEnrollments,

@@ -171,9 +171,7 @@ export function useClassroomEnrollments(
     canReadStudents,
     classroomEnrollments,
     availableStudents,
-    loadingEnrollments: computed(
-      () => enrollmentsQuery.isPending.value && canReadEnrollments.value,
-    ),
+    loadingEnrollments: computed(() => enrollmentsQuery.isLoading.value),
     loadingAvailable,
     enrolling,
     transferring,
