@@ -12,6 +12,10 @@ import { examPrintRoutes } from '@/features/exam-print'
 import { examRoomRoutes } from '@/features/exam-room'
 import { examScheduleRoutes } from '@/features/exam-schedule'
 import { examSebRoutes } from '@/features/exam-seb'
+import {
+  studentExamFocusRoutes,
+  studentExamRoutes,
+} from '@/features/student-exam'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('exam-rooms.supervise')) return '/exam/rooms'
@@ -57,6 +61,8 @@ export const routes: RouteRecordRaw[] = [
     ],
   },
   ...ssoAuthRoutes,
+  ...studentExamRoutes,
+  ...studentExamFocusRoutes,
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
