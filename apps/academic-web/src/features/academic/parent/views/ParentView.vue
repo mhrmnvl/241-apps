@@ -1,0 +1,203 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { Plus } from '@lucide/vue'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import {
+  AppCombobox,
+  DataTable,
+  SearchInput,
+  type ComboboxOption,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { watchDebounced } from '@vueuse/core'
+import { toast } from 'vue-sonner'
+import { extractAcademicError } from '@/shared/api/errorMessage'
+import { createParentColumns } from '../components/parentColumns'
+import ParentFormDialog from '../components/ParentFormDialog.vue'
+import { useParents } from '../composables/useParents'
+import type { CreateParentPayload, Parent } from '../types'
+
+const { can } = useRoleGuard()
+const {
+  items,
+  totalItems,
+  isLoading,
+  occupations,
+  canReadOccupations,
+  page,
+  pageSize,
+  search,
+  occupationId,
+  isSaving,
+  createParent,
+  updateParent,
+  deleteParent,
+} = useParents()
+
+const isModalOpen = ref(false)
+const editingItem = ref<Parent | null>(null)
+const formError = ref<string | null>(null)
+const searchInput = ref(search.value)
+
+watchDebounced(
+  searchInput,
+  (val) => {
+    search.value = val
+    page.value = 1
+  },
+  { debounce: 300 },
+)
+
+const occupationFilterOptions = computed<ComboboxOption[]>(() => [
+  { value: '', label: 'Semua Pekerjaan' },
+  ...occupations.value.map((o) => ({ value: o.id, label: o.name })),
+])
+
+const canManage = computed(() => can('parents.create') || can('parents.update'))
+
+const columns = computed(() =>
+  createParentColumns({
+    showActions: can('parents.update') || can('parents.delete'),
+    canUpdate: can('parents.update'),
+    canDelete: can('parents.delete'),
+    onEdit: (item) => {
+      editingItem.value = item
+      isModalOpen.value = true
+    },
+    onDelete: async (item, { closeAlert, setLoading }) => {
+      setLoading(true)
+      try {
+        await deleteParent(item.id)
+        toast.success('Data orang tua berhasil dihapus.')
+        closeAlert()
+      } catch (err) {
+        toast.error(
+          extractAcademicError(err, 'Gagal menghapus data orang tua.'),
+        )
+      } finally {
+        setLoading(false)
+      }
+    },
+  }),
+)
+
+async function handleSave(payload: CreateParentPayload) {
+  formError.value = null
+  try {
+    if (editingItem.value) {
+      await updateParent({ id: editingItem.value.id, payload })
+      toast.success('Data orang tua berhasil diperbarui.')
+    } else {
+      await createParent(payload)
+      toast.success('Data orang tua berhasil ditambahkan.')
+    }
+    isModalOpen.value = false
+  } catch (err) {
+    formError.value = extractAcademicError(
+      err,
+      'Gagal menyimpan data orang tua.',
+    )
+  }
+}
+
+function handleOccupationFilter(value: string | null) {
+  occupationId.value = value ?? ''
+  page.value = 1
+}
+
+watch(isModalOpen, (isOpen) => {
+  if (!isOpen) {
+    editingItem.value = null
+    formError.value = null
+  }
+})
+</script>
+
+<template>
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+    >
+      <CardHeader standard>
+        <CardTitle size="lg">Data Orang Tua</CardTitle>
+        <Button
+          v-if="can('parents.create')"
+          @click="isModalOpen = true"
+        >
+          <Plus class="size-4" />
+          Tambah
+        </Button>
+      </CardHeader>
+
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
+      >
+        <div
+          v-if="canReadOccupations"
+          class="max-w-sm"
+        >
+          <FloatingLabelField
+            label="Filter Pekerjaan"
+            for="parent-occupation-filter"
+            always-float
+          >
+            <AppCombobox
+              id="parent-occupation-filter"
+              :model-value="occupationId"
+              :options="occupationFilterOptions"
+              placeholder="Semua Pekerjaan"
+              search-placeholder="Cari pekerjaan..."
+              empty-text="Pekerjaan tidak ditemukan."
+              @update:model-value="handleOccupationFilter"
+            />
+          </FloatingLabelField>
+        </div>
+
+        <DataTable
+          :columns="columns"
+          :data="items"
+          :is-loading="isLoading"
+          :total-items="totalItems"
+          :page="page"
+          :page-size="pageSize"
+          item-label="orang tua"
+          @update:page="(p) => (page = p)"
+          @update:page-size="
+            (s) => {
+              pageSize = s
+              page = 1
+            }
+          "
+        >
+          <template #header-right>
+            <SearchInput
+              v-model="searchInput"
+              label="Cari orang tua"
+            />
+          </template>
+        </DataTable>
+
+        <ParentFormDialog
+          v-if="canManage && isModalOpen"
+          v-model:open="isModalOpen"
+          :form-error="formError"
+          :is-saving="isSaving"
+          :edit-data="editingItem"
+          :occupations="occupations"
+          :can-read-occupations="canReadOccupations"
+          @save="handleSave"
+        />
+      </CardContent>
+      <CardFooter plain />
+    </Card>
+  </div>
+</template>

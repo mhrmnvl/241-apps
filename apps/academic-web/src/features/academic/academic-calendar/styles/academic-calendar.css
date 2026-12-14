@@ -1,0 +1,76 @@
+.calendar-override *:focus,
+.calendar-override *:focus-visible,
+.fc-event:focus,
+.fc-event:focus-visible,
+.fc-event::after {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.calendar-override .fc-col-header-cell-cushion {
+  font-weight: 500 !important;
+  color: var(--foreground) !important;
+  padding: 10px 0 !important;
+  display: block !important;
+  width: 100% !important;
+}
+
+.calendar-override th.fc-col-header-cell,
+.calendar-override .fc-theme-standard th {
+  background-color: color-mix(
+    in oklab,
+    var(--muted) 50%,
+    transparent
+  ) !important;
+}
+
+.calendar-override .fc-event-main {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  padding: 2px 0 !important;
+}
+
+.calendar-override .fc-event-title-container {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+  text-align: center !important;
+}
+
+.calendar-override .fc-day-holiday {
+  background-color: color-mix(in oklab, var(--destructive) 7%, transparent);
+}
+
+.calendar-override
+  .fc-col-header-cell.fc-day-holiday
+  .fc-col-header-cell-cushion {
+  color: var(--destructive) !important;
+}
+
+.calendar-override .fc-day-holiday .fc-daygrid-day-number {
+  color: var(--destructive);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .calendar-override {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  .calendar-override .fc-col-header-cell-cushion {
+    font-size: var(--text-xs);
+    padding: 6px 0 !important;
+  }
+  .calendar-override .fc-daygrid-day-number {
+    font-size: var(--text-xs);
+    padding: 4px !important;
+  }
+  .calendar-override .fc-event-main {
+    padding: 1px 0 !important;
+  }
+  .calendar-override .fc-event {
+    font-size: var(--text-xs);
+  }
+}

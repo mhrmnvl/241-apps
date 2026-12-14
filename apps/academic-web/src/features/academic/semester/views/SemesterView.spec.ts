@@ -1,0 +1,218 @@
+// @vitest-environment happy-dom
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, nextTick } from 'vue'
+import { useAuthStore } from '@mts241alikhlash/platform/auth'
+import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
+import { academicYearApi } from '@/features/academic/academic-year'
+import { semesterTypeApi } from '@/features/academic/semester-type'
+import { semesterApi } from '../api/semesterApi'
+import type { RolloverSummary, Semester } from '../types'
+import SemesterView from './SemesterView.vue'
+
+const STUBS = {
+  DataTable: {
+    props: ['data', 'columns'],
+    template: '<div data-testid="semester-table" />',
+  },
+  DataTableEmpty: true,
+  SemesterFormDialog: true,
+  RolloverSemesterDialog: {
+    props: ['open', 'rolloverSummary', 'isRollingOver', 'semesters'],
+    template:
+      '<div data-testid="rollover-dialog" :data-open="String(open)" :data-has-summary="String(Boolean(rolloverSummary))" />',
+  },
+  SemesterConfirmDialogs: {
+    props: [
+      'confirmAction',
+      'rolloverSuggestion',
+      'isProcessing',
+      'isRollingOver',
+    ],
+    emits: [
+      'acceptConfirm',
+      'acceptSuggestion',
+      'cancelConfirm',
+      'dismissSuggestion',
+    ],
+    template: `
+      <div>
+        <button
+          v-if="confirmAction"
+          data-testid="confirm-activate"
+          @click="$emit('acceptConfirm')"
+        />
+        <div
+          v-if="rolloverSuggestion"
+          data-testid="rollover-suggestion"
+          :data-rolling="String(isRollingOver)"
+        >
+          <button
+            data-testid="accept-suggestion"
+            :disabled="isRollingOver"
+            @click="$emit('acceptSuggestion')"
+          >
+            {{ isRollingOver ? 'Menyalin...' : 'Ya, Salin' }}
+          </button>
+        </div>
+      </div>
+    `,
+  },
+}
+
+const GANJIL: Semester = {
+  id: 'sem-odd',
+  academicYearId: 'ay-2026',
+  academicYear: { id: 'ay-2026', name: '2026/2027' },
+  typeId: 'type-odd',
+  type: { id: 'type-odd', name: 'ODD', sequence: 1 },
+  isActive: true,
+  _count: { enrollments: 120, teachingAssignments: 10 },
+}
+
+const GENAP: Semester = {
+  id: 'sem-even',
+  academicYearId: 'ay-2026',
+  academicYear: { id: 'ay-2026', name: '2026/2027' },
+  typeId: 'type-even',
+  type: { id: 'type-even', name: 'EVEN', sequence: 2 },
+  isActive: false,
+  _count: { enrollments: 0, teachingAssignments: 0 },
+}
+
+const SUMMARY: RolloverSummary = {
+  classrooms: { created: 6, skipped: 0 },
+  enrollments: { created: 120, skipped: 0 },
+  supervisors: { created: 6, skipped: 0 },
+  teachingAssignments: { created: 10, skipped: 0 },
+  schedules: { created: 40, skipped: 0 },
+}
+
+function mountSemesterView(permissions: string[]) {
+  const authStore = useAuthStore()
+  authStore.setUser({
+    id: 'user-1',
+    identifier: 'staff',
+    isActive: true,
+    name: 'Staf',
+    roles: [],
+    permissions,
+  })
+
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
+
+  const Host = defineComponent({
+    components: { TooltipProvider, SemesterView },
+    template: '<TooltipProvider><SemesterView /></TooltipProvider>',
+  })
+
+  return mount(Host, {
+    global: {
+      plugins: [[VueQueryPlugin, { queryClient }]],
+      stubs: STUBS,
+    },
+  })
+}
+
+describe('SemesterView rollover suggestion guardrails', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.restoreAllMocks()
+    vi.spyOn(semesterApi, 'list').mockResolvedValue([GANJIL, GENAP])
+    vi.spyOn(academicYearApi, 'list').mockResolvedValue([])
+    vi.spyOn(semesterTypeApi, 'list').mockResolvedValue([])
+    vi.spyOn(semesterApi, 'activate').mockResolvedValue({
+      ...GENAP,
+      isActive: true,
+    })
+  })
+
+  it('does not show rollover suggestion after activation when user lacks semesters.create', async () => {
+    const wrapper = mountSemesterView(['semesters.read', 'semesters.update'])
+    await flushPromises()
+
+    const table = wrapper.findComponent(STUBS.DataTable)
+    const columns = table.props('columns') as {
+      id?: string
+      cell?: (ctx: { row: { original: Semester } }) => {
+        props?: { onManage?: () => void }
+      }
+    }[]
+    const actionsCol = columns.find((col) => col.id === 'actions')
+    actionsCol?.cell?.({ row: { original: GENAP } }).props?.onManage?.()
+    await nextTick()
+
+    await wrapper.find('[data-testid="confirm-activate"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="rollover-suggestion"]').exists()).toBe(
+      false,
+    )
+  })
+
+  it('keeps suggestion dialog open with loading state during rollover and clears stale summary before opening RolloverSemesterDialog', async () => {
+    let resolveRollover: ((value: RolloverSummary) => void) | undefined
+    vi.spyOn(semesterApi, 'rollover').mockImplementation(
+      () =>
+        new Promise<RolloverSummary>((resolve) => {
+          resolveRollover = resolve
+        }),
+    )
+
+    const wrapper = mountSemesterView([
+      'semesters.read',
+      'semesters.update',
+      'semesters.create',
+    ])
+    await flushPromises()
+
+    const table = wrapper.findComponent(STUBS.DataTable)
+    const columns = table.props('columns') as {
+      id?: string
+      cell?: (ctx: { row: { original: Semester } }) => {
+        props?: { onManage?: () => void }
+      }
+    }[]
+    const actionsCol = columns.find((col) => col.id === 'actions')
+    actionsCol?.cell?.({ row: { original: GENAP } }).props?.onManage?.()
+    await nextTick()
+
+    await wrapper.find('[data-testid="confirm-activate"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="rollover-suggestion"]').exists()).toBe(
+      true,
+    )
+
+    await wrapper.find('[data-testid="accept-suggestion"]').trigger('click')
+    await nextTick()
+
+    const suggestionDuringLoad = wrapper.find(
+      '[data-testid="rollover-suggestion"]',
+    )
+    expect(suggestionDuringLoad.exists()).toBe(true)
+    expect(suggestionDuringLoad.attributes('data-rolling')).toBe('true')
+    expect(suggestionDuringLoad.text()).toContain('Menyalin...')
+
+    resolveRollover?.(SUMMARY)
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="rollover-suggestion"]').exists()).toBe(
+      false,
+    )
+
+    const rolloverButton = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('Salin Data'))
+    await rolloverButton?.trigger('click')
+    await nextTick()
+
+    const dialog = wrapper.find('[data-testid="rollover-dialog"]')
+    expect(dialog.attributes('data-open')).toBe('true')
+    expect(dialog.attributes('data-has-summary')).toBe('false')
+  })
+})
