@@ -8,6 +8,7 @@ import { examOfflineRoutes } from '@/features/exam-offline'
 import { examPackageRoutes } from '@/features/exam-package'
 import { examParticipantRoutes } from '@/features/exam-participant'
 import { examPresetRoutes } from '@/features/exam-preset'
+import { examPrintRoutes } from '@/features/exam-print'
 import { examRoomRoutes } from '@/features/exam-room'
 import { examScheduleRoutes } from '@/features/exam-schedule'
 import { examSebRoutes } from '@/features/exam-seb'
@@ -48,6 +49,7 @@ export const routes: RouteRecordRaw[] = [
       ...examPackageRoutes,
       ...examParticipantRoutes,
       ...examPresetRoutes,
+      ...examPrintRoutes,
       ...examRoomRoutes,
       ...examScheduleRoutes,
       ...examSebRoutes,

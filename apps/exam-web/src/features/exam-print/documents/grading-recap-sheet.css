@@ -1,0 +1,285 @@
+.print-sheet {
+  font-family: 'Book Antiqua', 'Palatino Linotype', Palatino, serif;
+  font-size: 11pt;
+  line-height: 1.4;
+  max-width: 100%;
+}
+
+.sheet-title {
+  font-size: 13pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.sheet-subtitle {
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.sheet-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6mm;
+  font-size: 11pt;
+}
+
+.sheet-meta table {
+  border-collapse: collapse;
+}
+
+.sheet-meta td {
+  padding-block: 1px;
+  vertical-align: top;
+}
+
+.sheet-meta .meta-left {
+  min-width: 0;
+}
+
+.sheet-meta .meta-right {
+  flex: none;
+  white-space: nowrap;
+}
+
+.sheet-meta .sheet-label {
+  white-space: nowrap;
+}
+
+.sheet-meta .sheet-colon {
+  padding-inline: 2mm;
+}
+
+.sheet-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 10pt;
+}
+
+.sheet-table th,
+.sheet-table td {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border: 0;
+  border-right: 0.3mm solid currentColor;
+  border-bottom: 0.3mm solid currentColor;
+  padding: 3px 5px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.3;
+}
+
+.sheet-table th {
+  border-top: 0.3mm solid currentColor;
+  text-align: center;
+}
+
+.sheet-table th:first-child,
+.sheet-table td:first-child {
+  border-left: 0.3mm solid currentColor;
+}
+
+.sheet-table .col-no {
+  width: 9mm;
+  text-align: center;
+}
+
+.sheet-table .col-points {
+  width: 16mm;
+  text-align: center;
+}
+
+.sheet-table .col-score {
+  width: 24mm;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.sheet-table .col-number {
+  width: 30mm;
+  white-space: nowrap;
+}
+
+.sheet-table .col-type {
+  white-space: nowrap;
+}
+
+.sheet-table .col-total {
+  width: 24mm;
+  white-space: nowrap;
+}
+
+.sheet-table .is-center {
+  text-align: center;
+}
+
+.sheet-table .is-left {
+  text-align: left;
+}
+
+.sheet-table .is-right {
+  text-align: right;
+  font-weight: 700;
+}
+
+.item-soal {
+  break-inside: avoid;
+  break-after: avoid;
+}
+
+.item-jawab {
+  break-inside: avoid;
+}
+
+.item-soal td.col-no,
+.item-soal td.col-points,
+.item-soal td.col-score {
+  border-bottom: 0;
+}
+
+.item-jawab td.col-body {
+  white-space: pre-wrap;
+}
+
+.item-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.item-label {
+  font-size: 9pt;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.item-type {
+  font-size: 8.5pt;
+}
+
+.item-note {
+  font-size: 8.5pt;
+  font-style: italic;
+}
+
+.col-body :deep(.question-html) {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.col-body :deep(.question-html > :first-child) {
+  margin-top: 0;
+}
+
+.col-body :deep(.question-html > :last-child) {
+  margin-bottom: 0;
+}
+
+.choice-list {
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.choice-item.is-correct {
+  font-weight: 700;
+}
+
+.choice-key {
+  flex: none;
+  min-width: 14px;
+}
+
+.choice-text {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.choice-text :deep(.question-html p) {
+  margin: 0;
+}
+
+.choice-flags {
+  margin-left: auto;
+  padding-left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.choice-picked {
+  border: 0.25mm solid currentColor;
+  padding: 0 4px;
+  font-size: 8pt;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.choice-mark {
+  flex: none;
+  font-weight: 700;
+}
+
+.choice-item > .choice-mark {
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+.tf-list {
+  margin-top: 2px;
+  display: flex;
+  gap: 16px;
+}
+
+.tf-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tf-option.is-correct {
+  font-weight: 700;
+}
+
+.score-line {
+  letter-spacing: 1px;
+}
+
+.score-max {
+  font-size: 9pt;
+}
+
+.sheet-signatures {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 3mm;
+  break-inside: avoid;
+}
+
+.sheet-signature {
+  width: 45%;
+  text-align: center;
+}
+
+.sheet-signature-space {
+  height: 16mm;
+}
+
+.sheet-signature-name {
+  min-height: 1.4em;
+  margin-top: 1mm;
+}

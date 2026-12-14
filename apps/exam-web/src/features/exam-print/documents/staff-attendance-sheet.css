@@ -1,0 +1,135 @@
+.print-sheet {
+  font-family: 'Book Antiqua', 'Palatino Linotype', Palatino, serif;
+  font-size: 11pt;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.sheet-title {
+  font-size: 13pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.sheet-subtitle {
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.sheet-meta {
+  width: auto;
+  border-collapse: collapse;
+  font-size: 11pt;
+}
+
+.sheet-meta td {
+  padding-block: 1px;
+  vertical-align: top;
+}
+
+.sheet-label {
+  width: 25mm;
+}
+
+.sheet-colon {
+  width: 3mm;
+}
+
+.sheet-value {
+  width: auto;
+  padding-right: 4mm;
+}
+
+.sheet-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 10pt;
+}
+
+.sheet-table th,
+.sheet-table td {
+  border: 0;
+  border-right: 0.3mm solid currentColor;
+  border-bottom: 0.3mm solid currentColor;
+  padding: 1px 4px;
+  text-align: left;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.sheet-table th {
+  border-top: 0.3mm solid currentColor;
+  text-align: center;
+  padding-block: 3px;
+}
+
+.sheet-table th:first-child,
+.sheet-table td:first-child {
+  border-left: 0.3mm solid currentColor;
+}
+
+.sheet-table .col-no {
+  width: 9mm;
+}
+
+.sheet-table .col-name {
+  width: 58mm;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.sheet-table .col-room {
+  width: 20mm;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-table .col-subject {
+  width: 42mm;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.sheet-table .col-time {
+  width: 27mm;
+  white-space: nowrap;
+}
+
+.sheet-table .col-sign {
+  width: 30mm;
+  height: 6.5mm;
+}
+
+.sheet-table .is-center {
+  text-align: center;
+}
+
+.sheet-signatures {
+  display: flex;
+  justify-content: space-between;
+  gap: 10mm;
+  padding-top: 6mm;
+}
+
+.sheet-signature {
+  width: 45%;
+  text-align: center;
+}
+
+.sheet-signature-space {
+  height: 16mm;
+}
+
+.sheet-signature-name {
+  font-weight: 700;
+  white-space: nowrap;
+}

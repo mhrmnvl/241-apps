@@ -1,0 +1,69 @@
+.exam-schedule {
+  font-family: 'Book Antiqua', 'Palatino Linotype', Palatino, serif;
+}
+
+.doc-title {
+  font-size: 13pt;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.doc-subtitle {
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.exam-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+
+.exam-grid th,
+.exam-grid td {
+  border: 0.2mm solid #94a3b8;
+  padding: 1.6mm 1.4mm;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.exam-grid thead th {
+  background: #e2e8f0;
+}
+
+.exam-grid thead {
+  display: table-header-group;
+}
+
+.exam-grid tr {
+  break-inside: avoid;
+}
+
+.col-day {
+  width: 42mm;
+}
+
+.col-time {
+  width: 28mm;
+  white-space: nowrap;
+  color: #475569;
+}
+
+.time-line {
+  display: block;
+}
+
+.entry {
+  margin: 0;
+}
+
+.entry + .entry {
+  margin-top: 1mm;
+}
+
+.entry-classes {
+  display: block;
+  font-size: 7.5pt;
+  color: #475569;
+}
