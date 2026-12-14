@@ -1,0 +1,94 @@
+import { computed, ref } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
+import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
+import {
+  buildLeggerHtml,
+  closePrintTab,
+  openPrintTab,
+  writeAndPrintHtml,
+} from '@/shared/print'
+import { homeroomApi } from '../api/homeroomApi'
+import { homeroomKeys } from '../queryKeys'
+import type { LeggerRow } from '../types'
+import { useHomeroomClassroom } from './useHomeroomClassroom'
+
+export function useLegger() {
+  const scope = useHomeroomClassroom(homeroomApi.getClassrooms, 'homeroom-legger')
+  const printing = ref(false)
+
+  const classroomId = computed(() =>
+    scope.selectedClassroomId.value === EVERY_CLASSROOM
+      ? null
+      : scope.selectedClassroomId.value,
+  )
+
+  const leggerQuery = useQuery({
+    queryKey: computed(() =>
+      homeroomKeys.legger(
+        classroomId.value ?? '',
+        scope.selectedSemesterId.value,
+      ),
+    ),
+    queryFn: () =>
+      homeroomApi.getLegger(
+        classroomId.value ?? '',
+        scope.selectedSemesterId.value || undefined,
+      ),
+    enabled: computed(() => classroomId.value !== null),
+  })
+
+  const legger = computed(() =>
+    classroomId.value ? (leggerQuery.data.value ?? null) : null,
+  )
+  const subjects = computed(() => legger.value?.subjects ?? [])
+  const rows = computed<LeggerRow[]>(() =>
+    (legger.value?.students ?? []).map((student, index) => ({
+      ...student,
+      no: index + 1,
+    })),
+  )
+
+  const loading = computed(
+    () => classroomId.value !== null && leggerQuery.isPending.value,
+  )
+
+  const emptyMessage = computed(() => {
+    if (scope.classroomOptions.value.length === 0) {
+      return 'Tidak ada kelas yang bisa Anda lihat di semester ini.'
+    }
+    if (!classroomId.value) return 'Pilih tingkat dan kelas terlebih dahulu.'
+    return 'Belum ada nilai untuk kelas ini.'
+  })
+
+  async function print() {
+    const data = legger.value
+    if (!data) return
+    const tab = openPrintTab()
+    if (!tab) {
+      toast.error('Pop-up diblokir browser. Izinkan pop-up untuk mencetak.')
+      return
+    }
+    printing.value = true
+    try {
+      await writeAndPrintHtml(tab, buildLeggerHtml(data))
+    } catch {
+      closePrintTab(tab)
+      toast.error('Gagal mencetak legger.')
+    } finally {
+      printing.value = false
+    }
+  }
+
+  return {
+    ...scope,
+    classroomId,
+    legger,
+    subjects,
+    rows,
+    loading,
+    printing,
+    emptyMessage,
+    print,
+  }
+}
