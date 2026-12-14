@@ -55,4 +55,28 @@ export function uploadFormDataWithFields<
   }
 }
 
+export async function unwrapVoid(
+  result: Promise<{ error?: unknown; response: Response }>,
+): Promise<void> {
+  const { error, response } = await result
+  if (!response.ok) {
+    const body =
+      error && typeof error === 'object'
+        ? {
+            message:
+              'message' in error && typeof error.message === 'string'
+                ? error.message
+                : undefined,
+            code:
+              'code' in error && typeof error.code === 'string'
+                ? error.code
+                : undefined,
+          }
+        : typeof error === 'string' && error
+          ? { message: error }
+          : {}
+    throw new ServiceRequestError(response.status, body)
+  }
+}
+
 export { ServiceRequestError, unwrap, unwrapBlob, unwrapPage }

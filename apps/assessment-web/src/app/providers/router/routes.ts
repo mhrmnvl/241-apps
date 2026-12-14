@@ -1,6 +1,8 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { ssoAuthRoutes } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { assessmentItemRoutes } from '@/features/assessment/assessment-item'
+import { assessmentWeightRoutes } from '@/features/assessment/assessment-weight'
 import { myDashboardRoutes } from '@/features/assessment/my-dashboard'
 
 export const routes: RouteRecordRaw[] = [
@@ -12,7 +14,12 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/AppLayout.vue'),
-    children: [...myDashboardRoutes, ...profileRoutes],
+    children: [
+      ...myDashboardRoutes,
+      ...assessmentItemRoutes,
+      ...assessmentWeightRoutes,
+      ...profileRoutes,
+    ],
   },
   {
     path: '/:pathMatch(.*)*',
