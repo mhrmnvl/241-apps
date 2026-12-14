@@ -184,6 +184,73 @@ describe('academic router landingPath and guards', () => {
     expect(parentRelation.meta.requiredPermission).toBe('students.update')
   })
 
+  it('registers graduation, alumni, extracurricular, and achievement routes completing the full 55-route matrix', () => {
+    const graduation = router.resolve('/academic/graduation')
+    expect(graduation.name).toBe('graduation')
+    expect(graduation.meta.requiredPermission).toBe('graduations.read')
+
+    const alumni = router.resolve('/student/alumni')
+    expect(alumni.name).toBe('student-graduation')
+    expect(alumni.meta.requiredPermission).toBe('graduations.read')
+
+    const extracurricular = router.resolve('/student/extracurricular')
+    expect(extracurricular.name).toBe('extracurriculars')
+    expect(extracurricular.meta.requiredPermission).toBe(
+      'extracurriculars.read',
+    )
+
+    const achievement = router.resolve('/student/achievement')
+    expect(achievement.name).toBe('achievements')
+    expect(achievement.meta.requiredPermission).toBe('achievements.read')
+
+    const allPaths = [
+      '/academic/info',
+      '/setting/weekly-holiday',
+      '/setting/passing-score',
+      '/setting/school-identity',
+      '/setting/academic-calendar-type',
+      '/setting/semester-type',
+      ...REFERENCE_LISTS.map((list) => `/setting/${list.path}`),
+      '/academic/academic-year',
+      '/academic/semester',
+      '/academic/semester/promotion',
+      '/academic/education-calendar',
+      '/academic/education-calendar/manage',
+      '/academic/education-calendar/manage/create',
+      '/academic/education-calendar/manage/cal-1/edit',
+      '/academic/grade',
+      '/academic/curriculum',
+      '/academic/curriculum/cur-1/subject',
+      '/learning/subject',
+      '/learning/my-subject',
+      '/learning/subject-order',
+      '/learning/time-slot',
+      '/setting/time-slot-type',
+      '/academic/classroom',
+      '/academic/classroom/cls-1/manage',
+      '/academic/my/classroom',
+      '/learning/teaching-assignment',
+      '/learning/lesson',
+      '/learning/lesson/cls-1',
+      '/academic/my/schedule',
+      '/schedule',
+      '/student',
+      '/student/create',
+      '/student/account',
+      '/data/parent',
+      '/data/parent-relation',
+      '/academic/graduation',
+      '/student/alumni',
+      '/student/extracurricular',
+      '/student/achievement',
+    ]
+
+    expect(allPaths).toHaveLength(55)
+    for (const path of allPaths) {
+      expect(router.resolve(path).name, `route ${path}`).not.toBe('not-found')
+    }
+  })
+
   it('registers all 19 reference routes with exact permissions', () => {
     const calendarType = router.resolve('/setting/academic-calendar-type')
     expect(calendarType.name).toBe('AcademicCalendarTypeList')

@@ -12,9 +12,11 @@ import { academicCalendarTypeRoutes } from '@/features/academic/academic-calenda
 import { academicInfoRoutes } from '@/features/academic/academic-info'
 import { academicSettingRoutes } from '@/features/academic/academic-setting'
 import { academicYearRoutes } from '@/features/academic/academic-year'
+import { achievementRoutes } from '@/features/academic/achievement'
 import { classroomRoutes } from '@/features/academic/classroom'
 import { curriculumRoutes } from '@/features/academic/curriculum'
 import { curriculumSubjectRoutes } from '@/features/academic/curriculum-subject'
+import { extracurricularRoutes } from '@/features/academic/extracurricular'
 import { gradeRoutes } from '@/features/academic/grade'
 import { lessonRoutes } from '@/features/academic/lesson'
 import { parentRoutes } from '@/features/academic/parent'
@@ -23,6 +25,7 @@ import { scheduleRoutes } from '@/features/academic/schedule'
 import { semesterRoutes } from '@/features/academic/semester'
 import { semesterTypeRoutes } from '@/features/academic/semester-type'
 import { studentRoutes } from '@/features/academic/student'
+import { studentGraduationRoutes } from '@/features/academic/student-graduation'
 import { studentParentRoutes } from '@/features/academic/student-parent'
 import { subjectRoutes } from '@/features/academic/subject'
 import { subjectLayoutRoutes } from '@/features/academic/subject-layout'
@@ -72,6 +75,9 @@ export const routes: RouteRecordRaw[] = [
       ...studentRoutes,
       ...parentRoutes,
       ...studentParentRoutes,
+      ...studentGraduationRoutes,
+      ...extracurricularRoutes,
+      ...achievementRoutes,
       ...academicSettingRoutes,
       ...academicCalendarTypeRoutes,
       ...semesterTypeRoutes,

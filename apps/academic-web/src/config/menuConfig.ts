@@ -1,9 +1,12 @@
 import {
+  Award,
   BookOpen,
   CalendarDays,
   CalendarRange,
   ClipboardList,
+  GraduationCap,
   ListChecks,
+  Sparkles,
   Users,
 } from '@lucide/vue'
 import type {
@@ -115,6 +118,30 @@ export const academicMenuSections: MenuSection[] = [
           sub('Akun Siswa', '/student/account', 'students.read'),
           sub('Data Orang Tua', '/data/parent', 'parents.read'),
           sub('Relasi Orang Tua', '/data/parent-relation', 'students.update'),
+        ],
+      },
+      {
+        key: 'student-affairs-extracurricular',
+        title: 'Ekstrakurikuler',
+        url: '/student/extracurricular',
+        icon: Sparkles,
+        requiredPermission: 'extracurriculars.read',
+      },
+      {
+        key: 'student-affairs-achievement',
+        title: 'Prestasi',
+        url: '/student/achievement',
+        icon: Award,
+        requiredPermission: 'achievements.read',
+      },
+      {
+        key: 'student-affairs-graduation',
+        title: 'Kelulusan',
+        url: '#',
+        icon: GraduationCap,
+        items: [
+          sub('Luluskan Siswa', '/academic/graduation', 'graduations.read'),
+          sub('Alumni', '/student/alumni', 'graduations.read'),
         ],
       },
     ],

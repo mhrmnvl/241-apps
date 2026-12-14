@@ -263,6 +263,28 @@ describe('academic menuConfig', () => {
     ])
   })
 
+  it('shows Kesiswaan extracurricular, achievement, and graduation items per permission', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref([
+        'extracurriculars.read',
+        'achievements.read',
+        'graduations.read',
+      ]),
+    })
+    expect(filteredSections.value).toHaveLength(1)
+    expect(filteredSections.value[0]?.key).toBe('student-affairs')
+    const urls = filteredSections.value[0]?.items.flatMap((item) =>
+      item.items ? item.items.map((sub) => sub.url) : [item.url],
+    )
+    expect(urls).toEqual([
+      '/student/extracurricular',
+      '/student/achievement',
+      '/academic/graduation',
+      '/student/alumni',
+    ])
+  })
+
   it('hides all sections when user has zero permissions', () => {
     const { filteredSections } = useMenuVisibility(menuSections, {
       roles: ref([]),
