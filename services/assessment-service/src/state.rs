@@ -8,6 +8,9 @@ use platform_core::identity::IdentityPort;
 use platform_core::provisioning::HasProvisioningToken;
 use sqlx::PgPool;
 
+use crate::config::RdmPushConfig;
+use crate::modules::rdm::gateway::RdmGateway;
+use crate::modules::rdm::push_lock::RdmPushLock;
 use crate::platform::academic_lookup::AcademicLookupPort;
 use crate::platform::enrollment_lookup::EnrollmentLookupPort;
 use crate::platform::hr_lookup::HrLookupPort;
@@ -30,6 +33,9 @@ pub struct AssessmentState {
     pub hr: Arc<dyn HrLookupPort>,
     pub profiles: Arc<dyn ProfileLookupPort>,
     pub presence: Arc<dyn PresenceLookupPort>,
+    pub rdm_config: RdmPushConfig,
+    pub rdm_gateway: Arc<dyn RdmGateway>,
+    pub rdm_push_lock: Arc<dyn RdmPushLock>,
 }
 
 impl HasIdentityPort for AssessmentState {

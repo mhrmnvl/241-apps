@@ -18,12 +18,11 @@ pub(super) struct AssignmentMeta {
     pub subject_name: String,
 }
 
-pub(super) async fn assert_teaches(
+pub(super) async fn assert_teaches_user_id(
     state: &AssessmentState,
-    user: &AuthenticatedUser,
+    user_id: Uuid,
     teaching_assignment_id: Uuid,
 ) -> Result<(), AppError> {
-    let user_id = user.user_uuid()?;
     let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_id).await? else {
         return Err(AppError::forbidden(NOT_TEACHER_MESSAGE));
     };
@@ -35,6 +34,14 @@ pub(super) async fn assert_teaches(
         return Err(AppError::forbidden(NOT_TEACHER_MESSAGE));
     }
     Ok(())
+}
+
+pub(super) async fn assert_teaches(
+    state: &AssessmentState,
+    user: &AuthenticatedUser,
+    teaching_assignment_id: Uuid,
+) -> Result<(), AppError> {
+    assert_teaches_user_id(state, user.user_uuid()?, teaching_assignment_id).await
 }
 
 pub(super) async fn resolve_assignment_meta(

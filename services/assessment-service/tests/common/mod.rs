@@ -5,6 +5,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use assessment_service::config::RdmPushConfig;
+use assessment_service::modules::rdm::gateway::UnconfiguredRdmGateway;
+use assessment_service::modules::rdm::push_lock::SingleFlightPushLock;
 use assessment_service::platform::academic_lookup::HttpAcademicLookup;
 use assessment_service::platform::enrollment_lookup::HttpEnrollmentLookup;
 use assessment_service::platform::hr_lookup::HttpHrLookup;
@@ -164,6 +167,9 @@ pub fn build_wiremock_state(
             0,
         )),
         presence: Arc::new(HttpPresenceLookup::new(client, presence_uri.to_owned())),
+        rdm_config: RdmPushConfig::default(),
+        rdm_gateway: Arc::new(UnconfiguredRdmGateway),
+        rdm_push_lock: Arc::new(SingleFlightPushLock::new()),
     })
 }
 

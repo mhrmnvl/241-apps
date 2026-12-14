@@ -161,3 +161,19 @@ pub trait RdmGateway: Send + Sync {
         password: &str,
     ) -> Result<Box<dyn RdmSession>, RdmGatewayError>;
 }
+
+pub struct UnconfiguredRdmGateway;
+
+#[async_trait]
+impl RdmGateway for UnconfiguredRdmGateway {
+    async fn open_session(
+        &self,
+        _username: &str,
+        _password: &str,
+    ) -> Result<Box<dyn RdmSession>, RdmGatewayError> {
+        Err(RdmGatewayError::new(
+            RdmStep::Login,
+            "Integrasi RDM belum dikonfigurasi",
+        ))
+    }
+}

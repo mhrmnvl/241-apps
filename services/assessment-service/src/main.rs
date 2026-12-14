@@ -4,6 +4,9 @@ use std::time::Duration;
 
 use assessment_service::app::build_router;
 use assessment_service::config::{AssessmentConfig, DEFAULT_PORT};
+use assessment_service::modules::rdm::gateway::{RdmGateway, UnconfiguredRdmGateway};
+use assessment_service::modules::rdm::gateway_http::HttpRdmGateway;
+use assessment_service::modules::rdm::push_lock::SingleFlightPushLock;
 use assessment_service::platform::academic_lookup::HttpAcademicLookup;
 use assessment_service::platform::enrollment_lookup::HttpEnrollmentLookup;
 use assessment_service::platform::hr_lookup::HttpHrLookup;
@@ -81,31 +84,54 @@ fn identity_cache_config(platform: &PlatformConfig) -> IdentityCacheConfig {
     }
 }
 
+fn build_rdm_gateway(
+    cfg: &AssessmentConfig,
+) -> Result<Arc<dyn RdmGateway>, Box<dyn std::error::Error>> {
+    match cfg.rdm.base_url() {
+        Some(url) => Ok(Arc::new(HttpRdmGateway::new(url)?)),
+        None => Ok(Arc::new(UnconfiguredRdmGateway)),
+    }
+}
+
+fn build_identity_clients(
+    http: &reqwest::Client,
+    cfg: &PlatformConfig,
+) -> (Arc<HttpIdentityClient>, Arc<HttpAuditLogClient>) {
+    let token = cfg.provisioning_service_token.clone();
+    let id_url = &cfg.identity_service_url;
+    let identity = Arc::new(HttpIdentityClient::new(
+        http.clone(),
+        id_url,
+        token.clone(),
+        identity_cache_config(cfg),
+    ));
+    let audit_log = Arc::new(HttpAuditLogClient::new(
+        http.clone(),
+        id_url,
+        token,
+        cfg.identity_timeout,
+    ));
+    (identity, audit_log)
+}
+
 async fn build_state(cfg: AssessmentConfig) -> Result<AssessmentState, Box<dyn std::error::Error>> {
     let pool = create_pool(&cfg.platform.db).await?;
     let http: reqwest::Client = ServiceClient::build_http_client()?;
-    let token = cfg.platform.provisioning_service_token.clone();
-    let id_url = cfg.platform.identity_service_url.clone();
-    let client = ServiceClient::new(http.clone(), token.clone(), cfg.upstream_timeout);
-
+    let (identity, audit_log) = build_identity_clients(&http, &cfg.platform);
+    let client = ServiceClient::new(
+        http,
+        cfg.platform.provisioning_service_token.clone(),
+        cfg.upstream_timeout,
+    );
+    let rdm_gateway = build_rdm_gateway(&cfg)?;
     Ok(AssessmentState {
         pool,
-        tz: cfg.platform.school_time_zone.clone(),
-        provisioning_token: token.clone(),
+        tz: cfg.platform.school_time_zone,
+        provisioning_token: cfg.platform.provisioning_service_token,
         principal_role_code: cfg.principal_role_code,
         bulk_request_timeout: cfg.bulk_request_timeout,
-        identity: Arc::new(HttpIdentityClient::new(
-            http.clone(),
-            &id_url,
-            token.clone(),
-            identity_cache_config(&cfg.platform),
-        )),
-        audit_log: Arc::new(HttpAuditLogClient::new(
-            http,
-            &id_url,
-            token,
-            cfg.platform.identity_timeout,
-        )),
+        identity,
+        audit_log,
         academic: Arc::new(HttpAcademicLookup::new(
             client.clone(),
             cfg.academic_service_url,
@@ -121,10 +147,13 @@ async fn build_state(cfg: AssessmentConfig) -> Result<AssessmentState, Box<dyn s
         hr: Arc::new(HttpHrLookup::new(client.clone(), cfg.hr_service_url)),
         profiles: Arc::new(HttpProfileLookup::with_max_entries(
             client.clone(),
-            id_url,
+            cfg.platform.identity_service_url,
             cfg.profile_lookup_cache_ttl,
             cfg.profile_lookup_cache_max_entries,
         )),
         presence: Arc::new(HttpPresenceLookup::new(client, cfg.presence_service_url)),
+        rdm_config: cfg.rdm,
+        rdm_gateway,
+        rdm_push_lock: Arc::new(SingleFlightPushLock::new()),
     })
 }
