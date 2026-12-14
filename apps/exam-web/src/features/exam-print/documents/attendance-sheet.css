@@ -1,0 +1,149 @@
+.print-sheet {
+  font-family: 'Book Antiqua', 'Palatino Linotype', Palatino, serif;
+  font-size: 11pt;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.sheet-title {
+  font-size: 13pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.sheet-subtitle {
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.sheet-meta {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 11pt;
+}
+
+.sheet-meta td {
+  padding-block: 1px;
+  vertical-align: top;
+}
+
+.sheet-meta .meta-label {
+  width: 16%;
+}
+
+.sheet-meta .meta-colon {
+  width: 2%;
+}
+
+.sheet-meta .meta-value {
+  width: 50%;
+}
+
+.sheet-meta .meta-label-right {
+  width: 15%;
+}
+
+.sheet-meta .meta-value-right {
+  width: 15%;
+}
+
+.sheet-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 9pt;
+}
+
+.sheet-table th,
+.sheet-table td {
+  border: 0;
+  border-right: 0.3mm solid currentColor;
+  border-bottom: 0.3mm solid currentColor;
+  padding: 2px 3px;
+  text-align: left;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+.sheet-table th {
+  border-top: 0.3mm solid currentColor;
+  text-align: center;
+}
+
+.sheet-table th:first-child,
+.sheet-table td:first-child {
+  border-left: 0.3mm solid currentColor;
+}
+
+.sheet-table .col-no {
+  width: 9mm;
+  text-align: center;
+}
+
+.sheet-table .col-number {
+  width: 24mm;
+}
+
+.sheet-table .col-name {
+  width: 62mm;
+}
+
+.sheet-table .col-class {
+  width: 20mm;
+}
+
+.sheet-table .col-sign {
+  width: 27mm;
+}
+
+.sheet-table .is-center {
+  text-align: center;
+}
+
+.sheet-table .is-left {
+  text-align: left;
+}
+
+.sheet-table td.col-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sign-cell {
+  padding: 1px 4px 1px 3px;
+}
+
+.sign-left {
+  vertical-align: top;
+}
+
+.sign-right {
+  vertical-align: middle;
+}
+
+.sheet-signatures {
+  display: flex;
+  justify-content: space-between;
+  gap: 10mm;
+  padding-top: 3mm;
+}
+
+.sheet-signature {
+  width: 45%;
+  text-align: center;
+}
+
+.sheet-signature-space {
+  height: 18mm;
+}
+
+.sheet-signature-name {
+  min-height: 1.4em;
+  margin-top: 1mm;
+}

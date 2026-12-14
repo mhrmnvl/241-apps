@@ -1,0 +1,16 @@
+dist/
+dist-dev/
+dist-ssr/
+build/
+.vite/
+*.local
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+.eslintcache
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
