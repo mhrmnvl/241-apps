@@ -3,6 +3,7 @@ mod rdm_http_tests {
     pub mod helpers;
 }
 
+use std::collections::HashMap;
 use std::io::Cursor;
 
 use assessment_service::modules::rdm::domain::{
@@ -10,16 +11,25 @@ use assessment_service::modules::rdm::domain::{
     from_rdm_value, has_xlsx_extension, is_rdm_no_op, match_students, normalize_student_id_f64,
     same_name, to_rdm_value,
 };
+use assessment_service::modules::rdm::plan_sheets::{
+    PlanRdmSheetsInput, RdmPlanItem, plan_rdm_sheets, snapshot_to_rdm_input,
+};
+use assessment_service::shared::grading::SubmissionWeight;
+use assessment_service::shared::submission_rows::{
+    ScoreSubmissionRecord, SubmittedItemSnapshot, SubmittedScoreRow,
+};
+use assessment_service::shared::types::AssessmentType;
 use axum::http::{Method, StatusCode};
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use calamine::{Data, DataType, Reader, Xlsx};
 use common::{TestResult, send_json};
+use jiff::Timestamp;
 use rdm_http_tests::helpers::{
     NO_EMP_TOKEN, OTHER_TOKEN, SETTINGS_TOKEN, TEACHER_TOKEN, XLSX_MIME, build_styled_template,
-    extract_cell_style_attr, make_enrollment, read_zip_entry_string, replace_zip_entry, seed_item,
-    seed_score, send_multipart, send_multipart_chunked, send_raw, setup_rdm_env,
-    upsert_zip_entries,
+    build_styled_template_sheets, extract_cell_style_attr, make_enrollment, read_zip_entry_string,
+    replace_zip_entry, seed_item, seed_score, send_multipart, send_multipart_chunked, send_raw,
+    setup_rdm_env, upsert_zip_entries,
 };
 use serde_json::json;
 use sqlx::PgPool;
@@ -904,5 +914,294 @@ fn openapi_includes_all_seven_rdm_operations() -> TestResult {
     assert!(paths["/assessment-items/rdm/fill"]["post"].is_object());
     assert!(paths["/assessment-items/rdm/import/preview"]["post"].is_object());
     assert!(paths["/assessment-items/rdm/import"]["post"].is_object());
+    Ok(())
+}
+
+fn plan_item(
+    id: Uuid,
+    name: &str,
+    assessment_type: AssessmentType,
+    material: Option<&str>,
+    kktp: Option<i32>,
+) -> RdmPlanItem {
+    RdmPlanItem {
+        id,
+        name: name.to_owned(),
+        assessment_type,
+        max_score: 100.0,
+        material: material.map(str::to_owned),
+        kktp,
+    }
+}
+
+#[test]
+fn plan_rdm_sheets_covers_type_weighted_sheet_count_and_fallbacks() -> TestResult {
+    let (enr, d1, d2, a1) = (
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+    );
+    let items = vec![
+        plan_item(d1, "UH 1", AssessmentType::Daily, Some("   "), None),
+        plan_item(d2, "UH 2", AssessmentType::Daily, Some("Aljabar"), None),
+        plan_item(a1, "Tugas 1", AssessmentType::Assignment, None, None),
+    ];
+    let score_map = HashMap::from([
+        (d1, HashMap::from([(enr, 80.0)])),
+        (d2, HashMap::from([(enr, 90.0)])),
+        (a1, HashMap::from([(enr, 70.0)])),
+    ]);
+    let sumatif_types = [AssessmentType::Daily, AssessmentType::Assignment];
+    let students = [(7_u32, enr)];
+    let equal_w = HashMap::from([
+        (AssessmentType::Daily, 30.0),
+        (AssessmentType::Assignment, 30.0),
+        (AssessmentType::Final, 40.0),
+    ]);
+    let make_input = |template_sheet_count| PlanRdmSheetsInput {
+        kind: RdmKind::Sumatif,
+        items: &items,
+        sumatif_types: &sumatif_types,
+        sas_type: AssessmentType::Final,
+        score_map: &score_map,
+        students: &students,
+        type_weights: Some(&equal_w),
+        template_sheet_count,
+        item_ids: None,
+        fallback_kktp: Some(75),
+    };
+    let mismatch_err = plan_rdm_sheets(&make_input(15))
+        .err()
+        .map(|e| e.to_string());
+    assert!(mismatch_err.is_some_and(|m| m.contains("Mapel ini memakai Rincian Sumatif")));
+    let ok = plan_rdm_sheets(&make_input(2))?;
+    assert_eq!(
+        (ok.len(), ok[0].item_id.as_str(), ok[0].name.as_str()),
+        (2, "", "Harian")
+    );
+    assert_eq!(
+        (ok[0].scores.get(&7), ok[0].kktp, ok[1].material.as_deref()),
+        (Some(&85), Some(75), Some("Tugas"))
+    );
+    Ok(())
+}
+
+#[test]
+fn plan_rdm_sheets_combined_and_unweighted_layouts() -> TestResult {
+    let (enr, d1, a1) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+    let items = vec![
+        plan_item(d1, "UH 1", AssessmentType::Daily, None, None),
+        plan_item(a1, "Tugas 1", AssessmentType::Assignment, None, None),
+    ];
+    let score_map = HashMap::from([
+        (d1, HashMap::from([(enr, 80.0)])),
+        (a1, HashMap::from([(enr, 95.0)])),
+    ]);
+    let sumatif_types = [AssessmentType::Daily, AssessmentType::Assignment];
+    let students = [(7_u32, enr)];
+    let unweighted = plan_rdm_sheets(&PlanRdmSheetsInput {
+        kind: RdmKind::Sumatif,
+        items: &items,
+        sumatif_types: &sumatif_types,
+        sas_type: AssessmentType::Final,
+        score_map: &score_map,
+        students: &students,
+        type_weights: None,
+        template_sheet_count: 15,
+        item_ids: None,
+        fallback_kktp: None,
+    })?;
+    assert_eq!(unweighted.len(), 2);
+    let unequal = HashMap::from([
+        (AssessmentType::Daily, 40.0),
+        (AssessmentType::Assignment, 20.0),
+        (AssessmentType::Final, 40.0),
+    ]);
+    let combined = plan_rdm_sheets(&PlanRdmSheetsInput {
+        kind: RdmKind::Sumatif,
+        items: &items,
+        sumatif_types: &sumatif_types,
+        sas_type: AssessmentType::Final,
+        score_map: &score_map,
+        students: &students,
+        type_weights: Some(&unequal),
+        template_sheet_count: 1,
+        item_ids: None,
+        fallback_kktp: Some(72),
+    })?;
+    assert_eq!(
+        (
+            combined.len(),
+            combined[0].name.as_str(),
+            combined[0].scores.get(&7)
+        ),
+        (1, "Sumatif", Some(&85))
+    );
+    Ok(())
+}
+
+#[test]
+fn snapshot_to_rdm_input_excludes_final_override_and_hydrates_kktp() {
+    let (enr, f1, ov) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+    let sub = ScoreSubmissionRecord {
+        id: Uuid::new_v4(),
+        teaching_assignment_id: Uuid::new_v4(),
+        submitted_by_id: None,
+        submitted_at: Timestamp::now(),
+        weights: vec![SubmissionWeight {
+            assessment_type: AssessmentType::Final,
+            weight: 100.0,
+        }],
+        rows: vec![
+            SubmittedScoreRow {
+                enrollment_id: enr,
+                assessment_item_id: f1,
+                score: Some(82.0),
+                original_score: Some(82.0),
+                adjusted: false,
+                note: None,
+                item: SubmittedItemSnapshot {
+                    name: "ASAS".to_owned(),
+                    assessment_type: AssessmentType::Final,
+                    weight: 1.0,
+                    max_score: 100.0,
+                    is_final_override: false,
+                    material: None,
+                },
+            },
+            SubmittedScoreRow {
+                enrollment_id: enr,
+                assessment_item_id: ov,
+                score: Some(90.0),
+                original_score: Some(90.0),
+                adjusted: false,
+                note: None,
+                item: SubmittedItemSnapshot {
+                    name: "Nilai Akhir Manual".to_owned(),
+                    assessment_type: AssessmentType::Final,
+                    weight: 1.0,
+                    max_score: 100.0,
+                    is_final_override: true,
+                    material: None,
+                },
+            },
+        ],
+    };
+    let snap = snapshot_to_rdm_input(&sub, &[(f1, Some(78))]);
+    assert_eq!(snap.items.len(), 1);
+    assert_eq!((snap.items[0].id, snap.items[0].kktp), (f1, Some(78)));
+}
+
+async fn seed_type_weighted_fixture(
+    pool: &PgPool,
+) -> Result<(rdm_http_tests::helpers::RdmTestEnv, Uuid, Uuid), Box<dyn std::error::Error>> {
+    let (cls_id, sem_id) = (Uuid::new_v4(), Uuid::new_v4());
+    let enr_a = make_enrollment(
+        cls_id,
+        sem_id,
+        Some("260001"),
+        Some("0143909888"),
+        "Ahmad",
+        "ACTIVE",
+    );
+    let env = setup_rdm_env(
+        pool.clone(),
+        "IX.A",
+        "Informatika",
+        std::slice::from_ref(&enr_a),
+    )
+    .await?;
+    sqlx::query(
+        "INSERT INTO assessment_weights (teaching_assignment_id, type, weight) \
+         VALUES ($1, 'DAILY', 30), ($1, 'ASSIGNMENT', 30), ($1, 'MIDTERM', 0), ($1, 'FINAL', 40)",
+    )
+    .bind(env.ta_id)
+    .execute(pool)
+    .await?;
+    let specs = [
+        ("UH 1", "DAILY", Some("Bab 1"), Some(75), 80.0),
+        ("UH 2", "DAILY", Some("Bab 2"), Some(75), 90.0),
+        ("Tugas 1", "ASSIGNMENT", None, None, 70.0),
+        ("ASTS", "MIDTERM", None, None, 50.0),
+    ];
+    let mut ids = Vec::new();
+    for (name, kind, mat, kktp, score) in specs {
+        let id = seed_item(pool, env.ta_id, name, kind, 100.0, mat, kktp).await?;
+        seed_score(pool, enr_a.id, id, Some(score), None).await?;
+        ids.push(id);
+    }
+    Ok((env, ids[0], ids[3]))
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn fill_and_workbook_support_type_weighted_sumatif_and_zero_weight_unsent(
+    pool: PgPool,
+) -> TestResult {
+    let (env, uh1, asts) = seed_type_weighted_fixture(&pool).await?;
+    let (ta_str, uh1_str) = (env.ta_id.to_string(), uh1.to_string());
+    let tpl15 = build_styled_template(
+        "sumatif",
+        "IX.A/Informatika",
+        &[("260001", "0143909888", "Ahmad")],
+    )?;
+    assert_eq!(
+        send_multipart(
+            &env.app,
+            "/assessment-items/rdm/fill",
+            TEACHER_TOKEN,
+            &[("teachingAssignmentId", &ta_str)],
+            Some(("file", "t15.xlsx", XLSX_MIME, &tpl15))
+        )
+        .await?
+        .0,
+        StatusCode::BAD_REQUEST
+    );
+    let tpl2 = build_styled_template_sheets(
+        "sumatif",
+        "IX.A/Informatika",
+        &[("260001", "0143909888", "Ahmad")],
+        2,
+    )?;
+    let (st, body) = send_multipart(
+        &env.app,
+        "/assessment-items/rdm/fill",
+        TEACHER_TOKEN,
+        &[("teachingAssignmentId", &ta_str), ("itemIds[]", &uh1_str)],
+        Some(("file", "t2.xlsx", XLSX_MIME, &tpl2)),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(
+        body["data"]["summary"]["sheets"].as_array().map(Vec::len),
+        Some(2)
+    );
+    assert_eq!(body["data"]["summary"]["sheets"][0]["itemId"], "");
+    assert_eq!(body["data"]["summary"]["sheets"][0]["itemName"], "Harian");
+    assert_eq!(
+        body["data"]["summary"]["itemsNotSent"][0]["id"],
+        asts.to_string()
+    );
+
+    let (wb_st, wb_headers, wb_bytes) = send_raw(
+        &env.app,
+        &format!("/assessment-items/rdm/workbook?teachingAssignmentId={ta_str}&kind=sumatif"),
+        TEACHER_TOKEN,
+    )
+    .await?;
+    assert_eq!(wb_st, StatusCode::OK);
+    assert!(wb_headers.get("x-rdm-items-not-included").is_none());
+    let mut xlsx: Xlsx<_> = Xlsx::new(Cursor::new(wb_bytes))?;
+    assert_eq!(xlsx.sheet_names(), &["SUM 1", "SUM 2"]);
+    assert_eq!(
+        xlsx.worksheet_range("SUM 1")?.get_value((1, 1)),
+        Some(&Data::String("Harian".to_owned()))
+    );
+    assert_eq!(
+        xlsx.worksheet_range("SUM 1")?
+            .get_value((6, 5))
+            .and_then(DataType::as_i64),
+        Some(85)
+    );
     Ok(())
 }

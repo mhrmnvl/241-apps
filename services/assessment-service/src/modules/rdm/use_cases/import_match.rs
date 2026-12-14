@@ -6,9 +6,9 @@ use super::super::domain::{
     NAME_CONFLICT_MESSAGE, RDM_MAX_MATERIAL_LENGTH, RDM_MAX_NAME_LENGTH, RdmKind, RdmSetting,
     same_name,
 };
+use super::super::plan_select::build_sas_count_error_for_names;
 use super::super::repo::RdmItemRow;
 use super::super::workbook_reader::{RdmParsedCellValue, RdmWorkbookSheet};
-use super::helpers::build_sas_count_error;
 use crate::shared::types::AssessmentType;
 
 pub(super) struct ActiveSheet {
@@ -141,7 +141,8 @@ pub(super) fn match_existing_items<'a>(
         }
     }
     if kind == RdmKind::Sas && sas_items.len() > 1 {
-        return Err(build_sas_count_error(setting.sas_type, &sas_items));
+        let names: Vec<&str> = sas_items.iter().map(|i| i.name.as_str()).collect();
+        return Err(build_sas_count_error_for_names(setting.sas_type, &names));
     }
 
     let mut matched_by_sheet = HashMap::new();

@@ -12,6 +12,8 @@ pub(super) use import_write::{
 };
 
 use super::domain::{RdmSetting, default_rdm_setting};
+use super::plan_sheets::RdmPlanItem;
+use crate::shared::grading::is_type_weighted;
 use crate::shared::types::AssessmentType;
 
 #[derive(sqlx::FromRow)]
@@ -35,6 +37,25 @@ impl RdmItemRow {
     pub(super) fn assessment_type(&self) -> Result<AssessmentType, AppError> {
         AssessmentType::from_db(&self.assessment_type_raw)
     }
+
+    pub(super) fn into_plan_item(self) -> Result<RdmPlanItem, AppError> {
+        let assessment_type = self.assessment_type()?;
+        Ok(RdmPlanItem {
+            id: self.id,
+            name: self.name,
+            assessment_type,
+            max_score: self.max_score,
+            material: self.material,
+            kktp: self.kktp,
+        })
+    }
+}
+
+#[derive(sqlx::FromRow)]
+struct WeightTypeRow {
+    #[sqlx(rename = "type")]
+    assessment_type: String,
+    weight: f64,
 }
 
 #[derive(sqlx::FromRow)]
@@ -136,4 +157,21 @@ pub(super) async fn find_scores_for_items(
         }
     }
     Ok(out)
+}
+
+pub(super) async fn type_weighted_sumatif(
+    pool: &PgPool,
+    teaching_assignment_id: Uuid,
+) -> Result<Option<HashMap<AssessmentType, f64>>, AppError> {
+    let rows = sqlx::query_as::<_, WeightTypeRow>(
+        "SELECT type, weight FROM assessment_weights WHERE teaching_assignment_id = $1",
+    )
+    .bind(teaching_assignment_id)
+    .fetch_all(pool)
+    .await?;
+    let mut map = HashMap::with_capacity(rows.len());
+    for row in rows {
+        map.insert(AssessmentType::from_db(&row.assessment_type)?, row.weight);
+    }
+    Ok(is_type_weighted(&map).then_some(map))
 }

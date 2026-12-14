@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
@@ -6,7 +6,8 @@ use uuid::Uuid;
 
 use super::super::domain::{RDM_MAX_SUMATIF_SHEETS, RdmKind, RosterStudent, to_rdm_value};
 use super::super::domain_naming::build_workbook_file_name;
-use super::super::repo::{self, RdmItemRow};
+use super::super::plan_sheets::{RdmPlanItem, eligible_rdm_items, sumatif_sheets};
+use super::super::repo;
 use super::super::workbook_builder::{
     BuildRdmWorkbookInput, RdmWorkbookSheetInput, RdmWorkbookStudent, build_rdm_workbook,
 };
@@ -20,33 +21,12 @@ pub(crate) struct DownloadRdmWorkbookResult {
     pub items_not_included: usize,
 }
 
-fn filter_eligible_items(
-    all_items: Vec<RdmItemRow>,
-    kind: RdmKind,
-    sumatif_set: &HashSet<AssessmentType>,
-    sas_type: AssessmentType,
-) -> Result<Vec<RdmItemRow>, AppError> {
-    let mut eligible = Vec::new();
-    for item in all_items {
-        let item_type = item.assessment_type()?;
-        let matches = match kind {
-            RdmKind::Sumatif => sumatif_set.contains(&item_type),
-            RdmKind::Sas => item_type == sas_type,
-        };
-        if matches {
-            eligible.push(item);
-        }
-    }
-    eligible.sort_by(|a, b| a.name.cmp(&b.name));
-    Ok(eligible)
-}
-
-fn build_workbook_sheets(
-    included: &[RdmItemRow],
+fn build_per_item_sheets(
+    eligible: &[RdmPlanItem],
     roster: &[RosterStudent],
     score_map: &HashMap<Uuid, HashMap<Uuid, f64>>,
 ) -> Vec<RdmWorkbookSheetInput> {
-    included
+    eligible
         .iter()
         .map(|item| {
             let item_scores = score_map.get(&item.id);
@@ -66,6 +46,58 @@ fn build_workbook_sheets(
         .collect()
 }
 
+fn build_workbook_sheets(
+    eligible: &[RdmPlanItem],
+    roster: &[RosterStudent],
+    score_map: &HashMap<Uuid, HashMap<Uuid, f64>>,
+    type_weights: Option<&HashMap<AssessmentType, f64>>,
+) -> Vec<RdmWorkbookSheetInput> {
+    if let Some(tw) = type_weights {
+        let students: Vec<(usize, Uuid)> = roster
+            .iter()
+            .enumerate()
+            .map(|(idx, s)| (idx, s.enrollment_id))
+            .collect();
+        return sumatif_sheets(eligible, score_map, &students, tw)
+            .into_iter()
+            .map(|sheet| RdmWorkbookSheetInput {
+                name: sheet.name,
+                material: sheet.material,
+                kktp: sheet.kktp,
+                scores: sheet.scores,
+            })
+            .collect();
+    }
+    build_per_item_sheets(eligible, roster, score_map)
+}
+
+async fn load_eligible_sorted(
+    state: &AssessmentState,
+    teaching_assignment_id: Uuid,
+    kind: RdmKind,
+) -> Result<(Vec<RdmPlanItem>, Option<HashMap<AssessmentType, f64>>), AppError> {
+    let (setting, raw_items) = tokio::try_join!(
+        repo::get_setting(&state.pool),
+        repo::find_items_by_assignment(&state.pool, teaching_assignment_id),
+    )?;
+    let all_items: Vec<RdmPlanItem> = raw_items
+        .into_iter()
+        .map(repo::RdmItemRow::into_plan_item)
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut eligible: Vec<RdmPlanItem> =
+        eligible_rdm_items(kind, &all_items, &setting.sumatif_types, setting.sas_type)
+            .into_iter()
+            .cloned()
+            .collect();
+    eligible.sort_by(|a, b| a.name.cmp(&b.name));
+    let type_weights = if kind == RdmKind::Sumatif {
+        repo::type_weighted_sumatif(&state.pool, teaching_assignment_id).await?
+    } else {
+        None
+    };
+    Ok((eligible, type_weights))
+}
+
 pub(crate) async fn execute(
     state: &AssessmentState,
     user: &AuthenticatedUser,
@@ -73,27 +105,22 @@ pub(crate) async fn execute(
     kind: RdmKind,
 ) -> Result<DownloadRdmWorkbookResult, AppError> {
     assert_teaches(state, user, teaching_assignment_id).await?;
-    let setting = repo::get_setting(&state.pool).await?;
-    let all_items = repo::find_items_by_assignment(&state.pool, teaching_assignment_id).await?;
-    let sumatif_set: HashSet<AssessmentType> = setting.sumatif_types.iter().copied().collect();
-    let eligible = filter_eligible_items(all_items, kind, &sumatif_set, setting.sas_type)?;
-
+    let (eligible, type_weights) =
+        load_eligible_sorted(state, teaching_assignment_id, kind).await?;
+    let meta = resolve_assignment_meta(state, teaching_assignment_id).await?;
+    let mut roster = load_active_roster(state, meta.classroom_id, meta.semester_id).await?;
+    roster.sort_by(|a, b| a.name.cmp(&b.name));
+    let item_ids: Vec<Uuid> = eligible.iter().map(|i| i.id).collect();
+    let enrollment_ids: Vec<Uuid> = roster.iter().map(|s| s.enrollment_id).collect();
+    let score_map = repo::find_scores_for_items(&state.pool, &item_ids, &enrollment_ids).await?;
+    let mut all_sheets =
+        build_workbook_sheets(&eligible, &roster, &score_map, type_weights.as_ref());
     let max_sheets = match kind {
         RdmKind::Sas => 1,
         RdmKind::Sumatif => RDM_MAX_SUMATIF_SHEETS,
     };
-    let items_not_included = eligible.len().saturating_sub(max_sheets);
-    let included = &eligible[..eligible.len().min(max_sheets)];
-
-    let meta = resolve_assignment_meta(state, teaching_assignment_id).await?;
-    let mut roster = load_active_roster(state, meta.classroom_id, meta.semester_id).await?;
-    roster.sort_by(|a, b| a.name.cmp(&b.name));
-
-    let item_ids: Vec<Uuid> = included.iter().map(|item| item.id).collect();
-    let enrollment_ids: Vec<Uuid> = roster.iter().map(|s| s.enrollment_id).collect();
-    let score_map = repo::find_scores_for_items(&state.pool, &item_ids, &enrollment_ids).await?;
-    let sheets = build_workbook_sheets(included, &roster, &score_map);
-
+    let items_not_included = all_sheets.len().saturating_sub(max_sheets);
+    all_sheets.truncate(max_sheets);
     let students = roster
         .into_iter()
         .map(|s| RdmWorkbookStudent {
@@ -102,13 +129,14 @@ pub(crate) async fn execute(
             name: s.name,
         })
         .collect();
+    let sumatif_sheets = type_weights.as_ref().map(|_| all_sheets.len().max(1));
     let bytes = build_rdm_workbook(&BuildRdmWorkbookInput {
         kind,
         class_subject: format!("{}/{}", meta.classroom_code, meta.subject_name),
         students,
-        sheets,
+        sheets: all_sheets,
+        sumatif_sheets,
     })?;
-
     Ok(DownloadRdmWorkbookResult {
         bytes,
         file_name: build_workbook_file_name(kind, &meta.classroom_code, &meta.subject_name),

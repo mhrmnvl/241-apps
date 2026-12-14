@@ -69,7 +69,8 @@ pub(crate) async fn replace_weights(
         )));
     }
     let validated = validate_weights(entries)?;
-    let saved = weights::replace_weights_tx(&state.pool, teaching_assignment_id, &validated).await?;
+    let saved =
+        weights::replace_weights_tx(&state.pool, teaching_assignment_id, &validated).await?;
     Ok(saved
         .into_iter()
         .map(|entry| AssessmentWeightDto {

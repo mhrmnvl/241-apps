@@ -44,10 +44,7 @@ pub fn is_type_weighted<S: BuildHasher>(type_weights: &HashMap<AssessmentType, f
         .any(|assessment_type| type_weights.contains_key(assessment_type))
 }
 
-fn per_item_plan<T: Clone>(
-    list: &[T],
-    type_of: &impl Fn(&T) -> AssessmentType,
-) -> SumatifPlan<T> {
+fn per_item_plan<T: Clone>(list: &[T], type_of: &impl Fn(&T) -> AssessmentType) -> SumatifPlan<T> {
     SumatifPlan {
         layout: SumatifLayout::Item,
         groups: list

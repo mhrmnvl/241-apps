@@ -3,9 +3,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::RosterStudent;
-use super::super::repo::RdmItemRow;
 use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
-use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
 
 const NOT_TEACHER_MESSAGE: &str =
@@ -84,19 +82,4 @@ pub(super) async fn load_active_roster(
             name: e.student_name.unwrap_or_default(),
         })
         .collect())
-}
-
-pub(super) fn build_sas_count_error(sas_type: AssessmentType, items: &[&RdmItemRow]) -> AppError {
-    let mut names: Vec<&str> = items.iter().map(|item| item.name.as_str()).collect();
-    names.sort_unstable();
-    let label = if names.is_empty() {
-        "-".to_owned()
-    } else {
-        names.join(", ")
-    };
-    AppError::bad_request(format!(
-        "Template SAS membutuhkan tepat satu penilaian jenis {}; ditemukan {}: {label}",
-        sas_type.as_str(),
-        items.len()
-    ))
 }

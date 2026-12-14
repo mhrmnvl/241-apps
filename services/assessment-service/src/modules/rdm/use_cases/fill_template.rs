@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashSet;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
@@ -6,15 +6,16 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use super::super::domain::{
-    RDM_MAX_UNCOMPRESSED_BYTES, RdmKind, detect_rdm_kind, match_students, to_rdm_value,
-};
+use super::super::domain::{RDM_MAX_UNCOMPRESSED_BYTES, RdmKind, detect_rdm_kind, match_students};
 use super::super::domain_naming::{build_class_subject_warning, build_filled_file_name};
-use super::super::dtos::{RdmFillResponseDto, RdmFillSheetSummaryDto, RdmFillSummaryDto};
-use super::super::repo::{self, RdmItemRow};
-use super::super::xml_patch::RdmSheetPatch;
+use super::super::dtos::{
+    RdmFillResponseDto, RdmFillSheetSummaryDto, RdmFillSummaryDto, RdmItemRefDto,
+};
+use super::super::plan_sheets::{
+    PlanRdmSheetsInput, PlannedRdmSheet, RdmPlanItem, eligible_rdm_items, plan_rdm_sheets,
+};
+use super::super::repo;
 use super::super::zip_patcher::{patch_rdm_template, read_rdm_template_rows};
-use super::fill_selection::select_fill_items;
 use super::helpers::{assert_teaches, load_active_roster, resolve_assignment_meta};
 use crate::state::AssessmentState;
 
@@ -25,76 +26,81 @@ pub(crate) struct FillRdmTemplateInput {
     pub item_ids: Option<Vec<Uuid>>,
 }
 
-fn build_patches(
-    kind: RdmKind,
-    selected: &[&RdmItemRow],
-    matched: &BTreeMap<u32, Uuid>,
-    score_map: &HashMap<Uuid, HashMap<Uuid, f64>>,
-) -> (Vec<RdmSheetPatch>, Vec<RdmFillSheetSummaryDto>) {
-    let mut patches = Vec::with_capacity(selected.len());
-    let mut summaries = Vec::with_capacity(selected.len());
-    for (idx, item) in selected.iter().enumerate() {
-        let sheet_name = match kind {
-            RdmKind::Sas => "SAS 1".to_owned(),
-            RdmKind::Sumatif => format!("SUM {}", idx + 1),
-        };
-        let item_scores = score_map.get(&item.id);
-        let mut sheet_scores = BTreeMap::new();
-        for (&row_num, &enr_id) in matched {
-            if let Some(&raw) = item_scores.and_then(|m| m.get(&enr_id)) {
-                sheet_scores.insert(row_num, to_rdm_value(raw, item.max_score));
-            }
-        }
-        summaries.push(RdmFillSheetSummaryDto {
-            sheet_name: sheet_name.clone(),
-            item_id: item.id,
-            item_name: item.name.clone(),
-            written: sheet_scores.len(),
-        });
-        patches.push(RdmSheetPatch {
-            sheet_name,
-            name: item.name.clone(),
-            material: item.material.clone(),
-            kktp: item.kktp,
-            scores: sheet_scores,
-        });
-    }
-    (patches, summaries)
+fn build_unsent_refs(eligible: &[&RdmPlanItem], planned: &[PlannedRdmSheet]) -> Vec<RdmItemRefDto> {
+    let sent_ids: HashSet<Uuid> = planned
+        .iter()
+        .flat_map(|s| s.item_ids.iter().copied())
+        .collect();
+    let mut unsent: Vec<RdmItemRefDto> = eligible
+        .iter()
+        .filter(|i| !sent_ids.contains(&i.id))
+        .map(|i| RdmItemRefDto {
+            id: i.id,
+            name: i.name.clone(),
+        })
+        .collect();
+    unsent.sort_by(|a, b| a.name.cmp(&b.name));
+    unsent
 }
 
-pub(crate) async fn execute(
+fn summarize_sheets(planned: &[PlannedRdmSheet]) -> Vec<RdmFillSheetSummaryDto> {
+    planned
+        .iter()
+        .map(|sheet| RdmFillSheetSummaryDto {
+            sheet_name: sheet.sheet_name.clone(),
+            item_id: sheet.item_id.clone(),
+            item_name: sheet.name.clone(),
+            written: sheet.scores.len(),
+        })
+        .collect()
+}
+
+async fn load_plan_context(
     state: &AssessmentState,
-    user: &AuthenticatedUser,
-    input: FillRdmTemplateInput,
+    teaching_assignment_id: Uuid,
+    kind: RdmKind,
+) -> Result<
+    (
+        super::super::domain::RdmSetting,
+        Vec<RdmPlanItem>,
+        Option<std::collections::HashMap<crate::shared::types::AssessmentType, f64>>,
+    ),
+    AppError,
+> {
+    let (setting, raw_items) = tokio::try_join!(
+        repo::get_setting(&state.pool),
+        repo::find_items_by_assignment(&state.pool, teaching_assignment_id),
+    )?;
+    let all_items: Vec<RdmPlanItem> = raw_items
+        .into_iter()
+        .map(repo::RdmItemRow::into_plan_item)
+        .collect::<Result<Vec<_>, _>>()?;
+    let type_weights = if kind == RdmKind::Sumatif {
+        repo::type_weighted_sumatif(&state.pool, teaching_assignment_id).await?
+    } else {
+        None
+    };
+    Ok((setting, all_items, type_weights))
+}
+
+fn build_fill_response(
+    original_file_name: &str,
+    file_bytes: &[u8],
+    kind: RdmKind,
+    warning: Option<String>,
+    match_res: super::super::domain::StudentMatchResult,
+    eligible: &[&RdmPlanItem],
+    planned: Vec<PlannedRdmSheet>,
 ) -> Result<RdmFillResponseDto, AppError> {
-    assert_teaches(state, user, input.teaching_assignment_id).await?;
-    let template = read_rdm_template_rows(&input.file_bytes, RDM_MAX_UNCOMPRESSED_BYTES)?;
-    let kind = detect_rdm_kind(&template.sheet_names)?;
-
-    let setting = repo::get_setting(&state.pool).await?;
-    let all_items =
-        repo::find_items_by_assignment(&state.pool, input.teaching_assignment_id).await?;
-    let (selected, items_not_sent) =
-        select_fill_items(kind, &setting, &all_items, input.item_ids.as_deref())?;
-
-    let meta = resolve_assignment_meta(state, input.teaching_assignment_id).await?;
-    let warning = build_class_subject_warning(
-        template.e2.as_deref(),
-        &meta.classroom_code,
-        meta.classroom_name.as_deref(),
-        &meta.subject_name,
-    );
-    let roster = load_active_roster(state, meta.classroom_id, meta.semester_id).await?;
-    let match_res = match_students(&template.rows, &roster);
-    let item_ids: Vec<Uuid> = selected.iter().map(|i| i.id).collect();
-    let matched_enr_ids: Vec<Uuid> = match_res.matched.values().copied().collect();
-    let score_map = repo::find_scores_for_items(&state.pool, &item_ids, &matched_enr_ids).await?;
-
-    let (patches, sheets) = build_patches(kind, &selected, &match_res.matched, &score_map);
-    let output_bytes = patch_rdm_template(&input.file_bytes, &patches, RDM_MAX_UNCOMPRESSED_BYTES)?;
-
+    let items_not_sent = build_unsent_refs(eligible, &planned);
+    let sheets = summarize_sheets(&planned);
+    let patches: Vec<_> = planned
+        .into_iter()
+        .map(PlannedRdmSheet::into_sheet_patch)
+        .collect();
+    let output_bytes = patch_rdm_template(file_bytes, &patches, RDM_MAX_UNCOMPRESSED_BYTES)?;
     Ok(RdmFillResponseDto {
-        file_name: build_filled_file_name(&input.original_file_name),
+        file_name: build_filled_file_name(original_file_name),
         file_base64: BASE64.encode(output_bytes),
         summary: RdmFillSummaryDto {
             kind,
@@ -106,4 +112,55 @@ pub(crate) async fn execute(
             items_not_sent,
         },
     })
+}
+
+pub(crate) async fn execute(
+    state: &AssessmentState,
+    user: &AuthenticatedUser,
+    input: FillRdmTemplateInput,
+) -> Result<RdmFillResponseDto, AppError> {
+    assert_teaches(state, user, input.teaching_assignment_id).await?;
+    let template = read_rdm_template_rows(&input.file_bytes, RDM_MAX_UNCOMPRESSED_BYTES)?;
+    let kind = detect_rdm_kind(&template.sheet_names)?;
+    let (setting, all_items, type_weights) =
+        load_plan_context(state, input.teaching_assignment_id, kind).await?;
+    let meta = resolve_assignment_meta(state, input.teaching_assignment_id).await?;
+    let warning = build_class_subject_warning(
+        template.e2.as_deref(),
+        &meta.classroom_code,
+        meta.classroom_name.as_deref(),
+        &meta.subject_name,
+    );
+    let roster = load_active_roster(state, meta.classroom_id, meta.semester_id).await?;
+    let match_res = match_students(&template.rows, &roster);
+    let eligible = eligible_rdm_items(kind, &all_items, &setting.sumatif_types, setting.sas_type);
+    let eligible_ids: Vec<Uuid> = eligible.iter().map(|i| i.id).collect();
+    let matched_enr_ids: Vec<Uuid> = match_res.matched.values().copied().collect();
+    let score_map =
+        repo::find_scores_for_items(&state.pool, &eligible_ids, &matched_enr_ids).await?;
+    let students: Vec<(u32, Uuid)> = match_res.matched.iter().map(|(&r, &e)| (r, e)).collect();
+    let planned = plan_rdm_sheets(&PlanRdmSheetsInput {
+        kind,
+        items: &all_items,
+        sumatif_types: &setting.sumatif_types,
+        sas_type: setting.sas_type,
+        score_map: &score_map,
+        students: &students,
+        type_weights: type_weights.as_ref(),
+        template_sheet_count: template.sheet_names.len(),
+        item_ids: type_weights
+            .is_none()
+            .then_some(input.item_ids.as_deref())
+            .flatten(),
+        fallback_kktp: None,
+    })?;
+    build_fill_response(
+        &input.original_file_name,
+        &input.file_bytes,
+        kind,
+        warning,
+        match_res,
+        &eligible,
+        planned,
+    )
 }

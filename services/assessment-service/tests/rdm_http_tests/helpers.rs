@@ -431,6 +431,15 @@ pub fn build_styled_template(
     class_subject: &str,
     students: &[(&str, &str, &str)],
 ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    build_styled_template_sheets(kind, class_subject, students, 15)
+}
+
+pub fn build_styled_template_sheets(
+    kind: &str,
+    class_subject: &str,
+    students: &[(&str, &str, &str)],
+    sumatif_sheet_count: usize,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     let mut wb = Workbook::new();
     let title = if kind == "sas" {
         "Nilai SAS"
@@ -440,7 +449,9 @@ pub fn build_styled_template(
     let sheet_names: Vec<String> = if kind == "sas" {
         vec!["SAS 1".to_owned()]
     } else {
-        (1..=15).map(|i| format!("SUM {i}")).collect()
+        (1..=sumatif_sheet_count)
+            .map(|i| format!("SUM {i}"))
+            .collect()
     };
     for sheet_name in sheet_names {
         let ws = wb.add_worksheet();

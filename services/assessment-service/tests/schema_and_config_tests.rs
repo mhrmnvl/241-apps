@@ -548,9 +548,27 @@ async fn migration_0002_backfills_unique_exam_event_ids_and_skips_ambiguous_or_o
     }
 
     for (sess, enr, ev, ev_name, etype) in [
-        ("44444444-4444-4444-4444-444444444441", enr1, ev1, "asas ganjil", "FINAL"),
-        ("44444444-4444-4444-4444-444444444442", enr1, ev1, "ASTS Ganjil", "MIDTERM"),
-        ("44444444-4444-4444-4444-444444444443", enr2, ev2, "ASTS Ganjil", "MIDTERM"),
+        (
+            "44444444-4444-4444-4444-444444444441",
+            enr1,
+            ev1,
+            "asas ganjil",
+            "FINAL",
+        ),
+        (
+            "44444444-4444-4444-4444-444444444442",
+            enr1,
+            ev1,
+            "ASTS Ganjil",
+            "MIDTERM",
+        ),
+        (
+            "44444444-4444-4444-4444-444444444443",
+            enr2,
+            ev2,
+            "ASTS Ganjil",
+            "MIDTERM",
+        ),
     ] {
         sqlx::query(
             "INSERT INTO exam_scores (exam_session_id, enrollment_id, student_id, subject_id, grade_id, classroom_id, semester_id, exam_title, event_id, event_name, exam_type, raw_score, max_score, score, graded_at) \

@@ -41,6 +41,7 @@ pub(super) struct BuildRdmWorkbookInput {
     pub class_subject: String,
     pub students: Vec<RdmWorkbookStudent>,
     pub sheets: Vec<RdmWorkbookSheetInput>,
+    pub sumatif_sheets: Option<usize>,
 }
 
 struct SheetFormats {
@@ -182,9 +183,13 @@ pub(super) fn build_rdm_workbook(input: &BuildRdmWorkbookInput) -> Result<Vec<u8
     };
     let sheet_names: Vec<String> = match input.kind {
         RdmKind::Sas => vec!["SAS 1".to_owned()],
-        RdmKind::Sumatif => (1..=RDM_MAX_SUMATIF_SHEETS)
-            .map(|idx| format!("SUM {idx}"))
-            .collect(),
+        RdmKind::Sumatif => {
+            let count = input
+                .sumatif_sheets
+                .unwrap_or(RDM_MAX_SUMATIF_SHEETS)
+                .clamp(1, RDM_MAX_SUMATIF_SHEETS);
+            (1..=count).map(|idx| format!("SUM {idx}")).collect()
+        }
     };
 
     for (idx, sheet_name) in sheet_names.iter().enumerate() {

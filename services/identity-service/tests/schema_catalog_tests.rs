@@ -73,7 +73,11 @@ fn catalog_grants_rdm_push_all_only_to_operator_and_academic_admin() {
         catalog::default_roles()
             .iter()
             .find(|r| r.code == role_code)
-            .is_some_and(|r| r.grants.iter().any(|g| g == "assessment-items.rdm-push-all"))
+            .is_some_and(|r| {
+                r.grants
+                    .iter()
+                    .any(|g| g == "assessment-items.rdm-push-all")
+            })
     };
     assert!(has_rdm_push_all("OPERATOR"));
     assert!(has_rdm_push_all("ACADEMIC_ADMIN"));

@@ -64,7 +64,7 @@ pub(crate) struct RdmCandidatesResponseDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct RdmFillSheetSummaryDto {
     pub sheet_name: String,
-    pub item_id: Uuid,
+    pub item_id: String,
     pub item_name: String,
     pub written: usize,
 }
