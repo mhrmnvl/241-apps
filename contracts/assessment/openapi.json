@@ -1014,6 +1014,48 @@
         ],
         "type": "object"
       },
+      "ApiResponse_RdmAccountResponseDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "configured": {
+                "type": "boolean"
+              },
+              "username": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verifiedAt": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "configured"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_RdmCandidatesResponseDto": {
         "properties": {
           "data": {
@@ -1163,6 +1205,95 @@
               "itemsCreated",
               "itemsUpdated",
               "scoresWritten"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_RdmPushBatchResponseDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "batchId": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "batchId"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_RdmPushResponseDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "differences": {
+                "items": {
+                  "$ref": "#/components/schemas/RdmPushDifferenceDto"
+                },
+                "type": "array"
+              },
+              "message": {
+                "type": "string"
+              },
+              "status": {
+                "$ref": "#/components/schemas/RdmPushStatus"
+              },
+              "step": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/RdmPushStep"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "unsentChanges": {
+                "type": "boolean"
+              },
+              "written": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "status",
+              "message",
+              "written",
+              "unsentChanges",
+              "differences"
             ],
             "type": "object"
           },
@@ -2112,6 +2243,71 @@
                 "memberCount",
                 "scoredCount",
                 "canManage"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_Vec_RdmPushStatusRowDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "accountVerified": {
+                  "type": "boolean"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "hasSnapshot": {
+                  "type": "boolean"
+                },
+                "lastPush": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RdmLastPushDto"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "subjectName": {
+                  "type": "string"
+                },
+                "teacherName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "teachingAssignmentId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "teachingAssignmentId",
+                "className",
+                "subjectName",
+                "accountVerified",
+                "hasSnapshot"
               ],
               "type": "object"
             },
@@ -4428,43 +4624,31 @@
           },
           "score": {
             "format": "double",
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "type": {
             "$ref": "#/components/schemas/AssessmentType"
           },
-          "weight": {
-            "format": "double",
-            "type": "number"
+          "value": {
+            "format": "int32",
+            "type": "integer"
           }
         },
         "required": [
           "name",
           "type",
-          "score",
           "maxScore",
-          "weight",
+          "value",
           "adjusted"
         ],
         "type": "object"
       },
       "FinalScoreStudentDto": {
         "properties": {
-          "assignment": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
           "calculatedScore": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "daily": {
             "format": "double",
             "type": [
               "number",
@@ -4474,13 +4658,6 @@
           "enrollmentId": {
             "format": "uuid",
             "type": "string"
-          },
-          "final": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
           },
           "isComplete": {
             "type": [
@@ -4501,26 +4678,6 @@
               "null"
             ]
           },
-          "midterm": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "missingTypes": {
-            "items": {
-              "$ref": "#/components/schemas/AssessmentType"
-            },
-            "type": "array"
-          },
-          "practical": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
           "predicate": {
             "oneOf": [
               {
@@ -4529,6 +4686,13 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "sas": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
             ]
           },
           "score": {
@@ -4556,21 +4720,20 @@
               "null"
             ]
           },
-          "typeWeights": {
-            "additionalProperties": {
-              "format": "double",
-              "type": "number"
-            },
-            "propertyNames": {
-              "type": "string"
-            },
-            "type": "object"
+          "sumatif": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "weights": {
+            "$ref": "#/components/schemas/FinalScoreWeightsDto"
           }
         },
         "required": [
           "enrollmentId",
-          "typeWeights",
-          "missingTypes",
+          "weights",
           "items"
         ],
         "type": "object"
@@ -4615,6 +4778,13 @@
                 "type": "null"
               }
             ]
+          },
+          "teachingAssignmentId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -4642,6 +4812,23 @@
         },
         "required": [
           "submittedAt"
+        ],
+        "type": "object"
+      },
+      "FinalScoreWeightsDto": {
+        "properties": {
+          "sas": {
+            "format": "double",
+            "type": "number"
+          },
+          "sumatif": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sumatif",
+          "sas"
         ],
         "type": "object"
       },
@@ -6327,6 +6514,30 @@
         ],
         "type": "object"
       },
+      "PushRdmAllRequest": {
+        "properties": {
+          "confirmResend": {
+            "type": "boolean"
+          },
+          "semesterId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "semesterId",
+          "confirmResend"
+        ],
+        "type": "object"
+      },
+      "PushRdmRequest": {
+        "properties": {
+          "confirmResend": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "RaporFormatSettingsDto": {
         "properties": {
           "conductScale": {
@@ -6402,6 +6613,30 @@
           "rekap"
         ],
         "type": "string"
+      },
+      "RdmAccountResponseDto": {
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "configured"
+        ],
+        "type": "object"
       },
       "RdmCandidateItemDto": {
         "properties": {
@@ -6484,7 +6719,6 @@
       "RdmFillSheetSummaryDto": {
         "properties": {
           "itemId": {
-            "format": "uuid",
             "type": "string"
           },
           "itemName": {
@@ -6748,6 +6982,187 @@
         "enum": [
           "sumatif",
           "sas"
+        ],
+        "type": "string"
+      },
+      "RdmLastPushDto": {
+        "properties": {
+          "batchId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RdmPushStatus"
+          },
+          "step": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RdmPushStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "RdmPushBatchResponseDto": {
+        "properties": {
+          "batchId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batchId"
+        ],
+        "type": "object"
+      },
+      "RdmPushDifferenceDto": {
+        "properties": {
+          "app": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "rdm": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "studentName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentName",
+          "rdm"
+        ],
+        "type": "object"
+      },
+      "RdmPushResponseDto": {
+        "properties": {
+          "differences": {
+            "items": {
+              "$ref": "#/components/schemas/RdmPushDifferenceDto"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RdmPushStatus"
+          },
+          "step": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RdmPushStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unsentChanges": {
+            "type": "boolean"
+          },
+          "written": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "written",
+          "unsentChanges",
+          "differences"
+        ],
+        "type": "object"
+      },
+      "RdmPushStatus": {
+        "enum": [
+          "SUCCESS",
+          "FAILED",
+          "SKIPPED"
+        ],
+        "type": "string"
+      },
+      "RdmPushStatusRowDto": {
+        "properties": {
+          "accountVerified": {
+            "type": "boolean"
+          },
+          "className": {
+            "type": "string"
+          },
+          "hasSnapshot": {
+            "type": "boolean"
+          },
+          "lastPush": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RdmLastPushDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "teacherName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "teachingAssignmentId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "teachingAssignmentId",
+          "className",
+          "subjectName",
+          "accountVerified",
+          "hasSnapshot"
+        ],
+        "type": "object"
+      },
+      "RdmPushStep": {
+        "enum": [
+          "login",
+          "classes",
+          "template",
+          "import",
+          "rows",
+          "send",
+          "cancel",
+          "weights",
+          "snapshot",
+          "match",
+          "compare"
         ],
         "type": "string"
       },
@@ -7556,6 +7971,21 @@
         },
         "required": [
           "conductScale"
+        ],
+        "type": "object"
+      },
+      "SaveRdmAccountRequest": {
+        "properties": {
+          "password": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
         ],
         "type": "object"
       },
@@ -8480,6 +8910,115 @@
         ]
       }
     },
+    "/assessment-items/rdm/account": {
+      "get": {
+        "operationId": "handle_get_rdm_account",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RdmAccountResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "RDM"
+        ]
+      },
+      "put": {
+        "operationId": "handle_save_rdm_account",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRdmAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RdmAccountResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "RDM"
+        ]
+      }
+    },
     "/assessment-items/rdm/candidates": {
       "get": {
         "operationId": "handle_candidates",
@@ -8709,6 +9248,205 @@
             }
           },
           "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "RDM"
+        ]
+      }
+    },
+    "/assessment-items/rdm/push-all": {
+      "post": {
+        "operationId": "handle_push_rdm_all",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushRdmAllRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RdmPushBatchResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "RDM"
+        ]
+      }
+    },
+    "/assessment-items/rdm/push-status": {
+      "get": {
+        "operationId": "handle_list_rdm_push_status",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_RdmPushStatusRowDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "RDM"
+        ]
+      }
+    },
+    "/assessment-items/rdm/push/{teachingAssignmentId}": {
+      "post": {
+        "operationId": "handle_push_rdm",
+        "parameters": [
+          {
+            "description": "Teaching assignment ID",
+            "in": "path",
+            "name": "teachingAssignmentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushRdmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RdmPushResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
             "content": {
               "application/json": {
                 "schema": {

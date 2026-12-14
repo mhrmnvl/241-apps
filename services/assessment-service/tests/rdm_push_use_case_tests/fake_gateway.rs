@@ -295,7 +295,7 @@ pub fn make_enr(
     }
 }
 
-pub async fn build_state_with_fake(
+pub fn build_state_with_fake(
     pool: PgPool,
     server: &MockServer,
     gateway: FakeRdmGateway,

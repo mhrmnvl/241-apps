@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Owns learning evaluation and grading workflows for MTs Persis 241 Al-Ikhlash: assessment items, category weights, student scores, exam-score sync/imports/adjustments, Kemenag RDM `.xlsx` workbook export/template fill/import, lesson attendances, extracurricular scores, cocurricular scores (Panca Cinta & DPL), homeroom records, final scores and legger, semester report cards with frozen snapshots, print-ready JSON endpoints, and personal/institution dashboards (61 paths / 81 operations).
+Owns learning evaluation and grading workflows for MTs Persis 241 Al-Ikhlash: assessment items, category weights, student scores, exam-score sync/imports/adjustments, Kemenag RDM `.xlsx` workbook export/template fill/import and direct HTTP push, lesson attendances, extracurricular scores, cocurricular scores (Panca Cinta & DPL), homeroom records, final scores and legger, semester report cards with frozen snapshots, print-ready JSON endpoints, and personal/institution dashboards (65 paths / 86 operations).
 
-Port `4000` locally; database `assessment` (15 tables, idempotent baseline seed for `rdm_settings` in `0001_create_assessment_schema.sql`).
+Port `4000` locally; database `assessment` (17 tables, idempotent baseline seed for `rdm_settings` in `0001_create_assessment_schema.sql`, plus `rdm_accounts` and `rdm_pushes` in `0002_add_exam_event_and_rdm_push.sql`).
 
 ## Depends on
 
@@ -15,7 +15,7 @@ Port `4000` locally; database `assessment` (15 tables, idempotent baseline seed 
 ## Rules specific to this package
 
 - Server-side PDF generation is removed; report cards (`GET /report-card-formats/classrooms/{classroomId}/data` and `.../enrollments/{enrollmentId}/data`), legger (`GET /homeroom/classrooms/{classroomId}/legger`), and subject final scores (`GET /final-scores/classrooms/{classroomId}/subjects/{subjectId}`) return structured print-ready JSON for client-side `@media print`.
-- RDM `.xlsx` operations are pure Rust (`rust_xlsxwriter` for workbook export, `zip` in-place worksheet XML patching for `POST /assessment-items/rdm/fill`, and a ZIP+XML reader enforcing a 30 MiB decompression budget for preview/import); upload routes cap multipart bodies at 3 MiB with a 2 MiB file limit.
+- RDM `.xlsx` operations are pure Rust (`rust_xlsxwriter` for workbook export, `zip` in-place worksheet XML patching for `POST /assessment-items/rdm/fill`, and a ZIP+XML reader enforcing a 30 MiB decompression budget for preview/import); upload routes cap multipart bodies at 3 MiB with a 2 MiB file limit. Direct HTTP push to self-hosted RDM (`GET/PUT /assessment-items/rdm/account`, `GET /assessment-items/rdm/push-status`, `POST /assessment-items/rdm/push/{teachingAssignmentId}`, `POST /assessment-items/rdm/push-all`) is enabled when both optional `RDM_BASE_URL` and 32-byte base64 `RDM_CREDENTIAL_KEY` (AES-256-GCM via `aws-lc-rs`) are configured, serialized by an in-process single-flight push lock.
 - Bulk, RDM, homeroom, final-score, rapor-format, report-card lifecycle, and institution dashboard routes run under `BULK_REQUEST_TIMEOUT_SECS` (default 60s, clamped `15..=300`s); local pagination allows `limit` `1..=1000` (default 10).
 - Report card publish/unpublish operations freeze or clear `rapor_snapshot` and emit post-commit audit logs via `platform_core::audit_log::safe_write_audit`.
 - Zero role-name branching or role literals in `.rs` files; permissions are checked via `platform_core::access_control::assert_permissions`, and principal signer lookup uses optional `PRINCIPAL_ROLE_CODE` (falling back to an empty signer when unset).

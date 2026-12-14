@@ -133,7 +133,7 @@ async fn account_get_and_save_cover_unconfigured_auth_gateway_and_cipher(
     let server = MockServer::start().await;
     let user_id = Uuid::new_v4();
     let gw = FakeRdmGateway::default();
-    let off = build_state_with_fake(pool.clone(), &server, gw.clone(), false).await?;
+    let off = build_state_with_fake(pool.clone(), &server, gw.clone(), false)?;
     let view_off = get_account(&off, user_id).await?;
     assert!(!view_off.configured);
     let err_503 = save_account(
@@ -152,7 +152,7 @@ async fn account_get_and_save_cover_unconfigured_auth_gateway_and_cipher(
         SaveAccountError::App(AppError::ServiceUnavailable { .. })
     ));
 
-    let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true).await?;
+    let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true)?;
     gw.inner.lock().map_err(|_| "lock")?.open_error =
         Some(RdmGatewayError::auth(RdmStep::Login, "Password salah"));
     let err_400 = save_account(
@@ -269,7 +269,7 @@ async fn push_rdm_happy_path_proportion_weights_and_unsent_changes(pool: PgPool)
         st.rows_queue.push_back(rdm_rows.clone());
         st.rows_queue.push_back(rdm_rows);
     }
-    let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true).await?;
+    let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true)?;
     save_account(
         &state,
         user,
@@ -367,7 +367,7 @@ async fn push_rdm_resend_409_confirm_weight_sync_and_auth_unverify(pool: PgPool)
         st.rows_queue.push_back(sent_rows.clone());
         st.rows_queue.push_back(sent_rows);
     }
-    let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true).await?;
+    let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true)?;
     save_account(
         &state,
         user,
@@ -536,7 +536,7 @@ async fn push_rdm_nisn_only_and_manual_override_readback_verification(pool: PgPo
         st.rows_queue.push_back(base_rows);
         st.rows_queue.push_back(dropped_readback);
     }
-    let state = build_state_with_fake(pool, &server, gw.clone(), true).await?;
+    let state = build_state_with_fake(pool, &server, gw.clone(), true)?;
     save_account(
         &state,
         user,
@@ -592,7 +592,7 @@ async fn push_rdm_reports_snapshot_class_match_import_and_compare_stops(
     )
     .await;
     let gw = FakeRdmGateway::default();
-    let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true).await?;
+    let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true)?;
     let no_snap = push_rdm(
         &state,
         PushRdmInput {
@@ -781,7 +781,7 @@ async fn push_all_holds_single_flight_permit_and_list_status_joins_all_fields(
             },
         });
     }
-    let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true).await?;
+    let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true)?;
     save_account(
         &state,
         user,
@@ -875,7 +875,7 @@ async fn push_rdm_match_compare_busy_and_forbidden_guards(pool: PgPool) -> TestR
     )
     .await?;
     let gw = FakeRdmGateway::default();
-    let state = build_state_with_fake(pool, &server, gw.clone(), true).await?;
+    let state = build_state_with_fake(pool, &server, gw.clone(), true)?;
     save_account(
         &state,
         user,

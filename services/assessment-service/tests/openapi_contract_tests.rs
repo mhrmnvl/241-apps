@@ -8,7 +8,7 @@ use utoipa::openapi::{OpenApi, PathItem};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-const REQUIRED_OPERATIONS: [(&str, &str); 8] = [
+const REQUIRED_OPERATIONS: [(&str, &str); 13] = [
     ("/report-cards/averages", "post"),
     ("/exam-scores", "post"),
     (
@@ -23,6 +23,11 @@ const REQUIRED_OPERATIONS: [(&str, &str); 8] = [
     ("/dashboards/me", "get"),
     ("/dashboards/institution", "get"),
     ("/assessment-items/rdm/fill", "post"),
+    ("/assessment-items/rdm/account", "get"),
+    ("/assessment-items/rdm/account", "put"),
+    ("/assessment-items/rdm/push-status", "get"),
+    ("/assessment-items/rdm/push-all", "post"),
+    ("/assessment-items/rdm/push/{teachingAssignmentId}", "post"),
 ];
 
 fn path_operations(item: &PathItem) -> Vec<&utoipa::openapi::path::Operation> {
@@ -141,15 +146,15 @@ fn assert_refs_and_operation_ids(doc: &OpenApi, raw: &Value) {
         duplicates.is_empty(),
         "duplicate operationIds: {duplicates:?}"
     );
-    assert_eq!(operation_ids.len(), 81);
+    assert_eq!(operation_ids.len(), 86);
 }
 
 #[test]
-fn openapi_document_has_exact_61_paths_81_operations_and_valid_schema() -> TestResult {
+fn openapi_document_has_exact_65_paths_86_operations_and_valid_schema() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.title, "241 Assessment Service API");
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
-    assert_eq!(doc.paths.paths.len(), 61);
+    assert_eq!(doc.paths.paths.len(), 65);
 
     let op_count: usize = doc
         .paths
@@ -157,7 +162,7 @@ fn openapi_document_has_exact_61_paths_81_operations_and_valid_schema() -> TestR
         .values()
         .map(|item| path_operations(item).len())
         .sum();
-    assert_eq!(op_count, 81);
+    assert_eq!(op_count, 86);
 
     let raw = canonicalize(serde_json::to_value(&doc)?);
     let paths = raw

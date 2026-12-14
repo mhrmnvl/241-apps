@@ -1,5 +1,6 @@
 mod export;
 mod multipart;
+mod push;
 mod settings;
 mod upload;
 
@@ -14,6 +15,11 @@ use super::dtos::{
     RdmImportResponseDto, RdmImportRowIssueDto, RdmImportSheetPreviewDto, RdmImportUploadForm,
     RdmItemRefDto, RdmSettingDto, ReplaceRdmSettingRequest,
 };
+use super::dtos_push::{
+    PushRdmAllRequest, PushRdmRequest, RdmAccountResponseDto, RdmLastPushDto,
+    RdmPushBatchResponseDto, RdmPushDifferenceDto, RdmPushResponseDto, RdmPushStatus,
+    RdmPushStatusRowDto, RdmPushStep, SaveRdmAccountRequest,
+};
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
 
@@ -27,6 +33,11 @@ use crate::state::AssessmentState;
         multipart::handle_fill,
         multipart::handle_import_preview,
         multipart::handle_import_confirm,
+        push::handle_get_rdm_account,
+        push::handle_save_rdm_account,
+        push::handle_list_rdm_push_status,
+        push::handle_push_rdm_all,
+        push::handle_push_rdm,
     ),
     components(schemas(
         AssessmentType,
@@ -46,6 +57,17 @@ use crate::state::AssessmentState;
         RdmImportResponseDto,
         RdmFillUploadForm,
         RdmImportUploadForm,
+        SaveRdmAccountRequest,
+        RdmAccountResponseDto,
+        PushRdmAllRequest,
+        RdmPushBatchResponseDto,
+        PushRdmRequest,
+        RdmPushStatus,
+        RdmPushStep,
+        RdmPushDifferenceDto,
+        RdmPushResponseDto,
+        RdmLastPushDto,
+        RdmPushStatusRowDto,
     ))
 )]
 pub(crate) struct RdmApi;
@@ -63,10 +85,27 @@ pub(crate) fn router() -> Router<AssessmentState> {
 }
 
 pub(crate) fn bulk_router() -> Router<AssessmentState> {
-    Router::new().route(
-        "/assessment-items/rdm/workbook",
-        get(export::handle_download_workbook),
-    )
+    Router::new()
+        .route(
+            "/assessment-items/rdm/workbook",
+            get(export::handle_download_workbook),
+        )
+        .route(
+            "/assessment-items/rdm/account",
+            get(push::handle_get_rdm_account).put(push::handle_save_rdm_account),
+        )
+        .route(
+            "/assessment-items/rdm/push-status",
+            get(push::handle_list_rdm_push_status),
+        )
+        .route(
+            "/assessment-items/rdm/push-all",
+            post(push::handle_push_rdm_all),
+        )
+        .route(
+            "/assessment-items/rdm/push/{teachingAssignmentId}",
+            post(push::handle_push_rdm),
+        )
 }
 
 pub(crate) fn upload_router() -> Router<AssessmentState> {

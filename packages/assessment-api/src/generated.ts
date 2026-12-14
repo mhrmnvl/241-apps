@@ -36,6 +36,22 @@ export interface paths {
         patch: operations["handle_update_item"];
         trace?: never;
     };
+    "/assessment-items/rdm/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_get_rdm_account"];
+        put: operations["handle_save_rdm_account"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assessment-items/rdm/candidates": {
         parameters: {
             query?: never;
@@ -94,6 +110,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["handle_import_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assessment-items/rdm/push-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_push_rdm_all"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assessment-items/rdm/push-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_list_rdm_push_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assessment-items/rdm/push/{teachingAssignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_push_rdm"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1243,6 +1307,17 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_RdmAccountResponseDto: {
+            data: {
+                configured: boolean;
+                username?: string | null;
+                /** Format: date-time */
+                verifiedAt?: string | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_RdmCandidatesResponseDto: {
             data: {
                 sas: components["schemas"]["RdmCandidateItemDto"][];
@@ -1278,6 +1353,28 @@ export interface components {
                 itemsCreated: number;
                 itemsUpdated: number;
                 scoresWritten: number;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_RdmPushBatchResponseDto: {
+            data: {
+                /** Format: uuid */
+                batchId: string;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_RdmPushResponseDto: {
+            data: {
+                differences: components["schemas"]["RdmPushDifferenceDto"][];
+                message: string;
+                status: components["schemas"]["RdmPushStatus"];
+                step?: components["schemas"]["RdmPushStep"] | null;
+                unsentChanges: boolean;
+                written: number;
             };
             message: string;
             /** Format: int32 */
@@ -1541,6 +1638,21 @@ export interface components {
                 name: string;
                 /** Format: int64 */
                 scoredCount: number;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_Vec_RdmPushStatusRowDto: {
+            data: {
+                accountVerified: boolean;
+                className: string;
+                hasSnapshot: boolean;
+                lastPush?: components["schemas"]["RdmLastPushDto"] | null;
+                subjectName: string;
+                teacherName?: string | null;
+                /** Format: uuid */
+                teachingAssignmentId: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -2177,40 +2289,31 @@ export interface components {
             /** Format: double */
             originalScore?: number | null;
             /** Format: double */
-            score: number;
+            score?: number | null;
             type: components["schemas"]["AssessmentType"];
-            /** Format: double */
-            weight: number;
+            /** Format: int32 */
+            value: number;
         };
         FinalScoreStudentDto: {
             /** Format: double */
-            assignment?: number | null;
-            /** Format: double */
             calculatedScore?: number | null;
-            /** Format: double */
-            daily?: number | null;
             /** Format: uuid */
             enrollmentId: string;
-            /** Format: double */
-            final?: number | null;
             isComplete?: boolean | null;
             items: components["schemas"]["FinalScoreItemDto"][];
             /** Format: double */
             manualScore?: number | null;
-            /** Format: double */
-            midterm?: number | null;
-            missingTypes: components["schemas"]["AssessmentType"][];
-            /** Format: double */
-            practical?: number | null;
             predicate?: components["schemas"]["PredicateLetter"] | null;
+            /** Format: int32 */
+            sas?: number | null;
             /** Format: double */
             score?: number | null;
             studentName?: string | null;
             studentNis?: string | null;
             studentNisn?: string | null;
-            typeWeights: {
-                [key: string]: number;
-            };
+            /** Format: int32 */
+            sumatif?: number | null;
+            weights: components["schemas"]["FinalScoreWeightsDto"];
         };
         FinalScoreSubjectDto: {
             canEditManual: boolean;
@@ -2223,11 +2326,19 @@ export interface components {
             /** Format: uuid */
             subjectId: string;
             submission?: components["schemas"]["FinalScoreSubmissionDto"] | null;
+            /** Format: uuid */
+            teachingAssignmentId?: string | null;
         };
         FinalScoreSubmissionDto: {
             /** Format: date-time */
             submittedAt: string;
             submittedByName?: string | null;
+        };
+        FinalScoreWeightsDto: {
+            /** Format: double */
+            sas: number;
+            /** Format: double */
+            sumatif: number;
         };
         GenerateReportCardRequest: {
             employeeNote?: string | null;
@@ -2626,6 +2737,14 @@ export interface components {
             total: number;
             withoutScores: number;
         };
+        PushRdmAllRequest: {
+            confirmResend: boolean;
+            /** Format: uuid */
+            semesterId: string;
+        };
+        PushRdmRequest: {
+            confirmResend?: boolean;
+        };
         RaporFormatSettingsDto: {
             conductScale: components["schemas"]["ScaleBand"][];
             printDate?: string | null;
@@ -2644,6 +2763,12 @@ export interface components {
         };
         /** @enum {string} */
         RaporPrintPart: "sampul" | "identitas" | "nilai" | "rapor" | "rekap";
+        RdmAccountResponseDto: {
+            configured: boolean;
+            username?: string | null;
+            /** Format: date-time */
+            verifiedAt?: string | null;
+        };
         RdmCandidateItemDto: {
             /** Format: uuid */
             id: string;
@@ -2665,7 +2790,6 @@ export interface components {
             summary: components["schemas"]["RdmFillSummaryDto"];
         };
         RdmFillSheetSummaryDto: {
-            /** Format: uuid */
             itemId: string;
             itemName: string;
             sheetName: string;
@@ -2728,6 +2852,48 @@ export interface components {
         };
         /** @enum {string} */
         RdmKind: "sumatif" | "sas";
+        RdmLastPushDto: {
+            /** Format: uuid */
+            batchId?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            message: string;
+            status: components["schemas"]["RdmPushStatus"];
+            step?: components["schemas"]["RdmPushStep"] | null;
+        };
+        RdmPushBatchResponseDto: {
+            /** Format: uuid */
+            batchId: string;
+        };
+        RdmPushDifferenceDto: {
+            /** Format: int32 */
+            app?: number | null;
+            /** Format: int32 */
+            rdm: number;
+            studentName: string;
+        };
+        RdmPushResponseDto: {
+            differences: components["schemas"]["RdmPushDifferenceDto"][];
+            message: string;
+            status: components["schemas"]["RdmPushStatus"];
+            step?: components["schemas"]["RdmPushStep"] | null;
+            unsentChanges: boolean;
+            written: number;
+        };
+        /** @enum {string} */
+        RdmPushStatus: "SUCCESS" | "FAILED" | "SKIPPED";
+        RdmPushStatusRowDto: {
+            accountVerified: boolean;
+            className: string;
+            hasSnapshot: boolean;
+            lastPush?: components["schemas"]["RdmLastPushDto"] | null;
+            subjectName: string;
+            teacherName?: string | null;
+            /** Format: uuid */
+            teachingAssignmentId: string;
+        };
+        /** @enum {string} */
+        RdmPushStep: "login" | "classes" | "template" | "import" | "rows" | "send" | "cancel" | "weights" | "snapshot" | "match" | "compare";
         RdmSettingDto: {
             sasType: components["schemas"]["AssessmentType"];
             sumatifTypes: components["schemas"]["AssessmentType"][];
@@ -2941,6 +3107,10 @@ export interface components {
             conductScale: components["schemas"]["ScaleBand"][];
             printDate?: string | null;
             printPlace?: string | null;
+        };
+        SaveRdmAccountRequest: {
+            password: string;
+            username: string;
         };
         ScaleBand: {
             label: string;
@@ -3386,6 +3556,104 @@ export interface operations {
             };
         };
     };
+    handle_get_rdm_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RdmAccountResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_save_rdm_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveRdmAccountRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RdmAccountResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     handle_candidates: {
         parameters: {
             query: {
@@ -3579,6 +3847,164 @@ export interface operations {
                 };
             };
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_push_rdm_all: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushRdmAllRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RdmPushBatchResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_list_rdm_push_status: {
+        parameters: {
+            query: {
+                semesterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_RdmPushStatusRowDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_push_rdm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Teaching assignment ID */
+                teachingAssignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushRdmRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RdmPushResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
