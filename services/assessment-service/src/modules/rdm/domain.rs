@@ -6,6 +6,7 @@ use utoipa::ToSchema;
 
 pub use super::domain_match::{RosterStudent, StudentMatchResult, StudentMatchRow, match_students};
 pub use super::domain_naming::{build_filled_file_name, has_xlsx_extension};
+pub use crate::shared::grading_rdm::to_rdm_value;
 use crate::shared::types::AssessmentType;
 
 pub const RDM_MAX_UPLOAD_BYTES: usize = 2 * 1024 * 1024;
@@ -64,18 +65,6 @@ pub fn validate_rdm_setting(setting: &RdmSetting) -> Result<(), AppError> {
         ));
     }
     Ok(())
-}
-
-pub fn to_rdm_value(score: f64, max_score: f64) -> i32 {
-    if max_score <= 0.0 || !score.is_finite() || !max_score.is_finite() {
-        return 0;
-    }
-    let scaled = (((score / max_score) * 100.0) * 1_000_000.0).round() / 1_000_000.0;
-    let rounded = (scaled + 0.5).floor().clamp(0.0, 100.0);
-    #[expect(clippy::cast_possible_truncation, reason = "clamped to 0..=100")]
-    {
-        rounded as i32
-    }
 }
 
 pub fn from_rdm_value(value: i32, max_score: f64) -> f64 {

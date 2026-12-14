@@ -1,6 +1,6 @@
 mod common;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use assessment_service::platform::academic_lookup::{HttpAcademicLookup, TeachingAssignmentDetail};
@@ -10,10 +10,12 @@ use assessment_service::shared::exam_sync::{
     ExamSyncInput, rapor_item_name_of, rapor_item_type_of, sync_exam_score_to_assessment,
 };
 use assessment_service::shared::grading::{
-    ReportCardAssessmentItem, ReportCardClassroomRef, ReportCardScoreRow, ReportCardSubjectRef,
-    ReportCardTeachingAssignment, ScoredAssessment, SubjectGradeInput, SubmissionWeight,
-    calculate_subject_grades, calculate_subject_score, calculate_total_average, dense_rank,
-    group_scores_by_subject, missing_types, predicate_for, scores_by_type,
+    AssessedItem, FinalWeights, ReportCardAssessmentItem, ReportCardClassroomRef,
+    ReportCardScoreRow, ReportCardSubjectRef, ReportCardTeachingAssignment, ScoredAssessment,
+    SubjectGradeInput, SubmissionWeight, SumatifLayout, calculate_subject_grades,
+    calculate_subject_score, calculate_total_average, class_averages, dense_rank, final_weights_of,
+    group_scores_by_subject, is_type_weighted, predicate_for, rdm_parts, round_half_up, sumatif_of,
+    sumatif_plan_of, to_rdm_item_value, to_rdm_value,
 };
 use assessment_service::shared::grading_query::{
     AttendanceStatusCounts, find_assignment_ids_for_enrollment, find_latest_submissions,
@@ -36,6 +38,7 @@ use assessment_service::shared::submission_rows::{
 use assessment_service::shared::types::{
     AssessmentType, PredicateLetter, PrintSchoolHeader, SignerDto, SignersDto,
 };
+use assessment_service::shared::unsent_scores::has_unsent_scores;
 use common::{PROVISIONING_TOKEN as TOKEN, TestResult, make_service_client as make_client};
 use jiff::Timestamp;
 use reqwest::StatusCode;
@@ -56,6 +59,8 @@ fn assessed(
     weight: f64,
 ) -> ScoredAssessment {
     ScoredAssessment {
+        item_id: Uuid::new_v4(),
+        name: format!("{assessment_type:?}"),
         assessment_type,
         item_weight: weight,
         max_score,
@@ -75,7 +80,7 @@ fn subject_input(subject_id: Uuid) -> SubjectGradeInput {
             (AssessmentType::Midterm, 30.0),
             (AssessmentType::Final, 30.0),
         ]),
-        assessed_types: Vec::new(),
+        assessed_items: Vec::new(),
         assessments: Vec::new(),
         manual_score: None,
     }
@@ -125,7 +130,12 @@ fn sample_assignment(ta_id: Uuid, sub_id: Uuid) -> ReportCardTeachingAssignment 
             assessment_type: AssessmentType::Daily,
             weight: 100.0,
         }],
-        assessed_types: vec![AssessmentType::Daily],
+        assessed_items: vec![AssessedItem {
+            id: Uuid::new_v4(),
+            name: "UH 1".to_owned(),
+            assessment_type: AssessmentType::Daily,
+            max_score: 100.0,
+        }],
     }
 }
 
@@ -191,26 +201,160 @@ fn grading_weighted_unweighted_missing_and_manual_override() -> TestResult {
     ];
     approx(calculate_subject_score(&unweighted).ok_or("missing")?, 70.0);
 
+    let daily_id = Uuid::new_v4();
+    let final_id = Uuid::new_v4();
     let mut missing = subject_input(sid);
     missing.type_weights =
         HashMap::from([(AssessmentType::Daily, 60.0), (AssessmentType::Final, 40.0)]);
-    missing.assessed_types = vec![AssessmentType::Daily, AssessmentType::Final];
-    missing.assessments = vec![assessed(AssessmentType::Daily, 80.0, 100.0, 1.0)];
-    assert_eq!(missing_types(&missing), vec![AssessmentType::Final]);
+    missing.assessed_items = vec![
+        AssessedItem {
+            id: daily_id,
+            name: "UH 1".to_owned(),
+            assessment_type: AssessmentType::Daily,
+            max_score: 100.0,
+        },
+        AssessedItem {
+            id: final_id,
+            name: "SAS".to_owned(),
+            assessment_type: AssessmentType::Final,
+            max_score: 100.0,
+        },
+    ];
+    missing.assessments = vec![ScoredAssessment {
+        item_id: daily_id,
+        ..assessed(AssessmentType::Daily, 80.0, 100.0, 1.0)
+    }];
+    let parts = rdm_parts(&missing);
+    assert_eq!(parts.sumatif, Some(80));
+    assert_eq!(parts.sas, Some(0));
+    assert_eq!(parts.missing_item_ids, vec![final_id]);
     approx(calculate_subject_score(&missing).ok_or("missing")?, 48.0);
-
-    let mut zero_scored = missing;
-    zero_scored.assessments.clear();
-    assert_eq!(calculate_subject_score(&zero_scored), None);
 
     let mut manual = weighted;
     manual.manual_score = Some(92.5);
-    approx(calculate_subject_score(&manual).ok_or("missing")?, 92.5);
+    approx(calculate_subject_score(&manual).ok_or("missing")?, 93.0);
     Ok(())
 }
 
 #[test]
-fn grading_competency_scores_by_type_average_and_dense_rank() -> TestResult {
+fn grading_rdm_rounding_and_item_values() {
+    assert_eq!(round_half_up(89.5), 90);
+    assert_eq!(round_half_up(76.25), 76);
+    assert_eq!(round_half_up(82.499_999_9), 83);
+    assert_eq!(round_half_up(82.49), 82);
+    assert_eq!(to_rdm_value(17.5, 20.0), 88);
+    assert_eq!(to_rdm_item_value(None, 100.0), 0);
+    assert_eq!(to_rdm_item_value(Some(89.5), 100.0), 90);
+}
+
+#[test]
+fn grading_rdm_sumatif_layouts_and_zero_weight_marker() {
+    let zero_midterm = HashMap::from([
+        (AssessmentType::Daily, 60.0),
+        (AssessmentType::Midterm, 0.0),
+        (AssessmentType::Final, 40.0),
+    ]);
+    assert!(is_type_weighted(&zero_midterm));
+    let items = vec![
+        (AssessmentType::Daily, 80),
+        (AssessmentType::Midterm, 20),
+        (AssessmentType::Final, 90),
+    ];
+    let plan = sumatif_plan_of(&items, |x| x.0, &zero_midterm);
+    assert_eq!(plan.layout, SumatifLayout::Item);
+    assert_eq!(plan.groups.len(), 1);
+    assert_eq!(sumatif_of(&items, |x| x.0, |x| x.1, &zero_midterm), Some(80));
+
+    let equal_w = HashMap::from([
+        (AssessmentType::Daily, 30.0),
+        (AssessmentType::Assignment, 30.0),
+        (AssessmentType::Final, 40.0),
+    ]);
+    let eq_items = vec![
+        (AssessmentType::Daily, 80),
+        (AssessmentType::Daily, 81),
+        (AssessmentType::Assignment, 90),
+    ];
+    assert_eq!(sumatif_plan_of(&eq_items, |x| x.0, &equal_w).layout, SumatifLayout::Type);
+    assert_eq!(sumatif_of(&eq_items, |x| x.0, |x| x.1, &equal_w), Some(86));
+
+    let prop_w = HashMap::from([
+        (AssessmentType::Daily, 40.0),
+        (AssessmentType::Assignment, 20.0),
+        (AssessmentType::Final, 40.0),
+    ]);
+    assert_eq!(sumatif_plan_of(&eq_items, |x| x.0, &prop_w).layout, SumatifLayout::Item);
+    let comb_items = vec![(AssessmentType::Daily, 80), (AssessmentType::Assignment, 95)];
+    assert_eq!(
+        sumatif_plan_of(&comb_items, |x| x.0, &prop_w).layout,
+        SumatifLayout::Combined
+    );
+    assert_eq!(sumatif_of(&comb_items, |x| x.0, |x| x.1, &prop_w), Some(85));
+}
+
+#[test]
+fn grading_rdm_final_weights_and_class_averages() {
+    assert_eq!(
+        final_weights_of(&HashMap::from([
+            (AssessmentType::Daily, 20.0),
+            (AssessmentType::Assignment, 20.0),
+            (AssessmentType::Midterm, 20.0),
+            (AssessmentType::Final, 40.0),
+        ])),
+        FinalWeights {
+            sumatif: 60.0,
+            sas: 40.0,
+        }
+    );
+    assert_eq!(
+        final_weights_of(&HashMap::new()),
+        FinalWeights {
+            sumatif: 1.0,
+            sas: 1.0,
+        }
+    );
+
+    let (mtk, ipa, uf) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+    assert_eq!(
+        class_averages(&[
+            vec![(mtk, 88.0), (ipa, 88.0), (uf, 84.0)],
+            vec![(mtk, 88.0), (ipa, 88.0)],
+            vec![],
+        ]),
+        vec![Some(86.67), Some(58.67), None]
+    );
+}
+
+#[test]
+fn unsent_scores_detects_weight_changes_and_matches_canonical_snapshots() {
+    let ta = sample_assignment(Uuid::new_v4(), Uuid::new_v4());
+    let enr = Uuid::new_v4();
+    let live = vec![sample_score_row(enr, ta, Some(80.0), false)];
+    let listed = HashSet::from([enr]);
+    assert!(has_unsent_scores(&live, None, &listed));
+    let matching_sub = ScoreSubmissionRecord {
+        id: Uuid::new_v4(),
+        teaching_assignment_id: live[0].assessment_item.teaching_assignment.id,
+        submitted_by_id: None,
+        submitted_at: Timestamp::now(),
+        weights: live[0]
+            .assessment_item
+            .teaching_assignment
+            .assessment_weights
+            .clone(),
+        rows: to_submitted_rows(&live),
+    };
+    assert!(!has_unsent_scores(&live, Some(&matching_sub), &listed));
+    let mut zero_weight_sub = matching_sub;
+    zero_weight_sub.weights.push(SubmissionWeight {
+        assessment_type: AssessmentType::Midterm,
+        weight: 0.0,
+    });
+    assert!(has_unsent_scores(&live, Some(&zero_weight_sub), &listed));
+}
+
+#[test]
+fn grading_competency_average_and_dense_rank() -> TestResult {
     let mut first = subject_input(Uuid::new_v4());
     first.assessments = vec![
         ScoredAssessment {
@@ -226,8 +370,6 @@ fn grading_competency_scores_by_type_average_and_dense_rank() -> TestResult {
             ..assessed(AssessmentType::Final, 80.0, 100.0, 1.0)
         },
     ];
-    let by_type = scores_by_type(&first);
-    approx(*by_type.get(&AssessmentType::Daily).ok_or("daily")?, 90.0);
     let mut second = subject_input(Uuid::new_v4());
     second.assessments = vec![ScoredAssessment {
         material: Some("Statistika".to_owned()),
@@ -240,7 +382,7 @@ fn grading_competency_scores_by_type_average_and_dense_rank() -> TestResult {
         rows[0].competency.as_deref(),
         Some("Menunjukkan penguasaan yang baik dalam Aljabar, perlu ditingkatkan dalam Geometri")
     );
-    assert_eq!(rows[1].score, "75.00");
+    assert_eq!(rows[1].score, "75");
     assert_eq!(
         rows[1].competency.as_deref(),
         Some("Menunjukkan penguasaan yang baik dalam Statistika")
@@ -511,8 +653,13 @@ async fn verify_submitted_path(pool: &PgPool, acad: &HttpAcademicLookup, enr1: U
     assert_eq!(submitted.len(), 1);
     assert_eq!(submitted[0].score, Some(85.0));
     let ta_ref = &submitted[0].assessment_item.teaching_assignment;
+    let assessed_types: Vec<AssessmentType> = ta_ref
+        .assessed_items
+        .iter()
+        .map(|item| item.assessment_type)
+        .collect();
     assert_eq!(
-        ta_ref.assessed_types,
+        assessed_types,
         vec![AssessmentType::Daily, AssessmentType::Final]
     );
     assert_eq!(to_submitted_rows(&submitted).len(), 1);
@@ -540,9 +687,16 @@ async fn verify_live_path(
     assert_eq!(live.len(), 1);
     assert_eq!(live[0].score, Some(78.0));
     assert!(live[0].adjusted);
+    let live_types: Vec<AssessmentType> = live[0]
+        .assessment_item
+        .teaching_assignment
+        .assessed_items
+        .iter()
+        .map(|item| item.assessment_type)
+        .collect();
     assert_eq!(
-        live[0].assessment_item.teaching_assignment.assessed_types,
-        vec![AssessmentType::Daily, AssessmentType::Final]
+        live_types,
+        vec![AssessmentType::Final, AssessmentType::Daily]
     );
     Ok(())
 }
@@ -620,10 +774,21 @@ fn submission_rows_round_trip_and_exam_helpers() {
     };
     let rows = to_report_card_rows(&sub_rec, enr1, &detail);
     assert_eq!(rows.len(), 1);
+    let row_types: Vec<AssessmentType> = rows[0]
+        .assessment_item
+        .teaching_assignment
+        .assessed_items
+        .iter()
+        .map(|item| item.assessment_type)
+        .collect();
     assert_eq!(
-        rows[0].assessment_item.teaching_assignment.assessed_types,
+        row_types,
         vec![AssessmentType::Daily, AssessmentType::Final]
     );
+}
+
+#[test]
+fn exam_helpers_normalize_names_and_types() {
     assert_eq!(
         rapor_item_name_of(None, "ASAS Fikih (Susulan)"),
         "ASAS Fikih"
@@ -876,4 +1041,61 @@ async fn mount_signer_profile_mocks(
 
 fn path_regex_missing_semester() -> wiremock::matchers::PathRegexMatcher {
     wiremock::matchers::path_regex(r"^/semesters/[0-9a-f-]+/summary$")
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn find_latest_submissions_rehydrates_renamed_and_soft_deleted_item_names(
+    pool: PgPool,
+) -> TestResult {
+    let ta_id = Uuid::new_v4();
+    let enr_id = Uuid::new_v4();
+    let item_active: Uuid = sqlx::query_scalar(
+        "INSERT INTO assessment_items (teaching_assignment_id, name, type) \
+         VALUES ($1, 'UH Lama', 'DAILY') RETURNING id",
+    )
+    .bind(ta_id)
+    .fetch_one(&pool)
+    .await?;
+    let item_deleted: Uuid = sqlx::query_scalar(
+        "INSERT INTO assessment_items (teaching_assignment_id, name, type) \
+         VALUES ($1, 'Tugas Lama', 'ASSIGNMENT') RETURNING id",
+    )
+    .bind(ta_id)
+    .fetch_one(&pool)
+    .await?;
+    let rows = json!([
+        {
+            "enrollmentId": enr_id, "assessmentItemId": item_active, "score": 80.0,
+            "originalScore": 80.0, "adjusted": false, "note": null,
+            "item": { "name": "UH Lama", "type": "DAILY", "weight": 1.0, "maxScore": 100.0, "isFinalOverride": false, "material": null }
+        },
+        {
+            "enrollmentId": enr_id, "assessmentItemId": item_deleted, "score": 90.0,
+            "originalScore": 90.0, "adjusted": false, "note": null,
+            "item": { "name": "Tugas Lama", "type": "ASSIGNMENT", "weight": 1.0, "maxScore": 100.0, "isFinalOverride": false, "material": null }
+        }
+    ]);
+    sqlx::query(
+        "INSERT INTO score_submissions (teaching_assignment_id, weights, rows) VALUES ($1, $2, $3)",
+    )
+    .bind(ta_id)
+    .bind(json!([]))
+    .bind(&rows)
+    .execute(&pool)
+    .await?;
+
+    sqlx::query("UPDATE assessment_items SET name = 'UH Baru' WHERE id = $1")
+        .bind(item_active)
+        .execute(&pool)
+        .await?;
+    sqlx::query("UPDATE assessment_items SET name = 'Tugas Baru', deleted_at = NOW() WHERE id = $1")
+        .bind(item_deleted)
+        .execute(&pool)
+        .await?;
+
+    let latest = find_latest_submissions(&pool, &[ta_id]).await?;
+    let sub = latest.get(&ta_id).ok_or("missing submission")?;
+    assert_eq!(sub.rows[0].item.name, "UH Baru");
+    assert_eq!(sub.rows[1].item.name, "Tugas Baru");
+    Ok(())
 }

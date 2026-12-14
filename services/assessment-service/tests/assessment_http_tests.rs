@@ -460,10 +460,38 @@ async fn assessment_weights_get_and_atomic_put(pool: PgPool) -> TestResult {
     )
     .await?;
     assert_eq!(st_put, StatusCode::OK);
-    assert_eq!(saved["data"].as_array().map(Vec::len), Some(3));
+    assert_eq!(saved["data"].as_array().map(Vec::len), Some(4));
+    assert_zero_weight_marker_persisted(&ctx, fx.ta_1).await
+}
+
+async fn assert_zero_weight_marker_persisted(ctx: &TestCtx, ta_id: Uuid) -> TestResult {
+    let (st_marker, marker_saved) = put(
+        ctx,
+        "/assessment-weights",
+        "t1",
+        json!({
+            "teachingAssignmentId": ta_id,
+            "weights": [
+                { "type": "DAILY", "weight": 60 },
+                { "type": "MIDTERM", "weight": 0 },
+                { "type": "FINAL", "weight": 40 }
+            ]
+        }),
+    )
+    .await?;
+    assert_eq!(st_marker, StatusCode::OK);
+    assert_eq!(marker_saved["data"].as_array().map(Vec::len), Some(3));
+    let db_zero_count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM assessment_weights \
+         WHERE teaching_assignment_id = $1 AND type = 'MIDTERM' AND weight = 0",
+    )
+    .bind(ta_id)
+    .fetch_one(&ctx.pool)
+    .await?;
+    assert_eq!(db_zero_count, 1);
     let (_, after) = get(
-        &ctx,
-        &format!("/assessment-weights?teachingAssignmentId={}", fx.ta_1),
+        ctx,
+        &format!("/assessment-weights?teachingAssignmentId={ta_id}"),
         "t1",
     )
     .await?;

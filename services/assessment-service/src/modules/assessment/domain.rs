@@ -160,7 +160,7 @@ pub(crate) fn validate_weights(entries: &[WeightEntry]) -> Result<Vec<WeightEntr
             "Assessment weights must total {ASSESSMENT_WEIGHT_TOTAL}, received {total}"
         )));
     }
-    Ok(entries.iter().copied().filter(|e| e.weight > 0.0).collect())
+    Ok(entries.to_vec())
 }
 
 pub(crate) fn assert_score_in_range(score: Option<f64>, max_score: f64) -> Result<(), AppError> {
@@ -199,7 +199,7 @@ mod tests {
                 weight: 0.0,
             },
         ]);
-        assert!(matches!(valid, Ok(rows) if rows.len() == 3));
+        assert!(matches!(valid, Ok(rows) if rows.len() == 4));
         assert!(
             validate_weights(&[WeightEntry {
                 assessment_type: AssessmentType::Daily,

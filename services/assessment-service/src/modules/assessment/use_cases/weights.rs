@@ -68,8 +68,8 @@ pub(crate) async fn replace_weights(
             "Teaching assignment with ID {teaching_assignment_id} not found"
         )));
     }
-    let positive = validate_weights(entries)?;
-    let saved = weights::replace_weights_tx(&state.pool, teaching_assignment_id, &positive).await?;
+    let validated = validate_weights(entries)?;
+    let saved = weights::replace_weights_tx(&state.pool, teaching_assignment_id, &validated).await?;
     Ok(saved
         .into_iter()
         .map(|entry| AssessmentWeightDto {

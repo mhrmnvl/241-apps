@@ -6,8 +6,8 @@ use uuid::Uuid;
 
 use crate::platform::academic_lookup::{AcademicLookupPort, TeachingAssignmentDetail};
 use crate::shared::grading::{
-    ReportCardAssessmentItem, ReportCardClassroomRef, ReportCardScoreRow, ReportCardSubjectRef,
-    ReportCardTeachingAssignment, SubmissionWeight,
+    AssessedItem, ReportCardAssessmentItem, ReportCardClassroomRef, ReportCardScoreRow,
+    ReportCardSubjectRef, ReportCardTeachingAssignment, SubmissionWeight,
 };
 use crate::shared::types::AssessmentType;
 
@@ -37,10 +37,13 @@ struct WeightRow {
 }
 
 #[derive(sqlx::FromRow)]
-struct AssessedTypeRow {
+struct AssessedItemRow {
+    id: Uuid,
     teaching_assignment_id: Uuid,
+    name: String,
     #[sqlx(rename = "type")]
     assessment_type: String,
+    max_score: f64,
 }
 
 async fn load_weights_map(
@@ -68,12 +71,12 @@ async fn load_weights_map(
     Ok(map)
 }
 
-async fn load_assessed_types_map(
+async fn load_assessed_items_map(
     pool: &PgPool,
     assignment_ids: &[Uuid],
-) -> Result<HashMap<Uuid, Vec<AssessmentType>>, AppError> {
-    let rows = sqlx::query_as::<_, AssessedTypeRow>(
-        "SELECT DISTINCT ai.teaching_assignment_id, ai.type \
+) -> Result<HashMap<Uuid, Vec<AssessedItem>>, AppError> {
+    let rows = sqlx::query_as::<_, AssessedItemRow>(
+        "SELECT DISTINCT ai.id, ai.teaching_assignment_id, ai.name, ai.type, ai.max_score \
          FROM assessment_items ai \
          INNER JOIN student_scores ss ON ss.assessment_item_id = ai.id \
          WHERE ai.teaching_assignment_id = ANY($1) \
@@ -81,16 +84,21 @@ async fn load_assessed_types_map(
            AND ai.is_final_override = FALSE \
            AND ss.deleted_at IS NULL \
            AND (ss.score IS NOT NULL OR ss.adjusted_score IS NOT NULL) \
-         ORDER BY ai.teaching_assignment_id ASC, ai.type ASC",
+         ORDER BY ai.teaching_assignment_id ASC, ai.name ASC, ai.id ASC",
     )
     .bind(assignment_ids)
     .fetch_all(pool)
     .await?;
-    let mut map: HashMap<Uuid, Vec<AssessmentType>> = HashMap::new();
+    let mut map: HashMap<Uuid, Vec<AssessedItem>> = HashMap::new();
     for row in rows {
         map.entry(row.teaching_assignment_id)
             .or_default()
-            .push(AssessmentType::from_db(&row.assessment_type)?);
+            .push(AssessedItem {
+                id: row.id,
+                name: row.name,
+                assessment_type: AssessmentType::from_db(&row.assessment_type)?,
+                max_score: row.max_score,
+            });
     }
     Ok(map)
 }
@@ -99,7 +107,7 @@ fn assemble_live_rows(
     rows: Vec<LiveScoreRow>,
     assignments: &[TeachingAssignmentDetail],
     weights: &HashMap<Uuid, Vec<SubmissionWeight>>,
-    assessed: &HashMap<Uuid, Vec<AssessmentType>>,
+    assessed: &HashMap<Uuid, Vec<AssessedItem>>,
 ) -> Result<Vec<ReportCardScoreRow>, AppError> {
     let by_id: HashMap<Uuid, &TeachingAssignmentDetail> =
         assignments.iter().map(|item| (item.id, item)).collect();
@@ -137,7 +145,7 @@ fn assemble_live_rows(
                         academic_year_id: assignment.classroom_academic_year_id,
                     },
                     assessment_weights: weights.get(&assignment.id).cloned().unwrap_or_default(),
-                    assessed_types: assessed.get(&assignment.id).cloned().unwrap_or_default(),
+                    assessed_items: assessed.get(&assignment.id).cloned().unwrap_or_default(),
                 },
             },
         });
@@ -178,7 +186,7 @@ pub(crate) async fn find_live_scores_batch(
     let (assignments, weights, assessed) = tokio::try_join!(
         academic.list_teaching_assignments(&ta_ids),
         load_weights_map(pool, &ta_ids),
-        load_assessed_types_map(pool, &ta_ids),
+        load_assessed_items_map(pool, &ta_ids),
     )?;
     assemble_live_rows(rows, &assignments, &weights, &assessed)
 }

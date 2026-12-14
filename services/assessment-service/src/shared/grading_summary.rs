@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use uuid::Uuid;
 
 use super::grading::{SubjectGradeInput, calculate_subject_score, predicate_for, round2};
@@ -63,17 +65,16 @@ pub fn competency_text(subject: &SubjectGradeInput, score_value: f64) -> Option<
 pub fn calculate_subject_grades(subjects: &[SubjectGradeInput]) -> Vec<SubjectGradeRow> {
     let mut rows = Vec::new();
     for subject in subjects {
-        let Some(raw) = calculate_subject_score(subject) else {
+        let Some(score_value) = calculate_subject_score(subject) else {
             continue;
         };
-        let score_value = round2(raw);
         let outcome = predicate_for(score_value, subject.passing_score);
         rows.push(SubjectGradeRow {
             no: rows.len() + 1,
             subject_id: subject.subject_id,
             code: subject.subject_code.clone().unwrap_or_default(),
             name: subject.subject_name.clone(),
-            score: format!("{score_value:.2}"),
+            score: format!("{score_value:.0}"),
             score_value,
             passing_score: subject.passing_score,
             predicate: outcome.predicate,
@@ -83,6 +84,24 @@ pub fn calculate_subject_grades(subjects: &[SubjectGradeInput]) -> Vec<SubjectGr
         });
     }
     rows
+}
+
+pub fn class_averages(students: &[Vec<(Uuid, f64)>]) -> Vec<Option<f64>> {
+    let subjects: HashSet<Uuid> = students
+        .iter()
+        .flat_map(|rows| rows.iter().map(|(id, _)| *id))
+        .collect();
+    let subject_count = u32::try_from(subjects.len()).unwrap_or(u32::MAX);
+    students
+        .iter()
+        .map(|rows| {
+            if rows.is_empty() || subject_count == 0 {
+                return None;
+            }
+            let total: f64 = rows.iter().map(|(_, score)| *score).sum();
+            Some(round2(total / f64::from(subject_count)))
+        })
+        .collect()
 }
 
 pub fn calculate_total_average(rows: &[SubjectGradeRow]) -> Option<f64> {

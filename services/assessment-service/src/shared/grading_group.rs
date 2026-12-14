@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::grading::{ScoredAssessment, SubjectGradeInput};
+use super::grading::{AssessedItem, ScoredAssessment, SubjectGradeInput};
 use crate::shared::types::AssessmentType;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
@@ -38,7 +38,7 @@ pub struct ReportCardTeachingAssignment {
     pub subject: ReportCardSubjectRef,
     pub classroom: ReportCardClassroomRef,
     pub assessment_weights: Vec<SubmissionWeight>,
-    pub assessed_types: Vec<AssessmentType>,
+    pub assessed_items: Vec<AssessedItem>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -68,6 +68,27 @@ pub struct ReportCardScoreRow {
     pub assessment_item: ReportCardAssessmentItem,
 }
 
+fn init_subject_input(
+    assignment: &ReportCardTeachingAssignment,
+    passing_score: i32,
+) -> SubjectGradeInput {
+    let type_weights = assignment
+        .assessment_weights
+        .iter()
+        .map(|w| (w.assessment_type, w.weight))
+        .collect();
+    SubjectGradeInput {
+        subject_id: assignment.subject.id,
+        subject_code: assignment.subject.code.clone(),
+        subject_name: assignment.subject.name.clone(),
+        passing_score,
+        type_weights,
+        assessed_items: assignment.assessed_items.clone(),
+        assessments: Vec::new(),
+        manual_score: None,
+    }
+}
+
 pub fn group_scores_by_subject<F>(
     scores: &[ReportCardScoreRow],
     mut passing_score_of: F,
@@ -83,26 +104,14 @@ where
         };
         let item = &row.assessment_item;
         let assignment = &item.teaching_assignment;
-        let subject = &assignment.subject;
-        let idx = if let Some(existing) = index_by_subject.get(&subject.id).copied() {
+        let subject_id = assignment.subject.id;
+        let idx = if let Some(existing) = index_by_subject.get(&subject_id).copied() {
             existing
         } else {
-            let mut type_weights = HashMap::new();
-            for weight in &assignment.assessment_weights {
-                type_weights.insert(weight.assessment_type, weight.weight);
-            }
             let idx = out.len();
-            out.push(SubjectGradeInput {
-                subject_id: subject.id,
-                subject_code: subject.code.clone(),
-                subject_name: subject.name.clone(),
-                passing_score: passing_score_of(assignment, subject.id),
-                type_weights,
-                assessed_types: assignment.assessed_types.clone(),
-                assessments: Vec::new(),
-                manual_score: None,
-            });
-            index_by_subject.insert(subject.id, idx);
+            let passing_score = passing_score_of(assignment, subject_id);
+            out.push(init_subject_input(assignment, passing_score));
+            index_by_subject.insert(subject_id, idx);
             idx
         };
         let entry = &mut out[idx];
@@ -116,6 +125,8 @@ where
             continue;
         }
         entry.assessments.push(ScoredAssessment {
+            item_id: item.id,
+            name: item.name.clone(),
             assessment_type: item.assessment_type,
             item_weight: item.weight,
             max_score: item.max_score,

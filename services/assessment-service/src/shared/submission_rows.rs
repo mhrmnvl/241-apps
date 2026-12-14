@@ -7,8 +7,8 @@ use uuid::Uuid;
 
 use crate::platform::academic_lookup::TeachingAssignmentDetail;
 pub use crate::shared::grading::{
-    ReportCardAssessmentItem, ReportCardClassroomRef, ReportCardScoreRow, ReportCardSubjectRef,
-    ReportCardTeachingAssignment, SubmissionWeight,
+    AssessedItem, ReportCardAssessmentItem, ReportCardClassroomRef, ReportCardScoreRow,
+    ReportCardSubjectRef, ReportCardTeachingAssignment, SubmissionWeight,
 };
 use crate::shared::types::AssessmentType;
 
@@ -68,18 +68,23 @@ pub fn to_submitted_rows(live: &[ReportCardScoreRow]) -> Vec<SubmittedScoreRow> 
         .collect()
 }
 
-fn submission_assessed_types(rows: &[SubmittedScoreRow]) -> Vec<AssessmentType> {
-    let mut seen_types = HashSet::new();
-    let mut assessed_types = Vec::new();
+fn submission_assessed_items(rows: &[SubmittedScoreRow]) -> Vec<AssessedItem> {
+    let mut seen_ids = HashSet::new();
+    let mut assessed_items = Vec::new();
     for row in rows {
         if row.score.is_some()
             && !row.item.is_final_override
-            && seen_types.insert(row.item.assessment_type)
+            && seen_ids.insert(row.assessment_item_id)
         {
-            assessed_types.push(row.item.assessment_type);
+            assessed_items.push(AssessedItem {
+                id: row.assessment_item_id,
+                name: row.item.name.clone(),
+                assessment_type: row.item.assessment_type,
+                max_score: row.item.max_score,
+            });
         }
     }
-    assessed_types
+    assessed_items
 }
 
 pub fn to_report_card_rows(
@@ -87,7 +92,7 @@ pub fn to_report_card_rows(
     enrollment_id: Uuid,
     assignment: &TeachingAssignmentDetail,
 ) -> Vec<ReportCardScoreRow> {
-    let assessed_types = submission_assessed_types(&submission.rows);
+    let assessed_items = submission_assessed_items(&submission.rows);
     submission
         .rows
         .iter()
@@ -124,7 +129,7 @@ pub fn to_report_card_rows(
                         academic_year_id: assignment.classroom_academic_year_id,
                     },
                     assessment_weights: submission.weights.clone(),
-                    assessed_types: assessed_types.clone(),
+                    assessed_items: assessed_items.clone(),
                 },
             },
         })

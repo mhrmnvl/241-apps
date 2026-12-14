@@ -8,7 +8,8 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::grading_query_live::{
-    build_live_report_card_rows, load_assessed_types_map, load_live_score_rows, load_weights_map,
+    build_live_report_card_rows, load_assessed_items_map, load_live_score_rows, load_weights_map,
+    rehydrate_submission_item_names,
 };
 use crate::platform::academic_lookup::{AcademicLookupPort, PassingScoreQuery};
 use crate::shared::grading::ReportCardScoreRow;
@@ -72,6 +73,7 @@ pub async fn find_latest_submissions(
             },
         );
     }
+    rehydrate_submission_item_names(pool, &mut out).await?;
     Ok(out)
 }
 
@@ -132,7 +134,7 @@ pub async fn find_live_scores_for_report_card(
     let (assignments, weights, assessed) = tokio::try_join!(
         academic.list_teaching_assignments(&assignment_ids),
         load_weights_map(pool, &assignment_ids),
-        load_assessed_types_map(pool, &assignment_ids),
+        load_assessed_items_map(pool, &assignment_ids),
     )?;
     build_live_report_card_rows(rows, &assignments, &weights, &assessed)
 }
