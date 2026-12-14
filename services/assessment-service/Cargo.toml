@@ -19,6 +19,7 @@ path = "src/bin/emit_openapi.rs"
 
 [dependencies]
 async-trait.workspace = true
+aws-lc-rs = { version = "1.19", default-features = false, features = ["aws-lc-sys"] }
 axum.workspace = true
 base64.workspace = true
 jiff.workspace = true

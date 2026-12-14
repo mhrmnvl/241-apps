@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "data": [],
+  "bobot": {
+    "bebanjtm": 2,
+    "bobotkelas": {
+      "harian": 60,
+      "paspat": 40,
+      "porto": 1,
+      "praktek": 0,
+      "proyek": 0
+    }
+  },
+  "kurikulum": "2"
+}

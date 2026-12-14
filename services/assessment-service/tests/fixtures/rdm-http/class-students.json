@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "data": [
+    {
+      "siswa_id": "c2lzd2EtMQ==",
+      "siswa_nis": "990001",
+      "siswa_nisn": "0099000001",
+      "siswa_nama": "Siswa Satu",
+      "siswa_gender": "P",
+      "kelas_id": "2026100000000000007",
+      "tingkat_id": "11"
+    },
+    {
+      "siswa_id": "c2lzd2EtMg==",
+      "siswa_nis": "990002",
+      "siswa_nisn": "0099000002",
+      "siswa_nama": "Siswa Dua",
+      "siswa_gender": "L",
+      "kelas_id": "2026100000000000007",
+      "tingkat_id": "11"
+    }
+  ]
+}

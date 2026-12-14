@@ -1,0 +1,50 @@
+<form id="formlogin">
+  <input
+    type="hidden"
+    name="csrf_token"
+    value="csrf-token-1"
+  />
+  <input
+    class="form-control"
+    type="text"
+    name="username"
+    placeholder="Username"
+    required
+  />
+  <input
+    class="form-control"
+    name="password"
+    id="password"
+    type="password"
+    placeholder="Password"
+    required
+  />
+  <select
+    class="form-control"
+    id="tahunajaran"
+    name="tahunajaran"
+  >
+    <option value="">- Pilih Tahun Ajaran -</option>
+    <option
+      value="ta-2026"
+      selected
+    >
+      2026/2027
+    </option>
+    <option value="ta-2025">2025/2026</option>
+  </select>
+  <select
+    class="form-control"
+    id="semester"
+    name="semester"
+  >
+    <option value="">- Pilih Semester -</option>
+    <option
+      value="sem-1"
+      selected
+    >
+      Ganjil
+    </option>
+    <option value="sem-2">Genap</option>
+  </select>
+</form>

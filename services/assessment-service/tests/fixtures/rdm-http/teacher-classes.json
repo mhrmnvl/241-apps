@@ -1,0 +1,44 @@
+{
+  "success": true,
+  "data": [
+    {
+      "ajar_id": "YWphci12aWlpYQ==:a2V5",
+      "mapel_id": "131",
+      "ajar_bobot": "[]",
+      "kelas_id": "2026100000000000005",
+      "tahunajaran_id": "2026",
+      "semester_id": "1",
+      "semester_nama": "Ganjil",
+      "mapel_alias": "SBP",
+      "mapel_nama": "Seni dan Budaya",
+      "mapel_pilihan": "0",
+      "kelas_nama": "A",
+      "tingkat_nama": "VIII",
+      "jum_siswa": 32,
+      "nama_kelas": "VIII.A"
+    },
+    {
+      "ajar_id": "YWphci1peGE+/w==:a2V5",
+      "mapel_id": "130",
+      "ajar_bobot": "{\"harian\":\"60\",\"paspat\":\"40\",\"porto\":\"1\",\"praktek\":\"0\",\"proyek\":\"0\"}",
+      "kelas_id": "2026100000000000007",
+      "tahunajaran_id": "2026",
+      "semester_id": "1",
+      "semester_nama": "Ganjil",
+      "mapel_alias": "INFO",
+      "mapel_nama": "Informatika",
+      "mapel_pilihan": "0",
+      "kelas_nama": "A",
+      "tingkat_nama": "IX",
+      "jum_siswa": 2,
+      "nama_kelas": "IX.A"
+    }
+  ],
+  "kelas": {},
+  "walas": "",
+  "datawalas": [],
+  "extra": [],
+  "dataextra": [],
+  "p5ra": [],
+  "kokurikuler": []
+}

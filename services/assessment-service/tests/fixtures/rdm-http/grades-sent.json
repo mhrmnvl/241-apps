@@ -1,0 +1,45 @@
+{
+  "success": true,
+  "komponen": [
+    {
+      "komponennilai_id": "a29tcC0x",
+      "komponennilai_nama": "1",
+      "komponennilai_materi": "Literasi Digital",
+      "komponennilai_kktp": "70"
+    },
+    {
+      "komponennilai_id": "a29tcC0y",
+      "komponennilai_nama": "2",
+      "komponennilai_materi": "Pemrograman Python Dasar",
+      "komponennilai_kktp": "70"
+    }
+  ],
+  "datanilai": {
+    "c2lzd2EtMQ==": { "a29tcC0x": "90", "a29tcC0y": "80" },
+    "c2lzd2EtMg==": { "a29tcC0x": "60", "a29tcC0y": "75" }
+  },
+  "datapredikat": {
+    "c2lzd2EtMQ==": { "a29tcC0x": "3", "a29tcC0y": "3" },
+    "c2lzd2EtMg==": { "a29tcC0x": "0", "a29tcC0y": "2" }
+  },
+  "datapas": { "c2lzd2EtMQ==": "78", "c2lzd2EtMg==": "70" },
+  "siswapilihan": [],
+  "nilailock": 0,
+  "raporlalu": {},
+  "raporlalu_label": "",
+  "q": [],
+  "datarapor": {
+    "c2lzd2EtMQ==": {
+      "rapor_nilai": "82",
+      "rapor_predikat": "",
+      "rapor_deskripsi": "Menunjukkan penguasaan yang sangat baik dalam Literasi Digital",
+      "rapor_deskmin": ""
+    },
+    "c2lzd2EtMg==": {
+      "rapor_nilai": "69",
+      "rapor_predikat": "",
+      "rapor_deskripsi": "Menunjukkan penguasaan yang baik dalam Pemrograman Python Dasar",
+      "rapor_deskmin": "Perlu bimbingan dalam Literasi Digital"
+    }
+  }
+}
