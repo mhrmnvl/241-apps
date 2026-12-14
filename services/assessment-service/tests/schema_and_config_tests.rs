@@ -26,7 +26,7 @@ use sqlx::PgPool;
 use sqlx::postgres::PgQueryResult;
 use tower::ServiceExt as _;
 
-const EXPECTED_TABLES: [&str; 15] = [
+const EXPECTED_TABLES: [&str; 17] = [
     "assessment_weights",
     "assessment_items",
     "student_scores",
@@ -42,6 +42,8 @@ const EXPECTED_TABLES: [&str; 15] = [
     "cocurricular_teachers",
     "cocurricular_activities",
     "cocurricular_scores",
+    "rdm_accounts",
+    "rdm_pushes",
 ];
 
 fn base_env() -> HashMap<&'static str, String> {
@@ -102,6 +104,53 @@ fn assert_default_config_values(cfg: &AssessmentConfig) {
     assert_eq!(cfg.profile_lookup_cache_max_entries, 2_000);
     assert_eq!(cfg.upstream_timeout, Duration::from_millis(10_000));
     assert_eq!(cfg.bulk_request_timeout, Duration::from_secs(60));
+    assert_default_rdm_config(cfg);
+}
+
+fn assert_default_rdm_config(cfg: &AssessmentConfig) {
+    assert!(!cfg.rdm.configured());
+    assert_eq!(cfg.rdm.base_url(), None);
+    assert_eq!(cfg.rdm.key_bytes(), None);
+}
+
+#[test]
+fn rdm_push_config_validates_url_key_length_and_redacts_secret_in_debug() -> TestResult {
+    let valid_key = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=";
+    let mut env = base_env();
+    env.insert("RDM_BASE_URL", "http://rdm41-web-1///".to_owned());
+    env.insert("RDM_CREDENTIAL_KEY", valid_key.to_owned());
+    let cfg = AssessmentConfig::from_env_with(|key| env.get(key).cloned())?;
+    assert!(cfg.rdm.configured());
+    assert_eq!(cfg.rdm.base_url(), Some("http://rdm41-web-1"));
+    assert_eq!(cfg.rdm.key_bytes(), Some(&[1u8; 32]));
+    assert!(!format!("{cfg:?}").contains(valid_key));
+
+    let mut only_url = base_env();
+    only_url.insert("RDM_BASE_URL", "https://rdm.example.com".to_owned());
+    let partial = AssessmentConfig::from_env_with(|key| only_url.get(key).cloned())?;
+    assert!(!partial.rdm.configured());
+
+    let mut bad_url = base_env();
+    bad_url.insert("RDM_BASE_URL", "ftp://rdm.example.com".to_owned());
+    assert!(matches!(
+        AssessmentConfig::from_env_with(|key| bad_url.get(key).cloned()),
+        Err(ConfigError::Invalid("RDM_BASE_URL", _))
+    ));
+
+    let mut short_key = base_env();
+    short_key.insert("RDM_CREDENTIAL_KEY", "AQEBAQ==".to_owned());
+    assert!(matches!(
+        AssessmentConfig::from_env_with(|key| short_key.get(key).cloned()),
+        Err(ConfigError::Invalid("RDM_CREDENTIAL_KEY", _))
+    ));
+
+    let mut bad_b64 = base_env();
+    bad_b64.insert("RDM_CREDENTIAL_KEY", "not!valid!base64!".to_owned());
+    assert!(matches!(
+        AssessmentConfig::from_env_with(|key| bad_b64.get(key).cloned()),
+        Err(ConfigError::Invalid("RDM_CREDENTIAL_KEY", _))
+    ));
+    Ok(())
 }
 
 fn assert_config_timeout_and_principal_variants() -> TestResult {
@@ -250,7 +299,7 @@ async fn assert_tables_columns_and_rdm_seed(pool: &PgPool) -> TestResult {
     )
     .fetch_all(pool)
     .await?;
-    assert_eq!(tables.len(), 15);
+    assert_eq!(tables.len(), 17);
     let table_set: HashSet<&str> = tables.iter().map(String::as_str).collect();
     for expected in EXPECTED_TABLES {
         assert!(table_set.contains(expected), "missing table {expected}");
@@ -348,7 +397,48 @@ async fn assert_cocurricular_and_rdm_checks(pool: &PgPool) -> TestResult {
     let bad_sas = sqlx::query("UPDATE rdm_settings SET sas_type = 'OTHER' WHERE id = 1")
         .execute(pool)
         .await;
-    assert_pg_code(bad_sas, "23514")
+    assert_pg_code(bad_sas, "23514")?;
+    assert_rdm_push_tables_checks(pool).await
+}
+
+async fn assert_rdm_push_tables_checks(pool: &PgPool) -> TestResult {
+    let has_exam_event_col: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM information_schema.columns \
+         WHERE table_schema = 'public' AND table_name = 'assessment_items' AND column_name = 'exam_event_id')",
+    )
+    .fetch_one(pool)
+    .await?;
+    assert!(has_exam_event_col);
+
+    let bad_push_status = sqlx::query(
+        "INSERT INTO rdm_pushes (teaching_assignment_id, pushed_by_id, status) \
+         VALUES (gen_random_uuid(), gen_random_uuid(), 'UNKNOWN')",
+    )
+    .execute(pool)
+    .await;
+    assert_pg_code(bad_push_status, "23514")?;
+
+    let bad_push_step = sqlx::query(
+        "INSERT INTO rdm_pushes (teaching_assignment_id, pushed_by_id, status, step) \
+         VALUES (gen_random_uuid(), gen_random_uuid(), 'FAILED', 'bogus')",
+    )
+    .execute(pool)
+    .await;
+    assert_pg_code(bad_push_step, "23514")?;
+
+    sqlx::query(
+        "INSERT INTO rdm_accounts (user_id, username, password_ciphertext) \
+         VALUES ('22222222-2222-2222-2222-222222222222'::uuid, 'guru1', 'v1.a.b.c')",
+    )
+    .execute(pool)
+    .await?;
+    let dup_account = sqlx::query(
+        "INSERT INTO rdm_accounts (user_id, username, password_ciphertext) \
+         VALUES ('22222222-2222-2222-2222-222222222222'::uuid, 'guru2', 'v1.a.b.c')",
+    )
+    .execute(pool)
+    .await;
+    assert_pg_code(dup_account, "23505")
 }
 
 async fn assert_attendances_nulls_not_distinct_and_gin_index(pool: &PgPool) -> TestResult {
@@ -396,13 +486,107 @@ async fn assert_attendances_nulls_not_distinct_and_gin_index(pool: &PgPool) -> T
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn schema_creates_all_15_tables_seeds_rdm_and_enforces_checks_and_nulls_not_distinct(
+async fn schema_creates_all_17_tables_seeds_rdm_and_enforces_checks_and_nulls_not_distinct(
     pool: PgPool,
 ) -> TestResult {
     assert_tables_columns_and_rdm_seed(&pool).await?;
     assert_enum_checks(&pool).await?;
     assert_cocurricular_and_rdm_checks(&pool).await?;
     assert_attendances_nulls_not_distinct_and_gin_index(&pool).await
+}
+
+#[sqlx::test(migrations = false)]
+async fn migration_0002_backfills_unique_exam_event_ids_and_skips_ambiguous_or_override(
+    pool: PgPool,
+) -> TestResult {
+    let m1 = include_str!("../migrations/0001_create_assessment_schema.sql");
+    let m2 = include_str!("../migrations/0002_add_exam_event_and_rdm_push.sql");
+    sqlx::raw_sql(m1).execute(&pool).await?;
+
+    let ta = "11111111-1111-1111-1111-111111111111";
+    let enr1 = "22222222-2222-2222-2222-222222222221";
+    let enr2 = "22222222-2222-2222-2222-222222222222";
+    let ev1 = "33333333-3333-3333-3333-333333333331";
+    let ev2 = "33333333-3333-3333-3333-333333333332";
+
+    let item_unique: uuid::Uuid = sqlx::query_scalar(
+        "INSERT INTO assessment_items (teaching_assignment_id, name, type) \
+         VALUES ($1::uuid, '  ASAS Ganjil ', 'FINAL') RETURNING id",
+    )
+    .bind(ta)
+    .fetch_one(&pool)
+    .await?;
+    let item_ambiguous: uuid::Uuid = sqlx::query_scalar(
+        "INSERT INTO assessment_items (teaching_assignment_id, name, type) \
+         VALUES ($1::uuid, 'ASTS Ganjil', 'MIDTERM') RETURNING id",
+    )
+    .bind(ta)
+    .fetch_one(&pool)
+    .await?;
+    let item_override: uuid::Uuid = sqlx::query_scalar(
+        "INSERT INTO assessment_items (teaching_assignment_id, name, type, is_final_override) \
+         VALUES ($1::uuid, 'ASAS Ganjil', 'FINAL', TRUE) RETURNING id",
+    )
+    .bind(ta)
+    .fetch_one(&pool)
+    .await?;
+
+    for (item_id, enr) in [
+        (item_unique, enr1),
+        (item_ambiguous, enr1),
+        (item_ambiguous, enr2),
+        (item_override, enr1),
+    ] {
+        sqlx::query(
+            "INSERT INTO student_scores (enrollment_id, assessment_item_id, score) \
+             VALUES ($1::uuid, $2, 85)",
+        )
+        .bind(enr)
+        .bind(item_id)
+        .execute(&pool)
+        .await?;
+    }
+
+    for (sess, enr, ev, ev_name, etype) in [
+        ("44444444-4444-4444-4444-444444444441", enr1, ev1, "asas ganjil", "FINAL"),
+        ("44444444-4444-4444-4444-444444444442", enr1, ev1, "ASTS Ganjil", "MIDTERM"),
+        ("44444444-4444-4444-4444-444444444443", enr2, ev2, "ASTS Ganjil", "MIDTERM"),
+    ] {
+        sqlx::query(
+            "INSERT INTO exam_scores (exam_session_id, enrollment_id, student_id, subject_id, grade_id, classroom_id, semester_id, exam_title, event_id, event_name, exam_type, raw_score, max_score, score, graded_at) \
+             VALUES ($1::uuid, $2::uuid, gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Ujian', $3::uuid, $4, $5, 85, 100, 85, NOW())",
+        )
+        .bind(sess)
+        .bind(enr)
+        .bind(ev)
+        .bind(ev_name)
+        .bind(etype)
+        .execute(&pool)
+        .await?;
+    }
+
+    sqlx::raw_sql(m2).execute(&pool).await?;
+
+    let unique_ev: Option<uuid::Uuid> =
+        sqlx::query_scalar("SELECT exam_event_id FROM assessment_items WHERE id = $1")
+            .bind(item_unique)
+            .fetch_one(&pool)
+            .await?;
+    let amb_ev: Option<uuid::Uuid> =
+        sqlx::query_scalar("SELECT exam_event_id FROM assessment_items WHERE id = $1")
+            .bind(item_ambiguous)
+            .fetch_one(&pool)
+            .await?;
+    let ov_ev: Option<uuid::Uuid> =
+        sqlx::query_scalar("SELECT exam_event_id FROM assessment_items WHERE id = $1")
+            .bind(item_override)
+            .fetch_one(&pool)
+            .await?;
+
+    assert_eq!(unique_ev, Some(uuid::Uuid::parse_str(ev1)?));
+    assert_eq!(amb_ev, None);
+    assert_eq!(ov_ev, None);
+    Ok(())
 }
 
 #[sqlx::test(migrations = "./migrations")]
