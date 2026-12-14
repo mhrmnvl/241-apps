@@ -210,7 +210,18 @@ describe('academic menuConfig', () => {
     ).toEqual(['/setting/time-slot-type'])
     expect(
       filteredSections.value[2]?.items[0]?.items?.map((i) => i.url),
-    ).toEqual(['/learning/my-subject'])
+    ).toEqual(['/academic/my/classroom', '/learning/my-subject'])
+  })
+
+  it('shows Daftar Kelas when user holds classrooms.read', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref(['classrooms.read']),
+    })
+    expect(filteredSections.value).toHaveLength(1)
+    expect(
+      filteredSections.value[0]?.items[0]?.items?.map((i) => i.url),
+    ).toEqual(['/academic/classroom'])
   })
 
   it('hides all sections when user has zero permissions', () => {

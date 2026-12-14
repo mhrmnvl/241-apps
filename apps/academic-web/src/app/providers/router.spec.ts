@@ -123,6 +123,20 @@ describe('academic router landingPath and guards', () => {
     expect(timeSlotType.meta.requiredPermission).toBe('time-slots.read')
   })
 
+  it('registers classroom, classroom-manage, and my-classroom routes with exact permissions', () => {
+    const classroom = router.resolve('/academic/classroom')
+    expect(classroom.name).toBe('classroom')
+    expect(classroom.meta.requiredPermission).toBe('classrooms.read')
+
+    const manage = router.resolve('/academic/classroom/cls-1/manage')
+    expect(manage.name).toBe('classroom-manage')
+    expect(manage.meta.requiredPermission).toBe('classrooms.read')
+
+    const myClassroom = router.resolve('/academic/my/classroom')
+    expect(myClassroom.name).toBe('my-classroom')
+    expect(myClassroom.meta.requiredPermission).toBe('classrooms.read-own')
+  })
+
   it('registers all 19 reference routes with exact permissions', () => {
     const calendarType = router.resolve('/setting/academic-calendar-type')
     expect(calendarType.name).toBe('AcademicCalendarTypeList')

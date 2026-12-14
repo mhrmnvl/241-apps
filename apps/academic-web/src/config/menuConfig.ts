@@ -71,6 +71,11 @@ export const academicMenuSections: MenuSection[] = [
             url: '/academic/grade',
             requiredPermission: 'classrooms.update',
           },
+          {
+            title: 'Daftar Kelas',
+            url: '/academic/classroom',
+            requiredPermission: 'classrooms.read',
+          },
         ],
       },
       {
@@ -168,6 +173,11 @@ export const academicMenuSections: MenuSection[] = [
         url: '#',
         icon: BookOpen,
         items: [
+          {
+            title: 'Kelas Saya',
+            url: '/academic/my/classroom',
+            requiredPermission: 'classrooms.read-own',
+          },
           {
             title: 'Mata Pelajaran Saya',
             url: '/learning/my-subject',
