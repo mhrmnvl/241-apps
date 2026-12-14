@@ -183,6 +183,36 @@ describe('academic menuConfig', () => {
     ])
   })
 
+  it('shows subject, subject-order, time-slot, time-slot-type, and my-subject items per permission', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref([
+        'subjects.read',
+        'time-slots.read',
+        'time-slots.update',
+        'classrooms.read-own',
+      ]),
+    })
+    expect(filteredSections.value.map((s) => s.key)).toEqual([
+      'academic',
+      'settings',
+      'student-view',
+    ])
+    expect(
+      filteredSections.value[0]?.items[0]?.items?.map((i) => i.url),
+    ).toEqual([
+      '/learning/subject',
+      '/learning/subject-order',
+      '/learning/time-slot',
+    ])
+    expect(
+      filteredSections.value[1]?.items[0]?.items?.map((i) => i.url),
+    ).toEqual(['/setting/time-slot-type'])
+    expect(
+      filteredSections.value[2]?.items[0]?.items?.map((i) => i.url),
+    ).toEqual(['/learning/my-subject'])
+  })
+
   it('hides all sections when user has zero permissions', () => {
     const { filteredSections } = useMenuVisibility(menuSections, {
       roles: ref([]),

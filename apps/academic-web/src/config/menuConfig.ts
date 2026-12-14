@@ -84,6 +84,21 @@ export const academicMenuSections: MenuSection[] = [
             url: '/academic/curriculum',
             requiredPermission: 'curricula.read',
           },
+          {
+            title: 'Mata Pelajaran',
+            url: '/learning/subject',
+            requiredPermission: 'subjects.read',
+          },
+          {
+            title: 'Urutan Mapel',
+            url: '/learning/subject-order',
+            requiredPermission: 'subjects.read',
+          },
+          {
+            title: 'Jam Pelajaran',
+            url: '/learning/time-slot',
+            requiredPermission: 'time-slots.update',
+          },
         ],
       },
     ],
@@ -130,9 +145,33 @@ export const academicMenuSections: MenuSection[] = [
             requiredPermission: 'academic-settings.read',
           },
           {
+            title: 'Tipe Jam',
+            url: '/setting/time-slot-type',
+            requiredPermission: 'time-slots.read',
+          },
+          {
             title: 'Tipe Kalender',
             url: '/setting/academic-calendar-type',
             requiredPermission: 'academic-calendar-types.read',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'student-view',
+    label: 'Milik Saya',
+    items: [
+      {
+        key: 'student-view-academic',
+        title: 'Akademik Saya',
+        url: '#',
+        icon: BookOpen,
+        items: [
+          {
+            title: 'Mata Pelajaran Saya',
+            url: '/learning/my-subject',
+            requiredPermission: 'classrooms.read-own',
           },
         ],
       },

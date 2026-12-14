@@ -18,6 +18,9 @@ import { gradeRoutes } from '@/features/academic/grade'
 import { referenceListRoutes } from '@/features/academic/reference-list'
 import { semesterRoutes } from '@/features/academic/semester'
 import { semesterTypeRoutes } from '@/features/academic/semester-type'
+import { subjectRoutes } from '@/features/academic/subject'
+import { subjectLayoutRoutes } from '@/features/academic/subject-layout'
+import { timeSlotRoutes } from '@/features/academic/time-slot'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('academic-calendars.read')) return '/academic/info'
@@ -52,6 +55,9 @@ export const routes: RouteRecordRaw[] = [
       ...gradeRoutes,
       ...curriculumRoutes,
       ...curriculumSubjectRoutes,
+      ...subjectRoutes,
+      ...subjectLayoutRoutes,
+      ...timeSlotRoutes,
       ...academicSettingRoutes,
       ...academicCalendarTypeRoutes,
       ...semesterTypeRoutes,

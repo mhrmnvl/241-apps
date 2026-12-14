@@ -101,6 +101,28 @@ describe('academic router landingPath and guards', () => {
     )
   })
 
+  it('registers subject, subject-order, my-subject, and time-slot routes with exact permissions', () => {
+    const subject = router.resolve('/learning/subject')
+    expect(subject.name).toBe('subject')
+    expect(subject.meta.requiredPermission).toBe('subjects.read')
+
+    const mySubject = router.resolve('/learning/my-subject')
+    expect(mySubject.name).toBe('my-subject')
+    expect(mySubject.meta.requiredPermission).toBe('classrooms.read-own')
+
+    const subjectOrder = router.resolve('/learning/subject-order')
+    expect(subjectOrder.name).toBe('subject-order')
+    expect(subjectOrder.meta.requiredPermission).toBe('subjects.read')
+
+    const timeSlot = router.resolve('/learning/time-slot')
+    expect(timeSlot.name).toBe('time-slot')
+    expect(timeSlot.meta.requiredPermission).toBe('time-slots.update')
+
+    const timeSlotType = router.resolve('/setting/time-slot-type')
+    expect(timeSlotType.name).toBe('time-slot-type')
+    expect(timeSlotType.meta.requiredPermission).toBe('time-slots.read')
+  })
+
   it('registers all 19 reference routes with exact permissions', () => {
     const calendarType = router.resolve('/setting/academic-calendar-type')
     expect(calendarType.name).toBe('AcademicCalendarTypeList')
