@@ -2,6 +2,7 @@ use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::shared::exam_sync::{ExamPeriod, exam_item_for};
 use crate::shared::types::AssessmentType;
 
 #[derive(Debug, Clone, sqlx::FromRow)]
@@ -128,14 +129,12 @@ pub(crate) async fn apply_exam_import_tx(
 pub(crate) async fn save_exam_adjustments_tx(
     pool: &PgPool,
     teaching_assignment_id: Uuid,
-    item_name: &str,
-    item_type: AssessmentType,
+    period: &ExamPeriod,
     adjusted_by_id: Uuid,
     rows: &[(Uuid, Option<f64>)],
 ) -> Result<(), AppError> {
     let mut tx = pool.begin().await?;
-    let item_id =
-        find_or_create_item_tx(&mut tx, teaching_assignment_id, item_name, item_type).await?;
+    let item_id = exam_item_for(&mut tx, teaching_assignment_id, period).await?;
     for &(enrollment_id, adjusted_score) in rows {
         let has_score = adjusted_score.is_some();
         sqlx::query(

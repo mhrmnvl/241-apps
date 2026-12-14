@@ -7,7 +7,8 @@ use assessment_service::platform::academic_lookup::{HttpAcademicLookup, Teaching
 use assessment_service::platform::hr_lookup::HttpHrLookup;
 use assessment_service::platform::profile_lookup::HttpProfileLookup;
 use assessment_service::shared::exam_sync::{
-    ExamSyncInput, rapor_item_name_of, rapor_item_type_of, sync_exam_score_to_assessment,
+    ExamItemCandidate, ExamPeriod, ExamSyncInput, find_exam_item, rapor_item_name_of,
+    rapor_item_type_of, sync_exam_score_to_assessment,
 };
 use assessment_service::shared::grading::{
     AssessedItem, FinalWeights, ReportCardAssessmentItem, ReportCardClassroomRef,
@@ -808,6 +809,60 @@ fn exam_helpers_normalize_names_and_types() {
     assert_eq!(rapor_item_type_of(None), AssessmentType::Final);
 }
 
+fn exam_candidate(
+    id: Uuid,
+    name: &str,
+    is_final_override: bool,
+    exam_event_id: Option<Uuid>,
+) -> ExamItemCandidate {
+    ExamItemCandidate {
+        id,
+        name: name.to_owned(),
+        assessment_type: AssessmentType::Final,
+        is_final_override,
+        exam_event_id,
+    }
+}
+
+#[test]
+fn find_exam_item_prefers_event_id_ignores_override_and_blocks_foreign_event() {
+    let (ev1, ev2) = (Uuid::new_v4(), Uuid::new_v4());
+    let (linked_id, unlinked_id, foreign_id) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
+    let items = vec![
+        exam_candidate(Uuid::new_v4(), "ASAS Baru", true, Some(ev1)),
+        exam_candidate(linked_id, "Renamed Item", false, Some(ev1)),
+        exam_candidate(unlinked_id, "  ASAS Lama ", false, None),
+        exam_candidate(foreign_id, "ASAS Foreign", false, Some(ev2)),
+    ];
+    let renamed = ExamPeriod {
+        event_id: Some(ev1),
+        event_name: Some("ASAS Baru".to_owned()),
+        exam_title: "ASAS".to_owned(),
+        exam_type: Some("FINAL".to_owned()),
+    };
+    assert_eq!(
+        find_exam_item(&items, &renamed).map(|i| i.id),
+        Some(linked_id)
+    );
+    let fallback = ExamPeriod {
+        event_id: None,
+        event_name: Some("asas lama".to_owned()),
+        exam_title: "ASAS".to_owned(),
+        exam_type: Some("FINAL".to_owned()),
+    };
+    assert_eq!(
+        find_exam_item(&items, &fallback).map(|i| i.id),
+        Some(unlinked_id)
+    );
+    let foreign = ExamPeriod {
+        event_id: Some(Uuid::new_v4()),
+        event_name: Some("ASAS Foreign".to_owned()),
+        exam_title: "ASAS".to_owned(),
+        exam_type: Some("FINAL".to_owned()),
+    };
+    assert!(find_exam_item(&items, &foreign).is_none());
+}
+
 #[test]
 fn rapor_item_name_trims_and_ignores_blank_event_name() {
     assert_eq!(
@@ -852,6 +907,7 @@ async fn exam_sync_creates_item_preserves_adjusted_score_and_handles_missing_ta(
         subject_id: Uuid::new_v4(),
         semester_id: Uuid::new_v4(),
         exam_title: "ASTS Fikih (Susulan)".to_owned(),
+        event_id: None,
         event_name: None,
         exam_type: Some("MIDTERM".to_owned()),
         score: 76.0,

@@ -14,7 +14,18 @@ pub(crate) struct ValidatedAdjustmentScope {
     pub classroom_id: Uuid,
     pub subject_id: Uuid,
     pub semester_id: Uuid,
+    pub exam_title: String,
+    pub event_name: Option<String>,
+    pub exam_type: Option<String>,
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "validated item name retained for tests")
+    )]
     pub item_name: String,
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "validated item type retained for tests")
+    )]
     pub item_type: AssessmentType,
 }
 
@@ -62,6 +73,9 @@ pub(crate) fn validate_adjustment_scope(
         classroom_id,
         subject_id,
         semester_id,
+        exam_title: title.to_owned(),
+        event_name: clean_event.map(str::to_owned),
+        exam_type: exam_type.map(str::to_owned),
         item_name,
         item_type,
     })

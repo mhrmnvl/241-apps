@@ -33,6 +33,7 @@ pub(crate) async fn upsert_exam_score(
         subject_id: stored.subject_id,
         semester_id: stored.semester_id,
         exam_title: stored.exam_title,
+        event_id: stored.event_id,
         event_name: stored.event_name,
         exam_type: stored.exam_type,
         score: stored.score,

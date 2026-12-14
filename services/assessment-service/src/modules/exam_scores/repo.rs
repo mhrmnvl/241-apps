@@ -147,3 +147,31 @@ pub(crate) async fn find_page(
         .await?;
     Ok((rows, total))
 }
+
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub(crate) struct StoredExamPeriod {
+    pub event_id: Option<Uuid>,
+    pub event_name: Option<String>,
+    pub exam_type: Option<String>,
+}
+
+pub(crate) async fn find_stored_exam_period(
+    pool: &PgPool,
+    classroom_id: Uuid,
+    subject_id: Uuid,
+    semester_id: Uuid,
+    exam_title: &str,
+) -> Result<Option<StoredExamPeriod>, AppError> {
+    let row = sqlx::query_as::<_, StoredExamPeriod>(
+        "SELECT event_id, event_name, exam_type FROM exam_scores \
+         WHERE classroom_id = $1 AND subject_id = $2 AND semester_id = $3 AND exam_title = $4 \
+         ORDER BY updated_at DESC, id ASC LIMIT 1",
+    )
+    .bind(classroom_id)
+    .bind(subject_id)
+    .bind(semester_id)
+    .bind(exam_title)
+    .fetch_optional(pool)
+    .await?;
+    Ok(row)
+}

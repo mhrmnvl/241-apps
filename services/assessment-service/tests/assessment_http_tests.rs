@@ -893,7 +893,7 @@ async fn exam_import_apply_preserves_adjusted_score_and_adjustments_clear_keeps_
             enrollment_id: enr_1,
             student_id: stu_1,
             student_name: "Budi",
-            exam_title: "ASTS Ganjil (Susulan)",
+            exam_title: "ASTS Ganjil",
             exam_type: Some("MIDTERM"),
             score: 58.0,
         },
@@ -904,7 +904,7 @@ async fn exam_import_apply_preserves_adjusted_score_and_adjustments_clear_keeps_
             &ctx,
             "/exam-item-imports/apply",
             "only_item",
-            json!({ "teachingAssignmentId": fx.ta_1, "examTitle": "ASTS Ganjil (Susulan)" })
+            json!({ "teachingAssignmentId": fx.ta_1, "examTitle": "ASTS Ganjil" })
         )
         .await?
         .0,
@@ -912,17 +912,17 @@ async fn exam_import_apply_preserves_adjusted_score_and_adjustments_clear_keeps_
     );
 
     let adj_uri = format!(
-        "/exam-scores/adjustments?classroomId={}&subjectId={}&semesterId={}&examTitle=ASTS%20Ganjil%20(Susulan)&examType=MIDTERM&eventName=ASTS%20Ganjil%20(Susulan)",
+        "/exam-scores/adjustments?classroomId={}&subjectId={}&semesterId={}&examTitle=ASTS%20Ganjil&examType=MIDTERM",
         ta.classroom_id, ta.subject_id, ta.semester_id
     );
-    assert_eq!(put(&ctx, "/exam-scores/adjustments", "t1", json!({ "classroomId": ta.classroom_id, "subjectId": ta.subject_id, "semesterId": ta.semester_id, "examTitle": "ASTS Ganjil (Susulan)", "examType": "MIDTERM", "eventName": "ASTS Ganjil (Susulan)", "scores": [{ "studentId": stu_1, "adjustedScore": 72 }] })).await?.0, StatusCode::NO_CONTENT);
-    assert_eq!(put(&ctx, "/exam-scores/adjustments", "t1", json!({ "classroomId": ta.classroom_id, "subjectId": ta.subject_id, "semesterId": ta.semester_id, "examTitle": "ASTS Ganjil (Susulan)", "examType": "MIDTERM", "scores": [{ "studentId": Uuid::new_v4(), "adjustedScore": 72 }] })).await?.0, StatusCode::BAD_REQUEST);
+    assert_eq!(put(&ctx, "/exam-scores/adjustments", "t1", json!({ "classroomId": ta.classroom_id, "subjectId": ta.subject_id, "semesterId": ta.semester_id, "examTitle": "ASTS Ganjil", "examType": "MIDTERM", "scores": [{ "studentId": stu_1, "adjustedScore": 72 }] })).await?.0, StatusCode::NO_CONTENT);
+    assert_eq!(put(&ctx, "/exam-scores/adjustments", "t1", json!({ "classroomId": ta.classroom_id, "subjectId": ta.subject_id, "semesterId": ta.semester_id, "examTitle": "ASTS Ganjil", "examType": "MIDTERM", "scores": [{ "studentId": Uuid::new_v4(), "adjustedScore": 72 }] })).await?.0, StatusCode::BAD_REQUEST);
 
     let (st_app, applied) = post(
         &ctx,
         "/exam-item-imports/apply",
         "t1",
-        json!({ "teachingAssignmentId": fx.ta_1, "examTitle": "ASTS Ganjil (Susulan)" }),
+        json!({ "teachingAssignmentId": fx.ta_1, "examTitle": "ASTS Ganjil" }),
     )
     .await?;
     assert_eq!(
@@ -933,7 +933,7 @@ async fn exam_import_apply_preserves_adjusted_score_and_adjustments_clear_keeps_
         &ctx,
         "/exam-item-imports/apply",
         "t1",
-        json!({ "teachingAssignmentId": fx.ta_1, "examTitle": "ASTS Ganjil (Susulan)" }),
+        json!({ "teachingAssignmentId": fx.ta_1, "examTitle": "ASTS Ganjil" }),
     )
     .await?;
     assert_eq!(
@@ -949,7 +949,7 @@ async fn exam_import_apply_preserves_adjusted_score_and_adjustments_clear_keeps_
         ),
         (Some(58.0), Some(72.0))
     );
-    assert_eq!(put(&ctx, "/exam-scores/adjustments", "t1", json!({ "classroomId": ta.classroom_id, "subjectId": ta.subject_id, "semesterId": ta.semester_id, "examTitle": "ASTS Ganjil (Susulan)", "examType": "MIDTERM", "eventName": "ASTS Ganjil (Susulan)", "scores": [{ "studentId": stu_1, "adjustedScore": null }] })).await?.0, StatusCode::NO_CONTENT);
+    assert_eq!(put(&ctx, "/exam-scores/adjustments", "t1", json!({ "classroomId": ta.classroom_id, "subjectId": ta.subject_id, "semesterId": ta.semester_id, "examTitle": "ASTS Ganjil", "examType": "MIDTERM", "scores": [{ "studentId": stu_1, "adjustedScore": null }] })).await?.0, StatusCode::NO_CONTENT);
     let (_, after_clr) = get(&ctx, &adj_uri, "t1").await?;
     assert_eq!(
         after_clr["data"]["rows"][0]["originalScore"].as_f64(),

@@ -7,8 +7,7 @@ use uuid::Uuid;
 
 use crate::shared::types::AssessmentType;
 
-pub(super) const ITEM_COLS: &str =
-    "id, teaching_assignment_id, name, type, weight, max_score, material, kktp, assessment_date";
+pub(super) const ITEM_COLS: &str = "id, teaching_assignment_id, name, type, weight, max_score, material, kktp, assessment_date, is_final_override, exam_event_id";
 
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub(crate) struct AssessmentItemRow {
@@ -22,6 +21,8 @@ pub(crate) struct AssessmentItemRow {
     pub material: Option<String>,
     pub kktp: Option<i32>,
     pub assessment_date: Option<jiff_sqlx::Date>,
+    pub is_final_override: bool,
+    pub exam_event_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Copy, Default)]

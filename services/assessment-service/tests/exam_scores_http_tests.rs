@@ -1023,3 +1023,88 @@ async fn post_exam_scores_blank_event_name_falls_back_to_exam_title_and_matches_
     );
     Ok(())
 }
+
+async fn assert_stale_adjustment_reuses_linked_item(
+    ctx: &TestCtx,
+    ids: &ScorePayloadIds,
+    ta_id: Uuid,
+) -> TestResult {
+    let adj_st = send_json(
+        &ctx.app,
+        Method::PUT,
+        "/exam-scores/adjustments",
+        Some("teacher"),
+        None,
+        Some(json!({
+            "classroomId": ids.classroom, "subjectId": ids.subject, "semesterId": ids.semester,
+            "examTitle": "ASAS Matematika", "eventName": "ASAS Lama", "examType": "FINAL",
+            "scores": [{ "studentId": ids.student, "adjustedScore": 85.0 }]
+        })),
+    )
+    .await?
+    .0;
+    assert_eq!(adj_st, StatusCode::NO_CONTENT);
+    let count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM assessment_items WHERE teaching_assignment_id = $1",
+    )
+    .bind(ta_id)
+    .fetch_one(&ctx.pool)
+    .await?;
+    assert_eq!(count, 1);
+    let uri = format!(
+        "/exam-scores/adjustments?classroomId={}&subjectId={}&semesterId={}&examTitle=ASAS%20Matematika&eventName=ASAS%20Lama&examType=FINAL",
+        ids.classroom, ids.subject, ids.semester
+    );
+    let (get_st, body) =
+        send_json(&ctx.app, Method::GET, &uri, Some("teacher"), None, None).await?;
+    assert_eq!(get_st, StatusCode::OK);
+    assert_eq!(
+        body["data"]["rows"][0]["originalScore"].as_f64(),
+        Some(76.0)
+    );
+    assert_eq!(
+        body["data"]["rows"][0]["adjustedScore"].as_f64(),
+        Some(85.0)
+    );
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn post_exam_scores_and_adjustments_link_by_exam_event_id_across_renames(
+    pool: PgPool,
+) -> TestResult {
+    let (ctx, ids, ta_id) = seed_blank_event_ctx(pool).await?;
+    let event_id = Uuid::new_v4();
+    let mut first = base_score_payload(&ids, 70.0, "2026-11-03T02:00:00Z");
+    first["examTitle"] = json!("ASAS Matematika");
+    first["eventId"] = json!(event_id);
+    first["eventName"] = json!("ASAS Lama");
+    assert_eq!(
+        post_internal(&ctx, Some(PROVISIONING_TOKEN), first)
+            .await?
+            .0,
+        StatusCode::OK
+    );
+    let (item_id, stored_ev): (Uuid, Option<Uuid>) = sqlx::query_as(
+        "SELECT id, exam_event_id FROM assessment_items WHERE teaching_assignment_id = $1",
+    )
+    .bind(ta_id)
+    .fetch_one(&ctx.pool)
+    .await?;
+    assert_eq!(stored_ev, Some(event_id));
+    sqlx::query("UPDATE assessment_items SET name = 'ASAS Edit Guru' WHERE id = $1")
+        .bind(item_id)
+        .execute(&ctx.pool)
+        .await?;
+    let mut second = base_score_payload(&ids, 76.0, "2026-11-04T02:00:00Z");
+    second["examTitle"] = json!("ASAS Matematika");
+    second["eventId"] = json!(event_id);
+    second["eventName"] = json!("ASAS Baru");
+    assert_eq!(
+        post_internal(&ctx, Some(PROVISIONING_TOKEN), second)
+            .await?
+            .0,
+        StatusCode::OK
+    );
+    assert_stale_adjustment_reuses_linked_item(&ctx, &ids, ta_id).await
+}
