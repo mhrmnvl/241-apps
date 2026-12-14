@@ -14,9 +14,9 @@ use super::super::zip_patcher::{
     RdmTemplateReadResult, patch_rdm_template, read_rdm_template_rows,
 };
 use super::push_rdm_helpers::{PushFailure, PushStop, assert_all_matched};
+use crate::modules::homeroom::repo::find_live_scores_batch;
 use crate::platform::academic_lookup::TeachingAssignmentDetail;
 use crate::shared::grading::is_type_weighted;
-use crate::shared::grading_query::find_live_scores_for_report_card;
 use crate::shared::signers::resolve_default_passing_score;
 use crate::shared::submission_rows::ScoreSubmissionRecord;
 use crate::shared::unsent_scores::has_unsent_scores;
@@ -154,19 +154,13 @@ pub(super) async fn has_unsent_for_assignment(
     roster: &[RosterStudent],
     ta_id: Uuid,
 ) -> Result<bool, AppError> {
-    let mut live = Vec::new();
-    for student in roster {
-        let rows = find_live_scores_for_report_card(
-            &state.pool,
-            state.academic.as_ref(),
-            student.enrollment_id,
-        )
-        .await?;
-        live.extend(
-            rows.into_iter()
-                .filter(|row| row.assessment_item.teaching_assignment.id == ta_id),
-        );
-    }
-    let listed: HashSet<Uuid> = roster.iter().map(|s| s.enrollment_id).collect();
+    let enrollment_ids: Vec<Uuid> = roster.iter().map(|s| s.enrollment_id).collect();
+    let live: Vec<_> =
+        find_live_scores_batch(&state.pool, state.academic.as_ref(), &enrollment_ids)
+            .await?
+            .into_iter()
+            .filter(|row| row.assessment_item.teaching_assignment.id == ta_id)
+            .collect();
+    let listed: HashSet<Uuid> = enrollment_ids.into_iter().collect();
     Ok(has_unsent_scores(&live, Some(snapshot), &listed))
 }

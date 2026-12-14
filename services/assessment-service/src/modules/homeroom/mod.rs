@@ -4,7 +4,7 @@ mod domain_final;
 mod dtos;
 mod dtos_final;
 mod http;
-mod repo;
+pub(crate) mod repo;
 mod use_cases;
 
 use axum::Router;

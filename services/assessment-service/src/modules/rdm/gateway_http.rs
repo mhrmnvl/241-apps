@@ -76,6 +76,7 @@ impl RdmSession for HttpRdmSession {
             .await?;
         let students: Vec<RdmStudent> = students_val
             .get("data")
+            .filter(|v| !v.is_null())
             .cloned()
             .map(serde_json::from_value)
             .transpose()

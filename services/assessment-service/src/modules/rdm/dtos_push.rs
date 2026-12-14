@@ -1,3 +1,5 @@
+use std::fmt;
+
 use jiff::Timestamp;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
@@ -6,11 +8,20 @@ use uuid::Uuid;
 
 use super::gateway::RdmStep;
 
-#[derive(Debug, Clone, Deserialize, ToSchema)]
+#[derive(Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SaveRdmAccountRequest {
     pub username: String,
     pub password: String,
+}
+
+impl fmt::Debug for SaveRdmAccountRequest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SaveRdmAccountRequest")
+            .field("username", &self.username)
+            .field("password", &"[REDACTED]")
+            .finish()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

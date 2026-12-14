@@ -31,6 +31,17 @@ fn stored_score_string(value: &Value) -> String {
     }
 }
 
+fn value_to_js_int(value: &Value) -> i32 {
+    match value {
+        Value::String(s) => parse_js_int(s),
+        Value::Number(n) => n
+            .as_i64()
+            .and_then(|v| i32::try_from(v).ok())
+            .unwrap_or_else(|| n.as_f64().map_or(0, round_half_up)),
+        _ => 0,
+    }
+}
+
 fn description_prefix(predicate: i32) -> &'static str {
     match predicate {
         3 => "Menunjukkan penguasaan yang sangat baik dalam ",
@@ -49,8 +60,8 @@ struct ComponentEval {
 
 fn evaluate_components(
     components: &[RdmComponent],
-    own_scores: Option<&HashMap<String, String>>,
-    own_predicates: Option<&HashMap<String, String>>,
+    own_scores: Option<&HashMap<String, Value>>,
+    own_predicates: Option<&HashMap<String, Value>>,
 ) -> ComponentEval {
     let (mut best, mut best_score, mut best_material) = (0_i32, 0_i32, String::new());
     let (mut low, mut low_material, mut daily) = (100_i32, String::new(), 0_i32);
@@ -58,14 +69,15 @@ fn evaluate_components(
         let mut total = 0_i32;
         for component in components {
             let key = &component.komponennilai_id;
+            let material = component.komponennilai_materi.as_deref().unwrap_or("");
             let (comp_score, pred) = match own.get(key) {
                 Some(raw) => (
-                    parse_js_int(raw),
-                    Some(parse_js_int(
+                    value_to_js_int(raw),
+                    Some(
                         own_predicates
                             .and_then(|m| m.get(key))
-                            .map_or("0", String::as_str),
-                    )),
+                            .map_or(0, value_to_js_int),
+                    ),
                 ),
                 None => (0, None),
             };
@@ -73,11 +85,11 @@ fn evaluate_components(
             if pred_val >= best && comp_score > best_score {
                 best = pred_val;
                 best_score = comp_score;
-                best_material.clone_from(&component.komponennilai_materi);
+                material.clone_into(&mut best_material);
             }
             if pred == Some(0) && comp_score < low {
                 low = comp_score;
-                low_material.clone_from(&component.komponennilai_materi);
+                material.clone_into(&mut low_material);
             }
             total += comp_score;
         }
@@ -99,18 +111,19 @@ fn evaluate_components(
 fn compute_student_row(
     student: &RdmStudent,
     components: &[RdmComponent],
-    scores: &HashMap<String, PhpRecord<String>>,
-    predicates: &HashMap<String, PhpRecord<String>>,
-    sas: &HashMap<String, String>,
+    scores: &HashMap<String, PhpRecord<Value>>,
+    predicates: &HashMap<String, PhpRecord<Value>>,
+    sas: &HashMap<String, Value>,
     stored: &HashMap<String, RdmStoredReport>,
     weights: RdmClassWeights,
 ) -> RdmReportRow {
     let id = &student.siswa_id;
+    let nis = student.siswa_nis.clone().unwrap_or_default();
     let nisn = student.siswa_nisn.clone().unwrap_or_default();
     if let Some(saved) = stored.get(id) {
         return RdmReportRow {
             student_id: id.clone(),
-            nis: student.siswa_nis.clone(),
+            nis,
             nisn,
             score: stored_score_string(&saved.rapor_nilai),
             predicate: saved.rapor_predikat.clone().unwrap_or_default(),
@@ -118,7 +131,7 @@ fn compute_student_row(
             guidance_description: saved.rapor_deskmin.clone().unwrap_or_default(),
         };
     }
-    let final_score = sas.get(id).map_or(0, |s| parse_js_int(s));
+    let final_score = sas.get(id).map_or(0, value_to_js_int);
     let eval = evaluate_components(
         components,
         scores.get(id).map(|m| &m.0),
@@ -136,7 +149,7 @@ fn compute_student_row(
     };
     RdmReportRow {
         student_id: id.clone(),
-        nis: student.siswa_nis.clone(),
+        nis,
         nisn,
         score: score.to_string(),
         predicate: String::new(),
@@ -159,10 +172,10 @@ pub fn compute_rdm_report_rows(
     weights: RdmClassWeights,
     elective: bool,
 ) -> RdmRows {
-    let (empty_nested, empty_str, empty_stored) = (HashMap::new(), HashMap::new(), HashMap::new());
+    let (empty_nested, empty_val, empty_stored) = (HashMap::new(), HashMap::new(), HashMap::new());
     let scores = reply.datanilai.as_ref().map_or(&empty_nested, |m| &m.0);
     let predicates = reply.datapredikat.as_ref().map_or(&empty_nested, |m| &m.0);
-    let sas = reply.datapas.as_ref().map_or(&empty_str, |m| &m.0);
+    let sas = reply.datapas.as_ref().map_or(&empty_val, |m| &m.0);
     let stored = reply.datarapor.as_ref().map_or(&empty_stored, |m| &m.0);
     let components = reply.komponen.as_deref().unwrap_or(&[]);
     let chosen: HashSet<&str> = reply

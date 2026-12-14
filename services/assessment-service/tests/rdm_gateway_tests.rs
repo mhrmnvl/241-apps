@@ -422,3 +422,49 @@ async fn gateway_reports_non_json_http_500_non_spreadsheet_and_refusal() -> Test
     assert_eq!(rows_err.message, "Anda tidak memiliki akses ke data ini.");
     Ok(())
 }
+
+#[tokio::test]
+async fn gateway_handles_null_nis_null_material_null_data_and_numeric_scores() -> TestResult {
+    let server = MockServer::start().await;
+    mount_login(&server, fixture("ok.json")).await;
+    Mock::given(method("POST"))
+        .and(path("/guru/getkelas"))
+        .respond_with(json_ok(r#"{"success":true,"data":null}"#.to_owned()))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path(format!("/guru/kelas/datasiswa/{IXA_ENC}")))
+        .respond_with(json_ok(
+            r#"{"success":true,"data":[{"siswa_id":"s1","siswa_nis":null,"siswa_nisn":"0099112233"}]}"#
+                .to_owned(),
+        ))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path(format!("/guru/kelas/bobot/{IXA_ENC}")))
+        .respond_with(json_ok(fixture("class-weights.json")))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/guru/pengetahuan/sumatif"))
+        .respond_with(json_ok(
+            r#"{"success":true,"komponen":[{"komponennilai_id":"k1","komponennilai_materi":null}],"datanilai":{"s1":{"k1":80}},"datapredikat":{"s1":{"k1":2}},"datapas":{"s1":90},"datarapor":[],"siswapilihan":[]}"#
+                .to_owned(),
+        ))
+        .mount(&server)
+        .await;
+    let gw = HttpRdmGateway::new(server.uri())?;
+    let session = gw.open_session("guru01", PASSWORD).await?;
+    assert_eq!(session.classes().await?.len(), 0);
+    let rows = session.rows(IXA).await?;
+    assert_eq!(rows.rows.len(), 1);
+    assert_eq!(
+        (
+            rows.rows[0].nis.as_str(),
+            rows.rows[0].nisn.as_str(),
+            rows.rows[0].score.as_str()
+        ),
+        ("", "0099112233", "84")
+    );
+    Ok(())
+}

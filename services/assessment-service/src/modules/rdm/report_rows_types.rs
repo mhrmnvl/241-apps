@@ -55,7 +55,8 @@ impl<'de, T: Deserialize<'de>> Deserialize<'de> for PhpRecord<T> {
 #[derive(Debug, Clone, Deserialize)]
 pub struct RdmStudent {
     pub siswa_id: String,
-    pub siswa_nis: String,
+    #[serde(default)]
+    pub siswa_nis: Option<String>,
     #[serde(default)]
     pub siswa_nisn: Option<String>,
 }
@@ -75,7 +76,8 @@ pub struct RdmStoredReport {
 #[derive(Debug, Clone, Deserialize)]
 pub struct RdmComponent {
     pub komponennilai_id: String,
-    pub komponennilai_materi: String,
+    #[serde(default)]
+    pub komponennilai_materi: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -88,11 +90,11 @@ pub struct RdmGradesReply {
     #[serde(default)]
     pub komponen: Option<Vec<RdmComponent>>,
     #[serde(default)]
-    pub datanilai: Option<PhpRecord<PhpRecord<String>>>,
+    pub datanilai: Option<PhpRecord<PhpRecord<Value>>>,
     #[serde(default)]
-    pub datapredikat: Option<PhpRecord<PhpRecord<String>>>,
+    pub datapredikat: Option<PhpRecord<PhpRecord<Value>>>,
     #[serde(default)]
-    pub datapas: Option<PhpRecord<String>>,
+    pub datapas: Option<PhpRecord<Value>>,
     #[serde(default)]
     pub datarapor: Option<PhpRecord<RdmStoredReport>>,
     #[serde(default)]

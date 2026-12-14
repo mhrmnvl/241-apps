@@ -56,6 +56,7 @@ pub(super) async fn classes(
         .await?;
     let rows: Vec<RdmClassRow> = reply
         .get("data")
+        .filter(|v| !v.is_null())
         .cloned()
         .map(serde_json::from_value)
         .transpose()

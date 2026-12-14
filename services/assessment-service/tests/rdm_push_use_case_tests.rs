@@ -998,3 +998,144 @@ async fn push_rdm_match_compare_busy_and_forbidden_guards(pool: PgPool) -> TestR
     );
     Ok(())
 }
+
+#[test]
+fn save_rdm_account_request_redacts_password_in_debug() {
+    let req = SaveRdmAccountRequest {
+        username: "guru01".to_owned(),
+        password: "top-secret-password".to_owned(),
+    };
+    let dbg = format!("{req:?}");
+    assert!(
+        dbg.contains("guru01")
+            && dbg.contains("[REDACTED]")
+            && !dbg.contains("top-secret-password")
+    );
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn push_rdm_manual_override_only_student_happy_readback_and_zero_weight_sync(
+    pool: PgPool,
+) -> TestResult {
+    let server = MockServer::start().await;
+    let (sem, cls, ta, emp, user) = (
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+        Uuid::new_v4(),
+    );
+    let enr_norm = make_enr(cls, sem, Some("1001"), None, "Ahmad");
+    let enr_only = make_enr(cls, sem, None, Some("00990077"), "Citra Manual");
+    let detail = make_detail(ta, sem, cls, emp, user, "IX.A", "Informatika");
+    mount_basic_peers(
+        &server,
+        &[detail],
+        &[enr_norm.clone(), enr_only.clone()],
+        user,
+        emp,
+        "Bu Guru",
+    )
+    .await;
+    seed_submission(
+        &pool,
+        ta,
+        default_weights(),
+        vec![
+            sub_row(
+                enr_norm.id,
+                Uuid::new_v4(),
+                "UH 1",
+                AssessmentType::Daily,
+                Some(80.0),
+                false,
+            ),
+            sub_row(
+                enr_norm.id,
+                Uuid::new_v4(),
+                "SAS",
+                AssessmentType::Final,
+                Some(90.0),
+                false,
+            ),
+            sub_row(
+                enr_only.id,
+                Uuid::new_v4(),
+                "Manual",
+                AssessmentType::Final,
+                Some(91.0),
+                true,
+            ),
+        ],
+    )
+    .await?;
+    let gw = FakeRdmGateway::default();
+    let tpl_students = [("1001", "", "Ahmad"), ("", "00990077", "Citra Manual")];
+    let after = RdmRows {
+        rows: vec![
+            make_rdm_row("s1", "1001", "", "84"),
+            make_rdm_row("s2", "", "00990077", "0"),
+        ],
+        sent: false,
+        weights: RdmClassWeights {
+            summative: 0.0,
+            final_weight: 0.0,
+        },
+    };
+    let readback = RdmRows {
+        rows: vec![
+            make_rdm_row("s1", "1001", "", "84"),
+            make_rdm_row("s2", "", "00990077", "91"),
+        ],
+        sent: true,
+        weights: RdmClassWeights {
+            summative: 60.0,
+            final_weight: 40.0,
+        },
+    };
+    {
+        let mut st = gw.inner.lock().map_err(|_| "lock")?;
+        st.templates.insert(
+            RdmTemplateKind::Sumatif,
+            build_template_xlsx(RdmTemplateKind::Sumatif, 15, &tpl_students)?,
+        );
+        st.templates.insert(
+            RdmTemplateKind::Sas,
+            build_template_xlsx(RdmTemplateKind::Sas, 1, &tpl_students)?,
+        );
+        st.rows_queue.extend([after.clone(), after, readback]);
+    }
+    let state = build_state_with_fake(pool, &server, gw.clone(), true)?;
+    save_account(
+        &state,
+        user,
+        SaveRdmAccountRequest {
+            username: "guru01".to_owned(),
+            password: "pw".to_owned(),
+        },
+    )
+    .await
+    .map_err(|e| format!("{e:?}"))?;
+    let ok = push_rdm(
+        &state,
+        PushRdmInput {
+            user_id: user,
+            teaching_assignment_id: ta,
+            confirm_resend: false,
+            acting_as: ActingAs::Teacher,
+            batch_id: None,
+        },
+    )
+    .await?;
+    let st = gw.inner.lock().map_err(|_| "lock")?;
+    assert_eq!(
+        (
+            ok.status,
+            ok.written,
+            st.saved_weights.len(),
+            st.sent_rows[0][1].score.as_str()
+        ),
+        (RdmPushStatus::Success, 2, 1, "91")
+    );
+    Ok(())
+}

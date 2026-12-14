@@ -122,12 +122,13 @@ async fn verify_manual_readback(
         .into_iter()
         .map(|row| (row.student_id, row.score))
         .collect();
-    let lost: Vec<&str> = manual
+    let mut lost: Vec<&str> = manual
         .iter()
         .filter(|(id, ov)| kept.get(*id).map(String::as_str) != Some(ov.score.to_string().as_str()))
         .map(|(_, ov)| ov.name.as_str())
         .collect();
     if !lost.is_empty() {
+        lost.sort_unstable();
         return Err(PushStop {
             status: RdmPushStatus::Failed,
             step: RdmPushStep::Send,

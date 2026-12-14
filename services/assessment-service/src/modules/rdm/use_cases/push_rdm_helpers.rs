@@ -131,7 +131,8 @@ pub(super) async fn sync_weights_if_needed(
     let app = final_weights_of(&snapshot_to_rdm_input(snapshot, &[]).type_weights);
     let lhs = before_weights.summative * app.sas;
     let rhs = before_weights.final_weight * app.sumatif;
-    if (lhs - rhs).abs() > 1e-9 && (app.sumatif + app.sas) > 0.0 {
+    let before_zero = before_weights.summative + before_weights.final_weight <= 0.0;
+    if ((lhs - rhs).abs() > 1e-9 || before_zero) && (app.sumatif + app.sas) > 0.0 {
         let summative = round_half_up((100.0 * app.sumatif) / (app.sumatif + app.sas));
         let final_weight = 100 - summative;
         session
