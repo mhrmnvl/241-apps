@@ -83,6 +83,24 @@ describe('academic router landingPath and guards', () => {
     expect(edit.meta.requiredPermission).toBe('academic-calendars.update')
   })
 
+  it('registers grade, curriculum, and curriculum subject routes with exact permissions', () => {
+    const grade = router.resolve('/academic/grade')
+    expect(grade.name).toBe('grade')
+    expect(grade.meta.requiredPermission).toBe('classrooms.update')
+
+    const curriculum = router.resolve('/academic/curriculum')
+    expect(curriculum.name).toBe('curricula')
+    expect(curriculum.meta.requiredPermission).toBe('curricula.read')
+
+    const curriculumSubject = router.resolve(
+      '/academic/curriculum/cur-1/subject',
+    )
+    expect(curriculumSubject.name).toBe('curriculum-subject')
+    expect(curriculumSubject.meta.requiredPermission).toBe(
+      'curriculum-subjects.read',
+    )
+  })
+
   it('registers all 19 reference routes with exact permissions', () => {
     const calendarType = router.resolve('/setting/academic-calendar-type')
     expect(calendarType.name).toBe('AcademicCalendarTypeList')

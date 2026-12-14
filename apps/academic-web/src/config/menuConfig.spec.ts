@@ -165,6 +165,24 @@ describe('academic menuConfig', () => {
     ])
   })
 
+  it('shows Akademik -> Kelas and Pengajaran items for grade and curriculum', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref(['classrooms.update', 'curricula.read']),
+    })
+    expect(filteredSections.value).toHaveLength(1)
+    expect(filteredSections.value[0]?.key).toBe('academic')
+    expect(
+      filteredSections.value[0]?.items.map((group) => ({
+        title: group.title,
+        urls: group.items?.map((item) => item.url),
+      })),
+    ).toEqual([
+      { title: 'Kelas', urls: ['/academic/grade'] },
+      { title: 'Pengajaran', urls: ['/academic/curriculum'] },
+    ])
+  })
+
   it('hides all sections when user has zero permissions', () => {
     const { filteredSections } = useMenuVisibility(menuSections, {
       roles: ref([]),

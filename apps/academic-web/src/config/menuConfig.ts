@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   CalendarDays,
   CalendarRange,
   ClipboardList,
@@ -56,6 +57,32 @@ export const academicMenuSections: MenuSection[] = [
             title: 'Manajemen Kalender',
             url: '/academic/education-calendar/manage',
             requiredPermission: 'academic-calendars.create',
+          },
+        ],
+      },
+      {
+        key: 'academic-classroom',
+        title: 'Kelas',
+        url: '#',
+        icon: ClipboardList,
+        items: [
+          {
+            title: 'Tingkat Kelas',
+            url: '/academic/grade',
+            requiredPermission: 'classrooms.update',
+          },
+        ],
+      },
+      {
+        key: 'academic-teaching',
+        title: 'Pengajaran',
+        url: '#',
+        icon: BookOpen,
+        items: [
+          {
+            title: 'Kurikulum',
+            url: '/academic/curriculum',
+            requiredPermission: 'curricula.read',
           },
         ],
       },
