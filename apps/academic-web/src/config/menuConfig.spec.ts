@@ -245,6 +245,24 @@ describe('academic menuConfig', () => {
     ).toEqual(['/academic/my/schedule'])
   })
 
+  it('shows Kesiswaan items for student, account, parent, and parent-relation permissions', () => {
+    const { filteredSections } = useMenuVisibility(menuSections, {
+      roles: ref([]),
+      permissions: ref(['students.read', 'parents.read', 'students.update']),
+    })
+    expect(filteredSections.value).toHaveLength(1)
+    expect(filteredSections.value[0]?.key).toBe('student-affairs')
+    expect(filteredSections.value[0]?.label).toBe('Kesiswaan')
+    expect(
+      filteredSections.value[0]?.items[0]?.items?.map((i) => i.url),
+    ).toEqual([
+      '/student',
+      '/student/account',
+      '/data/parent',
+      '/data/parent-relation',
+    ])
+  })
+
   it('hides all sections when user has zero permissions', () => {
     const { filteredSections } = useMenuVisibility(menuSections, {
       roles: ref([]),

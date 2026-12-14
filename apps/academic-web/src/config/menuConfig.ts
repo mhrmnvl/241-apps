@@ -4,8 +4,12 @@ import {
   CalendarRange,
   ClipboardList,
   ListChecks,
+  Users,
 } from '@lucide/vue'
-import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
+import type {
+  MenuSection,
+  SubMenuItem,
+} from '@mts241alikhlash/web-shared/types/menu.types'
 import { REFERENCE_LISTS } from '@/features/academic/reference-list/lists'
 
 export type {
@@ -13,6 +17,14 @@ export type {
   MenuSection,
   SubMenuItem,
 } from '@mts241alikhlash/web-shared/types/menu.types'
+
+function sub(
+  title: string,
+  url: string,
+  requiredPermission: string,
+): SubMenuItem {
+  return { title, url, requiredPermission }
+}
 
 export const academicMenuSections: MenuSection[] = [
   {
@@ -25,21 +37,17 @@ export const academicMenuSections: MenuSection[] = [
         url: '#',
         icon: CalendarDays,
         items: [
-          {
-            title: 'Tahun Ajaran',
-            url: '/academic/academic-year',
-            requiredPermission: 'academic-years.update',
-          },
-          {
-            title: 'Semester',
-            url: '/academic/semester',
-            requiredPermission: 'semesters.update',
-          },
-          {
-            title: 'Kenaikan Kelas',
-            url: '/academic/semester/promotion',
-            requiredPermission: 'semesters.create',
-          },
+          sub(
+            'Tahun Ajaran',
+            '/academic/academic-year',
+            'academic-years.update',
+          ),
+          sub('Semester', '/academic/semester', 'semesters.update'),
+          sub(
+            'Kenaikan Kelas',
+            '/academic/semester/promotion',
+            'semesters.create',
+          ),
         ],
       },
       {
@@ -48,16 +56,16 @@ export const academicMenuSections: MenuSection[] = [
         url: '#',
         icon: CalendarRange,
         items: [
-          {
-            title: 'Kalender',
-            url: '/academic/education-calendar',
-            requiredPermission: 'academic-calendars.read',
-          },
-          {
-            title: 'Manajemen Kalender',
-            url: '/academic/education-calendar/manage',
-            requiredPermission: 'academic-calendars.create',
-          },
+          sub(
+            'Kalender',
+            '/academic/education-calendar',
+            'academic-calendars.read',
+          ),
+          sub(
+            'Manajemen Kalender',
+            '/academic/education-calendar/manage',
+            'academic-calendars.create',
+          ),
         ],
       },
       {
@@ -66,16 +74,8 @@ export const academicMenuSections: MenuSection[] = [
         url: '#',
         icon: ClipboardList,
         items: [
-          {
-            title: 'Tingkat Kelas',
-            url: '/academic/grade',
-            requiredPermission: 'classrooms.update',
-          },
-          {
-            title: 'Daftar Kelas',
-            url: '/academic/classroom',
-            requiredPermission: 'classrooms.read',
-          },
+          sub('Tingkat Kelas', '/academic/grade', 'classrooms.update'),
+          sub('Daftar Kelas', '/academic/classroom', 'classrooms.read'),
         ],
       },
       {
@@ -84,21 +84,9 @@ export const academicMenuSections: MenuSection[] = [
         url: '#',
         icon: BookOpen,
         items: [
-          {
-            title: 'Kurikulum',
-            url: '/academic/curriculum',
-            requiredPermission: 'curricula.read',
-          },
-          {
-            title: 'Mata Pelajaran',
-            url: '/learning/subject',
-            requiredPermission: 'subjects.read',
-          },
-          {
-            title: 'Urutan Mapel',
-            url: '/learning/subject-order',
-            requiredPermission: 'subjects.read',
-          },
+          sub('Kurikulum', '/academic/curriculum', 'curricula.read'),
+          sub('Mata Pelajaran', '/learning/subject', 'subjects.read'),
+          sub('Urutan Mapel', '/learning/subject-order', 'subjects.read'),
           {
             title: 'Penugasan Mengajar',
             url: '/learning/teaching-assignment',
@@ -107,16 +95,26 @@ export const academicMenuSections: MenuSection[] = [
               'teaching-assignments.read-own',
             ],
           },
-          {
-            title: 'Jam Pelajaran',
-            url: '/learning/time-slot',
-            requiredPermission: 'time-slots.update',
-          },
-          {
-            title: 'Jadwal Pelajaran',
-            url: '/learning/lesson',
-            requiredPermission: 'schedules.read',
-          },
+          sub('Jam Pelajaran', '/learning/time-slot', 'time-slots.update'),
+          sub('Jadwal Pelajaran', '/learning/lesson', 'schedules.read'),
+        ],
+      },
+    ],
+  },
+  {
+    key: 'student-affairs',
+    label: 'Kesiswaan',
+    items: [
+      {
+        key: 'student-affairs-students',
+        title: 'Kesiswaan',
+        url: '#',
+        icon: Users,
+        items: [
+          sub('Daftar Siswa', '/student', 'students.read'),
+          sub('Akun Siswa', '/student/account', 'students.read'),
+          sub('Data Orang Tua', '/data/parent', 'parents.read'),
+          sub('Relasi Orang Tua', '/data/parent-relation', 'students.update'),
         ],
       },
     ],
@@ -130,11 +128,9 @@ export const academicMenuSections: MenuSection[] = [
         title: 'Data Referensi Santri',
         url: '#',
         icon: ClipboardList,
-        items: REFERENCE_LISTS.map((list) => ({
-          title: list.menuLabel,
-          url: `/setting/${list.path}`,
-          requiredPermission: `${list.path}.read`,
-        })),
+        items: REFERENCE_LISTS.map((list) =>
+          sub(list.menuLabel, `/setting/${list.path}`, `${list.path}.read`),
+        ),
       },
       {
         key: 'settings-academic-ref',
@@ -142,36 +138,28 @@ export const academicMenuSections: MenuSection[] = [
         url: '#',
         icon: ListChecks,
         items: [
-          {
-            title: 'Tipe Semester',
-            url: '/setting/semester-type',
-            requiredPermission: 'academic-calendar-types.read',
-          },
-          {
-            title: 'Hari Libur Mingguan',
-            url: '/setting/weekly-holiday',
-            requiredPermission: 'academic-settings.read',
-          },
-          {
-            title: 'Identitas Madrasah',
-            url: '/setting/school-identity',
-            requiredPermission: 'academic-settings.read',
-          },
-          {
-            title: 'Nilai KKM',
-            url: '/setting/passing-score',
-            requiredPermission: 'academic-settings.read',
-          },
-          {
-            title: 'Tipe Jam',
-            url: '/setting/time-slot-type',
-            requiredPermission: 'time-slots.read',
-          },
-          {
-            title: 'Tipe Kalender',
-            url: '/setting/academic-calendar-type',
-            requiredPermission: 'academic-calendar-types.read',
-          },
+          sub(
+            'Tipe Semester',
+            '/setting/semester-type',
+            'academic-calendar-types.read',
+          ),
+          sub(
+            'Hari Libur Mingguan',
+            '/setting/weekly-holiday',
+            'academic-settings.read',
+          ),
+          sub(
+            'Identitas Madrasah',
+            '/setting/school-identity',
+            'academic-settings.read',
+          ),
+          sub('Nilai KKM', '/setting/passing-score', 'academic-settings.read'),
+          sub('Tipe Jam', '/setting/time-slot-type', 'time-slots.read'),
+          sub(
+            'Tipe Kalender',
+            '/setting/academic-calendar-type',
+            'academic-calendar-types.read',
+          ),
         ],
       },
     ],
@@ -186,21 +174,17 @@ export const academicMenuSections: MenuSection[] = [
         url: '#',
         icon: BookOpen,
         items: [
-          {
-            title: 'Jadwal Pelajaran',
-            url: '/academic/my/schedule',
-            requiredPermission: 'schedules.read-own',
-          },
-          {
-            title: 'Kelas Saya',
-            url: '/academic/my/classroom',
-            requiredPermission: 'classrooms.read-own',
-          },
-          {
-            title: 'Mata Pelajaran Saya',
-            url: '/learning/my-subject',
-            requiredPermission: 'classrooms.read-own',
-          },
+          sub(
+            'Jadwal Pelajaran',
+            '/academic/my/schedule',
+            'schedules.read-own',
+          ),
+          sub('Kelas Saya', '/academic/my/classroom', 'classrooms.read-own'),
+          sub(
+            'Mata Pelajaran Saya',
+            '/learning/my-subject',
+            'classrooms.read-own',
+          ),
         ],
       },
     ],

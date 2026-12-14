@@ -162,6 +162,28 @@ describe('academic router landingPath and guards', () => {
     expect(scheduleView.meta.requiredPermission).toBe('schedules.read')
   })
 
+  it('registers student, parent, and student-parent routes with exact permissions', () => {
+    const students = router.resolve('/student')
+    expect(students.name).toBe('students')
+    expect(students.meta.requiredPermission).toBe('students.read')
+
+    const studentCreate = router.resolve('/student/create')
+    expect(studentCreate.name).toBe('student-create')
+    expect(studentCreate.meta.requiredPermission).toBe('students.create')
+
+    const studentAccounts = router.resolve('/student/account')
+    expect(studentAccounts.name).toBe('student-accounts')
+    expect(studentAccounts.meta.requiredPermission).toBe('students.read')
+
+    const parent = router.resolve('/data/parent')
+    expect(parent.name).toBe('parent')
+    expect(parent.meta.requiredPermission).toBe('parents.read')
+
+    const parentRelation = router.resolve('/data/parent-relation')
+    expect(parentRelation.name).toBe('student-parent')
+    expect(parentRelation.meta.requiredPermission).toBe('students.update')
+  })
+
   it('registers all 19 reference routes with exact permissions', () => {
     const calendarType = router.resolve('/setting/academic-calendar-type')
     expect(calendarType.name).toBe('AcademicCalendarTypeList')
