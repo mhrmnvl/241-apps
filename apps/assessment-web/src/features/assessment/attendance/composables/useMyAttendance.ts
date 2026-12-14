@@ -1,0 +1,131 @@
+import { computed, ref, watch } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
+import { assessmentErrorMessage } from '@/shared/api/errorMessage'
+import { attendanceApi } from '../api/attendanceApi'
+import { ATTENDANCE_TEXT_CLASS } from '../constants/attendanceStatus'
+import { buildCalendarDays, toDateKey } from '../logic/myAttendanceCalendar'
+import { attendanceQueryKeys } from '../queryKeys'
+import type { Attendance } from '../types'
+
+export function useMyAttendance() {
+  const now = new Date()
+  const selectedMonth = ref(now.getMonth())
+  const selectedYear = ref(now.getFullYear())
+
+  const query = useQuery({
+    queryKey: attendanceQueryKeys.my,
+    queryFn: () => attendanceApi.listMyAttendances(),
+  })
+
+  watch(
+    () => query.error.value,
+    (error) => {
+      if (error) {
+        toast.error(
+          assessmentErrorMessage(error, 'Gagal memuat kehadiran Anda.'),
+        )
+      }
+    },
+  )
+
+  const rows = computed(() => query.data.value ?? [])
+
+  const attendanceMap = computed(() => {
+    const map = new Map<string, Attendance[]>()
+    for (const item of rows.value) {
+      if (!item.date) continue
+      const key = toDateKey(item.date)
+      const list = map.get(key) ?? []
+      list.push(item)
+      map.set(key, list)
+    }
+    return map
+  })
+
+  const filteredRows = computed(() =>
+    rows.value.filter((row) => {
+      if (!row.date) return false
+      const [yStr, mStr] = toDateKey(row.date).split('-')
+      return (
+        Number(yStr) === selectedYear.value &&
+        Number(mStr) - 1 === selectedMonth.value
+      )
+    }),
+  )
+
+  const statItems = computed(() => {
+    const count = (status: string) =>
+      filteredRows.value.filter((row) => row.status === status).length
+    return [
+      {
+        label: 'Hadir',
+        value: count('PRESENT'),
+        color: ATTENDANCE_TEXT_CLASS.PRESENT,
+      },
+      {
+        label: 'Terlambat',
+        value: count('LATE'),
+        color: ATTENDANCE_TEXT_CLASS.LATE,
+      },
+      {
+        label: 'Sakit',
+        value: count('SICK'),
+        color: ATTENDANCE_TEXT_CLASS.SICK,
+      },
+      {
+        label: 'Izin',
+        value: count('EXCUSED'),
+        color: ATTENDANCE_TEXT_CLASS.EXCUSED,
+      },
+      {
+        label: 'Alpa',
+        value: count('ABSENT'),
+        color: ATTENDANCE_TEXT_CLASS.ABSENT,
+      },
+    ]
+  })
+
+  const calendarDays = computed(() =>
+    buildCalendarDays(
+      selectedYear.value,
+      selectedMonth.value,
+      attendanceMap.value,
+    ),
+  )
+
+  function prevMonth() {
+    if (selectedMonth.value === 0) {
+      selectedMonth.value = 11
+      selectedYear.value -= 1
+    } else {
+      selectedMonth.value -= 1
+    }
+  }
+
+  function nextMonth() {
+    if (selectedMonth.value === 11) {
+      selectedMonth.value = 0
+      selectedYear.value += 1
+    } else {
+      selectedMonth.value += 1
+    }
+  }
+
+  function setToday() {
+    const today = new Date()
+    selectedMonth.value = today.getMonth()
+    selectedYear.value = today.getFullYear()
+  }
+
+  return {
+    loading: query.isPending,
+    selectedMonth,
+    selectedYear,
+    statItems,
+    calendarDays,
+    prevMonth,
+    nextMonth,
+    setToday,
+  }
+}
