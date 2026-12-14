@@ -1,0 +1,41 @@
+import { assessmentClient, unwrap, unwrapPage } from '@/shared/api/clients'
+import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import type {
+  BulkUpsertStudentScorePayload,
+  StudentScoreBulkResult,
+  StudentScoreItem,
+  StudentScoreRosterResponse,
+} from '../types'
+
+export const studentScoreApi = {
+  listMyScores: (params?: {
+    semesterId?: string
+    enrollmentId?: string
+  }): Promise<StudentScoreItem[]> =>
+    fetchAllPages((page, limit) =>
+      unwrapPage(
+        assessmentClient.GET('/student-scores/me', {
+          params: { query: { ...params, page, limit } },
+        }),
+      ),
+    ),
+
+  getRoster: (assessmentItemId: string): Promise<StudentScoreRosterResponse> =>
+    unwrap(
+      assessmentClient.GET('/student-scores/roster', {
+        params: { query: { assessmentItemId } },
+      }),
+    ),
+
+  bulkUpsertScores: (
+    payload: BulkUpsertStudentScorePayload,
+  ): Promise<StudentScoreBulkResult> =>
+    unwrap(assessmentClient.POST('/student-scores/bulk', { body: payload })),
+
+  bulkUpsertAssignedScores: (
+    payload: BulkUpsertStudentScorePayload,
+  ): Promise<StudentScoreBulkResult> =>
+    unwrap(
+      assessmentClient.POST('/student-scores/assigned/bulk', { body: payload }),
+    ),
+}
