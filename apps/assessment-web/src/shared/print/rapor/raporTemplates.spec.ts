@@ -149,4 +149,14 @@ describe('buildRaporHtml', () => {
     expect(html).toContain('>90<')
     expect(html).toContain('>85<')
   })
+
+  it('escapes unmapped personality letter values to prevent HTML injection', () => {
+    const payload: RaporPrintDataDto = structuredClone(sampleData)
+    Object.assign(payload.students[0].personality[0], {
+      letter: '<img src=x onerror=alert(1)>',
+    })
+    const html = buildRaporHtml(payload, 'rapor')
+    expect(html).not.toContain('<img src=x onerror=alert(1)>')
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;')
+  })
 })

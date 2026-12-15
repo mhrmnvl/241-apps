@@ -9,14 +9,17 @@ export const extracurricularApi = {
   list: (semesterId?: string): Promise<ExtracurricularScoreSummary[]> =>
     unwrap(
       assessmentClient.GET('/extracurricular-scores', {
-        params: { query: { semesterId } },
+        params: { query: semesterId ? { semesterId } : undefined },
       }),
     ),
 
   scores: (id: string, semesterId?: string): Promise<ExtracurricularScore[]> =>
     unwrap(
       assessmentClient.GET('/extracurricular-scores/{id}', {
-        params: { path: { id }, query: { semesterId } },
+        params: {
+          path: { id },
+          query: semesterId ? { semesterId } : undefined,
+        },
       }),
     ),
 
@@ -27,7 +30,10 @@ export const extracurricularApi = {
   ): Promise<ExtracurricularScore[]> =>
     unwrap(
       assessmentClient.PUT('/extracurricular-scores/{id}', {
-        params: { path: { id }, query: { semesterId } },
+        params: {
+          path: { id },
+          query: semesterId ? { semesterId } : undefined,
+        },
         body: { scores },
       }),
     ),

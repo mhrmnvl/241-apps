@@ -51,11 +51,15 @@ export function useCocurricular() {
       ),
     ),
     queryFn: () =>
-      cocurricularApi.detail(classroomId.value, scope.selectedSemesterId.value),
+      cocurricularApi.detail(
+        classroomId.value,
+        scope.selectedSemesterId.value || undefined,
+      ),
     enabled: computed(
       () =>
         classroomId.value.length > 0 &&
-        scope.selectedSemesterId.value.length > 0,
+        (!scope.canSemesters.value ||
+          scope.selectedSemesterId.value.length > 0),
     ),
   })
 
@@ -79,6 +83,10 @@ export function useCocurricular() {
   watch([scope.selectedSemesterId, classroomId], () => {
     draft.value = {}
     if (openActivityId.value) void router.replace({ path: BASE })
+  })
+
+  watch(openActivityId, () => {
+    draft.value = {}
   })
 
   function setDetailCache(next: CocurricularDetail) {
@@ -140,7 +148,7 @@ export function useCocurricular() {
         : cocurricularApi.createActivity(
             classroomId.value,
             params.values,
-            scope.selectedSemesterId.value,
+            scope.selectedSemesterId.value || undefined,
           ),
     onSuccess: (next) => {
       setDetailCache(next)

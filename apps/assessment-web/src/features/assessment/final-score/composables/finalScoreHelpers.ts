@@ -5,6 +5,7 @@ import {
   openPrintTab,
   writeAndPrintHtml,
 } from '@/shared/print'
+import { parseOptionalDecimalScore } from '@/shared/utils/scoreInput'
 import { finalScoreApi } from '../api/finalScoreApi'
 import type { FinalScoreSubjectDto, ManualScoreInput } from '../types'
 
@@ -36,13 +37,10 @@ export function buildManualScorePayload(
   students: { enrollmentId: string }[],
   draft: Record<string, string>,
 ): ManualScoreInput[] {
-  return students.map((student) => {
-    const value = (draft[student.enrollmentId] ?? '').trim()
-    return {
-      enrollmentId: student.enrollmentId,
-      score: value === '' ? null : Math.min(100, Number(value)),
-    }
-  })
+  return students.map((student) => ({
+    enrollmentId: student.enrollmentId,
+    score: parseOptionalDecimalScore(draft[student.enrollmentId] ?? ''),
+  }))
 }
 
 export async function printSubjectFinalScore(

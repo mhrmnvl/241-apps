@@ -33,12 +33,16 @@ export function parsePromotionSelect(
   return null
 }
 
+export type PendingSwitchTarget =
+  { kind: 'student'; id: string } | { kind: 'back' }
+
 export function useHomeroomStudentDraft(
   student: Ref<HomeroomStudentDto>,
   onSelect: (enrollmentId: string) => void,
+  onBack: () => void,
 ) {
   const form = ref<HomeroomStudentDto>(cloneStudent(student.value))
-  const pendingId = ref<string | null>(null)
+  const pendingTarget = ref<PendingSwitchTarget | null>(null)
 
   watch(student, (next) => {
     form.value = cloneStudent(next)
@@ -50,18 +54,25 @@ export function useHomeroomStudentDraft(
 
   function go(enrollmentId: string | null) {
     if (!enrollmentId) return
-    if (dirty.value) pendingId.value = enrollmentId
+    if (dirty.value) pendingTarget.value = { kind: 'student', id: enrollmentId }
     else onSelect(enrollmentId)
   }
 
+  function goBack() {
+    if (dirty.value) pendingTarget.value = { kind: 'back' }
+    else onBack()
+  }
+
   function discard() {
-    const target = pendingId.value
-    pendingId.value = null
-    if (target) onSelect(target)
+    const target = pendingTarget.value
+    pendingTarget.value = null
+    if (!target) return
+    if (target.kind === 'back') onBack()
+    else onSelect(target.id)
   }
 
   function cancelSwitch() {
-    pendingId.value = null
+    pendingTarget.value = null
   }
 
   function buildPayload(): HomeroomStudentDto {
@@ -76,8 +87,9 @@ export function useHomeroomStudentDraft(
   return {
     form,
     dirty,
-    pendingId,
+    pendingTarget,
     go,
+    goBack,
     discard,
     cancelSwitch,
     buildPayload,

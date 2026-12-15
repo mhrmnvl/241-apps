@@ -182,4 +182,36 @@ describe('StudentScoreGradingView', () => {
 
     expect(wrapper.text()).toContain('Sangat aktif di kelas')
   })
+
+  it('navigates back to /exam-score for MIDTERM items and disables score/note editing when read-only', async () => {
+    granted.add('student-scores.read')
+    const roster = makeRoster()
+    mockedGetRoster.mockResolvedValue({
+      ...roster,
+      assessmentItem: {
+        ...roster.assessmentItem,
+        type: 'MIDTERM',
+      },
+    })
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    const backBtn = wrapper.find('button[aria-label*="Kembali"]')
+    expect(backBtn.exists()).toBe(true)
+    await backBtn.trigger('click')
+    expect(mockPush).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/exam-score' }),
+    )
+
+    const scoreInputs = wrapper.findAll('input[type="number"]')
+    expect(scoreInputs.length).toBeGreaterThan(0)
+    for (const input of scoreInputs) {
+      expect(input.attributes('disabled')).toBeDefined()
+    }
+    const addNoteBtn = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('Tambah'))
+    expect(addNoteBtn).toBeUndefined()
+  })
 })

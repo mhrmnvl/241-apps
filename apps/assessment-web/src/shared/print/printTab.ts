@@ -75,12 +75,8 @@ export async function writeAndPrintHtml(
   tab.document.open()
   tab.document.write(injectBaseHref(html, window.location.origin))
   tab.document.close()
-  if (options?.afterWrite && tab.document instanceof Document) {
-    options.afterWrite(tab.document)
-  } else if (options?.afterWrite) {
-    options.afterWrite(tab.document as Document)
-  }
   await imagesLoaded(tab.document)
+  options?.afterWrite?.(tab.document as Document)
   tab.focus()
   tab.print()
 }

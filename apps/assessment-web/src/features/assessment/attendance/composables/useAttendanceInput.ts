@@ -108,16 +108,14 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
 
   watch([classroomId, selectedSemesterId, selectedDate], () => {
     formError.value = null
-    if (!isFilterReady.value) {
-      inputRows.value = []
-    }
+    inputRows.value = []
   })
 
   watch(
     () => inputQuery.data.value,
     (bundle) => {
       if (!bundle) {
-        if (!isFilterReady.value) inputRows.value = []
+        inputRows.value = []
         return
       }
       gateAvailable.value = bundle.gateAvailable
@@ -126,17 +124,25 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
     { immediate: true },
   )
 
+  watch(
+    () => inputQuery.error.value,
+    (error) => {
+      if (!error) return
+      inputRows.value = []
+      formError.value = assessmentErrorMessage(
+        error,
+        'Gagal memuat data kehadiran.',
+      )
+    },
+  )
+
   const saveMutation = useMutation({
     mutationFn: async (payload: BulkUpsertAttendancePayload) =>
       attendanceApi.bulkUpsertAttendances(payload),
     onSuccess: async () => {
       toast.success('Kehadiran berhasil disimpan')
       await queryClient.invalidateQueries({
-        queryKey: attendanceQueryKeys.input(
-          classroomId.value,
-          selectedSemesterId.value,
-          selectedDate.value,
-        ),
+        queryKey: attendanceQueryKeys.all,
       })
     },
   })

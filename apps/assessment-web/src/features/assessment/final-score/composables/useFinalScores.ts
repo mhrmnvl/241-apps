@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
+import { sanitizeDecimalScoreInput } from '@/shared/utils/scoreInput'
 import { useHomeroomClassroom } from '../../homeroom/composables/useHomeroomClassroom'
 import { finalScoreApi } from '../api/finalScoreApi'
 import { finalScoreKeys } from '../queryKeys'
@@ -64,8 +65,9 @@ export function useFinalScores() {
     { immediate: true },
   )
 
-  watch([selectedSubjectId, classroomId], () => {
+  watch([selectedSubjectId, classroomId, scope.selectedSemesterId], () => {
     editing.value = false
+    draft.value = {}
   })
 
   const current = computed(() => {
@@ -133,7 +135,7 @@ export function useFinalScores() {
   }
 
   function updateDraft(enrollmentId: string, raw: string) {
-    draft.value[enrollmentId] = raw.replace(/[^0-9.]/g, '')
+    draft.value[enrollmentId] = sanitizeDecimalScoreInput(raw)
   }
 
   const saveManualMutation = useMutation({

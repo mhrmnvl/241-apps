@@ -1,5 +1,6 @@
 import { computed, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
@@ -18,8 +19,13 @@ import {
 import { useHomeroomClassroom } from './useHomeroomClassroom'
 
 export function useHomeroomData(studentId: Ref<string | null>) {
+  const { can } = useRoleGuard()
   const queryClient = useQueryClient()
   const scope = useHomeroomClassroom(homeroomApi.getClassrooms, 'homeroom-data')
+  const canReadFinalScores = computed(() => can('student-scores.read'))
+  const semesterReady = computed(
+    () => !scope.canSemesters.value || scope.selectedSemesterId.value !== '',
+  )
 
   const classroomId = computed(() =>
     scope.selectedClassroomId.value === EVERY_CLASSROOM
@@ -43,7 +49,7 @@ export function useHomeroomData(studentId: Ref<string | null>) {
         classroomId.value ?? '',
         scope.selectedSemesterId.value || undefined,
       ),
-    enabled: computed(() => classroomId.value !== null),
+    enabled: computed(() => classroomId.value !== null && semesterReady.value),
   })
 
   const finalQuery = useQuery({
@@ -59,7 +65,10 @@ export function useHomeroomData(studentId: Ref<string | null>) {
         scope.selectedSemesterId.value || undefined,
       ),
     enabled: computed(
-      () => classroomId.value !== null && scope.selectedSemesterId.value !== '',
+      () =>
+        classroomId.value !== null &&
+        semesterReady.value &&
+        canReadFinalScores.value,
     ),
   })
 
@@ -75,9 +84,7 @@ export function useHomeroomData(studentId: Ref<string | null>) {
         classroomId.value ?? '',
         scope.selectedSemesterId.value || undefined,
       ),
-    enabled: computed(
-      () => classroomId.value !== null && scope.selectedSemesterId.value !== '',
-    ),
+    enabled: computed(() => classroomId.value !== null && semesterReady.value),
   })
 
   const identityQuery = useQuery({
@@ -92,9 +99,7 @@ export function useHomeroomData(studentId: Ref<string | null>) {
         classroomId.value ?? '',
         scope.selectedSemesterId.value || undefined,
       ),
-    enabled: computed(
-      () => classroomId.value !== null && scope.selectedSemesterId.value !== '',
-    ),
+    enabled: computed(() => classroomId.value !== null && semesterReady.value),
   })
 
   const rows = computed<HomeroomStudentRow[]>(() =>

@@ -21,6 +21,10 @@ import {
 } from '../composables/useHomeroomStudentDraft'
 import type { HomeroomStudentDto, PredicateLetter } from '../types'
 
+defineProps<{
+  disabled?: boolean
+}>()
+
 const form = defineModel<HomeroomStudentDto>({ required: true })
 const id = useId()
 
@@ -77,6 +81,7 @@ function updateConduct(field: ConductKey, value: AcceptableValue) {
             floating
           >
             <Select
+              :disabled="disabled"
               :model-value="form[field] ?? SELECT_NONE"
               @update:model-value="(v) => updateConduct(field, v)"
             >

@@ -13,7 +13,6 @@ defineProps<{
   gradeOptions: FilterOption[]
   classroomOptions: FilterOption[]
   subjectOptions: FilterOption[]
-  typeOptions: FilterOption[]
 }>()
 
 const emit = defineEmits<{
@@ -109,33 +108,6 @@ const emit = defineEmits<{
           <SelectContent>
             <SelectItem
               v-for="opt in subjectOptions"
-              :key="opt.value"
-              :value="opt.value"
-            >
-              {{ opt.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </FormControl>
-    </FloatingField>
-
-    <FloatingField
-      v-slot="{ value, handleChange }"
-      name="type"
-      label="Tipe"
-      required
-    >
-      <FormControl>
-        <Select
-          :model-value="String(value ?? '')"
-          @update:model-value="(next) => handleChange(String(next ?? ''))"
-        >
-          <SelectTrigger class="w-full">
-            <SelectValue placeholder="Pilih tipe" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem
-              v-for="opt in typeOptions"
               :key="opt.value"
               :value="opt.value"
             >

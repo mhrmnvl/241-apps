@@ -2,6 +2,7 @@
 import { h, reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { Select } from '@mts241alikhlash/ui/select'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { semesterApi } from '@/features/lookup/semester/api/semesterApi'
@@ -142,5 +143,65 @@ describe('CocurricularView', () => {
     expect(wrapper.text()).toContain('Keimanan')
     expect(wrapper.text()).toContain('Pembiasaan shalat dhuha')
     expect(wrapper.text()).toContain('1/1')
+  })
+
+  it('loads classrooms and detail without semesters.read and resets unsaved draft when switching activity', async () => {
+    granted.delete('semesters.read')
+    mockedDetail.mockResolvedValue({
+      classroomId: 'cls-1',
+      semesterId: 'sem-1',
+      canManage: true,
+      activities: [
+        {
+          id: 'act-1',
+          dimension: 'Keimanan',
+          description: 'Kegiatan A',
+          canEdit: true,
+        },
+        {
+          id: 'act-2',
+          dimension: 'Kemandirian',
+          description: 'Kegiatan B',
+          canEdit: true,
+        },
+      ],
+      students: [
+        {
+          enrollmentId: 'enr-1',
+          studentName: 'Ahmad Fauzi',
+          studentNis: '241001',
+          studentNisn: '0012345678',
+          studentGender: 'MALE',
+          levels: { 'act-1': 'SB' },
+        },
+      ],
+    })
+    routeQuery.activity = 'act-1'
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(mockedSemesters).not.toHaveBeenCalled()
+    expect(mockedDetail).toHaveBeenCalledWith('cls-1', undefined)
+
+    const selects = wrapper.findAllComponents(Select)
+    expect(selects.length).toBeGreaterThan(0)
+    selects[selects.length - 1].vm.$emit('update:modelValue', 'B')
+    await flushPromises()
+
+    const saveBeforeSwitch = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('Simpan'))
+    expect(saveBeforeSwitch?.attributes('disabled')).toBeUndefined()
+
+    routeQuery.activity = 'act-2'
+    await flushPromises()
+
+    const saveAfterSwitch = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('Simpan'))
+    expect(saveAfterSwitch?.attributes('disabled')).toBeDefined()
+
+    granted.add('semesters.read')
   })
 })

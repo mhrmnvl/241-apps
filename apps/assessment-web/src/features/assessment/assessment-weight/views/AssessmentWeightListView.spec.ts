@@ -12,8 +12,10 @@ const listClassroomsMock = vi.fn()
 const listSubjectsMock = vi.fn()
 const loadAssignmentsMock = vi.fn()
 
+const routeQuery: Record<string, string> = {}
+
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ query: {} }),
+  useRoute: () => ({ query: routeQuery }),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }))
 
@@ -47,6 +49,7 @@ vi.mock('@/features/lookup/teaching-assignment/loadAssignments', () => ({
 
 describe('AssessmentWeightListView', () => {
   beforeEach(() => {
+    for (const key of Object.keys(routeQuery)) delete routeQuery[key]
     canMock.mockReset()
     listSemestersMock.mockReset()
     listClassroomsMock.mockReset()
@@ -103,5 +106,70 @@ describe('AssessmentWeightListView', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Matematika')
     expect(wrapper.text()).toContain('Bobot Penilaian')
+  })
+
+  it('shows the active grade title when drilling into a non-first grade of a multi-grade subject', async () => {
+    canMock.mockReturnValue(true)
+    routeQuery.subject = 'sub-1'
+    routeQuery.grade = 'g-8'
+    listSemestersMock.mockResolvedValue([
+      {
+        id: 'sem-1',
+        academicYearId: 'ay-1',
+        typeId: 't-1',
+        isActive: true,
+        academicYear: { id: 'ay-1', name: '2026/2027' },
+        type: { id: 't-1', name: 'ODD', sequence: 1 },
+      },
+    ])
+    listClassroomsMock.mockResolvedValue([
+      {
+        id: 'c-7',
+        code: '7A',
+        name: 'Kelas 7A',
+        gradeId: 'g-7',
+        grade: { id: 'g-7', level: 7, name: 'VII', isActive: true },
+      },
+      {
+        id: 'c-8',
+        code: '8A',
+        name: 'Kelas 8A',
+        gradeId: 'g-8',
+        grade: { id: 'g-8', level: 8, name: 'VIII', isActive: true },
+      },
+    ])
+    listSubjectsMock.mockResolvedValue([
+      { id: 'sub-1', name: 'Matematika', code: 'MTK' },
+    ])
+    loadAssignmentsMock.mockResolvedValue({
+      rows: [
+        {
+          id: 'ta-7',
+          classroomId: 'c-7',
+          subjectId: 'sub-1',
+          semesterId: 'sem-1',
+        },
+        {
+          id: 'ta-8',
+          classroomId: 'c-8',
+          subjectId: 'sub-1',
+          semesterId: 'sem-1',
+        },
+      ],
+      total: 2,
+    })
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const wrapper = mount(
+      {
+        render: () =>
+          h(TooltipProvider, null, () => h(AssessmentWeightListView)),
+      },
+      { global: { plugins: [[VueQueryPlugin, { queryClient }]] } },
+    )
+    await flushPromises()
+    expect(wrapper.find('[data-slot="card-title"]').text()).toBe('Tingkat VIII')
   })
 })

@@ -39,7 +39,7 @@ const isExam = computed(
     assessmentItem.value?.type === 'FINAL',
 )
 const backPath = computed(() =>
-  isExam.value ? '/assessment/exam-items' : '/assessment/items',
+  isExam.value ? '/exam-score' : '/assessment/items',
 )
 const backQuery = computed(() => {
   const query: Record<string, string> = {}
@@ -56,14 +56,14 @@ const backLocation = computed(() => ({
   query: backQuery.value,
 }))
 const backLabel = computed(() =>
-  isExam.value ? 'Kembali ke Butir Ujian' : 'Kembali ke Butir Penilaian',
+  isExam.value ? 'Kembali ke Nilai Ujian' : 'Kembali ke Butir Penilaian',
 )
 
 useBreadcrumbs(() => [
   { title: 'Penilaian', href: '#' },
   { title: isExam.value ? 'Ujian' : 'Penilaian Harian', href: '#' },
   {
-    title: isExam.value ? 'Butir Ujian' : 'Butir Penilaian',
+    title: isExam.value ? 'Nilai Ujian' : 'Butir Penilaian',
     href: backPath.value,
   },
   { title: assessmentItem.value?.name ?? 'Nilai', href: route.path },
@@ -131,6 +131,7 @@ async function confirmSave() {
           v-model:rows="roster"
           :loading="loading"
           :max-score="assessmentItem?.maxScore ?? 100"
+          :readonly="!canManage"
         />
       </CardContent>
 

@@ -1,10 +1,15 @@
 import { ref } from 'vue'
-import { useMutation } from '@tanstack/vue-query'
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { assessmentItemQueryKeys } from '../../assessment-item'
+import { finalScoreKeys } from '../../final-score/queryKeys'
+import { studentScoreQueryKeys } from '../../student-score'
 import { rdmApi } from '../api/rdmApi'
+import { rdmKeys } from '../queryKeys'
 import type { RdmImportPreviewDto, RdmImportResponseDto } from '../types'
 import { rdmErrorMessage } from '../utils/rdmDownload'
 
 export function useRdmImport(teachingAssignmentId: () => string) {
+  const queryClient = useQueryClient()
   const selectedFile = ref<File | null>(null)
   const preview = ref<RdmImportPreviewDto | null>(null)
   const importResult = ref<RdmImportResponseDto | null>(null)
@@ -30,8 +35,16 @@ export function useRdmImport(teachingAssignmentId: () => string) {
         teachingAssignmentId: teachingAssignmentId(),
         file,
       }),
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       importResult.value = data
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: rdmKeys.all }),
+        queryClient.invalidateQueries({
+          queryKey: assessmentItemQueryKeys.all,
+        }),
+        queryClient.invalidateQueries({ queryKey: studentScoreQueryKeys.all }),
+        queryClient.invalidateQueries({ queryKey: finalScoreKeys.all }),
+      ])
     },
     onError: (err) => {
       error.value = rdmErrorMessage(err, 'Gagal mengimpor nilai RDM.')

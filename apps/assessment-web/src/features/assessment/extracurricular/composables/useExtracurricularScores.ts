@@ -39,10 +39,14 @@ export function useExtracurricularScores() {
     { immediate: true },
   )
 
+  const semesterReady = computed(
+    () => !canSemesters.value || semesterId.value.length > 0,
+  )
+
   const listQuery = useQuery({
     queryKey: computed(() => extracurricularQueryKeys.list(semesterId.value)),
-    queryFn: () => extracurricularApi.list(semesterId.value),
-    enabled: computed(() => semesterId.value.length > 0),
+    queryFn: () => extracurricularApi.list(semesterId.value || undefined),
+    enabled: semesterReady,
   })
   const items = computed(() => listQuery.data.value ?? [])
 
@@ -61,15 +65,16 @@ export function useExtracurricularScores() {
       extracurricularQueryKeys.scores(selectedId.value, semesterId.value),
     ),
     queryFn: () =>
-      extracurricularApi.scores(selectedId.value, semesterId.value),
-    enabled: computed(
-      () => selectedId.value.length > 0 && semesterId.value.length > 0,
-    ),
+      extracurricularApi.scores(
+        selectedId.value,
+        semesterId.value || undefined,
+      ),
+    enabled: computed(() => selectedId.value.length > 0 && semesterReady.value),
   })
 
   watch([semesterId, selectedId], () => {
     dirty.value = false
-    if (!selectedId.value || !semesterId.value) members.value = []
+    if (!selectedId.value || !semesterReady.value) members.value = []
   })
 
   watch(
@@ -116,11 +121,15 @@ export function useExtracurricularScores() {
           grade: m.grade ?? null,
           description: m.description ?? null,
         })),
-        semesterId.value,
+        semesterId.value || undefined,
       ),
     onSuccess: async (updated) => {
       members.value = updated.map((item) => ({ ...item }))
       dirty.value = false
+      queryClient.setQueryData(
+        extracurricularQueryKeys.scores(selectedId.value, semesterId.value),
+        updated,
+      )
       toast.success('Nilai ekstrakurikuler disimpan ke rapor.')
       await queryClient.invalidateQueries({
         queryKey: extracurricularQueryKeys.list(semesterId.value),
@@ -160,7 +169,7 @@ export function useExtracurricularScores() {
     gradedCount,
     loading: computed(
       () =>
-        (semesterId.value.length > 0 && listQuery.isFetching.value) ||
+        (semesterReady.value && listQuery.isFetching.value) ||
         (selectedId.value.length > 0 && scoresQuery.isFetching.value),
     ),
     saving: saveMutation.isPending,

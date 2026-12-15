@@ -104,9 +104,16 @@ export function useScopedClassrooms(
         ),
   )
 
+  watch(selectedSemesterId, (next, prev) => {
+    if (prev && next !== prev) {
+      selectedGradeId.value = EVERY_GRADE
+      selectedClassroomId.value = EVERY_CLASSROOM
+    }
+  })
+
   watch(
-    classroomOptions,
-    (list) => {
+    [classroomOptions, () => classroomsQuery.isFetching.value],
+    ([list, fetching]) => {
       if (
         options?.autoSelectSingle &&
         selectedClassroomId.value === EVERY_CLASSROOM &&
@@ -118,8 +125,14 @@ export function useScopedClassrooms(
         selectedClassroomId.value = list[0].id
         return
       }
+      if (classroomsQuery.isPending.value || fetching) return
       if (
-        classrooms.value.length > 0 &&
+        selectedGradeId.value !== EVERY_GRADE &&
+        !gradeOptions.value.some((g) => g.value === selectedGradeId.value)
+      ) {
+        selectedGradeId.value = EVERY_GRADE
+      }
+      if (
         selectedClassroomId.value !== EVERY_CLASSROOM &&
         !list.some((c) => c.id === selectedClassroomId.value)
       ) {

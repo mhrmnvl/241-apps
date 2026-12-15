@@ -2,6 +2,7 @@ import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { assessmentErrorMessage } from '@/shared/api/errorMessage'
+import { parseOptionalDecimalScore } from '@/shared/utils/scoreInput'
 import { examScoreApi } from '../api/examScoreApi'
 import { examScoreQueryKeys } from '../queryKeys'
 import type { ExamAdjustmentScope, ExamScore } from '../types'
@@ -25,6 +26,7 @@ export function useScoreAdjustments(
     () => JSON.stringify(scope.value),
     () => {
       editing.value = false
+      draft.value = {}
     },
   )
 
@@ -46,13 +48,12 @@ export function useScoreAdjustments(
 
   const saveMutation = useMutation({
     mutationFn: async (currentScope: ExamAdjustmentScope) => {
-      const scores = selectedRows.value.map((row) => {
-        const value = (draft.value[row.studentId] ?? '').trim()
-        return {
-          studentId: row.studentId,
-          adjustedScore: value === '' ? null : Math.min(100, Number(value)),
-        }
-      })
+      const scores = selectedRows.value.map((row) => ({
+        studentId: row.studentId,
+        adjustedScore: parseOptionalDecimalScore(
+          draft.value[row.studentId] ?? '',
+        ),
+      }))
       await examScoreApi.saveAdjustments(currentScope, scores)
     },
     onSuccess: async (_data, currentScope) => {

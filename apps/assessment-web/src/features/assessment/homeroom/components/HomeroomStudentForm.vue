@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { toRef, useId } from 'vue'
+import { computed, toRef, useId } from 'vue'
 import { Loader2, Save } from '@lucide/vue'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,17 +41,23 @@ const props = defineProps<{
 const emit = defineEmits<{
   save: [student: HomeroomStudentDto]
   select: [enrollmentId: string]
+  back: []
 }>()
 
+const { can } = useRoleGuard()
+const canManage = computed(() => can('homeroom-records.manage'))
 const id = useId()
-const { form, pendingId, go, discard, cancelSwitch, buildPayload } =
-  useHomeroomStudentDraft(toRef(props, 'student'), (enrollmentId) =>
-    emit('select', enrollmentId),
+const { form, pendingTarget, go, goBack, discard, cancelSwitch, buildPayload } =
+  useHomeroomStudentDraft(
+    toRef(props, 'student'),
+    (enrollmentId) => emit('select', enrollmentId),
+    () => emit('back'),
   )
 
-defineExpose({ go })
+defineExpose({ go, goBack })
 
 function submit() {
+  if (!canManage.value) return
   emit('save', buildPayload())
 }
 </script>
@@ -77,20 +84,32 @@ function submit() {
       class="space-y-4"
       @submit.prevent="submit"
     >
-      <HomeroomPersonalitySection v-model="form" />
-      <HomeroomExtrasSection
-        :cocurriculars="student.cocurriculars"
-        :extracurriculars="form.extracurriculars"
-        :achievements="student.achievements"
-      />
-      <HomeroomPromotionSection
-        v-model="form"
-        :is-even-semester="isEvenSemester"
-      />
+      <fieldset
+        :disabled="!canManage"
+        class="space-y-4"
+      >
+        <HomeroomPersonalitySection
+          v-model="form"
+          :disabled="!canManage"
+        />
+        <HomeroomExtrasSection
+          :cocurriculars="student.cocurriculars"
+          :extracurriculars="form.extracurriculars"
+          :achievements="student.achievements"
+        />
+        <HomeroomPromotionSection
+          v-model="form"
+          :is-even-semester="isEvenSemester"
+          :disabled="!canManage"
+        />
+      </fieldset>
     </form>
   </CardContent>
 
-  <CardFooter class="justify-end gap-2">
+  <CardFooter
+    v-if="canManage"
+    class="justify-end gap-2"
+  >
     <Button
       type="button"
       :disabled="saving"
@@ -104,8 +123,12 @@ function submit() {
       Simpan
     </Button>
   </CardFooter>
+  <CardFooter
+    v-else
+    plain
+  />
 
-  <AlertDialog :open="pendingId !== null">
+  <AlertDialog :open="pendingTarget !== null">
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>Buang perubahan?</AlertDialogTitle>

@@ -83,8 +83,8 @@ export function useRaporFormatSettings() {
     mutationFn: async () => {
       if (!settings.value) return null
       return raporFormatApi.saveSettings({
-        printPlace: settings.value.printPlace ?? null,
-        printDate: settings.value.printDate ?? null,
+        printPlace: settings.value.printPlace?.trim() || null,
+        printDate: settings.value.printDate?.trim() || null,
         conductScale: settings.value.conductScale,
       })
     },

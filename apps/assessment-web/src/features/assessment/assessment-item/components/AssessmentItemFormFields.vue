@@ -4,6 +4,13 @@ import { DatePicker } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@mts241alikhlash/ui/select'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import AssessmentItemScopeSelects from './AssessmentItemScopeSelects.vue'
@@ -31,10 +38,36 @@ const emit = defineEmits<{
     :grade-options="gradeOptions"
     :classroom-options="classroomOptions"
     :subject-options="subjectOptions"
-    :type-options="typeOptions"
     @grade-change="(g) => emit('gradeChange', g)"
     @classroom-change="(c) => emit('classroomChange', c)"
   />
+
+  <FloatingField
+    v-slot="{ value, handleChange }"
+    name="type"
+    label="Tipe"
+    required
+  >
+    <FormControl>
+      <Select
+        :model-value="String(value ?? '')"
+        @update:model-value="(next) => handleChange(String(next ?? ''))"
+      >
+        <SelectTrigger class="w-full">
+          <SelectValue placeholder="Pilih tipe" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem
+            v-for="opt in typeOptions"
+            :key="opt.value"
+            :value="opt.value"
+          >
+            {{ opt.label }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FormControl>
+  </FloatingField>
 
   <FloatingField
     v-slot="{ value, handleChange }"

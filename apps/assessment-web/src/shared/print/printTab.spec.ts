@@ -118,4 +118,48 @@ describe('printTab', () => {
     expect(focus).toHaveBeenCalledTimes(1)
     expect(print).toHaveBeenCalledTimes(1)
   })
+
+  it('waits for images to finish loading before running afterWrite pagination hook', async () => {
+    const events: string[] = []
+    const doc = document.implementation.createHTMLDocument('print')
+    const img = doc.createElement('img')
+    Object.defineProperty(img, 'complete', { value: false, configurable: true })
+
+    const fakeTab: PrintWindowLike = {
+      closed: false,
+      focus: vi.fn(),
+      print: () => {
+        events.push('print')
+      },
+      close: vi.fn(),
+      document: {
+        open: vi.fn(),
+        write: () => {
+          doc.body.appendChild(img)
+        },
+        close: vi.fn(),
+        querySelectorAll: (...args: Parameters<Document['querySelectorAll']>) =>
+          doc.querySelectorAll(...args),
+      },
+    }
+
+    const promise = writeAndPrintHtml(
+      fakeTab,
+      '<!doctype html><html><head></head><body><img src="/logo.png"></body></html>',
+      {
+        afterWrite: () => {
+          events.push('afterWrite')
+        },
+      },
+    )
+
+    await Promise.resolve()
+    expect(events).toEqual([])
+
+    events.push('imgLoaded')
+    img.dispatchEvent(new Event('load'))
+    await promise
+
+    expect(events).toEqual(['imgLoaded', 'afterWrite', 'print'])
+  })
 })

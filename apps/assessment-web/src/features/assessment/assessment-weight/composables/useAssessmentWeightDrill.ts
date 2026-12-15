@@ -73,7 +73,7 @@ export function useAssessmentWeightDrill() {
   const gradeName = computed(() => {
     if (!activeGradeId.value) return ''
     const first = classroomObjectById.value.get(
-      subjectAssignments.value[0]?.classroomId ?? '',
+      gradeAssignments.value[0]?.classroomId ?? '',
     )
     const match = context.classrooms.value.find(
       (c) => gradeIdOf(c) === activeGradeId.value,

@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { reactive } from 'vue'
+import { h, reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { classroomApi } from '@/features/lookup/classroom/api/classroomApi'
 import { studentEnrollmentApi } from '@/features/lookup/classroom/api/studentEnrollmentApi'
@@ -76,14 +77,19 @@ function mountView() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return mount(AttendanceInputView, {
-    global: {
-      plugins: [[VueQueryPlugin, { queryClient }]],
-      stubs: {
-        DialogPortal: { template: '<div><slot /></div>' },
+  return mount(
+    {
+      render: () => h(TooltipProvider, null, () => h(AttendanceInputView)),
+    },
+    {
+      global: {
+        plugins: [[VueQueryPlugin, { queryClient }]],
+        stubs: {
+          DialogPortal: { template: '<div><slot /></div>' },
+        },
       },
     },
-  })
+  )
 }
 
 describe('AttendanceInputView', () => {
@@ -200,5 +206,80 @@ describe('AttendanceInputView', () => {
     await flushPromises()
 
     expect(mockedBulkSave).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears stale rows and shows error alert when new date fetch fails', async () => {
+    granted.add('attendances.manage')
+    granted.add('semesters.read')
+    granted.add('classrooms.read')
+    granted.add('enrollments.read')
+    routeQuery.grade = 'grd-1'
+    routeQuery.classroom = 'cls-1'
+
+    mockedSemesters.mockResolvedValue([
+      {
+        id: 'sem-1',
+        academicYearId: 'ay-1',
+        typeId: 'st-1',
+        startDate: '2026-07-01',
+        endDate: '2026-12-31',
+        isActive: true,
+        academicYear: { id: 'ay-1', name: '2026/2027' },
+        type: { id: 'st-1', name: 'Ganjil', sequence: 1 },
+      },
+    ])
+    mockedClassrooms.mockResolvedValue([
+      {
+        id: 'cls-1',
+        code: '7A',
+        displayName: '7A',
+        academicYearId: 'ay-1',
+        academicYear: { id: 'ay-1', name: '2026/2027', isActive: true },
+        gradeId: 'grd-1',
+        grade: { id: 'grd-1', level: 7, name: 'Kelas 7', isActive: true },
+        capacity: 30,
+        isActive: true,
+        classroomSupervisors: [],
+      },
+    ])
+    mockedEnrollments.mockResolvedValue([
+      {
+        id: 'enr-1',
+        studentId: 'stu-1',
+        classroomId: 'cls-1',
+        semesterId: 'sem-1',
+        status: 'ACTIVE',
+        enrolledAt: '2026-07-01T00:00:00Z',
+        student: {
+          id: 'stu-1',
+          nis: '241001',
+          userId: 'u-1',
+          user: {
+            id: 'u-1',
+            identifier: '241001',
+            isActive: true,
+            profile: { name: 'Ahmad Fauzi' },
+          },
+        },
+      },
+    ])
+    mockedAttendances.mockResolvedValue([])
+    mockedSuggestions.mockResolvedValue({
+      available: true,
+      date: '2026-08-10',
+      suggestions: [],
+      unscannedEnrollmentIds: [],
+    })
+
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Ahmad Fauzi')
+
+    mockedAttendances.mockRejectedValueOnce(new Error('network fail'))
+    await wrapper.find('button[aria-label="Hari sebelumnya"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Ahmad Fauzi')
   })
 })

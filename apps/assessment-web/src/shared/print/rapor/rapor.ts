@@ -67,7 +67,7 @@ function raporPageTwo(
   const personality = student.personality
     .map(
       (item, index) =>
-        `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.aspect)}</td><td class="center">${dash(item.letter)}</td><td>${item.letter ? `${CONDUCT_WORDS[item.letter] ?? item.letter} dalam ${escapeHtml(item.description)}` : '-'}</td></tr>`,
+        `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.aspect)}</td><td class="center">${dash(item.letter)}</td><td>${item.letter ? `${escapeHtml(CONDUCT_WORDS[item.letter] ?? item.letter)} dalam ${escapeHtml(item.description)}` : '-'}</td></tr>`,
     )
     .join('')
   const achievementList = student.achievements ?? []

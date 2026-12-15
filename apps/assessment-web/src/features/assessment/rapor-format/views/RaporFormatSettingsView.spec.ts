@@ -99,4 +99,38 @@ describe('RaporFormatSettingsView', () => {
       }),
     )
   })
+
+  it('sends null instead of empty string when printDate is cleared', async () => {
+    vi.spyOn(raporFormatApi, 'getSettings').mockResolvedValue(
+      structuredClone(sampleSettings),
+    )
+    const saveSpy = vi.spyOn(raporFormatApi, 'saveSettings').mockResolvedValue({
+      ...structuredClone(sampleSettings),
+      printDate: null,
+    })
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    const editButtons = wrapper
+      .findAll('button')
+      .filter((btn) => btn.text().trim() === 'Ubah')
+    await editButtons[0]?.trigger('click')
+    await flushPromises()
+
+    wrapper.findComponent(DatePicker).vm.$emit('update:modelValue', '')
+    await flushPromises()
+
+    await wrapper
+      .findAll('button')
+      .find((btn) => btn.text().trim() === 'Simpan')
+      ?.trigger('click')
+    await flushPromises()
+
+    expect(saveSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        printDate: null,
+      }),
+    )
+  })
 })

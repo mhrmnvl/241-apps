@@ -2,6 +2,7 @@ import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Input } from '@mts241alikhlash/ui/input'
 import ManualScoreMark from '@/shared/components/ManualScoreMark.vue'
+import { sanitizeDecimalScoreInput } from '@/shared/utils/scoreInput'
 import type { ExamScore } from '../types'
 
 function formatNumber(value: number): string {
@@ -126,7 +127,7 @@ export function buildScoreColumns(
             placeholder: scoreText(score),
             'aria-label': `Nilai ubah ${score.studentName ?? ''}`,
             'onUpdate:modelValue': (value: string | number) =>
-              edit.set(score, String(value).replace(/[^0-9.]/g, '')),
+              edit.set(score, sanitizeDecimalScoreInput(String(value))),
           })
         }
         if (!isAdjusted(score)) return scoreText(score)

@@ -1,10 +1,14 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { defineComponent, h } from 'vue'
 import HomeroomStudentForm from './HomeroomStudentForm.vue'
 import type { HomeroomStudentDto, StudentBiodataDto } from '../types'
+
+vi.mock('@mts241alikhlash/platform/auth', () => ({
+  useRoleGuard: () => ({ can: () => true }),
+}))
 
 const baseStudent: HomeroomStudentDto = {
   enrollmentId: 'enr-1',

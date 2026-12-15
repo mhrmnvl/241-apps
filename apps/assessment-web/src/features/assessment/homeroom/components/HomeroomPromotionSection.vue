@@ -26,6 +26,7 @@ import type { HomeroomStudentDto } from '../types'
 
 defineProps<{
   isEvenSemester: boolean
+  disabled?: boolean
 }>()
 
 const form = defineModel<HomeroomStudentDto>({ required: true })
@@ -133,6 +134,7 @@ function updatePromotion(value: AcceptableValue) {
           floating
         >
           <Select
+            :disabled="disabled"
             :model-value="form.promotionStatus ?? SELECT_NONE"
             @update:model-value="updatePromotion"
           >

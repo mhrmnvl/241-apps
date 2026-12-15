@@ -62,6 +62,11 @@ function openStudent(enrollmentId: string) {
 }
 
 function goBack() {
+  if (form.value) form.value.goBack()
+  else void router.push({ path: BASE })
+}
+
+function navigateBack() {
   void router.push({ path: BASE })
 }
 
@@ -152,6 +157,7 @@ watch(
         "
         @save="hr.save"
         @select="openStudent"
+        @back="navigateBack"
       />
 
       <CardContent

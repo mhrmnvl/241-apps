@@ -10,9 +10,20 @@ import { homeroomApi } from '../api/homeroomApi'
 import { finalScoreApi } from '../../final-score/api/finalScoreApi'
 import { semesterApi } from '@/features/lookup/semester'
 
+const granted = new Set<string>([
+  'semesters.read',
+  'student-scores.read',
+  'homeroom-records.read',
+  'homeroom-records.manage',
+])
+
 vi.mock('@mts241alikhlash/platform/auth', () => ({
-  useRoleGuard: () => ({ can: () => true }),
-  useAuthSession: () => ({ hasPermission: () => true }),
+  useRoleGuard: () => ({
+    can: (...perms: string[]) => perms.some((perm) => granted.has(perm)),
+  }),
+  useAuthSession: () => ({
+    hasPermission: (perm: string) => granted.has(perm),
+  }),
 }))
 
 vi.mock('@mts241alikhlash/web-shared/composables/useBreadcrumbs', () => ({
@@ -26,6 +37,11 @@ vi.mock('vue-sonner', () => ({
 describe('HomeroomDataView', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    granted.clear()
+    granted.add('semesters.read')
+    granted.add('student-scores.read')
+    granted.add('homeroom-records.read')
+    granted.add('homeroom-records.manage')
     vi.spyOn(semesterApi, 'listAll').mockResolvedValue([
       {
         id: 'sem-1',
@@ -172,5 +188,104 @@ describe('HomeroomDataView', () => {
       [expect.objectContaining({ enrollmentId: 'enr-1' })],
       'sem-1',
     )
+  })
+
+  it('loads legger and identity without semesters.read, skips final-scores without student-scores.read, and hides Save without homeroom-records.manage', async () => {
+    granted.delete('semesters.read')
+    granted.delete('student-scores.read')
+    granted.delete('homeroom-records.manage')
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/class-teacher/report-data',
+          component: HomeroomDataView,
+        },
+      ],
+    })
+    await router.push('/class-teacher/report-data')
+    await router.isReady()
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const Host = defineComponent({
+      setup: () => () => h(TooltipProvider, null, () => h(HomeroomDataView)),
+    })
+    const wrapper = mount(Host, {
+      global: {
+        plugins: [router, [VueQueryPlugin, { queryClient }]],
+        stubs: {
+          AlertDialogPortal: { template: '<div><slot /></div>' },
+        },
+      },
+    })
+    await flushPromises()
+
+    await router.push({
+      path: '/class-teacher/report-data',
+      query: { student: 'enr-1' },
+    })
+    await flushPromises()
+
+    expect(semesterApi.listAll).not.toHaveBeenCalled()
+    expect(homeroomApi.getLegger).toHaveBeenCalledWith('cls-1', undefined)
+    expect(homeroomApi.getIdentity).toHaveBeenCalledWith('cls-1', undefined)
+    expect(finalScoreApi.getClassroom).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Kepribadian')
+
+    const saveBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Simpan'))
+    expect(saveBtn).toBeUndefined()
+  })
+
+  it('prompts discard confirmation when clicking Back with unsaved homeroom edits', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/class-teacher/report-data',
+          component: HomeroomDataView,
+        },
+      ],
+    })
+    await router.push('/class-teacher/report-data')
+    await router.isReady()
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const Host = defineComponent({
+      setup: () => () => h(TooltipProvider, null, () => h(HomeroomDataView)),
+    })
+    const wrapper = mount(Host, {
+      global: {
+        plugins: [router, [VueQueryPlugin, { queryClient }]],
+        stubs: {
+          AlertDialogPortal: { template: '<div><slot /></div>' },
+        },
+      },
+    })
+    await flushPromises()
+
+    await router.push({
+      path: '/class-teacher/report-data',
+      query: { student: 'enr-1' },
+    })
+    await flushPromises()
+
+    const noteTextarea = wrapper.find('textarea')
+    expect(noteTextarea.exists()).toBe(true)
+    await noteTextarea.setValue('Catatan diubah belum disimpan')
+    await flushPromises()
+
+    const backBtn = wrapper.find('button[aria-label="Kembali ke daftar siswa"]')
+    await backBtn.trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query.student).toBe('enr-1')
+    expect(wrapper.text()).toContain('Buang perubahan?')
   })
 })

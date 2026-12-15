@@ -13,6 +13,7 @@ const props = defineProps<{
   rows: StudentScoreRosterItem[]
   loading: boolean
   maxScore: number
+  readonly?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -68,6 +69,7 @@ function openNoteDialog(row: StudentScoreTableRow) {
 const columns = computed(() =>
   createStudentScoreInputColumns({
     maxScore: props.maxScore,
+    readonly: props.readonly,
     onScoreChange: handleScoreChange,
     onEditNote: openNoteDialog,
   }),

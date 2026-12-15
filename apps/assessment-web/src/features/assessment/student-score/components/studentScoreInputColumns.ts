@@ -17,6 +17,7 @@ export interface StudentScoreTableRow extends StudentScoreRosterItem {
 
 export interface StudentScoreInputColumnCallbacks {
   maxScore: number
+  readonly?: boolean
   onScoreChange: (enrollmentId: string, value: string) => void
   onEditNote: (row: StudentScoreTableRow) => void
 }
@@ -108,6 +109,7 @@ export function createStudentScoreInputColumns(
             type: 'number',
             min: 0,
             max: callbacks.maxScore,
+            disabled: callbacks.readonly,
             modelValue: (changeable ? item.adjustedScore : item.score) ?? '',
             placeholder: changeable
               ? formatNumber(item.score)
@@ -147,6 +149,16 @@ export function createStudentScoreInputColumns(
       cell: ({ row }) => {
         const item = row.original
         const noteText = item.note?.trim() ?? ''
+        if (callbacks.readonly) {
+          return h(
+            'span',
+            {
+              class:
+                'block truncate text-left text-control text-muted-foreground',
+            },
+            noteText || '-',
+          )
+        }
         if (!noteText) {
           return h(
             Button,

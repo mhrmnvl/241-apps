@@ -13,7 +13,7 @@ export const cocurricularApi = {
   classrooms: (semesterId?: string): Promise<CocurricularClassroom[]> =>
     unwrap(
       assessmentClient.GET('/cocurricular-scores/classrooms', {
-        params: { query: { semesterId } },
+        params: { query: semesterId ? { semesterId } : undefined },
       }),
     ),
 
@@ -23,7 +23,10 @@ export const cocurricularApi = {
   ): Promise<CocurricularDetail> =>
     unwrap(
       assessmentClient.GET('/cocurricular-scores/classrooms/{classroomId}', {
-        params: { path: { classroomId }, query: { semesterId } },
+        params: {
+          path: { classroomId },
+          query: semesterId ? { semesterId } : undefined,
+        },
       }),
     ),
 
@@ -36,7 +39,10 @@ export const cocurricularApi = {
       assessmentClient.POST(
         '/cocurricular-scores/classrooms/{classroomId}/activities',
         {
-          params: { path: { classroomId }, query: { semesterId } },
+          params: {
+            path: { classroomId },
+            query: semesterId ? { semesterId } : undefined,
+          },
           body,
         },
       ),
