@@ -7,8 +7,11 @@ vi.mock('@/shared/api/clients', () => ({
   assessmentClient: {
     GET: (...args: unknown[]) => getMock(...args),
   },
-  unwrapPage: <T>(p: Promise<{ data?: { data: T[]; meta: { total: number; page: number; limit: number } } }>) =>
-    p.then((r) => r.data!),
+  unwrapPage: <T>(
+    p: Promise<{
+      data?: { data: T[]; meta: { total: number; page: number; limit: number } }
+    }>,
+  ) => p.then((r) => r.data!),
 }))
 
 describe('fetchItemsForAssignments', () => {

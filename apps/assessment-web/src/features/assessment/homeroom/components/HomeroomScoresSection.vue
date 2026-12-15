@@ -7,7 +7,12 @@ import {
   type DataTableColumnDef,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { TableCell, TableRow } from '@mts241alikhlash/ui/table'
 import type { StudentScoreSummary, StudentSubjectScore } from '../types'
 

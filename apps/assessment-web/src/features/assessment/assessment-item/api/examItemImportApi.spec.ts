@@ -9,7 +9,8 @@ vi.mock('@/shared/api/clients', () => ({
     GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
   },
-  unwrap: <T>(p: Promise<{ data?: { data: T } }>) => p.then((r) => r.data!.data),
+  unwrap: <T>(p: Promise<{ data?: { data: T } }>) =>
+    p.then((r) => r.data!.data),
 }))
 
 describe('examItemImportApi', () => {

@@ -38,8 +38,7 @@ const itemNoun = computed(() => (isExam.value ? 'ujian' : 'tugas'))
 const scope = useAssessmentItemScope(category)
 const filterOpen = ref(false)
 const canGrade = computed(
-  () =>
-    can('student-scores.manage') || can('student-scores.manage-assigned'),
+  () => can('student-scores.manage') || can('student-scores.manage-assigned'),
 )
 
 const semesterModel = computed({

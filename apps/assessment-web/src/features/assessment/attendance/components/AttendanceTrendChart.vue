@@ -54,7 +54,9 @@ const areaPath = computed(() => {
 })
 
 const activePoint = computed(() =>
-  hoveredIndex.value === null ? null : (coords.value[hoveredIndex.value] ?? null),
+  hoveredIndex.value === null
+    ? null
+    : (coords.value[hoveredIndex.value] ?? null),
 )
 
 const ariaLabel = computed(() => {

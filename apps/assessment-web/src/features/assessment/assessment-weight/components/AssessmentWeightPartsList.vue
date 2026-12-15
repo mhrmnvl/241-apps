@@ -119,9 +119,7 @@ const PART_VARIANTS: Record<WeightPart, 'info' | 'destructive'> = {
       <span
         v-if="!isBalanced"
         class="font-normal ml-1"
-        :class="
-          total > 100 ? 'text-destructive/80' : 'text-muted-foreground'
-        "
+        :class="total > 100 ? 'text-destructive/80' : 'text-muted-foreground'"
       >
         ({{ remaining > 0 ? `kurang ${remaining}` : `lebih ${-remaining}` }})
       </span>

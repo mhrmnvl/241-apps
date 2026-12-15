@@ -21,12 +21,7 @@ export const studentClient =
   createServiceClient<StudentPaths>(createStudentClient)
 
 export type MultipartFieldValue =
-  | string
-  | number
-  | boolean
-  | readonly string[]
-  | null
-  | undefined
+  string | number | boolean | readonly string[] | null | undefined
 
 export function uploadFormDataWithFields<
   TFields extends Record<string, MultipartFieldValue>,

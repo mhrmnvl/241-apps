@@ -7,7 +7,8 @@ export type CreateAssessmentItemRequest =
 export type UpdateAssessmentItemRequest =
   components['schemas']['UpdateAssessmentItemRequest']
 export type ExamImportRow = components['schemas']['ExamImportRowDto']
-export type ExamImportPreview = components['schemas']['ExamItemImportPreviewDto']
+export type ExamImportPreview =
+  components['schemas']['ExamItemImportPreviewDto']
 export type ExamImportResult = components['schemas']['ExamItemImportResultDto']
 
 export const ASSESSMENT_TYPES: readonly AssessmentType[] = [

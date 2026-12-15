@@ -4,7 +4,12 @@ import {
   DataTableEmpty,
   type DataTableColumnDef,
 } from '@mts241alikhlash/ui'
-import { Card, CardContent, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import type {
   HomeroomAchievementDto,
   HomeroomCocurricularDto,

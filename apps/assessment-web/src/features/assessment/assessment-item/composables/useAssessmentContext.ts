@@ -44,7 +44,9 @@ export function useAssessmentContext() {
     ),
     queryFn: async () => {
       if (!selectedSemesterId.value) return []
-      const res = await loadAssignments({ semesterId: selectedSemesterId.value })
+      const res = await loadAssignments({
+        semesterId: selectedSemesterId.value,
+      })
       return res.rows
     },
     enabled: computed(() => Boolean(selectedSemesterId.value)),

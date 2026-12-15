@@ -3,10 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toDateInputValue } from '@mts241alikhlash/web-shared/utils/utils'
 import { toast } from 'vue-sonner'
-import {
-  classroomApi,
-  studentEnrollmentApi,
-} from '@/features/lookup/classroom'
+import { classroomApi, studentEnrollmentApi } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
 import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { attendanceApi } from '../api/attendanceApi'
@@ -69,9 +66,9 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
   const isFilterReady = computed(() =>
     Boolean(
       classroomId.value &&
-        selectedSemesterId.value &&
-        selectedDate.value &&
-        missingPermissions.value.length === 0,
+      selectedSemesterId.value &&
+      selectedDate.value &&
+      missingPermissions.value.length === 0,
     ),
   )
 
@@ -109,15 +106,12 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
     enabled: isFilterReady,
   })
 
-  watch(
-    [classroomId, selectedSemesterId, selectedDate],
-    () => {
-      formError.value = null
-      if (!isFilterReady.value) {
-        inputRows.value = []
-      }
-    },
-  )
+  watch([classroomId, selectedSemesterId, selectedDate], () => {
+    formError.value = null
+    if (!isFilterReady.value) {
+      inputRows.value = []
+    }
+  })
 
   watch(
     () => inputQuery.data.value,
@@ -194,9 +188,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
         (canSemesters.value && semestersQuery.isPending.value) ||
         (canClassrooms.value && classroomsQuery.isPending.value),
     ),
-    loading: computed(
-      () => isFilterReady.value && inputQuery.isFetching.value,
-    ),
+    loading: computed(() => isFilterReady.value && inputQuery.isFetching.value),
     isSaving: saveMutation.isPending,
     shiftDate,
     bulkSaveAttendance,

@@ -19,8 +19,18 @@ describe('arrangeNilaiSubjects', () => {
         name: entry.subject.name,
       })),
     ).toEqual([
-      { number: 1, parent: 'Pendidikan Agama Islam', letter: 'a', name: 'Akidah Akhlak' },
-      { number: 1, parent: 'Pendidikan Agama Islam', letter: 'b', name: 'Fiqih' },
+      {
+        number: 1,
+        parent: 'Pendidikan Agama Islam',
+        letter: 'a',
+        name: 'Akidah Akhlak',
+      },
+      {
+        number: 1,
+        parent: 'Pendidikan Agama Islam',
+        letter: 'b',
+        name: 'Fiqih',
+      },
       { number: 2, parent: null, letter: null, name: 'Matematika' },
       { number: 3, parent: 'Muatan Lokal', letter: 'a', name: 'Bahasa Sunda' },
       { number: 4, parent: 'Mapel Kepesantrenan', letter: 'a', name: 'Nahwu' },

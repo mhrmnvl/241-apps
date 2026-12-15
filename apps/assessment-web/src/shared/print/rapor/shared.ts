@@ -133,10 +133,7 @@ export function scoreUnits(student: PrintedStudentDto): ScoreUnit[] {
   return units
 }
 
-function scoreCells(
-  item: NilaiItem,
-  variant: ScoreVariant,
-): string {
+function scoreCells(item: NilaiItem, variant: ScoreVariant): string {
   const { score, description, words } = item.subject
   if (score === null) return '<td></td><td></td>'
   if (variant === 'rapor') {

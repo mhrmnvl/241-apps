@@ -107,7 +107,8 @@ export function useHomeroomData(studentId: Ref<string | null>) {
   )
 
   const editing = computed(
-    () => rows.value.find((row) => row.enrollmentId === studentId.value) ?? null,
+    () =>
+      rows.value.find((row) => row.enrollmentId === studentId.value) ?? null,
   )
 
   const biodataMap = computed(() => {

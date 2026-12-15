@@ -18,7 +18,7 @@ export const semesterText = (row: ReportCardDto) => {
       ? 'Ganjil'
       : semester?.type?.name === 'EVEN'
         ? 'Genap'
-        : semester?.type?.name ?? null
+        : (semester?.type?.name ?? null)
   return [term, year].filter(Boolean).join(' – ') || '-'
 }
 

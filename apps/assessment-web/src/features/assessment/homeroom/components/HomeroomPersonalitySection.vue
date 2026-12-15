@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { Card, CardContent, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   type AcceptableValue,

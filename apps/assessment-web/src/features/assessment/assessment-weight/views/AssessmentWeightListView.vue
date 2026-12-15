@@ -15,17 +15,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
 import AssessmentWeightDialog from '../components/AssessmentWeightDialog.vue'
+import AssessmentWeightFilterDialog from '../components/AssessmentWeightFilterDialog.vue'
 import {
   createClassroomWeightColumns,
   createGradeWeightColumns,
@@ -50,7 +42,8 @@ const semesterModel = computed({
 })
 
 const pageTitle = computed(() => {
-  if (drill.level.value === 'classroom') return `Tingkat ${drill.gradeName.value}`
+  if (drill.level.value === 'classroom')
+    return `Tingkat ${drill.gradeName.value}`
   if (drill.level.value === 'grade') return drill.subjectName.value
   return 'Bobot Penilaian'
 })
@@ -154,7 +147,9 @@ function openEdit(row: AssessmentWeightRow) {
             </Button>
           </template>
           <template #empty>
-            <DataTableEmpty message="Tidak ada mata pelajaran pada semester ini." />
+            <DataTableEmpty
+              message="Tidak ada mata pelajaran pada semester ini."
+            />
           </template>
         </DataTable>
 
@@ -171,7 +166,9 @@ function openEdit(row: AssessmentWeightRow) {
           @row-click="drill.openGrade"
         >
           <template #empty>
-            <DataTableEmpty message="Tidak ada tingkat untuk mata pelajaran ini." />
+            <DataTableEmpty
+              message="Tidak ada tingkat untuk mata pelajaran ini."
+            />
           </template>
         </DataTable>
 
@@ -195,29 +192,12 @@ function openEdit(row: AssessmentWeightRow) {
       <CardFooter plain />
     </Card>
 
-    <Dialog
+    <AssessmentWeightFilterDialog
       v-if="drill.level.value === 'subject'"
       v-model:open="filterOpen"
-    >
-      <DialogContent size="md">
-        <DialogHeader standard>
-          <DialogTitle>Filter Bobot Penilaian</DialogTitle>
-          <DialogDescription>
-            Pilih tahun ajaran dan semester untuk menampilkan bobot penilaian.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogBody class="space-y-4">
-          <AcademicPeriodFilter
-            v-model:semester-id="semesterModel"
-            :semesters="drill.semesters.value"
-            full-width
-          />
-        </DialogBody>
-        <DialogFooter standard>
-          <Button @click="filterOpen = false">Tutup</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      v-model:semester-id="semesterModel"
+      :semesters="drill.semesters.value"
+    />
 
     <AssessmentWeightDialog
       v-model:open="dialogOpen"

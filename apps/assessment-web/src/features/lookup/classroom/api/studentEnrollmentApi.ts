@@ -1,9 +1,6 @@
 import { studentClient, unwrapPage } from '@/shared/api/clients'
 import { fetchAllPages } from '@/shared/api/fetchAllPages'
-import type {
-  StudentEnrollment,
-  StudentEnrollmentQueryParams,
-} from '../types'
+import type { StudentEnrollment, StudentEnrollmentQueryParams } from '../types'
 
 export const studentEnrollmentApi = {
   listAll: (

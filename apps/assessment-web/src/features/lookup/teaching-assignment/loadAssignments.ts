@@ -1,9 +1,6 @@
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { teachingAssignmentApi } from './api/teachingAssignmentApi'
-import type {
-  TeachingAssignment,
-  TeachingAssignmentQueryParams,
-} from './types'
+import type { TeachingAssignment, TeachingAssignmentQueryParams } from './types'
 
 export interface LoadedAssignments {
   rows: TeachingAssignment[]

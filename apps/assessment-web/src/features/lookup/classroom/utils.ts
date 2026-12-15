@@ -21,7 +21,11 @@ export function gradeLevelOf(classroom: GradeRef | undefined): number {
 }
 
 export function sortClassrooms<
-  T extends { code?: string | null; displayName?: string | null; name?: string | null },
+  T extends {
+    code?: string | null
+    displayName?: string | null
+    name?: string | null
+  },
 >(classrooms: T[]): T[] {
   return [...classrooms].sort((a, b) => {
     const labelA = a.displayName ?? a.code ?? a.name ?? ''

@@ -1,5 +1,9 @@
 import type { Classroom } from '@/features/lookup/classroom'
-import { gradeIdOf, gradeLabelOf, gradeLevelOf } from '@/features/lookup/classroom'
+import {
+  gradeIdOf,
+  gradeLabelOf,
+  gradeLevelOf,
+} from '@/features/lookup/classroom'
 import type {
   ExamAdjustmentScope,
   ExamAdjustmentType,
@@ -68,7 +72,9 @@ export function buildGradeOptions(
         gradeLabelOf(classroomById.get(row.classroomId))
       seen.set(row.gradeId, {
         label:
-          fromLookup !== '-' ? fromLookup : `Tingkat ${row.gradeId.slice(0, 8)}`,
+          fromLookup !== '-'
+            ? fromLookup
+            : `Tingkat ${row.gradeId.slice(0, 8)}`,
         level: gradeLevelOf(classroomById.get(row.classroomId)) ?? 0,
       })
     }

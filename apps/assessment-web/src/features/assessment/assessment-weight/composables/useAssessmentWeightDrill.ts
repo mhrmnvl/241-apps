@@ -154,7 +154,9 @@ export function useAssessmentWeightDrill() {
     void router.push({ query: { subject: row.id } })
   const openGrade = (row: GradeWeightRow) => {
     if (!activeSubjectId.value) return
-    void router.push({ query: { subject: activeSubjectId.value, grade: row.id } })
+    void router.push({
+      query: { subject: activeSubjectId.value, grade: row.id },
+    })
   }
   const goBack = () => {
     if (level.value === 'classroom' && activeSubjectId.value) {

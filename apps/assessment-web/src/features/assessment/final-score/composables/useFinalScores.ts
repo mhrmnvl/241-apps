@@ -2,30 +2,23 @@ import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
-import {
-  buildFinalScoreHtml,
-  closePrintTab,
-  openPrintTab,
-  writeAndPrintHtml,
-} from '@/shared/print'
 import { notifyAssessmentError } from '@/shared/api/errorMessage'
 import { useHomeroomClassroom } from '../../homeroom/composables/useHomeroomClassroom'
 import { finalScoreApi } from '../api/finalScoreApi'
 import { finalScoreKeys } from '../queryKeys'
 import type { FinalScoreStudentRow } from '../types'
-
-const sentAtFormatter = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Asia/Jakarta',
-})
+import {
+  buildManualScorePayload,
+  formatFinalScoreSendStatus,
+  printSubjectFinalScore,
+} from './finalScoreHelpers'
 
 export function useFinalScores() {
   const queryClient = useQueryClient()
-  const scope = useHomeroomClassroom(finalScoreApi.getClassrooms, 'final-scores')
+  const scope = useHomeroomClassroom(
+    finalScoreApi.getClassrooms,
+    'final-scores',
+  )
 
   const selectedSubjectId = ref('')
   const editing = ref(false)
@@ -62,7 +55,8 @@ export function useFinalScores() {
   watch(
     subjects,
     (list) => {
-      if (list.length === 1 && list[0]) selectedSubjectId.value = list[0].subjectId
+      if (list.length === 1 && list[0])
+        selectedSubjectId.value = list[0].subjectId
       else if (!list.some((s) => s.subjectId === selectedSubjectId.value)) {
         selectedSubjectId.value = ''
       }
@@ -96,14 +90,11 @@ export function useFinalScores() {
   const sendStatus = computed(() => {
     const target = current.value
     if (!target) return null
-    if (!target.submission) return 'Belum dikirim ke wali kelas'
-    const by = target.submission.submittedByName
-      ? ` oleh ${target.submission.submittedByName}`
-      : ''
-    const sent = `Dikirim ${sentAtFormatter.format(new Date(target.submission.submittedAt))}${by}`
-    return target.canEditManual && target.hasUnsentChanges
-      ? `${sent} · Ada perubahan yang belum dikirim`
-      : sent
+    return formatFinalScoreSendStatus(
+      target.submission,
+      target.canEditManual,
+      target.hasUnsentChanges,
+    )
   })
 
   const studentRows = computed<FinalScoreStudentRow[]>(() =>
@@ -149,17 +140,10 @@ export function useFinalScores() {
     mutationFn: async () => {
       const target = current.value
       if (!target) return
-      const payload = target.students.map((s) => {
-        const value = (draft.value[s.enrollmentId] ?? '').trim()
-        return {
-          enrollmentId: s.enrollmentId,
-          score: value === '' ? null : Math.min(100, Number(value)),
-        }
-      })
       await finalScoreApi.saveManual(
         target.classroomId,
         target.subjectId,
-        payload,
+        buildManualScorePayload(target.students, draft.value),
         scope.selectedSemesterId.value || undefined,
       )
     },
@@ -192,22 +176,13 @@ export function useFinalScores() {
   async function print() {
     const target = current.value
     if (!target) return
-    const tab = openPrintTab()
-    if (!tab) {
-      toast.error('Pop-up diblokir browser. Izinkan pop-up untuk mencetak.')
-      return
-    }
     printing.value = true
     try {
-      const dto = await finalScoreApi.getSubject(
+      await printSubjectFinalScore(
         target.classroomId,
         target.subjectId,
         scope.selectedSemesterId.value || undefined,
       )
-      await writeAndPrintHtml(tab, buildFinalScoreHtml(dto))
-    } catch {
-      closePrintTab(tab)
-      toast.error('Gagal mencetak nilai akhir.')
     } finally {
       printing.value = false
     }

@@ -22,7 +22,11 @@ describe('assessment-weight helpers and schema', () => {
   })
 
   it('requires SUMATIF + FINAL to equal 100%', () => {
-    expect(assessmentWeightSchema.safeParse({ SUMATIF: 60, FINAL: 40 }).success).toBe(true)
-    expect(assessmentWeightSchema.safeParse({ SUMATIF: 50, FINAL: 40 }).success).toBe(false)
+    expect(
+      assessmentWeightSchema.safeParse({ SUMATIF: 60, FINAL: 40 }).success,
+    ).toBe(true)
+    expect(
+      assessmentWeightSchema.safeParse({ SUMATIF: 50, FINAL: 40 }).success,
+    ).toBe(false)
   })
 })

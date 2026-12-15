@@ -21,11 +21,14 @@ export function useAssessmentWeights() {
   const loading = ref(false)
   const isSaving = ref(false)
 
-  const total = computed(() =>
-    Math.round(
-      WEIGHT_PARTS.reduce((sum, part) => sum + (weights.value[part] || 0), 0) *
-        100,
-    ) / 100,
+  const total = computed(
+    () =>
+      Math.round(
+        WEIGHT_PARTS.reduce(
+          (sum, part) => sum + (weights.value[part] || 0),
+          0,
+        ) * 100,
+      ) / 100,
   )
   const isBalanced = computed(() => total.value === ASSESSMENT_WEIGHT_TOTAL)
   const remaining = computed(

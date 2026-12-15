@@ -33,7 +33,9 @@ describe('loadAssignments', () => {
   })
 
   it('loads own assignments first when teaching-assignments.read-own is granted', async () => {
-    canMock.mockImplementation((perm) => perm === 'teaching-assignments.read-own')
+    canMock.mockImplementation(
+      (perm) => perm === 'teaching-assignments.read-own',
+    )
     getMineMock.mockResolvedValue([{ id: 'ta-1' }])
 
     const result = await loadAssignments({ semesterId: 'sem-1' })

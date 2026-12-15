@@ -7,16 +7,13 @@ import {
   EVERY_SUBJECT,
 } from '@/features/lookup/teaching-assignment'
 import { fetchItemsForAssignments } from '../api/assessmentItemApi'
-import {
-  compareAssessmentItems,
-  isTypeInCategory,
-  type AssessmentCategory,
-} from '../constants/category'
+import type { AssessmentCategory } from '../constants/category'
 import { assessmentItemQueryKeys } from '../queryKeys'
-import type { AssessmentItem } from '../types'
 import {
   buildScopeOptions,
+  filterAndSortAssessmentItems,
   filterMatchingAssignments,
+  resolveAssessmentWaitingMessage,
 } from './itemFilterOptions'
 import { useAssessmentContext } from './useAssessmentContext'
 
@@ -118,71 +115,33 @@ export function useAssessmentItemScope(
     ),
   })
 
-  const waitingFor = computed(() => {
-    if (context.relatedLoading.value) return null
-    if (!context.selectedSemesterId.value) {
-      return context.semesters.value.length === 0
-        ? 'Belum ada semester aktif. Aktifkan satu lewat menu Periode Akademik.'
-        : 'Pilih tahun ajaran dan semester terlebih dahulu.'
-    }
-    if (context.assignments.value.length === 0) {
-      return 'Tidak ada jadwal mengajar pada semester yang dipilih.'
-    }
-    if (!isSelectionComplete.value) {
-      return 'Pilih tingkat, kelas, dan mata pelajaran terlebih dahulu.'
-    }
-    if (matchingAssignments.value.length === 0) {
-      return 'Tidak ada jadwal mengajar pada semester atau filter yang dipilih.'
-    }
-    return null
-  })
-
-  const subjectName = (item: AssessmentItem): string => {
-    const ta = context.assignments.value.find(
-      (a) => a.id === item.teachingAssignmentId,
-    )
-    return (
-      item.teachingAssignment?.subject?.name ??
-      (ta ? subjectById.value.get(ta.subjectId) : undefined) ??
-      '-'
-    )
-  }
-  const classroomName = (item: AssessmentItem): string => {
-    const ta = context.assignments.value.find(
-      (a) => a.id === item.teachingAssignmentId,
-    )
-    return (
-      item.teachingAssignment?.classroom?.code ??
-      item.teachingAssignment?.classroom?.name ??
-      (ta ? classroomById.value.get(ta.classroomId) : undefined) ??
-      '-'
-    )
-  }
+  const waitingFor = computed(() =>
+    resolveAssessmentWaitingMessage({
+      relatedLoading: context.relatedLoading.value,
+      selectedSemesterId: context.selectedSemesterId.value,
+      semestersCount: context.semesters.value.length,
+      assignmentsCount: context.assignments.value.length,
+      isSelectionComplete: isSelectionComplete.value,
+      matchingCount: matchingAssignments.value.length,
+    }),
+  )
 
   const filteredItems = computed(() => {
     if (waitingFor.value) return []
-    const byCategory = (itemsQuery.data.value ?? []).filter((item) =>
-      isTypeInCategory(item.type, category.value),
-    )
-    const keyword = search.value.trim().toLocaleLowerCase('id')
-    const matched = keyword
-      ? byCategory.filter(
-          (item) =>
-            item.name.toLocaleLowerCase('id').includes(keyword) ||
-            subjectName(item).toLocaleLowerCase('id').includes(keyword) ||
-            classroomName(item).toLocaleLowerCase('id').includes(keyword),
-        )
-      : byCategory
-    return [...matched].sort(
-      (left, right) =>
-        (right.assessmentDate ?? '').localeCompare(left.assessmentDate ?? '') ||
-        compareAssessmentItems(left, right, subjectName, classroomName),
-    )
+    return filterAndSortAssessmentItems({
+      items: itemsQuery.data.value ?? [],
+      category: category.value,
+      search: search.value,
+      assignments: context.assignments.value,
+      subjectById: subjectById.value,
+      classroomById: classroomById.value,
+    })
   })
 
   const activeFiltersCount = computed(() => {
     let count = 0
-    if (hasGradeChoice.value && selectedGradeId.value !== EVERY_GRADE) count += 1
+    if (hasGradeChoice.value && selectedGradeId.value !== EVERY_GRADE)
+      count += 1
     if (hasClassroomChoice.value && taskClassroomId.value !== EVERY_CLASSROOM)
       count += 1
     if (hasSubjectChoice.value && taskSubjectId.value !== EVERY_SUBJECT)
@@ -190,10 +149,35 @@ export function useAssessmentItemScope(
     return count
   })
 
-  watch(gradeFilterOptions, (o) => reconcileFilter(selectedGradeId, o, EVERY_GRADE), { immediate: true })
-  watch(classroomFilterOptions, (o) => reconcileFilter(taskClassroomId, o, EVERY_CLASSROOM), { immediate: true })
-  watch(subjectFilterOptions, (o) => reconcileFilter(taskSubjectId, o, EVERY_SUBJECT), { immediate: true })
-  watch([search, selectedGradeId, taskClassroomId, taskSubjectId, context.selectedSemesterId, category], () => { page.value = 1 }, { flush: 'sync' })
+  watch(
+    gradeFilterOptions,
+    (o) => reconcileFilter(selectedGradeId, o, EVERY_GRADE),
+    { immediate: true },
+  )
+  watch(
+    classroomFilterOptions,
+    (o) => reconcileFilter(taskClassroomId, o, EVERY_CLASSROOM),
+    { immediate: true },
+  )
+  watch(
+    subjectFilterOptions,
+    (o) => reconcileFilter(taskSubjectId, o, EVERY_SUBJECT),
+    { immediate: true },
+  )
+  watch(
+    [
+      search,
+      selectedGradeId,
+      taskClassroomId,
+      taskSubjectId,
+      context.selectedSemesterId,
+      category,
+    ],
+    () => {
+      page.value = 1
+    },
+    { flush: 'sync' },
+  )
 
   function resetFilters() {
     if (hasGradeChoice.value) selectedGradeId.value = EVERY_GRADE

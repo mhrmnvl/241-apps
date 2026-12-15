@@ -24,12 +24,15 @@ function infoCell(label: string, value: string): string {
 
 export function visiblePartColumns(students: FinalScoreStudentDto[]) {
   return PART_COLUMNS.filter(({ key }) =>
-    students.some((student) => student[key] !== null && student[key] !== undefined),
+    students.some(
+      (student) => student[key] !== null && student[key] !== undefined,
+    ),
   )
 }
 
 function completeText(student: FinalScoreStudentDto): string {
-  if (student.isComplete === null || student.isComplete === undefined) return '-'
+  if (student.isComplete === null || student.isComplete === undefined)
+    return '-'
   return student.isComplete ? 'Tuntas' : 'Belum'
 }
 

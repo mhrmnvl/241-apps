@@ -63,7 +63,11 @@ export async function fetchItemsForAssignments(
     return page.data
   }
   const chunks: string[][] = []
-  for (let i = 0; i < teachingAssignmentIds.length; i += ASSIGNMENT_CHUNK_SIZE) {
+  for (
+    let i = 0;
+    i < teachingAssignmentIds.length;
+    i += ASSIGNMENT_CHUNK_SIZE
+  ) {
     chunks.push(teachingAssignmentIds.slice(i, i + ASSIGNMENT_CHUNK_SIZE))
   }
   const pages = await Promise.all(

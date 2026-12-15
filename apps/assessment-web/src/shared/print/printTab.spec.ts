@@ -36,9 +36,7 @@ describe('printTab', () => {
       focus: vi.fn(),
       print: vi.fn(),
     }
-    const openSpy = vi
-      .spyOn(window, 'open')
-      .mockReturnValue(fakeTab as Window)
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(fakeTab as Window)
 
     const tab = openPrintTab()
     expect(openSpy).toHaveBeenCalledWith('', '_blank')

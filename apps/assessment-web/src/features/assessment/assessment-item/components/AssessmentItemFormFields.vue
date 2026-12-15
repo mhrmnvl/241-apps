@@ -120,7 +120,9 @@ const emit = defineEmits<{
           min="0"
           max="100"
           step="1"
-          :model-value="value === null || value === undefined ? '' : String(value)"
+          :model-value="
+            value === null || value === undefined ? '' : String(value)
+          "
           @update:model-value="
             (v) =>
               handleChange(

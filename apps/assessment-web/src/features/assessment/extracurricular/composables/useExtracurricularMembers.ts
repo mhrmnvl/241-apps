@@ -81,7 +81,9 @@ export function useExtracurricularMembers(options: {
       try {
         const [roster, enrolled] = await Promise.all([
           extracurricularApi.members(current.id, options.semesterId.value),
-          studentEnrollmentApi.listAll({ semesterId: options.semesterId.value }),
+          studentEnrollmentApi.listAll({
+            semesterId: options.semesterId.value,
+          }),
         ])
         memberIds.value = new Set(roster)
         enrollments.value = enrolled

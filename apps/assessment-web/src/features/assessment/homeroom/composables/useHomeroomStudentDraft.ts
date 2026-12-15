@@ -18,12 +18,7 @@ const cloneStudent = (student: HomeroomStudentDto): HomeroomStudentDto => ({
 export function parsePredicateSelect(
   value: AcceptableValue,
 ): PredicateLetter | null {
-  if (
-    value === 'A' ||
-    value === 'B' ||
-    value === 'C' ||
-    value === 'D'
-  ) {
+  if (value === 'A' || value === 'B' || value === 'C' || value === 'D') {
     return value
   }
   return null

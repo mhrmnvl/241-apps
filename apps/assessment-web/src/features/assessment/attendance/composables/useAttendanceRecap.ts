@@ -64,7 +64,8 @@ export function useAttendanceRecap() {
   )
 
   const activeSemester = computed(
-    () => semesters.value.find((s) => s.id === selectedSemesterId.value) ?? null,
+    () =>
+      semesters.value.find((s) => s.id === selectedSemesterId.value) ?? null,
   )
   const semesterClassrooms = computed(() =>
     classrooms.value.filter(
@@ -104,8 +105,8 @@ export function useAttendanceRecap() {
   const isFilterReady = computed(() =>
     Boolean(
       missingPermissions.value.length === 0 &&
-        selectedSemesterId.value &&
-        recapTargetIds.value.length > 0,
+      selectedSemesterId.value &&
+      recapTargetIds.value.length > 0,
     ),
   )
 
@@ -158,11 +159,7 @@ export function useAttendanceRecap() {
     computeClassPercentage(recapItems.value),
   )
   const monthDelta = computed(() =>
-    computeMonthDelta(
-      trendData.value,
-      selectedMonth.value,
-      selectedYear.value,
-    ),
+    computeMonthDelta(trendData.value, selectedMonth.value, selectedYear.value),
   )
   const lookupsLoading = computed(
     () =>

@@ -44,7 +44,9 @@ export function useStudentScoreGrading(assessmentItemId: Ref<string>) {
     () => rosterQuery.error.value,
     (error) => {
       if (error) {
-        toast.error(assessmentErrorMessage(error, 'Gagal memuat data penilaian.'))
+        toast.error(
+          assessmentErrorMessage(error, 'Gagal memuat data penilaian.'),
+        )
       }
     },
   )

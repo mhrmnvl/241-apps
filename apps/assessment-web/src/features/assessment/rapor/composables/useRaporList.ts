@@ -32,8 +32,9 @@ export function useRaporList() {
         'scoped-classrooms',
         'semesters',
       ]) ?? []
-    const academicYearId = semesters.find((s) => s.id === semesterId)
-      ?.academicYearId
+    const academicYearId = semesters.find(
+      (s) => s.id === semesterId,
+    )?.academicYearId
     const list = await classroomApi.listAll(
       academicYearId ? { academicYearId } : undefined,
     )

@@ -113,6 +113,9 @@ describe('LeggerView', () => {
 
     expect(openSpy).toHaveBeenCalledTimes(1)
     expect(buildSpy).toHaveBeenCalledWith(sampleLegger)
-    expect(writeSpy).toHaveBeenCalledWith(fakeTab, expect.stringContaining('Ahmad Fauzi'))
+    expect(writeSpy).toHaveBeenCalledWith(
+      fakeTab,
+      expect.stringContaining('Ahmad Fauzi'),
+    )
   })
 })

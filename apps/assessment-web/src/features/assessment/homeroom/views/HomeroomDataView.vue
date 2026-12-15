@@ -147,7 +147,9 @@ watch(
         :is-even-semester="hr.isEvenSemester.value"
         :saving="hr.saving.value"
         :student-nisn="hr.studentNisn.value"
-        :biodata="hr.biodataMap.value.get(hr.editing.value.enrollmentId) ?? null"
+        :biodata="
+          hr.biodataMap.value.get(hr.editing.value.enrollmentId) ?? null
+        "
         @save="hr.save"
         @select="openStudent"
       />

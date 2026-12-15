@@ -14,7 +14,10 @@ import type { LeggerRow } from '../types'
 import { useHomeroomClassroom } from './useHomeroomClassroom'
 
 export function useLegger() {
-  const scope = useHomeroomClassroom(homeroomApi.getClassrooms, 'homeroom-legger')
+  const scope = useHomeroomClassroom(
+    homeroomApi.getClassrooms,
+    'homeroom-legger',
+  )
   const printing = ref(false)
 
   const classroomId = computed(() =>

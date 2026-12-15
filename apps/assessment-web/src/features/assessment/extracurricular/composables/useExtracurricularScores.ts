@@ -86,7 +86,10 @@ export function useExtracurricularScores() {
   )
   const canManage = computed(() => selected.value?.canManage ?? false)
   const canManageMembers = computed(
-    () => Boolean(selected.value) && canManage.value && canManageMembersPermission.value,
+    () =>
+      Boolean(selected.value) &&
+      canManage.value &&
+      canManageMembersPermission.value,
   )
   const gradedCount = computed(
     () =>

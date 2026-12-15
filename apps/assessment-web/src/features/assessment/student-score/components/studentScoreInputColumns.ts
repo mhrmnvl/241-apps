@@ -132,7 +132,8 @@ export function createStudentScoreInputColumns(
                 h(
                   TooltipContent,
                   { side: 'top' },
-                  () => `Nilai diubah. Nilai asli: ${formatNumber(item.score)}.`,
+                  () =>
+                    `Nilai diubah. Nilai asli: ${formatNumber(item.score)}.`,
                 ),
               ])
             : null,

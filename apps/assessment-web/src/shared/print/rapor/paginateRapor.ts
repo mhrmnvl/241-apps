@@ -23,7 +23,9 @@ function flowScoreTableOverflow(doc: Document): void {
     if (!t1 || !t2) return
     const footer = p1.querySelector<HTMLElement>('.nilai-footer')
     const limit =
-      p1.getBoundingClientRect().bottom - (footer ? footer.offsetHeight : 0) - 16
+      p1.getBoundingClientRect().bottom -
+      (footer ? footer.offsetHeight : 0) -
+      16
     const over = () => t1.getBoundingClientRect().bottom > limit
     if (!over()) return
     t2.hidden = false

@@ -75,7 +75,10 @@ const summaryRows = computed<FinalScoreDetailSection[]>(() =>
 const footerRows = computed(() => {
   const complete = props.student?.isComplete
   return [
-    { label: 'Nilai Akhir', value: fmtDetailScore(props.student?.score ?? null) },
+    {
+      label: 'Nilai Akhir',
+      value: fmtDetailScore(props.student?.score ?? null),
+    },
     { label: 'Predikat', value: props.student?.predicate ?? '-' },
     {
       label: 'Ketuntasan',

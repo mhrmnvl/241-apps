@@ -5,5 +5,9 @@ export const assessmentItemQueryKeys = {
   list: (assignmentIds: readonly string[]) =>
     [...assessmentItemQueryKeys.all, 'list', ...assignmentIds] as const,
   importTitles: (teachingAssignmentId: string) =>
-    [...assessmentItemQueryKeys.all, 'import-titles', teachingAssignmentId] as const,
+    [
+      ...assessmentItemQueryKeys.all,
+      'import-titles',
+      teachingAssignmentId,
+    ] as const,
 }

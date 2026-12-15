@@ -26,10 +26,7 @@ function genderLetter(row: ExtracurricularScore): string {
 
 export function createExtracurricularColumns(options: {
   canManage: () => boolean
-  onUpdate: (
-    enrollmentId: string,
-    patch: Partial<ExtracurricularScore>,
-  ) => void
+  onUpdate: (enrollmentId: string, patch: Partial<ExtracurricularScore>) => void
 }): DataTableColumnDef<ExtracurricularScore>[] {
   return [
     {

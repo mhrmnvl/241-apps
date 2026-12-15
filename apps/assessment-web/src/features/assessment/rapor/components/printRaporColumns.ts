@@ -80,8 +80,7 @@ export function buildPrintRaporColumns(
           items: CLASS_PRINT_ITEMS.map((item) => ({
             label: `Cetak ${item.label.toLowerCase()}`,
             icon: Printer,
-            onClick: () =>
-              onPrintStudent(row.original.enrollmentId, item.part),
+            onClick: () => onPrintStudent(row.original.enrollmentId, item.part),
           })),
         }),
     },

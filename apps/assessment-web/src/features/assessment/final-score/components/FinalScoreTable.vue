@@ -69,7 +69,9 @@ const columns = computed(() =>
     filter-placeholder="Cari nama siswa"
     hide-pagination
     :row-clickable="() => true"
-    @row-click="(row: FinalScoreStudentRow) => !editing && emit('openStudent', row)"
+    @row-click="
+      (row: FinalScoreStudentRow) => !editing && emit('openStudent', row)
+    "
   >
     <template #filters>
       <ClassroomScopeFilters

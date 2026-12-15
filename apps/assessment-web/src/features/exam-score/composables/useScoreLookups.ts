@@ -87,7 +87,11 @@ export function useScoreLookups(
     scores.value.filter((row) => periodKeyOf(row) === periodKey.value),
   )
   const gradeOptions = computed(() =>
-    buildGradeOptions(inPeriod.value, gradeLabelById.value, classroomById.value),
+    buildGradeOptions(
+      inPeriod.value,
+      gradeLabelById.value,
+      classroomById.value,
+    ),
   )
   const inGrade = computed(() =>
     inPeriod.value.filter((row) => row.gradeId === gradeId.value),
@@ -102,7 +106,9 @@ export function useScoreLookups(
     buildSubjectOptions(inClassroom.value, subjectById.value),
   )
 
-  watch(periodOptions, (options) => pick(periodKey, options), { immediate: true })
+  watch(periodOptions, (options) => pick(periodKey, options), {
+    immediate: true,
+  })
   watch(gradeOptions, (options) => pick(gradeId, options), { immediate: true })
   watch(classroomOptions, (options) => pick(classroomId, options), {
     immediate: true,
@@ -149,8 +155,12 @@ export function useScoreLookups(
   )
   const activeFiltersCount = computed(
     () =>
-      [periodKey.value, gradeId.value, classroomId.value, subjectId.value]
-        .filter(Boolean).length,
+      [
+        periodKey.value,
+        gradeId.value,
+        classroomId.value,
+        subjectId.value,
+      ].filter(Boolean).length,
   )
   const emptyMessage = computed(() => {
     if (canSemesters.value && !semesterId.value)

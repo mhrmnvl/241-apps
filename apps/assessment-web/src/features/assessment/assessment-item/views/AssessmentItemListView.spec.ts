@@ -55,9 +55,21 @@ describe('AssessmentItemListView', () => {
   })
 
   it('shows empty assignment state cleanly without 403 when user has no teaching assignments', async () => {
-    canMock.mockImplementation((perm) => perm === 'semesters.read' || perm === 'classrooms.read' || perm === 'subjects.read')
+    canMock.mockImplementation(
+      (perm) =>
+        perm === 'semesters.read' ||
+        perm === 'classrooms.read' ||
+        perm === 'subjects.read',
+    )
     listSemestersMock.mockResolvedValue([
-      { id: 'sem-1', academicYearId: 'ay-1', typeId: 't-1', isActive: true, academicYear: { id: 'ay-1', name: '2026/2027' }, type: { id: 't-1', name: 'ODD', sequence: 1 } },
+      {
+        id: 'sem-1',
+        academicYearId: 'ay-1',
+        typeId: 't-1',
+        isActive: true,
+        academicYear: { id: 'ay-1', name: '2026/2027' },
+        type: { id: 't-1', name: 'ODD', sequence: 1 },
+      },
     ])
     listClassroomsMock.mockResolvedValue([])
     listSubjectsMock.mockResolvedValue([])
@@ -70,7 +82,9 @@ describe('AssessmentItemListView', () => {
       global: { plugins: [[VueQueryPlugin, { queryClient }]] },
     })
     await flushPromises()
-    expect(wrapper.text()).toContain('Tidak ada jadwal mengajar pada semester yang dipilih.')
+    expect(wrapper.text()).toContain(
+      'Tidak ada jadwal mengajar pada semester yang dipilih.',
+    )
     expect(fetchItemsMock).not.toHaveBeenCalled()
   })
 })

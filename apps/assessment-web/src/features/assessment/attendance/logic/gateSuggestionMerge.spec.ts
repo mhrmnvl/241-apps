@@ -12,7 +12,11 @@ import {
   mergeTrend,
 } from './gateSuggestionMerge'
 
-function makeEnrollment(id: string, name: string, nis: string): StudentEnrollment {
+function makeEnrollment(
+  id: string,
+  name: string,
+  nis: string,
+): StudentEnrollment {
   return {
     id,
     studentId: `stu-${id}`,
@@ -117,7 +121,11 @@ describe('gateSuggestionMerge', () => {
   it('defaults to PRESENT without gate flags when gate is unreachable', () => {
     const rows = mergeGateSuggestions(enrollments, [], null)
     expect(rows).toHaveLength(3)
-    expect(rows.every((r) => r.status === 'PRESENT' && !r.fromGate && !r.needsDecision)).toBe(true)
+    expect(
+      rows.every(
+        (r) => r.status === 'PRESENT' && !r.fromGate && !r.needsDecision,
+      ),
+    ).toBe(true)
   })
 
   it('merges multi-classroom monthly trends and recomputes percentages', () => {
@@ -147,7 +155,11 @@ describe('gateSuggestionMerge', () => {
     ]
     expect(computeClassPercentage(recap)).toBe(90)
     expect(
-      computeMonthDelta([makeTrendPoint(8, 8, 10), makeTrendPoint(9, 9, 10)], 9, 2026),
+      computeMonthDelta(
+        [makeTrendPoint(8, 8, 10), makeTrendPoint(9, 9, 10)],
+        9,
+        2026,
+      ),
     ).toBe(10)
     expect(computeMonthDelta([makeTrendPoint(9, 9, 10)], 9, 2026)).toBeNull()
   })

@@ -78,7 +78,9 @@ const emit = defineEmits<{ select: [day: CalendarDayCell] }>()
             :key="att.id ?? aIdx"
           >
             <div class="flex justify-center">
-              <Badge :variant="ATTENDANCE_BADGE_VARIANT[att.status] ?? 'outline'">
+              <Badge
+                :variant="ATTENDANCE_BADGE_VARIANT[att.status] ?? 'outline'"
+              >
                 {{ ATTENDANCE_STATUS_LABEL[att.status] ?? att.status }}
               </Badge>
             </div>

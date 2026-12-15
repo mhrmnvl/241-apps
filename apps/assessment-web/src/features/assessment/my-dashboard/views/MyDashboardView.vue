@@ -57,9 +57,7 @@ const panels = computed(() =>
   selectDashboardPanels(dashboard.value, canReadInstitution.value),
 )
 const defaultPanel = computed(() => panels.value[0]?.value ?? '')
-const isDeciding = computed(
-  () => needsPersonal.value && query.isPending.value,
-)
+const isDeciding = computed(() => needsPersonal.value && query.isPending.value)
 </script>
 
 <template>

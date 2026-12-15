@@ -10,16 +10,16 @@ export const semesterQueryKeys = {
     [...semesterQueryKeys.all, params ?? {}] as const,
 }
 
-export function useSemestersQuery(
-  options?: {
-    params?: MaybeRefOrGetter<SemesterQueryParams | undefined>
-    enabled?: MaybeRefOrGetter<boolean>
-  },
-) {
+export function useSemestersQuery(options?: {
+  params?: MaybeRefOrGetter<SemesterQueryParams | undefined>
+  enabled?: MaybeRefOrGetter<boolean>
+}) {
   const { hasPermission } = useAuthSession()
   const canRead = computed(() => hasPermission('semesters.read'))
   const isEnabled = computed(
-    () => canRead.value && (options?.enabled === undefined ? true : toValue(options.enabled)),
+    () =>
+      canRead.value &&
+      (options?.enabled === undefined ? true : toValue(options.enabled)),
   )
 
   return useQuery({

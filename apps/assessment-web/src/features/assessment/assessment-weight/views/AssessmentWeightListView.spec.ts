@@ -18,7 +18,10 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@mts241alikhlash/web-shared/composables/useBreadcrumbs', () => ({
-  useBreadcrumbs: () => ({ setBreadcrumbs: vi.fn(), resetBreadcrumbs: vi.fn() }),
+  useBreadcrumbs: () => ({
+    setBreadcrumbs: vi.fn(),
+    resetBreadcrumbs: vi.fn(),
+  }),
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
@@ -54,16 +57,36 @@ describe('AssessmentWeightListView', () => {
   it('groups teaching assignments by subject at top drill-down level', async () => {
     canMock.mockReturnValue(true)
     listSemestersMock.mockResolvedValue([
-      { id: 'sem-1', academicYearId: 'ay-1', typeId: 't-1', isActive: true, academicYear: { id: 'ay-1', name: '2026/2027' }, type: { id: 't-1', name: 'ODD', sequence: 1 } },
+      {
+        id: 'sem-1',
+        academicYearId: 'ay-1',
+        typeId: 't-1',
+        isActive: true,
+        academicYear: { id: 'ay-1', name: '2026/2027' },
+        type: { id: 't-1', name: 'ODD', sequence: 1 },
+      },
     ])
     listClassroomsMock.mockResolvedValue([
-      { id: 'c-1', code: '7A', name: 'Kelas 7A', gradeId: 'g-7', grade: { id: 'g-7', level: 7, name: 'VII', isActive: true } },
+      {
+        id: 'c-1',
+        code: '7A',
+        name: 'Kelas 7A',
+        gradeId: 'g-7',
+        grade: { id: 'g-7', level: 7, name: 'VII', isActive: true },
+      },
     ])
     listSubjectsMock.mockResolvedValue([
       { id: 'sub-1', name: 'Matematika', code: 'MTK' },
     ])
     loadAssignmentsMock.mockResolvedValue({
-      rows: [{ id: 'ta-1', classroomId: 'c-1', subjectId: 'sub-1', semesterId: 'sem-1' }],
+      rows: [
+        {
+          id: 'ta-1',
+          classroomId: 'c-1',
+          subjectId: 'sub-1',
+          semesterId: 'sem-1',
+        },
+      ],
       total: 1,
     })
 
@@ -71,7 +94,10 @@ describe('AssessmentWeightListView', () => {
       defaultOptions: { queries: { retry: false } },
     })
     const wrapper = mount(
-      { render: () => h(TooltipProvider, null, () => h(AssessmentWeightListView)) },
+      {
+        render: () =>
+          h(TooltipProvider, null, () => h(AssessmentWeightListView)),
+      },
       { global: { plugins: [[VueQueryPlugin, { queryClient }]] } },
     )
     await flushPromises()

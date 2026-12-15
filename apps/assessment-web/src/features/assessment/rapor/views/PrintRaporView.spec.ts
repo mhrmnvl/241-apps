@@ -150,7 +150,8 @@ describe('PrintRaporView', () => {
           DropdownMenuTrigger: { template: '<div><slot /></div>' },
           DropdownMenuContent: { template: '<div><slot /></div>' },
           DropdownMenuItem: {
-            template: '<button type="button" @click="$emit(\'click\')"><slot /></button>',
+            template:
+              '<button type="button" @click="$emit(\'click\')"><slot /></button>',
           },
         },
       },

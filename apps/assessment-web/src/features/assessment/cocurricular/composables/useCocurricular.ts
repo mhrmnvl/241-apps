@@ -22,9 +22,13 @@ export function useCocurricular() {
   const router = useRouter()
   const queryClient = useQueryClient()
 
-  const scope = useScopedClassrooms('cocurricular', cocurricularApi.classrooms, {
-    autoSelectSingle: true,
-  })
+  const scope = useScopedClassrooms(
+    'cocurricular',
+    cocurricularApi.classrooms,
+    {
+      autoSelectSingle: true,
+    },
+  )
 
   const classroomId = computed(() =>
     scope.selectedClassroomId.value === EVERY_CLASSROOM
@@ -47,10 +51,7 @@ export function useCocurricular() {
       ),
     ),
     queryFn: () =>
-      cocurricularApi.detail(
-        classroomId.value,
-        scope.selectedSemesterId.value,
-      ),
+      cocurricularApi.detail(classroomId.value, scope.selectedSemesterId.value),
     enabled: computed(
       () =>
         classroomId.value.length > 0 &&
@@ -98,10 +99,7 @@ export function useCocurricular() {
       : null
   }
 
-  function setLevel(
-    row: CocurricularStudent,
-    level: CocurricularLevel | null,
-  ) {
+  function setLevel(row: CocurricularStudent, level: CocurricularLevel | null) {
     const stored = openActivityId.value
       ? (row.levels[openActivityId.value] ?? null)
       : null

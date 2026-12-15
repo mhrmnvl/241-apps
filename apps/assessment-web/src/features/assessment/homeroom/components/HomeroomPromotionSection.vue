@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
-import { Card, CardContent, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {

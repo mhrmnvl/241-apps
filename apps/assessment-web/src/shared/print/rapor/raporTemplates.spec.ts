@@ -96,7 +96,12 @@ const sampleData: RaporPrintDataDto = {
         { aspect: 'Ibadah', letter: 'A', description: 'menjalankan shalat' },
       ],
       achievements: [
-        { name: 'Olimpiade', level: 'Kabupaten', rank: 'Juara 1', field: 'IPA' },
+        {
+          name: 'Olimpiade',
+          level: 'Kabupaten',
+          rank: 'Juara 1',
+          field: 'IPA',
+        },
       ],
       rekap: {
         sub1: { '7-ganjil': 80, '7-genap': 90 },

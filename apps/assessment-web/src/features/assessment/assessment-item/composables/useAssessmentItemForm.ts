@@ -103,61 +103,63 @@ export function useAssessmentItemForm(options: {
     return typedName !== editItem.name.trim().toLowerCase()
   })
 
-  const onSubmit = form.handleSubmit(async (values: AssessmentItemFormValues) => {
-    const editItem = options.editData?.()
-    const trimmedMaterial = (values.material ?? '').trim()
-    const fields = {
-      name: values.name,
-      type: values.type,
-      weight: values.weight,
-      maxScore: values.maxScore,
-      material: trimmedMaterial.length > 0 ? trimmedMaterial : null,
-      kktp: values.kktp ?? null,
-      assessmentDate: values.assessmentDate || null,
-    }
-
-    const targetAssignment = editItem
-      ? undefined
-      : options
-          .assignments()
-          .find(
-            (a) =>
-              a.classroomId === values.classroomId &&
-              a.subjectId === values.subjectId,
-          )
-
-    if (!editItem && !targetAssignment) {
-      formError.value =
-        'Belum ada jadwal mengajar untuk kelas dan mata pelajaran ini.'
-      return
-    }
-
-    isSaving.value = true
-    formError.value = null
-    try {
-      if (editItem) {
-        await assessmentItemApi.update(editItem.id, fields)
-        toast.success('Tugas berhasil diperbarui.')
-      } else {
-        await assessmentItemApi.create({
-          ...fields,
-          teachingAssignmentId: targetAssignment!.id,
-        })
-        toast.success('Tugas berhasil ditambahkan.')
+  const onSubmit = form.handleSubmit(
+    async (values: AssessmentItemFormValues) => {
+      const editItem = options.editData?.()
+      const trimmedMaterial = (values.material ?? '').trim()
+      const fields = {
+        name: values.name,
+        type: values.type,
+        weight: values.weight,
+        maxScore: values.maxScore,
+        material: trimmedMaterial.length > 0 ? trimmedMaterial : null,
+        kktp: values.kktp ?? null,
+        assessmentDate: values.assessmentDate || null,
       }
-      if (options.onSuccess) {
-        await options.onSuccess()
+
+      const targetAssignment = editItem
+        ? undefined
+        : options
+            .assignments()
+            .find(
+              (a) =>
+                a.classroomId === values.classroomId &&
+                a.subjectId === values.subjectId,
+            )
+
+      if (!editItem && !targetAssignment) {
+        formError.value =
+          'Belum ada jadwal mengajar untuk kelas dan mata pelajaran ini.'
+        return
       }
-      form.resetForm()
-    } catch (err) {
-      formError.value = assessmentErrorMessage(
-        err,
-        'Gagal menyimpan data tugas.',
-      )
-    } finally {
-      isSaving.value = false
-    }
-  })
+
+      isSaving.value = true
+      formError.value = null
+      try {
+        if (editItem) {
+          await assessmentItemApi.update(editItem.id, fields)
+          toast.success('Tugas berhasil diperbarui.')
+        } else {
+          await assessmentItemApi.create({
+            ...fields,
+            teachingAssignmentId: targetAssignment!.id,
+          })
+          toast.success('Tugas berhasil ditambahkan.')
+        }
+        if (options.onSuccess) {
+          await options.onSuccess()
+        }
+        form.resetForm()
+      } catch (err) {
+        formError.value = assessmentErrorMessage(
+          err,
+          'Gagal menyimpan data tugas.',
+        )
+      } finally {
+        isSaving.value = false
+      }
+    },
+  )
 
   return {
     form,

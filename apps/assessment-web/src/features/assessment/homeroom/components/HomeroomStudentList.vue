@@ -128,7 +128,9 @@ const emptyMessage = computed(() => {
     filter-placeholder="Cari nama siswa"
     hide-pagination
     :row-clickable="() => true"
-    @row-click="(row: HomeroomStudentRow) => emit('openStudent', row.enrollmentId)"
+    @row-click="
+      (row: HomeroomStudentRow) => emit('openStudent', row.enrollmentId)
+    "
   >
     <template #filters>
       <ClassroomScopeFilters

@@ -47,7 +47,8 @@ function leggerBlock(
         <td class="name">${escapeHtml(student.studentName)}</td>
         ${subjects
           .map(
-            (s) => `<td class="c">${formatWhole(student.scores[s.subjectId])}</td>`,
+            (s) =>
+              `<td class="c">${formatWhole(student.scores[s.subjectId])}</td>`,
           )
           .join('')}
         ${
@@ -89,7 +90,9 @@ function leggerBlock(
 export function buildLeggerHtml(legger: LeggerDto): string {
   const parts = splitSubjects(legger.subjects)
   const blocks = parts
-    .map((subjects, index) => leggerBlock(legger, subjects, index, parts.length))
+    .map((subjects, index) =>
+      leggerBlock(legger, subjects, index, parts.length),
+    )
     .join('')
 
   return `<!doctype html>
