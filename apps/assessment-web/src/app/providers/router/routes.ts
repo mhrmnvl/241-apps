@@ -11,6 +11,7 @@ import { homeroomRoutes } from '@/features/assessment/homeroom'
 import { myDashboardRoutes } from '@/features/assessment/my-dashboard'
 import { raporRoutes } from '@/features/assessment/rapor'
 import { raporFormatRoutes } from '@/features/assessment/rapor-format'
+import { rdmRoutes } from '@/features/assessment/rdm'
 import { studentScoreRoutes } from '@/features/assessment/student-score'
 import { examScoreRoutes } from '@/features/exam-score'
 
@@ -36,6 +37,7 @@ export const routes: RouteRecordRaw[] = [
       ...finalScoreRoutes,
       ...raporFormatRoutes,
       ...raporRoutes,
+      ...rdmRoutes,
       ...profileRoutes,
     ],
   },

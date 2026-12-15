@@ -1,0 +1,128 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import RdmPushAllView from './RdmPushAllView.vue'
+import { rdmApi } from '../api/rdmApi'
+import { semesterApi } from '@/features/lookup/semester'
+import type { RdmPushStatusRowDto } from '../types'
+
+const permissionsState = vi.hoisted(() => ({
+  granted: new Set<string>(['assessment-items.rdm-push-all', 'semesters.read']),
+}))
+
+vi.mock('@mts241alikhlash/platform/auth', () => ({
+  useRoleGuard: () => ({
+    can: (perm: string) => permissionsState.granted.has(perm),
+  }),
+  useAuthSession: () => ({
+    hasPermission: (perm: string) => permissionsState.granted.has(perm),
+  }),
+}))
+
+const makeRow = (id: string, batchId?: string): RdmPushStatusRowDto => ({
+  teachingAssignmentId: id,
+  className: 'IX-A',
+  subjectName: `Mapel ${id}`,
+  teacherName: 'Noval',
+  accountVerified: true,
+  hasSnapshot: true,
+  lastPush: batchId
+    ? {
+        status: 'SUCCESS',
+        step: null,
+        message: 'Nilai terkirim ke RDM',
+        batchId,
+        createdAt: '2026-12-12T09:00:00.000Z',
+      }
+    : null,
+})
+
+function mountView() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return mount(RdmPushAllView, {
+    global: { plugins: [[VueQueryPlugin, { queryClient }]] },
+  })
+}
+
+describe('RdmPushAllView', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    permissionsState.granted = new Set([
+      'assessment-items.rdm-push-all',
+      'semesters.read',
+    ])
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('shows inline alert and disables push-all when semesters.read is missing', async () => {
+    permissionsState.granted = new Set(['assessment-items.rdm-push-all'])
+    const semSpy = vi.spyOn(semesterApi, 'listAll')
+    const statusSpy = vi.spyOn(rdmApi, 'pushStatus')
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(semSpy).not.toHaveBeenCalled()
+    expect(statusSpy).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('semesters.read')
+    const btn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Kirim semua'))
+    expect(btn?.attributes('disabled')).toBeDefined()
+  })
+
+  it('starts HTTP 202 batch and polls every 3000ms until every row matches batchId, then stops', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(semesterApi, 'listAll').mockResolvedValue([
+      {
+        id: 'sem-1',
+        academicYearId: 'ay-1',
+        typeId: 'st-1',
+        startDate: '2026-07-01',
+        endDate: '2026-12-31',
+        isActive: true,
+        academicYear: { id: 'ay-1', name: '2026/2027' },
+        type: { id: 'st-1', name: 'ODD', sequence: 1 },
+      },
+    ])
+    const statusSpy = vi
+      .spyOn(rdmApi, 'pushStatus')
+      .mockResolvedValueOnce([makeRow('a'), makeRow('b')])
+      .mockResolvedValueOnce([makeRow('a', 'batch-1'), makeRow('b')])
+      .mockResolvedValue([makeRow('a', 'batch-1'), makeRow('b', 'batch-1')])
+    const pushAllSpy = vi
+      .spyOn(rdmApi, 'pushAll')
+      .mockResolvedValue({ batchId: 'batch-1' })
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.find('button[role="checkbox"]').trigger('click')
+    const startBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Kirim semua'))
+    await startBtn?.trigger('click')
+    await flushPromises()
+
+    expect(pushAllSpy).toHaveBeenCalledWith('sem-1', true)
+
+    await vi.advanceTimersByTimeAsync(3000)
+    await flushPromises()
+    await vi.advanceTimersByTimeAsync(3000)
+    await flushPromises()
+
+    const settledCalls = statusSpy.mock.calls.length
+    expect(settledCalls).toBeGreaterThanOrEqual(3)
+
+    await vi.advanceTimersByTimeAsync(9000)
+    await flushPromises()
+    expect(statusSpy.mock.calls.length).toBe(settledCalls)
+    wrapper.unmount()
+  })
+})

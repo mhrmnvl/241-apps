@@ -1,16 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Loader2, Pencil, Printer, Save, Send } from '@lucide/vue'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { computed, ref } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { CloudUpload, Loader2, Pencil, Printer, Save, Send } from '@lucide/vue'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -20,17 +12,31 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { ClassroomScopeFilterDialog } from '@/features/lookup/classroom'
+import { rdmApi, rdmKeys, RdmPushDialog } from '../../rdm'
 import FinalScoreDetailDialog from '../components/FinalScoreDetailDialog.vue'
+import FinalScoreSendDialog from '../components/FinalScoreSendDialog.vue'
 import FinalScoreTable from '../components/FinalScoreTable.vue'
 import SubjectFilter from '../components/SubjectFilter.vue'
 import { useFinalScores } from '../composables/useFinalScores'
 import type { FinalScoreStudentDto } from '../types'
 
+const { can } = useRoleGuard()
 const fs = useFinalScores()
 const filterOpen = ref(false)
 const confirmSendOpen = ref(false)
 const detailOpen = ref(false)
 const detailStudent = ref<FinalScoreStudentDto | null>(null)
+const rdmOpen = ref(false)
+
+const rdmAccountQuery = useQuery({
+  queryKey: rdmKeys.account(),
+  queryFn: () => rdmApi.getAccount(),
+  enabled: computed(() => can('assessment-items.rdm')),
+  retry: false,
+})
+const rdmConfigured = computed(
+  () => rdmAccountQuery.data.value?.configured ?? false,
+)
 
 function openStudent(student: FinalScoreStudentDto) {
   detailStudent.value = student
@@ -86,6 +92,19 @@ async function confirmSend() {
           >
             <Send />
             Kirim ke Wali Kelas
+          </Button>
+          <Button
+            v-if="
+              rdmConfigured &&
+              fs.current.value.canEditManual &&
+              fs.current.value.submission &&
+              fs.current.value.teachingAssignmentId
+            "
+            variant="outline"
+            @click="rdmOpen = true"
+          >
+            <CloudUpload />
+            Kirim ke RDM
           </Button>
         </div>
       </CardHeader>
@@ -144,32 +163,12 @@ async function confirmSend() {
       />
     </Card>
 
-    <AlertDialog
-      :open="confirmSendOpen"
-      @update:open="confirmSendOpen = $event"
-    >
-      <AlertDialogContent class="border bg-card ring-0">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Kirim nilai ke wali kelas?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Nilai {{ fs.current.value?.subjectName }} saat ini akan dipakai wali
-            kelas untuk nilai akhir, legger, dan rapor. Perubahan setelah ini
-            baru terlihat oleh wali kelas setelah Anda mengirim lagi.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="fs.sending.value">
-            Batal
-          </AlertDialogCancel>
-          <AlertDialogAction
-            :disabled="fs.sending.value"
-            @click="confirmSend"
-          >
-            {{ fs.sending.value ? 'Mengirim...' : 'Ya, Kirim' }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <FinalScoreSendDialog
+      v-model:open="confirmSendOpen"
+      :subject-name="fs.current.value?.subjectName"
+      :sending="fs.sending.value"
+      @confirm="confirmSend"
+    />
 
     <FinalScoreDetailDialog
       v-model:open="detailOpen"
@@ -195,5 +194,12 @@ async function confirmSend() {
         full-width
       />
     </ClassroomScopeFilterDialog>
+
+    <RdmPushDialog
+      v-if="fs.current.value?.teachingAssignmentId"
+      v-model:open="rdmOpen"
+      :teaching-assignment-id="fs.current.value.teachingAssignmentId"
+      :title="fs.current.value.subjectName"
+    />
   </div>
 </template>

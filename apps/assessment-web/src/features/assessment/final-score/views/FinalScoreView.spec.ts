@@ -6,12 +6,10 @@ import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { defineComponent, h } from 'vue'
 import FinalScoreView from './FinalScoreView.vue'
 import { finalScoreApi } from '../api/finalScoreApi'
+import { rdmApi } from '../../rdm'
 import { semesterApi } from '@/features/lookup/semester'
 import * as printModule from '@/shared/print'
-import type {
-  ClassFinalScoresDto,
-  SubjectFinalScorePrintDto,
-} from '../types'
+import type { ClassFinalScoresDto, SubjectFinalScorePrintDto } from '../types'
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
   useRoleGuard: () => ({ can: () => true }),
@@ -126,6 +124,11 @@ describe('FinalScoreView', () => {
       },
     ])
     vi.spyOn(finalScoreApi, 'getClassroom').mockResolvedValue(sampleClassScores)
+    vi.spyOn(rdmApi, 'getAccount').mockResolvedValue({
+      configured: false,
+      username: null,
+      verifiedAt: null,
+    })
   })
 
   it('saves manual score override and submits to homeroom', async () => {
@@ -147,7 +150,9 @@ describe('FinalScoreView', () => {
     await editBtn?.trigger('click')
     await flushPromises()
 
-    const manualInput = wrapper.find('input[aria-label="Nilai ubah Ahmad Fauzi"]')
+    const manualInput = wrapper.find(
+      'input[aria-label="Nilai ubah Ahmad Fauzi"]',
+    )
     await manualInput.setValue('92')
     const saveBtn = wrapper
       .findAll('button')
