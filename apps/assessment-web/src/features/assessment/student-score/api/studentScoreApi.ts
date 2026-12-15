@@ -8,6 +8,18 @@ import type {
 } from '../types'
 
 export const studentScoreApi = {
+  listScores: (params?: {
+    semesterId?: string
+    enrollmentId?: string
+  }): Promise<StudentScoreItem[]> =>
+    fetchAllPages((page, limit) =>
+      unwrapPage(
+        assessmentClient.GET('/student-scores', {
+          params: { query: { ...params, page, limit } },
+        }),
+      ),
+    ),
+
   listMyScores: (params?: {
     semesterId?: string
     enrollmentId?: string

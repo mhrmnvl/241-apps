@@ -9,6 +9,8 @@ import { extracurricularRoutes } from '@/features/assessment/extracurricular'
 import { finalScoreRoutes } from '@/features/assessment/final-score'
 import { homeroomRoutes } from '@/features/assessment/homeroom'
 import { myDashboardRoutes } from '@/features/assessment/my-dashboard'
+import { raporRoutes } from '@/features/assessment/rapor'
+import { raporFormatRoutes } from '@/features/assessment/rapor-format'
 import { studentScoreRoutes } from '@/features/assessment/student-score'
 import { examScoreRoutes } from '@/features/exam-score'
 
@@ -32,6 +34,8 @@ export const routes: RouteRecordRaw[] = [
       ...cocurricularRoutes,
       ...homeroomRoutes,
       ...finalScoreRoutes,
+      ...raporFormatRoutes,
+      ...raporRoutes,
       ...profileRoutes,
     ],
   },

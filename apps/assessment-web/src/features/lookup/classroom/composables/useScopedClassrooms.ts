@@ -59,7 +59,12 @@ export function useScopedClassrooms(
   const classroomsQuery = useQuery({
     queryKey: computed(
       () =>
-        ['lookup', 'scoped-classrooms', scopeKey, selectedSemesterId.value] as const,
+        [
+          'lookup',
+          'scoped-classrooms',
+          scopeKey,
+          selectedSemesterId.value,
+        ] as const,
     ),
     queryFn: async (): Promise<ScopedClassroom[]> => {
       const list = await fetchClassrooms(selectedSemesterId.value)
@@ -72,7 +77,9 @@ export function useScopedClassrooms(
             : { level: c.gradeLevel ?? 0, name: c.gradeName },
       }))
     },
-    enabled: computed(() => selectedSemesterId.value.length > 0),
+    enabled: computed(
+      () => !canSemesters.value || selectedSemesterId.value.length > 0,
+    ),
   })
 
   const classrooms = computed(() => classroomsQuery.data.value ?? [])
