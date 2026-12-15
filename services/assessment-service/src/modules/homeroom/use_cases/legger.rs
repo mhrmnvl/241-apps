@@ -14,8 +14,8 @@ use crate::modules::homeroom::dtos::{
 use crate::modules::homeroom::repo::homeroom_extras;
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::grading::{
-    ReportCardScoreRow, SubjectGradeRow, calculate_subject_grades, class_averages, dense_rank,
-    group_scores_by_subject, round2,
+    ReportCardScoreRow, SubjectGradeRow, calculate_subject_grades, class_averages,
+    competition_rank, group_scores_by_subject, round2,
 };
 use crate::shared::grading_query::resolve_passing_scores_for_rows;
 use crate::shared::rapor_builder::find_submitted_scores_batch;
@@ -64,7 +64,7 @@ fn assemble_legger_students(
     subject_by_id: &mut HashMap<Uuid, LeggerSubjectDto>,
 ) -> Vec<LeggerStudentDto> {
     let averages: Vec<Option<f64>> = rows.iter().map(|row| row.average).collect();
-    let ranks = dense_rank(&averages);
+    let ranks = competition_rank(&averages);
     let mut students: Vec<LeggerStudentDto> = rows
         .into_iter()
         .zip(ranks)

@@ -13,7 +13,7 @@ pub use super::grading_rdm::{
 };
 pub use super::grading_summary::{
     SubjectGradeRow, calculate_subject_grades, calculate_total_average, class_averages,
-    competency_text, dense_rank,
+    competency_text, competition_rank,
 };
 use crate::shared::types::{AssessmentType, PredicateLetter};
 

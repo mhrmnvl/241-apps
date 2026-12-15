@@ -172,23 +172,19 @@ pub fn calculate_total_average(rows: &[SubjectGradeRow]) -> Option<f64> {
     Some(round2(total / f64::from(count)))
 }
 
-pub fn dense_rank(values: &[Option<f64>]) -> Vec<Option<i32>> {
-    let mut distinct: Vec<f64> = values
+pub fn competition_rank(values: &[Option<f64>]) -> Vec<Option<i32>> {
+    let ranked: Vec<f64> = values
         .iter()
         .flatten()
         .copied()
         .filter(|value| value.is_finite())
         .collect();
-    distinct.sort_by(|a, b| b.total_cmp(a));
-    distinct.dedup_by(|a, b| (*a - *b).abs() == 0.0);
     values
         .iter()
         .map(|value| {
-            let target = (*value)?;
-            distinct
-                .iter()
-                .position(|&candidate| (candidate - target).abs() == 0.0)
-                .and_then(|pos| i32::try_from(pos + 1).ok())
+            let target = (*value).filter(|v| v.is_finite())?;
+            let higher = ranked.iter().filter(|&&other| other > target).count();
+            i32::try_from(higher + 1).ok()
         })
         .collect()
 }

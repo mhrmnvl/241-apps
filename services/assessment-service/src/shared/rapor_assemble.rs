@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::shared::grading::{class_averages, dense_rank, round2};
+use crate::shared::grading::{class_averages, competition_rank, round2};
 pub use crate::shared::rapor_biodata::{
     RaporExtracurricularInput, RaporHomeroomRecord, RaporStudentInput, RaporStudentSubjectInput,
     biodata_of, cocurricular_predicate,
@@ -195,7 +195,7 @@ pub fn assemble_rapor(
         })
         .collect();
     let averages = class_averages(&score_lists);
-    let ranks = dense_rank(&averages);
+    let ranks = competition_rank(&averages);
     let n = students.len();
     students
         .into_iter()

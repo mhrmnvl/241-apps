@@ -14,9 +14,9 @@ use assessment_service::shared::grading::{
     AssessedItem, FinalWeights, ReportCardAssessmentItem, ReportCardClassroomRef,
     ReportCardScoreRow, ReportCardSubjectRef, ReportCardTeachingAssignment, ScoredAssessment,
     SubjectGradeInput, SubmissionWeight, SumatifLayout, calculate_subject_grades,
-    calculate_subject_score, calculate_total_average, class_averages, competency_text, dense_rank,
-    final_weights_of, group_scores_by_subject, is_type_weighted, predicate_for, rdm_parts,
-    round_half_up, sumatif_of, sumatif_plan_of, to_rdm_item_value, to_rdm_value,
+    calculate_subject_score, calculate_total_average, class_averages, competency_text,
+    competition_rank, final_weights_of, group_scores_by_subject, is_type_weighted, predicate_for,
+    rdm_parts, round_half_up, sumatif_of, sumatif_plan_of, to_rdm_item_value, to_rdm_value,
 };
 use assessment_service::shared::grading_query::{
     AttendanceStatusCounts, find_assignment_ids_for_enrollment, find_latest_submissions,
@@ -364,7 +364,7 @@ fn unsent_scores_detects_weight_changes_and_matches_canonical_snapshots() {
 }
 
 #[test]
-fn grading_competency_average_and_dense_rank() -> TestResult {
+fn grading_competency_average_and_competition_rank() -> TestResult {
     let mut first = subject_input(Uuid::new_v4());
     first.assessments = vec![
         ScoredAssessment {
@@ -400,8 +400,19 @@ fn grading_competency_average_and_dense_rank() -> TestResult {
     approx(calculate_total_average(&rows).ok_or("avg")?, 76.5);
     assert_eq!(calculate_total_average(&[]), None);
     assert_eq!(
-        dense_rank(&[Some(90.0), Some(85.0), Some(85.0), None, Some(70.0)]),
-        vec![Some(1), Some(2), Some(2), None, Some(3)]
+        competition_rank(&[Some(90.0), Some(85.0), Some(85.0), None, Some(70.0)]),
+        vec![Some(1), Some(2), Some(2), None, Some(4)]
+    );
+    assert_eq!(
+        competition_rank(&[
+            Some(95.0),
+            Some(95.0),
+            Some(95.0),
+            Some(80.0),
+            Some(80.0),
+            Some(60.0),
+        ]),
+        vec![Some(1), Some(1), Some(1), Some(4), Some(4), Some(6)]
     );
     Ok(())
 }

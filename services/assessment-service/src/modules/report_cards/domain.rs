@@ -1,7 +1,7 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::shared::grading::{class_averages, dense_rank};
+use crate::shared::grading::{class_averages, competition_rank};
 
 pub(crate) const BULK_GENERATE_ENROLLMENT_LIMIT: i64 = 200;
 pub(crate) const MAX_AVERAGES_ENROLLMENT_IDS: usize = 1000;
@@ -56,7 +56,7 @@ pub(crate) fn compute_draft_rank_updates(
         .zip(computed_averages)
         .map(|(c, avg)| Some(avg.unwrap_or(c.total_average)))
         .collect();
-    let ranks = dense_rank(&effective);
+    let ranks = competition_rank(&effective);
     let mut updates = Vec::new();
     let mut target_average = None;
     let mut target_rank = None;
