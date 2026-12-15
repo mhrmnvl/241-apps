@@ -162,4 +162,49 @@ describe('printTab', () => {
 
     expect(events).toEqual(['imgLoaded', 'afterWrite', 'print'])
   })
+
+  it('waits for document.fonts.ready before running afterWrite and tab.print', async () => {
+    const events: string[] = []
+    let resolveFonts!: () => void
+    const fontsReady = new Promise<void>((resolve) => {
+      resolveFonts = resolve
+    })
+    const doc = document.implementation.createHTMLDocument('print')
+
+    const fakeTab: PrintWindowLike = {
+      closed: false,
+      focus: vi.fn(),
+      print: () => {
+        events.push('print')
+      },
+      close: vi.fn(),
+      document: {
+        open: vi.fn(),
+        write: vi.fn(),
+        close: vi.fn(),
+        fonts: { ready: fontsReady },
+        querySelectorAll: (...args: Parameters<Document['querySelectorAll']>) =>
+          doc.querySelectorAll(...args),
+      },
+    }
+
+    const promise = writeAndPrintHtml(
+      fakeTab,
+      '<!doctype html><html><head></head><body><p>OK</p></body></html>',
+      {
+        afterWrite: () => {
+          events.push('afterWrite')
+        },
+      },
+    )
+
+    await Promise.resolve()
+    expect(events).toEqual([])
+
+    events.push('fontsReady')
+    resolveFonts()
+    await promise
+
+    expect(events).toEqual(['fontsReady', 'afterWrite', 'print'])
+  })
 })

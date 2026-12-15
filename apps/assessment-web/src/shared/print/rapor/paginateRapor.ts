@@ -15,6 +15,18 @@ function firstCell(row: Element | undefined): HTMLTableCellElement | null {
   return (cell as HTMLTableCellElement | undefined) ?? null
 }
 
+function contentBottomLimit(
+  section: HTMLElement,
+  footer: HTMLElement | null,
+): number {
+  if (footer) {
+    const footerTop = footer.getBoundingClientRect().top
+    if (footerTop > 0) return footerTop - 16
+    return section.getBoundingClientRect().bottom - footer.offsetHeight - 16
+  }
+  return section.getBoundingClientRect().bottom - 16
+}
+
 function flowScoreTableOverflow(doc: Document): void {
   doc.querySelectorAll<HTMLElement>('.p1').forEach((p1) => {
     const p2 = p1.nextElementSibling
@@ -22,10 +34,7 @@ function flowScoreTableOverflow(doc: Document): void {
     const t2 = p2?.querySelector<HTMLTableElement>('table.cont')
     if (!t1 || !t2) return
     const footer = p1.querySelector<HTMLElement>('.nilai-footer')
-    const limit =
-      p1.getBoundingClientRect().bottom -
-      (footer ? footer.offsetHeight : 0) -
-      16
+    const limit = contentBottomLimit(p1, footer)
     const over = () => t1.getBoundingClientRect().bottom > limit
     if (!over()) return
     t2.hidden = false
@@ -148,7 +157,7 @@ function ensureContinuationPage(
 function paginateSection(doc: Document, sec: HTMLElement): void {
   const footer = sec.querySelector<HTMLElement>('.nilai-footer')
   if (!footer) return
-  const limit = sec.getBoundingClientRect().bottom - footer.offsetHeight - 16
+  const limit = contentBottomLimit(sec, footer)
   const visibleBlocks = () =>
     [...sec.children].filter(
       (child): child is HTMLElement =>

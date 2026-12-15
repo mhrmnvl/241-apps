@@ -1,12 +1,18 @@
+import {
+  PRINT_SERIF_FONT_FACE_CSS,
+  PRINT_SERIF_FONT_FAMILY,
+} from '../printFonts'
+
 export const RAPOR_BASE_CSS = `
-    :root { --rapor-font: 'P052', 'Book Antiqua', 'Palatino Linotype', Palatino, P052, 'URW Palladio L', serif; }
-    @page { size: A4; margin: 8mm 12mm; }
-    body { font-family: var(--rapor-font); font-size: 11pt; line-height: 1.3; color: #000; margin: 0; }
+    ${PRINT_SERIF_FONT_FACE_CSS}
+    :root { --rapor-font: ${PRINT_SERIF_FONT_FAMILY}; }
+    @page { size: A4 portrait; margin: 0; }
+    body { font-family: var(--rapor-font); font-size: 11pt; line-height: 1.3; color: #000; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     tr, .note, .grid.small { break-inside: avoid; }
     thead { display: table-header-group; }
     h3 { break-after: avoid; }
     .page { page-break-after: always; }
-    .nilai { display: flow-root; position: relative; height: 280mm; font-family: var(--rapor-font); font-size: 9pt; line-height: 1.25; }
+    .nilai { box-sizing: border-box; width: 210mm; height: 295mm; padding: 8mm 12mm; overflow: hidden; display: flow-root; position: relative; font-family: var(--rapor-font); font-size: 9pt; line-height: 1.25; }
     .kopblock { font-family: var(--rapor-font); font-size: 9pt; line-height: 1.25; }
     .kopblock * { font-family: var(--rapor-font); }
     .kop, .kop * { font-family: var(--rapor-font); }
@@ -49,9 +55,10 @@ export const RAPOR_BASE_CSS = `
     .sign .left { text-align: center; padding-left: 0; }
     .sign .right { text-align: center; padding-left: 0; }
     .draft-mark { position: absolute; top: 38%; left: 0; right: 0; text-align: center; font-size: 150pt; font-weight: bold; letter-spacing: 12px; color: rgba(200, 0, 0, 0.13); transform: rotate(-30deg); pointer-events: none; z-index: 5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .nilai-footer { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; font-size: 7pt; }
+    .nilai-footer { position: absolute; left: 12mm; right: 12mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 7pt; }
     .page:last-child { page-break-after: auto; }
     .title { text-align: center; font-size: 13pt; margin: 0 0 10px; }
     h3 { font-size: 10pt; margin: 12px 0 5px; }
     .blk { display: flow-root; }
+    @media screen { body { background: #e5e7eb; padding: 12px 0; } .page { background: #fff; margin: 0 auto 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); } }
 `

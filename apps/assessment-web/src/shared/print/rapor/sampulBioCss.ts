@@ -1,5 +1,5 @@
 export const RAPOR_SAMPUL_BIO_CSS = `
-    .sampul-frame { box-sizing: border-box; height: 273mm; margin-top: 4mm; border: 0.9mm solid #1d3a7a; padding: 1.6mm; }
+    .sampul-frame { box-sizing: border-box; height: 273mm; margin-top: 3mm; border: 0.9mm solid #1d3a7a; padding: 1.6mm; }
     .sampul-inner { box-sizing: border-box; height: 100%; border: 0.5mm solid #a89a62; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 22mm 16mm 18mm; text-align: center; }
     .sampul-title { font-size: 26pt; font-weight: bold; letter-spacing: 1.5px; color: #1d3a7a; }
     .sampul-sub { font-size: 15pt; letter-spacing: 6px; margin-top: 4px; color: #a89a62; font-weight: bold; }

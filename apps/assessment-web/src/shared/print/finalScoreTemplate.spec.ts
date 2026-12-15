@@ -58,6 +58,9 @@ describe('buildFinalScoreHtml', () => {
 
     const html = buildFinalScoreHtml(dto)
     expect(html).toContain('@page { size: A4 portrait; margin: 12mm 10mm; }')
+    expect(html).toContain("url('/fonts/TeXGyrePagella-Regular.woff2')")
+    expect(html).toContain("url('/fonts/TeXGyrePagella-Bold.woff2')")
+    expect(html).toContain("font-family: 'TeX Gyre Pagella'")
     expect(html).toContain('src="/kop-surat.jpg"')
     expect(html).toContain('Rerata Sumatif')
     expect(html).not.toContain('<th>ASAS</th>')

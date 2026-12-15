@@ -130,4 +130,33 @@ describe('paginateRaporDocument', () => {
     expect(sections[1].querySelector('#b2')).not.toBeNull()
     expect(sections[1].querySelector('.nilai-footer b')?.textContent).toBe('3')
   })
+
+  it('respects footer top coordinate inside padded page boundaries when paginating', () => {
+    const doc = document.implementation.createHTMLDocument('rapor')
+    doc.body.innerHTML = `
+      <section class="page nilai p2">
+        <div class="blk" id="b1"><p>First</p></div>
+        <div class="blk" id="b2"><p>Second</p></div>
+        <footer class="nilai-footer"><span>Info</span><span>Halaman <b>2</b></span></footer>
+      </section>
+    `
+    const p2 = doc.querySelector('.p2')!
+    const footer = p2.querySelector('.nilai-footer')!
+    const b1 = doc.querySelector('#b1')!
+    const b2 = doc.querySelector('#b2')!
+
+    mockRect(p2, 0, 120)
+    mockRect(footer, 80, 90)
+    mockOffsetHeight(footer, 10)
+    mockOffsetHeight(b1, 40)
+    mockRect(b1, 10, 50)
+    mockOffsetHeight(b2, 30)
+    mockRect(b2, 50, 75)
+
+    paginateRaporDocument(doc)
+
+    const sections = doc.querySelectorAll('section.page')
+    expect(sections).toHaveLength(2)
+    expect(sections[1].querySelector('#b2')).not.toBeNull()
+  })
 })

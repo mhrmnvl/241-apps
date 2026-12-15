@@ -36,6 +36,9 @@ describe('buildLeggerHtml', () => {
 
     const html = buildLeggerHtml(dto)
     expect(html).toContain('@page { size: A4 landscape; margin: 8mm; }')
+    expect(html).toContain("url('/fonts/TeXGyrePagella-Regular.woff2')")
+    expect(html).toContain("url('/fonts/TeXGyrePagella-Bold.woff2')")
+    expect(html).toContain("font-family: 'TeX Gyre Pagella'")
     expect(html).toContain('src="/kop-surat.jpg"')
     expect(html).toContain('1 dari 2')
     expect(html).toContain('2 dari 2')

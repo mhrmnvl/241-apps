@@ -1,5 +1,9 @@
 import type { components } from '@mts241alikhlash/assessment-api'
 import { escapeHtml } from './escapeHtml'
+import {
+  PRINT_SERIF_FONT_FACE_CSS,
+  PRINT_SERIF_FONT_FAMILY,
+} from './printFonts'
 
 type SubjectFinalScorePrintDto =
   components['schemas']['SubjectFinalScorePrintDto']
@@ -69,8 +73,9 @@ export function buildFinalScoreHtml(dto: SubjectFinalScorePrintDto): string {
   <meta charset="utf-8">
   <title>Nilai Akhir ${escapeHtml(subject.name)}</title>
   <style>
+    ${PRINT_SERIF_FONT_FACE_CSS}
     @page { size: A4 portrait; margin: 12mm 10mm; }
-    body { font-family: 'P052', 'Book Antiqua', Palatino, serif; font-size: 10pt; margin: 0; color: #000; }
+    body { font-family: ${PRINT_SERIF_FONT_FAMILY}; font-size: 10pt; margin: 0; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .kop { display: block; width: 100%; margin: 0 0 3mm; }
     h1 { font-size: 13pt; margin: 0 0 2px; text-align: center; }
     .info { table-layout: fixed; width: 100%; margin: 4px 0 8px; font-size: 10pt; }

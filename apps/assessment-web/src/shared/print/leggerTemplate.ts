@@ -1,5 +1,9 @@
 import type { components } from '@mts241alikhlash/assessment-api'
 import { escapeHtml } from './escapeHtml'
+import {
+  PRINT_SERIF_FONT_FACE_CSS,
+  PRINT_SERIF_FONT_FAMILY,
+} from './printFonts'
 
 type LeggerDto = components['schemas']['LeggerDto']
 
@@ -101,8 +105,9 @@ export function buildLeggerHtml(legger: LeggerDto): string {
   <meta charset="utf-8">
   <title>Legger Nilai</title>
   <style>
+    ${PRINT_SERIF_FONT_FACE_CSS}
     @page { size: A4 landscape; margin: 8mm; }
-    body { font-family: 'P052', 'Book Antiqua', Palatino, serif; font-size: 8.5pt; margin: 0; color: #000; }
+    body { font-family: ${PRINT_SERIF_FONT_FAMILY}; font-size: 8.5pt; margin: 0; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .head { display: flex; align-items: center; gap: 6mm; margin: 0 0 2mm; }
     .kop { display: block; height: 20mm; width: auto; flex: none; }
     .headtext { flex: 1; }
