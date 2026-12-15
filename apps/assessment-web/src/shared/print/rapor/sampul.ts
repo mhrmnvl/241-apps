@@ -1,6 +1,7 @@
 import { dash, escapeHtml } from '../escapeHtml'
 import {
   MADRASAH_COVER_LOGO,
+  schoolNameLines,
   type PrintedStudentDto,
   type RaporPrintDataDto,
 } from './shared'
@@ -33,6 +34,12 @@ export function sampulPage(
           </div>
           <div class="sampul-school">
             <div class="sampul-rule sampul-rule-bottom"><span></span></div>
+            ${schoolNameLines(data.school.name)
+              .map(
+                (line) =>
+                  `<div class="sampul-school-name">${escapeHtml(line.toUpperCase())}</div>`,
+              )
+              .join('')}
             ${data.school.addressLines.map((line) => `<div class="sampul-address">${escapeHtml(line)}</div>`).join('')}
           </div>
         </div>

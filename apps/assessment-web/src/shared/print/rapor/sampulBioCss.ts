@@ -17,8 +17,8 @@ export const RAPOR_SAMPUL_BIO_CSS = `
     .sampul-field { text-align: center; }
     .sampul-value { font-size: 13pt; font-weight: bold; margin-top: 2px; }
     .sampul-school { width: 100%; }
-    .sampul-address { font-size: 10pt; letter-spacing: 0.6px; color: #1d3a7a; line-height: 1.5; }
-    .sampul-address:first-of-type { font-weight: bold; letter-spacing: 1px; }
+    .sampul-school-name { font-size: 11pt; font-weight: bold; letter-spacing: 1px; color: #1d3a7a; line-height: 1.4; }
+    .sampul-address { font-size: 9.5pt; letter-spacing: 0.4px; color: #1d3a7a; line-height: 1.45; }
     .bio-page { font-size: 10pt; line-height: 1.3; }
     .bio-page .nilai-title { font-size: 11pt; margin: 10px 0 8px; }
     .bio { table-layout: fixed; width: calc(100% - 8mm); margin-left: 8mm; border-collapse: collapse; }

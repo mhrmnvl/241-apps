@@ -164,4 +164,55 @@ describe('buildRaporHtml', () => {
     expect(html).not.toContain('<img src=x onerror=alert(1)>')
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;')
   })
+
+  it('splits multiline school name across uniform kop lines and prints school name bold on sampul', () => {
+    const payload: RaporPrintDataDto = structuredClone(sampleData)
+    payload.school = {
+      name: 'Madrasah Tsanawiyah\nPersis 241 Al-Ikhlash',
+      addressLines: [
+        'Kp. Sukamulya, RT. 002 RW. 008, Desa Bojongkunci',
+        'Kecamatan Pameungpeuk, Kabupaten Bandung, Jawa Barat 40376',
+      ],
+    }
+
+    const rapor = buildRaporHtml(payload, 'rapor')
+    expect(rapor).toContain('<div class="school">MADRASAH TSANAWIYAH</div>')
+    expect(rapor).toContain('<div class="school">PERSIS 241 AL-IKHLASH</div>')
+    expect(rapor).toContain('font-size: 14.5pt; line-height: 1.15;')
+    expect(rapor).toContain('align-items: center;')
+
+    const sampul = buildRaporHtml(payload, 'sampul')
+    expect(sampul).toContain(
+      '<div class="sampul-school-name">MADRASAH TSANAWIYAH</div>',
+    )
+    expect(sampul).toContain(
+      '<div class="sampul-school-name">PERSIS 241 AL-IKHLASH</div>',
+    )
+    expect(sampul).not.toContain('.sampul-address:first-of-type')
+  })
+
+  it('draws top and left borders directly on score table cells instead of the outer table box', () => {
+    const html = buildRaporHtml(sampleData, 'rapor')
+    expect(html).toContain(
+      '.scores thead tr:first-child th { border-top: 0.35mm solid #000; }',
+    )
+    expect(html).toContain(
+      '.scores thead tr:first-child th:first-child, .scores tbody tr td:first-child:not(.indent), .scores tfoot tr td:first-child { border-left: 0.35mm solid #000; }',
+    )
+    expect(html).not.toMatch(/\.scores \{[^}]*border-top:/)
+    expect(html).not.toMatch(/\.scores \{[^}]*border-left:/)
+  })
+
+  it('signs identitas with student admittedAt and falls back to settings.printDate', () => {
+    const withAdmission = buildRaporHtml(sampleData, 'identitas')
+    expect(withAdmission).toContain('<div>Bandung, 14 Juli 2025</div>')
+    expect(withAdmission).not.toContain('<div>Bandung, 19 Desember 2026</div>')
+
+    const withoutAdmission: RaporPrintDataDto = structuredClone(sampleData)
+    if (withoutAdmission.students[0].biodata) {
+      withoutAdmission.students[0].biodata.admittedAt = null
+    }
+    const fallback = buildRaporHtml(withoutAdmission, 'identitas')
+    expect(fallback).toContain('<div>Bandung, 19 Desember 2026</div>')
+  })
 })

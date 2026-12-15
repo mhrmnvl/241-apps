@@ -16,11 +16,12 @@ export const RAPOR_BASE_CSS = `
     .kopblock { font-family: var(--rapor-font); font-size: 9pt; line-height: 1.25; }
     .kopblock * { font-family: var(--rapor-font); }
     .kop, .kop * { font-family: var(--rapor-font); }
-    .kop { display: flex; align-items: flex-end; gap: 12px; padding-bottom: 6px; border-bottom: 3px double #000; margin-bottom: 4px; }
-    .kop img { height: 15.5mm; width: auto; margin-left: 6mm; display: block; }
-    .kop > div { flex: 1; text-align: center; padding-right: 19mm; }
-    .school { font-weight: bold; font-size: 16pt; }
-    .address { font-style: italic; font-size: 9.5pt; }
+    .kop { display: flex; align-items: center; gap: 12px; padding-bottom: 6px; border-bottom: 3px double #000; margin-bottom: 4px; }
+    .kop img { height: 20mm; width: auto; margin-left: 6mm; display: block; }
+    .kop > div { flex: 1; text-align: center; padding-right: 22.5mm; }
+    .school { font-weight: bold; font-size: 14.5pt; line-height: 1.15; }
+    .address { font-style: italic; font-size: 9pt; line-height: 1.25; }
+    .school + .address { margin-top: 2px; }
     .identity { border-bottom: 3px double #000; margin-bottom: 8px; table-layout: fixed; }
     .identity td { padding: 2px 3px; vertical-align: top; }
     .identity .label { width: 24mm; }
@@ -28,8 +29,10 @@ export const RAPOR_BASE_CSS = `
     .identity td:nth-child(2), .identity td:nth-child(5) { width: 3mm; padding-left: 0; padding-right: 0; text-align: center; }
     .identity td:nth-child(3) { width: 50%; }
     .nilai-title { text-align: center; font-size: 11pt; margin: 6px 0; }
-    .scores { box-sizing: border-box; width: calc(100% - 0.4mm); border-collapse: separate; border-spacing: 0; border-top: 0.35mm solid #000; border-left: 0.35mm solid #000; }
+    .scores { box-sizing: border-box; width: calc(100% - 0.4mm); border-collapse: separate; border-spacing: 0; }
     .scores th, .scores td { border-right: 0.35mm solid #000; border-bottom: 0.35mm solid #000; padding: var(--row-top, 4.1px) 5px var(--row-bottom, 2.3px); }
+    .scores thead tr:first-child th { border-top: 0.35mm solid #000; }
+    .scores thead tr:first-child th:first-child, .scores tbody tr td:first-child:not(.indent), .scores tfoot tr td:first-child { border-left: 0.35mm solid #000; }
     .scores th { text-align: center; font-weight: normal; background: #f0f0f0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .scores tfoot td { background: #f7f7f7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .scores .score-col { width: 10%; }

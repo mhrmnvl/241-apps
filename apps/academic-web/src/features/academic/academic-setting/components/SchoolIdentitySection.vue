@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 
 defineProps<{
@@ -33,14 +32,17 @@ defineEmits<{
       >
         Nama Madrasah
       </label>
-      <Input
+      <Textarea
         id="school-name"
-        type="text"
+        rows="2"
         maxlength="150"
         :model-value="name"
         :disabled="isSaving || !canEdit"
         @update:model-value="$emit('update:name', String($event))"
       />
+      <p class="max-w-prose text-sm text-muted-foreground">
+        Setiap baris dicetak sebagai satu baris pada kop rapor.
+      </p>
     </div>
 
     <div class="space-y-3">

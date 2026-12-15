@@ -3,7 +3,9 @@ use std::collections::HashSet;
 use uuid::Uuid;
 
 use super::grading::{SubjectGradeInput, calculate_subject_score, predicate_for, round2};
-use crate::shared::types::PredicateLetter;
+use crate::shared::types::{AssessmentType, PredicateLetter};
+
+const MAX_COMPETENCY_ITEMS: usize = 3;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct SubjectGradeRow {
@@ -32,33 +34,93 @@ fn mastery_label(score: f64) -> &'static str {
     }
 }
 
-pub fn competency_text(subject: &SubjectGradeInput, score_value: f64) -> Option<String> {
-    let mut rated: Vec<(&str, f64)> = subject
+const fn is_exam_assessment(assessment_type: AssessmentType) -> bool {
+    matches!(
+        assessment_type,
+        AssessmentType::Midterm | AssessmentType::Final
+    )
+}
+
+fn join_competency_list(items: &[&str]) -> String {
+    match items {
+        [] => String::new(),
+        [only] => (*only).to_owned(),
+        [first, second] => format!("{first} dan {second}"),
+        [head @ .., last] => format!("{}, dan {last}", head.join(", ")),
+    }
+}
+
+fn rated_competencies(subject: &SubjectGradeInput) -> Vec<(&str, f64)> {
+    let from_material: Vec<(&str, f64)> = subject
         .assessments
         .iter()
         .filter(|item| item.max_score > 0.0)
         .filter_map(|item| {
             let text = item.material.as_deref()?.trim();
-            if text.is_empty() {
-                return None;
-            }
-            Some((text, (item.score / item.max_score) * 100.0))
+            (!text.is_empty()).then_some((text, (item.score / item.max_score) * 100.0))
         })
         .collect();
-    if rated.is_empty() {
-        return None;
-    }
-    rated.sort_by(|a, b| b.1.total_cmp(&a.1));
-    let (best_text, _) = *rated.first()?;
-    let (worst_text, worst_percent) = *rated.last()?;
-    let head = format!(
-        "Menunjukkan penguasaan yang {} dalam {best_text}",
-        mastery_label(score_value)
-    );
-    if worst_text != best_text && worst_percent < f64::from(subject.passing_score) {
-        Some(format!("{head}, perlu ditingkatkan dalam {worst_text}"))
+    let mut rated = if from_material.is_empty() {
+        subject
+            .assessments
+            .iter()
+            .filter(|item| !is_exam_assessment(item.assessment_type) && item.max_score > 0.0)
+            .filter_map(|item| {
+                let text = item.name.trim();
+                (!text.is_empty()).then_some((text, (item.score / item.max_score) * 100.0))
+            })
+            .collect()
     } else {
+        from_material
+    };
+    rated.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let mut seen = HashSet::new();
+    rated
+        .into_iter()
+        .filter(|(text, _)| seen.insert(text.to_lowercase()))
+        .collect()
+}
+
+pub fn competency_text(subject: &SubjectGradeInput, score_value: f64) -> Option<String> {
+    let unique = rated_competencies(subject);
+    let &(lead_text, _) = unique.first()?;
+    let passing = f64::from(subject.passing_score);
+    let passed: Vec<&str> = unique
+        .iter()
+        .filter(|(_, pct)| *pct >= passing)
+        .map(|(text, _)| *text)
+        .collect();
+    let strong: Vec<&str> = if passed.is_empty() {
+        vec![lead_text]
+    } else {
+        passed.iter().copied().take(MAX_COMPETENCY_ITEMS).collect()
+    };
+    let weak_pool: Vec<&str> = if passed.is_empty() {
+        unique.iter().skip(1).map(|(text, _)| *text).collect()
+    } else {
+        unique
+            .iter()
+            .filter(|(_, pct)| *pct < passing)
+            .map(|(text, _)| *text)
+            .collect()
+    };
+    let weak: Vec<&str> = weak_pool
+        .into_iter()
+        .rev()
+        .take(MAX_COMPETENCY_ITEMS)
+        .collect();
+    let head = format!(
+        "Menunjukkan penguasaan yang {} dalam {}",
+        mastery_label(score_value),
+        join_competency_list(&strong)
+    );
+    if weak.is_empty() {
         Some(head)
+    } else {
+        Some(format!(
+            "{head}, perlu ditingkatkan dalam {}",
+            join_competency_list(&weak)
+        ))
     }
 }
 

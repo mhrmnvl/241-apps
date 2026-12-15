@@ -63,17 +63,30 @@ export function signBlock(data: RaporPrintDataDto): string {
       </table>`
 }
 
+export function schoolNameLines(name: string | null | undefined): string[] {
+  if (!name) return []
+  return name
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+}
+
 export function kopBlock(
   student: PrintedStudentDto,
   data: RaporPrintDataDto,
   withLabels = true,
 ): string {
+  const schoolHtml = schoolNameLines(data.school.name)
+    .map(
+      (line) => `<div class="school">${escapeHtml(line.toUpperCase())}</div>`,
+    )
+    .join('')
   return `
     <div class="kopblock">
       <header class="kop">
         <img src="${MADRASAH_KOP_LOGO}" alt="">
         <div>
-          ${data.school.name ? `<div class="school">${escapeHtml(data.school.name.toUpperCase())}</div>` : ''}
+          ${schoolHtml}
           ${data.school.addressLines.map((line) => `<div class="address">${escapeHtml(line)}</div>`).join('')}
         </div>
       </header>

@@ -29,9 +29,11 @@ export function identitasPage(
   const { settings } = data
   const bio = student.biodata
   const place = escapeHtml(settings.printPlace ?? '……………')
-  const date = settings.printDate
-    ? formatPrintDate(settings.printDate)
-    : '……………………'
+  const date = bio?.admittedAt
+    ? formatPrintDate(bio.admittedAt)
+    : settings.printDate
+      ? formatPrintDate(settings.printDate)
+      : '……………………'
   const principal = data.signers.principal
   const birth = bio?.birthPlace
     ? `${bio.birthPlace}${bio.birthDate ? `, ${formatPrintDate(bio.birthDate)}` : ''}`
