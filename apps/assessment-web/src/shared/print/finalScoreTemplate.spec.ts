@@ -13,6 +13,7 @@ describe('buildFinalScoreHtml', () => {
       className: 'VII-A',
       semesterName: 'Ganjil',
       academicYearName: '2026/2027',
+      isLocked: false,
       school: { name: 'MTs Persis 241', addressLines: ['Bandung'] },
       subject: {
         subjectId: 'sub1',

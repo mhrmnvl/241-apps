@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, h } from 'vue'
 import { RouterLink } from 'vue-router'
-import { CheckCircle2, ChevronRight, PencilLine } from '@lucide/vue'
+import { ChevronRight } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { Progress } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  type DataTableColumnDef,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
@@ -15,96 +20,115 @@ import type { MyDashboardUngradedAssessment } from '../types'
 const props = defineProps<{
   assessments: MyDashboardUngradedAssessment[]
   ungradedTotal: number
+  loading?: boolean
 }>()
 
 const { can } = useRoleGuard()
 const canGrade = computed(() => can('student-scores.read'))
+const canOpenTeaching = computed(() => can('teaching-assignments.read'))
 
 const hiddenUngraded = computed(
   () => props.ungradedTotal - props.assessments.length,
 )
 
-function gradedPercent(row: MyDashboardUngradedAssessment): number {
-  if (row.studentCount === 0) return 0
-  return Math.round((row.gradedCount / row.studentCount) * 100)
+function progressText(row: MyDashboardUngradedAssessment): string {
+  return `${row.gradedCount} / ${row.studentCount}`
 }
+
+const columns = computed<DataTableColumnDef<MyDashboardUngradedAssessment>[]>(
+  () => [
+    {
+      id: 'no',
+      header: 'No',
+      size: 48,
+      enableSorting: false,
+      meta: { align: 'center', mobile: 'hide', fixed: true },
+      cell: ({ row }) => String(row.index + 1),
+    },
+    {
+      accessorKey: 'name',
+      header: 'Penilaian',
+      meta: { align: 'left', strong: true, mobile: 'title' },
+      cell: ({ row }) =>
+        canGrade.value
+          ? h(
+              RouterLink,
+              {
+                to: {
+                  name: 'student-score-grading',
+                  params: { assessmentItemId: row.original.id },
+                },
+                class: 'hover:text-primary hover:underline',
+              },
+              () => row.original.name,
+            )
+          : row.original.name,
+    },
+    {
+      accessorKey: 'subjectName',
+      header: 'Mata Pelajaran',
+      meta: { align: 'left', mobileLabel: 'Mata Pelajaran' },
+    },
+    {
+      accessorKey: 'classroomCode',
+      header: 'Kelas',
+      size: 96,
+      meta: { align: 'center', mobileLabel: 'Kelas' },
+    },
+    {
+      id: 'progress',
+      header: 'Terisi',
+      size: 96,
+      meta: {
+        align: 'center',
+        mobileLabel: 'Terisi',
+        mobileValue: progressText,
+      },
+      cell: ({ row }) =>
+        h('span', { class: 'tabular-nums' }, progressText(row.original)),
+    },
+  ],
+)
 </script>
 
 <template>
   <Card
     gap="none"
-    class="shadow-none"
+    class="h-full"
   >
     <CardHeader standard>
-      <div class="flex w-full items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <PencilLine class="size-4 text-muted-foreground" />
-          <CardTitle size="md">Penilaian Belum Selesai</CardTitle>
-        </div>
-        <RouterLink
-          v-if="canGrade && ungradedTotal > 0"
-          to="/assessment/items"
-          class="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Lihat Semua
-          <ChevronRight class="size-3.5" />
+      <CardTitle size="md">Penilaian Belum Selesai</CardTitle>
+      <Button
+        v-if="canOpenTeaching"
+        as-child
+        variant="ghost"
+        size="sm"
+      >
+        <RouterLink :to="{ name: 'teaching-directory' }">
+          Daftar Kelas
+          <ChevronRight />
         </RouterLink>
-      </div>
+      </Button>
     </CardHeader>
-    <CardContent variant="standard">
-      <div
-        v-if="assessments.length === 0"
-        class="flex flex-col items-center gap-2 py-6 text-center text-control text-muted-foreground"
-      >
-        <CheckCircle2 class="size-8 text-success opacity-70" />
-        <p>Semua penilaian sudah lengkap.</p>
-      </div>
 
-      <ul
-        v-else
-        class="space-y-3"
+    <CardContent variant="standard">
+      <DataTable
+        mobile="cards"
+        :columns="columns"
+        :data="assessments"
+        :is-loading="loading"
+        item-label="penilaian"
+        hide-pagination
+        :page-size="500"
       >
-        <li
-          v-for="item in assessments"
-          :key="item.id"
-        >
-          <component
-            :is="canGrade ? RouterLink : 'div'"
-            v-bind="
-              canGrade
-                ? {
-                    to: {
-                      name: 'student-score-grading',
-                      params: { assessmentItemId: item.id },
-                    },
-                  }
-                : {}
-            "
-            class="block rounded-lg border px-4 py-3 transition-colors"
-            :class="canGrade ? 'hover:bg-muted/50 cursor-pointer' : ''"
-          >
-            <div class="flex items-center gap-3">
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium">{{ item.name }}</p>
-                <p class="truncate text-xs text-muted-foreground">
-                  {{ item.subjectName }} · {{ item.classroomCode }}
-                </p>
-              </div>
-              <span class="shrink-0 text-xs text-muted-foreground">
-                {{ item.gradedCount }}/{{ item.studentCount }}
-              </span>
-            </div>
-            <Progress
-              :model-value="gradedPercent(item)"
-              class="mt-2 h-1.5"
-            />
-          </component>
-        </li>
-      </ul>
+        <template #empty>
+          <DataTableEmpty message="Semua penilaian sudah lengkap." />
+        </template>
+      </DataTable>
 
       <p
         v-if="hiddenUngraded > 0"
-        class="mt-4 border-t pt-3 text-xs text-muted-foreground"
+        class="mt-3 text-[var(--text-label)] text-muted-foreground"
       >
         dan {{ hiddenUngraded }} penilaian lainnya
       </p>

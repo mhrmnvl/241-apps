@@ -91,11 +91,10 @@ export function rekapPage(
         <tbody>${rekapRows(student)}</tbody>
         <tfoot><tr><td colspan="8" class="right"><b>Jumlah</b></td><td class="center"><b>${rekapTotal(student)}</b></td></tr></tfoot>
       </table>
-      <p class="sign-date">${place}, ${date}</p>
       <table class="sign two">
         <tr>
           <td></td>
-          <td class="left">Kepala Madrasah<br><br><br><br><b>${principal.name ? escapeHtml(principal.name) : '&nbsp;'}</b>${principal.number ? `<br>${numberLine(principal)}` : ''}</td>
+          <td class="left"><span class="sign-box">${place}, ${date}<br>Kepala Madrasah<br><br><br><br><br><b>${principal.name ? escapeHtml(principal.name) : '&nbsp;'}</b><br>${numberLine(principal)}</span></td>
         </tr>
       </table>
       ${pageFooter(student, 1, false)}

@@ -38,10 +38,10 @@ describe('RaporFormatSettingsView', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Tempat cetak')
+    expect(wrapper.text()).toContain('Tempat Cetak')
     expect(wrapper.text()).toContain('Bandung')
     expect(wrapper.text()).toContain('19 Desember 2026')
-    expect(wrapper.text()).toContain('Predikat sikap dan ekstrakurikuler')
+    expect(wrapper.text()).toContain('Predikat Sikap dan Ekstrakurikuler')
     expect(wrapper.text()).toContain('Sangat Baik')
     for (const gone of ['Mudir', 'NIAT', 'Wali Kelas']) {
       expect(wrapper.text()).not.toContain(gone)

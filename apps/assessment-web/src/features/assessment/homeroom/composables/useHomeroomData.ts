@@ -17,16 +17,40 @@ import {
   type StudentSubjectScore,
 } from '../types'
 import { useHomeroomClassroom } from './useHomeroomClassroom'
+import { useHomeroomSharedScope } from './useHomeroomSharedScope'
 
-export function useHomeroomData(studentId: Ref<string | null>) {
+export function useHomeroomData(
+  studentId: Ref<string | null>,
+  options?: {
+    includeScores?: boolean
+    includeIdentity?: boolean
+    mineOnly?: boolean
+    shared?: boolean
+  },
+) {
+  const includeScores = options?.includeScores ?? true
+  const includeIdentity = options?.includeIdentity ?? true
   const { can } = useRoleGuard()
   const queryClient = useQueryClient()
-  const scope = useHomeroomClassroom(homeroomApi.getClassrooms, 'homeroom-data')
+  const scope = options?.shared
+    ? useHomeroomSharedScope()
+    : {
+        ...useHomeroomClassroom(
+          (semesterId) =>
+            homeroomApi.getClassrooms(
+              semesterId,
+              options?.mineOnly ? { mineOnly: true } : undefined,
+            ),
+          options?.mineOnly ? 'homeroom-data-mine' : 'homeroom-data',
+        ),
+        showFilters: computed(() => false),
+      }
   const canReadFinalScores = computed(() => can('student-scores.read'))
   const semesterReady = computed(
     () => !scope.canSemesters.value || scope.selectedSemesterId.value !== '',
   )
 
+  const semesterId = computed(() => scope.selectedSemesterId.value || undefined)
   const classroomId = computed(() =>
     scope.selectedClassroomId.value === EVERY_CLASSROOM
       ? null
@@ -45,10 +69,7 @@ export function useHomeroomData(studentId: Ref<string | null>) {
       ),
     ),
     queryFn: () =>
-      homeroomApi.getData(
-        classroomId.value ?? '',
-        scope.selectedSemesterId.value || undefined,
-      ),
+      homeroomApi.getData(classroomId.value ?? '', semesterId.value),
     enabled: computed(() => classroomId.value !== null && semesterReady.value),
   })
 
@@ -60,12 +81,10 @@ export function useHomeroomData(studentId: Ref<string | null>) {
       ),
     ),
     queryFn: () =>
-      finalScoreApi.getClassroom(
-        classroomId.value ?? '',
-        scope.selectedSemesterId.value || undefined,
-      ),
+      finalScoreApi.getClassroom(classroomId.value ?? '', semesterId.value),
     enabled: computed(
       () =>
+        includeScores &&
         classroomId.value !== null &&
         semesterReady.value &&
         canReadFinalScores.value,
@@ -80,11 +99,10 @@ export function useHomeroomData(studentId: Ref<string | null>) {
       ),
     ),
     queryFn: () =>
-      homeroomApi.getLegger(
-        classroomId.value ?? '',
-        scope.selectedSemesterId.value || undefined,
-      ),
-    enabled: computed(() => classroomId.value !== null && semesterReady.value),
+      homeroomApi.getLegger(classroomId.value ?? '', semesterId.value),
+    enabled: computed(
+      () => includeScores && classroomId.value !== null && semesterReady.value,
+    ),
   })
 
   const identityQuery = useQuery({
@@ -95,11 +113,11 @@ export function useHomeroomData(studentId: Ref<string | null>) {
       ),
     ),
     queryFn: () =>
-      homeroomApi.getIdentity(
-        classroomId.value ?? '',
-        scope.selectedSemesterId.value || undefined,
-      ),
-    enabled: computed(() => classroomId.value !== null && semesterReady.value),
+      homeroomApi.getIdentity(classroomId.value ?? '', semesterId.value),
+    enabled: computed(
+      () =>
+        includeIdentity && classroomId.value !== null && semesterReady.value,
+    ),
   })
 
   const rows = computed<HomeroomStudentRow[]>(() =>
@@ -174,6 +192,7 @@ export function useHomeroomData(studentId: Ref<string | null>) {
   const isEvenSemester = computed(
     () => dataQuery.data.value?.isEvenSemester ?? false,
   )
+  const isLocked = computed(() => dataQuery.data.value?.isLocked ?? false)
   const cocurricularActivityCount = computed(
     () => dataQuery.data.value?.cocurricularActivityCount ?? 0,
   )
@@ -208,6 +227,7 @@ export function useHomeroomData(studentId: Ref<string | null>) {
     studentNisn,
     studentSummary,
     isEvenSemester,
+    isLocked,
     cocurricularActivityCount,
     loading,
     saving: saveMutation.isPending,

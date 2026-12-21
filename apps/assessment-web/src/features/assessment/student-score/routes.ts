@@ -8,8 +8,8 @@ export const studentScoreRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'student-scores.read-own',
-      title: 'Nilai Saya',
-      breadcrumbs: [{ title: 'Akademik Saya', href: '#' }, { title: 'Nilai' }],
+      title: 'Nilai',
+      breadcrumbs: [{ title: 'Hasil Belajar', href: '#' }, { title: 'Nilai' }],
     },
   },
   {

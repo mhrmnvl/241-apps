@@ -10,12 +10,20 @@ export const cocurricularApi = {
   dimensions: (): Promise<CocurricularDimension[]> =>
     unwrap(assessmentClient.GET('/cocurricular-scores/dimensions')),
 
-  classrooms: (semesterId?: string): Promise<CocurricularClassroom[]> =>
-    unwrap(
+  classrooms: (
+    semesterId?: string,
+    options?: { mineOnly?: boolean },
+  ): Promise<CocurricularClassroom[]> => {
+    const query = {
+      ...(semesterId ? { semesterId } : {}),
+      ...(options?.mineOnly ? { mineOnly: true } : {}),
+    }
+    return unwrap(
       assessmentClient.GET('/cocurricular-scores/classrooms', {
-        params: { query: semesterId ? { semesterId } : undefined },
+        params: { query: Object.keys(query).length > 0 ? query : undefined },
       }),
-    ),
+    )
+  },
 
   detail: (
     classroomId: string,
@@ -75,5 +83,28 @@ export const cocurricularApi = {
         params: { path: { id } },
         body: { scores },
       }),
+    ),
+
+  submitActivity: (id: string): Promise<CocurricularDetail> =>
+    unwrap(
+      assessmentClient.POST('/cocurricular-scores/activities/{id}/submit', {
+        params: { path: { id } },
+      }),
+    ),
+
+  submitClassroom: (
+    classroomId: string,
+    semesterId?: string,
+  ): Promise<CocurricularDetail> =>
+    unwrap(
+      assessmentClient.POST(
+        '/cocurricular-scores/classrooms/{classroomId}/submit',
+        {
+          params: {
+            path: { classroomId },
+            query: semesterId ? { semesterId } : undefined,
+          },
+        },
+      ),
     ),
 }

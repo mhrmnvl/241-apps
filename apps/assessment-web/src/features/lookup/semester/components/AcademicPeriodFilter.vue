@@ -124,7 +124,7 @@ watch(yearId, (next) => {
         :id="`${id}-year`"
         class="w-full"
       >
-        <SelectValue placeholder="Pilih tahun ajaran" />
+        <SelectValue />
       </SelectTrigger>
       <SelectContent>
         <SelectItem
@@ -148,7 +148,7 @@ watch(yearId, (next) => {
         :id="`${id}-semester`"
         class="w-full"
       >
-        <SelectValue placeholder="Pilih semester" />
+        <SelectValue />
       </SelectTrigger>
       <SelectContent>
         <SelectItem

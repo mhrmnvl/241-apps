@@ -88,6 +88,36 @@ const EXPECTED_DOMAIN_ROUTES: {
     permission: 'report-cards.update',
   },
   {
+    path: '/my/absence',
+    name: 'my-absence',
+    permission: 'student-scores.read-own',
+    extra: { learningSection: 'absence' },
+  },
+  {
+    path: '/my/conduct',
+    name: 'my-conduct',
+    permission: 'student-scores.read-own',
+    extra: { learningSection: 'conduct' },
+  },
+  {
+    path: '/my/extracurricular',
+    name: 'my-extracurricular',
+    permission: 'student-scores.read-own',
+    extra: { learningSection: 'extracurricular' },
+  },
+  {
+    path: '/my/cocurricular',
+    name: 'my-cocurricular',
+    permission: 'student-scores.read-own',
+    extra: { learningSection: 'cocurricular' },
+  },
+  {
+    path: '/my/achievements',
+    name: 'my-achievements',
+    permission: 'student-scores.read-own',
+    extra: { learningSection: 'achievements' },
+  },
+  {
     path: '/my/report-card',
     name: 'my-rapor',
     permission: 'report-cards.read-own',
@@ -131,13 +161,13 @@ const EXPECTED_DOMAIN_ROUTES: {
   },
 ]
 
-describe('assessment-web router & 24-route permission matrix', () => {
+describe('assessment-web router & 29-route permission matrix', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     setActivePinia(createPinia())
   })
 
-  it('registers all 24 domain routes, root redirect, not-found, and matches every menuConfig URL', () => {
+  it('registers all 29 domain routes, root redirect, not-found, and matches every menuConfig URL', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes,

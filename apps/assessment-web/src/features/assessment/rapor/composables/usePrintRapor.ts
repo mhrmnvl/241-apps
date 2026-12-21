@@ -12,6 +12,7 @@ import {
 } from '@/shared/print'
 import { homeroomApi } from '../../homeroom/api/homeroomApi'
 import { useHomeroomClassroom } from '../../homeroom/composables/useHomeroomClassroom'
+import { useHomeroomSharedScope } from '../../homeroom/composables/useHomeroomSharedScope'
 import type { HomeroomStudentDto } from '../../homeroom/types'
 import { raporFormatApi } from '../../rapor-format/api/raporFormatApi'
 import type { RaporPrintPart } from '../../rapor-format/types'
@@ -21,8 +22,23 @@ export interface PrintStudentRow extends HomeroomStudentDto {
   no: number
 }
 
-export function usePrintRapor() {
-  const scope = useHomeroomClassroom(homeroomApi.getClassrooms, 'rapor-print')
+export function usePrintRapor(options?: {
+  mineOnly?: boolean
+  shared?: boolean
+}) {
+  const scope = options?.shared
+    ? useHomeroomSharedScope()
+    : {
+        ...useHomeroomClassroom(
+          (semesterId) =>
+            homeroomApi.getClassrooms(
+              semesterId,
+              options?.mineOnly ? { mineOnly: true } : undefined,
+            ),
+          options?.mineOnly ? 'rapor-print-mine' : 'rapor-print',
+        ),
+        showFilters: computed(() => false),
+      }
   const printing = ref(false)
 
   const classroomId = computed(() =>

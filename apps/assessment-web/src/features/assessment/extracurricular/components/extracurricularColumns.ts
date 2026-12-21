@@ -1,6 +1,5 @@
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
-import { Input } from '@mts241alikhlash/ui/input'
 import {
   type AcceptableValue,
   Select,
@@ -15,6 +14,7 @@ import {
   toExtracurricularGrade,
   type ExtracurricularScore,
 } from '../types'
+import { createExtracurricularDescriptionColumn } from './extracurricularDescriptionColumn'
 
 const NONE = 'none'
 
@@ -27,6 +27,7 @@ function genderLetter(row: ExtracurricularScore): string {
 export function createExtracurricularColumns(options: {
   canManage: () => boolean
   onUpdate: (enrollmentId: string, patch: Partial<ExtracurricularScore>) => void
+  onEditDescription?: (row: ExtracurricularScore) => void
 }): DataTableColumnDef<ExtracurricularScore>[] {
   return [
     {
@@ -140,26 +141,6 @@ export function createExtracurricularColumns(options: {
           ],
         ),
     },
-    {
-      id: 'description',
-      header: 'Deskripsi',
-      size: 480,
-      minSize: 360,
-      enableSorting: false,
-      meta: { align: 'left', mobileLabel: 'Deskripsi' },
-      cell: ({ row }) =>
-        h(Input, {
-          modelValue: row.original.description ?? '',
-          maxlength: 500,
-          class: 'min-w-80',
-          disabled: !options.canManage(),
-          'aria-label': `Deskripsi ${row.original.studentName ?? ''}`,
-          'data-row-click-ignore': '',
-          'onUpdate:modelValue': (v: string | number) =>
-            options.onUpdate(row.original.enrollmentId, {
-              description: String(v) || null,
-            }),
-        }),
-    },
+    createExtracurricularDescriptionColumn(options),
   ]
 }

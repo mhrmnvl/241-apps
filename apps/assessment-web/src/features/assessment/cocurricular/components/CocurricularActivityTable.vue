@@ -21,6 +21,7 @@ const props = defineProps<{
   semesters: Semester[]
   gradeOptions: FilterOption[]
   classroomOptions: ScopedClassroom[]
+  hideFilters?: boolean
   scoredCount: (activity: CocurricularActivity) => number
   onDelete: (activity: CocurricularActivity) => Promise<void>
 }>()
@@ -28,6 +29,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   openScoring: [activity: CocurricularActivity]
   edit: [activity: CocurricularActivity]
+  send: [activity: CocurricularActivity]
   openFilter: []
 }>()
 
@@ -43,6 +45,7 @@ const columns = computed(() =>
     canManage: () => props.canManage,
     totalStudents: () => props.totalStudents,
     scoredCount: props.scoredCount,
+    onSend: (activity) => emit('send', activity),
     onOpenScoring: (activity) => emit('openScoring', activity),
     onEdit: (activity) => emit('edit', activity),
     onDelete: props.onDelete,
@@ -77,7 +80,10 @@ const emptyMessage = computed(() => {
     :row-clickable="() => true"
     @row-click="(row: CocurricularActivity) => emit('openScoring', row)"
   >
-    <template #filters>
+    <template
+      v-if="!hideFilters"
+      #filters
+    >
       <ClassroomScopeFilters
         v-model:semester-id="semesterId"
         v-model:grade-id="gradeId"
@@ -102,7 +108,10 @@ const emptyMessage = computed(() => {
         class="w-full"
       />
     </template>
-    <template #mobile-filter>
+    <template
+      v-if="!hideFilters"
+      #mobile-filter
+    >
       <Button
         variant="outline"
         class="shrink-0"

@@ -6,12 +6,20 @@ import type {
 } from '../types'
 
 export const extracurricularApi = {
-  list: (semesterId?: string): Promise<ExtracurricularScoreSummary[]> =>
-    unwrap(
+  list: (
+    semesterId?: string,
+    options?: { mineOnly?: boolean },
+  ): Promise<ExtracurricularScoreSummary[]> => {
+    const query = {
+      ...(semesterId ? { semesterId } : {}),
+      ...(options?.mineOnly ? { mineOnly: true } : {}),
+    }
+    return unwrap(
       assessmentClient.GET('/extracurricular-scores', {
-        params: { query: semesterId ? { semesterId } : undefined },
+        params: { query: Object.keys(query).length > 0 ? query : undefined },
       }),
-    ),
+    )
+  },
 
   scores: (id: string, semesterId?: string): Promise<ExtracurricularScore[]> =>
     unwrap(

@@ -3,6 +3,7 @@ import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
 import {
   ASSESSMENT_WEIGHT_TOTAL,
+  DEFAULT_PART_WEIGHTS,
   WEIGHT_PARTS,
   WEIGHT_PART_LABELS,
   type PartWeights,
@@ -43,7 +44,12 @@ function weightStatus(row: AssessmentWeightRow): {
   if (Math.round(total * 100) / 100 === ASSESSMENT_WEIGHT_TOTAL) {
     return { label: 'Lengkap', variant: 'success' }
   }
-  if (total === 0) return { label: 'Belum Diatur (50:50)', variant: 'outline' }
+  if (total === 0) {
+    return {
+      label: `Belum Diatur (${DEFAULT_PART_WEIGHTS.SUMATIF}:${DEFAULT_PART_WEIGHTS.FINAL})`,
+      variant: 'outline',
+    }
+  }
   return { label: 'Belum Lengkap', variant: 'warning' }
 }
 

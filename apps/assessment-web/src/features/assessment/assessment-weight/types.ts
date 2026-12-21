@@ -17,6 +17,8 @@ export const WEIGHT_PART_LABELS: Record<WeightPart, string> = {
 
 export const ASSESSMENT_WEIGHT_TOTAL = 100
 
+export const DEFAULT_PART_WEIGHTS: PartWeights = { SUMATIF: 60, FINAL: 40 }
+
 export const emptyPartWeights = (): PartWeights => ({ SUMATIF: 0, FINAL: 0 })
 
 const twoDecimals = (value: number) => Math.round(value * 100) / 100

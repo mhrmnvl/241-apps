@@ -6,6 +6,7 @@ import {
   keepsAdjustment,
   type StudentScoreTableRow,
 } from './studentScoreInputColumns'
+import StudentScoreBulkFillPopover from './StudentScoreBulkFillPopover.vue'
 import StudentScoreNoteDialog from './StudentScoreNoteDialog.vue'
 import type { StudentNoteTarget, StudentScoreRosterItem } from '../types'
 
@@ -39,9 +40,33 @@ function handleScoreChange(enrollmentId: string, value: string) {
   }
 
   const updated = [...props.rows]
-  updated[index] = keepsAdjustment(row)
-    ? { ...row, adjustedScore: score }
-    : { ...row, score }
+  if (keepsAdjustment(row)) {
+    const nextAdjusted =
+      row.preservesOriginalScore && score !== null && score === row.score
+        ? null
+        : score
+    updated[index] = { ...row, adjustedScore: nextAdjusted }
+  } else {
+    updated[index] = { ...row, score }
+  }
+  emit('update:rows', updated)
+}
+
+function handleBulkFill(score: number, onlyEmpty: boolean) {
+  const visibleIds = new Set(tableData.value.map((r) => r.enrollmentId))
+  const updated = props.rows.map((row) => {
+    if (!visibleIds.has(row.enrollmentId)) return row
+    const hasScore =
+      (row.score !== null && row.score !== undefined) ||
+      (row.adjustedScore !== null && row.adjustedScore !== undefined)
+    if (onlyEmpty && hasScore) return row
+    if (keepsAdjustment(row)) {
+      const nextAdjusted =
+        row.preservesOriginalScore && score === row.score ? null : score
+      return { ...row, adjustedScore: nextAdjusted }
+    }
+    return { ...row, score }
+  })
   emit('update:rows', updated)
 }
 
@@ -112,12 +137,20 @@ const emptyMessage = computed(() =>
     :page-size="500"
   >
     <template #header-right>
-      <SearchInput
-        v-model="searchQuery"
-        class="sm:w-48"
-        label="Cari nama, NIS, NISN"
-        :disabled="rows.length === 0"
-      />
+      <div class="flex items-center gap-2">
+        <StudentScoreBulkFillPopover
+          v-if="!readonly && rows.length > 0"
+          :max-score="maxScore"
+          :disabled="loading"
+          @apply="handleBulkFill"
+        />
+        <SearchInput
+          v-model="searchQuery"
+          class="sm:w-48"
+          label="Cari nama, NIS, NISN"
+          :disabled="rows.length === 0"
+        />
+      </div>
     </template>
     <template #mobile-toolbar>
       <SearchInput

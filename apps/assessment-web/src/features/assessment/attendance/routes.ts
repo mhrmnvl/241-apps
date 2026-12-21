@@ -10,8 +10,8 @@ export const attendanceRoutes: RouteRecordRaw[] = [
       requiredPermission: 'attendances.read-own',
       title: 'Presensi Saya',
       breadcrumbs: [
-        { title: 'Akademik Saya', href: '#' },
-        { title: 'Presensi' },
+        { title: 'Milik Saya', href: '#' },
+        { title: 'Presensi Saya' },
       ],
     },
   },

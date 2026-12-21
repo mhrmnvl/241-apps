@@ -68,6 +68,7 @@ describe('HomeroomDataView', () => {
       classroomId: 'cls-1',
       semesterId: 'sem-1',
       isEvenSemester: false,
+      isLocked: false,
       cocurricularActivityCount: 1,
       students: [
         {
@@ -130,6 +131,7 @@ describe('HomeroomDataView', () => {
       className: '7A',
       academicYearName: '2026/2027',
       semesterName: 'Ganjil',
+      isLocked: false,
       school: {
         name: 'MTs Persis 241',
         addressLines: ['Garut'],

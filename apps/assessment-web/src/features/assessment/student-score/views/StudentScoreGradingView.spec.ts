@@ -214,4 +214,85 @@ describe('StudentScoreGradingView', () => {
       .find((btn) => btn.text().includes('Tambah'))
     expect(addNoteBtn).toBeUndefined()
   })
+
+  it('preserves original exam score in adjustedScore for FINAL items and restores original when cleared', async () => {
+    granted.add('student-scores.manage')
+    mockedGetRoster.mockResolvedValue({
+      assessmentItem: {
+        id: 'item-sas',
+        name: 'ASAS Matematika',
+        type: 'FINAL',
+        weight: 50,
+        maxScore: 100,
+      },
+      items: [
+        {
+          enrollmentId: 'enr-1',
+          nis: '241001',
+          nisn: '0012345678',
+          gender: 'MALE',
+          studentName: 'Ahmad Fauzi',
+          scoreId: 'sc-1',
+          score: 75.75,
+          adjustedScore: null,
+          note: null,
+        },
+        {
+          enrollmentId: 'enr-2',
+          nis: '241002',
+          nisn: '0012345679',
+          gender: 'FEMALE',
+          studentName: 'Siti Aminah',
+          scoreId: null,
+          score: null,
+          adjustedScore: null,
+          note: null,
+        },
+      ],
+    })
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    const table = wrapper.find('table')
+    const inputs = table.findAll('input[type="number"]')
+    expect(inputs).toHaveLength(2)
+    expect(inputs[0].attributes('placeholder')).toBe('75,75')
+    expect(table.find('[aria-label="Nilai diubah"]').exists()).toBe(false)
+
+    await inputs[0].setValue('85')
+    await inputs[1].setValue('80')
+    await flushPromises()
+
+    expect(table.findAll('[aria-label="Nilai diubah"]')).toHaveLength(1)
+
+    const saveTrigger = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().trim() === 'Simpan')
+    await saveTrigger!.trigger('click')
+    await flushPromises()
+
+    const confirmButtons = wrapper
+      .findAll('button')
+      .filter((btn) => btn.text().trim() === 'Simpan')
+    await confirmButtons[confirmButtons.length - 1].trigger('click')
+    await flushPromises()
+
+    expect(mockedBulkUpsert).toHaveBeenCalledWith({
+      assessmentItemId: 'item-1',
+      records: [
+        { enrollmentId: 'enr-1', adjustedScore: 85, note: '' },
+        { enrollmentId: 'enr-2', score: 80, note: undefined },
+      ],
+    })
+
+    await inputs[0].setValue('')
+    await flushPromises()
+    expect(table.find('[aria-label="Nilai diubah"]').exists()).toBe(false)
+    expect(inputs[0].attributes('placeholder')).toBe('75,75')
+
+    await inputs[0].setValue('75.75')
+    await flushPromises()
+    expect(table.find('[aria-label="Nilai diubah"]').exists()).toBe(false)
+  })
 })

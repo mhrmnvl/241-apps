@@ -86,7 +86,7 @@ export function identitasPage(
           <div>Kepala Madrasah</div>
           <div class="bio-gap"></div>
           <div><b>${principal.name ? escapeHtml(principal.name) : '&nbsp;'}</b></div>
-          ${principal.number ? `<div>${numberLine(principal)}</div>` : ''}
+          <div>${numberLine(principal)}</div>
         </div>
       </div>
       ${pageFooter(student, 1, false)}

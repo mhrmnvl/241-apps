@@ -63,6 +63,7 @@ const sampleClassScores: ClassFinalScoresDto = {
   className: '7A',
   academicYearName: '2026/2027',
   semesterName: 'Ganjil',
+  isLocked: false,
   school: {
     name: 'MTs Persis 241',
     addressLines: ['Garut'],
@@ -76,6 +77,7 @@ const sampleSubjectPrint: SubjectFinalScorePrintDto = {
   className: '7A',
   academicYearName: '2026/2027',
   semesterName: 'Ganjil',
+  isLocked: false,
   school: sampleClassScores.school,
   subject: firstSubject,
 }

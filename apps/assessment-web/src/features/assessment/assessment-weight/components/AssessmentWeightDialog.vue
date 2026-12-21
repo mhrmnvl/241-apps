@@ -111,10 +111,10 @@ const onSubmit = handleSubmit(async (values) => {
         <form
           v-else
           id="assessment-weight-form"
-          class="grid gap-4 sm:grid-cols-[1.2fr_1fr] sm:items-start"
+          class="space-y-4"
           @submit.prevent="onSubmit"
         >
-          <div class="space-y-3">
+          <div class="grid gap-4 sm:grid-cols-2 sm:items-stretch">
             <AssessmentWeightPartsList
               :weights="state.weights.value"
               :total="state.total.value"

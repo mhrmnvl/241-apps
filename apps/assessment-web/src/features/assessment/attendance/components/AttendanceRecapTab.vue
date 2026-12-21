@@ -17,7 +17,7 @@ const props = defineProps<{
 const recapColumns = createRecapColumns()
 const search = ref('')
 const page = ref(1)
-const pageSize = ref(25)
+const pageSize = ref(50)
 
 const filteredItems = computed(() => {
   const keyword = search.value.trim().toLocaleLowerCase('id')

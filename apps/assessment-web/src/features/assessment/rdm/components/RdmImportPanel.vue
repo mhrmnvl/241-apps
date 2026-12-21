@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { AlertCircle, CheckCircle2, Download, Info, Loader2 } from '@lucide/vue'
+import { AlertCircle, CheckCircle2, Download, Loader2 } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { FileDropzone } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -81,14 +81,6 @@ async function handleConfirm() {
           @change="handleFileChange"
           @clear="importer.setFile(null)"
         />
-        <Alert class="border-info/30 bg-info/10 text-info">
-          <Info />
-          <AlertTitle>Penting</AlertTitle>
-          <AlertDescription class="text-info">
-            Bisa pakai file yang diunduh dari RDM atau dari Unduh Template.
-            Nilai yang ada di file akan menimpa nilai yang sudah tersimpan.
-          </AlertDescription>
-        </Alert>
 
         <div
           v-if="importer.isPreviewing.value"
@@ -102,7 +94,7 @@ async function handleConfirm() {
           v-if="importer.error.value"
           variant="destructive"
         >
-          <AlertCircle class="size-4" />
+          <AlertCircle />
           <AlertDescription>{{ importer.error.value }}</AlertDescription>
         </Alert>
 
@@ -113,7 +105,7 @@ async function handleConfirm() {
       </template>
 
       <Alert v-else>
-        <CheckCircle2 class="size-4 text-success" />
+        <CheckCircle2 class="text-success" />
         <AlertTitle>Impor Nilai Selesai</AlertTitle>
         <AlertDescription>
           {{ importer.importResult.value.itemsCreated }} penilaian dibuat,
@@ -148,7 +140,7 @@ async function handleConfirm() {
       >
         <Loader2
           v-if="importer.isImporting.value"
-          class="size-4 animate-spin"
+          class="animate-spin"
         />
         {{ importer.isImporting.value ? 'Memproses...' : 'Mulai Impor' }}
       </Button>

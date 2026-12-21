@@ -43,6 +43,28 @@ const sampleMine: ReportCardDto = {
 const sampleDetail: ReportCardDetailDto = {
   ...sampleMine,
   attendance: { ABSENT: 0, SICK: 1, EXCUSED: 2 },
+  employeeNote: 'Pertahankan semangat belajar',
+  classSize: 28,
+  personality: [{ aspect: 'Ibadah', letter: 'A', description: 'Sangat Baik' }],
+  extracurriculars: [
+    { name: 'Pramuka', predicate: 'A', description: 'Aktif dalam kegiatan' },
+  ],
+  cocurriculars: [
+    {
+      dimension: 'Kemandirian',
+      level: 'SB',
+      predicate: 'Sangat Baik',
+      description: 'Mandiri dalam tugas',
+    },
+  ],
+  achievements: [
+    {
+      name: 'Juara 1 MTQ',
+      field: 'Keagamaan',
+      level: 'Kabupaten',
+      rank: 'Juara 1',
+    },
+  ],
   subjects: [
     {
       id: 'rcs-1',
@@ -64,7 +86,7 @@ describe('MyRaporView', () => {
     vi.restoreAllMocks()
   })
 
-  it('displays published summary and opens detail dialog with own scores', async () => {
+  it('lists published report cards and drills down into subjects, conduct, and activities tabs', async () => {
     vi.spyOn(raporApi, 'getMine').mockResolvedValue({
       data: [sampleMine],
       meta: {
@@ -90,21 +112,41 @@ describe('MyRaporView', () => {
     const wrapper = mount(Host, {
       global: {
         plugins: [[VueQueryPlugin, { queryClient }]],
-        stubs: { DialogPortal: { template: '<div><slot /></div>' } },
       },
     })
     await flushPromises()
 
+    expect(wrapper.text()).toContain('2026/2027')
+    expect(wrapper.text()).toContain('Ganjil')
     expect(wrapper.text()).toContain('89.25')
-    expect(wrapper.text()).toContain('Rapor Terbit')
-    expect(wrapper.text()).toContain('Ganjil – 2026/2027')
 
     const row = wrapper.find('tbody tr')
     await row.trigger('click')
     await flushPromises()
 
     expect(detailSpy).toHaveBeenCalledWith('rc-1')
-    expect(scoresSpy).toHaveBeenCalledWith({ enrollmentId: 'enr-1' })
+    expect(scoresSpy).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Detail Rapor')
+    expect(wrapper.text()).toContain('2 dari 28')
+    expect(wrapper.text()).toContain('Pertahankan semangat belajar')
     expect(wrapper.text()).toContain('Matematika')
+
+    const personalityTab = wrapper
+      .findAll('button[role="tab"]')
+      .find((b) => b.text().includes('Sikap'))
+    await personalityTab?.trigger('mousedown', { button: 0 })
+    await personalityTab?.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Ibadah')
+
+    const activitiesTab = wrapper
+      .findAll('button[role="tab"]')
+      .find((b) => b.text().includes('Kegiatan & Prestasi'))
+    await activitiesTab?.trigger('mousedown', { button: 0 })
+    await activitiesTab?.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Pramuka')
+    expect(wrapper.text()).toContain('Kemandirian')
+    expect(wrapper.text()).toContain('Juara 1 MTQ')
   })
 })

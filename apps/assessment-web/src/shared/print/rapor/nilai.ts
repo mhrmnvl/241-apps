@@ -45,12 +45,11 @@ export function nilaiPage(
           <tr><td colspan="2" class="right"><b>Peringkat</b></td><td colspan="2" class="center"><b>${student.rank === null || student.rank === undefined ? '-' : `${student.rank} dari ${student.classSize} siswa`}</b></td></tr>
         </tfoot>
       </table>
-      <p class="sign-date">${place}, ${date}</p>
       <table class="sign">
         <tr>
-          <td class="left">Mengetahui<br>Kepala Madrasah<br><br><br><br><b>${data.signers.principal.name ? escapeHtml(data.signers.principal.name) : '&nbsp;'}</b>${data.signers.principal.number ? `<br>${numberLine(data.signers.principal)}` : ''}</td>
+          <td class="left"><span class="sign-box">Mengetahui,<br>Kepala Madrasah<br><br><br><br><br><b>${data.signers.principal.name ? escapeHtml(data.signers.principal.name) : '&nbsp;'}</b><br>${numberLine(data.signers.principal)}</span></td>
           <td></td>
-          <td class="right">&nbsp;<br>Wali Kelas<br><br><br><br><b>${escapeHtml(data.signers.homeroom.name ?? '')}</b>${data.signers.homeroom.number ? `<br>${numberLine(data.signers.homeroom)}` : ''}</td>
+          <td class="right"><span class="sign-box">${place}, ${date}<br>Wali Kelas<br><br><br><br><br><b>${escapeHtml(data.signers.homeroom.name ?? '')}</b><br>${numberLine(data.signers.homeroom)}</span></td>
         </tr>
       </table>
       ${pageFooter(student, 1)}

@@ -1,5 +1,6 @@
 import { ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
 import { raporFormatApi } from '../api/raporFormatApi'
 import { raporFormatKeys } from '../queryKeys'
 import type { RaporFormatSettingsDto, ScaleBand } from '../types'
@@ -97,6 +98,7 @@ export function useRaporFormatSettings() {
       editing.value = null
       error.value = null
       saved.value = true
+      toast.success('Pengaturan rapor berhasil disimpan.')
     },
     onError: () => {
       error.value =
@@ -109,6 +111,7 @@ export function useRaporFormatSettings() {
     editing,
     error,
     saved,
+    loading: settingsQuery.isPending,
     saving: saveMutation.isPending,
     startEdit,
     cancelEdit,

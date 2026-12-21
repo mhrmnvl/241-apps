@@ -3,6 +3,15 @@ import type { components } from '@mts241alikhlash/assessment-api'
 export type ReportCardDto = components['schemas']['ReportCardDto']
 export type ReportCardDetailDto = components['schemas']['ReportCardDetailDto']
 export type ReportCardSubjectDto = components['schemas']['ReportCardSubjectDto']
+export type ReportCardPersonalityDto =
+  components['schemas']['PrintedPersonalityDto']
+export type ReportCardExtracurricularDto =
+  components['schemas']['PrintedExtracurricularDto']
+export type ReportCardCocurricularDto =
+  components['schemas']['PrintedCocurricularDto']
+export type ReportCardAchievementDto =
+  components['schemas']['PrintedAchievementDto']
+export type MyLearningSummaryDto = components['schemas']['MyLearningSummaryDto']
 export type ReportCardListMeta = components['schemas']['ReportCardListMeta']
 export type ReportCardSummaryDto = components['schemas']['ReportCardSummaryDto']
 export type BulkGenerateReportCardDto =

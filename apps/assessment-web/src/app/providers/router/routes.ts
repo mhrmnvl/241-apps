@@ -13,6 +13,7 @@ import { raporRoutes } from '@/features/assessment/rapor'
 import { raporFormatRoutes } from '@/features/assessment/rapor-format'
 import { rdmRoutes } from '@/features/assessment/rdm'
 import { studentScoreRoutes } from '@/features/assessment/student-score'
+import { teachingRoutes } from '@/features/assessment/teaching'
 import { examScoreRoutes } from '@/features/exam-score'
 
 export const routes: RouteRecordRaw[] = [
@@ -26,6 +27,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/AppLayout.vue'),
     children: [
       ...myDashboardRoutes,
+      ...teachingRoutes,
       ...assessmentItemRoutes,
       ...assessmentWeightRoutes,
       ...studentScoreRoutes,

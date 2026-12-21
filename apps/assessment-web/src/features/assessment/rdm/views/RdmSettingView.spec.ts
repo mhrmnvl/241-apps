@@ -6,10 +6,7 @@ import RdmSettingView from './RdmSettingView.vue'
 import { rdmApi } from '../api/rdmApi'
 
 const permissionsState = vi.hoisted(() => ({
-  granted: new Set<string>([
-    'assessment-settings.read',
-    'assessment-settings.update',
-  ]),
+  granted: new Set<string>(['assessment-items.rdm']),
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
@@ -35,78 +32,86 @@ function mountView() {
 describe('RdmSettingView', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
-    permissionsState.granted = new Set([
-      'assessment-settings.read',
-      'assessment-settings.update',
-    ])
+    permissionsState.granted = new Set(['assessment-items.rdm'])
   })
 
   afterEach(() => {
     document.body.innerHTML = ''
   })
 
-  it('loads settings, prevents SAS/Sumatif overlap, and saves updated settings', async () => {
-    vi.spyOn(rdmApi, 'getSettings').mockResolvedValue({
-      sumatifTypes: ['DAILY', 'ASSIGNMENT'],
-      sasType: 'FINAL',
-    })
-    const updateSpy = vi.spyOn(rdmApi, 'updateSettings').mockResolvedValue({
-      sumatifTypes: ['DAILY', 'ASSIGNMENT', 'PRACTICAL'],
-      sasType: 'FINAL',
+  it('shows unconfigured account setup action when RDM account has not been configured yet', async () => {
+    vi.spyOn(rdmApi, 'getAccount').mockResolvedValue({
+      configured: true,
+      username: null,
+      verifiedAt: null,
     })
 
     const wrapper = mountView()
     await flushPromises()
 
-    const checkboxes = wrapper.findAll('button[role="checkbox"]')
-    expect(checkboxes).toHaveLength(5)
-    expect(checkboxes[4]?.attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain('Belum diatur')
+    expect(wrapper.text()).toContain('Atur Akun')
+    wrapper.unmount()
+  })
 
-    await checkboxes[2]?.trigger('click')
+  it('distinguishes verified account state and saves updated credentials', async () => {
+    vi.spyOn(rdmApi, 'getAccount').mockResolvedValue({
+      configured: true,
+      username: 'guru01',
+      verifiedAt: '2026-12-16T07:00:00.000Z',
+    })
+    const saveAccountSpy = vi.spyOn(rdmApi, 'saveAccount').mockResolvedValue({
+      configured: true,
+      username: 'guru02',
+      verifiedAt: '2026-12-16T08:00:00.000Z',
+    })
+
+    const wrapper = mountView()
     await flushPromises()
 
-    const form = wrapper.find('form#rdm-setting-form')
-    await form.trigger('submit')
+    expect(wrapper.text()).toContain('Terverifikasi')
+    expect(wrapper.text()).toContain('guru01')
+
+    const editBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Ubah'))
+    await editBtn?.trigger('click')
     await flushPromises()
 
-    expect(updateSpy).toHaveBeenCalledWith({
-      sumatifTypes: ['DAILY', 'ASSIGNMENT', 'PRACTICAL'],
-      sasType: 'FINAL',
+    const inputs = Array.from(
+      document.body.querySelectorAll<HTMLInputElement>(
+        'form#rdm-account-form input',
+      ),
+    )
+    expect(inputs).toHaveLength(2)
+    inputs[0].value = 'guru02'
+    inputs[0].dispatchEvent(new Event('input', { bubbles: true }))
+    inputs[1].value = 'secret123'
+    inputs[1].dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+
+    const form = document.body.querySelector('form#rdm-account-form')
+    form?.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    )
+    await flushPromises()
+
+    expect(saveAccountSpy).toHaveBeenCalledWith({
+      username: 'guru02',
+      password: 'secret123',
     })
     wrapper.unmount()
   })
 
-  it('renders read-only controls when assessment-settings.update is missing and retries on load error', async () => {
+  it('hides account section when assessment-items.rdm permission is missing', async () => {
     permissionsState.granted = new Set(['assessment-settings.read'])
-    const getSpy = vi
-      .spyOn(rdmApi, 'getSettings')
-      .mockRejectedValueOnce(new Error('network'))
-      .mockResolvedValueOnce({
-        sumatifTypes: ['DAILY'],
-        sasType: 'FINAL',
-      })
+    const getAccountSpy = vi.spyOn(rdmApi, 'getAccount')
 
     const wrapper = mountView()
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Gagal memuat pengaturan RDM.')
-    const retryBtn = wrapper
-      .findAll('button')
-      .find((b) => b.text().includes('Coba Lagi'))
-    await retryBtn?.trigger('click')
-    await flushPromises()
-
-    expect(getSpy).toHaveBeenCalledTimes(2)
-    expect(
-      wrapper
-        .findAll('button')
-        .some((b) => b.text().includes('Simpan Pengaturan')),
-    ).toBe(false)
-    expect(
-      wrapper
-        .findAll('button[role="checkbox"]')
-        .every((cb) => cb.attributes('disabled') !== undefined),
-    ).toBe(true)
+    expect(getAccountSpy).not.toHaveBeenCalled()
+    expect(wrapper.text()).not.toContain('Atur Akun')
     wrapper.unmount()
   })
 })

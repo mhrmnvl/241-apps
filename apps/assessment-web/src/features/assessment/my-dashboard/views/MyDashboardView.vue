@@ -52,7 +52,6 @@ const employee = computed(() => dashboard.value?.employee ?? null)
 const isWeeklyHoliday = computed(
   () => dashboard.value?.today.isWeeklyHoliday ?? false,
 )
-const todayDate = computed(() => dashboard.value?.today.date ?? undefined)
 const panels = computed(() =>
   selectDashboardPanels(dashboard.value, canReadInstitution.value),
 )
@@ -121,15 +120,15 @@ const isDeciding = computed(() => needsPersonal.value && query.isPending.value)
             <StudentDashboard
               v-if="defaultPanel === 'student' && student"
               :data="student"
+              :semester-id="dashboard?.semester?.id"
               :is-weekly-holiday="isWeeklyHoliday"
               :loading="loading"
             />
             <EmployeeDashboard
               v-else-if="defaultPanel === 'employee' && employee"
               :data="employee"
-              :is-weekly-holiday="isWeeklyHoliday"
+              :semester-id="dashboard?.semester?.id"
               :loading="loading"
-              :today-date="todayDate"
             />
           </template>
 
@@ -154,6 +153,7 @@ const isDeciding = computed(() => needsPersonal.value && query.isPending.value)
             >
               <StudentDashboard
                 :data="student"
+                :semester-id="dashboard?.semester?.id"
                 :is-weekly-holiday="isWeeklyHoliday"
                 :loading="loading"
               />
@@ -165,9 +165,8 @@ const isDeciding = computed(() => needsPersonal.value && query.isPending.value)
             >
               <EmployeeDashboard
                 :data="employee"
-                :is-weekly-holiday="isWeeklyHoliday"
+                :semester-id="dashboard?.semester?.id"
                 :loading="loading"
-                :today-date="todayDate"
               />
             </TabsContent>
           </Tabs>

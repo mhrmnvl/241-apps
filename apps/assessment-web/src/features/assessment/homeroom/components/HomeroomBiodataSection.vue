@@ -81,6 +81,7 @@ const detailGroups = computed(() => {
     v-for="group in detailGroups"
     :key="group.title"
     gap="none"
+    class="shrink-0"
   >
     <CardHeader standard>
       <CardTitle size="md">{{ group.title }}</CardTitle>

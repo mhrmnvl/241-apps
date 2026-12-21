@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { Info, Loader2, Pencil, Save } from '@lucide/vue'
 import { useSsoApps } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -19,8 +19,6 @@ import { useScoreLookups } from '../composables/useScoreLookups'
 import { withAbsentStudents } from '../composables/withAbsentStudents'
 import type { ExamScore } from '../types'
 
-const page = ref(1)
-const pageSize = ref(25)
 const semesterId = ref('')
 const search = ref('')
 const filterOpen = ref(false)
@@ -84,10 +82,6 @@ const rows = computed<ExamScore[]>(() => {
         numeric: true,
       }),
     )
-})
-
-watch([semesterId, search, periodKey, gradeId, classroomId, subjectId], () => {
-  page.value = 1
 })
 
 const { apps: ssoApps, load: loadSsoApps } = useSsoApps()
@@ -160,8 +154,6 @@ onMounted(() => void loadSsoApps())
 
         <ScoreAdjustmentTable
           v-else
-          v-model:page="page"
-          v-model:page-size="pageSize"
           v-model:search="search"
           v-model:semester-id="semesterId"
           v-model:period-key="periodKey"

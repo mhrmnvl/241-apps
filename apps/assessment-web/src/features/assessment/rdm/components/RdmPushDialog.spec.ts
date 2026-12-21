@@ -105,7 +105,7 @@ describe('RdmPushDialog', () => {
 
     const resendBtn = wrapper
       .findAll('button')
-      .find((b) => b.text().trim() === 'Kirim ulang')
+      .find((b) => b.text().trim() === 'Kirim Ulang')
     await resendBtn?.trigger('click')
     await flushPromises()
 

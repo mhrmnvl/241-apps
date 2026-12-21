@@ -1,34 +1,29 @@
 import { h } from 'vue'
-import { ListChecks } from '@lucide/vue'
+import { ListChecks, Send } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
-import {
-  type AcceptableValue,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
-import {
-  COCURRICULAR_LEVELS,
-  toCocurricularLevel,
-  type CocurricularActivity,
-  type CocurricularLevel,
-  type CocurricularStudent,
-} from '../types'
+import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
+import type { CocurricularActivity } from '../types'
 
-const NONE = 'none'
+export { createCocurricularStudentColumns } from './cocurricularStudentColumns'
 
-function genderLetter(row: CocurricularStudent): string {
-  if (row.studentGender === 'MALE') return 'L'
-  if (row.studentGender === 'FEMALE') return 'P'
-  return '-'
+function activityStatus(activity: CocurricularActivity): {
+  label: string
+  variant: BadgeVariants['variant']
+} {
+  if (activity.hasUnsentChanges) {
+    return { label: 'Perlu Kirim Ulang', variant: 'warning' }
+  }
+  if (activity.submittedAt) {
+    return { label: 'Terkirim', variant: 'success' }
+  }
+  return { label: 'Belum Terkirim', variant: 'destructive' }
 }
 
 export function createCocurricularActivityColumns(options: {
   canManage: () => boolean
   totalStudents: () => number
   scoredCount: (activity: CocurricularActivity) => number
+  onSend?: (activity: CocurricularActivity) => void
   onOpenScoring: (activity: CocurricularActivity) => void
   onEdit: (activity: CocurricularActivity) => void
   onDelete: (activity: CocurricularActivity) => Promise<void>
@@ -57,20 +52,33 @@ export function createCocurricularActivityColumns(options: {
         mobileLabel: 'Deskripsi',
         mobileValue: (row: CocurricularActivity) => row.description,
       },
-      cell: ({ row }) => row.original.description,
+      cell: ({ row }) => {
+        const text = row.original.description?.trim()
+        return h(
+          'span',
+          {
+            class: text
+              ? 'block min-w-56 whitespace-normal break-words normal-nums'
+              : 'text-muted-foreground',
+          },
+          text || '-',
+        )
+      },
     },
     {
-      id: 'scored',
-      accessorFn: (row) => options.scoredCount(row),
-      header: 'Nilai',
+      id: 'status',
+      header: 'Status',
+      size: 148,
+      enableSorting: false,
       meta: {
         align: 'center',
-        mobileLabel: 'Nilai',
-        mobileValue: (row: CocurricularActivity) =>
-          `${options.scoredCount(row)}/${options.totalStudents()}`,
+        mobileLabel: 'Status',
+        mobileValue: (row: CocurricularActivity) => activityStatus(row).label,
       },
-      cell: ({ row }) =>
-        `${options.scoredCount(row.original)}/${options.totalStudents()}`,
+      cell: ({ row }) => {
+        const badge = activityStatus(row.original)
+        return h(Badge, { variant: badge.variant }, () => badge.label)
+      },
     },
     {
       id: 'actions',
@@ -79,8 +87,8 @@ export function createCocurricularActivityColumns(options: {
       cell: ({ row }) =>
         h(ActionCell, {
           editLabel: 'Ubah',
-          hideEdit: !row.original.canEdit,
-          hideDelete: !row.original.canEdit,
+          hideEdit: !row.original.canEdit || !options.canManage(),
+          hideDelete: !row.original.canEdit || !options.canManage(),
           deleteTitle: `Hapus ${row.original.dimension}?`,
           deleteDescription:
             'Kegiatan dan nilai semua siswanya akan dihapus dari rapor.',
@@ -90,6 +98,15 @@ export function createCocurricularActivityColumns(options: {
               icon: ListChecks,
               onClick: () => options.onOpenScoring(row.original),
             },
+            ...(options.canManage() && options.onSend
+              ? [
+                  {
+                    label: row.original.submittedAt ? 'Kirim Ulang' : 'Kirim',
+                    icon: Send,
+                    onClick: () => options.onSend?.(row.original),
+                  },
+                ]
+              : []),
           ],
           onEdit: () => options.onEdit(row.original),
           onDelete: async ({
@@ -108,110 +125,6 @@ export function createCocurricularActivityColumns(options: {
             }
           },
         }),
-    },
-  ]
-}
-
-export function createCocurricularStudentColumns(options: {
-  canManage: () => boolean
-  activityId: () => string | null
-  levelOf: (row: CocurricularStudent) => CocurricularLevel | null
-  onSetLevel: (
-    row: CocurricularStudent,
-    level: CocurricularLevel | null,
-  ) => void
-}): DataTableColumnDef<CocurricularStudent>[] {
-  return [
-    {
-      id: 'no',
-      header: 'No',
-      size: 56,
-      meta: { align: 'center' },
-      cell: ({ row }) => row.index + 1,
-    },
-    {
-      id: 'name',
-      accessorFn: (row) => row.studentName ?? '',
-      header: 'Nama Siswa',
-      meta: { align: 'left', strong: true, mobile: 'title' },
-      cell: ({ row }) => row.original.studentName ?? '-',
-    },
-    {
-      id: 'nis',
-      accessorFn: (row) => row.studentNis ?? '',
-      header: 'NIS',
-      meta: {
-        align: 'center',
-        mobileLabel: 'NIS',
-        mobileValue: (row: CocurricularStudent) => row.studentNis ?? '-',
-      },
-      cell: ({ row }) => row.original.studentNis ?? '-',
-    },
-    {
-      id: 'nisn',
-      accessorFn: (row) => row.studentNisn ?? '',
-      header: 'NISN',
-      meta: {
-        align: 'center',
-        mobileLabel: 'NISN',
-        mobileValue: (row: CocurricularStudent) => row.studentNisn ?? '-',
-      },
-      cell: ({ row }) => row.original.studentNisn ?? '-',
-    },
-    {
-      id: 'gender',
-      accessorFn: genderLetter,
-      header: 'L/P',
-      size: 56,
-      meta: {
-        align: 'center',
-        mobileLabel: 'L/P',
-        mobileValue: genderLetter,
-      },
-      cell: ({ row }) => genderLetter(row.original),
-    },
-    {
-      id: 'level',
-      accessorFn: (row) => {
-        const id = options.activityId()
-        return COCURRICULAR_LEVELS.findIndex(
-          (l) => l.value === (id ? row.levels[id] : null),
-        )
-      },
-      header: 'Nilai',
-      size: 220,
-      meta: { align: 'center', mobileLabel: 'Nilai' },
-      cell: ({ row }) =>
-        h(
-          Select,
-          {
-            modelValue: options.levelOf(row.original) ?? undefined,
-            disabled: !options.canManage(),
-            'onUpdate:modelValue': (v: AcceptableValue) =>
-              options.onSetLevel(
-                row.original,
-                v === NONE || typeof v !== 'string'
-                  ? null
-                  : toCocurricularLevel(v),
-              ),
-          },
-          () => [
-            h(
-              SelectTrigger,
-              {
-                class: 'mx-auto w-44 justify-center gap-2',
-                'aria-label': `Nilai ${row.original.studentName ?? ''}`,
-              },
-              () => h(SelectValue, { placeholder: 'Pilih nilai' }),
-            ),
-            h(SelectContent, null, () => [
-              h(SelectItem, { value: NONE }, () => 'Belum dinilai'),
-              ...COCURRICULAR_LEVELS.map((l) =>
-                h(SelectItem, { value: l.value }, () => l.label),
-              ),
-            ]),
-          ],
-        ),
     },
   ]
 }

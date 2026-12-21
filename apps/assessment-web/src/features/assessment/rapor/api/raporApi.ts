@@ -8,6 +8,7 @@ import type {
   BulkClassroomReportCardRequest,
   BulkGenerateReportCardDto,
   GenerateReportCardRequest,
+  MyLearningSummaryDto,
   PublishClassReportCardDto,
   RaporListResult,
   RaporQueryParams,
@@ -68,6 +69,9 @@ export const raporApi = {
         params: { path: { id } },
       }),
     ),
+
+  getMyLearningSummary: (): Promise<MyLearningSummaryDto> =>
+    unwrap(assessmentClient.GET('/student-report-cards/me/learning-summary')),
 
   generateRapor: (payload: GenerateReportCardRequest): Promise<ReportCardDto> =>
     unwrap(

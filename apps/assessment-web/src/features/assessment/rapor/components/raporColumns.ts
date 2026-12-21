@@ -1,8 +1,9 @@
 import { h } from 'vue'
-import { ToggleLeft, ToggleRight } from '@lucide/vue'
+import { Eye, ToggleLeft, ToggleRight } from '@lucide/vue'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
+import { Button } from '@mts241alikhlash/ui/button'
 import type { RaporRow, ReportCardDto } from '../types'
 
 export const formatAverage = (row: ReportCardDto) => {
@@ -10,16 +11,21 @@ export const formatAverage = (row: ReportCardDto) => {
   return val !== null && val !== undefined ? Number(val).toFixed(2) : '-'
 }
 
+export const academicYearText = (row: ReportCardDto) =>
+  row.enrollment?.semester?.academicYear?.name ?? '-'
+
+export const semesterTermText = (row: ReportCardDto) => {
+  const name = row.enrollment?.semester?.type?.name
+  if (name === 'ODD') return 'Ganjil'
+  if (name === 'EVEN') return 'Genap'
+  return name ?? '-'
+}
+
 export const semesterText = (row: ReportCardDto) => {
-  const semester = row.enrollment?.semester
-  const year = semester?.academicYear?.name
-  const term =
-    semester?.type?.name === 'ODD'
-      ? 'Ganjil'
-      : semester?.type?.name === 'EVEN'
-        ? 'Genap'
-        : (semester?.type?.name ?? null)
-  return [term, year].filter(Boolean).join(' – ') || '-'
+  const parts = [semesterTermText(row), academicYearText(row)].filter(
+    (v) => v !== '-',
+  )
+  return parts.join(' – ') || '-'
 }
 
 export const classroomText = (row: ReportCardDto) =>
@@ -119,10 +125,33 @@ export function createMyRaporColumns(
 ): DataTableColumnDef<ReportCardDto>[] {
   return [
     {
+      id: 'no',
+      header: 'No',
+      size: 48,
+      enableSorting: false,
+      meta: { align: 'center', mobile: 'hide', fixed: true },
+      cell: ({ row }) => String(row.index + 1),
+    },
+    {
+      id: 'academicYear',
+      header: 'Tahun Ajaran',
+      meta: {
+        align: 'left',
+        strong: true,
+        mobile: 'title',
+        mobileValue: academicYearText,
+      },
+      cell: ({ row }) => academicYearText(row.original),
+    },
+    {
       id: 'semester',
       header: 'Semester',
-      meta: { align: 'left', strong: true, mobileLabel: 'Semester' },
-      cell: ({ row }) => semesterText(row.original),
+      meta: {
+        align: 'center',
+        mobileLabel: 'Semester',
+        mobileValue: semesterTermText,
+      },
+      cell: ({ row }) => semesterTermText(row.original),
     },
     {
       id: 'grade',
@@ -172,27 +201,26 @@ export function createMyRaporColumns(
           : '-',
     },
     {
-      id: 'status',
-      header: 'Status',
-      meta: {
-        align: 'center',
-        mobileLabel: 'Status',
-        mobileValue: () => 'Terbit',
-      },
-      cell: () => h(Badge, { variant: 'success' }, () => 'Terbit'),
-    },
-    {
       id: 'actions',
       header: 'Aksi',
+      size: 72,
       enableSorting: false,
       meta: { align: 'center' },
       cell: ({ row }) =>
-        h(ActionCell, {
-          viewLabel: 'Lihat Rapor',
-          hideEdit: true,
-          hideDelete: true,
-          onView: () => onView(row.original),
-        }),
+        h(
+          Button,
+          {
+            type: 'button',
+            variant: 'ghost',
+            size: 'icon-sm',
+            'aria-label': 'Lihat Rapor',
+            onClick: (event: MouseEvent) => {
+              event.stopPropagation()
+              onView(row.original)
+            },
+          },
+          () => h(Eye),
+        ),
     },
   ]
 }

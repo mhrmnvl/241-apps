@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { AlertTriangle, Loader2, Send } from '@lucide/vue'
+import { computed, ref, watch } from 'vue'
+import { AlertTriangle, KeyRound, Loader2, Send } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -12,6 +13,7 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { useRdmPush } from '../composables/useRdmPush'
+import type { RdmAccountFormValues } from '../schemas/rdmAccountSchema'
 import { formatRdmDate } from '../utils/rdmDownload'
 import RdmAccountForm from './RdmAccountForm.vue'
 import RdmPushResultPanel from './RdmPushResultPanel.vue'
@@ -21,11 +23,33 @@ const props = defineProps<{
   title: string
 }>()
 const open = defineModel<boolean>('open', { required: true })
+const switchingAccount = ref(false)
 
 const state = useRdmPush(
   () => props.teachingAssignmentId,
   () => open.value,
 )
+
+const editingAccount = computed(
+  () => state.needsAccount.value || switchingAccount.value,
+)
+
+watch(open, (isOpen) => {
+  if (!isOpen) switchingAccount.value = false
+})
+
+async function handleSaveAccount(values: RdmAccountFormValues) {
+  await state.saveAccount(values)
+  if (!state.error.value) switchingAccount.value = false
+}
+
+function handleCancel() {
+  if (switchingAccount.value) {
+    switchingAccount.value = false
+    return
+  }
+  open.value = false
+}
 </script>
 
 <template>
@@ -46,19 +70,34 @@ const state = useRdmPush(
 
       <DialogBody class="space-y-3">
         <RdmAccountForm
-          v-if="state.needsAccount.value"
+          v-if="editingAccount"
           :initial-username="state.account.value?.username"
-          @submit="state.saveAccount"
+          :verified="Boolean(state.account.value?.verifiedAt)"
+          @submit="handleSaveAccount"
         />
 
         <template v-else-if="state.account.value">
-          <p
+          <div
             v-if="state.account.value.verifiedAt"
-            class="text-muted-foreground"
+            class="flex items-center justify-between gap-2"
           >
-            Akun RDM {{ state.account.value.username }} · terverifikasi
-            {{ formatRdmDate(state.account.value.verifiedAt) }}
-          </p>
+            <p class="text-muted-foreground">
+              Akun RDM {{ state.account.value.username }} · terverifikasi
+              {{ formatRdmDate(state.account.value.verifiedAt) }}
+            </p>
+            <Button
+              v-if="!state.result.value"
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="shrink-0"
+              :disabled="state.busy.value"
+              @click="switchingAccount = true"
+            >
+              <KeyRound />
+              Ganti Akun
+            </Button>
+          </div>
           <p v-if="!state.result.value && !state.resendMessage.value">
             Kirim nilai yang sudah dikirim ke wali kelas ke RDM?
           </p>
@@ -67,7 +106,7 @@ const state = useRdmPush(
             v-if="state.resendMessage.value"
             class="border-warning/30 bg-warning/10 text-warning"
           >
-            <AlertTriangle class="size-4" />
+            <AlertTriangle />
             <AlertDescription class="text-warning">
               {{ state.resendMessage.value }}
             </AlertDescription>
@@ -83,7 +122,7 @@ const state = useRdmPush(
           v-if="state.error.value"
           variant="destructive"
         >
-          <AlertTriangle class="size-4" />
+          <AlertTriangle />
           <AlertDescription>{{ state.error.value }}</AlertDescription>
         </Alert>
       </DialogBody>
@@ -107,12 +146,12 @@ const state = useRdmPush(
         <Button
           variant="outline"
           :disabled="state.busy.value"
-          @click="open = false"
+          @click="handleCancel"
         >
           Batal
         </Button>
         <Button
-          v-if="state.needsAccount.value"
+          v-if="editingAccount"
           type="submit"
           form="rdm-account-form"
           :disabled="state.busy.value"
@@ -121,7 +160,7 @@ const state = useRdmPush(
             v-if="state.busy.value"
             class="animate-spin"
           />
-          Simpan & cek
+          Simpan &amp; Cek
         </Button>
         <Button
           v-else-if="state.resendMessage.value"
@@ -133,7 +172,7 @@ const state = useRdmPush(
             class="animate-spin"
           />
           <Send v-else />
-          Kirim ulang
+          Kirim Ulang
         </Button>
         <Button
           v-else

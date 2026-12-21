@@ -16,6 +16,7 @@ export type StudentScoreItem = components['schemas']['StudentScoreDto']
 
 export interface StudentScoreRosterItem extends StudentScoreRosterItemDto {
   hadAdjustment?: boolean
+  preservesOriginalScore?: boolean
 }
 
 export interface StudentNoteTarget {

@@ -118,15 +118,15 @@ useBreadcrumbs(() => [
             <FloatingLabelField
               label="Ekstrakurikuler"
               for="ekskul-select"
-              class="w-fit min-w-56"
-              floating
+              class="w-fit min-w-44 max-w-64"
+              :floating="Boolean(selectedId)"
             >
               <Select v-model="selectedId">
                 <SelectTrigger
                   id="ekskul-select"
                   class="w-full"
                 >
-                  <SelectValue placeholder="Pilih ekstrakurikuler" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem

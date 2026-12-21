@@ -32,9 +32,14 @@ export function useStudentScoreGrading(assessmentItemId: Ref<string>) {
   watch(
     () => rosterQuery.data.value,
     (data) => {
+      const isExamItem =
+        data?.assessmentItem.type === 'MIDTERM' ||
+        data?.assessmentItem.type === 'FINAL'
       roster.value = (data?.items ?? []).map((row) => ({
         ...row,
         hadAdjustment: isAdjusted(row),
+        preservesOriginalScore:
+          isExamItem && row.score !== null && row.score !== undefined,
       }))
     },
     { immediate: true },

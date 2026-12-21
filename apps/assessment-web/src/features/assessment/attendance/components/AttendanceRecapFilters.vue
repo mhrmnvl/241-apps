@@ -89,7 +89,7 @@ const selectedYearStr = computed({
           :id="`${filterId}-grade`"
           class="w-full"
         >
-          <SelectValue placeholder="Semua tingkat" />
+          <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem :value="EVERY_GRADE">Semua</SelectItem>
@@ -133,7 +133,7 @@ const selectedYearStr = computed({
     <FloatingLabelField
       label="Bulan"
       :for="`${filterId}-month`"
-      class="w-fit min-w-32"
+      class="w-fit min-w-36"
       floating
     >
       <Select v-model="selectedMonthStr">
@@ -141,7 +141,7 @@ const selectedYearStr = computed({
           :id="`${filterId}-month`"
           class="w-full"
         >
-          <SelectValue placeholder="Bulan" />
+          <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem
@@ -158,7 +158,7 @@ const selectedYearStr = computed({
     <FloatingLabelField
       label="Tahun"
       :for="`${filterId}-year`"
-      class="w-fit min-w-24"
+      class="w-fit min-w-28"
       floating
     >
       <Select v-model="selectedYearStr">
@@ -166,7 +166,7 @@ const selectedYearStr = computed({
           :id="`${filterId}-year`"
           class="w-full"
         >
-          <SelectValue placeholder="Tahun" />
+          <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem

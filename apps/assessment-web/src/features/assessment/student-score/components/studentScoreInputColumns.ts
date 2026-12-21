@@ -27,7 +27,11 @@ export function isAdjusted(row: StudentScoreRosterItem): boolean {
 }
 
 export function keepsAdjustment(row: StudentScoreRosterItem): boolean {
-  return row.hadAdjustment === true || isAdjusted(row)
+  return (
+    row.hadAdjustment === true ||
+    row.preservesOriginalScore === true ||
+    isAdjusted(row)
+  )
 }
 
 function formatNumber(value: number | null | undefined): string {
@@ -104,48 +108,53 @@ export function createStudentScoreInputColumns(
         const item = row.original
         const adjusted = isAdjusted(item)
         const changeable = keepsAdjustment(item)
-        return h('div', { class: 'flex items-center justify-center gap-1' }, [
-          h(Input, {
-            type: 'number',
-            min: 0,
-            max: callbacks.maxScore,
-            disabled: callbacks.readonly,
-            modelValue: (changeable ? item.adjustedScore : item.score) ?? '',
-            placeholder: changeable
-              ? formatNumber(item.score)
-              : `0 - ${callbacks.maxScore}`,
-            class:
-              'w-14 px-1.5 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
-            'onUpdate:modelValue': (val: string | number) =>
-              callbacks.onScoreChange(item.enrollmentId, String(val)),
-          }),
-          adjusted
-            ? h(Tooltip, { delayDuration: 200 }, () => [
-                h(TooltipTrigger, { asChild: true }, () =>
-                  h(
-                    'span',
-                    {
-                      class: 'text-muted-foreground',
-                      'aria-label': 'Nilai diubah',
-                    },
-                    h(Pencil, { class: 'size-3' }),
+        return h(
+          'div',
+          { class: 'relative inline-flex items-center justify-center px-4' },
+          [
+            h(Input, {
+              type: 'number',
+              min: 0,
+              max: callbacks.maxScore,
+              step: 'any',
+              disabled: callbacks.readonly,
+              modelValue: (changeable ? item.adjustedScore : item.score) ?? '',
+              placeholder: changeable
+                ? formatNumber(item.score)
+                : `0 - ${callbacks.maxScore}`,
+              class:
+                'w-14 px-1.5 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+              'onUpdate:modelValue': (val: string | number) =>
+                callbacks.onScoreChange(item.enrollmentId, String(val)),
+            }),
+            adjusted
+              ? h(Tooltip, { delayDuration: 200 }, () => [
+                  h(TooltipTrigger, { asChild: true }, () =>
+                    h(
+                      'span',
+                      {
+                        class: 'absolute right-0 text-muted-foreground',
+                        'aria-label': 'Nilai diubah',
+                      },
+                      h(Pencil, { class: 'size-3' }),
+                    ),
                   ),
-                ),
-                h(
-                  TooltipContent,
-                  { side: 'top' },
-                  () =>
-                    `Nilai diubah. Nilai asli: ${formatNumber(item.score)}.`,
-                ),
-              ])
-            : null,
-        ])
+                  h(
+                    TooltipContent,
+                    { side: 'top' },
+                    () =>
+                      `Nilai diubah. Nilai asli: ${formatNumber(item.score)}.`,
+                  ),
+                ])
+              : null,
+          ],
+        )
       },
     },
     {
       id: 'note',
       header: 'Catatan',
-      meta: { align: 'left', truncate: true, mobileLabel: 'Catatan' },
+      meta: { align: 'left', mobileLabel: 'Catatan' },
       cell: ({ row }) => {
         const item = row.original
         const noteText = item.note?.trim() ?? ''
@@ -153,8 +162,9 @@ export function createStudentScoreInputColumns(
           return h(
             'span',
             {
-              class:
-                'block truncate text-left text-control text-muted-foreground',
+              class: noteText
+                ? 'block min-w-56 whitespace-normal break-words text-left text-control normal-nums'
+                : 'text-left text-control text-muted-foreground',
             },
             noteText || '-',
           )
@@ -172,24 +182,15 @@ export function createStudentScoreInputColumns(
             () => [h(MessageSquarePlus), 'Tambah'],
           )
         }
-        return h('div', { class: 'flex w-full min-w-0 items-center gap-1.5' }, [
-          h(Tooltip, { delayDuration: 200 }, () => [
-            h(TooltipTrigger, { asChild: true }, () =>
-              h(
-                'span',
-                {
-                  class:
-                    'min-w-0 flex-1 cursor-default truncate text-left text-control',
-                },
-                noteText,
-              ),
-            ),
-            h(
-              TooltipContent,
-              { class: 'max-w-sm whitespace-pre-wrap break-words' },
-              () => noteText,
-            ),
-          ]),
+        return h('div', { class: 'flex w-full min-w-56 items-start gap-1.5' }, [
+          h(
+            'span',
+            {
+              class:
+                'min-w-0 flex-1 whitespace-normal break-words text-left text-control normal-nums',
+            },
+            noteText,
+          ),
           h(
             Button,
             {

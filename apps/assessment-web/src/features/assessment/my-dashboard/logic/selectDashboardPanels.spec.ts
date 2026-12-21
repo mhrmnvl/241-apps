@@ -33,6 +33,7 @@ describe('selectDashboardPanels', () => {
         supervisedClassrooms: [],
         ungradedAssessments: [],
         ungradedTotal: 0,
+        unsubmittedCount: 0,
       },
     }
 

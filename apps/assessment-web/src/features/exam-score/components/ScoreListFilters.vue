@@ -127,7 +127,7 @@ const filterId = useId()
       <FloatingLabelField
         label="Mata Pelajaran"
         :for="`${filterId}-subject`"
-        class="w-56 shrink-0"
+        class="w-fit min-w-44 max-w-64 shrink-0"
         floating
       >
         <AppCombobox

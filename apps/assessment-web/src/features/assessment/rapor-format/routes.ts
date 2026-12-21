@@ -10,7 +10,7 @@ export const raporFormatRoutes: RouteRecordRaw[] = [
       requiredPermission: 'report-cards.update',
       title: 'Pengaturan Rapor',
       breadcrumbs: [
-        { title: 'Pengaturan', href: '#' },
+        { title: 'Penilaian', href: '#' },
         { title: 'Pengaturan Rapor' },
       ],
     },

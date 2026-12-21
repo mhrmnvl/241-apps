@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, h } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ChevronRight, ClipboardList } from '@lucide/vue'
+import { ChevronRight } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import {
+  DataTable,
+  DataTableEmpty,
+  type DataTableColumnDef,
+} from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import type { MyDashboardScore } from '../types'
 
 defineProps<{
@@ -20,69 +24,83 @@ defineProps<{
 
 const { can } = useRoleGuard()
 const canOpenOwnScores = computed(() => can('student-scores.read-own'))
+
+function formatScore(row: MyDashboardScore): string {
+  if (row.score === null || row.score === undefined) return 'Belum dinilai'
+  return row.maxScore === 100
+    ? String(row.score)
+    : `${row.score} / ${row.maxScore}`
+}
+
+const columns: DataTableColumnDef<MyDashboardScore>[] = [
+  {
+    id: 'no',
+    header: 'No',
+    size: 48,
+    enableSorting: false,
+    meta: { align: 'center', mobile: 'hide', fixed: true },
+    cell: ({ row }) => String(row.index + 1),
+  },
+  {
+    accessorKey: 'subjectName',
+    header: 'Mata Pelajaran',
+    meta: { align: 'left', strong: true, mobile: 'title' },
+  },
+  {
+    accessorKey: 'assessmentName',
+    header: 'Penilaian',
+    meta: { align: 'left', mobileLabel: 'Penilaian' },
+  },
+  {
+    accessorKey: 'score',
+    header: 'Nilai',
+    size: 112,
+    meta: {
+      align: 'center',
+      mobileLabel: 'Nilai',
+      mobileValue: formatScore,
+    },
+    cell: ({ row }) => {
+      const score = row.original.score
+      return score === null || score === undefined
+        ? h('span', { class: 'text-muted-foreground' }, 'Belum dinilai')
+        : h('span', { class: 'tabular-nums' }, formatScore(row.original))
+    },
+  },
+]
 </script>
 
 <template>
-  <Card
-    gap="none"
-    class="shadow-none"
-  >
+  <Card gap="none">
     <CardHeader standard>
-      <div class="flex w-full items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <ClipboardList class="size-4 text-muted-foreground" />
-          <CardTitle size="md">Nilai Terbaru</CardTitle>
-        </div>
-        <RouterLink
-          v-if="canOpenOwnScores"
-          :to="{ name: 'my-scores' }"
-          class="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-        >
+      <CardTitle size="md">Nilai Terbaru</CardTitle>
+      <Button
+        v-if="canOpenOwnScores"
+        as-child
+        variant="ghost"
+        size="sm"
+      >
+        <RouterLink :to="{ name: 'my-scores' }">
           Lihat Semua
-          <ChevronRight class="size-3.5" />
+          <ChevronRight />
         </RouterLink>
-      </div>
+      </Button>
     </CardHeader>
+
     <CardContent variant="standard">
-      <div
-        v-if="loading"
-        class="space-y-2"
+      <DataTable
+        mobile="cards"
+        :columns="columns"
+        :data="scores"
+        :is-loading="loading"
+        item-label="nilai"
+        hide-pagination
+        :page-size="500"
       >
-        <Skeleton
-          v-for="i in 3"
-          :key="i"
-          class="h-[var(--control-h-lg,2.25rem)] w-full rounded-lg"
-        />
-      </div>
-      <p
-        v-else-if="scores.length === 0"
-        class="py-6 text-center text-control text-muted-foreground"
-      >
-        Belum ada nilai yang masuk.
-      </p>
-      <ul
-        v-else
-        class="space-y-2"
-      >
-        <li
-          v-for="score in scores"
-          :key="score.id"
-          class="flex items-center gap-3 rounded-lg border px-4 py-2"
-        >
-          <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-medium">{{ score.subjectName }}</p>
-            <p class="truncate text-xs text-muted-foreground">
-              {{ score.assessmentName }}
-            </p>
-          </div>
-          <Badge
-            variant="secondary"
-            class="shrink-0"
-          >
-            {{ score.score ?? '-' }} / {{ score.maxScore }}
-          </Badge>
-        </li>
-      </ul>
+        <template #empty>
+          <DataTableEmpty message="Belum ada nilai yang masuk." />
+        </template>
+      </DataTable>
     </CardContent>
   </Card>
 </template>

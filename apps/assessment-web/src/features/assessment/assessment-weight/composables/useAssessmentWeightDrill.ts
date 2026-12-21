@@ -20,7 +20,7 @@ export function useAssessmentWeightDrill() {
   const context = useAssessmentContext()
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
   const weightsLoading = ref(false)
   const weightsByAssignment = ref<Record<string, PartWeights>>({})
 

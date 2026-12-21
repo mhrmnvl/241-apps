@@ -215,4 +215,35 @@ describe('buildRaporHtml', () => {
     const fallback = buildRaporHtml(withoutAdmission, 'identitas')
     expect(fallback).toContain('<div>Bandung, 19 Desember 2026</div>')
   })
+
+  it('renders Jumlah, Rata-rata, and Peringkat left-aligned in rapor score table footer', () => {
+    const html = buildRaporHtml(sampleData, 'rapor')
+    expect(html).toContain(
+      '<tr><td colspan="2" class="right"><b>Jumlah</b></td><td colspan="2" class="summary-val"><b>85</b></td></tr>',
+    )
+    expect(html).toContain(
+      '<tr><td colspan="2" class="right"><b>Rata-rata</b></td><td colspan="2" class="summary-val"><b>85.00</b></td></tr>',
+    )
+    expect(html).toContain(
+      '<tr><td colspan="2" class="right"><b>Peringkat</b></td><td colspan="2" class="summary-val"><b>1 dari 30 siswa</b></td></tr>',
+    )
+  })
+
+  it('renders centered Kepala Madrasah signature on rapor with left-aligned sign-box and prints NIP only without dash when empty', () => {
+    const payload: RaporPrintDataDto = structuredClone(sampleData)
+    payload.signers = {
+      principal: { name: 'Ust. Kepala', number: '12345', numberLabel: 'NIP' },
+      homeroom: { name: 'Ust. Wali', number: null, numberLabel: 'NIP' },
+    }
+    const rapor = buildRaporHtml(payload, 'rapor')
+    expect(rapor).toContain(
+      'Wali Kelas<br><br><br><br><br><b>Ust. Wali</b><br>NIP</span>',
+    )
+    expect(rapor).toContain(
+      '<table class="sign one">\n        <tr>\n          <td class="center"><span class="sign-box">Mengetahui,<br>Kepala Madrasah<br><br><br><br><br><b>Ust. Kepala</b><br>NIP. 12345</span></td>',
+    )
+    expect(rapor).not.toContain('NUPTK')
+    expect(rapor).not.toContain('NIP. </span>')
+    expect(rapor).not.toContain('NIP -')
+  })
 })

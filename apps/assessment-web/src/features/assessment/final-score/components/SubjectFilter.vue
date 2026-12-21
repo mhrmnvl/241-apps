@@ -25,7 +25,7 @@ function select(value: string | null) {
   <FloatingLabelField
     label="Mata Pelajaran"
     :for="`${id}-subject`"
-    :class="fullWidth ? 'w-full' : 'w-fit min-w-52'"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-44 max-w-64'"
     floating
   >
     <AppCombobox

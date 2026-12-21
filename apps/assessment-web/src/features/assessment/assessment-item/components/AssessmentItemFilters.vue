@@ -99,7 +99,7 @@ const id = useId()
     v-if="hasSubjectChoice"
     label="Mata Pelajaran"
     :for="`${id}-subject`"
-    :class="fullWidth ? 'w-full' : 'w-56 shrink-0'"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-44 max-w-64 shrink-0'"
     floating
   >
     <AppCombobox

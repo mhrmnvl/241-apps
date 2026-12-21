@@ -7,12 +7,56 @@ import { rdmKeys } from '../queryKeys'
 import { rdmErrorMessage } from '../utils/rdmDownload'
 
 const POLL_MS = 3000
+const ROMAN_ORDER = [
+  'I',
+  'II',
+  'III',
+  'IV',
+  'V',
+  'VI',
+  'VII',
+  'VIII',
+  'IX',
+  'X',
+  'XI',
+  'XII',
+]
+
+function gradeOfClass(className: string): string {
+  const cleaned = className.trim().replace(/^(?:kelas|tingkat)\s+/i, '')
+  const roman = /^(XII|XI|IX|X|VIII|VII|VI|IV|V|III|II|I)\b/i.exec(cleaned)
+  if (roman?.[1]) return roman[1].toUpperCase()
+  const num = /^(\d+)/.exec(cleaned)
+  if (num?.[1]) return ROMAN_ORDER[Number(num[1]) - 1] ?? num[1]
+  return cleaned.split(/[\s-]+/)[0] ?? ''
+}
+
+function compareGrades(a: string, b: string): number {
+  const ia = ROMAN_ORDER.indexOf(a)
+  const ib = ROMAN_ORDER.indexOf(b)
+  if (ia !== -1 && ib !== -1) return ia - ib
+  return a.localeCompare(b, 'id', { numeric: true })
+}
 
 export function useRdmPushAll() {
   const { can } = useRoleGuard()
   const canReadSemesters = computed(() => can('semesters.read'))
+  const canRdm = computed(() => can('assessment-items.rdm'))
+
+  const accountQuery = useQuery({
+    queryKey: rdmKeys.account(),
+    queryFn: () => rdmApi.getAccount(),
+    enabled: canRdm,
+    retry: false,
+  })
+  const configured = computed(
+    () => accountQuery.data.value?.configured ?? false,
+  )
 
   const semesterId = ref('')
+  const selectedGrade = ref('')
+  const selectedClassroom = ref('')
+  const search = ref('')
   const resend = ref(false)
   const activeBatchId = ref<string | null>(null)
   const batchStartedAt = ref(0)
@@ -42,10 +86,59 @@ export function useRdmPushAll() {
     refetchInterval: computed(() =>
       activeBatchId.value !== null ? POLL_MS : false,
     ),
-    refetchIntervalInBackground: true,
   })
 
   const rows = computed(() => statusQuery.data.value ?? [])
+
+  const gradeOptions = computed(() => {
+    const set = new Set<string>()
+    for (const row of rows.value) {
+      const g = gradeOfClass(row.className)
+      if (g) set.add(g)
+    }
+    return Array.from(set).sort(compareGrades)
+  })
+
+  const classroomOptions = computed(() => {
+    if (!selectedGrade.value) return []
+    const set = new Set<string>()
+    for (const row of rows.value) {
+      if (gradeOfClass(row.className) !== selectedGrade.value) continue
+      const cls = row.className.trim()
+      if (cls) set.add(cls)
+    }
+    return Array.from(set).sort((a, b) =>
+      a.localeCompare(b, 'id', { numeric: true }),
+    )
+  })
+
+  watch(semesterId, (next, prev) => {
+    if (prev && next !== prev) {
+      selectedGrade.value = ''
+      selectedClassroom.value = ''
+    }
+  })
+
+  watch(selectedGrade, () => {
+    if (
+      selectedClassroom.value &&
+      !classroomOptions.value.includes(selectedClassroom.value)
+    ) {
+      selectedClassroom.value = ''
+    }
+  })
+
+  const filteredRows = computed(() => {
+    if (!selectedGrade.value || !selectedClassroom.value) return []
+    const keyword = search.value.trim().toLowerCase()
+    return rows.value.filter((row) => {
+      if (row.className.trim() !== selectedClassroom.value) return false
+      if (!keyword) return true
+      return `${row.className} ${row.subjectName} ${row.teacherName ?? ''}`
+        .toLowerCase()
+        .includes(keyword)
+    })
+  })
 
   watch(
     () => [statusQuery.dataUpdatedAt.value, statusQuery.data.value] as const,
@@ -94,8 +187,16 @@ export function useRdmPushAll() {
 
   return {
     canReadSemesters,
+    configured,
+    semesters,
     semesterId,
+    selectedGrade,
+    selectedClassroom,
+    search,
+    gradeOptions,
+    classroomOptions,
     rows,
+    filteredRows,
     loading,
     error,
     resend,

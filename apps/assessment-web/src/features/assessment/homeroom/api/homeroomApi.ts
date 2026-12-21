@@ -8,12 +8,20 @@ import type {
 } from '../types'
 
 export const homeroomApi = {
-  getClassrooms: (semesterId?: string): Promise<SupervisedClassroom[]> =>
-    unwrap(
+  getClassrooms: (
+    semesterId?: string,
+    options?: { mineOnly?: boolean },
+  ): Promise<SupervisedClassroom[]> => {
+    const query = {
+      ...(semesterId ? { semesterId } : {}),
+      ...(options?.mineOnly ? { mineOnly: true } : {}),
+    }
+    return unwrap(
       assessmentClient.GET('/homeroom/classrooms', {
-        params: { query: semesterId ? { semesterId } : undefined },
+        params: { query: Object.keys(query).length > 0 ? query : undefined },
       }),
-    ),
+    )
+  },
 
   getLegger: (classroomId: string, semesterId?: string): Promise<LeggerDto> =>
     unwrap(
@@ -50,6 +58,26 @@ export const homeroomApi = {
           query: semesterId ? { semesterId } : undefined,
         },
         body: { students },
+      }),
+    ),
+
+  lockClassroom: (classroomId: string, semesterId?: string) =>
+    unwrap(
+      assessmentClient.POST('/homeroom/classrooms/{classroomId}/lock', {
+        params: {
+          path: { classroomId },
+          query: semesterId ? { semesterId } : undefined,
+        },
+      }),
+    ),
+
+  unlockClassroom: (classroomId: string, semesterId?: string) =>
+    unwrap(
+      assessmentClient.POST('/homeroom/classrooms/{classroomId}/unlock', {
+        params: {
+          path: { classroomId },
+          query: semesterId ? { semesterId } : undefined,
+        },
       }),
     ),
 

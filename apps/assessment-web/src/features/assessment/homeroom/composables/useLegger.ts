@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
@@ -12,13 +12,39 @@ import { homeroomApi } from '../api/homeroomApi'
 import { homeroomKeys } from '../queryKeys'
 import type { LeggerRow } from '../types'
 import { useHomeroomClassroom } from './useHomeroomClassroom'
+import { useHomeroomSharedScope } from './useHomeroomSharedScope'
 
-export function useLegger() {
-  const scope = useHomeroomClassroom(
-    homeroomApi.getClassrooms,
-    'homeroom-legger',
-  )
+export function useLegger(options?: { mineOnly?: boolean; shared?: boolean }) {
+  const mineOnly = options?.mineOnly ?? false
+  const scope = options?.shared
+    ? useHomeroomSharedScope()
+    : {
+        ...useHomeroomClassroom(
+          (semesterId) =>
+            homeroomApi.getClassrooms(
+              semesterId,
+              mineOnly ? { mineOnly: true } : undefined,
+            ),
+          mineOnly ? 'homeroom-legger-mine' : 'homeroom-legger',
+        ),
+        showFilters: computed(() => false),
+      }
   const printing = ref(false)
+
+  watch(
+    () => scope.classroomOptions.value,
+    (list) => {
+      if (
+        mineOnly &&
+        (!scope.selectedClassroomId.value ||
+          scope.selectedClassroomId.value === EVERY_CLASSROOM) &&
+        list[0]
+      ) {
+        scope.selectedClassroomId.value = list[0].id
+      }
+    },
+    { immediate: true },
+  )
 
   const classroomId = computed(() =>
     scope.selectedClassroomId.value === EVERY_CLASSROOM

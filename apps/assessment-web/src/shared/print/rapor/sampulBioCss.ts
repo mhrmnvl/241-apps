@@ -28,7 +28,7 @@ export const RAPOR_SAMPUL_BIO_CSS = `
     .bio-sign { display: flex; align-items: flex-start; gap: 16mm; margin-top: 14mm; padding-left: 44mm; }
     .photo { width: 28mm; height: 38mm; border: 0.35mm solid #000; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 8pt; }
     .bio-sign-text { margin-left: 0; }
-    .bio-gap { height: 18mm; }
+    .bio-gap { height: 22mm; }
     table { width: 100%; border-collapse: collapse; }
     .header td { padding: 2px 4px; }
     .grid th, .grid td { border: 1px solid #000; padding: 4px; vertical-align: top; }

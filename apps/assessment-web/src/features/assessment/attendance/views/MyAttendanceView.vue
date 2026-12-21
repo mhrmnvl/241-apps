@@ -114,7 +114,7 @@ function handleDayClick(day: CalendarDayCell) {
             <FloatingLabelField
               label="Bulan"
               :for="`${filterId}-month`"
-              class="w-36"
+              class="w-fit min-w-36"
               floating
             >
               <Select
@@ -125,7 +125,7 @@ function handleDayClick(day: CalendarDayCell) {
                   :id="`${filterId}-month`"
                   class="w-full"
                 >
-                  <SelectValue placeholder="Pilih Bulan" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem
@@ -142,7 +142,7 @@ function handleDayClick(day: CalendarDayCell) {
             <FloatingLabelField
               label="Tahun"
               :for="`${filterId}-year`"
-              class="w-24"
+              class="w-fit min-w-28"
               floating
             >
               <Select
@@ -153,7 +153,7 @@ function handleDayClick(day: CalendarDayCell) {
                   :id="`${filterId}-year`"
                   class="w-full"
                 >
-                  <SelectValue placeholder="Pilih Tahun" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem

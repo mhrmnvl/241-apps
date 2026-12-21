@@ -101,6 +101,7 @@ describe('PrintRaporView', () => {
       classroomId: 'cls-1',
       semesterId: 'sem-1',
       isEvenSemester: false,
+      isLocked: false,
       cocurricularActivityCount: 0,
       students: [
         {

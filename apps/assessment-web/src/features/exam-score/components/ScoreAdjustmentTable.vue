@@ -27,8 +27,6 @@ const emit = defineEmits<{
   setDraft: [studentId: string, value: string]
 }>()
 
-const page = defineModel<number>('page', { required: true })
-const pageSize = defineModel<number>('pageSize', { required: true })
 const search = defineModel<string>('search', { required: true })
 const semesterId = defineModel<string>('semesterId', { required: true })
 const periodKey = defineModel<string>('periodKey', { required: true })
@@ -47,11 +45,6 @@ const columns = computed(() =>
       : null,
   }),
 )
-
-function changePageSize(size: number) {
-  pageSize.value = size
-  page.value = 1
-}
 </script>
 
 <template>
@@ -59,13 +52,10 @@ function changePageSize(size: number) {
     mobile="cards"
     :columns="columns"
     :data="rows"
-    :page="page"
-    :page-size="pageSize"
-    :hide-pagination="rows.length <= 25"
+    :page-size="500"
+    hide-pagination
     :is-loading="loading"
     item-label="nilai"
-    @update:page="page = $event"
-    @update:page-size="changePageSize"
   >
     <template #filters>
       <ScoreListFilters

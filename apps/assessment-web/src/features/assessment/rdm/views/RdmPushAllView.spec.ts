@@ -8,7 +8,11 @@ import { semesterApi } from '@/features/lookup/semester'
 import type { RdmPushStatusRowDto } from '../types'
 
 const permissionsState = vi.hoisted(() => ({
-  granted: new Set<string>(['assessment-items.rdm-push-all', 'semesters.read']),
+  granted: new Set<string>([
+    'assessment-items.rdm',
+    'assessment-items.rdm-push-all',
+    'semesters.read',
+  ]),
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
@@ -43,7 +47,11 @@ function mountView() {
     defaultOptions: { queries: { retry: false } },
   })
   return mount(RdmPushAllView, {
-    global: { plugins: [[VueQueryPlugin, { queryClient }]] },
+    attachTo: document.body,
+    global: {
+      plugins: [[VueQueryPlugin, { queryClient }]],
+      stubs: { DialogPortal: { template: '<div><slot /></div>' } },
+    },
   })
 }
 
@@ -51,17 +59,27 @@ describe('RdmPushAllView', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     permissionsState.granted = new Set([
+      'assessment-items.rdm',
       'assessment-items.rdm-push-all',
       'semesters.read',
     ])
+    vi.spyOn(rdmApi, 'getAccount').mockResolvedValue({
+      configured: true,
+      username: 'operator',
+      verifiedAt: '2026-12-12T08:00:00.000Z',
+    })
   })
 
   afterEach(() => {
     vi.useRealTimers()
+    document.body.innerHTML = ''
   })
 
   it('shows inline alert and disables push-all when semesters.read is missing', async () => {
-    permissionsState.granted = new Set(['assessment-items.rdm-push-all'])
+    permissionsState.granted = new Set([
+      'assessment-items.rdm',
+      'assessment-items.rdm-push-all',
+    ])
     const semSpy = vi.spyOn(semesterApi, 'listAll')
     const statusSpy = vi.spyOn(rdmApi, 'pushStatus')
 
@@ -73,8 +91,9 @@ describe('RdmPushAllView', () => {
     expect(wrapper.text()).toContain('semesters.read')
     const btn = wrapper
       .findAll('button')
-      .find((b) => b.text().includes('Kirim semua'))
+      .find((b) => b.text().trim() === 'Kirim')
     expect(btn?.attributes('disabled')).toBeDefined()
+    wrapper.unmount()
   })
 
   it('starts HTTP 202 batch and polls every 3000ms until every row matches batchId, then stops', async () => {
@@ -103,11 +122,18 @@ describe('RdmPushAllView', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    await wrapper.find('button[role="checkbox"]').trigger('click')
-    const startBtn = wrapper
+    const openDialogBtn = wrapper
       .findAll('button')
-      .find((b) => b.text().includes('Kirim semua'))
-    await startBtn?.trigger('click')
+      .find((b) => b.text().trim() === 'Kirim')
+    await openDialogBtn?.trigger('click')
+    await flushPromises()
+
+    const checkbox = wrapper.find('button[role="checkbox"]')
+    await checkbox.trigger('click')
+    const confirmBtns = wrapper
+      .findAll('button')
+      .filter((b) => b.text().trim() === 'Kirim')
+    await confirmBtns.at(-1)?.trigger('click')
     await flushPromises()
 
     expect(pushAllSpy).toHaveBeenCalledWith('sem-1', true)

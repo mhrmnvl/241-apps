@@ -34,95 +34,99 @@ const PART_VARIANTS: Record<WeightPart, 'info' | 'destructive'> = {
 </script>
 
 <template>
-  <div class="space-y-2">
-    <div class="flex items-center justify-between">
-      <span class="text-control font-medium text-muted-foreground">
-        Distribusi Bobot
-      </span>
-      <Button
-        type="button"
-        variant="ghost"
-        class="text-muted-foreground"
-        @click="emit('applyDefault')"
+  <div class="flex flex-col justify-between gap-3 rounded-lg border p-3">
+    <div class="space-y-2">
+      <div
+        class="flex min-h-[var(--control-h-md,2rem)] items-center justify-between"
       >
-        <RotateCcw class="size-4" />
-        Isi Standar
-      </Button>
-    </div>
-    <div
-      v-for="part in WEIGHT_PARTS"
-      :key="part"
-      class="flex items-center gap-2"
-    >
-      <Badge
-        :variant="PART_VARIANTS[part]"
-        class="w-20 justify-start shrink-0"
-      >
-        {{ WEIGHT_PART_LABELS[part] }}
-      </Badge>
-      <div class="flex-1 h-1.5 rounded-full bg-muted/50 overflow-hidden">
-        <div
-          class="h-full rounded-full transition-all duration-300 ease-out"
-          :class="PART_COLORS[part]"
-          :style="{ width: `${weights[part]}%` }"
-        />
+        <span class="text-control font-medium text-muted-foreground">
+          Distribusi Bobot
+        </span>
+        <Button
+          type="button"
+          variant="ghost"
+          class="text-muted-foreground"
+          @click="emit('applyDefault')"
+        >
+          <RotateCcw class="size-4" />
+          Isi Standar
+        </Button>
       </div>
-      <FloatingField
-        v-slot="{ value, handleChange }"
-        :name="part"
-        :label="WEIGHT_PART_LABELS[part]"
-        hide-label
-        class="w-24 shrink-0"
+      <div
+        v-for="part in WEIGHT_PARTS"
+        :key="part"
+        class="flex items-center gap-2"
       >
-        <FormControl>
-          <FormattedNumberInput
-            :model-value="Number(value ?? 0)"
-            numeric
-            suffix="%"
-            :max-digits="3"
-            class="text-right"
-            @update:model-value="
-              (next) => {
-                const numeric =
-                  next === undefined
-                    ? 0
-                    : Math.min(Math.max(Number(next), 0), 100)
-                handleChange(numeric)
-                emit('updateWeight', part, numeric)
-              }
-            "
+        <Badge
+          :variant="PART_VARIANTS[part]"
+          class="w-20 justify-start shrink-0"
+        >
+          {{ WEIGHT_PART_LABELS[part] }}
+        </Badge>
+        <div class="flex-1 h-1.5 rounded-full bg-muted/50 overflow-hidden">
+          <div
+            class="h-full rounded-full transition-all duration-300 ease-out"
+            :class="PART_COLORS[part]"
+            :style="{ width: `${weights[part]}%` }"
           />
-        </FormControl>
-      </FloatingField>
+        </div>
+        <FloatingField
+          v-slot="{ value, handleChange }"
+          :name="part"
+          :label="WEIGHT_PART_LABELS[part]"
+          hide-label
+          class="w-16 shrink-0 pt-0"
+        >
+          <FormControl>
+            <FormattedNumberInput
+              :model-value="Number(value ?? 0)"
+              numeric
+              suffix="%"
+              :max-digits="3"
+              class="text-right"
+              @update:model-value="
+                (next) => {
+                  const numeric =
+                    next === undefined
+                      ? 0
+                      : Math.min(Math.max(Number(next), 0), 100)
+                  handleChange(numeric)
+                  emit('updateWeight', part, numeric)
+                }
+              "
+            />
+          </FormControl>
+        </FloatingField>
+      </div>
     </div>
-  </div>
 
-  <div
-    class="flex items-center justify-between rounded-md border px-3 py-2 text-control transition-colors"
-    :class="
-      isBalanced
-        ? 'bg-success/10 border-success/30 text-success'
-        : total > 100
-          ? 'bg-destructive/10 border-destructive/30 text-destructive'
-          : 'bg-muted/30 border-border'
-    "
-  >
-    <div class="flex items-center gap-1.5">
-      <CheckCircle2
-        v-if="isBalanced"
-        class="size-4 text-success"
-      />
-      <span class="font-medium">Total</span>
-    </div>
-    <span class="font-semibold">
-      {{ total }}%
-      <span
-        v-if="!isBalanced"
-        class="font-normal ml-1"
-        :class="total > 100 ? 'text-destructive/80' : 'text-muted-foreground'"
-      >
-        ({{ remaining > 0 ? `kurang ${remaining}` : `lebih ${-remaining}` }})
+    <div
+      class="flex items-center justify-between border-t pt-2 text-control transition-colors"
+      :class="
+        isBalanced
+          ? 'text-success'
+          : total > 100
+            ? 'text-destructive'
+            : 'text-foreground'
+      "
+    >
+      <div class="flex items-center gap-1.5">
+        <CheckCircle2
+          v-if="isBalanced"
+          class="size-4 text-success"
+        />
+        <span class="font-medium">Total</span>
+      </div>
+      <span class="font-semibold">
+        {{ total }}%
+        <span
+          v-if="!isBalanced"
+          class="font-normal ml-1"
+          :class="total > 100 ? 'text-destructive/80' : 'text-muted-foreground'"
+        >
+          ({{ remaining > 0 ? `kurang ${remaining}` : `lebih ${-remaining}` }})
+        </span>
       </span>
-    </span>
+    </div>
   </div>
 </template>

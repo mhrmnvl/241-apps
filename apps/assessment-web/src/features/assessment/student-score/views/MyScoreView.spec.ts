@@ -11,6 +11,15 @@ vi.mock('../api/studentScoreApi', () => ({
   },
 }))
 
+vi.mock('@mts241alikhlash/platform/auth', () => ({
+  useRoleGuard: () => ({
+    can: () => false,
+  }),
+  useAuthSession: () => ({
+    hasPermission: () => false,
+  }),
+}))
+
 const mockedListMyScores = vi.mocked(studentScoreApi.listMyScores)
 
 function mountView() {
@@ -29,7 +38,7 @@ describe('MyScoreView', () => {
     vi.clearAllMocks()
   })
 
-  it('loads and displays student scores sorted by subject and assessment type', async () => {
+  it('groups student scores by subject and drills down into sumatif and ASAS tabs', async () => {
     mockedListMyScores.mockResolvedValue([
       {
         id: 'sc-2',
@@ -51,6 +60,7 @@ describe('MyScoreView', () => {
             employeeId: 'emp-1',
             semesterId: 'sem-1',
             subjectId: 'sub-1',
+            passingScore: 75,
             subject: { id: 'sub-1', name: 'Matematika', code: 'MTK' },
             employee: {
               id: 'emp-1',
@@ -85,6 +95,7 @@ describe('MyScoreView', () => {
             employeeId: 'emp-2',
             semesterId: 'sem-1',
             subjectId: 'sub-2',
+            passingScore: 78,
             subject: { id: 'sub-2', name: 'Bahasa Arab', code: 'BAR' },
             employee: {
               id: 'emp-2',
@@ -107,9 +118,33 @@ describe('MyScoreView', () => {
     expect(mockedListMyScores).toHaveBeenCalledTimes(1)
     const text = wrapper.text()
     expect(text).toContain('Bahasa Arab')
-    expect(text).toContain('UH 1 Bahasa Arab')
     expect(text).toContain('Matematika')
-    expect(text).toContain('ASAS Matematika')
+    expect(text).toContain('1 nilai')
+    expect(text).toContain('90')
     expect(text.indexOf('Bahasa Arab')).toBeLessThan(text.indexOf('Matematika'))
+
+    const rows = wrapper.findAll('tbody tr')
+    await rows[0]?.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('UH 1 Bahasa Arab')
+    expect(wrapper.text()).toContain('78')
+
+    const backBtn = wrapper.find('button[aria-label="Kembali ke Nilai"]')
+    await backBtn.trigger('click')
+    await flushPromises()
+
+    const refreshedRows = wrapper.findAll('tbody tr')
+    await refreshedRows[1]?.trigger('click')
+    await flushPromises()
+
+    const asasTab = wrapper
+      .findAll('button[role="tab"]')
+      .find((b) => b.text().includes('ASAS'))
+    await asasTab?.trigger('mousedown', { button: 0 })
+    await asasTab?.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('ASAS Matematika')
   })
 })

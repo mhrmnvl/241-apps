@@ -14,6 +14,7 @@ import {
 
 const props = defineProps<{
   initialUsername?: string | null
+  verified?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -43,9 +44,11 @@ const onSubmit = handleSubmit((values) => emit('submit', values))
   >
     <p class="text-muted-foreground">
       {{
-        initialUsername
-          ? 'Akun RDM belum terverifikasi. Simpan ulang untuk mengecek login.'
-          : 'Simpan akun RDM Anda sekali untuk mengirim nilai.'
+        initialUsername && verified
+          ? 'Masukkan username dan password baru untuk memperbarui akun RDM.'
+          : initialUsername
+            ? 'Akun RDM belum terverifikasi. Simpan ulang untuk mengecek login.'
+            : 'Simpan akun RDM Anda sekali untuk mengirim nilai.'
       }}
     </p>
     <FloatingField

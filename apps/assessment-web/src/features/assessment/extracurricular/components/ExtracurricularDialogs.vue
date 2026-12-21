@@ -53,14 +53,14 @@ const selectedId = defineModel<string>('selectedId', { required: true })
           label="Ekstrakurikuler"
           for="ekskul-select-mobile"
           class="w-full"
-          floating
+          :floating="Boolean(selectedId)"
         >
           <Select v-model="selectedId">
             <SelectTrigger
               id="ekskul-select-mobile"
               class="w-full"
             >
-              <SelectValue placeholder="Pilih ekstrakurikuler" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem

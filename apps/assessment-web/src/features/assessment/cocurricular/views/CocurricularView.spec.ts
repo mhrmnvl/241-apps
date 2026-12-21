@@ -52,6 +52,8 @@ vi.mock('../api/cocurricularApi', () => ({
     updateActivity: vi.fn(),
     deleteActivity: vi.fn(),
     saveScores: vi.fn(),
+    submitActivity: vi.fn(),
+    submitClassroom: vi.fn(),
   },
 }))
 
@@ -113,12 +115,15 @@ describe('CocurricularView', () => {
       classroomId: 'cls-1',
       semesterId: 'sem-1',
       canManage: true,
+      isLocked: false,
       activities: [
         {
           id: 'act-1',
           dimension: 'Keimanan',
           description: 'Pembiasaan shalat dhuha',
           canEdit: true,
+          submittedAt: null,
+          hasUnsentChanges: false,
         },
       ],
       students: [
@@ -142,7 +147,7 @@ describe('CocurricularView', () => {
     expect(mockedDetail).toHaveBeenCalledWith('cls-1', 'sem-1')
     expect(wrapper.text()).toContain('Keimanan')
     expect(wrapper.text()).toContain('Pembiasaan shalat dhuha')
-    expect(wrapper.text()).toContain('1/1')
+    expect(wrapper.text()).toContain('Belum Terkirim')
   })
 
   it('loads classrooms and detail without semesters.read and resets unsaved draft when switching activity', async () => {
@@ -151,18 +156,23 @@ describe('CocurricularView', () => {
       classroomId: 'cls-1',
       semesterId: 'sem-1',
       canManage: true,
+      isLocked: false,
       activities: [
         {
           id: 'act-1',
           dimension: 'Keimanan',
           description: 'Kegiatan A',
           canEdit: true,
+          submittedAt: null,
+          hasUnsentChanges: false,
         },
         {
           id: 'act-2',
           dimension: 'Kemandirian',
           description: 'Kegiatan B',
           canEdit: true,
+          submittedAt: null,
+          hasUnsentChanges: false,
         },
       ],
       students: [

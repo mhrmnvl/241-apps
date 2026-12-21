@@ -1,178 +1,163 @@
 <script setup lang="ts">
-import { BookOpen, PencilLine, School, Users } from '@lucide/vue'
-import { Badge } from '@mts241alikhlash/ui/badge'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
+import { computed, type Component } from 'vue'
+import { RouterLink } from 'vue-router'
+import { BookOpen, PencilLine, School, Send } from '@lucide/vue'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { Card, CardContent } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import type { MyEmployeeDashboard } from '../types'
-import EmployeeLessonsCard from './EmployeeLessonsCard.vue'
+import EmployeeHomeroomCard from './EmployeeHomeroomCard.vue'
 import EmployeeUngradedCard from './EmployeeUngradedCard.vue'
 
-defineProps<{
+interface EmployeeKpiItem {
+  key: string
+  label: string
+  value: string
+  icon: Component
+  iconClass: string
+  routeName?: string
+}
+
+const props = defineProps<{
   data: MyEmployeeDashboard
-  isWeeklyHoliday: boolean
+  semesterId?: string
   loading?: boolean
-  todayDate?: string
 }>()
+
+const { can } = useRoleGuard()
+const canOpenTeaching = computed(() => can('teaching-assignments.read'))
+const hasHomeroom = computed(() => props.data.supervisedClassrooms.length > 0)
+
+const kpis = computed<EmployeeKpiItem[]>(() => {
+  const teachingRoute = canOpenTeaching.value ? 'teaching-directory' : undefined
+  return [
+    {
+      key: 'classrooms',
+      label: 'Kelas Diampu',
+      value:
+        props.data.load.classroomCount > 0
+          ? `${props.data.load.classroomCount} kelas`
+          : '-',
+      icon: School,
+      iconClass: 'bg-info/10 text-info',
+      routeName: teachingRoute,
+    },
+    {
+      key: 'subjects',
+      label: 'Mata Pelajaran',
+      value:
+        props.data.load.subjectCount > 0
+          ? `${props.data.load.subjectCount} mapel`
+          : '-',
+      icon: BookOpen,
+      iconClass: 'bg-primary/10 text-primary',
+      routeName: teachingRoute,
+    },
+    {
+      key: 'ungraded',
+      label: 'Belum Dinilai',
+      value:
+        props.data.ungradedTotal > 0
+          ? `${props.data.ungradedTotal} penilaian`
+          : '0',
+      icon: PencilLine,
+      iconClass:
+        props.data.ungradedTotal > 0
+          ? 'bg-warning/10 text-warning'
+          : 'bg-success/10 text-success',
+      routeName: teachingRoute,
+    },
+    {
+      key: 'unsubmitted',
+      label: 'Belum Dikirim',
+      value:
+        props.data.unsubmittedCount > 0
+          ? `${props.data.unsubmittedCount} kelas`
+          : '0',
+      icon: Send,
+      iconClass:
+        props.data.unsubmittedCount > 0
+          ? 'bg-warning/10 text-warning'
+          : 'bg-success/10 text-success',
+      routeName: teachingRoute,
+    },
+  ]
+})
 </script>
 
 <template>
   <div class="space-y-4">
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <Card class="shadow-none">
-        <CardContent variant="standard">
-          <div
-            v-if="loading"
-            class="space-y-3"
-          >
-            <Skeleton class="h-4 w-20" />
-            <Skeleton class="h-8 w-16" />
-          </div>
-          <div
-            v-else
-            class="flex items-start justify-between"
-          >
-            <div>
-              <p class="text-xs font-medium text-muted-foreground">
-                Kelas Diampu
-              </p>
-              <p class="mt-1 text-2xl font-semibold">
-                {{ data.load.classroomCount }}
-              </p>
-              <p class="mt-0.5 text-xs text-muted-foreground">
-                Kelas aktif semester ini
-              </p>
-            </div>
-            <div
-              class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-info/10"
-            >
-              <School class="size-4 text-info" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card class="shadow-none">
-        <CardContent variant="standard">
-          <div
-            v-if="loading"
-            class="space-y-3"
-          >
-            <Skeleton class="h-4 w-20" />
-            <Skeleton class="h-8 w-16" />
-          </div>
-          <div
-            v-else
-            class="flex items-start justify-between"
-          >
-            <div>
-              <p class="text-xs font-medium text-muted-foreground">
-                Mata Pelajaran
-              </p>
-              <p class="mt-1 text-2xl font-semibold">
-                {{ data.load.subjectCount }}
-              </p>
-              <p class="mt-0.5 text-xs text-muted-foreground">
-                Mapel diampu semester ini
-              </p>
-            </div>
-            <div
-              class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10"
-            >
-              <BookOpen class="size-4 text-primary" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card class="shadow-none">
-        <CardContent variant="standard">
-          <div
-            v-if="loading"
-            class="space-y-3"
-          >
-            <Skeleton class="h-4 w-20" />
-            <Skeleton class="h-8 w-16" />
-          </div>
-          <div
-            v-else
-            class="flex items-start justify-between"
-          >
-            <div>
-              <p class="text-xs font-medium text-muted-foreground">
-                Belum Dinilai
-              </p>
-              <p class="mt-1 text-2xl font-semibold">
-                {{ data.ungradedTotal }}
-              </p>
-              <p class="mt-0.5 text-xs text-muted-foreground">
-                Penilaian perlu diselesaikan
-              </p>
-            </div>
-            <div
-              class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning/10"
-            >
-              <PencilLine class="size-4 text-warning" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-
-    <EmployeeLessonsCard
-      :lessons="data.todayLessons"
-      :is-weekly-holiday="isWeeklyHoliday"
-      :loading="loading"
-      :today-date="todayDate"
-    />
-
-    <div class="grid gap-4 lg:grid-cols-2">
-      <Card
-        v-if="data.supervisedClassrooms.length > 0"
-        gap="none"
-        class="shadow-none"
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <component
+        :is="kpi.routeName ? RouterLink : 'div'"
+        v-for="kpi in kpis"
+        :key="kpi.key"
+        v-bind="kpi.routeName ? { to: { name: kpi.routeName } } : {}"
+        class="block"
       >
-        <CardHeader standard>
-          <div class="flex items-center gap-2">
-            <Users class="size-4 text-muted-foreground" />
-            <CardTitle size="md">Perwalian Kelas</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent variant="standard">
-          <ul class="space-y-2">
-            <li
-              v-for="classroom in data.supervisedClassrooms"
-              :key="classroom.id"
-              class="flex items-center justify-between rounded-lg border px-4 py-2"
+        <Card
+          gap="none"
+          class="h-full transition-colors"
+          :class="kpi.routeName && 'hover:border-primary/40'"
+        >
+          <CardContent variant="standard">
+            <div
+              v-if="loading"
+              class="space-y-1.5"
             >
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium">{{ classroom.code }}</p>
-                <p
-                  v-if="classroom.name && classroom.name !== classroom.code"
-                  class="truncate text-xs text-muted-foreground"
-                >
-                  {{ classroom.name }}
+              <Skeleton class="h-3.5 w-20" />
+              <Skeleton class="h-6 w-16" />
+            </div>
+            <div
+              v-else
+              class="flex items-center justify-between gap-2"
+            >
+              <div class="min-w-0">
+                <p class="text-[var(--text-label)] text-muted-foreground">
+                  {{ kpi.label }}
+                </p>
+                <p class="mt-0.5 truncate text-base font-semibold tabular-nums">
+                  {{ kpi.value }}
                 </p>
               </div>
-              <Badge
-                variant="secondary"
-                class="shrink-0"
+              <div
+                class="flex size-8 shrink-0 items-center justify-center rounded-lg"
+                :class="kpi.iconClass"
               >
-                {{ classroom.studentCount }} siswa
-              </Badge>
-            </li>
-          </ul>
-        </CardContent>
-      </Card>
+                <component
+                  :is="kpi.icon"
+                  class="size-4"
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </component>
+    </div>
 
+    <div
+      v-if="hasHomeroom"
+      class="grid gap-4 lg:grid-cols-3 lg:items-stretch"
+    >
       <EmployeeUngradedCard
+        class="lg:col-span-2"
         :assessments="data.ungradedAssessments"
         :ungraded-total="data.ungradedTotal"
+        :loading="loading"
+      />
+      <EmployeeHomeroomCard
+        class="lg:col-span-1"
+        :classrooms="data.supervisedClassrooms"
+        :semester-id="semesterId"
+        :loading="loading"
       />
     </div>
+
+    <EmployeeUngradedCard
+      v-else
+      :assessments="data.ungradedAssessments"
+      :ungraded-total="data.ungradedTotal"
+      :loading="loading"
+    />
   </div>
 </template>

@@ -1,94 +1,169 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { FileText, GraduationCap } from '@lucide/vue'
+import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { Button } from '@mts241alikhlash/ui/button'
 import { Card, CardContent } from '@mts241alikhlash/ui/card'
-import { Separator } from '@mts241alikhlash/ui/separator'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
+import { raporApi } from '@/features/assessment/rapor/api/raporApi'
+import { raporKeys } from '@/features/assessment/rapor/queryKeys'
+import { studentScoreApi } from '@/features/assessment/student-score/api/studentScoreApi'
+import { studentScoreQueryKeys } from '@/features/assessment/student-score/queryKeys'
+import { buildStudentKpis } from '../logic/studentDashboardKpis'
 import type { MyStudentDashboard } from '../types'
-import StudentAttendanceSummaryCard from './StudentAttendanceSummaryCard.vue'
+import StudentLatestReportCard from './StudentLatestReportCard.vue'
 import StudentLatestScoresCard from './StudentLatestScoresCard.vue'
-import TodayLessonsCard from './TodayLessonsCard.vue'
 
 const props = defineProps<{
   data: MyStudentDashboard
-  isWeeklyHoliday: boolean
+  semesterId?: string
+  isWeeklyHoliday?: boolean
   loading?: boolean
 }>()
 
 const { can } = useRoleGuard()
-const canOpenOwnReportCard = computed(() => can('report-cards.read-own'))
+const canReadScores = computed(() => can('student-scores.read-own'))
+const canReadRapors = computed(() => can('report-cards.read-own'))
+
+const scoresQuery = useQuery({
+  queryKey: studentScoreQueryKeys.my(),
+  queryFn: () => studentScoreApi.listMyScores(),
+  enabled: canReadScores,
+})
+
+const raporsQuery = useQuery({
+  queryKey: raporKeys.mine(),
+  queryFn: () => raporApi.listAllMine(),
+  enabled: canReadRapors,
+})
+
+const learningQuery = useQuery({
+  queryKey: raporKeys.myLearningSummary(),
+  queryFn: () => raporApi.getMyLearningSummary(),
+  enabled: canReadScores,
+})
 
 const classroomLabel = computed(() => {
   const classroom = props.data.classroom
-  if (!classroom) return null
-  return classroom.name
+  if (!classroom) return '-'
+  return classroom.name && classroom.name !== classroom.code
     ? `${classroom.code} – ${classroom.name}`
-    : classroom.code
+    : (classroom.code ?? '-')
 })
+
+const subjectCount = computed(() => {
+  const raw = scoresQuery.data.value ?? []
+  const filtered = props.semesterId
+    ? raw.filter(
+        (item) =>
+          (item.assessmentItem?.teachingAssignment?.semesterId ??
+            item.enrollment?.semesterId) === props.semesterId,
+      )
+    : raw
+  const ids = new Set<string>()
+  for (const item of filtered) {
+    const ta = item.assessmentItem?.teachingAssignment
+    const key = ta?.id ?? ta?.subject?.name
+    if (key) ids.add(key)
+  }
+  return ids.size
+})
+
+const latestRapor = computed(() => raporsQuery.data.value?.data?.[0] ?? null)
+
+const scoresLoading = computed(
+  () =>
+    Boolean(props.loading) ||
+    (canReadScores.value && scoresQuery.isPending.value),
+)
+const raporsLoading = computed(
+  () =>
+    Boolean(props.loading) ||
+    (canReadRapors.value && raporsQuery.isPending.value),
+)
+const learningLoading = computed(
+  () =>
+    Boolean(props.loading) ||
+    (canReadScores.value && learningQuery.isPending.value),
+)
+
+const kpis = computed(() =>
+  buildStudentKpis({
+    classroomLabel: classroomLabel.value,
+    subjectCount: subjectCount.value,
+    latestRapor: latestRapor.value,
+    learning: learningQuery.data.value ?? null,
+    baseLoading: Boolean(props.loading),
+    scoresLoading: scoresLoading.value,
+    raporsLoading: raporsLoading.value,
+    learningLoading: learningLoading.value,
+    canReadScores: canReadScores.value,
+    canReadRapors: canReadRapors.value,
+  }),
+)
 </script>
 
 <template>
   <div class="space-y-4">
-    <Card class="shadow-none">
-      <CardContent variant="standard">
-        <div
-          v-if="loading"
-          class="space-y-3"
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <component
+        :is="kpi.routeName ? RouterLink : 'div'"
+        v-for="kpi in kpis"
+        :key="kpi.key"
+        v-bind="kpi.routeName ? { to: { name: kpi.routeName } } : {}"
+        class="block"
+      >
+        <Card
+          gap="none"
+          class="h-full transition-colors"
+          :class="kpi.routeName && 'hover:border-primary/40'"
         >
-          <Skeleton class="h-4 w-20" />
-          <Skeleton class="h-6 w-48" />
-        </div>
-        <div
-          v-else
-          class="flex items-center gap-3"
-        >
-          <div
-            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10"
-          >
-            <GraduationCap class="size-4 text-primary" />
-          </div>
-          <div class="min-w-0 flex-1">
-            <p class="text-xs font-medium text-muted-foreground">Kelas Anda</p>
-            <p class="truncate text-base font-semibold">
-              {{ classroomLabel ?? 'Belum terdaftar di kelas' }}
-            </p>
-          </div>
-          <Button
-            v-if="data.latestReportCard && canOpenOwnReportCard"
-            as-child
-            variant="outline"
-          >
-            <RouterLink :to="{ name: 'my-rapor' }">
-              <FileText class="size-4" />
-              Rapor {{ data.latestReportCard.semesterName }}
-            </RouterLink>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+          <CardContent variant="standard">
+            <div
+              v-if="kpi.loading"
+              class="space-y-1.5"
+            >
+              <Skeleton class="h-3.5 w-20" />
+              <Skeleton class="h-6 w-16" />
+            </div>
+            <div
+              v-else
+              class="flex items-center justify-between gap-2"
+            >
+              <div class="min-w-0">
+                <p class="text-[var(--text-label)] text-muted-foreground">
+                  {{ kpi.label }}
+                </p>
+                <p class="mt-0.5 truncate text-base font-semibold tabular-nums">
+                  {{ kpi.value }}
+                </p>
+              </div>
+              <div
+                class="flex size-8 shrink-0 items-center justify-center rounded-lg"
+                :class="kpi.iconClass"
+              >
+                <component
+                  :is="kpi.icon"
+                  class="size-4"
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </component>
+    </div>
 
-    <Separator />
-
-    <div class="grid gap-4 lg:grid-cols-2">
-      <TodayLessonsCard
-        :lessons="data.todayLessons"
-        :is-weekly-holiday="isWeeklyHoliday"
+    <div class="grid gap-4 lg:grid-cols-3 lg:items-stretch">
+      <StudentLatestScoresCard
+        class="lg:col-span-2"
+        :scores="data.latestScores"
         :loading="loading"
       />
-
-      <div class="space-y-4">
-        <StudentAttendanceSummaryCard
-          :attendance="data.attendance"
-          :loading="loading"
-        />
-        <StudentLatestScoresCard
-          :scores="data.latestScores"
-          :loading="loading"
-        />
-      </div>
+      <StudentLatestReportCard
+        class="lg:col-span-1"
+        :rapor="latestRapor"
+        :loading="raporsLoading"
+      />
     </div>
   </div>
 </template>

@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { Download, Inbox, Loader2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
-import { DialogBody } from '@mts241alikhlash/ui/dialog'
+import { DialogBody, DialogFooter } from '@mts241alikhlash/ui/dialog'
 import { rdmApi } from '../api/rdmApi'
 
 const props = defineProps<{ teachingAssignmentId: string }>()
@@ -20,31 +20,35 @@ async function download() {
 </script>
 
 <template>
-  <DialogBody class="space-y-3">
-    <div class="space-y-2 rounded-md border bg-muted/30 p-4 text-center">
-      <div
-        class="mx-auto flex size-12 items-center justify-center rounded-full bg-success/10 text-success"
-      >
-        <Inbox />
+  <div class="flex min-h-0 flex-1 flex-col">
+    <DialogBody>
+      <div class="space-y-2 rounded-md border bg-muted/30 p-4 text-center">
+        <div
+          class="mx-auto flex size-10 items-center justify-center rounded-full bg-success/10 text-success"
+        >
+          <Inbox class="size-5" />
+        </div>
+        <p class="font-medium">Ekspor Nilai Sumatif</p>
+        <p class="text-muted-foreground">
+          Unduh seluruh nilai sumatif kelas ini dalam format Excel (.xlsx). File
+          dapat diedit secara luring dan diunggah kembali melalui tab Impor.
+        </p>
       </div>
-      <p class="font-medium">Ekspor Nilai Penilaian Harian</p>
-      <p class="text-muted-foreground">
-        Semua nilai penilaian harian kelas ini, satu lembar per penilaian,
-        lengkap dengan NIS, NISN, dan nama siswa. File ini juga bisa diisi
-        offline lalu diunggah kembali lewat tab Impor.
-      </p>
-    </div>
-    <Button
-      class="w-full"
-      :disabled="downloading"
-      @click="download"
-    >
-      <Loader2
-        v-if="downloading"
-        class="animate-spin"
-      />
-      <Download v-else />
-      Ekspor Nilai ke .xlsx
-    </Button>
-  </DialogBody>
+    </DialogBody>
+
+    <DialogFooter standard>
+      <Button
+        type="button"
+        :disabled="downloading"
+        @click="download"
+      >
+        <Loader2
+          v-if="downloading"
+          class="animate-spin"
+        />
+        <Download v-else />
+        Ekspor Nilai ke .xlsx
+      </Button>
+    </DialogFooter>
+  </div>
 </template>

@@ -27,7 +27,7 @@ export function useAssessmentItemScope(
   const taskSubjectId = ref<string>(EVERY_SUBJECT)
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
 
   const subjectById = computed(
     () => new Map(context.subjects.value.map((s) => [s.id, s.name])),

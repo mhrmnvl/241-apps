@@ -44,16 +44,20 @@ export const RAPOR_BASE_CSS = `
     .scores .lt { flex: none; width: 5mm; }
     .scores.rapor, .scores.nilai-table { table-layout: fixed; }
     .scores.rapor th, .scores.rapor td { padding: 2.4px 4px 0.6px; }
+    .scores.rapor tfoot td.summary-val { padding-left: 7.5mm; }
     .scores .cap { text-align: left; }
     .scores .no-col { width: 6%; }
     .scores.plain { margin-bottom: 4px; table-layout: fixed; }
     .scores .indent2 { padding-left: 18px; }
     .sign-date { text-align: right; margin: 10px 0 0; }
-    .sign { margin-top: 2px; }
+    .sign { margin-top: 10px; }
     .sign td { width: 40%; vertical-align: top; }
     .sign td:nth-child(2) { width: 20%; }
     .sign.three td, .sign.three td:nth-child(2) { width: 33.33%; }
     .sign.two td, .sign.two td:nth-child(2) { width: 50%; }
+    .sign.one { margin-top: 10px; }
+    .sign.one td { width: 100%; text-align: center; }
+    .sign-box { display: inline-block; text-align: left; }
     .sign-line { display: inline-block; width: 55mm; border-bottom: 0.35mm solid #000; }
     .sign .left { text-align: center; padding-left: 0; }
     .sign .right { text-align: center; padding-left: 0; }

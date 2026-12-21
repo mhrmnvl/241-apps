@@ -105,7 +105,7 @@ const {
                   :id="`${id}-classroom`"
                   class="w-full"
                 >
-                  <SelectValue placeholder="Pilih kelas" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem

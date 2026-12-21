@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Loader2, Pencil, Plus, Save, Trash2 } from '@lucide/vue'
 import { DataTable, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -85,6 +86,11 @@ function updateLetter(band: ScaleBand, value: AcceptableValue) {
           :disabled="saving"
           @click="emit('save')"
         >
+          <Loader2
+            v-if="saving"
+            class="animate-spin"
+          />
+          <Save v-else />
           {{ saving ? 'Menyimpan...' : 'Simpan' }}
         </Button>
       </div>
@@ -93,6 +99,7 @@ function updateLetter(band: ScaleBand, value: AcceptableValue) {
         variant="outline"
         @click="emit('startEdit')"
       >
+        <Pencil />
         Ubah
       </Button>
     </CardHeader>
@@ -153,6 +160,7 @@ function updateLetter(band: ScaleBand, value: AcceptableValue) {
             variant="outline"
             @click="emit('removeBand', index)"
           >
+            <Trash2 />
             Hapus
           </Button>
         </div>
@@ -161,7 +169,8 @@ function updateLetter(band: ScaleBand, value: AcceptableValue) {
             variant="outline"
             @click="emit('addBand')"
           >
-            Tambah predikat
+            <Plus />
+            Tambah Predikat
           </Button>
         </div>
       </template>

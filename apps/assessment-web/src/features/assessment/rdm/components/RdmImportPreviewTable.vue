@@ -22,7 +22,7 @@ defineProps<{
     v-if="preview.classSubjectWarning"
     class="border-warning/30 bg-warning/10 text-warning"
   >
-    <AlertTriangle class="size-4" />
+    <AlertTriangle />
     <AlertDescription class="text-warning">
       {{ preview.classSubjectWarning }}
     </AlertDescription>
@@ -81,7 +81,7 @@ defineProps<{
     v-if="preview.unmatchedRows.length > 0"
     class="border-warning/30 bg-warning/10 text-warning"
   >
-    <AlertTriangle class="size-4" />
+    <AlertTriangle />
     <AlertTitle>Baris siswa tidak ditemukan</AlertTitle>
     <AlertDescription class="text-warning">
       {{
@@ -96,7 +96,7 @@ defineProps<{
     v-if="preview.invalidValues.length > 0"
     variant="destructive"
   >
-    <AlertCircle class="size-4" />
+    <AlertCircle />
     <AlertTitle>Nilai tidak valid (dilewati)</AlertTitle>
     <AlertDescription>
       {{

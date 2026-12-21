@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { Loader2, Plus, Save } from '@lucide/vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Loader2, Plus, Save, Send } from '@lucide/vue'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -22,7 +22,10 @@ import type { CocurricularActivityValues } from '../schemas/cocurricularActivity
 import type { CocurricularActivity } from '../types'
 
 const BASE = '/cocurricular'
+const route = useRoute()
 const router = useRouter()
+const isClassroomRoute = computed(() => Boolean(route.params?.classroomId))
+const currentPath = computed(() => route.path || BASE)
 
 const filterOpen = ref(false)
 const search = ref('')
@@ -42,12 +45,15 @@ async function handleSaveForm(values: CocurricularActivityValues) {
 
 function openScoring(activity: CocurricularActivity) {
   search.value = ''
-  void router.push({ path: BASE, query: { activity: activity.id } })
+  void router.push({
+    path: currentPath.value,
+    query: { activity: activity.id },
+  })
 }
 
 function goBack() {
   search.value = ''
-  void router.push({ path: BASE })
+  void router.push({ path: currentPath.value })
 }
 
 const selectedClassroom = computed(
@@ -56,23 +62,34 @@ const selectedClassroom = computed(
     null,
 )
 
-useBreadcrumbs(() => [
-  { title: 'Kokurikuler', href: BASE },
-  ...(cc.openActivity.value
-    ? [
-        ...(selectedClassroom.value
-          ? [
-              {
-                title: `Tingkat ${gradeText(selectedClassroom.value.grade?.name)}`,
-                href: BASE,
-              },
-              { title: `Kelas ${selectedClassroom.value.code}`, href: BASE },
-            ]
-          : []),
-        { title: cc.openActivity.value.dimension },
-      ]
-    : []),
-])
+useBreadcrumbs(() => {
+  const cls = selectedClassroom.value
+  const open = cc.openActivity.value
+  if (isClassroomRoute.value) {
+    return [
+      { title: 'Tugas Tambahan', href: '#' },
+      { title: 'Kokurikuler', href: '#' },
+      ...(cls
+        ? [
+            { title: `Tingkat ${gradeText(cls.grade?.name)}`, href: '#' },
+            { title: `Kelas ${cls.code}`, href: currentPath.value },
+          ]
+        : []),
+      ...(open ? [{ title: open.dimension }] : []),
+    ]
+  }
+  return [
+    { title: 'Tugas Tambahan', href: '#' },
+    { title: 'Kokurikuler', href: BASE },
+    ...(open && cls
+      ? [
+          { title: `Tingkat ${gradeText(cls.grade?.name)}`, href: BASE },
+          { title: `Kelas ${cls.code}`, href: BASE },
+        ]
+      : []),
+    ...(open ? [{ title: open.dimension }] : []),
+  ]
+})
 </script>
 
 <template>
@@ -96,15 +113,29 @@ useBreadcrumbs(() => [
             }}
           </CardTitle>
         </div>
-        <Button
+        <div
           v-if="
             !cc.openActivity.value && cc.classroomId.value && cc.canManage.value
           "
-          @click="openForm()"
+          class="flex shrink-0 items-center gap-2"
         >
-          <Plus />
-          Tambah
-        </Button>
+          <Button
+            variant="outline"
+            :disabled="cc.activities.value.length === 0 || cc.submitting.value"
+            @click="cc.submitAll"
+          >
+            <Loader2
+              v-if="cc.submitting.value"
+              class="animate-spin"
+            />
+            <Send v-else />
+            Kirim
+          </Button>
+          <Button @click="openForm()">
+            <Plus />
+            Tambah
+          </Button>
+        </div>
       </CardHeader>
 
       <CardContent
@@ -133,6 +164,7 @@ useBreadcrumbs(() => [
           :loading="cc.loading.value"
           :can-manage="cc.canManage.value"
           :classroom-id="cc.classroomId.value"
+          :hide-filters="isClassroomRoute"
           :semesters="cc.semesters.value"
           :grade-options="cc.gradeOptions.value"
           :classroom-options="cc.classroomOptions.value"
@@ -140,6 +172,7 @@ useBreadcrumbs(() => [
           :on-delete="cc.deleteActivity"
           @open-scoring="openScoring"
           @edit="openForm"
+          @send="cc.submitActivity"
           @open-filter="filterOpen = true"
         />
       </CardContent>

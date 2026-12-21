@@ -42,7 +42,7 @@ const id = useId()
     label="Tingkat"
     :for="`${id}-grade`"
     :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
-    floating
+    :floating="!props.withoutAll || gradeId !== EVERY_GRADE"
   >
     <Select
       :model-value="props.withoutAll && gradeId === EVERY_GRADE ? '' : gradeId"
@@ -52,7 +52,7 @@ const id = useId()
         :id="`${id}-grade`"
         class="w-full"
       >
-        <SelectValue placeholder="Pilih tingkat" />
+        <SelectValue />
       </SelectTrigger>
       <SelectContent>
         <SelectItem
@@ -76,7 +76,7 @@ const id = useId()
     label="Kelas"
     :for="`${id}-classroom`"
     :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
-    floating
+    :floating="!props.withoutAll || classroomId !== EVERY_CLASSROOM"
   >
     <Select
       :model-value="
@@ -89,7 +89,7 @@ const id = useId()
         :id="`${id}-classroom`"
         class="w-full"
       >
-        <SelectValue placeholder="Pilih kelas" />
+        <SelectValue />
       </SelectTrigger>
       <SelectContent>
         <SelectItem

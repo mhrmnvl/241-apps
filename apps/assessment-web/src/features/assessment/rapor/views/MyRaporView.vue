@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { BackButton, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import {
   Card,
   CardContent,
@@ -8,22 +8,26 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import RaporDetailDialog from '../components/RaporDetailDialog.vue'
-import RaporSummaryBar from '../components/RaporSummaryBar.vue'
+import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
+import MyRaporDetailPanel from '../components/MyRaporDetailPanel.vue'
 import { createMyRaporColumns } from '../components/raporColumns'
 import { useMyRapors } from '../composables/useMyRapors'
 import type { ReportCardDto } from '../types'
 
-const { rapors, summary, loading } = useMyRapors()
-const detailOpen = ref(false)
+const { rapors, loading } = useMyRapors()
 const selected = ref<ReportCardDto | null>(null)
 
 function openDetail(rapor: ReportCardDto) {
   selected.value = rapor
-  detailOpen.value = true
 }
 
 const tableColumns = createMyRaporColumns(openDetail)
+
+useBreadcrumbs(() => [
+  { title: 'Hasil Belajar', href: '#' },
+  { title: 'Rapor', href: '/my/report-card' },
+  ...(selected.value ? [{ title: 'Detail Rapor', href: '#' }] : []),
+])
 </script>
 
 <template>
@@ -33,22 +37,36 @@ const tableColumns = createMyRaporColumns(openDetail)
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Rapor Saya</CardTitle>
+        <div class="flex min-w-0 items-center gap-3">
+          <BackButton
+            v-if="selected"
+            label="Kembali ke Rapor"
+            @click="selected = null"
+          />
+          <CardTitle size="lg">
+            {{ selected ? 'Detail Rapor' : 'Rapor' }}
+          </CardTitle>
+        </div>
       </CardHeader>
 
       <CardContent
         variant="standard"
         class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        <RaporSummaryBar :summary="summary" />
+        <MyRaporDetailPanel
+          v-if="selected"
+          :rapor="selected"
+        />
 
         <DataTable
+          v-else
           mobile="cards"
           :columns="tableColumns"
           :data="rapors"
           :is-loading="loading"
           item-label="rapor"
-          hide-per-page
+          hide-pagination
+          :page-size="500"
           :row-clickable="() => true"
           @row-click="openDetail"
         >
@@ -61,11 +79,5 @@ const tableColumns = createMyRaporColumns(openDetail)
       </CardContent>
       <CardFooter plain />
     </Card>
-
-    <RaporDetailDialog
-      v-model:open="detailOpen"
-      :rapor="selected"
-      scope="own"
-    />
   </div>
 </template>

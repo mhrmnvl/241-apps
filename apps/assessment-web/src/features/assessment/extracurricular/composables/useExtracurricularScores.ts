@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
@@ -8,7 +8,10 @@ import { extracurricularApi } from '../api/extracurricularApi'
 import { extracurricularQueryKeys } from '../queryKeys'
 import type { ExtracurricularScore } from '../types'
 
-export function useExtracurricularScores() {
+export function useExtracurricularScores(
+  lockedId?: Ref<string>,
+  initialSemesterId?: Ref<string>,
+) {
   const { can } = useRoleGuard()
   const queryClient = useQueryClient()
 
@@ -17,10 +20,26 @@ export function useExtracurricularScores() {
     can('extracurriculars.manage', 'extracurricular-members.manage'),
   )
 
-  const semesterId = ref('')
-  const selectedId = ref('')
+  const semesterId = ref(initialSemesterId?.value ?? '')
+  const selectedId = ref(lockedId?.value ?? '')
   const members = ref<ExtracurricularScore[]>([])
   const dirty = ref(false)
+
+  if (initialSemesterId) {
+    watch(initialSemesterId, (next) => {
+      if (next) semesterId.value = next
+    })
+  }
+
+  if (lockedId) {
+    watch(
+      lockedId,
+      (next) => {
+        if (next) selectedId.value = next
+      },
+      { immediate: true },
+    )
+  }
 
   const semestersQuery = useQuery({
     queryKey: extracurricularQueryKeys.semesters,
@@ -48,11 +67,16 @@ export function useExtracurricularScores() {
     queryFn: () => extracurricularApi.list(semesterId.value || undefined),
     enabled: semesterReady,
   })
-  const items = computed(() => listQuery.data.value ?? [])
+  const items = computed(() =>
+    [...(listQuery.data.value ?? [])].sort((a, b) =>
+      a.name.localeCompare(b.name, 'id', { numeric: true }),
+    ),
+  )
 
   watch(
     items,
     (list) => {
+      if (lockedId?.value) return
       if (!list.some((item) => item.id === selectedId.value)) {
         selectedId.value = list.length === 1 && list[0] ? list[0].id : ''
       }

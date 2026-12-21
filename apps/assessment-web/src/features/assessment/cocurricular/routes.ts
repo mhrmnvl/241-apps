@@ -12,4 +12,18 @@ export const cocurricularRoutes: RouteRecordRaw[] = [
       breadcrumbs: [{ title: 'Kokurikuler' }],
     },
   },
+  {
+    path: '/cocurricular/:classroomId',
+    name: 'cocurricular-classroom',
+    component: () => import('./views/CocurricularView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'cocurricular-scores.read',
+      title: 'Kokurikuler',
+      breadcrumbs: [
+        { title: 'Tugas Tambahan', href: '#' },
+        { title: 'Kokurikuler', href: '#' },
+      ],
+    },
+  },
 ]

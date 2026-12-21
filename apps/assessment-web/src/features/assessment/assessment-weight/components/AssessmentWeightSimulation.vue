@@ -32,7 +32,7 @@ const sampleResult = computed(() => {
 </script>
 
 <template>
-  <div class="rounded-md border bg-muted/30 p-3 text-control space-y-2">
+  <div class="rounded-lg border bg-muted/30 p-3 text-control space-y-2">
     <span class="block font-medium">Simulasi Nilai</span>
     <template v-if="sampleResult">
       <div class="space-y-1">
@@ -51,7 +51,7 @@ const sampleResult = computed(() => {
         </div>
       </div>
       <div class="border-t pt-2 flex items-center justify-between">
-        <span class="font-medium">Nilai Akhir (dibulatkan)</span>
+        <span class="font-medium">Nilai Akhir</span>
         <span class="font-semibold">{{ sampleResult }}</span>
       </div>
     </template>
