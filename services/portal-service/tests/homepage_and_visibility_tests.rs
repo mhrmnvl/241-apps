@@ -223,7 +223,7 @@ fn test_portal_config() -> Result<PortalConfig, Box<dyn std::error::Error>> {
             "postgresql://u:p@localhost:5432/portal".to_owned(),
         ),
         ("IDENTITY_SERVICE_URL", "http://127.0.0.1:4100".to_owned()),
-        ("PROVISIONING_SERVICE_TOKEN", "prov-tok".to_owned()),
+        ("PROVISIONING_SERVICE_TOKEN", "prov-tok".repeat(4)),
         ("S3_ENDPOINT", "http://127.0.0.1:9000".to_owned()),
         ("S3_BUCKET", "portal-bucket".to_owned()),
         ("S3_ACCESS_KEY_ID", "ak-test".to_owned()),

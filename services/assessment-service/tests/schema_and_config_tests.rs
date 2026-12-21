@@ -57,10 +57,7 @@ fn base_env() -> HashMap<&'static str, String> {
         ("STUDENT_SERVICE_URL", "http://127.0.0.1:3900".to_owned()),
         ("HR_SERVICE_URL", "http://127.0.0.1:3400".to_owned()),
         ("PRESENCE_SERVICE_URL", "http://127.0.0.1:3500".to_owned()),
-        (
-            "PROVISIONING_SERVICE_TOKEN",
-            "local-provisioning-token".to_owned(),
-        ),
+        ("PROVISIONING_SERVICE_TOKEN", "9e8f7a6b".repeat(8)),
     ])
 }
 

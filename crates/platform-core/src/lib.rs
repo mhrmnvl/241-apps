@@ -11,6 +11,7 @@ pub mod pagination;
 pub mod patch;
 pub mod provisioning;
 pub mod response;
+pub mod secrets;
 pub mod service_client;
 pub mod storage;
 pub mod time;

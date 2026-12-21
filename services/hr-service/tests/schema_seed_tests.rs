@@ -376,7 +376,7 @@ fn run_config_child(case: &str, extra_env: &[(&str, &str)], omit: &[&str]) -> Te
             "postgresql://mts241:mts241@127.0.0.1:5433/hr",
         ),
         ("IDENTITY_SERVICE_URL", "http://127.0.0.1:3000"),
-        ("PROVISIONING_SERVICE_TOKEN", "secret-token"),
+        ("PROVISIONING_SERVICE_TOKEN", &"9e8f7a6b".repeat(8)),
         ("ACADEMIC_SERVICE_URL", "http://127.0.0.1:3200"),
         ("PRESENCE_SERVICE_URL", "http://127.0.0.1:3600"),
     ];

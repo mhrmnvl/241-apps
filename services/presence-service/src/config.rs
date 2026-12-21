@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use jiff::tz::TimeZone;
 use platform_core::config::{ConfigError, DbConfig, PlatformConfig};
+use platform_core::secrets::validate_secret;
 use platform_core::time::jakarta_tz;
 
 pub const DEFAULT_PORT: u16 = 3400;
@@ -75,13 +76,15 @@ fn platform_from_lookup<F: Fn(&str) -> Option<String>>(
     };
     let id_ttl = opt(lookup, "IDENTITY_CACHE_TTL_MS", 30_000u64)?;
     let id_timeout = opt(lookup, "IDENTITY_TIMEOUT_MS", 3_000u64)?;
+    let provisioning_service_token = req(lookup, "PROVISIONING_SERVICE_TOKEN")?;
+    validate_secret("PROVISIONING_SERVICE_TOKEN", &provisioning_service_token)?;
     Ok(PlatformConfig {
         port: opt(lookup, "PORT", DEFAULT_PORT)?,
         tokio_worker_threads: opt(lookup, "TOKIO_WORKER_THREADS", 1usize)?.max(1),
         school_time_zone: opt_tz(lookup, "SCHOOL_TIME_ZONE", jakarta_tz())?,
         db,
         identity_service_url: req(lookup, "IDENTITY_SERVICE_URL")?,
-        provisioning_service_token: req(lookup, "PROVISIONING_SERVICE_TOKEN")?,
+        provisioning_service_token,
         identity_cache_ttl: Duration::from_millis(id_ttl),
         identity_timeout: Duration::from_millis(id_timeout),
         identity_cache_max_entries: opt(lookup, "IDENTITY_CACHE_MAX_ENTRIES", 1_000usize)?,

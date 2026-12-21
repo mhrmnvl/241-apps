@@ -338,7 +338,7 @@ fn config_from_env_uses_default_port_3300() -> TestResult {
             "postgresql://mts241:mts241@127.0.0.1:5433/inventory",
         )
         .env("IDENTITY_SERVICE_URL", "http://127.0.0.1:3000")
-        .env("PROVISIONING_SERVICE_TOKEN", "local-token");
+        .env("PROVISIONING_SERVICE_TOKEN", "9e8f7a6b".repeat(8));
     if let Ok(path) = std::env::var("LD_LIBRARY_PATH") {
         cmd.env("LD_LIBRARY_PATH", path);
     }

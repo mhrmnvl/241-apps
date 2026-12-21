@@ -26,11 +26,17 @@ export DATABASE_URL="postgresql://mts241:mts241@127.0.0.1:5433/postgres"
 bash scripts/gate.sh
 ```
 
+## Local service secrets
+
+Generate credentials with `openssl rand -hex 32`. Supply one shared `PROVISIONING_SERVICE_TOKEN` to identity and each local service, and generate an independent `JWT_SECRET` for identity. There are no defaults. Keep both values out of tracked files, shell history, and logs. Use the process environment or a local secret store.
+
 ## Running `library-service` locally
 
 ```bash
 cp services/library-service/.env.example services/library-service/.env
 set -a && source services/library-service/.env && set +a
+read -r -s -p "Local provisioning token: " PROVISIONING_SERVICE_TOKEN
+export PROVISIONING_SERVICE_TOKEN
 cargo run -p library-service --bin library-service -- --migrate
 cargo run -p library-service --bin library-service
 ```

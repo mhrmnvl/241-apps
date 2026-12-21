@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use platform_core::config::ConfigError;
+use platform_core::secrets::looks_like_placeholder;
 use platform_core::storage::S3StorageConfig;
 
 use super::parse::{parse_parsed, parse_required, parse_string};
@@ -98,11 +99,6 @@ pub(crate) fn validate_production_rules(cfg: &IdentityConfig) -> Result<(), Conf
             "cannot use wildcard".to_owned(),
         ));
     }
-    validate_prod_secret("JWT_SECRET", &cfg.jwt_secret)?;
-    validate_prod_secret(
-        "PROVISIONING_SERVICE_TOKEN",
-        &cfg.provisioning_service_token,
-    )?;
     if let Some(google) = &cfg.google_oauth
         && looks_like_placeholder(&google.client_secret)
     {
@@ -112,29 +108,4 @@ pub(crate) fn validate_production_rules(cfg: &IdentityConfig) -> Result<(), Conf
         ));
     }
     Ok(())
-}
-
-fn validate_prod_secret(key: &'static str, value: &str) -> Result<(), ConfigError> {
-    if value.len() < 32 {
-        return Err(ConfigError::Invalid(
-            key,
-            "must be at least 32 chars in production".to_owned(),
-        ));
-    }
-    if looks_like_placeholder(value) {
-        return Err(ConfigError::Invalid(
-            key,
-            "looks like placeholder".to_owned(),
-        ));
-    }
-    Ok(())
-}
-
-fn looks_like_placeholder(value: &str) -> bool {
-    let lower = value.to_ascii_lowercase();
-    lower.contains("change-me")
-        || lower.contains("change_me")
-        || lower.contains("changeme")
-        || lower.contains("your-super-secret")
-        || lower.contains("your_super_secret")
 }

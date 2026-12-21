@@ -41,7 +41,7 @@ use portal_service::state::{PortalState, S3PresignConfig};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-const TOKEN: &str = "prov-portal-token";
+const TOKEN: &str = "synthetic-portal-provisioning-token-for-tests";
 
 struct NoopIdentity;
 

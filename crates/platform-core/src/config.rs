@@ -3,6 +3,8 @@ use std::time::Duration;
 use jiff::tz::TimeZone;
 use thiserror::Error;
 
+use crate::secrets::validate_secret;
+
 #[derive(Debug, Error)]
 pub enum ConfigError {
     #[error("missing required environment variable: {0}")]
@@ -52,13 +54,15 @@ impl PlatformConfig {
         let school_time_zone = TimeZone::get(&tz_raw)
             .map_err(|err| ConfigError::Invalid("SCHOOL_TIME_ZONE", err.to_string()))?;
         let db = DbConfig::from_env()?;
+        let provisioning_service_token = required_string("PROVISIONING_SERVICE_TOKEN")?;
+        validate_secret("PROVISIONING_SERVICE_TOKEN", &provisioning_service_token)?;
         Ok(Self {
             port,
             tokio_worker_threads: tokio_worker_threads.max(1),
             school_time_zone,
             db,
             identity_service_url: required_string("IDENTITY_SERVICE_URL")?,
-            provisioning_service_token: required_string("PROVISIONING_SERVICE_TOKEN")?,
+            provisioning_service_token,
             identity_cache_ttl: Duration::from_millis(optional_parsed(
                 "IDENTITY_CACHE_TTL_MS",
                 30_000u64,

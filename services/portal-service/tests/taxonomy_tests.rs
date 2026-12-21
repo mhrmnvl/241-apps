@@ -148,7 +148,7 @@ fn build_state(pool: PgPool, user_id: Uuid) -> Result<PortalState, Box<dyn std::
             "postgresql://u:p@localhost:5432/portal".to_owned(),
         ),
         ("IDENTITY_SERVICE_URL", "http://127.0.0.1:4100".to_owned()),
-        ("PROVISIONING_SERVICE_TOKEN", "prov-tok".to_owned()),
+        ("PROVISIONING_SERVICE_TOKEN", "prov-tok".repeat(4)),
         ("S3_ENDPOINT", "http://127.0.0.1:9000".to_owned()),
         ("S3_BUCKET", "portal-bucket".to_owned()),
         ("S3_ACCESS_KEY_ID", "ak-test".to_owned()),
@@ -157,7 +157,7 @@ fn build_state(pool: PgPool, user_id: Uuid) -> Result<PortalState, Box<dyn std::
     let cfg = PortalConfig::from_env_with(|k| env.get(k).cloned())?;
     let client = ServiceClient::new(
         ServiceClient::build_http_client()?,
-        "prov-tok".to_owned(),
+        "prov-tok".repeat(4),
         Duration::from_secs(3),
     );
     let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::new(
