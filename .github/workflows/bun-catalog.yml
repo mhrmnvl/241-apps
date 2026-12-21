@@ -39,7 +39,6 @@ jobs:
         if: steps.pending.outputs.skip != 'true'
         id: catalog
         run: |
-          # Resolve the catalog in isolation so unrelated workspace ranges stay intact.
           catalog=$(mktemp -d)
           jq -e '{private: true, dependencies: .workspaces.catalog} | select(.dependencies | length > 0)' package.json > "$catalog/package.json"
           (cd "$catalog" && bun update --latest --lockfile-only --ignore-scripts --no-env-file)
