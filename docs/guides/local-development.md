@@ -7,6 +7,18 @@
 - PostgreSQL 16 listening on `127.0.0.1:5433` (shared with `241-apps` local Compose `storage` profile, role `mts241:mts241`).
 - Optional faster local tools: `cargo-nextest`, `cargo-deny`, `cargo-machete`, `sccache`, `lld`/`mold`.
 
+## Dependency updates
+
+Dependabot checks Cargo, the Rust toolchain, Bun, Dockerfiles and GitHub Actions on Mondays at 07:00 Asia/Jakarta. Validation and release use the Rust version and components in `rust-toolchain.toml`. The workspace `rust-version` sets the minimum supported compiler separately.
+
+Repository maintainers must enable auto-merge and squash merging and require `ci-ok` on the default branch. After validation, only same-repository Dependabot pull requests to that branch with minor or patch updates qualify for auto-merge. Changes to workflows, `infra/` or `deny.toml` require manual review. Check the Dependabot update logs for skipped dependencies and review runtime versions in workflow inputs separately.
+
+Bun catalog entries use a separate Monday 07:00 Asia/Jakarta workflow. It resolves the latest versions, including major releases, and opens one pull request for manual review. An open catalog pull request pauses new proposals. Close or merge it before rerunning the workflow on the default branch.
+
+Install the repository GitHub App with Contents and Pull requests write access. Configure `BOT_APP_ID` as a variable and `BOT_APP_PRIVATE_KEY` as a secret. The workflow uses the existing MIT-licensed `actions/create-github-app-token` action with a repository-scoped token so the pull request triggers validation. Dependency resolution runs before token creation with lifecycle scripts disabled. Disable the Bun catalog workflow to pause updates.
+
+If a toolchain update breaks the build, revert the toolchain change and rerun validation before releasing.
+
 ## Running checks and tests
 
 ```bash
