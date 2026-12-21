@@ -3,7 +3,7 @@ import { escapeHtml } from './escapeHtml'
 import {
   PRINT_SERIF_FONT_FACE_CSS,
   PRINT_SERIF_FONT_FAMILY,
-} from './printFonts'
+} from '@mts241alikhlash/web-shared/print/printFont'
 
 type SubjectFinalScorePrintDto =
   components['schemas']['SubjectFinalScorePrintDto']

@@ -1,5 +1,5 @@
 .exam-schedule {
-  font-family: 'Book Antiqua', 'Palatino Linotype', Palatino, serif;
+  font-family: var(--print-serif-font);
 }
 
 .doc-title {
