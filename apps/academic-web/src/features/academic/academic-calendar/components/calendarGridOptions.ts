@@ -1,4 +1,4 @@
-import type { EventInput } from '@fullcalendar/core'
+import type { Calendar } from '@event-calendar/vue'
 import type { CalendarEventData } from '../types'
 
 export const CALENDAR_MONTHS = [
@@ -56,9 +56,9 @@ export function resolveEventColor(id?: string): string {
   return EVENT_COLORS[index] ?? EVENT_COLORS[0]
 }
 
-export function mapEventsForFullCalendar(
+export function mapEventsForEventCalendar(
   events: readonly CalendarEventData[],
-): EventInput[] {
+): Calendar.EventInput[] {
   return events.map((event) => {
     const start = event.startDate.slice(0, 10)
     const end = addOneIsoDay(event.endDate.slice(0, 10))
@@ -68,11 +68,24 @@ export function mapEventsForFullCalendar(
       start,
       end,
       allDay: true,
-      display: 'block',
       backgroundColor: resolveEventColor(event.id),
-      borderColor: 'transparent',
       textColor: 'var(--primary-foreground)',
-      classNames: ['fc-cal-custom'],
+      classNames: ['ec-cal-custom'],
     }
   })
+}
+
+export function holidayTheme(
+  weeklyHolidays: readonly number[],
+): (theme: Calendar.Theme) => Calendar.Theme {
+  return (theme) => {
+    const weekdays = theme.weekdays
+    if (!Array.isArray(weekdays)) return theme
+    return {
+      ...theme,
+      weekdays: weekdays.map((name, day) =>
+        weeklyHolidays.includes(day) ? `${name} ec-holiday` : name,
+      ),
+    }
+  }
 }

@@ -21,10 +21,7 @@
     "routes:emit": "bun ../../scripts/emit-routing-manifest.mjs"
   },
   "dependencies": {
-    "@fullcalendar/core": "^6.1.20",
-    "@fullcalendar/daygrid": "^6.1.20",
-    "@fullcalendar/interaction": "^6.1.20",
-    "@fullcalendar/vue3": "^6.1.20",
+    "@event-calendar/vue": "~5.24.2",
     "@lucide/vue": "catalog:",
     "@mts241alikhlash/academic-api": "workspace:*",
     "@mts241alikhlash/hr-api": "workspace:*",
