@@ -9,8 +9,9 @@ RUN cargo chef prepare --recipe-path recipe.json
 
 FROM chef AS builder
 COPY --from=planner /app/recipe.json recipe.json
+COPY rust-toolchain.toml ./
 RUN cargo chef cook --release --recipe-path recipe.json
-COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
 COPY services ./services
 RUN cargo build --release --package academic-service --bin academic-service
