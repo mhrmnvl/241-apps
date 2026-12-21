@@ -1,5 +1,5 @@
 .print-sheet {
-  font-family: 'Book Antiqua', 'Palatino Linotype', Palatino, serif;
+  font-family: var(--print-serif-font);
   font-size: 11pt;
   line-height: 1.4;
   max-width: 100%;

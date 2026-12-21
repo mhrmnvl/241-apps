@@ -169,7 +169,7 @@ const registeredWord = computed(() => spellNumber(registered.value))
 
 <style scoped>
 .exam-report {
-  font-family: 'Book Antiqua', 'Palatino Linotype', Palatino, serif;
+  font-family: var(--print-serif-font);
   font-size: 11pt;
   line-height: 1.4;
 }

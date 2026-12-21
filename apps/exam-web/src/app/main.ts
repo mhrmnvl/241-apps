@@ -3,10 +3,13 @@ import type { Component } from 'vue'
 import { VueQueryPlugin } from '@tanstack/vue-query'
 import { authService, configureAuth } from '@mts241alikhlash/platform/auth'
 import { queryClient } from '@mts241alikhlash/platform/reference-data'
+import { installPrintFont } from '@mts241alikhlash/web-shared/print/printFont'
 import '@/style.css'
 import App from '@/app/App.vue'
 import router from '@/app/providers/router'
 import store from '@/app/providers/store'
+
+installPrintFont()
 
 configureAuth({
   appKey: 'EXAM',

@@ -1,7 +1,7 @@
 import {
   PRINT_SERIF_FONT_FACE_CSS,
   PRINT_SERIF_FONT_FAMILY,
-} from '../printFonts'
+} from '@mts241alikhlash/web-shared/print/printFont'
 
 export const RAPOR_BASE_CSS = `
     ${PRINT_SERIF_FONT_FACE_CSS}
