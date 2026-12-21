@@ -35,7 +35,7 @@ fn map_student_item(
     StudentLookupItem {
         id: row.id,
         user_id: row.user_id,
-        name: profile.map(|p| p.name.clone()).unwrap_or_default(),
+        name: profile.map_or_default(|p| p.name.clone()),
         nis: row.nis,
         nisn: row.nisn,
         gender: profile.and_then(|p| p.gender.clone()),

@@ -89,15 +89,11 @@ fn from_admission(
 
 fn from_fallback(user_id: Uuid, fallback: Option<&BillRow>) -> PayerDirectoryEntry {
     let payer_kind = fallback.map_or(PayerKind::Student, |b| b.payer_kind);
-    let payer_code = fallback
-        .map(|b| b.payer_code_snapshot.clone())
-        .unwrap_or_default();
+    let payer_code = fallback.map_or_default(|b| b.payer_code_snapshot.clone());
     PayerDirectoryEntry {
         user_id,
         payer_kind,
-        name: fallback
-            .map(|b| b.payer_name_snapshot.clone())
-            .unwrap_or_default(),
+        name: fallback.map_or_default(|b| b.payer_name_snapshot.clone()),
         nis: (payer_kind == PayerKind::Student).then(|| payer_code.clone()),
         registration_number: (payer_kind == PayerKind::Applicant).then(|| payer_code.clone()),
         payer_code,

@@ -261,7 +261,7 @@ mod tests {
         assert_eq!(failed.len(), 1);
         assert_eq!(failed[0].application_id, app_final_fails);
 
-        let recorded = port.calls.lock().map(|g| g.clone()).unwrap_or_default();
+        let recorded = port.calls.lock().map_or_default(|g| g.clone());
         assert_eq!(recorded.len(), 4);
         assert!(recorded[0].1.starts_with('T') && recorded[0].1.len() == 19);
         assert!(recorded[1].1.starts_with('T') && recorded[1].1.len() == 19);

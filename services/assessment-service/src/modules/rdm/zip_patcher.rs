@@ -50,16 +50,12 @@ pub(super) fn read_rdm_template_rows(
             continue;
         }
         let cells = parse_cells(parsed_row.span.inner_xml);
-        let nis = cells
-            .iter()
-            .find(|c| c.col_num == 3)
-            .map(|c| read_cell_student_id(c.span.attrs, c.span.inner_xml, &shared_strings))
-            .unwrap_or_default();
-        let nisn = cells
-            .iter()
-            .find(|c| c.col_num == 4)
-            .map(|c| read_cell_student_id(c.span.attrs, c.span.inner_xml, &shared_strings))
-            .unwrap_or_default();
+        let nis = cells.iter().find(|c| c.col_num == 3).map_or_default(|c| {
+            read_cell_student_id(c.span.attrs, c.span.inner_xml, &shared_strings)
+        });
+        let nisn = cells.iter().find(|c| c.col_num == 4).map_or_default(|c| {
+            read_cell_student_id(c.span.attrs, c.span.inner_xml, &shared_strings)
+        });
         if !nis.is_empty() || !nisn.is_empty() {
             rows.push(StudentMatchRow {
                 row: parsed_row.row_number,

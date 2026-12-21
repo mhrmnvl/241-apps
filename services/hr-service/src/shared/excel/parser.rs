@@ -161,9 +161,7 @@ fn find_cell<'a>(
 }
 
 fn pick_str(row: &[Data], headers: &[(String, usize)], aliases: &[&str]) -> String {
-    find_cell(row, headers, aliases)
-        .map(cell_to_string)
-        .unwrap_or_default()
+    find_cell(row, headers, aliases).map_or_default(cell_to_string)
 }
 
 fn pick_opt(row: &[Data], headers: &[(String, usize)], aliases: &[&str]) -> Option<String> {
@@ -190,8 +188,7 @@ fn map_row(row: &[Data], headers: &[(String, usize)]) -> ParsedEmployeeRow {
         .unwrap_or_else(|| nik.clone());
     let password = pick_opt(row, headers, &["password"]).unwrap_or_else(random_password);
     let birth_date = find_cell(row, headers, &["tanggal lahir", "birthdate"])
-        .map(cell_to_date_string)
-        .unwrap_or_default();
+        .map_or_default(cell_to_date_string);
     let status_aliases = &[
         "status kepegawaian",
         "employmenttypecode",

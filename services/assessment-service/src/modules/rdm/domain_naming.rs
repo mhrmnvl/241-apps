@@ -87,9 +87,9 @@ pub(super) fn build_class_subject_warning(
     classroom_name: Option<&str>,
     subject_name: &str,
 ) -> Option<String> {
-    let actual = e2.map(str::trim).unwrap_or_default();
+    let actual = e2.map_or_default(str::trim);
     let code = classroom_code.trim();
-    let name = classroom_name.map(str::trim).unwrap_or_default();
+    let name = classroom_name.map_or_default(str::trim);
     let subject = subject_name.trim();
 
     let expected_by_code = format!("{code}/{subject}");

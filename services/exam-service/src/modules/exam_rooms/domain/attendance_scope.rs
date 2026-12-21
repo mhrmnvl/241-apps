@@ -151,7 +151,7 @@ pub fn attendance_file_name(
     extension: &str,
 ) -> String {
     let stamp = format_wib_stamp(uploaded_at);
-    let code = room_code.map(sanitize_room_code).unwrap_or_default();
+    let code = room_code.map_or_default(sanitize_room_code);
     let middle = if code.is_empty() {
         String::new()
     } else {

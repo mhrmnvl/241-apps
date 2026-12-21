@@ -144,9 +144,7 @@ fn pick_cell<'a>(
 }
 
 fn pick_str(row: &[Data], headers: &HashMap<String, usize>, aliases: &[&str]) -> String {
-    pick_cell(row, headers, aliases)
-        .map(cell_to_string)
-        .unwrap_or_default()
+    pick_cell(row, headers, aliases).map_or_default(cell_to_string)
 }
 
 fn cell_to_string(cell: &Data) -> String {

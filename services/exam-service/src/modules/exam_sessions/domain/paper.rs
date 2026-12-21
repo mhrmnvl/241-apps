@@ -292,8 +292,7 @@ mod tests {
         let actual_keys: Vec<ChoiceKey> = first_q
             .choices
             .as_ref()
-            .map(|c| c.iter().map(|x| x.key).collect())
-            .unwrap_or_default();
+            .map_or_default(|c| c.iter().map(|x| x.key).collect());
         assert_eq!(actual_keys, expected_keys);
     }
 

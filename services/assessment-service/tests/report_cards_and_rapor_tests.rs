@@ -1393,7 +1393,7 @@ async fn single_publish_fetches_rekap_only_for_published_student_while_preservin
         (st, pub_res["data"]["isPublished"].as_bool()),
         (StatusCode::OK, Some(true))
     );
-    let queried: Vec<Uuid> = searched.lock().map(|g| g.clone()).unwrap_or_default();
+    let queried: Vec<Uuid> = searched.lock().map_or_default(|g| g.clone());
     assert_eq!(queried, vec![fx.stu_a]);
     assert_eq!(search_calls.load(Ordering::SeqCst), 2);
 

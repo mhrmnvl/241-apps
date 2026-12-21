@@ -125,10 +125,7 @@ impl ReserveOutgoingLetterInput {
         let (letter_date, letter_year, hijri_date_text) =
             resolve_date_and_hijri(self.letter_date, self.hijri_date_text, now, tz)?;
         let city = resolve_city(self.city, default_city)?;
-        let subject = self
-            .subject
-            .map(|raw| raw.trim().to_owned())
-            .unwrap_or_default();
+        let subject = self.subject.map_or_default(|raw| raw.trim().to_owned());
         if subject.chars().count() > 300 {
             return Err(AppError::bad_request("Perihal surat maksimal 300 karakter"));
         }

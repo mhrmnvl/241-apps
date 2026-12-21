@@ -80,11 +80,7 @@ pub async fn replace_usages_tx(
     cmd: SyncMediaUsageCommand,
 ) -> Result<(), AppError> {
     commands::delete_usages_for_owner_tx(tx, cmd.column, cmd.owner_id).await?;
-    let raw_body_ids = cmd
-        .body
-        .as_deref()
-        .map(extract_media_ids)
-        .unwrap_or_default();
+    let raw_body_ids = cmd.body.as_deref().map_or_default(extract_media_ids);
     let active_body_ids = commands::filter_active_file_ids_tx(tx, &raw_body_ids).await?;
     let explicit = collect_explicit_usages(&cmd);
     let merged = merge_unique_usages(explicit, active_body_ids);

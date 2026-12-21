@@ -23,8 +23,7 @@ async fn roster_student_ids(state: &ExamState, classroom_id: Uuid, semester_id: 
         .student
         .list_active_enrollments_by_classroom(classroom_id, semester_id)
         .await
-        .map(|rows| rows.into_iter().map(|e| e.student_id).collect())
-        .unwrap_or_default()
+        .map_or_default(|rows| rows.into_iter().map(|e| e.student_id).collect())
 }
 
 async fn list_filtered_page(
