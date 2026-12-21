@@ -30,6 +30,10 @@ bash scripts/gate.sh
 
 Generate credentials with `openssl rand -hex 32`. Supply one shared `PROVISIONING_SERVICE_TOKEN` to identity and each local service, and generate an independent `JWT_SECRET` for identity. There are no defaults. Keep both values out of tracked files, shell history, and logs. Use the process environment or a local secret store.
 
+## Session lifetime
+
+Identity defaults to 60 minutes of idle time (`JWT_REFRESH_EXPIRATION`) and 24 hours of absolute lifetime (`SESSION_ABSOLUTE_TTL`, allowed from `1h` to `30d`). With the default 15-minute access token, a browser session can expire after roughly 45–60 minutes of inactivity because it only refreshes after a 401. A successful refresh never extends the session beyond its absolute expiry or keeps an SSO child alive after its parent expires.
+
 ## Running `library-service` locally
 
 ```bash

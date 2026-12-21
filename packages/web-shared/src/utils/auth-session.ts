@@ -104,8 +104,7 @@ function handleRefreshFailure(error: unknown) {
   if (notifyIfOutage(error)) return
 
   clearSession()
-  toast.error('Sesi telah berakhir', {
-    description: 'Kamu akan diarahkan ke halaman login.',
+  toast.error('Sesi Anda telah berakhir. Silakan login kembali.', {
     duration: 4000,
   })
   setTimeout(() => {
