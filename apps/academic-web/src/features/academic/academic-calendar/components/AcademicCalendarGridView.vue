@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type {
-  CalendarOptions,
-  DatesSetArg,
-  DayCellContentArg,
-  DayHeaderContentArg,
-  EventClickArg,
-} from '@fullcalendar/core'
-import idLocale from '@fullcalendar/core/locales/id'
-import dayGridPlugin from '@fullcalendar/daygrid'
-import type { DateClickArg } from '@fullcalendar/interaction'
-import interactionPlugin from '@fullcalendar/interaction'
-import FullCalendar from '@fullcalendar/vue3'
+import {
+  DayGrid,
+  EventCalendar,
+  Interaction,
+  type Calendar,
+} from '@event-calendar/vue'
+import '@event-calendar/vue/index.css'
 import { Loader2 } from '@lucide/vue'
 import { useMediaQuery } from '@vueuse/core'
 import '../styles/academic-calendar.css'
@@ -20,7 +15,8 @@ import CalendarToolbar from './CalendarToolbar.vue'
 import {
   buildCalendarYears,
   CALENDAR_MONTHS,
-  mapEventsForFullCalendar,
+  holidayTheme,
+  mapEventsForEventCalendar,
 } from './calendarGridOptions'
 
 const props = withDefaults(
@@ -37,72 +33,63 @@ const emit = defineEmits<{
   'event-click': [event: CalendarEventData]
 }>()
 
-const calendarRef = ref<InstanceType<typeof FullCalendar> | null>(null)
+const calendarRef = ref<InstanceType<typeof EventCalendar> | null>(null)
 const now = new Date()
 const currentMonth = ref<string>(String(now.getMonth()))
 const currentYear = ref<string>(String(now.getFullYear()))
 const isMobile = useMediaQuery('(max-width: 640px)')
 const years = buildCalendarYears(now.getFullYear())
 
-function isHolidayWeekday(date: Date): boolean {
-  return props.weeklyHolidays.includes(date.getDay())
-}
+const plugins = [DayGrid, Interaction]
 
-const calendarEvents = computed(() => mapEventsForFullCalendar(props.events))
-
-const calendarOptions = computed<CalendarOptions>(() => ({
-  plugins: [dayGridPlugin, interactionPlugin],
-  initialView: 'dayGridMonth',
-  locale: idLocale,
-  headerToolbar: false,
-  dayHeaderFormat: {
-    weekday: isMobile.value ? 'short' : 'long',
-  },
-  events: calendarEvents.value,
+const calendarOptions = computed<Calendar.Options>(() => ({
+  view: 'dayGridMonth',
+  locale: 'id',
+  headerToolbar: { start: '', center: '', end: '' },
+  dayHeaderFormat: { weekday: isMobile.value ? 'short' : 'long' },
+  events: mapEventsForEventCalendar(props.events),
   height: 'auto',
-  dayCellClassNames: (arg: DayCellContentArg) =>
-    isHolidayWeekday(arg.date) ? ['fc-day-holiday'] : [],
-  dayHeaderClassNames: (arg: DayHeaderContentArg) =>
-    isHolidayWeekday(arg.date) ? ['fc-day-holiday'] : [],
-  selectable: true,
-  dateClick: (info: DateClickArg) => {
+  theme: holidayTheme(props.weeklyHolidays),
+  dateClick: (info: Calendar.DateClickInfo) => {
     emit('date-click', { dateStr: info.dateStr })
   },
-  eventClick: (info: EventClickArg) => {
-    const matched = props.events.find((item) => item.id === info.event.id)
+  eventClick: (info: Calendar.EventClickInfo) => {
+    const matched = props.events.find(
+      (item) => item.id === String(info.event.id),
+    )
     if (matched) emit('event-click', matched)
   },
-  datesSet: (info: DatesSetArg) => {
-    const currentDate = info.view.calendar.getDate()
+  datesSet: (info: Calendar.DatesSetInfo) => {
+    const currentDate = info.view.currentStart
     currentMonth.value = String(currentDate.getMonth())
     currentYear.value = String(currentDate.getFullYear())
   },
 }))
 
+function goToDate(date: Date) {
+  calendarRef.value?.setOption('date', date)
+}
+
 function handlePrev() {
-  calendarRef.value?.getApi().prev()
+  calendarRef.value?.prev()
 }
 
 function handleNext() {
-  calendarRef.value?.getApi().next()
+  calendarRef.value?.next()
 }
 
 function handleToday() {
-  calendarRef.value?.getApi().today()
+  goToDate(new Date())
 }
 
 function handleMonthChange(val: string) {
   currentMonth.value = val
-  calendarRef.value
-    ?.getApi()
-    .gotoDate(new Date(Number(currentYear.value), Number(val), 1))
+  goToDate(new Date(Number(currentYear.value), Number(val), 1))
 }
 
 function handleYearChange(val: string) {
   currentYear.value = val
-  calendarRef.value
-    ?.getApi()
-    .gotoDate(new Date(Number(val), Number(currentMonth.value), 1))
+  goToDate(new Date(Number(val), Number(currentMonth.value), 1))
 }
 </script>
 
@@ -132,8 +119,9 @@ function handleYearChange(val: string) {
       </div>
     </div>
 
-    <FullCalendar
+    <EventCalendar
       ref="calendarRef"
+      :plugins="plugins"
       :options="calendarOptions"
     />
   </div>

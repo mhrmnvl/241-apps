@@ -1,55 +1,48 @@
+.calendar-override .ec {
+  --ec-bg-color: var(--background);
+  --ec-text-color: var(--foreground);
+  --ec-border-color: var(--border);
+  --ec-popup-bg-color: var(--popover);
+  --ec-today-bg-color: color-mix(in oklab, var(--primary) 8%, transparent);
+  --ec-highlight-color: color-mix(in oklab, var(--primary) 12%, transparent);
+  font-family: inherit;
+}
+
 .calendar-override *:focus,
-.calendar-override *:focus-visible,
-.fc-event:focus,
-.fc-event:focus-visible,
-.fc-event::after {
+.calendar-override *:focus-visible {
   outline: none !important;
   box-shadow: none !important;
 }
 
-.calendar-override .fc-col-header-cell-cushion {
-  font-weight: 500 !important;
-  color: var(--foreground) !important;
-  padding: 10px 0 !important;
-  display: block !important;
-  width: 100% !important;
+.calendar-override .ec-col-head {
+  font-weight: 500;
+  color: var(--foreground);
+  padding: 10px 0;
+  background-color: color-mix(in oklab, var(--muted) 50%, transparent);
 }
 
-.calendar-override th.fc-col-header-cell,
-.calendar-override .fc-theme-standard th {
-  background-color: color-mix(
-    in oklab,
-    var(--muted) 50%,
-    transparent
-  ) !important;
+.calendar-override .ec-event {
+  justify-content: center;
+  text-align: center;
+  padding: 2px 0;
+  border: none;
+  cursor: pointer;
 }
 
-.calendar-override .fc-event-main {
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  text-align: center !important;
-  padding: 2px 0 !important;
+.calendar-override .ec-event-body {
+  justify-content: center;
+  width: 100%;
 }
 
-.calendar-override .fc-event-title-container {
-  display: flex !important;
-  justify-content: center !important;
-  width: 100% !important;
-  text-align: center !important;
-}
-
-.calendar-override .fc-day-holiday {
+.calendar-override .ec-day.ec-holiday {
   background-color: color-mix(in oklab, var(--destructive) 7%, transparent);
 }
 
-.calendar-override
-  .fc-col-header-cell.fc-day-holiday
-  .fc-col-header-cell-cushion {
-  color: var(--destructive) !important;
+.calendar-override .ec-col-head.ec-holiday {
+  color: var(--destructive);
 }
 
-.calendar-override .fc-day-holiday .fc-daygrid-day-number {
+.calendar-override .ec-day.ec-holiday .ec-day-head {
   color: var(--destructive);
   font-weight: 600;
 }
@@ -59,18 +52,16 @@
     padding-left: 0.5rem !important;
     padding-right: 0.5rem !important;
   }
-  .calendar-override .fc-col-header-cell-cushion {
+  .calendar-override .ec-col-head {
     font-size: var(--text-xs);
-    padding: 6px 0 !important;
+    padding: 6px 0;
   }
-  .calendar-override .fc-daygrid-day-number {
+  .calendar-override .ec-day-head {
     font-size: var(--text-xs);
-    padding: 4px !important;
+    padding: 4px;
   }
-  .calendar-override .fc-event-main {
-    padding: 1px 0 !important;
-  }
-  .calendar-override .fc-event {
+  .calendar-override .ec-event {
     font-size: var(--text-xs);
+    padding: 1px 0;
   }
 }

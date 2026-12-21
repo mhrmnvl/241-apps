@@ -1069,14 +1069,11 @@ struct ChunkResetResponder;
 impl Respond for ChunkResetResponder {
     fn respond(&self, request: &WiremockRequest) -> ResponseTemplate {
         let parsed: Value = serde_json::from_slice(&request.body).unwrap_or(Value::Null);
-        let ids: Vec<String> = parsed["userIds"]
-            .as_array()
-            .map(|arr| {
-                arr.iter()
-                    .filter_map(|v| v.as_str().map(str::to_owned))
-                    .collect()
-            })
-            .unwrap_or_default();
+        let ids: Vec<String> = parsed["userIds"].as_array().map_or_default(|arr| {
+            arr.iter()
+                .filter_map(|v| v.as_str().map(str::to_owned))
+                .collect()
+        });
         let data: Vec<Value> = ids
             .iter()
             .enumerate()

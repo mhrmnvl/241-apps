@@ -35,8 +35,7 @@ pub(crate) fn to_plain_dto(row: AttendanceRow) -> Result<AttendanceDto, AppError
 fn to_enrollment_ref(enrollment: &EnrollmentSummary) -> AttendanceEnrollmentDto {
     let user_id = enrollment
         .student_user_id
-        .map(|uid| uid.to_string())
-        .unwrap_or_default();
+        .map_or_default(|uid| uid.to_string());
     let user = enrollment.student_user_id.map(|uid| AttendanceUserDto {
         id: uid,
         identifier: enrollment.student_nis.clone().unwrap_or_default(),

@@ -320,8 +320,7 @@ mod tests {
         hero_empty_btn["registerLabel"] = json!("   ");
         let err = parse_landing_section(LandingSectionKey::Hero, hero_empty_btn)
             .err()
-            .map(|e| e.to_string())
-            .unwrap_or_default();
+            .map_or_default(|e| e.to_string());
         assert!(err.contains("registerLabel"));
 
         let mut hero_long = sample_hero();

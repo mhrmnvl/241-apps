@@ -983,14 +983,12 @@ fn build_suggestions_world()
 }
 
 fn string_set(val: &Value) -> HashSet<String> {
-    val.as_array()
-        .map(|arr| {
-            arr.iter()
-                .filter_map(Value::as_str)
-                .map(str::to_owned)
-                .collect()
-        })
-        .unwrap_or_default()
+    val.as_array().map_or_default(|arr| {
+        arr.iter()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect()
+    })
 }
 
 async fn assert_degraded_suggestions(

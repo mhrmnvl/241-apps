@@ -96,8 +96,7 @@ pub fn validate_create_payment<S: BuildHasher>(
 
     let payer_name_snapshot = resolved
         .first()
-        .map(|r| r.bill.payer_name_snapshot.clone())
-        .unwrap_or_default();
+        .map_or_default(|r| r.bill.payer_name_snapshot.clone());
     let bill_updates = build_create_bill_updates(deltas)?;
 
     Ok(ValidatedPaymentCreation {

@@ -59,17 +59,13 @@ const canAttachProof = computed(
 const canSubmitRow = computed(
   () =>
     props.canSubmit &&
-    props.transaction !== null &&
-    props.transaction.direction === 'OUTFLOW' &&
+    props.transaction?.direction === 'OUTFLOW' &&
     (props.transaction.status === 'DRAFT' ||
       props.transaction.status === 'REJECTED'),
 )
 
 const canVoidRow = computed(
-  () =>
-    props.canVoid &&
-    props.transaction !== null &&
-    props.transaction.status === 'APPROVED',
+  () => props.canVoid && props.transaction?.status === 'APPROVED',
 )
 
 function handleProofChange(event: Event) {

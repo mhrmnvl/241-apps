@@ -36,8 +36,7 @@ pub(crate) async fn execute(
             let name = profiles_outcome
                 .data
                 .get(&row.user_id)
-                .map(|p| p.name.clone())
-                .unwrap_or_default();
+                .map_or_default(|p| p.name.clone());
             EmployeeLookupItem {
                 id: row.id,
                 user_id: row.user_id,

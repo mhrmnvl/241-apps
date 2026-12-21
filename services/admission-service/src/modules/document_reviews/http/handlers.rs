@@ -118,7 +118,7 @@ pub(crate) async fn handle_send_review(
 ) -> Result<ApiResponse<DocumentReviewSendDto>, AppError> {
     assert_permissions(&user, &["admission-documents.verify"])?;
     let admin_id = user.user_uuid()?;
-    let req = body.map(|Json(b)| b).unwrap_or_default();
+    let req = body.map_or_default(|Json(b)| b);
     Ok(ApiResponse::created(
         use_cases::send_review(&state, application_id, admin_id, req).await?,
     ))

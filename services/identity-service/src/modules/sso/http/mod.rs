@@ -57,7 +57,7 @@ pub async fn google(
 
 #[utoipa::path(get, path = "/sso/start", tag = "Single sign-on", responses((status = 302)))]
 pub async fn start(State(state): State<IdentityState>, OriginalUri(uri): OriginalUri) -> Response {
-    let query = uri.query().map(|q| format!("?{q}")).unwrap_or_default();
+    let query = uri.query().map_or_default(|q| format!("?{q}"));
     let target = format!("{}/sso/authorize{query}", state.config.sso_accounts_origin);
     redirect_302(&target, None)
 }

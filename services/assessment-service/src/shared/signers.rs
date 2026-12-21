@@ -153,14 +153,13 @@ pub async fn resolve_print_school_header(
         .and_then(|summary| summary.school_name.clone());
     let address_lines = setting
         .and_then(|summary| summary.school_address)
-        .map(|raw| {
+        .map_or_default(|raw| {
             raw.lines()
                 .map(str::trim)
                 .filter(|line| !line.is_empty())
                 .map(str::to_owned)
                 .collect()
-        })
-        .unwrap_or_default();
+        });
     Ok(PrintSchoolHeader {
         name,
         address_lines,

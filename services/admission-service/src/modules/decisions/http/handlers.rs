@@ -85,7 +85,7 @@ pub(crate) async fn handle_accept(
 ) -> Result<ApiResponse<DecisionOutcomeDto>, AppError> {
     assert_permissions(&user, &["admission-decisions.decide"])?;
     let admin_id = user.user_uuid()?;
-    let req = body.map(|Json(b)| b).unwrap_or_default();
+    let req = body.map_or_default(|Json(b)| b);
     Ok(ApiResponse::created(
         use_cases::accept_one(&state, application_id, admin_id, req).await?,
     ))

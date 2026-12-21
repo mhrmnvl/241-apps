@@ -70,15 +70,11 @@ pub(super) fn read_cell_raw_value(
             CellRawValue::Text(text)
         }
         Some("inlineStr") => {
-            let text = extract_tag_content(inner_xml, "is")
-                .map(extract_text_runs)
-                .unwrap_or_default();
+            let text = extract_tag_content(inner_xml, "is").map_or_default(extract_text_runs);
             CellRawValue::Text(text)
         }
         Some("str") => {
-            let text = extract_tag_content(inner_xml, "v")
-                .map(unescape_xml)
-                .unwrap_or_default();
+            let text = extract_tag_content(inner_xml, "v").map_or_default(unescape_xml);
             CellRawValue::Text(text)
         }
         Some("b") => {
