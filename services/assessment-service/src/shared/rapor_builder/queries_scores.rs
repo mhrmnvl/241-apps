@@ -14,16 +14,9 @@ use crate::shared::types::CocurricularLevel;
 
 #[derive(sqlx::FromRow)]
 struct ActivityRow {
-    id: Uuid,
     dimension: String,
     description: String,
-}
-
-#[derive(sqlx::FromRow)]
-struct CocurrScoreRow {
-    activity_id: Uuid,
-    enrollment_id: Uuid,
-    level: String,
+    submitted_scores: Option<serde_json::Value>,
 }
 
 #[derive(sqlx::FromRow)]
@@ -44,9 +37,10 @@ pub async fn load_cocurriculars(
         return Ok(HashMap::new());
     }
     let activities = sqlx::query_as::<_, ActivityRow>(
-        "SELECT id, dimension, description \
+        "SELECT dimension, description, submitted_scores \
          FROM cocurricular_activities \
-         WHERE classroom_id = $1 AND semester_id = $2 AND deleted_at IS NULL \
+         WHERE classroom_id = $1 AND semester_id = $2 \
+           AND submitted_at IS NOT NULL AND deleted_at IS NULL \
          ORDER BY created_at ASC, id ASC",
     )
     .bind(classroom_id)
@@ -56,48 +50,35 @@ pub async fn load_cocurriculars(
     if activities.is_empty() {
         return Ok(HashMap::new());
     }
-    let act_ids: Vec<Uuid> = activities.iter().map(|a| a.id).collect();
-    let scores = sqlx::query_as::<_, CocurrScoreRow>(
-        "SELECT activity_id, enrollment_id, level \
-         FROM cocurricular_scores \
-         WHERE activity_id = ANY($1) AND enrollment_id = ANY($2)",
-    )
-    .bind(&act_ids)
-    .bind(enrollment_ids)
-    .fetch_all(pool)
-    .await?;
-    let mut score_map = HashMap::with_capacity(scores.len());
-    for row in scores {
-        score_map.insert(
-            (row.activity_id, row.enrollment_id),
-            CocurricularLevel::from_db(&row.level)?,
-        );
+    let mut parsed = Vec::with_capacity(activities.len());
+    for act in activities {
+        let mut levels = HashMap::new();
+        if let Some(serde_json::Value::Object(map)) = act.submitted_scores {
+            for (k, v) in map {
+                if let (Ok(enr_id), Some(code)) = (Uuid::parse_str(&k), v.as_str()) {
+                    levels.insert(enr_id, CocurricularLevel::from_db(code)?);
+                }
+            }
+        }
+        parsed.push((act.dimension, act.description, levels));
     }
-    Ok(group_cocurriculars(&activities, &score_map, enrollment_ids))
-}
-
-fn group_cocurriculars(
-    activities: &[ActivityRow],
-    score_map: &HashMap<(Uuid, Uuid), CocurricularLevel>,
-    enrollment_ids: &[Uuid],
-) -> HashMap<Uuid, Vec<PrintedCocurricularDto>> {
     let mut out = HashMap::with_capacity(enrollment_ids.len());
     for &enr_id in enrollment_ids {
-        let items = activities
+        let items = parsed
             .iter()
-            .filter_map(|act| {
-                let level = *score_map.get(&(act.id, enr_id))?;
+            .filter_map(|(dimension, description, levels)| {
+                let level = *levels.get(&enr_id)?;
                 Some(PrintedCocurricularDto {
-                    dimension: act.dimension.clone(),
+                    dimension: dimension.clone(),
                     level,
                     predicate: cocurricular_predicate(level).to_owned(),
-                    description: act.description.clone(),
+                    description: description.clone(),
                 })
             })
             .collect();
         out.insert(enr_id, items);
     }
-    out
+    Ok(out)
 }
 
 pub async fn load_attendance_counts(

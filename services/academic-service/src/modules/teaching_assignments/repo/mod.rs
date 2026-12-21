@@ -18,6 +18,7 @@ pub(super) const TEACHING_ASSIGNMENT_SELECT: &str = "
         subj.code AS subj_code, subj.name AS subj_name,
         c.code AS c_code, c.name AS c_name, c.grade_id AS c_grade_id,
         c.academic_year_id AS c_academic_year_id, c.capacity AS c_capacity,
+        cur.name AS c_curriculum_name,
         g.level AS g_level, g.name AS g_name, g.is_active AS g_is_active,
         s.academic_year_id AS s_academic_year_id, s.type_id AS s_type_id,
         s.start_date AS s_start_date, s.end_date AS s_end_date, s.is_active AS s_is_active,
@@ -28,6 +29,10 @@ pub(super) const TEACHING_ASSIGNMENT_SELECT: &str = "
     JOIN grades g ON g.id = c.grade_id
     JOIN semesters s ON s.id = ta.semester_id
     JOIN academic_years ay ON ay.id = s.academic_year_id
+    LEFT JOIN grade_academic_years gay
+        ON gay.grade_id = c.grade_id AND gay.academic_year_id = c.academic_year_id
+    LEFT JOIN curricula cur
+        ON cur.id = gay.curriculum_id AND cur.deleted_at IS NULL
 ";
 
 pub(super) const DETAIL_SELECT: &str = "
@@ -57,6 +62,7 @@ pub(crate) struct TeachingAssignmentRow {
     pub c_grade_id: Uuid,
     pub c_academic_year_id: Uuid,
     pub c_capacity: i32,
+    pub c_curriculum_name: Option<String>,
     pub g_level: i32,
     pub g_name: String,
     pub g_is_active: bool,
@@ -95,6 +101,7 @@ impl TeachingAssignmentRow {
                 grade_id: self.c_grade_id,
                 academic_year_id: self.c_academic_year_id,
                 capacity: self.c_capacity,
+                curriculum_name: self.c_curriculum_name,
                 grade: TeachingAssignmentGradeRefDto {
                     id: self.c_grade_id,
                     level: self.g_level,

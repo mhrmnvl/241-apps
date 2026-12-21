@@ -258,6 +258,8 @@ fn make_enrollment(
         student_nisn: Some("0099887766".to_owned()),
         student_gender: Some(gender.to_owned()),
         student_name: Some("Ahmad Fauzi".to_owned()),
+        student_birth_place: None,
+        student_birth_date: None,
     }
 }
 
@@ -1107,4 +1109,68 @@ async fn post_exam_scores_and_adjustments_link_by_exam_event_id_across_renames(
         StatusCode::OK
     );
     assert_stale_adjustment_reuses_linked_item(&ctx, &ids, ta_id).await
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn post_exam_scores_identical_replay_selects_one_candidate_and_adds_no_item(
+    pool: PgPool,
+) -> TestResult {
+    let (ctx, ids, ta_id) = seed_blank_event_ctx(pool).await?;
+    for (name, item_type, is_override) in [
+        ("ASAS Matematika", "MIDTERM", false),
+        ("ASTS Matematika", "FINAL", false),
+        ("ASAS Matematika", "FINAL", true),
+    ] {
+        sqlx::query(
+            "INSERT INTO assessment_items \
+             (teaching_assignment_id, name, type, weight, max_score, is_final_override) \
+             VALUES ($1, $2, $3, 1, 100, $4)",
+        )
+        .bind(ta_id)
+        .bind(name)
+        .bind(item_type)
+        .bind(is_override)
+        .execute(&ctx.pool)
+        .await?;
+    }
+    let target: Uuid = sqlx::query_scalar(
+        "INSERT INTO assessment_items \
+         (teaching_assignment_id, name, type, weight, max_score) \
+         VALUES ($1, 'ASAS Matematika', 'FINAL', 1, 100) RETURNING id",
+    )
+    .bind(ta_id)
+    .fetch_one(&ctx.pool)
+    .await?;
+
+    let payload = base_score_payload(&ids, 68.0, "2026-11-05T02:00:00Z");
+    assert_eq!(
+        post_internal(&ctx, Some(PROVISIONING_TOKEN), payload.clone())
+            .await?
+            .0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        post_internal(&ctx, Some(PROVISIONING_TOKEN), payload)
+            .await?
+            .0,
+        StatusCode::OK
+    );
+
+    let item_count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM assessment_items WHERE teaching_assignment_id = $1",
+    )
+    .bind(ta_id)
+    .fetch_one(&ctx.pool)
+    .await?;
+    assert_eq!(item_count, 4);
+
+    let scored: Vec<(Uuid, Option<f64>)> = sqlx::query_as(
+        "SELECT assessment_item_id, score FROM student_scores \
+         WHERE enrollment_id = $1 AND deleted_at IS NULL",
+    )
+    .bind(ids.enrollment)
+    .fetch_all(&ctx.pool)
+    .await?;
+    assert_eq!(scored, vec![(target, Some(68.0))]);
+    Ok(())
 }

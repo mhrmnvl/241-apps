@@ -6,8 +6,8 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use super::dto::{
-    AcademicYearEmployeeIdsQuery, EmployeeSemesterQuery, FindTeachingAssignmentQuery,
-    TeachingAssignmentExistsQuery, TeachingAssignmentIdsRequest,
+    AcademicYearEmployeeIdsQuery, ClassroomSemesterQuery, EmployeeSemesterQuery,
+    FindTeachingAssignmentQuery, TeachingAssignmentExistsQuery, TeachingAssignmentIdsRequest,
 };
 use crate::modules::teaching_assignments::domain::{
     TeachingAssignmentDetailDto, TeachingAssignmentExistsDto, TeachingAssignmentRefDto,
@@ -85,6 +85,28 @@ pub(crate) async fn handle_by_employee(
 ) -> Result<ApiResponse<Vec<TeachingAssignmentDetailDto>>, AppError> {
     Ok(ApiResponse::ok(
         internal::list_by_employee(&state, query.employee_id, query.semester_id).await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/teaching-assignments/by-classroom",
+    tag = "Teaching Assignments Internal",
+    params(ClassroomSemesterQuery),
+    responses(
+        (status = 200, body = ApiResponse<Vec<TeachingAssignmentDetailDto>>),
+        (status = 400, body = ErrorEnvelope),
+        (status = 401, body = ErrorEnvelope),
+        (status = 503, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_by_classroom(
+    _token: ProvisioningToken,
+    State(state): State<AcademicState>,
+    Query(query): Query<ClassroomSemesterQuery>,
+) -> Result<ApiResponse<Vec<TeachingAssignmentDetailDto>>, AppError> {
+    Ok(ApiResponse::ok(
+        internal::list_by_classroom(&state, query.classroom_id, query.semester_id).await?,
     ))
 }
 

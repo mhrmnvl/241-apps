@@ -58,6 +58,7 @@ pub(crate) async fn decorate_one(
 pub(crate) async fn decorate_summaries(
     state: &StudentState,
     rows: Vec<EnrollmentRow>,
+    include_biodata: bool,
 ) -> Result<Vec<ActiveEnrollmentSummaryDto>, AppError> {
     if rows.is_empty() {
         return Ok(Vec::new());
@@ -67,18 +68,19 @@ pub(crate) async fn decorate_summaries(
     rows.into_iter()
         .map(|row| {
             let profile = profiles.get(&row.student_user_id);
-            to_summary_dto(row, profile)
+            to_summary_dto(row, profile, include_biodata)
         })
         .collect()
 }
 
 pub(crate) fn to_bare_summary(row: EnrollmentRow) -> Result<ActiveEnrollmentSummaryDto, AppError> {
-    to_summary_dto(row, None)
+    to_summary_dto(row, None, false)
 }
 
 fn to_summary_dto(
     row: EnrollmentRow,
     profile: Option<&ProfileSummary>,
+    include_biodata: bool,
 ) -> Result<ActiveEnrollmentSummaryDto, AppError> {
     let status = EnrollmentStatus::parse(&row.status)?;
     Ok(ActiveEnrollmentSummaryDto {
@@ -92,6 +94,12 @@ fn to_summary_dto(
         student_nisn: Some(row.student_nisn),
         student_gender: profile.map(|p| p.gender.clone()),
         student_name: profile.map(|p| p.name.clone()),
+        student_birth_place: profile
+            .filter(|_| include_biodata)
+            .map(|p| p.birth_place.clone()),
+        student_birth_date: profile
+            .filter(|_| include_biodata)
+            .map(|p| p.birth_date.clone()),
     })
 }
 

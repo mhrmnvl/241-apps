@@ -8,8 +8,11 @@ mod snapshots;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-pub use queries::{RAPOR_FORMAT_SETTINGS_KEY, load_rapor_format_settings};
-pub use queries_scores::find_submitted_scores_batch;
+pub use queries::{
+    RAPOR_FORMAT_SETTINGS_KEY, load_extracurricular_scores, load_homeroom_records,
+    load_rapor_format_settings,
+};
+pub use queries_scores::{find_submitted_scores_batch, load_attendance_counts, load_cocurriculars};
 pub use snapshots::{apply_published_snapshots, build_frozen_snapshots};
 
 use crate::platform::academic_lookup::{ClassroomSummary, SemesterSummary};

@@ -30,6 +30,7 @@ use crate::state::AcademicState;
         internal::handle_list_by_ids,
         internal::handle_find,
         internal::handle_by_employee,
+        internal::handle_by_classroom,
         internal::handle_employee_ids,
         internal::handle_load,
         internal::handle_exists,
@@ -76,6 +77,10 @@ pub(crate) fn router() -> Router<AcademicState> {
         .route(
             "/teaching-assignments/by-employee",
             get(internal::handle_by_employee),
+        )
+        .route(
+            "/teaching-assignments/by-classroom",
+            get(internal::handle_by_classroom),
         )
         .route(
             "/teaching-assignments/employee-ids",

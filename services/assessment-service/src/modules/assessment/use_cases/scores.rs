@@ -10,6 +10,7 @@ use crate::modules::assessment::models_scores::StudentScoreDto;
 use crate::modules::assessment::repo::scores_bulk::ExistingScoreState;
 use crate::modules::assessment::repo::{items, scores, scores_bulk};
 use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
+use crate::shared::classroom_lock::ensure_enrollments_unlocked;
 use crate::state::AssessmentState;
 
 #[derive(Debug, Clone, Default)]
@@ -127,6 +128,7 @@ pub(crate) async fn create_score(
         .ok_or_else(|| AppError::bad_request("Assessment item not found"))?;
     assert_score_in_range(score, item.max_score)?;
     verify_enrollment_classroom(state, enrollment_id, item.teaching_assignment_id).await?;
+    ensure_enrollments_unlocked(state, &[enrollment_id]).await?;
     let row = match scores_bulk::find_existing_pair(&state.pool, enrollment_id, assessment_item_id)
         .await?
     {
@@ -166,6 +168,7 @@ pub(crate) async fn update_score(
     let existing = scores::find_score_by_id(&state.pool, id)
         .await?
         .ok_or_else(|| AppError::not_found(format!("StudentScore {id} not found")))?;
+    ensure_enrollments_unlocked(state, &[existing.enrollment_id]).await?;
     if let PatchField::Set(val) = score {
         assert_score_in_range(Some(val), existing.item_max_score)?;
     }
@@ -180,6 +183,10 @@ pub(crate) async fn update_score(
 }
 
 pub(crate) async fn delete_score(state: &AssessmentState, id: Uuid) -> Result<(), AppError> {
+    let existing = scores::find_score_by_id(&state.pool, id)
+        .await?
+        .ok_or_else(|| AppError::not_found(format!("StudentScore {id} not found")))?;
+    ensure_enrollments_unlocked(state, &[existing.enrollment_id]).await?;
     if !scores_bulk::soft_delete_score(&state.pool, id).await? {
         return Err(AppError::not_found(format!("StudentScore {id} not found")));
     }

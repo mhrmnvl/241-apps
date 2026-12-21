@@ -22,6 +22,8 @@ use crate::state::AssessmentState;
         http_activities::handle_update_activity,
         http_activities::handle_delete_activity,
         http_activities::handle_save_scores,
+        http_activities::handle_submit_activity,
+        http_activities::handle_submit_classroom,
         http_handlers::handle_list_teachers,
         http_handlers::handle_set_teachers,
     ),
@@ -63,6 +65,14 @@ pub(crate) fn router() -> Router<AssessmentState> {
             "/cocurricular-scores/activities/{id}",
             patch(http_activities::handle_update_activity)
                 .delete(http_activities::handle_delete_activity),
+        )
+        .route(
+            "/cocurricular-scores/activities/{id}/submit",
+            post(http_activities::handle_submit_activity),
+        )
+        .route(
+            "/cocurricular-scores/classrooms/{classroomId}/submit",
+            post(http_activities::handle_submit_classroom),
         )
         .route(
             "/cocurricular-scores/classrooms/{classroomId}/teachers",

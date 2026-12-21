@@ -10,6 +10,7 @@ use crate::modules::homeroom::dtos_final::{
     FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreSubmissionDto, FinalScoreWeightsDto,
 };
 use crate::platform::enrollment_lookup::EnrollmentSummary;
+use crate::shared::grading::{DEFAULT_SAS_WEIGHT, DEFAULT_SUMATIF_WEIGHT};
 use crate::shared::submission_rows::ScoreSubmissionRecord;
 
 fn empty_student_row(enrollment: &EnrollmentSummary) -> FinalScoreStudentDto {
@@ -18,16 +19,20 @@ fn empty_student_row(enrollment: &EnrollmentSummary) -> FinalScoreStudentDto {
         student_name: enrollment.student_name.clone(),
         student_nis: enrollment.student_nis.clone(),
         student_nisn: enrollment.student_nisn.clone(),
+        student_gender: enrollment.student_gender.clone(),
+        student_birth_place: enrollment.student_birth_place.clone(),
+        student_birth_date: enrollment.student_birth_date.clone(),
         sumatif: None,
         sas: None,
         score: None,
         predicate: None,
         is_complete: None,
+        competency: None,
         manual_score: None,
         calculated_score: None,
         weights: FinalScoreWeightsDto {
-            sumatif: 1.0,
-            sas: 1.0,
+            sumatif: DEFAULT_SUMATIF_WEIGHT,
+            sas: DEFAULT_SAS_WEIGHT,
         },
         items: Vec::new(),
     }
@@ -38,7 +43,8 @@ pub(super) fn finalize_subjects(
     enrollments: &[EnrollmentSummary],
     editable: &EditableScope,
     latest: &HashMap<Uuid, ScoreSubmissionRecord>,
-    sender_names: &HashMap<Uuid, String>,
+    teacher_user_by_subject: &HashMap<Uuid, Uuid>,
+    user_names: &HashMap<Uuid, String>,
 ) -> Vec<FinalScoreSubjectDto> {
     let listed: HashSet<Uuid> = enrollments.iter().map(|e| e.id).collect();
     let mut out: Vec<FinalScoreSubjectDto> = acc
@@ -53,11 +59,14 @@ pub(super) fn finalize_subjects(
                 .map_or(&[][..], Vec::as_slice);
             subject.can_edit_manual = can_edit;
             subject.teaching_assignment_id = ta_id;
+            subject.teacher_name = teacher_user_by_subject
+                .get(&subject.subject_id)
+                .and_then(|uid| user_names.get(uid).cloned());
             subject.submission = sub.map(|s| FinalScoreSubmissionDto {
                 submitted_at: s.submitted_at,
                 submitted_by_name: s
                     .submitted_by_id
-                    .and_then(|uid| sender_names.get(&uid).cloned()),
+                    .and_then(|uid| user_names.get(&uid).cloned()),
             });
             subject.has_unsent_changes = can_edit && has_unsent_changes(live_slice, sub, &listed);
             let rows = acc.rows_by_subject.get(&subject.subject_id);

@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -11,6 +12,14 @@ use crate::shared::types::CocurricularLevel;
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CocurricularSemesterQuery {
     pub semester_id: Option<Uuid>,
+}
+
+#[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct CocurricularClassroomsQuery {
+    pub semester_id: Option<Uuid>,
+    pub mine_only: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -39,6 +48,8 @@ pub(crate) struct CocurricularActivityDto {
     pub dimension: String,
     pub description: String,
     pub can_edit: bool,
+    pub submitted_at: Option<Timestamp>,
+    pub has_unsent_changes: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -58,6 +69,7 @@ pub(crate) struct CocurricularDetailDto {
     pub classroom_id: Uuid,
     pub semester_id: Uuid,
     pub can_manage: bool,
+    pub is_locked: bool,
     pub activities: Vec<CocurricularActivityDto>,
     pub students: Vec<CocurricularStudentDto>,
 }

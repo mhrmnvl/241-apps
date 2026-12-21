@@ -17,6 +17,7 @@ use crate::modules::homeroom::repo::{homeroom_extras, homeroom_records};
 use crate::platform::academic_lookup::StudentAchievement;
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::platform::profile_lookup::ProfileSummary;
+use crate::shared::classroom_lock::is_classroom_locked;
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
 
@@ -43,11 +44,7 @@ fn group_achievements(rows: Vec<StudentAchievement>) -> HashMap<Uuid, Vec<Homero
 }
 
 fn non_empty_opt(raw: &str) -> Option<String> {
-    if raw.is_empty() {
-        None
-    } else {
-        Some(raw.to_owned())
-    }
+    (!raw.is_empty()).then(|| raw.to_owned())
 }
 
 fn build_student_dto(
@@ -58,18 +55,12 @@ fn build_student_dto(
     achievements: Vec<HomeroomAchievementDto>,
     cocurriculars: Vec<HomeroomCocurricularDto>,
 ) -> HomeroomStudentDto {
-    let sick_days = saved
-        .as_ref()
-        .and_then(|r| r.sick_days)
-        .unwrap_or(prefill.sick_days);
-    let excused_days = saved
-        .as_ref()
-        .and_then(|r| r.excused_days)
-        .unwrap_or(prefill.excused_days);
-    let absent_days = saved
-        .as_ref()
-        .and_then(|r| r.absent_days)
-        .unwrap_or(prefill.absent_days);
+    let pick_days = |get: fn(&StoredHomeroomRecord) -> Option<i32>, fallback: i32| {
+        saved.as_ref().and_then(get).unwrap_or(fallback)
+    };
+    let sick_days = pick_days(|r| r.sick_days, prefill.sick_days);
+    let excused_days = pick_days(|r| r.excused_days, prefill.excused_days);
+    let absent_days = pick_days(|r| r.absent_days, prefill.absent_days);
     HomeroomStudentDto {
         enrollment_id: enrollment.id,
         student_name: enrollment.student_name.clone(),
@@ -145,6 +136,46 @@ fn assemble_students(
     students
 }
 
+async fn load_homeroom_students(
+    state: &AssessmentState,
+    classroom_id: Uuid,
+    semester_id: Uuid,
+    enrollments: &[EnrollmentSummary],
+) -> Result<(Vec<HomeroomStudentDto>, i64, bool), AppError> {
+    let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
+    let user_ids: Vec<Uuid> = enrollments
+        .iter()
+        .filter_map(|e| e.student_user_id)
+        .collect();
+    let (mut saved, raw_achievements, (activity_count, mut cocurriculars), profiles, is_locked) = tokio::try_join!(
+        homeroom_records::find_by_enrollments(&state.pool, &enrollment_ids),
+        state
+            .academic
+            .list_achievements(semester_id, &enrollment_ids),
+        homeroom_extras::load_cocurriculars_for_class(
+            &state.pool,
+            classroom_id,
+            semester_id,
+            &enrollment_ids,
+        ),
+        state.profiles.find_by_user_ids(&user_ids),
+        is_classroom_locked(state, &enrollment_ids),
+    )?;
+    let prefill_ids = collect_prefill_ids(enrollments, &saved);
+    let attendance_map =
+        homeroom_extras::get_attendance_counts_batch(&state.pool, &prefill_ids).await?;
+    let mut achievements = group_achievements(raw_achievements);
+    let students = assemble_students(
+        enrollments,
+        &profiles,
+        &mut saved,
+        &attendance_map,
+        &mut achievements,
+        &mut cocurriculars,
+    );
+    Ok((students, activity_count, is_locked))
+}
+
 pub(crate) async fn get_homeroom_data(
     state: &AssessmentState,
     user: &AuthenticatedUser,
@@ -161,40 +192,13 @@ pub(crate) async fn get_homeroom_data(
             Some(HOMEROOM_ENROLLMENT_LIMIT),
         )
         .await?;
-    let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
-    let user_ids: Vec<Uuid> = enrollments
-        .iter()
-        .filter_map(|e| e.student_user_id)
-        .collect();
-    let (mut saved, raw_achievements, (activity_count, mut cocurriculars), profiles) = tokio::try_join!(
-        homeroom_records::find_by_enrollments(&state.pool, &enrollment_ids),
-        state
-            .academic
-            .list_achievements(semester.id, &enrollment_ids),
-        homeroom_extras::load_cocurriculars_for_class(
-            &state.pool,
-            classroom_id,
-            semester.id,
-            &enrollment_ids,
-        ),
-        state.profiles.find_by_user_ids(&user_ids),
-    )?;
-    let prefill_ids = collect_prefill_ids(&enrollments, &saved);
-    let attendance_map =
-        homeroom_extras::get_attendance_counts_batch(&state.pool, &prefill_ids).await?;
-    let mut achievements = group_achievements(raw_achievements);
-    let students = assemble_students(
-        &enrollments,
-        &profiles,
-        &mut saved,
-        &attendance_map,
-        &mut achievements,
-        &mut cocurriculars,
-    );
+    let (students, activity_count, is_locked) =
+        load_homeroom_students(state, classroom_id, semester.id, &enrollments).await?;
     Ok(HomeroomDataDto {
         classroom_id,
         semester_id: semester.id,
         is_even_semester: semester.is_even,
+        is_locked,
         cocurricular_activity_count: activity_count,
         students,
     })

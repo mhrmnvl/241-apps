@@ -55,6 +55,16 @@ pub(crate) async fn list_by_employee(
     enrich_details(state, rows).await
 }
 
+pub(crate) async fn list_by_classroom(
+    state: &AcademicState,
+    classroom_id: Uuid,
+    semester_id: Uuid,
+) -> Result<Vec<TeachingAssignmentDetailDto>, AppError> {
+    let rows =
+        internal_queries::find_details_by_classroom(&state.pool, classroom_id, semester_id).await?;
+    enrich_details(state, rows).await
+}
+
 pub(crate) async fn find_ref(
     pool: &PgPool,
     classroom_id: Uuid,

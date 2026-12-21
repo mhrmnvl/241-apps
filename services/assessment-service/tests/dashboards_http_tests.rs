@@ -101,7 +101,7 @@ async fn me_neither_student_nor_employee_and_jakarta_holiday_flag(pool: PgPool) 
     assert_eq!(
         body["data"],
         json!({
-            "semester": { "id": sem_id, "name": "Ganjil" },
+            "semester": { "id": sem_id, "name": "Ganjil", "academicYearName": "2026/2027" },
             "today": { "date": today.to_string(), "isWeeklyHoliday": true },
             "student": null,
             "employee": null,
@@ -453,6 +453,10 @@ async fn me_employee_only_lessons_load_supervised_and_ungraded_cap_5(pool: PgPoo
         }],
     );
     seed_employee_ungraded(&pool, ta_a, ta_empty).await?;
+    sqlx::query("INSERT INTO score_submissions (teaching_assignment_id) VALUES ($1)")
+        .bind(ta_a)
+        .execute(&pool)
+        .await?;
 
     let identity = MockIdentityPort::new().with_user("emp", user_id, &["dashboards.read-own"]);
     let ctx = setup_app_with_tz(pool, world, identity, tz).await?;
@@ -495,6 +499,7 @@ async fn me_employee_only_lessons_load_supervised_and_ungraded_cap_5(pool: PgPoo
         .ok_or("ungraded array")?;
     assert_eq!(ungraded.len(), 5);
     assert_eq!(emp["ungradedTotal"], json!(7));
+    assert_eq!(emp["unsubmittedCount"], json!(1));
     assert_eq!(ungraded[0]["name"], json!("Item 01"));
     assert_eq!(ungraded[0]["gradedCount"], json!(1));
     assert_eq!(ungraded[0]["studentCount"], json!(2));
@@ -610,6 +615,7 @@ async fn me_dual_student_employee_and_between_semesters(pool: PgPool) -> TestRes
     assert_eq!(body["data"]["employee"]["supervisedClassrooms"], json!([]));
     assert_eq!(body["data"]["employee"]["ungradedAssessments"], json!([]));
     assert_eq!(body["data"]["employee"]["ungradedTotal"], json!(0));
+    assert_eq!(body["data"]["employee"]["unsubmittedCount"], json!(0));
     Ok(())
 }
 
@@ -763,7 +769,7 @@ async fn institution_single_batch_completeness_attendance_distinct_and_cards(
     assert_eq!(
         body["data"],
         json!({
-            "semester": { "id": sem, "name": "Ganjil" },
+            "semester": { "id": sem, "name": "Ganjil", "academicYearName": "2026/2027" },
             "scoreCompleteness": [
                 { "classroomId": cls_7a, "classroomName": "7A", "filled": 0, "expected": 4 },
                 { "classroomId": cls_7b, "classroomName": "Kelas 7B", "filled": 6, "expected": 20 }

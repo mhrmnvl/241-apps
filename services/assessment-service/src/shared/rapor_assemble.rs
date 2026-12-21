@@ -112,7 +112,7 @@ fn build_extracurriculars(
         .collect()
 }
 
-fn build_personality(record: &RaporHomeroomRecord) -> Vec<PrintedPersonalityDto> {
+pub fn build_personality(record: &RaporHomeroomRecord) -> Vec<PrintedPersonalityDto> {
     let letters = [
         record.worship_conduct,
         record.moral_conduct,

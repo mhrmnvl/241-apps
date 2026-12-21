@@ -11,9 +11,9 @@ use crate::modules::homeroom::dtos::{
     LeggerStudentDto, LeggerSubjectDto, SaveHomeroomDataRequest, SaveHomeroomDataResponse,
 };
 use crate::modules::homeroom::dtos_final::{
-    ClassFinalScoresDto, FinalScoreItemDto, FinalScoreStudentDto, FinalScoreSubjectDto,
-    FinalScoreSubmissionDto, FinalScoreWeightsDto, ManualScoreInput, SaveManualScoresRequest,
-    ScoreSubmissionResultDto, SubjectFinalScorePrintDto,
+    ClassFinalScoresDto, ClassroomLockResultDto, ClassroomUnlockResultDto, FinalScoreItemDto,
+    FinalScoreStudentDto, FinalScoreSubjectDto, FinalScoreSubmissionDto, FinalScoreWeightsDto,
+    ManualScoreInput, SaveManualScoresRequest, ScoreSubmissionResultDto, SubjectFinalScorePrintDto,
 };
 use crate::platform::academic_lookup::SupervisedClassroom;
 use crate::shared::types::{
@@ -28,6 +28,8 @@ use crate::state::AssessmentState;
         homeroom::handle_get_data,
         homeroom::handle_save_data,
         homeroom::handle_legger,
+        homeroom::handle_lock,
+        homeroom::handle_unlock,
         final_scores::handle_classrooms,
         final_scores::handle_for_classroom,
         final_scores::handle_for_subject,
@@ -63,6 +65,8 @@ use crate::state::AssessmentState;
         ManualScoreInput,
         SaveManualScoresRequest,
         ScoreSubmissionResultDto,
+        ClassroomLockResultDto,
+        ClassroomUnlockResultDto,
     ))
 )]
 pub(crate) struct HomeroomApi;
@@ -85,6 +89,14 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
         .route(
             "/homeroom/classrooms/{classroomId}/legger",
             get(homeroom::handle_legger),
+        )
+        .route(
+            "/homeroom/classrooms/{classroomId}/lock",
+            post(homeroom::handle_lock),
+        )
+        .route(
+            "/homeroom/classrooms/{classroomId}/unlock",
+            post(homeroom::handle_unlock),
         )
         .route(
             "/final-scores/classrooms/{classroomId}",

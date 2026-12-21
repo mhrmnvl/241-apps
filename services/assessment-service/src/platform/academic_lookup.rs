@@ -37,6 +37,11 @@ pub trait AcademicLookupPort: Send + Sync {
         employee_id: Uuid,
         semester_id: Uuid,
     ) -> Result<Vec<TeachingAssignmentDetail>, AppError>;
+    async fn list_teaching_assignments_by_classroom(
+        &self,
+        classroom_id: Uuid,
+        semester_id: Uuid,
+    ) -> Result<Vec<TeachingAssignmentDetail>, AppError>;
     async fn list_schedules(&self, ids: &[Uuid]) -> Result<Vec<ScheduleRef>, AppError>;
     async fn summarize_teaching_load(
         &self,

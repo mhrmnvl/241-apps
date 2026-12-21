@@ -876,6 +876,8 @@ export interface components {
             /** Format: uuid */
             semesterId: string;
             status?: components["schemas"]["EnrollmentStatus"] | null;
+            studentBirthDate?: string | null;
+            studentBirthPlace?: string | null;
             studentGender?: string | null;
             /** Format: uuid */
             studentId: string;
@@ -1018,6 +1020,8 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
                 status?: components["schemas"]["EnrollmentStatus"] | null;
+                studentBirthDate?: string | null;
+                studentBirthPlace?: string | null;
                 studentGender?: string | null;
                 /** Format: uuid */
                 studentId: string;
@@ -1255,6 +1259,8 @@ export interface components {
                 /** Format: uuid */
                 semesterId: string;
                 status?: components["schemas"]["EnrollmentStatus"] | null;
+                studentBirthDate?: string | null;
+                studentBirthPlace?: string | null;
                 studentGender?: string | null;
                 /** Format: uuid */
                 studentId: string;
@@ -3240,6 +3246,7 @@ export interface operations {
     handle_list_by_classroom: {
         parameters: {
             query?: {
+                includeBiodata?: boolean | null;
                 limit?: number | null;
                 semesterId?: string | null;
             };

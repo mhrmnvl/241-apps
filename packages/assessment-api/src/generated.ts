@@ -356,6 +356,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cocurricular-scores/activities/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_submit_activity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cocurricular-scores/classrooms": {
         parameters: {
             query?: never;
@@ -398,6 +414,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["handle_create_activity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cocurricular-scores/classrooms/{classroomId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_submit_classroom"];
         delete?: never;
         options?: never;
         head?: never;
@@ -724,6 +756,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/homeroom/classrooms/{classroomId}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_lock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/homeroom/classrooms/{classroomId}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_unlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/report-card-formats/classrooms/{classroomId}/data": {
         parameters: {
             query?: never;
@@ -908,6 +972,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["handle_my_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/me/learning-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_my_learning_summary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1140,11 +1220,33 @@ export interface components {
                 className: string;
                 /** Format: uuid */
                 classroomId: string;
+                isLocked: boolean;
                 school: components["schemas"]["PrintSchoolHeader"];
                 /** Format: uuid */
                 semesterId: string;
                 semesterName: string;
                 subjects: components["schemas"]["FinalScoreSubjectDto"][];
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_ClassroomLockResultDto: {
+            data: {
+                alreadyPublished: number;
+                locked: boolean;
+                published: number;
+                withoutScores: number;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_ClassroomUnlockResultDto: {
+            data: {
+                locked: boolean;
+                /** Format: int64 */
+                unpublished: number;
             };
             message: string;
             /** Format: int32 */
@@ -1156,6 +1258,7 @@ export interface components {
                 canManage: boolean;
                 /** Format: uuid */
                 classroomId: string;
+                isLocked: boolean;
                 /** Format: uuid */
                 semesterId: string;
                 students: components["schemas"]["CocurricularStudentDto"][];
@@ -1223,6 +1326,7 @@ export interface components {
                 /** Format: int64 */
                 cocurricularActivityCount: number;
                 isEvenSemester: boolean;
+                isLocked: boolean;
                 /** Format: uuid */
                 semesterId: string;
                 students: components["schemas"]["HomeroomStudentDto"][];
@@ -1265,6 +1369,25 @@ export interface components {
                 semester?: components["schemas"]["DashboardSemesterDto"] | null;
                 student?: components["schemas"]["MyStudentDashboardDto"] | null;
                 today: components["schemas"]["DashboardTodayDto"];
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_MyLearningSummaryDto: {
+            data: {
+                absence: components["schemas"]["PrintedAbsenceDto"];
+                academicYearName?: string | null;
+                achievements: components["schemas"]["PrintedAchievementDto"][];
+                classroomCode?: string | null;
+                cocurricularNote?: string | null;
+                cocurriculars: components["schemas"]["PrintedCocurricularDto"][];
+                extracurriculars: components["schemas"]["PrintedExtracurricularDto"][];
+                homeroomNote?: string | null;
+                personality: components["schemas"]["PrintedPersonalityDto"][];
+                /** Format: uuid */
+                semesterId?: string | null;
+                semesterName?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -1391,16 +1514,23 @@ export interface components {
         };
         ApiResponse_ReportCardDetailDto: {
             data: {
+                achievements?: components["schemas"]["PrintedAchievementDto"][];
                 attendance: components["schemas"]["ReportCardAttendanceDto"];
+                classSize?: number | null;
+                cocurricularNote?: string | null;
+                cocurriculars?: components["schemas"]["PrintedCocurricularDto"][];
                 /** Format: date-time */
                 createdAt: string;
                 employeeNote?: string | null;
                 enrollment?: components["schemas"]["ReportCardEnrollmentDto"] | null;
                 /** Format: uuid */
                 enrollmentId: string;
+                extracurriculars?: components["schemas"]["PrintedExtracurricularDto"][];
                 /** Format: uuid */
                 id: string;
                 isPublished: boolean;
+                personality?: components["schemas"]["PrintedPersonalityDto"][];
+                promotion?: string | null;
                 /** Format: int32 */
                 rank?: number | null;
                 subjects: components["schemas"]["ReportCardSubjectDto"][];
@@ -1504,6 +1634,7 @@ export interface components {
                 className: string;
                 /** Format: uuid */
                 classroomId: string;
+                isLocked: boolean;
                 school: components["schemas"]["PrintSchoolHeader"];
                 /** Format: uuid */
                 semesterId: string;
@@ -1977,18 +2108,33 @@ export interface components {
             className: string;
             /** Format: uuid */
             classroomId: string;
+            isLocked: boolean;
             school: components["schemas"]["PrintSchoolHeader"];
             /** Format: uuid */
             semesterId: string;
             semesterName: string;
             subjects: components["schemas"]["FinalScoreSubjectDto"][];
         };
+        ClassroomLockResultDto: {
+            alreadyPublished: number;
+            locked: boolean;
+            published: number;
+            withoutScores: number;
+        };
+        ClassroomUnlockResultDto: {
+            locked: boolean;
+            /** Format: int64 */
+            unpublished: number;
+        };
         CocurricularActivityDto: {
             canEdit: boolean;
             description: string;
             dimension: string;
+            hasUnsentChanges: boolean;
             /** Format: uuid */
             id: string;
+            /** Format: date-time */
+            submittedAt?: string | null;
         };
         CocurricularClassroomDto: {
             /** Format: int64 */
@@ -2008,6 +2154,7 @@ export interface components {
             canManage: boolean;
             /** Format: uuid */
             classroomId: string;
+            isLocked: boolean;
             /** Format: uuid */
             semesterId: string;
             students: components["schemas"]["CocurricularStudentDto"][];
@@ -2116,6 +2263,7 @@ export interface components {
             subjectName: string;
         };
         DashboardSemesterDto: {
+            academicYearName?: string | null;
             /** Format: uuid */
             id: string;
             name: string;
@@ -2297,6 +2445,7 @@ export interface components {
         FinalScoreStudentDto: {
             /** Format: double */
             calculatedScore?: number | null;
+            competency?: string | null;
             /** Format: uuid */
             enrollmentId: string;
             isComplete?: boolean | null;
@@ -2308,6 +2457,9 @@ export interface components {
             sas?: number | null;
             /** Format: double */
             score?: number | null;
+            studentBirthDate?: string | null;
+            studentBirthPlace?: string | null;
+            studentGender?: string | null;
             studentName?: string | null;
             studentNis?: string | null;
             studentNisn?: string | null;
@@ -2326,6 +2478,7 @@ export interface components {
             /** Format: uuid */
             subjectId: string;
             submission?: components["schemas"]["FinalScoreSubmissionDto"] | null;
+            teacherName?: string | null;
             /** Format: uuid */
             teachingAssignmentId?: string | null;
         };
@@ -2375,6 +2528,7 @@ export interface components {
             /** Format: int64 */
             cocurricularActivityCount: number;
             isEvenSemester: boolean;
+            isLocked: boolean;
             /** Format: uuid */
             semesterId: string;
             students: components["schemas"]["HomeroomStudentDto"][];
@@ -2514,6 +2668,22 @@ export interface components {
             ungradedAssessments: components["schemas"]["DashboardUngradedAssessmentDto"][];
             /** Format: int64 */
             ungradedTotal: number;
+            /** Format: int64 */
+            unsubmittedCount: number;
+        };
+        MyLearningSummaryDto: {
+            absence: components["schemas"]["PrintedAbsenceDto"];
+            academicYearName?: string | null;
+            achievements: components["schemas"]["PrintedAchievementDto"][];
+            classroomCode?: string | null;
+            cocurricularNote?: string | null;
+            cocurriculars: components["schemas"]["PrintedCocurricularDto"][];
+            extracurriculars: components["schemas"]["PrintedExtracurricularDto"][];
+            homeroomNote?: string | null;
+            personality: components["schemas"]["PrintedPersonalityDto"][];
+            /** Format: uuid */
+            semesterId?: string | null;
+            semesterName?: string | null;
         };
         MyStudentDashboardDto: {
             attendance: components["schemas"]["DashboardAttendanceRecapDto"];
@@ -2953,16 +3123,23 @@ export interface components {
             totalAverage?: number | null;
         };
         ReportCardDetailDto: {
+            achievements?: components["schemas"]["PrintedAchievementDto"][];
             attendance: components["schemas"]["ReportCardAttendanceDto"];
+            classSize?: number | null;
+            cocurricularNote?: string | null;
+            cocurriculars?: components["schemas"]["PrintedCocurricularDto"][];
             /** Format: date-time */
             createdAt: string;
             employeeNote?: string | null;
             enrollment?: components["schemas"]["ReportCardEnrollmentDto"] | null;
             /** Format: uuid */
             enrollmentId: string;
+            extracurriculars?: components["schemas"]["PrintedExtracurricularDto"][];
             /** Format: uuid */
             id: string;
             isPublished: boolean;
+            personality?: components["schemas"]["PrintedPersonalityDto"][];
+            promotion?: string | null;
             /** Format: int32 */
             rank?: number | null;
             subjects: components["schemas"]["ReportCardSubjectDto"][];
@@ -3249,6 +3426,7 @@ export interface components {
             className: string;
             /** Format: uuid */
             classroomId: string;
+            isLocked: boolean;
             school: components["schemas"]["PrintSchoolHeader"];
             /** Format: uuid */
             semesterId: string;
@@ -4907,9 +5085,63 @@ export interface operations {
             };
         };
     };
+    handle_submit_activity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CocurricularDetailDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     handle_list_cocurricular_classrooms: {
         parameters: {
             query?: {
+                mineOnly?: boolean;
                 semesterId?: string;
             };
             header?: never;
@@ -5049,6 +5281,61 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_submit_classroom: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CocurricularDetailDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5644,6 +5931,7 @@ export interface operations {
     handle_list_extracurricular_scores: {
         parameters: {
             query?: {
+                mineOnly?: boolean;
                 semesterId?: string;
             };
             header?: never;
@@ -6079,6 +6367,7 @@ export interface operations {
     handle_list_homeroom_classrooms: {
         parameters: {
             query?: {
+                mineOnly?: boolean;
                 semesterId?: string;
             };
             header?: never;
@@ -6246,6 +6535,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_LeggerDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_lock: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ClassroomLockResultDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_unlock: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ClassroomUnlockResultDto"];
                 };
             };
             401: {
@@ -6984,6 +7375,41 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_my_learning_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_MyLearningSummaryDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

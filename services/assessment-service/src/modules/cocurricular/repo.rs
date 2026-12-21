@@ -14,6 +14,8 @@ pub(crate) struct ActivityRow {
     pub dimension: String,
     pub description: String,
     pub created_by_user_id: Uuid,
+    pub submitted_at: Option<jiff_sqlx::Timestamp>,
+    pub scores_updated_at: Option<jiff_sqlx::Timestamp>,
 }
 
 pub(crate) struct ScoreRow {
@@ -101,7 +103,8 @@ pub(crate) async fn list_active_activities(
     semester_id: Uuid,
 ) -> Result<Vec<ActivityRow>, AppError> {
     let rows: Vec<ActivityRow> = sqlx::query_as(
-        "SELECT id, classroom_id, semester_id, dimension, description, created_by_user_id \
+        "SELECT id, classroom_id, semester_id, dimension, description, created_by_user_id, \
+                submitted_at, scores_updated_at \
          FROM cocurricular_activities \
          WHERE classroom_id = $1 AND semester_id = $2 AND deleted_at IS NULL \
          ORDER BY created_at ASC, id ASC",
@@ -118,7 +121,8 @@ pub(crate) async fn find_active_activity(
     id: Uuid,
 ) -> Result<Option<ActivityRow>, AppError> {
     let row: Option<ActivityRow> = sqlx::query_as(
-        "SELECT id, classroom_id, semester_id, dimension, description, created_by_user_id \
+        "SELECT id, classroom_id, semester_id, dimension, description, created_by_user_id, \
+                submitted_at, scores_updated_at \
          FROM cocurricular_activities \
          WHERE id = $1 AND deleted_at IS NULL",
     )

@@ -8,6 +8,7 @@ use super::auth_scope::ensure_can_manage_assignment;
 use crate::modules::assessment::domain::{WeightEntry, validate_weights};
 use crate::modules::assessment::models_items::AssessmentWeightDto;
 use crate::modules::assessment::repo::weights;
+use crate::shared::classroom_lock::ensure_assignment_unlocked;
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
 
@@ -68,6 +69,7 @@ pub(crate) async fn replace_weights(
             "Teaching assignment with ID {teaching_assignment_id} not found"
         )));
     }
+    ensure_assignment_unlocked(state, teaching_assignment_id).await?;
     let validated = validate_weights(entries)?;
     let saved =
         weights::replace_weights_tx(&state.pool, teaching_assignment_id, &validated).await?;

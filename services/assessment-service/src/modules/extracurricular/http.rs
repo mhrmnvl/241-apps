@@ -24,6 +24,14 @@ pub(crate) struct ExtracurricularSemesterQuery {
     pub semester_id: Option<Uuid>,
 }
 
+#[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ExtracurricularListQuery {
+    pub semester_id: Option<Uuid>,
+    pub mine_only: Option<bool>,
+}
+
 #[derive(OpenApi)]
 #[openapi(
     paths(handle_list, handle_get_scores, handle_save_scores),
@@ -52,7 +60,7 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
     path = "/extracurricular-scores",
     operation_id = "handle_list_extracurricular_scores",
     tag = "Extracurricular Scores",
-    params(ExtracurricularSemesterQuery),
+    params(ExtracurricularListQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<ExtracurricularScoreSummaryDto>>),
         (status = 401, body = ErrorEnvelope),
@@ -63,11 +71,17 @@ pub(crate) fn bulk_router() -> Router<AssessmentState> {
 pub(crate) async fn handle_list(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
-    Query(query): Query<ExtracurricularSemesterQuery>,
+    Query(query): Query<ExtracurricularListQuery>,
 ) -> Result<ApiResponse<Vec<ExtracurricularScoreSummaryDto>>, AppError> {
     assert_permissions(&user, &["extracurricular-scores.read"])?;
     Ok(ApiResponse::ok(
-        use_cases::list_summaries(&state, &user, query.semester_id).await?,
+        use_cases::list_summaries(
+            &state,
+            &user,
+            query.semester_id,
+            query.mine_only.unwrap_or(false),
+        )
+        .await?,
     ))
 }
 

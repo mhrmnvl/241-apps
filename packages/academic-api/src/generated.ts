@@ -2482,6 +2482,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teaching-assignments/by-classroom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_by_classroom"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teaching-assignments/by-employee": {
         parameters: {
             query?: never;
@@ -5152,6 +5168,7 @@ export interface components {
             /** Format: int32 */
             capacity: number;
             code: string;
+            curriculumName?: string | null;
             grade: components["schemas"]["TeachingAssignmentGradeRefDto"];
             /** Format: uuid */
             gradeId: string;
@@ -16051,6 +16068,52 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_by_classroom: {
+        parameters: {
+            query: {
+                classroomId: string;
+                semesterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_TeachingAssignmentDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

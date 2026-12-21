@@ -9,6 +9,7 @@ use super::domain::sort_students;
 use super::dtos::{CocurricularActivityDto, CocurricularDetailDto, CocurricularStudentDto};
 use super::repo::{self, ActivityRow, ScoreRow};
 use crate::platform::enrollment_lookup::EnrollmentSummary;
+use crate::shared::classroom_lock::is_classroom_locked;
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::shared::types::CocurricularLevel;
 use crate::state::AssessmentState;
@@ -99,11 +100,19 @@ fn assemble_activities(
 ) -> Vec<CocurricularActivityDto> {
     activities
         .into_iter()
-        .map(|act| CocurricularActivityDto {
-            id: act.id,
-            dimension: act.dimension,
-            description: act.description,
-            can_edit: manage_all || act.created_by_user_id == caller_id,
+        .map(|act| {
+            let submitted_at = act.submitted_at.map(jiff_sqlx::Timestamp::to_jiff);
+            let updated_at = act.scores_updated_at.map(jiff_sqlx::Timestamp::to_jiff);
+            let has_unsent_changes =
+                matches!((submitted_at, updated_at), (Some(s), Some(u)) if u > s);
+            CocurricularActivityDto {
+                id: act.id,
+                dimension: act.dimension,
+                description: act.description,
+                can_edit: manage_all || act.created_by_user_id == caller_id,
+                submitted_at,
+                has_unsent_changes,
+            }
         })
         .collect()
 }
@@ -127,13 +136,18 @@ pub(super) async fn build_detail(
                 .await?
         }
     };
+    let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
     let act_ids: Vec<Uuid> = activities.iter().map(|a| a.id).collect();
-    let scores = repo::list_scores_by_activities(&state.pool, &act_ids).await?;
+    let (scores, is_locked) = tokio::try_join!(
+        repo::list_scores_by_activities(&state.pool, &act_ids),
+        is_classroom_locked(state, &enrollment_ids),
+    )?;
     let levels = map_levels_by_enrollment(scores);
     Ok(CocurricularDetailDto {
         classroom_id,
         semester_id,
         can_manage: access.can_manage,
+        is_locked,
         activities: assemble_activities(activities, caller_id, access.manage_all),
         students: assemble_students(enrollments, levels),
     })

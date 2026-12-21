@@ -37,8 +37,9 @@ fn can_manage_roster(
 async fn resolve_employee_if_needed(
     state: &AssessmentState,
     user: &AuthenticatedUser,
+    force: bool,
 ) -> Result<Option<Uuid>, AppError> {
-    if has_permission(user, PERM_MANAGE_ALL) {
+    if !force && has_permission(user, PERM_MANAGE_ALL) {
         return Ok(None);
     }
     let user_uuid = user.user_uuid()?;
@@ -63,17 +64,21 @@ pub(crate) async fn list_summaries(
     state: &AssessmentState,
     user: &AuthenticatedUser,
     semester_id: Option<Uuid>,
+    mine_only: bool,
 ) -> Result<Vec<ExtracurricularScoreSummaryDto>, AppError> {
     let semester = resolve_homeroom_semester(state.academic.as_ref(), semester_id).await?;
     let (rosters, employee_id, scored_counts) = tokio::try_join!(
         state.academic.list_extracurricular_rosters(semester.id),
-        resolve_employee_if_needed(state, user),
+        resolve_employee_if_needed(state, user, mine_only),
         repo::count_scored_by_semester(&state.pool, semester.id),
     )?;
     let supervises_only =
         has_permission(user, PERM_MANAGE) && !has_permission(user, PERM_MANAGE_ALL);
     let mut summaries = Vec::with_capacity(rosters.len());
     for roster in rosters {
+        if mine_only && (employee_id.is_none() || roster.supervisor_employee_id != employee_id) {
+            continue;
+        }
         let can_manage = can_manage_roster(user, employee_id, &roster);
         if supervises_only && !can_manage {
             continue;
@@ -156,7 +161,7 @@ pub(crate) async fn save_scores(
     let semester = resolve_homeroom_semester(state.academic.as_ref(), semester_id).await?;
     let (roster, employee_id) = tokio::try_join!(
         find_roster(state, id, semester.id),
-        resolve_employee_if_needed(state, user),
+        resolve_employee_if_needed(state, user, false),
     )?;
     if !can_manage_roster(user, employee_id, &roster) {
         return Err(AppError::forbidden(

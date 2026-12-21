@@ -15,6 +15,14 @@ pub(crate) struct HomeroomSemesterQuery {
     pub semester_id: Option<Uuid>,
 }
 
+#[derive(Debug, Clone, Copy, Default, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct HomeroomClassroomsQuery {
+    pub semester_id: Option<Uuid>,
+    pub mine_only: Option<bool>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct HomeroomExtracurricularDto {
@@ -80,6 +88,7 @@ pub(crate) struct HomeroomDataDto {
     pub classroom_id: Uuid,
     pub semester_id: Uuid,
     pub is_even_semester: bool,
+    pub is_locked: bool,
     pub cocurricular_activity_count: i64,
     pub students: Vec<HomeroomStudentDto>,
 }

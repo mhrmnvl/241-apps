@@ -59,6 +59,7 @@ pub(crate) struct TeachingAssignmentClassroomRefDto {
     pub grade_id: Uuid,
     pub academic_year_id: Uuid,
     pub capacity: i32,
+    pub curriculum_name: Option<String>,
     pub grade: TeachingAssignmentGradeRefDto,
 }
 

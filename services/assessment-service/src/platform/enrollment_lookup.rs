@@ -17,18 +17,14 @@ pub struct EnrollmentSummary {
     pub student_id: Uuid,
     pub classroom_id: Uuid,
     pub semester_id: Uuid,
-    #[serde(default)]
     pub status: Option<String>,
-    #[serde(default)]
     pub student_user_id: Option<Uuid>,
-    #[serde(default)]
     pub student_nis: Option<String>,
-    #[serde(default)]
     pub student_nisn: Option<String>,
-    #[serde(default)]
     pub student_gender: Option<String>,
-    #[serde(default)]
     pub student_name: Option<String>,
+    pub student_birth_place: Option<String>,
+    pub student_birth_date: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -168,13 +164,14 @@ impl EnrollmentLookupPort for HttpEnrollmentLookup {
         semester_id: Option<Uuid>,
         limit: Option<i64>,
     ) -> Result<Vec<EnrollmentSummary>, AppError> {
-        let mut params = Vec::new();
-        if let Some(sem) = semester_id {
-            params.push(format!("semesterId={sem}"));
-        }
-        if let Some(val) = limit {
-            params.push(format!("limit={val}"));
-        }
+        let params: Vec<String> = [
+            semester_id.map(|sem| format!("semesterId={sem}")),
+            limit.map(|val| format!("limit={val}")),
+            Some("includeBiodata=true".to_owned()),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
         let base = format!("/student-enrollments/by-classroom/{classroom_id}");
         let path = if params.is_empty() {
             base

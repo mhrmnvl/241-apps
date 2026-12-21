@@ -200,6 +200,17 @@ fn route_assignments_subjects(
             .collect();
         return Some(ok_json(&json!(list)));
     }
+    if verb == "GET" && path == "/teaching-assignments/by-classroom" {
+        let cls = parse_q(query, "classroomId")?;
+        let sem = parse_q(query, "semesterId")?;
+        let list: Vec<_> = world
+            .teaching_assignments
+            .values()
+            .filter(|a| a.classroom_id == cls && a.semester_id == sem)
+            .cloned()
+            .collect();
+        return Some(ok_json(&json!(list)));
+    }
     if verb == "POST" && path == "/teaching-assignments/by-ids" {
         let ids = extract_ids(body, "ids");
         let list: Vec<_> = ids
@@ -209,6 +220,33 @@ fn route_assignments_subjects(
         return Some(ok_json(&json!(list)));
     }
     route_curriculum_and_layout(world, verb, path, body)
+}
+
+fn collect_by_ids<V: Clone>(map: &HashMap<Uuid, V>, body: &Value, key: &str) -> Vec<V> {
+    extract_ids(body, key)
+        .iter()
+        .filter_map(|id| map.get(id).cloned())
+        .collect()
+}
+
+fn route_achievements_by_enrollments(
+    world: &HomeroomWorld,
+    body: &Value,
+) -> Option<ResponseTemplate> {
+    let sem = body
+        .get("semesterId")
+        .and_then(Value::as_str)
+        .and_then(|s| s.parse::<Uuid>().ok())?;
+    let ids = extract_ids(body, "enrollmentIds");
+    let list: Vec<_> = world
+        .achievements
+        .get(&sem)
+        .into_iter()
+        .flatten()
+        .filter(|row| ids.contains(&row.enrollment_id))
+        .cloned()
+        .collect();
+    Some(ok_json(&json!(list)))
 }
 
 fn route_curriculum_and_layout(
@@ -221,20 +259,7 @@ fn route_curriculum_and_layout(
         return Some(ok_json(&json!(world.passing_scores)));
     }
     if verb == "POST" && path == "/achievements/by-enrollments" {
-        let sem = body
-            .get("semesterId")
-            .and_then(Value::as_str)
-            .and_then(|s| s.parse::<Uuid>().ok())?;
-        let ids = extract_ids(body, "enrollmentIds");
-        let list: Vec<_> = world
-            .achievements
-            .get(&sem)
-            .into_iter()
-            .flatten()
-            .filter(|row| ids.contains(&row.enrollment_id))
-            .cloned()
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return route_achievements_by_enrollments(world, body);
     }
     if verb == "GET" && path.starts_with("/subject-layouts/by-grade/") {
         let grade = path
@@ -249,14 +274,45 @@ fn route_curriculum_and_layout(
         return Some(ok_json(&json!(list)));
     }
     if verb == "POST" && path == "/subjects/by-ids" {
-        let ids = extract_ids(body, "ids");
-        let list: Vec<_> = ids
-            .iter()
-            .filter_map(|id| world.subjects.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(ok_json(&json!(collect_by_ids(
+            &world.subjects,
+            body,
+            "ids"
+        ))));
+    }
+    if verb == "POST" && path == "/semesters/by-ids" {
+        return Some(ok_json(&json!(collect_by_ids(
+            &world.semesters,
+            body,
+            "ids"
+        ))));
+    }
+    if verb == "GET" && path == "/extracurriculars/rosters" {
+        return Some(ok_json(&json!([])));
+    }
+    if verb == "GET" && path.starts_with("/classrooms/") && path.ends_with("/context") {
+        return Some(ok_json(&json!({ "classroomSupervisors": [] })));
     }
     None
+}
+
+fn route_classroom_enrollments(
+    world: &HomeroomWorld,
+    path: &str,
+    query: &HashMap<String, String>,
+) -> Option<ResponseTemplate> {
+    let cls = path
+        .trim_start_matches("/student-enrollments/by-classroom/")
+        .parse::<Uuid>()
+        .ok()?;
+    let sem = parse_q(query, "semesterId");
+    let list: Vec<_> = world
+        .enrollments
+        .values()
+        .filter(|e| e.classroom_id == cls && sem.is_none_or(|s| e.semester_id == s))
+        .cloned()
+        .collect();
+    Some(ok_json(&json!(list)))
 }
 
 fn route_people_enrollments(
@@ -266,6 +322,9 @@ fn route_people_enrollments(
     query: &HashMap<String, String>,
     body: &Value,
 ) -> Option<ResponseTemplate> {
+    if verb == "GET" && path.starts_with("/employees/by-user/") && path.ends_with("/numbers") {
+        return Some(ok_json(&json!({ "nip": null, "nuptk": null })));
+    }
     if verb == "GET" && path.starts_with("/employees/by-user/") {
         let uid = path
             .trim_start_matches("/employees/by-user/")
@@ -276,34 +335,31 @@ fn route_people_enrollments(
         ));
     }
     if verb == "POST" && path == "/profiles/batch" {
-        let ids = extract_ids(body, "userIds");
-        let list: Vec<_> = ids
-            .iter()
-            .filter_map(|id| world.profiles.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(ok_json(&json!(collect_by_ids(
+            &world.profiles,
+            body,
+            "userIds"
+        ))));
+    }
+    if verb == "GET" && path.starts_with("/profiles/by-role/") {
+        return Some(ok_json(&json!([])));
+    }
+    if verb == "POST"
+        && (path == "/addresses/by-user-ids"
+            || path == "/students/biodata/by-ids"
+            || path == "/student-enrollments/search")
+    {
+        return Some(ok_json(&json!([])));
     }
     if verb == "POST" && path == "/student-enrollments/by-ids" {
-        let ids = extract_ids(body, "ids");
-        let list: Vec<_> = ids
-            .iter()
-            .filter_map(|id| world.enrollments.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(ok_json(&json!(collect_by_ids(
+            &world.enrollments,
+            body,
+            "ids"
+        ))));
     }
     if verb == "GET" && path.starts_with("/student-enrollments/by-classroom/") {
-        let cls = path
-            .trim_start_matches("/student-enrollments/by-classroom/")
-            .parse::<Uuid>()
-            .ok()?;
-        let sem = parse_q(query, "semesterId");
-        let list: Vec<_> = world
-            .enrollments
-            .values()
-            .filter(|e| e.classroom_id == cls && sem.is_none_or(|s| e.semester_id == s))
-            .cloned()
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return route_classroom_enrollments(world, path, query);
     }
     None
 }
@@ -405,6 +461,8 @@ pub fn make_enrollment(
         student_nisn: Some(format!("00{nis}")),
         student_gender: Some("MALE".to_owned()),
         student_name: Some(name.to_owned()),
+        student_birth_place: None,
+        student_birth_date: None,
     }
 }
 

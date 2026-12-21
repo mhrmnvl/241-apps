@@ -21,6 +21,9 @@ pub struct AssessedItem {
     pub max_score: f64,
 }
 
+pub const DEFAULT_SUMATIF_WEIGHT: f64 = 60.0;
+pub const DEFAULT_SAS_WEIGHT: f64 = 40.0;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct FinalWeights {
     pub sumatif: f64,
@@ -91,8 +94,8 @@ pub fn final_weights_of<S: BuildHasher>(
         FinalWeights { sumatif, sas }
     } else {
         FinalWeights {
-            sumatif: 1.0,
-            sas: 1.0,
+            sumatif: DEFAULT_SUMATIF_WEIGHT,
+            sas: DEFAULT_SAS_WEIGHT,
         }
     }
 }

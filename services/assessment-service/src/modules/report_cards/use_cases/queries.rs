@@ -7,13 +7,10 @@ use uuid::Uuid;
 
 use super::decorate::{decorate_cards, decorate_one};
 use crate::modules::report_cards::domain::validate_averages_ids;
-use crate::modules::report_cards::dtos::{
-    ReportCardAttendanceDto, ReportCardAverageDto, ReportCardDetailDto, ReportCardDto,
-};
+use crate::modules::report_cards::dtos::{ReportCardAverageDto, ReportCardDto};
 use crate::modules::report_cards::dtos_enrollment::ReportCardSummaryDto;
 use crate::modules::report_cards::repo::queries as repo;
 use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
-use crate::shared::grading_query::get_attendance_status_counts;
 use crate::state::AssessmentState;
 
 #[derive(Debug, Clone, Default)]
@@ -135,60 +132,4 @@ pub(crate) async fn get_by_id(
         .await?
         .ok_or_else(|| not_found(id))?;
     decorate_one(state, row).await
-}
-
-pub(crate) async fn get_detail(
-    state: &AssessmentState,
-    id: Uuid,
-) -> Result<ReportCardDetailDto, AppError> {
-    let row = repo::find_by_id(&state.pool, id)
-        .await?
-        .ok_or_else(|| not_found(id))?;
-    let enrollment_id = row.enrollment_id;
-    let (card, counts) = tokio::try_join!(
-        decorate_one(state, row),
-        get_attendance_status_counts(&state.pool, enrollment_id),
-    )?;
-    Ok(ReportCardDetailDto::from_card(
-        card,
-        ReportCardAttendanceDto {
-            sick: counts.sick,
-            excused: counts.excused,
-            absent: counts.absent,
-        },
-    ))
-}
-
-pub(crate) async fn get_my_detail(
-    state: &AssessmentState,
-    user: &AuthenticatedUser,
-    id: Uuid,
-) -> Result<ReportCardDetailDto, AppError> {
-    let user_uuid = user.user_uuid()?;
-    let Some(student_id) = state.students.find_student_id_by_user_id(user_uuid).await? else {
-        return Err(not_found(id));
-    };
-    let row = repo::find_by_id(&state.pool, id)
-        .await?
-        .ok_or_else(|| not_found(id))?;
-    if !row.is_published {
-        return Err(not_found(id));
-    }
-    let enrollment = state.enrollments.find_summary(row.enrollment_id).await?;
-    if enrollment.is_none_or(|enr| enr.student_id != student_id) {
-        return Err(not_found(id));
-    }
-    let enrollment_id = row.enrollment_id;
-    let (card, counts) = tokio::try_join!(
-        decorate_one(state, row),
-        get_attendance_status_counts(&state.pool, enrollment_id),
-    )?;
-    Ok(ReportCardDetailDto::from_card(
-        card,
-        ReportCardAttendanceDto {
-            sick: counts.sick,
-            excused: counts.excused,
-            absent: counts.absent,
-        },
-    ))
 }

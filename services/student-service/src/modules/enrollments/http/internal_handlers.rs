@@ -88,7 +88,14 @@ pub(crate) async fn handle_list_by_classroom(
     Query(query): Query<ByClassroomQuery>,
 ) -> Result<ApiResponse<Vec<ActiveEnrollmentSummaryDto>>, AppError> {
     Ok(ApiResponse::ok(
-        internal::list_by_classroom(&state, classroom_id, query.semester_id, query.limit).await?,
+        internal::list_by_classroom(
+            &state,
+            classroom_id,
+            query.semester_id,
+            query.limit,
+            query.include_biodata.unwrap_or(false),
+        )
+        .await?,
     ))
 }
 

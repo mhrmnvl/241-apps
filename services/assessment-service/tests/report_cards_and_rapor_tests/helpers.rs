@@ -278,6 +278,19 @@ fn route_enrollments_students(
             .collect();
         return Some(ok_json(&json!(list)));
     }
+    if verb == "GET" && path.starts_with("/student-enrollments/active/") {
+        let stu = path
+            .trim_start_matches("/student-enrollments/active/")
+            .parse::<Uuid>()
+            .ok()?;
+        let sem = parse_q(query, "semesterId");
+        let found = world
+            .enrollments
+            .values()
+            .find(|e| e.student_id == stu && sem.is_none_or(|s| e.semester_id == s))
+            .cloned();
+        return Some(ok_json(&json!(found)));
+    }
     if verb == "GET" && path.starts_with("/student-enrollments/by-classroom/") {
         world
             .enrollment_by_classroom_calls
@@ -524,6 +537,8 @@ pub fn make_enrollment(
         student_nisn: Some(format!("00{nis}")),
         student_gender: Some("MALE".to_owned()),
         student_name: Some(name.to_owned()),
+        student_birth_place: None,
+        student_birth_date: None,
     }
 }
 

@@ -47,6 +47,26 @@ pub(crate) async fn find_details_by_employee(
     Ok(rows)
 }
 
+pub(crate) async fn find_details_by_classroom(
+    pool: &PgPool,
+    classroom_id: Uuid,
+    semester_id: Uuid,
+) -> Result<Vec<TeachingAssignmentDetailRow>, AppError> {
+    let sql = format!(
+        "{DETAIL_SELECT}
+         WHERE ta.classroom_id = $1
+           AND ta.semester_id = $2
+           AND ta.deleted_at IS NULL
+         ORDER BY subj.name ASC, ta.id ASC"
+    );
+    let rows: Vec<TeachingAssignmentDetailRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+        .bind(classroom_id)
+        .bind(semester_id)
+        .fetch_all(pool)
+        .await?;
+    Ok(rows)
+}
+
 pub(crate) async fn find_id_by_tuple(
     pool: &PgPool,
     classroom_id: Uuid,

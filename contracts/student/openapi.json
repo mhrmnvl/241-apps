@@ -62,6 +62,18 @@
               }
             ]
           },
+          "studentBirthDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "studentBirthPlace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "studentGender": {
             "type": [
               "string",
@@ -622,6 +634,18 @@
                       {
                         "type": "null"
                       }
+                    ]
+                  },
+                  "studentBirthDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "studentBirthPlace": {
+                    "type": [
+                      "string",
+                      "null"
                     ]
                   },
                   "studentGender": {
@@ -1603,6 +1627,18 @@
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "studentBirthDate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "studentBirthPlace": {
+                  "type": [
+                    "string",
+                    "null"
                   ]
                 },
                 "studentGender": {
@@ -7587,6 +7623,17 @@
               "format": "int64",
               "type": [
                 "integer",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeBiodata",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
                 "null"
               ]
             }

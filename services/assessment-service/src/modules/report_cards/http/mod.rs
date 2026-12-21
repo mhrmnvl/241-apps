@@ -7,9 +7,9 @@ use axum::routing::{get, patch, post};
 use utoipa::OpenApi;
 
 use crate::modules::report_cards::dtos::{
-    BulkGenerateReportCardDto, PublishClassReportCardDto, ReportCardAttendanceDto,
-    ReportCardAverageDto, ReportCardDetailDto, ReportCardDto, ReportCardSubjectDto,
-    UnpublishClassReportCardDto,
+    BulkGenerateReportCardDto, MyLearningSummaryDto, PublishClassReportCardDto,
+    ReportCardAttendanceDto, ReportCardAverageDto, ReportCardDetailDto, ReportCardDto,
+    ReportCardSubjectDto, UnpublishClassReportCardDto,
 };
 use crate::modules::report_cards::dtos_enrollment::{
     BulkClassroomReportCardRequest, EnrollmentIdsRequest, GenerateReportCardRequest,
@@ -18,7 +18,11 @@ use crate::modules::report_cards::dtos_enrollment::{
     ReportCardListMeta, ReportCardNamedRefDto, ReportCardPaginatedResponse, ReportCardSummaryDto,
     UpdateReportCardRequest,
 };
-use crate::shared::types::PredicateLetter;
+use crate::shared::rapor_types::{
+    PrintedAbsenceDto, PrintedAchievementDto, PrintedCocurricularDto, PrintedExtracurricularDto,
+    PrintedPersonalityDto,
+};
+use crate::shared::types::{CocurricularLevel, PredicateLetter};
 use crate::state::AssessmentState;
 
 #[derive(OpenApi)]
@@ -27,6 +31,7 @@ use crate::state::AssessmentState;
         read::handle_averages,
         read::handle_list,
         read::handle_list_mine,
+        read::handle_my_learning_summary,
         read::handle_my_detail,
         read::handle_detail,
         read::handle_get_by_id,
@@ -58,7 +63,14 @@ use crate::state::AssessmentState;
         ReportCardPaginatedResponse,
         ReportCardDto,
         ReportCardAttendanceDto,
+        CocurricularLevel,
+        PrintedAbsenceDto,
+        PrintedPersonalityDto,
+        PrintedExtracurricularDto,
+        PrintedCocurricularDto,
+        PrintedAchievementDto,
         ReportCardDetailDto,
+        MyLearningSummaryDto,
         BulkGenerateReportCardDto,
         PublishClassReportCardDto,
         UnpublishClassReportCardDto,
@@ -71,6 +83,10 @@ pub(crate) fn router() -> Router<AssessmentState> {
         .route("/report-cards/averages", post(read::handle_averages))
         .route("/student-report-cards", get(read::handle_list))
         .route("/student-report-cards/me", get(read::handle_list_mine))
+        .route(
+            "/student-report-cards/me/learning-summary",
+            get(read::handle_my_learning_summary),
+        )
         .route(
             "/student-report-cards/me/{id}/detail",
             get(read::handle_my_detail),

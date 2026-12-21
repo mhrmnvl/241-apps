@@ -132,13 +132,11 @@ pub async fn exam_item_for(
         if let Some(event_id) = period.event_id
             && existing.exam_event_id.is_none()
         {
-            sqlx::query(
-                "UPDATE assessment_items SET exam_event_id = $2, updated_at = NOW() WHERE id = $1",
-            )
-            .bind(existing.id)
-            .bind(event_id)
-            .execute(&mut **tx)
-            .await?;
+            sqlx::query("UPDATE assessment_items SET exam_event_id = $2 WHERE id = $1")
+                .bind(existing.id)
+                .bind(event_id)
+                .execute(&mut **tx)
+                .await?;
         }
         return Ok(existing.id);
     }

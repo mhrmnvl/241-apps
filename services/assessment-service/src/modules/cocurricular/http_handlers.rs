@@ -8,8 +8,8 @@ use uuid::Uuid;
 
 use super::domain::all_dimensions;
 use super::dtos::{
-    CocurricularClassroomDto, CocurricularDetailDto, CocurricularDimensionDto,
-    CocurricularSemesterQuery, SetCocurricularTeachersRequest,
+    CocurricularClassroomDto, CocurricularClassroomsQuery, CocurricularDetailDto,
+    CocurricularDimensionDto, CocurricularSemesterQuery, SetCocurricularTeachersRequest,
 };
 use super::{use_cases, use_cases_classrooms};
 use crate::state::AssessmentState;
@@ -36,7 +36,7 @@ pub(crate) async fn handle_dimensions(
     path = "/cocurricular-scores/classrooms",
     operation_id = "handle_list_cocurricular_classrooms",
     tag = "Cocurricular",
-    params(CocurricularSemesterQuery),
+    params(CocurricularClassroomsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<CocurricularClassroomDto>>),
         (status = 401, body = ErrorEnvelope),
@@ -47,11 +47,17 @@ pub(crate) async fn handle_dimensions(
 pub(crate) async fn handle_classrooms(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
-    Query(query): Query<CocurricularSemesterQuery>,
+    Query(query): Query<CocurricularClassroomsQuery>,
 ) -> Result<ApiResponse<Vec<CocurricularClassroomDto>>, AppError> {
     assert_permissions(&user, &["cocurricular-scores.read"])?;
     Ok(ApiResponse::ok(
-        use_cases_classrooms::list_classrooms(&state, &user, query.semester_id).await?,
+        use_cases_classrooms::list_classrooms(
+            &state,
+            &user,
+            query.semester_id,
+            query.mine_only.unwrap_or(false),
+        )
+        .await?,
     ))
 }
 

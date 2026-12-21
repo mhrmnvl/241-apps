@@ -182,14 +182,14 @@ fn assert_refs_and_operation_ids(doc: &OpenApi, json_doc: &Value) {
         duplicates.is_empty(),
         "duplicate operationIds: {duplicates:?}"
     );
-    assert_eq!(operation_ids.len(), 284);
+    assert_eq!(operation_ids.len(), 285);
 }
 
 #[test]
-fn openapi_document_has_exact_179_paths_284_operations_and_package_version() -> TestResult {
+fn openapi_document_has_exact_180_paths_285_operations_and_package_version() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
-    assert_eq!(doc.paths.paths.len(), 179);
+    assert_eq!(doc.paths.paths.len(), 180);
 
     let op_count: usize = doc
         .paths
@@ -197,7 +197,7 @@ fn openapi_document_has_exact_179_paths_284_operations_and_package_version() -> 
         .values()
         .map(|item| path_operations(item).len())
         .sum();
-    assert_eq!(op_count, 284);
+    assert_eq!(op_count, 285);
 
     assert_simple_list_paths(&doc);
 

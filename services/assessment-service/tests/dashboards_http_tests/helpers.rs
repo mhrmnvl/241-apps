@@ -417,6 +417,8 @@ pub fn make_enrollment(id: Uuid, student: Uuid, classroom: Uuid, sem: Uuid) -> E
         student_nisn: Some("0011223344".to_owned()),
         student_gender: Some("MALE".to_owned()),
         student_name: Some("Ahmad".to_owned()),
+        student_birth_place: None,
+        student_birth_date: None,
     }
 }
 

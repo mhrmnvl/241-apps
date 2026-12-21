@@ -32,11 +32,15 @@ pub(crate) struct FinalScoreStudentDto {
     pub student_name: Option<String>,
     pub student_nis: Option<String>,
     pub student_nisn: Option<String>,
+    pub student_gender: Option<String>,
+    pub student_birth_place: Option<String>,
+    pub student_birth_date: Option<String>,
     pub sumatif: Option<i32>,
     pub sas: Option<i32>,
     pub score: Option<f64>,
     pub predicate: Option<PredicateLetter>,
     pub is_complete: Option<bool>,
+    pub competency: Option<String>,
     pub manual_score: Option<f64>,
     pub calculated_score: Option<f64>,
     pub weights: FinalScoreWeightsDto,
@@ -59,6 +63,7 @@ pub(crate) struct FinalScoreSubjectDto {
     pub passing_score: i32,
     pub can_edit_manual: bool,
     pub teaching_assignment_id: Option<Uuid>,
+    pub teacher_name: Option<String>,
     pub submission: Option<FinalScoreSubmissionDto>,
     pub has_unsent_changes: bool,
     pub students: Vec<FinalScoreStudentDto>,
@@ -72,6 +77,7 @@ pub(crate) struct ClassFinalScoresDto {
     pub class_name: String,
     pub semester_name: String,
     pub academic_year_name: String,
+    pub is_locked: bool,
     pub school: PrintSchoolHeader,
     pub subjects: Vec<FinalScoreSubjectDto>,
 }
@@ -84,6 +90,7 @@ pub(crate) struct SubjectFinalScorePrintDto {
     pub class_name: String,
     pub semester_name: String,
     pub academic_year_name: String,
+    pub is_locked: bool,
     pub school: PrintSchoolHeader,
     pub subject: FinalScoreSubjectDto,
 }
@@ -106,4 +113,20 @@ pub(crate) struct SaveManualScoresRequest {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ScoreSubmissionResultDto {
     pub submitted_at: Timestamp,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ClassroomLockResultDto {
+    pub locked: bool,
+    pub published: usize,
+    pub already_published: usize,
+    pub without_scores: usize,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ClassroomUnlockResultDto {
+    pub locked: bool,
+    pub unpublished: i64,
 }

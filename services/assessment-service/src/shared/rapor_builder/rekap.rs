@@ -264,6 +264,8 @@ mod tests {
                 student_nisn: None,
                 student_gender: None,
                 student_name: None,
+                student_birth_place: None,
+                student_birth_date: None,
             }])
         }
 

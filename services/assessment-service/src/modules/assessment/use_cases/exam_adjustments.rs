@@ -13,6 +13,7 @@ use crate::modules::assessment::models_scores::{
 };
 use crate::modules::assessment::repo::{adjustments, items, scores};
 use crate::modules::exam_scores::find_stored_exam_period;
+use crate::shared::classroom_lock::ensure_classroom_unlocked;
 use crate::shared::exam_sync::{ExamItemCandidate, ExamPeriod, find_exam_item};
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
@@ -134,6 +135,7 @@ pub(crate) async fn save_adjustments(
             "Hanya guru pengampu mapel ini di kelas ini yang dapat mengubah nilai",
         ));
     }
+    ensure_classroom_unlocked(state, scope.classroom_id, scope.semester_id).await?;
     let roster = state
         .enrollments
         .list_by_classroom(scope.classroom_id, Some(scope.semester_id), None)

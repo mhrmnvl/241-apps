@@ -8,6 +8,7 @@ Read [README.md](README.md) first, then the root [AGENTS.md](../../AGENTS.md).
 - [api](../../docs/standards/api.md)
 - [security](../../docs/standards/security.md)
 - [testing](../../docs/standards/testing.md)
+- For score writes, publication, classroom locks, RDM or contract changes, check the [assessment review and regression cases](../../docs/standards/assessment.md) against the current implementation.
 
 ## Working here
 

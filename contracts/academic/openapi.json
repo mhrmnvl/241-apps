@@ -8191,6 +8191,12 @@
           "code": {
             "type": "string"
           },
+          "curriculumName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "grade": {
             "$ref": "#/components/schemas/TeachingAssignmentGradeRefDto"
           },
@@ -23686,6 +23692,72 @@
         },
         "tags": [
           "Teaching Assignments"
+        ]
+      }
+    },
+    "/teaching-assignments/by-classroom": {
+      "get": {
+        "operationId": "handle_by_classroom",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "classroomId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_TeachingAssignmentDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Teaching Assignments Internal"
         ]
       }
     },

@@ -9,6 +9,7 @@ use crate::modules::homeroom::domain::HOMEROOM_ENROLLMENT_LIMIT;
 use crate::modules::homeroom::domain_final::validate_manual_scores;
 use crate::modules::homeroom::dtos_final::{ManualScoreInput, ScoreSubmissionResultDto};
 use crate::modules::homeroom::repo::{scores, scores_write};
+use crate::shared::classroom_lock::{ensure_classroom_unlocked, ensure_enrollments_unlocked};
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::grading_query::find_latest_submissions;
 use crate::shared::submission_rows::{ScoreSubmissionRecord, SubmittedScoreRow, to_submitted_rows};
@@ -46,6 +47,7 @@ pub(crate) async fn save_manual_scores(
     validate_manual_scores(&records)?;
     let scope = resolve_subject_assignment(state, classroom_id, subject_id, semester_id).await?;
     assert_may_write_subject(state, user, scope, MANUAL_REFUSED_MSG).await?;
+    ensure_classroom_unlocked(state, classroom_id, scope.semester_id).await?;
     let mut seen = HashSet::with_capacity(records.len());
     let unique_ids: Vec<Uuid> = records
         .iter()
@@ -105,6 +107,7 @@ pub(crate) async fn submit_scores(
     }
     let active: HashSet<Uuid> = enrollments.iter().map(|e| e.id).collect();
     let enrollment_ids: Vec<Uuid> = enrollments.into_iter().map(|e| e.id).collect();
+    ensure_enrollments_unlocked(state, &enrollment_ids).await?;
     let ta_ids = [scope.teaching_assignment_id];
     let (live_all, latest_map, db_weights) = tokio::try_join!(
         scores::find_live_scores_batch(&state.pool, state.academic.as_ref(), &enrollment_ids),

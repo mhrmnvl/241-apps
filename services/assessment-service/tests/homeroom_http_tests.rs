@@ -471,22 +471,28 @@ async fn homeroom_classrooms_scopes_by_supervisor_and_read_all(pool: PgPool) -> 
 async fn seed_cocurricular_rows(pool: &PgPool, fx: &Fixture) -> Result<(), sqlx::Error> {
     let act1: Uuid = sqlx::query_scalar(
         "INSERT INTO cocurricular_activities \
-         (classroom_id, semester_id, dimension, description, created_by_user_id, created_at) \
-         VALUES ($1, $2, 'Cinta Ilmu', 'Literasi pagi', $3, '2026-08-01T01:00:00Z') RETURNING id",
+         (classroom_id, semester_id, dimension, description, created_by_user_id, created_at, \
+          submitted_at, submitted_by_id, submitted_scores) \
+         VALUES ($1, $2, 'Cinta Ilmu', 'Literasi pagi', $3, '2026-08-01T01:00:00Z', \
+                 NOW(), $3, jsonb_build_object($4::text, 'SB')) RETURNING id",
     )
     .bind(fx.room_a)
     .bind(fx.sem_odd)
     .bind(fx.u_teacher)
+    .bind(fx.enr_ali)
     .fetch_one(pool)
     .await?;
     let act2: Uuid = sqlx::query_scalar(
         "INSERT INTO cocurricular_activities \
-         (classroom_id, semester_id, dimension, description, created_by_user_id, created_at) \
-         VALUES ($1, $2, 'Kolaborasi', 'Kerja bakti', $3, '2026-08-02T01:00:00Z') RETURNING id",
+         (classroom_id, semester_id, dimension, description, created_by_user_id, created_at, \
+          submitted_at, submitted_by_id, submitted_scores) \
+         VALUES ($1, $2, 'Kolaborasi', 'Kerja bakti', $3, '2026-08-02T01:00:00Z', \
+                 NOW(), $3, jsonb_build_object($4::text, 'K')) RETURNING id",
     )
     .bind(fx.room_a)
     .bind(fx.sem_odd)
     .bind(fx.u_teacher)
+    .bind(fx.enr_ali)
     .fetch_one(pool)
     .await?;
     sqlx::query(
@@ -913,7 +919,7 @@ async fn final_scores_classrooms_and_scopes_for_teacher_homeroom_and_subject_pri
     let cici = &t_subs[0]["students"][2];
     assert!(cici["sumatif"].is_null());
     assert!(cici["sas"].is_null());
-    assert_eq!(cici["weights"], json!({ "sumatif": 1.0, "sas": 1.0 }));
+    assert_eq!(cici["weights"], json!({ "sumatif": 60.0, "sas": 40.0 }));
     assert_eq!(cici["items"], json!([]));
 
     assert_homeroom_and_subject_print(&fx, &url).await?;
@@ -924,15 +930,21 @@ async fn assert_homeroom_and_subject_print(fx: &Fixture, class_url: &str) -> Tes
     let (st_hr, hr_body) = get(&fx.ctx.app, class_url, Some("homeroom")).await?;
     assert_eq!(st_hr, StatusCode::OK);
     let hr_subs = hr_body["data"]["subjects"].as_array().ok_or("subjects")?;
-    assert_eq!(hr_subs.len(), 2);
-    assert_eq!(hr_subs[0]["subjectId"], fx.sub_qh.to_string());
-    assert_eq!(hr_subs[0]["canEditManual"], false);
-    assert_eq!(hr_subs[0]["hasUnsentChanges"], false);
-    assert_eq!(hr_subs[0]["submission"]["submittedByName"], "Ustadz Ahmad");
-    assert_eq!(hr_subs[0]["students"][0]["score"], 88.0);
-    assert_eq!(hr_subs[1]["subjectId"], fx.sub_mtk.to_string());
-    assert!(hr_subs[1]["submission"].is_null());
-    assert!(hr_subs[1]["students"][0]["score"].is_null());
+    assert_eq!(hr_subs.len(), 3);
+    let qh = hr_subs
+        .iter()
+        .find(|s| s["subjectId"] == fx.sub_qh.to_string())
+        .ok_or("qh")?;
+    assert_eq!(qh["canEditManual"], false);
+    assert_eq!(qh["hasUnsentChanges"], false);
+    assert_eq!(qh["submission"]["submittedByName"], "Ustadz Ahmad");
+    assert_eq!(qh["students"][0]["score"], 88.0);
+    let mtk = hr_subs
+        .iter()
+        .find(|s| s["subjectId"] == fx.sub_mtk.to_string())
+        .ok_or("mtk")?;
+    assert!(mtk["submission"].is_null());
+    assert!(mtk["students"][0]["score"].is_null());
     assert_subject_print_endpoint(fx, class_url).await
 }
 
@@ -1233,15 +1245,19 @@ async fn operator_sees_live_draft_only_for_own_subjects_and_submitted_for_others
     let (st, body) = get(&fx.ctx.app, &url, Some("operator-teacher")).await?;
     assert_eq!(st, StatusCode::OK);
     let subs = body["data"]["subjects"].as_array().ok_or("subjects")?;
-    assert_eq!(subs.len(), 2);
-    let qh = &subs[0];
-    assert_eq!(qh["subjectId"], fx.sub_qh.to_string());
+    assert_eq!(subs.len(), 3);
+    let qh = subs
+        .iter()
+        .find(|s| s["subjectId"] == fx.sub_qh.to_string())
+        .ok_or("qh")?;
     assert_eq!(qh["teachingAssignmentId"], fx.ta_qh.to_string());
     assert_eq!(qh["canEditManual"], false);
     assert_eq!(qh["hasUnsentChanges"], false);
     assert_eq!(qh["students"][0]["score"], 88.0);
-    let mtk = &subs[1];
-    assert_eq!(mtk["subjectId"], fx.sub_mtk.to_string());
+    let mtk = subs
+        .iter()
+        .find(|s| s["subjectId"] == fx.sub_mtk.to_string())
+        .ok_or("mtk")?;
     assert_eq!(mtk["teachingAssignmentId"], fx.ta_mtk.to_string());
     assert_eq!(mtk["canEditManual"], true);
     assert_eq!(mtk["hasUnsentChanges"], true);
@@ -1299,5 +1315,102 @@ async fn legger_counts_missing_subject_as_zero_in_class_average_and_rank(
     assert_eq!(students[0]["rank"], 1);
     assert_eq!(students[1]["average"], 58.67);
     assert_eq!(students[1]["rank"], 2);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn homeroom_lock_blocks_writes_and_final_scores_exposes_teacher_name_and_competency(
+    pool: PgPool,
+) -> TestResult {
+    let fx = setup_fixture(pool.clone()).await?;
+    seed_final_scores_data(&pool, &fx).await?;
+
+    let (st_mine_admin, mine_admin) = get(
+        &fx.ctx.app,
+        "/homeroom/classrooms?mineOnly=true",
+        Some("admin"),
+    )
+    .await?;
+    assert_eq!(st_mine_admin, StatusCode::OK);
+    assert_eq!(mine_admin["data"].as_array().map(Vec::len), Some(0));
+
+    let (st_mine_hr, mine_hr) = get(
+        &fx.ctx.app,
+        "/homeroom/classrooms?mineOnly=true",
+        Some("homeroom"),
+    )
+    .await?;
+    assert_eq!(st_mine_hr, StatusCode::OK);
+    assert_eq!(mine_hr["data"].as_array().map(Vec::len), Some(1));
+
+    let fs_url = format!("/final-scores/classrooms/{}", fx.room_a);
+    let (st_fs, fs_body) = get(&fx.ctx.app, &fs_url, Some("homeroom")).await?;
+    assert_eq!(st_fs, StatusCode::OK);
+    assert_eq!(fs_body["data"]["isLocked"], false);
+    let subs = fs_body["data"]["subjects"].as_array().ok_or("subjects")?;
+    let mtk = subs
+        .iter()
+        .find(|s| s["subjectId"] == fx.sub_mtk.to_string())
+        .ok_or("mtk")?;
+    assert_eq!(mtk["teacherName"], "Ustadz Ahmad");
+
+    let (st_t, t_body) = get(&fx.ctx.app, &fs_url, Some("teacher")).await?;
+    assert_eq!(st_t, StatusCode::OK);
+    assert!(
+        t_body["data"]["subjects"][0]["students"][0]["competency"]
+            .as_str()
+            .is_some_and(|text| text.contains("UH 1"))
+    );
+
+    let lock_url = format!("/homeroom/classrooms/{}/lock", fx.room_a);
+    let (st_lock_no_perm, _) = post_empty(&fx.ctx.app, &lock_url, Some("teacher")).await?;
+    assert_eq!(st_lock_no_perm, StatusCode::FORBIDDEN);
+    let (st_lock_other, _) = post_empty(&fx.ctx.app, &lock_url, Some("other")).await?;
+    assert_eq!(st_lock_other, StatusCode::FORBIDDEN);
+    let (st_lock, lock_body) = post_empty(&fx.ctx.app, &lock_url, Some("homeroom")).await?;
+    assert_eq!(st_lock, StatusCode::OK);
+    assert_eq!(lock_body["data"]["locked"], true);
+
+    let (st_fs_locked, fs_locked) = get(&fx.ctx.app, &fs_url, Some("homeroom")).await?;
+    assert_eq!(st_fs_locked, StatusCode::OK);
+    assert_eq!(fs_locked["data"]["isLocked"], true);
+
+    let (st_submit_blocked, _) = post_empty(
+        &fx.ctx.app,
+        &format!(
+            "/final-scores/classrooms/{}/subjects/{}/submissions",
+            fx.room_a, fx.sub_mtk
+        ),
+        Some("teacher"),
+    )
+    .await?;
+    assert_eq!(st_submit_blocked, StatusCode::CONFLICT);
+
+    let (st_save_blocked, _) = put(
+        &fx.ctx.app,
+        &format!("/homeroom/classrooms/{}/data", fx.room_a),
+        Some("homeroom"),
+        json!({ "students": [{ "enrollmentId": fx.enr_ali, "sickDays": 1 }] }),
+    )
+    .await?;
+    assert_eq!(st_save_blocked, StatusCode::CONFLICT);
+
+    let unlock_url = format!("/homeroom/classrooms/{}/unlock", fx.room_a);
+    let (st_unlock_no_perm, _) = post_empty(&fx.ctx.app, &unlock_url, Some("teacher")).await?;
+    assert_eq!(st_unlock_no_perm, StatusCode::FORBIDDEN);
+    let (st_unlock_other, _) = post_empty(&fx.ctx.app, &unlock_url, Some("other")).await?;
+    assert_eq!(st_unlock_other, StatusCode::FORBIDDEN);
+    let (st_unlock, unlock_body) = post_empty(&fx.ctx.app, &unlock_url, Some("homeroom")).await?;
+    assert_eq!(st_unlock, StatusCode::OK);
+    assert_eq!(unlock_body["data"]["locked"], false);
+
+    let (st_save_ok, _) = put(
+        &fx.ctx.app,
+        &format!("/homeroom/classrooms/{}/data", fx.room_a),
+        Some("homeroom"),
+        json!({ "students": [{ "enrollmentId": fx.enr_ali, "sickDays": 1 }] }),
+    )
+    .await?;
+    assert_eq!(st_save_ok, StatusCode::OK);
     Ok(())
 }

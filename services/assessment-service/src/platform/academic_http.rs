@@ -107,6 +107,17 @@ impl AcademicLookupPort for HttpAcademicLookup {
         self.get(&path).await
     }
 
+    async fn list_teaching_assignments_by_classroom(
+        &self,
+        classroom_id: Uuid,
+        semester_id: Uuid,
+    ) -> Result<Vec<TeachingAssignmentDetail>, AppError> {
+        let path = format!(
+            "/teaching-assignments/by-classroom?classroomId={classroom_id}&semesterId={semester_id}"
+        );
+        self.get(&path).await
+    }
+
     async fn list_schedules(&self, ids: &[Uuid]) -> Result<Vec<ScheduleRef>, AppError> {
         self.post_ids("/schedules/by-ids", ids, STANDARD_BATCH_LIMIT)
             .await

@@ -50,6 +50,13 @@ pub(crate) struct EmployeeSemesterQuery {
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
+pub(crate) struct ClassroomSemesterQuery {
+    pub classroom_id: Uuid,
+    pub semester_id: Uuid,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct AcademicYearEmployeeIdsQuery {
     pub academic_year_id: Uuid,
 }

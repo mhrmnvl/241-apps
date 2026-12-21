@@ -46,10 +46,11 @@ async fn resolve_visible_classrooms(
     user: &AuthenticatedUser,
     semester_id: Uuid,
     manage_all: bool,
+    mine_only: bool,
 ) -> Result<(HashMap<Uuid, SupervisedClassroom>, HashSet<Uuid>), AppError> {
     let mut by_id = HashMap::new();
     let mut assigned_ids = HashSet::new();
-    if manage_all {
+    if !mine_only && manage_all {
         for room in state.academic.list_semester_classrooms(semester_id).await? {
             by_id.insert(room.id, room);
         }
@@ -59,6 +60,13 @@ async fn resolve_visible_classrooms(
     let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_uuid).await? else {
         return Ok((by_id, assigned_ids));
     };
+    if mine_only {
+        let assigned =
+            repo::list_assigned_classroom_ids(&state.pool, employee_id, semester_id).await?;
+        assigned_ids.extend(assigned);
+        load_missing_classrooms(state, &mut by_id, &assigned_ids).await?;
+        return Ok((by_id, assigned_ids));
+    }
     let (assigned, supervised) = tokio::try_join!(
         repo::list_assigned_classroom_ids(&state.pool, employee_id, semester_id),
         state
@@ -77,12 +85,13 @@ pub(crate) async fn list_classrooms(
     state: &AssessmentState,
     user: &AuthenticatedUser,
     semester_id: Option<Uuid>,
+    mine_only: bool,
 ) -> Result<Vec<CocurricularClassroomDto>, AppError> {
     let semester = resolve_homeroom_semester(state.academic.as_ref(), semester_id).await?;
     let manage_all = has_permission(user, PERM_MANAGE_ALL);
     let can_manage_perm = has_permission(user, PERM_MANAGE);
     let (by_id, assigned_ids) =
-        resolve_visible_classrooms(state, user, semester.id, manage_all).await?;
+        resolve_visible_classrooms(state, user, semester.id, manage_all, mine_only).await?;
     if by_id.is_empty() {
         return Ok(Vec::new());
     }

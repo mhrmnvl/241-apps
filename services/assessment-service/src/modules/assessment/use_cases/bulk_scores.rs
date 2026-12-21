@@ -10,6 +10,7 @@ use crate::modules::assessment::models_scores::StudentScoreBulkResultDto;
 use crate::modules::assessment::repo::scores_bulk::BulkUpsertRecord;
 use crate::modules::assessment::repo::{items, scores_bulk};
 use crate::platform::enrollment_lookup::EnrollmentSummary;
+use crate::shared::classroom_lock::ensure_classroom_unlocked;
 use crate::state::AssessmentState;
 
 const FORBIDDEN_ASSIGNED_MSG: &str =
@@ -161,6 +162,7 @@ async fn execute_bulk_upsert(
     let ta = assignments.first().ok_or_else(|| {
         AppError::bad_request("Teaching assignment for this assessment item could not be resolved")
     })?;
+    ensure_classroom_unlocked(state, ta.classroom_id, ta.semester_id).await?;
     validate_bulk_enrollments_and_scores(
         state,
         ta.classroom_id,

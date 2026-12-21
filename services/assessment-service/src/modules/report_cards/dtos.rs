@@ -4,6 +4,11 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::dtos_enrollment::ReportCardEnrollmentDto;
+use super::repo::snapshot::ReportCardSnapshotSections;
+use crate::shared::rapor_types::{
+    PrintedAbsenceDto, PrintedAchievementDto, PrintedCocurricularDto, PrintedExtracurricularDto,
+    PrintedPersonalityDto,
+};
 use crate::shared::types::PredicateLetter;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
@@ -67,24 +72,74 @@ pub(crate) struct ReportCardDetailDto {
     pub subjects: Vec<ReportCardSubjectDto>,
     pub enrollment: Option<ReportCardEnrollmentDto>,
     pub attendance: ReportCardAttendanceDto,
+    #[serde(default)]
+    pub personality: Vec<PrintedPersonalityDto>,
+    #[serde(default)]
+    pub extracurriculars: Vec<PrintedExtracurricularDto>,
+    #[serde(default)]
+    pub cocurriculars: Vec<PrintedCocurricularDto>,
+    #[serde(default)]
+    pub cocurricular_note: Option<String>,
+    #[serde(default)]
+    pub achievements: Vec<PrintedAchievementDto>,
+    #[serde(default)]
+    pub class_size: Option<usize>,
+    #[serde(default)]
+    pub promotion: Option<String>,
 }
 
 impl ReportCardDetailDto {
-    pub(crate) fn from_card(card: ReportCardDto, attendance: ReportCardAttendanceDto) -> Self {
+    pub(crate) fn from_card(
+        card: ReportCardDto,
+        fallback_attendance: ReportCardAttendanceDto,
+        snapshot: Option<ReportCardSnapshotSections>,
+    ) -> Self {
+        let sections = snapshot.unwrap_or_default();
+        let attendance =
+            sections
+                .absence
+                .map_or(fallback_attendance, |abs| ReportCardAttendanceDto {
+                    sick: i64::from(abs.sick_days),
+                    excused: i64::from(abs.excused_days),
+                    absent: i64::from(abs.absent_days),
+                });
         Self {
             id: card.id,
             enrollment_id: card.enrollment_id,
             total_average: card.total_average,
             rank: card.rank,
-            employee_note: card.employee_note,
+            employee_note: card.employee_note.or(sections.homeroom_note),
             is_published: card.is_published,
             created_at: card.created_at,
             updated_at: card.updated_at,
             subjects: card.subjects,
             enrollment: card.enrollment,
             attendance,
+            personality: sections.personality,
+            extracurriculars: sections.extracurriculars,
+            cocurriculars: sections.cocurriculars,
+            cocurricular_note: sections.cocurricular_note,
+            achievements: sections.achievements,
+            class_size: sections.class_size,
+            promotion: sections.promotion,
         }
     }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct MyLearningSummaryDto {
+    pub semester_id: Option<Uuid>,
+    pub academic_year_name: Option<String>,
+    pub semester_name: Option<String>,
+    pub classroom_code: Option<String>,
+    pub absence: PrintedAbsenceDto,
+    pub personality: Vec<PrintedPersonalityDto>,
+    pub homeroom_note: Option<String>,
+    pub extracurriculars: Vec<PrintedExtracurricularDto>,
+    pub cocurriculars: Vec<PrintedCocurricularDto>,
+    pub cocurricular_note: Option<String>,
+    pub achievements: Vec<PrintedAchievementDto>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

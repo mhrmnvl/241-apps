@@ -38,6 +38,7 @@ pub(crate) async fn update_activity(
         "UPDATE cocurricular_activities \
          SET dimension = COALESCE($2, dimension), \
              description = COALESCE($3, description), \
+             scores_updated_at = CASE WHEN submitted_at IS NOT NULL THEN NOW() ELSE scores_updated_at END, \
              updated_at = NOW() \
          WHERE id = $1 AND deleted_at IS NULL",
     )
@@ -95,7 +96,69 @@ pub(crate) async fn save_scores_tx(
             .await?;
         }
     }
+    sqlx::query(
+        "UPDATE cocurricular_activities \
+         SET scores_updated_at = NOW(), updated_at = NOW() \
+         WHERE id = $1 AND deleted_at IS NULL",
+    )
+    .bind(activity_id)
+    .execute(&mut *tx)
+    .await?;
     tx.commit().await?;
+    Ok(())
+}
+
+pub(crate) async fn submit_activity_tx(
+    pool: &PgPool,
+    activity_id: Uuid,
+    submitted_by_id: Uuid,
+) -> Result<(), AppError> {
+    sqlx::query(
+        "UPDATE cocurricular_activities ca \
+         SET submitted_at = NOW(), \
+             submitted_by_id = $2, \
+             scores_updated_at = NULL, \
+             submitted_scores = COALESCE( \
+                 (SELECT jsonb_object_agg(cs.enrollment_id::text, cs.level) \
+                  FROM cocurricular_scores cs \
+                  WHERE cs.activity_id = ca.id), \
+                 '{}'::jsonb \
+             ), \
+             updated_at = NOW() \
+         WHERE ca.id = $1 AND ca.deleted_at IS NULL",
+    )
+    .bind(activity_id)
+    .bind(submitted_by_id)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub(crate) async fn submit_classroom_tx(
+    pool: &PgPool,
+    classroom_id: Uuid,
+    semester_id: Uuid,
+    submitted_by_id: Uuid,
+) -> Result<(), AppError> {
+    sqlx::query(
+        "UPDATE cocurricular_activities ca \
+         SET submitted_at = NOW(), \
+             submitted_by_id = $3, \
+             scores_updated_at = NULL, \
+             submitted_scores = COALESCE( \
+                 (SELECT jsonb_object_agg(cs.enrollment_id::text, cs.level) \
+                  FROM cocurricular_scores cs \
+                  WHERE cs.activity_id = ca.id), \
+                 '{}'::jsonb \
+             ), \
+             updated_at = NOW() \
+         WHERE ca.classroom_id = $1 AND ca.semester_id = $2 AND ca.deleted_at IS NULL",
+    )
+    .bind(classroom_id)
+    .bind(semester_id)
+    .bind(submitted_by_id)
+    .execute(pool)
+    .await?;
     Ok(())
 }
 

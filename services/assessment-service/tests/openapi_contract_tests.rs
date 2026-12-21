@@ -8,26 +8,77 @@ use utoipa::openapi::{OpenApi, PathItem};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-const REQUIRED_OPERATIONS: [(&str, &str); 13] = [
-    ("/report-cards/averages", "post"),
-    ("/exam-scores", "post"),
+const REQUIRED_OPERATIONS: [(&str, &str, &str); 18] = [
+    ("/report-cards/averages", "post", "handle_averages"),
+    ("/exam-scores", "post", "handle_receive_exam_score"),
     (
         "/report-card-formats/classrooms/{classroomId}/enrollments/{enrollmentId}/data",
         "get",
+        "handle_enrollment_data",
     ),
     (
         "/final-scores/classrooms/{classroomId}/subjects/{subjectId}",
         "get",
+        "handle_for_subject",
     ),
-    ("/health", "get"),
-    ("/dashboards/me", "get"),
-    ("/dashboards/institution", "get"),
-    ("/assessment-items/rdm/fill", "post"),
-    ("/assessment-items/rdm/account", "get"),
-    ("/assessment-items/rdm/account", "put"),
-    ("/assessment-items/rdm/push-status", "get"),
-    ("/assessment-items/rdm/push-all", "post"),
-    ("/assessment-items/rdm/push/{teachingAssignmentId}", "post"),
+    ("/health", "get", "handle_health"),
+    ("/dashboards/me", "get", "handle_my_dashboard"),
+    (
+        "/dashboards/institution",
+        "get",
+        "handle_institution_dashboard",
+    ),
+    ("/assessment-items/rdm/fill", "post", "handle_fill"),
+    (
+        "/assessment-items/rdm/account",
+        "get",
+        "handle_get_rdm_account",
+    ),
+    (
+        "/assessment-items/rdm/account",
+        "put",
+        "handle_save_rdm_account",
+    ),
+    (
+        "/assessment-items/rdm/push-status",
+        "get",
+        "handle_list_rdm_push_status",
+    ),
+    (
+        "/assessment-items/rdm/push-all",
+        "post",
+        "handle_push_rdm_all",
+    ),
+    (
+        "/assessment-items/rdm/push/{teachingAssignmentId}",
+        "post",
+        "handle_push_rdm",
+    ),
+    (
+        "/student-report-cards/me/learning-summary",
+        "get",
+        "handle_my_learning_summary",
+    ),
+    (
+        "/cocurricular-scores/activities/{id}/submit",
+        "post",
+        "handle_submit_activity",
+    ),
+    (
+        "/cocurricular-scores/classrooms/{classroomId}/submit",
+        "post",
+        "handle_submit_classroom",
+    ),
+    (
+        "/homeroom/classrooms/{classroomId}/lock",
+        "post",
+        "handle_lock",
+    ),
+    (
+        "/homeroom/classrooms/{classroomId}/unlock",
+        "post",
+        "handle_unlock",
+    ),
 ];
 
 fn path_operations(item: &PathItem) -> Vec<&utoipa::openapi::path::Operation> {
@@ -88,14 +139,20 @@ fn collect_refs(value: &Value, refs: &mut Vec<String>) {
 }
 
 fn assert_required_and_forbidden_paths(paths: &Map<String, Value>) -> TestResult {
-    for (route_path, verb) in REQUIRED_OPERATIONS {
+    for (route_path, verb, operation_id) in REQUIRED_OPERATIONS {
         let item = paths
             .get(route_path)
             .and_then(Value::as_object)
             .ok_or_else(|| format!("missing OpenAPI path {route_path}"))?;
-        assert!(
-            item.contains_key(verb),
-            "missing method {verb} on OpenAPI path {route_path}"
+        let operation = item
+            .get(verb)
+            .and_then(Value::as_object)
+            .ok_or_else(|| format!("missing method {verb} on OpenAPI path {route_path}"))?;
+        let actual = operation.get("operationId").and_then(Value::as_str);
+        assert_eq!(
+            actual,
+            Some(operation_id),
+            "unexpected operationId on {verb} {route_path}"
         );
     }
 
@@ -146,15 +203,15 @@ fn assert_refs_and_operation_ids(doc: &OpenApi, raw: &Value) {
         duplicates.is_empty(),
         "duplicate operationIds: {duplicates:?}"
     );
-    assert_eq!(operation_ids.len(), 86);
+    assert_eq!(operation_ids.len(), 91);
 }
 
 #[test]
-fn openapi_document_has_exact_65_paths_86_operations_and_valid_schema() -> TestResult {
+fn openapi_document_has_exact_70_paths_91_operations_and_valid_schema() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.title, "241 Assessment Service API");
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
-    assert_eq!(doc.paths.paths.len(), 65);
+    assert_eq!(doc.paths.paths.len(), 70);
 
     let op_count: usize = doc
         .paths
@@ -162,7 +219,7 @@ fn openapi_document_has_exact_65_paths_86_operations_and_valid_schema() -> TestR
         .values()
         .map(|item| path_operations(item).len())
         .sum();
-    assert_eq!(op_count, 86);
+    assert_eq!(op_count, 91);
 
     let raw = canonicalize(serde_json::to_value(&doc)?);
     let paths = raw

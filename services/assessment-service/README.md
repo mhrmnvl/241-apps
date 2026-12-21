@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Owns learning evaluation and grading workflows for MTs Persis 241 Al-Ikhlash: assessment items, category weights, student scores, exam-score sync/imports/adjustments, Kemenag RDM `.xlsx` workbook export/template fill/import and direct HTTP push, lesson attendances, extracurricular scores, cocurricular scores (Panca Cinta & DPL), homeroom records, final scores and legger, semester report cards with frozen snapshots, print-ready JSON endpoints, and personal/institution dashboards (65 paths / 86 operations).
+Owns learning evaluation and grading workflows for MTs Persis 241 Al-Ikhlash: assessment items, category weights, student scores, exam-score sync/imports/adjustments, Kemenag RDM `.xlsx` workbook export/template fill/import and direct HTTP push, lesson attendances, extracurricular scores, cocurricular scores (Panca Cinta & DPL), homeroom records, final scores and legger, semester report cards with frozen snapshots, print-ready JSON endpoints, and personal/institution dashboards. Use the [emitted contract](../../contracts/assessment/openapi.json) for the operation inventory and the [assessment standard](../../docs/standards/assessment.md) for cross-layer checks.
 
 Port `4000` locally; database `assessment` (17 tables, idempotent baseline seed for `rdm_settings` in `0001_create_assessment_schema.sql`, plus `rdm_accounts` and `rdm_pushes` in `0002_add_exam_event_and_rdm_push.sql`).
 
@@ -28,4 +28,4 @@ Port `4000` locally; database `assessment` (17 tables, idempotent baseline seed 
 
 ## Open work
 
-- `assessment-web` migration and production VPS registration (`services.json`, `compose.yaml`, `lock.json`) are deferred until full cutover.
+- [assessment-web](../../apps/assessment-web/README.md) is the existing web consumer. Verify production registration separately during cutover.

@@ -9,12 +9,12 @@ use uuid::Uuid;
 
 use super::query::{ReportCardQuery, parse_report_card_query};
 use crate::modules::report_cards::dtos::{
-    ReportCardAverageDto, ReportCardDetailDto, ReportCardDto,
+    MyLearningSummaryDto, ReportCardAverageDto, ReportCardDetailDto, ReportCardDto,
 };
 use crate::modules::report_cards::dtos_enrollment::{
     EnrollmentIdsRequest, ReportCardPaginatedResponse,
 };
-use crate::modules::report_cards::use_cases::queries;
+use crate::modules::report_cards::use_cases::{detail, my_learning, queries};
 use crate::state::AssessmentState;
 
 #[utoipa::path(
@@ -93,6 +93,26 @@ pub(crate) async fn handle_list_mine(
 
 #[utoipa::path(
     get,
+    path = "/student-report-cards/me/learning-summary",
+    tag = "Report Cards",
+    responses(
+        (status = 200, body = ApiResponse<MyLearningSummaryDto>),
+        (status = 401, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_my_learning_summary(
+    user: AuthenticatedUser,
+    State(state): State<AssessmentState>,
+) -> Result<ApiResponse<MyLearningSummaryDto>, AppError> {
+    assert_permissions(&user, &["student-scores.read-own"])?;
+    Ok(ApiResponse::ok(
+        my_learning::get_my_learning_summary(&state, &user).await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
     path = "/student-report-cards/me/{id}/detail",
     tag = "Report Cards",
     params(("id" = Uuid, Path)),
@@ -110,7 +130,7 @@ pub(crate) async fn handle_my_detail(
 ) -> Result<ApiResponse<ReportCardDetailDto>, AppError> {
     assert_permissions(&user, &["report-cards.read-own"])?;
     Ok(ApiResponse::ok(
-        queries::get_my_detail(&state, &user, id).await?,
+        detail::get_my_detail(&state, &user, id).await?,
     ))
 }
 
@@ -133,7 +153,7 @@ pub(crate) async fn handle_detail(
     Path(id): Path<Uuid>,
 ) -> Result<ApiResponse<ReportCardDetailDto>, AppError> {
     assert_permissions(&user, &["report-cards.read"])?;
-    Ok(ApiResponse::ok(queries::get_detail(&state, id).await?))
+    Ok(ApiResponse::ok(detail::get_detail(&state, id).await?))
 }
 
 #[utoipa::path(

@@ -6,80 +6,22 @@ use uuid::Uuid;
 
 use super::final_scores_build::{ScoreAccumulators, process_enrollment_scores};
 use super::final_scores_finalize::finalize_subjects;
+use super::final_scores_load::{
+    ScopedRows, load_scoped_scores, load_user_names, resolve_subject_assignments,
+};
 use super::final_scores_scope::{
     EditableScope, FinalScoresScope, resolve_scope, seed_taught_subjects,
 };
 use crate::modules::homeroom::access::resolve_print_header;
 use crate::modules::homeroom::domain::HOMEROOM_ENROLLMENT_LIMIT;
-use crate::modules::homeroom::dtos_final::{ClassFinalScoresDto, SubjectFinalScorePrintDto};
-use crate::modules::homeroom::repo::scores;
-use crate::shared::grading::ReportCardScoreRow;
+use crate::modules::homeroom::dtos_final::{
+    ClassFinalScoresDto, FinalScoreSubjectDto, SubjectFinalScorePrintDto,
+};
+use crate::platform::enrollment_lookup::EnrollmentSummary;
+use crate::shared::classroom_lock::is_classroom_locked;
 use crate::shared::grading_query::{find_latest_submissions, resolve_passing_scores_for_rows};
-use crate::shared::rapor_builder::find_submitted_scores_batch;
 use crate::shared::signers::resolve_homeroom_semester;
-use crate::shared::submission_rows::ScoreSubmissionRecord;
 use crate::state::AssessmentState;
-
-type ScopedRows = (
-    HashMap<Uuid, Vec<ReportCardScoreRow>>,
-    HashMap<Uuid, Vec<ReportCardScoreRow>>,
-    Vec<ReportCardScoreRow>,
-);
-
-async fn load_scoped_scores(
-    state: &AssessmentState,
-    enrollment_ids: &[Uuid],
-    scope: &FinalScoresScope,
-) -> Result<ScopedRows, AppError> {
-    let (live_all, submitted_all) = tokio::try_join!(
-        scores::find_live_scores_batch(&state.pool, state.academic.as_ref(), enrollment_ids),
-        find_submitted_scores_batch(&state.pool, state.academic.as_ref(), enrollment_ids),
-    )?;
-    let in_scope = |row: &ReportCardScoreRow| {
-        scope
-            .taught
-            .as_ref()
-            .is_none_or(|m| m.contains_key(&row.assessment_item.teaching_assignment.subject.id))
-    };
-    let mut live_by_enr: HashMap<Uuid, Vec<ReportCardScoreRow>> = HashMap::new();
-    let mut all_scoped = Vec::new();
-    for row in live_all.into_iter().filter(in_scope) {
-        all_scoped.push(row.clone());
-        live_by_enr.entry(row.enrollment_id).or_default().push(row);
-    }
-    let mut sub_by_enr: HashMap<Uuid, Vec<ReportCardScoreRow>> = HashMap::new();
-    for (eid, rows) in submitted_all {
-        let filtered: Vec<ReportCardScoreRow> = rows
-            .into_iter()
-            .filter(|r| {
-                in_scope(r)
-                    && !scope
-                        .editable
-                        .contains(r.assessment_item.teaching_assignment.subject.id)
-            })
-            .collect();
-        all_scoped.extend(filtered.iter().cloned());
-        sub_by_enr.insert(eid, filtered);
-    }
-    Ok((live_by_enr, sub_by_enr, all_scoped))
-}
-
-async fn load_sender_names(
-    state: &AssessmentState,
-    latest: &HashMap<Uuid, ScoreSubmissionRecord>,
-) -> Result<HashMap<Uuid, String>, AppError> {
-    let mut seen = HashSet::new();
-    let sender_ids: Vec<Uuid> = latest
-        .values()
-        .filter_map(|s| s.submitted_by_id)
-        .filter(|id| seen.insert(*id))
-        .collect();
-    if sender_ids.is_empty() {
-        return Ok(HashMap::new());
-    }
-    let profiles = state.profiles.find_by_user_ids(&sender_ids).await?;
-    Ok(profiles.into_iter().map(|(uid, p)| (uid, p.name)).collect())
-}
 
 fn unique_assignment_ids(acc: &ScoreAccumulators) -> Vec<Uuid> {
     let mut seen = HashSet::new();
@@ -91,14 +33,14 @@ fn unique_assignment_ids(acc: &ScoreAccumulators) -> Vec<Uuid> {
 }
 
 fn populate_accumulators(
-    enrollments: &[crate::platform::enrollment_lookup::EnrollmentSummary],
-    live_by_enr: &HashMap<Uuid, Vec<ReportCardScoreRow>>,
-    sub_by_enr: &HashMap<Uuid, Vec<ReportCardScoreRow>>,
+    enrollments: &[EnrollmentSummary],
+    scoped_rows: &ScopedRows,
     editable: &EditableScope,
     passing_map: &HashMap<(Uuid, Uuid, Uuid), i32>,
     default_passing_score: i32,
     acc: &mut ScoreAccumulators,
 ) {
+    let (live_by_enr, sub_by_enr, _) = scoped_rows;
     for enrollment in enrollments {
         let enr_live = live_by_enr
             .get(&enrollment.id)
@@ -118,6 +60,56 @@ fn populate_accumulators(
     }
 }
 
+fn teacher_user_map(
+    assignments: &HashMap<Uuid, crate::platform::academic_lookup::TeachingAssignmentDetail>,
+) -> HashMap<Uuid, Uuid> {
+    assignments
+        .iter()
+        .filter_map(|(&sid, ta)| ta.employee_user_id.map(|uid| (sid, uid)))
+        .collect()
+}
+
+async fn build_final_subjects(
+    state: &AssessmentState,
+    enrollments: &[EnrollmentSummary],
+    scope: &FinalScoresScope,
+    teacher_user_by_subject: &HashMap<Uuid, Uuid>,
+    default_passing_score: i32,
+    scoped_rows: ScopedRows,
+    seeded: (
+        HashMap<Uuid, crate::modules::homeroom::dtos_final::FinalScoreSubjectDto>,
+        HashMap<Uuid, Uuid>,
+    ),
+) -> Result<Vec<FinalScoreSubjectDto>, AppError> {
+    let mut acc = ScoreAccumulators {
+        subjects: seeded.0,
+        rows_by_subject: HashMap::new(),
+        assignment_by_subject: seeded.1,
+        live_by_assignment: HashMap::new(),
+    };
+    let passing_map =
+        resolve_passing_scores_for_rows(state.academic.as_ref(), &scoped_rows.2).await?;
+    populate_accumulators(
+        enrollments,
+        &scoped_rows,
+        &scope.editable,
+        &passing_map,
+        default_passing_score,
+        &mut acc,
+    );
+    let ta_ids = unique_assignment_ids(&acc);
+    let latest = find_latest_submissions(&state.pool, &ta_ids).await?;
+    let user_names = load_user_names(state, &latest, teacher_user_by_subject).await?;
+    Ok(finalize_subjects(
+        acc,
+        enrollments,
+        &scope.editable,
+        &latest,
+        teacher_user_by_subject,
+        &user_names,
+    ))
+}
+
 pub(crate) async fn get_class_final_scores(
     state: &AssessmentState,
     user: &AuthenticatedUser,
@@ -126,46 +118,43 @@ pub(crate) async fn get_class_final_scores(
 ) -> Result<ClassFinalScoresDto, AppError> {
     let semester = resolve_homeroom_semester(state.academic.as_ref(), semester_id).await?;
     let scope = resolve_scope(state, user, classroom_id, semester.id).await?;
-    let (header, enrollments) = tokio::try_join!(
+    let (header, enrollments, class_assignments) = tokio::try_join!(
         resolve_print_header(state, classroom_id, semester.id),
         state.enrollments.list_by_classroom(
             classroom_id,
             Some(semester.id),
             Some(HOMEROOM_ENROLLMENT_LIMIT),
         ),
+        resolve_subject_assignments(state, &scope, classroom_id, semester.id),
     )?;
+    let teacher_user_by_subject = teacher_user_map(&class_assignments);
     let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
-    let ((subjects, assignment_by_subject), (live_by_enr, sub_by_enr, all_scoped)) = tokio::try_join!(
-        seed_taught_subjects(state, scope.taught.as_ref(), header.default_passing_score),
+    let (seeded, scoped_rows, is_locked) = tokio::try_join!(
+        seed_taught_subjects(
+            state,
+            Some(&class_assignments),
+            header.default_passing_score
+        ),
         load_scoped_scores(state, &enrollment_ids, &scope),
+        is_classroom_locked(state, &enrollment_ids),
     )?;
-    let passing_map = resolve_passing_scores_for_rows(state.academic.as_ref(), &all_scoped).await?;
-    let mut acc = ScoreAccumulators {
-        subjects,
-        rows_by_subject: HashMap::new(),
-        assignment_by_subject,
-        live_by_assignment: HashMap::new(),
-    };
-    populate_accumulators(
+    let final_subjects = build_final_subjects(
+        state,
         &enrollments,
-        &live_by_enr,
-        &sub_by_enr,
-        &scope.editable,
-        &passing_map,
+        &scope,
+        &teacher_user_by_subject,
         header.default_passing_score,
-        &mut acc,
-    );
-    let ta_ids = unique_assignment_ids(&acc);
-    let latest = find_latest_submissions(&state.pool, &ta_ids).await?;
-    let sender_names = load_sender_names(state, &latest).await?;
-    let final_subjects =
-        finalize_subjects(acc, &enrollments, &scope.editable, &latest, &sender_names);
+        scoped_rows,
+        seeded,
+    )
+    .await?;
     Ok(ClassFinalScoresDto {
         classroom_id,
         semester_id: semester.id,
         class_name: header.class_name,
         semester_name: header.semester_name,
         academic_year_name: header.academic_year_name,
+        is_locked,
         school: header.school,
         subjects: final_subjects,
     })
@@ -190,6 +179,7 @@ pub(crate) async fn get_subject_final_score(
         class_name: class_scores.class_name,
         semester_name: class_scores.semester_name,
         academic_year_name: class_scores.academic_year_name,
+        is_locked: class_scores.is_locked,
         school: class_scores.school,
         subject,
     })

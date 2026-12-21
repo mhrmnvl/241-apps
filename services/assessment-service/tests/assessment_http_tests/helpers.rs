@@ -352,6 +352,8 @@ pub fn make_enrollment(
         student_nisn: Some("0099887766".to_owned()),
         student_gender: Some("MALE".to_owned()),
         student_name: Some(name.to_owned()),
+        student_birth_place: None,
+        student_birth_date: None,
     }
 }
 

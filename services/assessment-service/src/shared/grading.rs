@@ -7,9 +7,10 @@ pub use super::grading_group::{
     ReportCardTeachingAssignment, SubmissionWeight, group_scores_by_subject,
 };
 pub use super::grading_rdm::{
-    AssessedItem, FinalWeights, RdmParts, SUMATIF_TYPE_ORDER, SumatifGroup, SumatifLayout,
-    SumatifPlan, final_weights_of, is_type_weighted, rdm_parts, round_half_up, sumatif_of,
-    sumatif_plan_of, to_rdm_item_value, to_rdm_value,
+    AssessedItem, DEFAULT_SAS_WEIGHT, DEFAULT_SUMATIF_WEIGHT, FinalWeights, RdmParts,
+    SUMATIF_TYPE_ORDER, SumatifGroup, SumatifLayout, SumatifPlan, final_weights_of,
+    is_type_weighted, rdm_parts, round_half_up, sumatif_of, sumatif_plan_of, to_rdm_item_value,
+    to_rdm_value,
 };
 pub use super::grading_summary::{
     SubjectGradeRow, calculate_subject_grades, calculate_total_average, class_averages,

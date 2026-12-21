@@ -195,3 +195,20 @@ pub(crate) async fn count_report_cards(
         unpublished: row.unpublished,
     })
 }
+
+pub(crate) async fn count_submitted_assignments(
+    pool: &PgPool,
+    assignment_ids: &[Uuid],
+) -> Result<i64, AppError> {
+    if assignment_ids.is_empty() {
+        return Ok(0);
+    }
+    let count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(DISTINCT teaching_assignment_id)::bigint \
+         FROM score_submissions WHERE teaching_assignment_id = ANY($1)",
+    )
+    .bind(assignment_ids)
+    .fetch_one(pool)
+    .await?;
+    Ok(count)
+}

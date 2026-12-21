@@ -292,6 +292,8 @@ pub fn make_enr(
         student_nisn: nisn.map(str::to_owned),
         student_gender: Some("MALE".to_owned()),
         student_name: Some(name.to_owned()),
+        student_birth_place: None,
+        student_birth_date: None,
     }
 }
 

@@ -9,6 +9,7 @@ use uuid::Uuid;
 pub(crate) struct DashboardSemesterDto {
     pub id: Uuid,
     pub name: String,
+    pub academic_year_name: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -111,6 +112,7 @@ pub(crate) struct MyEmployeeDashboardDto {
     pub supervised_classrooms: Vec<DashboardSupervisedClassroomDto>,
     pub ungraded_assessments: Vec<DashboardUngradedAssessmentDto>,
     pub ungraded_total: i64,
+    pub unsubmitted_count: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]

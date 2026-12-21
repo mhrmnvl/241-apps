@@ -116,3 +116,53 @@ pub(crate) async fn handle_save_scores(
         use_cases_activities::save_scores(&state, &user, id, body.scores).await?,
     ))
 }
+
+#[utoipa::path(
+    post,
+    path = "/cocurricular-scores/activities/{id}/submit",
+    tag = "Cocurricular",
+    params(("id" = Uuid, Path)),
+    responses(
+        (status = 200, body = ApiResponse<CocurricularDetailDto>),
+        (status = 401, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_submit_activity(
+    user: AuthenticatedUser,
+    State(state): State<AssessmentState>,
+    Path(id): Path<Uuid>,
+) -> Result<ApiResponse<CocurricularDetailDto>, AppError> {
+    assert_permissions(&user, &["cocurricular-scores.manage"])?;
+    Ok(ApiResponse::ok(
+        use_cases_activities::submit_activity(&state, &user, id).await?,
+    ))
+}
+
+#[utoipa::path(
+    post,
+    path = "/cocurricular-scores/classrooms/{classroomId}/submit",
+    tag = "Cocurricular",
+    params(("classroomId" = Uuid, Path), CocurricularSemesterQuery),
+    responses(
+        (status = 200, body = ApiResponse<CocurricularDetailDto>),
+        (status = 401, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_submit_classroom(
+    user: AuthenticatedUser,
+    State(state): State<AssessmentState>,
+    Path(classroom_id): Path<Uuid>,
+    Query(query): Query<CocurricularSemesterQuery>,
+) -> Result<ApiResponse<CocurricularDetailDto>, AppError> {
+    assert_permissions(&user, &["cocurricular-scores.manage"])?;
+    Ok(ApiResponse::ok(
+        use_cases_activities::submit_classroom(&state, &user, classroom_id, query.semester_id)
+            .await?,
+    ))
+}

@@ -37,9 +37,6 @@ pub fn match_rdm_class(
     if found.len() == 1 {
         return RdmClassMatch::Matched(found[0].clone());
     }
-    if found.is_empty() && in_class.len() == 1 {
-        return RdmClassMatch::Matched(in_class[0].clone());
-    }
     if found.len() > 1 || in_class.len() > 1 {
         RdmClassMatch::Ambiguous {
             offered: entries.to_vec(),

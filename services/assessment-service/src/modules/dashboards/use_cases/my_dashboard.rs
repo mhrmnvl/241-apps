@@ -29,6 +29,7 @@ pub(crate) async fn get_my_dashboard(
     let semester = active_semester.map(|sem| DashboardSemesterDto {
         id: sem.id,
         name: sem.type_name.unwrap_or_default(),
+        academic_year_name: sem.academic_year_name,
     });
     Ok(MyDashboardDto {
         semester,

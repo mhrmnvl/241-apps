@@ -17,7 +17,7 @@ pub struct HomeroomSemester {
 fn blank_signer() -> SignerDto {
     SignerDto {
         name: None,
-        number_label: "NUPTK".to_owned(),
+        number_label: "NIP".to_owned(),
         number: None,
     }
 }
@@ -35,18 +35,16 @@ async fn resolve_signer_by_user(
         tracing::warn!(%user_id, "rapor signer profile or hr lookup failed");
         return blank_signer();
     };
-    let nip = numbers.nip.filter(|val| !val.is_empty());
-    let use_nuptk = nip.is_none();
+    let nip = numbers
+        .nip
+        .map(|val| val.trim().to_owned())
+        .filter(|val| !val.is_empty());
     SignerDto {
         name: profile_map
             .get(&user_id)
             .map(|profile| profile.name.clone()),
-        number_label: if use_nuptk {
-            "NUPTK".to_owned()
-        } else {
-            "NIP".to_owned()
-        },
-        number: if use_nuptk { numbers.nuptk } else { nip },
+        number_label: "NIP".to_owned(),
+        number: nip,
     }
 }
 

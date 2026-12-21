@@ -34,7 +34,7 @@ pub(crate) async fn search(
         limit,
     )
     .await?;
-    decorate_summaries(state, rows).await
+    decorate_summaries(state, rows, false).await
 }
 
 pub(crate) async fn count_by_classrooms(
@@ -82,7 +82,7 @@ pub(crate) async fn find_summary(
     let Some(row) = queries::find_by_id(&state.pool, id).await? else {
         return Ok(None);
     };
-    let mut items = decorate_summaries(state, vec![row]).await?;
+    let mut items = decorate_summaries(state, vec![row], false).await?;
     Ok(items.pop())
 }
 
@@ -91,6 +91,7 @@ pub(crate) async fn list_by_classroom(
     classroom_id: Uuid,
     semester_id: Option<Uuid>,
     limit: Option<i64>,
+    include_biodata: bool,
 ) -> Result<Vec<ActiveEnrollmentSummaryDto>, AppError> {
     let normalized_limit = limit
         .unwrap_or(DEFAULT_INTERNAL_LIMIT)
@@ -102,7 +103,7 @@ pub(crate) async fn list_by_classroom(
         normalized_limit,
     )
     .await?;
-    decorate_summaries(state, rows).await
+    decorate_summaries(state, rows, include_biodata).await
 }
 
 pub(crate) async fn list_by_ids(
@@ -115,7 +116,7 @@ pub(crate) async fn list_by_ids(
         )));
     }
     let rows = internal::find_many_active_by_ids(&state.pool, &input.ids).await?;
-    decorate_summaries(state, rows).await
+    decorate_summaries(state, rows, false).await
 }
 
 pub(crate) async fn count_active(

@@ -7,9 +7,10 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use crate::modules::homeroom::dtos::{
-    HomeroomDataDto, HomeroomSemesterQuery, LeggerDto, SaveHomeroomDataRequest,
-    SaveHomeroomDataResponse,
+    HomeroomClassroomsQuery, HomeroomDataDto, HomeroomSemesterQuery, LeggerDto,
+    SaveHomeroomDataRequest, SaveHomeroomDataResponse,
 };
+use crate::modules::homeroom::dtos_final::{ClassroomLockResultDto, ClassroomUnlockResultDto};
 use crate::modules::homeroom::use_cases::{classrooms, homeroom_data, homeroom_save, legger};
 use crate::platform::academic_lookup::SupervisedClassroom;
 use crate::state::AssessmentState;
@@ -19,7 +20,7 @@ use crate::state::AssessmentState;
     path = "/homeroom/classrooms",
     operation_id = "handle_list_homeroom_classrooms",
     tag = "Homeroom",
-    params(HomeroomSemesterQuery),
+    params(HomeroomClassroomsQuery),
     responses(
         (status = 200, body = ApiResponse<Vec<SupervisedClassroom>>),
         (status = 401, body = ErrorEnvelope),
@@ -30,11 +31,17 @@ use crate::state::AssessmentState;
 pub(crate) async fn handle_classrooms(
     user: AuthenticatedUser,
     State(state): State<AssessmentState>,
-    Query(query): Query<HomeroomSemesterQuery>,
+    Query(query): Query<HomeroomClassroomsQuery>,
 ) -> Result<ApiResponse<Vec<SupervisedClassroom>>, AppError> {
     assert_permissions(&user, &["homeroom-records.read"])?;
     Ok(ApiResponse::ok(
-        classrooms::list_homeroom_classrooms(&state, &user, query.semester_id).await?,
+        classrooms::list_homeroom_classrooms(
+            &state,
+            &user,
+            query.semester_id,
+            query.mine_only.unwrap_or(false),
+        )
+        .await?,
     ))
 }
 
@@ -117,5 +124,54 @@ pub(crate) async fn handle_legger(
     assert_permissions(&user, &["homeroom-records.read"])?;
     Ok(ApiResponse::ok(
         legger::get_legger(&state, &user, classroom_id, query.semester_id).await?,
+    ))
+}
+
+#[utoipa::path(
+    post,
+    path = "/homeroom/classrooms/{classroomId}/lock",
+    tag = "Homeroom",
+    params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
+    responses(
+        (status = 200, body = ApiResponse<ClassroomLockResultDto>),
+        (status = 400, body = ErrorEnvelope),
+        (status = 401, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_lock(
+    user: AuthenticatedUser,
+    State(state): State<AssessmentState>,
+    Path(classroom_id): Path<Uuid>,
+    Query(query): Query<HomeroomSemesterQuery>,
+) -> Result<ApiResponse<ClassroomLockResultDto>, AppError> {
+    assert_permissions(&user, &["homeroom-records.manage"])?;
+    Ok(ApiResponse::ok(
+        homeroom_save::lock_classroom(&state, &user, classroom_id, query.semester_id).await?,
+    ))
+}
+
+#[utoipa::path(
+    post,
+    path = "/homeroom/classrooms/{classroomId}/unlock",
+    tag = "Homeroom",
+    params(("classroomId" = Uuid, Path), HomeroomSemesterQuery),
+    responses(
+        (status = 200, body = ApiResponse<ClassroomUnlockResultDto>),
+        (status = 401, body = ErrorEnvelope),
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
+    )
+)]
+pub(crate) async fn handle_unlock(
+    user: AuthenticatedUser,
+    State(state): State<AssessmentState>,
+    Path(classroom_id): Path<Uuid>,
+    Query(query): Query<HomeroomSemesterQuery>,
+) -> Result<ApiResponse<ClassroomUnlockResultDto>, AppError> {
+    assert_permissions(&user, &["homeroom-records.manage"])?;
+    Ok(ApiResponse::ok(
+        homeroom_save::unlock_classroom(&state, &user, classroom_id, query.semester_id).await?,
     ))
 }

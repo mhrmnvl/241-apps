@@ -1159,6 +1159,21 @@ async fn internal_endpoints_cover_all_11_routes_and_match_library_service_by_cla
         })
     );
 
+    let (biodata_status, biodata) = send_json(
+        &app,
+        Method::GET,
+        &format!("/student-enrollments/by-classroom/{cls1}?semesterId={sem1}&includeBiodata=true"),
+        None,
+        Some(PROVISIONING_TOKEN),
+        None,
+    )
+    .await?;
+    assert_eq!(biodata_status, StatusCode::OK);
+    let biodata_rows = biodata["data"].as_array().ok_or("biodata not array")?;
+    assert_eq!(biodata_rows.len(), 1);
+    assert_eq!(biodata_rows[0]["studentBirthPlace"], "Bandung");
+    assert_eq!(biodata_rows[0]["studentBirthDate"], "2011-04-12");
+
     let (empty_search_status, _) = send_json(
         &app,
         Method::POST,

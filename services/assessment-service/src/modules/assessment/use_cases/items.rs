@@ -13,6 +13,7 @@ use crate::modules::assessment::domain::{
 };
 use crate::modules::assessment::models_items::AssessmentItemDto;
 use crate::modules::assessment::repo::{items, items_commands};
+use crate::shared::classroom_lock::ensure_assignment_unlocked;
 use crate::shared::types::AssessmentType;
 use crate::state::AssessmentState;
 
@@ -89,6 +90,7 @@ pub(crate) async fn create_item(
     {
         return Err(AppError::bad_request("Teaching assignment not found"));
     }
+    ensure_assignment_unlocked(state, cmd.teaching_assignment_id).await?;
     let validated = ValidatedCreateItem {
         teaching_assignment_id: cmd.teaching_assignment_id,
         name: validate_item_name(&cmd.name)?,
@@ -133,6 +135,7 @@ pub(crate) async fn update_item(
         "You can only change items of the classes you teach",
     )
     .await?;
+    ensure_assignment_unlocked(state, existing.teaching_assignment_id).await?;
     let name = cmd.name.as_deref().map(validate_item_name).transpose()?;
     if let Some(ref candidate) = name
         && items::find_name_clash(
@@ -179,6 +182,7 @@ pub(crate) async fn delete_item(
         "You can only delete items of the classes you teach",
     )
     .await?;
+    ensure_assignment_unlocked(state, existing.teaching_assignment_id).await?;
     if !items_commands::soft_delete_item(&state.pool, id).await? {
         return Err(AppError::not_found("Assessment item not found"));
     }

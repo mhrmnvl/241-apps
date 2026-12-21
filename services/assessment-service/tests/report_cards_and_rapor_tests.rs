@@ -401,15 +401,19 @@ fn attach_signers_and_rosters(fx: &mut ClassFixture) -> Uuid {
 
 async fn seed_cocurricular_and_attendance(pool: &PgPool, fx: &ClassFixture) -> TestResult {
     let act_id = Uuid::new_v4();
+    let creator_id = Uuid::new_v4();
     sqlx::query(
         "INSERT INTO cocurricular_activities \
-         (id, classroom_id, semester_id, dimension, description, created_by_user_id) \
-         VALUES ($1, $2, $3, 'Cinta Ilmu', 'Projek literasi', $4)",
+         (id, classroom_id, semester_id, dimension, description, created_by_user_id, \
+          submitted_at, submitted_by_id, submitted_scores) \
+         VALUES ($1, $2, $3, 'Cinta Ilmu', 'Projek literasi', $4, \
+                 NOW(), $4, jsonb_build_object($5::text, 'SB'))",
     )
     .bind(act_id)
     .bind(fx.cls_id)
     .bind(fx.sem_id)
-    .bind(Uuid::new_v4())
+    .bind(creator_id)
+    .bind(fx.enr_a)
     .execute(pool)
     .await?;
     sqlx::query(
@@ -484,10 +488,8 @@ async fn rapor_data_parts_sampul_nilai_rapor_reconciliation_and_signers(
     .await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(sampul["data"]["signers"]["principal"]["numberLabel"], "NIP");
-    assert_eq!(
-        sampul["data"]["signers"]["homeroom"]["numberLabel"],
-        "NUPTK"
-    );
+    assert_eq!(sampul["data"]["signers"]["homeroom"]["numberLabel"], "NIP");
+    assert!(sampul["data"]["signers"]["homeroom"]["number"].is_null());
 
     let (st, nilai) = get(
         &ctx.app,
@@ -1520,5 +1522,157 @@ async fn classroom_ranks_divide_by_distinct_subjects_including_published_without
         .ok_or("missing student b")?;
     assert_eq!(stu_b["average"], 60.0);
     assert_eq!(stu_b["rank"], 2);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn my_report_card_detail_exposes_frozen_snapshot_sections(pool: PgPool) -> TestResult {
+    let mut fx = build_class_fixture("ODD");
+    let extra_id = attach_signers_and_rosters(&mut fx);
+    seed_submission(&pool, fx.ta_math, &[(fx.enr_a, 88.0, None)]).await?;
+    seed_submission(&pool, fx.ta_fiqh, &[(fx.enr_a, 92.0, None)]).await?;
+    seed_cocurricular_and_attendance(&pool, &fx).await?;
+    sqlx::query(
+        "INSERT INTO extracurricular_scores \
+         (extracurricular_id, enrollment_id, semester_id, grade, description) \
+         VALUES ($1, $2, $3, 'A', 'Sangat aktif')",
+    )
+    .bind(extra_id)
+    .bind(fx.enr_a)
+    .bind(fx.sem_id)
+    .execute(&pool)
+    .await?;
+    sqlx::query(
+        "INSERT INTO homeroom_records \
+         (enrollment_id, extracurriculars, worship_conduct, moral_conduct, \
+          sick_days, excused_days, absent_days, homeroom_note) \
+         VALUES ($1, '[]'::jsonb, 'A', 'B', 3, 1, 0, 'Terus tingkatkan prestasi')",
+    )
+    .bind(fx.enr_a)
+    .execute(&pool)
+    .await?;
+
+    let world = std::mem::take(&mut fx.world);
+    let identity = MockIdentityPort::new()
+        .with_user("admin", Uuid::new_v4(), all_perms())
+        .with_user("student", fx.user_a, &["report-cards.read-own"]);
+    let ctx = setup_app(pool, world, identity, None).await?;
+
+    let (st_gen, generated) = post(
+        &ctx.app,
+        "/student-report-cards/generate",
+        Some("admin"),
+        json!({ "enrollmentId": fx.enr_a }),
+    )
+    .await?;
+    assert_eq!(st_gen, StatusCode::CREATED);
+    let card_id = generated["data"]["id"].as_str().ok_or("card_id")?;
+
+    let (st_pub, _) = patch(
+        &ctx.app,
+        &format!("/student-report-cards/{card_id}/publish"),
+        Some("admin"),
+        None,
+    )
+    .await?;
+    assert_eq!(st_pub, StatusCode::OK);
+
+    let (st_detail, detail) = get(
+        &ctx.app,
+        &format!("/student-report-cards/me/{card_id}/detail"),
+        Some("student"),
+    )
+    .await?;
+    assert_eq!(st_detail, StatusCode::OK);
+    let data = &detail["data"];
+    assert_eq!(data["attendance"]["SICK"], 3);
+    assert_eq!(data["attendance"]["EXCUSED"], 1);
+    assert_eq!(data["attendance"]["ABSENT"], 0);
+    assert_eq!(data["employeeNote"], "Terus tingkatkan prestasi");
+    assert!(data["personality"].as_array().ok_or("personality")?.len() >= 2);
+    assert_eq!(data["extracurriculars"][0]["name"], "Pramuka");
+    assert_eq!(data["cocurriculars"][0]["dimension"], "Cinta Ilmu");
+    assert_eq!(data["achievements"][0]["name"], "Olimpiade Sains");
+    assert_eq!(data["classSize"], 2);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn my_learning_summary_returns_live_student_sections(pool: PgPool) -> TestResult {
+    let mut fx = build_class_fixture("ODD");
+    let extra_id = attach_signers_and_rosters(&mut fx);
+    seed_cocurricular_and_attendance(&pool, &fx).await?;
+    sqlx::query(
+        "INSERT INTO extracurricular_scores \
+         (extracurricular_id, enrollment_id, semester_id, grade, description) \
+         VALUES ($1, $2, $3, 'A', 'Sangat aktif')",
+    )
+    .bind(extra_id)
+    .bind(fx.enr_a)
+    .bind(fx.sem_id)
+    .execute(&pool)
+    .await?;
+    sqlx::query(
+        "INSERT INTO homeroom_records \
+         (enrollment_id, extracurriculars, worship_conduct, moral_conduct, \
+          sick_days, excused_days, absent_days, homeroom_note, cocurricular_note) \
+         VALUES ($1, '[]'::jsonb, 'A', 'B', 2, 1, 0, 'Terus semangat', 'Sangat kooperatif')",
+    )
+    .bind(fx.enr_a)
+    .execute(&pool)
+    .await?;
+
+    let world = std::mem::take(&mut fx.world);
+    let identity = MockIdentityPort::new()
+        .with_user("student", fx.user_a, &["student-scores.read-own"])
+        .with_user("rapor_only", fx.user_a, &["report-cards.read-own"])
+        .with_user("no_perm", fx.user_a, &[]);
+    let ctx = setup_app(pool, world, identity, None).await?;
+
+    let (st_forbidden, _) = get(
+        &ctx.app,
+        "/student-report-cards/me/learning-summary",
+        Some("no_perm"),
+    )
+    .await?;
+    assert_eq!(st_forbidden, StatusCode::FORBIDDEN);
+
+    let (st_rapor_only, _) = get(
+        &ctx.app,
+        "/student-report-cards/me/learning-summary",
+        Some("rapor_only"),
+    )
+    .await?;
+    assert_eq!(st_rapor_only, StatusCode::FORBIDDEN);
+
+    let (st_scores_only_on_rapor, _) =
+        get(&ctx.app, "/student-report-cards/me", Some("student")).await?;
+    assert_eq!(st_scores_only_on_rapor, StatusCode::FORBIDDEN);
+
+    let (st_rapor_list, _) = get(&ctx.app, "/student-report-cards/me", Some("rapor_only")).await?;
+    assert_eq!(st_rapor_list, StatusCode::OK);
+
+    let (st, body) = get(
+        &ctx.app,
+        "/student-report-cards/me/learning-summary",
+        Some("student"),
+    )
+    .await?;
+    assert_eq!(st, StatusCode::OK);
+    let data = &body["data"];
+    assert_eq!(data["semesterId"], fx.sem_id.to_string());
+    assert_eq!(data["academicYearName"], "2026/2027");
+    assert_eq!(data["semesterName"], "Ganjil");
+    assert_eq!(data["classroomCode"], "7A");
+    assert_eq!(data["absence"]["sickDays"], 2);
+    assert_eq!(data["absence"]["excusedDays"], 1);
+    assert_eq!(data["absence"]["absentDays"], 0);
+    assert_eq!(data["homeroomNote"], "Terus semangat");
+    assert_eq!(data["cocurricularNote"], "Sangat kooperatif");
+    assert!(data["personality"].as_array().ok_or("personality")?.len() >= 2);
+    assert_eq!(data["extracurriculars"][0]["name"], "Pramuka");
+    assert_eq!(data["extracurriculars"][0]["predicate"], "A");
+    assert_eq!(data["cocurriculars"][0]["dimension"], "Cinta Ilmu");
+    assert_eq!(data["achievements"][0]["name"], "Olimpiade Sains");
     Ok(())
 }

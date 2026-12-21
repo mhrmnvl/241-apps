@@ -347,6 +347,9 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "isLocked": {
+                "type": "boolean"
+              },
               "school": {
                 "$ref": "#/components/schemas/PrintSchoolHeader"
               },
@@ -370,8 +373,87 @@
               "className",
               "semesterName",
               "academicYearName",
+              "isLocked",
               "school",
               "subjects"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_ClassroomLockResultDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "alreadyPublished": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "published": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "withoutScores": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "locked",
+              "published",
+              "alreadyPublished",
+              "withoutScores"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_ClassroomUnlockResultDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "locked": {
+                "type": "boolean"
+              },
+              "unpublished": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "locked",
+              "unpublished"
             ],
             "type": "object"
           },
@@ -408,6 +490,9 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "isLocked": {
+                "type": "boolean"
+              },
               "semesterId": {
                 "format": "uuid",
                 "type": "string"
@@ -423,6 +508,7 @@
               "classroomId",
               "semesterId",
               "canManage",
+              "isLocked",
               "activities",
               "students"
             ],
@@ -657,6 +743,9 @@
               "isEvenSemester": {
                 "type": "boolean"
               },
+              "isLocked": {
+                "type": "boolean"
+              },
               "semesterId": {
                 "format": "uuid",
                 "type": "string"
@@ -672,6 +761,7 @@
               "classroomId",
               "semesterId",
               "isEvenSemester",
+              "isLocked",
               "cocurricularActivityCount",
               "students"
             ],
@@ -848,6 +938,100 @@
             },
             "required": [
               "today"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_MyLearningSummaryDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "absence": {
+                "$ref": "#/components/schemas/PrintedAbsenceDto"
+              },
+              "academicYearName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "achievements": {
+                "items": {
+                  "$ref": "#/components/schemas/PrintedAchievementDto"
+                },
+                "type": "array"
+              },
+              "classroomCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cocurricularNote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cocurriculars": {
+                "items": {
+                  "$ref": "#/components/schemas/PrintedCocurricularDto"
+                },
+                "type": "array"
+              },
+              "extracurriculars": {
+                "items": {
+                  "$ref": "#/components/schemas/PrintedExtracurricularDto"
+                },
+                "type": "array"
+              },
+              "homeroomNote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "personality": {
+                "items": {
+                  "$ref": "#/components/schemas/PrintedPersonalityDto"
+                },
+                "type": "array"
+              },
+              "semesterId": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "semesterName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "absence",
+              "personality",
+              "extracurriculars",
+              "cocurriculars",
+              "achievements"
             ],
             "type": "object"
           },
@@ -1353,8 +1537,33 @@
         "properties": {
           "data": {
             "properties": {
+              "achievements": {
+                "items": {
+                  "$ref": "#/components/schemas/PrintedAchievementDto"
+                },
+                "type": "array"
+              },
               "attendance": {
                 "$ref": "#/components/schemas/ReportCardAttendanceDto"
+              },
+              "classSize": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "cocurricularNote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cocurriculars": {
+                "items": {
+                  "$ref": "#/components/schemas/PrintedCocurricularDto"
+                },
+                "type": "array"
               },
               "createdAt": {
                 "format": "date-time",
@@ -1380,12 +1589,30 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "extracurriculars": {
+                "items": {
+                  "$ref": "#/components/schemas/PrintedExtracurricularDto"
+                },
+                "type": "array"
+              },
               "id": {
                 "format": "uuid",
                 "type": "string"
               },
               "isPublished": {
                 "type": "boolean"
+              },
+              "personality": {
+                "items": {
+                  "$ref": "#/components/schemas/PrintedPersonalityDto"
+                },
+                "type": "array"
+              },
+              "promotion": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "rank": {
                 "format": "int32",
@@ -1762,6 +1989,9 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "isLocked": {
+                "type": "boolean"
+              },
               "school": {
                 "$ref": "#/components/schemas/PrintSchoolHeader"
               },
@@ -1782,6 +2012,7 @@
               "className",
               "semesterName",
               "academicYearName",
+              "isLocked",
               "school",
               "subject"
             ],
@@ -3501,6 +3732,9 @@
             "format": "uuid",
             "type": "string"
           },
+          "isLocked": {
+            "type": "boolean"
+          },
           "school": {
             "$ref": "#/components/schemas/PrintSchoolHeader"
           },
@@ -3524,8 +3758,51 @@
           "className",
           "semesterName",
           "academicYearName",
+          "isLocked",
           "school",
           "subjects"
+        ],
+        "type": "object"
+      },
+      "ClassroomLockResultDto": {
+        "properties": {
+          "alreadyPublished": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "published": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "withoutScores": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "locked",
+          "published",
+          "alreadyPublished",
+          "withoutScores"
+        ],
+        "type": "object"
+      },
+      "ClassroomUnlockResultDto": {
+        "properties": {
+          "locked": {
+            "type": "boolean"
+          },
+          "unpublished": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "locked",
+          "unpublished"
         ],
         "type": "object"
       },
@@ -3540,16 +3817,27 @@
           "dimension": {
             "type": "string"
           },
+          "hasUnsentChanges": {
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "id",
           "dimension",
           "description",
-          "canEdit"
+          "canEdit",
+          "hasUnsentChanges"
         ],
         "type": "object"
       },
@@ -3613,6 +3901,9 @@
             "format": "uuid",
             "type": "string"
           },
+          "isLocked": {
+            "type": "boolean"
+          },
           "semesterId": {
             "format": "uuid",
             "type": "string"
@@ -3628,6 +3919,7 @@
           "classroomId",
           "semesterId",
           "canManage",
+          "isLocked",
           "activities",
           "students"
         ],
@@ -4010,6 +4302,12 @@
       },
       "DashboardSemesterDto": {
         "properties": {
+          "academicYearName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "format": "uuid",
             "type": "string"
@@ -4655,6 +4953,12 @@
               "null"
             ]
           },
+          "competency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "enrollmentId": {
             "format": "uuid",
             "type": "string"
@@ -4699,6 +5003,24 @@
             "format": "double",
             "type": [
               "number",
+              "null"
+            ]
+          },
+          "studentBirthDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "studentBirthPlace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "studentGender": {
+            "type": [
+              "string",
               "null"
             ]
           },
@@ -4777,6 +5099,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "teacherName": {
+            "type": [
+              "string",
+              "null"
             ]
           },
           "teachingAssignmentId": {
@@ -4962,6 +5290,9 @@
           "isEvenSemester": {
             "type": "boolean"
           },
+          "isLocked": {
+            "type": "boolean"
+          },
           "semesterId": {
             "format": "uuid",
             "type": "string"
@@ -4977,6 +5308,7 @@
           "classroomId",
           "semesterId",
           "isEvenSemester",
+          "isLocked",
           "cocurricularActivityCount",
           "students"
         ],
@@ -5616,6 +5948,10 @@
           "ungradedTotal": {
             "format": "int64",
             "type": "integer"
+          },
+          "unsubmittedCount": {
+            "format": "int64",
+            "type": "integer"
           }
         },
         "required": [
@@ -5623,7 +5959,84 @@
           "load",
           "supervisedClassrooms",
           "ungradedAssessments",
-          "ungradedTotal"
+          "ungradedTotal",
+          "unsubmittedCount"
+        ],
+        "type": "object"
+      },
+      "MyLearningSummaryDto": {
+        "properties": {
+          "absence": {
+            "$ref": "#/components/schemas/PrintedAbsenceDto"
+          },
+          "academicYearName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "achievements": {
+            "items": {
+              "$ref": "#/components/schemas/PrintedAchievementDto"
+            },
+            "type": "array"
+          },
+          "classroomCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cocurricularNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cocurriculars": {
+            "items": {
+              "$ref": "#/components/schemas/PrintedCocurricularDto"
+            },
+            "type": "array"
+          },
+          "extracurriculars": {
+            "items": {
+              "$ref": "#/components/schemas/PrintedExtracurricularDto"
+            },
+            "type": "array"
+          },
+          "homeroomNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "personality": {
+            "items": {
+              "$ref": "#/components/schemas/PrintedPersonalityDto"
+            },
+            "type": "array"
+          },
+          "semesterId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "semesterName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "absence",
+          "personality",
+          "extracurriculars",
+          "cocurriculars",
+          "achievements"
         ],
         "type": "object"
       },
@@ -7361,8 +7774,33 @@
       },
       "ReportCardDetailDto": {
         "properties": {
+          "achievements": {
+            "items": {
+              "$ref": "#/components/schemas/PrintedAchievementDto"
+            },
+            "type": "array"
+          },
           "attendance": {
             "$ref": "#/components/schemas/ReportCardAttendanceDto"
+          },
+          "classSize": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "cocurricularNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cocurriculars": {
+            "items": {
+              "$ref": "#/components/schemas/PrintedCocurricularDto"
+            },
+            "type": "array"
           },
           "createdAt": {
             "format": "date-time",
@@ -7388,12 +7826,30 @@
             "format": "uuid",
             "type": "string"
           },
+          "extracurriculars": {
+            "items": {
+              "$ref": "#/components/schemas/PrintedExtracurricularDto"
+            },
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
           },
           "isPublished": {
             "type": "boolean"
+          },
+          "personality": {
+            "items": {
+              "$ref": "#/components/schemas/PrintedPersonalityDto"
+            },
+            "type": "array"
+          },
+          "promotion": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "rank": {
             "format": "int32",
@@ -8526,6 +8982,9 @@
             "format": "uuid",
             "type": "string"
           },
+          "isLocked": {
+            "type": "boolean"
+          },
           "school": {
             "$ref": "#/components/schemas/PrintSchoolHeader"
           },
@@ -8546,6 +9005,7 @@
           "className",
           "semesterName",
           "academicYearName",
+          "isLocked",
           "school",
           "subject"
         ],
@@ -10903,6 +11363,72 @@
         ]
       }
     },
+    "/cocurricular-scores/activities/{id}/submit": {
+      "post": {
+        "operationId": "handle_submit_activity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CocurricularDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cocurricular"
+        ]
+      }
+    },
     "/cocurricular-scores/classrooms": {
       "get": {
         "operationId": "handle_list_cocurricular_classrooms",
@@ -10914,6 +11440,14 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mineOnly",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -11097,6 +11631,81 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cocurricular"
+        ]
+      }
+    },
+    "/cocurricular-scores/classrooms/{classroomId}/submit": {
+      "post": {
+        "operationId": "handle_submit_classroom",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classroomId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CocurricularDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
             "content": {
               "application/json": {
                 "schema": {
@@ -11900,6 +12509,14 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "mineOnly",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -12506,6 +13123,14 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "mineOnly",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -12729,6 +13354,147 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse_LeggerDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Homeroom"
+        ]
+      }
+    },
+    "/homeroom/classrooms/{classroomId}/lock": {
+      "post": {
+        "operationId": "handle_lock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classroomId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ClassroomLockResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Homeroom"
+        ]
+      }
+    },
+    "/homeroom/classrooms/{classroomId}/unlock": {
+      "post": {
+        "operationId": "handle_unlock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classroomId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "semesterId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ClassroomUnlockResultDto"
                 }
               }
             }
@@ -13389,6 +14155,43 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Report Cards"
+        ]
+      }
+    },
+    "/student-report-cards/me/learning-summary": {
+      "get": {
+        "operationId": "handle_my_learning_summary",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_MyLearningSummaryDto"
                 }
               }
             }

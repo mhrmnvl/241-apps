@@ -12,6 +12,7 @@ use super::dtos::{
 use super::repo::{self, ActivityRow};
 use super::repo_activities;
 use super::use_cases::{Access, access_of, build_detail};
+use crate::shared::classroom_lock::{ensure_classroom_unlocked, ensure_enrollments_unlocked};
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
 
@@ -56,6 +57,7 @@ pub(crate) async fn create_activity(
     if !access.can_manage {
         return Err(denied());
     }
+    ensure_classroom_unlocked(state, classroom_id, semester.id).await?;
     let caller_id = user.user_uuid()?;
     repo_activities::insert_activity(
         &state.pool,
@@ -77,6 +79,7 @@ pub(crate) async fn update_activity(
 ) -> Result<CocurricularDetailDto, AppError> {
     let activity = find_activity(state, id).await?;
     let access = assert_can_edit(state, user, &activity).await?;
+    ensure_classroom_unlocked(state, activity.classroom_id, activity.semester_id).await?;
     let (dimension, description) = validate_update_activity(req)?;
     repo_activities::update_activity(
         &state.pool,
@@ -103,6 +106,7 @@ pub(crate) async fn delete_activity(
 ) -> Result<CocurricularDetailDto, AppError> {
     let activity = find_activity(state, id).await?;
     let access = assert_can_edit(state, user, &activity).await?;
+    ensure_classroom_unlocked(state, activity.classroom_id, activity.semester_id).await?;
     repo_activities::soft_delete_activity(&state.pool, activity.id).await?;
     build_detail(
         state,
@@ -134,7 +138,9 @@ pub(crate) async fn save_scores(
             Some(2_000),
         )
         .await?;
-    let members: HashSet<Uuid> = enrollments.iter().map(|e| e.id).collect();
+    let enrollment_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
+    ensure_enrollments_unlocked(state, &enrollment_ids).await?;
+    let members: HashSet<Uuid> = enrollment_ids.into_iter().collect();
     validate_save_scores(&inputs, &members)?;
     repo_activities::save_scores_tx(&state.pool, activity.id, &inputs).await?;
     build_detail(
@@ -146,4 +152,45 @@ pub(crate) async fn save_scores(
         Some(enrollments),
     )
     .await
+}
+
+pub(crate) async fn submit_activity(
+    state: &AssessmentState,
+    user: &AuthenticatedUser,
+    id: Uuid,
+) -> Result<CocurricularDetailDto, AppError> {
+    let activity = find_activity(state, id).await?;
+    let access = access_of(state, user, activity.classroom_id, activity.semester_id).await?;
+    if !access.can_manage {
+        return Err(denied());
+    }
+    ensure_classroom_unlocked(state, activity.classroom_id, activity.semester_id).await?;
+    let caller_id = user.user_uuid()?;
+    repo_activities::submit_activity_tx(&state.pool, activity.id, caller_id).await?;
+    build_detail(
+        state,
+        user,
+        access,
+        activity.classroom_id,
+        activity.semester_id,
+        None,
+    )
+    .await
+}
+
+pub(crate) async fn submit_classroom(
+    state: &AssessmentState,
+    user: &AuthenticatedUser,
+    classroom_id: Uuid,
+    semester_id: Option<Uuid>,
+) -> Result<CocurricularDetailDto, AppError> {
+    let semester = resolve_homeroom_semester(state.academic.as_ref(), semester_id).await?;
+    let access = access_of(state, user, classroom_id, semester.id).await?;
+    if !access.can_manage {
+        return Err(denied());
+    }
+    ensure_classroom_unlocked(state, classroom_id, semester.id).await?;
+    let caller_id = user.user_uuid()?;
+    repo_activities::submit_classroom_tx(&state.pool, classroom_id, semester.id, caller_id).await?;
+    build_detail(state, user, access, classroom_id, semester.id, None).await
 }

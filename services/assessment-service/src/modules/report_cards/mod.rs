@@ -3,7 +3,7 @@ mod dtos;
 mod dtos_enrollment;
 mod http;
 mod repo;
-mod use_cases;
+pub(crate) mod use_cases;
 
 use axum::Router;
 

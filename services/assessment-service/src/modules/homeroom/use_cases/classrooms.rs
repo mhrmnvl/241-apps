@@ -15,9 +15,10 @@ pub(crate) async fn list_homeroom_classrooms(
     state: &AssessmentState,
     user: &AuthenticatedUser,
     semester_id: Option<Uuid>,
+    mine_only: bool,
 ) -> Result<Vec<SupervisedClassroom>, AppError> {
     let semester = resolve_homeroom_semester(state.academic.as_ref(), semester_id).await?;
-    if has_permission(user, PERM_HOMEROOM_READ_ALL) {
+    if !mine_only && has_permission(user, PERM_HOMEROOM_READ_ALL) {
         return state.academic.list_semester_classrooms(semester.id).await;
     }
     let user_uuid = user.user_uuid()?;

@@ -959,3 +959,125 @@ async fn assert_cocurr_score_upsert_and_clear(
     assert_eq!(db_count, 1);
     Ok(())
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn cocurricular_submit_and_mine_only_work_end_to_end(pool: PgPool) -> TestResult {
+    let fx = setup_cocurr_fixture(pool.clone()).await?;
+    let (st_assign, _) = put(
+        &fx.ctx.app,
+        &format!("/cocurricular-scores/classrooms/{}/teachers", fx.room_beta),
+        Some("admin"),
+        json!({ "employeeIds": [fx.emp_first] }),
+    )
+    .await?;
+    assert_eq!(st_assign, StatusCode::OK);
+
+    let (st_mine_admin, mine_admin) = get(
+        &fx.ctx.app,
+        "/cocurricular-scores/classrooms?mineOnly=true",
+        Some("admin"),
+    )
+    .await?;
+    assert_eq!(st_mine_admin, StatusCode::OK);
+    assert_eq!(mine_admin["data"].as_array().map(Vec::len), Some(0));
+
+    let (st_mine_t1, mine_t1) = get(
+        &fx.ctx.app,
+        "/cocurricular-scores/classrooms?mineOnly=true",
+        Some("teacher1"),
+    )
+    .await?;
+    assert_eq!(st_mine_t1, StatusCode::OK);
+    assert_eq!(mine_t1["data"].as_array().map(Vec::len), Some(1));
+
+    let (st_create, created) = post(
+        &fx.ctx.app,
+        &format!(
+            "/cocurricular-scores/classrooms/{}/activities",
+            fx.room_beta
+        ),
+        Some("teacher1"),
+        json!({ "dimension": "Cinta Ilmu", "description": "Literasi" }),
+    )
+    .await?;
+    assert_eq!(st_create, StatusCode::CREATED);
+    let act_id = created["data"]["activities"][0]["id"]
+        .as_str()
+        .ok_or("act_id")?
+        .to_owned();
+    assert!(created["data"]["activities"][0]["submittedAt"].is_null());
+    assert_eq!(created["data"]["activities"][0]["hasUnsentChanges"], false);
+
+    let (st_save, _) = put(
+        &fx.ctx.app,
+        &format!("/cocurricular-scores/activities/{act_id}/scores"),
+        Some("teacher1"),
+        json!({ "scores": [{ "enrollmentId": fx.enr_aisyah, "level": "SB" }] }),
+    )
+    .await?;
+    assert_eq!(st_save, StatusCode::OK);
+
+    let (st_sub_read_only, _) = post(
+        &fx.ctx.app,
+        &format!("/cocurricular-scores/activities/{act_id}/submit"),
+        Some("outsider"),
+        json!({}),
+    )
+    .await?;
+    assert_eq!(st_sub_read_only, StatusCode::FORBIDDEN);
+    let (st_sub_unassigned, _) = post(
+        &fx.ctx.app,
+        &format!("/cocurricular-scores/activities/{act_id}/submit"),
+        Some("teacher2"),
+        json!({}),
+    )
+    .await?;
+    assert_eq!(st_sub_unassigned, StatusCode::FORBIDDEN);
+    let (st_sub, sub_body) = post(
+        &fx.ctx.app,
+        &format!("/cocurricular-scores/activities/{act_id}/submit"),
+        Some("teacher1"),
+        json!({}),
+    )
+    .await?;
+    assert_eq!(st_sub, StatusCode::OK);
+    assert!(!sub_body["data"]["activities"][0]["submittedAt"].is_null());
+    assert_eq!(sub_body["data"]["activities"][0]["hasUnsentChanges"], false);
+
+    let (st_edit, edit_body) = put(
+        &fx.ctx.app,
+        &format!("/cocurricular-scores/activities/{act_id}/scores"),
+        Some("teacher1"),
+        json!({ "scores": [{ "enrollmentId": fx.enr_aisyah, "level": "B" }] }),
+    )
+    .await?;
+    assert_eq!(st_edit, StatusCode::OK);
+    assert_eq!(edit_body["data"]["activities"][0]["hasUnsentChanges"], true);
+
+    let (st_sub_all_read_only, _) = post(
+        &fx.ctx.app,
+        &format!("/cocurricular-scores/classrooms/{}/submit", fx.room_beta),
+        Some("outsider"),
+        json!({}),
+    )
+    .await?;
+    assert_eq!(st_sub_all_read_only, StatusCode::FORBIDDEN);
+    let (st_sub_all_unassigned, _) = post(
+        &fx.ctx.app,
+        &format!("/cocurricular-scores/classrooms/{}/submit", fx.room_beta),
+        Some("teacher2"),
+        json!({}),
+    )
+    .await?;
+    assert_eq!(st_sub_all_unassigned, StatusCode::FORBIDDEN);
+    let (st_sub_all, all_body) = post(
+        &fx.ctx.app,
+        &format!("/cocurricular-scores/classrooms/{}/submit", fx.room_beta),
+        Some("teacher1"),
+        json!({}),
+    )
+    .await?;
+    assert_eq!(st_sub_all, StatusCode::OK);
+    assert_eq!(all_body["data"]["activities"][0]["hasUnsentChanges"], false);
+    Ok(())
+}
