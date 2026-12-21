@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
+import json
 import pathlib
 import re
 import sys
 
 MAX_PROD_LINES = 200
+MAX_TEST_LINES = 400
+TEST_SIZE_BASELINE_PATH = pathlib.Path(__file__).with_name("test-size-baseline.json")
 SUPER_ADMIN_ALLOWED = pathlib.PurePosixPath(
     "crates/platform-core/src/access_control.rs"
 )
@@ -128,7 +131,40 @@ def count_prod_lines(source: str) -> int:
     return count
 
 
-def check_workspace(root: pathlib.Path) -> list[str]:
+def count_nonempty_lines(source: str) -> int:
+    return sum(1 for line in source.splitlines() if line.strip())
+
+
+def load_test_size_baseline() -> dict[str, int]:
+    if not TEST_SIZE_BASELINE_PATH.exists():
+        return {}
+    raw = json.loads(TEST_SIZE_BASELINE_PATH.read_text(encoding="utf-8"))
+    return {str(key): int(value) for key, value in raw.items()}
+
+
+def check_test_file_size(
+    rel: pathlib.PurePosixPath, source: str, baseline: dict[str, int]
+) -> str | None:
+    lines = count_nonempty_lines(source)
+    frozen = baseline.get(str(rel))
+    if frozen is None:
+        if lines > MAX_TEST_LINES:
+            return f"{rel}: {lines} non-empty test lines exceeds limit {MAX_TEST_LINES}"
+        return None
+    if lines > frozen:
+        return (
+            f"{rel}: {lines} non-empty test lines exceeds frozen baseline {frozen}; "
+            f"split the file instead of growing it"
+        )
+    return None
+
+
+def check_workspace(
+    root: pathlib.Path, test_size_baseline: dict[str, int] | None = None
+) -> list[str]:
+    baseline = (
+        load_test_size_baseline() if test_size_baseline is None else test_size_baseline
+    )
     errors: list[str] = []
     for base in ("crates", "services"):
         base_dir = root / base
@@ -144,6 +180,10 @@ def check_workspace(root: pathlib.Path) -> list[str]:
                 errors.append(
                     f"{rel}:{comment_line}: comment forbidden by zero-comment guardrail"
                 )
+            if "tests" in rel.parts:
+                size_error = check_test_file_size(rel, source, baseline)
+                if size_error is not None:
+                    errors.append(size_error)
             is_prod = "src" in rel.parts and "tests" not in rel.parts
             if is_prod:
                 prod_lines = count_prod_lines(source)

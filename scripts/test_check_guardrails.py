@@ -114,6 +114,47 @@ class GuardrailsTest(unittest.TestCase):
         self.assertEqual(len(errors), 4)
         self.assertTrue(all("role" in e.lower() for e in errors))
 
+    @staticmethod
+    def rust_lines(count: int) -> str:
+        return "".join(f"pub fn f{index}() {{}}\n" for index in range(count))
+
+    def test_accepts_test_file_within_limit(self):
+        self.write("services/a/tests/small.rs", self.rust_lines(10))
+        self.assertEqual(self.mod.check_workspace(self.root, {}), [])
+
+    def test_rejects_unlisted_test_file_over_limit(self):
+        self.write(
+            "services/a/tests/big.rs",
+            self.rust_lines(self.mod.MAX_TEST_LINES + 1),
+        )
+        errors = self.mod.check_workspace(self.root, {})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("exceeds limit", errors[0])
+
+    def test_accepts_baselined_test_file_at_frozen_size(self):
+        self.write("services/a/tests/legacy.rs", self.rust_lines(900))
+        baseline = {"services/a/tests/legacy.rs": 900}
+        self.assertEqual(self.mod.check_workspace(self.root, baseline), [])
+
+    def test_rejects_baselined_test_file_that_grew(self):
+        self.write("services/a/tests/legacy.rs", self.rust_lines(901))
+        baseline = {"services/a/tests/legacy.rs": 900}
+        errors = self.mod.check_workspace(self.root, baseline)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("frozen baseline 900", errors[0])
+
+    def test_baseline_file_matches_repository_state(self):
+        repo_root = SCRIPT_PATH.resolve().parent.parent
+        baseline = self.mod.load_test_size_baseline()
+        self.assertTrue(baseline)
+        for rel, frozen in baseline.items():
+            target = repo_root / rel
+            self.assertTrue(target.exists(), f"baselined file missing: {rel}")
+            actual = self.mod.count_nonempty_lines(
+                target.read_text(encoding="utf-8")
+            )
+            self.assertLessEqual(actual, frozen, f"{rel} grew beyond baseline")
+
 
 if __name__ == "__main__":
     unittest.main()
