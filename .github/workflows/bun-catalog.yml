@@ -41,7 +41,11 @@ jobs:
         run: |
           catalog=$(mktemp -d)
           jq -e '{private: true, dependencies: .workspaces.catalog} | select(.dependencies | length > 0)' package.json > "$catalog/package.json"
-          (cd "$catalog" && bun update --latest --lockfile-only --ignore-scripts --no-env-file)
+          (
+            cd "$catalog"
+            bun update --lockfile-only --ignore-scripts --no-env-file
+            bun update --latest --lockfile-only --ignore-scripts --no-env-file '!typescript'
+          )
           jq --slurpfile updated "$catalog/package.json" '.workspaces.catalog = $updated[0].dependencies' package.json > "$catalog/root.json"
           cp "$catalog/root.json" package.json
           if git diff --quiet -- package.json; then
