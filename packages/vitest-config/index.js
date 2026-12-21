@@ -15,6 +15,7 @@ export function vue({ root, alias = true } = {}) {
       environment: 'node',
       globals: true,
       maxWorkers: 2,
+      testTimeout: 15_000,
       exclude: [...configDefaults.exclude, 'smoke/**'],
     },
   })

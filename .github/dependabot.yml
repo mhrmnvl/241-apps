@@ -42,6 +42,11 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fullcalendar/*"
+        update-types: ["version-update:semver-major"]
     groups:
       bun-minor-and-patch:
         patterns:
