@@ -99,6 +99,7 @@ describe('SavingsRecapReportView', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.setSystemTime(new Date('2026-12-01T05:00:00.000Z'))
     document.body.className = ''
     held.codes = ['finance-reports.read', 'finance-reports.export']
 
@@ -155,6 +156,7 @@ describe('SavingsRecapReportView', () => {
 
   afterEach(() => {
     window.print = originalPrint
+    vi.useRealTimers()
   })
 
   it('renders recap totals, filters by asOfDate with page reset, opens student savings card modal, prints, and exports Excel', async () => {
