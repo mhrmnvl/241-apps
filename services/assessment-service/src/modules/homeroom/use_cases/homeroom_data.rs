@@ -82,8 +82,7 @@ fn build_student_dto(
         cocurriculars,
         extracurriculars: saved
             .as_ref()
-            .map(|r| r.extracurriculars.clone())
-            .unwrap_or_default(),
+            .map_or_default(|r| r.extracurriculars.clone()),
         worship_conduct: saved.as_ref().and_then(|r| r.worship_conduct),
         moral_conduct: saved.as_ref().and_then(|r| r.moral_conduct),
         diligence: saved.as_ref().and_then(|r| r.diligence),

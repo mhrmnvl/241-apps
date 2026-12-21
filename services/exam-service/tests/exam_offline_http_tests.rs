@@ -85,7 +85,7 @@ impl BarrierPublisher {
     }
 
     fn sent_payloads(&self) -> Vec<ExamScorePayload> {
-        self.sent.lock().map(|g| g.clone()).unwrap_or_default()
+        self.sent.lock().map_or_default(|g| g.clone())
     }
 }
 

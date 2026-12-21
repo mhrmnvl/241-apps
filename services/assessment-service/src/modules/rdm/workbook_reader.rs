@@ -119,13 +119,11 @@ fn parse_student_row(
     let nis = cells
         .iter()
         .find(|c| c.col_num == 3)
-        .map(|c| read_cell_student_id(c.span.attrs, c.span.inner_xml, shared))
-        .unwrap_or_default();
+        .map_or_default(|c| read_cell_student_id(c.span.attrs, c.span.inner_xml, shared));
     let nisn = cells
         .iter()
         .find(|c| c.col_num == 4)
-        .map(|c| read_cell_student_id(c.span.attrs, c.span.inner_xml, shared))
-        .unwrap_or_default();
+        .map_or_default(|c| read_cell_student_id(c.span.attrs, c.span.inner_xml, shared));
     let score = parse_rdm_int_cell(cells.iter().find(|c| c.col_num == 6), shared);
     if nis.is_empty() && nisn.is_empty() && score == RdmParsedCellValue::Empty {
         None

@@ -40,10 +40,7 @@ fn write_export_row(
     row_idx: u32,
     row: &ExportStudentRow,
 ) -> Result<(), XlsxError> {
-    let grade = row
-        .grade_level
-        .map(|level| level.to_string())
-        .unwrap_or_default();
+    let grade = row.grade_level.map_or_default(|level| level.to_string());
     let values = [
         row.nis.as_str(),
         row.nisn.as_str(),

@@ -43,8 +43,7 @@ fn to_export_row(student: StudentDto) -> ExportStudentRow {
     let birth_date = profile
         .as_ref()
         .and_then(|p| p.birth_date.as_deref())
-        .map(format_birth_date)
-        .unwrap_or_default();
+        .map_or_default(format_birth_date);
     let classroom_code = student
         .enrollments
         .into_iter()

@@ -103,21 +103,18 @@ pub(crate) fn merge_homeroom_extracurriculars(
     description: Option<&str>,
 ) -> Value {
     let key = roster_name.trim().to_lowercase();
-    let mut next: Vec<Value> = current
-        .as_array()
-        .map(|items| {
-            items
-                .iter()
-                .filter(|item| {
-                    item.get("name")
-                        .and_then(Value::as_str)
-                        .map(|n| n.trim().to_lowercase())
-                        .is_none_or(|n| n != key)
-                })
-                .cloned()
-                .collect()
-        })
-        .unwrap_or_default();
+    let mut next: Vec<Value> = current.as_array().map_or_default(|items| {
+        items
+            .iter()
+            .filter(|item| {
+                item.get("name")
+                    .and_then(Value::as_str)
+                    .map(|n| n.trim().to_lowercase())
+                    .is_none_or(|n| n != key)
+            })
+            .cloned()
+            .collect()
+    });
     if grade.is_some() || description.is_some() {
         next.push(json!({
             "name": roster_name,

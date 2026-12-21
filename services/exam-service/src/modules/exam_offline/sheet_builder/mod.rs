@@ -58,8 +58,7 @@ fn build_workbook(input: &ScoreSheetBuildInput<'_>) -> Result<Vec<u8>, XlsxError
     }
     let kind_suffix = input
         .offline_kind
-        .map(|k| format!(" ({})", offline_kind_label(k)))
-        .unwrap_or_default();
+        .map_or_default(|k| format!(" ({})", offline_kind_label(k)));
     let title = as_sheet_text(&format!(
         "{}{kind_suffix} - {}",
         input.subject_name, input.classroom_name

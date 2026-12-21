@@ -18,8 +18,7 @@ use crate::state::AssessmentState;
 fn to_enrollment_ref(enrollment: &EnrollmentSummary) -> StudentScoreEnrollmentDto {
     let user_id_str = enrollment
         .student_user_id
-        .map(|uid| uid.to_string())
-        .unwrap_or_default();
+        .map_or_default(|uid| uid.to_string());
     let user = enrollment.student_user_id.map(|uid| AssessmentUserRefDto {
         id: uid,
         identifier: enrollment.student_nis.clone().unwrap_or_default(),

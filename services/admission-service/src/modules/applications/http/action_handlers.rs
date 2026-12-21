@@ -94,7 +94,7 @@ pub(crate) async fn handle_accept_application(
 ) -> Result<ApiResponse<ApplicationDetailDto>, AppError> {
     assert_permissions(&user, &["admission-decisions.decide"])?;
     let admin_id = user.user_uuid()?;
-    let req = body.map(|Json(b)| b).unwrap_or_default();
+    let req = body.map_or_default(|Json(b)| b);
     Ok(ApiResponse::created(
         use_cases::accept::accept_application(&state, id, req.note.as_deref(), admin_id).await?,
     ))
@@ -157,7 +157,7 @@ pub(crate) async fn handle_enroll_applicant(
     let actor_id = user.user_uuid()?;
     let bearer = extract_bearer_token(&headers)
         .ok_or_else(|| AppError::unauthorized("Token autentikasi wajib disertakan"))?;
-    let req = body.map(|Json(b)| b).unwrap_or_default();
+    let req = body.map_or_default(|Json(b)| b);
     Ok(ApiResponse::created(
         use_cases::enroll::enroll_applicant(&state, id, req, &bearer, actor_id).await?,
     ))

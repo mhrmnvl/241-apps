@@ -150,8 +150,7 @@ fn write_export_row(
 ) -> Result<(), AppError> {
     let birth_date = row
         .birth_date
-        .map(|date| date.strftime("%Y-%m-%d").to_string())
-        .unwrap_or_default();
+        .map_or_default(|date| date.strftime("%Y-%m-%d").to_string());
     let status = if row.is_active { "Aktif" } else { "Nonaktif" };
     let values: [&str; 13] = [
         &row.name,

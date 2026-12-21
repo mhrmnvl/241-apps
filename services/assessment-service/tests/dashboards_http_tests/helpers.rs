@@ -318,13 +318,12 @@ fn parse_body_uuid(body: &Value, key: &str) -> Option<Uuid> {
 fn extract_ids(body: &Value, key: &str) -> Vec<Uuid> {
     body.get(key)
         .and_then(Value::as_array)
-        .map(|arr| {
+        .map_or_default(|arr| {
             arr.iter()
                 .filter_map(Value::as_str)
                 .filter_map(|s| s.parse::<Uuid>().ok())
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 fn ok_json(data: &Value) -> ResponseTemplate {

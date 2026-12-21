@@ -48,12 +48,8 @@ pub async fn execute(
         payment_date: payment.payment_date,
         payer_user_id: payment.payer_user_id,
         payer_kind: primary_bill.map(|b| b.payer_kind),
-        payer_name: primary_bill
-            .map(|b| b.payer_name_snapshot.clone())
-            .unwrap_or_default(),
-        payer_code: primary_bill
-            .map(|b| b.payer_code_snapshot.clone())
-            .unwrap_or_default(),
+        payer_name: primary_bill.map_or_default(|b| b.payer_name_snapshot.clone()),
+        payer_code: primary_bill.map_or_default(|b| b.payer_code_snapshot.clone()),
         cash_account_id: payment.cash_account_id,
         cash_account_name: cash_account.map(|ca| ca.name),
         payment_method: payment.payment_method,
