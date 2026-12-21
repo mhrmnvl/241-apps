@@ -20,6 +20,7 @@ const props = withDefaults(
   defineProps<DropdownMenuContentProps & { class?: HTMLAttributes['class'] }>(),
   {
     sideOffset: 4,
+    hideWhenDetached: true,
   },
 )
 const emits = defineEmits<DropdownMenuContentEmits>()

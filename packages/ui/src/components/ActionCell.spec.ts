@@ -83,3 +83,24 @@ it('keeps working without any extra items', async () => {
 
   expect(menuItems()).toEqual(['Edit', 'Hapus'])
 })
+
+it('locks background interaction while open and releases it cleanly after closing or deleting', async () => {
+  const wrapper = mountCell({ hideEdit: true })
+
+  await openMenu(wrapper)
+  expect(document.body.style.pointerEvents).toBe('none')
+
+  const deleteItem = [
+    ...document.body.querySelectorAll('[role="menuitem"]'),
+  ].find((node) => node.textContent?.includes('Hapus')) as HTMLElement
+  deleteItem.click()
+  await flushPromises()
+
+  const cancelButton = [...document.body.querySelectorAll('button')].find(
+    (node) => node.textContent?.trim() === 'Batal',
+  ) as HTMLElement
+  cancelButton.click()
+  await flushPromises()
+
+  expect(document.body.style.pointerEvents).toBe('')
+})

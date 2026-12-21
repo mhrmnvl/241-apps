@@ -90,7 +90,7 @@ function confirmDelete() {
   >
     <Tooltip :delay-duration="300">
       <TooltipTrigger as-child>
-        <DropdownMenu :modal="false">
+        <DropdownMenu>
           <DropdownMenuTrigger
             class="size-[1.125rem] p-0 flex items-center justify-center data-[state=open]:bg-muted border-none text-muted-foreground hover:bg-muted focus:ring-0 shadow-none rounded-md outline-none focus-visible:ring-1 focus-visible:ring-ring transition-colors [&_svg]:size-[var(--icon-control,0.875rem)]"
             @click.stop

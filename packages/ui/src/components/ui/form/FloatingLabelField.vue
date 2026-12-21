@@ -30,7 +30,7 @@ provide(FORM_ITEM_INJECTION_KEY, id)
     data-slot="form-item"
     :class="
       cn(
-        'ff relative grid gap-1 pt-3',
+        'ff relative grid min-w-0 gap-1 pt-3',
         !props.floating && 'ff-empty',
         props.error && 'ff-error',
         props.class,
@@ -95,7 +95,16 @@ provide(FORM_ITEM_INJECTION_KEY, id)
   color: var(--muted-foreground);
 }
 
-.ff.ff-empty :deep(button[aria-haspopup='dialog']) {
+.ff.ff-empty :deep(button[aria-haspopup='dialog']),
+.ff.ff-empty
+  :deep(
+    [data-slot='select-trigger'][data-placeholder] [data-slot='select-value']
+  ) {
+  color: transparent;
+}
+
+.ff.ff-empty:not(.ff-error):not(:focus-within) :deep(input::placeholder),
+.ff.ff-empty:not(.ff-error):not(:focus-within) :deep(textarea::placeholder) {
   color: transparent;
 }
 

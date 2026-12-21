@@ -50,7 +50,7 @@ describe('Tabs', () => {
           'border-b-2',
           'min-h-[var(--control-h-md,2rem)]',
           'data-[state=active]:border-primary',
-          'data-[state=active]:bg-transparent',
+          'bg-transparent',
         ]),
       )
       expect(trigger.classes()).not.toContain(
@@ -60,14 +60,14 @@ describe('Tabs', () => {
     wrapper.unmount()
   })
 
-  it('draws the focus ring inside the trigger so the list does not clip it', () => {
+  it('highlights focus inside the trigger without an outer ring that the list clips', () => {
     const wrapper = mountTabs()
 
     for (const trigger of triggers(wrapper)) {
       expect(trigger.classes()).toEqual(
         expect.arrayContaining([
-          'focus-visible:inset-ring-[3px]',
-          'focus-visible:inset-ring-ring/50',
+          'focus-visible:bg-accent',
+          'focus-visible:outline-none',
         ]),
       )
       expect(trigger.classes()).not.toContain('focus-visible:ring-[3px]')

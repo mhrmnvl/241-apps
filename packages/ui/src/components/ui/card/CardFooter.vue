@@ -16,7 +16,7 @@ const props = defineProps<{
       cn(
         props.plain
           ? 'flex h-1 shrink-0'
-          : 'flex min-h-[calc(var(--control-h-md,2rem)+1rem)] items-center justify-end gap-2 border-t bg-muted/30 px-4 py-0.5',
+          : 'flex min-h-[calc(var(--control-h-md,2rem)+1rem)] shrink-0 items-center justify-end gap-2 border-t bg-muted/30 px-4 py-0.5',
         props.class,
       )
     "

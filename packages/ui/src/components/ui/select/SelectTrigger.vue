@@ -28,7 +28,7 @@ const forwardedProps = useForwardProps(delegatedProps)
     v-bind="forwardedProps"
     :class="
       cn(
-        'border-input data-placeholder:text-muted-foreground bg-transparent dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 gap-1.5 rounded-md border px-2 py-1.5 text-control leading-relaxed transition-colors data-[size=default]:h-[var(--control-h-md,2rem)] data-[size=sm]:h-[var(--control-h-sm,1.5rem)] *:data-[slot=select-value]:gap-1.5 [&_svg:not([class*=size-])]:size-[var(--icon-control,0.875rem)] flex w-fit items-center justify-between whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center [&_svg]:pointer-events-none [&_svg]:shrink-0',
+        'border-input data-placeholder:text-muted-foreground bg-transparent dark:bg-input/30 dark:hover:bg-input/50 focus-visible:border-ring aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 gap-2 rounded-md border px-2 py-1.5 text-control leading-relaxed transition-colors data-[size=default]:h-[var(--control-h-md,2rem)] data-[size=sm]:h-[var(--control-h-sm,1.5rem)] *:data-[slot=select-value]:gap-1.5 [&_svg:not([class*=size-])]:size-[var(--icon-control,0.875rem)] flex w-fit min-w-0 max-w-full items-center justify-between overflow-hidden whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0',
         props.class,
       )
     "
