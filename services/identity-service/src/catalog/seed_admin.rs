@@ -16,11 +16,7 @@ pub async fn seed_admin<F>(
 where
     F: FnOnce(&str) -> Result<String, AppError>,
 {
-    if password.len() < 12 {
-        return Err(AppError::bad_request(
-            "SEED_ADMIN_PASSWORD harus minimal 12 karakter",
-        ));
-    }
+    platform_core::password_policy::check_password(password, Some("admin"))?;
     let password_hash = hash_fn(password)?;
     sync_catalog(pool).await?;
 

@@ -118,12 +118,7 @@ pub fn validate_register_input(input: &RegisterApplicantInput) -> Result<(), App
     {
         return Err(AppError::bad_request("No. HP maksimal 15 karakter"));
     }
-    let pw_len = input.password.chars().count();
-    if !(8..=72).contains(&pw_len) {
-        return Err(AppError::bad_request(
-            "Kata sandi harus 8 sampai 72 karakter",
-        ));
-    }
+    platform_core::password_policy::check_password(&input.password, Some(input.email.trim()))?;
     if input.password_confirm.is_empty() || input.password != input.password_confirm {
         return Err(AppError::bad_request("Konfirmasi kata sandi tidak cocok"));
     }
@@ -236,5 +231,25 @@ mod tests {
         assert_eq!(settled[0].kip_number.as_deref(), Some("KIP123"));
         assert_eq!(settled[1].kip_number, None);
         Ok(())
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn registration_password_uses_email_and_policy() {
+    for password in ["password1234", "xxBudi@example.org", "abcdefghijk"] {
+        let input = RegisterApplicantInput {
+            email: "budi@example.org".to_owned(),
+            full_name: "Sample".to_owned(),
+            phone: None,
+            password: password.to_owned(),
+            password_confirm: password.to_owned(),
+            wave_id: None,
+            admission_type: None,
+            target_grade_id: None,
+        };
+        assert!(
+            matches!(validate_register_input(&input), Err(AppError::BadRequest {code: Some(code), ..}) if code.starts_with("PASSWORD_"))
+        );
     }
 }

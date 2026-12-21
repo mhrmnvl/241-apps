@@ -1,9 +1,7 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::modules::users::domain::{
-    UpdateUserDto, UserPublicResponseDto, validate_identifier, validate_password,
-};
+use crate::modules::users::domain::{UpdateUserDto, UserPublicResponseDto, validate_identifier};
 use crate::modules::users::repo;
 use crate::state::IdentityState;
 
@@ -26,7 +24,16 @@ pub async fn execute(
     };
     let password_hash = match dto.password.as_deref() {
         Some(raw) => {
-            validate_password(raw)?;
+            let current;
+            let effective = if let Some(name) = identifier.as_deref() {
+                name
+            } else {
+                current = repo::find_by_id(&state.pool, id)
+                    .await?
+                    .ok_or_else(|| AppError::not_found("User not found"))?;
+                &current.identifier
+            };
+            platform_core::password_policy::check_password(raw, Some(effective))?;
             Some(state.password.hash(raw).await?)
         }
         None => None,

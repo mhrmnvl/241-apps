@@ -8,6 +8,7 @@ pub mod health;
 pub mod identity;
 pub mod middleware;
 pub mod pagination;
+pub mod password_policy;
 pub mod patch;
 pub mod provisioning;
 pub mod response;

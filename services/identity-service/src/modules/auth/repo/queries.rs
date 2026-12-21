@@ -104,9 +104,9 @@ pub async fn find_active_password_reset_token(
     pool: &PgPool,
     token_hash: &str,
     now: Timestamp,
-) -> Result<Option<(Uuid, Uuid)>, AppError> {
-    let row: Option<(Uuid, Uuid)> = sqlx::query_as(
-        "SELECT id, user_id FROM password_reset_tokens WHERE token_hash = $1 AND used_at IS NULL AND expires_at > $2 LIMIT 1",
+) -> Result<Option<(Uuid, Uuid, String)>, AppError> {
+    let row: Option<(Uuid, Uuid, String)> = sqlx::query_as(
+        "SELECT t.id, t.user_id, u.identifier FROM password_reset_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = $1 AND t.used_at IS NULL AND t.expires_at > $2 AND u.deleted_at IS NULL LIMIT 1",
     )
     .bind(token_hash)
     .bind(now.to_sqlx())

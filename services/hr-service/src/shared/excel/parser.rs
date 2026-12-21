@@ -151,7 +151,7 @@ fn find_cell<'a>(
         for (header, col) in headers {
             if header.eq_ignore_ascii_case(alias)
                 && let Some(cell) = row.get(*col)
-                && !is_blank_cell(cell)
+                && (alias.eq_ignore_ascii_case("password") || !is_blank_cell(cell))
             {
                 return Some(cell);
             }
@@ -186,7 +186,12 @@ fn map_row(row: &[Data], headers: &[(String, usize)]) -> ParsedEmployeeRow {
         .or_else(|| nip.clone())
         .or_else(|| nuptk.clone())
         .unwrap_or_else(|| nik.clone());
-    let password = pick_opt(row, headers, &["password"]).unwrap_or_else(random_password);
+    let password = match find_cell(row, headers, &["password"]) {
+        Some(Data::String(value)) if !value.is_empty() => value.clone(),
+        _ => pick_opt(row, headers, &["password"]).unwrap_or_else(|| {
+            platform_core::password_policy::generate_password(Some(&identifier), random_password)
+        }),
+    };
     let birth_date = find_cell(row, headers, &["tanggal lahir", "birthdate"])
         .map_or_default(cell_to_date_string);
     let status_aliases = &[

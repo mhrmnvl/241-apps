@@ -99,7 +99,7 @@ async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -
     .await;
     assert!(short_err.is_err());
 
-    let admin_id = catalog::seed_admin::seed_admin(&pool, "AdminPassword123!", false, |raw| {
+    let admin_id = catalog::seed_admin::seed_admin(&pool, "InitialPass123!", false, |raw| {
         Ok(format!("$argon2id$v=19$m=19456,t=2,p=1$salt${raw}"))
     })
     .await?;

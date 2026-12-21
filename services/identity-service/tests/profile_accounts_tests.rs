@@ -586,7 +586,7 @@ async fn accounts_profile_upsert_roles_lifecycle_and_batch_password_reset(
         serde_json::from_slice(&to_bytes(reset_resp.into_body(), usize::MAX).await?)?;
     assert_eq!(
         rjson["data"][0]["password"].as_str().ok_or("pwd")?.len(),
-        10
+        16
     );
 
     let audit_cnt: i64 = sqlx::query_scalar(

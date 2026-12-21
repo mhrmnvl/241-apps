@@ -229,7 +229,7 @@ async fn password_argon2id_and_bcrypt_dual_verify_with_non_ascii_guard() -> Test
     let allowed = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
     for _ in 0..50 {
         let pwd = random_readable_password();
-        assert_eq!(pwd.len(), 10);
+        assert!(pwd.len() >= 12);
         assert!(pwd.chars().all(|c| allowed.contains(c)));
     }
     Ok(())

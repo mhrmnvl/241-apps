@@ -1669,7 +1669,7 @@ async fn bulk_router_applies_bulk_timeout_and_body_limits_independently(
                 "action": "skip",
                 "data": {
                     "identifier": format!("emp_{i:04}_{}", "x".repeat(40)),
-                    "password": format!("Password123!_{}", "p".repeat(240)),
+                    "password": format!("Password123!_{}", "🐎".repeat(80)),
                     "name": format!("{padding}_{i:04}"),
                     "nik": format!("320501010190{i:04}"),
                     "gender": "MALE",

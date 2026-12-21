@@ -123,7 +123,7 @@ fn write_second_student_row(
     sheet.write_string(3, 9, "8")?;
     sheet.write_string(3, 10, "VIII-A02")?;
     sheet.write_string(3, 11, "siti.custom")?;
-    sheet.write_string(3, 12, "SecretPass123")?;
+    sheet.write_string(3, 12, "  SecretPass123  ")?;
     Ok(())
 }
 
@@ -348,7 +348,7 @@ fn assert_parsed_alias_rows(rows: &[student_service::shared::excel::ParsedStuden
         rows[1],
         student_service::shared::excel::ParsedStudentRow {
             identifier: "siti.custom".to_owned(),
-            password: "SecretPass123".to_owned(),
+            password: "  SecretPass123  ".to_owned(),
             name: "Siti Aminah".to_owned(),
             nik: "3201010101100002".to_owned(),
             gender: Some("FEMALE".to_owned()),

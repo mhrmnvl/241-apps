@@ -8,8 +8,6 @@ use crate::shared::excel::writer::EmployeeExportRow;
 
 const MIN_IDENTIFIER_LEN: usize = 3;
 const MAX_IDENTIFIER_LEN: usize = 50;
-const MIN_PASSWORD_LEN: usize = 8;
-const MAX_PASSWORD_LEN: usize = 255;
 const MAX_NAME_LEN: usize = 100;
 const MAX_NIK_LEN: usize = 16;
 const MAX_PLACE_LEN: usize = 100;
@@ -69,17 +67,6 @@ fn check_identifier(raw: &str, errors: &mut Vec<String>) {
     }
 }
 
-fn check_password(password: &str, errors: &mut Vec<String>) {
-    let len = password.chars().count();
-    if password.trim().is_empty() {
-        errors.push("password must not be empty".to_owned());
-    } else if !(MIN_PASSWORD_LEN..=MAX_PASSWORD_LEN).contains(&len) {
-        errors.push(format!(
-            "password must be between {MIN_PASSWORD_LEN} and {MAX_PASSWORD_LEN} characters"
-        ));
-    }
-}
-
 fn check_optional_fields(row: &BulkImportEmployeeRowDto, errors: &mut Vec<String>) {
     if let Some(email) = normalize_optional(row.email.as_deref()) {
         if email.chars().count() > MAX_EMAIL_LEN {
@@ -103,7 +90,11 @@ fn check_optional_fields(row: &BulkImportEmployeeRowDto, errors: &mut Vec<String
 pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<String> {
     let mut errors = Vec::new();
     check_identifier(&row.identifier, &mut errors);
-    check_password(&row.password, &mut errors);
+    if let Err(rule) =
+        platform_core::password_policy::check_password(&row.password, Some(row.identifier.trim()))
+    {
+        errors.push(rule.message().to_owned());
+    }
     check_required(&row.name, "name", MAX_NAME_LEN, &mut errors);
     check_required(&row.nik, "nik", MAX_NIK_LEN, &mut errors);
     if !matches!(row.gender.trim(), "MALE" | "FEMALE") {

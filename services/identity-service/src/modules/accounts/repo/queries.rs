@@ -122,3 +122,15 @@ pub async fn find_account_profile(
     .await?;
     Ok(row.map(Into::into))
 }
+
+pub async fn password_targets(
+    pool: &PgPool,
+    ids: &[Uuid],
+) -> Result<Vec<(Uuid, String)>, AppError> {
+    Ok(sqlx::query_as(
+        "SELECT id, identifier FROM users WHERE id = ANY($1) AND deleted_at IS NULL ORDER BY id",
+    )
+    .bind(ids)
+    .fetch_all(pool)
+    .await?)
+}

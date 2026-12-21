@@ -9,7 +9,7 @@ use identity_service::config::IdentityConfig;
 use identity_service::modules::auth;
 use identity_service::shared::password::hash_argon2id_sync;
 use identity_service::state::IdentityState;
-use platform_core::config::{DbConfig, optional_parsed, required_string};
+use platform_core::config::{ConfigError, DbConfig, optional_parsed};
 use platform_core::db::create_pool;
 use platform_core::middleware::{build_runtime, init_tracing, shutdown_signal};
 use platform_core::service_client::ServiceClient;
@@ -69,7 +69,8 @@ async fn run_migrate() -> Result<(), Box<dyn std::error::Error>> {
 
 async fn run_seed_admin() -> Result<(), Box<dyn std::error::Error>> {
     let pool = create_pool(&DbConfig::from_env()?).await?;
-    let password = required_string("SEED_ADMIN_PASSWORD")?;
+    let password = std::env::var("SEED_ADMIN_PASSWORD")
+        .map_err(|_| ConfigError::Missing("SEED_ADMIN_PASSWORD"))?;
     let reset = std::env::var("SEED_ADMIN_RESET").is_ok_and(|v| v.trim() == "true");
     let admin_id =
         catalog::seed_admin::seed_admin(&pool, &password, reset, hash_argon2id_sync).await?;

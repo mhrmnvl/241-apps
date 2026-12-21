@@ -67,9 +67,10 @@ impl CreateStudentInput {
         let name = validate_required_text(&self.name, MAX_NAME_LEN, "Nama")?;
         let nis = validate_code_allow_empty(self.nis, MAX_NIS_LEN, "NIS")?;
         let nisn = validate_code_allow_empty(self.nisn, MAX_NIS_LEN, "NISN")?;
+        let identifier = resolve_identifier(self.identifier, &nis, &name)?;
         Ok(ValidatedCreateStudent {
-            identifier: resolve_identifier(self.identifier, &nis, &name)?,
-            password: resolve_password(self.password)?,
+            password: resolve_password(self.password, &identifier)?,
+            identifier,
             name,
             nik: validate_required_text(&self.nik, MAX_NIK_LEN, "NIK")?,
             gender: self.gender,
@@ -201,4 +202,19 @@ impl CreateStudentWithRelationsInput {
             parents,
         })
     }
+}
+
+#[cfg(test)]
+#[test]
+fn student_password_uses_resolved_username_and_policy() -> Result<(), Box<dyn std::error::Error>> {
+    for password in ["password1234", "laboratory12abc", "abcdefghijk"] {
+        let input: CreateStudentInput = serde_json::from_value(serde_json::json!({
+            "password": password, "name": "Sample", "nik": "1234567890123456", "gender": "MALE",
+            "birthPlace": "Bandung", "birthDate": "2010-01-01", "nis": "12abc"
+        }))?;
+        assert!(
+            matches!(input.validate(), Err(AppError::BadRequest {code: Some(code), ..}) if code.starts_with("PASSWORD_"))
+        );
+    }
+    Ok(())
 }

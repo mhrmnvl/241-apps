@@ -42,7 +42,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "IX-A20",
         "ahmad.baru",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
     &[
         "2410001",
@@ -57,7 +57,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "IX-A20",
         "konflik.db",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
     &[
         "2410002",
@@ -72,7 +72,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "IX-A20",
         "dup.file",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
     &[
         "2410005",
@@ -102,7 +102,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "IX-A20",
         "siti.kedua",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
     &[
         "2410007",
@@ -117,7 +117,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "NO-CLASS",
         "kelas.hilang",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
     &[
         "2410008",
@@ -132,7 +132,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "IX-A20",
         "konflik.nisn",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
 ];
 
@@ -1129,7 +1129,7 @@ async fn bulk_import_classifies_dot_segment_classroom_code_as_failed_row_not_503
         "7",
         "..",
         "siswa.dot",
-        "Pass1234!",
+        "TrainRide1234!",
     ])?;
 
     let app = build_app(pool, &mock.uri(), test_identities())?;

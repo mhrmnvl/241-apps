@@ -93,9 +93,12 @@ fn map_row(row: &[Data], headers: &HashMap<String, usize>) -> ParsedStudentRow {
     } else {
         raw_identifier
     };
-    let raw_password = pick_str(row, headers, &["Password", "password"]);
+    let raw_password = match pick_cell(row, headers, &["Password", "password"]) {
+        Some(Data::String(value)) => value.clone(),
+        other => other.map_or_default(cell_to_string),
+    };
     let password = if raw_password.is_empty() {
-        random_password()
+        platform_core::password_policy::generate_password(Some(&identifier), random_password)
     } else {
         raw_password
     };

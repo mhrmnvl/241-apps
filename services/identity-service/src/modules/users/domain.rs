@@ -60,12 +60,3 @@ pub fn validate_identifier(raw: &str) -> Result<String, AppError> {
     }
     Ok(trimmed.to_owned())
 }
-
-pub fn validate_password(raw: &str) -> Result<(), AppError> {
-    if raw.len() < 6 || raw.len() > 100 {
-        return Err(AppError::bad_request(
-            "Password must be between 6 and 100 characters",
-        ));
-    }
-    Ok(())
-}

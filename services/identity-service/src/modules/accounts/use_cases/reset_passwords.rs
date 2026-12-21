@@ -1,11 +1,11 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::accounts::domain::ResetPasswordEntryDto;
-use crate::modules::accounts::repo::commands;
+use crate::modules::accounts::repo::{commands, queries};
 use crate::modules::audit_logs::domain::IngestAuditLogDto;
 use crate::modules::audit_logs::use_cases::ingest::record_audit_log;
 use crate::shared::password::random_readable_password;
@@ -20,20 +20,14 @@ pub async fn execute(
     if user_ids.len() > MAX_RESET_BATCH {
         return Err(AppError::bad_request("Maksimal 500 akun per permintaan"));
     }
-    let unique: Vec<Uuid> = user_ids
-        .iter()
-        .copied()
-        .collect::<HashSet<_>>()
-        .into_iter()
-        .collect();
-    if unique.is_empty() {
-        return Ok(Vec::new());
-    }
-
-    let mut plain_by_id = HashMap::with_capacity(unique.len());
-    let mut updates = Vec::with_capacity(unique.len());
-    for uid in unique {
-        let plain = random_readable_password();
+    let targets = queries::password_targets(&state.pool, user_ids).await?;
+    let mut plain_by_id = HashMap::with_capacity(targets.len());
+    let mut updates = Vec::with_capacity(targets.len());
+    for (uid, identifier) in targets {
+        let plain = platform_core::password_policy::generate_password(
+            Some(&identifier),
+            random_readable_password,
+        );
         let hash = state.password.hash(&plain).await?;
         plain_by_id.insert(uid, plain);
         updates.push((uid, hash));

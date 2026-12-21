@@ -405,14 +405,14 @@ fn parse_employees_xlsx_maps_english_header_aliases() -> TestResult {
             "dedi@example.com",
             "0811111111",
             "dedi.k",
-            "pass123456",
+            "  pass123456  ",
         ]],
     )?;
     let rows = parse_employees_xlsx(&bytes)?;
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].name, "Dedi Kurniawan");
     assert_eq!(rows[0].identifier, "dedi.k");
-    assert_eq!(rows[0].password, "pass123456");
+    assert_eq!(rows[0].password, "  pass123456  ");
     assert_eq!(rows[0].employment_type_code, "GTY");
     assert_eq!(rows[0].gender.as_deref(), Some("MALE"));
     assert_eq!(rows[0].birth_place, "Tasikmalaya");
