@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LoginView } from '@mts241alikhlash/platform/auth'
+import { LoginView } from '@mts241alikhlash/platform/auth/login-view'
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SignUpDialog from '../components/SignUpDialog.vue'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { LoginView } from '@mts241alikhlash/platform/auth'
+import { LoginView } from '@mts241alikhlash/platform/auth/login-view'
 import { accountLoginService } from '../services/accountLoginService'
 
 const route = useRoute()

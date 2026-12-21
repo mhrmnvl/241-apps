@@ -1,10 +1,10 @@
 import { useAuthSession } from '../auth'
-import { computed } from 'vue'
+import { computed, type MaybeRefOrGetter } from 'vue'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 import { useMenuVisibility as useSharedMenuVisibility } from '@mts241alikhlash/web-shared/composables/useMenuVisibility'
 
 export function useMenuVisibility(
-  menuSections: MenuSection[],
+  menuSections: MaybeRefOrGetter<MenuSection[]>,
   permissionsFor: (codes: string[]) => string[] = (codes) => codes,
 ) {
   const { roles, permissions } = useAuthSession()

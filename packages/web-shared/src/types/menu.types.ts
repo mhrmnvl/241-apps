@@ -7,6 +7,7 @@ export interface SubMenuItem {
   requiredPermission?: string
   requiredAnyPermission?: string[]
   allowedRoles?: string[]
+  items?: SubMenuItem[]
 }
 
 export interface MenuItem {

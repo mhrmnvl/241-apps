@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./auth": "./src/features/auth/index.ts",
+    "./auth/login-view": "./src/features/auth/loginView.ts",
     "./profile": "./src/features/profile/index.ts",
     "./address": "./src/features/address/index.ts",
     "./reference-data": "./src/features/reference-data/index.ts",

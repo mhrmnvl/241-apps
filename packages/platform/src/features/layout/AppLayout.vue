@@ -34,7 +34,10 @@ import {
 } from '@mts241alikhlash/ui/sidebar'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { useAuthSession } from '../auth'
-import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
+import type {
+  MenuSection,
+  SubMenuItem,
+} from '@mts241alikhlash/web-shared/types/menu.types'
 import { Menu, Search } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { BreadcrumbItemType } from '@mts241alikhlash/web-shared/types/breadcrumb.types'
@@ -109,15 +112,36 @@ const resolvedBreadcrumbs = computed<BreadcrumbItemType[]>(() =>
     : (breadcrumbOverride.value ?? route.meta.breadcrumbs ?? []),
 )
 
+function collectSearchLeaves(
+  items: SubMenuItem[],
+  prefix = '',
+): { title: string; url: string }[] {
+  const out: { title: string; url: string }[] = []
+  for (const item of items) {
+    const label = prefix ? `${prefix} · ${item.title}` : item.title
+    if (item.items && item.items.length > 0) {
+      out.push(...collectSearchLeaves(item.items, label))
+    } else if (item.url && item.url !== '#') {
+      out.push({ title: label, url: item.url })
+    }
+  }
+  return out
+}
+
 const searchGroups = computed(() => {
-  return props.menuSections.flatMap((section) =>
-    section.items.map((group) => ({
-      heading: group.title,
-      items: group.items
-        ? group.items.map((item) => ({ title: item.title, url: item.url }))
-        : [{ title: group.title, url: group.url }],
-    })),
-  )
+  return props.menuSections
+    .flatMap((section) =>
+      section.items.map((group) => ({
+        heading: group.title,
+        items:
+          group.items && group.items.length > 0
+            ? collectSearchLeaves(group.items)
+            : group.url && group.url !== '#'
+              ? [{ title: group.title, url: group.url }]
+              : [],
+      })),
+    )
+    .filter((group) => group.items.length > 0)
 })
 </script>
 
@@ -219,8 +243,8 @@ const searchGroups = computed(() => {
                 >
                   <CommandItem
                     v-for="item in group.items"
-                    :key="item.title"
-                    :value="item.title"
+                    :key="item.url"
+                    :value="`${group.heading} ${item.title}`"
                     @select="
                       () => {
                         router.push(item.url)

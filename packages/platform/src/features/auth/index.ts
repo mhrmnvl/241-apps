@@ -15,8 +15,6 @@ export { authRoutes, ssoAuthRoutes } from './routes'
 export { ssoService, safeTarget } from './services/ssoService'
 export { useSsoApps } from './composables/useSsoApps'
 export { default as AppSwitcher } from './components/AppSwitcher.vue'
-export { default as SsoLoginView } from './views/SsoLoginView.vue'
-export { default as OAuthCallbackView } from './views/OAuthCallbackView.vue'
 export type { SsoApp } from './types'
 export { default as NotFoundView } from './views/NotFoundView.vue'
 export type {
@@ -33,4 +31,3 @@ export type {
   ProfileEnvelope,
   ExtractEnvelope,
 } from './types'
-export { default as LoginView } from './views/LoginView.vue'

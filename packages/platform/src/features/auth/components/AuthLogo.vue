@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-
+import logoNameImg from '../../../assets/logo-name.webp'
 import { authConfig } from '../config'
 
 const props = withDefaults(
@@ -15,7 +15,7 @@ const props = withDefaults(
 )
 
 const logoSrc = computed(() =>
-  props.wordmark ? '/logo-name.webp' : authConfig.value.logoSrc,
+  props.wordmark ? logoNameImg : authConfig.value.logoSrc,
 )
 
 const sizeClasses = computed(() => {

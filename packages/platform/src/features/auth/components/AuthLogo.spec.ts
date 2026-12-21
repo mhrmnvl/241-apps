@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
 import { afterEach, expect, it } from 'vitest'
+import logoNameImg from '../../../assets/logo-name.webp'
 import { authConfig } from '../config'
 import AuthLogo from './AuthLogo.vue'
 
@@ -31,5 +32,5 @@ it('keeps the school wordmark for every app', () => {
     mount(AuthLogo, { props: { wordmark: true } })
       .get('img')
       .attributes('src'),
-  ).toBe('/logo-name.webp')
+  ).toBe(logoNameImg)
 })

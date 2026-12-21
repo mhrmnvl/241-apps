@@ -1,44 +1,51 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ArrowLeft, ArrowRight } from '@lucide/vue'
+import baiatImg from '../../../assets/hero/baiat.webp'
+import inhouseTrainingImg from '../../../assets/hero/inhouse-training.webp'
+import mabitRgImg from '../../../assets/hero/mabit-rg.webp'
+import mabitUgImg from '../../../assets/hero/mabit-ug.webp'
+import rapatEvaluasiImg from '../../../assets/hero/rapat-evaluasi.webp'
+import rapatOrangtuaImg from '../../../assets/hero/rapat-orangtua.webp'
+import tahfidzImg from '../../../assets/hero/tahfidz.webp'
 
 const slides = [
   {
-    src: '/hero/baiat.webp',
+    src: baiatImg,
     title: "Bai'at Santri",
     caption:
       'Upacara rutin tempat santri berikrar dan menumbuhkan kedisiplinan.',
   },
   {
-    src: '/hero/tahfidz.webp',
+    src: tahfidzImg,
     title: "Tahfidz Al-Qur'an",
     caption:
       "Program unggulan madrasah untuk mencetak generasi penghafal Al-Qur'an.",
   },
   {
-    src: '/hero/mabit-rg.webp',
+    src: mabitRgImg,
     title: 'Mabit Rijaalul Ghad',
     caption:
       'Program pembentukan iman, takwa, dan karakter santri melalui bina malam.',
   },
   {
-    src: '/hero/mabit-ug.webp',
+    src: mabitUgImg,
     title: 'Mabit Ummahatul Ghad',
     caption:
       'Program pembentukan iman, takwa, dan karakter santri melalui bina malam.',
   },
   {
-    src: '/hero/rapat-orangtua.webp',
+    src: rapatOrangtuaImg,
     title: 'Rapat Orang Tua',
     caption: 'Madrasah dan orang tua berjalan bersama.',
   },
   {
-    src: '/hero/inhouse-training.webp',
+    src: inhouseTrainingImg,
     title: 'In-House Training Guru',
     caption: 'Guru terus belajar demi mutu pendidikan yang lebih baik.',
   },
   {
-    src: '/hero/rapat-evaluasi.webp',
+    src: rapatEvaluasiImg,
     title: 'Rapat Evaluasi',
     caption: 'Evaluasi bersama agar pembelajaran terus membaik.',
   },

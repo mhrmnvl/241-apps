@@ -95,4 +95,32 @@ describe('AppLayout', () => {
     )
     expect(wrapper.html()).not.toContain('100svh-3rem')
   })
+
+  it('flattens 3-level nested menus in command search without # placeholders', async () => {
+    const nested: MenuSection[] = [
+      {
+        label: 'Tugas Tambahan',
+        items: [
+          {
+            title: 'Kokurikuler',
+            url: '#',
+            icon: Users,
+            items: [
+              {
+                title: 'Tingkat 7',
+                url: '#',
+                items: [{ title: 'Kelas 7A', url: '/cocurricular/7a' }],
+              },
+            ],
+          },
+        ],
+      },
+    ]
+    const wrapper = await mountLayout({ menuSections: nested })
+    await wrapper.get('button[aria-label="Cari halaman"]').trigger('click')
+    await flushPromises()
+    const bodyText = document.body.textContent ?? ''
+    expect(bodyText).toContain('Tingkat 7 · Kelas 7A')
+    expect(document.body.innerHTML).not.toContain('value="Tingkat 7"')
+  })
 })

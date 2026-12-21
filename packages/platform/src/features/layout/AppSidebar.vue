@@ -33,7 +33,7 @@ const { user, syncAuthenticatedUserProfile } = useAuthSession()
 const { state: sidebarState } = useSidebar()
 const isCollapsed = computed(() => sidebarState.value === 'collapsed')
 const { filteredSections } = useMenuVisibility(
-  props.menuSections,
+  () => props.menuSections,
   props.permissionsFor,
 )
 

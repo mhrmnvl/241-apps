@@ -1,5 +1,5 @@
-import { computed } from 'vue'
-import type { ComputedRef, Ref } from 'vue'
+import { computed, toValue } from 'vue'
+import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue'
 import type { MenuItem, MenuSection, SubMenuItem } from '../types/menu.types'
 import { menuItemKey } from '../types/menu.types'
 
@@ -10,7 +10,7 @@ export interface MenuVisibilityContext {
 }
 
 export function useMenuVisibility(
-  menuSections: MenuSection[],
+  menuSections: MaybeRefOrGetter<MenuSection[]>,
   ctx: MenuVisibilityContext,
 ) {
   const isSuperAdmin = computed(() => ctx.roles.value.includes('SUPER_ADMIN'))
@@ -42,8 +42,28 @@ export function useMenuVisibility(
     return hiddenKeys.value.has(menuItemKey(item))
   }
 
+  function filterSubItems(subs: SubMenuItem[]): SubMenuItem[] {
+    return subs
+      .filter((sub) => {
+        if (isHidden(sub)) return false
+        if (sub.requiredPermission)
+          return canShowByPermission(sub.requiredPermission)
+        if (sub.requiredAnyPermission)
+          return canShowByAnyPermission(sub.requiredAnyPermission)
+        if (sub.allowedRoles) return canShowByRole(sub.allowedRoles)
+        return true
+      })
+      .map((sub): SubMenuItem | null => {
+        if (!sub.items) return sub
+        const nested = filterSubItems(sub.items)
+        if (nested.length === 0 && sub.items.length > 0) return null
+        return { ...sub, items: nested }
+      })
+      .filter((sub): sub is SubMenuItem => sub !== null)
+  }
+
   const filteredSections = computed((): MenuSection[] => {
-    return menuSections
+    return toValue(menuSections)
       .filter((section: MenuSection) => {
         if (isSectionHidden(section)) return false
         if (section.requiredPermission)
@@ -66,15 +86,7 @@ export function useMenuVisibility(
           })
           .map((item: MenuItem): MenuItem | null => {
             if (!item.items) return item
-            const filteredSubs = item.items.filter((sub: SubMenuItem) => {
-              if (isHidden(sub)) return false
-              if (sub.requiredPermission)
-                return canShowByPermission(sub.requiredPermission)
-              if (sub.requiredAnyPermission)
-                return canShowByAnyPermission(sub.requiredAnyPermission)
-              if (sub.allowedRoles) return canShowByRole(sub.allowedRoles)
-              return true
-            })
+            const filteredSubs = filterSubItems(item.items)
             if (filteredSubs.length === 0 && item.items.length > 0) return null
             return { ...item, items: filteredSubs }
           })
