@@ -68,6 +68,7 @@ function changePageSize(size: number) {
     :data="rooms"
     :page="page"
     :page-size="pageSize"
+    :hide-pagination="rooms.length <= 50"
     :is-loading="loading"
     item-label="ruangan"
     @row-click="emit('openRoom', $event)"
@@ -105,7 +106,7 @@ function changePageSize(size: number) {
     <template #header-right>
       <SearchInput
         :model-value="search"
-        class="sm:w-40"
+        class="sm:w-48"
         label="Cari ruangan"
         @update:model-value="emit('update:search', $event ?? '')"
       />

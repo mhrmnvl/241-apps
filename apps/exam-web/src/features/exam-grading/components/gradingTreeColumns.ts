@@ -1,4 +1,5 @@
 import { h } from 'vue'
+import { KeyRound } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { GradingSchedule } from '../types'
 import type {
@@ -17,6 +18,22 @@ import {
 } from './gradingPeriodColumns'
 
 export { buildPeriodColumns }
+
+function sumCol<T extends { classes: GradingSchedule[] }>(
+  id: string,
+  header: string,
+  field: 'sessions' | 'awaitingGrading',
+): DataTableColumnDef<T> {
+  return {
+    id,
+    header,
+    meta: {
+      align: 'center',
+      mobileValue: (row: T) => sumOf(row.classes, field),
+    },
+    cell: ({ row }) => String(sumOf(row.original.classes, field)),
+  }
+}
 
 export function buildSubjectColumns(
   onOpen: (row: SubjectNode) => void,
@@ -58,25 +75,8 @@ export function buildSubjectColumns(
       },
       cell: ({ row }) => String(row.original.classes.length),
     },
-    {
-      id: 'sessions',
-      header: 'Jumlah Siswa',
-      meta: {
-        align: 'center',
-        mobileValue: (row: SubjectNode) => sumOf(row.classes, 'sessions'),
-      },
-      cell: ({ row }) => String(sumOf(row.original.classes, 'sessions')),
-    },
-    {
-      id: 'awaiting',
-      header: 'Perlu Dinilai',
-      meta: {
-        align: 'center',
-        mobileValue: (row: SubjectNode) =>
-          sumOf(row.classes, 'awaitingGrading'),
-      },
-      cell: ({ row }) => String(sumOf(row.original.classes, 'awaitingGrading')),
-    },
+    sumCol<SubjectNode>('sessions', 'Jumlah Siswa', 'sessions'),
+    sumCol<SubjectNode>('awaiting', 'Perlu Dinilai', 'awaitingGrading'),
     {
       id: 'actions',
       header: 'Aksi',
@@ -105,8 +105,19 @@ export function buildSubjectColumns(
   )
 }
 
+function singlePackageId(classes: GradingSchedule[]): string | null {
+  const ids = new Set(
+    classes.map((entry) => entry.packageId).filter((id): id is string => !!id),
+  )
+  return ids.size === 1 ? ([...ids][0] ?? null) : null
+}
+
 export function buildGradeColumns(
   onOpen: (row: GradeNode) => void,
+  options?: {
+    canAdjustKey?: boolean
+    onAdjustKey?: (row: GradeNode, packageId: string) => void
+  },
 ): DataTableColumnDef<GradeNode>[] {
   const cols: DataTableColumnDef<GradeNode>[] = [
     {
@@ -128,36 +139,34 @@ export function buildGradeColumns(
       },
       cell: ({ row }) => String(row.original.classes.length),
     },
-    {
-      id: 'sessions',
-      header: 'Jumlah Siswa',
-      meta: {
-        align: 'center',
-        mobileValue: (row: GradeNode) => sumOf(row.classes, 'sessions'),
-      },
-      cell: ({ row }) => String(sumOf(row.original.classes, 'sessions')),
-    },
-    {
-      id: 'awaiting',
-      header: 'Perlu Dinilai',
-      meta: {
-        align: 'center',
-        mobileValue: (row: GradeNode) => sumOf(row.classes, 'awaitingGrading'),
-      },
-      cell: ({ row }) => String(sumOf(row.original.classes, 'awaitingGrading')),
-    },
+    sumCol<GradeNode>('sessions', 'Jumlah Siswa', 'sessions'),
+    sumCol<GradeNode>('awaiting', 'Perlu Dinilai', 'awaitingGrading'),
     {
       id: 'actions',
       header: 'Aksi',
       enableSorting: false,
       meta: { align: 'center' },
-      cell: ({ row }) =>
-        h(ActionCell, {
+      cell: ({ row }) => {
+        const packageId = options?.canAdjustKey
+          ? singlePackageId(row.original.classes)
+          : null
+        return h(ActionCell, {
           viewLabel: 'Buka',
           hideEdit: true,
           hideDelete: true,
+          items: packageId
+            ? [
+                {
+                  label: 'Ralat kunci',
+                  icon: KeyRound,
+                  onClick: () =>
+                    options?.onAdjustKey?.(row.original, packageId),
+                },
+              ]
+            : [],
           onView: () => onOpen(row.original),
-        }),
+        })
+      },
     },
   ]
   return withSortValues(
@@ -176,6 +185,8 @@ export function buildClassColumns(options: {
   subjectName: (schedule: GradingSchedule) => string
   canParticipants: boolean
   onParticipants: (schedule: GradingSchedule) => void
+  canAdjustKey?: boolean
+  onAdjustKey?: (schedule: GradingSchedule) => void
   onOpen: (schedule: GradingSchedule) => void
 }): DataTableColumnDef<GradingSchedule>[] {
   return withSortValues(

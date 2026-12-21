@@ -1,19 +1,21 @@
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { CalendarClock, Copy, Send, SquarePen } from '@lucide/vue'
+import { CalendarClock, Copy, History, Send, SquarePen } from '@lucide/vue'
 import type { ExamPackageStatus, ExamPackageSummary } from '../types'
 import { packageStatusLabel, statusVariant } from '../types'
 
 export interface PackageColumnOptions {
   subjectName: (id: string) => string
   gradeName: (id: string) => string
+  hideSubject?: boolean
   canDelete: (pkg: ExamPackageSummary) => boolean
   canCopy: boolean
   canRename?: (pkg: ExamPackageSummary) => boolean
   canSubmit?: (pkg: ExamPackageSummary) => boolean
   canSchedule?: (pkg: ExamPackageSummary) => boolean
   onOpen: (pkg: ExamPackageSummary) => void
+  onHistory?: (pkg: ExamPackageSummary) => void
   onRename?: (pkg: ExamPackageSummary) => void
   onSubmit?: (pkg: ExamPackageSummary) => void
   onSchedule?: (pkg: ExamPackageSummary) => void
@@ -34,26 +36,47 @@ const itemsLabel = (pkg: ExamPackageSummary) => `${pkg.itemCount} soal`
 export function buildPackageColumns(
   options: PackageColumnOptions,
 ): DataTableColumnDef<ExamPackageSummary>[] {
+  const subjectColumn: DataTableColumnDef<ExamPackageSummary>[] =
+    options.hideSubject
+      ? []
+      : [
+          {
+            id: 'subject',
+            header: 'Mata Pelajaran',
+            meta: {
+              mobileLabel: 'Mata Pelajaran',
+              mobileValue: (row: ExamPackageSummary) =>
+                options.subjectName(row.subjectId),
+            },
+            cell: ({ row }) => options.subjectName(row.original.subjectId),
+          },
+        ]
+
   return [
+    {
+      id: 'no',
+      header: 'No',
+      size: 48,
+      enableSorting: false,
+      meta: { align: 'center', mobile: 'hide', fixed: true },
+      cell: ({ row }) => String(row.index + 1),
+    },
     {
       id: 'title',
       header: 'Paket',
-      meta: { align: 'left', strong: true },
-      cell: ({ row }) => row.original.title,
+      meta: { align: 'left', strong: true, mobile: 'title' },
+      cell: ({ row }) =>
+        h(
+          'span',
+          { class: 'block min-w-56 whitespace-normal break-words normal-nums' },
+          row.original.title,
+        ),
     },
-    {
-      id: 'subject',
-      header: 'Mata Pelajaran',
-      meta: {
-        mobileLabel: 'Mata Pelajaran',
-        mobileValue: (row: ExamPackageSummary) =>
-          options.subjectName(row.subjectId),
-      },
-      cell: ({ row }) => options.subjectName(row.original.subjectId),
-    },
+    ...subjectColumn,
     {
       id: 'grade',
       header: 'Tingkat',
+      size: 112,
       meta: {
         sortKind: 'grade',
         align: 'center',
@@ -66,16 +89,19 @@ export function buildPackageColumns(
     {
       id: 'items',
       header: 'Jumlah Soal',
+      size: 120,
       meta: {
         align: 'center',
         mobileLabel: 'Jumlah Soal',
         mobileValue: (row: ExamPackageSummary) => itemsLabel(row),
       },
-      cell: ({ row }) => h('span', itemsLabel(row.original)),
+      cell: ({ row }) =>
+        h('span', { class: 'tabular-nums' }, itemsLabel(row.original)),
     },
     {
       id: 'status',
       header: 'Status',
+      size: 152,
       meta: {
         align: 'center',
         mobileLabel: 'Status',
@@ -140,6 +166,15 @@ export function buildPackageColumns(
                     onClick: () => {
                       void options.onCopy(row.original)
                     },
+                  },
+                ]
+              : []),
+            ...(options.onHistory
+              ? [
+                  {
+                    label: 'Riwayat',
+                    icon: History,
+                    onClick: () => options.onHistory?.(row.original),
                   },
                 ]
               : []),

@@ -30,7 +30,7 @@ export function useGradingScheduleTree() {
 
   const semesterId = ref('')
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
 
   const isExam = computed(() => category.value !== 'NON_EXAM')
   const paged = useGradingSchedules(page, pageSize, category, semesterId)

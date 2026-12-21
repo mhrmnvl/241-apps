@@ -25,8 +25,9 @@ function columns(onOpen = vi.fn()) {
 }
 
 describe('buildReviewColumns', () => {
-  it('lists title, subject, grade, question count, update time and one action', () => {
+  it('lists no, title, subject, grade, question count, update time and actions', () => {
     expect(columns().map((column) => column.id)).toEqual([
+      'no',
       'title',
       'subject',
       'grade',
@@ -57,5 +58,26 @@ describe('buildReviewColumns', () => {
     ;(cell({ row: { original: pkg } }).props as { onView: () => void }).onView()
 
     expect(onOpen).toHaveBeenCalledWith(pkg)
+  })
+
+  it('offers Riwayat when onHistory is provided', () => {
+    const onHistory = vi.fn()
+    const cell = buildReviewColumns({
+      subjectName: () => 'Matematika',
+      gradeName: () => 'VII',
+      onOpen: vi.fn(),
+      onHistory,
+    }).find((column) => column.id === 'actions')!.cell as (ctx: {
+      row: { original: ExamPackageSummary }
+    }) => VNode
+    const items = (
+      cell({ row: { original: pkg } }).props as {
+        items: { label: string; onClick: () => void }[]
+      }
+    ).items
+
+    expect(items.map((entry) => entry.label)).toEqual(['Riwayat'])
+    items[0].onClick()
+    expect(onHistory).toHaveBeenCalledWith(pkg)
   })
 })

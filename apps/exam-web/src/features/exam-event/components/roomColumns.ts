@@ -1,18 +1,12 @@
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { KeyRound, RotateCw, Timer } from '@lucide/vue'
 import type { ExamRoom } from '../types'
 
 export interface RoomColumnOptions {
   canManage: boolean
-  canSupervise: boolean
   technicianName: (userId: string | null) => string
-  canActOnRoom: (room: ExamRoom) => boolean
   onEdit: (room: ExamRoom) => void
-  onAccessCode: (room: ExamRoom) => void
-  onRotateToken: (room: ExamRoom) => void
-  onExtendTime: (room: ExamRoom) => void
 }
 
 export function buildRoomColumns(
@@ -20,8 +14,17 @@ export function buildRoomColumns(
 ): DataTableColumnDef<ExamRoom>[] {
   return [
     {
+      id: 'no',
+      header: 'No',
+      size: 48,
+      enableSorting: false,
+      meta: { align: 'center', mobile: 'hide', fixed: true },
+      cell: ({ row }) => String(row.index + 1),
+    },
+    {
       id: 'code',
       header: 'Kode',
+      size: 96,
       meta: {
         align: 'center',
         strong: true,
@@ -35,6 +38,7 @@ export function buildRoomColumns(
       header: 'Ruangan',
       meta: {
         align: 'left',
+        mobile: 'title',
         mobileLabel: 'Ruangan',
         mobileValue: (row: ExamRoom) => row.name,
       },
@@ -53,12 +57,14 @@ export function buildRoomColumns(
     {
       id: 'capacity',
       header: 'Kapasitas',
+      size: 112,
       meta: {
         align: 'center',
         mobileLabel: 'Kapasitas',
         mobileValue: (row: ExamRoom) => `${row.capacity} kursi`,
       },
-      cell: ({ row }) => h('span', `${row.original.capacity}`),
+      cell: ({ row }) =>
+        h('span', { class: 'tabular-nums' }, `${row.original.capacity} kursi`),
     },
     {
       id: 'technician',
@@ -78,35 +84,14 @@ export function buildRoomColumns(
       id: 'actions',
       header: 'Aksi',
       enableSorting: false,
-      cell: ({ row }) => {
-        const items = []
-        if (options.canSupervise) {
-          items.push({
-            label: 'Token',
-            icon: KeyRound,
-            onClick: () => options.onAccessCode(row.original),
-          })
-        }
-        if (options.canActOnRoom(row.original)) {
-          items.push({
-            label: 'Putar token',
-            icon: RotateCw,
-            onClick: () => options.onRotateToken(row.original),
-          })
-          items.push({
-            label: 'Tambah waktu',
-            icon: Timer,
-            onClick: () => options.onExtendTime(row.original),
-          })
-        }
-        return h(ActionCell, {
+      cell: ({ row }) =>
+        h(ActionCell, {
           editLabel: 'Ubah',
           hideEdit: !options.canManage,
           hideDelete: true,
-          items,
+          items: [],
           onEdit: () => options.onEdit(row.original),
-        })
-      },
+        }),
     },
   ]
 }

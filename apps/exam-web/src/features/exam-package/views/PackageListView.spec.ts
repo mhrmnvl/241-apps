@@ -35,7 +35,13 @@ vi.mock('@mts241alikhlash/platform/auth', () => ({
     hasPermission: (code: string) => permissions.has(code),
   }),
 }))
-vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push }),
+  useRoute: () => ({ params: {} }),
+}))
+vi.mock('@mts241alikhlash/web-shared/composables/useBreadcrumbs', () => ({
+  useBreadcrumbs: vi.fn(),
+}))
 vi.mock('../services/examPackageService', () => ({
   examPackageService: {
     loadReferences,
@@ -274,6 +280,40 @@ describe('PackageListView', () => {
     filters.subjectId.value = 'math'
 
     expect(filters.page.value).toBe(1)
+    wrapper.unmount()
+  })
+
+  it('opens the history dialog from its row action', async () => {
+    const wrapper = mount(PackageListView, {
+      global: {
+        stubs: {
+          ...stubs,
+          PackageHistoryDialog: defineComponent({
+            name: 'PackageHistoryDialog',
+            props: {
+              open: Boolean,
+              pkg: Object,
+              subjectName: String,
+              gradeName: String,
+            },
+            emits: ['update:open'],
+            template:
+              '<div v-if="open" data-test="history-dialog" :data-id="pkg?.id" :data-subject="subjectName" :data-grade="gradeName" />',
+          }),
+        },
+      },
+    })
+    await flushPromises()
+    expect(wrapper.find('[data-test="history-dialog"]').exists()).toBe(false)
+
+    const items = rowActionProps(wrapper, pkg()).items ?? []
+    items.find((entry) => entry.label === 'Riwayat')!.onClick()
+    await flushPromises()
+
+    const dialog = wrapper.get('[data-test="history-dialog"]')
+    expect(dialog.attributes('data-id')).toBe('p1')
+    expect(dialog.attributes('data-subject')).toBe('Matematika')
+    expect(dialog.attributes('data-grade')).toBe('VII')
     wrapper.unmount()
   })
 

@@ -88,7 +88,8 @@ onMounted(init)
       </CardHeader>
       <CardContent
         v-if="!loading"
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto p-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
         <div
           v-if="!canEdit"

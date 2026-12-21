@@ -33,7 +33,7 @@ export function useRoomReportList() {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
 
   const filteredReports = computed(() => {
     const keyword = search.value.trim().toLocaleLowerCase('id')

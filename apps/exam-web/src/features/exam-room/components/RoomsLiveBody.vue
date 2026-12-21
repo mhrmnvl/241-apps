@@ -64,7 +64,8 @@ const emit = defineEmits<{
 
 <template>
   <CardContent
-    class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+    variant="standard"
+    class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
   >
     <p
       v-if="error !== null"

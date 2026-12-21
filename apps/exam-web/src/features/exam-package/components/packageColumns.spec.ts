@@ -57,6 +57,7 @@ describe('buildPackageColumns', () => {
     }
 
     expect(built.map((column) => column.id)).toEqual([
+      'no',
       'title',
       'subject',
       'grade',
@@ -68,6 +69,18 @@ describe('buildPackageColumns', () => {
     expect(text('grade')).toBe('Kelas 7')
     expect(text('items')).toBe('12 soal')
     expect(text('status')).toBe('Draf')
+  })
+
+  it('omits the subject column when scoped to a single subject', () => {
+    const built = columns({ hideSubject: true })
+    expect(built.map((column) => column.id)).toEqual([
+      'no',
+      'title',
+      'grade',
+      'items',
+      'status',
+      'actions',
+    ])
   })
 
   it('offers delete for a draft, a returned and an approved package, with the permission', () => {
@@ -152,6 +165,19 @@ describe('buildPackageColumns', () => {
     expect(mobile(pkg({ status: 'RETURNED' }))).toBe('Dikembalikan')
     expect(mobile(pkg({ status: 'APPROVED' }))).toBe('Disetujui')
     expect(mobile(pkg({ status: 'LOCKED' }))).toBe('Terjadwal')
+  })
+
+  it('offers Riwayat when onHistory is provided and calls back with the row', () => {
+    const onHistory = vi.fn()
+    const row = pkg()
+    const items = actions({ canCopy: false, onHistory }, row).items as {
+      label: string
+      onClick: () => void
+    }[]
+
+    expect(items.map((entry) => entry.label)).toEqual(['Riwayat'])
+    items[0].onClick()
+    expect(onHistory).toHaveBeenCalledWith(row)
   })
 
   it('opens a package for viewing and hides the edit entry', () => {

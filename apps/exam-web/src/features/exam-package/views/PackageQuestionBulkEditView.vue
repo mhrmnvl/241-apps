@@ -97,7 +97,8 @@ onMounted(init)
 
       <CardContent
         v-if="!loading"
-        class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-2"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto"
       >
         <div
           v-if="!canEdit"

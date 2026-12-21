@@ -14,12 +14,10 @@ import {
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { buildBuilderColumns } from '../components/builderColumns'
-import AdjustKeyDialog from '../components/AdjustKeyDialog.vue'
 import ApprovedEditNotice from '../components/ApprovedEditNotice.vue'
 import PackageDetailEmpty from '../components/PackageDetailEmpty.vue'
 import PackageDetailHeaderActions from '../components/PackageDetailHeaderActions.vue'
 import PackageDetailSummary from '../components/PackageDetailSummary.vue'
-import PackageReviewHistory from '../components/PackageReviewHistory.vue'
 import ReturnedNotes from '../components/ReturnedNotes.vue'
 import TakeQuestionsDialog from '../components/TakeQuestionsDialog.vue'
 import { usePackageBuilder } from '../composables/usePackageBuilder'
@@ -37,31 +35,16 @@ const builder = usePackageBuilder(id)
 const { pkg, loading, loadFailed, error, canEdit } = builder
 
 const takeOpen = ref(false)
-const adjustTarget = ref<ExamPackageItemView | null>(null)
 
 const status = computed(() => pkg.value?.status ?? null)
 const canImport = computed(() => hasPermission('exam-questions.create'))
 const totalPoints = computed(() =>
   (pkg.value?.items ?? []).reduce((sum, item) => sum + item.points, 0),
 )
-const updatedFormat = new Intl.DateTimeFormat('id-ID', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
-const updatedLabel = computed(() =>
-  pkg.value ? updatedFormat.format(new Date(pkg.value.updatedAt)) : null,
-)
-const canAdjustKey = computed(
-  () => hasPermission('exam-packages.adjust-key') && status.value === 'LOCKED',
-)
 
 const columns = computed(() =>
   buildBuilderColumns({
     canEdit: canEdit.value,
-    canAdjustKey: canAdjustKey.value,
-    onAdjustKey: (item: ExamPackageItemView) => {
-      adjustTarget.value = item
-    },
     total: pkg.value?.items.length ?? 0,
     noteOf: builder.noteOf,
     onOpen: (item: ExamPackageItemView) =>
@@ -78,10 +61,25 @@ const columns = computed(() =>
   }),
 )
 
-useBreadcrumbs(() => [
-  { title: 'Paket Soal', href: '/exam/packages' },
-  { title: pkg.value?.title ?? 'Paket' },
-])
+const backPath = computed(() =>
+  pkg.value?.subjectId
+    ? `/exam/packages/subjects/${pkg.value.subjectId}`
+    : '/exam/packages',
+)
+
+useBreadcrumbs(() => {
+  const sid = pkg.value?.subjectId
+  const label = sid ? store.subjectName(sid) : '-'
+  const packagesHref = hasPermission('exam-questions.manage-all')
+    ? '/exam/packages'
+    : '#'
+  return [
+    { title: 'Bank Soal', href: '#' },
+    { title: 'Paket Soal', href: packagesHref },
+    ...(sid && label !== '-' ? [{ title: label, href: backPath.value }] : []),
+    { title: pkg.value?.title ?? 'Paket' },
+  ]
+})
 
 async function reload() {
   takeOpen.value = false
@@ -106,7 +104,7 @@ onMounted(async () => {
         <div class="flex items-center gap-3">
           <BackButton
             label="Kembali ke Paket Soal"
-            @click="router.push('/exam/packages')"
+            @click="router.push(backPath)"
           />
           <CardTitle
             size="lg"
@@ -124,7 +122,8 @@ onMounted(async () => {
       </CardHeader>
 
       <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto"
       >
         <Alert
           v-if="loadFailed"
@@ -153,42 +152,51 @@ onMounted(async () => {
           <Alert
             v-if="error"
             variant="destructive"
-            class="grid-cols-1"
+            class="shrink-0 grid-cols-1"
           >
             <AlertDescription>{{ error }}</AlertDescription>
           </Alert>
           <ApprovedEditNotice v-if="status === 'APPROVED' && canEdit" />
           <ReturnedNotes :review="builder.lastReturn.value" />
           <PackageDetailSummary
+            class="shrink-0"
             :pkg="pkg"
             :subject-name="store.subjectName(pkg.subjectId)"
             :grade-name="store.gradeName(pkg.gradeId)"
             :total-points="totalPoints"
-            :updated-label="updatedLabel"
           />
-          <DataTable
-            mobile="cards"
-            hide-pagination
-            :columns="columns"
-            :data="pkg.items"
-            :page="1"
-            :page-size="Math.max(pkg.items.length, 1)"
-            :total-items="pkg.items.length"
-            item-label="soal"
+          <Card
+            gap="none"
+            class="shrink-0"
           >
-            <template #empty>
-              <PackageDetailEmpty
-                :can-edit="canEdit"
-                :can-import="canImport"
-                @create-first="
-                  router.push(`/exam/packages/${id}/questions/new`)
-                "
-                @import-file="router.push(`/exam/packages/${id}/import`)"
-                @take-from-other="takeOpen = true"
-              />
-            </template>
-          </DataTable>
-          <PackageReviewHistory :reviews="pkg.reviews" />
+            <CardHeader standard>
+              <CardTitle size="md">Daftar Soal</CardTitle>
+            </CardHeader>
+            <CardContent variant="standard">
+              <DataTable
+                mobile="cards"
+                hide-pagination
+                :columns="columns"
+                :data="pkg.items"
+                :page="1"
+                :page-size="Math.max(pkg.items.length, 1)"
+                :total-items="pkg.items.length"
+                item-label="soal"
+              >
+                <template #empty>
+                  <PackageDetailEmpty
+                    :can-edit="canEdit"
+                    :can-import="canImport"
+                    @create-first="
+                      router.push(`/exam/packages/${id}/questions/new`)
+                    "
+                    @import-file="router.push(`/exam/packages/${id}/import`)"
+                    @take-from-other="takeOpen = true"
+                  />
+                </template>
+              </DataTable>
+            </CardContent>
+          </Card>
         </template>
       </CardContent>
       <CardFooter plain />
@@ -201,15 +209,6 @@ onMounted(async () => {
       :subject-id="pkg.subjectId"
       :grade-id="pkg.gradeId"
       @taken="builder.load()"
-    />
-
-    <AdjustKeyDialog
-      v-if="adjustTarget && pkg"
-      :open="true"
-      :package-id="pkg.id"
-      :item="adjustTarget"
-      @update:open="(value: boolean) => !value && (adjustTarget = null)"
-      @adjusted="builder.load()"
     />
   </div>
 </template>

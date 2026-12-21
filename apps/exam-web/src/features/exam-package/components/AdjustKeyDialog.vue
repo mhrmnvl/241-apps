@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { useId } from 'vue'
+import { AlertCircle } from '@lucide/vue'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -10,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import {
   Select,
   SelectContent,
@@ -21,13 +23,14 @@ import {
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import type { ExamPackageItemView } from '../types'
 import { RESOLUTIONS, resolutionLabel } from '../types'
-import { examPackageService } from '../services/examPackageService'
+import { useAdjustKeyDialog } from '../composables/useAdjustKeyDialog'
 import AdjustKeyOverrideFields from './AdjustKeyOverrideFields.vue'
 
 const props = defineProps<{
   open: boolean
   packageId: string
-  item: ExamPackageItemView
+  title?: string
+  item?: ExamPackageItemView
 }>()
 
 const emit = defineEmits<{
@@ -35,85 +38,22 @@ const emit = defineEmits<{
   adjusted: [rescoredSessions: number]
 }>()
 
-const resolution = ref<'NORMAL' | 'BONUS_ALL' | 'KEY_OVERRIDE'>('BONUS_ALL')
-const answerKey = ref('')
-const answerKeys = ref('')
-const answerValue = ref<'true' | 'false'>('true')
-const acceptedText = ref('')
-const essayGuide = ref('')
-const reason = ref('')
-const saving = ref(false)
-const error = ref<string | null>(null)
-const fieldId = useId()
-
-const overrideContent = computed<Record<string, unknown>>(() => {
-  switch (props.item.type) {
-    case 'TRUE_FALSE':
-      return { answer: { value: answerValue.value === 'true' } }
-    case 'MULTIPLE_RESPONSE':
-      return {
-        answer: {
-          keys: answerKeys.value
-            .split(',')
-            .map((key) => key.trim().toUpperCase())
-            .filter((key) => key.length > 0),
-        },
-      }
-    case 'MULTIPLE_CHOICE':
-      return { answer: { key: answerKey.value.trim().toUpperCase() } }
-    case 'SHORT_ANSWER':
-      return {
-        answer: {
-          accepted: acceptedText.value
-            .split(',')
-            .map((text) => text.trim())
-            .filter((text) => text.length > 0),
-        },
-      }
-    default:
-      return { guideHtml: essayGuide.value.trim() || null }
-  }
-})
-
-const problem = computed<string | null>(() => {
-  if (reason.value.trim().length < 5) return 'Alasan minimal 5 karakter'
-  if (resolution.value !== 'KEY_OVERRIDE') return null
-  switch (props.item.type) {
-    case 'TRUE_FALSE':
-      return null
-    case 'MULTIPLE_RESPONSE':
-      return answerKeys.value.trim() ? null : 'Kunci pengganti wajib diisi'
-    case 'MULTIPLE_CHOICE':
-      return answerKey.value.trim() ? null : 'Kunci pengganti wajib diisi'
-    case 'SHORT_ANSWER':
-      return acceptedText.value.trim() ? null : 'Jawaban diterima wajib diisi'
-    default:
-      return null
-  }
-})
-
-async function submit() {
-  if (problem.value !== null || saving.value) return
-  saving.value = true
-  error.value = null
-  const result = await examPackageService.adjustItemKey(
-    props.packageId,
-    props.item.questionId,
-    {
-      resolution: resolution.value,
-      overrideContent:
-        resolution.value === 'KEY_OVERRIDE' ? overrideContent.value : undefined,
-      reason: reason.value.trim(),
-    },
-  )
-  saving.value = false
-  if (!result.success) {
-    error.value = result.error
-    return
-  }
-  emit('adjusted', result.data.rescoredSessions)
+const formId = useId()
+const {
+  items,
+  selectedItem,
+  values,
+  loadingItems,
+  loadFailed,
+  descriptionText,
+  saving,
+  error,
+  loadPackageItems,
+  submit,
+} = useAdjustKeyDialog(props, (rescored) => {
+  emit('adjusted', rescored)
   emit('update:open', false)
-}
+})
 </script>
 
 <template>
@@ -124,85 +64,144 @@ async function submit() {
     <DialogContent size="md">
       <DialogHeader standard>
         <DialogTitle>Ralat Kunci / Bonus Soal</DialogTitle>
-        <DialogDescription>
-          Soal {{ item.position }} · {{ item.summary || 'tanpa ringkasan' }}
-        </DialogDescription>
+        <DialogDescription>{{ descriptionText }}</DialogDescription>
       </DialogHeader>
       <DialogBody class="space-y-4">
-        <div
-          v-if="error"
-          class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control"
-          role="alert"
+        <p
+          v-if="loadingItems"
+          class="text-control text-muted-foreground"
+          role="status"
         >
-          {{ error }}
-        </div>
-
-        <FloatingLabelField
-          label="Perlakuan"
-          :for="`${fieldId}-resolution`"
-          floating
-        >
-          <Select v-model="resolution">
-            <SelectTrigger
-              :id="`${fieldId}-resolution`"
-              class="w-full"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="option in RESOLUTIONS"
-                :key="option"
-                :value="option"
-              >
-                {{ resolutionLabel(option) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </FloatingLabelField>
-
-        <AdjustKeyOverrideFields
-          v-if="resolution === 'KEY_OVERRIDE'"
-          v-model:answer-key="answerKey"
-          v-model:answer-keys="answerKeys"
-          v-model:answer-value="answerValue"
-          v-model:accepted-text="acceptedText"
-          v-model:essay-guide="essayGuide"
-          :field-id="fieldId"
-          :type="item.type"
-        />
-
-        <FloatingLabelField
-          label="Alasan"
-          :for="`${fieldId}-reason`"
-          floating
-        >
-          <Textarea
-            :id="`${fieldId}-reason`"
-            v-model="reason"
-            maxlength="300"
-            rows="3"
-          />
-        </FloatingLabelField>
-
-        <p class="text-control text-muted-foreground">
-          Sesi yang sudah selesai dihitung ulang dan nilainya dikirim ulang.
+          Memuat daftar soal…
         </p>
+        <Alert
+          v-else-if="loadFailed"
+          variant="destructive"
+        >
+          <AlertCircle class="size-4" />
+          <AlertDescription class="flex items-center justify-between gap-3">
+            <span>Gagal memuat daftar soal.</span>
+            <Button
+              variant="outline"
+              size="sm"
+              @click="loadPackageItems()"
+            >
+              Coba lagi
+            </Button>
+          </AlertDescription>
+        </Alert>
+        <p
+          v-else-if="!selectedItem"
+          class="text-control text-muted-foreground"
+        >
+          Paket soal tidak memiliki soal.
+        </p>
+        <form
+          v-else
+          :id="formId"
+          class="space-y-4"
+          @submit.prevent="submit"
+        >
+          <Alert
+            v-if="error"
+            variant="destructive"
+          >
+            <AlertCircle class="size-4" />
+            <AlertDescription>{{ error }}</AlertDescription>
+          </Alert>
+          <FloatingField
+            v-if="!item"
+            v-slot="{ value, handleChange }"
+            name="questionId"
+            label="Soal"
+            required
+          >
+            <Select
+              :model-value="typeof value === 'string' ? value : ''"
+              @update:model-value="handleChange"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem
+                  v-for="entry in items"
+                  :key="entry.questionId"
+                  :value="entry.questionId"
+                >
+                  Soal {{ entry.position }} ·
+                  {{ entry.summary || 'Tanpa ringkasan' }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingField>
+          <FloatingField
+            v-slot="{ value, handleChange }"
+            name="resolution"
+            label="Perlakuan"
+            required
+          >
+            <Select
+              :model-value="typeof value === 'string' ? value : 'BONUS_ALL'"
+              @update:model-value="handleChange"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem
+                  v-for="option in RESOLUTIONS"
+                  :key="option"
+                  :value="option"
+                >
+                  {{ resolutionLabel(option) }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingField>
+          <AdjustKeyOverrideFields
+            v-if="values.resolution === 'KEY_OVERRIDE'"
+            :type="selectedItem.type"
+          />
+          <FloatingField
+            v-slot="{ componentField }"
+            name="reason"
+            label="Alasan"
+            required
+          >
+            <FormControl>
+              <Textarea
+                v-bind="componentField"
+                maxlength="300"
+                rows="3"
+              />
+            </FormControl>
+          </FloatingField>
+          <p class="text-control text-muted-foreground">
+            Berlaku untuk seluruh kelas yang memakai paket soal ini. Sesi yang
+            sudah selesai dihitung ulang dan nilainya dikirim ulang.
+          </p>
+        </form>
       </DialogBody>
       <DialogFooter standard>
         <Button
           type="button"
           variant="outline"
+          :disabled="saving"
           @click="emit('update:open', false)"
         >
           Batal
         </Button>
         <Button
-          type="button"
-          :disabled="problem !== null || saving"
-          @click="submit"
+          type="submit"
+          :form="formId"
+          :disabled="loadingItems || !selectedItem || saving"
         >
-          Simpan Ralat
+          {{ saving ? 'Menyimpan…' : 'Simpan Ralat' }}
         </Button>
       </DialogFooter>
     </DialogContent>

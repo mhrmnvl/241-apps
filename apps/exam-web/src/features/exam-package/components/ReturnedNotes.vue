@@ -9,7 +9,7 @@ defineProps<{ review: PackageReview | null }>()
   <Alert
     v-if="review"
     variant="destructive"
-    class="grid-cols-1"
+    class="shrink-0 grid-cols-1"
   >
     <AlertTitle>Dikembalikan oleh penyetuju</AlertTitle>
     <AlertDescription class="space-y-1">

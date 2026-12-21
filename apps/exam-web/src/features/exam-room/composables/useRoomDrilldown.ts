@@ -1,4 +1,4 @@
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch, type ComputedRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { examEventService } from '@/features/exam-event/services/examEventService'
@@ -21,6 +21,7 @@ import {
 export { DRILL_ALL, formatDayLabel }
 
 export function useRoomDrilldown<TLeaf extends string>(options: {
+  enabled?: ComputedRef<boolean>
   leafLevel: TLeaf
   baseTitle: string
   baseHref: string
@@ -52,7 +53,7 @@ export function useRoomDrilldown<TLeaf extends string>(options: {
   )
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
 
   const paramValue = (
     name: 'eventId' | 'dayId' | 'subjectId',
@@ -207,7 +208,10 @@ export function useRoomDrilldown<TLeaf extends string>(options: {
     }
   })
 
-  onMounted(loadEvents)
+  onMounted(() => {
+    if (options.enabled && !options.enabled.value) return
+    void loadEvents()
+  })
 
   return {
     eventsAvailable,

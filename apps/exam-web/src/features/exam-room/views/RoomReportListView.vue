@@ -74,7 +74,8 @@ const {
         </Button>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col overflow-auto px-4 pt-2 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col overflow-auto"
       >
         <ServiceUnavailable
           v-if="error && isOutageMessage(error)"

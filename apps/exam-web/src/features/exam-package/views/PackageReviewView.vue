@@ -2,7 +2,9 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
+import { AlertCircle } from '@lucide/vue'
 import { BackButton } from '@mts241alikhlash/ui'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -20,17 +22,21 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import PackageDetailSummary from '../components/PackageDetailSummary.vue'
+import PackageReviewAlerts from '../components/PackageReviewAlerts.vue'
 import PackageReviewFooter from '../components/PackageReviewFooter.vue'
 import PackageReviewQuestionCard from '../components/PackageReviewQuestionCard.vue'
 import PackageReviewSidebar from '../components/PackageReviewSidebar.vue'
 import ReturnPackageDialog from '../components/ReturnPackageDialog.vue'
 import { usePackageReview } from '../composables/usePackageReview'
 import { examPackageService } from '../services/examPackageService'
+import { useExamPackageStore } from '../stores/examPackageStore'
 
 const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
 const { user } = useAuthSession()
+const store = useExamPackageStore()
 
 const packageId = computed(() => String(route.params.id ?? ''))
 const review = usePackageReview(packageId)
@@ -40,6 +46,9 @@ const activeIndex = ref(0)
 const returnOpen = ref(false)
 
 const items = computed(() => pkg.value?.items ?? [])
+const totalPoints = computed(() =>
+  items.value.reduce((sum, item) => sum + item.points, 0),
+)
 const activeItem = computed(() => items.value[activeIndex.value] ?? null)
 const activeQuestion = computed(() =>
   activeItem.value ? questions.value[activeItem.value.questionId] : undefined,
@@ -52,6 +61,7 @@ const wroteIt = computed(
 )
 
 useBreadcrumbs(() => [
+  { title: 'Bank Soal', href: '#' },
   { title: 'Persetujuan Paket', href: '/exam/package-approvals' },
   { title: pkg.value?.title ?? 'Paket' },
 ])
@@ -100,7 +110,7 @@ onMounted(() => {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <div class="flex items-center gap-3">
+        <div class="flex min-w-0 items-center gap-3">
           <BackButton
             label="Kembali ke Persetujuan Paket"
             @click="router.push('/exam/package-approvals')"
@@ -114,68 +124,59 @@ onMounted(() => {
       </CardHeader>
 
       <CardContent
-        class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-4 pt-2 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto"
       >
-        <div
+        <Alert
           v-if="review.loadFailed.value"
-          class="flex flex-wrap items-center gap-3 rounded-md border p-4 text-control"
-          role="alert"
+          variant="destructive"
+          class="shrink-0"
         >
-          Paket tidak dapat dimuat.
-          <Button
-            variant="outline"
-            @click="review.load()"
-          >
-            Coba lagi
-          </Button>
-        </div>
+          <AlertCircle class="size-4" />
+          <AlertDescription class="flex items-center justify-between gap-3">
+            <span>Paket tidak dapat dimuat.</span>
+            <Button
+              variant="outline"
+              size="sm"
+              @click="review.load()"
+            >
+              Coba lagi
+            </Button>
+          </AlertDescription>
+        </Alert>
 
         <template v-else-if="pkg">
-          <div
-            v-if="!canReview"
-            class="rounded-md border bg-muted/30 p-3 text-control"
-            role="status"
-          >
-            Paket ini tidak sedang menunggu tinjauan.
-          </div>
-          <div
-            v-if="wroteIt && canReview"
-            class="rounded-md border bg-muted/30 p-3 text-control"
-            role="status"
-          >
-            Anda menyusun paket ini, jadi penyetujuan harus dilakukan orang
-            lain. Anda tetap bisa mengembalikannya.
-          </div>
-          <div
-            v-if="error"
-            class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control"
-            role="alert"
-          >
-            {{ error }}
-          </div>
-          <div
-            v-if="review.unreadable.value.size > 0"
-            class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control"
-            role="alert"
-          >
-            {{ review.unreadable.value.size }} soal tidak bisa dimuat. Muat
-            ulang halaman sebelum menyetujui atau mengembalikan paket.
-          </div>
+          <PackageReviewAlerts
+            :can-review="canReview"
+            :wrote-it="wroteIt"
+            :error="error"
+            :unreadable-count="review.unreadable.value.size"
+          />
 
-          <div class="grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <PackageDetailSummary
+            class="shrink-0"
+            :pkg="pkg"
+            :subject-name="store.subjectName(pkg.subjectId)"
+            :grade-name="store.gradeName(pkg.gradeId)"
+            :total-points="totalPoints"
+          />
+
+          <div
+            class="grid shrink-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+          >
             <PackageReviewSidebar
               :items="items"
               :active-index="activeIndex"
               @select="selectItem"
             />
-            <div class="flex min-w-0 flex-col gap-2">
+            <div class="flex min-w-0 flex-col gap-4">
               <div class="flex flex-wrap items-center gap-2 lg:hidden">
                 <Select
                   :model-value="String(activeIndex)"
                   @update:model-value="(value) => selectItem(Number(value))"
                 >
                   <SelectTrigger
-                    class="w-40"
+                    class="w-fit min-w-36"
                     aria-label="Pilih soal"
                   >
                     <SelectValue />

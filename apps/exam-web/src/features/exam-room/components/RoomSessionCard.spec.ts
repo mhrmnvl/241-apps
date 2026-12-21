@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { defineComponent } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import RoomSessionCard from './RoomSessionCard.vue'
@@ -47,5 +48,52 @@ describe('RoomSessionCard', () => {
 
     expect(text).toContain('Sesi berakhir')
     expect(text).toContain('00:00:00')
+  })
+
+  it('shows the token and time settings menu only when canOperate is true', async () => {
+    const passthrough = defineComponent({ template: '<div><slot /></div>' })
+    const menuItem = defineComponent({
+      emits: ['select'],
+      template:
+        '<button type="button" @click="$emit(\'select\')"><slot /></button>',
+    })
+    const stubs = {
+      DropdownMenu: passthrough,
+      DropdownMenuTrigger: passthrough,
+      DropdownMenuContent: passthrough,
+      DropdownMenuItem: menuItem,
+    }
+
+    const readOnly = mountCard(START + 15 * 60_000)
+    expect(readOnly.find('[aria-label="Aksi token dan waktu"]').exists()).toBe(
+      false,
+    )
+
+    const operator = mount(RoomSessionCard, {
+      props: {
+        token: null,
+        minutesLeft: null,
+        startsAt: new Date(START).toISOString(),
+        endsAt: new Date(END).toISOString(),
+        nowMs: START + 15 * 60_000,
+        staleness: 'fresh',
+        secondsSince: 0,
+        canOperate: true,
+      },
+      global: { stubs },
+    })
+    expect(operator.find('[aria-label="Aksi token dan waktu"]').exists()).toBe(
+      true,
+    )
+    const buttons = operator.findAll('button')
+    await buttons
+      .find((btn) => btn.text().includes('Putar Token'))!
+      .trigger('click')
+    await buttons
+      .find((btn) => btn.text().includes('Tambah Waktu'))!
+      .trigger('click')
+
+    expect(operator.emitted('rotateToken')).toHaveLength(1)
+    expect(operator.emitted('extendTime')).toHaveLength(1)
   })
 })

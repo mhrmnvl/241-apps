@@ -9,7 +9,7 @@ import type {
 export const POLL_INTERVAL_MS = 10_000
 export const STALE_WARNING_SECONDS = 15
 export const STALE_DANGER_SECONDS = 45
-export const MONITOR_DEFAULT_LIMIT = 25
+export const MONITOR_DEFAULT_LIMIT = 50
 
 export type StalenessTone = 'fresh' | 'warning' | 'danger'
 

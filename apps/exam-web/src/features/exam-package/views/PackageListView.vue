@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { Filter, Plus } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import { AlertCircle, Filter, Plus } from '@lucide/vue'
+import {
+  BackButton,
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+} from '@mts241alikhlash/ui'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -22,7 +28,7 @@ import PackageFilterFields from '../components/PackageFilterFields.vue'
 import PackageListDialogs from '../components/PackageListDialogs.vue'
 import { usePackageList } from '../composables/usePackageList'
 import { usePackageListActions } from '../composables/usePackageListActions'
-import { examPackageService } from '../services/examPackageService'
+import { usePackageListScope } from '../composables/usePackageListScope'
 import { useExamPackageStore } from '../stores/examPackageStore'
 
 const router = useRouter()
@@ -30,12 +36,22 @@ const { hasPermission } = useAuthSession()
 const store = useExamPackageStore()
 const { subjectOptions, gradeOptions } = storeToRefs(store)
 
-const search = ref('')
-const subjectId = ref('ALL')
-const gradeId = ref('ALL')
-const status = ref('ALL')
-const page = ref(1)
-const pageSize = ref(25)
+const {
+  routeSubjectId,
+  scopedBySubject,
+  search,
+  subjectId,
+  gradeId,
+  status,
+  page,
+  pageSize,
+  subjectTitle,
+  showBack,
+  activeFiltersCount,
+  resetFilters,
+  changePageSize,
+} = usePackageListScope()
+
 const filterOpen = ref(false)
 
 const { packages, totalItems, loading, listError, filtersPending, refresh } =
@@ -43,6 +59,7 @@ const { packages, totalItems, loading, listError, filtersPending, refresh } =
 
 const {
   createOpen,
+  historyTarget,
   renameTarget,
   scheduleTarget,
   submitTarget,
@@ -51,37 +68,10 @@ const {
   columns,
   openPackage,
   confirmSubmit,
-} = usePackageListActions(refresh)
+} = usePackageListActions(refresh, scopedBySubject)
 
 const onScheduled = (type: ExamType) =>
   void router.push(`${sectionPrefixOf(categoryOf(type))}/schedules`)
-
-watch(
-  [search, subjectId, gradeId, status],
-  () => {
-    page.value = 1
-  },
-  { flush: 'sync' },
-)
-
-const activeFiltersCount = computed(
-  () =>
-    [subjectId, gradeId, status].filter((filter) => filter.value !== 'ALL')
-      .length,
-)
-
-function resetFilters() {
-  subjectId.value = 'ALL'
-  gradeId.value = 'ALL'
-  status.value = 'ALL'
-}
-
-function changePageSize(size: number) {
-  pageSize.value = size
-  page.value = 1
-}
-
-onMounted(() => examPackageService.loadReferences())
 </script>
 
 <template>
@@ -91,7 +81,19 @@ onMounted(() => examPackageService.loadReferences())
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Paket Soal</CardTitle>
+        <div class="flex min-w-0 items-center gap-3">
+          <BackButton
+            v-if="showBack"
+            label="Kembali ke Paket Soal"
+            @click="router.push('/exam/packages')"
+          />
+          <CardTitle
+            size="lg"
+            class="truncate"
+          >
+            {{ subjectTitle }}
+          </CardTitle>
+        </div>
         <Button
           v-if="hasPermission('exam-packages.create')"
           class="shrink-0"
@@ -102,21 +104,25 @@ onMounted(() => examPackageService.loadReferences())
         </Button>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col overflow-auto px-4 pt-2 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        <div
+        <Alert
           v-if="listError"
-          class="space-y-3 rounded-md border p-4"
-          role="alert"
+          variant="destructive"
         >
-          <p class="text-control">{{ listError }}</p>
-          <Button
-            variant="outline"
-            @click="refresh()"
-          >
-            Coba lagi
-          </Button>
-        </div>
+          <AlertCircle class="size-4" />
+          <AlertDescription class="flex items-center justify-between gap-3">
+            <span>{{ listError }}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              @click="refresh()"
+            >
+              Coba lagi
+            </Button>
+          </AlertDescription>
+        </Alert>
         <DataTable
           v-else
           mobile="cards"
@@ -125,6 +131,7 @@ onMounted(() => examPackageService.loadReferences())
           :page="page"
           :page-size="pageSize"
           :total-items="totalItems"
+          :hide-pagination="totalItems <= 50"
           :is-loading="loading || filtersPending"
           item-label="paket"
           @row-click="openPackage"
@@ -136,6 +143,7 @@ onMounted(() => examPackageService.loadReferences())
               v-model:subject-id="subjectId"
               v-model:grade-id="gradeId"
               v-model:status="status"
+              :hide-subject="scopedBySubject"
               :subjects="subjectOptions"
               :grades="gradeOptions"
             />
@@ -190,9 +198,12 @@ onMounted(() => examPackageService.loadReferences())
       v-model:grade-id="gradeId"
       v-model:status="status"
       v-model:create-open="createOpen"
+      v-model:history-target="historyTarget"
       v-model:submit-target="submitTarget"
       v-model:rename-target="renameTarget"
       v-model:schedule-target="scheduleTarget"
+      :hide-subject="scopedBySubject"
+      :default-subject-id="routeSubjectId || undefined"
       :subjects="subjectOptions"
       :grades="gradeOptions"
       :active-filters-count="activeFiltersCount"

@@ -18,6 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
+import ExtendRoomTimeDialog from '@/features/exam-event/components/ExtendRoomTimeDialog.vue'
+import RoomAccessCodeDialog from '@/features/exam-event/components/RoomAccessCodeDialog.vue'
 import {
   MONITOR_STATUSES,
   monitorStatusLabel,
@@ -32,9 +34,12 @@ import SessionTimelineDialog from './SessionTimelineDialog.vue'
 
 defineProps<{
   roomId: string
+  room: { id: string; code: string; name: string } | null
   slotId: string
   participants: RoomMonitorParticipant[]
   filterOpen: boolean
+  rotateTokenOpen: boolean
+  extendRoomOpen: boolean
   status: MonitorStatus
   timelineTarget: RoomMonitorParticipant | null
   absenceTarget: RoomMonitorParticipant | null
@@ -48,6 +53,8 @@ defineProps<{
 
 const emit = defineEmits<{
   'update:filterOpen': [value: boolean]
+  'update:rotateTokenOpen': [value: boolean]
+  'update:extendRoomOpen': [value: boolean]
   'update:status': [value: MonitorStatus]
   'update:timelineTarget': [value: RoomMonitorParticipant | null]
   'update:absenceTarget': [value: RoomMonitorParticipant | null]
@@ -160,5 +167,27 @@ const mobileStatusFieldId = useId()
       (value: boolean) => value || emit('update:recoveryTarget', null)
     "
     @done="emit('changed')"
+  />
+
+  <RoomAccessCodeDialog
+    v-if="rotateTokenOpen && room"
+    :open="true"
+    :room-id="room.id"
+    :room-name="room.name"
+    @update:open="
+      (value: boolean) => !value && emit('update:rotateTokenOpen', false)
+    "
+    @rotated="emit('changed')"
+  />
+
+  <ExtendRoomTimeDialog
+    v-if="extendRoomOpen && room"
+    :open="true"
+    :room-id="room.id"
+    :room-name="room.name"
+    @update:open="
+      (value: boolean) => !value && emit('update:extendRoomOpen', false)
+    "
+    @extended="emit('changed')"
   />
 </template>

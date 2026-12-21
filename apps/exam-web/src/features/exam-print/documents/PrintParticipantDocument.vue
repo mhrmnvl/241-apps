@@ -29,7 +29,7 @@ defineOptions({ inheritAttrs: false })
 const PER_PAGE = 8
 const search = ref('')
 const page = ref(1)
-const pageSize = ref(25)
+const pageSize = ref(50)
 const preview = ref<PrintParticipantRow | null>(null)
 const previewOpen = ref(false)
 
@@ -123,6 +123,7 @@ watch(filtered, () => {
       :data="filtered"
       :page="page"
       :page-size="pageSize"
+      :hide-pagination="filtered.length <= 50"
       :item-label="unit"
       @update:page="page = $event"
       @update:page-size="changePageSize"

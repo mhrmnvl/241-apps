@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Hash } from '@lucide/vue'
+import { computed, ref } from 'vue'
+import { Filter, Hash } from '@lucide/vue'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -10,25 +11,22 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { AcademicPeriodFilter } from '@/features/lookup/semester'
+import ParticipantNumberFilterDialog from '../components/ParticipantNumberFilterDialog.vue'
+import ParticipantNumberFilterFields from '../components/ParticipantNumberFilterFields.vue'
 import { participantNumberColumns } from '../components/participantNumberColumns'
 import { useParticipantNumbers } from '../composables/useParticipantNumbers'
 
-const {
-  semesterId,
-  loading,
-  issuing,
-  search,
-  page,
-  pageSize,
-  lastIssue,
-  rows,
-  issuedCount,
-  filteredRows,
-  skippedNames,
-  changePageSize,
-  issue,
-} = useParticipantNumbers()
+const state = useParticipantNumbers()
+const filterOpen = ref(false)
+const activeFiltersCount = computed(
+  () =>
+    (state.grade.value !== 'ALL' ? 1 : 0) +
+    (state.classroom.value !== 'ALL' ? 1 : 0),
+)
+function resetFilters() {
+  state.grade.value = 'ALL'
+  state.classroom.value = 'ALL'
+}
 </script>
 
 <template>
@@ -41,89 +39,157 @@ const {
         <CardTitle size="lg">Nomor Peserta</CardTitle>
         <Button
           class="shrink-0"
-          :disabled="!semesterId || issuing"
-          @click="issue"
+          :disabled="!state.semesterId.value || state.issuing.value"
+          @click="state.issue"
         >
           <Hash class="size-4" />
-          {{ issuing ? 'Menerbitkan...' : 'Terbitkan nomor' }}
+          {{ state.issuing.value ? 'Menerbitkan...' : 'Terbitkan nomor' }}
         </Button>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        <dl
-          class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
+        <Card
+          gap="none"
+          class="shrink-0"
         >
-          <div class="flex flex-col gap-0.5">
-            <dt class="text-control text-muted-foreground">Terdaftar</dt>
-            <dd class="font-medium">{{ rows.length }}</dd>
-          </div>
-          <div class="flex flex-col gap-0.5">
-            <dt class="text-control text-muted-foreground">Sudah bernomor</dt>
-            <dd class="font-medium">{{ issuedCount }}</dd>
-          </div>
-          <div class="flex flex-col gap-0.5">
-            <dt class="text-control text-muted-foreground">Belum bernomor</dt>
-            <dd
-              :class="[
-                'font-medium',
-                rows.length - issuedCount > 0 && 'text-warning',
-              ]"
-            >
-              {{ rows.length - issuedCount }}
-            </dd>
-          </div>
-        </dl>
+          <CardHeader standard>
+            <CardTitle size="md">Ringkasan Peserta</CardTitle>
+          </CardHeader>
+          <CardContent variant="standard">
+            <dl class="grid gap-4 sm:grid-cols-3">
+              <div>
+                <dt class="text-[var(--text-label)] text-muted-foreground">
+                  Terdaftar
+                </dt>
+                <dd class="mt-0.5 font-medium tabular-nums">
+                  {{ state.rows.value.length }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[var(--text-label)] text-muted-foreground">
+                  Sudah bernomor
+                </dt>
+                <dd class="mt-0.5 font-medium tabular-nums">
+                  {{ state.issuedCount.value }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[var(--text-label)] text-muted-foreground">
+                  Belum bernomor
+                </dt>
+                <dd
+                  :class="[
+                    'mt-0.5 font-medium tabular-nums',
+                    state.rows.value.length - state.issuedCount.value > 0 &&
+                      'text-warning',
+                  ]"
+                >
+                  {{ state.rows.value.length - state.issuedCount.value }}
+                </dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
         <Alert
-          v-if="lastIssue && skippedNames.length"
+          v-if="state.lastIssue.value && state.skippedNames.value.length"
           variant="destructive"
+          class="shrink-0"
         >
           <AlertTitle>
-            {{ skippedNames.length }} siswa dilewati karena belum memiliki
-            tingkat kelas
+            {{ state.skippedNames.value.length }} siswa dilewati karena belum
+            memiliki tingkat kelas
           </AlertTitle>
-          <AlertDescription>{{ skippedNames.join(', ') }}</AlertDescription>
+          <AlertDescription>{{
+            state.skippedNames.value.join(', ')
+          }}</AlertDescription>
         </Alert>
-        <DataTable
-          mobile="cards"
-          :columns="participantNumberColumns"
-          :data="filteredRows"
-          :page="page"
-          :page-size="pageSize"
-          :is-loading="loading"
-          item-label="siswa"
-          @update:page="page = $event"
-          @update:page-size="changePageSize"
+        <Card
+          gap="none"
+          class="shrink-0"
         >
-          <template #filters>
-            <AcademicPeriodFilter v-model:semester-id="semesterId" />
-          </template>
-          <template #header-right>
-            <SearchInput
-              v-model="search"
-              class="sm:w-40"
-              label="Cari nama atau NIS"
-            />
-          </template>
-          <template #mobile-toolbar>
-            <SearchInput
-              v-model="search"
-              label="Cari nama atau NIS"
-              class="w-full"
-            />
-          </template>
-          <template #empty>
-            <DataTableEmpty
-              :message="
-                search
-                  ? 'Tidak ada siswa yang cocok dengan pencarian.'
-                  : 'Belum ada siswa terdaftar pada semester ini.'
-              "
-            />
-          </template>
-        </DataTable>
+          <CardHeader standard>
+            <CardTitle size="md">Daftar Siswa</CardTitle>
+          </CardHeader>
+          <CardContent variant="standard">
+            <DataTable
+              mobile="cards"
+              :columns="participantNumberColumns"
+              :data="state.filteredRows.value"
+              :page="state.page.value"
+              :page-size="state.pageSize.value"
+              :hide-pagination="state.filteredRows.value.length <= 50"
+              :is-loading="state.loading.value"
+              item-label="siswa"
+              @update:page="state.page.value = $event"
+              @update:page-size="state.changePageSize"
+            >
+              <template #filters>
+                <ParticipantNumberFilterFields
+                  v-model:semester-id="state.semesterId.value"
+                  v-model:grade="state.grade.value"
+                  v-model:classroom="state.classroom.value"
+                  :grade-options="state.gradeOptions.value"
+                  :classroom-options="state.classroomOptions.value"
+                />
+              </template>
+              <template #header-right>
+                <SearchInput
+                  v-model="state.search.value"
+                  class="sm:w-48"
+                  label="Cari nama atau NIS"
+                />
+              </template>
+              <template #mobile-toolbar>
+                <SearchInput
+                  v-model="state.search.value"
+                  label="Cari nama atau NIS"
+                  class="w-full"
+                />
+              </template>
+              <template #mobile-filter>
+                <Button
+                  variant="outline"
+                  class="relative shrink-0"
+                  @click="filterOpen = true"
+                >
+                  <Filter class="size-4" />
+                  Filter
+                  <span
+                    v-if="activeFiltersCount"
+                    class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
+                  >
+                    {{ activeFiltersCount }}
+                  </span>
+                </Button>
+              </template>
+              <template #empty>
+                <DataTableEmpty
+                  :message="
+                    state.hasActiveFilter.value
+                      ? 'Tidak ada siswa yang cocok dengan filter.'
+                      : 'Belum ada siswa terdaftar pada semester ini.'
+                  "
+                />
+              </template>
+            </DataTable>
+          </CardContent>
+        </Card>
       </CardContent>
       <CardFooter plain />
     </Card>
+    <ParticipantNumberFilterDialog
+      v-if="filterOpen"
+      v-model:semester-id="state.semesterId.value"
+      v-model:grade="state.grade.value"
+      v-model:classroom="state.classroom.value"
+      :open="true"
+      :grade-options="state.gradeOptions.value"
+      :classroom-options="state.classroomOptions.value"
+      :active-filters-count="activeFiltersCount"
+      @update:open="(value: boolean) => !value && (filterOpen = false)"
+      @reset="resetFilters"
+    />
   </div>
 </template>

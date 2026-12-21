@@ -27,6 +27,9 @@ const sampleRow: ExamPackageSummary = {
 }
 
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
+vi.mock('@mts241alikhlash/web-shared/composables/useBreadcrumbs', () => ({
+  useBreadcrumbs: vi.fn(),
+}))
 vi.mock('../services/examPackageService', () => ({
   examPackageService: { loadReferences },
 }))
@@ -65,8 +68,12 @@ describe('PackageReviewListView', () => {
       global: {
         stubs: {
           Card: passthrough,
+          Alert: passthrough,
+          AlertDescription: passthrough,
           Button: button,
           SearchInput: searchInput,
+          PackageFilterFields: passthrough,
+          PackageHistoryDialog: passthrough,
           ActionCell: passthrough,
         },
       },
@@ -84,8 +91,12 @@ describe('PackageReviewListView', () => {
       global: {
         stubs: {
           Card: passthrough,
+          Alert: passthrough,
+          AlertDescription: passthrough,
           Button: button,
           SearchInput: searchInput,
+          PackageFilterFields: passthrough,
+          PackageHistoryDialog: passthrough,
           ActionCell: passthrough,
         },
       },

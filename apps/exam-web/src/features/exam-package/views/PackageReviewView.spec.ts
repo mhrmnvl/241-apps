@@ -86,6 +86,8 @@ const stubs = {
   CardTitle: passthrough,
   CardContent: passthrough,
   CardFooter: passthrough,
+  Alert: passthrough,
+  AlertDescription: passthrough,
   BackButton: button,
   Button: button,
   Badge: passthrough,

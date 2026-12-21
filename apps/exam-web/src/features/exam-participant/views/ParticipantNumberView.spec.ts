@@ -78,6 +78,20 @@ const dataTable = defineComponent({
   template:
     '<div><slot name="filters" /><slot name="header-right" /><div v-for="row in data" :key="row.studentId" data-test="row">{{ row.name }} {{ row.number }}</div><slot name="empty" /></div>',
 })
+const floatingField = defineComponent({
+  props: { label: String, for: String },
+  template: '<div><label :for="$props.for">{{ label }}</label><slot /></div>',
+})
+const select = defineComponent({
+  props: { modelValue: String },
+  emits: ['update:modelValue'],
+  template:
+    '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+})
+const selectItem = defineComponent({
+  props: { value: String },
+  template: '<option :value="value"><slot /></option>',
+})
 const stubs = {
   Card: passthrough,
   CardHeader: passthrough,
@@ -90,6 +104,12 @@ const stubs = {
   AlertDescription: passthrough,
   Button: button,
   DataTable: dataTable,
+  FloatingLabelField: floatingField,
+  Select: select,
+  SelectTrigger: passthrough,
+  SelectValue: passthrough,
+  SelectContent: passthrough,
+  SelectItem: selectItem,
   SearchInput: defineComponent({
     props: { modelValue: String },
     emits: ['update:modelValue'],
@@ -155,5 +175,23 @@ describe('ParticipantNumberView', () => {
     await wrapper.get('[data-test="search"]').setValue('1003')
     expect(wrapper.findAll('[data-test="row"]')).toHaveLength(1)
     expect(wrapper.text()).toContain('Citra')
+  })
+
+  it('filters rows by grade and classroom without changing semester issue summary', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+
+    const [gradeSelect, classSelect] = wrapper.findAll('select')
+    await gradeSelect.setValue('VII')
+    expect(wrapper.findAll('[data-test="row"]')).toHaveLength(2)
+    expect(wrapper.text()).not.toContain('Citra')
+
+    await classSelect.setValue('VII A')
+    expect(wrapper.findAll('[data-test="row"]')).toHaveLength(2)
+
+    await gradeSelect.setValue('VIII')
+    expect(wrapper.findAll('[data-test="row"]')).toHaveLength(1)
+    expect(wrapper.text()).toContain('Citra')
+    expect(wrapper.text()).toMatch(/Terdaftar\s*3/)
   })
 })

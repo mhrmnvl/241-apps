@@ -25,6 +25,8 @@ const {
   abilities,
   notePicker,
   filterOpen,
+  rotateTokenOpen,
+  extendRoomOpen,
   noteRefresh,
   activeSlot,
   noSlotAssigned,
@@ -62,7 +64,8 @@ const {
         </div>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto p-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
         <Alert
           v-if="monitor.failed.value && monitor.error.value"
@@ -94,7 +97,10 @@ const {
             :now-ms="monitor.nowMs.value"
             :staleness="monitor.staleness.value"
             :seconds-since="monitor.secondsSinceLastSuccess.value"
+            :can-operate="abilities.recover && monitor.room.value !== null"
             @copy="copyToken"
+            @rotate-token="rotateTokenOpen = true"
+            @extend-time="extendRoomOpen = true"
           />
         </div>
 
@@ -133,6 +139,8 @@ const {
 
     <RoomMonitorDialogs
       v-model:filter-open="filterOpen"
+      v-model:rotate-token-open="rotateTokenOpen"
+      v-model:extend-room-open="extendRoomOpen"
       v-model:status="monitor.status.value"
       v-model:timeline-target="timelineTarget"
       v-model:absence-target="absenceTarget"
@@ -140,6 +148,7 @@ const {
       v-model:note-picker="notePicker"
       v-model:recovery-target="recovery.recoveryTarget.value"
       :room-id="roomId"
+      :room="monitor.room.value"
       :slot-id="slotId"
       :participants="monitor.participants.value"
       :recovery-action="recovery.recoveryAction.value"

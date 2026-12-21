@@ -12,7 +12,7 @@ vi.mock('../services/examRoomService', () => ({
 
 const meta = (overrides: Partial<RoomMonitorMeta> = {}): RoomMonitorMeta => ({
   page: 1,
-  limit: 25,
+  limit: 50,
   total: 34,
   serverTime: '2026-11-02T01:10:00.000Z',
   room: {
@@ -61,7 +61,7 @@ describe('useRoomMonitor', () => {
 
     expect(loadMonitor).toHaveBeenCalledWith('r1', {
       page: 1,
-      limit: 25,
+      limit: 50,
       search: undefined,
       status: undefined,
       classroomId: undefined,

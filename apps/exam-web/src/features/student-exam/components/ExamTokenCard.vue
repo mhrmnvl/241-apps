@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { AlertCircle } from '@lucide/vue'
+import * as z from 'zod'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -7,15 +9,19 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import {
+  FloatingField,
+  FormControl,
+  toTypedSchema,
+  useForm,
+} from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { displayTitle } from '../logic/exam'
 import type { MyExam } from '../types'
 
-defineProps<{
+const props = defineProps<{
   exam: MyExam | null
-  code: string
   loading: boolean
   submitting: boolean
   error: string | null
@@ -24,12 +30,25 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'update:code': [value: string]
-  start: []
+  start: [code: string]
   openSebGuide: []
 }>()
 
-const fieldId = useId()
+const schema = toTypedSchema(
+  z.object({
+    code: z.string().trim().min(1, 'Token ujian wajib diisi'),
+  }),
+)
+
+const { handleSubmit } = useForm({
+  validationSchema: schema,
+  initialValues: { code: '' },
+})
+
+const submit = handleSubmit((values) => {
+  if (props.submitting || props.loading) return
+  emit('start', values.code)
+})
 </script>
 
 <template>
@@ -64,13 +83,13 @@ const fieldId = useId()
           {{ exam.durationMinutes }} menit
         </p>
       </div>
-      <div
+      <Alert
         v-else-if="error && !exam"
-        class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control text-destructive"
-        role="alert"
+        variant="destructive"
       >
-        {{ error }}
-      </div>
+        <AlertCircle class="size-4" />
+        <AlertDescription>{{ error }}</AlertDescription>
+      </Alert>
 
       <p class="text-control text-muted-foreground">
         {{
@@ -80,55 +99,60 @@ const fieldId = useId()
         }}
       </p>
 
-      <FloatingLabelField
+      <form
         v-if="!error || exam"
-        label="Token ujian"
-        :for="fieldId"
-        floating
+        class="space-y-4"
+        @submit.prevent="submit"
       >
-        <Input
-          :id="fieldId"
-          :model-value="code"
-          class="min-h-[var(--control-h-lg,2.25rem)]"
+        <Alert
+          v-if="error && exam"
+          variant="destructive"
+        >
+          <AlertCircle class="size-4" />
+          <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
+
+        <FloatingField
+          v-slot="{ componentField }"
+          name="code"
+          label="Token ujian"
+          required
+        >
+          <FormControl>
+            <Input
+              v-bind="componentField"
+              class="min-h-[var(--control-h-lg,2.25rem)]"
+              :disabled="submitting || loading"
+              autocomplete="off"
+              autocapitalize="characters"
+            />
+          </FormControl>
+        </FloatingField>
+
+        <Button
+          v-if="sebRequired"
+          type="button"
+          variant="outline"
+          class="min-h-[var(--control-h-lg,2.25rem)] w-full"
+          @click="emit('openSebGuide')"
+        >
+          Panduan Safe Exam Browser
+        </Button>
+
+        <Button
+          type="submit"
+          class="min-h-[var(--control-h-lg,2.25rem)] w-full"
           :disabled="submitting || loading"
-          autocomplete="off"
-          autocapitalize="characters"
-          placeholder="Enam huruf/angka"
-          @update:model-value="emit('update:code', String($event ?? ''))"
-          @keyup.enter="emit('start')"
-        />
-      </FloatingLabelField>
-
-      <p
-        v-if="error && exam"
-        class="text-control text-destructive"
-      >
-        {{ error }}
-      </p>
-
-      <Button
-        v-if="sebRequired"
-        variant="outline"
-        class="min-h-[var(--control-h-lg,2.25rem)] w-full"
-        @click="emit('openSebGuide')"
-      >
-        Panduan Safe Exam Browser
-      </Button>
-
-      <Button
-        v-if="!error || exam"
-        class="min-h-[var(--control-h-lg,2.25rem)] w-full"
-        :disabled="submitting || loading || !code.trim()"
-        @click="emit('start')"
-      >
-        {{
-          submitting
-            ? 'Memulai…'
-            : resumeSessionId
-              ? 'Lanjutkan Ujian'
-              : 'Mulai Ujian'
-        }}
-      </Button>
+        >
+          {{
+            submitting
+              ? 'Memulai…'
+              : resumeSessionId
+                ? 'Lanjutkan Ujian'
+                : 'Mulai Ujian'
+          }}
+        </Button>
+      </form>
 
       <p class="text-center text-control text-muted-foreground">
         Layar dikunci selama ujian berlangsung.

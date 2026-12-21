@@ -66,7 +66,8 @@ export function buildParticipantTelemetryColumns(): DataTableColumnDef<RoomMonit
         mobileLabel: 'Mulai',
         mobileValue: (row: RoomMonitorParticipant) => startedText(row.session),
       },
-      cell: ({ row }) => startedText(row.original.session),
+      cell: ({ row }) =>
+        h('span', { class: 'tabular-nums' }, startedText(row.original.session)),
     },
     {
       id: 'lastSeenAt',
@@ -76,18 +77,28 @@ export function buildParticipantTelemetryColumns(): DataTableColumnDef<RoomMonit
         mobileLabel: 'Terakhir Aktif',
         mobileValue: (row: RoomMonitorParticipant) => lastSeenText(row.session),
       },
-      cell: ({ row }) => lastSeenText(row.original.session),
+      cell: ({ row }) =>
+        h(
+          'span',
+          { class: 'tabular-nums' },
+          lastSeenText(row.original.session),
+        ),
     },
     {
       id: 'submittedAt',
-      header: 'Kumpul',
+      header: 'Selesai',
       meta: {
         align: 'center',
-        mobileLabel: 'Kumpul',
+        mobileLabel: 'Selesai',
         mobileValue: (row: RoomMonitorParticipant) =>
           submittedText(row.session),
       },
-      cell: ({ row }) => submittedText(row.original.session),
+      cell: ({ row }) =>
+        h(
+          'span',
+          { class: 'tabular-nums' },
+          submittedText(row.original.session),
+        ),
     },
     {
       id: 'battery',

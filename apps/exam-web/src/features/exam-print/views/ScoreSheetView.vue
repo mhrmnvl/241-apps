@@ -39,7 +39,7 @@ interface LoadedSheet {
 
 const { schedules, loading, listError, refresh } = useOfflineSchedules()
 const page = ref(1)
-const pageSize = ref(25)
+const pageSize = ref(50)
 const printing = ref(false)
 const printList = ref<LoadedSheet[]>([])
 
@@ -147,7 +147,8 @@ function changePageSize(size: number) {
         </Button>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col overflow-auto pt-2 px-4 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col overflow-auto"
       >
         <div
           v-if="listError"
@@ -169,6 +170,7 @@ function changePageSize(size: number) {
           :data="schedules"
           :page="page"
           :page-size="pageSize"
+          :hide-pagination="schedules.length <= 50"
           :is-loading="loading"
           item-label="kelas"
           @update:page="page = $event"

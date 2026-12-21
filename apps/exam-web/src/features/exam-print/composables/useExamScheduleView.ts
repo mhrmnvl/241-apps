@@ -27,7 +27,7 @@ export function useExamScheduleView() {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
   const previewOpen = ref(false)
   const previewDay = ref<ScheduleDayEntry | null>(null)
   const printList = ref<PrintSchedule[]>([])

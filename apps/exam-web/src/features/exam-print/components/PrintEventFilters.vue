@@ -32,7 +32,7 @@ const statusFieldId = useId()
   <FloatingLabelField
     label="Status"
     :for="statusFieldId"
-    class="w-fit min-w-32"
+    class="w-fit min-w-28"
     floating
   >
     <Select

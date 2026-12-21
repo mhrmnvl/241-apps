@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { buildPackageColumns } from '../components/packageColumns'
@@ -8,13 +8,17 @@ import type { ExamPackageStatus, ExamPackageSummary } from '../types'
 
 const EDITABLE: ExamPackageStatus[] = ['DRAFT', 'RETURNED', 'APPROVED']
 
-export function usePackageListActions(refresh: () => Promise<void>) {
+export function usePackageListActions(
+  refresh: () => Promise<void>,
+  hideSubject?: Ref<boolean>,
+) {
   const router = useRouter()
   const { hasPermission, user } = useAuthSession()
   const store = useExamPackageStore()
 
   const copying = ref(false)
   const createOpen = ref(false)
+  const historyTarget = ref<ExamPackageSummary | null>(null)
   const renameTarget = ref<ExamPackageSummary | null>(null)
   const scheduleTarget = ref<ExamPackageSummary | null>(null)
   const submitTarget = ref<ExamPackageSummary | null>(null)
@@ -43,6 +47,7 @@ export function usePackageListActions(refresh: () => Promise<void>) {
     buildPackageColumns({
       subjectName: store.subjectName,
       gradeName: store.gradeName,
+      hideSubject: hideSubject?.value ?? false,
       canDelete: (row) =>
         hasPermission('exam-packages.delete') &&
         (row.createdById === user.value?.id ||
@@ -63,6 +68,9 @@ export function usePackageListActions(refresh: () => Promise<void>) {
         submitTarget.value = pkg
       },
       onOpen: openPackage,
+      onHistory: (pkg) => {
+        historyTarget.value = pkg
+      },
       onRename: (pkg) => {
         renameTarget.value = pkg
       },
@@ -90,6 +98,7 @@ export function usePackageListActions(refresh: () => Promise<void>) {
 
   return {
     createOpen,
+    historyTarget,
     renameTarget,
     scheduleTarget,
     submitTarget,

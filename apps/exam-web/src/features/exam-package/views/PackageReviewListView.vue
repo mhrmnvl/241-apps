@@ -1,15 +1,30 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { DataTable, SearchInput, DataTableEmpty } from '@mts241alikhlash/ui'
+import { storeToRefs } from 'pinia'
+import { AlertCircle, Filter } from '@lucide/vue'
+import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from '@mts241alikhlash/ui/card'
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@mts241alikhlash/ui/dialog'
+import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
+import PackageFilterFields from '../components/PackageFilterFields.vue'
+import PackageHistoryDialog from '../components/PackageHistoryDialog.vue'
 import { buildReviewColumns } from '../components/reviewPackageColumns'
 import { usePackageList } from '../composables/usePackageList'
 import { examPackageService } from '../services/examPackageService'
@@ -18,33 +33,51 @@ import type { ExamPackageSummary } from '../types'
 
 const router = useRouter()
 const store = useExamPackageStore()
+const { subjectOptions, gradeOptions } = storeToRefs(store)
 
 const search = ref('')
 const subjectId = ref('ALL')
 const gradeId = ref('ALL')
 const status = ref('SUBMITTED')
 const page = ref(1)
-const pageSize = ref(25)
+const pageSize = ref(50)
+const filterOpen = ref(false)
+const historyTarget = ref<ExamPackageSummary | null>(null)
+
+useBreadcrumbs(() => [
+  { title: 'Bank Soal', href: '#' },
+  { title: 'Persetujuan Paket' },
+])
 
 const { packages, totalItems, loading, listError, filtersPending, refresh } =
   usePackageList({ search, subjectId, gradeId, status }, page, pageSize)
 
-watch(search, () => (page.value = 1), { flush: 'sync' })
+watch([search, subjectId, gradeId], () => (page.value = 1), { flush: 'sync' })
 
-function changePageSize(size: number) {
+const activeFiltersCount = computed(
+  () => (subjectId.value !== 'ALL' ? 1 : 0) + (gradeId.value !== 'ALL' ? 1 : 0),
+)
+const hasActiveFilter = computed(
+  () => search.value.trim() !== '' || activeFiltersCount.value > 0,
+)
+
+const resetFilters = () => {
+  subjectId.value = 'ALL'
+  gradeId.value = 'ALL'
+}
+const changePageSize = (size: number) => {
   pageSize.value = size
   page.value = 1
 }
-
-function openPackage(pkg: ExamPackageSummary) {
+const openPackage = (pkg: ExamPackageSummary) =>
   void router.push(`/exam/package-approvals/${pkg.id}`)
-}
 
 const columns = computed(() =>
   buildReviewColumns({
     subjectName: store.subjectName,
     gradeName: store.gradeName,
     onOpen: openPackage,
+    onHistory: (pkg) => (historyTarget.value = pkg),
   }),
 )
 
@@ -58,26 +91,28 @@ onMounted(() => examPackageService.loadReferences())
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Persetujuan Paket Soal</CardTitle>
+        <CardTitle size="lg">Persetujuan Paket</CardTitle>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col overflow-auto pt-2 px-4 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        <div
+        <Alert
           v-if="listError"
-          class="space-y-3 rounded-md border p-4"
-          role="alert"
+          variant="destructive"
         >
-          <p class="text-control">
-            {{ listError }}
-          </p>
-          <Button
-            variant="outline"
-            @click="refresh()"
-          >
-            Coba lagi
-          </Button>
-        </div>
+          <AlertCircle class="size-4" />
+          <AlertDescription class="flex items-center justify-between gap-3">
+            <span>{{ listError }}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              @click="refresh()"
+            >
+              Coba lagi
+            </Button>
+          </AlertDescription>
+        </Alert>
         <DataTable
           v-else
           mobile="cards"
@@ -86,16 +121,27 @@ onMounted(() => examPackageService.loadReferences())
           :page="page"
           :page-size="pageSize"
           :total-items="totalItems"
+          :hide-pagination="totalItems <= 50"
           :is-loading="loading || filtersPending"
           item-label="paket"
           @row-click="openPackage"
           @update:page="page = $event"
           @update:page-size="changePageSize"
         >
+          <template #filters>
+            <PackageFilterFields
+              v-model:subject-id="subjectId"
+              v-model:grade-id="gradeId"
+              v-model:status="status"
+              hide-status
+              :subjects="subjectOptions"
+              :grades="gradeOptions"
+            />
+          </template>
           <template #header-right>
             <SearchInput
               v-model="search"
-              class="sm:w-40"
+              class="sm:w-48"
               label="Cari paket"
             />
           </template>
@@ -106,11 +152,27 @@ onMounted(() => examPackageService.loadReferences())
               class="w-full"
             />
           </template>
+          <template #mobile-filter>
+            <Button
+              variant="outline"
+              class="relative shrink-0"
+              @click="filterOpen = true"
+            >
+              <Filter class="size-4" />
+              Filter
+              <span
+                v-if="activeFiltersCount"
+                class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
+              >
+                {{ activeFiltersCount }}
+              </span>
+            </Button>
+          </template>
           <template #empty>
             <DataTableEmpty
               :message="
-                search
-                  ? 'Tidak ada paket yang cocok dengan pencarian.'
+                hasActiveFilter
+                  ? 'Tidak ada paket yang cocok dengan filter.'
                   : 'Tidak ada paket yang menunggu tinjauan.'
               "
             />
@@ -119,5 +181,50 @@ onMounted(() => examPackageService.loadReferences())
       </CardContent>
       <CardFooter plain />
     </Card>
+
+    <Dialog
+      v-if="filterOpen"
+      :open="true"
+      @update:open="(value: boolean) => !value && (filterOpen = false)"
+    >
+      <DialogContent size="md">
+        <DialogHeader standard>
+          <DialogTitle>Filter Paket</DialogTitle>
+          <DialogDescription>
+            Pilih mata pelajaran dan tingkat paket.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody class="space-y-4">
+          <PackageFilterFields
+            v-model:subject-id="subjectId"
+            v-model:grade-id="gradeId"
+            v-model:status="status"
+            hide-status
+            full-width
+            :subjects="subjectOptions"
+            :grades="gradeOptions"
+          />
+        </DialogBody>
+        <DialogFooter standard>
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="activeFiltersCount === 0"
+            @click="resetFilters"
+          >
+            Atur Ulang
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <PackageHistoryDialog
+      v-if="historyTarget"
+      :open="true"
+      :pkg="historyTarget"
+      :subject-name="store.subjectName(historyTarget.subjectId)"
+      :grade-name="store.gradeName(historyTarget.gradeId)"
+      @update:open="(value: boolean) => !value && (historyTarget = null)"
+    />
   </div>
 </template>

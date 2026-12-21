@@ -81,5 +81,25 @@ export default defineConfig(({ mode }) => ({
     target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
     outDir: mode === 'development' ? 'dist-dev' : 'dist',
     assetsDir: '_app',
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-vue',
+              test: /node_modules\/(?:vue|vue-router|pinia|@vue)\//,
+            },
+            {
+              name: 'vendor-ui',
+              test: /node_modules\/(?:reka-ui|@lucide\/vue|@floating-ui)\//,
+            },
+            {
+              name: 'vendor-tanstack',
+              test: /node_modules\/@tanstack\//,
+            },
+          ],
+        },
+      },
+    },
   },
 }))

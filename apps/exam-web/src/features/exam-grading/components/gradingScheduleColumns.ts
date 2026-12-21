@@ -2,7 +2,7 @@ import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Users } from '@lucide/vue'
+import { KeyRound, Users } from '@lucide/vue'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import { examTypeLabel } from '@/features/exam-schedule/types'
@@ -23,6 +23,8 @@ export function buildGradingScheduleColumns(options: {
   onOpen: (schedule: GradingSchedule) => void
   canParticipants?: boolean
   onParticipants?: (schedule: GradingSchedule) => void
+  canAdjustKey?: boolean
+  onAdjustKey?: (schedule: GradingSchedule) => void
 }): DataTableColumnDef<GradingSchedule>[] {
   return [
     {
@@ -145,6 +147,13 @@ export function buildGradingScheduleColumns(options: {
             label: 'Peserta',
             icon: Users,
             onClick: () => options.onParticipants?.(row.original),
+          })
+        }
+        if (options.canAdjustKey && row.original.packageId) {
+          items.push({
+            label: 'Ralat kunci',
+            icon: KeyRound,
+            onClick: () => options.onAdjustKey?.(row.original),
           })
         }
         return h(ActionCell, {

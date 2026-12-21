@@ -1,15 +1,18 @@
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { ArrowDown, ArrowUp, KeyRound } from '@lucide/vue'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@mts241alikhlash/ui/tooltip'
+import { ArrowDown, ArrowUp } from '@lucide/vue'
 import { typeLabel } from '@/features/exam-bank/types'
 import type { ExamPackageItemView } from '../types'
 import { markerLabel, markerVariant } from '../types'
 
 export interface BuilderColumnOptions {
   canEdit: boolean
-  canAdjustKey: boolean
-  onAdjustKey: (item: ExamPackageItemView) => void
   total: number
   noteOf: (questionId: string) => string | undefined
   onOpen: (item: ExamPackageItemView) => void
@@ -27,8 +30,10 @@ export function buildBuilderColumns(
     {
       id: 'position',
       header: 'No',
+      enableSorting: false,
       meta: {
         align: 'center',
+        sortable: false,
         mobileLabel: 'No',
         mobileValue: (row: ExamPackageItemView) => String(row.position),
       },
@@ -37,16 +42,33 @@ export function buildBuilderColumns(
     {
       id: 'summary',
       header: 'Soal',
+      enableSorting: false,
       meta: {
         align: 'left',
+        sortable: false,
         strong: true,
         truncate: true,
-        title: (row: ExamPackageItemView) => row.summary || undefined,
       },
       cell: ({ row }) => {
         const note = options.noteOf(row.original.questionId)
+        const summary = row.original.summary
+        const summaryNode = summary
+          ? h(Tooltip, { delayDuration: 300 }, () => [
+              h(TooltipTrigger, { asChild: true }, () =>
+                h('div', { class: 'truncate' }, summary),
+              ),
+              h(
+                TooltipContent,
+                {
+                  side: 'top',
+                  class: 'max-w-md whitespace-normal break-words',
+                },
+                () => summary,
+              ),
+            ])
+          : h('div', '-')
         return h('div', { class: 'space-y-1' }, [
-          h('div', row.original.summary || '-'),
+          summaryNode,
           note
             ? h(
                 'p',
@@ -62,8 +84,10 @@ export function buildBuilderColumns(
     {
       id: 'type',
       header: 'Jenis',
+      enableSorting: false,
       meta: {
         align: 'center',
+        sortable: false,
         mobileLabel: 'Jenis',
         mobileValue: (row: ExamPackageItemView) => typeLabel(row.type),
       },
@@ -72,8 +96,10 @@ export function buildBuilderColumns(
     {
       id: 'marker',
       header: 'Asal',
+      enableSorting: false,
       meta: {
         align: 'center',
+        sortable: false,
         mobileLabel: 'Asal',
         mobileValue: (row: ExamPackageItemView) => markerLabel(row.marker),
       },
@@ -85,8 +111,10 @@ export function buildBuilderColumns(
     {
       id: 'points',
       header: 'Poin',
+      enableSorting: false,
       meta: {
         align: 'center',
+        sortable: false,
         mobileLabel: 'Poin',
         mobileValue: (row: ExamPackageItemView) => String(row.points),
       },
@@ -118,15 +146,6 @@ export function buildBuilderColumns(
                     icon: ArrowDown,
                     disabled: row.original.position >= options.total,
                     onClick: () => options.onMove(row.original, 'down'),
-                  },
-                ]
-              : []),
-            ...(options.canAdjustKey
-              ? [
-                  {
-                    label: 'Ralat kunci',
-                    icon: KeyRound,
-                    onClick: () => options.onAdjustKey(row.original),
                   },
                 ]
               : []),

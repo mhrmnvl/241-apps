@@ -68,6 +68,7 @@ function changePageSize(size: number) {
         :page="page"
         :page-size="pageSize"
         :total-items="totalItems"
+        :hide-pagination="totalItems <= 50"
         :is-loading="loading"
         item-label="peserta"
         @update:page="emit('update:page', $event)"
@@ -108,7 +109,7 @@ function changePageSize(size: number) {
         <template #header-right>
           <SearchInput
             :model-value="search"
-            class="sm:w-40"
+            class="sm:w-48"
             label="Cari nama, NIS atau nomor"
             @update:model-value="emit('update:search', $event ?? '')"
           />

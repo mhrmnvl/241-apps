@@ -94,7 +94,8 @@ const gradeColumns = buildQuestionKeyGradeColumns({
         </Button>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col overflow-auto pt-2 px-4 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col overflow-auto"
       >
         <PrintDataTable
           v-if="!activeEvent"

@@ -29,7 +29,7 @@ export function useStaffAttendanceData() {
   const status = ref('ALL')
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
   const reports = ref<RoomReportSummary[]>([])
 
   const loading = computed(() => loadingEvents.value || loadingData.value)

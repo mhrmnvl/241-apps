@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import { AlertCircle, Info } from '@lucide/vue'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
 import QuestionEditor from '@/features/exam-bank/components/QuestionEditor.vue'
@@ -25,35 +33,54 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <dl
+  <Card
     v-if="detail"
-    class="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-control"
+    gap="none"
+    class="shrink-0"
   >
-    <div class="flex items-baseline gap-1.5">
-      <dt class="text-muted-foreground">Jenis</dt>
-      <dd class="font-medium">{{ typeLabel(detail.type) }}</dd>
-    </div>
-    <div class="flex items-baseline gap-1.5">
-      <dt class="text-muted-foreground">Versi</dt>
-      <dd class="font-medium">{{ detail.currentVersion }}</dd>
-    </div>
-  </dl>
+    <CardHeader standard>
+      <CardTitle size="md">Detail Soal</CardTitle>
+    </CardHeader>
+    <CardContent
+      variant="standard"
+      class="space-y-4"
+    >
+      <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <dt class="text-[var(--text-label)] text-muted-foreground">Jenis</dt>
+          <dd class="mt-0.5 font-medium">{{ typeLabel(detail.type) }}</dd>
+        </div>
+        <div>
+          <dt class="text-[var(--text-label)] text-muted-foreground">Versi</dt>
+          <dd class="mt-0.5 font-medium tabular-nums">
+            {{ detail.currentVersion }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-[var(--text-label)] text-muted-foreground">Poin</dt>
+          <dd class="mt-0.5 font-medium tabular-nums">
+            {{ detail.current.points }}
+          </dd>
+        </div>
+      </dl>
+      <Alert v-if="!canEdit">
+        <Info class="size-4" />
+        <AlertDescription>
+          Paket ini tidak bisa diubah. Anda hanya bisa melihat soalnya.
+        </AlertDescription>
+      </Alert>
+    </CardContent>
+  </Card>
 
-  <div
+  <Alert
     v-if="note"
-    class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-control"
-    role="status"
+    variant="destructive"
   >
-    Catatan penyetuju: {{ note }}
-  </div>
+    <AlertCircle class="size-4" />
+    <AlertDescription>Catatan penyetuju: {{ note }}</AlertDescription>
+  </Alert>
 
   <template v-if="!canEdit">
-    <div
-      class="rounded-md border bg-muted/30 p-3 text-control"
-      role="status"
-    >
-      Paket ini tidak bisa diubah. Anda hanya bisa melihat soalnya.
-    </div>
     <QuestionPreview
       v-if="detail"
       :type="detail.type"

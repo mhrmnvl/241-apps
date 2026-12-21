@@ -77,6 +77,7 @@ function changePageSize(size: number) {
     :data="days"
     :page="page"
     :page-size="pageSize"
+    :hide-pagination="days.length <= 50"
     :is-loading="loading"
     item-label="hari"
     @row-click="emit('openDay', $event)"
@@ -86,7 +87,7 @@ function changePageSize(size: number) {
     <template #header-right>
       <SearchInput
         :model-value="search"
-        class="sm:w-40"
+        class="sm:w-48"
         label="Cari tanggal"
         @update:model-value="emit('update:search', $event ?? '')"
       />
@@ -110,6 +111,7 @@ function changePageSize(size: number) {
     :data="subjects"
     :page="page"
     :page-size="pageSize"
+    :hide-pagination="subjects.length <= 50"
     :is-loading="loading"
     item-label="mapel"
     @row-click="emit('openSubject', $event)"
@@ -119,7 +121,7 @@ function changePageSize(size: number) {
     <template #header-right>
       <SearchInput
         :model-value="search"
-        class="sm:w-40"
+        class="sm:w-48"
         label="Cari mata pelajaran"
         @update:model-value="emit('update:search', $event ?? '')"
       />

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, useId, watch } from 'vue'
+import { useId, watch } from 'vue'
+import * as z from 'zod'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -10,7 +11,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import {
+  FloatingField,
+  FormControl,
+  toTypedSchema,
+  useForm,
+} from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import MathPreview from './MathPreview.vue'
 
@@ -18,23 +24,31 @@ const props = defineProps<{ initial: string; editing: boolean }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ confirm: [latex: string] }>()
 
-const latex = ref('')
-const fieldId = useId()
+const formId = useId()
+
+const schema = toTypedSchema(
+  z.object({
+    latex: z.string().trim().min(1, 'Rumus wajib diisi'),
+  }),
+)
+
+const { handleSubmit, values, resetForm } = useForm({
+  validationSchema: schema,
+  initialValues: { latex: props.initial },
+})
 
 watch(
-  () => [open.value, props.initial],
-  () => {
-    if (open.value) latex.value = props.initial
+  () => [open.value, props.initial] as const,
+  ([isOpen, initial]) => {
+    if (isOpen) resetForm({ values: { latex: initial } })
   },
   { immediate: true },
 )
 
-function confirm() {
-  const value = latex.value.trim()
-  if (value === '') return
-  emit('confirm', value)
+const confirm = handleSubmit((form) => {
+  emit('confirm', form.latex)
   open.value = false
-}
+})
 </script>
 
 <template>
@@ -48,21 +62,29 @@ function confirm() {
           Tulis rumus dalam LaTeX, misalnya \frac{1}{2}.
         </DialogDescription>
       </DialogHeader>
-      <DialogBody class="space-y-3">
-        <FloatingLabelField
-          label="Rumus (LaTeX)"
-          :for="fieldId"
-          floating
+      <DialogBody>
+        <form
+          :id="formId"
+          class="space-y-3"
+          @submit.prevent="confirm"
         >
-          <Textarea
-            :id="fieldId"
-            v-model="latex"
-            rows="3"
-            class="resize-none"
-            dir="ltr"
-          />
-        </FloatingLabelField>
-        <MathPreview :latex="latex" />
+          <FloatingField
+            v-slot="{ componentField }"
+            name="latex"
+            label="Rumus (LaTeX)"
+            required
+          >
+            <FormControl>
+              <Textarea
+                v-bind="componentField"
+                rows="3"
+                class="resize-none"
+                dir="ltr"
+              />
+            </FormControl>
+          </FloatingField>
+          <MathPreview :latex="values.latex" />
+        </form>
       </DialogBody>
       <DialogFooter standard>
         <Button
@@ -73,9 +95,8 @@ function confirm() {
           Batal
         </Button>
         <Button
-          type="button"
-          :disabled="latex.trim() === ''"
-          @click="confirm"
+          type="submit"
+          :form="formId"
         >
           {{ editing ? 'Simpan' : 'Sisipkan' }}
         </Button>

@@ -31,11 +31,8 @@ const emit = defineEmits<{
     gap="none"
     class="hidden min-w-0 lg:flex"
   >
-    <CardHeader
-      standard
-      class="px-2"
-    >
-      <CardTitle size="md">Daftar soal</CardTitle>
+    <CardHeader standard>
+      <CardTitle size="md">Daftar Soal</CardTitle>
     </CardHeader>
     <CardContent variant="flush">
       <ScrollArea

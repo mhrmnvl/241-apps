@@ -158,7 +158,8 @@ onMounted(load)
         </Button>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto pt-2 px-4 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
         <p
           v-if="error !== null"

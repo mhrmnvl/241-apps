@@ -127,6 +127,8 @@ const stubs = {
   RecordFieldNoteDialog: passthrough,
   SessionRecoveryDialog: passthrough,
   SessionTimelineDialog: passthrough,
+  RoomAccessCodeDialog: passthrough,
+  ExtendRoomTimeDialog: passthrough,
   SearchInput: passthrough,
   Select: passthrough,
   SelectContent: passthrough,

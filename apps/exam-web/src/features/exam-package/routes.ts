@@ -4,13 +4,27 @@ export const examPackageRoutes: RouteRecordRaw[] = [
   {
     path: '/exam/packages',
     name: 'ExamPackages',
+    component: () => import('./views/PackageSubjectListView.vue'),
+    meta: {
+      title: 'Paket Soal',
+      requiresAuth: true,
+      requiredPermission: 'exam-packages.read',
+      breadcrumbs: [
+        { title: 'Bank Soal', href: '#' },
+        { title: 'Paket Soal', href: '/exam/packages' },
+      ],
+    },
+  },
+  {
+    path: '/exam/packages/subjects/:subjectId',
+    name: 'ExamPackagesBySubject',
     component: () => import('./views/PackageListView.vue'),
     meta: {
       title: 'Paket Soal',
       requiresAuth: true,
       requiredPermission: 'exam-packages.read',
       breadcrumbs: [
-        { title: 'Ujian', href: '#' },
+        { title: 'Bank Soal', href: '#' },
         { title: 'Paket Soal', href: '/exam/packages' },
       ],
     },

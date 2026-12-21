@@ -59,6 +59,7 @@ function changePageSize(size: number) {
     :data="events"
     :page="page"
     :page-size="pageSize"
+    :hide-pagination="events.length <= 50"
     :is-loading="loading"
     item-label="periode"
     @row-click="emit('openEvent', $event)"
@@ -107,7 +108,7 @@ function changePageSize(size: number) {
     <template #header-right>
       <SearchInput
         :model-value="search"
-        class="sm:w-40"
+        class="sm:w-48"
         label="Cari periode"
         @update:model-value="emit('update:search', $event ?? '')"
       />

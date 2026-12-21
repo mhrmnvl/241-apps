@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -21,13 +22,17 @@ import {
 import type { NamedOption } from '@/features/exam-bank/types'
 import ScheduleFormDialog from '@/features/exam-schedule/components/ScheduleFormDialog.vue'
 import type { ExamType } from '@/features/exam-shared/examType'
+import { useExamPackageStore } from '../stores/examPackageStore'
 import type { ExamPackageSummary } from '../types'
 import PackageCreateDialog from './PackageCreateDialog.vue'
 import PackageFilterFields from './PackageFilterFields.vue'
+import PackageHistoryDialog from './PackageHistoryDialog.vue'
 import RenamePackageDialog from './RenamePackageDialog.vue'
 
-defineProps<{
+const props = defineProps<{
   filterOpen: boolean
+  hideSubject?: boolean
+  defaultSubjectId?: string
   subjectId: string
   gradeId: string
   status: string
@@ -35,6 +40,7 @@ defineProps<{
   grades: NamedOption[]
   activeFiltersCount: number
   createOpen: boolean
+  historyTarget: ExamPackageSummary | null
   submitTarget: ExamPackageSummary | null
   submitting: boolean
   submitError: string | null
@@ -48,6 +54,7 @@ const emit = defineEmits<{
   'update:gradeId': [value: string]
   'update:status': [value: string]
   'update:createOpen': [value: boolean]
+  'update:historyTarget': [value: ExamPackageSummary | null]
   'update:submitTarget': [value: ExamPackageSummary | null]
   'update:renameTarget': [value: ExamPackageSummary | null]
   'update:scheduleTarget': [value: ExamPackageSummary | null]
@@ -57,6 +64,14 @@ const emit = defineEmits<{
   renamed: []
   scheduled: [type: ExamType]
 }>()
+
+const store = useExamPackageStore()
+const historySubjectName = computed(() =>
+  props.historyTarget ? store.subjectName(props.historyTarget.subjectId) : '-',
+)
+const historyGradeName = computed(() =>
+  props.historyTarget ? store.gradeName(props.historyTarget.gradeId) : '-',
+)
 </script>
 
 <template>
@@ -73,6 +88,8 @@ const emit = defineEmits<{
       </DialogHeader>
       <DialogBody class="space-y-4">
         <PackageFilterFields
+          full-width
+          :hide-subject="hideSubject"
           :subject-id="subjectId"
           :grade-id="gradeId"
           :status="status"
@@ -99,6 +116,7 @@ const emit = defineEmits<{
   <PackageCreateDialog
     v-if="createOpen"
     :open="createOpen"
+    :default-subject-id="defaultSubjectId"
     @update:open="emit('update:createOpen', $event)"
     @created="emit('created', $event)"
   />
@@ -136,6 +154,17 @@ const emit = defineEmits<{
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>
+
+  <PackageHistoryDialog
+    v-if="historyTarget"
+    :open="true"
+    :pkg="historyTarget"
+    :subject-name="historySubjectName"
+    :grade-name="historyGradeName"
+    @update:open="
+      (value: boolean) => !value && emit('update:historyTarget', null)
+    "
+  />
 
   <RenamePackageDialog
     v-if="renameTarget"

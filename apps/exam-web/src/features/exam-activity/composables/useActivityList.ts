@@ -50,7 +50,7 @@ export function useActivityList() {
   const statusFilter = ref<'ALL' | ActivityStatus>('ALL')
   const filterOpen = ref(false)
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
 
   const periodKey = (item: ExamActivityRecord): string =>
     item.eventId !== null &&

@@ -31,7 +31,10 @@ const {
       <CardHeader standard>
         <CardTitle size="lg">Preset Kebijakan Ujian</CardTitle>
       </CardHeader>
-      <CardContent class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto"
+      >
         <p class="text-control text-muted-foreground">
           Berlaku untuk kegiatan baru. Kegiatan yang sudah berjalan tetap
           memakai salinan kebijakannya sendiri.

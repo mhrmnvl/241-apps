@@ -32,16 +32,16 @@ const fieldId = useId()
     gap="none"
     class="min-w-0"
   >
-    <CardHeader
-      standard
-      class="px-2"
-    >
+    <CardHeader standard>
       <CardTitle size="md">Soal {{ item.position }}</CardTitle>
       <Badge :variant="markerVariant(item.marker)">
         {{ markerLabel(item.marker) }}
       </Badge>
     </CardHeader>
-    <CardContent class="flex flex-col gap-2 p-2">
+    <CardContent
+      variant="standard"
+      class="flex flex-col gap-4"
+    >
       <QuestionPreview
         v-if="question"
         :type="question.type"
@@ -58,7 +58,7 @@ const fieldId = useId()
       </p>
       <FloatingLabelField
         v-if="canReview"
-        label="Catatan untuk soal ini"
+        label="Catatan Soal"
         :for="`${fieldId}-${item.questionId}`"
         floating
       >

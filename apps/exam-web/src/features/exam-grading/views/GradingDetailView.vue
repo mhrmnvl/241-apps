@@ -70,7 +70,8 @@ const {
         </Button>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
         <p v-if="loading">Memuat…</p>
         <div
@@ -122,7 +123,7 @@ const {
               <FloatingLabelField
                 label="Tampilkan"
                 :for="filterFieldId"
-                class="w-fit min-w-36"
+                class="w-fit min-w-28"
                 floating
               >
                 <Select v-model="filter">

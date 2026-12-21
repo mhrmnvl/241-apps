@@ -52,7 +52,7 @@ const statusFieldId = useId()
 <template>
   <Card gap="none">
     <CardHeader standard>
-      <CardTitle size="md">Peserta</CardTitle>
+      <CardTitle size="md">Daftar Peserta</CardTitle>
     </CardHeader>
     <CardContent variant="standard">
       <p
@@ -106,7 +106,7 @@ const statusFieldId = useId()
         <template #header-right>
           <SearchInput
             :model-value="search"
-            class="sm:w-40"
+            class="sm:w-48"
             label="Cari nama atau NIS"
             @update:model-value="emit('update:search', $event ?? '')"
           />

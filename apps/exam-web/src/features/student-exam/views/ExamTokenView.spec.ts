@@ -35,17 +35,20 @@ const exam = {
   status: 'OPEN',
 }
 
+async function submitTokenForm(wrapper: ReturnType<typeof mount>) {
+  await wrapper.find('form').trigger('submit')
+  await flushPromises()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  await flushPromises()
+}
+
 async function mountAndStart(error: unknown) {
   listExams.mockResolvedValue([exam])
   startSession.mockRejectedValue(error)
   const wrapper = mount(ExamTokenView)
   await flushPromises()
   await wrapper.find('input').setValue('ABC123')
-  await wrapper
-    .findAll('button')
-    .find((node) => node.text() === 'Mulai Ujian')!
-    .trigger('click')
-  await flushPromises()
+  await submitTokenForm(wrapper)
   return wrapper
 }
 
@@ -97,11 +100,7 @@ describe('ExamTokenView Safe Exam Browser', () => {
     const wrapper = mount(ExamTokenView)
     await flushPromises()
     await wrapper.find('input').setValue('ABC123')
-    await wrapper
-      .findAll('button')
-      .find((node) => node.text() === 'Lanjutkan Ujian')!
-      .trigger('click')
-    await flushPromises()
+    await submitTokenForm(wrapper)
 
     expect(startSession).not.toHaveBeenCalled()
     expect(resume).toHaveBeenCalledWith('s1', 'ABC123')
@@ -122,11 +121,7 @@ describe('ExamTokenView Safe Exam Browser', () => {
     const wrapper = mount(ExamTokenView)
     await flushPromises()
     await wrapper.find('input').setValue('ABC123')
-    await wrapper
-      .findAll('button')
-      .find((node) => node.text() === 'Lanjutkan Ujian')!
-      .trigger('click')
-    await flushPromises()
+    await submitTokenForm(wrapper)
 
     expect(wrapper.find('input').exists()).toBe(true)
     expect(replace).toHaveBeenCalledWith({

@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
+import {
   packageStatusLabel,
   statusVariant,
   type ExamPackageView,
@@ -11,44 +17,48 @@ defineProps<{
   subjectName: string
   gradeName: string
   totalPoints: number
-  updatedLabel: string | null
 }>()
 </script>
 
 <template>
-  <dl
-    class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2 text-control"
+  <Card
+    gap="none"
+    class="shrink-0"
   >
-    <div class="flex flex-col gap-0.5">
-      <dt class="text-muted-foreground">Status</dt>
-      <dd>
-        <Badge :variant="statusVariant(pkg.status)">
-          {{ packageStatusLabel(pkg.status) }}
-        </Badge>
-      </dd>
-    </div>
-    <div class="flex flex-col gap-0.5">
-      <dt class="text-muted-foreground">Mata Pelajaran</dt>
-      <dd class="font-medium">{{ subjectName }}</dd>
-    </div>
-    <div class="flex flex-col gap-0.5">
-      <dt class="text-muted-foreground">Tingkat</dt>
-      <dd class="font-medium">{{ gradeName }}</dd>
-    </div>
-    <div class="flex flex-col gap-0.5">
-      <dt class="text-muted-foreground">Soal</dt>
-      <dd class="font-medium">{{ pkg.items.length }}</dd>
-    </div>
-    <div class="flex flex-col gap-0.5">
-      <dt class="text-muted-foreground">Poin</dt>
-      <dd class="font-medium">{{ totalPoints }}</dd>
-    </div>
-    <div
-      v-if="updatedLabel"
-      class="flex flex-col gap-0.5"
-    >
-      <dt class="text-muted-foreground">Diperbarui</dt>
-      <dd class="font-medium">{{ updatedLabel }}</dd>
-    </div>
-  </dl>
+    <CardHeader standard>
+      <CardTitle size="md">Detail Paket Soal</CardTitle>
+    </CardHeader>
+    <CardContent variant="standard">
+      <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div>
+          <dt class="text-[var(--text-label)] text-muted-foreground">Status</dt>
+          <dd class="mt-0.5">
+            <Badge :variant="statusVariant(pkg.status)">
+              {{ packageStatusLabel(pkg.status) }}
+            </Badge>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-[var(--text-label)] text-muted-foreground">
+            Mata Pelajaran
+          </dt>
+          <dd class="mt-0.5 truncate">{{ subjectName }}</dd>
+        </div>
+        <div>
+          <dt class="text-[var(--text-label)] text-muted-foreground">
+            Tingkat
+          </dt>
+          <dd class="mt-0.5">{{ gradeName }}</dd>
+        </div>
+        <div>
+          <dt class="text-[var(--text-label)] text-muted-foreground">Soal</dt>
+          <dd class="mt-0.5 tabular-nums">{{ pkg.items.length }}</dd>
+        </div>
+        <div>
+          <dt class="text-[var(--text-label)] text-muted-foreground">Poin</dt>
+          <dd class="mt-0.5 tabular-nums">{{ totalPoints }}</dd>
+        </div>
+      </dl>
+    </CardContent>
+  </Card>
 </template>

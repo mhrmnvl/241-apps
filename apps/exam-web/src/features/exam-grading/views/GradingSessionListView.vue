@@ -55,7 +55,7 @@ const examTitle = computed(() =>
 )
 const status = ref('ALL')
 const page = ref(1)
-const pageSize = ref(25)
+const pageSize = ref(50)
 const statusFieldId = useId()
 
 useBreadcrumbs(() => [
@@ -106,7 +106,8 @@ function changePageSize(size: number) {
         </div>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col overflow-auto px-4 pt-2 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col overflow-auto"
       >
         <div
           v-if="listError"
@@ -130,6 +131,7 @@ function changePageSize(size: number) {
           :data="sessions"
           :page="page"
           :page-size="pageSize"
+          :hide-pagination="sessions.length <= 50"
           :is-loading="loading"
           item-label="siswa"
           @row-click="openSession"

@@ -35,41 +35,25 @@ function actionProps(
 
 const base = {
   canManage: false,
-  canSupervise: false,
   technicianName: () => 'Teknisi',
-  canActOnRoom: () => false,
   onEdit: vi.fn(),
-  onAccessCode: vi.fn(),
-  onRotateToken: vi.fn(),
-  onExtendTime: vi.fn(),
 }
 
-describe('buildRoomColumns permissions', () => {
-  it('offers the token read to a supervisor, not the rotate', () => {
-    const props = actionProps({ ...base, canSupervise: true })
-
-    expect(props.items.map((item) => item.label)).toEqual(['Token'])
-  })
-
-  it('offers rotate and extend to the assigned technician only', () => {
-    const props = actionProps({
-      ...base,
-      canActOnRoom: (target) => target.technicianUserId === 'tech-1',
-    })
-
-    expect(props.items.map((item) => item.label)).toEqual([
-      'Putar token',
-      'Tambah waktu',
+describe('buildRoomColumns', () => {
+  it('lists no, code, name, building, capacity, technician and actions', () => {
+    expect(buildRoomColumns(base).map((column) => column.id)).toEqual([
+      'no',
+      'code',
+      'name',
+      'building',
+      'capacity',
+      'technician',
+      'actions',
     ])
   })
 
-  it('hides every room action from a technician of another room', () => {
-    const props = actionProps({
-      ...base,
-      canActOnRoom: (target) => target.technicianUserId === 'tech-9',
-    })
-
-    expect(props.items).toEqual([])
+  it('keeps room setup free of live exam token or time actions', () => {
+    expect(actionProps({ ...base, canManage: true }).items).toEqual([])
   })
 
   it('keeps edit behind exam-events.manage', () => {

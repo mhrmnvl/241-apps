@@ -213,6 +213,8 @@ describe('PackageDetailView', () => {
     expect(wrapper.get('dl').text()).toContain('Matematika')
     expect(wrapper.text()).toContain('Draf')
     expect(wrapper.get('dl').text()).toContain('Poin7')
+    expect(wrapper.get('dl').text()).not.toContain('Diperbarui')
+    expect(wrapper.text()).not.toContain('Riwayat tinjauan')
     wrapper.unmount()
   })
 

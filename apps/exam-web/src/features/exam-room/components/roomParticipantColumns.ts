@@ -41,7 +41,11 @@ export function buildRoomParticipantColumns(
           String(row.seatNumber).padStart(2, '0'),
       },
       cell: ({ row }) =>
-        h('span', String(row.original.seatNumber).padStart(2, '0')),
+        h(
+          'span',
+          { class: 'tabular-nums' },
+          String(row.original.seatNumber).padStart(2, '0'),
+        ),
     },
     {
       id: 'participantNumber',
@@ -52,7 +56,12 @@ export function buildRoomParticipantColumns(
         mobileValue: (row: RoomMonitorParticipant) =>
           row.participantNumber ?? '-',
       },
-      cell: ({ row }) => h('span', row.original.participantNumber ?? '-'),
+      cell: ({ row }) =>
+        h(
+          'span',
+          { class: 'tabular-nums' },
+          row.original.participantNumber ?? '-',
+        ),
     },
     {
       id: 'participant',
@@ -95,17 +104,6 @@ export function buildRoomParticipantColumns(
       cell: ({ row }) => classOfClassroom(row.original.classroomName ?? null),
     },
     {
-      id: 'subject',
-      header: 'Mata Pelajaran',
-      meta: {
-        mobile: 'hide',
-        align: 'left',
-        mobileLabel: 'Mata Pelajaran',
-        mobileValue: (row: RoomMonitorParticipant) => row.subjectName ?? '-',
-      },
-      cell: ({ row }) => row.original.subjectName ?? '-',
-    },
-    {
       id: 'progress',
       header: 'Progres',
       meta: {
@@ -114,7 +112,11 @@ export function buildRoomParticipantColumns(
         mobileValue: progressText,
       },
       cell: ({ row }) =>
-        h('span', { class: 'whitespace-nowrap' }, progressText(row.original)),
+        h(
+          'span',
+          { class: 'whitespace-nowrap tabular-nums' },
+          progressText(row.original),
+        ),
     },
     ...buildParticipantTelemetryColumns(),
     {

@@ -2032,13 +2032,19 @@ async fn facades_and_concurrency_invariants(pool: PgPool) -> TestResult {
     let (s_add, _) = r_add?;
     let (s_reorder, _) = r_reorder?;
     assert_eq!(s_add, StatusCode::CREATED);
-    assert!(s_reorder == StatusCode::OK || s_reorder == StatusCode::CONFLICT);
     let after = find_package_detail(&pool, pkg_id).await?.ok_or("after")?;
     assert_eq!(after.items.len(), 3);
     assert_eq!(
         after.items.iter().map(|i| i.position).collect::<Vec<_>>(),
         vec![1, 2, 3]
     );
+    let head: Vec<Uuid> = after.items[..2].iter().map(|i| i.question_id).collect();
+    let add_won = s_reorder == StatusCode::CONFLICT || s_reorder == StatusCode::BAD_REQUEST;
+    assert!(
+        add_won || s_reorder == StatusCode::OK,
+        "unexpected reorder status {s_reorder}"
+    );
+    assert_eq!(head, if add_won { vec![q1, q2] } else { vec![q2, q1] });
     Ok(())
 }
 

@@ -20,7 +20,6 @@ const scheduleId = String(route.params.scheduleId ?? '')
 const resumeSessionId =
   typeof route.query.resume === 'string' ? route.query.resume : null
 const exam = ref<MyExam | null>(null)
-const code = ref('')
 const loading = ref(true)
 const submitting = ref(false)
 const error = ref<string | null>(null)
@@ -59,16 +58,13 @@ function storeSession(sessionId: string, fields: Partial<StoredExamSession>) {
   window.sessionStorage.setItem(key, JSON.stringify({ ...previous, ...fields }))
 }
 
-async function start() {
-  if (code.value.trim().length === 0 || submitting.value) return
+async function start(code: string) {
+  if (code.trim().length === 0 || submitting.value) return
   submitting.value = true
   error.value = null
   try {
     if (resumeSessionId) {
-      const resumed = await studentExamService.resume(
-        resumeSessionId,
-        code.value,
-      )
+      const resumed = await studentExamService.resume(resumeSessionId, code)
       storeSession(resumeSessionId, {
         deadline: Date.parse(resumed.deadline),
         serverTime: Date.parse(resumed.serverTime),
@@ -80,10 +76,7 @@ async function start() {
       })
       return
     }
-    const session = await studentExamService.startSession(
-      scheduleId,
-      code.value,
-    )
+    const session = await studentExamService.startSession(scheduleId, code)
     storeSession(session.sessionId, {
       deadline: session.deadline,
       serverTime: session.serverTime,
@@ -132,7 +125,6 @@ async function start() {
           class="relative z-10 mx-auto -mt-10 size-18 rounded-full border border-border bg-card p-3 md:hidden"
         />
         <ExamTokenCard
-          v-model:code="code"
           :exam="exam"
           :loading="loading"
           :submitting="submitting"

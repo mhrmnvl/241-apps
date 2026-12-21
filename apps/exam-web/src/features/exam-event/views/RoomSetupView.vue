@@ -7,8 +7,6 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import EventWorkspacePage from '../components/EventWorkspacePage.vue'
-import ExtendRoomTimeDialog from '../components/ExtendRoomTimeDialog.vue'
-import RoomAccessCodeDialog from '../components/RoomAccessCodeDialog.vue'
 import RoomFormDialog from '../components/RoomFormDialog.vue'
 import { buildRoomColumns } from '../components/roomColumns'
 import { useEventWorkspace } from '../composables/useEventWorkspace'
@@ -25,8 +23,6 @@ const {
   loading,
   loadFailed,
   canManage,
-  canSupervise,
-  canActOnRoom,
   load,
   select,
 } = workspace
@@ -34,13 +30,6 @@ const {
 const technicians = ref<UserOption[]>([])
 const roomOpen = ref(false)
 const editingRoom = ref<ExamRoom | null>(null)
-const tokenTarget = ref<ExamRoom | null>(null)
-const tokenAction = ref<'read' | 'rotate'>('read')
-const extendTarget = ref<ExamRoom | null>(null)
-const extendMinutes = ref<number | null>(10)
-const extendReason = ref('')
-const extending = ref(false)
-const extendError = ref<string | null>(null)
 
 const technicianName = (userId: string | null) =>
   technicians.value.find((person) => person.id === userId)?.identifier ??
@@ -49,26 +38,10 @@ const technicianName = (userId: string | null) =>
 const columns = computed(() =>
   buildRoomColumns({
     canManage: canManage.value,
-    canSupervise: canSupervise.value || hasPermission('exam-rooms.read-all'),
     technicianName,
-    canActOnRoom,
     onEdit: (room) => {
       editingRoom.value = room
       roomOpen.value = true
-    },
-    onAccessCode: (room) => {
-      tokenTarget.value = room
-      tokenAction.value = 'read'
-    },
-    onRotateToken: (room) => {
-      tokenTarget.value = room
-      tokenAction.value = 'rotate'
-    },
-    onExtendTime: (room) => {
-      extendTarget.value = room
-      extendMinutes.value = 10
-      extendReason.value = ''
-      extendError.value = null
     },
   }),
 )
@@ -76,23 +49,6 @@ const columns = computed(() =>
 function openCreateRoom() {
   editingRoom.value = null
   roomOpen.value = true
-}
-
-async function submitExtend() {
-  const target = extendTarget.value
-  const minutes = extendMinutes.value
-  if (!target || minutes === null || extendReason.value.trim().length < 5) {
-    return
-  }
-  extending.value = true
-  const done = await examEventService.extendRoomTime(
-    target.id,
-    minutes,
-    extendReason.value.trim(),
-  )
-  extending.value = false
-  if (done) extendTarget.value = null
-  else extendError.value = 'Gagal menambah waktu ruangan.'
 }
 
 useBreadcrumbs(() => [
@@ -151,26 +107,6 @@ onMounted(async () => {
       :event-id="event.id"
       :room="editingRoom"
       @saved="load()"
-    />
-
-    <RoomAccessCodeDialog
-      v-if="tokenTarget"
-      :open="true"
-      :room-id="tokenTarget.id"
-      :room-name="`${tokenTarget.code} · ${tokenTarget.name}`"
-      :action="tokenAction"
-      :can-rotate="tokenTarget !== null && canActOnRoom(tokenTarget)"
-      @update:open="(value: boolean) => !value && (tokenTarget = null)"
-    />
-
-    <ExtendRoomTimeDialog
-      v-model:minutes="extendMinutes"
-      v-model:reason="extendReason"
-      :target="extendTarget"
-      :extending="extending"
-      :error="extendError"
-      @close="extendTarget = null"
-      @submit="submitExtend"
     />
   </EventWorkspacePage>
 </template>

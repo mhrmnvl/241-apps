@@ -11,10 +11,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { useSeatAssignment } from '../composables/useSeatAssignment'
-import {
-  examEventService,
-  type SeatedStudent,
-} from '../services/examEventService'
+import type { SeatedStudent } from '../services/examEventService'
 import type { ExamRoom } from '../types'
 import AllowLateDialog from './AllowLateDialog.vue'
 import SeatGenerateDialog from './SeatGenerateDialog.vue'
@@ -38,9 +35,6 @@ const picked = ref<Set<string>>(new Set())
 const generateOpen = ref(false)
 const eventId = computed(() => props.rooms[0]?.eventId ?? '')
 const flagTarget = ref<SeatedStudent | null>(null)
-const flagReason = ref('')
-const flagSaving = ref(false)
-const flagError = ref<string | null>(null)
 
 const selectedRoom = computed(
   () => props.rooms.find((room) => room.id === seat.roomId.value) ?? null,
@@ -54,28 +48,8 @@ const columns = buildSeatColumns({
     selectedRoom.value !== null && props.canActOnRoom(selectedRoom.value),
   onFlag: (row) => {
     flagTarget.value = row
-    flagReason.value = ''
-    flagError.value = null
   },
 })
-
-async function submitFlag() {
-  const row = flagTarget.value
-  if (!row || flagReason.value.trim().length < 5) return
-  flagSaving.value = true
-  const result = await examEventService.allowLate(
-    seat.roomId.value,
-    row.studentId,
-    flagReason.value.trim(),
-  )
-  flagSaving.value = false
-  if (result.success) {
-    flagTarget.value = null
-    await seat.load()
-  } else {
-    flagError.value = result.error
-  }
-}
 
 function toggle(studentId: string) {
   const next = new Set(picked.value)
@@ -113,7 +87,7 @@ onMounted(() => {
         v-if="canPickRoom"
         label="Ruangan"
         :for="'seat-room'"
-        class="w-fit min-w-48"
+        class="w-fit min-w-44 max-w-64"
         floating
       >
         <Select
@@ -210,12 +184,10 @@ onMounted(() => {
     />
 
     <AllowLateDialog
-      v-model:reason="flagReason"
+      :room-id="seat.roomId.value"
       :target="flagTarget"
-      :saving="flagSaving"
-      :error="flagError"
       @close="flagTarget = null"
-      @submit="submitFlag"
+      @saved="seat.load()"
     />
   </div>
 </template>

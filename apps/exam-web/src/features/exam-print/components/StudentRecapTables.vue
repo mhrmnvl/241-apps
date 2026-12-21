@@ -169,7 +169,7 @@ const peopleColumns = buildRecapPeopleColumns({
       <FloatingLabelField
         label="Tingkat"
         :for="gradeFieldId"
-        class="w-fit min-w-32"
+        class="w-fit min-w-28"
         floating
       >
         <Select

@@ -17,7 +17,7 @@ import { OFFLINE_SCORES_PATH, type OfflineSchedule } from '../types'
 const router = useRouter()
 const { schedules, loading, listError, refresh } = useOfflineSchedules()
 const page = ref(1)
-const pageSize = ref(25)
+const pageSize = ref(50)
 
 const open = (schedule: OfflineSchedule) =>
   void router.push(`${OFFLINE_SCORES_PATH}/${schedule.scheduleId}`)
@@ -40,7 +40,8 @@ function changePageSize(size: number) {
         <CardTitle size="lg">Nilai Offline</CardTitle>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col overflow-auto px-4 pt-2 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col overflow-auto"
       >
         <div
           v-if="listError"
@@ -62,6 +63,7 @@ function changePageSize(size: number) {
           :data="schedules"
           :page="page"
           :page-size="pageSize"
+          :hide-pagination="schedules.length <= 50"
           :is-loading="loading"
           item-label="ujian"
           @row-click="open"

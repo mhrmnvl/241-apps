@@ -13,6 +13,7 @@ import { fetchAllPages } from '@/shared/api/fetchAllPages'
 import { semesterApi } from '../api/semesterApi'
 import type { Semester } from '../types'
 
+defineProps<{ fullWidth?: boolean }>()
 const semesterId = defineModel<string>('semesterId', { default: '' })
 
 const { hasPermission } = useAuthSession()
@@ -62,9 +63,9 @@ onMounted(async () => {
 
 <template>
   <FloatingLabelField
-    label="Tahun ajaran"
+    label="Tahun Ajaran"
     for="period-year"
-    class="w-fit min-w-40"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-36'"
     floating
   >
     <Select v-model="yearId">
@@ -88,7 +89,7 @@ onMounted(async () => {
   <FloatingLabelField
     label="Semester"
     for="period-semester"
-    class="w-fit min-w-40"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
     floating
   >
     <Select v-model="semesterId">

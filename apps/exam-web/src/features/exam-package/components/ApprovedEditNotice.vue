@@ -1,5 +1,5 @@
 <template>
-  <Alert class="grid-cols-1">
+  <Alert class="shrink-0 grid-cols-1">
     <AlertDescription>
       Paket ini sudah disetujui. Jika Anda mengubahnya, paket kembali menjadi
       draf dan harus diajukan ulang sebelum bisa dijadwalkan.

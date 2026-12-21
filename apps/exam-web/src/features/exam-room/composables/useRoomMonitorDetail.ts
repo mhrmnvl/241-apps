@@ -34,6 +34,8 @@ export function useRoomMonitorDetail() {
 
   const notePicker = ref(false)
   const filterOpen = ref(false)
+  const rotateTokenOpen = ref(false)
+  const extendRoomOpen = ref(false)
   const noteRefresh = ref(0)
   const activeSlot = ref<{ startsAt: string; endsAt: string } | null>(null)
   const noSlotAssigned = ref(false)
@@ -177,6 +179,8 @@ export function useRoomMonitorDetail() {
     abilities,
     notePicker,
     filterOpen,
+    rotateTokenOpen,
+    extendRoomOpen,
     noteRefresh,
     activeSlot,
     noSlotAssigned,

@@ -38,7 +38,7 @@ export function useStudentRecapData() {
   const gradeFilter = ref('ALL')
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
   const loadingInit = ref(false)
   const loadingPeople = ref(false)
 

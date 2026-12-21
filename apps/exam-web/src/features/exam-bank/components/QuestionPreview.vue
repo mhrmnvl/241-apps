@@ -67,20 +67,20 @@ const trueValue = computed(() =>
 <template>
   <Card
     gap="none"
-    class="min-w-0"
+    class="min-w-0 shrink-0"
     data-testid="question-preview"
   >
-    <CardHeader
-      standard
-      class="px-2"
-    >
+    <CardHeader standard>
       <CardTitle size="md">Pratinjau</CardTitle>
-      <span class="shrink-0 text-control text-muted-foreground">
+      <span class="shrink-0 text-control text-muted-foreground tabular-nums">
         {{ points }} poin
       </span>
     </CardHeader>
 
-    <CardContent class="flex min-w-0 flex-col gap-2 p-2">
+    <CardContent
+      variant="standard"
+      class="flex min-w-0 flex-col gap-3"
+    >
       <QuestionHtml :html="bodyHtml" />
 
       <ItemGroup

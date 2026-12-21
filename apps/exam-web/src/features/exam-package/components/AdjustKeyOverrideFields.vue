@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
   Select,
@@ -12,97 +12,80 @@ import { Textarea } from '@mts241alikhlash/ui/textarea'
 import type { ExamPackageItemView } from '../types'
 
 defineProps<{
-  fieldId: string
   type: ExamPackageItemView['type']
-  answerKey: string
-  answerKeys: string
-  answerValue: 'true' | 'false'
-  acceptedText: string
-  essayGuide: string
-}>()
-
-const emit = defineEmits<{
-  'update:answerKey': [value: string]
-  'update:answerKeys': [value: string]
-  'update:answerValue': [value: 'true' | 'false']
-  'update:acceptedText': [value: string]
-  'update:essayGuide': [value: string]
 }>()
 </script>
 
 <template>
-  <FloatingLabelField
+  <FloatingField
     v-if="type === 'TRUE_FALSE'"
-    label="Kunci pengganti"
-    :for="`${fieldId}-bool`"
-    floating
+    v-slot="{ value, handleChange }"
+    name="answerValue"
+    label="Kunci Pengganti"
+    required
   >
     <Select
-      :model-value="answerValue"
-      @update:model-value="
-        emit('update:answerValue', $event === 'false' ? 'false' : 'true')
-      "
+      :model-value="value === 'false' ? 'false' : 'true'"
+      @update:model-value="handleChange($event === 'false' ? 'false' : 'true')"
     >
-      <SelectTrigger
-        :id="`${fieldId}-bool`"
-        class="w-full"
-      >
-        <SelectValue />
-      </SelectTrigger>
+      <FormControl>
+        <SelectTrigger class="w-full">
+          <SelectValue />
+        </SelectTrigger>
+      </FormControl>
       <SelectContent>
         <SelectItem value="true">Benar</SelectItem>
         <SelectItem value="false">Salah</SelectItem>
       </SelectContent>
     </Select>
-  </FloatingLabelField>
-  <FloatingLabelField
+  </FloatingField>
+  <FloatingField
     v-else-if="type === 'MULTIPLE_CHOICE'"
-    label="Kunci pengganti"
-    :for="`${fieldId}-key`"
-    floating
+    v-slot="{ componentField }"
+    name="answerKey"
+    label="Kunci Pengganti"
+    required
   >
-    <Input
-      :id="`${fieldId}-key`"
-      :model-value="answerKey"
-      maxlength="1"
-      @update:model-value="emit('update:answerKey', String($event ?? ''))"
-    />
-  </FloatingLabelField>
-  <FloatingLabelField
+    <FormControl>
+      <Input
+        v-bind="componentField"
+        maxlength="1"
+      />
+    </FormControl>
+  </FloatingField>
+  <FloatingField
     v-else-if="type === 'MULTIPLE_RESPONSE'"
-    label="Kunci pengganti (pisahkan dengan koma)"
-    :for="`${fieldId}-keys`"
-    floating
+    v-slot="{ componentField }"
+    name="answerKeys"
+    label="Kunci Pengganti (Pisahkan Koma)"
+    required
   >
-    <Input
-      :id="`${fieldId}-keys`"
-      :model-value="answerKeys"
-      @update:model-value="emit('update:answerKeys', String($event ?? ''))"
-    />
-  </FloatingLabelField>
-  <FloatingLabelField
+    <FormControl>
+      <Input v-bind="componentField" />
+    </FormControl>
+  </FloatingField>
+  <FloatingField
     v-else-if="type === 'SHORT_ANSWER'"
-    label="Jawaban diterima (pisahkan dengan koma)"
-    :for="`${fieldId}-accepted`"
-    floating
+    v-slot="{ componentField }"
+    name="acceptedText"
+    label="Jawaban Diterima (Pisahkan Koma)"
+    required
   >
-    <Input
-      :id="`${fieldId}-accepted`"
-      :model-value="acceptedText"
-      @update:model-value="emit('update:acceptedText', String($event ?? ''))"
-    />
-  </FloatingLabelField>
-  <FloatingLabelField
+    <FormControl>
+      <Input v-bind="componentField" />
+    </FormControl>
+  </FloatingField>
+  <FloatingField
     v-else
-    label="Panduan penilaian"
-    :for="`${fieldId}-guide`"
-    floating
+    v-slot="{ componentField }"
+    name="essayGuide"
+    label="Panduan Penilaian"
   >
-    <Textarea
-      :id="`${fieldId}-guide`"
-      :model-value="essayGuide"
-      rows="3"
-      @update:model-value="emit('update:essayGuide', String($event ?? ''))"
-    />
-  </FloatingLabelField>
+    <FormControl>
+      <Textarea
+        v-bind="componentField"
+        rows="3"
+      />
+    </FormControl>
+  </FloatingField>
 </template>

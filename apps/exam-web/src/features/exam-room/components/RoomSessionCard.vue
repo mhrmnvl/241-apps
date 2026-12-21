@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Copy } from '@lucide/vue'
+import { Copy, RotateCw, Settings2, Timer } from '@lucide/vue'
 import { TooltipButton } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@mts241alikhlash/ui/dropdown-menu'
 import { Progress } from '@mts241alikhlash/ui/progress'
 import type { StalenessTone } from '../composables/useRoomMonitor'
 import type { RoomMonitorToken } from '../types'
@@ -21,9 +28,10 @@ const props = defineProps<{
   nowMs: number
   staleness: StalenessTone
   secondsSince: number
+  canOperate?: boolean
 }>()
 
-defineEmits<{ copy: [] }>()
+defineEmits<{ copy: []; rotateToken: []; extendTime: [] }>()
 
 const clock = new Intl.DateTimeFormat('id-ID', {
   hour: '2-digit',
@@ -100,6 +108,33 @@ const connection = computed(() =>
   <Card gap="none">
     <CardHeader standard>
       <CardTitle size="md">Token &amp; Waktu</CardTitle>
+      <DropdownMenu v-if="canOperate">
+        <DropdownMenuTrigger as-child>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Aksi token dan waktu"
+          >
+            <Settings2 class="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            class="cursor-pointer"
+            @select="$emit('rotateToken')"
+          >
+            <RotateCw class="size-4" />
+            <span>Putar Token</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            class="cursor-pointer"
+            @select="$emit('extendTime')"
+          >
+            <Timer class="size-4" />
+            <span>Tambah Waktu</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </CardHeader>
     <CardContent
       variant="standard"

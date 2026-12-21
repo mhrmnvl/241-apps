@@ -58,14 +58,15 @@ defineEmits<{
       </CardHeader>
 
       <CardContent
-        class="flex min-h-0 flex-1 flex-col overflow-auto p-4 sm:p-4 space-y-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col overflow-auto space-y-4"
       >
         <div class="flex flex-wrap items-end gap-3">
           <FloatingLabelField
             v-if="!backLabel"
-            label="Periode ujian"
+            label="Periode Ujian"
             for="event-workspace-select"
-            class="w-fit min-w-64"
+            class="w-fit min-w-44 max-w-64"
             floating
           >
             <Select

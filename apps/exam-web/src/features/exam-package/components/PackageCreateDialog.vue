@@ -22,14 +22,14 @@ import {
 import { examBankService } from '@/features/exam-bank/services/examBankService'
 import { usePackageCreate } from '../composables/usePackageCreate'
 
-defineProps<{ open: boolean }>()
+const props = defineProps<{ open: boolean; defaultSubjectId?: string }>()
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
   created: [id: string]
 }>()
 
-const form = usePackageCreate()
+const form = usePackageCreate(props.defaultSubjectId)
 
 onMounted(() => examBankService.loadReferences())
 

@@ -2,14 +2,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
+import { floatingFieldWrap } from '@/test/floatingFieldWrap'
 import RoomAccessCodeDialog from './RoomAccessCodeDialog.vue'
 
-const { loadAccessCode, rotateToken } = vi.hoisted(() => ({
-  loadAccessCode: vi.fn(),
+const { rotateToken } = vi.hoisted(() => ({
   rotateToken: vi.fn(),
 }))
 vi.mock('../services/examEventService', () => ({
-  examEventService: { loadAccessCode, rotateToken },
+  examEventService: { rotateToken },
 }))
 
 const passthrough = defineComponent({ template: '<div><slot /></div>' })
@@ -17,26 +17,17 @@ const dialog = defineComponent({
   props: { open: Boolean },
   template: '<div v-if="open"><slot /></div>',
 })
-const alert = defineComponent({
-  props: { open: Boolean },
-  template: '<div v-if="open" data-alert><slot /></div>',
-})
 const button = defineComponent({
-  props: { variant: String, disabled: Boolean },
+  props: { variant: String, disabled: Boolean, type: String, form: String },
   emits: ['click'],
   template:
-    '<button type="button" :disabled="disabled" @click="$emit(\'click\', { preventDefault() {} })"><slot /></button>',
-})
-
-const field = defineComponent({
-  props: { label: String, for: String, floating: Boolean },
-  template: '<div><label :for="$props.for">{{ label }}</label><slot /></div>',
+    '<button :type="type || \'button\'" :form="form" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 })
 const textArea = defineComponent({
-  props: { modelValue: String, id: String },
+  props: { modelValue: String },
   emits: ['update:modelValue'],
   template:
-    '<textarea :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+    '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 })
 
 const stubs = {
@@ -47,39 +38,33 @@ const stubs = {
   DialogDescription: passthrough,
   DialogBody: passthrough,
   DialogFooter: passthrough,
-  AlertDialog: alert,
-  AlertDialogContent: passthrough,
-  AlertDialogHeader: passthrough,
-  AlertDialogTitle: passthrough,
-  AlertDialogDescription: passthrough,
-  AlertDialogFooter: passthrough,
-  AlertDialogCancel: button,
-  AlertDialogAction: button,
+  Alert: passthrough,
+  AlertDescription: passthrough,
   Button: button,
-  FloatingLabelField: field,
+  FloatingField: floatingFieldWrap,
+  FormControl: passthrough,
   Textarea: textArea,
 }
 
-const open = (props: Record<string, unknown> = {}) =>
+const open = () =>
   mount(RoomAccessCodeDialog, {
-    props: { open: true, roomId: 'r1', roomName: 'R01 · Ruang 01', ...props },
+    props: { open: true, roomId: 'r1', roomName: 'Ruang 01' },
     global: { stubs },
   })
 
-const buttonByText = (host: ReturnType<typeof open>, text: string) =>
-  host.findAll('button').find((candidate) => candidate.text() === text)
+async function submitForm(host: ReturnType<typeof open>, reason?: string) {
+  if (reason !== undefined) {
+    await host.find('textarea').setValue(reason)
+  }
+  await host.find('form').trigger('submit')
+  await flushPromises()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  await flushPromises()
+}
 
 describe('RoomAccessCodeDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    loadAccessCode.mockResolvedValue({
-      success: true,
-      data: {
-        accessCode: 'ABC123',
-        rotation: 4,
-        expiresAt: '2026-11-02T01:10:00.000Z',
-      },
-    })
     rotateToken.mockResolvedValue({
       success: true,
       data: {
@@ -90,48 +75,41 @@ describe('RoomAccessCodeDialog', () => {
     })
   })
 
-  it('shows the active token to a supervisor', async () => {
+  it('shows validation error on submit when reason is under 5 characters', async () => {
     const wrapper = open()
-    await flushPromises()
 
-    expect(loadAccessCode).toHaveBeenCalledWith('r1')
-    expect(wrapper.text()).toContain('ABC123')
-    expect(buttonByText(wrapper, 'Putar Token')).toBeUndefined()
+    expect(wrapper.text()).not.toContain('Alasan minimal 5 karakter')
+    expect(wrapper.text()).not.toContain('Siswa yang sedang mengetik token')
+
+    await submitForm(wrapper, 'ok')
+
+    expect(rotateToken).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Alasan minimal 5 karakter')
     wrapper.unmount()
   })
 
-  it('offers the rotate control when the action is rotate', async () => {
-    const wrapper = open({ action: 'rotate', canRotate: true })
-    await flushPromises()
-
-    expect(loadAccessCode).not.toHaveBeenCalled()
-    expect(buttonByText(wrapper, 'Putar Token')).toBeDefined()
-    wrapper.unmount()
-  })
-
-  it('rotates the token and shows the new code', async () => {
-    const wrapper = open({ action: 'rotate', canRotate: true })
-    await flushPromises()
-
-    await buttonByText(wrapper, 'Putar Token')!.trigger('click')
-    await flushPromises()
-    await wrapper.find('textarea').setValue('Token bocor ke siswa lain')
-    const confirm = wrapper
-      .findAll('button')
-      .find((candidate) => candidate.text() === 'Putar')
-    await confirm!.trigger('click')
-    await flushPromises()
+  it('rotates the token in one step, emits rotated and closes', async () => {
+    const wrapper = open()
+    await submitForm(wrapper, 'Token bocor ke siswa lain')
 
     expect(rotateToken).toHaveBeenCalledWith('r1', 'Token bocor ke siswa lain')
-    expect(wrapper.text()).toContain('NEW999')
+    expect(wrapper.emitted('rotated')?.[0]?.[0]).toEqual(
+      expect.objectContaining({ accessCode: 'NEW999' }),
+    )
+    expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false])
     wrapper.unmount()
   })
 
-  it('keeps the rotate control away from a read-only supervisor', async () => {
-    const wrapper = open({ canRotate: false })
-    await flushPromises()
+  it('shows the server error and stays open when rotation fails', async () => {
+    rotateToken.mockResolvedValueOnce({
+      success: false,
+      error: 'Gagal memutar token.',
+    })
+    const wrapper = open()
+    await submitForm(wrapper, 'Token bocor ke siswa lain')
 
-    expect(buttonByText(wrapper, 'Putar Token')).toBeUndefined()
+    expect(wrapper.text()).toContain('Gagal memutar token.')
+    expect(wrapper.emitted('rotated')).toBeUndefined()
     wrapper.unmount()
   })
 })

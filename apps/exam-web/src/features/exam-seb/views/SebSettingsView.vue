@@ -76,7 +76,10 @@ const {
           </Button>
         </div>
       </CardHeader>
-      <CardContent class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto"
+      >
         <p class="text-sm text-muted-foreground">
           Siswa hanya bisa memulai ujian web dari Safe Exam Browser yang memakai
           salah satu konfigurasi aktif.

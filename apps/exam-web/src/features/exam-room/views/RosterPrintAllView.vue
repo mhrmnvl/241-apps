@@ -66,13 +66,14 @@ const {
       </CardHeader>
 
       <CardContent
-        class="print-stack flex min-h-0 flex-1 flex-col space-y-6 overflow-auto p-4"
+        variant="standard"
+        class="print-stack flex min-h-0 flex-1 flex-col space-y-6 overflow-auto"
       >
         <div class="flex flex-wrap items-end gap-2 print:hidden">
           <FloatingLabelField
             label="Periode Ujian"
             :for="eventFieldId"
-            class="w-fit min-w-40"
+            class="w-fit min-w-44 max-w-64"
             floating
           >
             <Select

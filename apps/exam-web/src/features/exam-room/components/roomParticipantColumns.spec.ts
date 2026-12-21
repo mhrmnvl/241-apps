@@ -146,6 +146,14 @@ describe('participant columns', () => {
   it('shows a dash when the participant has no number yet', () => {
     expect(cellText('participantNumber', participant())).toBe('-')
   })
+
+  it('omits the redundant subject column and labels submittedAt as Selesai', () => {
+    const built = buildRoomParticipantColumns(base)
+    expect(built.some((item) => item.id === 'subject')).toBe(false)
+    expect(built.find((item) => item.id === 'submittedAt')?.header).toBe(
+      'Selesai',
+    )
+  })
 })
 
 describe('low battery', () => {

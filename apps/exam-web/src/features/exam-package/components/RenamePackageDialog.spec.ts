@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
+import { floatingFieldWrap } from '@/test/floatingFieldWrap'
 import RenamePackageDialog from './RenamePackageDialog.vue'
-
-type Wrapper = Pick<VueWrapper, 'findAll' | 'get'>
 
 const { rename } = vi.hoisted(() => ({ rename: vi.fn() }))
 vi.mock('../services/examPackageService', () => ({
@@ -17,18 +16,15 @@ const dialog = defineComponent({
   template: '<div v-if="open"><slot /></div>',
 })
 const button = defineComponent({
-  props: { variant: String, disabled: Boolean },
-  template: '<button :disabled="disabled" type="button"><slot /></button>',
-})
-const field = defineComponent({
-  props: { label: String, for: String, floating: Boolean },
-  template: '<div><label :for="$props.for">{{ label }}</label><slot /></div>',
+  props: { variant: String, disabled: Boolean, type: String, form: String },
+  template:
+    '<button :disabled="disabled" :type="type || \'button\'" :form="form"><slot /></button>',
 })
 const textInput = defineComponent({
-  props: { modelValue: String, id: String },
+  props: { modelValue: String },
   emits: ['update:modelValue'],
   template:
-    '<input :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+    '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 })
 const stubs = {
   Dialog: dialog,
@@ -38,19 +34,26 @@ const stubs = {
   DialogDescription: passthrough,
   DialogBody: passthrough,
   DialogFooter: passthrough,
+  Alert: passthrough,
+  AlertDescription: passthrough,
   Button: button,
-  FloatingLabelField: field,
+  FloatingField: floatingFieldWrap,
+  FormControl: passthrough,
   Input: textInput,
 }
-
-const buttonByText = (host: Wrapper, text: string) =>
-  host.findAll('button').find((candidate) => candidate.text() === text)
 
 const open = () =>
   mount(RenamePackageDialog, {
     props: { open: true, packageId: 'p1', title: 'ASAS' },
     global: { stubs },
   })
+
+async function submitForm(host: ReturnType<typeof open>) {
+  await host.find('form').trigger('submit')
+  await flushPromises()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  await flushPromises()
+}
 
 describe('RenamePackageDialog', () => {
   beforeEach(() => vi.clearAllMocks())
@@ -69,8 +72,7 @@ describe('RenamePackageDialog', () => {
     const wrapper = open()
     await wrapper.find('input').setValue('  ASAS Genap ')
 
-    await buttonByText(wrapper, 'Simpan')!.trigger('click')
-    await flushPromises()
+    await submitForm(wrapper)
 
     expect(rename).toHaveBeenCalledWith('p1', 'ASAS Genap')
     expect(wrapper.emitted('renamed')).toHaveLength(1)
@@ -78,13 +80,14 @@ describe('RenamePackageDialog', () => {
     wrapper.unmount()
   })
 
-  it('refuses a blank title without calling the server', async () => {
+  it('shows validation error on blank title without calling the server', async () => {
     const wrapper = open()
     await wrapper.find('input').setValue(' ')
 
-    expect(
-      buttonByText(wrapper, 'Simpan')!.attributes('disabled'),
-    ).toBeDefined()
+    await submitForm(wrapper)
+
+    expect(rename).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Judul wajib diisi')
     wrapper.unmount()
   })
 
@@ -96,8 +99,7 @@ describe('RenamePackageDialog', () => {
     const wrapper = open()
     await wrapper.find('input').setValue('Baru')
 
-    await buttonByText(wrapper, 'Simpan')!.trigger('click')
-    await flushPromises()
+    await submitForm(wrapper)
 
     expect(wrapper.text()).toContain('Paket berstatus LOCKED')
     expect(wrapper.emitted('renamed')).toBeUndefined()

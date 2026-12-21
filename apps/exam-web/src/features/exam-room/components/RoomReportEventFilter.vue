@@ -27,7 +27,7 @@ const fieldId = useId()
   <FloatingLabelField
     label="Periode Ujian"
     :for="fieldId"
-    class="w-fit min-w-40"
+    class="w-fit min-w-44 max-w-64"
     floating
   >
     <Select

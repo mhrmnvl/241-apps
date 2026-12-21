@@ -22,8 +22,6 @@ function columns(
 ) {
   return buildBuilderColumns({
     canEdit: true,
-    canAdjustKey: false,
-    onAdjustKey: vi.fn(),
     total: 3,
     noteOf: () => undefined,
     onOpen: vi.fn(),

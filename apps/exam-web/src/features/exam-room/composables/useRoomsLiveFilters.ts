@@ -32,7 +32,7 @@ export function useRoomsLiveFilters(options: {
   const search = ref('')
   const filterOpen = ref(false)
   const participantPage = ref(1)
-  const participantPageSize = ref(25)
+  const participantPageSize = ref(50)
 
   const gradeOptions = computed(() =>
     [

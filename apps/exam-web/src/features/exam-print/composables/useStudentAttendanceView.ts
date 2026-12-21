@@ -21,7 +21,7 @@ export function useStudentAttendanceView() {
   const data = useStudentAttendanceData()
 
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
   const previewOpen = ref(false)
   const previewRoom = ref<AttendanceRoom | null>(null)
   const batch = ref<AttendanceRoom[]>([])

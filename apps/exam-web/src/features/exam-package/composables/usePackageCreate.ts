@@ -14,14 +14,18 @@ const packageCreateSchema = z.object({
   gradeId: z.string().min(1, 'Tingkat wajib dipilih.'),
 })
 
-export function usePackageCreate() {
+export function usePackageCreate(defaultSubjectId?: string) {
   const store = useExamBankStore()
   const error = ref<string | null>(null)
 
   const { handleSubmit, values, setFieldValue, errors, isSubmitting } = useForm(
     {
       validationSchema: toTypedSchema(packageCreateSchema),
-      initialValues: { title: '', subjectId: '', gradeId: '' },
+      initialValues: {
+        title: '',
+        subjectId: defaultSubjectId ?? '',
+        gradeId: '',
+      },
     },
   )
 
@@ -33,6 +37,14 @@ export function usePackageCreate() {
   watch(
     subjectOptions,
     (options) => {
+      if (
+        defaultSubjectId &&
+        !values.subjectId &&
+        options.some((o) => o.id === defaultSubjectId)
+      ) {
+        setFieldValue('subjectId', defaultSubjectId, false)
+        return
+      }
       if (!values.subjectId && options.length === 1) {
         setFieldValue('subjectId', options[0].id, false)
       }

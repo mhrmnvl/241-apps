@@ -76,7 +76,8 @@ const periodColumns = buildActivityPeriodColumns({
         </Button>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
         <ActivityReadinessSection
           v-if="list.canManage.value && list.level.value === 'activity'"
@@ -104,6 +105,7 @@ const periodColumns = buildActivityPeriodColumns({
           :data="list.periodRows.value"
           :page="list.page.value"
           :page-size="list.pageSize.value"
+          :hide-pagination="list.periodRows.value.length <= 50"
           :is-loading="list.loading.value"
           item-label="periode ujian"
           @row-click="(row) => list.openPeriod(row.id)"
@@ -124,6 +126,7 @@ const periodColumns = buildActivityPeriodColumns({
           :data="list.filtered.value"
           :page="list.page.value"
           :page-size="list.pageSize.value"
+          :hide-pagination="list.filtered.value.length <= 50"
           :is-loading="list.loading.value"
           item-label="kegiatan"
           @row-click="list.open"
@@ -160,7 +163,7 @@ const periodColumns = buildActivityPeriodColumns({
           <template #header-right>
             <SearchInput
               v-model="list.search.value"
-              class="sm:w-40"
+              class="sm:w-48"
               label="Cari mapel atau tingkat"
             />
           </template>

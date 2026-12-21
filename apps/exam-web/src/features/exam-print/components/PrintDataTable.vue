@@ -42,7 +42,7 @@ function changePageSize(size: number) {
     :page-size="pageSize"
     :is-loading="loading"
     :item-label="itemLabel"
-    :hide-pagination="hidePagination"
+    :hide-pagination="hidePagination ?? data.length <= 50"
     @row-click="emit('rowClick', $event)"
     @update:page="emit('update:page', $event)"
     @update:page-size="changePageSize"
@@ -59,7 +59,7 @@ function changePageSize(size: number) {
     >
       <SearchInput
         :model-value="search ?? ''"
-        class="sm:w-40"
+        class="sm:w-48"
         :label="searchLabel ?? 'Cari'"
         @update:model-value="emit('update:search', $event ?? '')"
       />

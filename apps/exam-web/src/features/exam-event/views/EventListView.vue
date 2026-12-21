@@ -31,7 +31,7 @@ const { hasPermission } = useAuthSession()
 const status = ref('ALL')
 const semesterId = ref('')
 const page = ref(1)
-const pageSize = ref(25)
+const pageSize = ref(50)
 const formOpen = ref(false)
 const editing = ref<ExamEvent | null>(null)
 
@@ -91,7 +91,8 @@ onMounted(refresh)
         </Button>
       </CardHeader>
       <CardContent
-        class="flex min-h-0 flex-1 flex-col overflow-auto pt-2 px-4 pb-4"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col overflow-auto"
       >
         <div
           v-if="listError"
@@ -116,6 +117,7 @@ onMounted(refresh)
           :page="page"
           :page-size="pageSize"
           :total-items="totalItems"
+          :hide-pagination="totalItems <= 50"
           :is-loading="loading || filtersPending"
           item-label="periode ujian"
           :row-clickable="() => canManage"
@@ -128,7 +130,7 @@ onMounted(refresh)
             <FloatingLabelField
               label="Status"
               :for="'event-status'"
-              class="w-fit min-w-32"
+              class="w-fit min-w-28"
               floating
             >
               <Select v-model="status">

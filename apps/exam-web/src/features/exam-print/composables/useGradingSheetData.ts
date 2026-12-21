@@ -36,7 +36,7 @@ export function useGradingSheetData() {
   const search = ref('')
   const gradeFilter = ref(GRADING_ALL)
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
 
   const loaders = useGradingSheetLoaders({ category, isExam, semesterId })
 

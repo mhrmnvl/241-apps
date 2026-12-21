@@ -26,7 +26,7 @@ export function useQuestionKeyData() {
   const status = ref('ALL')
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(25)
+  const pageSize = ref(50)
   const loadingEvents = ref(false)
   const loadingTargets = ref(false)
 

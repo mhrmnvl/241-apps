@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent } from 'vue'
+import { floatingFieldWrap } from '@/test/floatingFieldWrap'
 import ReturnPackageDialog from './ReturnPackageDialog.vue'
 
 type Wrapper = Pick<VueWrapper, 'findAll' | 'get'>
@@ -12,18 +13,15 @@ const dialog = defineComponent({
   template: '<div v-if="open"><slot /></div>',
 })
 const button = defineComponent({
-  props: { variant: String, disabled: Boolean },
-  template: '<button :disabled="disabled" type="button"><slot /></button>',
-})
-const field = defineComponent({
-  props: { label: String, for: String, floating: Boolean },
-  template: '<div><label :for="$props.for">{{ label }}</label><slot /></div>',
+  props: { variant: String, disabled: Boolean, type: String, form: String },
+  template:
+    '<button :disabled="disabled" :type="type || \'button\'" :form="form"><slot /></button>',
 })
 const textarea = defineComponent({
-  props: { modelValue: String, id: String },
+  props: { modelValue: String },
   emits: ['update:modelValue'],
   template:
-    '<textarea :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+    '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 })
 const stubs = {
   Dialog: dialog,
@@ -33,8 +31,11 @@ const stubs = {
   DialogDescription: passthrough,
   DialogBody: passthrough,
   DialogFooter: passthrough,
+  Alert: passthrough,
+  AlertDescription: passthrough,
   Button: button,
-  FloatingLabelField: field,
+  FloatingField: floatingFieldWrap,
+  FormControl: passthrough,
   Textarea: textarea,
 }
 
@@ -47,18 +48,21 @@ const open = (props: Record<string, unknown> = {}) =>
     global: { stubs },
   })
 
+async function submitForm(host: ReturnType<typeof open>) {
+  await host.find('form').trigger('submit')
+  await flushPromises()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  await flushPromises()
+}
+
 describe('ReturnPackageDialog', () => {
-  it('keeps Kembalikan disabled until a general note is typed', async () => {
+  it('shows validation error on submit when note is empty', async () => {
     const wrapper = open()
-    expect(
-      buttonByText(wrapper, 'Kembalikan')!.attributes('disabled'),
-    ).toBeDefined()
 
-    await wrapper.find('textarea').setValue('Perbaiki')
+    await submitForm(wrapper)
 
-    expect(
-      buttonByText(wrapper, 'Kembalikan')!.attributes('disabled'),
-    ).toBeUndefined()
+    expect(wrapper.emitted('confirm')).toBeUndefined()
+    expect(wrapper.text()).toContain('Catatan untuk guru wajib diisi')
     wrapper.unmount()
   })
 
@@ -66,7 +70,7 @@ describe('ReturnPackageDialog', () => {
     const wrapper = open()
     await wrapper.find('textarea').setValue('Perbaiki soal pertama')
 
-    await buttonByText(wrapper, 'Kembalikan')!.trigger('click')
+    await submitForm(wrapper)
 
     expect(wrapper.emitted('confirm')).toEqual([['Perbaiki soal pertama']])
     wrapper.unmount()

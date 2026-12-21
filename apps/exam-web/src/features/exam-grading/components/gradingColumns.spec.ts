@@ -92,6 +92,10 @@ describe('grading columns', () => {
 
       expect(labels({ canParticipants: true }, makeup)).toEqual(['Peserta'])
       expect(labels({ canParticipants: true }, schedule)).toEqual([])
+      expect(labels({ canAdjustKey: true }, schedule)).toEqual(['Ralat kunci'])
+      expect(
+        labels({ canAdjustKey: true }, { ...schedule, packageId: null }),
+      ).toEqual([])
     })
 
     it('calls the handlers with the row, and still opens the exam', () => {

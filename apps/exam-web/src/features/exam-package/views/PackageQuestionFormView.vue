@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Plus } from '@lucide/vue'
+import { AlertCircle, Info, Plus } from '@lucide/vue'
 import { BackButton } from '@mts241alikhlash/ui'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -46,13 +47,22 @@ const note = computed(() =>
   questionId.value === null ? undefined : builder.noteOf(questionId.value),
 )
 
+const pageTitle = computed(() =>
+  form.isEdit.value
+    ? canEdit.value
+      ? 'Ubah Soal'
+      : 'Detail Soal'
+    : 'Tambah Soal',
+)
+
 useBreadcrumbs(() => [
+  { title: 'Bank Soal', href: '#' },
   { title: 'Paket Soal', href: '/exam/packages' },
   {
     title: pkg.value?.title ?? 'Paket',
     href: `/exam/packages/${packageId.value}`,
   },
-  { title: form.isEdit.value ? 'Soal' : 'Soal Baru' },
+  { title: pageTitle.value },
 ])
 
 watch([packageId, questionId], form.init)
@@ -73,7 +83,7 @@ onMounted(form.init)
             @click="router.push(`/exam/packages/${packageId}`)"
           />
           <CardTitle size="lg">
-            {{ form.isEdit.value ? 'Ubah Soal' : 'Tambah Soal' }}
+            {{ pageTitle }}
           </CardTitle>
         </div>
         <Button
@@ -89,7 +99,8 @@ onMounted(form.init)
 
       <CardContent
         v-if="!form.loading.value"
-        class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-2"
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
         <ApprovedEditNotice v-if="pkg?.status === 'APPROVED' && canEdit" />
 
@@ -104,13 +115,13 @@ onMounted(form.init)
         />
 
         <template v-else>
-          <div
-            v-if="!canEdit"
-            class="rounded-md border bg-muted/30 p-3 text-control"
-            role="status"
-          >
-            Paket ini tidak bisa diubah, jadi soal baru tidak bisa ditambahkan.
-          </div>
+          <Alert v-if="!canEdit">
+            <Info class="size-4" />
+            <AlertDescription>
+              Paket ini tidak bisa diubah, jadi soal baru tidak bisa
+              ditambahkan.
+            </AlertDescription>
+          </Alert>
 
           <div
             v-else
@@ -165,13 +176,13 @@ onMounted(form.init)
           </div>
         </template>
 
-        <p
+        <Alert
           v-if="form.formError.value"
-          class="text-control text-destructive"
-          role="alert"
+          variant="destructive"
         >
-          {{ form.formError.value }}
-        </p>
+          <AlertCircle class="size-4" />
+          <AlertDescription>{{ form.formError.value }}</AlertDescription>
+        </Alert>
       </CardContent>
 
       <CardFooter
@@ -187,6 +198,10 @@ onMounted(form.init)
           {{ form.saving.value ? 'Menyimpan…' : 'Simpan' }}
         </Button>
       </CardFooter>
+      <CardFooter
+        v-else
+        plain
+      />
     </Card>
 
     <QuestionFormFooterAndSheet

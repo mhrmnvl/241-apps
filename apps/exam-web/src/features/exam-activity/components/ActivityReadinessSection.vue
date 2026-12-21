@@ -22,7 +22,7 @@ const fieldId = useId()
     <FloatingLabelField
       label="Tanggal kesiapan"
       :for="fieldId"
-      class="w-fit min-w-40"
+      class="w-fit min-w-36"
       floating
     >
       <Input

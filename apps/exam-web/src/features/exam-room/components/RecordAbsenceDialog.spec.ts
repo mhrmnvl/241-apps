@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
+import { floatingFieldWrap } from '@/test/floatingFieldWrap'
 import RecordAbsenceDialog from './RecordAbsenceDialog.vue'
 
 const { recordAbsence } = vi.hoisted(() => ({
@@ -14,10 +15,10 @@ vi.mock('../services/examRoomService', () => ({
 
 const passthrough = defineComponent({ template: '<div><slot /></div>' })
 const button = defineComponent({
-  props: { disabled: Boolean },
+  props: { disabled: Boolean, type: String, form: String },
   emits: ['click'],
   template:
-    '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+    '<button :disabled="disabled" :type="type || \'button\'" :form="form" @click="$emit(\'click\')"><slot /></button>',
 })
 
 const stubs = {
@@ -28,7 +29,10 @@ const stubs = {
   DialogFooter: passthrough,
   DialogHeader: passthrough,
   DialogTitle: passthrough,
-  FloatingLabelField: passthrough,
+  Alert: passthrough,
+  AlertDescription: passthrough,
+  FloatingField: floatingFieldWrap,
+  FormControl: passthrough,
   Select: passthrough,
   SelectContent: passthrough,
   SelectItem: passthrough,
@@ -64,10 +68,9 @@ describe('RecordAbsenceDialog', () => {
       global: { stubs },
     })
 
-    const saveBtn = wrapper
-      .findAll('button')
-      .find((btn) => btn.text().includes('Simpan'))!
-    await saveBtn.trigger('click')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 20))
     await flushPromises()
 
     expect(recordAbsence).not.toHaveBeenCalled()
