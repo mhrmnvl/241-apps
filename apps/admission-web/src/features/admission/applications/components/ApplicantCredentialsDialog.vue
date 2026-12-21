@@ -3,6 +3,7 @@ import { Check, Copy } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -61,9 +62,9 @@ async function copyCredentials(): Promise<void> {
         </DialogDescription>
       </DialogHeader>
 
-      <div
+      <DialogBody
         v-if="credentials"
-        class="dialog-body min-h-0 space-y-4 overflow-y-auto"
+        class="space-y-4"
       >
         <div class="space-y-2">
           <FloatingLabelField
@@ -112,7 +113,7 @@ async function copyCredentials(): Promise<void> {
           />
           {{ copied ? 'Tersalin' : 'Salin semua kredensial' }}
         </Button>
-      </div>
+      </DialogBody>
 
       <DialogFooter
         standard

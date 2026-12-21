@@ -2,15 +2,18 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { ref, useId, watch } from 'vue'
+import { watch } from 'vue'
+import * as z from 'zod'
+import AdmissionField from '../../shared/components/AdmissionField.vue'
 import type { LateDocumentRowDto } from '../types'
 
 const props = defineProps<{
@@ -25,26 +28,29 @@ const emit = defineEmits<{
   openFile: []
 }>()
 
-const id = useId()
-const reason = ref('')
-const reasonError = ref('')
+const schema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(1, 'Alasan penolakan wajib diisi.')
+    .max(500, 'Alasan penolakan maksimal 500 karakter.'),
+})
+
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: toTypedSchema(schema),
+  initialValues: { reason: '' },
+})
 
 watch(
   () => props.row,
   () => {
-    reason.value = ''
-    reasonError.value = ''
+    resetForm({ values: { reason: '' } })
   },
 )
 
-function handleReject(): void {
-  const note = reason.value.trim()
-  if (!note) {
-    reasonError.value = 'Alasan wajib diisi'
-    return
-  }
-  emit('reject', note)
-}
+const handleReject = handleSubmit((parsed) => {
+  emit('reject', parsed.reason)
+})
 </script>
 
 <template>
@@ -59,7 +65,7 @@ function handleReject(): void {
           {{ row?.applicantName }} · {{ row?.registrationNumber }}
         </DialogDescription>
       </DialogHeader>
-      <div class="dialog-body min-h-0 flex-1 space-y-4 overflow-y-auto">
+      <DialogBody class="space-y-4">
         <Button
           type="button"
           variant="outline"
@@ -68,21 +74,21 @@ function handleReject(): void {
         >
           Lihat berkas
         </Button>
-        <FloatingLabelField
-          label="Alasan penolakan"
-          :for="`${id}-reason`"
-          :error="reasonError"
-          floating
+        <AdmissionField
+          v-slot="{ componentField }"
+          name="reason"
+          label="Alasan penolakan (wajib jika menolak)"
         >
-          <Textarea
-            :id="`${id}-reason`"
-            v-model="reason"
-            rows="3"
-            maxlength="500"
-            placeholder=" "
-          />
-        </FloatingLabelField>
-      </div>
+          <FormControl>
+            <Textarea
+              v-bind="componentField"
+              rows="3"
+              maxlength="500"
+              :disabled="saving"
+            />
+          </FormControl>
+        </AdmissionField>
+      </DialogBody>
       <DialogFooter
         standard
         class="justify-between"

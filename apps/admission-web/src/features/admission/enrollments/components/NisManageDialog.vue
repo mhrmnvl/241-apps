@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -98,18 +99,18 @@ const yearSelectId = useId()
           </FloatingLabelField>
         </div>
 
-        <div
+        <Alert
           v-if="syncPending > 0"
-          class="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive"
+          variant="destructive"
         >
-          <p class="font-medium">
+          <AlertTitle>
             {{ syncPending }} santri belum diperbarui NIS-nya.
-          </p>
-          <p class="mt-0.5">
+          </AlertTitle>
+          <AlertDescription>
             Lakukan sinkronkan ulang agar nomor NIS tersimpan di data santri
             aktif.
-          </p>
-        </div>
+          </AlertDescription>
+        </Alert>
 
         <div
           class="space-y-1 rounded-lg border bg-muted/10 p-3.5 text-xs text-muted-foreground"

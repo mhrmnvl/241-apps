@@ -2,15 +2,18 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { computed, ref, useId, watch } from 'vue'
+import { computed, watch } from 'vue'
+import * as z from 'zod'
+import AdmissionField from '../../shared/components/AdmissionField.vue'
 import type { DecisionActionKind, DecisionRowDto } from '../types'
 
 const props = defineProps<{
@@ -24,10 +27,6 @@ const emit = defineEmits<{
   close: []
   confirm: [text: string]
 }>()
-
-const dialogId = useId()
-const note = ref('')
-const noteError = ref('')
 
 const TITLES: Record<DecisionActionKind, string> = {
   accept: 'Terima pendaftar',
@@ -56,22 +55,35 @@ const description = computed(() => {
   return `${props.row.applicantName} · ${props.row.registrationNumber}`
 })
 
+const schema = z
+  .object({
+    note: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter.'),
+  })
+  .superRefine((data, ctx) => {
+    if (reasonRequired.value && !data.note) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['note'],
+        message: 'Alasan wajib diisi.',
+      })
+    }
+  })
+
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: toTypedSchema(schema),
+  initialValues: { note: '' },
+})
+
 watch(
   () => [props.kind, props.row],
   () => {
-    note.value = ''
-    noteError.value = ''
+    resetForm({ values: { note: '' } })
   },
 )
 
-function submit(): void {
-  const trimmed = note.value.trim()
-  if (reasonRequired.value && !trimmed) {
-    noteError.value = 'Alasan wajib diisi'
-    return
-  }
-  emit('confirm', trimmed)
-}
+const onSubmit = handleSubmit((parsed) => {
+  emit('confirm', parsed.note)
+})
 </script>
 
 <template>
@@ -86,26 +98,27 @@ function submit(): void {
       </DialogHeader>
       <form
         data-test="decision-form"
-        class="flex flex-1 flex-col justify-between"
-        @submit.prevent="submit"
+        class="flex min-h-0 flex-1 flex-col"
+        novalidate
+        @submit.prevent="onSubmit"
       >
-        <div class="dialog-body min-h-0 flex-1 space-y-4 overflow-y-auto">
-          <FloatingLabelField
+        <DialogBody>
+          <AdmissionField
+            v-slot="{ componentField }"
+            name="note"
             :label="reasonRequired ? 'Alasan' : 'Catatan (opsional)'"
-            :for="`${dialogId}-note`"
-            :error="noteError"
             :required="reasonRequired"
-            floating
           >
-            <Textarea
-              :id="`${dialogId}-note`"
-              v-model="note"
-              rows="3"
-              maxlength="1000"
-              placeholder=" "
-            />
-          </FloatingLabelField>
-        </div>
+            <FormControl>
+              <Textarea
+                v-bind="componentField"
+                rows="3"
+                maxlength="1000"
+                :disabled="acting"
+              />
+            </FormControl>
+          </AdmissionField>
+        </DialogBody>
         <DialogFooter
           standard
           class="justify-between"

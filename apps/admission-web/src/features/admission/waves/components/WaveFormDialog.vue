@@ -3,6 +3,7 @@ import { Loader2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -101,10 +102,10 @@ const onSubmit = handleSubmit((parsed) => {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="min-h-0 flex-1 overflow-y-auto">
+      <DialogBody>
         <form
           id="wave-form"
-          class="dialog-body space-y-2"
+          class="space-y-2"
           @submit.prevent="onSubmit"
         >
           <WaveFormFields
@@ -116,7 +117,7 @@ const onSubmit = handleSubmit((parsed) => {
             @update:range="handleRangeUpdate"
           />
         </form>
-      </div>
+      </DialogBody>
 
       <DialogFooter
         standard

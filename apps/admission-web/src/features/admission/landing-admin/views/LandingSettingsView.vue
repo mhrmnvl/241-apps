@@ -2,6 +2,13 @@
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '@mts241alikhlash/ui/tabs'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import {
@@ -15,6 +22,7 @@ import { formatDate } from '@/shared/format'
 import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
 import { LANDING_SECTION_KEYS } from '../../landing/types'
 import type { LandingContent, LandingSectionKey } from '../../landing/types'
+import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import LandingConfirmDialog from '../components/LandingConfirmDialog.vue'
 import LandingSectionForm from '../components/LandingSectionForm.vue'
 import { useLandingAdmin } from '../composables/useLandingAdmin'
@@ -67,17 +75,10 @@ const publishedLabel = computed(() =>
     : 'Belum pernah diterbitkan',
 )
 
-function sectionContent(
-  key: LandingSectionKey,
-): LandingContent[LandingSectionKey] {
-  return overview.value?.sections[key] ?? LANDING_DEFAULTS[key]
-}
-
-function onDirty(key: LandingSectionKey, dirty: boolean): void {
-  if (dirty) dirtyKeys.add(key)
-  else dirtyKeys.delete(key)
-}
-
+const sectionContent = (key: LandingSectionKey) =>
+  overview.value?.sections[key] ?? LANDING_DEFAULTS[key]
+const onDirty = (key: LandingSectionKey, dirty: boolean) =>
+  dirty ? dirtyKeys.add(key) : dirtyKeys.delete(key)
 async function onSave(
   key: LandingSectionKey,
   content: LandingContent[LandingSectionKey],
@@ -85,8 +86,7 @@ async function onSave(
   await saveSection({ key, content })
   dirtyKeys.delete(key)
 }
-
-function askConfirm(action: 'publish' | 'discard'): void {
+const askConfirm = (action: 'publish' | 'discard') => {
   confirmAction.value = action
   confirmOpen.value = true
 }
@@ -111,109 +111,117 @@ onBeforeRouteLeave(() => {
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-semibold">Pengaturan Halaman Depan</h1>
-        <p class="text-sm text-muted-foreground">
-          Ubah teks dan gambar halaman depan PPDB sebelum diterbitkan ke publik.
-        </p>
-      </div>
-      <Button
-        variant="outline"
-        @click="router.push('/admin/landing/preview')"
-      >
-        Pratinjau
-      </Button>
-    </div>
-
-    <div
-      v-if="loadError"
-      role="alert"
-      class="space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-4"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <p class="text-sm text-destructive">{{ loadError }}</p>
-      <Button
-        variant="outline"
-        size="sm"
-        @click="draftQuery.refetch()"
+      <CardHeader standard>
+        <CardTitle size="lg">Pengaturan Halaman Depan</CardTitle>
+        <Button
+          variant="outline"
+          class="shrink-0"
+          @click="router.push('/admin/landing/preview')"
+        >
+          Pratinjau
+        </Button>
+      </CardHeader>
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        Coba lagi
-      </Button>
-    </div>
+        <AdmissionLoadError
+          v-if="loadError"
+          :message="loadError"
+          @retry="draftQuery.refetch()"
+        />
 
-    <template v-else-if="overview">
-      <div
-        data-test="landing-status"
-        class="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/20 p-4"
-      >
-        <div class="space-y-1">
-          <Badge
-            :variant="overview.hasUnpublishedChanges ? 'default' : 'secondary'"
+        <template v-else-if="overview">
+          <Card
+            gap="none"
+            data-test="landing-status"
+            class="shrink-0"
           >
-            {{
-              overview.hasUnpublishedChanges
-                ? 'Ada perubahan belum diterbitkan'
-                : overview.publishedAt
-                  ? 'Sudah terbit'
-                  : 'Isi bawaan'
-            }}
-          </Badge>
-          <p class="text-xs text-muted-foreground">{{ publishedLabel }}</p>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <Button
-            v-if="canUpdate"
-            variant="outline"
-            :disabled="!overview.hasUnpublishedChanges || busy"
-            @click="askConfirm('discard')"
-          >
-            Buang perubahan
-          </Button>
-          <Button
-            v-if="canPublish"
-            :disabled="!overview.hasUnpublishedChanges || busy"
-            @click="askConfirm('publish')"
-          >
-            Terbitkan
-          </Button>
-        </div>
-      </div>
-
-      <Tabs
-        :model-value="activeSection"
-        @update:model-value="activeSection = $event as LandingSectionKey"
-      >
-        <TabsList class="flex-wrap">
-          <TabsTrigger
-            v-for="section in LANDING_SECTIONS"
-            :key="section.key"
-            :value="section.key"
-          >
-            {{ section.label }}
-            <span
-              v-if="dirtyKeys.has(section.key)"
-              class="ml-1 text-xs"
+            <CardHeader standard>
+              <CardTitle size="md">Status Publikasi</CardTitle>
+              <div class="flex flex-wrap gap-2">
+                <Button
+                  v-if="canUpdate"
+                  variant="outline"
+                  size="sm"
+                  :disabled="!overview.hasUnpublishedChanges || busy"
+                  @click="askConfirm('discard')"
+                >
+                  Buang perubahan
+                </Button>
+                <Button
+                  v-if="canPublish"
+                  size="sm"
+                  :disabled="!overview.hasUnpublishedChanges || busy"
+                  @click="askConfirm('publish')"
+                >
+                  Terbitkan
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent
+              variant="standard"
+              class="flex flex-wrap items-center justify-between gap-2"
             >
-              *
-            </span>
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+              <Badge
+                :variant="
+                  overview.hasUnpublishedChanges ? 'default' : 'secondary'
+                "
+              >
+                {{
+                  overview.hasUnpublishedChanges
+                    ? 'Ada perubahan belum diterbitkan'
+                    : overview.publishedAt
+                      ? 'Sudah terbit'
+                      : 'Isi bawaan'
+                }}
+              </Badge>
+              <p class="text-xs text-muted-foreground">{{ publishedLabel }}</p>
+            </CardContent>
+          </Card>
 
-      <LandingSectionForm
-        v-for="section in LANDING_SECTIONS"
-        v-show="activeSection === section.key"
-        :key="`${section.key}-${formsVersion}`"
-        :config="section"
-        :initial="sectionContent(section.key)"
-        :saving="isSaving"
-        :disabled="!canUpdate"
-        @save="onSave(section.key, $event)"
-        @dirty="onDirty(section.key, $event)"
-      />
-    </template>
+          <Tabs
+            class="shrink-0"
+            :model-value="activeSection"
+            @update:model-value="activeSection = $event as LandingSectionKey"
+          >
+            <TabsList class="flex-wrap">
+              <TabsTrigger
+                v-for="section in LANDING_SECTIONS"
+                :key="section.key"
+                :value="section.key"
+              >
+                {{ section.label }}
+                <span
+                  v-if="dirtyKeys.has(section.key)"
+                  class="ml-1 text-xs"
+                >
+                  *
+                </span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <LandingSectionForm
+            v-for="section in LANDING_SECTIONS"
+            v-show="activeSection === section.key"
+            :key="`${section.key}-${formsVersion}`"
+            :config="section"
+            :initial="sectionContent(section.key)"
+            :saving="isSaving"
+            :disabled="!canUpdate"
+            @save="onSave(section.key, $event)"
+            @dirty="onDirty(section.key, $event)"
+          />
+        </template>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
     <LandingConfirmDialog
       v-model:open="confirmOpen"

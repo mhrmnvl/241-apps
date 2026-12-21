@@ -10,9 +10,13 @@ import {
 import { useId } from 'vue'
 import type { WaveSummaryDto } from '../../shared/types'
 
-defineProps<{
-  waves: WaveSummaryDto[]
-}>()
+withDefaults(
+  defineProps<{
+    waves: WaveSummaryDto[]
+    fullWidth?: boolean
+  }>(),
+  { fullWidth: false },
+)
 
 const statusFilter = defineModel<'ALL' | 'true' | 'false'>('statusFilter', {
   required: true,
@@ -27,7 +31,7 @@ const waveId = useId()
   <FloatingLabelField
     label="Status"
     :for="statusId"
-    class="w-36"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
     floating
   >
     <Select v-model="statusFilter">
@@ -48,7 +52,7 @@ const waveId = useId()
   <FloatingLabelField
     label="Gelombang"
     :for="waveId"
-    class="w-44"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-44 max-w-64'"
     floating
   >
     <Select v-model="waveFilter">

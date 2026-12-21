@@ -18,7 +18,10 @@ const emit = defineEmits<{
 
 <template>
   <Card v-if="editable">
-    <CardContent class="flex flex-wrap items-center justify-between gap-3 p-4">
+    <CardContent
+      variant="standard"
+      class="flex flex-wrap items-center justify-between gap-3"
+    >
       <p class="text-sm text-muted-foreground">
         <template v-if="undecided > 0">
           Masih ada {{ undecided }} berkas yang belum diputuskan.

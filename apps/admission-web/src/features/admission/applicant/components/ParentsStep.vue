@@ -101,7 +101,10 @@ defineExpose({ validate })
           </Badge>
         </CardTitle>
       </CardHeader>
-      <CardContent class="grid gap-x-4 gap-y-1 p-4 sm:grid-cols-2">
+      <CardContent
+        variant="standard"
+        class="grid gap-x-4 gap-y-1 sm:grid-cols-2"
+      >
         <div
           v-if="parent.relation === 'GUARDIAN'"
           class="sm:col-span-2"
@@ -138,7 +141,7 @@ defineExpose({ validate })
       <CardHeader standard>
         <CardTitle size="md">Wali Santri</CardTitle>
       </CardHeader>
-      <CardContent class="p-4">
+      <CardContent variant="standard">
         <FloatingLabelField
           label="Wali santri"
           :floating="true"

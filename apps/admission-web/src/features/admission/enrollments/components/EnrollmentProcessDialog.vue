@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -51,13 +52,12 @@ const emit = defineEmits<{
               otomatis menjadi akun santri.
             </p>
           </div>
-          <p
+          <Alert
             v-if="nisnError"
-            role="alert"
-            class="text-control text-destructive"
+            variant="destructive"
           >
-            {{ nisnError }}
-          </p>
+            <AlertDescription>{{ nisnError }}</AlertDescription>
+          </Alert>
         </DialogBody>
         <DialogFooter
           standard

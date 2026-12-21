@@ -34,7 +34,10 @@ function optionName(
       <CardHeader standard>
         <CardTitle size="md">Alamat & Transportasi</CardTitle>
       </CardHeader>
-      <CardContent class="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+      <CardContent
+        variant="standard"
+        class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      >
         <DetailItem
           label="Jalan"
           :value="presentValue(application.street)"
@@ -99,7 +102,10 @@ function optionName(
       <CardHeader standard>
         <CardTitle size="md">Sekolah Asal</CardTitle>
       </CardHeader>
-      <CardContent class="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+      <CardContent
+        variant="standard"
+        class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      >
         <DetailItem
           label="Nama Sekolah"
           :value="presentValue(application.previousSchoolName)"

@@ -3,6 +3,7 @@ import { Loader2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -75,10 +76,10 @@ function handleOpenChange(next: boolean): void {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="min-h-0 flex-1 overflow-y-auto">
+      <DialogBody>
         <form
           id="register-applicant-form"
-          class="dialog-body grid grid-cols-1 items-start gap-x-4 gap-y-2 sm:grid-cols-2"
+          class="grid grid-cols-1 items-start gap-x-4 gap-y-2 sm:grid-cols-2"
           @submit.prevent="onSubmit"
         >
           <RegisterApplicantFields
@@ -88,7 +89,7 @@ function handleOpenChange(next: boolean): void {
             :error-message="errorMessage"
           />
         </form>
-      </div>
+      </DialogBody>
 
       <DialogFooter
         standard

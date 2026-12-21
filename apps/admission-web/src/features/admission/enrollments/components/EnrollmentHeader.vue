@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
+import { CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
 import type { EnrollmentYearDto } from '../types'
 
 defineProps<{
@@ -15,16 +16,12 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 class="text-xl font-semibold">Daftar Ulang</h1>
-      <p class="text-sm text-muted-foreground">
-        Susun NIS dan proses pendaftar yang diterima menjadi santri.
-      </p>
-    </div>
+  <CardHeader standard>
+    <CardTitle size="lg">Daftar Ulang</CardTitle>
     <Button
       v-if="canCompose && currentYear"
       data-test="open-nis-manage"
+      class="shrink-0"
       variant="outline"
       @click="emit('openNisManage')"
     >
@@ -44,5 +41,5 @@ const emit = defineEmits<{
         {{ syncPending }} tertunda
       </Badge>
     </Button>
-  </div>
+  </CardHeader>
 </template>

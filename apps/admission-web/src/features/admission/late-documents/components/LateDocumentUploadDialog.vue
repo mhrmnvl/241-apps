@@ -3,13 +3,16 @@ import { FileDropzone } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { ref, watch } from 'vue'
+import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
+import { watch } from 'vue'
+import * as z from 'zod'
 import type { LateDocumentRowDto } from '../types'
 
 const props = defineProps<{
@@ -22,26 +25,46 @@ const emit = defineEmits<{
   upload: [file: File]
 }>()
 
-const file = ref<File | null>(null)
+const MAX_BYTES = 5 * 1024 * 1024
+const ACCEPTED = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+])
+
+const schema = z.object({
+  file: z
+    .instanceof(File, { error: 'Berkas susulan wajib dipilih.' })
+    .refine(
+      (f) => !f.type || ACCEPTED.has(f.type),
+      'Format berkas harus JPG, PNG, WebP, atau PDF.',
+    )
+    .refine((f) => f.size <= MAX_BYTES, 'Ukuran berkas maksimal 5 MB.'),
+})
+
+const { values, errors, handleSubmit, resetForm, setFieldValue } = useForm({
+  validationSchema: toTypedSchema(schema),
+  initialValues: {},
+})
 
 watch(
   () => props.row,
   () => {
-    file.value = null
+    resetForm({ values: {} })
   },
 )
 
 function handlePick(event: Event): void {
   const input = event.target
   if (input instanceof HTMLInputElement) {
-    file.value = input.files?.[0] ?? null
+    setFieldValue('file', input.files?.[0])
   }
 }
 
-function submit(): void {
-  if (!file.value) return
-  emit('upload', file.value)
-}
+const onSubmit = handleSubmit((parsed) => {
+  emit('upload', parsed.file)
+})
 </script>
 
 <template>
@@ -58,21 +81,29 @@ function submit(): void {
       </DialogHeader>
       <form
         data-test="upload-form"
-        class="flex flex-1 flex-col justify-between"
-        @submit.prevent="submit"
+        class="flex min-h-0 flex-1 flex-col"
+        novalidate
+        @submit.prevent="onSubmit"
       >
-        <div class="dialog-body min-h-0 flex-1 space-y-2 overflow-y-auto">
+        <DialogBody class="space-y-2">
           <FileDropzone
-            :file-name="file?.name"
+            :file-name="values.file?.name"
             clearable
             :disabled="saving"
+            :invalid="Boolean(errors.file)"
             accept=".jpg,.jpeg,.png,.webp,.pdf"
             aria-label="Pilih berkas susulan"
             hint="JPG, PNG, WebP, atau PDF, maks. 5 MB"
             @change="handlePick"
-            @clear="file = null"
+            @clear="setFieldValue('file', undefined)"
           />
-        </div>
+          <p
+            v-if="errors.file"
+            class="text-control text-destructive"
+          >
+            {{ errors.file }}
+          </p>
+        </DialogBody>
         <DialogFooter
           standard
           class="justify-between"
@@ -87,7 +118,7 @@ function submit(): void {
           </Button>
           <Button
             type="submit"
-            :disabled="saving || !file"
+            :disabled="saving"
           >
             {{ saving ? 'Mengunggah…' : 'Unggah' }}
           </Button>

@@ -86,7 +86,10 @@ const emit = defineEmits<{
       </Alert>
     </div>
 
-    <CardContent class="flex-1 overflow-y-auto p-0">
+    <CardContent
+      variant="flush"
+      class="flex-1 overflow-y-auto"
+    >
       <ul class="divide-y">
         <li
           v-for="item in review.slots"

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { RefreshCw } from '@lucide/vue'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
+  DialogBody,
+  DialogContent,
   DialogDescription,
   DialogHeader,
-  DialogScrollContent,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
@@ -68,75 +70,77 @@ const onSubmit = handleSubmit(async (values) => {
     :open="modelValue"
     @update:open="emit('update:modelValue', $event)"
   >
-    <DialogScrollContent class="sm:max-w-md">
-      <DialogHeader>
+    <DialogContent size="md">
+      <DialogHeader standard>
         <DialogTitle>Daftar Akun PSB</DialogTitle>
         <DialogDescription>
           Buat akun calon santri untuk mengisi formulir pendaftaran online.
         </DialogDescription>
       </DialogHeader>
 
-      <div
-        v-if="gradesQuery.isError.value"
-        role="alert"
-        class="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
-      >
-        <span>Daftar tingkat kelas belum bisa dimuat.</span>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          @click="gradesQuery.refetch()"
+      <DialogBody class="space-y-4">
+        <Alert
+          v-if="gradesQuery.isError.value"
+          variant="destructive"
         >
-          <RefreshCw class="size-3.5" />
-          Coba lagi
-        </Button>
-      </div>
+          <AlertDescription class="flex items-center justify-between gap-3">
+            <span>Daftar tingkat kelas belum bisa dimuat.</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              @click="gradesQuery.refetch()"
+            >
+              <RefreshCw class="size-3.5" />
+              Coba lagi
+            </Button>
+          </AlertDescription>
+        </Alert>
 
-      <div
-        v-if="formError"
-        role="alert"
-        class="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
-      >
-        {{ formError }}
-      </div>
-
-      <form
-        class="space-y-4"
-        novalidate
-        @submit.prevent="onSubmit"
-      >
-        <SignUpAccountFields
-          :disabled="isPending"
-          :email-error="emailError"
-          @clear-email-error="emailError = null"
-        />
-        <AdmissionPlacementFields
-          :grades="grades"
-          :disabled="isPending"
-        />
-
-        <Button
-          type="submit"
-          class="w-full"
-          :disabled="isPending || gradesQuery.isError.value"
+        <Alert
+          v-if="formError"
+          variant="destructive"
         >
-          {{ isPending ? 'Mendaftarkan...' : 'Daftar Sekarang' }}
-        </Button>
+          <AlertDescription>{{ formError }}</AlertDescription>
+        </Alert>
 
-        <div class="relative py-1 text-center text-xs text-muted-foreground">
-          <span class="bg-background px-2">atau</span>
-        </div>
-
-        <Button
-          as="a"
-          :href="googleSignUpUrl"
-          variant="outline"
-          class="w-full"
+        <form
+          class="space-y-4"
+          novalidate
+          @submit.prevent="onSubmit"
         >
-          Daftar dengan Google
-        </Button>
-      </form>
-    </DialogScrollContent>
+          <SignUpAccountFields
+            :disabled="isPending"
+            :email-error="emailError"
+            @clear-email-error="emailError = null"
+          />
+          <AdmissionPlacementFields
+            :grades="grades"
+            :disabled="isPending"
+          />
+
+          <Button
+            type="submit"
+            class="w-full"
+            :disabled="isPending || gradesQuery.isError.value"
+          >
+            {{ isPending ? 'Mendaftarkan...' : 'Daftar Sekarang' }}
+          </Button>
+
+          <div class="relative py-1 text-center text-xs text-muted-foreground">
+            <span class="bg-card px-2">atau</span>
+          </div>
+
+          <Button
+            as="a"
+            :href="googleSignUpUrl"
+            variant="outline"
+            class="w-full"
+          >
+            Daftar dengan Google
+          </Button>
+        </form>
+      </DialogBody>
+    </DialogContent>
   </Dialog>
 </template>

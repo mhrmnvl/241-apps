@@ -1,5 +1,14 @@
 <script setup lang="ts">
+import { AlertCircle } from '@lucide/vue'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -69,109 +78,118 @@ const loadError = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-semibold">Penerimaan Santri Baru</h1>
-        <p class="text-sm text-muted-foreground">
-          Ringkasan pendaftar dan kapasitas gelombang aktif.
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-3">
-        <FloatingLabelField
-          v-if="yearOptions.length > 0"
-          label="Tahun Ajaran"
-          :for="yearId"
-          class="w-44"
-          floating
-        >
-          <Select v-model="yearFilter">
-            <SelectTrigger
-              :id="yearId"
-              class="w-full"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Semua</SelectItem>
-              <SelectItem
-                v-for="year in yearOptions"
-                :key="year.id"
-                :value="year.id"
-              >
-                {{ year.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </FloatingLabelField>
-
-        <FloatingLabelField
-          label="Gelombang"
-          :for="waveId"
-          class="w-48"
-          floating
-        >
-          <Select v-model="waveFilter">
-            <SelectTrigger
-              :id="waveId"
-              class="w-full"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Semua</SelectItem>
-              <SelectItem
-                v-for="wave in waveOptions"
-                :key="wave.id"
-                :value="wave.id"
-              >
-                {{ wave.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </FloatingLabelField>
-      </div>
-    </div>
-
-    <div
-      v-if="loadError"
-      role="alert"
-      class="space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-4"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <p class="text-control text-destructive">{{ loadError }}</p>
-      <Button
-        variant="outline"
-        size="sm"
-        @click="statsQuery.refetch()"
+      <CardHeader standard>
+        <CardTitle size="lg">Penerimaan Santri Baru</CardTitle>
+      </CardHeader>
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        Coba lagi
-      </Button>
-    </div>
+        <div class="flex shrink-0 flex-wrap items-end gap-3">
+          <FloatingLabelField
+            v-if="yearOptions.length > 0"
+            label="Tahun Ajaran"
+            :for="yearId"
+            class="w-fit min-w-36"
+            floating
+          >
+            <Select v-model="yearFilter">
+              <SelectTrigger
+                :id="yearId"
+                class="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">Semua</SelectItem>
+                <SelectItem
+                  v-for="year in yearOptions"
+                  :key="year.id"
+                  :value="year.id"
+                >
+                  {{ year.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
 
-    <div
-      v-else-if="statsQuery.isLoading.value && !stats"
-      class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-    >
-      <Skeleton
-        v-for="n in 4"
-        :key="n"
-        class="h-28 w-full"
-      />
-    </div>
+          <FloatingLabelField
+            label="Gelombang"
+            :for="waveId"
+            class="w-fit min-w-44 max-w-64"
+            floating
+          >
+            <Select v-model="waveFilter">
+              <SelectTrigger
+                :id="waveId"
+                class="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">Semua</SelectItem>
+                <SelectItem
+                  v-for="wave in waveOptions"
+                  :key="wave.id"
+                  :value="wave.id"
+                >
+                  {{ wave.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
+        </div>
 
-    <template v-else-if="stats">
-      <StatsSummaryCards
-        :total="stats.total"
-        :needs-action="needsAction"
-        :accepted="stats.byStatus.ACCEPTED ?? 0"
-        :enrolled="stats.byStatus.ENROLLED ?? 0"
-        :scope-label="scopeLabel"
-      />
+        <Alert
+          v-if="loadError"
+          variant="destructive"
+          class="shrink-0"
+        >
+          <AlertCircle class="size-4" />
+          <AlertDescription class="flex items-center justify-between gap-3">
+            <span>{{ loadError }}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              @click="statsQuery.refetch()"
+            >
+              Coba lagi
+            </Button>
+          </AlertDescription>
+        </Alert>
 
-      <div class="grid gap-4 lg:grid-cols-2">
-        <StatsStatusBreakdown :by-status="stats.byStatus" />
-        <StatsWaveCapacity :waves="stats.waves" />
-      </div>
-    </template>
+        <div
+          v-else-if="statsQuery.isLoading.value && !stats"
+          class="grid shrink-0 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <Skeleton
+            v-for="n in 4"
+            :key="n"
+            class="h-28 w-full"
+          />
+        </div>
+
+        <template v-else-if="stats">
+          <StatsSummaryCards
+            :total="stats.total"
+            :needs-action="needsAction"
+            :accepted="stats.byStatus.ACCEPTED ?? 0"
+            :enrolled="stats.byStatus.ENROLLED ?? 0"
+            :scope-label="scopeLabel"
+          />
+
+          <div class="grid shrink-0 gap-4 lg:grid-cols-2">
+            <StatsStatusBreakdown :by-status="stats.byStatus" />
+            <StatsWaveCapacity :waves="stats.waves" />
+          </div>
+        </template>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
   </div>
 </template>

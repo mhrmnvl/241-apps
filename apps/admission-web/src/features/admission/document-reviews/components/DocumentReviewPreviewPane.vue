@@ -124,7 +124,10 @@ const {
       </div>
     </CardHeader>
 
-    <CardContent class="flex min-h-80 flex-1 flex-col p-4">
+    <CardContent
+      variant="standard"
+      class="flex min-h-80 flex-1 flex-col"
+    >
       <div
         v-if="activeSlot?.document?.note"
         class="mb-3 shrink-0 rounded-lg border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive"

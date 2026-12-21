@@ -58,13 +58,18 @@ function submitSection(): void {
 </script>
 
 <template>
-  <Card>
-    <CardHeader>
-      <CardTitle>{{ config.label }}</CardTitle>
-      <CardDescription>{{ config.hint }}</CardDescription>
+  <Card
+    gap="none"
+    class="shrink-0"
+  >
+    <CardHeader standard>
+      <div>
+        <CardTitle size="md">{{ config.label }}</CardTitle>
+        <CardDescription>{{ config.hint }}</CardDescription>
+      </div>
     </CardHeader>
 
-    <CardContent>
+    <CardContent variant="standard">
       <LandingFieldTree
         :fields="config.fields"
         :state="form.state.value"

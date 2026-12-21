@@ -10,6 +10,7 @@ import {
 } from '@mts241alikhlash/ui/card'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -164,7 +165,7 @@ const columns = computed<TableColumn<FormDocumentType>[]>(() => [
     <CardHeader standard>
       <CardTitle size="md">Berkas Pendaftaran</CardTitle>
     </CardHeader>
-    <CardContent class="p-4">
+    <CardContent variant="standard">
       <DataTable
         :columns="columns"
         :data="sortedTypes"
@@ -179,24 +180,33 @@ const columns = computed<TableColumn<FormDocumentType>[]>(() => [
     :open="Boolean(activeDocType)"
     @update:open="!$event && (activeDocType = null)"
   >
-    <DialogContent v-if="activeDocType">
-      <DialogHeader>
+    <DialogContent
+      v-if="activeDocType"
+      size="md"
+    >
+      <DialogHeader standard>
         <DialogTitle>{{ activeDocType.name }}</DialogTitle>
         <DialogDescription>
           Unggah berkas dalam format JPG, PNG, atau PDF, maksimal 5 MB.
         </DialogDescription>
       </DialogHeader>
-      <FileDropzone
-        :file-name="selectedFile?.name"
-        clearable
-        :disabled="uploadingDoc === activeDocType.code"
-        aria-label="Pilih berkas"
-        hint="JPG, PNG, atau PDF, maks. 5 MB"
-        @change="onFileChange(activeDocType.code, $event)"
-        @clear="onClearFile(activeDocType.code)"
-      />
-      <DialogFooter>
+      <DialogBody>
+        <FileDropzone
+          :file-name="selectedFile?.name"
+          clearable
+          :disabled="uploadingDoc === activeDocType.code"
+          aria-label="Pilih berkas"
+          hint="JPG, PNG, atau PDF, maks. 5 MB"
+          @change="onFileChange(activeDocType.code, $event)"
+          @clear="onClearFile(activeDocType.code)"
+        />
+      </DialogBody>
+      <DialogFooter
+        standard
+        class="justify-between"
+      >
         <Button
+          type="button"
           variant="outline"
           :disabled="uploadingDoc === activeDocType.code"
           @click="activeDocType = null"
@@ -204,6 +214,7 @@ const columns = computed<TableColumn<FormDocumentType>[]>(() => [
           Batal
         </Button>
         <Button
+          type="button"
           :disabled="!selectedFile || uploadingDoc === activeDocType.code"
           @click="confirmUpload"
         >

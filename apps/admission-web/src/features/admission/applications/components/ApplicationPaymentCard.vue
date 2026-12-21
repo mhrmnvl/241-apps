@@ -47,7 +47,10 @@ const emit = defineEmits<{
         {{ PAYMENT_STATUS_LABELS[payment.status] }}
       </Badge>
     </CardHeader>
-    <CardContent class="space-y-4 p-4">
+    <CardContent
+      variant="standard"
+      class="space-y-4"
+    >
       <p
         v-if="!payment"
         class="text-control text-muted-foreground"

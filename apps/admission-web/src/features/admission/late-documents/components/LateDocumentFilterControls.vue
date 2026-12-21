@@ -12,10 +12,14 @@ import type { DocumentTypeDto } from '../../document-types/types'
 import type { WaveDto } from '../../waves/types'
 import type { LateDocumentStateFilter } from '../types'
 
-defineProps<{
-  lateTypes: DocumentTypeDto[]
-  waves: WaveDto[]
-}>()
+withDefaults(
+  defineProps<{
+    lateTypes: DocumentTypeDto[]
+    waves: WaveDto[]
+    fullWidth?: boolean
+  }>(),
+  { fullWidth: false },
+)
 
 const stateFilter = defineModel<LateDocumentStateFilter>('stateFilter', {
   required: true,
@@ -40,7 +44,7 @@ const STATE_FILTERS: { value: LateDocumentStateFilter; label: string }[] = [
   <FloatingLabelField
     label="Status"
     :for="stateId"
-    class="w-44"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-36'"
     floating
   >
     <Select v-model="stateFilter">
@@ -65,7 +69,7 @@ const STATE_FILTERS: { value: LateDocumentStateFilter; label: string }[] = [
   <FloatingLabelField
     label="Jenis berkas"
     :for="typeId"
-    class="w-44"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-44 max-w-64'"
     floating
   >
     <Select v-model="typeFilter">
@@ -91,7 +95,7 @@ const STATE_FILTERS: { value: LateDocumentStateFilter; label: string }[] = [
   <FloatingLabelField
     label="Gelombang"
     :for="waveId"
-    class="w-44"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-44 max-w-64'"
     floating
   >
     <Select v-model="waveFilter">

@@ -2,17 +2,14 @@
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable, SearchInput } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import {
   queryEnum,
   queryInt,
@@ -21,6 +18,10 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { extractAdmissionError } from '@/shared/error'
+import AdmissionConfirmDialog from '../../shared/components/AdmissionConfirmDialog.vue'
+import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
+import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
+import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { useAcademicYears } from '../../shared/composables/useAcademicYears'
 import { buildWaveColumns } from '../components/WaveColumns'
 import WaveFilterControls from '../components/WaveFilterControls.vue'
@@ -40,7 +41,13 @@ const statusFilter = useQueryState(
   queryEnum(['ALL', 'true', 'false'] as const, 'ALL'),
 )
 const page = useQueryState('page', queryInt(1, 1))
-const limit = useQueryState('limit', queryInt(10, 1))
+const limit = useQueryState('limit', queryInt(50, 1))
+const filterOpen = ref(false)
+const activeFilterCount = computed(
+  () =>
+    (yearFilter.value !== 'ALL' ? 1 : 0) +
+    (statusFilter.value !== 'ALL' ? 1 : 0),
+)
 
 watch([search, yearFilter, statusFilter], () => {
   page.value = 1
@@ -105,78 +112,92 @@ async function confirmDelete(): Promise<void> {
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-semibold">Gelombang Pendaftaran</h1>
-        <p class="text-sm text-muted-foreground">
-          Kelola periode pendaftaran, kuota, dan biaya tiap gelombang.
-        </p>
-      </div>
-      <Button
-        v-if="canCreate"
-        @click="
-          () => {
-            selectedWave = null
-            isFormOpen = true
-          }
-        "
-      >
-        <Plus class="size-4" />
-        Tambah Gelombang
-      </Button>
-    </div>
-
-    <div
-      v-if="loadError"
-      role="alert"
-      class="space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-4"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <p class="text-control text-destructive">{{ loadError }}</p>
-      <Button
-        variant="outline"
-        size="sm"
-        @click="wavesQuery.refetch()"
+      <CardHeader standard>
+        <CardTitle size="lg">Gelombang Pendaftaran</CardTitle>
+        <Button
+          v-if="canCreate"
+          class="shrink-0"
+          @click="((selectedWave = null), (isFormOpen = true))"
+        >
+          <Plus class="size-4" />
+          Tambah Gelombang
+        </Button>
+      </CardHeader>
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        Coba lagi
-      </Button>
-    </div>
+        <AdmissionLoadError
+          v-if="loadError"
+          :message="loadError"
+          @retry="wavesQuery.refetch()"
+        />
+        <DataTable
+          v-else
+          :columns="columns"
+          :data="wavesQuery.data.value?.data ?? []"
+          :total-items="wavesQuery.data.value?.meta.total ?? 0"
+          :page="page"
+          :page-size="limit"
+          :is-loading="wavesQuery.isLoading.value"
+          mobile="cards"
+          item-label="gelombang"
+          @update:page="page = $event"
+          @update:page-size="(size) => ((limit = size), (page = 1))"
+        >
+          <template #filters>
+            <WaveFilterControls
+              v-model:year-filter="yearFilter"
+              v-model:status-filter="statusFilter"
+              :academic-years="academicYears"
+            />
+          </template>
+          <template #header-right>
+            <SearchInput
+              :model-value="search"
+              class="sm:w-48"
+              label="Cari gelombang"
+              @update:model-value="search = $event ?? ''"
+            />
+          </template>
+          <template #mobile-toolbar>
+            <SearchInput
+              :model-value="search"
+              class="w-full"
+              label="Cari gelombang"
+              @update:model-value="search = $event ?? ''"
+            />
+          </template>
+          <template #mobile-filter>
+            <AdmissionMobileFilterButton
+              :active-count="activeFilterCount"
+              @click="filterOpen = true"
+            />
+          </template>
+        </DataTable>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
-    <DataTable
-      v-else
-      :columns="columns"
-      :data="wavesQuery.data.value?.data ?? []"
-      :total-items="wavesQuery.data.value?.meta.total ?? 0"
-      :page="page"
-      :page-size="limit"
-      :is-loading="wavesQuery.isLoading.value"
-      mobile="cards"
-      item-label="gelombang"
-      @update:page="page = $event"
-      @update:page-size="
-        (size) => {
-          limit = size
-          page = 1
-        }
-      "
+    <AdmissionFilterDialog
+      v-model:open="filterOpen"
+      title="Filter Gelombang"
+      description="Saring gelombang berdasarkan tahun ajaran dan status."
+      :active-count="activeFilterCount"
+      @reset="((yearFilter = 'ALL'), (statusFilter = 'ALL'))"
     >
-      <template #filters>
-        <WaveFilterControls
-          v-model:year-filter="yearFilter"
-          v-model:status-filter="statusFilter"
-          :academic-years="academicYears"
-        />
-      </template>
-
-      <template #header-right>
-        <SearchInput
-          :model-value="search"
-          class="sm:w-44"
-          label="Cari gelombang"
-          @update:model-value="search = $event ?? ''"
-        />
-      </template>
-    </DataTable>
+      <WaveFilterControls
+        v-model:year-filter="yearFilter"
+        v-model:status-filter="statusFilter"
+        :academic-years="academicYears"
+        full-width
+      />
+    </AdmissionFilterDialog>
 
     <WaveFormDialog
       v-model:open="isFormOpen"
@@ -186,27 +207,14 @@ async function confirmDelete(): Promise<void> {
       @save="handleSave"
     />
 
-    <AlertDialog
+    <AdmissionConfirmDialog
       :open="pendingDelete !== null"
+      title="Hapus gelombang?"
+      :description="`Gelombang &quot;${pendingDelete?.name ?? ''}&quot; akan dihapus permanen.`"
+      confirm-label="Hapus"
+      :busy="isDeleting"
       @update:open="!$event && (pendingDelete = null)"
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus gelombang?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Gelombang "{{ pendingDelete?.name }}" akan dihapus permanen.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="isDeleting">Batal</AlertDialogCancel>
-          <AlertDialogAction
-            :disabled="isDeleting"
-            @click="confirmDelete"
-          >
-            Hapus
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

@@ -97,14 +97,14 @@ const docProgress = computed(() =>
 <template>
   <Card
     gap="none"
-    class="overflow-hidden"
+    class="shrink-0 overflow-hidden"
   >
     <CardHeader
       standard
       class="flex flex-wrap items-start justify-between gap-3"
     >
       <div class="space-y-1">
-        <CardTitle size="lg">{{ application.fullName }}</CardTitle>
+        <CardTitle size="md">{{ application.fullName }}</CardTitle>
         <CardDescription>
           No. Pendaftaran {{ application.registrationNumber }}
           <span v-if="application.wave">· {{ application.wave.name }}</span>
@@ -112,7 +112,10 @@ const docProgress = computed(() =>
       </div>
       <StatusBadge :status="application.status" />
     </CardHeader>
-    <CardContent class="space-y-4 p-4">
+    <CardContent
+      variant="standard"
+      class="space-y-4"
+    >
       <p class="text-control">{{ NEXT_ACTION[application.status] }}</p>
 
       <Alert

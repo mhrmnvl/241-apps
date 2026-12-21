@@ -10,9 +10,13 @@ import {
 import { useId } from 'vue'
 import type { AcademicYearDto } from '../../shared/types'
 
-defineProps<{
-  academicYears: AcademicYearDto[]
-}>()
+withDefaults(
+  defineProps<{
+    academicYears: AcademicYearDto[]
+    fullWidth?: boolean
+  }>(),
+  { fullWidth: false },
+)
 
 const yearFilter = defineModel<string>('yearFilter', { required: true })
 const statusFilter = defineModel<'ALL' | 'true' | 'false'>('statusFilter', {
@@ -28,7 +32,7 @@ const statusId = useId()
     v-if="academicYears.length > 0"
     label="Tahun Ajaran"
     :for="yearId"
-    class="w-44"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-44 max-w-64'"
     floating
   >
     <Select v-model="yearFilter">
@@ -54,7 +58,7 @@ const statusId = useId()
   <FloatingLabelField
     label="Status"
     :for="statusId"
-    class="w-36"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
     floating
   >
     <Select v-model="statusFilter">

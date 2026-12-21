@@ -121,7 +121,10 @@ defineExpose({ validate: validateAll })
             Alamat {{ RELATION_LABELS[parent.relation] }}
           </CardTitle>
         </CardHeader>
-        <CardContent class="grid gap-x-4 gap-y-1 p-4 sm:grid-cols-2">
+        <CardContent
+          variant="standard"
+          class="grid gap-x-4 gap-y-1 sm:grid-cols-2"
+        >
           <FormField
             v-slot="{ rawValue, handleChange }"
             :name="`parents[${index}].sameAddressAsStudent`"

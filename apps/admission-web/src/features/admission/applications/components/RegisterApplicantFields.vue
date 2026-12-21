@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -144,10 +145,11 @@ function toStr(val: string | number | null | undefined): string {
     Tidak ada gelombang yang dibuka saat ini.
   </div>
 
-  <p
+  <Alert
     v-if="errorMessage"
-    class="text-control text-destructive sm:col-span-2"
+    variant="destructive"
+    class="sm:col-span-2"
   >
-    {{ errorMessage }}
-  </p>
+    <AlertDescription>{{ errorMessage }}</AlertDescription>
+  </Alert>
 </template>

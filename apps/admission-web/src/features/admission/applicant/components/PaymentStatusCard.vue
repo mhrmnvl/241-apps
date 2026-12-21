@@ -35,7 +35,10 @@ defineProps<{
         {{ PAYMENT_STATUS_LABELS[payment.status] }}
       </Badge>
     </CardHeader>
-    <CardContent class="space-y-2 p-4 text-control">
+    <CardContent
+      variant="standard"
+      class="space-y-2 text-control"
+    >
       <p>Nominal: {{ formatIDR(payment.amount) }}</p>
       <p v-if="payment.transferDate">
         Tanggal transfer: {{ formatDate(payment.transferDate) }}

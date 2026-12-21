@@ -35,7 +35,10 @@ function docStatusLabel(typeId: string): string {
     <CardHeader standard>
       <CardTitle size="md">Alamat & Sekolah Asal</CardTitle>
     </CardHeader>
-    <CardContent class="grid gap-3 p-4 sm:grid-cols-2">
+    <CardContent
+      variant="standard"
+      class="grid gap-3 sm:grid-cols-2"
+    >
       <DetailItem
         label="Alamat"
         :value="presentValue(address.street)"
@@ -74,7 +77,10 @@ function docStatusLabel(typeId: string): string {
     <CardHeader standard>
       <CardTitle size="md">Berkas & Pembayaran</CardTitle>
     </CardHeader>
-    <CardContent class="space-y-2 p-4 text-control">
+    <CardContent
+      variant="standard"
+      class="space-y-2 text-control"
+    >
       <div
         v-for="docType in application.documentTypes"
         :key="docType.id"

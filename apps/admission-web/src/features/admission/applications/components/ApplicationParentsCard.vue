@@ -35,7 +35,10 @@ function optionName(
     <CardHeader standard>
       <CardTitle size="md">Orang Tua / Wali</CardTitle>
     </CardHeader>
-    <CardContent class="space-y-4 p-4">
+    <CardContent
+      variant="standard"
+      class="space-y-4"
+    >
       <p
         v-if="parents.length === 0"
         class="text-control text-muted-foreground"

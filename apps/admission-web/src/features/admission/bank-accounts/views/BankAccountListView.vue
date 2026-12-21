@@ -2,17 +2,14 @@
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable, SearchInput } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -23,6 +20,10 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { computed, ref, useId } from 'vue'
 import { extractAdmissionError } from '@/shared/error'
+import AdmissionConfirmDialog from '../../shared/components/AdmissionConfirmDialog.vue'
+import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
+import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
+import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { buildBankAccountColumns } from '../components/BankAccountColumns'
 import BankAccountFormDialog from '../components/BankAccountFormDialog.vue'
 import { useBankAccountList } from '../composables/useBankAccountList'
@@ -39,6 +40,8 @@ const { accountsQuery, saveAccount, isSaving, removeAccount, isDeleting } =
 const search = ref('')
 const statusFilter = ref('ALL')
 const statusId = useId()
+const filterOpen = ref(false)
+const activeFilterCount = computed(() => (statusFilter.value !== 'ALL' ? 1 : 0))
 const isFormOpen = ref(false)
 const editing = ref<BankAccountDto | null>(null)
 const pendingDelete = ref<BankAccountDto | null>(null)
@@ -92,84 +95,117 @@ async function confirmDelete(): Promise<void> {
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-semibold">Rekening Bank</h1>
-        <p class="text-sm text-muted-foreground">
-          Daftar rekening tujuan pembayaran biaya pendaftaran.
-        </p>
-      </div>
-      <Button
-        v-if="canCreate"
-        @click="
-          () => {
-            editing = null
-            isFormOpen = true
-          }
-        "
-      >
-        <Plus class="size-4" />
-        Tambah Rekening
-      </Button>
-    </div>
-
-    <div
-      v-if="loadError"
-      role="alert"
-      class="space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-4"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <p class="text-control text-destructive">{{ loadError }}</p>
-      <Button
-        variant="outline"
-        size="sm"
-        @click="accountsQuery.refetch()"
-      >
-        Coba lagi
-      </Button>
-    </div>
-
-    <DataTable
-      v-else
-      :columns="columns"
-      :data="filteredAccounts"
-      :is-loading="accountsQuery.isLoading.value"
-      hide-pagination
-      mobile="cards"
-      item-label="rekening"
-    >
-      <template #filters>
-        <FloatingLabelField
-          label="Status"
-          :for="statusId"
-          class="w-36"
-          floating
+      <CardHeader standard>
+        <CardTitle size="lg">Rekening Bank</CardTitle>
+        <Button
+          v-if="canCreate"
+          class="shrink-0"
+          @click="((editing = null), (isFormOpen = true))"
         >
-          <Select v-model="statusFilter">
-            <SelectTrigger
-              :id="statusId"
-              class="w-full"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Semua</SelectItem>
-              <SelectItem value="true">Aktif</SelectItem>
-              <SelectItem value="false">Nonaktif</SelectItem>
-            </SelectContent>
-          </Select>
-        </FloatingLabelField>
-      </template>
-
-      <template #header-right>
-        <SearchInput
-          :model-value="search"
-          class="sm:w-44"
-          label="Cari rekening"
-          @update:model-value="search = $event ?? ''"
+          <Plus class="size-4" />
+          Tambah Rekening
+        </Button>
+      </CardHeader>
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+      >
+        <AdmissionLoadError
+          v-if="loadError"
+          :message="loadError"
+          @retry="accountsQuery.refetch()"
         />
-      </template>
-    </DataTable>
+        <DataTable
+          v-else
+          :columns="columns"
+          :data="filteredAccounts"
+          :is-loading="accountsQuery.isLoading.value"
+          hide-pagination
+          mobile="cards"
+          item-label="rekening"
+        >
+          <template #filters>
+            <FloatingLabelField
+              label="Status"
+              :for="statusId"
+              class="w-fit min-w-28"
+              floating
+            >
+              <Select v-model="statusFilter">
+                <SelectTrigger
+                  :id="statusId"
+                  class="w-full"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">Semua</SelectItem>
+                  <SelectItem value="true">Aktif</SelectItem>
+                  <SelectItem value="false">Nonaktif</SelectItem>
+                </SelectContent>
+              </Select>
+            </FloatingLabelField>
+          </template>
+          <template #header-right>
+            <SearchInput
+              :model-value="search"
+              class="sm:w-48"
+              label="Cari rekening"
+              @update:model-value="search = $event ?? ''"
+            />
+          </template>
+          <template #mobile-toolbar>
+            <SearchInput
+              :model-value="search"
+              class="w-full"
+              label="Cari rekening"
+              @update:model-value="search = $event ?? ''"
+            />
+          </template>
+          <template #mobile-filter>
+            <AdmissionMobileFilterButton
+              :active-count="activeFilterCount"
+              @click="filterOpen = true"
+            />
+          </template>
+        </DataTable>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
+
+    <AdmissionFilterDialog
+      v-model:open="filterOpen"
+      title="Filter Rekening"
+      description="Saring rekening berdasarkan status aktif."
+      :active-count="activeFilterCount"
+      @reset="statusFilter = 'ALL'"
+    >
+      <FloatingLabelField
+        label="Status"
+        :for="`${statusId}-m`"
+        class="w-full"
+        floating
+      >
+        <Select v-model="statusFilter">
+          <SelectTrigger
+            :id="`${statusId}-m`"
+            class="w-full"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">Semua</SelectItem>
+            <SelectItem value="true">Aktif</SelectItem>
+            <SelectItem value="false">Nonaktif</SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingLabelField>
+    </AdmissionFilterDialog>
 
     <BankAccountFormDialog
       v-model:open="isFormOpen"
@@ -178,29 +214,14 @@ async function confirmDelete(): Promise<void> {
       @save="handleSave"
     />
 
-    <AlertDialog
+    <AdmissionConfirmDialog
       :open="pendingDelete !== null"
+      title="Hapus rekening?"
+      :description="`Rekening ${pendingDelete?.bankName ?? ''} (${pendingDelete?.accountNumber ?? ''}) akan dihapus permanen.`"
+      confirm-label="Hapus"
+      :busy="isDeleting"
       @update:open="!$event && (pendingDelete = null)"
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus rekening?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Rekening {{ pendingDelete?.bankName }} ({{
-              pendingDelete?.accountNumber
-            }}) akan dihapus permanen.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="isDeleting">Batal</AlertDialogCancel>
-          <AlertDialogAction
-            :disabled="isDeleting"
-            @click="confirmDelete"
-          >
-            Hapus
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

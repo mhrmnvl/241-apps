@@ -34,7 +34,10 @@ function optionName(
     <CardHeader standard>
       <CardTitle size="md">Data Diri</CardTitle>
     </CardHeader>
-    <CardContent class="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+    <CardContent
+      variant="standard"
+      class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+    >
       <DetailItem
         label="Nama Lengkap"
         :value="presentValue(application.fullName)"

@@ -3,6 +3,7 @@ import { BackButton } from '@mts241alikhlash/ui'
 import {
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
@@ -20,35 +21,34 @@ const initialApplicationId = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
-    <div class="flex items-center gap-3">
-      <BackButton
-        label="Kembali"
-        to="/admin/payments"
-      />
-      <div>
-        <h1 class="text-xl font-semibold">Catat Pembayaran</h1>
-        <p class="text-sm text-muted-foreground">
-          Input pembayaran pendaftar langsung oleh panitia PSB.
-        </p>
-      </div>
-    </div>
-
+  <div class="flex min-h-0 flex-1 flex-col">
     <Card
       gap="none"
-      class="max-w-2xl"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="md">Formulir Bukti Pembayaran</CardTitle>
+        <div class="flex min-w-0 items-center gap-3">
+          <BackButton
+            label="Kembali"
+            to="/admin/payments"
+          />
+          <CardTitle size="lg">Catat Pembayaran</CardTitle>
+        </div>
       </CardHeader>
-      <CardContent class="p-4">
-        <AddPaymentForm
-          :active="true"
-          :initial-application-id="initialApplicationId"
-          @saved="void router.push('/admin/payments?status=VERIFIED')"
-          @cancel="void router.push('/admin/payments')"
-        />
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col overflow-auto"
+      >
+        <div class="max-w-2xl">
+          <AddPaymentForm
+            :active="true"
+            :initial-application-id="initialApplicationId"
+            @saved="void router.push('/admin/payments?status=VERIFIED')"
+            @cancel="void router.push('/admin/payments')"
+          />
+        </div>
       </CardContent>
+      <CardFooter plain />
     </Card>
   </div>
 </template>

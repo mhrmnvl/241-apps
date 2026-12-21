@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable, SearchInput } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import {
   queryEnum,
   queryInt,
@@ -10,13 +16,13 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { extractAdmissionError } from '@/shared/error'
-import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
+import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
+import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { useFilePreview } from '../../shared/composables/useFilePreview'
 import { buildLateDocumentColumns } from '../components/LateDocumentColumns'
-import LateDocumentDecisionDialog from '../components/LateDocumentDecisionDialog.vue'
+import LateDocumentDialogs from '../components/LateDocumentDialogs.vue'
 import LateDocumentFilterControls from '../components/LateDocumentFilterControls.vue'
 import LateDocumentSummaryTiles from '../components/LateDocumentSummaryTiles.vue'
-import LateDocumentUploadDialog from '../components/LateDocumentUploadDialog.vue'
 import { useLateDocumentList } from '../composables/useLateDocumentList'
 import type { LateDocumentRowDto, LateDocumentStateFilter } from '../types'
 
@@ -36,7 +42,14 @@ const typeFilter = useQueryState('documentTypeId', queryString('ALL'))
 const waveFilter = useQueryState('waveId', queryString('ALL'))
 const search = useQueryState('search', queryString(''))
 const page = useQueryState('page', queryInt(1, 1))
-const limit = useQueryState('limit', queryInt(10, 1))
+const limit = useQueryState('limit', queryInt(50, 1))
+const filterOpen = ref(false)
+const activeFilterCount = computed(
+  () =>
+    (stateFilter.value !== 'OPEN' ? 1 : 0) +
+    (typeFilter.value !== 'ALL' ? 1 : 0) +
+    (waveFilter.value !== 'ALL' ? 1 : 0),
+)
 
 watch([stateFilter, typeFilter, waveFilter, search], () => {
   page.value = 1
@@ -72,34 +85,23 @@ function openFile(row: LateDocumentRowDto): void {
 }
 
 async function handleUpload(file: File): Promise<void> {
-  if (!uploadRow.value) return
-  const ok = await upload(
-    uploadRow.value.applicationId,
-    uploadRow.value.documentTypeId,
-    file,
-  )
-  if (ok) uploadRow.value = null
+  const row = uploadRow.value
+  if (row && (await upload(row.applicationId, row.documentTypeId, file))) {
+    uploadRow.value = null
+  }
 }
 
-async function handleApprove(): Promise<void> {
-  if (!decideRow.value?.documentId) return
-  const ok = await decide(
-    decideRow.value.applicationId,
-    decideRow.value.documentId,
-    'APPROVED',
-  )
-  if (ok) decideRow.value = null
-}
-
-async function handleReject(note: string): Promise<void> {
-  if (!decideRow.value?.documentId) return
-  const ok = await decide(
-    decideRow.value.applicationId,
-    decideRow.value.documentId,
-    'REJECTED',
-    note,
-  )
-  if (ok) decideRow.value = null
+async function handleDecide(
+  status: 'APPROVED' | 'REJECTED',
+  note?: string,
+): Promise<void> {
+  const row = decideRow.value
+  if (
+    row?.documentId &&
+    (await decide(row.applicationId, row.documentId, status, note))
+  ) {
+    decideRow.value = null
+  }
 }
 
 const columns = computed(() =>
@@ -107,12 +109,8 @@ const columns = computed(() =>
     canUpload: canUpload.value,
     canVerify: canVerify.value,
     onOpenFile: openFile,
-    onUpload: (row) => {
-      uploadRow.value = row
-    },
-    onDecide: (row) => {
-      decideRow.value = row
-    },
+    onUpload: (row) => (uploadRow.value = row),
+    onDecide: (row) => (decideRow.value = row),
   }),
 )
 
@@ -127,97 +125,109 @@ const loadError = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
-    <div>
-      <h1 class="text-xl font-semibold">Berkas Susulan</h1>
-      <p class="text-sm text-muted-foreground">
-        Pantau dan periksa berkas yang menyusul setelah mendaftar.
-      </p>
-      <p
-        v-if="meta?.year"
-        class="mt-1 text-xs text-muted-foreground"
-      >
-        Tahun ajaran {{ meta.year.name ?? '-' }}
-      </p>
-    </div>
-
-    <LateDocumentSummaryTiles
-      :counts="counts"
-      :dates-missing="meta?.datesMissing ?? []"
-    />
-
-    <div
-      v-if="loadError"
-      role="alert"
-      class="space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-4"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <p class="text-control text-destructive">{{ loadError }}</p>
-      <Button
-        variant="outline"
-        size="sm"
-        @click="listQuery.refetch()"
+      <CardHeader standard>
+        <CardTitle size="lg">Berkas Susulan</CardTitle>
+      </CardHeader>
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        Coba lagi
-      </Button>
-    </div>
+        <LateDocumentSummaryTiles
+          :counts="counts"
+          :dates-missing="meta?.datesMissing ?? []"
+          :year-name="meta?.year?.name ?? null"
+        />
+        <AdmissionLoadError
+          v-if="loadError"
+          :message="loadError"
+          @retry="listQuery.refetch()"
+        />
+        <Card
+          v-else
+          gap="none"
+          class="shrink-0"
+        >
+          <CardHeader standard>
+            <CardTitle size="md">Daftar Berkas Susulan</CardTitle>
+          </CardHeader>
+          <CardContent variant="standard">
+            <DataTable
+              :columns="columns"
+              :data="listQuery.data.value?.data ?? []"
+              :total-items="meta?.total ?? 0"
+              :page="page"
+              :page-size="limit"
+              :is-loading="listQuery.isLoading.value"
+              mobile="cards"
+              item-label="berkas susulan"
+              @update:page="page = $event"
+              @update:page-size="(size) => ((limit = size), (page = 1))"
+            >
+              <template #filters>
+                <LateDocumentFilterControls
+                  v-model:state-filter="stateFilter"
+                  v-model:type-filter="typeFilter"
+                  v-model:wave-filter="waveFilter"
+                  :late-types="lateTypes"
+                  :waves="waves"
+                />
+              </template>
+              <template #header-right>
+                <SearchInput
+                  :model-value="search"
+                  class="sm:w-48"
+                  label="Cari pendaftar"
+                  @update:model-value="search = $event ?? ''"
+                />
+              </template>
+              <template #mobile-toolbar>
+                <SearchInput
+                  :model-value="search"
+                  class="w-full"
+                  label="Cari pendaftar"
+                  @update:model-value="search = $event ?? ''"
+                />
+              </template>
+              <template #mobile-filter>
+                <AdmissionMobileFilterButton
+                  :active-count="activeFilterCount"
+                  @click="filterOpen = true"
+                />
+              </template>
+            </DataTable>
+          </CardContent>
+        </Card>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
-    <DataTable
-      v-else
-      :columns="columns"
-      :data="listQuery.data.value?.data ?? []"
-      :total-items="meta?.total ?? 0"
-      :page="page"
-      :page-size="limit"
-      :is-loading="listQuery.isLoading.value"
-      mobile="cards"
-      item-label="berkas susulan"
-      @update:page="page = $event"
-      @update:page-size="
-        (size) => {
-          limit = size
-          page = 1
-        }
+    <LateDocumentDialogs
+      v-model:filter-open="filterOpen"
+      v-model:state-filter="stateFilter"
+      v-model:type-filter="typeFilter"
+      v-model:wave-filter="waveFilter"
+      v-model:preview-open="preview.open.value"
+      :active-filter-count="activeFilterCount"
+      :late-types="lateTypes"
+      :waves="waves"
+      :upload-row="uploadRow"
+      :decide-row="decideRow"
+      :acting="acting"
+      :preview-file="preview.file.value"
+      @reset-filters="
+        ((stateFilter = 'OPEN'), (typeFilter = 'ALL'), (waveFilter = 'ALL'))
       "
-    >
-      <template #filters>
-        <LateDocumentFilterControls
-          v-model:state-filter="stateFilter"
-          v-model:type-filter="typeFilter"
-          v-model:wave-filter="waveFilter"
-          :late-types="lateTypes"
-          :waves="waves"
-        />
-      </template>
-
-      <template #header-right>
-        <SearchInput
-          :model-value="search"
-          class="sm:w-48"
-          label="Cari pendaftar"
-          @update:model-value="search = $event ?? ''"
-        />
-      </template>
-    </DataTable>
-
-    <LateDocumentUploadDialog
-      :row="uploadRow"
-      :saving="acting"
-      @close="uploadRow = null"
+      @close-upload="uploadRow = null"
       @upload="handleUpload"
-    />
-
-    <LateDocumentDecisionDialog
-      :row="decideRow"
-      :saving="acting"
-      @close="decideRow = null"
-      @approve="handleApprove"
-      @reject="handleReject"
+      @close-decide="decideRow = null"
+      @approve="handleDecide('APPROVED')"
+      @reject="handleDecide('REJECTED', $event)"
       @open-file="decideRow && openFile(decideRow)"
-    />
-
-    <FilePreviewDialog
-      v-model:open="preview.open.value"
-      :file="preview.file.value"
     />
   </div>
 </template>

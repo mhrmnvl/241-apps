@@ -48,7 +48,7 @@ const rows = computed(() =>
     <CardHeader standard>
       <CardTitle size="md">Berkas Pendaftaran</CardTitle>
     </CardHeader>
-    <CardContent class="p-4">
+    <CardContent variant="standard">
       <ul class="divide-y text-control">
         <li
           v-for="{ docType, doc } in rows"

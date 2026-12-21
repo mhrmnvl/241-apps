@@ -57,7 +57,7 @@ const emit = defineEmits<{
         Tandai semua dibaca
       </Button>
     </CardHeader>
-    <CardContent class="p-0">
+    <CardContent variant="flush">
       <div
         v-if="isError"
         class="space-y-2 p-4 text-control"

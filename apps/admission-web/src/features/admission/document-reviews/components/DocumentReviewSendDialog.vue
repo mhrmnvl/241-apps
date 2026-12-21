@@ -2,6 +2,7 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -33,9 +34,9 @@ const emit = defineEmits<{
           Konfirmasi pengiriman hasil pemeriksaan berkas ke pendaftar.
         </DialogDescription>
       </DialogHeader>
-      <div
+      <DialogBody
         data-test="send-confirm"
-        class="dialog-body text-control leading-relaxed"
+        class="text-control leading-relaxed"
       >
         Pendaftar diberi tahu satu kali dan keputusan berkas tidak bisa diubah
         lagi.
@@ -47,7 +48,7 @@ const emit = defineEmits<{
           Semua berkas disetujui; pendaftaran terverifikasi otomatis setelah
           pembayaran terverifikasi.
         </template>
-      </div>
+      </DialogBody>
       <DialogFooter
         standard
         class="justify-between"

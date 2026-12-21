@@ -29,7 +29,7 @@ defineProps<{
         Berkas Susulan yang Belum Lengkap
       </CardTitle>
     </CardHeader>
-    <CardContent class="p-4">
+    <CardContent variant="standard">
       <ul class="space-y-2 text-control">
         <li
           v-for="item in reminders"

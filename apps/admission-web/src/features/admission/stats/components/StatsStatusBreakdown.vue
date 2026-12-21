@@ -46,7 +46,10 @@ function widthOf(status: AdmissionStatus): string {
     <CardHeader standard>
       <CardTitle size="md">Distribusi Status Pendaftaran</CardTitle>
     </CardHeader>
-    <CardContent class="space-y-3 p-4">
+    <CardContent
+      variant="standard"
+      class="space-y-3"
+    >
       <RouterLink
         v-for="status in STATUS_ORDER"
         :key="status"

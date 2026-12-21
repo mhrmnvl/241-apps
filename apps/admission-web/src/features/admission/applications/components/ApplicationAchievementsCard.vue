@@ -28,7 +28,10 @@ const emit = defineEmits<{ preview: [file: PreviewableFile] }>()
       <CardHeader standard>
         <CardTitle size="md">Prestasi</CardTitle>
       </CardHeader>
-      <CardContent class="p-4 text-control">
+      <CardContent
+        variant="standard"
+        class="text-control"
+      >
         <p
           v-if="achievements.length === 0"
           class="text-muted-foreground"
@@ -74,7 +77,10 @@ const emit = defineEmits<{ preview: [file: PreviewableFile] }>()
       <CardHeader standard>
         <CardTitle size="md">Beasiswa / Bantuan</CardTitle>
       </CardHeader>
-      <CardContent class="p-4 text-control">
+      <CardContent
+        variant="standard"
+        class="text-control"
+      >
         <p
           v-if="scholarships.length === 0"
           class="text-muted-foreground"

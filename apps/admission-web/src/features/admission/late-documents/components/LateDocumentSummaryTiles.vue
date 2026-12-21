@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { computed } from 'vue'
 import type { LateDocumentCountsDto, LateDocumentMissingDate } from '../types'
 
 const props = defineProps<{
   counts: LateDocumentCountsDto
   datesMissing: LateDocumentMissingDate[]
+  yearName?: string | null
 }>()
 
 const datesNotice = computed(() => {
@@ -30,41 +37,65 @@ const tiles = computed(() => [
     key: 'late',
     label: 'Lewat batas jenis berkas',
     value: props.counts.late,
-    className: 'border-warning/30 bg-warning/10',
+    className: 'text-warning',
   },
   {
     key: 'overdue',
     label: 'Lewat akhir semester awal',
     value: props.counts.overdue,
-    className: 'border-destructive/30 bg-destructive/10',
+    className: 'text-destructive',
   },
   {
     key: 'complete',
     label: 'Sudah lengkap',
     value: props.counts.complete,
-    className: 'border-success/30 bg-success/10',
+    className: 'text-success',
   },
 ])
 </script>
 
 <template>
-  <Alert v-if="datesMissing.length">
+  <Alert
+    v-if="datesMissing.length"
+    class="shrink-0"
+  >
     <AlertDescription>{{ datesNotice }}</AlertDescription>
   </Alert>
 
-  <div
-    class="grid grid-cols-2 gap-3 lg:grid-cols-4"
-    data-test="counts"
+  <Card
+    gap="none"
+    class="shrink-0"
   >
-    <div
-      v-for="tile in tiles"
-      :key="tile.key"
-      :data-test="`count-${tile.key}`"
-      class="rounded-lg border p-3"
-      :class="tile.className"
-    >
-      <p class="text-2xl font-medium">{{ tile.value }}</p>
-      <p class="text-xs text-muted-foreground">{{ tile.label }}</p>
-    </div>
-  </div>
+    <CardHeader standard>
+      <CardTitle size="md">Ringkasan Berkas</CardTitle>
+      <span
+        v-if="yearName"
+        class="text-control text-muted-foreground"
+      >
+        Tahun ajaran {{ yearName }}
+      </span>
+    </CardHeader>
+    <CardContent variant="standard">
+      <dl
+        class="grid grid-cols-2 gap-4 lg:grid-cols-4"
+        data-test="counts"
+      >
+        <div
+          v-for="tile in tiles"
+          :key="tile.key"
+          :data-test="`count-${tile.key}`"
+        >
+          <dt class="text-[var(--text-label)] text-muted-foreground">
+            {{ tile.label }}
+          </dt>
+          <dd
+            class="mt-0.5 font-medium tabular-nums"
+            :class="tile.className"
+          >
+            {{ tile.value }}
+          </dd>
+        </div>
+      </dl>
+    </CardContent>
+  </Card>
 </template>

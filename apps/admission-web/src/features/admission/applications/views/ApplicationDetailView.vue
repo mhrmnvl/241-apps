@@ -1,28 +1,27 @@
 <script setup lang="ts">
+import { TriangleAlert } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { Button } from '@mts241alikhlash/ui/button'
-import { Skeleton } from '@mts241alikhlash/ui/skeleton'
+import { BackButton } from '@mts241alikhlash/ui'
+import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@mts241alikhlash/ui/tabs'
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { extractAdmissionError } from '@/shared/error'
+import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import ApplicationTimelineCard from '../../shared/components/ApplicationTimelineCard.vue'
 import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
 import { useFilePreview } from '../../shared/composables/useFilePreview'
-import ApplicationAchievementsCard from '../components/ApplicationAchievementsCard.vue'
 import ApplicationActionDialogs from '../components/ApplicationActionDialogs.vue'
-import ApplicationAddressSchoolCard from '../components/ApplicationAddressSchoolCard.vue'
 import ApplicationDetailHeader from '../components/ApplicationDetailHeader.vue'
-import ApplicationDocumentsCard from '../components/ApplicationDocumentsCard.vue'
-import ApplicationParentsCard from '../components/ApplicationParentsCard.vue'
-import ApplicationPaymentCard from '../components/ApplicationPaymentCard.vue'
-import ApplicationPersonalCard from '../components/ApplicationPersonalCard.vue'
+import ApplicationDetailTabs from '../components/ApplicationDetailTabs.vue'
 import { useApplicationDetail } from '../composables/useApplicationDetail'
 import type { ApplicationDialogKind } from '../types'
 
@@ -108,104 +107,94 @@ useBreadcrumbs(() => {
 </script>
 
 <template>
-  <div
-    v-if="detailQuery.isLoading.value"
-    class="space-y-4 p-4 sm:p-6"
-  >
-    <Skeleton class="h-20 w-full" />
-    <Skeleton class="h-64 w-full" />
-  </div>
-
-  <div
-    v-else-if="loadError"
-    role="alert"
-    class="m-4 space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-4 sm:m-6"
-  >
-    <p class="text-control text-destructive">{{ loadError }}</p>
-    <Button
-      variant="outline"
-      size="sm"
-      @click="detailQuery.refetch()"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      Coba lagi
-    </Button>
-  </div>
+      <ApplicationDetailHeader
+        v-if="application"
+        :application="application"
+        :can-edit-form="canEditForm"
+        :can-add-payment="canAddPayment"
+        :can-review-docs="canReviewDocs"
+        :can-decide="canDecide"
+        :can-enroll="canEnroll"
+        :acting="acting"
+        @verify="verifyApplication()"
+        @request-revision="dialogKind = 'revision'"
+        @accept="dialogKind = 'accept'"
+        @reject="dialogKind = 'reject'"
+        @enroll="dialogKind = 'enroll'"
+      />
+      <CardHeader
+        v-else
+        standard
+      >
+        <div class="flex min-w-0 items-center gap-3">
+          <BackButton
+            label="Kembali"
+            to="/admin/applicants"
+          />
+          <CardTitle size="lg">Detail Pendaftar</CardTitle>
+        </div>
+      </CardHeader>
 
-  <div
-    v-else-if="application"
-    class="space-y-4 p-4 sm:p-6"
-  >
-    <ApplicationDetailHeader
-      :application="application"
-      :can-edit-form="canEditForm"
-      :can-add-payment="canAddPayment"
-      :can-review-docs="canReviewDocs"
-      :can-decide="canDecide"
-      :can-enroll="canEnroll"
-      :acting="acting"
-      @verify="verifyApplication()"
-      @request-revision="dialogKind = 'revision'"
-      @accept="dialogKind = 'accept'"
-      @reject="dialogKind = 'reject'"
-      @enroll="dialogKind = 'enroll'"
-    />
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+      >
+        <template v-if="detailQuery.isLoading.value">
+          <Skeleton class="h-20 w-full shrink-0" />
+          <Skeleton class="h-64 w-full shrink-0" />
+        </template>
 
-    <ApplicationTimelineCard :application="application" />
-
-    <Tabs v-model="activeTab">
-      <TabsList class="flex-wrap">
-        <TabsTrigger value="personal">Data Diri</TabsTrigger>
-        <TabsTrigger value="parents">Orang Tua</TabsTrigger>
-        <TabsTrigger value="address">Alamat & Sekolah</TabsTrigger>
-        <TabsTrigger value="achievements">Prestasi</TabsTrigger>
-        <TabsTrigger value="documents">Berkas</TabsTrigger>
-        <TabsTrigger value="payment">Pembayaran</TabsTrigger>
-      </TabsList>
-
-      <TabsContent value="personal">
-        <ApplicationPersonalCard :application="application" />
-      </TabsContent>
-      <TabsContent value="parents">
-        <ApplicationParentsCard :parents="application.parents" />
-      </TabsContent>
-      <TabsContent value="address">
-        <ApplicationAddressSchoolCard :application="application" />
-      </TabsContent>
-      <TabsContent value="achievements">
-        <ApplicationAchievementsCard
-          :achievements="application.achievements"
-          :scholarships="application.scholarships"
-          @preview="preview.show"
+        <AdmissionLoadError
+          v-else-if="loadError"
+          :message="loadError"
+          @retry="detailQuery.refetch()"
         />
-      </TabsContent>
-      <TabsContent value="documents">
-        <ApplicationDocumentsCard
-          :application="application"
-          :can-review-docs="canReviewDocs"
-          :acting="acting"
-          @preview="preview.show"
-          @approve-doc="verifyDoc($event, 'APPROVED')"
-          @reject-doc="
-            (docId) => {
-              dialogDocId = docId
-              dialogKind = 'reject-doc'
-            }
-          "
-        />
-      </TabsContent>
-      <TabsContent value="payment">
-        <ApplicationPaymentCard
-          :payment="application.payment"
-          :can-verify-payment="canVerifyPayment"
-          :acting="acting"
-          @preview="preview.show"
-          @approve="verifyPayment('VERIFIED')"
-          @reject="dialogKind = 'reject-payment'"
-        />
-      </TabsContent>
-    </Tabs>
+
+        <template v-else-if="application">
+          <Alert
+            v-if="application.duplicateNikCount > 1"
+            variant="destructive"
+            class="shrink-0"
+          >
+            <TriangleAlert class="size-4" />
+            <AlertTitle>Peringatan NIK ganda</AlertTitle>
+            <AlertDescription>
+              NIK {{ application.nik }} tercatat pada
+              {{ application.duplicateNikCount }} pendaftaran aktif.
+            </AlertDescription>
+          </Alert>
+
+          <ApplicationTimelineCard
+            :application="application"
+            class="shrink-0"
+          />
+
+          <ApplicationDetailTabs
+            v-model="activeTab"
+            :application="application"
+            :can-review-docs="canReviewDocs"
+            :can-verify-payment="canVerifyPayment"
+            :acting="acting"
+            @preview="preview.show"
+            @approve-doc="verifyDoc($event, 'APPROVED')"
+            @reject-doc="
+              (docId) => ((dialogDocId = docId), (dialogKind = 'reject-doc'))
+            "
+            @approve-payment="verifyPayment('VERIFIED')"
+            @reject-payment="dialogKind = 'reject-payment'"
+          />
+        </template>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
     <ApplicationActionDialogs
+      v-if="application"
       :kind="dialogKind"
       :acting="acting"
       :initial-nis="application.nis"

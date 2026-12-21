@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -28,14 +29,14 @@ const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [] }>()
           Catat bukti transfer pendaftar oleh panitia dan verifikasi langsung.
         </DialogDescription>
       </DialogHeader>
-      <div class="dialog-body min-h-0 flex-1 overflow-y-auto">
+      <DialogBody>
         <AddPaymentForm
           :active="open"
           :initial-application-id="initialApplicationId"
           @saved="emit('saved')"
           @cancel="emit('update:open', false)"
         />
-      </div>
+      </DialogBody>
     </DialogContent>
   </Dialog>
 </template>

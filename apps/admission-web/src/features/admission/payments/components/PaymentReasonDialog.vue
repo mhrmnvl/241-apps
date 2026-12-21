@@ -2,15 +2,18 @@
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { ref, useId, watch } from 'vue'
+import { watch } from 'vue'
+import * as z from 'zod'
+import AdmissionField from '../../shared/components/AdmissionField.vue'
 import type { PaymentQueueRowDto } from '../types'
 
 const props = defineProps<{
@@ -24,27 +27,30 @@ const emit = defineEmits<{
   confirm: [note: string]
 }>()
 
-const fieldId = useId()
-const note = ref('')
-const noteError = ref('')
+const schema = z.object({
+  note: z
+    .string()
+    .trim()
+    .min(1, 'Alasan wajib diisi.')
+    .max(500, 'Alasan maksimal 500 karakter.'),
+})
+
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: toTypedSchema(schema),
+  initialValues: { note: '' },
+})
 
 watch(
   () => props.kind,
   (next) => {
     if (!next) return
-    note.value = ''
-    noteError.value = ''
+    resetForm({ values: { note: '' } })
   },
 )
 
-function submit(): void {
-  const trimmed = note.value.trim()
-  if (!trimmed) {
-    noteError.value = 'Alasan wajib diisi.'
-    return
-  }
-  emit('confirm', trimmed)
-}
+const onSubmit = handleSubmit((parsed) => {
+  emit('confirm', parsed.note)
+})
 </script>
 
 <template>
@@ -69,45 +75,51 @@ function submit(): void {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="dialog-body">
-        <FloatingLabelField
-          label="Alasan"
-          :for="fieldId"
-          required
-          :error="noteError || undefined"
-          floating
-        >
-          <Textarea
-            :id="fieldId"
-            v-model="note"
-            rows="3"
-            maxlength="500"
-            :disabled="acting"
-          />
-        </FloatingLabelField>
-      </div>
-
-      <DialogFooter
-        standard
-        class="justify-between"
+      <form
+        id="payment-reason-form"
+        class="flex min-h-0 flex-1 flex-col"
+        novalidate
+        @submit.prevent="onSubmit"
       >
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="acting"
-          @click="emit('close')"
+        <DialogBody>
+          <AdmissionField
+            v-slot="{ componentField }"
+            name="note"
+            label="Alasan"
+            required
+          >
+            <FormControl>
+              <Textarea
+                v-bind="componentField"
+                rows="3"
+                maxlength="500"
+                :disabled="acting"
+              />
+            </FormControl>
+          </AdmissionField>
+        </DialogBody>
+
+        <DialogFooter
+          standard
+          class="justify-between"
         >
-          Batal
-        </Button>
-        <Button
-          type="button"
-          variant="destructive"
-          :disabled="acting"
-          @click="submit"
-        >
-          {{ acting ? 'Memproses…' : 'Konfirmasi' }}
-        </Button>
-      </DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="acting"
+            @click="emit('close')"
+          >
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            variant="destructive"
+            :disabled="acting"
+          >
+            {{ acting ? 'Memproses…' : 'Konfirmasi' }}
+          </Button>
+        </DialogFooter>
+      </form>
     </DialogContent>
   </Dialog>
 </template>

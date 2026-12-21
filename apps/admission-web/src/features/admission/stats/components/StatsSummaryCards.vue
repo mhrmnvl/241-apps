@@ -18,13 +18,13 @@ defineProps<{
 </script>
 
 <template>
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="grid shrink-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <Card gap="none">
       <CardHeader standard>
         <CardTitle size="md">Total Pendaftar</CardTitle>
       </CardHeader>
-      <CardContent class="p-4">
-        <p class="text-2xl font-semibold">{{ total }}</p>
+      <CardContent variant="standard">
+        <p class="text-2xl font-semibold tabular-nums">{{ total }}</p>
         <p class="text-xs text-muted-foreground">{{ scopeLabel }}</p>
       </CardContent>
     </Card>
@@ -33,8 +33,13 @@ defineProps<{
       <CardHeader standard>
         <CardTitle size="md">Perlu Tindakan</CardTitle>
       </CardHeader>
-      <CardContent class="space-y-1 p-4">
-        <p class="text-2xl font-semibold text-warning">{{ needsAction }}</p>
+      <CardContent
+        variant="standard"
+        class="space-y-1"
+      >
+        <p class="text-2xl font-semibold tabular-nums text-warning">
+          {{ needsAction }}
+        </p>
         <RouterLink
           to="/admin/applicants?status=SUBMITTED"
           class="inline-flex items-center gap-1 text-xs text-primary hover:underline"
@@ -49,8 +54,8 @@ defineProps<{
       <CardHeader standard>
         <CardTitle size="md">Diterima</CardTitle>
       </CardHeader>
-      <CardContent class="p-4">
-        <p class="text-2xl font-semibold">{{ accepted }}</p>
+      <CardContent variant="standard">
+        <p class="text-2xl font-semibold tabular-nums">{{ accepted }}</p>
         <p class="text-xs text-muted-foreground">Menunggu daftar ulang</p>
       </CardContent>
     </Card>
@@ -59,8 +64,8 @@ defineProps<{
       <CardHeader standard>
         <CardTitle size="md">Resmi Terdaftar</CardTitle>
       </CardHeader>
-      <CardContent class="p-4">
-        <p class="text-2xl font-semibold">{{ enrolled }}</p>
+      <CardContent variant="standard">
+        <p class="text-2xl font-semibold tabular-nums">{{ enrolled }}</p>
         <p class="text-xs text-muted-foreground">Sudah menjadi santri</p>
       </CardContent>
     </Card>

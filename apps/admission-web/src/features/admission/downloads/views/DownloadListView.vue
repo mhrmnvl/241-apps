@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Plus } from '@lucide/vue'
+import { AlertCircle, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable } from '@mts241alikhlash/ui'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,6 +14,13 @@ import {
   AlertDialogTitle,
 } from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { computed, ref } from 'vue'
 import { extractAdmissionError } from '@/shared/error'
 import { buildDownloadColumns } from '../components/DownloadColumns'
@@ -89,52 +97,54 @@ async function confirmDelete(): Promise<void> {
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-semibold">Berkas Unduhan</h1>
-        <p class="text-sm text-muted-foreground">
-          Kelola brosur dan formulir PDF yang tersedia di halaman depan PPDB.
-        </p>
-      </div>
-      <Button
-        v-if="canCreate"
-        @click="
-          () => {
-            editing = null
-            isFormOpen = true
-          }
-        "
-      >
-        <Plus class="size-4" />
-        Tambah Berkas
-      </Button>
-    </div>
-
-    <div
-      v-if="loadError"
-      role="alert"
-      class="space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-4"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <p class="text-control text-destructive">{{ loadError }}</p>
-      <Button
-        variant="outline"
-        size="sm"
-        @click="downloadsQuery.refetch()"
+      <CardHeader standard>
+        <CardTitle size="lg">Berkas Unduhan</CardTitle>
+        <Button
+          v-if="canCreate"
+          class="shrink-0"
+          @click="((editing = null), (isFormOpen = true))"
+        >
+          <Plus class="size-4" />
+          Tambah Berkas
+        </Button>
+      </CardHeader>
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        Coba lagi
-      </Button>
-    </div>
-
-    <DataTable
-      v-else
-      :columns="columns"
-      :data="rows"
-      :is-loading="downloadsQuery.isLoading.value"
-      hide-pagination
-      mobile="cards"
-      item-label="berkas unduhan"
-    />
+        <Alert
+          v-if="loadError"
+          variant="destructive"
+        >
+          <AlertCircle class="size-4" />
+          <AlertDescription class="flex items-center justify-between gap-3">
+            <span>{{ loadError }}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              @click="downloadsQuery.refetch()"
+            >
+              Coba lagi
+            </Button>
+          </AlertDescription>
+        </Alert>
+        <DataTable
+          v-else
+          :columns="columns"
+          :data="rows"
+          :is-loading="downloadsQuery.isLoading.value"
+          hide-pagination
+          mobile="cards"
+          item-label="berkas unduhan"
+        />
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
     <DownloadFormDialog
       v-model:open="isFormOpen"

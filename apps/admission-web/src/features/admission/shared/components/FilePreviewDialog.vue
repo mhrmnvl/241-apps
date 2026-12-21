@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { Download, FileText, RefreshCw } from '@lucide/vue'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -115,8 +117,11 @@ onBeforeUnmount(() => {
     :open="open"
     @update:open="emit('update:open', $event)"
   >
-    <DialogContent class="sm:max-w-3xl">
-      <DialogHeader>
+    <DialogContent
+      size="xl"
+      class="sm:max-w-3xl"
+    >
+      <DialogHeader standard>
         <DialogTitle class="truncate">
           {{ file?.originalName ?? 'Pratinjau Berkas' }}
         </DialogTitle>
@@ -125,58 +130,68 @@ onBeforeUnmount(() => {
         </DialogDescription>
       </DialogHeader>
 
-      <div
-        class="flex min-h-64 items-center justify-center rounded-md border bg-muted/30 p-4"
-      >
+      <DialogBody>
         <div
-          v-if="loading"
-          class="flex items-center gap-2 text-muted-foreground"
+          class="flex min-h-64 items-center justify-center rounded-md border bg-muted/30 p-4"
         >
-          <Spinner class="size-5" />
-          <span>Memuat berkas...</span>
-        </div>
-
-        <div
-          v-else-if="error"
-          role="alert"
-          class="flex flex-col items-center gap-3 text-center"
-        >
-          <p class="text-sm text-destructive">{{ error }}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            @click="loadPreview"
+          <div
+            v-if="loading"
+            class="flex items-center gap-2 text-muted-foreground"
           >
-            <RefreshCw class="size-4" />
-            Coba lagi
-          </Button>
+            <Spinner class="size-5" />
+            <span>Memuat berkas...</span>
+          </div>
+
+          <div
+            v-else-if="error"
+            class="flex max-w-md flex-col items-center gap-3 text-center"
+          >
+            <Alert variant="destructive">
+              <AlertDescription>{{ error }}</AlertDescription>
+            </Alert>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              @click="loadPreview"
+            >
+              <RefreshCw class="size-4" />
+              Coba lagi
+            </Button>
+          </div>
+
+          <img
+            v-else-if="isImage && objectUrl"
+            :src="objectUrl"
+            :alt="file?.originalName ?? 'Pratinjau gambar'"
+            class="max-h-[65vh] max-w-full rounded object-contain"
+          />
+
+          <iframe
+            v-else-if="isPdf && objectUrl"
+            :src="objectUrl"
+            :title="file?.originalName ?? 'Pratinjau PDF'"
+            class="h-[65vh] w-full rounded border-0 bg-background"
+          />
+
+          <div
+            v-else-if="!canPreview && file"
+            class="flex flex-col items-center gap-2 text-center text-muted-foreground"
+          >
+            <FileText class="size-10" />
+            <p class="text-sm">
+              Pratinjau tidak tersedia untuk tipe berkas ini.
+            </p>
+          </div>
         </div>
+      </DialogBody>
 
-        <img
-          v-else-if="isImage && objectUrl"
-          :src="objectUrl"
-          :alt="file?.originalName ?? 'Pratinjau gambar'"
-          class="max-h-[65vh] max-w-full rounded object-contain"
-        />
-
-        <iframe
-          v-else-if="isPdf && objectUrl"
-          :src="objectUrl"
-          :title="file?.originalName ?? 'Pratinjau PDF'"
-          class="h-[65vh] w-full rounded border-0 bg-background"
-        />
-
-        <div
-          v-else-if="!canPreview && file"
-          class="flex flex-col items-center gap-2 text-center text-muted-foreground"
-        >
-          <FileText class="size-10" />
-          <p class="text-sm">Pratinjau tidak tersedia untuk tipe berkas ini.</p>
-        </div>
-      </div>
-
-      <DialogFooter>
+      <DialogFooter
+        standard
+        class="justify-between"
+      >
         <Button
+          type="button"
           variant="outline"
           @click="emit('update:open', false)"
         >
@@ -184,6 +199,7 @@ onBeforeUnmount(() => {
         </Button>
         <Button
           v-if="file"
+          type="button"
           @click="downloadFile"
         >
           <Download class="size-4" />

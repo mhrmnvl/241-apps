@@ -115,7 +115,7 @@ defineExpose({ validate })
           Tambah Prestasi
         </Button>
       </CardHeader>
-      <CardContent class="p-4">
+      <CardContent variant="standard">
         <DataTable
           :columns="achColumns"
           :data="values.achievements ?? []"
@@ -146,7 +146,7 @@ defineExpose({ validate })
           Tambah Beasiswa
         </Button>
       </CardHeader>
-      <CardContent class="p-4">
+      <CardContent variant="standard">
         <DataTable
           :columns="schColumns"
           :data="values.scholarships ?? []"

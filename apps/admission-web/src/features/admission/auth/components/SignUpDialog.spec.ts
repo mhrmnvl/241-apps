@@ -51,7 +51,8 @@ function mountDialog() {
       plugins,
       stubs: {
         Dialog: passthrough,
-        DialogScrollContent: passthrough,
+        DialogContent: passthrough,
+        DialogBody: passthrough,
         DialogHeader: passthrough,
         DialogTitle: passthrough,
         DialogDescription: passthrough,

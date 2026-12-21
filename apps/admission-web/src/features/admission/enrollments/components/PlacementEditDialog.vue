@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import {
   Select,
   SelectContent,
@@ -19,7 +19,9 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
-import { computed, ref, useId, watch } from 'vue'
+import { computed, watch } from 'vue'
+import * as z from 'zod'
+import AdmissionField from '../../shared/components/AdmissionField.vue'
 import { ADMISSION_TYPE_LABELS } from '../../shared/constants'
 import type { AdmissionGradeDto, AdmissionType } from '../../shared/types'
 import type { EnrollmentRowDto } from '../types'
@@ -36,23 +38,36 @@ const emit = defineEmits<{
   save: [payload: { admissionType: AdmissionType; targetGradeId: string }]
 }>()
 
-const fieldId = useId()
-const placementType = ref<string>('')
-const placementGrade = ref<string>('')
-const error = ref('')
+const schema = z.object({
+  admissionType: z.enum(['NEW', 'TRANSFER'], {
+    error: 'Jenis pendaftaran wajib dipilih.',
+  }),
+  targetGradeId: z.string().min(1, 'Tingkat kelas wajib dipilih.'),
+})
+
+const { values, handleSubmit, resetForm } = useForm({
+  validationSchema: toTypedSchema(schema),
+  initialValues: {
+    admissionType: 'NEW' as AdmissionType,
+    targetGradeId: '',
+  },
+})
 
 watch(
   () => props.row,
   (row) => {
-    placementType.value = row?.admissionType ?? ''
-    placementGrade.value =
-      props.grades.find((g) => g.level === row?.targetGradeLevel)?.id ?? ''
-    error.value = ''
+    resetForm({
+      values: {
+        admissionType: row?.admissionType ?? 'NEW',
+        targetGradeId:
+          props.grades.find((g) => g.level === row?.targetGradeLevel)?.id ?? '',
+      },
+    })
   },
 )
 
 const selectedGradeLevel = computed(
-  () => props.grades.find((g) => g.id === placementGrade.value)?.level ?? null,
+  () => props.grades.find((g) => g.id === values.targetGradeId)?.level ?? null,
 )
 
 const gradeChangedWithNis = computed(
@@ -62,19 +77,16 @@ const gradeChangedWithNis = computed(
     selectedGradeLevel.value !== props.row?.targetGradeLevel,
 )
 
-function submit(): void {
-  if (
-    (placementType.value !== 'NEW' && placementType.value !== 'TRANSFER') ||
-    !placementGrade.value
-  ) {
-    error.value = 'Jenis dan tingkat kelas wajib dipilih'
-    return
-  }
-  emit('save', {
-    admissionType: placementType.value,
-    targetGradeId: placementGrade.value,
-  })
+function toStr(val: string | number | null | undefined): string {
+  return val == null ? '' : String(val)
 }
+
+const onSubmit = handleSubmit((parsed) => {
+  emit('save', {
+    admissionType: parsed.admissionType,
+    targetGradeId: parsed.targetGradeId,
+  })
+})
 </script>
 
 <template>
@@ -93,7 +105,8 @@ function submit(): void {
       <form
         data-test="placement-form"
         class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="submit"
+        novalidate
+        @submit.prevent="onSubmit"
       >
         <DialogBody class="space-y-4">
           <Alert
@@ -112,18 +125,22 @@ function submit(): void {
             </AlertDescription>
           </Alert>
 
-          <FloatingLabelField
+          <AdmissionField
+            v-slot="{ value, handleChange }"
+            name="admissionType"
             label="Jenis Pendaftaran"
-            :for="`${fieldId}-type`"
-            floating
+            required
           >
-            <Select v-model="placementType">
-              <SelectTrigger
-                :id="`${fieldId}-type`"
-                class="w-full"
-              >
-                <SelectValue />
-              </SelectTrigger>
+            <Select
+              :model-value="toStr(value)"
+              :disabled="acting"
+              @update:model-value="handleChange"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+              </FormControl>
               <SelectContent>
                 <SelectItem
                   v-for="(label, type) in ADMISSION_TYPE_LABELS"
@@ -134,20 +151,24 @@ function submit(): void {
                 </SelectItem>
               </SelectContent>
             </Select>
-          </FloatingLabelField>
+          </AdmissionField>
 
-          <FloatingLabelField
+          <AdmissionField
+            v-slot="{ value, handleChange }"
+            name="targetGradeId"
             label="Tingkat Kelas"
-            :for="`${fieldId}-grade`"
-            floating
+            required
           >
-            <Select v-model="placementGrade">
-              <SelectTrigger
-                :id="`${fieldId}-grade`"
-                class="w-full"
-              >
-                <SelectValue />
-              </SelectTrigger>
+            <Select
+              :model-value="toStr(value)"
+              :disabled="acting"
+              @update:model-value="handleChange"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+              </FormControl>
               <SelectContent>
                 <SelectItem
                   v-for="grade in grades"
@@ -158,14 +179,7 @@ function submit(): void {
                 </SelectItem>
               </SelectContent>
             </Select>
-          </FloatingLabelField>
-
-          <p
-            v-if="error"
-            class="text-control text-destructive"
-          >
-            {{ error }}
-          </p>
+          </AdmissionField>
         </DialogBody>
         <DialogFooter
           standard

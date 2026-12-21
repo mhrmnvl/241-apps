@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -49,13 +50,12 @@ const emit = defineEmits<{
         >
           Memuat pratinjau…
         </p>
-        <p
+        <Alert
           v-else-if="error"
-          role="alert"
-          class="text-control text-destructive"
+          variant="destructive"
         >
-          {{ error }}
-        </p>
+          <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
         <div
           v-else-if="preview"
           class="space-y-3 text-control"

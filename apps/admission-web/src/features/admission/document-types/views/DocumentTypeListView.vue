@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Plus } from '@lucide/vue'
+import { AlertCircle, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { ActionCell, DataTable } from '@mts241alikhlash/ui'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,6 +15,13 @@ import {
 } from '@mts241alikhlash/ui/alert-dialog'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { computed, h, ref } from 'vue'
 import { extractAdmissionError } from '@/shared/error'
 import type { TableColumn } from '@/shared/table'
@@ -124,52 +132,54 @@ async function confirmDelete(): Promise<void> {
 </script>
 
 <template>
-  <div class="space-y-4 p-4 sm:p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-semibold">Jenis Berkas</h1>
-        <p class="text-sm text-muted-foreground">
-          Atur syarat dokumen wajib, susulan, dan opsional untuk pendaftar.
-        </p>
-      </div>
-      <Button
-        v-if="canCreate"
-        @click="
-          () => {
-            editing = null
-            isFormOpen = true
-          }
-        "
-      >
-        <Plus class="size-4" />
-        Tambah Jenis Berkas
-      </Button>
-    </div>
-
-    <div
-      v-if="loadError"
-      role="alert"
-      class="space-y-3 rounded-md border border-destructive/30 bg-destructive/5 p-4"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <p class="text-control text-destructive">{{ loadError }}</p>
-      <Button
-        variant="outline"
-        size="sm"
-        @click="typesQuery.refetch()"
+      <CardHeader standard>
+        <CardTitle size="lg">Jenis Berkas</CardTitle>
+        <Button
+          v-if="canCreate"
+          class="shrink-0"
+          @click="((editing = null), (isFormOpen = true))"
+        >
+          <Plus class="size-4" />
+          Tambah Jenis Berkas
+        </Button>
+      </CardHeader>
+      <CardContent
+        variant="standard"
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        Coba lagi
-      </Button>
-    </div>
-
-    <DataTable
-      v-else
-      :columns="columns"
-      :data="typesQuery.data.value ?? []"
-      :is-loading="typesQuery.isLoading.value"
-      hide-pagination
-      mobile="cards"
-      item-label="jenis berkas"
-    />
+        <Alert
+          v-if="loadError"
+          variant="destructive"
+        >
+          <AlertCircle class="size-4" />
+          <AlertDescription class="flex items-center justify-between gap-3">
+            <span>{{ loadError }}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              @click="typesQuery.refetch()"
+            >
+              Coba lagi
+            </Button>
+          </AlertDescription>
+        </Alert>
+        <DataTable
+          v-else
+          :columns="columns"
+          :data="typesQuery.data.value ?? []"
+          :is-loading="typesQuery.isLoading.value"
+          hide-pagination
+          mobile="cards"
+          item-label="jenis berkas"
+        />
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
     <DocumentTypeFormDialog
       v-model:open="isFormOpen"

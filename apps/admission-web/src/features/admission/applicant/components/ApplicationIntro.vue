@@ -25,7 +25,10 @@ const requiredDocuments = computed(() =>
 <template>
   <div class="space-y-4 text-control">
     <Card gap="none">
-      <CardContent class="space-y-4 p-4">
+      <CardContent
+        variant="standard"
+        class="space-y-4"
+      >
         <section class="space-y-1 border-b pb-4">
           <p class="text-xs font-medium text-muted-foreground">
             Gelombang Pendaftaran

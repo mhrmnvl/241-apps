@@ -35,7 +35,10 @@ function optionName(
     <CardHeader standard>
       <CardTitle size="md">Data Diri</CardTitle>
     </CardHeader>
-    <CardContent class="grid gap-3 p-4 sm:grid-cols-2">
+    <CardContent
+      variant="standard"
+      class="grid gap-3 sm:grid-cols-2"
+    >
       <DetailItem
         label="Nama Lengkap"
         :value="presentValue(personal.fullName)"
@@ -93,7 +96,10 @@ function optionName(
     <CardHeader standard>
       <CardTitle size="md">Orang Tua / Wali</CardTitle>
     </CardHeader>
-    <CardContent class="space-y-4 p-4">
+    <CardContent
+      variant="standard"
+      class="space-y-4"
+    >
       <div
         v-for="parent in parents"
         :key="parent.relation"
