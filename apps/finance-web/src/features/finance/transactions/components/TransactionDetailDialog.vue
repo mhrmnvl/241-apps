@@ -65,9 +65,7 @@ const canSubmitRow = computed(
 )
 
 const canVoidRow = computed(
-  () =>
-    props.canVoid &&
-    props.transaction?.status === 'APPROVED',
+  () => props.canVoid && props.transaction?.status === 'APPROVED',
 )
 
 function handleProofChange(event: Event) {
