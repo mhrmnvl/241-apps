@@ -359,6 +359,36 @@
         "vue-tsc": "catalog:",
       },
     },
+    "apps/games-web": {
+      "name": "games-web",
+      "version": "0.1.0",
+      "dependencies": {
+        "@lucide/vue": "catalog:",
+        "@mts241alikhlash/ui": "workspace:*",
+        "@mts241alikhlash/web-shared": "workspace:*",
+        "@tailwindcss/vite": "catalog:",
+        "tailwindcss": "catalog:",
+        "tw-animate-css": "catalog:",
+        "vue": "catalog:",
+        "vue-router": "catalog:",
+        "vue-sonner": "catalog:",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@mts241alikhlash/eslint-config": "workspace:*",
+        "@mts241alikhlash/typescript-config": "workspace:*",
+        "@mts241alikhlash/vitest-config": "workspace:*",
+        "@types/node": "catalog:",
+        "@vitejs/plugin-vue": "catalog:",
+        "@vue/test-utils": "catalog:",
+        "eslint": "catalog:",
+        "happy-dom": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:",
+        "vitest": "catalog:",
+        "vue-tsc": "catalog:",
+      },
+    },
     "apps/hr-web": {
       "name": "hr-web",
       "version": "0.1.0",
@@ -1398,6 +1428,8 @@
     "flatted": ["flatted@3.6.1", "", {}, "sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg=="],
 
     "fsevents": ["fsevents@2.3.3", "", { "os": "darwin", "hasInstallScript": true }, "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw=="],
+
+    "games-web": ["games-web@workspace:apps/games-web"],
 
     "get-caller-file": ["get-caller-file@2.0.5", "", {}, "sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg=="],
 
