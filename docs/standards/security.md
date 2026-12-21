@@ -6,3 +6,16 @@
 - Self-service routes (`/me/...`) use dedicated routes and `.read-own` permissions, scoped strictly to `AuthenticatedUser.user_id`.
 - Inter-service endpoints validate `x-provisioning-token` with constant-time comparison (`subtle::ConstantTimeEq`).
 - Single-school deployment: no `organizationId`. Never expose secrets or internal stack traces in responses.
+
+## Access and identity checks
+
+- Map each action to the principal, permission, allowed resource IDs and side effects. Recheck scope on the server for reads, counts, downloads, background status and writes. Compare alternate routes that perform the same action. Document intended delegation and verify the narrower scope explicitly.
+- Test the permitted user, an authenticated user outside the class or assignment, a user with read-only access, a revoked session and an unavailable identity dependency. A denied operation must disclose no protected records and create no writes or jobs.
+- Verify ownership before displaying persisted profile or query data. On account replacement invalidate outstanding callbacks and cached private results. Test a late refresh, multiple tabs, warm cache, sign-out failure and re-entry as another account. Keep any recoverable offline drafts inaccessible to other users.
+
+## Data handling and trust boundaries
+
+- Validate identifiers, relationships, enums, ranges, dates and payload size on the server. Use bound SQL parameters and allowlisted sort expressions. Scope file retrieval to the authorized record and check content type, encoded size, expanded size, entry count and processing time before accepting imports.
+- Escape untrusted text for its output context, including generated HTML, print layouts and spreadsheet cells. Test representative special characters and verify that text remains literal. Keep uploaded content separate from trusted application assets.
+- Limit returned fields and cache lifetime to the purpose. Exclude credentials, session material, student data, grades, answers and document contents from diagnostic output. Check success, failure, retry and export paths with synthetic markers. Preserve required attribution in restricted audit records.
+- Before adding a dependency or changing CI trust, record the need, origin, maintained alternative, license, updated lockfile, enabled features and privileges. Isolate untrusted contributions from release credentials. Review generated outputs and publishing permissions independently of compilation.

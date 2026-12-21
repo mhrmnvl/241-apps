@@ -5,9 +5,13 @@ This repository holds the next-generation monorepo for MTs Persis 241 Al-Ikhlash
 ## Standards to read before editing
 
 - [backend](docs/standards/backend.md)
+- Before changing web apps or shared web packages, read [frontend](docs/standards/frontend.md) for ownership, data flow, performance and verification.
+- For screens, forms, dialogs, tables or print output, also read [UI](docs/standards/ui.md).
 - [api](docs/standards/api.md)
 - [security](docs/standards/security.md)
 - [testing](docs/standards/testing.md)
+- For changes to rendering, data volume, queries, caches, network traffic, concurrency or runtime limits, apply [performance](docs/standards/performance.md).
+- For jobs, migrations, telemetry, deployments, CI or recovery, apply [operations](docs/standards/operations.md).
 - [GLOSSARY.md](GLOSSARY.md)
 
 ## Non-negotiable working rules
