@@ -33,7 +33,7 @@ pub(crate) struct AssessmentUserProfileRefDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AssessmentUserRefDto {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub profile: Option<AssessmentUserProfileRefDto>,
 }

@@ -24,7 +24,7 @@ pub(crate) async fn load_admin_detail(
     )?;
     detail.user = user_res.map(|u| ApplicationUserSummaryDto {
         id: u.id,
-        identifier: u.identifier,
+        username: u.username,
         last_login_at: u.last_login_at,
     });
     detail.religion = detail.religion_id.and_then(|rid| {

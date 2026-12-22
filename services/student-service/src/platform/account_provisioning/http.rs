@@ -15,8 +15,7 @@ use super::{
 };
 
 const DEFAULT_CONFLICT_CODE: &str = "ACCOUNT_CONFLICT";
-const DEFAULT_CONFLICT_MSG: &str =
-    "Akun atau profil dengan identifier atau NIK ini sudah terdaftar";
+const DEFAULT_CONFLICT_MSG: &str = "Akun atau profil dengan username atau NIK ini sudah terdaftar";
 const UPSTREAM_UNREACHABLE_MSG: &str = "Layanan identitas sedang tidak dapat dihubungi";
 const UPSTREAM_FAILED_MSG: &str = "Layanan identitas mengembalikan respons gagal";
 const UPSTREAM_INVALID_MSG: &str = "Respons layanan identitas tidak valid";
@@ -184,7 +183,7 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
     async fn lookup(&self, input: &AccountLookupInput) -> Result<AccountLookupResult, AppError> {
         let path = "/accounts/lookup";
         let params: Vec<(&str, &str)> = [
-            input.identifier.as_deref().map(|v| ("identifier", v)),
+            input.username.as_deref().map(|v| ("username", v)),
             input.nik.as_deref().map(|v| ("nik", v)),
         ]
         .into_iter()

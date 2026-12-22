@@ -156,7 +156,7 @@ fn to_dto(
 fn to_user_dto(profile: &ProfileSummary) -> StudentParentStudentUserDto {
     StudentParentStudentUserDto {
         id: profile.user_id,
-        identifier: profile.identifier.clone(),
+        username: profile.username.clone(),
         is_active: profile.is_active,
         profile: Some(StudentParentStudentUserProfileDto {
             name: profile.name.clone(),

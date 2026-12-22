@@ -83,27 +83,23 @@ fn is_row_empty(row: &[Data]) -> bool {
 
 fn map_row(row: &[Data], headers: &HashMap<String, usize>) -> ParsedStudentRow {
     let nis = pick_str(row, headers, &["NIS", "nis"]);
-    let raw_identifier = pick_str(
-        row,
-        headers,
-        &["Identifier", "identifier", "Username", "username"],
-    );
-    let identifier = if raw_identifier.is_empty() {
+    let raw_username = pick_str(row, headers, &["Username", "username"]);
+    let username = if raw_username.is_empty() {
         nis.clone()
     } else {
-        raw_identifier
+        raw_username
     };
     let raw_password = match pick_cell(row, headers, &["Password", "password"]) {
         Some(Data::String(value)) => value.clone(),
         other => other.map_or_default(cell_to_string),
     };
     let password = if raw_password.is_empty() {
-        platform_core::password_policy::generate_password(Some(&identifier), random_password)
+        platform_core::password_policy::generate_password(Some(&username), random_password)
     } else {
         raw_password
     };
     ParsedStudentRow {
-        identifier,
+        username,
         password,
         name: pick_str(row, headers, &["Nama", "Name", "name"]),
         nik: pick_str(row, headers, &["NIK", "nik"]),

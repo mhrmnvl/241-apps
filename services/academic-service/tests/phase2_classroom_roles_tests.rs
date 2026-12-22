@@ -99,7 +99,7 @@ async fn insert_classroom(
     .await
 }
 
-async fn seed_employee(app: &TestApp, nip: &str, identifier: &str, name: &str) -> (Uuid, Uuid) {
+async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> (Uuid, Uuid) {
     let employee_id = Uuid::new_v4();
     let user_id = Uuid::new_v4();
     app.hr_lookup
@@ -112,7 +112,7 @@ async fn seed_employee(app: &TestApp, nip: &str, identifier: &str, name: &str) -
     app.profile_lookup
         .insert(ProfileSummary {
             user_id,
-            identifier: identifier.to_owned(),
+            username: username.to_owned(),
             is_active: true,
             name: name.to_owned(),
         })
@@ -120,7 +120,7 @@ async fn seed_employee(app: &TestApp, nip: &str, identifier: &str, name: &str) -
     (employee_id, user_id)
 }
 
-async fn seed_student(app: &TestApp, nis: &str, identifier: &str, name: &str) -> (Uuid, Uuid) {
+async fn seed_student(app: &TestApp, nis: &str, username: &str, name: &str) -> (Uuid, Uuid) {
     let student_id = Uuid::new_v4();
     let user_id = Uuid::new_v4();
     app.student_lookup
@@ -133,7 +133,7 @@ async fn seed_student(app: &TestApp, nis: &str, identifier: &str, name: &str) ->
     app.profile_lookup
         .insert(ProfileSummary {
             user_id,
-            identifier: identifier.to_owned(),
+            username: username.to_owned(),
             is_active: true,
             name: name.to_owned(),
         })

@@ -215,9 +215,7 @@ async fn identity_adapter_covers_profiles_lookup_and_chunks_password_reset_by_25
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .and(query_param("nik", "3201010101010001"))
-        .respond_with(envelope(
-            &json!({"identifierTaken": true, "nikOwnerId": u1}),
-        ))
+        .respond_with(envelope(&json!({"usernameTaken": true, "nikOwnerId": u1})))
         .mount(&server)
         .await;
     let reset_ids: Vec<Uuid> = (0..60).map(|_| Uuid::new_v4()).collect();
@@ -226,7 +224,7 @@ async fn identity_adapter_covers_profiles_lookup_and_chunks_password_reset_by_25
             .iter()
             .enumerate()
             .map(|(i, id)| {
-                json!({"userId": id, "identifier": format!("s-{i}"), "password": "secret-pw"})
+                json!({"userId": id, "username": format!("s-{i}"), "password": "secret-pw"})
             })
             .collect();
         Mock::given(method("POST"))

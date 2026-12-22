@@ -23,7 +23,7 @@ const EXPORT_HEADERS: [&str; 13] = [
     "Email",
     "Telepon",
     "Jabatan",
-    "Identifier",
+    "Username",
     "Status",
 ];
 
@@ -38,7 +38,7 @@ const TEMPLATE_HEADERS: [&str; 12] = [
     "Tanggal Lahir",
     "Email",
     "Telepon",
-    "Identifier",
+    "Username",
     "Password",
 ];
 
@@ -57,7 +57,7 @@ pub struct EmployeeExportRow {
     pub email: Option<String>,
     pub phone: Option<String>,
     pub primary_position: Option<String>,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
 }
 
@@ -164,7 +164,7 @@ fn write_export_row(
         row.email.as_deref().unwrap_or(""),
         row.phone.as_deref().unwrap_or(""),
         row.primary_position.as_deref().unwrap_or(""),
-        &row.identifier,
+        &row.username,
         status,
     ];
     for (idx, value) in values.iter().enumerate() {

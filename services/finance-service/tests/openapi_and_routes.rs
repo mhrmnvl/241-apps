@@ -525,7 +525,7 @@ fn build_test_state(
 ) -> Result<FinanceState, Box<dyn std::error::Error>> {
     let identity = Identity {
         user_id: Uuid::new_v4().to_string(),
-        identifier: "finance-test@mts241.sch.id".to_owned(),
+        username: "finance-test@mts241.sch.id".to_owned(),
         session_id: Uuid::new_v4().to_string(),
         roles: Vec::new(),
         permissions: perms.iter().map(|s| (*s).to_owned()).collect(),

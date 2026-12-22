@@ -59,10 +59,10 @@ async fn pre_check_local_uniqueness(
 }
 
 fn check_account_lookup(lookup: &AccountLookupResult) -> Result<(), AppError> {
-    if lookup.identifier_taken {
+    if lookup.username_taken {
         return Err(AppError::conflict(
-            "EMPLOYEE_IDENTIFIER_EXISTS",
-            "Identifier sudah digunakan",
+            "EMPLOYEE_USERNAME_EXISTS",
+            "Username sudah digunakan",
         ));
     }
     if lookup.nik_owner_id.is_some() {
@@ -79,7 +79,7 @@ fn build_provision_input(
     password_hash: String,
 ) -> ProvisionAccountInput {
     ProvisionAccountInput {
-        identifier: v.identifier.clone(),
+        username: v.username.clone(),
         password_hash,
         role_code: EMPLOYEE_ROLE_CODE.to_owned(),
         profile: ProvisionAccountProfileInput {
@@ -134,7 +134,7 @@ async fn execute_validated(
         None => {
             state
                 .account_provisioning
-                .lookup(Some(&v.identifier), Some(&v.nik))
+                .lookup(Some(&v.username), Some(&v.nik))
                 .await?
         }
     };
@@ -147,7 +147,7 @@ async fn execute_validated(
     let record = insert_or_compensate(state, user_id, &v).await?;
     let user = EmployeeUserDto {
         id: user_id,
-        identifier: v.identifier,
+        username: v.username,
         is_active: true,
         profile: Some(EmployeeProfileRefDto {
             name: v.name,

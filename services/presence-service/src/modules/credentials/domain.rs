@@ -76,7 +76,7 @@ pub struct CredentialLookup {
 #[serde(rename_all = "camelCase")]
 pub struct CredentialHolderDto {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub display_name: Option<String>,
     pub photo_url: Option<String>,
 }
@@ -86,7 +86,7 @@ impl CredentialHolderDto {
         match profile {
             Some(found) => Self {
                 id: user_id,
-                identifier: found.identifier.clone(),
+                username: found.username.clone(),
                 display_name: Some(found.name.clone()),
                 photo_url: found
                     .avatar_storage_key
@@ -96,7 +96,7 @@ impl CredentialHolderDto {
             },
             None => Self {
                 id: user_id,
-                identifier: String::new(),
+                username: String::new(),
                 display_name: None,
                 photo_url: None,
             },
@@ -212,13 +212,13 @@ mod tests {
     fn builds_holder_placeholder_and_photo_url() {
         let uid = Uuid::new_v4();
         let placeholder = CredentialHolderDto::from_profile(uid, None);
-        assert_eq!(placeholder.identifier, "");
+        assert_eq!(placeholder.username, "");
         assert_eq!(placeholder.display_name, None);
         assert_eq!(placeholder.photo_url, None);
 
         let profile = ProfileSummary {
             user_id: uid,
-            identifier: "EMP-1".to_owned(),
+            username: "EMP-1".to_owned(),
             is_active: true,
             name: "Budi".to_owned(),
             avatar_storage_key: Some("a/b.png".to_owned()),

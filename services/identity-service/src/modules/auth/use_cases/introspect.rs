@@ -20,7 +20,7 @@ pub async fn execute(
     };
     let platform_core::identity::Identity {
         user_id,
-        identifier: username,
+        username,
         session_id,
         roles: role_codes,
         permissions,

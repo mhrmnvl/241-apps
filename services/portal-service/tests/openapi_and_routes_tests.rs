@@ -323,7 +323,7 @@ impl FakeIdentity {
             "tok-admin".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "portal-admin".to_owned(),
+                username: "portal-admin".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: vec![

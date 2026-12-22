@@ -40,7 +40,7 @@ fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
 fn make_super_admin_identity(user_id: Uuid) -> Identity {
     Identity {
         user_id: user_id.to_string(),
-        identifier: "super-admin".to_owned(),
+        username: "super-admin".to_owned(),
         session_id: "sess-super".to_owned(),
         roles: vec!["SUPER_ADMIN".to_owned()],
         permissions: Vec::new(),
@@ -101,7 +101,7 @@ impl Respond for StrictCapProfileResponder {
                 }
                 Some(json!({
                     "userId": uid,
-                    "identifier": format!("NIP-{uid}"),
+                    "username": format!("NIP-{uid}"),
                     "isActive": true,
                     "name": format!("Pegawai {uid}"),
                     "avatarStorageKey": Value::Null
@@ -492,7 +492,7 @@ async fn periods_close_rejects_incomplete_capped_at_10_with_true_total_and_wirem
         .profile_lookup
         .insert(ProfileSummary {
             user_id: first_user,
-            identifier: "NIP-1".to_owned(),
+            username: "NIP-1".to_owned(),
             is_active: true,
             name: "Budi".to_owned(),
             avatar_storage_key: None,
@@ -663,7 +663,7 @@ async fn periods_enforce_rbac_401_403_and_super_admin(pool: PgPool) -> TestResul
                     "data": {
                         "active": true,
                         "userId": super_id.to_string(),
-                        "identifier": "super",
+                        "username": "super",
                         "sessionId": "sess-super",
                         "roles": ["SUPER_ADMIN"],
                         "permissions": []
@@ -673,7 +673,7 @@ async fn periods_enforce_rbac_401_403_and_super_admin(pool: PgPool) -> TestResul
                     "data": {
                         "active": true,
                         "userId": denied_id.to_string(),
-                        "identifier": "denied",
+                        "username": "denied",
                         "sessionId": "sess-denied",
                         "roles": [],
                         "permissions": []
@@ -996,7 +996,7 @@ async fn periods_close_and_scan_checkin_never_leave_incomplete_in_closed_period(
     state.profile_lookup = Arc::new(BarrierProfileLookup {
         profile: ProfileSummary {
             user_id,
-            identifier: "EMP-RACE".to_owned(),
+            username: "EMP-RACE".to_owned(),
             is_active: true,
             name: "Budi".to_owned(),
             avatar_storage_key: None,
@@ -1066,7 +1066,7 @@ async fn periods_close_and_scan_checkin_never_leave_incomplete_in_closed_period(
             .profile_lookup
             .insert(ProfileSummary {
                 user_id: uid,
-                identifier: format!("EMP-{month}"),
+                username: format!("EMP-{month}"),
                 is_active: true,
                 name: "Pegawai".to_owned(),
                 avatar_storage_key: None,

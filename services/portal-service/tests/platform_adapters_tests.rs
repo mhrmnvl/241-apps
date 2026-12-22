@@ -102,7 +102,7 @@ impl Respond for BatchProfileResponder {
             .map(|(idx, uid)| {
                 json!({
                     "userId": uid,
-                    "identifier": format!("241{idx:04}"),
+                    "username": format!("241{idx:04}"),
                     "isActive": true,
                     "name": format!("Pengguna {idx}"),
                     "gender": "MALE",
@@ -257,7 +257,7 @@ async fn mount_all_snapshot_mocks(
                 .set_body_json(json!({
                     "data": [{
                         "userId": leader_a,
-                        "identifier": "19850101",
+                        "username": "19850101",
                         "name": "Ustadz Ahmad"
                     }]
                 })),
@@ -354,7 +354,7 @@ async fn profile_lookup_chunks_over_200_caches_positive_and_negative_and_returns
     assert!(!first.contains_key(&missing_id));
     let sample: &ProfileSummary = first.get(&ids[0]).ok_or("missing first profile")?;
     assert_eq!(sample.user_id, ids[0]);
-    assert_ne!(sample.identifier, "");
+    assert_ne!(sample.username, "");
     assert_ne!(sample.name, "");
 
     let second = adapter.find_by_user_ids(&ids).await?;
@@ -467,7 +467,7 @@ async fn mount_stale_recovery_mocks(server: &MockServer, leader_a: Uuid, leader_
     Mock::given(method("POST"))
         .and(path("/profiles/batch"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "userId": leader_a, "identifier": "19850101", "name": "Ustadz Ahmad" }]
+            "data": [{ "userId": leader_a, "username": "19850101", "name": "Ustadz Ahmad" }]
         })))
         .mount(server)
         .await;
@@ -528,7 +528,7 @@ async fn mount_profile_ok_then_500(server: &MockServer, leader_a: Uuid) {
     Mock::given(method("POST"))
         .and(path("/profiles/batch"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "userId": leader_a, "identifier": "19850101", "name": "Ustadz Ahmad" }]
+            "data": [{ "userId": leader_a, "username": "19850101", "name": "Ustadz Ahmad" }]
         })))
         .up_to_n_times(1)
         .mount(server)

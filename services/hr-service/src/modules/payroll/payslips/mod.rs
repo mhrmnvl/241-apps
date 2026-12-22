@@ -40,7 +40,7 @@ pub struct PayslipRunRefDto {
 pub struct PayslipEmployeeDto {
     pub user_id: Uuid,
     pub display_name: Option<String>,
-    pub identifier: String,
+    pub username: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

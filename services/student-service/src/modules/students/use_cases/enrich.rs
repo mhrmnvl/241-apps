@@ -106,7 +106,7 @@ fn to_student_dto(
     let user = profiles.get(&student.user_id).map_or_else(
         || StudentUserDto {
             id: student.user_id,
-            identifier: String::new(),
+            username: String::new(),
             is_active: false,
             profile: None,
         },
@@ -147,7 +147,7 @@ fn to_student_dto(
 fn to_user_dto(profile: &ProfileSummary) -> StudentUserDto {
     StudentUserDto {
         id: profile.user_id,
-        identifier: profile.identifier.clone(),
+        username: profile.username.clone(),
         is_active: profile.is_active,
         profile: Some(StudentUserProfileDto {
             name: Some(profile.name.clone()),

@@ -25,7 +25,7 @@ pub struct ProvisionAccountProfileInput {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct ProvisionAccountInput {
-    pub identifier: String,
+    pub username: String,
     pub password_hash: String,
     pub role_code: String,
     pub profile: ProvisionAccountProfileInput,
@@ -54,7 +54,7 @@ pub struct UpdateAccountProfileInput {
 #[serde(rename_all = "camelCase")]
 pub struct AccountRecord {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
 }
 
@@ -78,7 +78,7 @@ pub struct AccountProfile {
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountLookupResult {
-    pub identifier_taken: bool,
+    pub username_taken: bool,
     #[serde(default)]
     pub nik_owner_id: Option<Uuid>,
 }
@@ -95,7 +95,7 @@ pub trait AccountProvisioningPort: Send + Sync {
     ) -> Result<AccountProfile, AppError>;
     async fn lookup(
         &self,
-        identifier: Option<&str>,
+        username: Option<&str>,
         nik: Option<&str>,
     ) -> Result<AccountLookupResult, AppError>;
 }

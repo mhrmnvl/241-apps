@@ -16,7 +16,7 @@ const BATCH_LIMIT: usize = 200;
 #[serde(rename_all = "camelCase")]
 pub struct ProfileSummary {
     pub user_id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub name: String,
 }
 

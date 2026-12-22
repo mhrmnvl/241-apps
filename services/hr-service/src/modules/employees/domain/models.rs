@@ -27,7 +27,7 @@ pub struct EmployeeProfileRefDto {
 #[serde(rename_all = "camelCase")]
 pub struct EmployeeUserDto {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub profile: Option<EmployeeProfileRefDto>,
 }
@@ -134,7 +134,7 @@ pub(crate) struct PublicSummaryPositionRow {
 pub(crate) fn user_from_profile(profile: ProfileSummary) -> EmployeeUserDto {
     EmployeeUserDto {
         id: profile.user_id,
-        identifier: profile.identifier,
+        username: profile.username,
         is_active: profile.is_active,
         profile: Some(EmployeeProfileRefDto {
             name: profile.name,

@@ -111,7 +111,7 @@ async fn mount_identity(server: &MockServer, actor_id: Uuid, roles: &[&str], per
             "data": {
                 "active": true,
                 "userId": actor_id.to_string(),
-                "identifier": "payroll-tester@mts241",
+                "username": "payroll-tester@mts241",
                 "sessionId": "sess-payroll",
                 "roles": roles,
                 "permissions": perms
@@ -127,7 +127,7 @@ async fn mount_profiles(server: &MockServer, entries: &[(Uuid, &str)]) {
         .map(|(uid, name)| {
             json!({
                 "userId": uid.to_string(),
-                "identifier": format!("emp-{uid}"),
+                "username": format!("emp-{uid}"),
                 "isActive": true,
                 "name": name,
                 "nik": "3205010101900001",
@@ -951,7 +951,7 @@ async fn mount_token_identity(
             "data": {
                 "active": true,
                 "userId": actor_id.to_string(),
-                "identifier": format!("id-{actor_id}"),
+                "username": format!("id-{actor_id}"),
                 "sessionId": format!("sess-{token}"),
                 "roles": roles,
                 "permissions": perms
@@ -964,10 +964,10 @@ async fn mount_token_identity(
 async fn mount_profiles_with_status(server: &MockServer, entries: &[(Uuid, &str, &str, bool)]) {
     let data: Vec<Value> = entries
         .iter()
-        .map(|(uid, name, identifier, is_active)| {
+        .map(|(uid, name, username, is_active)| {
             json!({
                 "userId": uid.to_string(),
-                "identifier": identifier,
+                "username": username,
                 "isActive": is_active,
                 "name": name,
                 "nik": "3205010101900001",
@@ -2155,7 +2155,7 @@ async fn run_mutations_emit_audit_even_when_post_commit_profile_lookup_fails(
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "userId": emp.to_string(),
-                "identifier": "emp-1",
+                "username": "emp-1",
                 "isActive": true,
                 "name": "Ahmad",
                 "nik": "3205010101900001",

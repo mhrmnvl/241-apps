@@ -16,7 +16,7 @@ pub(crate) const EXPORT_HEADERS: [&str; 14] = [
     "Tingkat",
     "Kelas",
     "Status",
-    "Identifier",
+    "Username",
     "Akun Aktif",
 ];
 
@@ -32,13 +32,13 @@ pub(crate) const TEMPLATE_HEADERS: [&str; 13] = [
     "Telepon",
     "Tingkat",
     "Kelas",
-    "Identifier",
+    "Username",
     "Password",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedStudentRow {
-    pub identifier: String,
+    pub username: String,
     pub password: String,
     pub name: String,
     pub nik: String,
@@ -67,6 +67,6 @@ pub struct ExportStudentRow {
     pub grade_level: Option<i32>,
     pub classroom_code: Option<String>,
     pub status: String,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
 }

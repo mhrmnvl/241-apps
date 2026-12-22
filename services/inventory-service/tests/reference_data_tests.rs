@@ -40,7 +40,7 @@ impl IdentityPort for FakeIdentity {
         }
         Ok(Some(Identity {
             user_id: self.user_id.to_string(),
-            identifier: "inv-tester@mts241".to_owned(),
+            username: "inv-tester@mts241".to_owned(),
             session_id: "sess-1".to_owned(),
             roles: vec![],
             permissions: self.permissions.clone(),

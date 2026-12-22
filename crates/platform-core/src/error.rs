@@ -20,7 +20,10 @@ pub enum AppError {
         message: String,
     },
     #[error("{message}")]
-    Forbidden { message: String },
+    Forbidden {
+        code: Option<String>,
+        message: String,
+    },
     #[error("{message}")]
     NotFound { message: String },
     #[error("{message}")]
@@ -69,6 +72,7 @@ impl AppError {
 
     pub fn forbidden(message: impl Into<String>) -> Self {
         Self::Forbidden {
+            code: None,
             message: message.into(),
         }
     }
@@ -147,6 +151,7 @@ impl IntoResponse for AppError {
                 (status, Json(body)).into_response()
             }
             Self::BadRequest { code, message }
+            | Self::Forbidden { code, message }
             | Self::Conflict { code, message }
             | Self::TooManyRequests { code, message } => {
                 let body = ErrorEnvelope {
@@ -159,7 +164,6 @@ impl IntoResponse for AppError {
                 (status, Json(body)).into_response()
             }
             Self::Unauthorized { message }
-            | Self::Forbidden { message }
             | Self::NotFound { message }
             | Self::ServiceUnavailable { message } => {
                 let body = ErrorEnvelope {

@@ -52,7 +52,7 @@ impl FakeIdentity {
             "tok-files".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "admin1".to_owned(),
+                username: "admin1".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: vec![
@@ -71,7 +71,7 @@ impl FakeIdentity {
             "tok-none".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "viewer".to_owned(),
+                username: "viewer".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: Vec::new(),

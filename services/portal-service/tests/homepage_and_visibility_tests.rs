@@ -94,7 +94,7 @@ impl FakeIdentity {
             "tok-admin".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "editor-portal".to_owned(),
+                username: "editor-portal".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: ALL_ADMIN_PERMS.iter().copied().map(str::to_owned).collect(),
@@ -104,7 +104,7 @@ impl FakeIdentity {
             "tok-read-only".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "reader".to_owned(),
+                username: "reader".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: vec!["portal-settings.read".to_owned()],
@@ -114,7 +114,7 @@ impl FakeIdentity {
             "tok-none".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "viewer".to_owned(),
+                username: "viewer".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: Vec::new(),
@@ -191,7 +191,7 @@ impl ProfileLookupPort for FakeProfileLookup {
                     id,
                     ProfileSummary {
                         user_id: id,
-                        identifier: "editor".to_owned(),
+                        username: "editor".to_owned(),
                         name: name.clone(),
                     },
                 );

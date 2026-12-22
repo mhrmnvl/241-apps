@@ -33,7 +33,7 @@ pub enum BulkImportRowStatus {
 #[serde(rename_all = "camelCase")]
 pub struct BulkImportStudentRowDto {
     #[serde(default)]
-    pub identifier: String,
+    pub username: String,
     #[serde(default)]
     pub password: String,
     pub name: String,
@@ -57,7 +57,7 @@ pub struct BulkImportStudentRowDto {
 impl From<ParsedStudentRow> for BulkImportStudentRowDto {
     fn from(row: ParsedStudentRow) -> Self {
         Self {
-            identifier: row.identifier,
+            username: row.username,
             password: row.password,
             name: row.name,
             nik: row.nik,
@@ -80,7 +80,7 @@ pub struct BulkImportRowResultDto {
     pub row: usize,
     pub status: BulkImportRowStatus,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub identifier: Option<String>,
+    pub username: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

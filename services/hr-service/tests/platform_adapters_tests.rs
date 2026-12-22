@@ -56,7 +56,7 @@ fn sample_provision_input(
     phone: Option<String>,
 ) -> ProvisionAccountInput {
     ProvisionAccountInput {
-        identifier: "198006152005011001".to_owned(),
+        username: "198006152005011001".to_owned(),
         password_hash,
         role_code: EMPLOYEE_ROLE_CODE.to_owned(),
         profile: ProvisionAccountProfileInput {
@@ -74,7 +74,7 @@ fn sample_provision_input(
 fn profile_json(user_id: Uuid, name: &str, birth_date: &str) -> Value {
     json!({
         "userId": user_id,
-        "identifier": format!("emp-{user_id}"),
+        "username": format!("emp-{user_id}"),
         "isActive": true,
         "name": name,
         "nik": "3578010101700001",
@@ -159,7 +159,7 @@ async fn account_provision_sends_exact_wire_payload_and_returns_uuid() -> TestRe
     let reqs = server.received_requests().await.ok_or("missing requests")?;
     assert_eq!(reqs.len(), 1);
     let body: Value = serde_json::from_slice(&reqs[0].body)?;
-    assert_eq!(body["identifier"], "198006152005011001");
+    assert_eq!(body["username"], "198006152005011001");
     assert_eq!(body["roleCode"], "EMPLOYEE");
     let wire_hash = body["passwordHash"].as_str().ok_or("passwordHash string")?;
     assert!(wire_hash.starts_with("$argon2id$"), "hash={wire_hash}");
@@ -206,10 +206,10 @@ async fn account_provision_maps_409_to_conflict() -> TestResult {
     let cases = [
         (
             ResponseTemplate::new(409).set_body_json(json!({
-                "code": "IDENTIFIER_EXISTS",
-                "message": "Identifier sudah terdaftar"
+                "code": "USERNAME_EXISTS",
+                "message": "Username sudah terdaftar"
             })),
-            Some("IDENTIFIER_EXISTS"),
+            Some("USERNAME_EXISTS"),
         ),
         (ResponseTemplate::new(409), Some("ACCOUNT_CONFLICT")),
     ];
@@ -331,7 +331,7 @@ async fn account_set_active_sends_patch_and_handles_failures() -> TestResult {
         .and(header("x-provisioning-token", TOKEN))
         .and(body_partial_json(json!({ "isActive": false })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": user_id, "identifier": "guru001", "isActive": false }
+            "data": { "id": user_id, "username": "guru001", "isActive": false }
         })))
         .expect(1)
         .mount(&server)
@@ -343,7 +343,7 @@ async fn account_set_active_sends_patch_and_handles_failures() -> TestResult {
         rec,
         AccountRecord {
             id: user_id,
-            identifier: "guru001".to_owned(),
+            username: "guru001".to_owned(),
             is_active: false,
         }
     );
@@ -459,10 +459,10 @@ async fn account_lookup_sends_query_params_and_fails_closed() -> TestResult {
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .and(header("x-provisioning-token", TOKEN))
-        .and(query_param("identifier", "guru001"))
+        .and(query_param("username", "guru001"))
         .and(query_param("nik", "3578010101700001"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": true, "nikOwnerId": owner_id }
+            "data": { "usernameTaken": true, "nikOwnerId": owner_id }
         })))
         .expect(1)
         .mount(&server)
@@ -472,7 +472,7 @@ async fn account_lookup_sends_query_params_and_fails_closed() -> TestResult {
     assert_eq!(
         adapter.lookup(None, None).await?,
         AccountLookupResult {
-            identifier_taken: false,
+            username_taken: false,
             nik_owner_id: None,
         }
     );
@@ -482,7 +482,7 @@ async fn account_lookup_sends_query_params_and_fails_closed() -> TestResult {
     assert_eq!(
         found,
         AccountLookupResult {
-            identifier_taken: true,
+            username_taken: true,
             nik_owner_id: Some(owner_id),
         }
     );

@@ -311,7 +311,7 @@ async fn verify_provision_request_and_enrollment(
         .ok_or("missing POST /accounts")?;
     let post_body: Value = serde_json::from_slice(&post_req.body)?;
     assert_eq!(post_body["roleCode"], "STUDENT");
-    assert_eq!(post_body["identifier"], "ahmad.fauzi");
+    assert_eq!(post_body["username"], "ahmad.fauzi");
     let hash = post_body["passwordHash"].as_str().ok_or("missing hash")?;
     assert!(hash.starts_with("$argon2id$"));
 
@@ -877,7 +877,7 @@ async fn verify_toggle_active(
             "statusCode": 200,
             "data": {
                 "id": user_id,
-                "identifier": "2026201",
+                "username": "2026201",
                 "passwordHash": "$argon2id$must-not-leak",
                 "isActive": false,
                 "lastLoginAt": null,
@@ -965,12 +965,12 @@ struct SeededSortSet {
 fn build_profile(
     user_id: Uuid,
     name: &str,
-    identifier: &str,
+    username: &str,
     gender: &str,
     is_active: bool,
 ) -> Value {
     let mut profile = sample_profile_summary(user_id, name);
-    identifier.clone_into(&mut profile.identifier);
+    username.clone_into(&mut profile.username);
     gender.clone_into(&mut profile.gender);
     profile.is_active = is_active;
     json!(profile)
@@ -1036,7 +1036,7 @@ async fn list_students_clamps_limit_100_sorts_all_8_keys_with_id_tie_breaker_and
     let server = MockServer::start().await;
     let student_role_reader = Identity {
         user_id: Uuid::new_v4().to_string(),
-        identifier: "reader".to_owned(),
+        username: "reader".to_owned(),
         session_id: "sess-1".to_owned(),
         roles: vec!["STUDENT".to_owned()],
         permissions: vec!["students.read".to_owned()],
@@ -1089,7 +1089,7 @@ async fn verify_all_8_sort_keys(app: &Router, seeded: &SeededSortSet) -> TestRes
         ("nis", seeded.ids[1]),
         ("nisn", seeded.ids[0]),
         ("name", ali_tie[0]),
-        ("identifier", seeded.ids[1]),
+        ("username", seeded.ids[1]),
         ("gender", seeded.ids[1].min(seeded.ids[2])),
         ("grade", seeded.ids[1].min(seeded.ids[2])),
         ("classroom", seeded.ids[2]),

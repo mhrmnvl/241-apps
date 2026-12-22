@@ -76,7 +76,7 @@ pub async fn introspect_access_token(
     let (role_codes, permissions) = load_user_grants(pool, user_id).await?;
     Ok(Some(Identity {
         user_id: claims.sub,
-        identifier: row.username,
+        username: row.username,
         session_id: claims.session_id,
         roles: role_codes,
         permissions,

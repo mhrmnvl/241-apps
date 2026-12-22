@@ -44,7 +44,7 @@ pub struct ProvisionAccountProfileInput {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProvisionAccountInput {
-    pub identifier: String,
+    pub username: String,
     pub password_hash: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role_code: Option<String>,
@@ -95,14 +95,14 @@ pub struct AccountProfile {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AccountLookupInput {
-    pub identifier: Option<String>,
+    pub username: Option<String>,
     pub nik: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountLookupResult {
-    pub identifier_taken: bool,
+    pub username_taken: bool,
     #[serde(default)]
     pub nik_owner_id: Option<Uuid>,
 }
@@ -111,7 +111,7 @@ pub struct AccountLookupResult {
 #[serde(rename_all = "camelCase")]
 pub struct AccountRecord {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     #[serde(default)]
     pub last_login_at: Option<Timestamp>,

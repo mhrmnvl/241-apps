@@ -81,7 +81,7 @@ impl StubIdentityPort {
             token,
             Identity {
                 user_id: user_id.to_string(),
-                identifier: format!("user-{token}"),
+                username: format!("user-{token}"),
                 session_id: format!("sess-{token}"),
                 roles: Vec::new(),
                 permissions: permissions.iter().map(|p| (*p).to_owned()).collect(),
@@ -355,7 +355,7 @@ pub async fn mock_introspect(
                     "data": {
                         "active": true,
                         "userId": user_id.to_string(),
-                        "identifier": format!("id-{user_id}"),
+                        "username": format!("id-{user_id}"),
                         "sessionId": "sess-test",
                         "roles": [],
                         "permissions": perms
@@ -388,7 +388,7 @@ impl Respond for BatchProfileResponder {
                 let uid = val.as_str().and_then(|s| Uuid::parse_str(s).ok())?;
                 Some(json!({
                     "userId": uid,
-                    "identifier": format!("usr-{idx:04}"),
+                    "username": format!("usr-{idx:04}"),
                     "isActive": true,
                     "name": format!("Pengguna {idx}"),
                     "avatarStorageKey": Value::Null

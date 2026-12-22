@@ -255,7 +255,7 @@ async fn dashboard_me_respects_leave_permission_and_super_admin(pool: PgPool) ->
             "super",
             Identity {
                 user_id: uid_super.to_string(),
-                identifier: "super".to_owned(),
+                username: "super".to_owned(),
                 session_id: "sess-super".to_owned(),
                 roles: vec!["SUPER_ADMIN".to_owned()],
                 permissions: Vec::new(),

@@ -72,7 +72,7 @@ fn to_export_row(student: StudentDto) -> ExportStudentRow {
         grade_level: student.grade.map(|g| g.level),
         classroom_code,
         status: student.status.as_str().to_owned(),
-        identifier: student.user.identifier,
+        username: student.user.username,
         is_active: student.user.is_active,
     }
 }

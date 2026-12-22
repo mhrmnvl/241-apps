@@ -12,7 +12,7 @@ pub struct ContextProfileName {
 #[serde(rename_all = "camelCase")]
 pub struct ContextUserRef {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     #[serde(default)]
     pub profile: Option<ContextProfileName>,

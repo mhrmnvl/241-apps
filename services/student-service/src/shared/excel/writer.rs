@@ -54,7 +54,7 @@ fn write_export_row(
         grade.as_str(),
         row.classroom_code.as_deref().unwrap_or(""),
         row.status.as_str(),
-        row.identifier.as_str(),
+        row.username.as_str(),
         if row.is_active { "Aktif" } else { "Nonaktif" },
     ];
     for (col_idx, value) in values.iter().enumerate() {

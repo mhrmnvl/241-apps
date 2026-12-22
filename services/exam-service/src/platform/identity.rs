@@ -20,7 +20,7 @@ pub struct ProfileSummary {
     #[serde(default)]
     pub gender: Option<String>,
     #[serde(default)]
-    pub identifier: Option<String>,
+    pub username: Option<String>,
     #[serde(default)]
     pub nik: Option<String>,
 }
@@ -29,7 +29,7 @@ pub struct ProfileSummary {
 #[serde(rename_all = "camelCase")]
 pub struct IssuedCredential {
     pub user_id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub password: String,
 }
 
@@ -37,7 +37,7 @@ impl fmt::Debug for IssuedCredential {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("IssuedCredential")
             .field("user_id", &self.user_id)
-            .field("identifier", &self.identifier)
+            .field("username", &self.username)
             .field("password", &"[REDACTED]")
             .finish()
     }

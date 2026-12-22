@@ -74,8 +74,8 @@ pub(super) fn parse_introspect_data(
         return Ok(None);
     }
     let user_id = read_non_empty_str(data, "userId").ok_or_else(invalid)?;
-    let identifier = data
-        .get("identifier")
+    let username = data
+        .get("username")
         .and_then(serde_json::Value::as_str)
         .map(ToOwned::to_owned)
         .ok_or_else(invalid)?;
@@ -84,7 +84,7 @@ pub(super) fn parse_introspect_data(
     let permissions = read_string_array(data, "permissions").ok_or_else(invalid)?;
     Ok(Some(Identity {
         user_id,
-        identifier,
+        username,
         session_id,
         roles,
         permissions,

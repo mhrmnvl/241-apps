@@ -122,7 +122,7 @@ impl IdentityPort for FakeIdentityPort {
         };
         Ok(Some(Identity {
             user_id: self.actor_id.to_string(),
-            identifier: format!("{access_token}@mts241.sch.id"),
+            username: format!("{access_token}@mts241.sch.id"),
             session_id: "sess-outgoing".to_owned(),
             roles,
             permissions,

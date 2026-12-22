@@ -12,7 +12,7 @@ pub enum StudentSortKey {
     Nis,
     Nisn,
     Name,
-    Identifier,
+    Username,
     Gender,
     Grade,
     Classroom,
@@ -25,7 +25,7 @@ impl StudentSortKey {
             Self::Nis => "nis",
             Self::Nisn => "nisn",
             Self::Name => "name",
-            Self::Identifier => "identifier",
+            Self::Username => "username",
             Self::Gender => "gender",
             Self::Grade => "grade",
             Self::Classroom => "classroom",
@@ -87,7 +87,7 @@ fn text_of(row: &StudentDto, key: StudentSortKey) -> &str {
         StudentSortKey::Nis => row.nis.as_str(),
         StudentSortKey::Nisn => row.nisn.as_str(),
         StudentSortKey::Name => student_name(row),
-        StudentSortKey::Identifier => row.user.identifier.as_str(),
+        StudentSortKey::Username => row.user.username.as_str(),
         StudentSortKey::Gender => row
             .user
             .profile

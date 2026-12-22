@@ -275,7 +275,7 @@ impl AdmissionLookupPort for StubAdmissionLookup {
 fn identity_with(user_id: Uuid, perms: &[&str]) -> Identity {
     Identity {
         user_id: user_id.to_string(),
-        identifier: "bendahara@mts241.sch.id".to_owned(),
+        username: "bendahara@mts241.sch.id".to_owned(),
         session_id: Uuid::new_v4().to_string(),
         roles: Vec::new(),
         permissions: perms.iter().map(|s| (*s).to_owned()).collect(),

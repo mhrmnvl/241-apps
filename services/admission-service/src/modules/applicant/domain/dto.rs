@@ -46,7 +46,7 @@ pub struct RegisterApplicantInput {
 pub struct RegisteredApplicantDto {
     pub id: Uuid,
     pub registration_number: String,
-    pub identifier: String,
+    pub username: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

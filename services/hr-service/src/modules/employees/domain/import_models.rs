@@ -22,7 +22,7 @@ pub enum BulkImportRowStatus {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct BulkImportEmployeeRowDto {
-    pub identifier: String,
+    pub username: String,
     pub password: String,
     pub name: String,
     pub nik: String,
@@ -43,7 +43,7 @@ pub struct BulkImportEmployeeRowDto {
 impl From<ParsedEmployeeRow> for BulkImportEmployeeRowDto {
     fn from(row: ParsedEmployeeRow) -> Self {
         Self {
-            identifier: row.identifier,
+            username: row.username,
             password: row.password,
             name: row.name,
             nik: row.nik,
@@ -65,7 +65,7 @@ pub struct BulkImportEmployeeRowResultDto {
     pub row: usize,
     pub status: BulkImportRowStatus,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub identifier: Option<String>,
+    pub username: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -82,11 +82,11 @@ impl BulkImportEmployeeRowResultDto {
         existing_id: Option<Uuid>,
         error: Option<String>,
     ) -> Self {
-        let identifier = (!dto.identifier.is_empty()).then(|| dto.identifier.clone());
+        let username = (!dto.username.is_empty()).then(|| dto.username.clone());
         Self {
             row,
             status,
-            identifier,
+            username,
             error,
             existing_id,
             data: Some(dto),

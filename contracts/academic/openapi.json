@@ -9264,19 +9264,19 @@
             "format": "uuid",
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
           "profile": {
             "$ref": "#/components/schemas/UserProfileNameDto"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier",
+          "username",
           "isActive",
           "profile"
         ],

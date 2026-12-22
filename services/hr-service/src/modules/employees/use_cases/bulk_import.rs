@@ -13,7 +13,7 @@ use crate::state::HrState;
 
 #[derive(Default)]
 struct SeenKeys {
-    identifier: HashMap<String, usize>,
+    username: HashMap<String, usize>,
     nip: HashMap<String, usize>,
     nuptk: HashMap<String, usize>,
     nik: HashMap<String, usize>,
@@ -32,8 +32,8 @@ fn insert_if_absent(map: &mut HashMap<String, usize>, raw: Option<&str>, row_num
 }
 
 impl SeenKeys {
-    fn find_identifier(&self, raw: &str) -> Option<usize> {
-        find_key(&self.identifier, Some(raw)).map(|(_, row)| row)
+    fn find_username(&self, raw: &str) -> Option<usize> {
+        find_key(&self.username, Some(raw)).map(|(_, row)| row)
     }
 
     fn find_conflict(
@@ -53,7 +53,7 @@ impl SeenKeys {
     }
 
     fn record(&mut self, dto: &BulkImportEmployeeRowDto, row_num: usize) {
-        insert_if_absent(&mut self.identifier, Some(&dto.identifier), row_num);
+        insert_if_absent(&mut self.username, Some(&dto.username), row_num);
         insert_if_absent(&mut self.nip, dto.nip.as_deref(), row_num);
         insert_if_absent(&mut self.nuptk, dto.nuptk.as_deref(), row_num);
         insert_if_absent(&mut self.nik, Some(&dto.nik), row_num);
@@ -100,10 +100,10 @@ async fn evaluate_row(
         let msg = format!("Employment type with code \"{code}\" not found");
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }
-    if let Some(first_row) = seen.find_identifier(&dto.identifier) {
+    if let Some(first_row) = seen.find_username(&dto.username) {
         let msg = format!(
             "Username \"{}\" is duplicated in this file (row {first_row})",
-            dto.identifier
+            dto.username
         );
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }
@@ -129,7 +129,7 @@ async fn evaluate_against_stores(
 ) -> Result<BulkImportEmployeeRowResultDto, AppError> {
     let lookup = state
         .account_provisioning
-        .lookup(Some(dto.identifier.trim()), Some(dto.nik.trim()))
+        .lookup(Some(dto.username.trim()), Some(dto.nik.trim()))
         .await?;
     if let Some((existing_id, label)) = find_db_conflict(state, &dto, lookup.nik_owner_id).await? {
         let msg = format!("{label} matches existing employee (ID: {existing_id})");
@@ -140,10 +140,10 @@ async fn evaluate_against_stores(
             msg,
         ));
     }
-    if lookup.identifier_taken {
+    if lookup.username_taken {
         let msg = format!(
-            "Identifier \"{}\" is already registered to another account",
-            dto.identifier
+            "Username \"{}\" is already registered to another account",
+            dto.username
         );
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }

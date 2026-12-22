@@ -38,7 +38,7 @@ fn to_enrollment_ref(enrollment: &EnrollmentSummary) -> AttendanceEnrollmentDto 
         .map_or_default(|uid| uid.to_string());
     let user = enrollment.student_user_id.map(|uid| AttendanceUserDto {
         id: uid,
-        identifier: enrollment.student_nis.clone().unwrap_or_default(),
+        username: enrollment.student_nis.clone().unwrap_or_default(),
         is_active: true,
         profile: Some(AttendanceUserProfileDto {
             name: enrollment.student_name.clone().unwrap_or_default(),

@@ -3036,9 +3036,6 @@
             "format": "uuid",
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -3051,11 +3048,14 @@
                 "type": "null"
               }
             ]
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier",
+          "username",
           "isActive"
         ],
         "type": "object"
@@ -3524,9 +3524,6 @@
             "format": "uuid",
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -3539,11 +3536,14 @@
                 "type": "null"
               }
             ]
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier",
+          "username",
           "isActive"
         ],
         "type": "object"

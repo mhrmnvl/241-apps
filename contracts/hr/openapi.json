@@ -57,16 +57,16 @@
             "format": "uuid",
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier",
+          "username",
           "isActive"
         ],
         "type": "object"
@@ -147,16 +147,16 @@
                 "format": "uuid",
                 "type": "string"
               },
-              "identifier": {
-                "type": "string"
-              },
               "isActive": {
                 "type": "boolean"
+              },
+              "username": {
+                "type": "string"
               }
             },
             "required": [
               "id",
-              "identifier",
+              "username",
               "isActive"
             ],
             "type": "object"
@@ -1678,9 +1678,6 @@
           "gender": {
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "name": {
             "type": "string"
           },
@@ -1707,10 +1704,13 @@
               "string",
               "null"
             ]
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
-          "identifier",
+          "username",
           "password",
           "name",
           "nik",
@@ -1746,18 +1746,18 @@
               "null"
             ]
           },
-          "identifier": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "row": {
             "minimum": 0,
             "type": "integer"
           },
           "status": {
             "$ref": "#/components/schemas/BulkImportRowStatus"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1841,12 +1841,6 @@
           "gender": {
             "type": "string"
           },
-          "identifier": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "name": {
             "type": "string"
           },
@@ -1879,6 +1873,12 @@
           },
           "positionId": {
             "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "username": {
             "type": [
               "string",
               "null"
@@ -2376,9 +2376,6 @@
             "format": "uuid",
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -2391,11 +2388,14 @@
                 "type": "null"
               }
             ]
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier",
+          "username",
           "isActive"
         ],
         "type": "object"
@@ -3040,17 +3040,17 @@
               "null"
             ]
           },
-          "identifier": {
-            "type": "string"
-          },
           "userId": {
             "format": "uuid",
+            "type": "string"
+          },
+          "username": {
             "type": "string"
           }
         },
         "required": [
           "userId",
-          "identifier"
+          "username"
         ],
         "type": "object"
       },

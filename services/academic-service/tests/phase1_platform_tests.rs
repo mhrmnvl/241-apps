@@ -45,10 +45,10 @@ fn default_client() -> Result<ServiceClient, Box<dyn std::error::Error>> {
     make_client(Duration::from_secs(3))
 }
 
-fn profile_json(user_id: Uuid, identifier: &str, name: &str) -> Value {
+fn profile_json(user_id: Uuid, username: &str, name: &str) -> Value {
     json!({
         "userId": user_id,
-        "identifier": identifier,
+        "username": username,
         "isActive": true,
         "name": name,
         "nik": "3204010101010001"
@@ -116,7 +116,7 @@ async fn assert_profile_pos_neg_cache() -> TestResult {
         first.get(&u_found),
         Some(&ProfileSummary {
             user_id: u_found,
-            identifier: "guru01".to_owned(),
+            username: "guru01".to_owned(),
             is_active: true,
             name: "Ustadz Ahmad".to_owned(),
         })
@@ -650,7 +650,7 @@ async fn person_refs_resolves_employees() -> TestResult {
             nip: Some("198501".to_owned()),
             user: Some(UserRefDto {
                 id: u1,
-                identifier: "guru01".to_owned(),
+                username: "guru01".to_owned(),
                 is_active: true,
                 profile: UserProfileNameDto {
                     name: "Ustadz Ali".to_owned(),
@@ -671,7 +671,7 @@ fn assert_student_json_and_schemas(stu_ref: &StudentPersonRef, stu1: Uuid, u1: U
             "nis": "241009",
             "user": {
                 "id": u1,
-                "identifier": "241009",
+                "username": "241009",
                 "isActive": true,
                 "profile": { "name": "Zaid" }
             }

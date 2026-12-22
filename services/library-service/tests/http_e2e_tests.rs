@@ -96,7 +96,7 @@ async fn mount_identity(server: &MockServer, user_id: Uuid, roles: &[&str], perm
             "data": {
                 "active": true,
                 "userId": user_id.to_string(),
-                "identifier": "user@mts241",
+                "username": "user@mts241",
                 "sessionId": "sess-1",
                 "roles": roles,
                 "permissions": perms

@@ -44,7 +44,7 @@ async fn seed_profile(harness: &TestHarness, user_id: Uuid, name: &str, code: &s
         .profile_lookup
         .insert(ProfileSummary {
             user_id,
-            identifier: code.to_owned(),
+            username: code.to_owned(),
             is_active: true,
             name: name.to_owned(),
             avatar_storage_key: None,
@@ -1039,7 +1039,7 @@ async fn query_isolation_balances_and_wiremock_identity_integration(pool: PgPool
                     "data": {
                         "active": true,
                         "userId": uid.to_string(),
-                        "identifier": format!("id-{uid}"),
+                        "username": format!("id-{uid}"),
                         "sessionId": "sess-test",
                         "roles": [],
                         "permissions": perms

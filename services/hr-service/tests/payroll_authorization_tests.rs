@@ -266,7 +266,7 @@ async fn mount_token_identity(
             "data": {
                 "active": true,
                 "userId": actor_id.to_string(),
-                "identifier": "auth-tester@mts241",
+                "username": "auth-tester@mts241",
                 "sessionId": "sess-auth",
                 "roles": roles,
                 "permissions": perms

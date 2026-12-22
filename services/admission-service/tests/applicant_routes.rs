@@ -100,10 +100,10 @@ struct Harness {
     other_applicant_id: Uuid,
 }
 
-fn identity(user_id: Uuid, identifier: &str, permissions: Vec<&str>) -> Identity {
+fn identity(user_id: Uuid, username: &str, permissions: Vec<&str>) -> Identity {
     Identity {
         user_id: user_id.to_string(),
-        identifier: identifier.to_owned(),
+        username: username.to_owned(),
         session_id: Uuid::new_v4().to_string(),
         roles: Vec::new(),
         permissions: permissions.into_iter().map(str::to_owned).collect(),
@@ -414,7 +414,7 @@ async fn grades_and_public_registration_work_with_argon2_and_rate_limit(
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "message": "Success",
-            "data": { "identifierTaken": false }
+            "data": { "usernameTaken": false }
         })))
         .mount(&server)
         .await;
@@ -473,7 +473,7 @@ async fn grades_and_public_registration_work_with_argon2_and_rate_limit(
     .await?;
     assert_eq!(st_reg, StatusCode::CREATED);
     assert_eq!(reg_json["data"]["registrationNumber"], "G1-0001");
-    assert_eq!(reg_json["data"]["identifier"], "ahmad@example.com");
+    assert_eq!(reg_json["data"]["username"], "ahmad@example.com");
 
     let reqs = server.received_requests().await.ok_or("no mock requests")?;
     let account_req = reqs
@@ -481,7 +481,7 @@ async fn grades_and_public_registration_work_with_argon2_and_rate_limit(
         .find(|r| r.method == reqwest::Method::POST && r.url.path() == "/accounts")
         .ok_or("missing POST /accounts")?;
     let account_body: Value = serde_json::from_slice(&account_req.body)?;
-    assert_eq!(account_body["identifier"], "ahmad@example.com");
+    assert_eq!(account_body["username"], "ahmad@example.com");
     assert_eq!(account_body["roleCode"], "APPLICANT");
     let pw_hash = account_body["passwordHash"].as_str().ok_or("hash")?;
     assert!(pw_hash.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
@@ -530,7 +530,7 @@ async fn register_deprovisions_account_when_wave_fills_mid_flight(pool: PgPool) 
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "statusCode": 200,
             "message": "Success",
-            "data": { "identifierTaken": false }
+            "data": { "usernameTaken": false }
         })))
         .mount(&server)
         .await;

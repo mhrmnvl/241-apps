@@ -570,7 +570,7 @@ pub fn make_assignment(
 pub fn make_profile(user_id: Uuid, name: &str, gender: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
-        identifier: format!("u-{user_id}"),
+        username: format!("u-{user_id}"),
         is_active: true,
         name: name.to_owned(),
         gender: gender.to_owned(),

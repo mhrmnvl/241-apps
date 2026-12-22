@@ -7,7 +7,7 @@ use uuid::Uuid;
 use super::enums::UserGender;
 use super::validation::{
     MAX_BIRTH_PLACE_LEN, MAX_EMAIL_LEN, MAX_NAME_LEN, MAX_NIK_LEN, MAX_NIS_LEN, MAX_PHONE_LEN,
-    ValidatedParentInput, resolve_identifier, resolve_password, validate_address,
+    ValidatedParentInput, resolve_password, resolve_username, validate_address,
     validate_code_allow_empty, validate_optional_text, validate_required_text,
 };
 use crate::modules::parents::domain::IncomeRange;
@@ -23,7 +23,7 @@ const fn default_parent_relation() -> ParentRelation {
 #[serde(rename_all = "camelCase")]
 pub struct CreateStudentInput {
     #[serde(default)]
-    pub identifier: Option<String>,
+    pub username: Option<String>,
     #[serde(default)]
     pub password: Option<String>,
     pub name: String,
@@ -47,7 +47,7 @@ pub struct CreateStudentInput {
 
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedCreateStudent {
-    pub identifier: String,
+    pub username: String,
     pub password: String,
     pub name: String,
     pub nik: String,
@@ -67,10 +67,10 @@ impl CreateStudentInput {
         let name = validate_required_text(&self.name, MAX_NAME_LEN, "Nama")?;
         let nis = validate_code_allow_empty(self.nis, MAX_NIS_LEN, "NIS")?;
         let nisn = validate_code_allow_empty(self.nisn, MAX_NIS_LEN, "NISN")?;
-        let identifier = resolve_identifier(self.identifier, &nis, &name)?;
+        let username = resolve_username(self.username, &nis, &name)?;
         Ok(ValidatedCreateStudent {
-            password: resolve_password(self.password, &identifier)?,
-            identifier,
+            password: resolve_password(self.password, &username)?,
+            username,
             name,
             nik: validate_required_text(&self.nik, MAX_NIK_LEN, "NIK")?,
             gender: self.gender,
@@ -138,7 +138,7 @@ impl ParentWithRelationInput {
 #[serde(rename_all = "camelCase")]
 pub struct CreateStudentWithRelationsInput {
     #[serde(default)]
-    pub identifier: Option<String>,
+    pub username: Option<String>,
     #[serde(default)]
     pub password: Option<String>,
     pub name: String,
@@ -174,7 +174,7 @@ pub(crate) struct ValidatedCreateWithRelations {
 impl CreateStudentWithRelationsInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateWithRelations, AppError> {
         let base = CreateStudentInput {
-            identifier: self.identifier,
+            username: self.username,
             password: self.password,
             name: self.name,
             nik: self.nik,

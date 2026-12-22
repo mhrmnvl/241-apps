@@ -683,7 +683,7 @@ async fn router_enforces_explicit_per_subrouter_body_limits_and_timeouts(
                     "data": {
                         "active": true,
                         "userId": Uuid::new_v4().to_string(),
-                        "identifier": "admin@mts241",
+                        "username": "admin@mts241",
                         "sessionId": "sess-1",
                         "roles": [],
                         "permissions": ["exam-settings.manage", "exam-schedules.read"]

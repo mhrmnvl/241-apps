@@ -71,7 +71,7 @@ async fn insert_draft_in_tx(
     .bind(input.wave_id)
     .bind(&registration_number)
     .bind(&input.full_name)
-    .bind(&input.identifier)
+    .bind(&input.username)
     .bind(input.phone.as_deref())
     .bind(input.admission_type.map(AdmissionType::as_str))
     .bind(input.target_grade_id)
@@ -120,7 +120,7 @@ pub async fn ensure_draft_application(
         registration_fee,
         user_id,
         full_name: String::new(),
-        identifier: String::new(),
+        username: String::new(),
         phone: None,
         admission_type: None,
         target_grade_id: None,
@@ -192,7 +192,7 @@ mod tests {
             registration_fee: 150_000,
             user_id: Uuid::new_v4(),
             full_name: "Overflow".to_owned(),
-            identifier: "overflow@test.id".to_owned(),
+            username: "overflow@test.id".to_owned(),
             phone: None,
             admission_type: None,
             target_grade_id: None,
@@ -231,7 +231,7 @@ mod tests {
             registration_fee: 150_000,
             user_id: Uuid::new_v4(),
             full_name: "Santri".to_owned(),
-            identifier: email.to_owned(),
+            username: email.to_owned(),
             phone: None,
             admission_type: None,
             target_grade_id: None,

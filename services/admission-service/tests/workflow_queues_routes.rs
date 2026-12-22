@@ -108,10 +108,10 @@ struct Harness {
     audit: Arc<RecordingAudit>,
 }
 
-fn make_identity(user_id: Uuid, identifier: &str, perms: &[&str]) -> Identity {
+fn make_identity(user_id: Uuid, username: &str, perms: &[&str]) -> Identity {
     Identity {
         user_id: user_id.to_string(),
-        identifier: identifier.to_owned(),
+        username: username.to_owned(),
         session_id: Uuid::new_v4().to_string(),
         roles: Vec::new(),
         permissions: perms.iter().map(|p| (*p).to_owned()).collect(),

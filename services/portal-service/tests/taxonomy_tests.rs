@@ -40,7 +40,7 @@ impl FakeIdentity {
             "tok-taxonomy".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "admin-portal".to_owned(),
+                username: "admin-portal".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: vec![
@@ -59,7 +59,7 @@ impl FakeIdentity {
             "tok-read-only".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "reader".to_owned(),
+                username: "reader".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: vec![
@@ -72,7 +72,7 @@ impl FakeIdentity {
             "tok-none".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "viewer".to_owned(),
+                username: "viewer".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: Vec::new(),

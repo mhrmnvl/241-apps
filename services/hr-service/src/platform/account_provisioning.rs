@@ -16,7 +16,7 @@ pub use super::account_types::{
 
 const DEFAULT_CONFLICT_CODE: &str = "ACCOUNT_CONFLICT";
 const DEFAULT_CONFLICT_MESSAGE: &str =
-    "Akun atau profil dengan identifier atau NIK tersebut sudah terdaftar";
+    "Akun atau profil dengan username atau NIK tersebut sudah terdaftar";
 const UPSTREAM_UNAVAILABLE_MESSAGE: &str = "Layanan identitas sedang tidak dapat dihubungi";
 const UPSTREAM_FAILED_MESSAGE: &str = "Layanan identitas gagal memproses permintaan akun";
 const UPSTREAM_INVALID_MESSAGE: &str = "Respons layanan identitas tidak valid";
@@ -170,12 +170,12 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
 
     async fn lookup(
         &self,
-        identifier: Option<&str>,
+        username: Option<&str>,
         nik: Option<&str>,
     ) -> Result<AccountLookupResult, AppError> {
         let mut query: Vec<(&str, &str)> = Vec::with_capacity(2);
-        if let Some(value) = identifier.map(str::trim).filter(|s| !s.is_empty()) {
-            query.push(("identifier", value));
+        if let Some(value) = username.map(str::trim).filter(|s| !s.is_empty()) {
+            query.push(("username", value));
         }
         if let Some(value) = nik.map(str::trim).filter(|s| !s.is_empty()) {
             query.push(("nik", value));

@@ -34,10 +34,10 @@ fn jkt(
     Ok(jakarta_tz().to_timestamp(d(y, m, day)?.at(h, min, s, 0))?)
 }
 
-fn profile(user_id: Uuid, identifier: &str, name: &str) -> ProfileSummary {
+fn profile(user_id: Uuid, username: &str, name: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
-        identifier: identifier.to_owned(),
+        username: username.to_owned(),
         is_active: true,
         name: name.to_owned(),
         avatar_storage_key: None,
@@ -667,11 +667,11 @@ async fn list_and_detail_filter_sort_paginate_and_resolve_profiles(pool: PgPool)
     let rows = list_body["data"].as_array().ok_or("array")?;
     assert_eq!(rows.len(), 2);
     assert_eq!(rows[0]["id"], r_miss.to_string());
-    assert_eq!(rows[0]["holder"]["identifier"], "");
+    assert_eq!(rows[0]["holder"]["username"], "");
     assert!(rows[0]["holder"]["displayName"].is_null());
     assert_eq!(rows[0]["corrected"], false);
     assert_eq!(rows[1]["id"], r_a.to_string());
-    assert_eq!(rows[1]["holder"]["identifier"], "EMP-001");
+    assert_eq!(rows[1]["holder"]["username"], "EMP-001");
 
     let (st_late, late_body) = send_json(
         &harness.router,
@@ -727,7 +727,7 @@ async fn me_endpoint_defaults_jakarta_month_ignores_user_id_and_denies_wider_rou
             "super",
             Identity {
                 user_id: super_id.to_string(),
-                identifier: "su".to_owned(),
+                username: "su".to_owned(),
                 session_id: "s".to_owned(),
                 roles: vec!["SUPER_ADMIN".to_owned()],
                 permissions: Vec::new(),

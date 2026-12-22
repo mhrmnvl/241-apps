@@ -9929,20 +9929,20 @@
       },
       "ResetCredentialsItemDto": {
         "properties": {
-          "identifier": {
-            "type": "string"
-          },
           "password": {
             "type": "string"
           },
           "studentId": {
             "format": "uuid",
             "type": "string"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "studentId",
-          "identifier",
+          "username",
           "password"
         ],
         "type": "object"
