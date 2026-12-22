@@ -18,7 +18,7 @@ use crate::platform::assessment::{HttpScorePublisher, ScorePublisherPort};
 use crate::platform::hr::{HrLookupPort, HttpHrLookup};
 use crate::platform::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
 use crate::platform::student::{HttpStudentLookup, StudentLookupPort};
-use crate::platform::ttl_cache::TtlCache;
+use platform_core::cache::TtlCache;
 
 pub const MY_EXAMS_CACHE_TTL: Duration = Duration::from_secs(5);
 pub const MY_EXAMS_CACHE_MAX_ENTRIES: usize = 2_000;

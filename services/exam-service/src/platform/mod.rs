@@ -11,7 +11,6 @@ pub mod assessment;
 pub mod hr;
 pub mod identity;
 pub mod student;
-pub mod ttl_cache;
 
 #[derive(Serialize)]
 struct IdsRequest<'a> {

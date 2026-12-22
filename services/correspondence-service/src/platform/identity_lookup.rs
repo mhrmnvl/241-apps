@@ -7,8 +7,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::ttl_cache::TtlCache;
 use crate::platform::{LookupOutcome, normalize_optional_url};
+use platform_core::cache::TtlCache;
 
 const BATCH_LIMIT: usize = 200;
 const SCHOOL_PROFILE_CACHE_KEY: &str = "default";

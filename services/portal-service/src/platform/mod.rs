@@ -1,6 +1,5 @@
 pub mod profile_lookup;
 pub mod school_snapshot;
-pub mod ttl_cache;
 
 pub(crate) fn normalize_required_url(raw: String) -> String {
     let trimmed = raw.trim().trim_end_matches('/');

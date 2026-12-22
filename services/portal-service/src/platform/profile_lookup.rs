@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::platform::normalize_required_url;
-use crate::platform::ttl_cache::TtlCache;
+use platform_core::cache::TtlCache;
 
 const BATCH_LIMIT: usize = 200;
 

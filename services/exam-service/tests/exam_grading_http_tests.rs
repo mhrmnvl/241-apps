@@ -13,11 +13,11 @@ use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, Sco
 use exam_service::platform::hr::HttpHrLookup;
 use exam_service::platform::identity::HttpIdentityDirectory;
 use exam_service::platform::student::HttpStudentLookup;
-use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::shared::score_payload::ExamScorePayload;
 use exam_service::state::{ExamState, MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
 use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
+use platform_core::cache::TtlCache;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
