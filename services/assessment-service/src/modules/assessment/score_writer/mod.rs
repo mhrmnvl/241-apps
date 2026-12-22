@@ -82,7 +82,11 @@ pub async fn write_scores_tx(
     let absent = StoredScore::default();
     for row in rows {
         let current = stored.get(&row.enrollment_id).unwrap_or(&absent);
-        if let Some(next) = context.next_score(current, row)? {
+        let row = ScoreRow {
+            note: row.note.clone().normalize(),
+            ..row.clone()
+        };
+        if let Some(next) = context.next_score(current, &row)? {
             store_tx(tx, item_id, row.enrollment_id, &next).await?;
         }
     }

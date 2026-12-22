@@ -59,8 +59,8 @@ pub(super) async fn load_stored_tx(
 ) -> Result<HashMap<Uuid, StoredScore>, AppError> {
     let ids: Vec<Uuid> = rows.iter().map(|row| row.enrollment_id).collect();
     let stored = sqlx::query_as::<_, StoredScore>(
-        "SELECT enrollment_id, score, adjusted_score, adjusted_by_id, note, corrected_by_id, \
-                (adjusted_score IS NOT NULL OR adjusted_by_id IS NOT NULL \
+        "SELECT enrollment_id, score, adjusted_score, adjusted_by_id, NULLIF(note, '') AS note, \
+                corrected_by_id, (adjusted_score IS NOT NULL OR adjusted_by_id IS NOT NULL \
                  OR adjusted_at IS NOT NULL) AS is_adjusted, \
                 (deleted_at IS NOT NULL) AS is_deleted \
          FROM student_scores \

@@ -338,6 +338,26 @@ async fn equal_values_change_nothing_and_clearing_removes_the_adjustment(
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn an_empty_note_never_blocks_the_next_exam_result(pool: PgPool) -> TestResult {
+    let class = Class::new(pool).await?;
+    class.seed(class.item, 10.0, None, false).await?;
+    for stored in [None, Some("")] {
+        sqlx::query("UPDATE student_scores SET score = 10, note = $1")
+            .bind(stored)
+            .execute(&class.pool)
+            .await?;
+        let mut untouched = ScoreRow::score(class.pupil, 10.0);
+        untouched.note = PatchField::Set(String::new());
+        class.write(ScoreSource::Supervisor, &[untouched]).await?;
+        let rescored = [ScoreRow::score(class.pupil, 15.0)];
+        class.write(ScoreSource::ExamSync, &rescored).await?;
+        let row = class.snapshot(class.item).await?.ok_or("missing score")?;
+        assert_eq!((row.0, row.4), (Some(15.0), None));
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn imports_never_replace_a_corrected_or_exam_owned_score(pool: PgPool) -> TestResult {
     let class = Class::new(pool).await?;
     class.seed(class.item, 10.0, None, true).await?;
