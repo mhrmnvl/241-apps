@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Filter, Loader2, Lock, LockOpen } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+  ConfirmDialog,
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -136,36 +131,19 @@ useBreadcrumbs(() => [
       v-model:open="filterOpen"
     />
 
-    <AlertDialog v-model:open="state.lockDialogOpen.value">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{
-              state.locked.value
-                ? 'Buka kunci nilai kelas?'
-                : 'Kunci nilai kelas?'
-            }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {{
-              state.locked.value
-                ? 'Guru pengampu akan dapat mengubah dan mengirim ulang nilai kelas ini, dan status terbit rapor kelas dibatalkan.'
-                : 'Nilai semua mata pelajaran di kelas ini akan dikunci dan disimpan ke riwayat rapor sistem.'
-            }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="state.locking.value">
-            Batal
-          </AlertDialogCancel>
-          <AlertDialogAction
-            :disabled="state.locking.value"
-            @click="state.confirmToggleLock"
-          >
-            {{ state.locked.value ? 'Buka Kunci' : 'Kunci Nilai' }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="state.lockDialogOpen.value"
+      :title="
+        state.locked.value ? 'Buka kunci nilai kelas?' : 'Kunci nilai kelas?'
+      "
+      :description="
+        state.locked.value
+          ? 'Guru pengampu akan dapat mengubah dan mengirim ulang nilai kelas ini, dan status terbit rapor kelas dibatalkan.'
+          : 'Nilai semua mata pelajaran di kelas ini akan dikunci dan disimpan ke riwayat rapor sistem.'
+      "
+      :confirm-label="state.locked.value ? 'Buka Kunci' : 'Kunci Nilai'"
+      :busy="state.locking.value"
+      @confirm="state.confirmToggleLock"
+    />
   </div>
 </template>

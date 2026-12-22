@@ -24,7 +24,7 @@ Dev port `5179`.
 
 ## Gotchas
 
-- `@source` lines in `src/style.css` are required for shared UI/platform classes; `scripts/tailwind-sources.spec.ts` checks compiled output.
+- `@source` lines in `packages/ui/src/app-base.css` are required for shared UI/platform classes; `scripts/tailwind-sources.spec.ts` checks compiled output.
 - Rust `GET /exam-scores` returns `PaginatedResponse_ExamScoreDto` (`meta.total`), `PUT /exam-scores/adjustments` and `PUT /final-scores/.../manual` return `204 No Content`, and `POST /assessment-items/rdm/push-all` returns `202 Accepted` followed by 3-second polling of `/assessment-items/rdm/push-status`.
 - Secondary cross-service lookup queries (`/semesters`, `/classrooms`, `/subjects`, `/students`, `/student-enrollments`) are permission-gated (`can(...)`) with inline Indonesian fallback alerts so standalone roles never trigger unhandled 400/403 requests.
 - `RaporView` falls back to `GET /classrooms` when `!can('homeroom-records.read') && can('classrooms.read')` and gates row-level publish actions on `can('report-cards.publish')`.
