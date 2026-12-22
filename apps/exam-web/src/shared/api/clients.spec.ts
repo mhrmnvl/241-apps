@@ -1,3 +1,4 @@
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import { describe, expect, it } from 'vitest'
 import {
   ServiceRequestError,
@@ -8,8 +9,6 @@ import {
   unwrap,
   unwrapBlob,
   unwrapPage,
-  uploadFormData,
-  uploadFormDataWithFields,
 } from './clients'
 
 describe('shared api clients', () => {
@@ -37,12 +36,12 @@ describe('shared api clients', () => {
     expect(form.get('file')).toBe(file)
   })
 
-  it('appends defined fields and omits undefined in uploadFormDataWithFields', () => {
+  it('appends defined fields and omits undefined in uploadFormData', () => {
     const file = new File(['abc'], 'import.xlsx', {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     })
 
-    const result = uploadFormDataWithFields(file, {
+    const result = uploadFormData(file, {
       format: 'DOCX',
       dryRun: true,
       count: 3,

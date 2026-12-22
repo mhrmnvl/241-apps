@@ -1,8 +1,9 @@
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import {
   unwrap,
   unwrapBlob,
 } from '@mts241alikhlash/web-shared/utils/service-client'
-import { examClient, uploadFormData } from '@/shared/api/clients'
+import { examClient } from '@/shared/api/clients'
 import type { SaveOfflineScorePayload } from '../types'
 
 const SHEET_FALLBACK_NAME = 'score-sheet.xlsx'

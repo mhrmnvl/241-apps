@@ -1,13 +1,10 @@
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import {
   unwrap,
   unwrapBlob,
   unwrapPage,
 } from '@mts241alikhlash/web-shared/utils/service-client'
-import {
-  examClient,
-  identityClient,
-  uploadFormData,
-} from '@/shared/api/clients'
+import { examClient, identityClient } from '@/shared/api/clients'
 import type {
   RoomAbsencePayload,
   RoomFieldNotePayload,

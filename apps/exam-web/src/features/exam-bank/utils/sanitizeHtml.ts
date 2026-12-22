@@ -1,3 +1,4 @@
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
 import DOMPurify from 'dompurify'
 import { isUuid } from './uuid'
 
@@ -40,16 +41,8 @@ purifier.addHook('afterSanitizeAttributes', (node) => {
   }
 })
 
-function escapeText(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
-
 export function sanitizeQuestionHtml(html: string): string {
-  if (!purifier.isSupported) return escapeText(html)
+  if (!purifier.isSupported) return escapeHtml(html)
   return purifier.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
