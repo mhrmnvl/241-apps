@@ -134,3 +134,14 @@ pub async fn find_active_password_reset_token(
     .await?;
     Ok(row)
 }
+
+pub async fn password_hash_counts(pool: &PgPool) -> Result<(i64, i64, i64), AppError> {
+    Ok(sqlx::query_as(
+        "SELECT count(*) FILTER (WHERE password_hash LIKE '$argon2id$%'),
+                count(*) FILTER (WHERE left(password_hash, 4) IN ('$2a$', '$2b$', '$2y$')),
+                count(*) FILTER (WHERE password_hash IS NULL)
+         FROM users",
+    )
+    .fetch_one(pool)
+    .await?)
+}

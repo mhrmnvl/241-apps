@@ -20,6 +20,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let port = optional_parsed("PORT", 3000u16)?;
         return build_runtime(1)?.block_on(run_healthcheck(port));
     }
+    if args.iter().any(|a| a == "--report-password-hashes") {
+        return build_runtime(1)?.block_on(report_password_hashes());
+    }
     if args.iter().any(|a| a == "--migrate") {
         init_tracing();
         return build_runtime(1)?.block_on(run_migrate());
@@ -53,6 +56,13 @@ async fn run_healthcheck(port: u16) -> Result<(), Box<dyn std::error::Error>> {
     } else {
         Err(format!("healthcheck failed with status {}", resp.status()).into())
     }
+}
+
+async fn report_password_hashes() -> Result<(), Box<dyn std::error::Error>> {
+    let pool = create_pool(&DbConfig::from_env()?).await?;
+    let (argon2id, bcrypt, none) = auth::repo::queries::password_hash_counts(&pool).await?;
+    println!("argon2id={argon2id} bcrypt={bcrypt} none={none}");
+    Ok(())
 }
 
 async fn run_migrate() -> Result<(), Box<dyn std::error::Error>> {
