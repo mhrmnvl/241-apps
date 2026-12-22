@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Filter, RefreshCw } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import DispositionStatusDialog from '@/features/correspondence/incoming/components/DispositionStatusDialog.vue'
 import type { UpdateDispositionPayload } from '@/features/correspondence/incoming/types'
 import { extractCorrespondenceError } from '@/shared/api/errorMessage'
-import CorrespondenceFilterDialog from '@/shared/components/CorrespondenceFilterDialog.vue'
 import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import { createMyDispositionColumns } from '../components/myDispositionColumns'
 import MyDispositionDetailDialog from '../components/MyDispositionDetailDialog.vue'
@@ -196,7 +200,7 @@ const columns = computed(() =>
     </DataTable>
 
     <template #dialogs>
-      <CorrespondenceFilterDialog
+      <FilterDialog
         v-model:open="filterOpen"
         title="Filter Disposisi Saya"
         description="Saring daftar disposisi berdasarkan status tindak lanjut."
@@ -206,7 +210,7 @@ const columns = computed(() =>
           :status-filter="list.statusFilter.value"
           @update:status-filter="list.setStatusFilter"
         />
-      </CorrespondenceFilterDialog>
+      </FilterDialog>
 
       <MyDispositionDetailDialog
         :open="detailDialogOpen"

@@ -2,10 +2,14 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Filter, Plus, RefreshCw } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import CorrespondenceFilterDialog from '@/shared/components/CorrespondenceFilterDialog.vue'
 import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import { createIncomingColumns } from '../components/incomingColumns'
 import IncomingFilterControls from '../components/IncomingFilterControls.vue'
@@ -169,7 +173,7 @@ const columns = computed(() =>
     </DataTable>
 
     <template #dialogs>
-      <CorrespondenceFilterDialog
+      <FilterDialog
         v-model:open="dialogs.filterOpen.value"
         title="Filter Surat Masuk"
         description="Saring daftar surat masuk berdasarkan tahun, sifat, dan status disposisi."
@@ -181,7 +185,7 @@ const columns = computed(() =>
           @update:urgency-filter="list.setUrgencyFilter"
           @update:disposition-status-filter="list.setDispositionStatusFilter"
         />
-      </CorrespondenceFilterDialog>
+      </FilterDialog>
 
       <IncomingFormDialog
         v-model:open="dialogs.formDialogOpen.value"

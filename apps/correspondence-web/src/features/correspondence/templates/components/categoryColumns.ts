@@ -1,9 +1,9 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Hash } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { type RowDeleteContext, runRowDelete } from '@/shared/api/rowDelete'
-import type { TableColumn } from '@/shared/table'
 import { LAYOUT_TYPE_LABELS } from '../config/placeholders'
 import type { LetterCategoryWithSequence } from '../types'
 

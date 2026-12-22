@@ -1,16 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { signerFormSchema } from '../schemas/settingsSchemas'
@@ -146,73 +136,32 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Penandatangan' : 'Tambah Penandatangan'"
+    description="Kelola data pejabat penandatangan dan gambar tanda tangan digital."
+    data-testid="signer-form-dialog"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      data-testid="signer-form-dialog"
-    >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Penandatangan' : 'Tambah Penandatangan' }}
-        </DialogTitle>
-        <DialogDescription>
-          Kelola data pejabat penandatangan dan gambar tanda tangan digital.
-        </DialogDescription>
-      </DialogHeader>
+    <SignerFormFields
+      :is-default="values.isDefault"
+      :is-active="values.isActive"
+      :disabled="submitting"
+      @update:is-default="setFieldValue('isDefault', $event)"
+      @update:is-active="setFieldValue('isActive', $event)"
+    />
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <SignerFormFields
-            :is-default="values.isDefault"
-            :is-active="values.isActive"
-            :disabled="submitting"
-            @update:is-default="setFieldValue('isDefault', $event)"
-            @update:is-active="setFieldValue('isActive', $event)"
-          />
-
-          <SignerSignatureUpload
-            :preview-url="activePreviewUrl"
-            :file-name="pendingFile?.name ?? null"
-            :disabled="submitting"
-            @select="handleSignatureSelect"
-            @clear="clearPendingFile"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <SignerSignatureUpload
+      :preview-url="activePreviewUrl"
+      :file-name="pendingFile?.name ?? null"
+      :disabled="submitting"
+      @select="handleSignatureSelect"
+      @clear="clearPendingFile"
+    />
+  </FormDialog>
 </template>

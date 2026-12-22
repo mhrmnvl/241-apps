@@ -1,17 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { DatePicker } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
+import { DatePicker, FormDialog } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   FloatingField,
   FloatingLabelField,
@@ -102,128 +92,86 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Disposisi' : 'Tambah Disposisi'"
+    description="Tetapkan penerima disposisi, instruksi tindak lanjut, dan tenggat waktu opsional."
+    data-testid="disposition-form-dialog"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      data-testid="disposition-form-dialog"
+    <dl
+      v-if="editing"
+      class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2 text-control"
     >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Disposisi' : 'Tambah Disposisi' }}
-        </DialogTitle>
-        <DialogDescription>
-          Tetapkan penerima disposisi, instruksi tindak lanjut, dan tenggat
-          waktu opsional.
-        </DialogDescription>
-      </DialogHeader>
+      <div>
+        <dt class="text-muted-foreground">Penerima</dt>
+        <dd class="font-medium text-foreground">
+          {{ editing.assigneeNameSnapshot }}
+        </dd>
+      </div>
+      <div v-if="editing.assigneePositionSnapshot">
+        <dt class="text-muted-foreground">Jabatan</dt>
+        <dd class="font-medium text-foreground">
+          {{ editing.assigneePositionSnapshot }}
+        </dd>
+      </div>
+    </dl>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+    <DispositionAssigneePicker
+      v-else
+      :active="open && !editing"
+      :selected-user-id="values.assigneeUserId"
+      :selected-name="values.assigneeName"
+      :selected-position="values.assigneePosition"
+      :assignee-error="assigneeError"
+      :disabled="submitting"
+      @select="selectEmployee"
+    />
+
+    <FloatingField
+      v-slot="{ componentField }"
+      name="instruction"
+      label="Instruksi Disposisi"
+      required
+      always-float
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
+
+    <div class="space-y-1">
+      <FloatingLabelField
+        label="Tenggat Waktu (Opsional)"
+        floating
       >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <dl
-            v-if="editing"
-            class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2 text-control"
-          >
-            <div>
-              <dt class="text-muted-foreground">Penerima</dt>
-              <dd class="font-medium text-foreground">
-                {{ editing.assigneeNameSnapshot }}
-              </dd>
-            </div>
-            <div v-if="editing.assigneePositionSnapshot">
-              <dt class="text-muted-foreground">Jabatan</dt>
-              <dd class="font-medium text-foreground">
-                {{ editing.assigneePositionSnapshot }}
-              </dd>
-            </div>
-          </dl>
-
-          <DispositionAssigneePicker
-            v-else
-            :active="open && !editing"
-            :selected-user-id="values.assigneeUserId"
-            :selected-name="values.assigneeName"
-            :selected-position="values.assigneePosition"
-            :assignee-error="assigneeError"
-            :disabled="submitting"
-            @select="selectEmployee"
-          />
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="instruction"
-            label="Instruksi Disposisi"
-            required
-            always-float
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <div class="space-y-1">
-            <FloatingLabelField
-              label="Tenggat Waktu (Opsional)"
-              floating
-            >
-              <DatePicker
-                :model-value="values.dueDate"
-                allow-future-dates
-                :disabled="submitting"
-                @update:model-value="setFieldValue('dueDate', $event)"
-              />
-            </FloatingLabelField>
-            <Button
-              v-if="values.dueDate"
-              type="button"
-              variant="ghost"
-              size="xs"
-              class="ml-auto flex"
-              :disabled="submitting"
-              @click="setFieldValue('dueDate', '')"
-            >
-              Hapus Tenggat
-            </Button>
-          </div>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+        <DatePicker
+          :model-value="values.dueDate"
+          allow-future-dates
+          :disabled="submitting"
+          @update:model-value="setFieldValue('dueDate', $event)"
+        />
+      </FloatingLabelField>
+      <Button
+        v-if="values.dueDate"
+        type="button"
+        variant="ghost"
+        size="xs"
+        class="ml-auto flex"
+        :disabled="submitting"
+        @click="setFieldValue('dueDate', '')"
+      >
+        Hapus Tenggat
+      </Button>
+    </div>
+  </FormDialog>
 </template>

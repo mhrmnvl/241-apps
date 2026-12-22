@@ -1,15 +1,8 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import { ClipboardList, Plus } from '@lucide/vue'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -188,36 +181,15 @@ function confirmDelete(): void {
       </div>
     </CardContent>
 
-    <AlertDialog
+    <ConfirmDialog
       :open="Boolean(deleteTarget)"
+      title="Hapus Disposisi?"
+      :description="`Disposisi untuk ${deleteTarget?.assigneeNameSnapshot ?? ''} akan dihapus dan tidak dapat dipulihkan.`"
+      confirm-label="Hapus"
+      destructive
+      data-testid="confirm-delete-disposition"
       @update:open="(val: boolean) => !val && (deleteTarget = null)"
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus Disposisi?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Disposisi untuk {{ deleteTarget?.assigneeNameSnapshot }} akan
-            dihapus dan tidak dapat dipulihkan.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            @click="deleteTarget = null"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            data-testid="confirm-delete-disposition"
-            @click="confirmDelete"
-          >
-            Hapus
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      @confirm="confirmDelete"
+    />
   </Card>
 </template>

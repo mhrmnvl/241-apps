@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Download, Eye } from '@lucide/vue'
@@ -10,7 +11,6 @@ import {
   INCOMING_URGENCY_LABELS,
   INCOMING_URGENCY_VARIANTS,
 } from '@/features/correspondence/incoming/schemas/incomingSchemas'
-import type { TableColumn } from '@/shared/table'
 import { hasMyDispositionAttachment } from '../composables/useMyDispositions'
 import type { MyDisposition } from '../types'
 
