@@ -33,7 +33,7 @@ pub async fn native_login(
 ) -> Response {
     if let Err(resp) = state
         .rate_limiter
-        .check_auth(&headers, peer_ip, Some(&dto.identifier))
+        .check_auth(&headers, peer_ip, Some(&dto.login))
     {
         return resp;
     }

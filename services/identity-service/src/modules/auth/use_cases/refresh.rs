@@ -81,19 +81,16 @@ async fn issue_access_only(
     let (role_codes, permissions) = load_user_grants(&state.pool, session.user_id).await?;
     let uid = session.user_id.to_string();
     let sid = session.id.to_string();
-    let access_token = state.jwt.sign_access(
-        &uid,
-        &sid,
-        &session.user_identifier,
-        &role_codes,
-        &permissions,
-    )?;
+    let access_token =
+        state
+            .jwt
+            .sign_access(&uid, &sid, &session.username, &role_codes, &permissions)?;
     Ok(RefreshOutput {
         response: AuthRefreshResponseDto {
             access_token,
             user: AuthSessionUserResponseDto {
                 id: uid,
-                identifier: session.user_identifier.clone(),
+                username: session.username.clone(),
                 is_active: session.user_is_active,
             },
         },
@@ -110,16 +107,11 @@ async fn rotate_session(
     let (role_codes, permissions) = load_user_grants(&state.pool, session.user_id).await?;
     let uid = session.user_id.to_string();
     let sid = session.id.to_string();
-    let access_token = state.jwt.sign_access(
-        &uid,
-        &sid,
-        &session.user_identifier,
-        &role_codes,
-        &permissions,
-    )?;
-    let new_refresh = state
-        .jwt
-        .sign_refresh(&uid, &sid, &session.user_identifier)?;
+    let access_token =
+        state
+            .jwt
+            .sign_access(&uid, &sid, &session.username, &role_codes, &permissions)?;
+    let new_refresh = state.jwt.sign_refresh(&uid, &sid, &session.username)?;
     let new_hash = sha256_hex(&new_refresh);
     let expires_at = slid_expiry(now, state.jwt.refresh_ttl(), session.absolute_expires_at);
     let rotated = commands::update_session_token(
@@ -134,7 +126,7 @@ async fn rotate_session(
 
     let user = AuthSessionUserResponseDto {
         id: uid,
-        identifier: session.user_identifier.clone(),
+        username: session.username.clone(),
         is_active: session.user_is_active,
     };
     if !rotated {

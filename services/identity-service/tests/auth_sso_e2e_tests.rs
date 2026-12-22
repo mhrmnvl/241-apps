@@ -34,7 +34,7 @@ async fn auth_login_upgrades_bcrypt_and_rejects_staff(pool: PgPool) -> TestResul
     let (s_status, _, s_body) = post_json(
         &app,
         "/auth/login",
-        &json!({ "identifier": "staff.user", "password": "StaffPass123!" }),
+        &json!({ "login": "staff.user", "password": "StaffPass123!" }),
         &[],
     )
     .await?;
@@ -46,7 +46,7 @@ async fn auth_login_upgrades_bcrypt_and_rejects_staff(pool: PgPool) -> TestResul
     let (status, headers, body) = post_json(
         &app,
         "/auth/login",
-        &json!({ "identifier": "pendaftar@test.id", "password": "ApplicantPass123!" }),
+        &json!({ "login": "pendaftar@test.id", "password": "ApplicantPass123!" }),
         &[],
     )
     .await?;
@@ -72,7 +72,7 @@ async fn auth_refresh_grace_and_reuse_revocation(pool: PgPool) -> TestResult {
     let (_, lh, _) = post_json(
         &app,
         "/auth/login",
-        &json!({ "identifier": "app.refresh", "password": "Pass123456!" }),
+        &json!({ "login": "app.refresh", "password": "Pass123456!" }),
         &[],
     )
     .await?;
@@ -113,7 +113,7 @@ async fn auth_logout_clears_cookies_and_revokes_session(pool: PgPool) -> TestRes
     let (_, lh, lb) = post_json(
         &app,
         "/auth/login",
-        &json!({ "identifier": "app.logout", "password": "Pass123456!" }),
+        &json!({ "login": "app.logout", "password": "Pass123456!" }),
         &[],
     )
     .await?;
@@ -160,14 +160,14 @@ async fn auth_introspect_me_and_change_password(pool: PgPool) -> TestResult {
     let (_, _, la) = post_json(
         &app,
         "/auth/login",
-        &json!({ "identifier": "app.me", "password": "OldSecret123!" }),
+        &json!({ "login": "app.me", "password": "OldSecret123!" }),
         &[],
     )
     .await?;
     let (_, _, lb) = post_json(
         &app,
         "/auth/login",
-        &json!({ "identifier": "app.me", "password": "OldSecret123!" }),
+        &json!({ "login": "app.me", "password": "OldSecret123!" }),
         &[],
     )
     .await?;
@@ -274,7 +274,7 @@ async fn sso_login_rejects_applicant_and_upgrades_staff_bcrypt(pool: PgPool) -> 
     let (rej, _, _) = post_json(
         &app,
         "/sso/login",
-        &json!({ "identifier": "only.applicant", "password": "ApplicantPass123!" }),
+        &json!({ "login": "only.applicant", "password": "ApplicantPass123!" }),
         &[],
     )
     .await?;
@@ -285,7 +285,7 @@ async fn sso_login_rejects_applicant_and_upgrades_staff_bcrypt(pool: PgPool) -> 
     let (ok, lh, _) = post_json(
         &app,
         "/sso/login",
-        &json!({ "identifier": "pustakawan", "password": "LibPass123!" }),
+        &json!({ "login": "pustakawan", "password": "LibPass123!" }),
         &[],
     )
     .await?;
@@ -309,7 +309,7 @@ async fn sso_pkce_authorize_exchange_and_replay_revokes_family(pool: PgPool) -> 
     let (_, lh, _) = post_json(
         &app,
         "/sso/login",
-        &json!({ "identifier": "pustakawan.pkce", "password": "LibPass123!" }),
+        &json!({ "login": "pustakawan.pkce", "password": "LibPass123!" }),
         &[],
     )
     .await?;

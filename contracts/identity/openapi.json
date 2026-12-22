@@ -3,18 +3,18 @@
     "schemas": {
       "AccountLookupResponseDto": {
         "properties": {
-          "identifierTaken": {
-            "type": "boolean"
-          },
           "nikOwnerId": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "usernameTaken": {
+            "type": "boolean"
           }
         },
         "required": [
-          "identifierTaken"
+          "usernameTaken"
         ],
         "type": "object"
       },
@@ -82,20 +82,20 @@
           "id": {
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "lastLoginAt": {
             "format": "date-time",
             "type": [
               "string",
               "null"
             ]
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier"
+          "username"
         ],
         "type": "object"
       },
@@ -121,18 +121,18 @@
         "properties": {
           "data": {
             "properties": {
-              "identifierTaken": {
-                "type": "boolean"
-              },
               "nikOwnerId": {
                 "type": [
                   "string",
                   "null"
                 ]
+              },
+              "usernameTaken": {
+                "type": "boolean"
               }
             },
             "required": [
-              "identifierTaken"
+              "usernameTaken"
             ],
             "type": "object"
           },
@@ -254,20 +254,20 @@
               "id": {
                 "type": "string"
               },
-              "identifier": {
-                "type": "string"
-              },
               "lastLoginAt": {
                 "format": "date-time",
                 "type": [
                   "string",
                   "null"
                 ]
+              },
+              "username": {
+                "type": "string"
               }
             },
             "required": [
               "id",
-              "identifier"
+              "username"
             ],
             "type": "object"
           },
@@ -396,12 +396,6 @@
               "active": {
                 "type": "boolean"
               },
-              "identifier": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
               "permissions": {
                 "items": {
                   "type": "string"
@@ -427,6 +421,12 @@
                 ]
               },
               "userId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "username": {
                 "type": [
                   "string",
                   "null"
@@ -494,9 +494,6 @@
               "id": {
                 "type": "string"
               },
-              "identifier": {
-                "type": "string"
-              },
               "isActive": {
                 "type": "boolean"
               },
@@ -517,11 +514,14 @@
                   "type": "string"
                 },
                 "type": "array"
+              },
+              "username": {
+                "type": "string"
               }
             },
             "required": [
               "id",
-              "identifier",
+              "username",
               "isActive",
               "roles",
               "permissions"
@@ -1248,9 +1248,6 @@
               "id": {
                 "type": "string"
               },
-              "identifier": {
-                "type": "string"
-              },
               "isActive": {
                 "type": "boolean"
               },
@@ -1296,12 +1293,15 @@
               },
               "userId": {
                 "type": "string"
+              },
+              "username": {
+                "type": "string"
               }
             },
             "required": [
               "id",
               "userId",
-              "identifier",
+              "username",
               "isActive",
               "name",
               "nik",
@@ -1844,9 +1844,6 @@
               "id": {
                 "type": "string"
               },
-              "identifier": {
-                "type": "string"
-              },
               "isActive": {
                 "type": "boolean"
               },
@@ -1860,11 +1857,14 @@
               "updatedAt": {
                 "format": "date-time",
                 "type": "string"
+              },
+              "username": {
+                "type": "string"
               }
             },
             "required": [
               "id",
-              "identifier",
+              "username",
               "isActive",
               "createdAt",
               "updatedAt"
@@ -2282,9 +2282,6 @@
                 "gender": {
                   "type": "string"
                 },
-                "identifier": {
-                  "type": "string"
-                },
                 "isActive": {
                   "type": "boolean"
                 },
@@ -2308,11 +2305,14 @@
                 },
                 "userId": {
                   "type": "string"
+                },
+                "username": {
+                  "type": "string"
                 }
               },
               "required": [
                 "userId",
-                "identifier",
+                "username",
                 "isActive",
                 "name",
                 "gender",
@@ -2431,19 +2431,19 @@
           "data": {
             "items": {
               "properties": {
-                "identifier": {
-                  "type": "string"
-                },
                 "password": {
                   "type": "string"
                 },
                 "userId": {
                   "type": "string"
+                },
+                "username": {
+                  "type": "string"
                 }
               },
               "required": [
                 "userId",
-                "identifier",
+                "username",
                 "password"
               ],
               "type": "object"
@@ -2793,12 +2793,6 @@
           "active": {
             "type": "boolean"
           },
-          "identifier": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "permissions": {
             "items": {
               "type": "string"
@@ -2824,6 +2818,12 @@
             ]
           },
           "userId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "username": {
             "type": [
               "string",
               "null"
@@ -2855,9 +2855,6 @@
           "id": {
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -2866,11 +2863,14 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier",
+          "username",
           "isActive",
           "roles"
         ],
@@ -2879,9 +2879,6 @@
       "AuthMeResponseDto": {
         "properties": {
           "id": {
-            "type": "string"
-          },
-          "identifier": {
             "type": "string"
           },
           "isActive": {
@@ -2904,11 +2901,14 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier",
+          "username",
           "isActive",
           "roles",
           "permissions"
@@ -3036,16 +3036,16 @@
           "id": {
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier",
+          "username",
           "isActive"
         ],
         "type": "object"
@@ -3386,15 +3386,15 @@
       },
       "CreateUserDto": {
         "properties": {
-          "identifier": {
+          "password": {
             "type": "string"
           },
-          "password": {
+          "username": {
             "type": "string"
           }
         },
         "required": [
-          "identifier",
+          "username",
           "password"
         ],
         "type": "object"
@@ -3431,12 +3431,12 @@
       },
       "ForgotPasswordDto": {
         "properties": {
-          "identifier": {
+          "login": {
             "type": "string"
           }
         },
         "required": [
-          "identifier"
+          "login"
         ],
         "type": "object"
       },
@@ -3532,7 +3532,7 @@
       },
       "LoginDto": {
         "properties": {
-          "identifier": {
+          "login": {
             "type": "string"
           },
           "password": {
@@ -3540,7 +3540,7 @@
           }
         },
         "required": [
-          "identifier",
+          "login",
           "password"
         ],
         "type": "object"
@@ -3576,7 +3576,7 @@
           "deviceId": {
             "type": "string"
           },
-          "identifier": {
+          "login": {
             "type": "string"
           },
           "password": {
@@ -3584,7 +3584,7 @@
           }
         },
         "required": [
-          "identifier",
+          "login",
           "password",
           "deviceId"
         ],
@@ -3812,9 +3812,6 @@
                 "id": {
                   "type": "string"
                 },
-                "identifier": {
-                  "type": "string"
-                },
                 "isActive": {
                   "type": "boolean"
                 },
@@ -3828,11 +3825,14 @@
                 "updatedAt": {
                   "format": "date-time",
                   "type": "string"
+                },
+                "username": {
+                  "type": "string"
                 }
               },
               "required": [
                 "id",
-                "identifier",
+                "username",
                 "isActive",
                 "createdAt",
                 "updatedAt"
@@ -4136,9 +4136,6 @@
           "gender": {
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -4162,11 +4159,14 @@
           },
           "userId": {
             "type": "string"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "userId",
-          "identifier",
+          "username",
           "isActive",
           "name",
           "gender",
@@ -4223,9 +4223,6 @@
           "id": {
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -4271,12 +4268,15 @@
           },
           "userId": {
             "type": "string"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
           "userId",
-          "identifier",
+          "username",
           "isActive",
           "name",
           "nik",
@@ -4330,9 +4330,6 @@
       },
       "ProvisionAccountDto": {
         "properties": {
-          "identifier": {
-            "type": "string"
-          },
           "passwordHash": {
             "type": "string"
           },
@@ -4351,10 +4348,13 @@
               "string",
               "null"
             ]
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
-          "identifier",
+          "username",
           "passwordHash"
         ],
         "type": "object"
@@ -4502,19 +4502,19 @@
       },
       "ResetPasswordEntryDto": {
         "properties": {
-          "identifier": {
-            "type": "string"
-          },
           "password": {
             "type": "string"
           },
           "userId": {
             "type": "string"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "userId",
-          "identifier",
+          "username",
           "password"
         ],
         "type": "object"
@@ -5570,13 +5570,13 @@
       },
       "UpdateUserDto": {
         "properties": {
-          "identifier": {
+          "password": {
             "type": [
               "string",
               "null"
             ]
           },
-          "password": {
+          "username": {
             "type": [
               "string",
               "null"
@@ -5594,9 +5594,6 @@
           "id": {
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "isActive": {
             "type": "boolean"
           },
@@ -5610,11 +5607,14 @@
           "updatedAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier",
+          "username",
           "isActive",
           "createdAt",
           "updatedAt"
@@ -5711,7 +5711,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "identifier",
+            "name": "username",
             "required": false,
             "schema": {
               "type": [

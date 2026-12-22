@@ -12,7 +12,7 @@ use crate::modules::profiles::domain::{
 struct ProfileRow {
     id: Uuid,
     user_id: Uuid,
-    identifier: String,
+    username: String,
     is_active: bool,
     name: String,
     nik: String,
@@ -67,7 +67,7 @@ impl From<ProfileRow> for ProfileWithAvatarResponseDto {
         Self {
             id: r.id.to_string(),
             user_id: r.user_id.to_string(),
-            identifier: r.identifier,
+            username: r.username,
             is_active: r.is_active,
             name: r.name,
             nik: r.nik,
@@ -92,7 +92,7 @@ pub async fn find_by_user_id(
     user_id: Uuid,
 ) -> Result<Option<ProfileWithAvatarResponseDto>, AppError> {
     let row: Option<ProfileRow> = sqlx::query_as(
-        "SELECT p.id, p.user_id, u.identifier, u.is_active, p.name, p.nik, p.gender,
+        "SELECT p.id, p.user_id, u.username, u.is_active, p.name, p.nik, p.gender,
                 p.birth_place, p.birth_date, p.email, p.phone, p.marital_status, p.no_kk, p.npwp,
                 r.id AS religion_id, r.name AS religion_name,
                 b.id AS blood_type_id, b.name AS blood_type_name,
@@ -119,7 +119,9 @@ pub async fn is_field_taken(
 ) -> Result<bool, AppError> {
     let sql = match column {
         "nik" => "SELECT EXISTS(SELECT 1 FROM profiles WHERE nik = $1 AND user_id <> $2)",
-        "email" => "SELECT EXISTS(SELECT 1 FROM profiles WHERE email = $1 AND user_id <> $2)",
+        "email" => {
+            "SELECT EXISTS(SELECT 1 FROM profiles WHERE lower(email) = lower($1) AND user_id <> $2)"
+        }
         "phone" => "SELECT EXISTS(SELECT 1 FROM profiles WHERE phone = $1 AND user_id <> $2)",
         _ => return Err(AppError::internal("unsupported profile uniqueness column")),
     };

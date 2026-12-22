@@ -6,7 +6,7 @@ use uuid::Uuid;
 #[derive(Debug, Clone)]
 pub struct VerifiedUser {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub password_hash: Option<String>,
     pub is_active: bool,
     pub deleted_at: Option<Timestamp>,
@@ -33,7 +33,7 @@ pub struct SessionRecord {
     pub parent_revoked_at: Option<Timestamp>,
     pub parent_expires_at: Option<Timestamp>,
     pub parent_absolute_expires_at: Option<Timestamp>,
-    pub user_identifier: String,
+    pub username: String,
     pub user_is_active: bool,
     pub user_deleted_at: Option<Timestamp>,
 }
@@ -41,7 +41,7 @@ pub struct SessionRecord {
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct LoginDto {
-    pub identifier: String,
+    pub login: String,
     pub password: String,
 }
 
@@ -61,7 +61,7 @@ pub struct ChangePasswordDto {
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ForgotPasswordDto {
-    pub identifier: String,
+    pub login: String,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -88,7 +88,7 @@ pub struct OAuthCallbackQuery {
 #[serde(rename_all = "camelCase")]
 pub struct AuthSessionUserResponseDto {
     pub id: String,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
 }
 
@@ -96,7 +96,7 @@ pub struct AuthSessionUserResponseDto {
 #[serde(rename_all = "camelCase")]
 pub struct AuthLoginUserResponseDto {
     pub id: String,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     #[serde(rename = "roles")]
     pub role_codes: Vec<String>,
@@ -123,7 +123,7 @@ pub struct AuthIntrospectionResponseDto {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub identifier: Option<String>,
+    pub username: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub session_id: Option<String>,
     #[serde(rename = "roles", skip_serializing_if = "Option::is_none")]
@@ -136,7 +136,7 @@ pub struct AuthIntrospectionResponseDto {
 #[serde(rename_all = "camelCase")]
 pub struct AuthMeResponseDto {
     pub id: String,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub name: Option<String>,
     #[serde(rename = "roles")]

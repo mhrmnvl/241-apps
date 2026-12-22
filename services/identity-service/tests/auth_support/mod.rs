@@ -38,16 +38,16 @@ pub fn build_auth_app(pool: PgPool) -> Result<(Router, IdentityState), Box<dyn s
 
 pub async fn seed_user(
     pool: &PgPool,
-    identifier: &str,
+    username: &str,
     password_hash: Option<&str>,
     role_code: &str,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
     let id = Uuid::new_v4();
     sqlx::query(
-        "INSERT INTO users (id, identifier, password_hash, is_active) VALUES ($1, $2, $3, true)",
+        "INSERT INTO users (id, username, password_hash, is_active) VALUES ($1, $2, $3, true)",
     )
     .bind(id)
-    .bind(identifier)
+    .bind(username)
     .bind(password_hash)
     .execute(pool)
     .await?;

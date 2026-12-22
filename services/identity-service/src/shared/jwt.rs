@@ -28,7 +28,7 @@ pub struct JwtClaims {
     pub sub: String,
     #[serde(rename = "sessionId")]
     pub session_id: String,
-    pub identifier: String,
+    pub username: String,
     #[serde(rename = "type")]
     pub token_type: String,
     #[serde(default, rename = "roles", skip_serializing_if = "Vec::is_empty")]
@@ -82,7 +82,7 @@ impl JwtManager {
         &self,
         sub: &str,
         session_id: &str,
-        identifier: &str,
+        username: &str,
         role_codes: &[String],
         permissions: &[String],
     ) -> Result<String, AppError> {
@@ -90,7 +90,7 @@ impl JwtManager {
         self.encode(&JwtClaims {
             sub: sub.to_owned(),
             session_id: session_id.to_owned(),
-            identifier: identifier.to_owned(),
+            username: username.to_owned(),
             token_type: "access".to_owned(),
             role_codes: role_codes.to_vec(),
             permissions: fit_permissions_claim(permissions),
@@ -105,14 +105,14 @@ impl JwtManager {
         &self,
         sub: &str,
         session_id: &str,
-        identifier: &str,
+        username: &str,
     ) -> Result<String, AppError> {
         let now = Timestamp::now().as_second();
         let ttl = i64::try_from(self.refresh_ttl.as_secs()).unwrap_or(604_800);
         self.encode(&JwtClaims {
             sub: sub.to_owned(),
             session_id: session_id.to_owned(),
-            identifier: identifier.to_owned(),
+            username: username.to_owned(),
             token_type: "refresh".to_owned(),
             role_codes: Vec::new(),
             permissions: None,

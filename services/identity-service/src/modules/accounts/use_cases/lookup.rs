@@ -8,13 +8,13 @@ pub async fn execute(
     pool: &PgPool,
     query: &AccountLookupQuery,
 ) -> Result<AccountLookupResponseDto, AppError> {
-    let identifier_taken = match query
-        .identifier
+    let username_taken = match query
+        .username
         .as_deref()
         .map(str::trim)
         .filter(|s| !s.is_empty())
     {
-        Some(ident) => queries::identifier_exists(pool, ident).await?,
+        Some(ident) => queries::username_exists(pool, ident).await?,
         None => false,
     };
     let nik_owner_id = match query
@@ -29,7 +29,7 @@ pub async fn execute(
         None => None,
     };
     Ok(AccountLookupResponseDto {
-        identifier_taken,
+        username_taken,
         nik_owner_id,
     })
 }

@@ -22,7 +22,7 @@ pub async fn login(
     ip_address: Option<&str>,
 ) -> Result<NativeAuthResponseDto, AppError> {
     let device_id = validate_device_id(&dto.device_id)?;
-    let user = verify_credentials_with_upgrade(state, &dto.identifier, &dto.password).await?;
+    let user = verify_credentials_with_upgrade(state, &dto.login, &dto.password).await?;
     let allowed = catalog::native_exam_role_codes();
     let is_allowed = user
         .role_codes
@@ -41,8 +41,8 @@ pub async fn login(
     let access_token =
         state
             .jwt
-            .sign_access(&uid, &sid, &user.identifier, &role_codes, &permissions)?;
-    let refresh_token = state.jwt.sign_refresh(&uid, &sid, &user.identifier)?;
+            .sign_access(&uid, &sid, &user.username, &role_codes, &permissions)?;
+    let refresh_token = state.jwt.sign_refresh(&uid, &sid, &user.username)?;
     persist_native_session(
         state,
         session_id,
@@ -59,7 +59,7 @@ pub async fn login(
         expires_in: state.jwt.access_ttl_secs(),
         user: NativeUserDto {
             id: uid,
-            name: user.profile_name.unwrap_or(user.identifier),
+            name: user.profile_name.unwrap_or(user.username),
             role_codes,
         },
     })
@@ -100,7 +100,7 @@ pub async fn refresh(
         expires_in: state.jwt.access_ttl_secs(),
         user: NativeUserDto {
             id: session.user_id.to_string(),
-            name: profile_name.unwrap_or(out.response.user.identifier),
+            name: profile_name.unwrap_or(out.response.user.username),
             role_codes,
         },
     })

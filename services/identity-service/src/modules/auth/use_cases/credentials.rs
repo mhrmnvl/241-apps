@@ -8,10 +8,10 @@ use crate::state::IdentityState;
 
 pub async fn verify_credentials_with_upgrade(
     state: &IdentityState,
-    identifier: &str,
+    login: &str,
     password: &str,
 ) -> Result<VerifiedUser, AppError> {
-    let user = queries::find_user_by_identifier(&state.pool, identifier)
+    let user = queries::find_user_by_login(&state.pool, login)
         .await?
         .ok_or_else(|| AppError::unauthorized("Invalid credentials"))?;
     if !user.is_active || user.deleted_at.is_some() {

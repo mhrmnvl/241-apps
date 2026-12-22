@@ -22,7 +22,7 @@ where
 
     let mut tx = pool.begin().await?;
     let existing: Option<Uuid> =
-        sqlx::query_scalar("SELECT id FROM users WHERE identifier = 'admin'")
+        sqlx::query_scalar("SELECT id FROM users WHERE username = 'admin'")
             .fetch_optional(&mut *tx)
             .await?;
 
@@ -41,7 +41,7 @@ where
         id
     } else {
         sqlx::query_scalar(
-            "INSERT INTO users (identifier, password_hash, is_active, updated_at)
+            "INSERT INTO users (username, password_hash, is_active, updated_at)
              VALUES ('admin', $1, true, now())
              RETURNING id",
         )

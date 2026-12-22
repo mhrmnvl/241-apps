@@ -29,7 +29,7 @@ async fn attempt(app: &Router, route: &str, password: &str) -> Result<(StatusCod
     let (status, _, body) = post_json(
         app,
         route,
-        &json!({"identifier":"sample", "password":password, "deviceId":"test-device"}),
+        &json!({"login":"sample", "password":password, "deviceId":"test-device"}),
         &[],
     )
     .await?;
@@ -100,7 +100,7 @@ async fn unknown_account_has_no_counter_and_concurrent_failures_lock_once(
     let (status, _, _) = post_json(
         &app,
         "/auth/login",
-        &json!({"identifier":"missing","password":"wrong"}),
+        &json!({"login":"missing","password":"wrong"}),
         &[],
     )
     .await?;

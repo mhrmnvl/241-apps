@@ -14,7 +14,7 @@ pub async fn execute(
     let user = queries::find_user_by_id(&state.pool, user_id)
         .await?
         .ok_or_else(|| AppError::not_found("User not found"))?;
-    platform_core::password_policy::check_password(&dto.new_password, Some(&user.identifier))?;
+    platform_core::password_policy::check_password(&dto.new_password, Some(&user.username))?;
     let Some(stored_hash) = user.password_hash.as_deref() else {
         return Err(AppError::bad_request(
             "This account has no password to change — it signs in through Google.",

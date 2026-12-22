@@ -27,7 +27,7 @@ async fn change_and_reset_enforce_policy_before_writes(pool: PgPool) -> TestResu
     let (_, _, login) = post_json(
         &app,
         "/auth/login",
-        &json!({"identifier":"budi.santoso", "password":"CurrentSecret!"}),
+        &json!({"login":"budi.santoso", "password":"CurrentSecret!"}),
         &[],
     )
     .await?;

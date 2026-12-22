@@ -145,7 +145,7 @@ pub async fn execute_applicant_oauth(
     let refresh_token = state.jwt.sign_refresh(
         &user.id.to_string(),
         &session_id.to_string(),
-        &user.identifier,
+        &user.username,
     )?;
     let token_hash = sha256_hex(&refresh_token);
     let now = Timestamp::now();

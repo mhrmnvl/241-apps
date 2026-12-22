@@ -8,7 +8,7 @@ use crate::modules::users::domain::{UserPublicResponseDto, UserStatsResponseDto}
 #[derive(FromRow)]
 pub(super) struct UserRow {
     id: Uuid,
-    identifier: String,
+    username: String,
     is_active: bool,
     last_login_at: Option<jiff_sqlx::Timestamp>,
     created_at: jiff_sqlx::Timestamp,
@@ -19,7 +19,7 @@ impl From<UserRow> for UserPublicResponseDto {
     fn from(r: UserRow) -> Self {
         Self {
             id: r.id.to_string(),
-            identifier: r.identifier,
+            username: r.username,
             is_active: r.is_active,
             last_login_at: r.last_login_at.map(jiff_sqlx::Timestamp::to_jiff),
             created_at: r.created_at.to_jiff(),
@@ -57,7 +57,7 @@ pub async fn list_users(
     let total: i64 = count_qb.build_query_scalar().fetch_one(pool).await?;
 
     let mut qb = QueryBuilder::<Postgres>::new(
-        "SELECT u.id, u.identifier, u.is_active, u.last_login_at, u.created_at, u.updated_at
+        "SELECT u.id, u.username, u.is_active, u.last_login_at, u.created_at, u.updated_at
          FROM users u
          LEFT JOIN profiles p ON p.user_id = u.id
          WHERE u.deleted_at IS NULL",
@@ -82,7 +82,7 @@ fn apply_filters(qb: &mut QueryBuilder<Postgres>, role_code: Option<&str>, searc
     }
     if let Some(term) = search.map(str::trim).filter(|s| !s.is_empty()) {
         let pattern = format!("%{term}%");
-        qb.push(" AND (u.identifier ILIKE ")
+        qb.push(" AND (u.username ILIKE ")
             .push_bind(pattern.clone())
             .push(" OR p.name ILIKE ")
             .push_bind(pattern)
@@ -112,7 +112,7 @@ pub async fn find_by_id(
     id: Uuid,
 ) -> Result<Option<UserPublicResponseDto>, AppError> {
     let row: Option<UserRow> = sqlx::query_as(
-        "SELECT id, identifier, is_active, last_login_at, created_at, updated_at
+        "SELECT id, username, is_active, last_login_at, created_at, updated_at
          FROM users
          WHERE id = $1 AND deleted_at IS NULL",
     )

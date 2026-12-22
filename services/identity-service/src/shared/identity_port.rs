@@ -29,7 +29,7 @@ struct SessionCheckRow {
     parent_revoked_at: Option<jiff_sqlx::Timestamp>,
     parent_expires_at: Option<jiff_sqlx::Timestamp>,
     parent_absolute_expires_at: Option<jiff_sqlx::Timestamp>,
-    identifier: String,
+    username: String,
     is_active: bool,
     deleted_at: Option<jiff_sqlx::Timestamp>,
 }
@@ -56,7 +56,7 @@ pub async fn introspect_access_token(
                 p.revoked_at AS parent_revoked_at,
                 p.expires_at AS parent_expires_at,
                 p.absolute_expires_at AS parent_absolute_expires_at,
-                u.identifier, u.is_active, u.deleted_at
+                u.username, u.is_active, u.deleted_at
          FROM auth_sessions s
          JOIN users u ON u.id = s.user_id
          LEFT JOIN auth_sessions p ON p.id = s.parent_session_id
@@ -76,7 +76,7 @@ pub async fn introspect_access_token(
     let (role_codes, permissions) = load_user_grants(pool, user_id).await?;
     Ok(Some(Identity {
         user_id: claims.sub,
-        identifier: row.identifier,
+        identifier: row.username,
         session_id: claims.session_id,
         roles: role_codes,
         permissions,

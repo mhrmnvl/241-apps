@@ -14,14 +14,14 @@ const GENERIC_MSG: &str = "Jika akun Anda terdaftar, email instruksi reset passw
 
 pub async fn execute(
     state: &IdentityState,
-    identifier: &str,
+    login: &str,
 ) -> Result<AuthPasswordResetRequestResponseDto, AppError> {
     let generic = || AuthPasswordResetRequestResponseDto {
         success: true,
         message: GENERIC_MSG.to_owned(),
         debug_token: None,
     };
-    let Some(user) = queries::find_user_by_identifier(&state.pool, identifier).await? else {
+    let Some(user) = queries::find_user_by_login(&state.pool, login).await? else {
         return Ok(generic());
     };
     if !user.is_active || user.deleted_at.is_some() {
@@ -32,9 +32,9 @@ pub async fn execute(
         .as_deref()
         .filter(|e| !e.trim().is_empty())
         .or_else(|| {
-            user.identifier
+            user.username
                 .contains('@')
-                .then_some(user.identifier.as_str())
+                .then_some(user.username.as_str())
         });
     let Some(email) = email else {
         return Ok(generic());
@@ -59,7 +59,7 @@ pub async fn execute(
             &build_reset_email_html(&reset_url),
         )
         .await;
-    let debug_token = finalize_reset_delivery(state, user.id, &reset_url, token, sent);
+    let debug_token = finalize_reset_delivery(state, user.id, token, sent);
     Ok(AuthPasswordResetRequestResponseDto {
         success: true,
         message: GENERIC_MSG.to_owned(),
@@ -70,7 +70,6 @@ pub async fn execute(
 fn finalize_reset_delivery(
     state: &IdentityState,
     user_id: uuid::Uuid,
-    reset_url: &str,
     token: String,
     sent: bool,
 ) -> Option<String> {
@@ -78,7 +77,6 @@ fn finalize_reset_delivery(
         log_prod_failure(user_id, sent);
         return None;
     }
-    tracing::info!(reset_url = %reset_url, "dev password reset link generated");
     Some(token)
 }
 

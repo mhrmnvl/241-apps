@@ -91,16 +91,11 @@ async fn create_child_session(
     let (role_codes, permissions) = load_user_grants(&state.pool, parent.user_id).await?;
     let uid = parent.user_id.to_string();
     let cid = child_id.to_string();
-    let access_token = state.jwt.sign_access(
-        &uid,
-        &cid,
-        &parent.user_identifier,
-        &role_codes,
-        &permissions,
-    )?;
-    let refresh_token = state
-        .jwt
-        .sign_refresh(&uid, &cid, &parent.user_identifier)?;
+    let access_token =
+        state
+            .jwt
+            .sign_access(&uid, &cid, &parent.username, &role_codes, &permissions)?;
+    let refresh_token = state.jwt.sign_refresh(&uid, &cid, &parent.username)?;
     let token_hash = sha256_hex(&refresh_token);
     let expires_at = slid_expiry(now, state.jwt.refresh_ttl(), parent.absolute_expires_at);
     let max_age = expires_at.duration_since(now).as_secs().max(0);

@@ -23,9 +23,9 @@ pub async fn execute(
     let targets = queries::password_targets(&state.pool, user_ids).await?;
     let mut plain_by_id = HashMap::with_capacity(targets.len());
     let mut updates = Vec::with_capacity(targets.len());
-    for (uid, identifier) in targets {
+    for (uid, username) in targets {
         let plain = platform_core::password_policy::generate_password(
-            Some(&identifier),
+            Some(&username),
             random_readable_password,
         );
         let hash = state.password.hash(&plain).await?;
@@ -35,11 +35,11 @@ pub async fn execute(
 
     let applied_rows = commands::reset_passwords_tx(&state.pool, &updates).await?;
     let mut entries = Vec::with_capacity(applied_rows.len());
-    for (uid, identifier) in applied_rows {
+    for (uid, username) in applied_rows {
         if let Some(password) = plain_by_id.remove(&uid) {
             entries.push(ResetPasswordEntryDto {
                 user_id: uid.to_string(),
-                identifier,
+                username,
                 password,
             });
         }

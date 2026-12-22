@@ -87,14 +87,14 @@ async fn send_prov(
 async fn seed_actor(
     pool: &PgPool,
     state: &IdentityState,
-    identifier: &str,
+    username: &str,
     role_code: &str,
 ) -> Result<(Uuid, String), Box<dyn std::error::Error>> {
     let uid = Uuid::new_v4();
     let sid = Uuid::new_v4();
-    sqlx::query("INSERT INTO users (id, identifier, is_active) VALUES ($1, $2, true)")
+    sqlx::query("INSERT INTO users (id, username, is_active) VALUES ($1, $2, true)")
         .bind(uid)
-        .bind(identifier)
+        .bind(username)
         .execute(pool)
         .await?;
     sqlx::query(
@@ -116,7 +116,7 @@ async fn seed_actor(
     .await?;
     let token = state
         .jwt
-        .sign_access(&uid.to_string(), &sid.to_string(), identifier, &[], &[])?;
+        .sign_access(&uid.to_string(), &sid.to_string(), username, &[], &[])?;
     Ok((uid, token))
 }
 
@@ -160,7 +160,7 @@ async fn users_crud_argon2_search_summary_and_session_revocation(pool: PgPool) -
         Method::POST,
         "/users",
         &admin_tok,
-        Some(json!({ "identifier": "guru.baru", "password": "Password123!" })),
+        Some(json!({ "username": "guru.baru", "password": "Password123!" })),
     )
     .await?;
     assert_eq!(st, StatusCode::CREATED);
@@ -176,7 +176,7 @@ async fn users_crud_argon2_search_summary_and_session_revocation(pool: PgPool) -
         Method::POST,
         "/users",
         &admin_tok,
-        Some(json!({ "identifier": "guru.baru", "password": "Password123!" })),
+        Some(json!({ "username": "guru.baru", "password": "Password123!" })),
     )
     .await?;
     assert_eq!(dup, StatusCode::CONFLICT);
@@ -186,11 +186,11 @@ async fn users_crud_argon2_search_summary_and_session_revocation(pool: PgPool) -
         Method::PATCH,
         &format!("/users/{uid}"),
         &admin_tok,
-        Some(json!({ "identifier": "guru.updated", "password": "NewPassword123!" })),
+        Some(json!({ "username": "guru.updated", "password": "NewPassword123!" })),
     )
     .await?;
     assert_eq!(pst, StatusCode::OK);
-    assert_eq!(patched["data"]["identifier"], "guru.updated");
+    assert_eq!(patched["data"]["username"], "guru.updated");
     let hash2: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = $1::uuid")
         .bind(uid)
         .fetch_one(&pool)

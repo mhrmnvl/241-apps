@@ -207,7 +207,7 @@ async fn local_identity_port_resolves_active_session_and_rejects_revoked_parent(
 ) -> TestResult {
     catalog::sync::sync_catalog(&pool).await?;
     let (user_id, parent_id, child_id) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
-    sqlx::query("INSERT INTO users (id, identifier, is_active) VALUES ($1, 'guru.test', true)")
+    sqlx::query("INSERT INTO users (id, username, is_active) VALUES ($1, 'guru.test', true)")
         .bind(user_id)
         .execute(&pool)
         .await?;
@@ -255,7 +255,7 @@ async fn forgot_and_reset_password_flow(pool: PgPool) -> TestResult {
     let server = mock_oauth_and_resend().await;
     let (app, state) = wired_oauth_app(pool.clone(), &server, &oauth_env_map())?;
     let hash = state.password.hash("BeforeReset123!").await?;
-    sqlx::query("INSERT INTO users (id, identifier, password_hash, is_active) VALUES ($1, 'reset@mts241.sch.id', $2, true)")
+    sqlx::query("WITH account AS (INSERT INTO users (id, username, password_hash, is_active) VALUES ($1, 'account-one', $2, true) RETURNING id) INSERT INTO profiles (user_id, name, nik, gender, birth_place, birth_date, email) SELECT id, 'Sample', '01', 'MALE', 'Bandung', '2000-01-01', 'reset@mts241.sch.id' FROM account")
         .bind(Uuid::new_v4()).bind(&hash).execute(&pool).await?;
 
     let resp = app
@@ -266,7 +266,7 @@ async fn forgot_and_reset_password_flow(pool: PgPool) -> TestResult {
                 .uri("/auth/forgot-password")
                 .header(CONTENT_TYPE, "application/json")
                 .body(Body::from(
-                    json!({ "identifier": "reset@mts241.sch.id" }).to_string(),
+                    json!({ "login": "reset@mts241.sch.id" }).to_string(),
                 ))?,
         )
         .await?;
@@ -356,7 +356,7 @@ async fn reset_password_is_atomic_revokes_sessions_and_rejects_concurrent_replay
     let (app, state) = wired_oauth_app(pool.clone(), &server, &oauth_env_map())?;
     let uid = Uuid::new_v4();
     let hash = state.password.hash("BeforeReset123!").await?;
-    sqlx::query("INSERT INTO users (id, identifier, password_hash, is_active) VALUES ($1, 'race@mts241.sch.id', $2, true)")
+    sqlx::query("WITH account AS (INSERT INTO users (id, username, password_hash, is_active) VALUES ($1, 'account-two', $2, true) RETURNING id) INSERT INTO profiles (user_id, name, nik, gender, birth_place, birth_date, email) SELECT id, 'Sample', '01', 'MALE', 'Bandung', '2000-01-01', 'race@mts241.sch.id' FROM account")
         .bind(uid).bind(&hash).execute(&pool).await?;
     let exp = (Timestamp::now() + SignedDuration::from_hours(24)).to_sqlx();
     sqlx::query("INSERT INTO auth_sessions (user_id, token_hash, expires_at, absolute_expires_at) VALUES ($1, 'active-sess', $2, $2)")
@@ -370,7 +370,7 @@ async fn reset_password_is_atomic_revokes_sessions_and_rejects_concurrent_replay
                 .uri("/auth/forgot-password")
                 .header(CONTENT_TYPE, "application/json")
                 .body(Body::from(
-                    json!({ "identifier": "race@mts241.sch.id" }).to_string(),
+                    json!({ "login": "race@mts241.sch.id" }).to_string(),
                 ))?,
         )
         .await?;
@@ -462,7 +462,7 @@ async fn google_oauth_signin_and_sso_never_create_orphan_users(pool: PgPool) -> 
     assert!(loc2.contains("/login?error=google"));
 
     let users_cnt: i64 =
-        sqlx::query_scalar("SELECT COUNT(*) FROM users WHERE identifier = 'baru@mts241.sch.id'")
+        sqlx::query_scalar("SELECT COUNT(*) FROM users WHERE username = 'baru@mts241.sch.id'")
             .fetch_one(&pool)
             .await?;
     let oauth_cnt: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM oauth_accounts")

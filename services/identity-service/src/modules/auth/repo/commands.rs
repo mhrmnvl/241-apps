@@ -53,7 +53,7 @@ pub async fn link_oauth_account(
 
 pub async fn create_user_from_oauth(
     pool: &PgPool,
-    identifier: &str,
+    username: &str,
     provider: &str,
     provider_user_id: &str,
     email: &str,
@@ -61,9 +61,9 @@ pub async fn create_user_from_oauth(
 ) -> Result<Uuid, AppError> {
     let mut tx = pool.begin().await?;
     let user_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO users (identifier, is_active) VALUES ($1, true) RETURNING id",
+        "INSERT INTO users (username, is_active) VALUES ($1, true) RETURNING id",
     )
-    .bind(identifier)
+    .bind(username)
     .fetch_one(&mut *tx)
     .await?;
     sqlx::query(

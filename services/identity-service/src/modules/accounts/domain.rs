@@ -42,7 +42,7 @@ pub struct ProvisionAccountProfileDto {
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ProvisionAccountDto {
-    pub identifier: String,
+    pub username: String,
     pub password_hash: String,
     #[serde(default)]
     pub role_code: Option<String>,
@@ -52,7 +52,7 @@ pub struct ProvisionAccountDto {
 
 #[derive(Debug, Deserialize, IntoParams)]
 pub struct AccountLookupQuery {
-    pub identifier: Option<String>,
+    pub username: Option<String>,
     pub nik: Option<String>,
 }
 
@@ -95,7 +95,7 @@ pub struct AccountProvisionResultResponseDto {
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountLookupResponseDto {
-    pub identifier_taken: bool,
+    pub username_taken: bool,
     pub nik_owner_id: Option<String>,
 }
 
@@ -103,7 +103,7 @@ pub struct AccountLookupResponseDto {
 #[serde(rename_all = "camelCase")]
 pub struct AccountSummaryResponseDto {
     pub id: String,
-    pub identifier: String,
+    pub username: String,
     pub last_login_at: Option<Timestamp>,
 }
 
@@ -111,7 +111,7 @@ pub struct AccountSummaryResponseDto {
 #[serde(rename_all = "camelCase")]
 pub struct UserPublicResponseDto {
     pub id: String,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub last_login_at: Option<Timestamp>,
     pub created_at: Timestamp,
@@ -136,6 +136,6 @@ pub struct AccountProfileResponseDto {
 #[serde(rename_all = "camelCase")]
 pub struct ResetPasswordEntryDto {
     pub user_id: String,
-    pub identifier: String,
+    pub username: String,
     pub password: String,
 }

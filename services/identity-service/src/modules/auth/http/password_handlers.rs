@@ -60,11 +60,11 @@ pub async fn forgot_password(
 ) -> Response {
     if let Err(resp) = state
         .rate_limiter
-        .check_auth(&headers, peer_ip, Some(&dto.identifier))
+        .check_auth(&headers, peer_ip, Some(&dto.login))
     {
         return resp;
     }
-    match forgot_password::execute(&state, &dto.identifier).await {
+    match forgot_password::execute(&state, &dto.login).await {
         Ok(res) => ApiResponse::ok(res).into_response(),
         Err(err) => err.into_response(),
     }

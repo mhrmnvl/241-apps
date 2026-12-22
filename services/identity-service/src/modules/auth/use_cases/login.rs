@@ -23,14 +23,14 @@ pub async fn execute(
     user_agent: Option<&str>,
     ip_address: Option<&str>,
 ) -> Result<LoginOutput, AppError> {
-    let user = verify_credentials_with_upgrade(state, &dto.identifier, &dto.password).await?;
+    let user = verify_credentials_with_upgrade(state, &dto.login, &dto.password).await?;
     if !is_applicant(&user.role_codes) {
         return Err(AppError::forbidden("Staf masuk lewat akun sekolah"));
     }
 
     let session_id = Uuid::new_v4();
     let (access_token, refresh_token) =
-        issue_token_pair(state, user.id, session_id, &user.identifier).await?;
+        issue_token_pair(state, user.id, session_id, &user.username).await?;
     let refresh_max_age_secs = persist_session(
         state,
         session_id,
@@ -46,7 +46,7 @@ pub async fn execute(
             access_token,
             user: AuthLoginUserResponseDto {
                 id: user.id.to_string(),
-                identifier: user.identifier,
+                username: user.username,
                 is_active: user.is_active,
                 role_codes: user.role_codes,
             },
@@ -60,15 +60,15 @@ async fn issue_token_pair(
     state: &IdentityState,
     user_id: Uuid,
     session_id: Uuid,
-    identifier: &str,
+    username: &str,
 ) -> Result<(String, String), AppError> {
     let (role_codes, permissions) = load_user_grants(&state.pool, user_id).await?;
     let uid = user_id.to_string();
     let sid = session_id.to_string();
     let access = state
         .jwt
-        .sign_access(&uid, &sid, identifier, &role_codes, &permissions)?;
-    let refresh = state.jwt.sign_refresh(&uid, &sid, identifier)?;
+        .sign_access(&uid, &sid, username, &role_codes, &permissions)?;
+    let refresh = state.jwt.sign_refresh(&uid, &sid, username)?;
     Ok((access, refresh))
 }
 

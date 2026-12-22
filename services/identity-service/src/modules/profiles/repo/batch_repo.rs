@@ -10,7 +10,7 @@ use crate::modules::profiles::domain::ProfileSummaryResponseDto;
 #[derive(FromRow)]
 struct SummaryRow {
     user_id: Uuid,
-    identifier: String,
+    username: String,
     is_active: bool,
     name: String,
     gender: String,
@@ -27,7 +27,7 @@ impl From<SummaryRow> for ProfileSummaryResponseDto {
     fn from(r: SummaryRow) -> Self {
         Self {
             user_id: r.user_id.to_string(),
-            identifier: r.identifier,
+            username: r.username,
             is_active: r.is_active,
             name: r.name,
             gender: r.gender,
@@ -96,7 +96,7 @@ pub async fn find_summaries_by_user_ids(
         return Ok(Vec::new());
     }
     let rows: Vec<SummaryRow> = sqlx::query_as(
-        "SELECT p.user_id, u.identifier, u.is_active, p.name, p.gender, p.nik,
+        "SELECT p.user_id, u.username, u.is_active, p.name, p.gender, p.nik,
                 f.storage_key AS avatar_storage_key, p.birth_place, p.birth_date,
                 p.email, p.phone, r.name AS religion_name
          FROM profiles p
@@ -124,7 +124,7 @@ pub async fn find_user_ids_by_role(
          WHERE r.code = $1
            AND u.is_active = true
            AND u.deleted_at IS NULL
-         ORDER BY u.identifier ASC, u.id ASC",
+         ORDER BY u.username ASC, u.id ASC",
     )
     .bind(role_code.trim())
     .fetch_all(pool)

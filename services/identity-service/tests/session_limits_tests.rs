@@ -56,7 +56,7 @@ fn rejects_absolute_below_1h_and_above_30d() {
 
 async fn create_user(pool: &PgPool) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar(
-        "INSERT INTO users (identifier, is_active) VALUES ('session-test', true) RETURNING id",
+        "INSERT INTO users (username, is_active) VALUES ('session-test', true) RETURNING id",
     )
     .fetch_one(pool)
     .await
