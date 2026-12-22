@@ -69,6 +69,17 @@ export type {
   DataTableColumnDef,
   DataTableFeatures,
 } from './components/dataTableFeatures'
+export {
+  createExternalSelectColumn,
+  type DeleteActionCallbacks,
+  type ExternalSelectColumnOptions,
+  type TableColumn,
+  type TableColumnMeta,
+} from './components/tableColumn'
+export { default as ConfirmDialog } from './components/ConfirmDialog.vue'
+export { default as DashboardCard } from './components/DashboardCard.vue'
+export { default as FilterDialog } from './components/FilterDialog.vue'
+export { default as FormDialog } from './components/FormDialog.vue'
 export { default as DataTableEmpty } from './components/DataTableEmpty.vue'
 export { default as TooltipButton } from './components/TooltipButton.vue'
 export { default as FormattedNumberInput } from './components/FormattedNumberInput.vue'

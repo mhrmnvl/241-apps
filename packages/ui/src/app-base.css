@@ -1,0 +1,17 @@
+@import './theme.css';
+
+@source './';
+@source '../../platform/src';
+@source '../../web-shared/src';
+
+@layer base {
+  :root {
+    --sidebar: var(--background);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}

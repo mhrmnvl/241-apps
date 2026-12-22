@@ -9,8 +9,8 @@ import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 
 defineProps<{
   title: string
-  loading: boolean
-  error: boolean
+  loading?: boolean
+  error?: boolean
   empty?: boolean
   emptyText?: string
 }>()
