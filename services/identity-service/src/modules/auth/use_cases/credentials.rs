@@ -1,3 +1,5 @@
+use crate::modules::auth::lockout;
+use jiff::Timestamp;
 use platform_core::error::AppError;
 
 use crate::modules::auth::domain::VerifiedUser;
@@ -18,10 +20,13 @@ pub async fn verify_credentials_with_upgrade(
     let Some(stored_hash) = user.password_hash.as_deref() else {
         return Err(AppError::unauthorized("Invalid credentials"));
     };
+    lockout::ensure_not_locked(&state.pool, user.id, Timestamp::now()).await?;
     let outcome = state.password.verify(password, stored_hash).await?;
     if !outcome.valid {
+        lockout::record_failure(&state.pool, user.id, Timestamp::now()).await?;
         return Err(AppError::unauthorized("Invalid credentials"));
     }
+    lockout::reset(&state.pool, user.id).await?;
     if outcome.needs_rehash {
         rehash_in_place(state, user.id, password).await;
     }

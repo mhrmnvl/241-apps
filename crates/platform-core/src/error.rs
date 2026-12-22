@@ -15,6 +15,11 @@ pub enum AppError {
     #[error("{message}")]
     Unauthorized { message: String },
     #[error("{message}")]
+    TooManyRequests {
+        code: Option<String>,
+        message: String,
+    },
+    #[error("{message}")]
     Forbidden { message: String },
     #[error("{message}")]
     NotFound { message: String },
@@ -98,6 +103,7 @@ impl AppError {
             Self::BadRequest { .. } => StatusCode::BAD_REQUEST,
             Self::Unauthorized { .. } => StatusCode::UNAUTHORIZED,
             Self::Forbidden { .. } => StatusCode::FORBIDDEN,
+            Self::TooManyRequests { .. } => StatusCode::TOO_MANY_REQUESTS,
             Self::NotFound { .. } => StatusCode::NOT_FOUND,
             Self::Conflict { .. } => StatusCode::CONFLICT,
             Self::ServiceUnavailable { .. } => StatusCode::SERVICE_UNAVAILABLE,
@@ -140,7 +146,9 @@ impl IntoResponse for AppError {
                 };
                 (status, Json(body)).into_response()
             }
-            Self::BadRequest { code, message } | Self::Conflict { code, message } => {
+            Self::BadRequest { code, message }
+            | Self::Conflict { code, message }
+            | Self::TooManyRequests { code, message } => {
                 let body = ErrorEnvelope {
                     status_code: status.as_u16(),
                     code,

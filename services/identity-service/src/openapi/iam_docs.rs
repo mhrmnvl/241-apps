@@ -43,6 +43,7 @@ use crate::modules::users::domain::{CreateUserDto, UpdateUserDto, UserStatsRespo
         crate::modules::users::http::create_user,
         crate::modules::users::http::get_user,
         crate::modules::users::http::update_user,
+        crate::modules::users::http::unlock_user,
         crate::modules::users::http::delete_user,
         crate::modules::roles::http::list_roles,
         crate::modules::roles::http::create_role,

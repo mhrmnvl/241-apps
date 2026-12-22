@@ -1,11 +1,10 @@
 use platform_core::error::AppError;
-use sqlx::PgPool;
 
 use crate::modules::audit_logs::domain::{AuditLogEntryResponseDto, IngestAuditLogDto};
 use crate::modules::audit_logs::repo;
 
-pub async fn record_audit_log(
-    pool: &PgPool,
+pub async fn record_audit_log<'c>(
+    pool: impl sqlx::PgExecutor<'c>,
     dto: &IngestAuditLogDto,
 ) -> Result<AuditLogEntryResponseDto, AppError> {
     if dto.action.trim().is_empty() || dto.resource.trim().is_empty() {

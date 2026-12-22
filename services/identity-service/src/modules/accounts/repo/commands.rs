@@ -180,6 +180,7 @@ pub async fn reset_passwords_tx(
         .fetch_optional(&mut *tx)
         .await?;
         if let Some(identifier) = ident {
+            crate::modules::auth::lockout::unlock(&mut tx, *uid, None).await?;
             sqlx::query("UPDATE auth_sessions SET revoked_at = now(), updated_at = now() WHERE user_id = $1 AND revoked_at IS NULL")
                 .bind(*uid).execute(&mut *tx).await?;
             out.push((*uid, identifier));

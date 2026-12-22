@@ -3,4 +3,5 @@ pub mod delete_user;
 pub mod get_summary;
 pub mod get_user;
 pub mod list_users;
+pub mod unlock;
 pub mod update_user;

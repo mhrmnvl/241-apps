@@ -61,6 +61,7 @@ pub async fn update_user(
         Err(err) => return Err(err.into()),
     };
     if password_hash.is_some() {
+        crate::modules::auth::lockout::unlock(&mut tx, id, None).await?;
         sqlx::query(
             "UPDATE auth_sessions
              SET revoked_at = now(), updated_at = now()

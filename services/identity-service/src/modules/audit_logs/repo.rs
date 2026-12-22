@@ -35,8 +35,8 @@ impl From<AuditLogRow> for AuditLogEntryResponseDto {
     }
 }
 
-pub async fn insert_audit_log(
-    pool: &PgPool,
+pub async fn insert_audit_log<'c>(
+    pool: impl sqlx::PgExecutor<'c>,
     dto: &IngestAuditLogDto,
 ) -> Result<AuditLogEntryResponseDto, AppError> {
     let row: AuditLogRow = sqlx::query_as(

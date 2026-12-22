@@ -9472,6 +9472,37 @@
           "Users"
         ]
       }
+    },
+    "/users/{id}/unlock": {
+      "post": {
+        "operationId": "unlock_user",
+        "parameters": [
+          {
+            "description": "User UUID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "401": {},
+          "403": {},
+          "404": {}
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      }
     }
   }
 }
