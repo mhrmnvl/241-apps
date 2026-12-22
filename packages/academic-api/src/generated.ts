@@ -1719,7 +1719,7 @@ export interface paths {
         };
         get: operations["handle_list_schedules"];
         put?: never;
-        post: operations["handle_create_schedule"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1736,10 +1736,10 @@ export interface paths {
         get: operations["handle_get_schedule"];
         put?: never;
         post?: never;
-        delete: operations["handle_delete_schedule"];
+        delete?: never;
         options?: never;
         head?: never;
-        patch: operations["handle_update_schedule"];
+        patch?: never;
         trace?: never;
     };
     "/schedules/by-ids": {
@@ -4257,14 +4257,6 @@ export interface components {
             level: number;
             name: string;
         };
-        CreateScheduleInput: {
-            day: components["schemas"]["Day"];
-            room?: string | null;
-            /** Format: uuid */
-            teachingAssignmentId: string;
-            /** Format: uuid */
-            timeSlotId: string;
-        };
         CreateSemesterInput: {
             /** Format: uuid */
             academicYearId: string;
@@ -5390,14 +5382,6 @@ export interface components {
             /** Format: int32 */
             level?: number | null;
             name?: string | null;
-        };
-        UpdateScheduleInput: {
-            day?: components["schemas"]["Day"] | null;
-            room?: string | null;
-            /** Format: uuid */
-            teachingAssignmentId?: string | null;
-            /** Format: uuid */
-            timeSlotId?: string | null;
         };
         UpdateSemesterInput: {
             /** Format: uuid */
@@ -12769,61 +12753,6 @@ export interface operations {
             };
         };
     };
-    handle_create_schedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateScheduleInput"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_ScheduleDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
     handle_get_schedule: {
         parameters: {
             query?: never;
@@ -12852,107 +12781,6 @@ export interface operations {
                 };
             };
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    handle_delete_schedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Jadwal berhasil dihapus */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    handle_update_schedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateScheduleInput"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_ScheduleDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };

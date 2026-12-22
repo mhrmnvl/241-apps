@@ -1,7 +1,6 @@
 pub(crate) mod batch_uc;
 pub(crate) mod internal_uc;
 pub(crate) mod schedule_reads_uc;
-pub(crate) mod schedules_uc;
 pub(crate) mod time_slots_uc;
 
 use platform_core::error::AppError;
