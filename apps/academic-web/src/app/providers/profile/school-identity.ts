@@ -8,7 +8,7 @@ import {
   unwrap,
   unwrapPage,
 } from '@/shared/api/clients'
-import { fetchAllPages } from '@/shared/api/pagination'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 
 async function soft<T>(request: Promise<T>): Promise<T | null> {
   try {

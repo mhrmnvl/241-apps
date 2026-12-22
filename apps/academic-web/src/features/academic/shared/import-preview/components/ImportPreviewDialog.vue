@@ -136,7 +136,6 @@ const tableColumns = computed<DataTableColumnDef<ImportPreviewRow<TData>>[]>(
           :columns="tableColumns"
           :data="rows"
           :is-loading="loading"
-          :page-size="rows.length || 10"
           max-height="400px"
           hide-pagination
           hide-per-page

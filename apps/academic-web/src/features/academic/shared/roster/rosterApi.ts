@@ -1,7 +1,7 @@
 import type { components as HrComponents } from '@mts241alikhlash/hr-api'
 import type { components as StudentComponents } from '@mts241alikhlash/student-api'
 import { hrClient, studentClient, unwrapPage } from '@/shared/api/clients'
-import { fetchAllPages } from '@/shared/api/pagination'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 
 export type StudentRosterItem = StudentComponents['schemas']['StudentDto']
 export type EmployeeRosterItem = HrComponents['schemas']['EmployeeDto']

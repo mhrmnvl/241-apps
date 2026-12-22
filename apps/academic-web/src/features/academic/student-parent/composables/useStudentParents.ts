@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
@@ -38,14 +39,7 @@ export function useStudentParents() {
     serialize: (v) => String(v),
   })
 
-  const pageSize = useQueryState<number>('limit', {
-    defaultValue: 10,
-    parse: (v) => {
-      const n = Number(v)
-      return Number.isInteger(n) && n > 0 && n <= 100 ? n : 10
-    },
-    serialize: (v) => String(v),
-  })
+  const pageSize = useQueryState('limit', queryPageSize())
 
   const search = useQueryState('search', queryString(''))
   const relation = useQueryState<string>('relation', {

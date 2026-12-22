@@ -22,6 +22,7 @@ import {
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
@@ -36,7 +37,7 @@ import type { TeachingAssignment } from '../types'
 
 const { can } = useRoleGuard()
 const page = useQueryState('page', queryInt(1, 1))
-const pageSize = useQueryState('limit', queryInt(10, 1))
+const pageSize = useQueryState('limit', queryPageSize())
 const selectedClassroomId = useQueryState(
   'classroomId',
   queryString(EVERY_CLASSROOM),

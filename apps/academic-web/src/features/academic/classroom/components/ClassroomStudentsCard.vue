@@ -197,7 +197,6 @@ defineExpose({
         :data="classroomEnrollments"
         :is-loading="manageLoading"
         :total-items="classroomEnrollments.length"
-        :page-size="100"
         filter-column="name"
         filter-placeholder="Cari nama siswa..."
         item-label="siswa"
