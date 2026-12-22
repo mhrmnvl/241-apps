@@ -11,6 +11,7 @@ import {
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
@@ -40,7 +41,7 @@ const tab = useQueryState<DecisionTab>(
 const search = useQueryState('search', queryString(''))
 const waveFilter = useQueryState('waveId', queryString('ALL'))
 const page = useQueryState('page', queryInt(1, 1))
-const limit = useQueryState('limit', queryInt(50, 1))
+const limit = useQueryState('limit', queryPageSize())
 const filterOpen = ref(false)
 const activeFilterCount = computed(() => (waveFilter.value !== 'ALL' ? 1 : 0))
 

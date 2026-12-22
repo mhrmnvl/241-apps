@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable, SearchInput } from '@mts241alikhlash/ui'
@@ -13,10 +14,10 @@ import {
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { extractAdmissionError } from '@/shared/error'
@@ -26,8 +27,6 @@ import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobile
 import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
 import WaveFilterSelect from '../../shared/components/WaveFilterSelect.vue'
 import { useFilePreview } from '../../shared/composables/useFilePreview'
-import { admissionKeys } from '../../shared/queryKeys'
-import { listWaves } from '../../waves/api/waveApi'
 import { buildPaymentColumns } from '../components/PaymentColumns'
 import PaymentReasonDialog from '../components/PaymentReasonDialog.vue'
 import PaymentTabsBar from '../components/PaymentTabsBar.vue'
@@ -46,7 +45,7 @@ const status = useQueryState<PaymentQueueStatus>(
 const search = useQueryState('search', queryString(''))
 const waveFilter = useQueryState('waveId', queryString('ALL'))
 const page = useQueryState('page', queryInt(1, 1))
-const limit = useQueryState('limit', queryInt(50, 1))
+const limit = useQueryState('limit', queryPageSize())
 const filterOpen = ref(false)
 const activeFilterCount = computed(() => (waveFilter.value !== 'ALL' ? 1 : 0))
 
@@ -65,11 +64,7 @@ const queryParams = computed(() => ({
 const { queueQuery, acting, verifyPayment, cancelPayment } =
   usePaymentQueue(queryParams)
 
-const wavesQuery = useQuery({
-  queryKey: admissionKeys.waves.list({ limit: 100 }),
-  queryFn: () => listWaves({ limit: 100 }),
-  staleTime: 60_000,
-})
+const waves = useWaveOptions()
 
 const counts = computed(
   () =>
@@ -169,7 +164,7 @@ async function handleReasonConfirm(note: string): Promise<void> {
           <template #filters>
             <WaveFilterSelect
               v-model="waveFilter"
-              :waves="wavesQuery.data.value?.data ?? []"
+              :waves="waves"
             />
           </template>
           <template #header-right>
@@ -208,7 +203,7 @@ async function handleReasonConfirm(note: string): Promise<void> {
     >
       <WaveFilterSelect
         v-model="waveFilter"
-        :waves="wavesQuery.data.value?.data ?? []"
+        :waves="waves"
         full-width
       />
     </AdmissionFilterDialog>

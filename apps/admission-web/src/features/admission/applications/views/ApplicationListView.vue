@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable, SearchInput } from '@mts241alikhlash/ui'
@@ -12,6 +13,7 @@ import {
 } from '@mts241alikhlash/ui/card'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
@@ -27,7 +29,6 @@ import { usePublicGrades } from '../../shared/composables/usePublicGrades'
 import { STATUS_LABELS } from '../../shared/constants'
 import { admissionKeys } from '../../shared/queryKeys'
 import type { AdmissionStatus } from '../../shared/types'
-import { listWaves } from '../../waves/api/waveApi'
 import ApplicantCredentialsDialog from '../components/ApplicantCredentialsDialog.vue'
 import { buildApplicationColumns } from '../components/ApplicationColumns'
 import ApplicationFilterControls from '../components/ApplicationFilterControls.vue'
@@ -44,7 +45,7 @@ const search = useQueryState('search', queryString(''))
 const statusFilter = useQueryState('status', queryString('ALL'))
 const waveFilter = useQueryState('wave', queryString('ALL'))
 const page = useQueryState('page', queryInt(1, 1))
-const limit = useQueryState('limit', queryInt(50, 1))
+const limit = useQueryState('limit', queryPageSize())
 const filterOpen = ref(false)
 const activeFilterCount = computed(
   () =>
@@ -69,11 +70,7 @@ const queryParams = computed(() => ({
 }))
 
 const listQuery = useApplicationList(queryParams)
-const wavesQuery = useQuery({
-  queryKey: admissionKeys.waves.list({ limit: 100 }),
-  queryFn: () => listWaves({ limit: 100 }),
-  staleTime: 60_000,
-})
+const waves = useWaveOptions()
 const activeWavesQuery = useQuery({
   queryKey: admissionKeys.public.activeWaves(),
   queryFn: getActiveWaves,
@@ -168,7 +165,7 @@ function fillForm(): void {
             <ApplicationFilterControls
               v-model:status-filter="statusFilter"
               v-model:wave-filter="waveFilter"
-              :waves="wavesQuery.data.value?.data ?? []"
+              :waves="waves"
             />
           </template>
           <template #header-right>
@@ -208,7 +205,7 @@ function fillForm(): void {
       <ApplicationFilterControls
         v-model:status-filter="statusFilter"
         v-model:wave-filter="waveFilter"
-        :waves="wavesQuery.data.value?.data ?? []"
+        :waves="waves"
         full-width
       />
     </AdmissionFilterDialog>

@@ -13,6 +13,7 @@ import {
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
@@ -41,7 +42,7 @@ const statusFilter = useQueryState(
   queryEnum(['ALL', 'true', 'false'] as const, 'ALL'),
 )
 const page = useQueryState('page', queryInt(1, 1))
-const limit = useQueryState('limit', queryInt(50, 1))
+const limit = useQueryState('limit', queryPageSize())
 const filterOpen = ref(false)
 const activeFilterCount = computed(
   () =>
