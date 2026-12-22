@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useRoute, type LocationQueryValue } from 'vue-router'
@@ -39,7 +40,7 @@ export function useArrearsReport() {
   )
 
   const page = ref(1)
-  const pageSize = ref(10)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const payerKindFilter = ref<'ALL' | ArrearsPayerItem['payerKind']>('ALL')
   const studentStatusFilter = ref<'ALL' | ArrearsStudentStatus>(
     parseInitialStudentStatus(route.query.studentStatus),

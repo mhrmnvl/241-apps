@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { computed, ref, type InjectionKey } from 'vue'
 import {
   keepPreviousData,
@@ -75,7 +76,10 @@ export function useMyFinance() {
 
   const transferableBillsQuery = useQuery({
     queryKey: ['finance', 'my-finance', 'transferable-bills'],
-    queryFn: () => myFinanceService.listBills({ page: 1, limit: 100 }),
+    queryFn: () =>
+      fetchAllPages((page, limit) =>
+        myFinanceService.listBills({ page, limit }),
+      ),
     enabled: computed(() => canReadBills.value && transferDialogOpen.value),
   })
 
@@ -176,9 +180,7 @@ export function useMyFinance() {
     transferDialogOpen,
     transferableBills: computed(
       () =>
-        transferableBillsQuery.data.value?.data ??
-        billsQuery.data.value?.data ??
-        [],
+        transferableBillsQuery.data.value ?? billsQuery.data.value?.data ?? [],
     ),
     transferConfirmations: computed(
       () => transferConfirmationsQuery.data.value?.data ?? [],

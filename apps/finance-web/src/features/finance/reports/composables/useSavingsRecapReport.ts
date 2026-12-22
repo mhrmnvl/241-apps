@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/vue-query'
@@ -12,7 +13,7 @@ export function useSavingsRecapReport() {
   const canExport = computed(() => hasPermission('finance-reports.export'))
 
   const page = ref(1)
-  const pageSize = ref(10)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const asOfDate = ref<string>(todayWib())
   const activeStatusFilter = ref<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL')
   const search = ref('')

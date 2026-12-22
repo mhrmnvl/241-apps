@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import type {
   CashTransferItem,
@@ -9,7 +10,7 @@ export type TransferSortState = { id: string; desc: boolean } | null
 
 export function useTransferTabQuery() {
   const page = ref(1)
-  const pageSize = ref(10)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const sort: Ref<TransferSortState> = ref({ id: 'transferDate', desc: true })
   const status = ref<'ALL' | CashTransferItem['status']>('ALL')
   const cashAccountId = ref('ALL')

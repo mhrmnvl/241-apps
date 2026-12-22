@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StudentBillItem } from '../../shared/types'
 import { billsApi } from '../api/billsApi'
-import { billsService, MAX_BILL_RECAP_PAGES } from './billsService'
+import { billsService } from './billsService'
 
 vi.mock('../api/billsApi', () => ({
   billsApi: {
@@ -92,13 +92,13 @@ describe('billsService.listAllForRecap', () => {
     expect(result.truncated).toBe(false)
   })
 
-  it('caps fetching at MAX_BILL_RECAP_PAGES (10 pages / 1000 rows) and sets truncated true when total exceeds collected', async () => {
+  it('stops at 5,000 bills and sets truncated true when there are more', async () => {
     vi.mocked(billsApi.list).mockImplementation((query) => {
       const page = query?.page ?? 1
       const offset = (page - 1) * 100
       return Promise.resolve({
         data: Array.from({ length: 100 }, (_, i) => makeBill(offset + i + 1)),
-        meta: { page, limit: 100, total: 1250 },
+        meta: { page, limit: 100, total: 5250 },
       })
     })
 
@@ -106,10 +106,9 @@ describe('billsService.listAllForRecap', () => {
       academicYearId: 'ay-1',
     })
 
-    expect(MAX_BILL_RECAP_PAGES).toBe(10)
-    expect(billsApi.list).toHaveBeenCalledTimes(10)
-    expect(result.data).toHaveLength(1000)
-    expect(result.total).toBe(1250)
+    expect(billsApi.list).toHaveBeenCalledTimes(50)
+    expect(result.data).toHaveLength(5000)
+    expect(result.total).toBe(5250)
     expect(result.truncated).toBe(true)
   })
 })
