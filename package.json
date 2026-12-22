@@ -56,8 +56,8 @@
     "check:comments": "bun scripts/check-no-comments.mjs packages/eslint-config scripts",
     "check:routes": "bun test ./scripts/check-route-style.test.mjs && bun scripts/check-route-style.mjs",
     "fe:check": "bun run check:comments && bun run check:routes && bun run --filter '@mts241alikhlash/web-shared' check && bun run --filter '@mts241alikhlash/ui' check && bun run --filter '@mts241alikhlash/platform' check && bun run api:typecheck",
-    "fe:test": "bun run --filter '@mts241alikhlash/web-shared' test && bun run --filter '@mts241alikhlash/ui' test && bun run --filter '@mts241alikhlash/platform' test",
-    "fe:apps": "bun run --sequential --filter '*-web' validate",
+    "fe:test": "bun run --filter '@mts241alikhlash/web-shared' test && bun run --filter '@mts241alikhlash/ui' test && bun run --filter '@mts241alikhlash/platform' test && bun test ./scripts/affected-apps.test.mjs ./scripts/run-apps.test.mjs",
+    "fe:apps": "bun scripts/run-apps.mjs validate",
     "fe:validate": "bun run api:check && bun run format:check && bun run fe:check && bun run fe:test && bun run fe:apps"
   },
   "devDependencies": {
