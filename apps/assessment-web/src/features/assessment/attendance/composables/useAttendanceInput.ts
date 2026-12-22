@@ -1,7 +1,7 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { toDateInputValue } from '@mts241alikhlash/web-shared/utils/utils'
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { toast } from 'vue-sonner'
 import { classroomApi, studentEnrollmentApi } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
@@ -29,7 +29,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
   })
 
   const selectedSemesterId = ref('')
-  const selectedDate = ref(toDateInputValue())
+  const selectedDate = ref(todayWib())
   const inputRows = ref<AttendanceInputRow[]>([])
   const gateAvailable = ref(true)
   const formError = ref<string | null>(null)
@@ -172,10 +172,10 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
   }
 
   function shiftDate(days: number) {
-    const value = selectedDate.value || toDateInputValue()
-    const date = new Date(`${value}T00:00:00`)
-    date.setDate(date.getDate() + days)
-    selectedDate.value = date.toLocaleDateString('en-CA')
+    const value = selectedDate.value || todayWib()
+    selectedDate.value = todayWib(
+      new Date(Date.parse(`${value}T00:00:00+07:00`) + days * 86_400_000),
+    )
   }
 
   return {
