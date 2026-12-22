@@ -1,4 +1,5 @@
-import { dash, escapeHtml } from '../escapeHtml'
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
+import { dash } from '../dash'
 import {
   MADRASAH_COVER_LOGO,
   schoolNameLines,

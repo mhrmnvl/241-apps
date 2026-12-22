@@ -1,5 +1,5 @@
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
-import { escapeHtml } from '../escapeHtml'
 import {
   kopBlock,
   numberLine,

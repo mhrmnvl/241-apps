@@ -1,3 +1,4 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { ServiceRequestError } from '@/shared/api/clients'
 import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 
@@ -20,24 +21,13 @@ export const RDM_PUSH_STEP_LABELS: Record<string, string> = {
 
 export const RDM_RESEND_PREFIX = 'Nilai sudah dikirim di RDM.'
 
-export function triggerBrowserDownload(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
 export function saveBase64Xlsx(base64: string, fileName: string): void {
   const decoded = atob(base64)
   const bytes = new Uint8Array(decoded.length)
   for (let i = 0; i < decoded.length; i += 1) {
     bytes[i] = decoded.charCodeAt(i)
   }
-  triggerBrowserDownload(new Blob([bytes], { type: XLSX_MIME }), fileName)
+  downloadBlob(new Blob([bytes], { type: XLSX_MIME }), fileName)
 }
 
 export function parseAttachmentFilename(
