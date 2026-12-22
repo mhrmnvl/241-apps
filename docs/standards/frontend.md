@@ -20,6 +20,7 @@ Apply to changed behavior in web apps and shared packages. The [root rules](../.
 
 ## Rendering, lifetime and network
 
+- Write every route component lazily: `component: () => import('./View.vue')`. A wrapper that takes the loader, such as `sebGated`, is allowed. Wrap signed-in pages with `appShellRoute` and use `notFoundRoute` for the catch-all. Configure the shell once per app with `provideAppShell` in `main.ts`. `bun run check:routes` rejects component identifiers and static `.vue` imports in route files.
 - Trace the first useful render from route entry to required data. Start independent reads together within a bound. Delay optional panels until needed. Prefer an existing scoped detail operation over walking a directory for one ID. Compare request waterfalls before and after.
 - Keep expensive filtering, sorting and formatting outside repeated row rendering. Derive one reusable result per effective input. Use stable row keys and preserve object identity where meaningful. Check a one-row edit against a large list for unrelated renders and focus loss.
 - For large collections prefer server paging. Consider virtualization only after measuring DOM cost and checking keyboard selection, screen-reader navigation, search, printing and exports. Keep complete export paths independent of visible rows.
