@@ -5,6 +5,7 @@ use uuid::Uuid;
 
 use super::commands::{insert_student_parent_in_tx, map_student_conflict};
 use super::identity_read::find_student_id_by_user;
+use crate::modules::enrollments::ensure::{ClassTarget, ensure_in_tx};
 use crate::modules::parents::domain::IncomeRange;
 use crate::modules::students::domain::EnrollExistingAccountResultDto;
 use crate::modules::students::domain::enroll_inputs::ValidatedEnrollStudent;
@@ -14,7 +15,7 @@ pub(crate) async fn enroll_existing_account_tx(
     pool: &PgPool,
     input: &ValidatedEnrollStudent,
     admitted_at: Date,
-    active_semester_id: Option<Uuid>,
+    class: Option<&ClassTarget>,
 ) -> Result<EnrollExistingAccountResultDto, AppError> {
     let mut tx = pool.begin().await?;
     if let Some(existing_id) = find_existing_in_tx(&mut tx, input.user_id).await? {
@@ -43,15 +44,15 @@ pub(crate) async fn enroll_existing_account_tx(
         parents_linked += 1;
     }
 
-    let enrollment_created =
-        maybe_insert_enrollment(&mut tx, student_id, input.classroom_id, active_semester_id)
-            .await?;
+    if let Some(class) = class {
+        ensure_in_tx(&mut tx, class, student_id).await?;
+    }
     tx.commit().await?;
 
     Ok(EnrollExistingAccountResultDto {
         student_id,
         parents_linked,
-        enrollment_created,
+        enrollment_created: class.is_some(),
         already_enrolled: false,
     })
 }
@@ -181,31 +182,4 @@ async fn find_parent_by_nik_in_tx(
             .fetch_optional(&mut **tx)
             .await?;
     Ok(id)
-}
-
-async fn maybe_insert_enrollment(
-    tx: &mut Transaction<'_, Postgres>,
-    student_id: Uuid,
-    classroom_id: Option<Uuid>,
-    active_semester_id: Option<Uuid>,
-) -> Result<bool, AppError> {
-    let Some(classroom_id) = classroom_id else {
-        return Ok(false);
-    };
-    let Some(semester_id) = active_semester_id else {
-        return Err(AppError::conflict(
-            "NO_ACTIVE_SEMESTER",
-            "Tidak ada semester aktif untuk pendaftaran kelas",
-        ));
-    };
-    sqlx::query(
-        "INSERT INTO student_enrollments (student_id, classroom_id, semester_id, status) \
-         VALUES ($1, $2, $3, 'ACTIVE')",
-    )
-    .bind(student_id)
-    .bind(classroom_id)
-    .bind(semester_id)
-    .execute(&mut **tx)
-    .await?;
-    Ok(true)
 }

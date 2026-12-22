@@ -413,6 +413,7 @@ async fn mount_round_trip_mocks(
     classroom_id: Uuid,
 ) {
     mount_get(mock, "/grades/levels", json!([7, 8, 9])).await;
+    mount_get(mock, "/accounts/lookup", json!({ "usernameTaken": false })).await;
     mount_get(mock, "/classrooms/codes", json!(classrooms)).await;
     mount_get_once(
         mock,
@@ -817,19 +818,14 @@ async fn mount_resolve_mocks(mock: &MockServer, f: &ResolveFixtures) {
         }),
     )
     .await;
-    mount_get(
-        mock,
-        &format!("/classrooms/{}/detail", f.classroom_id),
-        json!({
-            "id": f.classroom_id,
-            "code": "VII-A",
-            "name": "VII-A",
-            "gradeId": f.grade_id,
-            "academicYearId": Uuid::new_v4(),
-            "capacity": 30
-        }),
-    )
-    .await;
+    let room = json!({
+        "id": f.classroom_id,
+        "code": "VII-A",
+        "gradeId": f.grade_id,
+        "academicYearId": Uuid::new_v4(),
+        "capacity": 30
+    });
+    mount_post(mock, "/classrooms/by-ids", json!([room])).await;
     mount_resolve_identity_mocks(mock, f).await;
 }
 

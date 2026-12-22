@@ -1092,6 +1092,7 @@ export interface components {
         };
         ApiResponse_PromotionPreviewDto: {
             data: {
+                fullClasses: components["schemas"]["PromotionFullClassDto"][];
                 items: components["schemas"]["PromotionPreviewItemDto"][];
                 promotedCount: number;
                 repeatedCount: number;
@@ -2168,6 +2169,19 @@ export interface components {
         };
         /** @enum {string} */
         PromotionAction: "PROMOTE" | "REPEAT";
+        PromotionFullClassDto: {
+            /** Format: int32 */
+            capacity: number;
+            /** Format: uuid */
+            classroomId: string;
+            classroomName: string;
+            /** Format: int64 */
+            enrolled: number;
+            /** Format: int64 */
+            incoming: number;
+            /** Format: int64 */
+            missingSeats: number;
+        };
         PromotionInput: {
             /** Format: uuid */
             sourceAcademicYearId: string;
@@ -2176,6 +2190,7 @@ export interface components {
             targetAcademicYearId: string;
         };
         PromotionPreviewDto: {
+            fullClasses: components["schemas"]["PromotionFullClassDto"][];
             items: components["schemas"]["PromotionPreviewItemDto"][];
             promotedCount: number;
             repeatedCount: number;
@@ -3097,6 +3112,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
         };
     };
     handle_bulk_transfer_enrollments: {
@@ -3129,6 +3152,14 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4061,6 +4092,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
         };
     };
     handle_preview_promotions: {
@@ -4093,6 +4132,14 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4216,6 +4263,14 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4771,6 +4826,14 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5162,6 +5225,14 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

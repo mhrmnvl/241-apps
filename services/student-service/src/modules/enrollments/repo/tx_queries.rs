@@ -40,39 +40,22 @@ pub(crate) async fn find_many_by_ids_for_update(
     Ok(rows)
 }
 
-pub(crate) async fn find_live_duplicate_in_tx(
+pub(crate) async fn find_live_for_update(
     tx: &mut Transaction<'_, Postgres>,
     student_id: Uuid,
     semester_id: Uuid,
-) -> Result<Option<Uuid>, AppError> {
-    let id = sqlx::query_scalar(
-        "SELECT id FROM student_enrollments \
+) -> Result<Option<RawEnrollmentRow>, AppError> {
+    let row = sqlx::query_as::<_, RawEnrollmentRow>(
+        "SELECT id, student_id, classroom_id, semester_id, status \
+         FROM student_enrollments \
          WHERE student_id = $1 AND semester_id = $2 AND deleted_at IS NULL \
-         LIMIT 1",
+         FOR UPDATE",
     )
     .bind(student_id)
     .bind(semester_id)
     .fetch_optional(&mut **tx)
     .await?;
-    Ok(id)
-}
-
-pub(crate) async fn find_soft_deleted_in_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    student_id: Uuid,
-    semester_id: Uuid,
-) -> Result<Option<Uuid>, AppError> {
-    let id = sqlx::query_scalar(
-        "SELECT id FROM student_enrollments \
-         WHERE student_id = $1 AND semester_id = $2 AND deleted_at IS NOT NULL \
-         ORDER BY deleted_at DESC, id ASC \
-         LIMIT 1",
-    )
-    .bind(student_id)
-    .bind(semester_id)
-    .fetch_optional(&mut **tx)
-    .await?;
-    Ok(id)
+    Ok(row)
 }
 
 pub(crate) async fn count_active_in_tx(
@@ -90,4 +73,19 @@ pub(crate) async fn count_active_in_tx(
     .fetch_one(&mut **tx)
     .await?;
     Ok(count)
+}
+
+pub(crate) async fn list_active_classes(
+    tx: &mut Transaction<'_, Postgres>,
+    semester_id: Uuid,
+) -> Result<Vec<(Uuid, Uuid)>, AppError> {
+    let rows = sqlx::query_as(
+        "SELECT student_id, classroom_id FROM student_enrollments \
+         WHERE semester_id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL \
+         ORDER BY id ASC",
+    )
+    .bind(semester_id)
+    .fetch_all(&mut **tx)
+    .await?;
+    Ok(rows)
 }

@@ -1,6 +1,7 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
+use crate::modules::enrollments::ensure::{ClassTarget, ensure_in_tx};
 use crate::modules::students::domain::{StudentDto, UpdateStudentInput};
 use crate::modules::students::repo::{StudentRow, queries, update_commands};
 use crate::modules::students::use_cases::enrich::decorate_one;
@@ -11,6 +12,7 @@ pub(crate) async fn update_raw(
     state: &StudentState,
     id: Uuid,
     input: UpdateStudentInput,
+    class: Option<&ClassTarget>,
 ) -> Result<StudentRow, AppError> {
     let data = input.validate()?;
     if queries::find_user_id_by_student_id(&state.pool, id)
@@ -28,9 +30,15 @@ pub(crate) async fn update_raw(
     )
     .await?;
 
-    update_commands::update(&state.pool, id, &data)
+    let mut tx = state.pool.begin().await?;
+    let updated = update_commands::update(&mut *tx, id, &data)
         .await?
-        .ok_or_else(|| AppError::not_found("Data siswa tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("Data siswa tidak ditemukan"))?;
+    if let Some(class) = class {
+        ensure_in_tx(&mut tx, class, id).await?;
+    }
+    tx.commit().await?;
+    Ok(updated)
 }
 
 pub(crate) async fn execute(
@@ -38,7 +46,7 @@ pub(crate) async fn execute(
     id: Uuid,
     input: UpdateStudentInput,
 ) -> Result<StudentDto, AppError> {
-    let updated = update_raw(state, id, input).await?;
+    let updated = update_raw(state, id, input, None).await?;
     let mut attached = queries::attach_enrollments(&state.pool, vec![updated]).await?;
     let row = attached
         .pop()

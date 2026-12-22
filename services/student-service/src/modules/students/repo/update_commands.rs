@@ -1,5 +1,5 @@
 use platform_core::error::AppError;
-use sqlx::PgPool;
+use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
 
 use super::StudentRow;
@@ -27,7 +27,7 @@ const UPDATE_STUDENT_SQL: &str = "UPDATE students \
               admitted_at, admitted_grade_id";
 
 pub(crate) async fn update(
-    pool: &PgPool,
+    executor: impl PgExecutor<'_>,
     id: Uuid,
     input: &ValidatedUpdateStudent,
 ) -> Result<Option<StudentRow>, AppError> {
@@ -66,7 +66,7 @@ pub(crate) async fn update(
         )
         .bind(input.admitted_grade_id.is_changed())
         .bind(input.admitted_grade_id.value().copied())
-        .fetch_optional(pool)
+        .fetch_optional(executor)
         .await
         .map_err(|err| {
             map_student_conflict(

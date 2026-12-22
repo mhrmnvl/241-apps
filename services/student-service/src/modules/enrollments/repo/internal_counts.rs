@@ -1,10 +1,8 @@
-use std::collections::HashMap;
-
 use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::modules::enrollments::domain::{ClassroomCountDto, RolloverResultDto, SemesterCountDto};
+use crate::modules::enrollments::domain::{ClassroomCountDto, SemesterCountDto};
 
 pub(crate) async fn count_active_by_classrooms(
     pool: &PgPool,
@@ -94,47 +92,4 @@ pub(crate) async fn count_by_semester(pool: &PgPool, semester_id: Uuid) -> Resul
     .fetch_one(pool)
     .await?;
     Ok(count)
-}
-
-pub(crate) async fn rollover_to_semester(
-    pool: &PgPool,
-    source_semester_id: Uuid,
-    target_semester_id: Uuid,
-    classroom_id_map: &HashMap<Uuid, Uuid>,
-) -> Result<RolloverResultDto, AppError> {
-    let mut tx = pool.begin().await?;
-    let source = sqlx::query_as::<_, (Uuid, Uuid)>(
-        "SELECT student_id, classroom_id FROM student_enrollments \
-         WHERE semester_id = $1 AND status = 'ACTIVE' AND deleted_at IS NULL \
-         ORDER BY id ASC",
-    )
-    .bind(source_semester_id)
-    .fetch_all(&mut *tx)
-    .await?;
-
-    let mut created = 0usize;
-    let mut skipped = 0usize;
-    for (student_id, source_classroom_id) in source {
-        let Some(&target_classroom_id) = classroom_id_map.get(&source_classroom_id) else {
-            continue;
-        };
-        let inserted: Option<Uuid> = sqlx::query_scalar(
-            "INSERT INTO student_enrollments (student_id, classroom_id, semester_id, status) \
-             VALUES ($1, $2, $3, 'ACTIVE') \
-             ON CONFLICT (student_id, semester_id) WHERE deleted_at IS NULL DO NOTHING \
-             RETURNING id",
-        )
-        .bind(student_id)
-        .bind(target_classroom_id)
-        .bind(target_semester_id)
-        .fetch_optional(&mut *tx)
-        .await?;
-        if inserted.is_some() {
-            created += 1;
-        } else {
-            skipped += 1;
-        }
-    }
-    tx.commit().await?;
-    Ok(RolloverResultDto { created, skipped })
 }

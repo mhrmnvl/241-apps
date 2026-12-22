@@ -10,8 +10,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use student_service::modules::enrollments::domain::{EnrollmentStatus, classroom_display_name};
 use student_service::modules::enrollments::{
-    EnrollmentsApi, bulk_router, ensure_enrollment, find_active_semester_for_student,
-    list_active_for_semester, router,
+    EnrollmentsApi, bulk_router, find_active_semester_for_student, list_active_for_semester, router,
 };
 use tower::ServiceExt;
 use utoipa::OpenApi;
@@ -97,34 +96,6 @@ async fn bulk_enroll_one(
         Some(json!({ "enrollments": [item] })),
     )
     .await
-}
-
-async fn mount_classroom_detail(
-    server: &MockServer,
-    classroom_id: Uuid,
-    grade_id: Uuid,
-    academic_year_id: Uuid,
-    capacity: i32,
-    name: Option<&str>,
-    grade_name: Option<&str>,
-) {
-    Mock::given(method("GET"))
-        .and(path(format!("/classrooms/{classroom_id}/detail")))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "statusCode": 200,
-            "data": {
-                "id": classroom_id,
-                "code": "7A",
-                "name": name,
-                "gradeId": grade_id,
-                "academicYearId": academic_year_id,
-                "capacity": capacity,
-                "gradeLevel": grade_name.map(|_| 7),
-                "gradeName": grade_name
-            }
-        })))
-        .mount(server)
-        .await;
 }
 
 async fn mount_enrichment_mocks(
@@ -222,26 +193,6 @@ async fn bulk_create_restores_soft_deleted_row_skips_live_duplicate_and_single_w
     let ay_id = Uuid::new_v4();
     let semester_id = Uuid::new_v4();
 
-    mount_classroom_detail(
-        &server,
-        classroom1,
-        grade_id,
-        ay_id,
-        30,
-        Some("A"),
-        Some("Kelas 7"),
-    )
-    .await;
-    mount_classroom_detail(
-        &server,
-        classroom2,
-        grade_id,
-        ay_id,
-        30,
-        Some("B"),
-        Some("Kelas 7"),
-    )
-    .await;
     mount_enrichment_mocks(
         &server,
         vec![
@@ -423,27 +374,6 @@ async fn concurrent_enrollment_create_and_transfer_respect_classroom_capacity_ad
     let tight_classroom = Uuid::new_v4();
     let source_classroom = Uuid::new_v4();
     let transfer_target = Uuid::new_v4();
-
-    mount_classroom_detail(
-        &server,
-        tight_classroom,
-        grade_id,
-        ay_id,
-        2,
-        Some("A"),
-        Some("Kelas 7"),
-    )
-    .await;
-    mount_classroom_detail(
-        &server,
-        transfer_target,
-        grade_id,
-        ay_id,
-        2,
-        Some("C"),
-        Some("Kelas 7"),
-    )
-    .await;
 
     let mut create_students = Vec::new();
     let mut profiles = Vec::new();
@@ -872,6 +802,10 @@ async fn bulk_transfer_rejects_mixed_semesters_400_and_reports_per_item_results(
     let sem1 = Uuid::new_v4();
     let sem2 = Uuid::new_v4();
 
+    let rooms = [(target_cls, 30), (tiny_cls, 1)]
+        .map(|(id, capacity)| classroom_json(id, grade_id, ay_id, capacity, Some("B"), None));
+    mount_enrichment_mocks(&server, Vec::new(), rooms.to_vec(), Vec::new()).await;
+
     let e1: Uuid = sqlx::query_scalar(
         "INSERT INTO student_enrollments (student_id, classroom_id, semester_id, status) VALUES ($1, $2, $3, 'ACTIVE') RETURNING id",
     )
@@ -904,27 +838,6 @@ async fn bulk_transfer_rejects_mixed_semesters_400_and_reports_per_item_results(
     .bind(sem1)
     .fetch_one(&pool)
     .await?;
-
-    mount_classroom_detail(
-        &server,
-        target_cls,
-        grade_id,
-        ay_id,
-        10,
-        Some("B"),
-        Some("Kelas 7"),
-    )
-    .await;
-    mount_classroom_detail(
-        &server,
-        tiny_cls,
-        grade_id,
-        ay_id,
-        1,
-        Some("C"),
-        Some("Kelas 7"),
-    )
-    .await;
 
     let (forbid_status, _) = send_json(
         &app,
@@ -1294,94 +1207,25 @@ async fn internal_endpoints_cover_all_11_routes_and_match_library_service_by_cla
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn cross_module_helpers_ensure_active_semester_and_list_active_for_semester(
-    pool: PgPool,
-) -> TestResult {
-    let server = MockServer::start().await;
-    let state = build_single_server_state(
-        pool.clone(),
-        &server.uri(),
-        Arc::new(MockIdentityPort::new()),
-    )?;
+async fn cross_module_helpers_read_the_active_placement_only(pool: PgPool) -> TestResult {
+    let (student_id, _) = insert_student(&pool, "241701", "0098000001").await?;
+    let classroom_id = Uuid::new_v4();
+    let semester_id = Uuid::new_v4();
+    let find = || find_active_semester_for_student(&pool, student_id);
+    assert_eq!(find().await?, None);
 
-    let (student_id, _student_user_id) = insert_student(&pool, "241701", "0098000001").await?;
-    let cls1 = Uuid::new_v4();
-    let cls2 = Uuid::new_v4();
-    let grade_id = Uuid::new_v4();
-    let ay_id = Uuid::new_v4();
-    let sem_id = Uuid::new_v4();
-
-    Mock::given(method("GET"))
-        .and(path("/semesters/active"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "statusCode": 200,
-            "data": null
-        })))
-        .expect(1)
-        .up_to_n_times(1)
-        .mount(&server)
-        .await;
-
-    ensure_enrollment(&state, student_id, cls1).await?;
-    assert!(
-        find_active_semester_for_student(&pool, student_id)
-            .await?
-            .is_none()
-    );
-
-    Mock::given(method("GET"))
-        .and(path("/semesters/active"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "statusCode": 200,
-            "data": semester_json(sem_id, ay_id, true)
-        })))
-        .mount(&server)
-        .await;
-    mount_classroom_detail(
-        &server,
-        cls1,
-        grade_id,
-        ay_id,
-        30,
-        Some("A"),
-        Some("Kelas 7"),
+    sqlx::query(
+        "INSERT INTO student_enrollments (student_id, classroom_id, semester_id, status) VALUES ($1, $2, $3, 'ACTIVE')",
     )
-    .await;
-    mount_classroom_detail(
-        &server,
-        cls2,
-        grade_id,
-        ay_id,
-        30,
-        Some("B"),
-        Some("Kelas 7"),
-    )
-    .await;
-
-    ensure_enrollment(&state, student_id, cls1).await?;
+    .bind(student_id)
+    .bind(classroom_id)
+    .bind(semester_id)
+    .execute(&pool)
+    .await?;
+    assert_eq!(find().await?, Some((classroom_id, semester_id)));
     assert_eq!(
-        find_active_semester_for_student(&pool, student_id).await?,
-        Some((cls1, sem_id))
-    );
-    assert_eq!(
-        list_active_for_semester(&pool, sem_id).await?,
-        vec![(student_id, cls1)]
-    );
-
-    ensure_enrollment(&state, student_id, cls1).await?;
-    assert_eq!(
-        find_active_semester_for_student(&pool, student_id).await?,
-        Some((cls1, sem_id))
-    );
-
-    ensure_enrollment(&state, student_id, cls2).await?;
-    assert_eq!(
-        find_active_semester_for_student(&pool, student_id).await?,
-        Some((cls2, sem_id))
-    );
-    assert_eq!(
-        list_active_for_semester(&pool, sem_id).await?,
-        vec![(student_id, cls2)]
+        list_active_for_semester(&pool, semester_id).await?,
+        vec![(student_id, classroom_id)]
     );
 
     sqlx::query("UPDATE student_enrollments SET status = $1 WHERE student_id = $2")
@@ -1389,16 +1233,11 @@ async fn cross_module_helpers_ensure_active_semester_and_list_active_for_semeste
         .bind(student_id)
         .execute(&pool)
         .await?;
-    assert!(
-        find_active_semester_for_student(&pool, student_id)
-            .await?
-            .is_none()
-    );
+    assert_eq!(find().await?, None);
     assert_eq!(
-        list_active_for_semester(&pool, sem_id).await?,
+        list_active_for_semester(&pool, semester_id).await?,
         Vec::<(Uuid, Uuid)>::new()
     );
-    assert!(ensure_enrollment(&state, student_id, cls1).await.is_err());
     Ok(())
 }
 
@@ -1421,27 +1260,6 @@ async fn concurrent_soft_delete_restore_places_once_and_skips_the_second_without
     let cls_orig = Uuid::new_v4();
     let cls_a = Uuid::new_v4();
     let cls_b = Uuid::new_v4();
-
-    mount_classroom_detail(
-        &server,
-        cls_a,
-        grade_id,
-        ay_id,
-        0,
-        Some("A"),
-        Some("Kelas 7"),
-    )
-    .await;
-    mount_classroom_detail(
-        &server,
-        cls_b,
-        grade_id,
-        ay_id,
-        0,
-        Some("B"),
-        Some("Kelas 7"),
-    )
-    .await;
 
     let mut profiles = Vec::new();
     let mut students = Vec::new();
@@ -1468,8 +1286,8 @@ async fn concurrent_soft_delete_restore_places_once_and_skips_the_second_without
         &server,
         profiles,
         vec![
-            classroom_json(cls_a, grade_id, ay_id, 0, Some("A"), Some("Kelas 7")),
-            classroom_json(cls_b, grade_id, ay_id, 0, Some("B"), Some("Kelas 7")),
+            classroom_json(cls_a, grade_id, ay_id, 30, Some("A"), Some("Kelas 7")),
+            classroom_json(cls_b, grade_id, ay_id, 30, Some("B"), Some("Kelas 7")),
         ],
         vec![semester_json(sem_id, ay_id, true)],
     )
@@ -1531,22 +1349,7 @@ async fn bulk_create_maps_missing_student_to_404_and_places_once_under_a_race(
     let ay_id = Uuid::new_v4();
     let sem_1 = Uuid::new_v4();
     let sem_race = Uuid::new_v4();
-    let cls_unbounded = Uuid::new_v4();
-
-    mount_classroom_detail(
-        &server,
-        cls_unbounded,
-        grade_id,
-        ay_id,
-        0,
-        Some("A"),
-        Some("Kelas 7"),
-    )
-    .await;
-
-    let (missing_status, _) =
-        bulk_enroll_one(&app, "admin-token", Uuid::new_v4(), cls_unbounded, sem_1).await?;
-    assert_eq!(missing_status, StatusCode::NOT_FOUND);
+    let classroom_id = Uuid::new_v4();
 
     let mut race_students = Vec::new();
     let mut profiles = Vec::new();
@@ -1563,10 +1366,10 @@ async fn bulk_create_maps_missing_student_to_404_and_places_once_under_a_race(
         &server,
         profiles,
         vec![classroom_json(
-            cls_unbounded,
+            classroom_id,
             grade_id,
             ay_id,
-            0,
+            30,
             Some("A"),
             Some("Kelas 7"),
         )],
@@ -1577,10 +1380,14 @@ async fn bulk_create_maps_missing_student_to_404_and_places_once_under_a_race(
     )
     .await;
 
+    let (missing_status, _) =
+        bulk_enroll_one(&app, "admin-token", Uuid::new_v4(), classroom_id, sem_1).await?;
+    assert_eq!(missing_status, StatusCode::NOT_FOUND);
+
     for sid in race_students {
         let (first, second) = tokio::join!(
-            bulk_enroll_one(&app, "admin-token", sid, cls_unbounded, sem_race),
-            bulk_enroll_one(&app, "admin-token", sid, cls_unbounded, sem_race),
+            bulk_enroll_one(&app, "admin-token", sid, classroom_id, sem_race),
+            bulk_enroll_one(&app, "admin-token", sid, classroom_id, sem_race),
         );
         let ((s1, b1), (s2, b2)) = (first?, second?);
         assert_eq!((s1, s2), (StatusCode::CREATED, StatusCode::CREATED));

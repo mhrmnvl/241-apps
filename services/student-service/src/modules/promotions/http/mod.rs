@@ -5,9 +5,9 @@ use axum::routing::post;
 use utoipa::OpenApi;
 
 use crate::modules::promotions::domain::{
-    GenerateRecommendationInput, PromotionAction, PromotionInput, PromotionPreviewDto,
-    PromotionPreviewItemDto, PromotionRecommendationDto, PromotionRecommendationItemDto,
-    PromotionResultDto, PromotionStudentInput,
+    GenerateRecommendationInput, PromotionAction, PromotionFullClassDto, PromotionInput,
+    PromotionPreviewDto, PromotionPreviewItemDto, PromotionRecommendationDto,
+    PromotionRecommendationItemDto, PromotionResultDto, PromotionStudentInput,
 };
 use crate::state::StudentState;
 
@@ -26,6 +26,7 @@ use crate::state::StudentState;
         PromotionRecommendationItemDto,
         PromotionRecommendationDto,
         PromotionPreviewItemDto,
+        PromotionFullClassDto,
         PromotionPreviewDto,
         PromotionResultDto,
     ))

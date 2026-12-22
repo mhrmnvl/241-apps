@@ -2,6 +2,7 @@ use platform_core::error::AppError;
 use platform_core::time::today_jakarta;
 use uuid::Uuid;
 
+use crate::modules::enrollments::ensure;
 use crate::modules::students::domain::enroll_inputs::ValidatedEnrollStudent;
 use crate::modules::students::domain::{
     EnrollExistingAccountInput, EnrollExistingAccountResultDto,
@@ -33,7 +34,10 @@ pub(crate) async fn execute(
         }
         return Err(err);
     }
-    let active_semester_id = resolve_active_semester(state, data.classroom_id).await?;
+    let class = ensure::resolve(state, data.classroom_id).await?;
+    if let Some(class) = &class {
+        ensure::precheck(&state.pool, class, None).await?;
+    }
     sync_identity_before_commit(state, &data).await?;
 
     let admitted_at = today_jakarta(&state.tz);
@@ -41,7 +45,7 @@ pub(crate) async fn execute(
         &state.pool,
         &data,
         admitted_at,
-        active_semester_id,
+        class.as_ref(),
     )
     .await?;
 
@@ -62,26 +66,6 @@ fn already_enrolled_dto(student_id: Uuid) -> EnrollExistingAccountResultDto {
         enrollment_created: false,
         already_enrolled: true,
     }
-}
-
-async fn resolve_active_semester(
-    state: &StudentState,
-    classroom_id: Option<Uuid>,
-) -> Result<Option<Uuid>, AppError> {
-    if classroom_id.is_none() {
-        return Ok(None);
-    }
-    let semester = state
-        .academic_lookup
-        .find_active_semester()
-        .await?
-        .ok_or_else(|| {
-            AppError::conflict(
-                "NO_ACTIVE_SEMESTER",
-                "Tidak ada semester aktif untuk pendaftaran kelas",
-            )
-        })?;
-    Ok(Some(semester.id))
 }
 
 async fn sync_identity_before_commit(

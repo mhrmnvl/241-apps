@@ -80,7 +80,8 @@ pub(crate) async fn handle_get_enrollment(
     responses(
         (status = 201, body = ApiResponse<BulkCreateResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_bulk_create_enrollments(

@@ -44,7 +44,8 @@ pub(crate) async fn handle_transfer_enrollment(
     responses(
         (status = 201, body = ApiResponse<BulkTransferResultDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_bulk_transfer_enrollments(

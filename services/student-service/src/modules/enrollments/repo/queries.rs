@@ -110,24 +110,6 @@ pub(crate) async fn find_raw_by_ids(
     Ok(rows)
 }
 
-pub(crate) async fn find_live_duplicate(
-    pool: &PgPool,
-    student_id: Uuid,
-    semester_id: Uuid,
-) -> Result<Option<RawEnrollmentRow>, AppError> {
-    let row = sqlx::query_as::<_, RawEnrollmentRow>(
-        "SELECT id, student_id, classroom_id, semester_id, status \
-         FROM student_enrollments \
-         WHERE student_id = $1 AND semester_id = $2 AND deleted_at IS NULL \
-         LIMIT 1",
-    )
-    .bind(student_id)
-    .bind(semester_id)
-    .fetch_optional(pool)
-    .await?;
-    Ok(row)
-}
-
 pub(crate) async fn find_active_semester_for_student(
     pool: &PgPool,
     student_id: Uuid,

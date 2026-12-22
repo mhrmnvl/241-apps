@@ -2,14 +2,18 @@ use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-fn map_enrollment_db_err(err: sqlx::Error) -> AppError {
+pub(crate) fn duplicate_enrollment() -> AppError {
+    AppError::conflict(
+        "DUPLICATE_ENROLLMENT",
+        "Student is already enrolled in this semester",
+    )
+}
+
+pub(super) fn map_enrollment_db_err(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err {
         match (db_err.code().as_deref(), db_err.constraint()) {
             (Some("23505"), Some("student_enrollments_student_semester_active_key")) => {
-                return AppError::conflict(
-                    "DUPLICATE_ENROLLMENT",
-                    "Student is already enrolled in this semester",
-                );
+                return duplicate_enrollment();
             }
             (Some("23503"), Some("student_enrollments_student_id_fkey")) => {
                 return AppError::not_found("Student not found");
@@ -18,66 +22,6 @@ fn map_enrollment_db_err(err: sqlx::Error) -> AppError {
         }
     }
     AppError::from(err)
-}
-
-pub(crate) async fn insert_in_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    student_id: Uuid,
-    classroom_id: Uuid,
-    semester_id: Uuid,
-) -> Result<Uuid, AppError> {
-    let id: Uuid = sqlx::query_scalar(
-        "INSERT INTO student_enrollments (student_id, classroom_id, semester_id, status) \
-         VALUES ($1, $2, $3, 'ACTIVE') \
-         RETURNING id",
-    )
-    .bind(student_id)
-    .bind(classroom_id)
-    .bind(semester_id)
-    .fetch_one(&mut **tx)
-    .await
-    .map_err(map_enrollment_db_err)?;
-    Ok(id)
-}
-
-pub(crate) async fn insert_if_absent_in_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    student_id: Uuid,
-    classroom_id: Uuid,
-    semester_id: Uuid,
-) -> Result<bool, AppError> {
-    let inserted: Option<Uuid> = sqlx::query_scalar(
-        "INSERT INTO student_enrollments (student_id, classroom_id, semester_id, status) \
-         VALUES ($1, $2, $3, 'ACTIVE') \
-         ON CONFLICT (student_id, semester_id) WHERE deleted_at IS NULL DO NOTHING \
-         RETURNING id",
-    )
-    .bind(student_id)
-    .bind(classroom_id)
-    .bind(semester_id)
-    .fetch_optional(&mut **tx)
-    .await
-    .map_err(map_enrollment_db_err)?;
-    Ok(inserted.is_some())
-}
-
-pub(crate) async fn restore_in_tx(
-    tx: &mut Transaction<'_, Postgres>,
-    id: Uuid,
-    classroom_id: Uuid,
-) -> Result<Option<Uuid>, AppError> {
-    let restored: Option<Uuid> = sqlx::query_scalar(
-        "UPDATE student_enrollments \
-         SET classroom_id = $2, deleted_at = NULL, status = 'ACTIVE' \
-         WHERE id = $1 AND deleted_at IS NOT NULL \
-         RETURNING id",
-    )
-    .bind(id)
-    .bind(classroom_id)
-    .fetch_optional(&mut **tx)
-    .await
-    .map_err(map_enrollment_db_err)?;
-    Ok(restored)
 }
 
 pub(crate) async fn transfer_in_tx(

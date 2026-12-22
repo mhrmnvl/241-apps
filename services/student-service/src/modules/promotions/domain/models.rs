@@ -2,6 +2,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use crate::modules::enrollments::domain::FullClass;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum PromotionAction {
@@ -76,6 +78,31 @@ pub struct PromotionPreviewDto {
     pub total_students: usize,
     pub promoted_count: usize,
     pub repeated_count: usize,
+    pub full_classes: Vec<PromotionFullClassDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PromotionFullClassDto {
+    pub classroom_id: Uuid,
+    pub classroom_name: String,
+    pub capacity: i32,
+    pub enrolled: i64,
+    pub incoming: i64,
+    pub missing_seats: i64,
+}
+
+impl From<FullClass> for PromotionFullClassDto {
+    fn from(class: FullClass) -> Self {
+        Self {
+            classroom_id: class.classroom_id,
+            classroom_name: class.code,
+            capacity: class.capacity,
+            enrolled: class.enrolled,
+            incoming: class.incoming,
+            missing_seats: class.missing,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

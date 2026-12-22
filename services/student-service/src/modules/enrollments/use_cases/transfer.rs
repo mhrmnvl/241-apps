@@ -1,14 +1,15 @@
+use std::collections::HashMap;
+
 use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::{
-    EnrollmentDto, EnrollmentStatus, TransferEnrollmentInput,
+    ClassSeats, EnrollmentDto, EnrollmentStatus, Placement, TransferEnrollmentInput,
 };
 use crate::modules::enrollments::repo::{self, commands, queries, tx_queries};
 use crate::modules::enrollments::use_cases::enrich::decorate_one;
-use crate::modules::enrollments::use_cases::{
-    CapacityRetry, capacity_retry_needed, check_capacity_in_tx, fetch_classroom_capacity,
-};
+use crate::modules::enrollments::use_cases::place::{check_seats_in_tx, load_seats};
+use crate::modules::enrollments::use_cases::{CapacityRetry, capacity_retry_needed};
 use crate::state::StudentState;
 
 enum TransferAttempt {
@@ -39,20 +40,21 @@ pub(crate) async fn transfer_raw(
     require_active(&pre.status)?;
 
     let mut lock_semester = pre.semester_id;
-    let mut capacity = if pre.classroom_id == input.target_classroom_id {
+    let mut seats = if pre.classroom_id == input.target_classroom_id {
         None
     } else {
-        Some(fetch_classroom_capacity(state, input.target_classroom_id).await?)
+        Some(load_seats(state, [input.target_classroom_id]).await?)
     };
 
     for _ in 0..2 {
-        match try_transfer_in_tx(state, enrollment_id, lock_semester, capacity, &input).await? {
+        match try_transfer_in_tx(state, enrollment_id, lock_semester, seats.as_ref(), &input)
+            .await?
+        {
             TransferAttempt::Done => return Ok(()),
             TransferAttempt::Retry(retry) => {
                 lock_semester = retry.semester_id;
                 if retry.need_capacity {
-                    capacity =
-                        Some(fetch_classroom_capacity(state, input.target_classroom_id).await?);
+                    seats = Some(load_seats(state, [input.target_classroom_id]).await?);
                 }
             }
         }
@@ -68,7 +70,7 @@ fn not_found(enrollment_id: Uuid) -> AppError {
     AppError::not_found(format!("StudentEnrollment {enrollment_id} not found"))
 }
 
-fn require_active(raw_status: &str) -> Result<(), AppError> {
+pub(super) fn require_active(raw_status: &str) -> Result<(), AppError> {
     let status = EnrollmentStatus::parse(raw_status)?;
     if status != EnrollmentStatus::Active {
         return Err(AppError::bad_request(format!(
@@ -82,11 +84,11 @@ async fn try_transfer_in_tx(
     state: &StudentState,
     enrollment_id: Uuid,
     lock_semester: Uuid,
-    capacity: Option<i32>,
+    seats: Option<&HashMap<Uuid, ClassSeats>>,
     input: &TransferEnrollmentInput,
 ) -> Result<TransferAttempt, AppError> {
     let mut tx = state.pool.begin().await?;
-    if capacity.unwrap_or(0) > 0 {
+    if seats.is_some() {
         repo::acquire_capacity_lock(&mut tx, input.target_classroom_id, lock_semester).await?;
     }
 
@@ -95,22 +97,21 @@ async fn try_transfer_in_tx(
         .ok_or_else(|| not_found(enrollment_id))?;
     require_active(&current.status)?;
 
-    let incoming = i64::from(current.classroom_id != input.target_classroom_id);
-    if incoming > 0 {
+    if current.classroom_id != input.target_classroom_id {
         if let Some(retry) =
-            capacity_retry_needed(capacity, Some(lock_semester), current.semester_id)
+            capacity_retry_needed(seats.is_some(), Some(lock_semester), current.semester_id)
         {
             tx.rollback().await?;
             return Ok(TransferAttempt::Retry(retry));
         }
-        check_capacity_in_tx(
-            &mut tx,
-            input.target_classroom_id,
-            current.semester_id,
-            capacity.unwrap_or(0),
-            incoming,
-        )
-        .await?;
+        let arriving = [Placement {
+            student_id: current.student_id,
+            classroom_id: input.target_classroom_id,
+            semester_id: current.semester_id,
+        }];
+        if let Some(seats) = seats {
+            check_seats_in_tx(&mut tx, &arriving, seats).await?;
+        }
     }
 
     commands::transfer_in_tx(

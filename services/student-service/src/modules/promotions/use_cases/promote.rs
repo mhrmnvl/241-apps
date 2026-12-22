@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::modules::promotions::domain::{
     PromotionInput, PromotionResultDto, validate_student_decision,
 };
-use crate::modules::promotions::repo;
+use crate::modules::promotions::repo::{self, PromotionMoves};
 use crate::modules::promotions::use_cases::semester_resolver;
 use crate::platform::academic_types::ClassroomDetail;
 use crate::state::StudentState;
@@ -45,17 +45,14 @@ pub(crate) async fn execute(
         semesters.target.academic_year_id,
     )?;
 
-    let grade_id_by_classroom: HashMap<Uuid, Uuid> = classroom_by_id
-        .iter()
-        .map(|(&id, classroom)| (id, classroom.grade_id))
-        .collect();
-
     let result = repo::execute_promotion(
         &state.pool,
-        semesters.source.id,
-        semesters.target.id,
-        &input.students,
-        &grade_id_by_classroom,
+        &PromotionMoves {
+            source_semester_id: semesters.source.id,
+            target_semester_id: semesters.target.id,
+            students: &input.students,
+        },
+        &classroom_by_id,
     )
     .await?;
 
