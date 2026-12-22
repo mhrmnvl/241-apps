@@ -5,7 +5,7 @@ export {
   type PrintDocumentLike,
   type PrintWindowLike,
 } from './printTab'
-export { escapeHtml, dash, formatPrintDate } from './escapeHtml'
+export { escapeHtml, dash, } from './escapeHtml'
 export { numberToIndonesianWords } from './numberToIndonesianWords'
 export {
   arrangeNilaiSubjects,

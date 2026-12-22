@@ -1,3 +1,4 @@
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { MessageSquarePlus, Pencil } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -32,12 +33,6 @@ export function keepsAdjustment(row: StudentScoreRosterItem): boolean {
     row.preservesOriginalScore === true ||
     isAdjusted(row)
   )
-}
-
-function formatNumber(value: number | null | undefined): string {
-  return value === null || value === undefined
-    ? '-'
-    : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value)
 }
 
 function formatGender(row: StudentScoreTableRow): string {

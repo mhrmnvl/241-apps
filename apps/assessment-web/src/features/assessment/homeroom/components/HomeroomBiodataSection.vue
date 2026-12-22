@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
   Card,
@@ -22,14 +23,7 @@ const filled = (value: string | number | null | undefined) =>
     : String(value)
 
 const dateText = (value: string | null | undefined) =>
-  value
-    ? new Date(value).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
-      })
-    : MISSING
+  value ? formatDate(value, 'long') : MISSING
 
 const detailGroups = computed(() => {
   const bio = props.biodata

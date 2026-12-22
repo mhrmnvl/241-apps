@@ -1,3 +1,4 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
@@ -10,7 +11,6 @@ import {
 } from '../schemas/assessmentItemSchema'
 import type { AssessmentItem, AssessmentType } from '../types'
 
-const todayIso = () => new Date().toLocaleDateString('sv-SE')
 
 export function useAssessmentItemForm(options: {
   assignments: () => TeachingAssignment[]
@@ -37,7 +37,7 @@ export function useAssessmentItemForm(options: {
       maxScore: 100,
       material: '',
       kktp: null,
-      assessmentDate: todayIso(),
+      assessmentDate: todayWib(),
     },
   })
 
@@ -82,7 +82,7 @@ export function useAssessmentItemForm(options: {
             maxScore: 100,
             material: '',
             kktp: null,
-            assessmentDate: todayIso(),
+            assessmentDate: todayWib(),
           },
         })
       }

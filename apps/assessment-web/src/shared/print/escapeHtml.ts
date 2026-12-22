@@ -11,12 +11,3 @@ export function dash(value: string | number | null | undefined): string {
     ? '-'
     : escapeHtml(value)
 }
-
-export function formatPrintDate(value: string): string {
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(value))
-}

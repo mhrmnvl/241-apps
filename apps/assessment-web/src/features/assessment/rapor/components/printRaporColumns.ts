@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -14,14 +15,7 @@ export const CLASS_PRINT_ITEMS: { part: RaporPrintPart; label: string }[] = [
 
 const birthText = (student: PrintStudentRow): string => {
   if (!student.birthPlace && !student.birthDate) return '-'
-  const date = student.birthDate
-    ? new Date(student.birthDate).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
-      })
-    : ''
+  const date = student.birthDate ? formatDate(student.birthDate) : ''
   return [student.birthPlace, date].filter(Boolean).join(', ')
 }
 

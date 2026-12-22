@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { AlertCircle } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -12,7 +13,7 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import type { RdmPushStatusRowDto } from '../types'
-import { formatRdmDateTime, RDM_PUSH_STEP_LABELS } from '../utils/rdmDownload'
+import { RDM_PUSH_STEP_LABELS } from '../utils/rdmDownload'
 import { rdmRowStatus } from './rdmPushAllColumns'
 
 const props = defineProps<{ row: RdmPushStatusRowDto | null }>()
@@ -78,9 +79,7 @@ const stepLabel = computed(() => {
           <div>
             <dt class="text-control text-muted-foreground">Terakhir Dikirim</dt>
             <dd class="mt-0.5 font-medium normal-nums">
-              {{
-                row.lastPush ? formatRdmDateTime(row.lastPush.createdAt) : '-'
-              }}
+              {{ row.lastPush ? formatDateTime(row.lastPush.createdAt) : '-' }}
             </dd>
           </div>
           <div

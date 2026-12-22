@@ -1,19 +1,9 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
 import { ASSESSMENT_TYPE_LABELS } from '../constants/category'
 import type { AssessmentItem, AssessmentItemColumnActions } from '../types'
-
-function formatItemDate(value?: string | null): string {
-  if (!value) return '-'
-  const [year, month, day] = value.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('id-ID', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
 
 function filledText(item: AssessmentItem): string {
   if (item.studentCount === undefined || item.studentCount === null) return '-'
@@ -78,9 +68,9 @@ export function createAssessmentItemColumns(
             align: 'center',
             mobileLabel: 'Tanggal',
             mobileValue: (row: AssessmentItem) =>
-              formatItemDate(row.assessmentDate),
+              formatDate(row.assessmentDate),
           },
-          cell: ({ row }) => formatItemDate(row.original.assessmentDate),
+          cell: ({ row }) => formatDate(row.original.assessmentDate),
         },
       ]
     : []

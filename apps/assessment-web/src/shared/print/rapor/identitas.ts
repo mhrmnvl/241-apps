@@ -1,4 +1,5 @@
-import { escapeHtml, formatPrintDate } from '../escapeHtml'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
+import { escapeHtml } from '../escapeHtml'
 import {
   kopBlock,
   numberLine,
@@ -30,15 +31,15 @@ export function identitasPage(
   const bio = student.biodata
   const place = escapeHtml(settings.printPlace ?? '……………')
   const date = bio?.admittedAt
-    ? formatPrintDate(bio.admittedAt)
+    ? formatDate(bio.admittedAt, 'long')
     : settings.printDate
-      ? formatPrintDate(settings.printDate)
+      ? formatDate(settings.printDate, 'long')
       : '……………………'
   const principal = data.signers.principal
   const birth = bio?.birthPlace
-    ? `${bio.birthPlace}${bio.birthDate ? `, ${formatPrintDate(bio.birthDate)}` : ''}`
+    ? `${bio.birthPlace}${bio.birthDate ? `, ${formatDate(bio.birthDate, 'long')}` : ''}`
     : bio?.birthDate
-      ? formatPrintDate(bio.birthDate)
+      ? formatDate(bio.birthDate, 'long')
       : null
 
   const rows = [
@@ -56,7 +57,7 @@ export function identitasPage(
     bioRow('a. Di kelas', textCell(bio?.admittedGrade), true),
     bioRow(
       'b. Pada tanggal',
-      textCell(bio?.admittedAt ? formatPrintDate(bio.admittedAt) : null),
+      textCell(bio?.admittedAt ? formatDate(bio.admittedAt, 'long') : null),
       true,
     ),
     bioRow('Nama Orang Tua', '', false, true),

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { AlertTriangle, KeyRound, Loader2, Send } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -14,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { useRdmPush } from '../composables/useRdmPush'
 import type { RdmAccountFormValues } from '../schemas/rdmAccountSchema'
-import { formatRdmDate } from '../utils/rdmDownload'
 import RdmAccountForm from './RdmAccountForm.vue'
 import RdmPushResultPanel from './RdmPushResultPanel.vue'
 
@@ -83,7 +83,7 @@ function handleCancel() {
           >
             <p class="text-muted-foreground">
               Akun RDM {{ state.account.value.username }} · terverifikasi
-              {{ formatRdmDate(state.account.value.verifiedAt) }}
+              {{ formatDate(state.account.value.verifiedAt) }}
             </p>
             <Button
               v-if="!state.result.value"

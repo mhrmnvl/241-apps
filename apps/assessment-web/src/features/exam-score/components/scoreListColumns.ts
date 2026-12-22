@@ -1,15 +1,10 @@
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Input } from '@mts241alikhlash/ui/input'
 import ManualScoreMark from '@/shared/components/ManualScoreMark.vue'
 import { sanitizeDecimalScoreInput } from '@/shared/utils/scoreInput'
 import type { ExamScore } from '../types'
-
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(
-    value,
-  )
-}
 
 function isAdjusted(row: ExamScore): boolean {
   return row.adjustedScore !== null && row.adjustedScore !== undefined

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
   DataTable,
@@ -37,21 +38,11 @@ function formatGender(value: string | null | undefined): string {
   return '-'
 }
 
-function formatBirthDate(value: string | null | undefined): string {
-  if (!value) return ''
-  const [year, month, day] = value.slice(0, 10).split('-').map(Number)
-  if (!year || !month || !day) return ''
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('id-ID', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
-
 function formatBirthPlaceDate(student: FinalScoreStudentDto): string {
   const place = student.studentBirthPlace?.trim() ?? ''
-  const date = formatBirthDate(student.studentBirthDate)
+  const date = student.studentBirthDate
+    ? formatDate(student.studentBirthDate, 'long')
+    : ''
   if (place && date) return `${place}, ${date}`
   return place || date || '-'
 }
