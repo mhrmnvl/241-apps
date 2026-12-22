@@ -16,12 +16,12 @@ use hr_service::platform::account_provisioning::{
 };
 use hr_service::platform::presence_lookup::HttpPresenceLookup;
 use hr_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
-use hr_service::shared::password::PasswordHasher;
 use hr_service::state::HrState;
 use jiff::civil::Date;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
+use platform_core::password::PasswordHasher;
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
 use platform_core::time::today_jakarta;

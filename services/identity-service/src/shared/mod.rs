@@ -3,7 +3,6 @@ pub mod identity_port;
 pub mod jwt;
 pub mod password;
 pub mod rate_limit;
-pub mod s3_presign;
 pub mod same_origin;
 pub mod upload;
 

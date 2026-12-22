@@ -7,8 +7,8 @@ use axum::response::{IntoResponse, Response};
 use platform_core::error::AppError;
 use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
 
-use super::s3_presign::sha256_hex;
 use super::visibility::AppKey;
+use platform_core::storage::sigv4::sha256_hex;
 
 pub const MAX_UPLOAD_BYTES: usize = 5 * 1024 * 1024;
 pub const MAX_UPLOAD_BODY_BYTES: usize = 6 * 1024 * 1024;

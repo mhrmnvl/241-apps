@@ -7,7 +7,7 @@ use platform_core::time::excel_serial_to_iso_date;
 
 use super::{MAX_IMPORT_FILE_BYTES, ParsedStudentRow};
 use crate::shared::date::require_date;
-use crate::shared::password::random_password;
+use platform_core::password::random_password;
 
 const ZIP_MAGIC: &[u8] = b"PK\x03\x04";
 const EMPTY_EXCEL_MESSAGE: &str = "Excel file is empty or has no valid data rows";

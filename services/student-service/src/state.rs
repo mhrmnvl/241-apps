@@ -11,7 +11,7 @@ use crate::platform::academic_lookup::AcademicLookupPort;
 use crate::platform::account_provisioning::AccountProvisioningPort;
 use crate::platform::profile_lookup::ProfileLookupPort;
 use crate::platform::report_card_lookup::ReportCardLookupPort;
-use crate::shared::password::PasswordHasher;
+use platform_core::password::PasswordHasher;
 
 #[derive(Clone)]
 pub struct StudentState {

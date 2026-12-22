@@ -23,7 +23,6 @@ async-trait.workspace = true
 axum.workspace = true
 jiff.workspace = true
 jiff-sqlx.workspace = true
-hmac.workspace = true
 platform-core = { path = "../../crates/platform-core" }
 reqwest.workspace = true
 serde.workspace = true

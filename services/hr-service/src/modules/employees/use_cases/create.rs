@@ -139,7 +139,7 @@ async fn execute_validated(
         }
     };
     check_account_lookup(&lookup)?;
-    let password_hash = state.password_hasher.hash(v.password.clone()).await?;
+    let password_hash = state.password_hasher.hash(&v.password).await?;
     let user_id = state
         .account_provisioning
         .provision(build_provision_input(&v, password_hash))

@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::modules::parents::domain::IncomeRange;
 use crate::modules::student_parents::domain::ParentRelation;
 use crate::platform::account_provisioning::PersonAddressInput;
-use crate::shared::password::random_password;
+use platform_core::password::random_password;
 
 pub(crate) const MAX_USERNAME_LEN: usize = 50;
 pub(crate) const MAX_NAME_LEN: usize = 100;

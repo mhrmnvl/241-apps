@@ -8,7 +8,7 @@ use super::inputs::{
 };
 use crate::platform::account_provisioning::UpdateAccountProfileInput;
 use crate::shared::date::require_date;
-use crate::shared::password::random_password;
+use platform_core::password::random_password;
 
 const MIN_USERNAME_LEN: usize = 3;
 const MAX_USERNAME_LEN: usize = 50;

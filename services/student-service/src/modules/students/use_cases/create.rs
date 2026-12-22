@@ -14,7 +14,7 @@ pub(crate) async fn execute(
     let data = input.validate()?;
     ensure_unique_nis_nisn(&state.pool, Some(&data.nis), Some(&data.nisn), None).await?;
 
-    let password_hash = state.password_hasher.hash(data.password).await?;
+    let password_hash = state.password_hasher.hash(&data.password).await?;
     let provisioned = state
         .account_provisioning
         .provision(&ProvisionAccountInput {

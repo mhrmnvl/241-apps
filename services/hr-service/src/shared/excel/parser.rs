@@ -6,7 +6,7 @@ use platform_core::error::AppError;
 use platform_core::time::{excel_days_to_iso_date, excel_serial_to_iso_date};
 
 use crate::shared::date::require_date;
-use crate::shared::password::random_password;
+use platform_core::password::random_password;
 
 pub const MAX_IMPORT_BYTES: usize = 5 * 1024 * 1024;
 pub const MAX_IMPORT_ROWS: usize = 1_000;

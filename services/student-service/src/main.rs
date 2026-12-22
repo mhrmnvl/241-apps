@@ -6,6 +6,7 @@ use platform_core::config::{DbConfig, PlatformConfig, optional_parsed};
 use platform_core::db::create_pool;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::{build_runtime, init_tracing, shutdown_signal};
+use platform_core::password::PasswordHasher;
 use platform_core::service_client::ServiceClient;
 use student_service::app::build_router;
 use student_service::config::{DEFAULT_PORT, StudentConfig};
@@ -13,7 +14,6 @@ use student_service::platform::academic_lookup::HttpAcademicLookup;
 use student_service::platform::account_provisioning::HttpAccountProvisioning;
 use student_service::platform::profile_lookup::HttpProfileLookup;
 use student_service::platform::report_card_lookup::HttpReportCardLookup;
-use student_service::shared::password::PasswordHasher;
 use student_service::state::StudentState;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

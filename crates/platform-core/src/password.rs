@@ -4,13 +4,14 @@ use argon2::password_hash::PasswordHasher as _;
 use argon2::{Algorithm, Argon2, Params, Version};
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use platform_core::error::AppError;
 use rand::Rng as _;
 use tokio::sync::Semaphore;
 
-const ARGON2_MEMORY_KIB: u32 = 19_456;
-const ARGON2_ITERATIONS: u32 = 2;
-const ARGON2_PARALLELISM: u32 = 1;
+use crate::error::AppError;
+
+pub const ARGON2_MEMORY_KIB: u32 = 19_456;
+pub const ARGON2_ITERATIONS: u32 = 2;
+pub const ARGON2_PARALLELISM: u32 = 1;
 const RANDOM_PASSWORD_BYTES: usize = 24;
 
 #[derive(Debug, Clone)]
@@ -25,28 +26,29 @@ impl PasswordHasher {
         }
     }
 
-    pub async fn hash(&self, plaintext: String) -> Result<String, AppError> {
+    pub async fn hash(&self, plaintext: &str) -> Result<String, AppError> {
+        let owned = plaintext.to_owned();
+        self.run_bounded(move || hash_sync(&owned)).await?
+    }
+
+    pub async fn run_bounded<T: Send + 'static>(
+        &self,
+        job: impl FnOnce() -> T + Send + 'static,
+    ) -> Result<T, AppError> {
         let permit = Arc::clone(&self.semaphore)
             .acquire_owned()
             .await
-            .map_err(|err| AppError::internal(format!("password hasher closed: {err}")))?;
+            .map_err(|_| AppError::internal("password semaphore closed"))?;
         tokio::task::spawn_blocking(move || {
-            let result = hash_sync(&plaintext);
-            drop(permit);
-            result
+            let _permit = permit;
+            job()
         })
         .await
-        .map_err(|err| AppError::internal(format!("password hash task failed: {err}")))?
+        .map_err(|err| AppError::internal(format!("password task failed: {err}")))
     }
 }
 
-pub fn random_password() -> String {
-    let mut bytes = [0_u8; RANDOM_PASSWORD_BYTES];
-    rand::rng().fill_bytes(&mut bytes);
-    URL_SAFE_NO_PAD.encode(bytes)
-}
-
-fn hash_sync(plaintext: &str) -> Result<String, AppError> {
+pub fn hash_sync(plaintext: &str) -> Result<String, AppError> {
     let params = Params::new(
         ARGON2_MEMORY_KIB,
         ARGON2_ITERATIONS,
@@ -54,9 +56,14 @@ fn hash_sync(plaintext: &str) -> Result<String, AppError> {
         None,
     )
     .map_err(|err| AppError::internal(format!("argon2 params invalid: {err}")))?;
-    let argon2 = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
-    argon2
+    Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
         .hash_password(plaintext.as_bytes())
         .map(|hash| hash.to_string())
         .map_err(|err| AppError::internal(format!("argon2 hashing failed: {err}")))
+}
+
+pub fn random_password() -> String {
+    let mut bytes = [0_u8; RANDOM_PASSWORD_BYTES];
+    rand::rng().fill_bytes(&mut bytes);
+    URL_SAFE_NO_PAD.encode(bytes)
 }

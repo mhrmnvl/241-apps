@@ -17,7 +17,7 @@ use crate::config::PortalConfig;
 use crate::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use crate::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
 use crate::shared::public_cache::{DEFAULT_PUBLIC_CACHE_MAX_ENTRIES, PublicCache};
-use crate::shared::s3_presign::presign_get_url;
+use platform_core::storage::{S3StorageConfig, presign_get};
 
 #[derive(Debug, Clone)]
 pub struct S3PresignConfig {
@@ -42,16 +42,15 @@ impl S3PresignConfig {
     }
 
     pub fn presign_get(&self, key: &str, now: Timestamp) -> Result<String, AppError> {
-        presign_get_url(
-            &self.public_endpoint,
-            &self.region,
-            &self.bucket,
-            &self.access_key_id,
-            &self.secret_access_key,
-            key,
-            self.signed_url_expiry_secs,
-            now,
-        )
+        let storage = S3StorageConfig {
+            endpoint: self.public_endpoint.clone(),
+            region: self.region.clone(),
+            bucket: self.bucket.clone(),
+            access_key_id: self.access_key_id.clone(),
+            secret_access_key: self.secret_access_key.clone(),
+        };
+        let expires = Duration::from_secs(self.signed_url_expiry_secs);
+        presign_get(&storage, key, expires, now)
     }
 }
 

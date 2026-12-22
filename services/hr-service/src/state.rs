@@ -12,7 +12,7 @@ use crate::platform::academic_lookup::AcademicLookupPort;
 use crate::platform::account_provisioning::AccountProvisioningPort;
 use crate::platform::presence_lookup::PresenceLookupPort;
 use crate::platform::profile_lookup::ProfileLookupPort;
-use crate::shared::password::PasswordHasher;
+use platform_core::password::PasswordHasher;
 
 #[derive(Clone)]
 pub struct HrState {

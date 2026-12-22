@@ -10,6 +10,7 @@ pub mod identity;
 pub mod ids;
 pub mod middleware;
 pub mod pagination;
+pub mod password;
 pub mod password_policy;
 pub mod patch;
 pub mod profiles;

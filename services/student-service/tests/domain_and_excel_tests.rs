@@ -4,12 +4,12 @@ use argon2::password_hash::phc::PasswordHash;
 use argon2::{Argon2, PasswordVerifier};
 use calamine::{DataType, Reader, SheetVisible, Xlsx};
 use platform_core::error::AppError;
+use platform_core::password::{PasswordHasher, random_password};
 use rust_xlsxwriter::{ExcelDateTime, Format, Workbook};
 use student_service::shared::date::require_date;
 use student_service::shared::excel::parser::parse_students_xlsx;
 use student_service::shared::excel::writer::{build_import_template, build_students_export};
 use student_service::shared::excel::{ExportStudentRow, MAX_IMPORT_FILE_BYTES};
-use student_service::shared::password::{PasswordHasher, random_password};
 use tokio::task::JoinSet;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -218,7 +218,7 @@ async fn password_hasher_produces_argon2id_with_owasp_vps_params_and_respects_se
         let cloned = hasher.clone();
         tasks.spawn(async move {
             let plain = format!("SantriPass-{idx}");
-            let hash = cloned.hash(plain.clone()).await?;
+            let hash = cloned.hash(&plain).await?;
             Ok::<(String, String), AppError>((plain, hash))
         });
     }
@@ -241,7 +241,7 @@ async fn password_hasher_produces_argon2id_with_owasp_vps_params_and_respects_se
     assert_eq!(seen_hashes.len(), 6);
 
     let clamped = PasswordHasher::new(0);
-    let clamped_hash = clamped.hash("clamp-check".to_owned()).await?;
+    let clamped_hash = clamped.hash("clamp-check").await?;
     assert!(clamped_hash.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
 
     let pwd_a = random_password();

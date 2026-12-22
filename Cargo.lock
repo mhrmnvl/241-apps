@@ -28,7 +28,6 @@ dependencies = [
 name = "admission-service"
 version = "0.1.0"
 dependencies = [
- "argon2",
  "async-trait",
  "axum",
  "http",
@@ -1080,13 +1079,11 @@ dependencies = [
  "argon2",
  "async-trait",
  "axum",
- "base64 0.23.1",
  "calamine",
  "http",
  "jiff",
  "jiff-sqlx",
  "platform-core",
- "rand",
  "reqwest",
  "rust_xlsxwriter",
  "serde",
@@ -1901,11 +1898,14 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 name = "platform-core"
 version = "0.1.0"
 dependencies = [
+ "argon2",
  "async-trait",
  "axum",
+ "base64 0.23.1",
  "hmac",
  "http",
  "jiff",
+ "rand",
  "reqwest",
  "serde",
  "serde_json",
@@ -1945,7 +1945,6 @@ dependencies = [
  "ammonia",
  "async-trait",
  "axum",
- "hmac",
  "jiff",
  "jiff-sqlx",
  "platform-core",
@@ -2779,12 +2778,10 @@ dependencies = [
  "argon2",
  "async-trait",
  "axum",
- "base64 0.23.1",
  "calamine",
  "jiff",
  "jiff-sqlx",
  "platform-core",
- "rand",
  "reqwest",
  "rust_xlsxwriter",
  "serde",

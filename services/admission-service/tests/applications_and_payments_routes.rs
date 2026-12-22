@@ -12,7 +12,6 @@ use admission_service::platform::region_lookup::{HttpRegionLookup, RegionLookupP
 use admission_service::platform::student_enrollment::{
     HttpStudentEnrollment, StudentEnrollmentPort,
 };
-use admission_service::shared::password::PasswordHasher;
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::shared::time::admission_today;
 use admission_service::state::AdmissionState;
@@ -22,6 +21,7 @@ use axum::http::{Method, Request, StatusCode, header};
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
+use platform_core::password::PasswordHasher;
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{HttpS3Storage, ObjectStoragePort, S3StorageConfig};
 use platform_core::time::jakarta_tz;

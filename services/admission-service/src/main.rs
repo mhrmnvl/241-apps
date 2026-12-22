@@ -12,7 +12,6 @@ use admission_service::platform::region_lookup::{HttpRegionLookup, RegionLookupP
 use admission_service::platform::student_enrollment::{
     HttpStudentEnrollment, StudentEnrollmentPort,
 };
-use admission_service::shared::password::PasswordHasher;
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::state::AdmissionState;
 use platform_core::audit_log::HttpAuditLogClient;
@@ -20,6 +19,7 @@ use platform_core::config::{DbConfig, PlatformConfig, optional_parsed};
 use platform_core::db::create_pool;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::{build_runtime, init_tracing, shutdown_signal};
+use platform_core::password::PasswordHasher;
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::HttpS3Storage;
 

@@ -30,11 +30,11 @@ use hr_service::shared::excel::parser::{
 use hr_service::shared::excel::writer::{
     EmployeeExportRow, build_employees_export, build_import_template,
 };
-use hr_service::shared::password::{PasswordHasher, random_password};
 use http::StatusCode;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::password::{PasswordHasher, random_password};
 use rust_xlsxwriter::{ExcelDateTime, Format, Workbook};
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -218,8 +218,8 @@ fn parse_flexible_date_accepts_iso_and_rfc3339_and_rejects_invalid() -> TestResu
 #[tokio::test]
 async fn password_hasher_produces_argon2id_phc_and_verifies() -> TestResult {
     let hasher = PasswordHasher::new(2);
-    let hash_a = hasher.hash("S3cretPass!".to_owned()).await?;
-    let hash_b = hasher.hash("S3cretPass!".to_owned()).await?;
+    let hash_a = hasher.hash("S3cretPass!").await?;
+    let hash_b = hasher.hash("S3cretPass!").await?;
 
     assert!(hash_a.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
     assert!(hash_b.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
@@ -245,7 +245,7 @@ async fn password_hasher_handles_concurrency_and_clamps_zero_permits() -> TestRe
         let worker = Arc::clone(&hasher);
         handles.push(tokio::spawn(async move {
             let pw = format!("concurrent-secret-{idx}");
-            let phc = worker.hash(pw.clone()).await?;
+            let phc = worker.hash(&pw.clone()).await?;
             Ok::<(String, String), AppError>((pw, phc))
         }));
     }
@@ -259,7 +259,7 @@ async fn password_hasher_handles_concurrency_and_clamps_zero_permits() -> TestRe
     }
 
     let clamped = PasswordHasher::new(0);
-    let clamped_phc = clamped.hash("clamped-secret".to_owned()).await?;
+    let clamped_phc = clamped.hash("clamped-secret").await?;
     assert!(clamped_phc.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
     Ok(())
 }

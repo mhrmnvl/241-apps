@@ -8,13 +8,13 @@ use hr_service::platform::academic_lookup::HttpAcademicLookup;
 use hr_service::platform::account_provisioning::HttpAccountProvisioning;
 use hr_service::platform::presence_lookup::HttpPresenceLookup;
 use hr_service::platform::profile_lookup::HttpProfileLookup;
-use hr_service::shared::password::PasswordHasher;
 use hr_service::state::HrState;
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::config::{DbConfig, PlatformConfig, optional_parsed};
 use platform_core::db::create_pool;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::middleware::{build_runtime, init_tracing, shutdown_signal};
+use platform_core::password::PasswordHasher;
 use platform_core::service_client::ServiceClient;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
