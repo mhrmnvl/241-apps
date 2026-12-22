@@ -5,7 +5,6 @@ use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use platform_core::audit_log::{AuditLogClient, HttpAuditLogClient};
 use platform_core::auth::HasIdentityPort;
-use platform_core::config::PlatformConfig;
 use platform_core::db::create_pool;
 use platform_core::error::AppError;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig, IdentityPort};
@@ -76,15 +75,6 @@ impl HasIdentityPort for PortalState {
     }
 }
 
-fn identity_cache_config(platform: &PlatformConfig) -> IdentityCacheConfig {
-    IdentityCacheConfig {
-        ttl: platform.identity_cache_ttl,
-        timeout: platform.identity_timeout,
-        max_entries: platform.identity_cache_max_entries,
-        max_concurrent: platform.identity_max_concurrent,
-    }
-}
-
 fn build_snapshot_port(
     cfg: &PortalConfig,
     http: &reqwest::Client,
@@ -130,7 +120,7 @@ impl PortalState {
                 http.clone(),
                 &id_url,
                 token.clone(),
-                identity_cache_config(&cfg.platform),
+                IdentityCacheConfig::from(&cfg.platform),
             )),
             audit_log: Arc::new(HttpAuditLogClient::new(
                 http.clone(),

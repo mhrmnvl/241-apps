@@ -1,12 +1,8 @@
 use std::fmt;
-use std::str::FromStr;
 use std::time::Duration;
 
-use jiff::tz::TimeZone;
-use platform_core::config::{ConfigError, DbConfig, PlatformConfig};
-use platform_core::secrets::validate_secret;
+use platform_core::config::{ConfigError, EnvReader, PlatformConfig};
 use platform_core::storage::S3StorageConfig;
-use platform_core::time::jakarta_tz;
 
 pub const DEFAULT_PORT: u16 = 4100;
 pub const DEFAULT_UPSTREAM_TIMEOUT_MS: u64 = 10_000;
@@ -78,87 +74,59 @@ impl ExamConfig {
     }
 
     pub fn from_env_with<F: Fn(&str) -> Option<String>>(lookup: F) -> Result<Self, ConfigError> {
-        let access_code_secret = req(&lookup, "EXAM_ACCESS_CODE_SECRET")?;
+        let env = EnvReader::new(&lookup);
+        let access_code_secret = env.required("EXAM_ACCESS_CODE_SECRET")?;
         if access_code_secret.len() < MIN_ACCESS_CODE_SECRET_LEN {
             return Err(ConfigError::Invalid(
                 "EXAM_ACCESS_CODE_SECRET",
                 format!("must be at least {MIN_ACCESS_CODE_SECRET_LEN} characters"),
             ));
         }
-        let allowed_origins = parse_allowed_origins(&req(&lookup, "FRONTEND_URL")?)?;
-        let upstream_ms = opt(&lookup, "UPSTREAM_TIMEOUT_MS", DEFAULT_UPSTREAM_TIMEOUT_MS)?
+        let allowed_origins = parse_allowed_origins(&env.required("FRONTEND_URL")?)?;
+        let upstream_ms = env
+            .parsed("UPSTREAM_TIMEOUT_MS", DEFAULT_UPSTREAM_TIMEOUT_MS)?
             .clamp(MIN_UPSTREAM_TIMEOUT_MS, MAX_UPSTREAM_TIMEOUT_MS);
-        let bulk_secs = opt(
-            &lookup,
-            "BULK_REQUEST_TIMEOUT_SECS",
-            DEFAULT_BULK_REQUEST_TIMEOUT_SECS,
-        )?
-        .clamp(MIN_BULK_REQUEST_TIMEOUT_SECS, MAX_BULK_REQUEST_TIMEOUT_SECS);
-        let job_secs = opt(
-            &lookup,
-            "BACKGROUND_JOB_INTERVAL_SECS",
-            DEFAULT_BACKGROUND_JOB_INTERVAL_SECS,
-        )?
-        .clamp(
-            MIN_BACKGROUND_JOB_INTERVAL_SECS,
-            MAX_BACKGROUND_JOB_INTERVAL_SECS,
-        );
+        let bulk_secs = env
+            .parsed(
+                "BULK_REQUEST_TIMEOUT_SECS",
+                DEFAULT_BULK_REQUEST_TIMEOUT_SECS,
+            )?
+            .clamp(MIN_BULK_REQUEST_TIMEOUT_SECS, MAX_BULK_REQUEST_TIMEOUT_SECS);
+        let job_secs = env
+            .parsed(
+                "BACKGROUND_JOB_INTERVAL_SECS",
+                DEFAULT_BACKGROUND_JOB_INTERVAL_SECS,
+            )?
+            .clamp(
+                MIN_BACKGROUND_JOB_INTERVAL_SECS,
+                MAX_BACKGROUND_JOB_INTERVAL_SECS,
+            );
         Ok(Self {
-            platform: platform_from_lookup(&lookup)?,
-            academic_service_url: req(&lookup, "ACADEMIC_SERVICE_URL")?,
-            hr_service_url: req(&lookup, "HR_SERVICE_URL")?,
-            student_service_url: req(&lookup, "STUDENT_SERVICE_URL")?,
-            assessment_service_url: req(&lookup, "ASSESSMENT_SERVICE_URL")?,
+            platform: PlatformConfig::from_reader(&env, DEFAULT_PORT)?,
+            academic_service_url: env.required("ACADEMIC_SERVICE_URL")?,
+            hr_service_url: env.required("HR_SERVICE_URL")?,
+            student_service_url: env.required("STUDENT_SERVICE_URL")?,
+            assessment_service_url: env.required("ASSESSMENT_SERVICE_URL")?,
             access_code_secret,
             allowed_origins,
-            s3: s3_from_lookup(&lookup)?,
+            s3: s3_from_lookup(&env)?,
             upstream_timeout: Duration::from_millis(upstream_ms),
             bulk_request_timeout: Duration::from_secs(bulk_secs),
-            enable_background_jobs: opt(&lookup, "ENABLE_BACKGROUND_JOBS", true)?,
+            enable_background_jobs: env.parsed("ENABLE_BACKGROUND_JOBS", true)?,
             background_job_interval: Duration::from_secs(job_secs),
         })
     }
 }
 
-fn platform_from_lookup<F: Fn(&str) -> Option<String>>(
-    lookup: &F,
-) -> Result<PlatformConfig, ConfigError> {
-    let tz = match opt_trimmed(lookup, "SCHOOL_TIME_ZONE") {
-        Some(raw) => TimeZone::get(&raw)
-            .map_err(|err| ConfigError::Invalid("SCHOOL_TIME_ZONE", err.to_string()))?,
-        None => jakarta_tz(),
-    };
-    let db = DbConfig {
-        url: req(lookup, "DATABASE_URL")?,
-        max_connections: opt(lookup, "DB_MAX_CONNECTIONS", 5u32)?,
-        idle_timeout: Duration::from_secs(opt(lookup, "DB_IDLE_TIMEOUT_SECS", 60u64)?),
-        acquire_timeout: Duration::from_secs(opt(lookup, "DB_ACQUIRE_TIMEOUT_SECS", 5u64)?),
-    };
-    let provisioning_service_token = req(lookup, "PROVISIONING_SERVICE_TOKEN")?;
-    validate_secret("PROVISIONING_SERVICE_TOKEN", &provisioning_service_token)?;
-    Ok(PlatformConfig {
-        port: opt(lookup, "PORT", DEFAULT_PORT)?,
-        tokio_worker_threads: opt(lookup, "TOKIO_WORKER_THREADS", 1usize)?.max(1),
-        school_time_zone: tz,
-        db,
-        identity_service_url: req(lookup, "IDENTITY_SERVICE_URL")?,
-        provisioning_service_token,
-        identity_cache_ttl: Duration::from_millis(opt(lookup, "IDENTITY_CACHE_TTL_MS", 30_000u64)?),
-        identity_timeout: Duration::from_millis(opt(lookup, "IDENTITY_TIMEOUT_MS", 3_000u64)?),
-        identity_cache_max_entries: opt(lookup, "IDENTITY_CACHE_MAX_ENTRIES", 1_000usize)?,
-        identity_max_concurrent: opt(lookup, "IDENTITY_MAX_CONCURRENT_REQUESTS", 100usize)?,
-    })
-}
-
-fn s3_from_lookup<F: Fn(&str) -> Option<String>>(
-    lookup: &F,
-) -> Result<S3StorageConfig, ConfigError> {
+fn s3_from_lookup(env: &EnvReader) -> Result<S3StorageConfig, ConfigError> {
     Ok(S3StorageConfig {
-        endpoint: req(lookup, "S3_ENDPOINT")?,
-        region: opt_trimmed(lookup, "S3_REGION").unwrap_or_else(|| "us-east-1".to_owned()),
-        bucket: req(lookup, "S3_BUCKET")?,
-        access_key_id: req(lookup, "S3_ACCESS_KEY_ID")?,
-        secret_access_key: req(lookup, "S3_SECRET_ACCESS_KEY")?,
+        endpoint: env.required("S3_ENDPOINT")?,
+        region: env
+            .optional("S3_REGION")
+            .unwrap_or_else(|| "us-east-1".to_owned()),
+        bucket: env.required("S3_BUCKET")?,
+        access_key_id: env.required("S3_ACCESS_KEY_ID")?,
+        secret_access_key: env.required("S3_SECRET_ACCESS_KEY")?,
     })
 }
 
@@ -179,36 +147,6 @@ fn parse_allowed_origins(raw: &str) -> Result<Vec<String>, ConfigError> {
         return Err(ConfigError::Missing("FRONTEND_URL"));
     }
     Ok(origins)
-}
-
-fn opt_trimmed<F: Fn(&str) -> Option<String>>(lookup: &F, key: &'static str) -> Option<String> {
-    lookup(key).and_then(|v| {
-        let t = v.trim();
-        (!t.is_empty()).then(|| t.to_owned())
-    })
-}
-
-fn req<F: Fn(&str) -> Option<String>>(
-    lookup: &F,
-    key: &'static str,
-) -> Result<String, ConfigError> {
-    opt_trimmed(lookup, key).ok_or(ConfigError::Missing(key))
-}
-
-fn opt<F: Fn(&str) -> Option<String>, T: FromStr>(
-    lookup: &F,
-    key: &'static str,
-    fallback: T,
-) -> Result<T, ConfigError>
-where
-    T::Err: ToString,
-{
-    match opt_trimmed(lookup, key) {
-        Some(raw) => raw
-            .parse::<T>()
-            .map_err(|err| ConfigError::Invalid(key, err.to_string())),
-        None => Ok(fallback),
-    }
 }
 
 #[cfg(test)]
