@@ -1,0 +1,274 @@
+{
+  "/assessment/items/1/grade": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "student-scores.read": "student-score-grading /assessment/items/1/grade",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/assessment/tasks": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "assessment-items.read": "AssessmentItems /assessment/tasks",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/assessment/items": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "student-scores.read": "AssessmentGrading /assessment/items",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/assessment/weights": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "assessment-items.read": "AssessmentWeights /assessment/weights",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/my/scores": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "student-scores.read-own": "my-scores /my/scores",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/my/attendance": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "attendances.read-own": "my-attendance /my/attendance",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/attendance/input": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "attendances.manage": "attendance-input /attendance/input",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/attendance/recap": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "attendances.read": "attendance-recap /attendance/recap",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/extracurricular/scores": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "extracurricular-scores.read": "extracurricular-scores /extracurricular/scores",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/class-teacher/ledger": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "homeroom-legger /class-teacher/ledger",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/class-teacher/students": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "homeroom-students /class-teacher/students",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/class-teacher/attendance": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "homeroom-attendance /class-teacher/attendance",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/class-teacher/report-data": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "homeroom-rapor-data /class-teacher/report-data",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/class-teacher/conduct": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "homeroom-conduct /class-teacher/conduct",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/class-teacher/notes": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "homeroom-notes /class-teacher/notes",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/class-teacher/achievements": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "homeroom-achievements /class-teacher/achievements",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/class-teacher/score-status": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "homeroom-score-status /class-teacher/score-status",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/class-teacher/my-ledger": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "homeroom-my-ledger /class-teacher/my-ledger",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/class-teacher/report-card": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "homeroom-report-card /class-teacher/report-card",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/report-card/final-scores": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "student-scores.read": "final-scores /report-card/final-scores",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/settings/report-card": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "report-cards.update": "rapor-format-settings /settings/report-card",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/my/absence": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "student-scores.read-own": "my-absence /my/absence",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/my/conduct": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "student-scores.read-own": "my-conduct /my/conduct",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/my/extracurricular": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "student-scores.read-own": "my-extracurricular /my/extracurricular",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/my/cocurricular": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "student-scores.read-own": "my-cocurricular /my/cocurricular",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/my/achievements": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "student-scores.read-own": "my-achievements /my/achievements",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/my/report-card": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "report-cards.read-own": "my-rapor /my/report-card",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/report-card/print": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "homeroom-records.read": "rapor-print /report-card/print",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/settings/rdm": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "assessment-settings.read": "rdm-settings /settings/rdm",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/assessment/score-exchange": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "assessment-items.rdm": "classwork-export /assessment/score-exchange",
+    "unrelated assessment-items.rdm-push-all": "dashboard /dashboard"
+  },
+  "/exam-score/export": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "assessment-items.rdm": "exam-export /exam-score/export",
+    "unrelated assessment-items.rdm-push-all": "dashboard /dashboard"
+  },
+  "/assessment/rdm-push": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "assessment-items.rdm-push-all": "rdm-push-all /assessment/rdm-push",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated assessment-items.rdm": "profile-edit /profile/edit"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/teaching/1": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "assessment-items.read": "teaching-class /teaching/1",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/extracurricular/1": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "extracurricular-scores.read": "extracurricular-detail /extracurricular/1",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/cocurricular/1": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "cocurricular-scores.read": "cocurricular-classroom /cocurricular/1",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/dashboard": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/teaching": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "teaching-assignments.read": "teaching-directory /teaching",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/exam-score": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "exam-scores.read": "ExamScores /exam-score",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/extracurricular": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "extracurricular-scores.read": "extracurricular-manage /extracurricular",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/cocurricular": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "cocurricular-scores.read": "cocurricular /cocurricular",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/report-card": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "report-cards.read": "rapor /report-card",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated assessment-items.rdm": "profile-view /profile"
+  }
+}

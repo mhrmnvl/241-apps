@@ -1,0 +1,44 @@
+{
+  "/profile/edit": {
+    "no session": "login /masuk?redirect=/profile/edit",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated profiles.read": "profile-edit /profile/edit"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /masuk?redirect=/profile/1/1/edit",
+    "no permission": "profile-other-edit /profile/1/1/edit",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated profiles.read": "profile-other-edit /profile/1/1/edit"
+  },
+  "/profile/1/1": {
+    "no session": "login /masuk?redirect=/profile/1/1",
+    "no permission": "profile-other-view /profile/1/1",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated profiles.update": "profile-other-view /profile/1/1"
+  },
+  "/masuk": {
+    "no session": "login /masuk",
+    "no permission": "login /masuk",
+    "unrelated profiles.read": "login /masuk"
+  },
+  "/forgot-password": {
+    "no session": "forgot-password /forgot-password",
+    "no permission": "forgot-password /forgot-password",
+    "unrelated profiles.read": "forgot-password /forgot-password"
+  },
+  "/reset-password": {
+    "no session": "reset-password /reset-password",
+    "no permission": "reset-password /reset-password",
+    "unrelated profiles.read": "reset-password /reset-password"
+  },
+  "/": {
+    "no session": "login /masuk?redirect=/",
+    "no permission": "launcher /",
+    "unrelated profiles.read": "launcher /"
+  },
+  "/profile": {
+    "no session": "login /masuk?redirect=/profile",
+    "no permission": "profile-view /profile",
+    "unrelated profiles.read": "profile-view /profile"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "/setting/role/create": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "roles.create": "RoleCreate /setting/role/create",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/setting/user/1/edit": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "users.update": "UserRoleEdit /setting/user/1/edit",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/setting/role/1/edit": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "roles.update": "RoleEdit /setting/role/1/edit",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/setting/user": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "users.read": "UserRole /setting/user",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/setting/role": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "roles.read": "Roles /setting/role",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/setting/permission": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "permissions.manage": "Permissions /setting/permission",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/school-unit/edit": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "school-units.create": "school-unit-edit /school-unit/edit",
+    "school-units.update": "school-unit-edit /school-unit/edit",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/setting/school-unit-type": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "school-units.read": "SchoolUnitTypeList /setting/school-unit-type",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/setting/religion": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "religions.read": "ReligionList /setting/religion",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/setting/blood-type": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "blood-types.read": "BloodTypeList /setting/blood-type",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/setting/audit-log": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "audit-logs.read": "AuditLogs /setting/audit-log",
+    "unrelated blood-types.read": "dashboard /dashboard"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated audit-logs.read": "profile-edit /profile/edit"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/dashboard": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/school-unit": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "school-units.read": "school-unit /school-unit",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/files": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "files.read": "files /files",
+    "unrelated audit-logs.read": "dashboard /dashboard"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated audit-logs.read": "profile-view /profile"
+  }
+}

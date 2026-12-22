@@ -1,0 +1,205 @@
+{
+  "/payments/new": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-payments.create": "finance-payments-new /payments/new",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/reports/cashbook": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-reports.read": "finance-report-cashbook /reports/cashbook",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/reports/fund-cashbook": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-reports.read": "finance-report-fund-cashbook /reports/fund-cashbook",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/reports/accounting": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-reports.read": "finance-report-accounting /reports/accounting",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/reports/arrears": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-reports.read": "finance-report-arrears /reports/arrears",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/reports/savings": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-reports.read": "finance-report-savings /reports/savings",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/settings/funds": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-funds.manage": "finance-settings-funds /settings/funds",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/settings/accounts": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-accounts.manage": "finance-settings-accounts /settings/accounts",
+    "unrelated finance-bills.adjust": "finance-bills /bills"
+  },
+  "/settings/periods": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-periods.close": "finance-settings-periods /settings/periods",
+    "finance-periods.reopen": "finance-settings-periods /settings/periods",
+    "finance-journals.manage": "finance-settings-periods /settings/periods",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/transactions/new": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-transactions.create": "finance-transaction-create /transactions/new",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated finance-accounts.manage": "profile-edit /profile/edit"
+  },
+  "/transactions/1/edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-transactions.create": "finance-transaction-edit /transactions/1/edit",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/bills/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-bills.create": "finance-bill-detail /bills/1",
+    "finance-bills.adjust": "finance-bill-detail /bills/1",
+    "finance-bills.void": "finance-bill-detail /bills/1",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/budgets/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-budgets.read": "finance-budget-detail /budgets/1",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/savings/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-savings.transact": "finance-savings-detail /savings/1",
+    "finance-savings.void": "finance-savings-detail /savings/1",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-dashboards.read": "finance-dashboard /",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/bills": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-bills.create": "finance-bills /bills",
+    "finance-bills.adjust": "finance-bills /bills",
+    "finance-bills.void": "finance-bills /bills",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/budgets": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-budgets.read": "finance-budgets /budgets",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/deposits": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-payments.create": "finance-deposits /deposits",
+    "finance-transactions.approve": "finance-deposits /deposits",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/fee-configs": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-fee-configs.manage": "finance-fee-configs /fee-configs",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/integrations": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-integrations.post": "finance-integrations /integrations",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/journals": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-journals.manage": "finance-journals /journals",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/payments": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-payments.create": "finance-payments /payments",
+    "finance-payments.void": "finance-payments /payments",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/savings": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-savings.transact": "finance-savings /savings",
+    "finance-savings.void": "finance-savings /savings",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/transactions": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-transactions.create": "finance-transactions /transactions",
+    "finance-transactions.approve": "finance-transactions /transactions",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/approvals": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-transactions.approve": "finance-approvals /approvals",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/transfers": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-transactions.create": "finance-transfers /transfers",
+    "finance-transactions.approve": "finance-transfers /transfers",
+    "finance-fund-transfers.manage": "finance-transfers /transfers",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/my-finance": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "finance-bills.read-own": "finance-my-finance /my-finance",
+    "finance-savings.read-own": "finance-my-finance /my-finance",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated finance-accounts.manage": "profile-view /profile"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated finance-accounts.manage": "finance-settings-accounts /settings/accounts"
+  }
+}

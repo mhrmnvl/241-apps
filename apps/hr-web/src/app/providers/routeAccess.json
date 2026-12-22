@@ -1,0 +1,184 @@
+{
+  "/attendance/cards/print": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "presence-credentials.read": "PresenceCardsPrint /attendance/cards/print",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/payroll/runs/1": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "payroll-runs.read": "PayrollRunDetail /payroll/runs/1",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/payroll/payslips/1": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "payroll-payslips.read": "PayslipDetail /payroll/payslips/1",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/staff/create": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "employees.create": "employee-create /staff/create",
+    "unrelated employees.read": "dashboard /dashboard"
+  },
+  "/staff/accounts": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "employees.read": "employee-accounts /staff/accounts",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/payroll/components": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "payroll-components.read": "SalaryComponents /payroll/components",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/payroll/employee-salaries": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "payroll-salaries.read": "SalaryAssignments /payroll/employee-salaries",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/payroll/runs": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "payroll-runs.read": "PayrollRuns /payroll/runs",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/payroll/my-payslip": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "payroll-payslips.read-own": "MyPayslip /payroll/my-payslip",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/cards": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "presence-credentials.read": "PresenceCredentials /attendance/cards",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/devices": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "presence-devices.read": "PresenceDevices /attendance/devices",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/employee-attendance": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "presence-records.read": "EmployeeAttendance /attendance/employee-attendance",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/summary": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "presence-records.read": "AttendanceSummary /attendance/summary",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/my-attendance": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "presence-records.read-own": "MyAttendance /attendance/my-attendance",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/leave-types": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "leave-types.read": "PresenceLeaveTypes /attendance/leave-types",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/my-leave": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "leave-requests.read-own": "PresenceMyLeave /attendance/my-leave",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/leave-approvals": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "leave-requests.approve": "PresenceLeaveApprovals /attendance/leave-approvals",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/shifts": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "work-patterns.read": "WorkPatterns /attendance/shifts",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/shift-assignments": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "work-patterns.read": "WorkPatternAssignments /attendance/shift-assignments",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/holidays": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "non-working-days.read": "NonWorkingDays /attendance/holidays",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/attendance/periods": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "presence-records.read": "AttendancePeriods /attendance/periods",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated employees.create": "profile-edit /profile/edit"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/dashboard": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/staff": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "employees.read": "employee /staff",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/job-positions": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "positions.read": "positions /job-positions",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/job-categories": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "positions.read": "PositionCategoryList /job-categories",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/contract-types": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "employment-types.read": "EmploymentTypeList /contract-types",
+    "unrelated employees.create": "dashboard /dashboard"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated employees.create": "profile-view /profile"
+  }
+}
