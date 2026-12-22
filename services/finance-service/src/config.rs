@@ -1,6 +1,8 @@
 use std::time::Duration;
 
-use platform_core::config::{ConfigError, PlatformConfig, optional_parsed, required_string};
+use platform_core::config::{
+    ConfigError, EnvReader, PlatformConfig, optional_parsed, required_string,
+};
 use platform_core::storage::S3StorageConfig;
 
 pub const DEFAULT_PORT: u16 = 4200;
@@ -34,7 +36,7 @@ pub fn clamp_bulk_timeout_secs(raw: u64) -> u64 {
 }
 
 fn optional_env_url(key: &'static str) -> Option<String> {
-    parse_optional_url(std::env::var(key).ok().as_deref())
+    EnvReader::process().optional(key)
 }
 
 impl FinanceConfig {

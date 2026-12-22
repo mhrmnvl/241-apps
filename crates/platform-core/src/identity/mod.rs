@@ -1,5 +1,6 @@
 mod parse;
 
+use crate::config::PlatformConfig;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -29,6 +30,17 @@ pub struct IdentityCacheConfig {
     pub timeout: Duration,
     pub max_entries: usize,
     pub max_concurrent: usize,
+}
+
+impl From<&PlatformConfig> for IdentityCacheConfig {
+    fn from(platform: &PlatformConfig) -> Self {
+        Self {
+            ttl: platform.identity_cache_ttl,
+            timeout: platform.identity_timeout,
+            max_entries: platform.identity_cache_max_entries,
+            max_concurrent: platform.identity_max_concurrent,
+        }
+    }
 }
 
 impl Default for IdentityCacheConfig {
