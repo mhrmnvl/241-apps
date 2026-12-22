@@ -1,18 +1,7 @@
 <script setup lang="ts">
 import { watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { FormattedNumberInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog, FormattedNumberInput } from '@mts241alikhlash/ui'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { markLostSchema } from '../schemas/circulationSchemas'
@@ -60,86 +49,48 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="`Tandai Hilang ${loan?.copyCode ?? ''}`"
+    description="Eksemplar akan berstatus dihapusbukukan dan denda penggantian dapat dicatat."
+    submit-label="Tandai Hilang"
+    submitting-label="Memproses..."
+    :submitting="submitting"
+    :error-message="errorMessage"
+    destructive
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Tandai Hilang {{ loan?.copyCode ?? '' }}</DialogTitle>
-        <DialogDescription>
-          Eksemplar akan berstatus dihapusbukukan dan denda penggantian dapat
-          dicatat.
-        </DialogDescription>
-      </DialogHeader>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="replacementAmountRupiah"
+      label="Biaya Ganti Rugi"
+      always-float
+    >
+      <FormControl>
+        <FormattedNumberInput
+          :model-value="value"
+          numeric
+          thousands
+          prefix="Rp"
+          :disabled="submitting"
+          @update:model-value="handleChange"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="replacementAmountRupiah"
-            label="Biaya Ganti Rugi"
-            always-float
-          >
-            <FormControl>
-              <FormattedNumberInput
-                :model-value="value"
-                numeric
-                thousands
-                prefix="Rp"
-                :disabled="submitting"
-                @update:model-value="handleChange"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="notes"
-            label="Keterangan"
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            variant="destructive"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Memproses...' : 'Tandai Hilang' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="notes"
+      label="Keterangan"
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

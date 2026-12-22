@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { Filter } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty, FilterDialog } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -20,7 +20,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
-import LibraryFilterDialog from '@/shared/components/LibraryFilterDialog.vue'
 import { extractLibraryError } from '@/shared/format'
 import { FINE_STATUS_LABELS } from '@/shared/labels'
 import { createFineColumns } from '../components/fineColumns'
@@ -168,7 +167,7 @@ const columns = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <LibraryFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Denda"
       description="Saring denda menurut status pembayaran."
@@ -192,7 +191,7 @@ const columns = computed(() =>
           </SelectItem>
         </SelectContent>
       </Select>
-    </LibraryFilterDialog>
+    </FilterDialog>
 
     <WaiveFineDialog
       v-if="canManage"

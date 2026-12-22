@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { AlertTriangle, CheckCircle2, RefreshCw } from '@lucide/vue'
@@ -8,7 +9,6 @@ import {
   LOAN_STATUS_LABELS,
   LOAN_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { BookLoan } from '../types'
 
 export interface LoanColumnHandlers {

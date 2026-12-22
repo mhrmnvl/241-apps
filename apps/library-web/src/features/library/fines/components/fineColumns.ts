@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import {
   formatDate,
   formatRupiah,
@@ -11,7 +12,6 @@ import {
   FINE_STATUS_LABELS,
   FINE_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { LoanFine } from '../types'
 
 export interface FineColumnHandlers {
