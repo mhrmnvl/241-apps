@@ -1,7 +1,7 @@
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatRupiah } from '@/shared/format'
 import { createExternalSelectColumn } from '@/shared/table'
 import type {
   DataTableColumnDef,

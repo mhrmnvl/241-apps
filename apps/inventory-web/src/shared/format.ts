@@ -1,29 +1,6 @@
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 
-const RUPIAH_FORMATTER = new Intl.NumberFormat('id-ID', {
-  style: 'currency',
-  currency: 'IDR',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-})
-
-const DATE_FORMATTER = new Intl.DateTimeFormat('id-ID', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
-const DATETIME_FORMATTER = new Intl.DateTimeFormat('id-ID', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Asia/Jakarta',
-})
-
 const INVENTORY_ERROR_MESSAGES: Record<string, string> = {
   APPROVAL_NOT_PENDING:
     'Permintaan persetujuan ini sudah tidak berstatus menunggu.',
@@ -52,28 +29,6 @@ const INVENTORY_ERROR_MESSAGES: Record<string, string> = {
 
 const ENGLISH_STATUS_MESSAGE_RE =
   /^(?:forbidden|unauthorized|not found|bad request|conflict|unprocessable entity|internal server error|request failed with status \d+)$/i
-
-export function formatRupiah(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '-'
-  return RUPIAH_FORMATTER.format(value)
-}
-
-export function formatInventoryDate(iso: string | null | undefined): string {
-  if (!iso) return '-'
-  const match = /^(\d{4}-\d{2}-\d{2})/.exec(iso)
-  if (!match) return '-'
-  const [year, month, day] = match[1].split('-').map(Number)
-  return DATE_FORMATTER.format(new Date(Date.UTC(year, month - 1, day)))
-}
-
-export function formatInventoryDateTime(
-  iso: string | null | undefined,
-): string {
-  if (!iso) return '-'
-  const parsed = new Date(iso)
-  if (Number.isNaN(parsed.getTime())) return '-'
-  return `${DATETIME_FORMATTER.format(parsed)} WIB`
-}
 
 export function blankToNull(value: string | null | undefined): string | null {
   if (value === null || value === undefined) return null
