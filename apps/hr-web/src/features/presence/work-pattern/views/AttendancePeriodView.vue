@@ -136,7 +136,6 @@ const tableColumns = computed(() =>
           :columns="tableColumns"
           :data="rows"
           :is-loading="periodsQuery.isPending.value"
-          :page-size="12"
           hide-pagination
           hide-per-page
           item-label="periode kehadiran"

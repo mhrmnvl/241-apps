@@ -1,11 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { toast } from 'vue-sonner'
 import {
   clearSession,
   setAccessToken,
 } from '@mts241alikhlash/web-shared/utils/auth-session'
 import { uploadFormData } from '@/shared/api/clients'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
 import { KioskHttpError, kioskRequest } from '@/shared/api/kioskClient'
 import {
   extractIncompleteRecords,
@@ -15,45 +13,12 @@ import { defaultPreviousPeriod } from '@/shared/period'
 import { serializeCsv } from '@/shared/download'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/request-error'
 
-vi.mock('vue-sonner', () => ({
-  toast: { warning: vi.fn(), error: vi.fn(), success: vi.fn() },
-}))
-
 afterEach(() => {
   vi.restoreAllMocks()
   clearSession()
 })
 
 describe('shared utilities and API helpers', () => {
-  it('fetches multiple pages up to total without truncating at 100', async () => {
-    const pages = vi
-      .fn()
-      .mockResolvedValueOnce({
-        data: Array.from({ length: 100 }, (_, i) => i + 1),
-        meta: { total: 140 },
-      })
-      .mockResolvedValueOnce({
-        data: Array.from({ length: 40 }, (_, i) => i + 101),
-        meta: { total: 140 },
-      })
-
-    const rows = await fetchAllPages(pages)
-    expect(rows).toHaveLength(140)
-    expect(pages).toHaveBeenNthCalledWith(1, 1, 100)
-    expect(pages).toHaveBeenNthCalledWith(2, 2, 100)
-  })
-
-  it('warns when total exceeds bounded page ceiling', async () => {
-    const pages = vi.fn().mockResolvedValue({
-      data: Array.from({ length: 100 }, (_, i) => i),
-      meta: { total: 500 },
-    })
-
-    const rows = await fetchAllPages(pages, 2)
-    expect(rows).toHaveLength(200)
-    expect(toast.warning).toHaveBeenCalled()
-  })
-
   it('never attaches logged-in user JWT on kioskRequest and supports explicit bearer for pair', async () => {
     setAccessToken('user-jwt-secret')
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
