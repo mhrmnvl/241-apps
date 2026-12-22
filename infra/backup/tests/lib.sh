@@ -42,6 +42,7 @@ export BACKUP_AGE_RECIPIENT
 BACKUP_AGE_RECIPIENT=$(age-keygen -y "$tmp/key.txt")
 export BACKUP_ROOT="$tmp/backups"
 export BACKUP_DATABASES="$db_a $db_b"
+export BACKUP_RCLONE_REMOTE=":local:$tmp/remote"
 
 fail() {
   echo "FAIL: $1" >&2

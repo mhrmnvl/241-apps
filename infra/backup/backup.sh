@@ -2,15 +2,23 @@
 set -euo pipefail
 umask 077
 
+source "$(dirname "${BASH_SOURCE[0]}")/lib/offsite.sh"
+
 root="${BACKUP_ROOT:-/var/backups/241-apps}"
 keep="${BACKUP_KEEP_DAYS:-14}"
 day="${BACKUP_DATE:-$(TZ="${TZ:-Asia/Jakarta}" date +%F)}"
 recipient="${BACKUP_AGE_RECIPIENT:-}"
+remote="${BACKUP_RCLONE_REMOTE:-}"
 read -ra databases <<<"${BACKUP_DATABASES:-identity academic student hr presence inventory portal admission assessment exam finance correspondence counseling library}"
 read -ra as_postgres <<<"${BACKUP_AS_POSTGRES:-}"
 
 if [[ -z $recipient ]] || ! age -r "$recipient" </dev/null >/dev/null; then
   echo "BACKUP_AGE_RECIPIENT is missing or invalid" >&2
+  exit 1
+fi
+
+if [[ -z $remote ]]; then
+  echo "BACKUP_RCLONE_REMOTE is missing" >&2
   exit 1
 fi
 
@@ -44,9 +52,16 @@ done
   ((${#files[@]} == 0)) || sha256sum "${files[@]}" >SHA256SUMS
 )
 
+if ! offsite_upload; then
+  echo "FAILED offsite upload" >&2
+  failed=1
+fi
+
 ((failed == 0)) || exit 1
 
+offsite_monthly
 rm -f "$target"/*.dump
+offsite_prune
 
 cutoff="$(date -d "$day - $((keep - 1)) days" +%F)"
 for dir in "$root"/*/; do
