@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { Input } from '@mts241alikhlash/ui/input'
 
@@ -23,11 +24,9 @@ const digits = computed(() => {
   return props.numeric && Number(text) === 0 ? '' : text
 })
 
-const grouper = new Intl.NumberFormat('id-ID', { useGrouping: true })
-
 function body(value: string) {
   if (!value) return ''
-  return props.thousands ? grouper.format(Number(value)) : value
+  return props.thousands ? formatNumber(Number(value)) : value
 }
 
 const display = computed(() => {

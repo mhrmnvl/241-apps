@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { useProfileStore } from '../stores/profileStore'
 import { profileApi } from '../api/profileApi'
 import { loadAddresses, loadSchoolIdentity } from './profileLookups'
@@ -7,17 +8,6 @@ import { useAuthStore } from '../../auth'
 import type { AuthUser, ProfileUpdatePayload } from '../types'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
-
-function formatDate(value: string | Date | null | undefined): string {
-  if (!value) return '-'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '-'
-  return date.toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
 
 export const profileService = {
   fetchProfileData: async (
@@ -70,7 +60,7 @@ export const profileService = {
         nik: profile.nik,
         fullName: profile.name,
         birthPlace: profile.birthPlace,
-        birthDate: formatDate(profile.birthDate),
+        birthDate: formatDate(profile.birthDate, 'long'),
         gender: profile.gender,
         email: profile.email,
         phone: profile.phone,
