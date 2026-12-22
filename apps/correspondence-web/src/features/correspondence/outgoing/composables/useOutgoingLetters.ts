@@ -2,11 +2,12 @@ import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import {
-  type QueryCodec,
   queryEnum,
   queryInt,
+  queryPageSize,
   querySort,
   queryString,
+  type QueryCodec,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { settingsService } from '@/features/correspondence/settings/services/settingsService'
@@ -51,7 +52,7 @@ export function useOutgoingLetters() {
 
   const currentYear = new Date().getFullYear()
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const yearFilter = useQueryState('year', yearCodec)
   const categoryFilter = useQueryState('categoryId', queryString('ALL'))
   const statusFilter = useQueryState(

@@ -116,7 +116,6 @@ const columns = computed(() =>
       :columns="columns"
       :data="filteredTemplates"
       :is-loading="isLoading"
-      :page-size="25"
       item-label="template"
     >
       <template #filters>

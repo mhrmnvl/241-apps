@@ -5,6 +5,7 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
@@ -55,7 +56,7 @@ export function useMyDispositions() {
   const queryClient = useQueryClient()
 
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const statusFilter = useQueryState(
     'status',
     queryEnum(STATUS_FILTER_VALUES, 'ALL'),
