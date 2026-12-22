@@ -1,6 +1,6 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
-import type { TableColumn } from '@/shared/table'
 import type { PostTag } from '../types'
 
 export interface TagColumnHandlers {

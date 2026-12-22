@@ -1,9 +1,9 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDateTimeRange } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ArrowDownToLine, Send } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { TableColumn } from '@/shared/table'
 import { AGENDA_STATUS_LABELS, type AgendaAdmin } from '../types'
 
 export interface AgendaColumnHandlers {

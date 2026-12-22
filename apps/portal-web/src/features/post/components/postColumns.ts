@@ -1,9 +1,9 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Archive, ArrowDownToLine, Pin, PinOff, RotateCcw } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { TableColumn } from '@/shared/table'
 import { CONTENT_STATUS_LABELS, type PostAdminSummary } from '../types'
 
 export interface PostColumnHandlers {

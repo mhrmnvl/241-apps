@@ -1,16 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
@@ -91,123 +81,82 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Kategori' : 'Tambah Kategori'"
+    description="Atur nama, urutan tampilan, dan status aktif kategori konten portal."
+    submit-label="Simpan"
+    submitting-label="Menyimpan…"
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Kategori' : 'Tambah Kategori' }}
-        </DialogTitle>
-        <DialogDescription>
-          Atur nama, urutan tampilan, dan status aktif kategori konten portal.
-        </DialogDescription>
-      </DialogHeader>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama Kategori"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="slug"
+      label="Slug (opsional)"
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          placeholder="Dibuat otomatis jika dikosongkan"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            label="Nama Kategori"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="description"
+      label="Deskripsi (opsional)"
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ componentField }"
-            name="slug"
-            label="Slug (opsional)"
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                placeholder="Dibuat otomatis jika dikosongkan"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="displayOrder"
+      label="Urutan"
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          type="number"
+          min="0"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ componentField }"
-            name="description"
-            label="Deskripsi (opsional)"
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="displayOrder"
-            label="Urutan"
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                type="number"
-                min="0"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <div
-            class="flex items-center justify-between rounded-md border px-3 py-2"
-          >
-            <Label for="category-is-active">Kategori aktif</Label>
-            <Switch
-              id="category-is-active"
-              :model-value="Boolean(values.isActive)"
-              :disabled="submitting"
-              @update:model-value="setFieldValue('isActive', Boolean($event))"
-            />
-          </div>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan…' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <div class="flex items-center justify-between rounded-md border px-3 py-2">
+      <Label for="category-is-active">Kategori aktif</Label>
+      <Switch
+        id="category-is-active"
+        :model-value="Boolean(values.isActive)"
+        :disabled="submitting"
+        @update:model-value="setFieldValue('isActive', Boolean($event))"
+      />
+    </div>
+  </FormDialog>
 </template>
