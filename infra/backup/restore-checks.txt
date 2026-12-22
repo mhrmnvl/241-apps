@@ -1,0 +1,14 @@
+identity users
+academic classrooms
+student students
+hr employees
+presence presence_scans
+inventory inventory_assets
+portal portal_posts
+admission admission_applications
+assessment report_cards
+exam questions
+finance journal_entries
+correspondence outgoing_letters
+counseling student_incidents
+library book_titles

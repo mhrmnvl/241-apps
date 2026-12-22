@@ -2,7 +2,16 @@
 set -euo pipefail
 umask 077
 
-source "$(dirname "${BASH_SOURCE[0]}")/lib/offsite.sh"
+here="$(dirname "${BASH_SOURCE[0]}")"
+source "$here/lib/offsite.sh"
+source "$here/lib/notify.sh"
+
+problems=()
+on_exit() {
+  local status=$?
+  ((status == 0)) || notify_failure "241-apps backup failed on $(uname -n): ${problems[*]:-exit status $status}"
+}
+trap on_exit EXIT
 
 root="${BACKUP_ROOT:-/var/backups/241-apps}"
 keep="${BACKUP_KEEP_DAYS:-14}"
@@ -13,11 +22,13 @@ read -ra databases <<<"${BACKUP_DATABASES:-identity academic student hr presence
 read -ra as_postgres <<<"${BACKUP_AS_POSTGRES:-}"
 
 if [[ -z $recipient ]] || ! age -r "$recipient" </dev/null >/dev/null; then
+  problems+=("BACKUP_AGE_RECIPIENT is missing or invalid")
   echo "BACKUP_AGE_RECIPIENT is missing or invalid" >&2
   exit 1
 fi
 
 if [[ -z $remote ]]; then
+  problems+=("BACKUP_RCLONE_REMOTE is missing")
   echo "BACKUP_RCLONE_REMOTE is missing" >&2
   exit 1
 fi
@@ -41,6 +52,7 @@ for db in "${databases[@]}"; do
   else
     rm -f "$target/$db.dump.partial" "$target/$db.dump.age.partial"
     echo "FAILED $db" >&2
+    problems+=("dump $db")
     failed=1
   fi
 done
@@ -54,10 +66,16 @@ done
 
 if ! offsite_upload; then
   echo "FAILED offsite upload" >&2
+  problems+=("offsite upload")
   failed=1
 fi
 
 ((failed == 0)) || exit 1
+
+if [[ $(date -d "$day" +%u) == 7 ]] && ! bash "$here/restore-test.sh" "$target"; then
+  problems+=("restore test")
+  exit 1
+fi
 
 offsite_monthly
 rm -f "$target"/*.dump

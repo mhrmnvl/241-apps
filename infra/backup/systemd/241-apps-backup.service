@@ -1,0 +1,15 @@
+[Unit]
+Description=Encrypted backup of the 241 Apps databases
+After=postgresql.service network-online.target
+Wants=postgresql.service network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/241-apps/backup.env
+ExecStart=/usr/local/lib/241-apps/backup/backup.sh
+Nice=10
+IOSchedulingClass=idle
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/backups/241-apps
