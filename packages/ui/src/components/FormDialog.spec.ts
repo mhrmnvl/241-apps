@@ -67,6 +67,34 @@ describe('FormDialog', () => {
     wrapper.unmount()
   })
 
+  it('can still be closed when only submitting is not allowed', async () => {
+    const wrapper = await open({ submitDisabled: true })
+    expect(submit().disabled).toBe(true)
+    submit().form!.requestSubmit()
+    ;[...dialog().querySelectorAll('button')]
+      .find((item) => item.textContent?.trim() === 'Batal')!
+      .click()
+    await nextTick()
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    expect(wrapper.emitted('update:open')).toEqual([[false]])
+    wrapper.unmount()
+  })
+
+  it('sets fields side by side on wide screens only when asked', async () => {
+    const body = () => dialog().querySelector('#name')!.parentElement!
+    const stacked = await open()
+    expect(body().classList.contains('sm:grid-cols-2')).toBe(false)
+    stacked.unmount()
+    const wide = await open({ twoColumns: true, errorMessage: 'Gagal.' })
+    expect(body().classList.contains('sm:grid-cols-2')).toBe(true)
+    expect(
+      dialog()
+        .querySelector('[role="alert"]')!
+        .classList.contains('sm:col-span-2'),
+    ).toBe(true)
+    wide.unmount()
+  })
+
   it('announces a failure', async () => {
     const wrapper = await open({ errorMessage: 'Nama sudah dipakai.' })
     expect(dialog().querySelector('[role="alert"]')?.textContent).toContain(

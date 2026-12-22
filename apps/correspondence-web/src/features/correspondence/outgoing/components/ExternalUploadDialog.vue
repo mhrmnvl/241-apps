@@ -113,6 +113,7 @@ const onSubmit = handleSubmit((form) => {
     title="Arsip Surat Keluar Eksternal"
     description="Catat surat keluar yang dibuat di luar aplikasi beserta berkas scan PDF atau gambar arsipnya."
     size="xl"
+    two-columns
     data-testid="external-upload-dialog"
     submit-label="Simpan Arsip"
     submitting-label="Menyimpan..."

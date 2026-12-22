@@ -147,6 +147,7 @@ const onSubmit = handleSubmit((form) => {
     :title="editing ? 'Ubah Akun Kas & Bank' : 'Tambah Akun Kas & Bank'"
     description="Kelola akun kas tunai atau rekening bank beserta akun COA 11xx terkait."
     size="xl"
+    two-columns
     data-testid="cash-account-form-dialog"
     submit-label="Simpan"
     submitting-label="Menyimpan..."

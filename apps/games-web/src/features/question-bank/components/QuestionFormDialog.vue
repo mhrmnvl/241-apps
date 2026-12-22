@@ -57,7 +57,7 @@ function onSubmit(): void {
     description="Pilih tipe Pilihan Ganda atau Tanya-Jawab Singkat. Gambar bersifat opsional."
     size="xl"
     submit-label="Simpan Soal"
-    :submitting="processingImage"
+    :submit-disabled="processingImage"
     :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
     @submit="onSubmit"

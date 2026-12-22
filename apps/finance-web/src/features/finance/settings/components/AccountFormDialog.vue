@@ -132,6 +132,7 @@ const onSubmit = handleSubmit((form) => {
     :title="editing ? 'Ubah Akun COA' : 'Tambah Akun COA'"
     description="Kelola kode akun, tipe laporan keuangan, saldo normal, dan induk hierarki COA."
     size="xl"
+    two-columns
     data-testid="account-form-dialog"
     submit-label="Simpan"
     submitting-label="Menyimpan..."

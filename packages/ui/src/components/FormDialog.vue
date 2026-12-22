@@ -23,6 +23,8 @@ const props = withDefaults(
     submitTestId?: string
     cancelLabel?: string
     submitting?: boolean
+    submitDisabled?: boolean
+    twoColumns?: boolean
     errorMessage?: string | null
     destructive?: boolean
     size?: 'md' | 'xl'
@@ -47,7 +49,7 @@ function setOpen(value: boolean) {
 }
 
 function submit() {
-  if (!props.submitting) emit('submit')
+  if (!props.submitting && !props.submitDisabled) emit('submit')
 }
 </script>
 
@@ -70,11 +72,14 @@ function submit() {
         class="flex min-h-0 flex-1 flex-col"
         @submit.prevent="submit"
       >
-        <DialogBody class="space-y-4">
+        <DialogBody
+          :class="twoColumns ? 'grid gap-4 sm:grid-cols-2' : 'space-y-4'"
+        >
           <Alert
             v-if="errorMessage"
             variant="destructive"
             role="alert"
+            :class="{ 'sm:col-span-2': twoColumns }"
           >
             <AlertDescription>{{ errorMessage }}</AlertDescription>
           </Alert>
@@ -95,7 +100,7 @@ function submit() {
           <Button
             type="submit"
             :variant="destructive ? 'destructive' : 'default'"
-            :disabled="submitting"
+            :disabled="submitting || submitDisabled"
             :data-testid="submitTestId"
           >
             {{ submitting ? (submittingLabel ?? submitLabel) : submitLabel }}

@@ -86,7 +86,8 @@ const onSubmit = handleSubmit((form) => {
     title="Tetapkan Gaji Pegawai"
     description="Pilih komponen gaji, nominal Rupiah bulat, dan tanggal berlaku."
     submit-label="Simpan"
-    :submitting="isSaving || !userId"
+    :submitting="isSaving"
+    :submit-disabled="!userId"
     @update:open="emit('update:open', $event)"
     @submit="onSubmit"
   >

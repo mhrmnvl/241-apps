@@ -92,6 +92,7 @@ const onSubmit = handleSubmit((form) => {
     title="Tambah Pindah Pos"
     description="Pindahkan atau subsidikan saldo antar pos dana operasional."
     size="xl"
+    two-columns
     data-testid="fund-transfer-form-dialog"
     submit-label="Simpan"
     submitting-label="Memposting..."

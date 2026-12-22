@@ -85,6 +85,7 @@ const onSubmit = handleSubmit((form) => {
     title="Tambah Pindah Kas"
     description="Pindahkan saldo antar akun kas atau rekening bank dalam satu pos dana."
     size="xl"
+    two-columns
     data-testid="cash-transfer-form-dialog"
     submit-label="Simpan"
     submitting-label="Memposting..."

@@ -50,6 +50,7 @@ const {
     :title="editing ? 'Ubah Jenis Biaya' : 'Tambah Jenis Biaya'"
     description="Tetapkan pos dana operasional, kategori pemasukan, serta akun piutang dan pendapatan untuk jenis biaya ini."
     size="xl"
+    two-columns
     data-testid="fee-type-form-dialog"
     submit-label="Simpan"
     submitting-label="Menyimpan..."

@@ -84,6 +84,7 @@ const onSubmit = handleSubmit((form) => {
     :title="editing ? 'Ubah Kategori Surat' : 'Tambah Kategori Surat'"
     description="Atur kode klasifikasi, tata letak bawaan, pola penomoran, dan status aktif kategori surat."
     size="xl"
+    two-columns
     data-testid="category-form-dialog"
     submit-label="Simpan"
     submitting-label="Menyimpan..."

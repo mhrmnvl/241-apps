@@ -74,7 +74,8 @@ const onSubmit = handleSubmit((form) => {
     title="Ajukan Izin / Cuti"
     description="Pilih jenis izin/cuti, rentang tanggal, dan tuliskan alasan pengajuan."
     submit-label="Kirim"
-    :submitting="isSaving || typesForbidden"
+    :submitting="isSaving"
+    :submit-disabled="typesForbidden"
     @update:open="emit('update:open', $event)"
     @submit="onSubmit"
   >

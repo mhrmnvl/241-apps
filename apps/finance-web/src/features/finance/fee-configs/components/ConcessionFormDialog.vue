@@ -52,6 +52,7 @@ const {
     :title="editing ? 'Ubah Keringanan Biaya' : 'Tambah Keringanan Biaya'"
     description="Tetapkan potongan otomatis per santri atau pendaftar untuk jenis biaya tertentu pada rentang tanggal berlaku."
     size="xl"
+    two-columns
     data-testid="concession-form-dialog"
     submit-label="Simpan"
     submitting-label="Menyimpan..."

@@ -56,6 +56,7 @@ const {
     title="Terbitkan Tagihan"
     description="Terbitkan tagihan per jenis biaya, paket biaya PPDB, atau saldo awal piutang untuk santri atau pendaftar."
     size="xl"
+    two-columns
     data-testid="issue-bill-dialog"
     submit-label="Terbitkan Tagihan"
     submitting-label="Menerbitkan..."
