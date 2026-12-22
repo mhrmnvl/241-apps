@@ -11,6 +11,9 @@
     "./profile": "./src/features/profile/index.ts",
     "./address": "./src/features/address/index.ts",
     "./reference-data": "./src/features/reference-data/index.ts",
+    "./import-export": "./src/features/import-export/index.ts",
+    "./import-preview": "./src/features/import-preview/index.ts",
+    "./multi-step-form": "./src/features/multi-step-form/index.ts",
     "./layout": "./src/features/layout/index.ts",
     "./layout/shell": "./src/features/layout/shell.ts"
   },

@@ -8,8 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { ImportExportDialog } from '@/features/shared/import-export'
-import { ImportPreviewDialog } from '@/features/shared/import-preview'
+import { ImportExportDialog } from '@mts241alikhlash/platform/import-export'
+import { ImportPreviewDialog } from '@mts241alikhlash/platform/import-preview'
 import EmployeeEditDialog from '../components/EmployeeEditDialog.vue'
 import EmployeeFilterBar from '../components/EmployeeFilterBar.vue'
 import EmployeeFilterDialog from '../components/EmployeeFilterDialog.vue'
@@ -126,6 +126,7 @@ const view = useEmployeeListView()
       :rows="view.importExport.conflictRows.value"
       :columns="employeeImportColumns"
       :loading="view.importExport.isResolvingConflicts.value"
+      default-action="update"
       @resolve="void view.importExport.handleResolveConflicts($event)"
     />
   </div>

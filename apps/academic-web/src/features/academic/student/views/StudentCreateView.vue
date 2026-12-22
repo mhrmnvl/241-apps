@@ -11,7 +11,7 @@ import {
   StepperSeparator,
   StepperTrigger,
 } from '@mts241alikhlash/ui/stepper'
-import { AddressFields } from '@/features/academic/shared/multi-step-form'
+import { AddressFields } from '@mts241alikhlash/platform/multi-step-form'
 import StudentAcademicStep from '../components/create/StudentAcademicStep.vue'
 import StudentParentStep from '../components/create/StudentParentStep.vue'
 import StudentProfileStep from '../components/create/StudentProfileStep.vue'

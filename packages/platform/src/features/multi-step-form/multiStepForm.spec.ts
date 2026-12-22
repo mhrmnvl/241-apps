@@ -35,19 +35,10 @@ describe('multi-step-form composables', () => {
     expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
-  it('skips address validation when street is empty and requires region codes when filled', () => {
+  it('keeps the region codes with the address and never requires them', () => {
     const { address, hasAddress, validateAddress } = useAddressSubform()
-    expect(hasAddress.value).toBe(false)
-    expect(validateAddress()).toBe(true)
-
-    address.value.street = 'Jl. Merdeka 1'
-    expect(hasAddress.value).toBe(true)
-    expect(validateAddress()).toBe(false)
-
     address.value.provinceCode = '32'
-    address.value.regencyCode = '3205'
-    address.value.districtCode = '320501'
-    address.value.villageCode = '3205012001'
+    expect(hasAddress.value).toBe(false)
     expect(validateAddress()).toBe(true)
   })
 

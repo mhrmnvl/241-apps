@@ -1,4 +1,4 @@
-import type { ImportExportLabels } from '@/features/academic/shared/import-export'
+import type { ImportExportLabels } from '@mts241alikhlash/platform/import-export'
 
 export const studentImportExportLabels: ImportExportLabels = {
   importTabLabel: 'Import Siswa',

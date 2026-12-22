@@ -14,7 +14,7 @@ import {
   useAddressSubform,
   useDynamicEntryList,
   useMultiStepForm,
-} from '@/features/academic/shared/multi-step-form'
+} from '@mts241alikhlash/platform/multi-step-form'
 import { extractAcademicError } from '@/shared/api/errorMessage'
 import { studentApi } from '../api/studentApi'
 import { studentCreateSchema } from '../schemas/studentSchemas'

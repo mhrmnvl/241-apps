@@ -1,30 +1,16 @@
 <script setup lang="ts" generic="TData extends object">
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
-import { computed, ref, watch } from 'vue'
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  ChevronDown,
-  Loader2,
-} from '@lucide/vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { Loader2 } from '@lucide/vue'
 import { DataTable } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@mts241alikhlash/ui/dropdown-menu'
 import { Progress } from '@mts241alikhlash/ui/progress'
 import { buildImportColumns } from '../logic/buildImportColumns'
 import { buildResolveDecisions } from '../logic/buildResolveDecisions'
@@ -34,12 +20,15 @@ import type {
   ImportResolveDecision,
 } from '../types'
 
+import ImportPreviewFooter from './ImportPreviewFooter.vue'
+
 const props = defineProps<{
   open: boolean
   rows: ImportPreviewRow<TData>[]
   columns: ImportColumnDescriptor[]
   loading: boolean
-  progress: number
+  progress?: number
+  defaultAction?: 'update' | 'skip'
 }>()
 
 const emit = defineEmits<{
@@ -59,7 +48,9 @@ watch(
   (rows) => {
     const initial: Record<number, 'update' | 'skip'> = {}
     for (const row of rows) {
-      if (row.status === 'CONFLICT') initial[row.row] = 'skip'
+      if (row.status === 'CONFLICT') {
+        initial[row.row] = props.defaultAction ?? 'skip'
+      }
     }
     actions.value = initial
   },
@@ -73,6 +64,27 @@ function setAll(action: 'update' | 'skip') {
   }
   actions.value = next
 }
+
+const estimate = ref(0)
+let estimateTimer: ReturnType<typeof setInterval> | undefined
+
+function stopEstimate() {
+  clearInterval(estimateTimer)
+}
+
+watch(
+  () => props.loading,
+  (isLoading) => {
+    stopEstimate()
+    estimate.value = 0
+    if (!isLoading || props.progress !== undefined) return
+    estimateTimer = setInterval(() => {
+      estimate.value += (90 - estimate.value) / 10
+    }, 200)
+  },
+)
+
+onBeforeUnmount(stopEstimate)
 
 const summary = computed(() => {
   let willProcess = 0
@@ -155,80 +167,18 @@ const tableColumns = computed<DataTableColumnDef<ImportPreviewRow<TData>>[]>(
           </span>
           <span class="text-muted-foreground">Jangan tutup jendela ini</span>
         </div>
-        <Progress :model-value="progress" />
+        <Progress :model-value="progress ?? estimate" />
       </div>
 
-      <DialogFooter
-        standard
-        class="flex-col justify-between gap-4 sm:flex-row sm:items-center"
-      >
-        <div
-          class="flex flex-wrap items-center justify-center gap-2 text-xs sm:justify-start"
-        >
-          <div
-            class="flex min-h-8 items-center gap-1.5 rounded-md border border-success/30 bg-success/10 px-3 font-medium"
-          >
-            <CheckCircle2 class="size-4 shrink-0 text-success" />
-            <span>{{ summary.willProcess }} akan diproses</span>
-          </div>
-          <div
-            class="flex min-h-8 items-center gap-1.5 rounded-md border border-warning/30 bg-warning/10 px-3 font-medium"
-          >
-            <AlertTriangle class="size-4 shrink-0 text-warning" />
-            <span>{{ summary.skipConflicts }} akan dilewati</span>
-          </div>
-          <div
-            class="flex min-h-8 items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-3 font-medium"
-          >
-            <AlertCircle class="size-4 shrink-0 text-destructive" />
-            <span>{{ summary.failedRows }} gagal</span>
-          </div>
-        </div>
-
-        <div class="flex w-full items-center justify-between gap-2 sm:w-auto">
-          <Button
-            variant="outline"
-            :disabled="loading"
-            @click="handleOpenChange(false)"
-          >
-            Batal
-          </Button>
-          <div class="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                :disabled="loading"
-                as-child
-              >
-                <Button variant="outline">
-                  Pilihan Cepat
-                  <ChevronDown class="size-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                class="z-[60]"
-              >
-                <DropdownMenuItem @click="setAll('update')">
-                  Perbarui Semua
-                </DropdownMenuItem>
-                <DropdownMenuItem @click="setAll('skip')">
-                  Lewati Semua
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button
-              :disabled="loading"
-              @click="handleApply"
-            >
-              <Loader2
-                v-if="loading"
-                class="size-4 animate-spin"
-              />
-              {{ loading ? 'Memproses...' : 'Proses Impor' }}
-            </Button>
-          </div>
-        </div>
-      </DialogFooter>
+      <ImportPreviewFooter
+        :will-process="summary.willProcess"
+        :skip-conflicts="summary.skipConflicts"
+        :failed-rows="summary.failedRows"
+        :loading="loading"
+        @cancel="handleOpenChange(false)"
+        @set-all="setAll"
+        @apply="handleApply"
+      />
     </DialogContent>
   </Dialog>
 </template>

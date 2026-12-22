@@ -7,7 +7,7 @@ import {
   useAddressSubform,
   useDynamicEntryList,
   useMultiStepForm,
-} from '@/features/shared/multi-step-form'
+} from '@mts241alikhlash/platform/multi-step-form'
 import { extractErrorMessage } from '@/shared/api/errorMessage'
 import { useAllEmploymentTypes } from '../../employment-type/composables/useEmploymentTypes'
 import { useActivePositions } from '../../position/composables/usePositions'
@@ -95,7 +95,9 @@ export function useEmployeeCreateForm() {
     if (!(await wizard.validateAllGates())) return
     if (!validateAddress()) {
       wizard.activeStep.value = 3
-      toast.error('Lengkapi alamat (desa, kecamatan, kota, provinsi, negara).')
+      toast.error(
+        'Lengkapi seluruh kolom alamat wajib (jalan, RT, RW, wilayah, kode pos).',
+      )
       return
     }
     const invalidPosition = extraPositions.value.find(

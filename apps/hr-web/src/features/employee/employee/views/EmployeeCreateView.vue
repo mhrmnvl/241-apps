@@ -11,7 +11,7 @@ import {
   StepperSeparator,
   StepperTrigger,
 } from '@mts241alikhlash/ui/stepper'
-import { AddressFields } from '@/features/shared/multi-step-form'
+import { AddressFields } from '@mts241alikhlash/platform/multi-step-form'
 import EmployeeEmploymentStep from '../components/create/EmployeeEmploymentStep.vue'
 import EmployeePositionStep from '../components/create/EmployeePositionStep.vue'
 import EmployeeProfileStep from '../components/create/EmployeeProfileStep.vue'

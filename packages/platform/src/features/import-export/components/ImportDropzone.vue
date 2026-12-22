@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { FileType, Loader2, UploadCloud, XCircle } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { toast } from 'vue-sonner'
-import { formatSize } from '../logic/formatSize'
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { isValidExcelFile } from '../logic/isValidExcelFile'
 import { isWithinUploadLimit } from '../logic/isWithinUploadLimit'
 
@@ -95,7 +95,7 @@ function clearFile() {
       <div class="min-w-0 pr-4">
         <p class="truncate text-sm font-medium">{{ selectedFile.name }}</p>
         <p class="text-xs text-muted-foreground">
-          {{ formatSize(selectedFile.size) }}
+          {{ formatBytes(selectedFile.size) }}
         </p>
       </div>
     </div>

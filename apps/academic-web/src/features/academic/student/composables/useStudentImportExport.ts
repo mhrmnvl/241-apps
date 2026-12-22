@@ -4,7 +4,7 @@ import { toast } from 'vue-sonner'
 import {
   markFailedRows,
   type ImportResolveDecision,
-} from '@/features/academic/shared/import-preview'
+} from '@mts241alikhlash/platform/import-preview'
 import { extractAcademicError } from '@/shared/api/errorMessage'
 import { studentApi } from '../api/studentApi'
 import type {

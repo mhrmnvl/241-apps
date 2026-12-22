@@ -23,6 +23,10 @@ export function useAddressSubform() {
     province: '',
     postalCode: '',
     country: 'Indonesia',
+    provinceCode: '',
+    regencyCode: '',
+    districtCode: '',
+    villageCode: '',
   })
 
   const hasAddress = computed(() =>

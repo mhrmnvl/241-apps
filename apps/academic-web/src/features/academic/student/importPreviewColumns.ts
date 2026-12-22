@@ -1,5 +1,5 @@
 import { GENDER_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
-import type { ImportColumnDescriptor } from '@/features/academic/shared/import-preview'
+import type { ImportColumnDescriptor } from '@mts241alikhlash/platform/import-preview'
 
 export const studentImportColumns: ImportColumnDescriptor[] = [
   { key: 'nis', header: 'NIS', align: 'center', messageLabel: 'NIS' },

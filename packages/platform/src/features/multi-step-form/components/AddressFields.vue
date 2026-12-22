@@ -1,24 +1,25 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import {
-  EMPTY_REGION_CODES,
-  RegionSelect,
-  type RegionCodes,
-  type RegionNames,
-} from '@mts241alikhlash/platform/address'
+import { computed } from 'vue'
+import { RegionSelect, type RegionCodes, type RegionNames } from '../../address'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import type { AddressFormState } from '../types'
 
 const address = defineModel<AddressFormState>({ required: true })
 
-const regionCodes = ref<RegionCodes>({ ...EMPTY_REGION_CODES })
+const regionCodes = computed<RegionCodes>(() => ({
+  provinceCode: address.value.provinceCode,
+  regencyCode: address.value.regencyCode,
+  districtCode: address.value.districtCode,
+  villageCode: address.value.villageCode,
+}))
 
-function handleRegionNames(names: RegionNames) {
-  address.value.province = names.province
-  address.value.city = names.city
-  address.value.district = names.district
-  address.value.village = names.village
+function setRegionCodes(codes: RegionCodes) {
+  Object.assign(address.value, codes)
+}
+
+function setRegionNames(names: RegionNames) {
+  Object.assign(address.value, names)
 }
 </script>
 
@@ -32,11 +33,11 @@ function handleRegionNames(names: RegionNames) {
       <div class="md:col-span-2">
         <FloatingLabelField
           label="Jalan / Alamat"
-          for="student-address-street"
+          for="address-street"
           :has-value="Boolean(address.street)"
         >
           <Input
-            id="student-address-street"
+            id="address-street"
             v-model="address.street"
             placeholder="Nama jalan, nomor rumah"
           />
@@ -45,11 +46,11 @@ function handleRegionNames(names: RegionNames) {
 
       <FloatingLabelField
         label="RT"
-        for="student-address-rt"
+        for="address-rt"
         :has-value="Boolean(address.rt)"
       >
         <Input
-          id="student-address-rt"
+          id="address-rt"
           v-model="address.rt"
           placeholder="Contoh: 001"
           maxlength="5"
@@ -58,11 +59,11 @@ function handleRegionNames(names: RegionNames) {
 
       <FloatingLabelField
         label="RW"
-        for="student-address-rw"
+        for="address-rw"
         :has-value="Boolean(address.rw)"
       >
         <Input
-          id="student-address-rw"
+          id="address-rw"
           v-model="address.rw"
           placeholder="Contoh: 002"
           maxlength="5"
@@ -71,18 +72,19 @@ function handleRegionNames(names: RegionNames) {
 
       <div class="md:col-span-2">
         <RegionSelect
-          v-model="regionCodes"
-          @update:names="handleRegionNames"
+          :model-value="regionCodes"
+          @update:model-value="setRegionCodes"
+          @update:names="setRegionNames"
         />
       </div>
 
       <FloatingLabelField
         label="Kode Pos"
-        for="student-address-postal"
+        for="address-postal"
         :has-value="Boolean(address.postalCode)"
       >
         <Input
-          id="student-address-postal"
+          id="address-postal"
           v-model="address.postalCode"
           placeholder="5 digit kode pos"
           maxlength="10"
@@ -91,11 +93,11 @@ function handleRegionNames(names: RegionNames) {
 
       <FloatingLabelField
         label="Negara"
-        for="student-address-country"
+        for="address-country"
         :has-value="Boolean(address.country)"
       >
         <Input
-          id="student-address-country"
+          id="address-country"
           v-model="address.country"
           placeholder="Indonesia"
         />
