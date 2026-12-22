@@ -1,3 +1,4 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { ref } from 'vue'
 import {
   makePackFilename,
@@ -33,13 +34,7 @@ export function triggerTextDownload(
   content: string,
   mimeType: string,
 ): void {
-  const blob = new Blob([content], { type: mimeType })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
+  downloadBlob(new Blob([content], { type: mimeType }), filename)
 }
 
 export function useQuestionBank(explicitStore?: QuestionPackStore) {
