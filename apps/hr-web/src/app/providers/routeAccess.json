@@ -5,16 +5,16 @@
     "presence-credentials.read": "PresenceCardsPrint /attendance/cards/print",
     "unrelated employees.create": "dashboard /dashboard"
   },
-  "/payroll/runs/1": {
+  "/salary/runs/1": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "payroll-runs.read": "PayrollRunDetail /payroll/runs/1",
+    "payroll-runs.read": "PayrollRunDetail /salary/runs/1",
     "unrelated employees.create": "dashboard /dashboard"
   },
-  "/payroll/payslips/1": {
+  "/salary/payslips/1": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "payroll-payslips.read": "PayslipDetail /payroll/payslips/1",
+    "payroll-payslips.read": "PayslipDetail /salary/payslips/1",
     "unrelated employees.create": "dashboard /dashboard"
   },
   "/staff/create": {
@@ -29,28 +29,28 @@
     "employees.read": "employee-accounts /staff/accounts",
     "unrelated employees.create": "dashboard /dashboard"
   },
-  "/payroll/components": {
+  "/salary/components": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "payroll-components.read": "SalaryComponents /payroll/components",
+    "payroll-components.read": "SalaryComponents /salary/components",
     "unrelated employees.create": "dashboard /dashboard"
   },
-  "/payroll/employee-salaries": {
+  "/salary/employee-salaries": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "payroll-salaries.read": "SalaryAssignments /payroll/employee-salaries",
+    "payroll-salaries.read": "SalaryAssignments /salary/employee-salaries",
     "unrelated employees.create": "dashboard /dashboard"
   },
-  "/payroll/runs": {
+  "/salary/runs": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "payroll-runs.read": "PayrollRuns /payroll/runs",
+    "payroll-runs.read": "PayrollRuns /salary/runs",
     "unrelated employees.create": "dashboard /dashboard"
   },
-  "/payroll/my-payslip": {
+  "/salary/my-payslip": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "payroll-payslips.read-own": "MyPayslip /payroll/my-payslip",
+    "payroll-payslips.read-own": "MyPayslip /salary/my-payslip",
     "unrelated employees.create": "dashboard /dashboard"
   },
   "/attendance/cards": {

@@ -32,7 +32,7 @@ useBreadcrumbs(() => {
       <template #leading>
         <BackButton
           label="Kembali ke penggajian"
-          @click="void router.push(`/payroll/runs/${payslip.run.id}`)"
+          @click="void router.push(`/salary/runs/${payslip.run.id}`)"
         />
       </template>
     </PayslipCard>

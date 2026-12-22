@@ -6,7 +6,13 @@ import {
   expect,
   test,
 } from 'bun:test'
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { createServer as createHttpServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -50,6 +56,21 @@ describe('service routes', () => {
             expect([app, url, targetOf(proxy, url)]).toEqual([app, url, target])
         }
     }
+  })
+
+  test('keeps page addresses apart from the API paths of the app', () => {
+    const clashes = []
+    for (const [app, { services }] of Object.entries(APP_SERVICES)) {
+      const file = path.join(
+        APPS,
+        `${app}-web/src/app/providers/routeAccess.json`,
+      )
+      if (!existsSync(file)) continue
+      const proxy = buildServiceProxy(services)
+      for (const page of Object.keys(JSON.parse(readFileSync(file, 'utf8'))))
+        if (targetOf(proxy, page)) clashes.push(`${app} ${page}`)
+    }
+    expect(clashes).toEqual([])
   })
 })
 

@@ -99,10 +99,10 @@
     "school-units.read": "school-unit /school-unit",
     "unrelated audit-logs.read": "dashboard /dashboard"
   },
-  "/files": {
+  "/documents": {
     "no session": "login /login",
     "no permission": "dashboard /dashboard",
-    "files.read": "files /files",
+    "files.read": "files /documents",
     "unrelated audit-logs.read": "dashboard /dashboard"
   },
   "/profile": {

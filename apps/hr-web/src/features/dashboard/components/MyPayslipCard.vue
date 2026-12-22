@@ -27,7 +27,7 @@ const query = useQuery({
       }}
     </p>
     <RouterLink
-      to="/payroll/my-payslip"
+      to="/salary/my-payslip"
       class="text-primary underline"
     >
       Lihat slip gaji

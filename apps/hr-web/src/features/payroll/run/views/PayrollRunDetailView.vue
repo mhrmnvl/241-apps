@@ -118,7 +118,7 @@ useBreadcrumbs(() => {
           <div class="flex items-center gap-2">
             <BackButton
               label="Kembali ke daftar perhitungan"
-              @click="void router.push('/payroll/runs')"
+              @click="void router.push('/salary/runs')"
             />
             <h1 class="text-lg font-semibold">
               {{ formatMonthYear(currentRun.year, currentRun.month) }}

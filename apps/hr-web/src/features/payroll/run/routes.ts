@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const payrollRunRoutes: RouteRecordRaw[] = [
   {
-    path: '/payroll/runs',
+    path: '/salary/runs',
     name: 'PayrollRuns',
     component: () => import('./views/PayrollRunListView.vue'),
     meta: {
@@ -16,7 +16,7 @@ export const payrollRunRoutes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '/payroll/runs/:id',
+    path: '/salary/runs/:id',
     name: 'PayrollRunDetail',
     component: () => import('./views/PayrollRunDetailView.vue'),
     meta: {
@@ -25,7 +25,7 @@ export const payrollRunRoutes: RouteRecordRaw[] = [
       requiredPermission: 'payroll-runs.read',
       breadcrumbs: [
         { title: 'Beranda', href: '/dashboard' },
-        { title: 'Perhitungan Gaji', href: '/payroll/runs' },
+        { title: 'Perhitungan Gaji', href: '/salary/runs' },
         { title: 'Detail' },
       ],
     },
