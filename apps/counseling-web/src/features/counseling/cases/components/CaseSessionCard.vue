@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import { Pencil, Trash2 } from '@lucide/vue'
 import {
@@ -11,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/alert-dialog'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatCounselingDate, formatTimeHm } from '@/shared/format'
 import { SESSION_METHOD_LABELS } from '@/shared/labels'
 import type { CounselingSession } from '../types'
 
@@ -40,10 +43,10 @@ function confirmDelete() {
       <div class="space-y-1">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-sm font-semibold tabular-nums">
-            {{ formatCounselingDate(session.sessionDate) }}
+            {{ formatDate(session.sessionDate) }}
             {{
               session.sessionTime
-                ? `· ${formatTimeHm(session.sessionTime)} WIB`
+                ? `· ${formatTime(session.sessionTime)} WIB`
                 : ''
             }}
           </span>
@@ -109,7 +112,7 @@ function confirmDelete() {
         class="text-xs text-muted-foreground tabular-nums"
       >
         Jadwal tindak lanjut:
-        {{ formatCounselingDate(session.nextFollowUpDate) }}
+        {{ formatDate(session.nextFollowUpDate) }}
       </p>
     </div>
 
@@ -119,8 +122,8 @@ function confirmDelete() {
           <AlertDialogTitle>Hapus catatan sesi BK?</AlertDialogTitle>
           <AlertDialogDescription>
             Catatan sesi tanggal
-            {{ formatCounselingDate(session.sessionDate) }} akan dihapus
-            permanen dari kasus ini.
+            {{ formatDate(session.sessionDate) }} akan dihapus permanen dari
+            kasus ini.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

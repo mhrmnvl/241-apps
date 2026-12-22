@@ -1,6 +1,9 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate, formatTimeHm } from '@/shared/format'
 import {
   ETHICS_SEVERITY_LABELS,
   ETHICS_SEVERITY_VARIANTS,
@@ -19,16 +22,16 @@ export function createProfileIncidentColumns(): TableColumn<StudentProfileIncide
       header: 'Tanggal',
       meta: {
         mobileLabel: 'Tanggal',
-        mobileValue: (row) => formatCounselingDate(row.occurredOn),
+        mobileValue: (row) => formatDate(row.occurredOn),
       },
       cell: ({ row }) =>
         h('div', { class: 'flex flex-col gap-0.5 tabular-nums' }, [
-          h('span', formatCounselingDate(row.original.occurredOn)),
+          h('span', formatDate(row.original.occurredOn)),
           row.original.occurredTime
             ? h(
                 'span',
                 { class: 'text-xs text-muted-foreground' },
-                formatTimeHm(row.original.occurredTime),
+                formatTime(row.original.occurredTime),
               )
             : null,
         ]),

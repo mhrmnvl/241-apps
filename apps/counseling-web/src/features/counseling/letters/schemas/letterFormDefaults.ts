@@ -1,4 +1,4 @@
-import { formatWeekdayId } from '@/shared/format'
+import { weekdayOrEmpty } from '@/shared/format'
 import type { LetterFormValues } from './letterSchema'
 import type { LetterType } from '../types'
 import { getLetterTemplateDefaults } from '../utils/letterTemplates'
@@ -60,7 +60,7 @@ export function createInitialLetterValues(
     useDigitalStamp: false,
     notes: '',
     meetingDate: todayIso,
-    meetingDay: formatWeekdayId(todayIso),
+    meetingDay: weekdayOrEmpty(todayIso),
     meetingTime: '09:00',
     meetingPlace: 'Ruang BK MTs Persis 241',
     purpose: 'Koordinasi pembinaan kedisiplinan santri',

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatTime,
+  toTimeInput,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { watch } from 'vue'
 import { TimePicker } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -14,7 +18,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { formatTimeHm, nowJakartaHm } from '@/shared/format'
 import {
   gatePassReturnSchema,
   toReturnGatePassInput,
@@ -36,7 +39,7 @@ const emit = defineEmits<{
 const { handleSubmit, resetForm } = useForm({
   validationSchema: gatePassReturnSchema,
   initialValues: {
-    actualReturnTime: nowJakartaHm(),
+    actualReturnTime: toTimeInput(new Date()),
     notes: '',
   },
 })
@@ -47,7 +50,7 @@ watch(
     if (!isOpen) return
     resetForm({
       values: {
-        actualReturnTime: nowJakartaHm(),
+        actualReturnTime: toTimeInput(new Date()),
         notes: gatePass?.notes ?? '',
       },
     })
@@ -106,10 +109,10 @@ const onSubmit = handleSubmit((form) => {
               </span>
             </p>
             <p class="text-xs text-muted-foreground tabular-nums">
-              Jam keluar: {{ formatTimeHm(gatePass.departureTime) }} WIB
+              Jam keluar: {{ formatTime(gatePass.departureTime) }} WIB
               {{
                 gatePass.expectedReturnTime
-                  ? `· Perkiraan kembali: ${formatTimeHm(gatePass.expectedReturnTime)} WIB`
+                  ? `· Perkiraan kembali: ${formatTime(gatePass.expectedReturnTime)} WIB`
                   : ''
               }}
             </p>

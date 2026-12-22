@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -16,7 +17,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { incidentsService } from '@/features/counseling/incidents/services/incidentsService'
-import { formatCounselingDate } from '@/shared/format'
 import {
   ETHICS_SEVERITY_LABELS,
   ETHICS_SEVERITY_VARIANTS,
@@ -156,7 +156,7 @@ function submitSelection() {
                 </Badge>
               </div>
               <p class="text-xs text-muted-foreground tabular-nums">
-                {{ formatCounselingDate(item.occurredOn) }} · {{ item.points }}
+                {{ formatDate(item.occurredOn) }} · {{ item.points }}
                 poin
                 {{ item.ethicsRuleCode ? `· ${item.ethicsRuleCode}` : '' }}
               </p>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toTimeInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -13,7 +14,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type { EmployeeRef } from '@/features/counseling/references/types'
-import { formatTimeHm, todayJakartaIso } from '@/shared/format'
 import {
   sessionFormSchema,
   toCreateSessionInput,
@@ -44,7 +44,7 @@ const emit = defineEmits<{
 const { handleSubmit, resetForm } = useForm({
   validationSchema: sessionFormSchema,
   initialValues: {
-    sessionDate: todayJakartaIso(),
+    sessionDate: todayWib(),
     sessionTime: '',
     method: 'INDIVIDUAL' as SessionMethod,
     location: '',
@@ -61,13 +61,11 @@ watch(
   () => [props.open, props.editing] as const,
   ([isOpen, editing]) => {
     if (!isOpen) return
-    const formattedTime = editing?.sessionTime
-      ? formatTimeHm(editing.sessionTime)
-      : ''
+    const formattedTime = toTimeInput(editing?.sessionTime)
     resetForm({
       values: {
-        sessionDate: editing?.sessionDate ?? todayJakartaIso(),
-        sessionTime: formattedTime === '-' ? '' : formattedTime,
+        sessionDate: editing?.sessionDate ?? todayWib(),
+        sessionTime: formattedTime,
         method: editing?.method ?? 'INDIVIDUAL',
         location: editing?.location ?? '',
         attendeesSummary: editing?.attendeesSummary ?? '',

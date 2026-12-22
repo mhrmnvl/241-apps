@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toTimeInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -12,7 +13,6 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { formatTimeHm, nowJakartaHm, todayJakartaIso } from '@/shared/format'
 import {
   gatePassFormSchema,
   toCreateGatePassInput,
@@ -66,22 +66,17 @@ const { handleSubmit, resetForm, values } = useForm({
   validationSchema: gatePassFormSchema,
   initialValues: {
     studentId: '',
-    passDate: todayJakartaIso(),
+    passDate: todayWib(),
     direction: 'EXIT_RETURN' as GatePassDirection,
     reasonCategory: 'FAMILY' as GatePassReasonCategory,
     reason: '',
-    departureTime: nowJakartaHm(),
+    departureTime: toTimeInput(new Date()),
     expectedReturnTime: '',
     pickupPersonName: '',
     pickupPersonRelation: '',
     notes: '',
   },
 })
-
-function hmOrEmpty(raw: string | null | undefined): string {
-  const formatted = formatTimeHm(raw)
-  return formatted === '-' ? '' : formatted
-}
 
 watch(
   () => [props.open, props.editing, props.defaultStudentId] as const,
@@ -90,12 +85,13 @@ watch(
     resetForm({
       values: {
         studentId: editing?.studentId ?? defaultStudentId ?? '',
-        passDate: editing?.passDate ?? todayJakartaIso(),
+        passDate: editing?.passDate ?? todayWib(),
         direction: editing?.direction ?? 'EXIT_RETURN',
         reasonCategory: editing?.reasonCategory ?? 'FAMILY',
         reason: editing?.reason ?? '',
-        departureTime: hmOrEmpty(editing?.departureTime) || nowJakartaHm(),
-        expectedReturnTime: hmOrEmpty(editing?.expectedReturnTime),
+        departureTime:
+          toTimeInput(editing?.departureTime) || toTimeInput(new Date()),
+        expectedReturnTime: toTimeInput(editing?.expectedReturnTime),
         pickupPersonName: editing?.pickupPersonName ?? '',
         pickupPersonRelation: editing?.pickupPersonRelation ?? '',
         notes: editing?.notes ?? '',

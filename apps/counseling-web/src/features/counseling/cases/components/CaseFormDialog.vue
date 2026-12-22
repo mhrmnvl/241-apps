@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -13,7 +14,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type { EmployeeRef } from '@/features/counseling/references/types'
-import { todayJakartaIso } from '@/shared/format'
 import {
   caseFormSchema,
   toCreateCaseInput,
@@ -67,7 +67,7 @@ const { handleSubmit, resetForm } = useForm({
     summary: '',
     status: 'OPEN' as CaseStatus,
     assignedCounselorUserId: '',
-    openedOn: todayJakartaIso(),
+    openedOn: todayWib(),
   },
 })
 
@@ -84,7 +84,7 @@ watch(
         summary: editing?.summary ?? '',
         status: editing?.status ?? 'OPEN',
         assignedCounselorUserId: editing?.assignedCounselorUserId ?? '',
-        openedOn: editing?.openedOn ?? todayJakartaIso(),
+        openedOn: editing?.openedOn ?? todayWib(),
       },
     })
   },

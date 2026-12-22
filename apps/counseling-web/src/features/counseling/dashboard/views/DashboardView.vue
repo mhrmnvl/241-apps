@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { RouterLink } from 'vue-router'
 import { FolderArchive } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -26,7 +27,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
-import { formatCounselingDate } from '@/shared/format'
 import {
   ACTIVITY_CATEGORY_LABELS,
   ACTIVITY_STATUS_LABELS,
@@ -151,8 +151,8 @@ function onSemesterChange(value: AcceptableValue) {
                     </p>
                     <p class="text-xs text-muted-foreground">
                       {{ ACTIVITY_CATEGORY_LABELS[activity.category] }} ·
-                      {{ formatCounselingDate(activity.startDate) }} -
-                      {{ formatCounselingDate(activity.endDate) }}
+                      {{ formatDate(activity.startDate) }} -
+                      {{ formatDate(activity.endDate) }}
                       {{ activity.location ? `· ${activity.location}` : '' }}
                     </p>
                   </div>

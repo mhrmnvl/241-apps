@@ -1,6 +1,9 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate, formatTimeHm } from '@/shared/format'
 import {
   GATE_PASS_DIRECTION_LABELS,
   GATE_PASS_REASON_LABELS,
@@ -24,14 +27,10 @@ export function createProfileGatePassColumns(): TableColumn<StudentProfileGatePa
       header: 'Tanggal',
       meta: {
         mobileLabel: 'Tanggal',
-        mobileValue: (row) => formatCounselingDate(row.passDate),
+        mobileValue: (row) => formatDate(row.passDate),
       },
       cell: ({ row }) =>
-        h(
-          'span',
-          { class: 'tabular-nums' },
-          formatCounselingDate(row.original.passDate),
-        ),
+        h('span', { class: 'tabular-nums' }, formatDate(row.original.passDate)),
     },
     {
       accessorKey: 'direction',
@@ -62,13 +61,13 @@ export function createProfileGatePassColumns(): TableColumn<StudentProfileGatePa
       meta: {
         mobileLabel: 'Waktu',
         mobileValue: (row) =>
-          `${formatTimeHm(row.departureTime)} - ${formatTimeHm(row.actualReturnTime ?? row.expectedReturnTime)}`,
+          `${formatTime(row.departureTime)} - ${formatTime(row.actualReturnTime ?? row.expectedReturnTime)}`,
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums' },
-          `${formatTimeHm(row.original.departureTime)} - ${formatTimeHm(row.original.actualReturnTime ?? row.original.expectedReturnTime)}`,
+          `${formatTime(row.original.departureTime)} - ${formatTime(row.original.actualReturnTime ?? row.original.expectedReturnTime)}`,
         ),
     },
     {

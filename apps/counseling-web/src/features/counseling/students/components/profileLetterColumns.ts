@@ -1,6 +1,6 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate } from '@/shared/format'
 import {
   LETTER_STATUS_LABELS,
   LETTER_STATUS_VARIANTS,
@@ -44,13 +44,13 @@ export function createProfileLetterColumns(): TableColumn<StudentProfileLetter>[
       header: 'Tanggal',
       meta: {
         mobileLabel: 'Tanggal',
-        mobileValue: (row) => formatCounselingDate(row.letterDate),
+        mobileValue: (row) => formatDate(row.letterDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums' },
-          formatCounselingDate(row.original.letterDate),
+          formatDate(row.original.letterDate),
         ),
     },
     {

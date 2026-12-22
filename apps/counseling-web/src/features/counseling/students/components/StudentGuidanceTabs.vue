@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -18,7 +19,6 @@ import {
   queryEnum,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { formatCounselingDate } from '@/shared/format'
 import { LETTER_STATUS_LABELS, LETTER_STATUS_VARIANTS } from '@/shared/labels'
 import type { StudentGuidanceProfile } from '../types'
 import { createProfileCaseColumns } from './profileCaseColumns'
@@ -114,7 +114,7 @@ const gatePassColumns = computed(() => createProfileGatePassColumns())
                 </p>
                 <p class="text-xs text-muted-foreground tabular-nums">
                   {{ item.letterNumber ?? 'Belum bernomor' }} ·
-                  {{ formatCounselingDate(item.letterDate) }}
+                  {{ formatDate(item.letterDate) }}
                   {{
                     item.academicYearLabel ? `· ${item.academicYearLabel}` : ''
                   }}

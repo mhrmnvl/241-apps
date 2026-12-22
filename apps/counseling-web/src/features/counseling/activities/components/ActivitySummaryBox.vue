@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate } from '@/shared/format'
 import {
   ACTIVITY_CATEGORY_LABELS,
   ACTIVITY_STATUS_LABELS,
@@ -14,8 +14,8 @@ defineProps<{
 }>()
 
 function dateRangeLabel(start: string, end: string): string {
-  const s = formatCounselingDate(start)
-  const e = formatCounselingDate(end)
+  const s = formatDate(start)
+  const e = formatDate(end)
   return start === end ? s : `${s} – ${e}`
 }
 </script>

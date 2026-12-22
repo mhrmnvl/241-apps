@@ -78,10 +78,3 @@ export function getLetterTemplateDefaults(
     commitments: [...tpl.commitments],
   }
 }
-
-export function indonesianWeekdayName(isoDate: string): string {
-  const parsed = new Date(`${isoDate}T00:00:00Z`)
-  if (Number.isNaN(parsed.getTime())) return ''
-  const names = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
-  return names[parsed.getUTCDay()] ?? ''
-}

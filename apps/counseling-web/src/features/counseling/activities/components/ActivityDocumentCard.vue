@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { Download, FileText, Trash2 } from '@lucide/vue'
 import {
@@ -14,7 +15,7 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { toast } from 'vue-sonner'
 import { counselingClient, unwrapBlob } from '@/shared/api/clients'
 import AuthenticatedAssetImage from '@/shared/components/AuthenticatedAssetImage.vue'
-import { extractCounselingError, formatBytes } from '@/shared/format'
+import { extractCounselingError } from '@/shared/format'
 import { ACTIVITY_DOC_TYPE_LABELS } from '@/shared/labels'
 import type { ActivityDocument } from '../types'
 

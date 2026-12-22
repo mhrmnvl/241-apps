@@ -1,6 +1,6 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate } from '@/shared/format'
 import {
   CASE_CATEGORY_LABELS,
   CASE_STATUS_LABELS,
@@ -46,14 +46,10 @@ export function createProfileCaseColumns(): TableColumn<StudentProfileCase>[] {
       header: 'Tanggal Buka',
       meta: {
         mobileLabel: 'Tanggal Buka',
-        mobileValue: (row) => formatCounselingDate(row.openedOn),
+        mobileValue: (row) => formatDate(row.openedOn),
       },
       cell: ({ row }) =>
-        h(
-          'span',
-          { class: 'tabular-nums' },
-          formatCounselingDate(row.original.openedOn),
-        ),
+        h('span', { class: 'tabular-nums' }, formatDate(row.original.openedOn)),
     },
     {
       accessorKey: 'sessionCount',

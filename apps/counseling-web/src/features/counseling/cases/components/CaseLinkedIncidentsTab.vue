@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { RouterLink } from 'vue-router'
 import { Link2, ShieldAlert } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -16,7 +20,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@mts241alikhlash/ui/empty'
-import { formatCounselingDate, formatTimeHm } from '@/shared/format'
 import {
   ETHICS_SEVERITY_LABELS,
   ETHICS_SEVERITY_VARIANTS,
@@ -92,10 +95,10 @@ const emit = defineEmits<{
               </Badge>
             </div>
             <p class="text-xs text-muted-foreground tabular-nums">
-              {{ formatCounselingDate(item.occurredOn) }}
+              {{ formatDate(item.occurredOn) }}
               {{
                 item.occurredTime
-                  ? `· ${formatTimeHm(item.occurredTime)} WIB`
+                  ? `· ${formatTime(item.occurredTime)} WIB`
                   : ''
               }}
               · {{ item.points }} poin

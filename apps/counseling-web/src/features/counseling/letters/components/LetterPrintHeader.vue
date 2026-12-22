@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import AuthenticatedAssetImage from '@/shared/components/AuthenticatedAssetImage.vue'
-import { formatLongDate } from '@/shared/format'
 import type { LetterDetail } from '../types'
 import { splitParagraphs } from '../utils/letterTemplates'
 
@@ -103,7 +103,7 @@ const addressLines = computed(() =>
       </table>
 
       <p class="text-right">
-        {{ letter.city }}, {{ formatLongDate(letter.letterDate) }}
+        {{ letter.city }}, {{ formatDate(letter.letterDate, 'long') }}
       </p>
     </div>
 

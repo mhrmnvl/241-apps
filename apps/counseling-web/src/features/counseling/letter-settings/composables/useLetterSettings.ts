@@ -1,9 +1,10 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { referencesApi } from '@/features/counseling/references/api/referencesApi'
-import { extractCounselingError, todayJakartaIso } from '@/shared/format'
+import { extractCounselingError } from '@/shared/format'
 import { letterSettingsService } from '../services/letterSettingsService'
 import type {
   CreateSignerInput,
@@ -16,7 +17,7 @@ import type {
 export function useLetterSettings() {
   const queryClient = useQueryClient()
   const { hasPermission } = useAuthSession()
-  const counterYear = ref(Number(todayJakartaIso().slice(0, 4)) || 2026)
+  const counterYear = ref(Number(todayWib().slice(0, 4)) || 2026)
 
   const settingsQuery = useQuery({
     queryKey: ['counseling', 'letter-settings'],

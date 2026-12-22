@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Printer } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { SchoolProfileRef } from '@/features/counseling/references/types'
-import { formatLongDate, formatTimeHm } from '@/shared/format'
 import type { Incident, IncidentDetail } from '../types'
 
 type SlipIncident = Pick<
@@ -28,7 +31,7 @@ const madrasahName = computed(
 )
 
 const arrivalTime = computed(() => {
-  const formatted = formatTimeHm(props.incident.occurredTime)
+  const formatted = formatTime(props.incident.occurredTime)
   return formatted === '-' ? '-' : `${formatted} WIB`
 })
 
@@ -81,7 +84,9 @@ function handlePrint() {
         </div>
         <div>
           <dt class="text-xs text-muted-foreground">Tanggal</dt>
-          <dd class="font-medium">{{ formatLongDate(incident.occurredOn) }}</dd>
+          <dd class="font-medium">
+            {{ formatDate(incident.occurredOn, 'long') }}
+          </dd>
         </div>
         <div>
           <dt class="text-xs text-muted-foreground">Jam Datang</dt>

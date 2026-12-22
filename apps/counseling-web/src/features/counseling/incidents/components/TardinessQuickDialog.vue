@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toTimeInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -12,7 +13,6 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { formatTimeHm, nowJakartaHm, todayJakartaIso } from '@/shared/format'
 import {
   tardinessFormSchema,
   toCreateTardinessInput,
@@ -59,8 +59,8 @@ const { handleSubmit, resetForm } = useForm({
   validationSchema: tardinessFormSchema,
   initialValues: {
     studentId: '',
-    occurredOn: todayJakartaIso(),
-    occurredTime: nowJakartaHm(),
+    occurredOn: todayWib(),
+    occurredTime: toTimeInput(new Date()),
     summary: '',
     actionTaken: '',
     status: 'RESOLVED' as IncidentStatus,
@@ -71,17 +71,15 @@ watch(
   () => [props.open, props.editing, props.defaultStudentId] as const,
   ([isOpen, editing, defaultStudentId]) => {
     if (!isOpen) return
-    const formattedTime = editing?.occurredTime
-      ? formatTimeHm(editing.occurredTime)
-      : ''
+    const formattedTime = toTimeInput(editing?.occurredTime)
     resetForm({
       values: {
         studentId: editing?.studentId ?? defaultStudentId ?? '',
-        occurredOn: editing?.occurredOn ?? todayJakartaIso(),
+        occurredOn: editing?.occurredOn ?? todayWib(),
         occurredTime:
           formattedTime && formattedTime !== '-'
             ? formattedTime
-            : nowJakartaHm(),
+            : toTimeInput(new Date()),
         summary: editing?.summary ?? '',
         actionTaken: editing?.actionTaken ?? '',
         status: editing?.status ?? 'RESOLVED',

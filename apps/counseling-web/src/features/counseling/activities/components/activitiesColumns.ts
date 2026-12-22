@@ -1,8 +1,8 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate } from '@/shared/format'
 import {
   ACTIVITY_CATEGORY_LABELS,
   ACTIVITY_STATUS_LABELS,
@@ -19,8 +19,8 @@ export interface ActivityColumnHandlers {
 }
 
 function formatDateRange(start: string, end: string): string {
-  const startText = formatCounselingDate(start)
-  const endText = formatCounselingDate(end)
+  const startText = formatDate(start)
+  const endText = formatDate(end)
   return start === end ? startText : `${startText} – ${endText}`
 }
 

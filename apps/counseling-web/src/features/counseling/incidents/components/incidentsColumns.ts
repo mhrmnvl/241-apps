@@ -1,7 +1,10 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate, formatTimeHm } from '@/shared/format'
 import {
   ETHICS_SEVERITY_LABELS,
   ETHICS_SEVERITY_VARIANTS,
@@ -32,16 +35,16 @@ export function createIncidentColumns(
       meta: {
         sortable: true,
         mobileLabel: 'Tanggal',
-        mobileValue: (row) => formatCounselingDate(row.occurredOn),
+        mobileValue: (row) => formatDate(row.occurredOn),
       },
       cell: ({ row }) =>
         h('div', { class: 'flex flex-col gap-0.5 tabular-nums' }, [
-          h('span', formatCounselingDate(row.original.occurredOn)),
+          h('span', formatDate(row.original.occurredOn)),
           row.original.occurredTime
             ? h(
                 'span',
                 { class: 'text-xs text-muted-foreground' },
-                `${formatTimeHm(row.original.occurredTime)} WIB`,
+                `${formatTime(row.original.occurredTime)} WIB`,
               )
             : null,
         ]),

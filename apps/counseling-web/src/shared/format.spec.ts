@@ -2,29 +2,23 @@ import { describe, expect, it } from 'vitest'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import {
   extractCounselingError,
-  formatCounselingDate,
-  formatCounselingDateTime,
-  formatLongDate,
   formatRomanMonth,
-  formatSlashDate,
-  formatTimeHm,
-  nowJakartaHm,
+  formatTimeWib,
   toRomanMonth,
+  weekdayOrEmpty,
 } from './format'
 
 describe('counseling shared formatters and error translator', () => {
-  it('formats dd/mm/yyyy, Indonesian long dates, time, and Jakarta timestamps', () => {
-    expect(formatSlashDate('2026-12-08')).toBe('08/12/2026')
-    expect(formatSlashDate('2026-12-08T18:30:00Z')).toBe('09/12/2026')
-    expect(formatSlashDate(null)).toBe('-')
+  it('adds WIB to clock times and keeps free text', () => {
+    expect(formatTimeWib('07:15')).toBe('07.15 WIB')
+    expect(formatTimeWib('Bada Zuhur')).toBe('Bada Zuhur WIB')
+    expect(formatTimeWib('09.00 WIB')).toBe('09.00 WIB')
+    expect(formatTimeWib('')).toBe('-')
+  })
 
-    expect(formatLongDate('2026-12-08')).toBe('8 Desember 2026')
-    expect(formatLongDate('2026-12-08T18:30:00Z')).toBe('9 Desember 2026')
-    expect(formatCounselingDate('2026-08-15')).toContain('2026')
-    expect(formatCounselingDateTime('2026-12-08T07:30:00Z')).toContain('WIB')
-    expect(formatTimeHm('07:15:00')).toBe('07:15')
-    expect(formatTimeHm('')).toBe('-')
-    expect(nowJakartaHm(new Date('2026-12-08T17:05:00Z'))).toBe('00:05')
+  it('leaves the weekday blank without a valid date', () => {
+    expect(weekdayOrEmpty('2026-12-22')).toBe('Selasa')
+    expect(weekdayOrEmpty('')).toBe('')
   })
 
   it('converts months 1..12 to Roman numerals', () => {
