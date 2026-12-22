@@ -519,23 +519,18 @@ fn assert_profile_strips_sensitive_fields(profile: &PersonProfileRef) -> TestRes
     Ok(())
 }
 
-async fn assert_partial_chunk_degrades(ids: &[Uuid]) -> TestResult {
+async fn assert_partial_chunk_degrades(ids: &[Uuid], ttl: Duration) -> TestResult {
     let server = MockServer::start().await;
-    let sizes = Arc::new(Mutex::new(Vec::new()));
     Mock::given(method("POST"))
         .and(path("/profiles/batch"))
         .respond_with(BatchProfileResponder {
-            chunk_sizes: Arc::clone(&sizes),
+            chunk_sizes: Arc::default(),
             fail_after_first: true,
         })
         .expect(2)
         .mount(&server)
         .await;
-    let adapter = HttpIdentityLookup::new(
-        make_client(Duration::from_secs(3))?,
-        server.uri(),
-        CACHE_TTL,
-    );
+    let adapter = HttpIdentityLookup::new(make_client(Duration::from_secs(3))?, server.uri(), ttl);
     let partial = adapter.resolve_profiles(ids).await;
     assert!(partial.degraded);
     assert_eq!(partial.data.len(), 200);
@@ -581,6 +576,7 @@ async fn resolve_profiles_chunks_above_200_and_strips_sensitive_fields() -> Test
         .clone();
     assert_eq!(recorded, vec![200, 5]);
 
-    assert_partial_chunk_degrades(&ids).await?;
+    assert_partial_chunk_degrades(&ids, CACHE_TTL).await?;
+    assert_partial_chunk_degrades(&ids, Duration::ZERO).await?;
     Ok(())
 }

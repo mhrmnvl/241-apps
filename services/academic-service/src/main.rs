@@ -12,32 +12,26 @@ use academic_service::state::AcademicState;
 use platform_core::config::DbConfig;
 use platform_core::db::create_pool;
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
-use platform_core::middleware::{build_runtime, init_tracing};
+use platform_core::middleware::build_runtime;
 use platform_core::service_client::ServiceClient;
 use uuid::Uuid;
 
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let args: Vec<String> = std::env::args().collect();
-    if args.iter().any(|arg| arg == "--seed-reference-data") {
-        seeds::assert_not_production()?;
-        init_tracing();
-        let db = DbConfig::from_env()?;
-        let rt = build_runtime(1)?;
-        return rt.block_on(run_seed_reference_data(&db));
-    }
-
-    if args.iter().any(|arg| arg == "--seed-timetable") {
-        seeds::assert_not_production()?;
-        let employee_ids = seeds::timetable::employee_ids_from_env()?;
-        init_tracing();
-        let db = DbConfig::from_env()?;
-        let rt = build_runtime(1)?;
-        return rt.block_on(run_seed_timetable(&db, &employee_ids));
-    }
-
     dispatch(DEFAULT_PORT, &MIGRATOR, || {
+        let has_flag = |flag: &str| std::env::args().any(|arg| arg == flag);
+        if has_flag("--seed-reference-data") {
+            seeds::assert_not_production()?;
+            let db = DbConfig::from_env()?;
+            return build_runtime(1)?.block_on(run_seed_reference_data(&db));
+        }
+        if has_flag("--seed-timetable") {
+            seeds::assert_not_production()?;
+            let employee_ids = seeds::timetable::employee_ids_from_env()?;
+            let db = DbConfig::from_env()?;
+            return build_runtime(1)?.block_on(run_seed_timetable(&db, &employee_ids));
+        }
         let cfg = AcademicConfig::from_env()?;
         build_runtime(cfg.platform.tokio_worker_threads)?.block_on(run_server(cfg))
     })

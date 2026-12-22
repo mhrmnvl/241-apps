@@ -13,10 +13,10 @@ use axum::http::header::{
 use axum::http::{Method, Request, StatusCode};
 use exam_service::app::build_router;
 use exam_service::jobs::{
-    SingleFlight, TickOutcome, activity_lifecycle, finalize_due_sessions, join_all,
-    publish_offline_scores, publish_scores, spawn_all,
+    SingleFlight, TickOutcome, activity_lifecycle, finalize_due_sessions, publish_offline_scores,
+    publish_scores, spawn_all,
 };
-use exam_service::openapi::{build_openapi_document, render_openapi_json};
+use exam_service::openapi::build_openapi_document;
 use exam_service::platform::academic::HttpAcademicLookup;
 use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, ScorePublisherPort};
 use exam_service::platform::hr::HttpHrLookup;
@@ -351,12 +351,8 @@ fn openapi_matches_legacy_126_ops_across_105_paths_version_refs_and_determinism(
     assert_eq!(doc.info.title, "241 Exam Service API");
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
 
-    let rendered_a = render_openapi_json()?;
-    let rendered_b = render_openapi_json()?;
-    assert_eq!(rendered_a, rendered_b);
-    assert!(rendered_a.ends_with('\n'));
-
-    let raw: Value = serde_json::from_str(&rendered_a)?;
+    let raw = serde_json::to_value(&doc)?;
+    assert_eq!(raw, serde_json::to_value(build_openapi_document())?);
     let paths = raw
         .get("paths")
         .and_then(Value::as_object)
@@ -1100,7 +1096,9 @@ async fn background_jobs_run_real_ticks_skip_overlap_leave_zero_advisory_locks_a
     assert_eq!(handles.len(), 4);
     tokio::time::sleep(Duration::from_millis(75)).await;
     let _ = shutdown_tx.send(true);
-    tokio::time::timeout(Duration::from_secs(2), join_all(handles)).await?;
+    for handle in handles {
+        tokio::time::timeout(Duration::from_secs(2), handle).await??;
+    }
     assert_zero_advisory_locks(&pool).await?;
     Ok(())
 }

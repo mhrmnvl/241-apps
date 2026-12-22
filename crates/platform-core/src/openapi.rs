@@ -59,16 +59,20 @@ pub fn emit(doc: OpenApi, contract: &Path) -> Result<(), Box<dyn Error>> {
 pub fn emit_with(args: &[String], doc: OpenApi, contract: &Path) -> Result<(), Box<dyn Error>> {
     let value = canonicalize(serde_json::to_value(doc)?);
     let rendered = format!("{}\n", serde_json::to_string_pretty(&value)?);
-    if args.iter().any(|arg| arg == "--check") {
-        if fs::read_to_string(contract).unwrap_or_default() != rendered {
-            return Err(format!("stale OpenAPI contract at {}", contract.display()).into());
+    let path_after = |flag: &str| {
+        let position = args.iter().position(|arg| arg == flag)?;
+        Some(
+            args.get(position + 1)
+                .map_or_else(|| contract.to_path_buf(), PathBuf::from),
+        )
+    };
+    if let Some(target) = path_after("--check") {
+        if fs::read_to_string(&target).unwrap_or_default() != rendered {
+            return Err(format!("stale OpenAPI contract at {}", target.display()).into());
         }
         return Ok(());
     }
-    if let Some(position) = args.iter().position(|arg| arg == "--write") {
-        let target = args
-            .get(position + 1)
-            .map_or_else(|| contract.to_path_buf(), PathBuf::from);
+    if let Some(target) = path_after("--write") {
         if let Some(parent) = target.parent() {
             fs::create_dir_all(parent)?;
         }

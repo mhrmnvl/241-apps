@@ -9,7 +9,7 @@ Port `3400` locally; database `presence` (14 tables, idempotent 8-row baseline s
 ## Depends on
 
 - Workspace crate: `platform-core`.
-- Upstream service over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service` only (`POST /auth/introspect`, `POST /audit-logs`, `POST /profiles/batch`).
+- Upstream service over HTTP (`x-provisioning-token`, fail-closed 503): `identity-service` only (`POST /auth/introspect`, `POST /audit-logs`, `POST /profiles/names`).
 - PostgreSQL 16 (its own `presence` database).
 - Downstream consumers (`x-provisioning-token`): `hr-service` and `assessment-service`.
 

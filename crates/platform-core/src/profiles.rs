@@ -36,6 +36,11 @@ struct BatchRequest<'a> {
     user_ids: &'a [Uuid],
 }
 
+pub struct ProfileBatchFailure {
+    pub chunk_len: usize,
+    pub error: AppError,
+}
+
 pub struct ProfileBatchClient<P> {
     client: ServiceClient,
     base_url: String,
@@ -63,14 +68,31 @@ where
     }
 
     pub async fn find_by_user_ids(&self, ids: &[Uuid]) -> Result<HashMap<Uuid, P>, AppError> {
+        match self.find_available(ids).await {
+            (found, None) => Ok(found),
+            (_, Some(failure)) => Err(failure.error),
+        }
+    }
+
+    pub async fn find_available(
+        &self,
+        ids: &[Uuid],
+    ) -> (HashMap<Uuid, P>, Option<ProfileBatchFailure>) {
         let (cached, missing) = self.cache.get_many(ids).await;
         let mut found = present(cached);
         for chunk in missing.chunks(BATCH_LIMIT) {
             let request = BatchRequest { user_ids: chunk };
-            let rows: Vec<P> = self
+            let rows: Vec<P> = match self
                 .client
                 .post_data(&self.base_url, self.view.path(), &request)
-                .await?;
+                .await
+            {
+                Ok(rows) => rows,
+                Err(error) => {
+                    let chunk_len = chunk.len();
+                    return (found, Some(ProfileBatchFailure { chunk_len, error }));
+                }
+            };
             let mut by_id: HashMap<Uuid, P> =
                 rows.into_iter().map(|row| (row.user_id(), row)).collect();
             let fetched: Vec<(Uuid, Option<P>)> =
@@ -82,7 +104,7 @@ where
             );
             self.cache.insert_many(fetched).await;
         }
-        Ok(found)
+        (found, None)
     }
 
     pub async fn cached_by_user_ids(&self, ids: &[Uuid]) -> HashMap<Uuid, P> {

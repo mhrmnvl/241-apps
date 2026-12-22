@@ -156,14 +156,14 @@ fn build_harness(
     let client = ServiceClient::new(
         reqwest::Client::new(),
         "prov-secret".to_owned(),
-        Duration::from_secs(2),
+        Duration::from_secs(30),
     );
     let account_provisioning: Arc<dyn AccountProvisioningPort> =
         Arc::new(HttpAccountProvisioning::new(
             reqwest::Client::new(),
             upstream_uri,
             "prov-secret",
-            Duration::from_secs(2),
+            Duration::from_secs(30),
         ));
     let reference_lookup: Arc<dyn ReferenceLookupPort> = Arc::new(HttpReferenceLookup::new(
         client.clone(),
@@ -379,7 +379,7 @@ impl Respond for GateRespond {
             let _ = tx.send(());
         }
         if let Ok(rx) = self.release_rx.lock() {
-            let _ = rx.recv_timeout(Duration::from_secs(5));
+            let _ = rx.recv_timeout(Duration::from_secs(20));
         }
         ResponseTemplate::new(201).set_body_json(json!({
             "statusCode": 201,

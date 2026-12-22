@@ -54,6 +54,7 @@ pub async fn read_file_and_fields(
     mut multipart: Multipart,
     file_field: &str,
     fallback_name: &str,
+    max_file_bytes: usize,
 ) -> Result<(Option<UploadedFile>, HashMap<String, String>), MultipartFailure> {
     let mut file = None;
     let mut fields = HashMap::new();
@@ -66,7 +67,11 @@ pub async fn read_file_and_fields(
         } else if file.is_some() {
             return Err(MultipartFailure::Duplicate);
         } else {
-            file = Some(read_file_field(field, fallback_name).await?);
+            let upload = read_file_field(field, fallback_name).await?;
+            if upload.bytes.len() > max_file_bytes {
+                return Err(MultipartFailure::TooLarge);
+            }
+            file = Some(upload);
         }
     }
     Ok((file, fields))
