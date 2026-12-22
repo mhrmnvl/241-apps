@@ -1,9 +1,9 @@
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { Grade } from '@/features/academic/grade'
-import type { DataTableColumnDef } from '@/shared/table'
 import type { Student, StudentColumnActions, StudentSortBy } from '../types'
 
 export const STUDENT_SORT_BY: Record<string, StudentSortBy> = {

@@ -1,8 +1,8 @@
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { WEEKDAY_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { h } from 'vue'
 import { Users } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
-import type { DataTableColumnDef } from '@/shared/table'
 import {
   type Extracurricular,
   type ExtracurricularColumnActions,

@@ -1,19 +1,9 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import { AlertCircle, Loader2 } from '@lucide/vue'
-import { AppCombobox } from '@mts241alikhlash/ui'
+import { AlertCircle } from '@lucide/vue'
+import { AppCombobox, FormDialog } from '@mts241alikhlash/ui'
 import type { ComboboxOption } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
@@ -101,116 +91,82 @@ function handleSubmit() {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Kelola Struktur Kelas"
+    description="Atur wali kelas dan pengurus kelas pada semester aktif."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
     @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Kelola Struktur Kelas</DialogTitle>
-        <DialogDescription>
-          Atur wali kelas dan pengurus kelas pada semester aktif.
-        </DialogDescription>
-      </DialogHeader>
+    <Alert
+      v-if="!canReadEmployees"
+      role="status"
+      data-testid="structure-employee-permission-notice"
+    >
+      <AlertCircle class="size-4" />
+      <AlertDescription>
+        Daftar pegawai tidak dapat dimuat karena akun Anda tidak memiliki izin
+        membaca data pegawai. Wali kelas saat ini ({{
+          currentSupervisorLabel || '-'
+        }}) dipertahankan.
+      </AlertDescription>
+    </Alert>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="handleSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="!canReadEmployees"
-            role="status"
-            data-testid="structure-employee-permission-notice"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>
-              Daftar pegawai tidak dapat dimuat karena akun Anda tidak memiliki
-              izin membaca data pegawai. Wali kelas saat ini ({{
-                currentSupervisorLabel || '-'
-              }}) dipertahankan.
-            </AlertDescription>
-          </Alert>
+    <FloatingLabelField
+      v-if="canReadEmployees"
+      label="Wali Kelas"
+      required
+      floating
+    >
+      <AppCombobox
+        v-model="form.supervisorId"
+        :options="employeeOptions"
+        placeholder="Pilih wali kelas..."
+        search-placeholder="Cari nama guru..."
+        empty-text="Guru tidak ditemukan."
+        :disabled="isSaving"
+        :clearable="false"
+      />
+    </FloatingLabelField>
 
-          <FloatingLabelField
-            v-if="canReadEmployees"
-            label="Wali Kelas"
-            required
-            floating
-          >
-            <AppCombobox
-              v-model="form.supervisorId"
-              :options="employeeOptions"
-              placeholder="Pilih wali kelas..."
-              search-placeholder="Cari nama guru..."
-              empty-text="Guru tidak ditemukan."
-              :disabled="isSaving"
-              :clearable="false"
-            />
-          </FloatingLabelField>
+    <FloatingLabelField
+      v-else
+      label="Wali Kelas"
+      floating
+    >
+      <Input
+        :model-value="currentSupervisorLabel || '-'"
+        disabled
+      />
+    </FloatingLabelField>
 
-          <FloatingLabelField
-            v-else
-            label="Wali Kelas"
-            floating
-          >
-            <Input
-              :model-value="currentSupervisorLabel || '-'"
-              disabled
-            />
-          </FloatingLabelField>
+    <FloatingLabelField
+      v-for="field in OFFICER_FIELDS"
+      :key="field.name"
+      :label="field.label"
+      floating
+    >
+      <AppCombobox
+        v-model="form[field.name]"
+        :options="studentOptions"
+        placeholder="Pilih siswa..."
+        search-placeholder="Cari nama siswa..."
+        empty-text="Siswa tidak ditemukan."
+        :disabled="isSaving"
+        clearable
+      />
+    </FloatingLabelField>
 
-          <FloatingLabelField
-            v-for="field in OFFICER_FIELDS"
-            :key="field.name"
-            :label="field.label"
-            floating
-          >
-            <AppCombobox
-              v-model="form[field.name]"
-              :options="studentOptions"
-              placeholder="Pilih siswa..."
-              search-placeholder="Cari nama siswa..."
-              empty-text="Siswa tidak ditemukan."
-              :disabled="isSaving"
-              clearable
-            />
-          </FloatingLabelField>
-
-          <Alert
-            v-if="validationError"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>{{ validationError }}</AlertDescription>
-          </Alert>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isSaving"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="isSaving"
-          >
-            <Loader2
-              v-if="isSaving"
-              class="size-4 animate-spin"
-            />
-            {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <Alert
+      v-if="validationError"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertCircle class="size-4" />
+      <AlertDescription>{{ validationError }}</AlertDescription>
+    </Alert>
+  </FormDialog>
 </template>

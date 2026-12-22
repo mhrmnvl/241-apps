@@ -1,12 +1,11 @@
-import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
-import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
-import { createExternalSelectColumn } from '@/shared/table'
 import type {
   DataTableColumnDef,
   DeleteActionCallbacks,
   ExternalSelectColumnOptions,
-} from '@/shared/table'
+} from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
+import { h } from 'vue'
+import { ActionCell, createExternalSelectColumn } from '@mts241alikhlash/ui'
 import { useCalendarFormat } from '../composables/useCalendarFormat'
 import type { CalendarColumnActions, CalendarEventData } from '../types'
 

@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="TData extends object">
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import {
   AlertCircle,
@@ -25,7 +26,6 @@ import {
   DropdownMenuTrigger,
 } from '@mts241alikhlash/ui/dropdown-menu'
 import { Progress } from '@mts241alikhlash/ui/progress'
-import type { DataTableColumnDef } from '@/shared/table'
 import { buildImportColumns } from '../logic/buildImportColumns'
 import { buildResolveDecisions } from '../logic/buildResolveDecisions'
 import type {

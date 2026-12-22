@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -27,7 +28,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import TeachingAssignmentFormDialog from '../components/TeachingAssignmentFormDialog.vue'
 import { createTeachingAssignmentColumns } from '../components/teachingAssignmentColumns'
 import { useTeachingAssignments } from '../composables/useTeachingAssignments'

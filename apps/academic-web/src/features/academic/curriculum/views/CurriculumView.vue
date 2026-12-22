@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
@@ -26,7 +27,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import CurriculumFormDialog from '../components/CurriculumFormDialog.vue'
 import { createCurriculumColumns } from '../components/curriculumColumns'
 import { useCurricula } from '../composables/useCurricula'

@@ -1,8 +1,8 @@
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { getParentRelationLabel } from '@/features/academic/parent'
-import type { DataTableColumnDef } from '@/shared/table'
 import type { StudentParent, StudentParentColumnActions } from '../types'
 
 export function createStudentParentColumns(

@@ -1,6 +1,6 @@
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import type { components as AcademicComponents } from '@mts241alikhlash/academic-api'
 import type { components as StudentComponents } from '@mts241alikhlash/student-api'
-import type { DeleteActionCallbacks } from '@/shared/table'
 
 export type Subject = AcademicComponents['schemas']['SubjectDto']
 export type SubjectRecord = AcademicComponents['schemas']['SubjectRecordDto']

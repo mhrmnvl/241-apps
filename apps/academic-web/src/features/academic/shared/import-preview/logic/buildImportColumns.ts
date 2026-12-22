@@ -1,4 +1,4 @@
-import type { DataTableColumnDef } from '@/shared/table'
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { ImportColumnDescriptor, ImportPreviewRow } from '../types'
 import {
   readFieldValue,
