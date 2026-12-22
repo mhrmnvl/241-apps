@@ -16,7 +16,7 @@ use crate::modules::enrollments::domain::{
     EnrollmentDto, EnrollmentIdsInput, EnrollmentSemesterAcademicYearDto, EnrollmentSemesterDto,
     EnrollmentSemesterTypeDto, EnrollmentStatus, EnrollmentStudentDto, EnrollmentStudentProfileDto,
     EnrollmentStudentUserDto, RolloverEnrollmentsInput, RolloverResultDto, SearchEnrollmentsInput,
-    SemesterCountDto, TransferEnrollmentInput, UpdateEnrollmentInput,
+    SemesterCountDto, TransferEnrollmentInput,
 };
 use crate::state::StudentState;
 
@@ -25,9 +25,7 @@ use crate::state::StudentState;
     paths(
         handlers::handle_list_enrollments,
         handlers::handle_get_enrollment,
-        handlers::handle_create_enrollment,
         handlers::handle_bulk_create_enrollments,
-        handlers::handle_update_enrollment,
         lifecycle_handlers::handle_transfer_enrollment,
         lifecycle_handlers::handle_bulk_transfer_enrollments,
         lifecycle_handlers::handle_drop_enrollment,
@@ -58,7 +56,6 @@ use crate::state::StudentState;
         ActiveEnrollmentSummaryDto,
         CreateEnrollmentInput,
         BulkCreateEnrollmentInput,
-        UpdateEnrollmentInput,
         TransferEnrollmentInput,
         BulkTransferEnrollmentInput,
         DropEnrollmentInput,
@@ -86,7 +83,7 @@ fn public_router() -> Router<StudentState> {
     Router::new()
         .route(
             "/student-enrollments",
-            get(handlers::handle_list_enrollments).post(handlers::handle_create_enrollment),
+            get(handlers::handle_list_enrollments),
         )
         .route(
             "/student-enrollments/bulk",
@@ -98,9 +95,7 @@ fn public_router() -> Router<StudentState> {
         )
         .route(
             "/student-enrollments/{id}",
-            get(handlers::handle_get_enrollment)
-                .patch(handlers::handle_update_enrollment)
-                .delete(handlers::handle_delete_enrollment),
+            get(handlers::handle_get_enrollment).delete(handlers::handle_delete_enrollment),
         )
         .route(
             "/student-enrollments/{id}/transfer",

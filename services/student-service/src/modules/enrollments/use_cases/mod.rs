@@ -10,7 +10,6 @@ pub(crate) mod internal;
 pub(crate) mod list;
 pub(crate) mod rollover;
 pub(crate) mod transfer;
-pub(crate) mod update;
 
 use platform_core::error::AppError;
 use sqlx::{Postgres, Transaction};

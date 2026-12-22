@@ -77,7 +77,7 @@ export interface paths {
         };
         get: operations["handle_list_enrollments"];
         put?: never;
-        post: operations["handle_create_enrollment"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -97,7 +97,7 @@ export interface paths {
         delete: operations["handle_delete_enrollment"];
         options?: never;
         head?: never;
-        patch: operations["handle_update_enrollment"];
+        patch?: never;
         trace?: never;
     };
     "/student-enrollments/{id}/drop": {
@@ -2495,15 +2495,6 @@ export interface components {
             /** Format: uuid */
             targetClassroomId: string;
         };
-        UpdateEnrollmentInput: {
-            /** Format: uuid */
-            classroomId?: string | null;
-            endedAt?: string | null;
-            note?: string | null;
-            /** Format: uuid */
-            semesterId?: string | null;
-            status?: components["schemas"]["EnrollmentStatus"] | null;
-        };
         UpdateParentInput: {
             birthDate?: string | null;
             birthPlace?: string | null;
@@ -2867,53 +2858,6 @@ export interface operations {
             };
         };
     };
-    handle_create_enrollment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateEnrollmentInput"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_EnrollmentDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
     handle_get_enrollment: {
         parameters: {
             query?: never;
@@ -2968,55 +2912,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    handle_update_enrollment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateEnrollmentInput"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_EnrollmentDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
             };
             403: {
                 headers: {

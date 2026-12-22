@@ -1,22 +1,10 @@
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::modules::enrollments::domain::{CreateEnrollmentInput, EnrollmentDto};
-use crate::modules::enrollments::repo::{self, commands, queries, tx_queries};
+use crate::modules::enrollments::domain::CreateEnrollmentInput;
+use crate::modules::enrollments::repo::{self, commands, tx_queries};
 use crate::modules::enrollments::use_cases::check_capacity_in_tx;
-use crate::modules::enrollments::use_cases::enrich::decorate_one;
 use crate::state::StudentState;
-
-pub(crate) async fn execute(
-    state: &StudentState,
-    input: CreateEnrollmentInput,
-) -> Result<EnrollmentDto, AppError> {
-    let id = create_raw(state, input).await?;
-    let row = queries::find_by_id(&state.pool, id)
-        .await?
-        .ok_or_else(|| AppError::internal("created enrollment missing"))?;
-    decorate_one(state, row).await
-}
 
 pub(crate) async fn create_raw(
     state: &StudentState,

@@ -1,10 +1,6 @@
 use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
-
-use super::EnrollmentRow;
-use crate::modules::enrollments::domain::{EnrollmentStatus, ValidatedUpdateEnrollment};
 
 fn map_enrollment_db_err(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err {
@@ -82,54 +78,6 @@ pub(crate) async fn restore_in_tx(
     .await
     .map_err(map_enrollment_db_err)?;
     Ok(restored)
-}
-
-pub(crate) async fn update_enrollment(
-    pool: &PgPool,
-    id: Uuid,
-    input: &ValidatedUpdateEnrollment,
-) -> Result<Option<EnrollmentRow>, AppError> {
-    let (ended_at_changed, ended_at_val) = match &input.ended_at {
-        PatchField::Unchanged => (false, None),
-        PatchField::Clear => (true, None),
-        PatchField::Set(value) => (true, Some(*value)),
-    };
-    let (note_changed, note_val) = match &input.note {
-        PatchField::Unchanged => (false, None),
-        PatchField::Clear => (true, None),
-        PatchField::Set(value) => (true, Some(value.as_str())),
-    };
-    let status = input.status.map(EnrollmentStatus::as_str);
-
-    let row = sqlx::query_as::<_, EnrollmentRow>(
-        "WITH updated AS ( \
-           UPDATE student_enrollments \
-           SET classroom_id = COALESCE($2, classroom_id), \
-               semester_id = COALESCE($3, semester_id), \
-               status = COALESCE($4, status), \
-               ended_at = CASE WHEN $5 THEN $6 ELSE ended_at END, \
-               note = CASE WHEN $7 THEN $8 ELSE note END \
-           WHERE id = $1 AND deleted_at IS NULL \
-           RETURNING * \
-         ) \
-         SELECT u.id, u.student_id, u.classroom_id, u.semester_id, u.status, \
-                u.enrolled_at, u.ended_at, u.note, \
-                s.user_id AS student_user_id, s.nis AS student_nis, s.nisn AS student_nisn \
-         FROM updated u \
-         JOIN students s ON s.id = u.student_id",
-    )
-    .bind(id)
-    .bind(input.classroom_id)
-    .bind(input.semester_id)
-    .bind(status)
-    .bind(ended_at_changed)
-    .bind(ended_at_val.map(jiff_sqlx::Timestamp::from))
-    .bind(note_changed)
-    .bind(note_val)
-    .fetch_optional(pool)
-    .await
-    .map_err(map_enrollment_db_err)?;
-    Ok(row)
 }
 
 pub(crate) async fn transfer_in_tx(

@@ -79,6 +79,26 @@ async fn send_json(
     Ok((status, json))
 }
 
+async fn bulk_enroll_one(
+    app: &Router,
+    token: &str,
+    student_id: Uuid,
+    classroom_id: Uuid,
+    semester_id: Uuid,
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    let item =
+        json!({ "studentId": student_id, "classroomId": classroom_id, "semesterId": semester_id });
+    send_json(
+        app,
+        Method::POST,
+        "/student-enrollments/bulk",
+        Some(token),
+        None,
+        Some(json!({ "enrollments": [item] })),
+    )
+    .await
+}
+
 async fn mount_classroom_detail(
     server: &MockServer,
     classroom_id: Uuid,
@@ -172,7 +192,7 @@ fn semester_json(id: Uuid, academic_year_id: Uuid, is_active: bool) -> Value {
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn create_enrollment_restores_soft_deleted_row_and_rejects_live_duplicate_409(
+async fn bulk_create_restores_soft_deleted_row_skips_live_duplicate_and_single_writes_are_gone(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
@@ -240,113 +260,71 @@ async fn create_enrollment_restores_soft_deleted_row_and_rejects_live_duplicate_
         send_json(&app, Method::GET, "/student-enrollments", None, None, None).await?;
     assert_eq!(unauth_status, StatusCode::UNAUTHORIZED);
 
-    let (forbid_status, _) = send_json(
-        &app,
-        Method::POST,
-        "/student-enrollments",
-        Some("read-token"),
-        None,
-        Some(json!({
-            "studentId": student_id,
-            "classroomId": classroom1,
-            "semesterId": semester_id
-        })),
-    )
-    .await?;
+    let (forbid_status, _) =
+        bulk_enroll_one(&app, "read-token", student_id, classroom1, semester_id).await?;
     assert_eq!(forbid_status, StatusCode::FORBIDDEN);
 
-    let (create_status, created) = send_json(
+    let single =
+        json!({ "studentId": student_id, "classroomId": classroom1, "semesterId": semester_id });
+    let (single_status, _) = send_json(
         &app,
         Method::POST,
         "/student-enrollments",
         Some("admin-token"),
         None,
-        Some(json!({
-            "studentId": student_id,
-            "classroomId": classroom1,
-            "semesterId": semester_id
-        })),
+        Some(single),
     )
     .await?;
+    assert_eq!(single_status, StatusCode::METHOD_NOT_ALLOWED);
+    let stored: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM student_enrollments")
+        .fetch_one(&pool)
+        .await?;
+    assert_eq!(stored, 0);
+
+    let (create_status, created) =
+        bulk_enroll_one(&app, "admin-token", student_id, classroom1, semester_id).await?;
     assert_eq!(create_status, StatusCode::CREATED);
-    let enrollment_id = created["data"]["id"].as_str().ok_or("missing id")?;
-    assert_eq!(created["data"]["status"], "ACTIVE");
-    assert_eq!(created["data"]["classroom"]["displayName"], "Kelas 7 A");
+    assert_eq!(created["data"]["created"], 1);
+    let enrollment_id: Uuid = sqlx::query_scalar("SELECT id FROM student_enrollments")
+        .fetch_one(&pool)
+        .await?;
+
+    let (patch_status, _) = send_json(
+        &app,
+        Method::PATCH,
+        &format!("/student-enrollments/{enrollment_id}"),
+        Some("admin-token"),
+        None,
+        Some(json!({ "classroomId": classroom2 })),
+    )
+    .await?;
+    assert_eq!(patch_status, StatusCode::METHOD_NOT_ALLOWED);
+
+    let (dup_status, dup) =
+        bulk_enroll_one(&app, "admin-token", student_id, classroom2, semester_id).await?;
+    assert_eq!(dup_status, StatusCode::CREATED);
     assert_eq!(
-        created["data"]["student"]["user"]["profile"]["name"],
-        "Ahmad Fauzi"
+        (&dup["data"]["created"], &dup["data"]["skipped"]),
+        (&json!(0), &json!(1))
     );
 
-    let (dup_status, _) = send_json(
+    let (kept_status, kept) = send_json(
         &app,
-        Method::POST,
-        "/student-enrollments",
-        Some("admin-token"),
-        None,
-        Some(json!({
-            "studentId": student_id,
-            "classroomId": classroom2,
-            "semesterId": semester_id
-        })),
-    )
-    .await?;
-    assert_eq!(dup_status, StatusCode::CONFLICT);
-
-    let (patch_set_status, patched) = send_json(
-        &app,
-        Method::PATCH,
+        Method::GET,
         &format!("/student-enrollments/{enrollment_id}"),
         Some("admin-token"),
         None,
-        Some(json!({
-            "note": "Initial note",
-            "endedAt": "2026-06-30"
-        })),
-    )
-    .await?;
-    assert_eq!(patch_set_status, StatusCode::OK);
-    assert_eq!(patched["data"]["note"], "Initial note");
-    assert_eq!(patched["data"]["endedAt"], "2026-06-30T00:00:00Z");
-
-    let (patch_keep_status, kept) = send_json(
-        &app,
-        Method::PATCH,
-        &format!("/student-enrollments/{enrollment_id}"),
-        Some("admin-token"),
         None,
-        Some(json!({ "note": "Updated note" })),
     )
     .await?;
-    assert_eq!(patch_keep_status, StatusCode::OK);
-    assert_eq!(kept["data"]["note"], "Updated note");
-    assert_eq!(kept["data"]["endedAt"], "2026-06-30T00:00:00Z");
-
-    let (patch_bad_date_status, _) = send_json(
-        &app,
-        Method::PATCH,
-        &format!("/student-enrollments/{enrollment_id}"),
-        Some("admin-token"),
-        None,
-        Some(json!({ "endedAt": "not-a-date" })),
-    )
-    .await?;
-    assert_eq!(patch_bad_date_status, StatusCode::BAD_REQUEST);
-
-    let (patch_clear_status, cleared) = send_json(
-        &app,
-        Method::PATCH,
-        &format!("/student-enrollments/{enrollment_id}"),
-        Some("admin-token"),
-        None,
-        Some(json!({
-            "note": null,
-            "endedAt": null
-        })),
-    )
-    .await?;
-    assert_eq!(patch_clear_status, StatusCode::OK);
-    assert!(cleared["data"]["note"].is_null());
-    assert!(cleared["data"]["endedAt"].is_null());
+    assert_eq!(kept_status, StatusCode::OK);
+    assert_eq!(kept["data"]["status"], "ACTIVE");
+    assert_eq!(kept["data"]["classroomId"], classroom1.to_string());
+    assert_eq!(kept["data"]["classroom"]["displayName"], "Kelas 7 A");
+    assert_eq!(
+        kept["data"]["student"]["user"]["profile"]["name"],
+        "Ahmad Fauzi"
+    );
 
     let (del_status, _) = send_json(
         &app,
@@ -370,23 +348,16 @@ async fn create_enrollment_restores_soft_deleted_row_and_rejects_live_duplicate_
     .await?;
     assert_eq!(get_after_del, StatusCode::NOT_FOUND);
 
-    let (restore_status, restored) = send_json(
-        &app,
-        Method::POST,
-        "/student-enrollments",
-        Some("admin-token"),
-        None,
-        Some(json!({
-            "studentId": student_id,
-            "classroomId": classroom2,
-            "semesterId": semester_id
-        })),
-    )
-    .await?;
+    let (restore_status, restored) =
+        bulk_enroll_one(&app, "admin-token", student_id, classroom2, semester_id).await?;
     assert_eq!(restore_status, StatusCode::CREATED);
-    assert_eq!(restored["data"]["id"], enrollment_id);
-    assert_eq!(restored["data"]["classroomId"], classroom2.to_string());
-    assert_eq!(restored["data"]["status"], "ACTIVE");
+    assert_eq!(restored["data"]["created"], 1);
+    let live: (Uuid, Uuid, String) = sqlx::query_as(
+        "SELECT id, classroom_id, status FROM student_enrollments WHERE deleted_at IS NULL",
+    )
+    .fetch_one(&pool)
+    .await?;
+    assert_eq!(live, (enrollment_id, classroom2, "ACTIVE".to_owned()));
 
     let (empty_bulk_status, _) = send_json(
         &app,
@@ -429,7 +400,7 @@ async fn create_enrollment_restores_soft_deleted_row_and_rejects_live_duplicate_
         .filter_map(Value::as_object)
         .map(serde_json::Map::len)
         .sum();
-    assert_eq!(op_count, 20);
+    assert_eq!(op_count, 18);
     Ok(())
 }
 
@@ -542,20 +513,9 @@ async fn concurrent_enrollment_create_and_transfer_respect_classroom_capacity_ad
     for sid in create_students {
         let app_clone = app.clone();
         create_tasks.push(tokio::spawn(async move {
-            send_json(
-                &app_clone,
-                Method::POST,
-                "/student-enrollments",
-                Some("admin-token"),
-                None,
-                Some(json!({
-                    "studentId": sid,
-                    "classroomId": tight_classroom,
-                    "semesterId": semester_id
-                })),
-            )
-            .await
-            .map_or(StatusCode::INTERNAL_SERVER_ERROR, |(status, _)| status)
+            bulk_enroll_one(&app_clone, "admin-token", sid, tight_classroom, semester_id)
+                .await
+                .map_or(StatusCode::INTERNAL_SERVER_ERROR, |(status, _)| status)
         }));
     }
 
@@ -1443,7 +1403,7 @@ async fn cross_module_helpers_ensure_active_semester_and_list_active_for_semeste
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn concurrent_soft_delete_restore_grants_single_201_and_rejects_second_409_without_overwrite(
+async fn concurrent_soft_delete_restore_places_once_and_skips_the_second_without_overwrite(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
@@ -1519,54 +1479,30 @@ async fn concurrent_soft_delete_restore_grants_single_201_and_rejects_second_409
         let app_a = app.clone();
         let app_b = app.clone();
         let task_a = tokio::spawn(async move {
-            send_json(
-                &app_a,
-                Method::POST,
-                "/student-enrollments",
-                Some("admin-token"),
-                None,
-                Some(json!({
-                    "studentId": sid,
-                    "classroomId": cls_a,
-                    "semesterId": sem_id
-                })),
-            )
-            .await
-            .unwrap_or((StatusCode::INTERNAL_SERVER_ERROR, Value::Null))
+            bulk_enroll_one(&app_a, "admin-token", sid, cls_a, sem_id)
+                .await
+                .unwrap_or((StatusCode::INTERNAL_SERVER_ERROR, Value::Null))
         });
         let task_b = tokio::spawn(async move {
-            send_json(
-                &app_b,
-                Method::POST,
-                "/student-enrollments",
-                Some("admin-token"),
-                None,
-                Some(json!({
-                    "studentId": sid,
-                    "classroomId": cls_b,
-                    "semesterId": sem_id
-                })),
-            )
-            .await
-            .unwrap_or((StatusCode::INTERNAL_SERVER_ERROR, Value::Null))
+            bulk_enroll_one(&app_b, "admin-token", sid, cls_b, sem_id)
+                .await
+                .unwrap_or((StatusCode::INTERNAL_SERVER_ERROR, Value::Null))
         });
 
         let (res_a, res_b) = tokio::join!(task_a, task_b);
         let (status_a, body_a) = res_a?;
         let (status_b, body_b) = res_b?;
 
-        let (winner_classroom, winner_body) = match (status_a, status_b) {
-            (StatusCode::CREATED, StatusCode::CONFLICT) => (cls_a, body_a),
-            (StatusCode::CONFLICT, StatusCode::CREATED) => (cls_b, body_b),
-            other => {
-                return Err(format!("expected (201, 409) or (409, 201), got {other:?}").into());
-            }
-        };
-        assert_eq!(winner_body["data"]["id"], eid.to_string());
         assert_eq!(
-            winner_body["data"]["classroomId"],
-            winner_classroom.to_string()
+            (status_a, status_b),
+            (StatusCode::CREATED, StatusCode::CREATED)
         );
+        let placed = |body: &Value| body["data"]["created"].as_u64();
+        let winner_classroom = match (placed(&body_a), placed(&body_b)) {
+            (Some(1), Some(0)) => cls_a,
+            (Some(0), Some(1)) => cls_b,
+            other => return Err(format!("expected one placement, got {other:?}").into()),
+        };
 
         let db_classroom: Uuid = sqlx::query_scalar(
             "SELECT classroom_id FROM student_enrollments WHERE id = $1 AND deleted_at IS NULL",
@@ -1580,7 +1516,7 @@ async fn concurrent_soft_delete_restore_grants_single_201_and_rejects_second_409
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn enrollment_writes_map_missing_student_fk_to_404_and_duplicate_active_key_to_409(
+async fn bulk_create_maps_missing_student_to_404_and_places_once_under_a_race(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
@@ -1594,7 +1530,6 @@ async fn enrollment_writes_map_missing_student_fk_to_404_and_duplicate_active_ke
     let grade_id = Uuid::new_v4();
     let ay_id = Uuid::new_v4();
     let sem_1 = Uuid::new_v4();
-    let sem_2 = Uuid::new_v4();
     let sem_race = Uuid::new_v4();
     let cls_unbounded = Uuid::new_v4();
 
@@ -1609,27 +1544,12 @@ async fn enrollment_writes_map_missing_student_fk_to_404_and_duplicate_active_ke
     )
     .await;
 
-    let (missing_status, _) = send_json(
-        &app,
-        Method::POST,
-        "/student-enrollments",
-        Some("admin-token"),
-        None,
-        Some(json!({
-            "studentId": Uuid::new_v4(),
-            "classroomId": cls_unbounded,
-            "semesterId": sem_1
-        })),
-    )
-    .await?;
+    let (missing_status, _) =
+        bulk_enroll_one(&app, "admin-token", Uuid::new_v4(), cls_unbounded, sem_1).await?;
     assert_eq!(missing_status, StatusCode::NOT_FOUND);
 
-    let (student_id, user_id) = insert_student(&pool, "241910", "0099100001").await?;
     let mut race_students = Vec::new();
-    let mut profiles = vec![serde_json::to_value(sample_profile_summary(
-        user_id,
-        "Patch Target",
-    ))?];
+    let mut profiles = Vec::new();
     for idx in 0..6 {
         let (sid, uid) =
             insert_student(&pool, &format!("24192{idx}"), &format!("009920000{idx}")).await?;
@@ -1652,102 +1572,20 @@ async fn enrollment_writes_map_missing_student_fk_to_404_and_duplicate_active_ke
         )],
         vec![
             semester_json(sem_1, ay_id, true),
-            semester_json(sem_2, ay_id, false),
             semester_json(sem_race, ay_id, false),
         ],
     )
     .await;
 
-    let (c1, _) = send_json(
-        &app,
-        Method::POST,
-        "/student-enrollments",
-        Some("admin-token"),
-        None,
-        Some(json!({
-            "studentId": student_id,
-            "classroomId": cls_unbounded,
-            "semesterId": sem_1
-        })),
-    )
-    .await?;
-    assert_eq!(c1, StatusCode::CREATED);
-
-    let (c2, b2) = send_json(
-        &app,
-        Method::POST,
-        "/student-enrollments",
-        Some("admin-token"),
-        None,
-        Some(json!({
-            "studentId": student_id,
-            "classroomId": cls_unbounded,
-            "semesterId": sem_2
-        })),
-    )
-    .await?;
-    assert_eq!(c2, StatusCode::CREATED);
-    let enr_2 = b2["data"]["id"].as_str().ok_or("missing enr_2 id")?;
-
-    let (patch_dup_status, patch_dup_body) = send_json(
-        &app,
-        Method::PATCH,
-        &format!("/student-enrollments/{enr_2}"),
-        Some("admin-token"),
-        None,
-        Some(json!({ "semesterId": sem_1 })),
-    )
-    .await?;
-    assert_eq!(patch_dup_status, StatusCode::CONFLICT);
-    assert_eq!(patch_dup_body["code"], "DUPLICATE_ENROLLMENT");
-
-    assert_unbounded_concurrent_create_returns_201_and_409(
-        &app,
-        &race_students,
-        cls_unbounded,
-        sem_race,
-    )
-    .await
-}
-
-async fn assert_unbounded_concurrent_create_returns_201_and_409(
-    app: &Router,
-    students: &[Uuid],
-    classroom_id: Uuid,
-    semester_id: Uuid,
-) -> TestResult {
-    for &sid in students {
-        let payload = json!({
-            "studentId": sid,
-            "classroomId": classroom_id,
-            "semesterId": semester_id
-        });
-        let (r1, r2) = tokio::join!(
-            send_json(
-                app,
-                Method::POST,
-                "/student-enrollments",
-                Some("admin-token"),
-                None,
-                Some(payload.clone()),
-            ),
-            send_json(
-                app,
-                Method::POST,
-                "/student-enrollments",
-                Some("admin-token"),
-                None,
-                Some(payload),
-            ),
+    for sid in race_students {
+        let (first, second) = tokio::join!(
+            bulk_enroll_one(&app, "admin-token", sid, cls_unbounded, sem_race),
+            bulk_enroll_one(&app, "admin-token", sid, cls_unbounded, sem_race),
         );
-        let (s1, b1) = r1?;
-        let (s2, b2) = r2?;
-        let conflict_body = match (s1, s2) {
-            (StatusCode::CREATED, StatusCode::CONFLICT) => b2,
-            (StatusCode::CONFLICT, StatusCode::CREATED) => b1,
-            other => return Err(format!("expected (201, 409) pair, got {other:?}").into()),
-        };
-        assert_eq!(conflict_body["code"], "DUPLICATE_ENROLLMENT");
+        let ((s1, b1), (s2, b2)) = (first?, second?);
+        assert_eq!((s1, s2), (StatusCode::CREATED, StatusCode::CREATED));
+        let placed = [&b1, &b2].map(|body| body["data"]["created"].as_u64().unwrap_or(0));
+        assert_eq!(placed.iter().sum::<u64>(), 1);
     }
     Ok(())
 }

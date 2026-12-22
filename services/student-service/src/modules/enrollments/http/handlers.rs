@@ -9,11 +9,10 @@ use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::{
-    BulkCreateEnrollmentInput, BulkCreateResultDto, CreateEnrollmentInput, EnrollmentDto,
-    ListEnrollmentsFilter, UpdateEnrollmentInput,
+    BulkCreateEnrollmentInput, BulkCreateResultDto, EnrollmentDto, ListEnrollmentsFilter,
 };
 use crate::modules::enrollments::http::dto::ListEnrollmentsQuery;
-use crate::modules::enrollments::use_cases::{bulk_create, create, delete, get, list, update};
+use crate::modules::enrollments::use_cases::{bulk_create, delete, get, list};
 use crate::state::StudentState;
 
 #[utoipa::path(
@@ -75,27 +74,6 @@ pub(crate) async fn handle_get_enrollment(
 
 #[utoipa::path(
     post,
-    path = "/student-enrollments",
-    tag = "Enrollments",
-    request_body = CreateEnrollmentInput,
-    responses(
-        (status = 201, body = ApiResponse<EnrollmentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
-        (status = 409, body = ErrorEnvelope)
-    )
-)]
-pub(crate) async fn handle_create_enrollment(
-    user: AuthenticatedUser,
-    State(state): State<StudentState>,
-    Json(input): Json<CreateEnrollmentInput>,
-) -> Result<ApiResponse<EnrollmentDto>, AppError> {
-    assert_permissions(&user, &["enrollments.create"])?;
-    Ok(ApiResponse::created(create::execute(&state, input).await?))
-}
-
-#[utoipa::path(
-    post,
     path = "/student-enrollments/bulk",
     tag = "Enrollments",
     request_body = BulkCreateEnrollmentInput,
@@ -114,29 +92,6 @@ pub(crate) async fn handle_bulk_create_enrollments(
     Ok(ApiResponse::created(
         bulk_create::execute(&state, input).await?,
     ))
-}
-
-#[utoipa::path(
-    patch,
-    path = "/student-enrollments/{id}",
-    tag = "Enrollments",
-    params(("id" = Uuid, Path)),
-    request_body = UpdateEnrollmentInput,
-    responses(
-        (status = 200, body = ApiResponse<EnrollmentDto>),
-        (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
-    )
-)]
-pub(crate) async fn handle_update_enrollment(
-    user: AuthenticatedUser,
-    State(state): State<StudentState>,
-    Path(id): Path<Uuid>,
-    Json(input): Json<UpdateEnrollmentInput>,
-) -> Result<ApiResponse<EnrollmentDto>, AppError> {
-    assert_permissions(&user, &["enrollments.update"])?;
-    Ok(ApiResponse::ok(update::execute(&state, id, input).await?))
 }
 
 #[utoipa::path(

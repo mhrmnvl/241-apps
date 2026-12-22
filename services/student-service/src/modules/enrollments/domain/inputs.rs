@@ -1,13 +1,10 @@
 use std::collections::HashMap;
 
-use jiff::Timestamp;
-use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::models::{EnrollmentStatus, parse_ended_at};
+use super::models::EnrollmentStatus;
 
 pub const MAX_SEARCH_LIMIT: i64 = 2_000;
 pub const DEFAULT_INTERNAL_LIMIT: i64 = 1_000;
@@ -27,47 +24,6 @@ pub struct CreateEnrollmentInput {
 #[serde(rename_all = "camelCase")]
 pub struct BulkCreateEnrollmentInput {
     pub enrollments: Vec<CreateEnrollmentInput>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UpdateEnrollmentInput {
-    pub classroom_id: Option<Uuid>,
-    pub semester_id: Option<Uuid>,
-    pub status: Option<EnrollmentStatus>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub ended_at: PatchField<String>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub note: PatchField<String>,
-}
-
-#[derive(Debug, Clone)]
-pub(crate) struct ValidatedUpdateEnrollment {
-    pub classroom_id: Option<Uuid>,
-    pub semester_id: Option<Uuid>,
-    pub status: Option<EnrollmentStatus>,
-    pub ended_at: PatchField<Timestamp>,
-    pub note: PatchField<String>,
-}
-
-impl UpdateEnrollmentInput {
-    pub(crate) fn validate(self) -> Result<ValidatedUpdateEnrollment, AppError> {
-        let ended_at = match self.ended_at {
-            PatchField::Unchanged => PatchField::Unchanged,
-            PatchField::Clear => PatchField::Clear,
-            PatchField::Set(raw) => PatchField::Set(parse_ended_at(&raw)?),
-        };
-        let note = self.note.normalize();
-        Ok(ValidatedUpdateEnrollment {
-            classroom_id: self.classroom_id,
-            semester_id: self.semester_id,
-            status: self.status,
-            ended_at,
-            note,
-        })
-    }
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
