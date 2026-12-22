@@ -1,8 +1,8 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ArrowDownToLine, Send } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatDateOnlyId } from '@/shared/format'
 import type { TableColumn } from '@/shared/table'
 import { ALBUM_STATUS_LABELS, type GalleryAlbumListItem } from '../types'
 
@@ -29,7 +29,7 @@ export function createAlbumColumns(
       accessorKey: 'eventDate',
       header: 'Tanggal Kegiatan',
       meta: { mobileLabel: 'Tanggal' },
-      cell: ({ row }) => formatDateOnlyId(row.original.eventDate),
+      cell: ({ row }) => formatDate(row.original.eventDate),
     },
     {
       accessorKey: 'photoCount',

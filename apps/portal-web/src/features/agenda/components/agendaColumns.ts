@@ -1,8 +1,8 @@
+import { formatDateTimeRange } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ArrowDownToLine, Send } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatAgendaRangeWib } from '@/shared/format'
 import type { TableColumn } from '@/shared/table'
 import { AGENDA_STATUS_LABELS, type AgendaAdmin } from '../types'
 
@@ -30,7 +30,11 @@ export function createAgendaColumns(
       header: 'Waktu (WIB)',
       meta: { mobileLabel: 'Waktu' },
       cell: ({ row }) =>
-        formatAgendaRangeWib(row.original.startTime, row.original.endTime),
+        formatDateTimeRange(
+          row.original.startTime,
+          row.original.endTime,
+          'weekdayLong',
+        ),
     },
     {
       accessorKey: 'location',

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Images } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
@@ -7,7 +8,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import PagePagination from '@/shared/components/PagePagination.vue'
-import { formatDateOnlyId } from '@/shared/format'
 import { usePublicAlbumsQuery } from '../composables/useGallery'
 
 const page = useQueryState('page', queryInt(1))
@@ -80,7 +80,7 @@ const limit = computed(() => albumsQuery.data.value?.meta.limit ?? 12)
               {{ album.title }}
             </h2>
             <p class="text-xs text-muted-foreground">
-              {{ formatDateOnlyId(album.eventDate) }} ·
+              {{ formatDate(album.eventDate, 'long') }} ·
               {{ album.photoCount }} foto
             </p>
           </div>

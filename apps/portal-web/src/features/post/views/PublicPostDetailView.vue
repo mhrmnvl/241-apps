@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { Paperclip } from '@lucide/vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -6,7 +7,6 @@ import { NotFoundView } from '@mts241alikhlash/platform/auth'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { ServiceRequestError } from '@/shared/api/clients'
 import SafePortalHtml from '@/shared/components/SafePortalHtml.vue'
-import { formatDateWib } from '@/shared/format'
 import PostCard from '../components/PostCard.vue'
 import {
   usePublicPostDetailQuery,
@@ -83,7 +83,7 @@ const related = computed(() => relatedQuery.data.value ?? [])
           {{ POST_TYPE_LABELS[post.type] }}
         </RouterLink>
         <span aria-hidden="true">·</span>
-        <span>{{ formatDateWib(post.publishedAt) }}</span>
+        <span>{{ formatDate(post.publishedAt, 'long') }}</span>
         <span aria-hidden="true">·</span>
         <span>{{ post.authorName }}</span>
       </div>

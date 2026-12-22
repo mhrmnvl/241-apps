@@ -1,8 +1,8 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Archive, ArrowDownToLine, Pin, PinOff, RotateCcw } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatDateWib } from '@/shared/format'
 import type { TableColumn } from '@/shared/table'
 import { CONTENT_STATUS_LABELS, type PostAdminSummary } from '../types'
 
@@ -53,7 +53,7 @@ export function createPostColumns(
       accessorKey: 'updatedAt',
       header: 'Diperbarui',
       meta: { mobileLabel: 'Diperbarui' },
-      cell: ({ row }) => formatDateWib(row.original.updatedAt),
+      cell: ({ row }) => formatDate(row.original.updatedAt),
     },
     {
       id: 'actions',
