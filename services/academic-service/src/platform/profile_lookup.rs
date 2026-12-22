@@ -1,3 +1,4 @@
+use platform_core::ids::dedup_uuids;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
@@ -7,8 +8,6 @@ use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
 use uuid::Uuid;
-
-use super::dedup_uuids;
 
 const BATCH_LIMIT: usize = 200;
 const DEFAULT_MAX_ENTRIES: usize = 2_000;
@@ -131,7 +130,7 @@ impl ProfileLookupPort for HttpProfileLookup {
         &self,
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
-        let unique = dedup_uuids(user_ids);
+        let unique = dedup_uuids(user_ids.iter().copied());
         if unique.is_empty() {
             return Ok(HashMap::new());
         }

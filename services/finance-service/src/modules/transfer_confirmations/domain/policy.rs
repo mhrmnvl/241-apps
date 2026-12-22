@@ -1,3 +1,4 @@
+use platform_core::sql::contains_pattern;
 use std::collections::{HashMap, HashSet};
 use std::hash::BuildHasher;
 
@@ -162,16 +163,7 @@ pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, App
             "Kata kunci pencarian maksimal {MAX_SEARCH_LEN} karakter"
         )));
     }
-    let mut escaped = String::with_capacity(trimmed.len() + 2);
-    escaped.push('%');
-    for ch in trimmed.chars() {
-        if matches!(ch, '\\' | '%' | '_') {
-            escaped.push('\\');
-        }
-        escaped.push(ch);
-    }
-    escaped.push('%');
-    Ok(Some(escaped))
+    Ok(contains_pattern(Some(trimmed)))
 }
 
 #[cfg(test)]

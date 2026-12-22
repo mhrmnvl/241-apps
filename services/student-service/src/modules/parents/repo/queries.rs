@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -42,12 +43,7 @@ pub(crate) async fn list(
     filter: &ListParentsFilter,
     page: NormalizedPagination,
 ) -> Result<(Vec<ParentRow>, i64), AppError> {
-    let search_pattern = filter
-        .search
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(escape_like_pattern);
+    let search_pattern = contains_pattern(filter.search.as_deref());
 
     let rows = sqlx::query_as::<_, ParentRow>(LIST_PARENTS_SQL)
         .bind(filter.occupation_id)
@@ -135,17 +131,4 @@ pub(crate) async fn count_by_occupation(
     .fetch_one(pool)
     .await?;
     Ok(count)
-}
-
-fn escape_like_pattern(raw: &str) -> String {
-    let mut escaped = String::with_capacity(raw.len() + 2);
-    escaped.push('%');
-    for ch in raw.chars() {
-        if matches!(ch, '\\' | '%' | '_') {
-            escaped.push('\\');
-        }
-        escaped.push(ch);
-    }
-    escaped.push('%');
-    escaped
 }

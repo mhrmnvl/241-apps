@@ -10,14 +10,14 @@ use super::{
     MAX_HOLD_REASON_LEN, UpdateStudentGraduationInput, ValidatedBulkGraduate, ValidatedBulkHold,
     ValidatedBulkStudent, ValidatedCreateGraduation, ValidatedUpdateGraduation,
 };
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 
 impl CreateStudentGraduationInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateGraduation, AppError> {
         let graduation_date = self
             .graduation_date
             .as_deref()
-            .map(parse_flexible_date)
+            .map(require_date)
             .transpose()?;
         let certificate_no = normalize_optional_limited(
             self.certificate_no,
@@ -40,7 +40,7 @@ impl UpdateStudentGraduationInput {
         let graduation_date = match self.graduation_date {
             PatchField::Unchanged => PatchField::Unchanged,
             PatchField::Clear => PatchField::Clear,
-            PatchField::Set(raw) => PatchField::Set(parse_flexible_date(&raw)?),
+            PatchField::Set(raw) => PatchField::Set(require_date(&raw)?),
         };
         let certificate_no = match self.certificate_no.normalize() {
             PatchField::Unchanged => PatchField::Unchanged,
@@ -78,7 +78,7 @@ impl BulkGraduateInput {
         let graduation_date = self
             .graduation_date
             .as_deref()
-            .map(parse_flexible_date)
+            .map(require_date)
             .transpose()?;
         let (students, student_ids) = validate_bulk_students(self.students)?;
         let held = validate_bulk_holds(self.held, &student_ids)?;

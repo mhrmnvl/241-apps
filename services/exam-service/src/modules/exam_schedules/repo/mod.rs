@@ -7,7 +7,6 @@ pub(crate) mod sessions;
 pub(crate) mod window;
 pub(crate) mod write;
 
-use std::collections::HashSet;
 use std::str::FromStr;
 
 use serde_json::Value;
@@ -159,11 +158,6 @@ impl ParticipantRowDb {
             created_at: self.created_at.to_jiff(),
         })
     }
-}
-
-pub(crate) fn dedup_uuids(ids: &[Uuid]) -> Vec<Uuid> {
-    let mut seen = HashSet::with_capacity(ids.len());
-    ids.iter().copied().filter(|id| seen.insert(*id)).collect()
 }
 
 pub(crate) async fn lock_schedule_family(

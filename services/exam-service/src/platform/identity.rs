@@ -1,3 +1,4 @@
+use platform_core::ids::dedup_uuids;
 use std::fmt;
 
 use async_trait::async_trait;
@@ -6,8 +7,6 @@ use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
-
-use super::dedup_uuids;
 
 pub const PROFILE_BATCH_CHUNK_SIZE: usize = 200;
 pub const PASSWORD_RESET_CHUNK_SIZE: usize = 25;
@@ -83,7 +82,7 @@ impl IdentityDirectoryPort for HttpIdentityDirectory {
         &self,
         user_ids: &[Uuid],
     ) -> Result<Vec<ProfileSummary>, AppError> {
-        let unique = dedup_uuids(user_ids);
+        let unique = dedup_uuids(user_ids.iter().copied());
         if unique.is_empty() {
             return Ok(Vec::new());
         }
@@ -115,7 +114,7 @@ impl IdentityDirectoryPort for HttpIdentityDirectory {
     }
 
     async fn reset_passwords(&self, user_ids: &[Uuid]) -> Result<Vec<IssuedCredential>, AppError> {
-        let unique = dedup_uuids(user_ids);
+        let unique = dedup_uuids(user_ids.iter().copied());
         if unique.is_empty() {
             return Ok(Vec::new());
         }

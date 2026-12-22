@@ -9,8 +9,8 @@ pub(crate) use inputs::{
     UpdateAlbumInput, UpdateAlbumPhotoInput, ValidatedAlbumUpdate,
 };
 pub(crate) use lifecycle_rules::{
-    apply_patch, escape_like_pattern, normalize_pagination, validate_reorder_ids,
-    validate_schedule_time, validate_version,
+    apply_patch, normalize_pagination, validate_reorder_ids, validate_schedule_time,
+    validate_version,
 };
 pub use models::{
     AlbumMetaRecord, AlbumSummaryDto, GalleryAlbumDetailDto, GalleryAlbumDto,

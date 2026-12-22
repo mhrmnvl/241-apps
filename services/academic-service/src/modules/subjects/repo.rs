@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -41,12 +42,6 @@ impl SubjectRow {
     }
 }
 
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
-
 pub(crate) async fn find_record_by_id(
     pool: &PgPool,
     id: Uuid,
@@ -65,7 +60,7 @@ pub(crate) async fn list_paged(
     search: Option<&str>,
     page: NormalizedPagination,
 ) -> Result<(Vec<SubjectDto>, i64), AppError> {
-    let pattern = search_pattern(search);
+    let pattern = contains_pattern(search);
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM subjects WHERE deleted_at IS NULL
          AND ($1::text IS NULL OR name ILIKE $1 OR COALESCE(code, '') ILIKE $1)",

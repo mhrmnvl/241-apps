@@ -1,3 +1,4 @@
+use platform_core::ids::dedup_uuids;
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -8,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::http_helpers::{dedup_uuids, encode_segment};
+use super::http_helpers::encode_segment;
 use super::profile_cache::ProfileCache;
 
 const BATCH_LIMIT: usize = 200;
@@ -130,7 +131,7 @@ impl ProfileLookupPort for HttpProfileLookup {
         &self,
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
-        let unique = dedup_uuids(user_ids);
+        let unique = dedup_uuids(user_ids.iter().copied());
         if unique.is_empty() {
             return Ok(HashMap::new());
         }
@@ -165,7 +166,7 @@ impl ProfileLookupPort for HttpProfileLookup {
         &self,
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, String>, AppError> {
-        let unique = dedup_uuids(user_ids);
+        let unique = dedup_uuids(user_ids.iter().copied());
         if unique.is_empty() {
             return Ok(HashMap::new());
         }

@@ -2,6 +2,7 @@ use jiff::civil::Date;
 use jiff_sqlx::ToSqlx;
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -132,12 +133,7 @@ pub(crate) async fn list_paged(
     today: Date,
     page: NormalizedPagination,
 ) -> Result<(Vec<BookLoan>, i64), AppError> {
-    let pattern = filter
-        .search
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"));
+    let pattern = contains_pattern(filter.search.as_deref());
 
     let total = count_filtered(pool, filter, today, pattern.as_deref()).await?;
     let order_col = filter.sort_by.as_sql_column();

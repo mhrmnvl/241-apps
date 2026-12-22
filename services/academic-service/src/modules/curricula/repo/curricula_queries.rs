@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -66,12 +67,6 @@ impl From<CurriculumSubjectSummaryRow> for CurriculumSubjectSummaryDto {
     }
 }
 
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
-
 pub(crate) async fn academic_year_exists(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
     let exists: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM academic_years WHERE id = $1 AND deleted_at IS NULL)",
@@ -108,7 +103,7 @@ pub(crate) async fn list_paged(
     is_active: Option<bool>,
     page: NormalizedPagination,
 ) -> Result<(Vec<CurriculumDto>, i64), AppError> {
-    let pattern = search_pattern(search);
+    let pattern = contains_pattern(search);
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM curricula c
          JOIN academic_years ay ON ay.id = c.academic_year_id

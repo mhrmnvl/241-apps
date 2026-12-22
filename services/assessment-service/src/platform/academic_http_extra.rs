@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::ids::dedup_uuids;
 use platform_core::service_client::ServiceClient;
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
@@ -8,7 +9,7 @@ use super::academic_types::{
     HomeroomSupervisor, LessonScope, PassingScoreQuery, ResolvedPassingScore, StudentAchievement,
     SupervisedClassroom, TimetableLesson,
 };
-use super::http_helpers::{dedup_uuids, encode_segment};
+use super::http_helpers::encode_segment;
 
 const MAX_PASSING_SCORE_QUERIES: usize = 500;
 const MAX_ACHIEVEMENT_ENROLLMENTS: usize = 2_000;
@@ -182,7 +183,7 @@ pub(super) async fn list_achievements(
     semester_id: Uuid,
     enrollment_ids: &[Uuid],
 ) -> Result<Vec<StudentAchievement>, AppError> {
-    let unique = dedup_uuids(enrollment_ids);
+    let unique = dedup_uuids(enrollment_ids.iter().copied());
     if unique.is_empty() {
         return Ok(Vec::new());
     }

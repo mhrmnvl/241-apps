@@ -1,3 +1,4 @@
+use platform_core::ids::dedup_uuids;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -6,12 +7,12 @@ use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::platform::build_path_with_query;
 use crate::platform::identity_lookup::IdentityLookupPort;
 pub use crate::platform::student_types::{
     EnrollmentSearchQuery, StudentEnrollmentRef, StudentLookupRef, StudentRef, StudentSearchQuery,
     StudentStatusFilter,
 };
-use crate::platform::{build_path_with_query, dedup_uuids};
 
 const STUDENT_BATCH_LIMIT: usize = 500;
 
@@ -108,7 +109,7 @@ impl StudentLookupPort for HttpStudentLookup {
     }
 
     async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
-        let unique = dedup_uuids(ids);
+        let unique = dedup_uuids(ids.iter().copied());
         if unique.is_empty() {
             return Ok(Vec::new());
         }

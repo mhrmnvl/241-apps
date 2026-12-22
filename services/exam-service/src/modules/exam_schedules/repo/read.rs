@@ -1,11 +1,12 @@
 use jiff::Timestamp;
+use platform_core::ids::dedup_uuids;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::ExamSchedule;
 
-use super::{SCHEDULE_SELECT, ScheduleRow, dedup_uuids};
+use super::{SCHEDULE_SELECT, ScheduleRow};
 
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSchedule>, ExamError> {
     let sql = format!("{SCHEDULE_SELECT} WHERE s.id = $1");
@@ -20,7 +21,7 @@ pub(crate) async fn find_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
 ) -> Result<Vec<ExamSchedule>, ExamError> {
-    let unique = dedup_uuids(ids);
+    let unique = dedup_uuids(ids.iter().copied());
     if unique.is_empty() {
         return Ok(Vec::new());
     }

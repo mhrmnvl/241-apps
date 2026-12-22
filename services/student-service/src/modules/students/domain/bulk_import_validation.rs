@@ -7,7 +7,7 @@ use crate::modules::students::domain::validation::{
 };
 use crate::modules::students::domain::{CreateStudentInput, UserGender};
 use crate::modules::students::http::import_export_dto::BulkImportStudentRowDto;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 
 const MAX_CLASSROOM_CODE_LEN: usize = 50;
 
@@ -31,7 +31,7 @@ pub(crate) fn validate_import_row(dto: &BulkImportStudentRowDto) -> Vec<String> 
         "birthPlace",
         &mut errors,
     );
-    if parse_flexible_date(&dto.birth_date).is_err() {
+    if require_date(&dto.birth_date).is_err() {
         errors.push("birthDate must be a valid date".to_owned());
     }
     check_text_len(&dto.nis, 1, MAX_NIS_LEN, "nis", &mut errors);

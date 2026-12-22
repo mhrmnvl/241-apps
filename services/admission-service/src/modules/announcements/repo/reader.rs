@@ -1,10 +1,10 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
 
 use super::{AnnouncementDbRow, BASE_SELECT};
 use crate::modules::announcements::domain::AnnouncementRow;
-use crate::shared::http_utils::escape_like;
 
 pub(in crate::modules::announcements) async fn find_all_paginated(
     pool: &PgPool,
@@ -14,10 +14,7 @@ pub(in crate::modules::announcements) async fn find_all_paginated(
     wave_id: Option<Uuid>,
     is_published: Option<bool>,
 ) -> Result<(Vec<AnnouncementRow>, i64), AppError> {
-    let pattern = search
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| format!("%{}%", escape_like(s)));
+    let pattern = contains_pattern(search);
 
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)::bigint FROM admission_announcements a \

@@ -1,3 +1,4 @@
+use platform_core::ids::dedup_uuids;
 use std::collections::HashMap;
 
 use async_trait::async_trait;
@@ -7,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::{dedup_uuids, post_ids_chunked};
+use super::post_ids_chunked;
 
 pub const STUDENT_BATCH_CHUNK_SIZE: usize = 500;
 pub const PARTICIPANT_NUMBER_LOOKUP_CHUNK_SIZE: usize = 500;
@@ -169,7 +170,7 @@ impl StudentLookupPort for HttpStudentLookup {
         student_ids: &[Uuid],
         semester_id: Uuid,
     ) -> Result<HashMap<Uuid, String>, AppError> {
-        let unique = dedup_uuids(student_ids);
+        let unique = dedup_uuids(student_ids.iter().copied());
         if unique.is_empty() {
             return Ok(HashMap::new());
         }

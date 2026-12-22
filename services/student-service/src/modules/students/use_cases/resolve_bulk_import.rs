@@ -20,7 +20,7 @@ use crate::modules::students::use_cases::bulk_import::{
 };
 use crate::modules::students::use_cases::{create, ensure_unique_nis_nisn, update};
 use crate::platform::account_provisioning::UpdateAccountProfileInput;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 use crate::state::StudentState;
 
 const MAX_RESOLVE_CONFLICTS: usize = 1000;
@@ -185,7 +185,7 @@ fn build_profile_update(
             MAX_BIRTH_PLACE_LEN,
             "Tempat lahir",
         )?),
-        birth_date: Some(parse_flexible_date(&data.birth_date)?),
+        birth_date: Some(require_date(&data.birth_date)?),
         email: validate_optional_email(data.email.clone())?,
         phone: validate_optional_phone(data.phone.clone())?,
     };

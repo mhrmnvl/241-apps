@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -7,7 +8,6 @@ use crate::modules::applications::domain::dto::WaveStatsDto;
 use crate::modules::applications::domain::dto_summary::ApplicationSummaryDto;
 use crate::modules::waves::count_filled_by_wave;
 use crate::shared::enums::AdmissionStatus;
-use crate::shared::http_utils::escape_like;
 
 #[derive(Debug, FromRow)]
 struct StatsWaveDbRow {
@@ -32,13 +32,6 @@ const SUMMARY_SELECT: &str = "\
     FROM admission_applications a \
     JOIN admission_waves w ON w.id = a.wave_id \
     LEFT JOIN admission_payments p ON p.application_id = a.id";
-
-pub(super) fn search_pattern(search: Option<&str>) -> Option<String> {
-    search
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| format!("%{}%", escape_like(s)))
-}
 
 pub(in crate::modules::applications) async fn get_status_counts(
     pool: &PgPool,
@@ -121,7 +114,7 @@ pub(in crate::modules::applications) async fn list_applications(
     limit: i64,
     offset: i64,
 ) -> Result<(Vec<ApplicationSummaryDto>, i64), AppError> {
-    let pattern = search_pattern(search);
+    let pattern = contains_pattern(search);
     let status_str = status.map(AdmissionStatus::as_str);
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)::bigint FROM admission_applications a \

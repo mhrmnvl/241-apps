@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
 
@@ -80,8 +81,7 @@ fn apply_filters(qb: &mut QueryBuilder<Postgres>, role_code: Option<&str>, searc
         .push_bind(code)
         .push(")");
     }
-    if let Some(term) = search.map(str::trim).filter(|s| !s.is_empty()) {
-        let pattern = format!("%{term}%");
+    if let Some(pattern) = contains_pattern(search) {
         qb.push(" AND (u.username ILIKE ")
             .push_bind(pattern.clone())
             .push(" OR p.name ILIKE ")

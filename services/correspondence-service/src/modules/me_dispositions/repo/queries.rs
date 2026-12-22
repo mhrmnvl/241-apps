@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -19,21 +20,13 @@ const LIST_WHERE: &str = "d.assignee_user_id = $1
        OR ($4::int IS NOT NULL AND i.agenda_number = $4)
    )";
 
-fn ilike_pattern(raw: &str) -> String {
-    let escaped = raw
-        .replace('\\', "\\\\")
-        .replace('%', "\\%")
-        .replace('_', "\\_");
-    format!("%{escaped}%")
-}
-
 pub(in crate::modules::me_dispositions) async fn list_mine(
     pool: &PgPool,
     assignee_user_id: Uuid,
     filter: &ListMyDispositionsFilter,
 ) -> Result<(Vec<MyDisposition>, i64), AppError> {
     let status_str = filter.status.map(DispositionStatus::as_db);
-    let search_pattern = filter.search.as_deref().map(ilike_pattern);
+    let search_pattern = contains_pattern(filter.search.as_deref());
     let count_sql = format!(
         "SELECT COUNT(*)
          FROM letter_dispositions d

@@ -1,3 +1,4 @@
+use platform_core::sql::contains_pattern;
 use std::collections::HashMap;
 
 use platform_core::error::AppError;
@@ -9,12 +10,6 @@ use super::{SEMESTER_DETAIL_SELECT, SemesterCountRow, SemesterDetailRow};
 use crate::modules::semesters::domain::{
     SemesterContextDto, SemesterDto, SemesterListFilter, SemesterSummaryDto,
 };
-
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
 
 async fn find_row_by_id(pool: &PgPool, id: Uuid) -> Result<Option<SemesterDetailRow>, AppError> {
     let sql = format!("{SEMESTER_DETAIL_SELECT} WHERE s.id = $1 AND s.deleted_at IS NULL");
@@ -112,7 +107,7 @@ pub(crate) async fn list_paged(
     filter: &SemesterListFilter<'_>,
     page: NormalizedPagination,
 ) -> Result<(Vec<SemesterDto>, i64), AppError> {
-    let pattern = search_pattern(filter.search);
+    let pattern = contains_pattern(filter.search);
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)
          FROM semesters s

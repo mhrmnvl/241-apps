@@ -9,7 +9,7 @@ use super::dto_request::{
 use super::validation::{
     is_valid_mobile_phone, is_valid_nik, is_valid_postal_code, is_valid_region_code, is_valid_rt_rw,
 };
-use crate::shared::http_utils::parse_flexible_date;
+use crate::shared::http_utils::require_date;
 
 pub fn check_max_len(val: Option<&str>, max: usize, label: &str) -> Result<(), AppError> {
     if let Some(s) = val
@@ -112,10 +112,7 @@ pub fn validate_parent(row: &UpdateApplicationParentRequest) -> Result<Option<Da
             "Kode wilayah orang tua/wali tidak valid",
         )?;
     }
-    row.birth_date
-        .as_deref()
-        .map(parse_flexible_date)
-        .transpose()
+    row.birth_date.as_deref().map(require_date).transpose()
 }
 
 pub fn validate_achievement(row: &UpdateApplicationAchievementRequest) -> Result<(), AppError> {

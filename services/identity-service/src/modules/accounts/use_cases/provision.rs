@@ -3,7 +3,7 @@ use sqlx::PgPool;
 
 use crate::modules::accounts::domain::{AccountProvisionResultResponseDto, ProvisionAccountDto};
 use crate::modules::accounts::repo::{commands, queries};
-use crate::modules::profiles::domain::{parse_flexible_date, validate_gender};
+use crate::modules::profiles::domain::{require_date, validate_gender};
 use crate::shared::password::validate_provisioned_hash;
 
 pub async fn execute(
@@ -25,7 +25,7 @@ pub async fn execute(
     }
 
     let profile_owned = if let Some(ref p) = dto.profile {
-        let birth_date = parse_flexible_date(&p.birth_date)?;
+        let birth_date = require_date(&p.birth_date)?;
         let gender = validate_gender(&p.gender)?;
         Some((p, birth_date, gender))
     } else {

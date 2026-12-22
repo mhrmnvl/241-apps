@@ -11,7 +11,7 @@ use academic_service::shared::active_period::{
 };
 use academic_service::shared::classroom_display::classroom_display_name;
 use academic_service::shared::day::Day;
-use academic_service::shared::time_format::{format_hh_mm, parse_flexible_date, parse_hh_mm};
+use academic_service::shared::time_format::{format_hh_mm, parse_hh_mm, require_date};
 use jiff::civil::{date, time};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -347,9 +347,9 @@ fn parse_hh_mm_and_format_hh_mm_enforce_strict_format() -> TestResult {
 #[test]
 fn parse_flexible_date_accepts_date_and_rfc3339_and_rejects_invalid() -> TestResult {
     let expected = date(2026, 7, 15);
-    assert_eq!(parse_flexible_date("2026-07-15")?, expected);
-    assert_eq!(parse_flexible_date("2026-07-15T00:00:00.000Z")?, expected);
-    assert_eq!(parse_flexible_date("2026-07-15T07:30:00+07:00")?, expected);
+    assert_eq!(require_date("2026-07-15")?, expected);
+    assert_eq!(require_date("2026-07-15T00:00:00.000Z")?, expected);
+    assert_eq!(require_date("2026-07-15T07:30:00+07:00")?, expected);
 
     for invalid in [
         "invalid",
@@ -359,7 +359,7 @@ fn parse_flexible_date_accepts_date_and_rfc3339_and_rejects_invalid() -> TestRes
         "",
     ] {
         assert!(
-            parse_flexible_date(invalid).is_err(),
+            require_date(invalid).is_err(),
             "expected error for {invalid}"
         );
     }

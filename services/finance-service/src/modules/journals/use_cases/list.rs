@@ -1,6 +1,7 @@
 use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::response::PaginatedResponse;
+use platform_core::sql::contains_pattern;
 
 use crate::modules::journals::dto::{JournalEntryDto, ListJournalsQuery};
 use crate::modules::journals::repo::ListJournalsFilter;
@@ -23,12 +24,7 @@ pub(crate) async fn execute(
     }
     .normalize();
 
-    let search_pattern = query
-        .search
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(escape_like_pattern);
+    let search_pattern = contains_pattern(query.search.as_deref());
 
     let filter = ListJournalsFilter {
         limit: pagination.limit,
@@ -51,17 +47,4 @@ pub(crate) async fn execute(
         pagination.page,
         pagination.limit,
     ))
-}
-
-fn escape_like_pattern(raw: &str) -> String {
-    let mut escaped = String::with_capacity(raw.len() + 2);
-    escaped.push('%');
-    for ch in raw.chars() {
-        if matches!(ch, '\\' | '%' | '_') {
-            escaped.push('\\');
-        }
-        escaped.push(ch);
-    }
-    escaped.push('%');
-    escaped
 }

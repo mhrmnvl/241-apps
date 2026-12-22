@@ -1,3 +1,4 @@
+use platform_core::ids::dedup_uuids;
 use std::collections::HashMap;
 
 use async_trait::async_trait;
@@ -6,8 +7,6 @@ use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
-
-use crate::platform::dedup_uuids;
 
 const PROFILE_BATCH_LIMIT: usize = 200;
 
@@ -75,7 +74,7 @@ impl IdentityLookupPort for HttpIdentityLookup {
         &self,
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, PersonProfileRef>, AppError> {
-        let unique = dedup_uuids(user_ids);
+        let unique = dedup_uuids(user_ids.iter().copied());
         if unique.is_empty() {
             return Ok(HashMap::new());
         }

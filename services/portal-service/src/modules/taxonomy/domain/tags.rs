@@ -78,20 +78,3 @@ pub(crate) fn dedup_tags_for_resolve(names: &[String]) -> Result<Vec<ValidatedTa
     }
     Ok(out)
 }
-
-pub(crate) fn escape_like_pattern(raw: Option<&str>) -> Option<String> {
-    let trimmed = raw?.trim();
-    if trimmed.is_empty() {
-        return None;
-    }
-    let mut escaped = String::with_capacity(trimmed.len() + 2);
-    escaped.push('%');
-    for ch in trimmed.chars() {
-        if matches!(ch, '\\' | '%' | '_') {
-            escaped.push('\\');
-        }
-        escaped.push(ch);
-    }
-    escaped.push('%');
-    Some(escaped)
-}

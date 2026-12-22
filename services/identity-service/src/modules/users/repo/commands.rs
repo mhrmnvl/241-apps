@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::is_unique_violation;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -99,11 +100,4 @@ pub async fn soft_delete_user(pool: &PgPool, id: Uuid) -> Result<bool, AppError>
     .await?;
     tx.commit().await?;
     Ok(true)
-}
-
-fn is_unique_violation(err: &sqlx::Error) -> bool {
-    matches!(
-        err,
-        sqlx::Error::Database(db) if db.code().as_deref() == Some("23505")
-    )
 }

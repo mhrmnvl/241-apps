@@ -1,8 +1,8 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::queries::search_pattern;
 use super::queries_rows::{DocTypeSummaryDbRow, InternalAppDbRow};
 use crate::modules::applications::domain::dto_summary::InternalApplicationDto;
 use crate::modules::document_types::DocumentTypeSummaryDto;
@@ -50,7 +50,7 @@ pub async fn find_internal_applications(
     wave_id: Option<Uuid>,
     limit: i64,
 ) -> Result<Vec<InternalApplicationDto>, AppError> {
-    let pattern = search_pattern(search);
+    let pattern = contains_pattern(search);
     let status_str = status.map(AdmissionStatus::as_str);
     let rows: Vec<InternalAppDbRow> = sqlx::query_as(
         "SELECT a.id, a.user_id, a.registration_number, a.full_name, a.status, a.wave_id, \

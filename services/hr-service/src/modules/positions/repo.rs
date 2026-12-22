@@ -1,11 +1,11 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::{AssertSqlSafe, FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::domain::{ListPositionsFilter, PositionDto};
 use crate::modules::position_categories::domain::PositionCategoryDto;
-use crate::shared::sql::ilike_pattern;
 
 const POSITION_SELECT: &str = "
     SELECT p.id, p.name, p.is_active,
@@ -76,7 +76,7 @@ pub(super) async fn list_paged(
     filter: &ListPositionsFilter,
     page: NormalizedPagination,
 ) -> Result<(Vec<PositionDto>, i64), AppError> {
-    let pattern = ilike_pattern(filter.search.as_deref());
+    let pattern = contains_pattern(filter.search.as_deref());
     let count_sql = format!(
         "SELECT COUNT(*) FROM positions p \
          JOIN position_categories c ON c.id = p.category_id AND c.deleted_at IS NULL \

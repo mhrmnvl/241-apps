@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -51,12 +52,6 @@ const LETTER_FROM_WHERE: &str = "
                       OR COALESCE(s.student_nis_snapshot, '') ILIKE $7)
            ))
 ";
-
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
 
 pub(in crate::modules::letters) async fn find_letter_by_id(
     pool: &PgPool,
@@ -113,7 +108,7 @@ pub(in crate::modules::letters) async fn list_letters_paged(
     filter: &ListLettersFilter,
     page: NormalizedPagination,
 ) -> Result<(Vec<LetterRecord>, i64), AppError> {
-    let pattern = search_pattern(filter.search.as_deref());
+    let pattern = contains_pattern(filter.search.as_deref());
     let total = count_filtered(pool, filter, pattern.as_deref()).await?;
     let order_col = filter.sort_by.as_sql_column();
     let order_dir = filter.sort_order.as_sql();

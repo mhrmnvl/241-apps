@@ -9,7 +9,7 @@ pub(crate) use inputs::{
     UpdatePostInput, ValidatedPostCreate, ValidatedPostUpdate, VersionInput,
 };
 pub(crate) use lifecycle_rules::{
-    escape_like_pattern, merge_update_fields, normalize_pagination, validate_publish_completeness,
+    merge_update_fields, normalize_pagination, validate_publish_completeness,
     validate_restore_window, validate_schedule_time, validate_version,
 };
 pub(crate) use mappers::{

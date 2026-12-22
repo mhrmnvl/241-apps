@@ -1,4 +1,5 @@
-use std::collections::{HashMap, HashSet};
+use platform_core::ids::dedup_uuids;
+use std::collections::HashMap;
 
 use platform_core::error::AppError;
 use uuid::Uuid;
@@ -147,15 +148,4 @@ async fn resolve_fallback_grades(
         .into_iter()
         .map(|grade| (grade.id, grade.level))
         .collect())
-}
-
-fn dedup_uuids(ids: impl Iterator<Item = Uuid>) -> Vec<Uuid> {
-    let mut seen = HashSet::new();
-    let mut result = Vec::new();
-    for id in ids {
-        if seen.insert(id) {
-            result.push(id);
-        }
-    }
-    result
 }

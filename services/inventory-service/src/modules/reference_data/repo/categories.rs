@@ -1,10 +1,11 @@
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgConnection, PgExecutor, PgPool};
 use uuid::Uuid;
 
 use super::map_pg_delete_err;
-use crate::modules::reference_data::domain::{InventoryCategoryDto, bps_to_percent, ilike_pattern};
+use crate::modules::reference_data::domain::{InventoryCategoryDto, bps_to_percent};
 
 #[derive(FromRow)]
 struct CategoryRow {
@@ -33,7 +34,7 @@ pub(in crate::modules::reference_data) async fn list<'e, E: PgExecutor<'e>>(
     executor: E,
     search: Option<&str>,
 ) -> Result<Vec<InventoryCategoryDto>, AppError> {
-    let pattern = ilike_pattern(search);
+    let pattern = contains_pattern(search);
     let rows: Vec<CategoryRow> = sqlx::query_as(
         "SELECT id, code, name, parent_id, depreciation_rate_bps, created_at
          FROM inventory_categories

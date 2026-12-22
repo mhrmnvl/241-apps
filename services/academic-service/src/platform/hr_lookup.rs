@@ -1,10 +1,9 @@
 use async_trait::async_trait;
 use platform_core::error::AppError;
+use platform_core::ids::dedup_uuids;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-
-use super::dedup_uuids;
 
 const BATCH_LIMIT: usize = 500;
 
@@ -68,7 +67,7 @@ impl HrLookupPort for HttpHrLookup {
     }
 
     async fn list_employees_by_ids(&self, ids: &[Uuid]) -> Result<Vec<EmployeeRef>, AppError> {
-        let unique = dedup_uuids(ids);
+        let unique = dedup_uuids(ids.iter().copied());
         if unique.is_empty() {
             return Ok(Vec::new());
         }

@@ -1,3 +1,4 @@
+use platform_core::ids::dedup_uuids;
 use std::collections::HashSet;
 
 use sqlx::PgPool;
@@ -6,7 +7,7 @@ use uuid::Uuid;
 use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::ScheduleParticipant;
 
-use super::{ParticipantRowDb, dedup_uuids, lock_schedule_family};
+use super::{ParticipantRowDb, lock_schedule_family};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum RemoveParticipantOutcome {
@@ -142,7 +143,7 @@ pub(crate) async fn list_participant_student_ids_for_schedules(
     pool: &PgPool,
     schedule_ids: &[Uuid],
 ) -> Result<HashSet<Uuid>, ExamError> {
-    let unique = dedup_uuids(schedule_ids);
+    let unique = dedup_uuids(schedule_ids.iter().copied());
     if unique.is_empty() {
         return Ok(HashSet::new());
     }

@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -73,7 +73,7 @@ pub(crate) fn parse_ended_at(raw: &str) -> Result<Timestamp, AppError> {
     if let Ok(ts) = trimmed.parse::<Timestamp>() {
         return Ok(ts);
     }
-    let date = parse_flexible_date(trimmed)?;
+    let date = require_date(trimmed)?;
     TimeZone::UTC
         .to_timestamp(date.at(0, 0, 0, 0))
         .map_err(|_| AppError::bad_request("Format tanggal tidak valid"))

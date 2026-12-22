@@ -3,7 +3,7 @@ use platform_core::patch::PatchField;
 use uuid::Uuid;
 
 use crate::modules::profiles::domain::{
-    ProfileWithAvatarResponseDto, UpdateProfileDto, parse_flexible_date, validate_gender,
+    ProfileWithAvatarResponseDto, UpdateProfileDto, require_date, validate_gender,
     validate_marital_status,
 };
 use crate::modules::profiles::repo::profile_repo::{self, ProfileUpdateValues};
@@ -43,7 +43,7 @@ pub async fn execute(
             .birth_place
             .map_or(current.birth_place, |s| s.trim().to_owned()),
         birth_date: match dto.birth_date.as_deref() {
-            Some(raw) => parse_flexible_date(raw)?,
+            Some(raw) => require_date(raw)?,
             None => current.birth_date,
         },
         email,

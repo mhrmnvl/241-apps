@@ -5,6 +5,7 @@ pub(crate) mod read;
 pub(crate) mod readiness;
 pub(crate) mod write;
 
+use platform_core::ids::dedup_uuids;
 use std::collections::HashSet;
 use std::str::FromStr;
 
@@ -83,11 +84,6 @@ impl ActivityRow {
     }
 }
 
-pub(super) fn dedup_uuids(ids: &[Uuid]) -> Vec<Uuid> {
-    let mut seen = HashSet::with_capacity(ids.len());
-    ids.iter().copied().filter(|id| seen.insert(*id)).collect()
-}
-
 pub(super) async fn missing_classrooms_tx(
     tx: &mut Transaction<'_, Postgres>,
     activity_id: Uuid,
@@ -100,7 +96,7 @@ pub(super) async fn missing_classrooms_tx(
     .fetch_all(&mut **tx)
     .await?;
     let have: HashSet<Uuid> = existing.into_iter().collect();
-    Ok(dedup_uuids(classroom_ids)
+    Ok(dedup_uuids(classroom_ids.iter().copied())
         .into_iter()
         .filter(|id| !have.contains(id))
         .collect())
@@ -133,7 +129,7 @@ pub(super) async fn create_schedules_tx(
             ));
         }
     }
-    let unique = dedup_uuids(classroom_ids);
+    let unique = dedup_uuids(classroom_ids.iter().copied());
     if unique.is_empty() {
         return Ok(());
     }

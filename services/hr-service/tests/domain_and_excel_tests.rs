@@ -23,7 +23,7 @@ use hr_service::modules::payroll::domain::{
 };
 use hr_service::modules::payroll::error::PayrollHttpError;
 use hr_service::platform::presence_lookup::MonthlyPresenceSummary;
-use hr_service::shared::date::parse_flexible_date;
+use hr_service::shared::date::require_date;
 use hr_service::shared::excel::parser::{
     MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, ParsedEmployeeRow, parse_employees_xlsx,
 };
@@ -190,14 +190,14 @@ fn sample_export_rows() -> Vec<EmployeeExportRow> {
 #[test]
 fn parse_flexible_date_accepts_iso_and_rfc3339_and_rejects_invalid() -> TestResult {
     let expected = jiff::civil::date(1980, 6, 15);
-    assert_eq!(parse_flexible_date("1980-06-15")?, expected);
-    assert_eq!(parse_flexible_date(" 1980-06-15 ")?, expected);
-    assert_eq!(parse_flexible_date("1980-06-15T00:00:00.000Z")?, expected);
-    assert_eq!(parse_flexible_date("1980-06-15T07:00:00+07:00")?, expected);
-    assert_eq!(parse_flexible_date("1980-06-15T00:00:00")?, expected);
+    assert_eq!(require_date("1980-06-15")?, expected);
+    assert_eq!(require_date(" 1980-06-15 ")?, expected);
+    assert_eq!(require_date("1980-06-15T00:00:00.000Z")?, expected);
+    assert_eq!(require_date("1980-06-15T07:00:00+07:00")?, expected);
+    assert_eq!(require_date("1980-06-15T00:00:00")?, expected);
 
     let leap = jiff::civil::date(2024, 2, 29);
-    assert_eq!(parse_flexible_date("2024-02-29")?, leap);
+    assert_eq!(require_date("2024-02-29")?, leap);
 
     for invalid in [
         "1980-02-30",
@@ -207,7 +207,7 @@ fn parse_flexible_date_accepts_iso_and_rfc3339_and_rejects_invalid() -> TestResu
         "",
         "1980-06-15Tgarbage",
     ] {
-        let err = parse_flexible_date(invalid)
+        let err = require_date(invalid)
             .err()
             .ok_or_else(|| format!("expected '{invalid}' to fail"))?;
         assert_bad_request(&err);

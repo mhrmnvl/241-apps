@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::shared::time_format::parse_flexible_date;
+use crate::shared::time_format::require_date;
 
 pub(crate) const MAX_NAME_CHARS: usize = 150;
 pub(crate) const MAX_RANK_CHARS: usize = 50;
@@ -94,7 +94,7 @@ pub(crate) fn parse_optional_date(raw: Option<String>) -> Result<Option<Date>, A
     if trimmed.is_empty() {
         return Ok(None);
     }
-    parse_flexible_date(trimmed).map(Some)
+    require_date(trimmed).map(Some)
 }
 
 pub(crate) fn validate_enrollment_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {

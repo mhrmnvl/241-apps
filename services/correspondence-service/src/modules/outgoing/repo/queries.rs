@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -6,14 +7,6 @@ use crate::modules::outgoing::domain::{
     ListOutgoingLettersFilter, OutgoingLetter, OutgoingLetterStatus,
 };
 use crate::modules::outgoing::repo::{OUTGOING_COLS, map_outgoing_letter};
-
-fn ilike_pattern(raw: &str) -> String {
-    let escaped = raw
-        .replace('\\', "\\\\")
-        .replace('%', "\\%")
-        .replace('_', "\\_");
-    format!("%{escaped}%")
-}
 
 async fn count_filtered(
     pool: &PgPool,
@@ -47,7 +40,7 @@ pub(in crate::modules::outgoing) async fn list_paginated(
     pool: &PgPool,
     filter: &ListOutgoingLettersFilter,
 ) -> Result<(Vec<OutgoingLetter>, i64), AppError> {
-    let search_pattern = filter.search.as_deref().map(ilike_pattern);
+    let search_pattern = contains_pattern(filter.search.as_deref());
     let status_str = filter.status.map(OutgoingLetterStatus::as_db);
     let total = count_filtered(pool, filter, status_str, search_pattern.as_deref()).await?;
     let sort_col = filter.sort_by.as_sql();

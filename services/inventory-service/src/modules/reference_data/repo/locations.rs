@@ -1,9 +1,10 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
 
 use super::map_pg_delete_err;
-use crate::modules::reference_data::domain::{InventoryLocationDto, ilike_pattern};
+use crate::modules::reference_data::domain::InventoryLocationDto;
 use crate::modules::reference_data::use_cases::locations::{
     CreateLocationInput, UpdateLocationInput,
 };
@@ -39,7 +40,7 @@ pub(in crate::modules::reference_data) async fn list<'e, E: PgExecutor<'e>>(
     executor: E,
     search: Option<&str>,
 ) -> Result<Vec<InventoryLocationDto>, AppError> {
-    let pattern = ilike_pattern(search);
+    let pattern = contains_pattern(search);
     let rows: Vec<LocationRow> = sqlx::query_as(
         "SELECT id, code, name, building, room, rack, description, created_at
          FROM inventory_locations

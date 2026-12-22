@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::shared::time_format::parse_flexible_date;
+use crate::shared::time_format::require_date;
 
 pub(crate) const MAX_BY_IDS: usize = 500;
 
@@ -148,7 +148,7 @@ fn parse_patch_date(field: PatchField<String>) -> Result<PatchField<Date>, AppEr
     match field {
         PatchField::Unchanged => Ok(PatchField::Unchanged),
         PatchField::Clear => Ok(PatchField::Clear),
-        PatchField::Set(raw) => Ok(PatchField::Set(parse_flexible_date(&raw)?)),
+        PatchField::Set(raw) => Ok(PatchField::Set(require_date(&raw)?)),
     }
 }
 
@@ -169,16 +169,8 @@ pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
 
 impl CreateSemesterInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateSemester, AppError> {
-        let start_date = self
-            .start_date
-            .as_deref()
-            .map(parse_flexible_date)
-            .transpose()?;
-        let end_date = self
-            .end_date
-            .as_deref()
-            .map(parse_flexible_date)
-            .transpose()?;
+        let start_date = self.start_date.as_deref().map(require_date).transpose()?;
+        let end_date = self.end_date.as_deref().map(require_date).transpose()?;
         validate_date_range(start_date, end_date)?;
         Ok(ValidatedCreateSemester {
             academic_year_id: self.academic_year_id,

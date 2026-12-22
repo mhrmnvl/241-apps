@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -38,12 +39,6 @@ const CASE_FROM_WHERE: &str = "
            OR cc.title ILIKE $6
            OR COALESCE(cc.summary, '') ILIKE $6)
 ";
-
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
 
 pub(in crate::modules::cases) async fn ensure_active_case_exists(
     pool: &PgPool,
@@ -123,7 +118,7 @@ pub(in crate::modules::cases) async fn list_paged(
     filter: &ListCasesFilter,
     page: NormalizedPagination,
 ) -> Result<(Vec<CaseRecord>, i64), AppError> {
-    let pattern = search_pattern(filter.search.as_deref());
+    let pattern = contains_pattern(filter.search.as_deref());
     let total = count_filtered(pool, filter, pattern.as_deref()).await?;
     let order_col = filter.sort_by.as_sql_column();
     let order_dir = filter.sort_order.as_sql();

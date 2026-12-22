@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use platform_core::ids::dedup_uuids;
 
 use jiff::civil::Date;
 use platform_core::error::AppError;
@@ -65,17 +65,6 @@ struct IncidentOwnerRow {
     student_id: Uuid,
 }
 
-fn dedup_uuids(ids: &[Uuid]) -> Vec<Uuid> {
-    let mut seen = HashSet::with_capacity(ids.len());
-    let mut out = Vec::with_capacity(ids.len());
-    for &id in ids {
-        if seen.insert(id) {
-            out.push(id);
-        }
-    }
-    out
-}
-
 pub(super) async fn validate_and_sync_incidents_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     case_id: Uuid,
@@ -87,7 +76,7 @@ pub(super) async fn validate_and_sync_incidents_in_tx(
         .execute(&mut **tx)
         .await?;
 
-    let unique = dedup_uuids(incident_ids);
+    let unique = dedup_uuids(incident_ids.iter().copied());
     if unique.is_empty() {
         return Ok(());
     }

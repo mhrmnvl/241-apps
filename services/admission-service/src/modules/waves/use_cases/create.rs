@@ -7,7 +7,7 @@ use crate::modules::waves::domain::{WaveRow, validate_wave_dates, validate_wave_
 use crate::modules::waves::dto::{CreateWaveRequest, WaveDto};
 use crate::modules::waves::repo::{self, WaveRepoInput};
 use crate::shared::audit::record_audit;
-use crate::shared::http_utils::{parse_flexible_date, require_trimmed_non_empty};
+use crate::shared::http_utils::{require_date, require_trimmed_non_empty};
 use crate::state::AdmissionState;
 
 fn build_create_input(req: CreateWaveRequest) -> Result<WaveRepoInput, AppError> {
@@ -23,8 +23,8 @@ fn build_create_input(req: CreateWaveRequest) -> Result<WaveRepoInput, AppError>
         "Kode gelombang wajib diisi",
         "Kode gelombang maksimal 30 karakter",
     )?;
-    let start_date = parse_flexible_date(&req.start_date)?;
-    let end_date = parse_flexible_date(&req.end_date)?;
+    let start_date = require_date(&req.start_date)?;
+    let end_date = require_date(&req.end_date)?;
     validate_wave_dates(start_date, end_date)?;
     validate_wave_numbers(req.quota, req.registration_fee)?;
     let description = req

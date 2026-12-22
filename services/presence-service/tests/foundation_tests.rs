@@ -26,15 +26,14 @@ use presence_service::shared::clock::{
     ClockAnchor, ClockPort, ScanTimeVerdict, resolve_occurred_at,
 };
 use presence_service::shared::date::{
-    jakarta_day_range, minutes_of_day_in_tz, month_bounds, parse_flexible_date,
-    parse_flexible_timestamp_bound, parse_hhmm, weekday_sunday_zero,
+    jakarta_day_range, minutes_of_day_in_tz, month_bounds, parse_flexible_timestamp_bound,
+    parse_hhmm, require_date, weekday_sunday_zero,
 };
 use presence_service::shared::device_auth::{
     AuthenticatedDevice, DEVICE_TOKEN_COOKIE, build_clear_device_cookie, build_device_cookie,
     extract_bearer_token, hash_device_token, issue_device_token, verify_device_token,
 };
 use presence_service::shared::error::{IncompleteRecordDto, PresenceHttpError};
-use presence_service::shared::sql::escape_ilike;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -137,21 +136,12 @@ fn fixed_clock_and_clock_anchor_serialize_expected_shape() -> TestResult {
 
 #[test]
 fn parse_flexible_date_accepts_expected_formats_and_rejects_invalid() -> TestResult {
-    assert_eq!(parse_flexible_date("2026-08-10")?, d(2026, 8, 10)?);
-    assert_eq!(
-        parse_flexible_date("2026-08-10T17:00:00Z")?,
-        d(2026, 8, 10)?
-    );
-    assert_eq!(
-        parse_flexible_date("2026-08-10T23:30:00+07:00")?,
-        d(2026, 8, 10)?
-    );
-    assert_eq!(
-        parse_flexible_date("2026-08-10T09:15:00.123")?,
-        d(2026, 8, 10)?
-    );
-    assert!(parse_flexible_date("2026-02-30").is_err());
-    assert!(parse_flexible_date("not-a-date").is_err());
+    assert_eq!(require_date("2026-08-10")?, d(2026, 8, 10)?);
+    assert_eq!(require_date("2026-08-10T17:00:00Z")?, d(2026, 8, 11)?);
+    assert_eq!(require_date("2026-08-10T23:30:00+07:00")?, d(2026, 8, 10)?);
+    assert_eq!(require_date("2026-08-10T09:15:00.123")?, d(2026, 8, 10)?);
+    assert!(require_date("2026-02-30").is_err());
+    assert!(require_date("not-a-date").is_err());
     Ok(())
 }
 
@@ -302,12 +292,6 @@ async fn presence_http_error_renders_422_and_409_envelopes() -> TestResult {
     let from_sqlx = PresenceHttpError::from(sqlx::Error::RowNotFound);
     assert_eq!(from_sqlx.status_code(), StatusCode::NOT_FOUND);
     Ok(())
-}
-
-#[test]
-fn escape_ilike_escapes_wildcards_and_backslash() {
-    assert_eq!(escape_ilike(r"a\b%c_d"), r"a\\b\%c\_d");
-    assert_eq!(escape_ilike("normal"), "normal");
 }
 
 #[test]

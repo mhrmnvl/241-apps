@@ -1,7 +1,3 @@
-use std::collections::HashSet;
-
-use uuid::Uuid;
-
 pub mod academic_lookup;
 pub mod admission_lookup;
 pub mod admission_payments;
@@ -13,11 +9,6 @@ pub mod student_types;
 pub(crate) fn normalize_optional_url(raw: Option<String>) -> Option<String> {
     raw.map(|value| value.trim().to_owned())
         .filter(|value| !value.is_empty())
-}
-
-pub(crate) fn dedup_uuids(ids: &[Uuid]) -> Vec<Uuid> {
-    let mut seen = HashSet::with_capacity(ids.len());
-    ids.iter().copied().filter(|id| seen.insert(*id)).collect()
 }
 
 pub(crate) fn build_path_with_query(path: &str, params: &[(&str, String)]) -> String {

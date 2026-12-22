@@ -1,8 +1,9 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 
-use super::super::domain::{PostMetaRecord, PostSummaryDto, escape_like_pattern};
+use super::super::domain::{PostMetaRecord, PostSummaryDto};
 use super::super::repo::discovery_queries;
 use super::hydrate_summary_list;
 use crate::shared::visibility::PostType;
@@ -26,7 +27,7 @@ pub(crate) async fn search_public(
     limit: i64,
     now: Timestamp,
 ) -> Result<Vec<PostSummaryDto>, AppError> {
-    let Some(pattern) = escape_like_pattern(Some(query)) else {
+    let Some(pattern) = contains_pattern(Some(query)) else {
         return Ok(Vec::new());
     };
     let bounded = limit.clamp(1, 50);

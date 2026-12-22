@@ -5,7 +5,7 @@ use argon2::{Argon2, PasswordVerifier};
 use calamine::{DataType, Reader, SheetVisible, Xlsx};
 use platform_core::error::AppError;
 use rust_xlsxwriter::{ExcelDateTime, Format, Workbook};
-use student_service::shared::date::parse_flexible_date;
+use student_service::shared::date::require_date;
 use student_service::shared::excel::parser::parse_students_xlsx;
 use student_service::shared::excel::writer::{build_import_template, build_students_export};
 use student_service::shared::excel::{ExportStudentRow, MAX_IMPORT_FILE_BYTES};
@@ -190,7 +190,7 @@ fn parse_flexible_date_accepts_iso_date_and_rfc3339_prefix_and_rejects_garbage()
         "2010-05-17T07:30:00+07:00",
         "2010-05-17T08:00:00",
     ] {
-        assert_eq!(parse_flexible_date(valid)?, expected);
+        assert_eq!(require_date(valid)?, expected);
     }
 
     for invalid in [
@@ -204,7 +204,7 @@ fn parse_flexible_date_accepts_iso_date_and_rfc3339_prefix_and_rejects_garbage()
         "2010-05-17garbage",
         "2010-05-17Tgarbage",
     ] {
-        assert_bad_request(parse_flexible_date(invalid))?;
+        assert_bad_request(require_date(invalid))?;
     }
     Ok(())
 }

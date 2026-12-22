@@ -5,7 +5,7 @@ use super::super::http::dto::{
     CreateWorkPatternAssignmentInput, WorkPatternAssignmentDto, WorkPatternAssignmentHolderDto,
 };
 use super::super::repo;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 use crate::state::PresenceState;
 
 pub(crate) async fn list(
@@ -34,7 +34,7 @@ pub(crate) async fn assign(
     state: &PresenceState,
     input: CreateWorkPatternAssignmentInput,
 ) -> Result<WorkPatternAssignmentDto, AppError> {
-    let effective_from = parse_flexible_date(&input.effective_from)?;
+    let effective_from = require_date(&input.effective_from)?;
     let profiles = state
         .profile_lookup
         .resolve_profiles(&[input.user_id])

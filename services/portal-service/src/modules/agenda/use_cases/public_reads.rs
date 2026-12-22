@@ -1,12 +1,12 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::response::PaginatedResponse;
+use platform_core::sql::contains_pattern;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
 use super::super::domain::{
-    AgendaMetaRecord, AgendaSummaryDto, PublicAgendaListQuery, escape_like_pattern,
-    normalize_pagination, to_summary_dto,
+    AgendaMetaRecord, AgendaSummaryDto, PublicAgendaListQuery, normalize_pagination, to_summary_dto,
 };
 use super::super::repo::public as public_repo;
 use crate::state::PortalState;
@@ -81,7 +81,7 @@ pub(crate) async fn search_public(
     limit: i64,
     now: Timestamp,
 ) -> Result<Vec<AgendaSummaryDto>, AppError> {
-    let Some(pattern) = escape_like_pattern(Some(query)) else {
+    let Some(pattern) = contains_pattern(Some(query)) else {
         return Ok(Vec::new());
     };
     let bounded = limit.clamp(1, 50);

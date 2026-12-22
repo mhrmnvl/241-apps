@@ -1,6 +1,7 @@
 use platform_core::error::AppError;
 use platform_core::pagination::{PaginationParams, SortOrder};
 use platform_core::response::PaginatedResponse;
+use platform_core::sql::contains_pattern;
 
 use crate::modules::cash_transactions::domain::MAX_SEARCH_LEN;
 use crate::modules::cash_transactions::dto::{CashTransactionDto, ListCashTransactionsQuery};
@@ -58,14 +59,5 @@ fn normalize_search(raw: Option<&str>) -> Result<Option<String>, AppError> {
             "Kata kunci pencarian maksimal {MAX_SEARCH_LEN} karakter"
         )));
     }
-    let mut escaped = String::with_capacity(trimmed.len() + 2);
-    escaped.push('%');
-    for ch in trimmed.chars() {
-        if matches!(ch, '\\' | '%' | '_') {
-            escaped.push('\\');
-        }
-        escaped.push(ch);
-    }
-    escaped.push('%');
-    Ok(Some(escaped))
+    Ok(contains_pattern(Some(trimmed)))
 }

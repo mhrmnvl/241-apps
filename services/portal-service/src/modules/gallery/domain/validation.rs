@@ -1,6 +1,7 @@
 use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
+use platform_core::time::parse_flexible_date;
 
 use super::inputs::{
     AddAlbumPhotoInput, CreateAlbumInput, UpdateAlbumInput, UpdateAlbumPhotoInput,
@@ -44,19 +45,10 @@ fn validate_optional_text(
     Ok(Some(trimmed.to_owned()))
 }
 
-fn parse_flexible_date(raw: &str) -> Result<Date, AppError> {
-    let trimmed = raw.trim();
-    if trimmed.len() == 10
-        && let Ok(date) = trimmed.parse::<Date>()
-    {
-        return Ok(date);
-    }
-    if let Ok(ts) = trimmed.parse::<jiff::Timestamp>() {
-        return Ok(ts.to_zoned_datetime(jiff::tz::TimeZone::UTC).date());
-    }
-    Err(AppError::bad_request(
-        "Format eventDate harus YYYY-MM-DD atau timestamp RFC3339",
-    ))
+fn require_date(raw: &str) -> Result<Date, AppError> {
+    parse_flexible_date(raw).ok_or_else(|| {
+        AppError::bad_request("Format eventDate harus YYYY-MM-DD atau timestamp RFC3339")
+    })
 }
 
 fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
@@ -88,7 +80,7 @@ impl CreateAlbumInput {
             ));
         }
         let description = validate_optional_text(self.description, None, "Deskripsi album")?;
-        let event_date = parse_flexible_date(&self.event_date)?;
+        let event_date = require_date(&self.event_date)?;
         Ok(ValidatedAlbumCreate {
             title,
             base_slug,
@@ -111,7 +103,7 @@ impl UpdateAlbumInput {
             None => None,
         };
         let event_date = match self.event_date {
-            Some(raw) => Some(parse_flexible_date(&raw)?),
+            Some(raw) => Some(require_date(&raw)?),
             None => None,
         };
         Ok(ValidatedAlbumUpdate {

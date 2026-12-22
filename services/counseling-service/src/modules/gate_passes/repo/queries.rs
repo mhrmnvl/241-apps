@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -35,12 +36,6 @@ const GATE_PASS_FROM_WHERE: &str = "
            OR gp.reason ILIKE $9
            OR COALESCE(gp.pickup_person_name, '') ILIKE $9)
 ";
-
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|v| !v.is_empty())
-        .map(|v| format!("%{v}%"))
-}
 
 pub(in crate::modules::gate_passes) async fn find_by_id(
     pool: &PgPool,
@@ -85,7 +80,7 @@ pub(in crate::modules::gate_passes) async fn list_paged(
     filter: &ListGatePassesFilter,
     page: NormalizedPagination,
 ) -> Result<(Vec<GatePassRecord>, i64), AppError> {
-    let pattern = search_pattern(filter.search.as_deref());
+    let pattern = contains_pattern(filter.search.as_deref());
     let total = count_filtered(pool, filter, pattern.as_deref()).await?;
     let order_col = filter.sort_by.as_sql_column();
     let order_dir = filter.sort_order.as_sql();

@@ -2,11 +2,11 @@ use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
 use platform_core::patch::PatchField;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use super::domain::{DeviceDto, ListDevicesFilter};
-use crate::shared::sql::escape_ilike;
 
 const DEVICE_COLUMNS: &str =
     "id, name, location, is_active, last_seen_at, token_issued_at, created_at, updated_at";
@@ -44,18 +44,12 @@ impl From<DeviceRow> for DeviceDto {
     }
 }
 
-fn ilike_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|val| !val.is_empty())
-        .map(|val| format!("%{}%", escape_ilike(val)))
-}
-
 pub(super) async fn list_paged(
     pool: &PgPool,
     filter: &ListDevicesFilter,
     page: NormalizedPagination,
 ) -> Result<(Vec<DeviceDto>, i64), AppError> {
-    let pattern = ilike_pattern(filter.search.as_deref());
+    let pattern = contains_pattern(filter.search.as_deref());
     let count_sql = format!("SELECT COUNT(*) FROM presence_devices {LIST_WHERE}");
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.is_active)

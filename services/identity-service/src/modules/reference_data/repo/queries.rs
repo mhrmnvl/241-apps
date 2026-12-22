@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool, QueryBuilder};
 use uuid::Uuid;
 
@@ -41,12 +42,7 @@ async fn query_named_table(
     let page = query.normalized_page();
     let limit = query.normalized_limit();
     let offset = (page - 1).saturating_mul(limit);
-    let search = query
-        .search
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| format!("%{s}%"));
+    let search = contains_pattern(query.search.as_deref());
 
     let mut count_qb = QueryBuilder::new(format!(
         "SELECT COUNT(*) FROM {table} WHERE deleted_at IS NULL"

@@ -6,7 +6,7 @@ use super::super::domain::{DailyPresenceRow, PresenceDayStatus};
 use super::super::http::dto::{DailyPresenceHolderDto, DailyPresenceListItemDto};
 use super::super::repo;
 use crate::modules::credentials::PresenceSubjectType;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 use crate::state::PresenceState;
 
 pub(crate) struct ListDailyRecordsFilter {
@@ -58,7 +58,7 @@ pub(crate) async fn execute(
         .date
         .as_deref()
         .ok_or_else(|| AppError::bad_request_code("INVALID_DATE", "Parameter date wajib diisi"))?;
-    let date = parse_flexible_date(raw_date)?;
+    let date = require_date(raw_date)?;
     let rows = repo::queries::list_by_date_with_corrected(
         &state.pool,
         date,

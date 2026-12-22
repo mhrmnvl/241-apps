@@ -1,3 +1,4 @@
+use platform_core::sql::contains_pattern;
 use std::collections::HashMap;
 
 use platform_core::error::AppError;
@@ -10,7 +11,6 @@ use crate::modules::payments::domain::dto::{
     PaymentQueueStatus,
 };
 use crate::shared::enums::AdmissionPaymentStatus;
-use crate::shared::http_utils::escape_like;
 
 const QUEUE_SELECT: &str = "\
     SELECT p.id AS payment_id, a.id AS application_id, a.user_id AS app_user_id, \
@@ -30,13 +30,6 @@ const QUEUE_SELECT: &str = "\
     WHERE a.deleted_at IS NULL \
       AND ($1::uuid IS NULL OR a.wave_id = $1) \
       AND ($2::text IS NULL OR a.full_name ILIKE $2 ESCAPE '\\' OR a.registration_number ILIKE $2 ESCAPE '\\')";
-
-fn search_pattern(search: Option<&str>) -> Option<String> {
-    search
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| format!("%{}%", escape_like(s)))
-}
 
 async fn count_queue_tabs(
     pool: &PgPool,
@@ -73,7 +66,7 @@ pub(in crate::modules::payments) async fn find_payment_queue(
     limit: i64,
     offset: i64,
 ) -> Result<(Vec<PaymentQueueRowDto>, i64, PaymentQueueCountsDto), AppError> {
-    let pattern = search_pattern(search);
+    let pattern = contains_pattern(search);
     let counts = count_queue_tabs(pool, wave_id, pattern.as_deref()).await?;
     let total = match status {
         PaymentQueueStatus::Pending => counts.pending,
@@ -108,7 +101,7 @@ pub(in crate::modules::payments) async fn find_eligible_applications(
     search: Option<&str>,
     limit: i64,
 ) -> Result<Vec<EligibleApplicationDto>, AppError> {
-    let pattern = search_pattern(search);
+    let pattern = contains_pattern(search);
     let rows: Vec<EligibleAppDbRow> = sqlx::query_as(
         "SELECT a.id AS application_id, a.registration_number, a.full_name AS applicant_name, \
                 a.status AS application_status, w.name AS wave_name, p.amount \

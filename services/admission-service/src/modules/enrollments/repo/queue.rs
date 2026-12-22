@@ -1,3 +1,4 @@
+use platform_core::sql::contains_pattern;
 use std::collections::HashMap;
 
 use platform_core::error::AppError;
@@ -10,7 +11,6 @@ use crate::modules::enrollments::domain::dto::{
 };
 use crate::modules::enrollments::domain::nis_policy::compare_by_name;
 use crate::shared::enums::{AdmissionStatus, AdmissionType};
-use crate::shared::response::search_like_pattern;
 
 #[derive(Debug, FromRow)]
 struct OrderingRow {
@@ -184,7 +184,7 @@ pub(in crate::modules::enrollments) async fn find_queue(
     ),
     AppError,
 > {
-    let pattern = search_like_pattern(search);
+    let pattern = contains_pattern(search);
     let counts = count_tabs(pool, wave_id, pattern.as_deref()).await?;
     let years = find_enrollment_years(pool).await?;
     let ordered_ids = load_ordered_ids(pool, tab, wave_id, pattern.as_deref()).await?;

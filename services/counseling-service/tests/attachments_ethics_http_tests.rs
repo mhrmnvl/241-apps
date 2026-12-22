@@ -493,7 +493,7 @@ async fn ethics_crud_enforces_permissions_and_emits_audit_logs(pool: PgPool) -> 
         .mount(&mock)
         .await;
 
-    let app = make_app(pool, &mock.uri(), storage)?;
+    let app = make_app(pool.clone(), &mock.uri(), storage)?;
 
     let (post_403, _) = send_json(
         &app,
@@ -670,5 +670,24 @@ async fn ethics_crud_enforces_permissions_and_emits_audit_logs(pool: PgPool) -> 
         .await?;
         assert_eq!(del_404, StatusCode::NOT_FOUND);
     }
+    for (code, title) in [("ET-201", "Baju_olahraga"), ("ET-202", "Baju batik")] {
+        sqlx::query("INSERT INTO ethics_rules (code, article, title, description, severity, points) VALUES ($1, 'Pasal 9', $2, 'Seragam', 'LIGHT', 1)")
+            .bind(code)
+            .bind(title)
+            .execute(&pool)
+            .await?;
+    }
+    let (search_200, matched) = send_json(
+        &app,
+        Method::GET,
+        "/counseling-ethics?search=_",
+        "tok-read",
+        None,
+    )
+    .await?;
+    assert_eq!(search_200, StatusCode::OK);
+    assert_eq!(matched["meta"]["total"], 1);
+    assert_eq!(matched["data"][0]["title"], "Baju_olahraga");
+
     Ok(())
 }

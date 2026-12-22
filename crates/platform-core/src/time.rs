@@ -1,5 +1,5 @@
 use jiff::Timestamp;
-use jiff::civil::Date;
+use jiff::civil::{Date, DateTime};
 use jiff::tz::{TimeZone, offset};
 
 const EXCEL_UNIX_EPOCH_DAYS: i64 = 25_569;
@@ -17,6 +17,18 @@ pub fn jakarta_date(instant: Timestamp, tz: &TimeZone) -> Date {
 
 pub fn today_jakarta(tz: &TimeZone) -> Date {
     jakarta_date(Timestamp::now(), tz)
+}
+
+pub fn parse_flexible_date(raw: &str) -> Option<Date> {
+    let trimmed = raw.trim();
+    let bytes = trimmed.as_bytes();
+    if bytes.get(4) != Some(&b'-') || bytes.get(7) != Some(&b'-') {
+        return None;
+    }
+    if let Ok(instant) = trimmed.parse::<Timestamp>() {
+        return Some(jakarta_date(instant, &jakarta_tz()));
+    }
+    trimmed.parse::<DateTime>().ok().map(DateTime::date)
 }
 
 fn excel_days_to_ymd(days: i64) -> Option<(i64, i64, i64)> {
