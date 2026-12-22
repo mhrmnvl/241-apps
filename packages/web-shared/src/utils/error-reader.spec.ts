@@ -27,6 +27,28 @@ describe('createErrorReader', () => {
     expect(fail(422, ' Tanggal wajib diisi. ')).toBe('Tanggal wajib diisi.')
   })
 
+  it.each([
+    'Invalid Excel file',
+    'Invalid Excel file format',
+    'Invalid Excel file: zip error at offset 12',
+    'Failed to read Excel worksheet',
+  ])('explains "%s" in Indonesian without parser detail', (message) => {
+    expect(fail(400, message)).toBe(
+      'Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.',
+    )
+  })
+
+  it('explains the refusals of a class graduation', () => {
+    expect(
+      fail(400, 'No active academic year; set one before graduating a cohort'),
+    ).toBe('Belum ada tahun ajaran aktif. Aktifkan tahun ajaran dahulu.')
+    for (const list of ['request', 'held list']) {
+      expect(fail(400, `Duplicate students in the ${list}`)).toBe(
+        'Ada siswa yang dipilih lebih dari sekali.',
+      )
+    }
+  })
+
   it('joins several messages and drops empty ones', () => {
     expect(fail(400, ['Nama wajib diisi', ' ', 'NIS wajib diisi'])).toBe(
       'Nama wajib diisi, NIS wajib diisi',
