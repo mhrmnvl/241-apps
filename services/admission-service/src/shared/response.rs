@@ -4,8 +4,6 @@ use axum::response::{IntoResponse, Response};
 use serde::Serialize;
 use utoipa::ToSchema;
 
-use crate::shared::http_utils::escape_like;
-
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct QueueResponse<T, M> {
@@ -58,13 +56,6 @@ pub const fn compute_total_pages(total: i64, limit: i64) -> i64 {
     } else {
         (total - 1) / limit + 1
     }
-}
-
-pub fn search_like_pattern(search: Option<&str>) -> Option<String> {
-    search
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| format!("%{}%", escape_like(s)))
 }
 
 pub fn normalize_optional_note(raw: Option<&str>) -> Option<String> {

@@ -7,7 +7,7 @@ use crate::modules::students::domain::sort::sort_students;
 use crate::modules::students::domain::{StudentDto, StudentSortKey};
 use crate::modules::students::repo::queries::{self, ListDbSpec};
 use crate::modules::students::use_cases::enrich::{decorate_students, filter_students};
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 use crate::shared::excel::ExportStudentRow;
 use crate::shared::excel::writer::build_students_export;
 use crate::state::StudentState;
@@ -82,5 +82,5 @@ fn format_birth_date(raw: &str) -> String {
     if trimmed.is_empty() {
         return String::new();
     }
-    parse_flexible_date(trimmed).map_or_else(|_| trimmed.to_owned(), |date| date.to_string())
+    require_date(trimmed).map_or_else(|_| trimmed.to_owned(), |date| date.to_string())
 }

@@ -1,12 +1,11 @@
 use async_trait::async_trait;
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::ids::dedup_uuids;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
-
-use super::http_helpers::dedup_uuids;
 
 const PRESENCE_BATCH_LIMIT: usize = 1_000;
 
@@ -65,7 +64,7 @@ impl PresenceLookupPort for HttpPresenceLookup {
         user_ids: &[Uuid],
         date: Timestamp,
     ) -> Result<Vec<GateSuggestion>, AppError> {
-        let unique = dedup_uuids(user_ids);
+        let unique = dedup_uuids(user_ids.iter().copied());
         if unique.is_empty() {
             return Ok(Vec::new());
         }

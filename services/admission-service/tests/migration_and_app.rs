@@ -16,7 +16,6 @@ use admission_service::platform::student_enrollment::{
     EnrollStudentPayload, EnrollStudentResult, StudentEnrollmentPort,
 };
 use admission_service::shared::audit::record_audit;
-use admission_service::shared::password::PasswordHasher;
 use admission_service::shared::rate_limit::RegisterRateLimiter;
 use admission_service::shared::response::QueueResponse;
 use admission_service::shared::upload::extract_multipart_file;
@@ -31,6 +30,7 @@ use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::auth::{AuthenticatedUser, HasIdentityPort};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
+use platform_core::password::PasswordHasher;
 use platform_core::provisioning::{HasProvisioningToken, PROVISIONING_HEADER, ProvisioningToken};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;

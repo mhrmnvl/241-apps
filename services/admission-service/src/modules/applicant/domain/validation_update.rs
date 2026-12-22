@@ -13,7 +13,7 @@ use super::validation_rows::{
     check_max_len, check_patch_max_len, check_patch_pred, check_patch_range, validate_achievement,
     validate_parent, validate_scholarship,
 };
-use crate::shared::http_utils::parse_flexible_date;
+use crate::shared::http_utils::require_date;
 
 #[derive(Debug, Clone)]
 pub struct ValidatedUpdateInput {
@@ -41,7 +41,7 @@ fn validate_student_identity(
     match &req.birth_date {
         PatchField::Unchanged => Ok(PatchField::Unchanged),
         PatchField::Clear => Ok(PatchField::Clear),
-        PatchField::Set(raw) => Ok(PatchField::Set(parse_flexible_date(raw)?)),
+        PatchField::Set(raw) => Ok(PatchField::Set(require_date(raw)?)),
     }
 }
 

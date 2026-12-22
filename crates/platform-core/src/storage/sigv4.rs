@@ -97,7 +97,11 @@ fn build_headers(
     (canonical, signed.join(";"))
 }
 
-fn derive_signing_key(secret: &str, date_stamp: &str, region: &str) -> Result<Vec<u8>, AppError> {
+pub(super) fn derive_signing_key(
+    secret: &str,
+    date_stamp: &str,
+    region: &str,
+) -> Result<Vec<u8>, AppError> {
     let initial = format!("AWS4{secret}");
     let k_date = hmac_sha256(initial.as_bytes(), date_stamp.as_bytes())?;
     let k_region = hmac_sha256(&k_date, region.as_bytes())?;
@@ -105,18 +109,18 @@ fn derive_signing_key(secret: &str, date_stamp: &str, region: &str) -> Result<Ve
     hmac_sha256(&k_service, b"aws4_request")
 }
 
-fn hmac_sha256(key: &[u8], msg: &[u8]) -> Result<Vec<u8>, AppError> {
+pub(super) fn hmac_sha256(key: &[u8], msg: &[u8]) -> Result<Vec<u8>, AppError> {
     let mut mac = HmacSha256::new_from_slice(key)
         .map_err(|_| AppError::internal("Failed to initialize SigV4 HMAC key"))?;
     mac.update(msg);
     Ok(mac.finalize().into_bytes().to_vec())
 }
 
-pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
+pub fn sha256_hex(bytes: &[u8]) -> String {
     hex_lower(&Sha256::digest(bytes))
 }
 
-fn hex_lower(bytes: &[u8]) -> String {
+pub(super) fn hex_lower(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len() * 2);
     for byte in bytes {
         let _ = write!(out, "{byte:02x}");
@@ -124,7 +128,7 @@ fn hex_lower(bytes: &[u8]) -> String {
     out
 }
 
-fn host_header(url: &reqwest::Url) -> Result<String, AppError> {
+pub(super) fn host_header(url: &reqwest::Url) -> Result<String, AppError> {
     let host = url
         .host_str()
         .ok_or_else(|| AppError::internal("S3 request URL is missing a host"))?;
@@ -173,7 +177,7 @@ fn canonical_query(raw_query: Option<&str>) -> String {
         .join("&")
 }
 
-fn uri_encode_bytes(bytes: &[u8]) -> String {
+pub(super) fn uri_encode_bytes(bytes: &[u8]) -> String {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";
     let mut out = String::with_capacity(bytes.len());
     for &byte in bytes {

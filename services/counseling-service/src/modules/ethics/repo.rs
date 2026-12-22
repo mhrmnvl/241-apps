@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -49,12 +50,6 @@ const RULE_COLUMNS: &str = "
     default_sanction, is_active, sort_order, created_at, updated_at
 ";
 
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
-
 pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<EthicsRule, AppError> {
     let sql =
         format!("SELECT {RULE_COLUMNS} FROM ethics_rules WHERE id = $1 AND deleted_at IS NULL");
@@ -72,7 +67,7 @@ pub(super) async fn list_paged(
     page: NormalizedPagination,
 ) -> Result<(Vec<EthicsRule>, i64), AppError> {
     let severity = filter.severity.map(EthicsSeverity::as_db);
-    let pattern = search_pattern(filter.search.as_deref());
+    let pattern = contains_pattern(filter.search.as_deref());
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM ethics_rules
          WHERE deleted_at IS NULL

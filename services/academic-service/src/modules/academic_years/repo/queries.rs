@@ -1,16 +1,11 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::{AcademicYearRow, AcademicYearSummaryRow};
 use crate::modules::academic_years::domain::{AcademicYearDto, AcademicYearSummaryDto};
-
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
 
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<AcademicYearDto, AppError> {
     let row: Option<AcademicYearRow> = sqlx::query_as(
@@ -30,7 +25,7 @@ pub(crate) async fn list_paged(
     search: Option<&str>,
     page: NormalizedPagination,
 ) -> Result<(Vec<AcademicYearDto>, i64), AppError> {
-    let pattern = search_pattern(search);
+    let pattern = contains_pattern(search);
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)
          FROM academic_years

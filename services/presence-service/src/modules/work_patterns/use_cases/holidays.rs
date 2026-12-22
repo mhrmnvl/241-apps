@@ -11,14 +11,14 @@ use super::super::http::dto::{
     UpdateNonWorkingDayInput,
 };
 use super::super::repo;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 
 pub(crate) async fn list(
     pool: &PgPool,
     query: ListNonWorkingDaysQuery,
 ) -> Result<Vec<NonWorkingDayDto>, AppError> {
-    let from = query.from.as_deref().map(parse_flexible_date).transpose()?;
-    let to = query.to.as_deref().map(parse_flexible_date).transpose()?;
+    let from = query.from.as_deref().map(require_date).transpose()?;
+    let to = query.to.as_deref().map(require_date).transpose()?;
     repo::holidays::list_holidays(pool, from, to).await
 }
 
@@ -35,7 +35,7 @@ pub(crate) async fn bulk_import(
     }
     let mut validated = Vec::with_capacity(total);
     for item in input.days {
-        let date = parse_flexible_date(&item.date)?;
+        let date = require_date(&item.date)?;
         let name = validate_trimmed_len(
             &item.name,
             1,

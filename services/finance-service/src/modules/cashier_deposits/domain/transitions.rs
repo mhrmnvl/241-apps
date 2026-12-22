@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 
 use super::{MAX_NOTE_LEN, MAX_REJECTION_REASON_LEN, MAX_SEARCH_LEN};
 use crate::shared::enums::CashierDepositStatus;
@@ -96,16 +97,7 @@ pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, App
             "Kata kunci pencarian maksimal {MAX_SEARCH_LEN} karakter"
         )));
     }
-    let mut escaped = String::with_capacity(trimmed.len() + 2);
-    escaped.push('%');
-    for ch in trimmed.chars() {
-        if matches!(ch, '\\' | '%' | '_') {
-            escaped.push('\\');
-        }
-        escaped.push(ch);
-    }
-    escaped.push('%');
-    Ok(Some(escaped))
+    Ok(contains_pattern(Some(trimmed)))
 }
 
 pub(super) fn conflict_plain(message: impl Into<String>) -> AppError {

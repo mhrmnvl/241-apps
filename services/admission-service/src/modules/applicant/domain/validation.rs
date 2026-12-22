@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::dto::{RegisterApplicantInput, UploadPaymentProofInput};
 use super::dto_request::UpdateApplicationScholarshipRequest;
-use crate::shared::http_utils::{parse_flexible_date, require_trimmed_non_empty};
+use crate::shared::http_utils::{require_date, require_trimmed_non_empty};
 
 const KIP_CATEGORY: &str = "KIP/PIP";
 
@@ -146,7 +146,7 @@ pub fn validate_payment_fields(
         "Nama pengirim wajib diisi",
         "Nama pengirim maksimal 100 karakter",
     )?;
-    let date = parse_flexible_date(&input.transfer_date)?;
+    let date = require_date(&input.transfer_date)?;
     if date > today {
         return Err(AppError::bad_request(
             "Tanggal transfer tidak boleh melewati hari ini",

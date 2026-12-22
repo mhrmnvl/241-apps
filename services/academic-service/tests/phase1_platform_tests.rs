@@ -84,7 +84,7 @@ async fn mount_post_expect(
 async fn assert_profile_503(resp: ResponseTemplate, user_id: Uuid) -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(resp)
         .mount(&server)
         .await;
@@ -103,7 +103,7 @@ async fn assert_profile_pos_neg_cache() -> TestResult {
     let (u_found, u_missing) = (Uuid::new_v4(), Uuid::new_v4());
     mount_post_expect(
         &server,
-        "/profiles/batch",
+        "/profiles/names",
         json!({ "userIds": [u_found, u_missing] }),
         json!([profile_json(u_found, "guru01", "Ustadz Ahmad")]),
         1,
@@ -131,7 +131,7 @@ async fn assert_profile_pos_neg_cache() -> TestResult {
 async fn mount_eviction_profiles(server: &MockServer, u1: Uuid, u2: Uuid, u3: Uuid) {
     mount_post_expect(
         server,
-        "/profiles/batch",
+        "/profiles/names",
         json!({ "userIds": [u1] }),
         json!([profile_json(u1, "i1", "Satu")]),
         2,
@@ -139,7 +139,7 @@ async fn mount_eviction_profiles(server: &MockServer, u1: Uuid, u2: Uuid, u3: Uu
     .await;
     mount_post_expect(
         server,
-        "/profiles/batch",
+        "/profiles/names",
         json!({ "userIds": [u2] }),
         json!([profile_json(u2, "i2", "Dua")]),
         1,
@@ -147,7 +147,7 @@ async fn mount_eviction_profiles(server: &MockServer, u1: Uuid, u2: Uuid, u3: Uu
     .await;
     mount_post_expect(
         server,
-        "/profiles/batch",
+        "/profiles/names",
         json!({ "userIds": [u3] }),
         json!([profile_json(u3, "i3", "Tiga")]),
         1,
@@ -187,7 +187,7 @@ async fn profile_lookup_disables_cache_and_fails_closed_503() -> TestResult {
     let u1 = Uuid::new_v4();
     mount_post_expect(
         &server,
-        "/profiles/batch",
+        "/profiles/names",
         json!({ "userIds": [u1] }),
         json!([profile_json(u1, "i1", "Satu")]),
         4,
@@ -218,7 +218,7 @@ async fn profile_lookup_expires_ttl_and_chunks_by_200() -> TestResult {
     let ids: Vec<Uuid> = (0..201).map(|_| Uuid::new_v4()).collect();
     mount_post_expect(
         &server,
-        "/profiles/batch",
+        "/profiles/names",
         json!({ "userIds": &ids[..200] }),
         json!([profile_json(ids[0], "u0", "Nama 0")]),
         1,
@@ -226,7 +226,7 @@ async fn profile_lookup_expires_ttl_and_chunks_by_200() -> TestResult {
     .await;
     mount_post_expect(
         &server,
-        "/profiles/batch",
+        "/profiles/names",
         json!({ "userIds": &ids[200..] }),
         json!([profile_json(ids[200], "u200", "Nama 200")]),
         1,
@@ -241,7 +241,7 @@ async fn profile_lookup_expires_ttl_and_chunks_by_200() -> TestResult {
     let u = Uuid::new_v4();
     mount_post_expect(
         &ttl_server,
-        "/profiles/batch",
+        "/profiles/names",
         json!({ "userIds": [u] }),
         json!([profile_json(u, "u", "Short")]),
         2,
@@ -630,7 +630,7 @@ async fn person_refs_resolves_employees() -> TestResult {
     .await;
     mount_post_expect(
         &server,
-        "/profiles/batch",
+        "/profiles/names",
         json!({ "userIds": [u1, u2] }),
         json!([profile_json(u1, "guru01", "Ustadz Ali")]),
         1,
@@ -708,7 +708,7 @@ async fn person_refs_resolves_students_with_camel_case_json() -> TestResult {
     .await;
     mount_post_expect(
         &server,
-        "/profiles/batch",
+        "/profiles/names",
         json!({ "userIds": [u1, u2] }),
         json!([profile_json(u1, "241009", "Zaid")]),
         1,

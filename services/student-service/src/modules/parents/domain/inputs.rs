@@ -6,7 +6,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::models::IncomeRange;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 
 pub const MAX_NAME_LEN: usize = 100;
 pub const MAX_NIK_LEN: usize = 16;
@@ -55,7 +55,7 @@ impl CreateParentInput {
                 MAX_BIRTH_PLACE_LEN,
                 "Tempat lahir",
             )?,
-            birth_date: parse_flexible_date(&self.birth_date)?,
+            birth_date: require_date(&self.birth_date)?,
             email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email")?,
             phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "Nomor telepon")?,
             occupation_id: self.occupation_id,
@@ -114,10 +114,7 @@ impl UpdateParentInput {
             .birth_place
             .map(|raw| validate_required_text(&raw, MAX_BIRTH_PLACE_LEN, "Tempat lahir"))
             .transpose()?;
-        let birth_date = self
-            .birth_date
-            .map(|raw| parse_flexible_date(&raw))
-            .transpose()?;
+        let birth_date = self.birth_date.map(|raw| require_date(&raw)).transpose()?;
         Ok(ValidatedUpdateParent {
             name,
             nik,

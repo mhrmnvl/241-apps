@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 
 use crate::modules::assets::domain::{
@@ -7,7 +8,6 @@ use crate::modules::assets::domain::{
 };
 use crate::modules::assets::repo;
 use crate::modules::assets::repo::asset_queries::AssetFilter;
-use crate::modules::reference_data::domain::ilike_pattern;
 
 pub(in crate::modules::assets) async fn execute(
     pool: &PgPool,
@@ -19,7 +19,7 @@ pub(in crate::modules::assets) async fn execute(
     }
     .normalize();
     let filter = AssetFilter {
-        keyword_pattern: ilike_pattern(query.keyword.as_deref()),
+        keyword_pattern: contains_pattern(query.keyword.as_deref()),
         category_id: parse_optional_uuid_filter(query.category_id.as_deref())?,
         location_id: parse_optional_uuid_filter(query.location_id.as_deref())?,
         status_id: parse_optional_uuid_filter(query.status_id.as_deref())?,

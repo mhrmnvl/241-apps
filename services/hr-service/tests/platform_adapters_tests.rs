@@ -12,10 +12,10 @@ use hr_service::platform::presence_lookup::{
     HttpPresenceLookup, MonthlyPresenceSummary, PresenceLookupPort,
 };
 use hr_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort, ProfileSummary};
-use hr_service::shared::password::PasswordHasher;
 use http::StatusCode;
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::password::PasswordHasher;
 use platform_core::service_client::ServiceClient;
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -136,9 +136,7 @@ impl Respond for FlipNameResponder {
 async fn account_provision_sends_exact_wire_payload_and_returns_uuid() -> TestResult {
     let server = MockServer::start().await;
     let created_id = Uuid::new_v4();
-    let hash = PasswordHasher::new(1)
-        .hash("Rahasia123!".to_owned())
-        .await?;
+    let hash = PasswordHasher::new(1).hash("Rahasia123!").await?;
 
     Mock::given(method("POST"))
         .and(path("/accounts"))

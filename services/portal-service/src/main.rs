@@ -1,12 +1,10 @@
-use std::net::SocketAddr;
+use platform_core::service::{dispatch, serve_until};
+use sqlx::migrate::Migrator;
 use std::time::Duration;
 
 use jiff::Timestamp;
-use platform_core::config::{DbConfig, optional_parsed};
-use platform_core::db::create_pool;
 use platform_core::error::AppError;
-use platform_core::middleware::{build_runtime, init_tracing, shutdown_signal};
-use platform_core::service_client::ServiceClient;
+use platform_core::middleware::{build_runtime, shutdown_signal};
 use portal_service::app::build_router;
 use portal_service::config::{DEFAULT_PORT, PortalConfig};
 use portal_service::modules::{agenda, gallery, posts};
@@ -16,66 +14,29 @@ use sqlx::PgPool;
 use tokio::sync::watch;
 use tokio::time::MissedTickBehavior;
 
+static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let args: Vec<String> = std::env::args().collect();
-    if args.iter().any(|arg| arg == "--healthcheck") {
-        let port = optional_parsed("PORT", DEFAULT_PORT)?;
-        let rt = build_runtime(1)?;
-        return rt.block_on(run_healthcheck(port));
-    }
-
-    if args.iter().any(|arg| arg == "--migrate") {
-        init_tracing();
-        let db = DbConfig::from_env()?;
-        let rt = build_runtime(1)?;
-        return rt.block_on(run_migrations(&db));
-    }
-
-    init_tracing();
-    let cfg = PortalConfig::from_env()?;
-    let rt = build_runtime(cfg.platform.tokio_worker_threads)?;
-    rt.block_on(run_server(cfg))
-}
-
-async fn run_healthcheck(port: u16) -> Result<(), Box<dyn std::error::Error>> {
-    let client = ServiceClient::build_http_client()?;
-    let resp = client
-        .get(format!("http://127.0.0.1:{port}/health"))
-        .timeout(Duration::from_secs(3))
-        .send()
-        .await?;
-    if resp.status().is_success() {
-        Ok(())
-    } else {
-        Err(format!("healthcheck failed with status {}", resp.status()).into())
-    }
-}
-
-async fn run_migrations(db: &DbConfig) -> Result<(), Box<dyn std::error::Error>> {
-    let pool = create_pool(db).await?;
-    sqlx::migrate!("./migrations").run(&pool).await?;
-    tracing::info!("portal migrations applied");
-    Ok(())
+    dispatch(DEFAULT_PORT, &MIGRATOR, || {
+        let cfg = PortalConfig::from_env()?;
+        build_runtime(cfg.platform.tokio_worker_threads)?.block_on(run_server(cfg))
+    })
 }
 
 async fn run_server(cfg: PortalConfig) -> Result<(), Box<dyn std::error::Error>> {
     let port = cfg.platform.port;
     let state = PortalState::from_config(cfg).await?;
-    let addr = SocketAddr::from(([0, 0, 0, 0], port));
-    let listener = tokio::net::TcpListener::bind(addr).await?;
     let (shutdown_tx, shutdown_rx) = watch::channel(false);
     let scheduler_handle = tokio::spawn(run_scheduled_normalizer(
         state.pool.clone(),
         state.public_cache.clone(),
         shutdown_rx,
     ));
-    tracing::info!(port, "portal-service listening");
-    let serve_result = axum::serve(listener, build_router(state))
-        .with_graceful_shutdown(async move {
-            shutdown_signal().await;
-            let _ = shutdown_tx.send(true);
-        })
-        .await;
+    let serve_result = serve_until(build_router(state), port, "portal-service", async move {
+        shutdown_signal().await;
+        let _ = shutdown_tx.send(true);
+    })
+    .await;
     let _ = scheduler_handle.await;
     serve_result?;
     Ok(())

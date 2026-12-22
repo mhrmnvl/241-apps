@@ -4,7 +4,9 @@ use platform_core::error::AppError;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::ApiResponse;
 
-use crate::modules::profiles::domain::{BatchProfileLookupDto, ProfileSummaryResponseDto};
+use crate::modules::profiles::domain::{
+    BatchProfileLookupDto, ProfileNameResponseDto, ProfileSummaryResponseDto,
+};
 use crate::modules::profiles::use_cases::batch_profiles;
 use crate::state::IdentityState;
 
@@ -23,5 +25,23 @@ pub async fn batch_profiles(
 ) -> Result<ApiResponse<Vec<ProfileSummaryResponseDto>>, AppError> {
     Ok(ApiResponse::ok(
         batch_profiles::execute(&state.pool, &dto.user_ids).await?,
+    ))
+}
+
+#[utoipa::path(
+    post,
+    path = "/profiles/names",
+    tag = "Profiles",
+    security(("provisioning_token" = [])),
+    request_body = BatchProfileLookupDto,
+    responses((status = 200, body = ApiResponse<Vec<ProfileNameResponseDto>>), (status = 400), (status = 401))
+)]
+pub async fn profile_names(
+    State(state): State<IdentityState>,
+    _prov: ProvisioningToken,
+    Json(dto): Json<BatchProfileLookupDto>,
+) -> Result<ApiResponse<Vec<ProfileNameResponseDto>>, AppError> {
+    Ok(ApiResponse::ok(
+        batch_profiles::names(&state.pool, &dto.user_ids).await?,
     ))
 }

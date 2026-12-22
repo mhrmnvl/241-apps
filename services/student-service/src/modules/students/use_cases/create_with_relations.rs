@@ -23,10 +23,7 @@ pub(crate) async fn execute(
     )
     .await?;
 
-    let password_hash = state
-        .password_hasher
-        .hash(data.student.password.clone())
-        .await?;
+    let password_hash = state.password_hasher.hash(&data.student.password).await?;
     let provision_input = build_provision_input(&data, password_hash);
     let provisioned = state
         .account_provisioning

@@ -35,6 +35,7 @@ pub fn router() -> Router<IdentityState> {
             patch(address_handlers::update_mine).delete(address_handlers::remove_mine),
         )
         .route("/profiles/batch", post(batch_handlers::batch_profiles))
+        .route("/profiles/names", post(batch_handlers::profile_names))
         .route(
             "/profiles/by-role/{roleCode}",
             get(internal_address_handlers::list_by_role),

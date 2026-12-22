@@ -205,7 +205,7 @@ async fn mount_academic_and_profile_mocks(server: &MockServer, ids: &TestIds) {
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": ids.student_user_id, "name": "Ahmad Fauzi" },
@@ -516,7 +516,7 @@ async fn gate_pass_update_degrades_gracefully_when_profile_lookup_fails(
     )
     .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&mock)
         .await;

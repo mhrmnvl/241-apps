@@ -15,7 +15,7 @@ use correspondence_service::platform::identity_lookup::{
 use correspondence_service::platform::student_lookup::{
     HttpStudentLookup, StudentDirectoryRow, StudentLookupPort,
 };
-use correspondence_service::platform::ttl_cache::TtlCache;
+use platform_core::cache::TtlCache;
 use platform_core::service_client::ServiceClient;
 use serde_json::{Value, json};
 use uuid::Uuid;

@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool, Postgres, QueryBuilder};
 use uuid::Uuid;
 
@@ -101,13 +102,7 @@ fn apply_filters(qb: &mut QueryBuilder<Postgres>, query: &ListAuditLogsQuery) {
     {
         qb.push(" AND resource = ").push_bind(res);
     }
-    if let Some(term) = query
-        .search
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-    {
-        let pat = format!("%{term}%");
+    if let Some(pat) = contains_pattern(query.search.as_deref()) {
         qb.push(" AND (action ILIKE ")
             .push_bind(pat.clone())
             .push(" OR resource ILIKE ")

@@ -14,6 +14,4 @@ pub(crate) use models::{
 };
 pub use models::{PageMetaRecord, PublicSearchPageItemDto};
 pub(crate) use nav_rules::validate_reorder_ids;
-pub(crate) use page_rules::{
-    escape_like_pattern, merge_page_update, validate_publish_ready, validate_version,
-};
+pub(crate) use page_rules::{merge_page_update, validate_publish_ready, validate_version};

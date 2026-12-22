@@ -7,7 +7,7 @@ use super::super::domain::{
     MonthlyPresenceSummaryDto, PresenceDayStatus, deduplicate_preserve_order, summarize_daily_rows,
 };
 use super::super::repo;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 
 const MAX_INTERNAL_USER_IDS: usize = 1000;
 
@@ -33,7 +33,7 @@ pub(crate) async fn by_users(
     user_ids: Vec<Uuid>,
     raw_date: &str,
 ) -> Result<Vec<GateSuggestionOutput>, AppError> {
-    let date = parse_flexible_date(raw_date)?;
+    let date = require_date(raw_date)?;
     validate_user_id_limit(&user_ids)?;
     if user_ids.is_empty() {
         return Ok(Vec::new());

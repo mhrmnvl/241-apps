@@ -1,10 +1,10 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use super::domain::PositionCategoryDto;
-use crate::shared::sql::ilike_pattern;
 
 #[derive(FromRow)]
 struct PositionCategoryRow {
@@ -40,7 +40,7 @@ pub(super) async fn list_paged(
     search: Option<&str>,
     page: NormalizedPagination,
 ) -> Result<(Vec<PositionCategoryDto>, i64), AppError> {
-    let pattern = ilike_pattern(search);
+    let pattern = contains_pattern(search);
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)
          FROM position_categories

@@ -1,16 +1,11 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::{CLASSROOM_JOINED_SELECT, ClassroomJoinedRow, SupervisorRow};
 use crate::modules::classrooms::domain::{ClassroomDto, ClassroomListFilter};
-
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
 
 pub(crate) async fn find_by_id_optional(
     pool: &PgPool,
@@ -36,7 +31,7 @@ pub(crate) async fn list_paged(
     resolved_academic_year_id: Option<Uuid>,
     page: NormalizedPagination,
 ) -> Result<(Vec<ClassroomDto>, i64), AppError> {
-    let pattern = search_pattern(filter.search);
+    let pattern = contains_pattern(filter.search);
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)
          FROM classrooms c

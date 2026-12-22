@@ -1,3 +1,4 @@
+use platform_core::sql::contains_pattern;
 use std::collections::HashSet;
 
 use platform_core::error::AppError;
@@ -6,7 +7,7 @@ use uuid::Uuid;
 
 use super::super::domain::{
     CreateTagInput, PostTagDto, PostTagRefDto, UpdateTagInput, dedup_tags_for_resolve,
-    escape_like_pattern, validate_tag_name_and_slug, validate_tag_rename,
+    validate_tag_name_and_slug, validate_tag_rename,
 };
 use super::super::repo::tags as repo;
 use crate::state::PortalState;
@@ -17,7 +18,7 @@ pub(crate) async fn list_tags(
     state: &PortalState,
     search: Option<&str>,
 ) -> Result<Vec<PostTagDto>, AppError> {
-    let pattern = escape_like_pattern(search);
+    let pattern = contains_pattern(search);
     repo::list_tags(&state.pool, pattern.as_deref()).await
 }
 

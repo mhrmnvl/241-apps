@@ -37,8 +37,12 @@ where
         }
     }
 
+    const fn enabled(&self) -> bool {
+        !self.ttl.is_zero() && self.max_entries > 0
+    }
+
     pub async fn get(&self, key: &K) -> Option<V> {
-        if self.ttl.is_zero() || self.max_entries == 0 {
+        if !self.enabled() {
             return None;
         }
         let now = Instant::now();
@@ -53,9 +57,17 @@ where
     }
 
     pub async fn get_many(&self, keys: &[K]) -> (HashMap<K, V>, Vec<K>) {
+        let mut seen = HashSet::with_capacity(keys.len());
+        if !self.enabled() {
+            let missing = keys
+                .iter()
+                .filter(|key| seen.insert(*key))
+                .cloned()
+                .collect();
+            return (HashMap::new(), missing);
+        }
         let mut hits = HashMap::new();
         let mut missing = Vec::new();
-        let mut seen = HashSet::with_capacity(keys.len());
         let now = Instant::now();
         let mut state = self.state.lock().await;
         state.entries.retain(|_, entry| entry.expires_at > now);
@@ -69,32 +81,47 @@ where
                 missing.push(key.clone());
             }
         }
+        drop(state);
         (hits, missing)
     }
 
     pub async fn insert(&self, key: K, value: V) {
-        if self.ttl.is_zero() || self.max_entries == 0 {
+        if !self.enabled() {
             return;
         }
         let now = Instant::now();
+        let Some(expires_at) = now.checked_add(self.ttl) else {
+            return;
+        };
         let mut state = self.state.lock().await;
         state.entries.retain(|_, entry| entry.expires_at > now);
-        self.insert_locked(&mut state, key, value, now);
+        self.insert_locked(&mut state, key, value, expires_at);
     }
 
     pub async fn insert_many(&self, items: Vec<(K, V)>) {
-        if self.ttl.is_zero() || self.max_entries == 0 || items.is_empty() {
+        if !self.enabled() || items.is_empty() {
             return;
         }
         let now = Instant::now();
+        let Some(expires_at) = now.checked_add(self.ttl) else {
+            return;
+        };
         let mut state = self.state.lock().await;
         state.entries.retain(|_, entry| entry.expires_at > now);
         for (key, value) in items {
-            self.insert_locked(&mut state, key, value, now);
+            self.insert_locked(&mut state, key, value, expires_at);
         }
     }
 
-    fn insert_locked(&self, state: &mut CacheState<K, V>, key: K, value: V, now: Instant) {
+    pub async fn invalidate(&self, key: &K) {
+        self.state.lock().await.entries.remove(key);
+    }
+
+    pub async fn clear(&self) {
+        self.state.lock().await.entries.clear();
+    }
+
+    fn insert_locked(&self, state: &mut CacheState<K, V>, key: K, value: V, expires_at: Instant) {
         while !state.entries.contains_key(&key) && state.entries.len() >= self.max_entries {
             let oldest = state
                 .entries
@@ -112,7 +139,7 @@ where
             key,
             CacheEntry {
                 value,
-                expires_at: now + self.ttl,
+                expires_at,
                 seq,
             },
         );

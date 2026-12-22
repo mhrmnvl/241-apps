@@ -13,7 +13,7 @@ use super::build_leave_request_dto;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::daily_records::PresenceDayStatus;
 use crate::modules::{attendance_periods, daily_records, work_patterns};
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 use crate::shared::error::PresenceHttpError;
 use crate::state::PresenceState;
 
@@ -56,11 +56,11 @@ async fn load_validated_context(
     state: &PresenceState,
     input: &CreateStudentAbsenceInput,
 ) -> Result<(Date, Date, String, LeaveTypeRow, Vec<Date>), PresenceHttpError> {
-    let start_date = parse_flexible_date(&input.start_date)?;
+    let start_date = require_date(&input.start_date)?;
     let end_date = input
         .end_date
         .as_deref()
-        .map(parse_flexible_date)
+        .map(require_date)
         .transpose()?
         .unwrap_or(start_date);
     let reason = validate_leave_reason(&input.reason)?;

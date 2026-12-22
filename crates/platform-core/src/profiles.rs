@@ -1,0 +1,102 @@
+use std::collections::HashMap;
+use std::time::Duration;
+
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+use uuid::Uuid;
+
+use crate::cache::TtlCache;
+use crate::error::AppError;
+use crate::service_client::ServiceClient;
+
+const BATCH_LIMIT: usize = 200;
+
+pub trait HasUserId {
+    fn user_id(&self) -> Uuid;
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProfileView {
+    Names,
+    Full,
+}
+
+impl ProfileView {
+    const fn path(self) -> &'static str {
+        match self {
+            Self::Names => "/profiles/names",
+            Self::Full => "/profiles/batch",
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct BatchRequest<'a> {
+    user_ids: &'a [Uuid],
+}
+
+pub struct ProfileBatchClient<P> {
+    client: ServiceClient,
+    base_url: String,
+    view: ProfileView,
+    cache: TtlCache<Uuid, Option<P>>,
+}
+
+impl<P> ProfileBatchClient<P>
+where
+    P: DeserializeOwned + Clone + HasUserId + Send + Sync,
+{
+    pub fn new(
+        client: ServiceClient,
+        base_url: String,
+        view: ProfileView,
+        ttl: Duration,
+        max_entries: usize,
+    ) -> Self {
+        Self {
+            client,
+            base_url,
+            view,
+            cache: TtlCache::new(ttl, max_entries),
+        }
+    }
+
+    pub async fn find_by_user_ids(&self, ids: &[Uuid]) -> Result<HashMap<Uuid, P>, AppError> {
+        let (cached, missing) = self.cache.get_many(ids).await;
+        let mut found = present(cached);
+        for chunk in missing.chunks(BATCH_LIMIT) {
+            let request = BatchRequest { user_ids: chunk };
+            let rows: Vec<P> = self
+                .client
+                .post_data(&self.base_url, self.view.path(), &request)
+                .await?;
+            let mut by_id: HashMap<Uuid, P> =
+                rows.into_iter().map(|row| (row.user_id(), row)).collect();
+            let fetched: Vec<(Uuid, Option<P>)> =
+                chunk.iter().map(|id| (*id, by_id.remove(id))).collect();
+            found.extend(
+                fetched
+                    .iter()
+                    .filter_map(|(id, row)| row.clone().map(|row| (*id, row))),
+            );
+            self.cache.insert_many(fetched).await;
+        }
+        Ok(found)
+    }
+
+    pub async fn cached_by_user_ids(&self, ids: &[Uuid]) -> HashMap<Uuid, P> {
+        present(self.cache.get_many(ids).await.0)
+    }
+
+    pub async fn invalidate(&self, user_id: Uuid) {
+        self.cache.invalidate(&user_id).await;
+    }
+}
+
+fn present<P>(entries: HashMap<Uuid, Option<P>>) -> HashMap<Uuid, P> {
+    entries
+        .into_iter()
+        .filter_map(|(id, row)| row.map(|row| (id, row)))
+        .collect()
+}

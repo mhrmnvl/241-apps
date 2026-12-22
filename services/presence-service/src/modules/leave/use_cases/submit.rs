@@ -11,7 +11,7 @@ use super::super::repo::mutations::{InsertLeaveRequestParams, insert_request_wit
 use super::super::repo::types::find_leave_type;
 use super::build_leave_request_dto;
 use crate::modules::work_patterns;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 use crate::shared::error::PresenceHttpError;
 use crate::state::PresenceState;
 
@@ -20,8 +20,8 @@ async fn validate_and_expand_submit(
     requester_id: Uuid,
     input: &CreateLeaveRequestInput,
 ) -> Result<(Date, Date, String, LeaveTypeRow, Vec<Date>), PresenceHttpError> {
-    let start_date = parse_flexible_date(&input.start_date)?;
-    let end_date = parse_flexible_date(&input.end_date)?;
+    let start_date = require_date(&input.start_date)?;
+    let end_date = require_date(&input.end_date)?;
     let reason = validate_leave_reason(&input.reason)?;
     validate_date_range(start_date, end_date)?;
 

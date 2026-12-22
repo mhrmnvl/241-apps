@@ -18,12 +18,11 @@ name = "correspondence-emit-openapi"
 path = "src/bin/emit_openapi.rs"
 
 [dependencies]
-ammonia.workspace = true
 async-trait.workspace = true
 axum.workspace = true
 jiff.workspace = true
 jiff-sqlx.workspace = true
-platform-core = { path = "../../crates/platform-core" }
+platform-core = { path = "../../crates/platform-core", features = ["html"] }
 serde.workspace = true
 serde_json.workspace = true
 sqlx.workspace = true

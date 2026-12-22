@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -33,14 +34,6 @@ const FILTER_WHERE: &str = "deleted_at IS NULL
        OR ($5::int IS NOT NULL AND agenda_number = $5)
    )";
 
-fn ilike_pattern(raw: &str) -> String {
-    let escaped = raw
-        .replace('\\', "\\\\")
-        .replace('%', "\\%")
-        .replace('_', "\\_");
-    format!("%{escaped}%")
-}
-
 async fn count_filtered(
     pool: &PgPool,
     filter: &ListIncomingLettersFilter,
@@ -63,7 +56,7 @@ pub(in crate::modules::incoming) async fn list_paginated(
     pool: &PgPool,
     filter: &ListIncomingLettersFilter,
 ) -> Result<(Vec<IncomingLetter>, i64), AppError> {
-    let search_pattern = filter.search.as_deref().map(ilike_pattern);
+    let search_pattern = contains_pattern(filter.search.as_deref());
     let urgency_str = filter.urgency.map(IncomingLetterUrgency::as_db);
     let disp_filter_str = filter
         .disposition_status

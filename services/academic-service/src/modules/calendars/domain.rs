@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use platform_core::ids::dedup_uuids;
 
 use jiff::civil::{Date, Time};
 use platform_core::error::AppError;
@@ -8,7 +8,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::dtos::{ValidatedCreateAcademicCalendar, ValidatedUpdateAcademicCalendar};
-use crate::shared::time_format::{parse_flexible_date, parse_hh_mm};
+use crate::shared::time_format::{parse_hh_mm, require_date};
 
 pub(crate) const MAX_TITLE_CHARS: usize = 200;
 pub(crate) const MAX_BULK_DELETE_IDS: usize = 200;
@@ -102,17 +102,6 @@ pub(crate) fn validate_time_pair(
     }
 }
 
-pub(crate) fn dedup_uuids(ids: &[Uuid]) -> Vec<Uuid> {
-    let mut seen = HashSet::with_capacity(ids.len());
-    let mut unique = Vec::with_capacity(ids.len());
-    for &id in ids {
-        if seen.insert(id) {
-            unique.push(id);
-        }
-    }
-    unique
-}
-
 pub(crate) fn validate_bulk_delete_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.is_empty() {
         return Err(AppError::bad_request(
@@ -124,7 +113,7 @@ pub(crate) fn validate_bulk_delete_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, AppErr
             "Maksimal {MAX_BULK_DELETE_IDS} ID kalender akademik per permintaan"
         )));
     }
-    Ok(dedup_uuids(ids))
+    Ok(dedup_uuids(ids.iter().copied()))
 }
 
 pub(crate) fn merge_patch_opt<T: Copy>(current: Option<T>, patch: &PatchField<T>) -> Option<T> {
@@ -146,8 +135,8 @@ fn parse_patch_time(field: PatchField<String>) -> Result<PatchField<Time>, AppEr
 impl CreateAcademicCalendarInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateAcademicCalendar, AppError> {
         let title = validate_title(&self.title)?;
-        let start_date = parse_flexible_date(&self.start_date)?;
-        let end_date = parse_flexible_date(&self.end_date)?;
+        let start_date = require_date(&self.start_date)?;
+        let end_date = require_date(&self.end_date)?;
         validate_date_range(start_date, end_date)?;
         let start_time = self.start_time.as_deref().map(parse_hh_mm).transpose()?;
         let end_time = self.end_time.as_deref().map(parse_hh_mm).transpose()?;
@@ -165,7 +154,7 @@ impl CreateAcademicCalendarInput {
             classroom_ids: self
                 .classroom_ids
                 .as_deref()
-                .map_or_else(Vec::new, dedup_uuids),
+                .map_or_else(Vec::new, |ids| dedup_uuids(ids.iter().copied())),
         })
     }
 }
@@ -177,23 +166,15 @@ impl UpdateAcademicCalendarInput {
             semester_id: self.semester_id,
             title: self.title.as_deref().map(validate_title).transpose()?,
             type_id: self.type_id,
-            start_date: self
-                .start_date
-                .as_deref()
-                .map(parse_flexible_date)
-                .transpose()?,
-            end_date: self
-                .end_date
-                .as_deref()
-                .map(parse_flexible_date)
-                .transpose()?,
+            start_date: self.start_date.as_deref().map(require_date).transpose()?,
+            end_date: self.end_date.as_deref().map(require_date).transpose()?,
             start_time: parse_patch_time(self.start_time)?,
             end_time: parse_patch_time(self.end_time)?,
             description: self.description.normalize(),
             classroom_ids: match self.classroom_ids {
                 PatchField::Unchanged => None,
                 PatchField::Clear => Some(Vec::new()),
-                PatchField::Set(ids) => Some(dedup_uuids(&ids)),
+                PatchField::Set(ids) => Some(dedup_uuids(ids.iter().copied())),
             },
         })
     }

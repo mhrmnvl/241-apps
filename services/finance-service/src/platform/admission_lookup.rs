@@ -1,11 +1,12 @@
 use async_trait::async_trait;
 use platform_core::error::AppError;
+use platform_core::ids::dedup_uuids;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::{build_path_with_query, dedup_uuids, normalize_optional_url};
+use crate::platform::{build_path_with_query, normalize_optional_url};
 
 const ADMISSION_BATCH_LIMIT: usize = 500;
 
@@ -126,7 +127,7 @@ impl AdmissionLookupPort for HttpAdmissionLookup {
         &self,
         user_ids: &[Uuid],
     ) -> Result<Vec<AdmissionApplicationRef>, AppError> {
-        let unique = dedup_uuids(user_ids);
+        let unique = dedup_uuids(user_ids.iter().copied());
         if unique.is_empty() {
             return Ok(Vec::new());
         }

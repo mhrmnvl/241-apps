@@ -4,8 +4,9 @@ use uuid::Uuid;
 
 use crate::modules::profiles::domain::ProfileWithAvatarResponseDto;
 use crate::modules::profiles::repo::profile_repo;
-use crate::shared::s3_presign::presign_get_url;
 use crate::state::IdentityState;
+use platform_core::storage::{S3StorageConfig, presign_get};
+use std::time::Duration;
 
 pub async fn execute(
     state: &IdentityState,
@@ -23,15 +24,13 @@ pub fn attach_avatar_url(state: &IdentityState, profile: &mut ProfileWithAvatarR
         profile.avatar_url = None;
         return;
     };
-    profile.avatar_url = presign_get_url(
-        &cfg.public_endpoint,
-        &cfg.region,
-        &cfg.bucket,
-        &cfg.access_key_id,
-        &cfg.secret_access_key,
-        &file.storage_key,
-        cfg.expiry_secs,
-        Timestamp::now(),
-    )
-    .ok();
+    let storage = S3StorageConfig {
+        endpoint: cfg.public_endpoint.clone(),
+        region: cfg.region.clone(),
+        bucket: cfg.bucket.clone(),
+        access_key_id: cfg.access_key_id.clone(),
+        secret_access_key: cfg.secret_access_key.clone(),
+    };
+    let expires = Duration::from_secs(cfg.expiry_secs);
+    profile.avatar_url = presign_get(&storage, &file.storage_key, expires, Timestamp::now()).ok();
 }

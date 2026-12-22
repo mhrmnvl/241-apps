@@ -6,6 +6,7 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
+use platform_core::sql::contains_pattern;
 use uuid::Uuid;
 
 pub use concession_policy::{assert_valid_concession_rule, compute_concession_amount};
@@ -137,16 +138,7 @@ pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, App
             "Kata kunci pencarian maksimal {MAX_SEARCH_LEN} karakter"
         )));
     }
-    let mut escaped = String::with_capacity(trimmed.len() + 2);
-    escaped.push('%');
-    for ch in trimmed.chars() {
-        if matches!(ch, '\\' | '%' | '_') {
-            escaped.push('\\');
-        }
-        escaped.push(ch);
-    }
-    escaped.push('%');
-    Ok(Some(escaped))
+    Ok(contains_pattern(Some(trimmed)))
 }
 
 pub fn assert_non_negative_rupiah(amount: i64, field: &str) -> Result<i64, AppError> {

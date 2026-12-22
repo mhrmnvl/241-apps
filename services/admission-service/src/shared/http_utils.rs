@@ -1,8 +1,9 @@
+use platform_core::time::parse_flexible_date;
 use std::fmt::Write as _;
 
 use axum::http::HeaderMap;
 use axum::http::header::AUTHORIZATION;
-use jiff::civil::{Date, DateTime};
+use jiff::civil::Date;
 use platform_core::error::AppError;
 use serde::Deserialize;
 use serde::de::Deserializer;
@@ -62,30 +63,8 @@ fn percent_encode_rfc5987(input: &str) -> String {
     out
 }
 
-pub fn escape_like(raw: &str) -> String {
-    raw.replace('\\', "\\\\")
-        .replace('%', "\\%")
-        .replace('_', "\\_")
-}
-
-pub fn parse_flexible_date(raw: &str) -> Result<Date, AppError> {
-    let trimmed = raw.trim();
-    if trimmed.len() == 10 {
-        let bytes = trimmed.as_bytes();
-        if matches!((bytes.get(4), bytes.get(7)), (Some(b'-'), Some(b'-'))) {
-            return trimmed
-                .parse::<Date>()
-                .map_err(|_| AppError::bad_request(INVALID_DATE_MESSAGE));
-        }
-        return Err(AppError::bad_request(INVALID_DATE_MESSAGE));
-    }
-    if let Ok(dt) = trimmed.parse::<DateTime>() {
-        return Ok(dt.date());
-    }
-    if let Ok(ts) = trimmed.parse::<jiff::Timestamp>() {
-        return Ok(ts.to_zoned_datetime(jiff::tz::TimeZone::UTC).date());
-    }
-    Err(AppError::bad_request(INVALID_DATE_MESSAGE))
+pub fn require_date(raw: &str) -> Result<Date, AppError> {
+    parse_flexible_date(raw).ok_or_else(|| AppError::bad_request(INVALID_DATE_MESSAGE))
 }
 
 pub fn parse_optional_uuid(raw: Option<&str>, field_label: &str) -> Result<Option<Uuid>, AppError> {
@@ -264,8 +243,7 @@ mod tests {
     }
 
     #[test]
-    fn escapes_sql_like_wildcards_and_formats_rupiah() {
-        assert_eq!(escape_like("100%_a\\b"), "100\\%\\_a\\\\b");
+    fn formats_rupiah() {
         assert_eq!(format_rupiah_id(0), "Rp 0");
         assert_eq!(format_rupiah_id(200_000), "Rp 200.000");
         assert_eq!(format_rupiah_id(1_250_000), "Rp 1.250.000");
@@ -275,9 +253,9 @@ mod tests {
     #[test]
     fn parses_flexible_dates_and_optional_uuids() -> TestResult {
         let expected = jiff::civil::date(2026, 7, 1);
-        assert_eq!(parse_flexible_date("2026-07-01")?, expected);
-        assert_eq!(parse_flexible_date("2026-07-01T10:15:00Z")?, expected);
-        assert!(parse_flexible_date("2026-02-30").is_err());
+        assert_eq!(require_date("2026-07-01")?, expected);
+        assert_eq!(require_date("2026-07-01T10:15:00Z")?, expected);
+        assert!(require_date("2026-02-30").is_err());
 
         assert_eq!(parse_optional_uuid(None, "waveId")?, None);
         assert_eq!(parse_optional_uuid(Some("   "), "waveId")?, None);

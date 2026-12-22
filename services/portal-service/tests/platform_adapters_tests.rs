@@ -25,6 +25,7 @@ use uuid::Uuid;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, Request as WiremockRequest, Respond, ResponseTemplate};
 
+use platform_core::cache::TtlCache;
 use portal_service::app::{build_router, build_router_with_routes};
 use portal_service::config::PortalConfig;
 use portal_service::platform::profile_lookup::{
@@ -34,7 +35,6 @@ use portal_service::platform::school_snapshot::{
     HttpSchoolSnapshot, SchoolAcademicSnapshot, SchoolHrSnapshot, SchoolIdentitySnapshot,
     SchoolLiveSnapshotDto, SchoolSnapshot, SchoolSnapshotPort, SchoolStudentSnapshot,
 };
-use portal_service::platform::ttl_cache::TtlCache;
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::shared::upload::MAX_UPLOAD_BODY_BYTES;
 use portal_service::state::{PortalState, S3PresignConfig};
@@ -249,7 +249,7 @@ async fn mount_all_snapshot_mocks(
         mount_get_data_mock(server, endpoint, data, expected_calls, delay).await;
     }
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(
             ResponseTemplate::new(200)
@@ -299,7 +299,7 @@ async fn ttl_cache_evicts_expires_and_clears() {
 async fn assert_profile_lookup_outage_503() -> TestResult {
     let fail_server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(500))
         .expect(1)
         .mount(&fail_server)
@@ -328,7 +328,7 @@ async fn profile_lookup_chunks_over_200_caches_positive_and_negative_and_returns
     let chunk_sizes = Arc::new(Mutex::new(Vec::new()));
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(BatchProfileResponder {
             chunk_sizes: Arc::clone(&chunk_sizes),
@@ -465,7 +465,7 @@ async fn mount_stale_recovery_mocks(server: &MockServer, leader_a: Uuid, leader_
     )
     .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{ "userId": leader_a, "username": "19850101", "name": "Ustadz Ahmad" }]
         })))
@@ -526,7 +526,7 @@ async fn assert_stale_if_error_recovery_and_hr_profile_fallback() -> TestResult 
 
 async fn mount_profile_ok_then_500(server: &MockServer, leader_a: Uuid) {
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{ "userId": leader_a, "username": "19850101", "name": "Ustadz Ahmad" }]
         })))
@@ -534,7 +534,7 @@ async fn mount_profile_ok_then_500(server: &MockServer, leader_a: Uuid) {
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(500))
         .mount(server)
         .await;
@@ -668,7 +668,7 @@ async fn school_snapshot_degrades_unconfigured_to_null_and_uses_stale_if_error_o
         .mount(&hr_fail_server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&hr_fail_server)
         .await;

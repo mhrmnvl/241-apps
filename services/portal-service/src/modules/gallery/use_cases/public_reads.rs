@@ -1,12 +1,13 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::response::{PaginatedResponse, PaginationMeta};
+use platform_core::sql::contains_pattern;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
 use super::super::domain::{
     AlbumMetaRecord, AlbumSummaryDto, GalleryPhotoDto, PublicAlbumDetailQuery,
-    PublicAlbumListQuery, PublicGalleryAlbumDetailDto, PublicGalleryPhotosDto, escape_like_pattern,
+    PublicAlbumListQuery, PublicGalleryAlbumDetailDto, PublicGalleryPhotosDto,
     normalize_pagination,
 };
 use super::super::repo::{discovery as discovery_repo, public as public_repo};
@@ -107,7 +108,7 @@ pub(crate) async fn search_public_albums(
     limit: i64,
     now: Timestamp,
 ) -> Result<Vec<AlbumSummaryDto>, AppError> {
-    let Some(pattern) = escape_like_pattern(Some(query)) else {
+    let Some(pattern) = contains_pattern(Some(query)) else {
         return Ok(Vec::new());
     };
     let bounded = limit.clamp(1, 50);

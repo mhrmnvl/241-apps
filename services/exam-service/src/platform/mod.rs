@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use platform_core::ids::dedup_uuids;
 
 use platform_core::error::AppError;
 use platform_core::service_client::ServiceClient;
@@ -11,16 +11,10 @@ pub mod assessment;
 pub mod hr;
 pub mod identity;
 pub mod student;
-pub mod ttl_cache;
 
 #[derive(Serialize)]
 struct IdsRequest<'a> {
     ids: &'a [Uuid],
-}
-
-pub(super) fn dedup_uuids(ids: &[Uuid]) -> Vec<Uuid> {
-    let mut seen = HashSet::with_capacity(ids.len());
-    ids.iter().copied().filter(|id| seen.insert(*id)).collect()
 }
 
 pub(super) async fn post_ids_chunked<T: DeserializeOwned>(
@@ -30,7 +24,7 @@ pub(super) async fn post_ids_chunked<T: DeserializeOwned>(
     ids: &[Uuid],
     chunk_size: usize,
 ) -> Result<Vec<T>, AppError> {
-    let unique = dedup_uuids(ids);
+    let unique = dedup_uuids(ids.iter().copied());
     if unique.is_empty() {
         return Ok(Vec::new());
     }

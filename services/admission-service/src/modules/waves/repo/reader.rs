@@ -1,3 +1,4 @@
+use platform_core::sql::contains_pattern;
 use std::collections::HashMap;
 
 use jiff::civil::Date;
@@ -7,7 +8,6 @@ use uuid::Uuid;
 
 use super::{WAVE_COLS, WaveDbRow, WaveWithCountDbRow};
 use crate::modules::waves::domain::{WaveCapacity, WaveRow, is_wave_full};
-use crate::shared::http_utils::escape_like;
 
 pub async fn count_filled_by_wave<'e, E>(
     executor: E,
@@ -139,10 +139,7 @@ pub(in crate::modules::waves) async fn find_all_paginated(
     academic_year_id: Option<Uuid>,
     is_active: Option<bool>,
 ) -> Result<(Vec<(WaveRow, i64)>, i64), AppError> {
-    let pattern = search
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| format!("%{}%", escape_like(s)));
+    let pattern = contains_pattern(search);
 
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)::bigint FROM admission_waves w \

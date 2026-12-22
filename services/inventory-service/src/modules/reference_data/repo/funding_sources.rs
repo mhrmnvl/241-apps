@@ -1,10 +1,11 @@
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
 
 use super::map_pg_delete_err;
-use crate::modules::reference_data::domain::{InventoryFundingSourceDto, ilike_pattern};
+use crate::modules::reference_data::domain::InventoryFundingSourceDto;
 
 #[derive(FromRow)]
 struct FundingSourceRow {
@@ -31,7 +32,7 @@ pub(in crate::modules::reference_data) async fn list<'e, E: PgExecutor<'e>>(
     executor: E,
     search: Option<&str>,
 ) -> Result<Vec<InventoryFundingSourceDto>, AppError> {
-    let pattern = ilike_pattern(search);
+    let pattern = contains_pattern(search);
     let rows: Vec<FundingSourceRow> = sqlx::query_as(
         "SELECT id, code, name, description, created_at
          FROM inventory_funding_sources

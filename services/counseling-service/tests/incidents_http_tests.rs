@@ -206,7 +206,7 @@ async fn mount_academic_and_profile_mocks(server: &MockServer, ids: &TestIds) {
         .await;
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": ids.student_user_id, "name": "Ahmad Fauzi" },

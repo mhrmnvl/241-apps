@@ -2,6 +2,7 @@ use jiff::Timestamp;
 use jiff::civil::{Date, DateTime};
 use jiff::tz::TimeZone;
 use platform_core::error::AppError;
+use platform_core::time::parse_flexible_date;
 
 fn is_iso_date(raw: &str) -> bool {
     let bytes = raw.as_bytes();
@@ -22,23 +23,13 @@ fn local_to_utc(ndt: DateTime, tz: &TimeZone) -> Timestamp {
     })
 }
 
-pub fn parse_flexible_date(raw: &str) -> Result<Date, AppError> {
-    let trimmed = raw.trim();
-    if is_iso_date(trimmed)
-        && let Ok(date) = trimmed.parse::<Date>()
-    {
-        return Ok(date);
-    }
-    if let Ok(dt) = trimmed.parse::<DateTime>() {
-        return Ok(dt.date());
-    }
-    if let Ok(ts) = trimmed.parse::<Timestamp>() {
-        return Ok(ts.to_zoned_datetime(TimeZone::UTC).date());
-    }
-    Err(AppError::bad_request_code(
-        "INVALID_DATE",
-        format!("Format tanggal tidak valid '{raw}': gunakan YYYY-MM-DD atau RFC3339"),
-    ))
+pub fn require_date(raw: &str) -> Result<Date, AppError> {
+    parse_flexible_date(raw).ok_or_else(|| {
+        AppError::bad_request_code(
+            "INVALID_DATE",
+            format!("Format tanggal tidak valid '{raw}': gunakan YYYY-MM-DD atau RFC3339"),
+        )
+    })
 }
 
 pub fn parse_flexible_timestamp_bound(

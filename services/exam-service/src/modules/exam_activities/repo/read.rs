@@ -1,3 +1,4 @@
+use platform_core::ids::dedup_uuids;
 use std::collections::HashMap;
 use std::str::FromStr;
 
@@ -11,7 +12,7 @@ use crate::modules::exam_activities::domain::{
 use crate::modules::exam_packages::ExamPackageStatus;
 use crate::shared::policy::{ExamCategory, ExamType};
 
-use super::{ACTIVITY_COLS, ActivityRow, dedup_uuids};
+use super::{ACTIVITY_COLS, ActivityRow};
 
 #[derive(FromRow)]
 struct EventRefRow {
@@ -80,7 +81,7 @@ pub(crate) async fn find_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
 ) -> Result<Vec<ExamActivity>, ExamError> {
-    let unique = dedup_uuids(ids);
+    let unique = dedup_uuids(ids.iter().copied());
     if unique.is_empty() {
         return Ok(Vec::new());
     }
@@ -151,7 +152,7 @@ pub(crate) async fn list_schedule_classrooms_by_activities(
     pool: &PgPool,
     activity_ids: &[Uuid],
 ) -> Result<HashMap<Uuid, Vec<Uuid>>, ExamError> {
-    let unique = dedup_uuids(activity_ids);
+    let unique = dedup_uuids(activity_ids.iter().copied());
     if unique.is_empty() {
         return Ok(HashMap::new());
     }

@@ -1,4 +1,5 @@
 use jiff::Timestamp;
+use platform_core::sql::is_unique_violation;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -28,13 +29,6 @@ pub(crate) struct NewMakeupSchedule<'a> {
 struct OriginalLivenessRow {
     status: String,
     ends_at: jiff_sqlx::Timestamp,
-}
-
-fn is_unique_violation(err: &sqlx::Error) -> bool {
-    matches!(
-        err,
-        sqlx::Error::Database(db_err) if db_err.code().as_deref() == Some("23505")
-    )
 }
 
 pub(crate) async fn assert_no_live_makeup_clash(

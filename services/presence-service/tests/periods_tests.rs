@@ -436,7 +436,7 @@ async fn periods_close_rejects_incomplete_capped_at_10_with_true_total_and_wirem
     let expected_ids: HashSet<Uuid> = expected_first_ten.iter().map(|(_, u)| *u).collect();
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .and(header("x-provisioning-token", TEST_PROVISIONING_TOKEN))
         .respond_with(StrictCapProfileResponder { expected_ids })
         .mount(&mock)

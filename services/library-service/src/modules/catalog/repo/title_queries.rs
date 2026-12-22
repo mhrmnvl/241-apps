@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -76,12 +77,7 @@ pub(crate) async fn list_paged(
     filter: &ListTitlesFilter,
     page: NormalizedPagination,
 ) -> Result<(Vec<BookTitle>, i64), AppError> {
-    let pattern = filter
-        .search
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"));
+    let pattern = contains_pattern(filter.search.as_deref());
 
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM book_titles t

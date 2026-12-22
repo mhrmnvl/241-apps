@@ -2,13 +2,14 @@ use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use platform_core::response::PaginatedResponse;
+use platform_core::sql::contains_pattern;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
 use super::super::domain::{
     AdminAlbumListQuery, AlbumRecord, CreateAlbumInput, GalleryAlbumDetailDto, GalleryAlbumDto,
     GalleryAlbumListItemDto, UpdateAlbumInput, ValidatedAlbumUpdate, apply_patch,
-    escape_like_pattern, normalize_pagination, to_album_dto, to_photo_admin_dto,
+    normalize_pagination, to_album_dto, to_photo_admin_dto,
 };
 use super::super::repo::albums::UpdateAlbumParams;
 use super::super::repo::{album_slugs, albums as album_repo, photos as photo_repo};
@@ -43,7 +44,7 @@ pub(crate) async fn list_admin_albums(
     query: AdminAlbumListQuery,
 ) -> Result<PaginatedResponse<GalleryAlbumListItemDto>, AppError> {
     let (page, limit, offset) = normalize_pagination(query.page, query.limit, 10, 50);
-    let search_pattern = escape_like_pattern(query.search.as_deref());
+    let search_pattern = contains_pattern(query.search.as_deref());
     let include_deleted = query.include_deleted.unwrap_or(false);
     let (items, total) = album_repo::find_admin_albums(
         &state.pool,

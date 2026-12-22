@@ -7,6 +7,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
+use platform_core::password::PasswordHasher;
 use platform_core::service_client::ServiceClient;
 use platform_core::time::jakarta_tz;
 use sqlx::PgPool;
@@ -14,7 +15,6 @@ use student_service::platform::academic_lookup::HttpAcademicLookup;
 use student_service::platform::account_provisioning::HttpAccountProvisioning;
 use student_service::platform::profile_lookup::{HttpProfileLookup, ProfileSummary};
 use student_service::platform::report_card_lookup::HttpReportCardLookup;
-use student_service::shared::password::PasswordHasher;
 use student_service::state::StudentState;
 use uuid::Uuid;
 

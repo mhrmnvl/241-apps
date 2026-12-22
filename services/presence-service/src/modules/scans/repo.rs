@@ -1,6 +1,7 @@
 use jiff::{SignedDuration, Timestamp};
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::is_unique_violation;
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
 
@@ -68,13 +69,6 @@ pub(super) struct InsertScanParams<'a> {
 pub(super) enum InsertScanResult {
     Inserted,
     ConflictUnique,
-}
-
-fn is_unique_violation(err: &sqlx::Error) -> bool {
-    matches!(
-        err,
-        sqlx::Error::Database(db_err) if db_err.code().as_deref() == Some("23505")
-    )
 }
 
 pub(super) async fn find_by_device_and_event_id(

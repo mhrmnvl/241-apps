@@ -171,7 +171,7 @@ async fn mount_defaults(server: &MockServer, ids: &TestIds) {
     )
     .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": ids.pic_user, "name": "Ustadzah Aisyah" },

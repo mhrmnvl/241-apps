@@ -7,8 +7,8 @@ use super::inputs::{
     ValidatedUpdateEmployee,
 };
 use crate::platform::account_provisioning::UpdateAccountProfileInput;
-use crate::shared::date::parse_flexible_date;
-use crate::shared::password::random_password;
+use crate::shared::date::require_date;
+use platform_core::password::random_password;
 
 const MIN_USERNAME_LEN: usize = 3;
 const MAX_USERNAME_LEN: usize = 50;
@@ -135,7 +135,7 @@ pub(crate) fn validate_create(
     let nik = validate_required(&input.nik, "NIK", MAX_NIK_LEN)?;
     let gender = validate_gender(&input.gender)?;
     let birth_place = validate_required(&input.birth_place, "Tempat lahir", MAX_PLACE_LEN)?;
-    let birth_date = parse_flexible_date(&input.birth_date)?;
+    let birth_date = require_date(&input.birth_date)?;
     let email = validate_email(input.email)?;
     let phone = validate_optional(input.phone, "Telepon", MAX_PHONE_LEN)?;
     let nip = validate_optional(input.nip, "NIP", MAX_NIP_LEN)?;
@@ -184,11 +184,7 @@ pub(crate) fn validate_update_profile(
         nik: validate_opt_req(input.nik.as_deref(), "NIK", MAX_NIK_LEN)?,
         gender: input.gender.as_deref().map(validate_gender).transpose()?,
         birth_place: validate_opt_req(input.birth_place.as_deref(), "Tempat lahir", MAX_PLACE_LEN)?,
-        birth_date: input
-            .birth_date
-            .as_deref()
-            .map(parse_flexible_date)
-            .transpose()?,
+        birth_date: input.birth_date.as_deref().map(require_date).transpose()?,
         email: validate_email(input.email)?,
         phone: validate_optional(input.phone, "Telepon", MAX_PHONE_LEN)?,
     })

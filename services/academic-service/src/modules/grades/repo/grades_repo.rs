@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -43,12 +44,6 @@ impl From<GradeSummaryRow> for GradeSummaryDto {
     }
 }
 
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
-
 pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<GradeDto, AppError> {
     let row: Option<GradeRow> = sqlx::query_as(
         "SELECT id, level, name, is_active FROM grades WHERE id = $1 AND deleted_at IS NULL",
@@ -66,7 +61,7 @@ pub(crate) async fn list_paged(
     is_active: Option<bool>,
     page: NormalizedPagination,
 ) -> Result<(Vec<GradeDto>, i64), AppError> {
-    let pattern = search_pattern(search);
+    let pattern = contains_pattern(search);
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)
          FROM grades

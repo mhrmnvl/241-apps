@@ -1,3 +1,4 @@
+use platform_core::ids::dedup_uuids;
 use std::collections::HashMap;
 
 use async_trait::async_trait;
@@ -6,8 +7,6 @@ use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
-
-use super::dedup_uuids;
 
 const STUDENT_BATCH_LIMIT: usize = 500;
 const SEMESTER_COUNT_BATCH_LIMIT: usize = 200;
@@ -122,7 +121,7 @@ impl StudentLookupPort for HttpStudentLookup {
     }
 
     async fn list_students_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
-        let unique = dedup_uuids(ids);
+        let unique = dedup_uuids(ids.iter().copied());
         if unique.is_empty() {
             return Ok(Vec::new());
         }
@@ -162,7 +161,7 @@ impl StudentLookupPort for HttpStudentLookup {
         &self,
         semester_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, i64>, AppError> {
-        let unique = dedup_uuids(semester_ids);
+        let unique = dedup_uuids(semester_ids.iter().copied());
         if unique.is_empty() {
             return Ok(HashMap::new());
         }

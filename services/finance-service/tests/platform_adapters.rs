@@ -52,7 +52,7 @@ async fn identity_lookup_fetches_school_profile_and_chunks_profiles_batch() -> T
 
     let u1 = Uuid::new_v4();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{ "userId": u1, "name": "Ahmad Fauzi" }]
@@ -210,7 +210,7 @@ async fn mount_student_mocks(
         .mount(student_srv)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{ "userId": user_id, "name": "Siti Aisyah" }]
         })))

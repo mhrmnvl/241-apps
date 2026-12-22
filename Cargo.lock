@@ -28,7 +28,6 @@ dependencies = [
 name = "admission-service"
 version = "0.1.0"
 dependencies = [
- "argon2",
  "async-trait",
  "axum",
  "http",
@@ -484,7 +483,6 @@ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 name = "correspondence-service"
 version = "0.1.0"
 dependencies = [
- "ammonia",
  "async-trait",
  "axum",
  "jiff",
@@ -1080,13 +1078,11 @@ dependencies = [
  "argon2",
  "async-trait",
  "axum",
- "base64 0.23.1",
  "calamine",
  "http",
  "jiff",
  "jiff-sqlx",
  "platform-core",
- "rand",
  "reqwest",
  "rust_xlsxwriter",
  "serde",
@@ -1399,7 +1395,6 @@ dependencies = [
  "sqlx",
  "tokio",
  "tower",
- "tracing",
  "utoipa",
  "uuid",
  "wiremock",
@@ -1577,7 +1572,6 @@ dependencies = [
  "sqlx",
  "tokio",
  "tower",
- "tracing",
  "utoipa",
  "uuid",
  "wiremock",
@@ -1901,11 +1895,15 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 name = "platform-core"
 version = "0.1.0"
 dependencies = [
+ "ammonia",
+ "argon2",
  "async-trait",
  "axum",
+ "base64 0.23.1",
  "hmac",
  "http",
  "jiff",
+ "rand",
  "reqwest",
  "serde",
  "serde_json",
@@ -1914,6 +1912,7 @@ dependencies = [
  "subtle",
  "thiserror",
  "tokio",
+ "tower",
  "tower-http 0.7.1",
  "tracing",
  "tracing-subscriber",
@@ -1942,10 +1941,8 @@ dependencies = [
 name = "portal-service"
 version = "0.1.0"
 dependencies = [
- "ammonia",
  "async-trait",
  "axum",
- "hmac",
  "jiff",
  "jiff-sqlx",
  "platform-core",
@@ -2779,12 +2776,10 @@ dependencies = [
  "argon2",
  "async-trait",
  "axum",
- "base64 0.23.1",
  "calamine",
  "jiff",
  "jiff-sqlx",
  "platform-core",
- "rand",
  "reqwest",
  "rust_xlsxwriter",
  "serde",

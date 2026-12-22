@@ -1,7 +1,8 @@
+use platform_core::multipart::{MultipartFailure, read_file_and_fields};
 use std::collections::HashMap;
 
 use axum::extract::Multipart;
-use axum::extract::multipart::{Field, MultipartError, MultipartRejection};
+use axum::extract::multipart::MultipartRejection;
 use axum::http::StatusCode;
 use platform_core::error::AppError;
 use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
@@ -21,31 +22,24 @@ pub struct UploadedFile {
     pub dimensions: Option<ImageDimensions>,
 }
 
-fn map_multipart_err(err: &MultipartError) -> AppError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return AppError::bad_request_code(
+fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
+    match failure.into() {
+        MultipartFailure::TooLarge => AppError::bad_request_code(
             "FILE_TOO_LARGE",
             "Ukuran berkas melebihi batas maksimal 5 MB",
-        );
+        ),
+        MultipartFailure::Invalid(err) => AppError::bad_request_code(
+            "INVALID_MULTIPART",
+            format!("Gagal membaca data multipart: {err}"),
+        ),
+        MultipartFailure::Missing => {
+            AppError::bad_request_code("EMPTY_FILE", "Berkas unggahan wajib diisi")
+        }
+        MultipartFailure::Duplicate => AppError::bad_request_code(
+            "INVALID_MULTIPART",
+            "Hanya satu berkas yang diizinkan per unggahan",
+        ),
     }
-    AppError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Gagal membaca data multipart: {err}"),
-    )
-}
-
-async fn read_file_field(field: Field<'_>) -> Result<(String, Vec<u8>), AppError> {
-    let file_name = field
-        .file_name()
-        .filter(|name| !name.trim().is_empty())
-        .unwrap_or("upload")
-        .to_owned();
-    let bytes = field
-        .bytes()
-        .await
-        .map_err(|err| map_multipart_err(&err))?
-        .to_vec();
-    Ok((file_name, bytes))
 }
 
 #[derive(Debug, Default)]
@@ -67,37 +61,21 @@ pub fn map_multipart_rejection(err: &MultipartRejection) -> AppError {
     )
 }
 
-pub async fn extract_multipart_parts(mut multipart: Multipart) -> Result<MultipartParts, AppError> {
-    let mut parts = MultipartParts::default();
-    while let Some(field) = multipart
-        .next_field()
+pub async fn extract_multipart_parts(multipart: Multipart) -> Result<MultipartParts, AppError> {
+    let (file, fields) = read_file_and_fields(multipart, "file", "upload")
         .await
-        .map_err(|err| map_multipart_err(&err))?
-    {
-        let Some(name) = field.name().map(str::to_owned) else {
-            continue;
-        };
-        if name == "file" {
-            if parts.file.is_some() {
-                return Err(AppError::bad_request_code(
-                    "INVALID_MULTIPART",
-                    "Hanya satu berkas yang diizinkan per unggahan",
-                ));
-            }
-            parts.file = Some(read_file_field(field).await?);
-        } else {
-            let text = field.text().await.map_err(|err| map_multipart_err(&err))?;
-            parts.fields.insert(name, text);
-        }
-    }
-    Ok(parts)
+        .map_err(upload_error)?;
+    Ok(MultipartParts {
+        fields,
+        file: file.map(|file| (file.name, file.bytes)),
+    })
 }
 
 pub async fn extract_multipart_file(multipart: Multipart) -> Result<(String, Vec<u8>), AppError> {
     extract_multipart_parts(multipart)
         .await?
         .file
-        .ok_or_else(|| AppError::bad_request_code("EMPTY_FILE", "Berkas unggahan wajib diisi"))
+        .ok_or_else(|| upload_error(MultipartFailure::Missing))
 }
 
 fn into_uploaded_file(

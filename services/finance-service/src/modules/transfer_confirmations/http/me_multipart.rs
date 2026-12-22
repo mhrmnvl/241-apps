@@ -1,14 +1,14 @@
 use axum::extract::Multipart;
-use axum::extract::multipart::{Field, MultipartError, MultipartRejection};
-use axum::http::StatusCode;
+use axum::extract::multipart::Field;
 use platform_core::error::AppError;
+use platform_core::multipart::{UploadedFile, read_file_field};
 use uuid::Uuid;
 
 use crate::modules::transfer_confirmations::domain::TransferConfirmationItemInput;
 use crate::modules::transfer_confirmations::dto::TransferConfirmationItemInputDto;
 use crate::modules::transfer_confirmations::use_cases::create_me::CreateMeConfirmationInput;
 use crate::shared::date::parse_accounting_date;
-use crate::shared::proof_upload::ProofUploadError;
+use crate::shared::proof_upload::{ProofUploadError, upload_error};
 
 #[derive(Default)]
 struct RawConfirmationParts {
@@ -16,7 +16,7 @@ struct RawConfirmationParts {
     transfer_date: Option<String>,
     items_json: Option<String>,
     note: Option<String>,
-    file: Option<(String, Vec<u8>)>,
+    file: Option<UploadedFile>,
 }
 
 pub(super) async fn extract_confirmation_multipart(
@@ -24,11 +24,7 @@ pub(super) async fn extract_confirmation_multipart(
     mut multipart: Multipart,
 ) -> Result<CreateMeConfirmationInput, ProofUploadError> {
     let mut parts = RawConfirmationParts::default();
-    while let Some(field) = multipart
-        .next_field()
-        .await
-        .map_err(|err| map_multipart_err(&err))?
-    {
+    while let Some(field) = multipart.next_field().await.map_err(upload_error)? {
         consume_field(&mut parts, field).await?;
     }
     build_input(payer_user_id, parts)
@@ -61,7 +57,11 @@ async fn consume_field(
                     "Hanya satu berkas bukti yang diizinkan",
                 )));
             }
-            parts.file = Some(read_file_field(field).await?);
+            parts.file = Some(
+                read_file_field(field, "proof")
+                    .await
+                    .map_err(upload_error)?,
+            );
         }
         _ => {}
     }
@@ -99,7 +99,10 @@ fn build_input(
         })
         .collect();
 
-    let (file_name, file_bytes) = parts.file.ok_or_else(|| {
+    let UploadedFile {
+        name: file_name,
+        bytes: file_bytes,
+    } = parts.file.ok_or_else(|| {
         ProofUploadError::App(AppError::bad_request_code(
             "INVALID_PROOF_FILE",
             "Berkas bukti wajib dilampirkan",
@@ -118,54 +121,5 @@ fn build_input(
 }
 
 async fn read_text_field(field: Field<'_>) -> Result<String, ProofUploadError> {
-    field.text().await.map_err(|err| map_multipart_err(&err))
-}
-
-async fn read_file_field(field: Field<'_>) -> Result<(String, Vec<u8>), ProofUploadError> {
-    let file_name = field
-        .file_name()
-        .filter(|name| !name.trim().is_empty())
-        .unwrap_or("proof")
-        .to_owned();
-    let bytes = field
-        .bytes()
-        .await
-        .map_err(|err| map_multipart_err(&err))?
-        .to_vec();
-    Ok((file_name, bytes))
-}
-
-pub(super) fn map_rejection(err: &MultipartRejection) -> ProofUploadError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return ProofUploadError::PayloadTooLarge("Ukuran berkas bukti maksimal 5 MB".to_owned());
-    }
-    ProofUploadError::App(AppError::bad_request_code(
-        "INVALID_PROOF_FILE",
-        format!("Data multipart tidak valid: {err}"),
-    ))
-}
-
-fn map_multipart_err(err: &MultipartError) -> ProofUploadError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE || is_length_limit_error(err) {
-        return ProofUploadError::PayloadTooLarge("Ukuran berkas bukti maksimal 5 MB".to_owned());
-    }
-    ProofUploadError::App(AppError::bad_request_code(
-        "INVALID_PROOF_FILE",
-        format!("Gagal membaca data multipart: {err}"),
-    ))
-}
-
-fn is_length_limit_error(err: &dyn std::error::Error) -> bool {
-    let mut current: Option<&dyn std::error::Error> = Some(err);
-    while let Some(source) = current {
-        if source
-            .to_string()
-            .to_ascii_lowercase()
-            .contains("length limit")
-        {
-            return true;
-        }
-        current = source.source();
-    }
-    false
+    field.text().await.map_err(upload_error)
 }

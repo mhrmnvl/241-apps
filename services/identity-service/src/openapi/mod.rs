@@ -23,8 +23,8 @@ use crate::modules::profiles::address_policy::{
     CreateAddressDto, ProfileAddressResponseDto, UpdateAddressDto,
 };
 use crate::modules::profiles::domain::{
-    BatchProfileLookupDto, ProfileAvatarFileDto, ProfileRefItemDto, ProfileSummaryResponseDto,
-    ProfileWithAvatarResponseDto, UpdateProfileDto,
+    BatchProfileLookupDto, ProfileAvatarFileDto, ProfileNameResponseDto, ProfileRefItemDto,
+    ProfileSummaryResponseDto, ProfileWithAvatarResponseDto, UpdateProfileDto,
 };
 use crate::modules::reference_data::domain::{
     BloodTypeResponseDto, RegionNodeResponseDto, ReligionResponseDto,
@@ -97,6 +97,7 @@ fn health_spec() {}
         crate::modules::profiles::http::address_handlers::update_mine,
         crate::modules::profiles::http::address_handlers::remove_mine,
         crate::modules::profiles::http::batch_handlers::batch_profiles,
+        crate::modules::profiles::http::batch_handlers::profile_names,
         crate::modules::reference_data::http::named_handlers::get_religions,
         crate::modules::reference_data::http::named_handlers::get_blood_types,
         crate::modules::reference_data::http::internal_handlers::get_provinces,
@@ -120,7 +121,7 @@ fn health_spec() {}
         SsoExchangeDto, SsoExchangeResponseDto, SsoAppResponseDto,
         IngestAuditLogDto, AuditLogEntryResponseDto,
         ProfileRefItemDto, ProfileAvatarFileDto, ProfileWithAvatarResponseDto, UpdateProfileDto,
-        BatchProfileLookupDto, ProfileSummaryResponseDto,
+        BatchProfileLookupDto, ProfileSummaryResponseDto, ProfileNameResponseDto,
         ProfileAddressResponseDto, CreateAddressDto, UpdateAddressDto,
         ReligionResponseDto, BloodTypeResponseDto, RegionNodeResponseDto,
         SchoolUnitAddressPartsDto, SchoolUnitSocialMediaItemDto, SchoolUnitProfileResponseDto,

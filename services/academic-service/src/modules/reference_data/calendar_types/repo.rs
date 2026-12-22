@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -22,12 +23,6 @@ impl From<CalendarTypeRow> for CalendarTypeDto {
     }
 }
 
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
-
 pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<CalendarTypeDto, AppError> {
     let row: Option<CalendarTypeRow> = sqlx::query_as(
         "SELECT id, name, is_active
@@ -47,7 +42,7 @@ pub(super) async fn list_paged(
     is_active: Option<bool>,
     page: NormalizedPagination,
 ) -> Result<(Vec<CalendarTypeDto>, i64), AppError> {
-    let pattern = search_pattern(search);
+    let pattern = contains_pattern(search);
     let total: i64 = sqlx::query_scalar(
         "SELECT COUNT(*)
          FROM academic_calendar_types

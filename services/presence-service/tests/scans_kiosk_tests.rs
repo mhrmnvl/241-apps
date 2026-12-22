@@ -986,7 +986,7 @@ async fn scan_on_approved_leave_row_preserves_status_and_sets_leave_conflict(
 async fn scan_profile_lookup_outage_returns_503_fail_closed(pool: PgPool) -> TestResult {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&server)
         .await;
@@ -1411,7 +1411,7 @@ async fn scan_validation_boundaries_and_wiremock_flow_work(pool: PgPool) -> Test
     .await?;
     let empty_prof_server = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [] })))
         .mount(&empty_prof_server)
         .await;

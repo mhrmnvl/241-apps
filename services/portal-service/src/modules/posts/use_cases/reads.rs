@@ -1,11 +1,12 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::response::PaginatedResponse;
+use platform_core::sql::contains_pattern;
 use uuid::Uuid;
 
 use super::super::domain::{
     AdminPostListQuery, PostAdminDetailDto, PostAdminSummaryDto, PostDetailDto,
-    escape_like_pattern, normalize_pagination, to_admin_summary_dto,
+    normalize_pagination, to_admin_summary_dto,
 };
 use super::super::repo::queries::{self, AdminPostFilter};
 use super::{author_name_for, hydrate_admin_detail, hydrate_public_detail, resolve_author_names};
@@ -16,7 +17,7 @@ pub(crate) async fn list_admin_posts(
     query: AdminPostListQuery,
 ) -> Result<PaginatedResponse<PostAdminSummaryDto>, AppError> {
     let (page, limit, offset) = normalize_pagination(query.page, query.limit, 10, 100);
-    let search_pattern = escape_like_pattern(query.search.as_deref());
+    let search_pattern = contains_pattern(query.search.as_deref());
     let filter = AdminPostFilter {
         post_type: query.post_type,
         status: query.status,

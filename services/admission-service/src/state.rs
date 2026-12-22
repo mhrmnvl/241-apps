@@ -13,8 +13,8 @@ use crate::platform::account_provisioning::AccountProvisioningPort;
 use crate::platform::reference_lookup::ReferenceLookupPort;
 use crate::platform::region_lookup::RegionLookupPort;
 use crate::platform::student_enrollment::StudentEnrollmentPort;
-use crate::shared::password::PasswordHasher;
 use crate::shared::rate_limit::RegisterRateLimiter;
+use platform_core::password::PasswordHasher;
 
 #[derive(Clone)]
 pub struct AdmissionState {

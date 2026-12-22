@@ -10,7 +10,7 @@ use super::super::repo;
 use super::super::repo::commands::InsertManualParams;
 use crate::modules::credentials::domain::validate_reason;
 use crate::modules::{attendance_periods, work_patterns};
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 use crate::state::PresenceState;
 
 async fn write_create_audit(
@@ -44,7 +44,7 @@ pub(crate) async fn execute(
     actor_id: Uuid,
     input: CreateDailyPresenceInput,
 ) -> Result<DailyPresenceDto, AppError> {
-    let date = parse_flexible_date(&input.date)?;
+    let date = require_date(&input.date)?;
     let note = validate_optional_note(input.note)?;
     let reason = validate_reason(&input.reason)?;
     let month_i32 = i32::from(date.month());

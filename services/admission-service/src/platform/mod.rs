@@ -3,7 +3,6 @@ use std::collections::HashSet;
 use platform_core::error::AppError;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use uuid::Uuid;
 
 pub mod account_provisioning;
 pub mod option_lists;
@@ -33,11 +32,6 @@ struct UpstreamErrorWire {
 
 pub(crate) fn normalize_base_url(raw: &str) -> String {
     raw.trim().trim_end_matches('/').to_owned()
-}
-
-pub(crate) fn dedup_uuids(ids: &[Uuid]) -> Vec<Uuid> {
-    let mut seen = HashSet::with_capacity(ids.len());
-    ids.iter().copied().filter(|id| seen.insert(*id)).collect()
 }
 
 pub(crate) fn dedup_strings(values: &[String]) -> Vec<String> {

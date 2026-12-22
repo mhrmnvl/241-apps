@@ -1,10 +1,11 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
 use super::super::domain::{
-    PageMetaRecord, PublicNavItemDto, PublicPageDto, PublicSearchPageItemDto, escape_like_pattern,
+    PageMetaRecord, PublicNavItemDto, PublicPageDto, PublicSearchPageItemDto,
     to_public_nav_item_dto, to_public_page_dto, to_search_item_dto,
 };
 use super::super::repo::{public_pages, slugs};
@@ -71,7 +72,7 @@ pub(crate) async fn search_public(
     limit: i64,
     now: Timestamp,
 ) -> Result<Vec<PublicSearchPageItemDto>, AppError> {
-    let Some(pattern) = escape_like_pattern(Some(query)) else {
+    let Some(pattern) = contains_pattern(Some(query)) else {
         return Ok(Vec::new());
     };
     let bounded = limit.clamp(1, 50);

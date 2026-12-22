@@ -9,7 +9,7 @@ pub(crate) use categories::{
 };
 pub(crate) use tags::{
     CreateTagInput, PostTagDto, PostTagRefDto, TagSearchQuery, UpdateTagInput, ValidatedTag,
-    dedup_tags_for_resolve, escape_like_pattern, validate_tag_name_and_slug, validate_tag_rename,
+    dedup_tags_for_resolve, validate_tag_name_and_slug, validate_tag_rename,
 };
 
 pub(super) fn cap_slug(slug: String, max_len: usize) -> String {

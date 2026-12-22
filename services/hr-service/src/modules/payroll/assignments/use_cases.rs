@@ -4,7 +4,7 @@ use uuid::Uuid;
 use super::repo::{self, AssignmentRecord, InsertAssignmentParams};
 use super::{CreateSalaryAssignmentInput, SalaryAssignmentDto, SalaryAssignmentHolderDto};
 use crate::modules::payroll::error::PayrollHttpError;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 use crate::state::HrState;
 
 fn to_dto(rec: AssignmentRecord, display_name: Option<String>) -> SalaryAssignmentDto {
@@ -65,7 +65,7 @@ pub(super) async fn create(
     input: CreateSalaryAssignmentInput,
     created_by: Uuid,
 ) -> Result<SalaryAssignmentDto, PayrollHttpError> {
-    let effective_from = parse_flexible_date(&input.effective_from)?;
+    let effective_from = require_date(&input.effective_from)?;
     let day_before = effective_from
         .yesterday()
         .map_err(|_| AppError::bad_request_code("INVALID_DATE", "effectiveFrom out of range"))?;

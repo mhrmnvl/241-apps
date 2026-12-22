@@ -1,8 +1,7 @@
+use platform_core::multipart::{MultipartFailure, read_file_and_fields};
 use std::collections::HashMap;
 
 use axum::extract::Multipart;
-use axum::extract::multipart::{Field, MultipartError};
-use axum::http::StatusCode;
 
 use crate::error::ExamError;
 
@@ -12,35 +11,23 @@ pub struct UploadedFilePart {
     pub bytes: Vec<u8>,
 }
 
-fn map_multipart_err(err: &MultipartError, too_large_message: &str) -> ExamError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return ExamError::payload_too_large(too_large_message);
-    }
-    ExamError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Gagal membaca data multipart: {err}"),
-    )
-}
-
-async fn read_file_field(
-    field: Field<'_>,
-    max_bytes: usize,
+fn upload_error(
+    failure: MultipartFailure,
     too_large_message: &str,
-) -> Result<UploadedFilePart, ExamError> {
-    let file_name = field
-        .file_name()
-        .filter(|name| !name.trim().is_empty())
-        .unwrap_or("upload")
-        .to_owned();
-    let bytes = field
-        .bytes()
-        .await
-        .map_err(|err| map_multipart_err(&err, too_large_message))?
-        .to_vec();
-    if bytes.len() > max_bytes {
-        return Err(ExamError::payload_too_large(too_large_message));
+    missing_message: &str,
+) -> ExamError {
+    match failure {
+        MultipartFailure::TooLarge => ExamError::payload_too_large(too_large_message),
+        MultipartFailure::Invalid(err) => ExamError::bad_request_code(
+            "INVALID_MULTIPART",
+            format!("Gagal membaca data multipart: {err}"),
+        ),
+        MultipartFailure::Missing => ExamError::bad_request(missing_message),
+        MultipartFailure::Duplicate => ExamError::bad_request_code(
+            "INVALID_MULTIPART",
+            "Hanya satu berkas yang diizinkan per unggahan",
+        ),
     }
-    Ok(UploadedFilePart { file_name, bytes })
 }
 
 pub async fn extract_single_file(
@@ -55,39 +42,24 @@ pub async fn extract_single_file(
 }
 
 pub async fn extract_file_and_fields(
-    mut multipart: Multipart,
+    multipart: Multipart,
     max_bytes: usize,
     too_large_message: &str,
     missing_message: &str,
 ) -> Result<(UploadedFilePart, HashMap<String, String>), ExamError> {
-    let mut file_part: Option<UploadedFilePart> = None;
-    let mut fields = HashMap::new();
-    while let Some(field) = multipart
-        .next_field()
+    let fail = |failure| upload_error(failure, too_large_message, missing_message);
+    let (file, fields) = read_file_and_fields(multipart, "file", "upload")
         .await
-        .map_err(|err| map_multipart_err(&err, too_large_message))?
-    {
-        let Some(name) = field.name().map(str::to_owned) else {
-            continue;
-        };
-        if name == "file" {
-            if file_part.is_some() {
-                return Err(ExamError::bad_request_code(
-                    "INVALID_MULTIPART",
-                    "Hanya satu berkas yang diizinkan per unggahan",
-                ));
-            }
-            file_part = Some(read_file_field(field, max_bytes, too_large_message).await?);
-        } else {
-            let value = field
-                .text()
-                .await
-                .map_err(|err| map_multipart_err(&err, too_large_message))?;
-            fields.insert(name, value);
-        }
+        .map_err(fail)?;
+    let file = file.ok_or_else(|| fail(MultipartFailure::Missing))?;
+    if file.bytes.len() > max_bytes {
+        return Err(fail(MultipartFailure::TooLarge));
     }
-    let file = file_part.ok_or_else(|| ExamError::bad_request(missing_message))?;
-    Ok((file, fields))
+    let part = UploadedFilePart {
+        file_name: file.name,
+        bytes: file.bytes,
+    };
+    Ok((part, fields))
 }
 
 #[cfg(test)]

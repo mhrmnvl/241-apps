@@ -1,3 +1,4 @@
+use platform_core::sql::contains_pattern;
 use std::collections::HashMap;
 
 use platform_core::error::AppError;
@@ -7,7 +8,6 @@ use uuid::Uuid;
 use super::ReviewQueueRecord;
 use crate::modules::document_reviews::domain::dto::{DocumentReviewCountsDto, DocumentReviewTab};
 use crate::shared::enums::{AdmissionDocumentStatus, AdmissionStatus};
-use crate::shared::response::search_like_pattern;
 
 const REQ_MISSING_SQL: &str = "EXISTS (\
     SELECT 1 FROM admission_document_types dt \
@@ -154,7 +154,7 @@ pub(in crate::modules::document_reviews) async fn find_queue(
     )
     .fetch_all(pool)
     .await?;
-    let pattern = search_like_pattern(search);
+    let pattern = contains_pattern(search);
     let counts = count_tabs(pool, wave_id, pattern.as_deref()).await?;
     let (tab_sql, total) = tab_filter(tab, counts);
     let sql = format!(

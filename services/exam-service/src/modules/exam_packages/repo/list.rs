@@ -1,3 +1,4 @@
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -28,19 +29,6 @@ struct PackageSummaryRow {
     updated_at: jiff_sqlx::Timestamp,
     deleted_at: Option<jiff_sqlx::Timestamp>,
     item_count: i64,
-}
-
-fn escape_like(raw: &str) -> String {
-    let mut out = String::with_capacity(raw.len() + 2);
-    out.push('%');
-    for ch in raw.chars() {
-        if matches!(ch, '\\' | '%' | '_') {
-            out.push('\\');
-        }
-        out.push(ch);
-    }
-    out.push('%');
-    out
 }
 
 fn map_summary(row: PackageSummaryRow) -> Result<ExamPackageSummary, ExamError> {
@@ -94,12 +82,7 @@ pub(crate) async fn find_all(
     filter: &PackageListFilter,
 ) -> Result<(Vec<ExamPackageSummary>, i64), ExamError> {
     let status = filter.status.map(ExamPackageStatus::as_str);
-    let search = filter
-        .search
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(escape_like);
+    let search = contains_pattern(filter.search.as_deref());
     let total = count_filtered(pool, filter, status, search.as_deref()).await?;
 
     let rows: Vec<PackageSummaryRow> = sqlx::query_as(

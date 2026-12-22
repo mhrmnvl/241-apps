@@ -1,11 +1,11 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::response::PaginatedResponse;
+use platform_core::sql::contains_pattern;
 use serde::{Deserialize, Serialize};
 
 use super::super::domain::{
-    AnnouncementScope, PostDetailDto, PostSummaryDto, PublicPostListQuery, escape_like_pattern,
-    normalize_pagination,
+    AnnouncementScope, PostDetailDto, PostSummaryDto, PublicPostListQuery, normalize_pagination,
 };
 use super::super::repo::public_queries::{self, PublicPostFilter};
 use super::super::repo::slugs;
@@ -68,7 +68,7 @@ pub(crate) async fn list_public_posts(
     let tag_slug = normalize_opt(query.tag_slug.as_deref());
     let scope = query.scope.unwrap_or_default();
     let search_trimmed = normalize_opt(query.search.as_deref());
-    let search_pattern = escape_like_pattern(search_trimmed.as_deref());
+    let search_pattern = contains_pattern(search_trimmed.as_deref());
     let cache_key = public_list_cache_key(
         query.post_type,
         page,

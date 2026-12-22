@@ -8,7 +8,7 @@ use crate::modules::waves::domain::{WaveRow, validate_wave_dates, validate_wave_
 use crate::modules::waves::dto::{UpdateWaveRequest, WaveDto};
 use crate::modules::waves::repo::{self, WaveRepoInput};
 use crate::shared::audit::record_audit;
-use crate::shared::http_utils::{parse_flexible_date, require_trimmed_non_empty};
+use crate::shared::http_utils::{require_date, require_trimmed_non_empty};
 use crate::state::AdmissionState;
 
 fn merge_update_input(
@@ -34,11 +34,11 @@ fn merge_update_input(
         None => existing.code,
     };
     let start_date = match req.start_date.as_deref() {
-        Some(raw) => parse_flexible_date(raw)?,
+        Some(raw) => require_date(raw)?,
         None => existing.start_date,
     };
     let end_date = match req.end_date.as_deref() {
-        Some(raw) => parse_flexible_date(raw)?,
+        Some(raw) => require_date(raw)?,
         None => existing.end_date,
     };
     validate_wave_dates(start_date, end_date)?;

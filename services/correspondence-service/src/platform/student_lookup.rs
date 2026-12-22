@@ -5,8 +5,8 @@ use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::platform::ttl_cache::TtlCache;
 use crate::platform::{LookupOutcome, normalize_optional_url};
+use platform_core::cache::TtlCache;
 
 const DIRECTORY_CACHE_KEY: &str = "default";
 const MAX_CACHE_ENTRIES: usize = 16;

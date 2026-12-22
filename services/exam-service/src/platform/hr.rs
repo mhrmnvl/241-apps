@@ -8,7 +8,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use super::post_ids_chunked;
-use crate::platform::ttl_cache::TtlCache;
+use platform_core::cache::TtlCache;
 
 pub const EMPLOYEE_CACHE_TTL: Duration = Duration::from_secs(600);
 pub const EMPLOYEE_CACHE_MAX_ENTRIES: usize = 5_000;

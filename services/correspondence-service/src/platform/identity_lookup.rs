@@ -2,15 +2,15 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use async_trait::async_trait;
+use platform_core::profiles::{HasUserId, ProfileBatchClient, ProfileView};
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::platform::ttl_cache::TtlCache;
 use crate::platform::{LookupOutcome, normalize_optional_url};
+use platform_core::cache::TtlCache;
 
-const BATCH_LIMIT: usize = 200;
 const SCHOOL_PROFILE_CACHE_KEY: &str = "default";
 const SCHOOL_PROFILE_MAX_ENTRIES: usize = 16;
 const PROFILE_CACHE_MAX_ENTRIES: usize = 2_000;
@@ -53,47 +53,35 @@ pub trait IdentityLookupPort: Send + Sync {
     ) -> LookupOutcome<HashMap<Uuid, PersonProfileRef>>;
 }
 
+impl HasUserId for PersonProfileRef {
+    fn user_id(&self) -> Uuid {
+        self.user_id
+    }
+}
+
 pub struct HttpIdentityLookup {
     client: ServiceClient,
     base_url: Option<String>,
     school_profile_cache: TtlCache<&'static str, Option<SchoolProfileRef>>,
-    profile_cache: TtlCache<Uuid, Option<PersonProfileRef>>,
+    profiles: ProfileBatchClient<PersonProfileRef>,
 }
 
 impl HttpIdentityLookup {
     pub fn new(client: ServiceClient, base_url: String, ttl: Duration) -> Self {
+        let base_url = normalize_optional_url(Some(base_url));
         Self {
+            profiles: ProfileBatchClient::new(
+                client.clone(),
+                base_url.clone().unwrap_or_default(),
+                ProfileView::Full,
+                ttl,
+                PROFILE_CACHE_MAX_ENTRIES,
+            ),
             client,
-            base_url: normalize_optional_url(Some(base_url)),
+            base_url,
             school_profile_cache: TtlCache::new(ttl, SCHOOL_PROFILE_MAX_ENTRIES),
-            profile_cache: TtlCache::new(ttl, PROFILE_CACHE_MAX_ENTRIES),
         }
     }
-
-    async fn store_profile_chunk(
-        &self,
-        chunk: &[Uuid],
-        rows: Vec<PersonProfileRef>,
-        resolved: &mut HashMap<Uuid, PersonProfileRef>,
-    ) {
-        let mut by_id: HashMap<Uuid, PersonProfileRef> =
-            rows.into_iter().map(|row| (row.user_id, row)).collect();
-        let mut to_cache = Vec::with_capacity(chunk.len());
-        for &id in chunk {
-            let profile = by_id.remove(&id);
-            if let Some(ref found) = profile {
-                resolved.insert(id, found.clone());
-            }
-            to_cache.push((id, profile));
-        }
-        self.profile_cache.insert_many(to_cache).await;
-    }
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct BatchProfilesRequest<'a> {
-    user_ids: &'a [Uuid],
 }
 
 #[async_trait]
@@ -132,43 +120,20 @@ impl IdentityLookupPort for HttpIdentityLookup {
         &self,
         user_ids: &[Uuid],
     ) -> LookupOutcome<HashMap<Uuid, PersonProfileRef>> {
-        if user_ids.is_empty() {
-            return LookupOutcome::ok(HashMap::new());
+        let cached = self.profiles.cached_by_user_ids(user_ids).await;
+        if user_ids.iter().all(|id| cached.contains_key(id)) {
+            return LookupOutcome::ok(cached);
         }
-        let (cached, missing) = self.profile_cache.get_many(user_ids).await;
-        let mut resolved: HashMap<Uuid, PersonProfileRef> = cached
-            .into_iter()
-            .filter_map(|(id, maybe)| maybe.map(|profile| (id, profile)))
-            .collect();
-        if missing.is_empty() {
-            return LookupOutcome::ok(resolved);
-        }
-        let Some(base_url) = self.base_url.as_deref() else {
+        if self.base_url.is_none() {
             tracing::warn!("IDENTITY_SERVICE_URL is empty; degrading profiles batch lookup");
-            return LookupOutcome::degraded(resolved);
-        };
-        for chunk in missing.chunks(BATCH_LIMIT) {
-            let body = BatchProfilesRequest { user_ids: chunk };
-            match self
-                .client
-                .post_data::<BatchProfilesRequest<'_>, Vec<PersonProfileRef>>(
-                    base_url,
-                    "/profiles/batch",
-                    &body,
-                )
-                .await
-            {
-                Ok(rows) => self.store_profile_chunk(chunk, rows, &mut resolved).await,
-                Err(err) => {
-                    tracing::warn!(
-                        error = %err,
-                        chunk_len = chunk.len(),
-                        "identity profiles batch lookup failed; degrading"
-                    );
-                    return LookupOutcome::degraded(resolved);
-                }
+            return LookupOutcome::degraded(cached);
+        }
+        match self.profiles.find_by_user_ids(user_ids).await {
+            Ok(found) => LookupOutcome::ok(found),
+            Err(err) => {
+                tracing::warn!(error = %err, "identity profiles batch lookup failed; degrading");
+                LookupOutcome::degraded(self.profiles.cached_by_user_ids(user_ids).await)
             }
         }
-        LookupOutcome::ok(resolved)
     }
 }

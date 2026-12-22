@@ -1,3 +1,5 @@
+use platform_core::ids::dedup_uuids;
+use platform_core::profiles::{HasUserId, ProfileBatchClient, ProfileView};
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -8,8 +10,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::http_helpers::{dedup_uuids, encode_segment};
-use super::profile_cache::ProfileCache;
+use super::http_helpers::encode_segment;
 
 const BATCH_LIMIT: usize = 200;
 const DEFAULT_MAX_ENTRIES: usize = 2_000;
@@ -48,10 +49,16 @@ pub trait ProfileLookupPort: Send + Sync {
     ) -> Result<HashMap<Uuid, String>, AppError>;
 }
 
+impl HasUserId for ProfileSummary {
+    fn user_id(&self) -> Uuid {
+        self.user_id
+    }
+}
+
 pub struct HttpProfileLookup {
     client: ServiceClient,
     base_url: String,
-    cache: ProfileCache,
+    profiles: ProfileBatchClient<ProfileSummary>,
 }
 
 impl HttpProfileLookup {
@@ -66,9 +73,15 @@ impl HttpProfileLookup {
         max_entries: usize,
     ) -> Self {
         Self {
+            profiles: ProfileBatchClient::new(
+                client.clone(),
+                base_url.clone(),
+                ProfileView::Full,
+                ttl,
+                max_entries,
+            ),
             client,
             base_url,
-            cache: ProfileCache::new(ttl, max_entries),
         }
     }
 }
@@ -130,24 +143,7 @@ impl ProfileLookupPort for HttpProfileLookup {
         &self,
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
-        let unique = dedup_uuids(user_ids);
-        if unique.is_empty() {
-            return Ok(HashMap::new());
-        }
-        let mut result = HashMap::with_capacity(unique.len());
-        let missing = self.cache.read_many(&unique, &mut result).await;
-        for chunk in missing.chunks(BATCH_LIMIT) {
-            let rows: Vec<ProfileSummary> = self
-                .client
-                .post_data(
-                    &self.base_url,
-                    "/profiles/batch",
-                    &UserIdsRequest { user_ids: chunk },
-                )
-                .await?;
-            self.cache.store_chunk(chunk, rows, &mut result).await;
-        }
-        Ok(result)
+        self.profiles.find_by_user_ids(user_ids).await
     }
 
     async fn find_user_ids_by_role(&self, role_code: &str) -> Result<Vec<Uuid>, AppError> {
@@ -165,7 +161,7 @@ impl ProfileLookupPort for HttpProfileLookup {
         &self,
         user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, String>, AppError> {
-        let unique = dedup_uuids(user_ids);
+        let unique = dedup_uuids(user_ids.iter().copied());
         if unique.is_empty() {
             return Ok(HashMap::new());
         }

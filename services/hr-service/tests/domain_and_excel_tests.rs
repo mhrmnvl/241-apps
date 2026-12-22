@@ -23,18 +23,18 @@ use hr_service::modules::payroll::domain::{
 };
 use hr_service::modules::payroll::error::PayrollHttpError;
 use hr_service::platform::presence_lookup::MonthlyPresenceSummary;
-use hr_service::shared::date::parse_flexible_date;
+use hr_service::shared::date::require_date;
 use hr_service::shared::excel::parser::{
     MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, ParsedEmployeeRow, parse_employees_xlsx,
 };
 use hr_service::shared::excel::writer::{
     EmployeeExportRow, build_employees_export, build_import_template,
 };
-use hr_service::shared::password::{PasswordHasher, random_password};
 use http::StatusCode;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::password::{PasswordHasher, random_password};
 use rust_xlsxwriter::{ExcelDateTime, Format, Workbook};
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -190,14 +190,14 @@ fn sample_export_rows() -> Vec<EmployeeExportRow> {
 #[test]
 fn parse_flexible_date_accepts_iso_and_rfc3339_and_rejects_invalid() -> TestResult {
     let expected = jiff::civil::date(1980, 6, 15);
-    assert_eq!(parse_flexible_date("1980-06-15")?, expected);
-    assert_eq!(parse_flexible_date(" 1980-06-15 ")?, expected);
-    assert_eq!(parse_flexible_date("1980-06-15T00:00:00.000Z")?, expected);
-    assert_eq!(parse_flexible_date("1980-06-15T07:00:00+07:00")?, expected);
-    assert_eq!(parse_flexible_date("1980-06-15T00:00:00")?, expected);
+    assert_eq!(require_date("1980-06-15")?, expected);
+    assert_eq!(require_date(" 1980-06-15 ")?, expected);
+    assert_eq!(require_date("1980-06-15T00:00:00.000Z")?, expected);
+    assert_eq!(require_date("1980-06-15T07:00:00+07:00")?, expected);
+    assert_eq!(require_date("1980-06-15T00:00:00")?, expected);
 
     let leap = jiff::civil::date(2024, 2, 29);
-    assert_eq!(parse_flexible_date("2024-02-29")?, leap);
+    assert_eq!(require_date("2024-02-29")?, leap);
 
     for invalid in [
         "1980-02-30",
@@ -207,7 +207,7 @@ fn parse_flexible_date_accepts_iso_and_rfc3339_and_rejects_invalid() -> TestResu
         "",
         "1980-06-15Tgarbage",
     ] {
-        let err = parse_flexible_date(invalid)
+        let err = require_date(invalid)
             .err()
             .ok_or_else(|| format!("expected '{invalid}' to fail"))?;
         assert_bad_request(&err);
@@ -218,8 +218,8 @@ fn parse_flexible_date_accepts_iso_and_rfc3339_and_rejects_invalid() -> TestResu
 #[tokio::test]
 async fn password_hasher_produces_argon2id_phc_and_verifies() -> TestResult {
     let hasher = PasswordHasher::new(2);
-    let hash_a = hasher.hash("S3cretPass!".to_owned()).await?;
-    let hash_b = hasher.hash("S3cretPass!".to_owned()).await?;
+    let hash_a = hasher.hash("S3cretPass!").await?;
+    let hash_b = hasher.hash("S3cretPass!").await?;
 
     assert!(hash_a.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
     assert!(hash_b.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
@@ -245,7 +245,7 @@ async fn password_hasher_handles_concurrency_and_clamps_zero_permits() -> TestRe
         let worker = Arc::clone(&hasher);
         handles.push(tokio::spawn(async move {
             let pw = format!("concurrent-secret-{idx}");
-            let phc = worker.hash(pw.clone()).await?;
+            let phc = worker.hash(&pw.clone()).await?;
             Ok::<(String, String), AppError>((pw, phc))
         }));
     }
@@ -259,7 +259,7 @@ async fn password_hasher_handles_concurrency_and_clamps_zero_permits() -> TestRe
     }
 
     let clamped = PasswordHasher::new(0);
-    let clamped_phc = clamped.hash("clamped-secret".to_owned()).await?;
+    let clamped_phc = clamped.hash("clamped-secret").await?;
     assert!(clamped_phc.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
     Ok(())
 }

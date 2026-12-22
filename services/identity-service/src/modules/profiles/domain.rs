@@ -1,8 +1,7 @@
-use jiff::Timestamp;
 use jiff::civil::Date;
-use jiff::tz::Offset;
 use platform_core::error::AppError;
 use platform_core::patch::PatchField;
+use platform_core::time::parse_flexible_date;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -85,6 +84,16 @@ pub struct BatchProfileLookupDto {
     pub user_ids: Vec<Uuid>,
 }
 
+#[derive(Debug, Clone, Serialize, ToSchema, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfileNameResponseDto {
+    pub user_id: Uuid,
+    pub username: String,
+    pub name: String,
+    pub is_active: bool,
+    pub avatar_storage_key: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ProfileSummaryResponseDto {
@@ -102,17 +111,9 @@ pub struct ProfileSummaryResponseDto {
     pub religion_name: Option<String>,
 }
 
-pub fn parse_flexible_date(raw: &str) -> Result<Date, AppError> {
-    let trimmed = raw.trim();
-    if let Ok(d) = Date::strptime("%Y-%m-%d", trimmed) {
-        return Ok(d);
-    }
-    if let Ok(ts) = trimmed.parse::<Timestamp>() {
-        return Ok(trimmed
-            .parse::<Date>()
-            .unwrap_or_else(|_| Offset::UTC.to_datetime(ts).date()));
-    }
-    Err(AppError::bad_request("Format tanggal lahir tidak valid"))
+pub fn require_date(raw: &str) -> Result<Date, AppError> {
+    parse_flexible_date(raw)
+        .ok_or_else(|| AppError::bad_request("Format tanggal lahir tidak valid"))
 }
 
 pub fn validate_gender(raw: &str) -> Result<&'static str, AppError> {

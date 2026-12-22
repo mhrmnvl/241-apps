@@ -6,9 +6,9 @@ use exam_service::platform::assessment::{HttpScorePublisher, PublishOutcome, Sco
 use exam_service::platform::hr::{HrLookupPort, HttpHrLookup};
 use exam_service::platform::identity::{HttpIdentityDirectory, IdentityDirectoryPort};
 use exam_service::platform::student::{HttpStudentLookup, StudentLookupPort};
-use exam_service::platform::ttl_cache::TtlCache;
 use exam_service::shared::score_payload::ExamScorePayload;
 use jiff::Timestamp;
+use platform_core::cache::TtlCache;
 use platform_core::provisioning::PROVISIONING_HEADER;
 use platform_core::service_client::ServiceClient;
 use serde_json::{Value, json};

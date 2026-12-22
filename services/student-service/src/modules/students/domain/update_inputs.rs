@@ -12,7 +12,7 @@ use super::validation::{
     MAX_NIS_LEN, MAX_PREV_SCHOOL_ADDR_LEN, MAX_PREV_SCHOOL_NAME_LEN, MAX_PREV_SCHOOL_NPSN_LEN,
     validate_patch_range, validate_patch_text,
 };
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 
 #[derive(Debug, Clone, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -75,7 +75,7 @@ impl UpdateStudentInput {
         let admitted_at = match self.admitted_at.normalize() {
             PatchField::Unchanged => PatchField::Unchanged,
             PatchField::Clear => PatchField::Clear,
-            PatchField::Set(raw) => PatchField::Set(parse_flexible_date(&raw)?),
+            PatchField::Set(raw) => PatchField::Set(require_date(&raw)?),
         };
         Ok(ValidatedUpdateStudent {
             nis,

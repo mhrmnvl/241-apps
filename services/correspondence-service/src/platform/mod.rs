@@ -2,7 +2,6 @@ pub mod academic_lookup;
 pub mod hr_lookup;
 pub mod identity_lookup;
 pub mod student_lookup;
-pub mod ttl_cache;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LookupOutcome<T> {

@@ -1,15 +1,11 @@
-use std::sync::Arc;
-
+use argon2::password_hash::PasswordVerifier;
 use argon2::password_hash::phc::PasswordHash;
-use argon2::password_hash::{PasswordHasher as _, PasswordVerifier};
-use argon2::{Algorithm, Argon2, Params, Version};
+use argon2::{Argon2, Version};
 use platform_core::error::AppError;
+pub use platform_core::password::hash_sync as hash_argon2id_sync;
+use platform_core::password::{ARGON2_ITERATIONS, ARGON2_MEMORY_KIB, ARGON2_PARALLELISM};
 use rand::RngExt as _;
-use tokio::sync::Semaphore;
 
-const ARGON2_M_COST: u32 = 19_456;
-const ARGON2_T_COST: u32 = 2;
-const ARGON2_P_COST: u32 = 1;
 const READABLE_ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,30 +16,18 @@ pub struct VerifyOutcome {
 
 #[derive(Clone)]
 pub struct PasswordHasher {
-    semaphore: Arc<Semaphore>,
+    core: platform_core::password::PasswordHasher,
 }
 
 impl PasswordHasher {
     pub fn new(max_concurrency: usize) -> Self {
         Self {
-            semaphore: Arc::new(Semaphore::new(max_concurrency.max(1))),
+            core: platform_core::password::PasswordHasher::new(max_concurrency),
         }
     }
 
     pub async fn hash(&self, plaintext: &str) -> Result<String, AppError> {
-        let permit = self
-            .semaphore
-            .clone()
-            .acquire_owned()
-            .await
-            .map_err(|_| AppError::internal("password semaphore closed"))?;
-        let owned = plaintext.to_owned();
-        tokio::task::spawn_blocking(move || {
-            let _permit = permit;
-            hash_argon2id_sync(&owned)
-        })
-        .await
-        .map_err(|err| AppError::internal(err.to_string()))?
+        self.core.hash(plaintext).await
     }
 
     pub async fn verify(
@@ -51,31 +35,12 @@ impl PasswordHasher {
         plaintext: &str,
         stored_hash: &str,
     ) -> Result<VerifyOutcome, AppError> {
-        let permit = self
-            .semaphore
-            .clone()
-            .acquire_owned()
-            .await
-            .map_err(|_| AppError::internal("password semaphore closed"))?;
         let plain = plaintext.to_owned();
         let hash = stored_hash.to_owned();
-        tokio::task::spawn_blocking(move || {
-            let _permit = permit;
-            verify_sync(&plain, &hash)
-        })
-        .await
-        .map_err(|err| AppError::internal(err.to_string()))
+        self.core
+            .run_bounded(move || verify_sync(&plain, &hash))
+            .await
     }
-}
-
-pub fn hash_argon2id_sync(plaintext: &str) -> Result<String, AppError> {
-    let params = Params::new(ARGON2_M_COST, ARGON2_T_COST, ARGON2_P_COST, None)
-        .map_err(|err| AppError::internal(err.to_string()))?;
-    let argon2 = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
-    argon2
-        .hash_password(plaintext.as_bytes())
-        .map(|h| h.to_string())
-        .map_err(|err| AppError::internal(err.to_string()))
 }
 
 fn verify_sync(plaintext: &str, stored_hash: &str) -> VerifyOutcome {
@@ -112,9 +77,9 @@ fn verify_sync(plaintext: &str, stored_hash: &str) -> VerifyOutcome {
 
 fn argon2_needs_rehash(parsed: &PasswordHash) -> bool {
     let version_ok = parsed.version == Some(Version::V0x13 as u32);
-    let m_ok = parsed.params.get("m").and_then(|v| v.decimal().ok()) == Some(ARGON2_M_COST);
-    let t_ok = parsed.params.get("t").and_then(|v| v.decimal().ok()) == Some(ARGON2_T_COST);
-    let p_ok = parsed.params.get("p").and_then(|v| v.decimal().ok()) == Some(ARGON2_P_COST);
+    let m_ok = parsed.params.get("m").and_then(|v| v.decimal().ok()) == Some(ARGON2_MEMORY_KIB);
+    let t_ok = parsed.params.get("t").and_then(|v| v.decimal().ok()) == Some(ARGON2_ITERATIONS);
+    let p_ok = parsed.params.get("p").and_then(|v| v.decimal().ok()) == Some(ARGON2_PARALLELISM);
     !(version_ok && m_ok && t_ok && p_ok)
 }
 

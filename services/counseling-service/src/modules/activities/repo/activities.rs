@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -33,12 +34,6 @@ const ACTIVITY_FROM_WHERE: &str = "
            OR COALESCE(sa.academic_year_label, '') ILIKE $4
            OR COALESCE(sa.summary, '') ILIKE $4)
 ";
-
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|v| !v.is_empty())
-        .map(|v| format!("%{v}%"))
-}
 
 pub(in crate::modules::activities) async fn ensure_active_activity_exists(
     pool: &PgPool,
@@ -76,7 +71,7 @@ pub(in crate::modules::activities) async fn list_paged(
     filter: &ListActivitiesFilter,
     page: NormalizedPagination,
 ) -> Result<(Vec<ActivityRecord>, i64), AppError> {
-    let pattern = search_pattern(filter.search.as_deref());
+    let pattern = contains_pattern(filter.search.as_deref());
     let count_sql = format!("SELECT COUNT(*) {ACTIVITY_FROM_WHERE}");
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(count_sql))
         .bind(filter.category.map(ActivityCategory::as_db))

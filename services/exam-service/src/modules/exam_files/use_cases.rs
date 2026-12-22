@@ -85,8 +85,8 @@ mod tests {
     use crate::platform::hr::HttpHrLookup;
     use crate::platform::identity::HttpIdentityDirectory;
     use crate::platform::student::HttpStudentLookup;
-    use crate::platform::ttl_cache::TtlCache;
     use crate::state::{MY_EXAMS_CACHE_MAX_ENTRIES, MY_EXAMS_CACHE_TTL};
+    use platform_core::cache::TtlCache;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 

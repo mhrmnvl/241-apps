@@ -1,10 +1,7 @@
-use std::str::FromStr;
 use std::time::Duration;
 
-use platform_core::config::{ConfigError, DbConfig, PlatformConfig};
-use platform_core::secrets::validate_secret;
+use platform_core::config::{ConfigError, EnvReader, PlatformConfig};
 use platform_core::storage::S3StorageConfig;
-use platform_core::time::jakarta_tz;
 
 pub const DEFAULT_PORT: u16 = 3600;
 pub const DEFAULT_S3_SIGNED_URL_EXPIRY_SECONDS: u64 = 3_600;
@@ -43,44 +40,42 @@ impl PortalConfig {
     }
 
     pub fn from_env_with<F: Fn(&str) -> Option<String>>(lookup: F) -> Result<Self, ConfigError> {
-        let storage = s3_from_lookup(&lookup)?;
-        let s3_public_endpoint =
-            opt_trimmed(&lookup, "S3_PUBLIC_ENDPOINT").unwrap_or_else(|| storage.endpoint.clone());
+        let env = EnvReader::new(&lookup);
+        let storage = s3_from_lookup(&env)?;
+        let s3_public_endpoint = env
+            .optional("S3_PUBLIC_ENDPOINT")
+            .unwrap_or_else(|| storage.endpoint.clone());
         Ok(Self {
-            platform: platform_from_lookup(&lookup)?,
+            platform: PlatformConfig::from_reader(&env, DEFAULT_PORT)?,
             storage,
             s3_public_endpoint,
-            s3_signed_url_expiry_secs: parse_presign_expiry(&lookup)?,
-            academic_service_url: opt_trimmed(&lookup, "ACADEMIC_SERVICE_URL"),
-            hr_service_url: opt_trimmed(&lookup, "HR_SERVICE_URL"),
-            student_service_url: opt_trimmed(&lookup, "STUDENT_SERVICE_URL"),
-            profile_lookup_cache_ttl: opt_ms(
-                &lookup,
+            s3_signed_url_expiry_secs: parse_presign_expiry(&env)?,
+            academic_service_url: env.optional("ACADEMIC_SERVICE_URL"),
+            hr_service_url: env.optional("HR_SERVICE_URL"),
+            student_service_url: env.optional("STUDENT_SERVICE_URL"),
+            profile_lookup_cache_ttl: Duration::from_millis(env.parsed(
                 "PROFILE_LOOKUP_CACHE_TTL_MS",
                 DEFAULT_PROFILE_LOOKUP_CACHE_TTL_MS,
-            )?,
-            profile_lookup_cache_max_entries: opt(
-                &lookup,
+            )?),
+            profile_lookup_cache_max_entries: env.parsed(
                 "PROFILE_LOOKUP_CACHE_MAX_ENTRIES",
                 DEFAULT_PROFILE_LOOKUP_CACHE_MAX_ENTRIES,
             )?,
-            school_snapshot_timeout: opt_ms(
-                &lookup,
+            school_snapshot_timeout: Duration::from_millis(env.parsed(
                 "SCHOOL_SNAPSHOT_TIMEOUT_MS",
                 DEFAULT_SCHOOL_SNAPSHOT_TIMEOUT_MS,
-            )?,
-            school_snapshot_cache_ttl: opt_ms(
-                &lookup,
+            )?),
+            school_snapshot_cache_ttl: Duration::from_millis(env.parsed(
                 "SCHOOL_SNAPSHOT_CACHE_TTL_MS",
                 DEFAULT_SCHOOL_SNAPSHOT_CACHE_TTL_MS,
-            )?,
-            portal_public_cache_ttl: opt_ms(
-                &lookup,
+            )?),
+            portal_public_cache_ttl: Duration::from_millis(env.parsed(
                 "PORTAL_PUBLIC_CACHE_TTL_MS",
                 DEFAULT_PORTAL_PUBLIC_CACHE_TTL_MS,
-            )?,
-            portal_base_url: parse_base_url(&lookup),
-            portal_dist_path: opt_trimmed(&lookup, "PORTAL_DIST_PATH")
+            )?),
+            portal_base_url: parse_base_url(&env),
+            portal_dist_path: env
+                .optional("PORTAL_DIST_PATH")
                 .unwrap_or_else(|| DEFAULT_PORTAL_DIST_PATH.to_owned()),
             portal_cache_html: parse_optional_bool(
                 &lookup,
@@ -91,65 +86,34 @@ impl PortalConfig {
     }
 }
 
-fn platform_from_lookup<F: Fn(&str) -> Option<String>>(
-    lookup: &F,
-) -> Result<PlatformConfig, ConfigError> {
-    let db = DbConfig {
-        url: req(lookup, "DATABASE_URL")?,
-        max_connections: opt(lookup, "DB_MAX_CONNECTIONS", 5u32)?,
-        idle_timeout: Duration::from_secs(opt(lookup, "DB_IDLE_TIMEOUT_SECS", 60u64)?),
-        acquire_timeout: Duration::from_secs(opt(lookup, "DB_ACQUIRE_TIMEOUT_SECS", 5u64)?),
-    };
-    let provisioning_service_token = req(lookup, "PROVISIONING_SERVICE_TOKEN")?;
-    validate_secret("PROVISIONING_SERVICE_TOKEN", &provisioning_service_token)?;
-    Ok(PlatformConfig {
-        port: opt(lookup, "PORT", DEFAULT_PORT)?,
-        tokio_worker_threads: opt(lookup, "TOKIO_WORKER_THREADS", 1usize)?.max(1),
-        school_time_zone: opt_trimmed(lookup, "SCHOOL_TIME_ZONE")
-            .map(|raw| {
-                jiff::tz::TimeZone::get(&raw)
-                    .map_err(|err| ConfigError::Invalid("SCHOOL_TIME_ZONE", err.to_string()))
-            })
-            .transpose()?
-            .unwrap_or_else(jakarta_tz),
-        db,
-        identity_service_url: req(lookup, "IDENTITY_SERVICE_URL")?,
-        provisioning_service_token,
-        identity_cache_ttl: Duration::from_millis(opt(lookup, "IDENTITY_CACHE_TTL_MS", 30_000u64)?),
-        identity_timeout: Duration::from_millis(opt(lookup, "IDENTITY_TIMEOUT_MS", 3_000u64)?),
-        identity_cache_max_entries: opt(lookup, "IDENTITY_CACHE_MAX_ENTRIES", 1_000usize)?,
-        identity_max_concurrent: opt(lookup, "IDENTITY_MAX_CONCURRENT_REQUESTS", 100usize)?,
-    })
+fn parse_presign_expiry(env: &EnvReader) -> Result<u64, ConfigError> {
+    Ok(env
+        .parsed(
+            "S3_SIGNED_URL_EXPIRY_SECONDS",
+            DEFAULT_S3_SIGNED_URL_EXPIRY_SECONDS,
+        )?
+        .clamp(
+            MIN_S3_SIGNED_URL_EXPIRY_SECONDS,
+            MAX_S3_SIGNED_URL_EXPIRY_SECONDS,
+        ))
 }
 
-fn parse_presign_expiry<F: Fn(&str) -> Option<String>>(lookup: &F) -> Result<u64, ConfigError> {
-    Ok(opt(
-        lookup,
-        "S3_SIGNED_URL_EXPIRY_SECONDS",
-        DEFAULT_S3_SIGNED_URL_EXPIRY_SECONDS,
-    )?
-    .clamp(
-        MIN_S3_SIGNED_URL_EXPIRY_SECONDS,
-        MAX_S3_SIGNED_URL_EXPIRY_SECONDS,
-    ))
-}
-
-fn parse_base_url<F: Fn(&str) -> Option<String>>(lookup: &F) -> String {
-    opt_trimmed(lookup, "PORTAL_BASE_URL")
+fn parse_base_url(env: &EnvReader) -> String {
+    env.optional("PORTAL_BASE_URL")
         .unwrap_or_else(|| DEFAULT_PORTAL_BASE_URL.to_owned())
         .trim_end_matches('/')
         .to_owned()
 }
 
-fn s3_from_lookup<F: Fn(&str) -> Option<String>>(
-    lookup: &F,
-) -> Result<S3StorageConfig, ConfigError> {
+fn s3_from_lookup(env: &EnvReader) -> Result<S3StorageConfig, ConfigError> {
     Ok(S3StorageConfig {
-        endpoint: req(lookup, "S3_ENDPOINT")?,
-        region: opt_trimmed(lookup, "S3_REGION").unwrap_or_else(|| "us-east-1".to_owned()),
-        bucket: req(lookup, "S3_BUCKET")?,
-        access_key_id: req(lookup, "S3_ACCESS_KEY_ID")?,
-        secret_access_key: req(lookup, "S3_SECRET_ACCESS_KEY")?,
+        endpoint: env.required("S3_ENDPOINT")?,
+        region: env
+            .optional("S3_REGION")
+            .unwrap_or_else(|| "us-east-1".to_owned()),
+        bucket: env.required("S3_BUCKET")?,
+        access_key_id: env.required("S3_ACCESS_KEY_ID")?,
+        secret_access_key: env.required("S3_SECRET_ACCESS_KEY")?,
     })
 }
 
@@ -171,45 +135,6 @@ fn parse_optional_bool<F: Fn(&str) -> Option<String>>(
                 format!("expected true or false, got '{other}'"),
             )),
         },
-        _ => Ok(fallback),
-    }
-}
-
-fn opt_trimmed<F: Fn(&str) -> Option<String>>(lookup: &F, key: &'static str) -> Option<String> {
-    lookup(key)
-        .map(|value| value.trim().to_owned())
-        .filter(|value| !value.is_empty())
-}
-
-fn req<F: Fn(&str) -> Option<String>>(
-    lookup: &F,
-    key: &'static str,
-) -> Result<String, ConfigError> {
-    opt_trimmed(lookup, key).ok_or(ConfigError::Missing(key))
-}
-
-fn opt_ms<F: Fn(&str) -> Option<String>>(
-    lookup: &F,
-    key: &'static str,
-    fallback: u64,
-) -> Result<Duration, ConfigError> {
-    Ok(Duration::from_millis(opt(lookup, key, fallback)?))
-}
-
-fn opt<F: Fn(&str) -> Option<String>, T>(
-    lookup: &F,
-    key: &'static str,
-    fallback: T,
-) -> Result<T, ConfigError>
-where
-    T: FromStr,
-    T::Err: ToString,
-{
-    match lookup(key) {
-        Some(raw) if !raw.trim().is_empty() => raw
-            .trim()
-            .parse::<T>()
-            .map_err(|err| ConfigError::Invalid(key, err.to_string())),
         _ => Ok(fallback),
     }
 }

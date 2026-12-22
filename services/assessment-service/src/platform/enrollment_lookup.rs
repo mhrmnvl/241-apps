@@ -1,11 +1,12 @@
 use async_trait::async_trait;
 use platform_core::error::AppError;
+use platform_core::ids::dedup_uuids;
 use platform_core::service_client::ServiceClient;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use super::http_helpers::{dedup_uuids, post_ids_chunked};
+use super::http_helpers::post_ids_chunked;
 
 const CLASSROOM_COUNT_BATCH_LIMIT: usize = 500;
 const ENROLLMENT_IDS_BATCH_LIMIT: usize = 1_000;
@@ -135,7 +136,7 @@ impl EnrollmentLookupPort for HttpEnrollmentLookup {
         classroom_ids: &[Uuid],
         semester_id: Uuid,
     ) -> Result<Vec<ClassroomEnrollmentCount>, AppError> {
-        let unique = dedup_uuids(classroom_ids);
+        let unique = dedup_uuids(classroom_ids.iter().copied());
         if unique.is_empty() {
             return Ok(Vec::new());
         }
@@ -193,7 +194,7 @@ impl EnrollmentLookupPort for HttpEnrollmentLookup {
     }
 
     async fn count_active(&self, ids: &[Uuid]) -> Result<i64, AppError> {
-        let unique = dedup_uuids(ids);
+        let unique = dedup_uuids(ids.iter().copied());
         if unique.is_empty() {
             return Ok(0);
         }

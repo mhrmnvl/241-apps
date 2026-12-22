@@ -401,7 +401,7 @@ impl Respond for BatchProfileResponder {
 
 pub async fn mock_profiles_batch(server: &MockServer) {
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .and(header("x-provisioning-token", TEST_PROVISIONING_TOKEN))
         .respond_with(BatchProfileResponder)
         .mount(server)

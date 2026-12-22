@@ -15,7 +15,6 @@ use identity_service::shared::password::{
     PasswordHasher, random_readable_password, validate_provisioned_hash,
 };
 use identity_service::shared::rate_limit::{RateLimiter, auth_secret_subject};
-use identity_service::shared::s3_presign::presign_get_url;
 use identity_service::shared::same_origin::SameOriginChecker;
 use identity_service::shared::sha256_bytes_hex;
 use identity_service::shared::upload::{MAX_AVATAR_BYTES, validate_avatar_upload};
@@ -323,6 +322,28 @@ async fn rate_limiter_enforces_auth_subject_bucket_and_429_envelope() -> TestRes
     assert!(limiter.check_auth(&headers, peer, Some("user-b")).is_ok());
     assert_eq!(auth_secret_subject("secret-token").len(), 32);
     Ok(())
+}
+
+#[expect(clippy::too_many_arguments, reason = "compact SigV4 test vectors")]
+fn presign_get_url(
+    endpoint: &str,
+    region: &str,
+    bucket: &str,
+    access_key_id: &str,
+    secret_access_key: &str,
+    key: &str,
+    expires_secs: u64,
+    now: Timestamp,
+) -> Result<String, platform_core::error::AppError> {
+    let config = platform_core::storage::S3StorageConfig {
+        endpoint: endpoint.to_owned(),
+        region: region.to_owned(),
+        bucket: bucket.to_owned(),
+        access_key_id: access_key_id.to_owned(),
+        secret_access_key: secret_access_key.to_owned(),
+    };
+    let expires = std::time::Duration::from_secs(expires_secs);
+    platform_core::storage::presign_get(&config, key, expires, now)
 }
 
 #[test]

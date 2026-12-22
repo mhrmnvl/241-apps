@@ -5,8 +5,8 @@ use calamine::{Data, Reader, Xlsx};
 use platform_core::error::AppError;
 use platform_core::time::{excel_days_to_iso_date, excel_serial_to_iso_date};
 
-use crate::shared::date::parse_flexible_date;
-use crate::shared::password::random_password;
+use crate::shared::date::require_date;
+use platform_core::password::random_password;
 
 pub const MAX_IMPORT_BYTES: usize = 5 * 1024 * 1024;
 pub const MAX_IMPORT_ROWS: usize = 1_000;
@@ -134,7 +134,7 @@ fn cell_to_date_string(cell: &Data) -> String {
     match cell {
         Data::DateTime(dt) => excel_serial_to_iso_date(dt.as_f64()).unwrap_or_default(),
         Data::DateTimeIso(text) => {
-            parse_flexible_date(text).map_or_else(|_| text.trim().to_owned(), |d| d.to_string())
+            require_date(text).map_or_else(|_| text.trim().to_owned(), |d| d.to_string())
         }
         Data::Int(v) => excel_days_to_iso_date(*v).unwrap_or_else(|| v.to_string()),
         Data::Float(v) => excel_serial_to_iso_date(*v).unwrap_or_else(|| v.to_string()),

@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::NormalizedPagination;
+use platform_core::sql::contains_pattern;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
@@ -39,12 +40,6 @@ impl SimpleListRow {
     }
 }
 
-fn search_pattern(raw: Option<&str>) -> Option<String> {
-    raw.map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| format!("%{value}%"))
-}
-
 pub(super) async fn list_paged(
     pool: &PgPool,
     kind: SimpleListKind,
@@ -53,7 +48,7 @@ pub(super) async fn list_paged(
     page: NormalizedPagination,
 ) -> Result<(Vec<SimpleListRow>, i64), AppError> {
     let table = kind.table_name();
-    let pattern = search_pattern(search);
+    let pattern = contains_pattern(search);
     let filter = "WHERE deleted_at IS NULL \
                   AND ($1::bool IS NULL OR is_active = $1) \
                   AND ($2::text IS NULL OR name ILIKE $2)";

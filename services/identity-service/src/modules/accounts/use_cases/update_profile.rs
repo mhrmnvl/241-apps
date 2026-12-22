@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use crate::modules::accounts::domain::{AccountProfileResponseDto, UpdateAccountProfileDto};
 use crate::modules::accounts::repo::{commands, queries};
-use crate::modules::profiles::domain::{parse_flexible_date, validate_gender};
+use crate::modules::profiles::domain::{require_date, validate_gender};
 
 pub async fn execute(
     pool: &PgPool,
@@ -52,7 +52,7 @@ fn merge_existing(
         None => cur.gender,
     };
     let birth_date = match dto.birth_date.as_deref() {
-        Some(raw) => parse_flexible_date(raw)?,
+        Some(raw) => require_date(raw)?,
         None => cur.birth_date,
     };
     Ok((
@@ -95,7 +95,7 @@ fn require_new_profile(dto: &UpdateAccountProfileDto) -> Result<MergedProfile, A
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .ok_or_else(missing)?;
-    let birth_date = parse_flexible_date(dto.birth_date.as_deref().ok_or_else(missing)?)?;
+    let birth_date = require_date(dto.birth_date.as_deref().ok_or_else(missing)?)?;
     Ok((
         name.to_owned(),
         nik.to_owned(),

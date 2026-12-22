@@ -158,7 +158,7 @@ async fn profile_lookup_batches_and_caches_names() -> TestResult {
     let server = MockServer::start().await;
     let user_id = Uuid::new_v4();
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{ "userId": user_id, "name": "Ustadz Budi" }]
         })))
@@ -194,7 +194,7 @@ async fn profile_lookup_bounds_cache_and_evicts_oldest() -> TestResult {
         (u3, "Pegawai 3", 1),
     ] {
         Mock::given(method("POST"))
-            .and(path("/profiles/batch"))
+            .and(path("/profiles/names"))
             .and(wiremock::matchers::body_partial_json(
                 json!({ "userIds": [uid] }),
             ))

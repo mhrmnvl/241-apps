@@ -1,0 +1,116 @@
+use std::time::Duration;
+
+use platform_core::profiles::{HasUserId, ProfileBatchClient, ProfileView};
+use platform_core::service_client::ServiceClient;
+use serde::Deserialize;
+use serde_json::{Value, json};
+use uuid::Uuid;
+use wiremock::matchers::{header, method, path};
+use wiremock::{Mock, MockServer, Request, ResponseTemplate};
+
+type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Row {
+    user_id: Uuid,
+}
+
+impl HasUserId for Row {
+    fn user_id(&self) -> Uuid {
+        self.user_id
+    }
+}
+
+fn echo(skip: Uuid) -> impl Fn(&Request) -> ResponseTemplate {
+    move |request: &Request| {
+        let body: Value = request.body_json().unwrap_or_default();
+        let rows: Vec<Value> = body["userIds"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|id| id.as_str() != Some(skip.to_string().as_str()))
+            .map(|id| json!({ "userId": id }))
+            .collect();
+        ResponseTemplate::new(200).set_body_json(json!({ "data": rows }))
+    }
+}
+
+fn client(
+    server: &MockServer,
+    view: ProfileView,
+) -> Result<ProfileBatchClient<Row>, reqwest::Error> {
+    let http = ServiceClient::build_http_client()?;
+    let service = ServiceClient::new(http, "token".to_owned(), Duration::from_secs(3));
+    Ok(ProfileBatchClient::new(
+        service,
+        server.uri(),
+        view,
+        Duration::from_secs(60),
+        1_000,
+    ))
+}
+
+async fn sizes(server: &MockServer) -> Vec<usize> {
+    server
+        .received_requests()
+        .await
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|request| request.body_json::<Value>().ok())
+        .filter_map(|body| body["userIds"].as_array().map(Vec::len))
+        .collect()
+}
+
+#[tokio::test]
+async fn chunks_deduplicates_and_caches_found_and_missing() -> TestResult {
+    let server = MockServer::start().await;
+    let unknown = Uuid::from_u128(7);
+    Mock::given(method("POST"))
+        .and(path("/profiles/names"))
+        .and(header("x-provisioning-token", "token"))
+        .respond_with(echo(unknown))
+        .mount(&server)
+        .await;
+    let profiles = client(&server, ProfileView::Names)?;
+    let mut ids: Vec<Uuid> = (1..=401).map(Uuid::from_u128).collect();
+    ids.push(Uuid::from_u128(1));
+
+    let found = profiles.find_by_user_ids(&ids).await?;
+    assert_eq!(found.len(), 400);
+    assert!(!found.contains_key(&unknown));
+    assert_eq!(sizes(&server).await, vec![200, 200, 1]);
+
+    assert_eq!(profiles.find_by_user_ids(&ids).await?.len(), 400);
+    assert_eq!(sizes(&server).await.len(), 3);
+
+    profiles.invalidate(Uuid::from_u128(1)).await;
+    assert_eq!(profiles.find_by_user_ids(&ids).await?.len(), 400);
+    assert_eq!(sizes(&server).await, vec![200, 200, 1, 1]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn upstream_failure_returns_the_error_and_caches_nothing() -> TestResult {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/batch"))
+        .respond_with(ResponseTemplate::new(503))
+        .up_to_n_times(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/profiles/batch"))
+        .respond_with(echo(Uuid::nil()))
+        .mount(&server)
+        .await;
+    let profiles = client(&server, ProfileView::Full)?;
+    let id = Uuid::from_u128(1);
+
+    assert!(profiles.find_by_user_ids(&[id]).await.is_err());
+    assert!(profiles.cached_by_user_ids(&[id]).await.is_empty());
+    assert_eq!(profiles.find_by_user_ids(&[id]).await?.len(), 1);
+    assert_eq!(profiles.cached_by_user_ids(&[id]).await.len(), 1);
+    assert_eq!(sizes(&server).await.len(), 2);
+    Ok(())
+}

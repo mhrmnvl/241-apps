@@ -1,3 +1,4 @@
+use platform_core::ids::dedup_uuids;
 use std::collections::HashSet;
 use std::str::FromStr;
 
@@ -6,8 +7,6 @@ use uuid::Uuid;
 
 use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::{MakeupReason, Sitting, SittingStatus};
-
-use super::dedup_uuids;
 
 pub(crate) struct StudentSittingRow {
     pub(crate) schedule_id: Uuid,
@@ -50,7 +49,7 @@ pub(crate) async fn ids_with_sessions(
     pool: &PgPool,
     schedule_ids: &[Uuid],
 ) -> Result<HashSet<Uuid>, ExamError> {
-    let unique = dedup_uuids(schedule_ids);
+    let unique = dedup_uuids(schedule_ids.iter().copied());
     if unique.is_empty() {
         return Ok(HashSet::new());
     }
@@ -68,8 +67,8 @@ pub(crate) async fn list_sittings_for_students(
     schedule_ids: &[Uuid],
     student_ids: &[Uuid],
 ) -> Result<Vec<StudentSittingRow>, ExamError> {
-    let unique_schedules = dedup_uuids(schedule_ids);
-    let unique_students = dedup_uuids(student_ids);
+    let unique_schedules = dedup_uuids(schedule_ids.iter().copied());
+    let unique_students = dedup_uuids(student_ids.iter().copied());
     if unique_schedules.is_empty() || unique_students.is_empty() {
         return Ok(Vec::new());
     }
@@ -106,7 +105,7 @@ pub(crate) async fn list_absences_by_schedule_students(
     schedule_id: Uuid,
     student_ids: &[Uuid],
 ) -> Result<Vec<ReportedAbsenceRow>, ExamError> {
-    let unique = dedup_uuids(student_ids);
+    let unique = dedup_uuids(student_ids.iter().copied());
     if unique.is_empty() {
         return Ok(Vec::new());
     }

@@ -1,5 +1,6 @@
 use platform_core::error::AppError;
 use platform_core::pagination::PaginationParams;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 
 use crate::modules::circulation::domain::{
@@ -7,7 +8,6 @@ use crate::modules::circulation::domain::{
 };
 use crate::modules::circulation::repo;
 use crate::modules::circulation::repo::loan_queries::LoanFilter;
-use crate::modules::reference_data::domain::ilike_pattern;
 
 pub(in crate::modules::circulation) async fn execute(
     pool: &PgPool,
@@ -19,7 +19,7 @@ pub(in crate::modules::circulation) async fn execute(
     }
     .normalize();
     let filter = LoanFilter {
-        keyword_pattern: ilike_pattern(query.keyword.as_deref()),
+        keyword_pattern: contains_pattern(query.keyword.as_deref()),
         status_id: parse_optional_status_id(query.status_id.as_deref())?,
         requester_id: query.requester_id,
     };

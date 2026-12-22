@@ -1,14 +1,15 @@
 use async_trait::async_trait;
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use platform_core::ids::dedup_uuids;
 use platform_core::service_client::ServiceClient;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::platform::normalize_base_url;
 use crate::platform::option_lists::{OptionListKey, OptionRef};
-use crate::platform::{dedup_uuids, normalize_base_url};
-use crate::shared::http_utils::parse_flexible_date;
+use crate::shared::http_utils::require_date;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -108,7 +109,7 @@ impl HttpReferenceLookup {
         path: &str,
         ids: &[Uuid],
     ) -> Result<Vec<T>, AppError> {
-        let unique = dedup_uuids(ids);
+        let unique = dedup_uuids(ids.iter().copied());
         if unique.is_empty() {
             return Ok(Vec::new());
         }
@@ -122,7 +123,7 @@ fn parse_optional_semester_date(raw: Option<&str>) -> Result<Option<Date>, AppEr
     let Some(trimmed) = raw.map(str::trim).filter(|value| !value.is_empty()) else {
         return Ok(None);
     };
-    parse_flexible_date(trimmed)
+    require_date(trimmed)
         .map(Some)
         .map_err(|_| AppError::service_unavailable("Respons layanan akademik tidak valid"))
 }

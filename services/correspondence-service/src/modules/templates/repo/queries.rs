@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -6,19 +7,11 @@ use crate::modules::categories::domain::LetterLayoutType;
 use crate::modules::templates::domain::{LetterTemplate, ListTemplatesFilter};
 use crate::modules::templates::repo::{TEMPLATE_COLS, map_template};
 
-fn ilike_pattern(raw: &str) -> String {
-    let escaped = raw
-        .replace('\\', "\\\\")
-        .replace('%', "\\%")
-        .replace('_', "\\_");
-    format!("%{escaped}%")
-}
-
 pub(in crate::modules::templates) async fn list(
     pool: &PgPool,
     filter: &ListTemplatesFilter,
 ) -> Result<Vec<LetterTemplate>, AppError> {
-    let search_pattern = filter.search.as_deref().map(ilike_pattern);
+    let search_pattern = contains_pattern(filter.search.as_deref());
     let sql = format!(
         "SELECT {TEMPLATE_COLS}
          FROM letter_templates

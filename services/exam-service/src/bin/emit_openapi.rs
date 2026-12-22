@@ -1,38 +1,9 @@
-use std::fs;
-use std::path::PathBuf;
+use std::path::Path;
 
-use exam_service::openapi::render_openapi_json;
-
-fn default_contract_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .join("contracts/exam/openapi.json")
-}
+use exam_service::openapi::build_openapi_document;
+use platform_core::openapi::emit;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let args: Vec<String> = std::env::args().collect();
-    let rendered = render_openapi_json()?;
-
-    if args.iter().any(|arg| arg == "--check") {
-        let target = default_contract_path();
-        let current = fs::read_to_string(&target).unwrap_or_default();
-        if current != rendered {
-            return Err(format!("stale OpenAPI contract at {}", target.display()).into());
-        }
-        return Ok(());
-    }
-
-    if let Some(pos) = args.iter().position(|arg| arg == "--write") {
-        let target = args
-            .get(pos + 1)
-            .map_or_else(default_contract_path, PathBuf::from);
-        if let Some(parent) = target.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        fs::write(&target, rendered)?;
-        return Ok(());
-    }
-
-    print!("{rendered}");
-    Ok(())
+    let contract = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/exam/openapi.json");
+    emit(build_openapi_document(), &contract)
 }

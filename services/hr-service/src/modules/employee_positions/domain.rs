@@ -5,7 +5,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::positions::domain::PositionDto;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -48,7 +48,7 @@ pub(super) struct ValidatedUpdateEmployeePosition {
 pub(super) fn validate_create(
     input: &CreateEmployeePositionInput,
 ) -> Result<ValidatedCreateEmployeePosition, AppError> {
-    let hire_date = parse_flexible_date(&input.hire_date)?;
+    let hire_date = require_date(&input.hire_date)?;
     Ok(ValidatedCreateEmployeePosition {
         position_id: input.position_id,
         hire_date,
@@ -59,11 +59,7 @@ pub(super) fn validate_create(
 pub(super) fn validate_update(
     input: &UpdateEmployeePositionInput,
 ) -> Result<ValidatedUpdateEmployeePosition, AppError> {
-    let hire_date = input
-        .hire_date
-        .as_deref()
-        .map(parse_flexible_date)
-        .transpose()?;
+    let hire_date = input.hire_date.as_deref().map(require_date).transpose()?;
     Ok(ValidatedUpdateEmployeePosition {
         hire_date,
         is_primary: input.is_primary,

@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 
 use super::import_models::{BulkImportEmployeeRowDto, ResolveBulkImportConflictsDto};
 use super::models::EmployeeDto;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 use crate::shared::excel::parser::MAX_IMPORT_ROWS;
 use crate::shared::excel::writer::EmployeeExportRow;
 
@@ -101,7 +101,7 @@ pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<String>
         errors.push("gender must be MALE or FEMALE".to_owned());
     }
     check_required(&row.birth_place, "birthPlace", MAX_PLACE_LEN, &mut errors);
-    if parse_flexible_date(&row.birth_date).is_err() {
+    if require_date(&row.birth_date).is_err() {
         errors.push("birthDate must be a valid date".to_owned());
     }
     if row.employment_type_code.trim().is_empty() {

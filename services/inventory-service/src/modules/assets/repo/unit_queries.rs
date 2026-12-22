@@ -1,3 +1,4 @@
+use platform_core::sql::contains_pattern;
 use std::collections::HashMap;
 
 use platform_core::error::AppError;
@@ -8,7 +9,6 @@ use uuid::Uuid;
 use crate::modules::assets::domain::{
     AssetUnitAssetRefDto, InventoryAssetUnitDto, InventoryRefSummaryDto,
 };
-use crate::modules::reference_data::domain::ilike_pattern;
 
 #[derive(FromRow)]
 struct UnitJoinedRow {
@@ -114,7 +114,7 @@ pub(in crate::modules::assets) async fn list_units(
     search: Option<&str>,
     page: NormalizedPagination,
 ) -> Result<(Vec<InventoryAssetUnitDto>, i64), AppError> {
-    let pattern = ilike_pattern(search);
+    let pattern = contains_pattern(search);
     let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT COUNT(*)
          FROM inventory_asset_units u

@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::sql::contains_pattern;
 
 use crate::modules::accounts::domain::validate_search;
 use crate::modules::accounts::dto::{AccountDto, ListAccountsQuery};
@@ -14,21 +15,8 @@ pub(crate) async fn execute(
         account_type: query.account_type,
         is_posting: query.is_posting,
         is_active: query.is_active,
-        search_pattern: search.as_deref().map(escape_like_pattern),
+        search_pattern: contains_pattern(search.as_deref()),
     };
     let rows = repo::find_all(&state.pool, &filter).await?;
     Ok(rows.into_iter().map(AccountDto::from).collect())
-}
-
-fn escape_like_pattern(raw: &str) -> String {
-    let mut escaped = String::with_capacity(raw.len() + 2);
-    escaped.push('%');
-    for ch in raw.chars() {
-        if matches!(ch, '\\' | '%' | '_') {
-            escaped.push('\\');
-        }
-        escaped.push(ch);
-    }
-    escaped.push('%');
-    escaped
 }

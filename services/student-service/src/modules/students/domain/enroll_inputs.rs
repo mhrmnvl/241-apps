@@ -14,7 +14,7 @@ use super::validation::{
 use crate::modules::parents::domain::IncomeRange;
 use crate::modules::student_parents::domain::ParentRelation;
 use crate::platform::account_provisioning::PersonAddressInput;
-use crate::shared::date::parse_flexible_date;
+use crate::shared::date::require_date;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -123,7 +123,7 @@ impl EnrollProfileInput {
                 MAX_BIRTH_PLACE_LEN,
                 "Tempat lahir",
             )?,
-            birth_date: parse_flexible_date(&self.birth_date)?,
+            birth_date: require_date(&self.birth_date)?,
             email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email")?,
             phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "Nomor telepon")?,
         })
@@ -140,7 +140,7 @@ impl EnrollParentInput {
                 MAX_BIRTH_PLACE_LEN,
                 "Tempat lahir orang tua",
             )?,
-            birth_date: parse_flexible_date(&self.birth_date)?,
+            birth_date: require_date(&self.birth_date)?,
             email: validate_optional_text(self.email, MAX_EMAIL_LEN, "Email orang tua")?,
             phone: validate_optional_text(self.phone, MAX_PHONE_LEN, "Telepon orang tua")?,
             occupation_id: self.occupation_id,

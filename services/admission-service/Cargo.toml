@@ -18,7 +18,6 @@ name = "admission-emit-openapi"
 path = "src/bin/emit_openapi.rs"
 
 [dependencies]
-argon2.workspace = true
 async-trait.workspace = true
 axum.workspace = true
 jiff.workspace = true

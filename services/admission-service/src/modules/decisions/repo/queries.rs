@@ -1,3 +1,4 @@
+use platform_core::sql::contains_pattern;
 use std::collections::HashMap;
 
 use platform_core::error::AppError;
@@ -7,7 +8,6 @@ use uuid::Uuid;
 use super::DecisionQueueRecord;
 use crate::modules::decisions::domain::{DecisionCountsDto, DecisionTab};
 use crate::shared::enums::{AdmissionDocumentStatus, AdmissionPaymentStatus, AdmissionStatus};
-use crate::shared::response::search_like_pattern;
 
 #[derive(Debug, FromRow)]
 struct DecisionDbRow {
@@ -141,7 +141,7 @@ pub(in crate::modules::decisions) async fn find_queue(
     )
     .fetch_all(pool)
     .await?;
-    let pattern = search_like_pattern(search);
+    let pattern = contains_pattern(search);
     let counts = count_tabs(pool, wave_id, pattern.as_deref()).await?;
     let (status_sql, order_sql, total) = tab_query_parts(tab, counts);
     let sql = format!(
