@@ -72,7 +72,7 @@ describe('UserEditView', () => {
     vi.clearAllMocks()
     vi.mocked(userRoleApi.getUserById).mockResolvedValue({
       id: 'u-1',
-      identifier: 'operator01',
+      username: 'operator01',
       isActive: true,
       lastLoginAt: null,
       createdAt: '2026-01-01T00:00:00Z',
@@ -80,7 +80,7 @@ describe('UserEditView', () => {
     })
     vi.mocked(userRoleApi.updateUser).mockResolvedValue({
       id: 'u-1',
-      identifier: 'operator02',
+      username: 'operator02',
       isActive: true,
       lastLoginAt: null,
       createdAt: '2026-01-01T00:00:00Z',
@@ -100,7 +100,7 @@ describe('UserEditView', () => {
     )
   })
 
-  it('sends only changed identifier on PATCH and navigates back to UserRole', async () => {
+  it('sends only changed username on PATCH and navigates back to UserRole', async () => {
     const { wrapper, router } = await mountEditView()
 
     const inputs = wrapper.findAll('input')
@@ -109,7 +109,7 @@ describe('UserEditView', () => {
     await flushPromises()
 
     expect(userRoleApi.updateUser).toHaveBeenCalledWith('u-1', {
-      identifier: 'operator02',
+      username: 'operator02',
     })
     expect(toast.success).toHaveBeenCalled()
     expect(router.currentRoute.value.name).toBe('UserRole')

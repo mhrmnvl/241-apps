@@ -179,7 +179,7 @@ watch(
                     :key="person.id"
                     :value="person.id"
                   >
-                    {{ person.identifier }}
+                    {{ person.username }}
                   </SelectItem>
                 </SelectContent>
               </Select>

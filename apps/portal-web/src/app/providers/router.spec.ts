@@ -146,7 +146,7 @@ describe('portal router, adminLandingPath, and guards', () => {
   it('hydrates user from authSessionService when store is empty', () => {
     vi.spyOn(authSessionService, 'hydrateUser').mockReturnValue({
       id: 'editor-1',
-      identifier: 'editor1',
+      username: 'editor1',
       isActive: true,
       name: 'Editor Portal',
       roles: [],
@@ -166,7 +166,7 @@ describe('portal router, adminLandingPath, and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'agenda-editor',
-      identifier: 'agenda1',
+      username: 'agenda1',
       isActive: true,
       name: 'Staf Agenda',
       roles: [],

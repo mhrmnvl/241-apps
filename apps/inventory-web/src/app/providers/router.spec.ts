@@ -41,7 +41,7 @@ describe('inventory router landingPath and guards', () => {
   it('hydrates user from authSessionService when store is empty', () => {
     vi.spyOn(authSessionService, 'hydrateUser').mockReturnValue({
       id: 'user-1',
-      identifier: 'staff1',
+      username: 'staff1',
       isActive: true,
       name: 'Staf Inventaris',
       roles: [],
@@ -55,7 +55,7 @@ describe('inventory router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-1',
-      identifier: 'asset-reader',
+      username: 'asset-reader',
       isActive: true,
       name: 'Petugas Aset',
       roles: [],
@@ -67,7 +67,7 @@ describe('inventory router landingPath and guards', () => {
 
     store.setUser({
       id: 'user-2',
-      identifier: 'ref-reader',
+      username: 'ref-reader',
       isActive: true,
       name: 'Petugas Referensi',
       roles: [],
@@ -79,7 +79,7 @@ describe('inventory router landingPath and guards', () => {
 
     store.setUser({
       id: 'user-3',
-      identifier: 'guest',
+      username: 'guest',
       isActive: true,
       name: 'Pengguna Baru',
       roles: [],
@@ -94,7 +94,7 @@ describe('inventory router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-4',
-      identifier: 'asset-only',
+      username: 'asset-only',
       isActive: true,
       name: 'Petugas Aset',
       roles: [],
@@ -136,7 +136,7 @@ describe('inventory router landingPath and guards', () => {
 
     store.setUser({
       id: 'user-5',
-      identifier: 'empty',
+      username: 'empty',
       isActive: true,
       name: 'Kosong',
       roles: [],

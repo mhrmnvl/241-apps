@@ -1,11 +1,10 @@
 import { useProfileStore } from '../stores/profileStore'
 import { profileApi } from '../api/profileApi'
-import { addressApi } from '../../address'
+import { loadAddresses, loadSchoolIdentity } from './profileLookups'
 import { toast } from 'vue-sonner'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { useAuthStore } from '../../auth'
-import { profileConfig } from '../config'
-import type { AuthUser, ProfileUpdatePayload, AddressRecord } from '../types'
+import type { AuthUser, ProfileUpdatePayload } from '../types'
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
@@ -18,37 +17,6 @@ function formatDate(value: string | Date | null | undefined): string {
     month: 'long',
     year: 'numeric',
   })
-}
-
-async function loadAddresses(
-  isViewingOther: boolean,
-  targetId?: string,
-): Promise<AddressRecord[]> {
-  try {
-    const res =
-      isViewingOther && targetId
-        ? await addressApi.getAddressesByUserId(targetId)
-        : await addressApi.getMyAddresses()
-    const data = res.data.data as AddressRecord | AddressRecord[] | null
-    if (Array.isArray(data)) return data
-    return data ? [data] : []
-  } catch {
-    return []
-  }
-}
-
-async function loadSchoolIdentity(context: {
-  userId: string
-  isOwnProfile: boolean
-  roles: string[]
-}) {
-  const provider = profileConfig.value.schoolIdentityProvider
-  if (!provider || !context.userId) return null
-  try {
-    return await provider(context)
-  } catch {
-    return null
-  }
 }
 
 export const profileService = {
@@ -111,7 +79,7 @@ export const profileService = {
         maritalStatus: profile.maritalStatus,
         kk: profile.noKk,
         npwp: profile.npwp,
-        identifier: profile.identifier,
+        username: profile.username,
         address: primaryAddress
           ? {
               street: primaryAddress.street,

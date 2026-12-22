@@ -15,7 +15,6 @@ configureAuth({
   logoAlt: 'Logo 241',
   loginTitle: 'Masuk ke 241 Akun',
   loginSubtitle: 'Satu akun untuk semua aplikasi madrasah.',
-  identifierLabel: 'Nama pengguna',
   homeRoute: '/',
   ssoApp: 'account',
 })

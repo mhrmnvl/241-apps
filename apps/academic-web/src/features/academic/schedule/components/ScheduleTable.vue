@@ -14,7 +14,7 @@ import type {
 
 const props = defineProps<{
   isPersonal: boolean
-  user: { identifier?: string } | null
+  user: { username?: string } | null
   selectedClassroom: ScheduleClassroom | undefined
   sortedTimeSlots: ScheduleTimeSlot[]
   days: ScheduleDay[]

@@ -861,12 +861,12 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
             /** Format: date-time */
             lastLoginAt?: string | null;
             /** Format: date-time */
             updatedAt: string;
+            username: string;
         };
         ActiveEnrollmentSummaryDto: {
             /** Format: uuid */
@@ -893,12 +893,12 @@ export interface components {
                 createdAt: string;
                 /** Format: uuid */
                 id: string;
-                identifier: string;
                 isActive: boolean;
                 /** Format: date-time */
                 lastLoginAt?: string | null;
                 /** Format: date-time */
                 updatedAt: string;
+                username: string;
             };
             message: string;
             /** Format: int32 */
@@ -1427,9 +1427,9 @@ export interface components {
             error?: string | null;
             /** Format: uuid */
             existingId?: string | null;
-            identifier?: string | null;
             row: number;
             status: components["schemas"]["BulkImportRowStatus"];
+            username?: string | null;
         };
         /** @enum {string} */
         BulkImportRowStatus: "SUCCESS" | "FAILED" | "CONFLICT";
@@ -1441,13 +1441,13 @@ export interface components {
             gender?: string | null;
             /** Format: int32 */
             grade?: number | null;
-            identifier?: string;
             name: string;
             nik: string;
             nis: string;
             nisn: string;
             password?: string;
             phone?: string | null;
+            username?: string;
         };
         BulkImportStudentsResponseDto: {
             conflict: number;
@@ -1621,9 +1621,9 @@ export interface components {
         ContextUserRef: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
             profile?: components["schemas"]["ContextProfileName"] | null;
+            username: string;
         };
         CountByClassroomsInput: {
             classroomIds: string[];
@@ -1672,13 +1672,13 @@ export interface components {
             gender: components["schemas"]["UserGender"];
             /** Format: uuid */
             gradeId?: string | null;
-            identifier?: string | null;
             name: string;
             nik: string;
             nis?: string | null;
             nisn?: string | null;
             password?: string | null;
             phone?: string | null;
+            username?: string | null;
         };
         CreateStudentParentInput: {
             isPrimary?: boolean | null;
@@ -1698,7 +1698,6 @@ export interface components {
             gender: components["schemas"]["UserGender"];
             /** Format: uuid */
             gradeId?: string | null;
-            identifier?: string | null;
             name: string;
             nik: string;
             nis?: string | null;
@@ -1706,6 +1705,7 @@ export interface components {
             parents?: components["schemas"]["ParentWithRelationInput"][] | null;
             password?: string | null;
             phone?: string | null;
+            username?: string | null;
         };
         DropEnrollmentInput: {
             note?: string | null;
@@ -1820,9 +1820,9 @@ export interface components {
         EnrollmentStudentUserDto: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
             profile?: components["schemas"]["EnrollmentStudentProfileDto"] | null;
+            username: string;
         };
         EnrollParentInput: {
             birthDate: string;
@@ -1917,9 +1917,9 @@ export interface components {
         GraduationStudentUserDto: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
             profile?: components["schemas"]["GraduationStudentProfileDto"] | null;
+            username: string;
         };
         GraduationYearDto: {
             /** Format: uuid */
@@ -2450,9 +2450,9 @@ export interface components {
         StudentParentStudentUserDto: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
             profile?: components["schemas"]["StudentParentStudentUserProfileDto"] | null;
+            username: string;
         };
         StudentParentStudentUserProfileDto: {
             name: string;
@@ -2471,15 +2471,15 @@ export interface components {
             userId: string;
         };
         /** @enum {string} */
-        StudentSortKey: "nis" | "nisn" | "name" | "identifier" | "gender" | "grade" | "classroom" | "status";
+        StudentSortKey: "nis" | "nisn" | "name" | "username" | "gender" | "grade" | "classroom" | "status";
         /** @enum {string} */
         StudentStatus: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
         StudentUserDto: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
             profile?: components["schemas"]["StudentUserProfileDto"] | null;
+            username: string;
         };
         StudentUserProfileDto: {
             birthDate?: string | null;

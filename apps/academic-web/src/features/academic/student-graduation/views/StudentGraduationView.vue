@@ -17,7 +17,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import { watchDebounced } from '@vueuse/core'
 import { toast } from 'vue-sonner'
 import { extractAcademicError } from '@/shared/api/errorMessage'
 import StudentGraduationFormDialog from '../components/StudentGraduationFormDialog.vue'
@@ -40,7 +39,8 @@ const {
   page,
   pageSize,
   academicYearId,
-  search,
+  searchInput,
+  handleAcademicYearFilter,
   isSaving,
   createGraduation,
   updateGraduation,
@@ -50,17 +50,6 @@ const {
 const isModalOpen = ref(false)
 const editingItem = ref<StudentGraduation | null>(null)
 const formError = ref<string | null>(null)
-const searchInput = ref(search.value)
-
-watchDebounced(
-  searchInput,
-  (val) => {
-    search.value = val
-    page.value = 1
-  },
-  { debounce: 300 },
-)
-
 const studentById = computed(
   () => new Map(students.value.map((s) => [s.id, s])),
 )
@@ -75,8 +64,8 @@ const academicYearFilterOptions = computed<ComboboxOption[]>(() => [
 
 const columns = computed(() =>
   createStudentGraduationColumns({
-    resolveNis: (studentId, identifier) =>
-      studentById.value.get(studentId)?.nis ?? identifier ?? '-',
+    resolveNis: (studentId, username) =>
+      studentById.value.get(studentId)?.nis ?? username ?? '-',
     resolveNisn: (studentId) => studentById.value.get(studentId)?.nisn ?? '-',
     canUpdate: can('graduations.update'),
     canDelete: can('graduations.delete'),
@@ -126,11 +115,6 @@ async function handleSave(payload: CreateStudentGraduationPayload) {
       'Gagal menyimpan data kelulusan.',
     )
   }
-}
-
-function handleAcademicYearFilter(val: string | null) {
-  academicYearId.value = val ?? ''
-  page.value = 1
 }
 
 watch(isModalOpen, (isOpen) => {

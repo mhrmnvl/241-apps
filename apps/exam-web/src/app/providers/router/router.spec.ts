@@ -96,7 +96,7 @@ describe('examRouteGuard', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'u1',
-      identifier: '12345',
+      username: '12345',
       isActive: true,
       roles: [],
       permissions: ['exam-packages.read'],
@@ -114,7 +114,7 @@ describe('examRouteGuard', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'u1',
-      identifier: '12345',
+      username: '12345',
       isActive: true,
       roles: [],
       permissions: ['exam-events.read'],
@@ -140,7 +140,7 @@ describe('examRouteGuard', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'u1',
-      identifier: '12345',
+      username: '12345',
       isActive: true,
       roles: [],
       permissions: ['exam-packages.read'],

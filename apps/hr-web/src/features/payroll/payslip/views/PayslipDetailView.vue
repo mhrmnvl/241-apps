@@ -15,7 +15,7 @@ const payslip = computed(() => detailQuery.data.value ?? null)
 
 useBreadcrumbs(() => {
   const name = payslip.value
-    ? `${payslip.value.employee.displayName ?? payslip.value.employee.identifier} · ${formatPeriod(payslip.value.run.year, payslip.value.run.month)}`
+    ? `${payslip.value.employee.displayName ?? payslip.value.employee.username} · ${formatPeriod(payslip.value.run.year, payslip.value.run.month)}`
     : null
   if (!name) return null
   const trail = route.meta.breadcrumbs ?? []

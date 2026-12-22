@@ -43,10 +43,10 @@ export function createCredentialColumns(
         ),
     },
     {
-      id: 'identifier',
+      id: 'username',
       header: 'Identitas',
       meta: { align: 'center' },
-      cell: ({ row }) => row.original.holder.identifier,
+      cell: ({ row }) => row.original.holder.username,
     },
     {
       id: 'subjectType',

@@ -43,7 +43,7 @@ describe('useStudentParents permission gating', () => {
     const auth = useAuthStore()
     auth.setUser({
       id: 'u-1',
-      identifier: 'updater',
+      username: 'updater',
       isActive: true,
       name: 'Staf',
       roles: [],

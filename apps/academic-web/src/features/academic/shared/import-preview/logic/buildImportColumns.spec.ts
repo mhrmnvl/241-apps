@@ -44,7 +44,7 @@ function renderCell<TData extends object>(
 }
 
 describe('buildImportColumns', () => {
-  it('orders columns as row -> identifier -> data columns -> password -> actions', () => {
+  it('orders columns as row -> username -> data columns -> password -> actions', () => {
     const columns = buildImportColumns<Row>({
       descriptors,
       actions: {},
@@ -54,7 +54,7 @@ describe('buildImportColumns', () => {
 
     expect(columns.map(columnId)).toEqual([
       'row',
-      'identifier',
+      'username',
       'name',
       'gender',
       'password',

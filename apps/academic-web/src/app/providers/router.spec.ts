@@ -303,7 +303,7 @@ describe('academic router landingPath and guards', () => {
   it('hydrates user from authSessionService when store is empty', () => {
     vi.spyOn(authSessionService, 'hydrateUser').mockReturnValue({
       id: 'user-1',
-      identifier: 'staff1',
+      username: 'staff1',
       isActive: true,
       name: 'Staf Akademik',
       roles: [],
@@ -325,7 +325,7 @@ describe('academic router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-1',
-      identifier: 'student-staff',
+      username: 'student-staff',
       isActive: true,
       name: 'Staf Kesiswaan',
       roles: [],
@@ -337,7 +337,7 @@ describe('academic router landingPath and guards', () => {
 
     store.setUser({
       id: 'user-2',
-      identifier: 'ekskul-coord',
+      username: 'ekskul-coord',
       isActive: true,
       name: 'Koordinator Ekskul',
       roles: [],
@@ -349,7 +349,7 @@ describe('academic router landingPath and guards', () => {
 
     store.setUser({
       id: 'user-3',
-      identifier: 'empty-user',
+      username: 'empty-user',
       isActive: true,
       name: 'Pengguna Baru',
       roles: [],
@@ -364,7 +364,7 @@ describe('academic router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-4',
-      identifier: 'student-only',
+      username: 'student-only',
       isActive: true,
       name: 'Staf Kesiswaan',
       roles: [],
@@ -406,7 +406,7 @@ describe('academic router landingPath and guards', () => {
 
     store.setUser({
       id: 'user-5',
-      identifier: 'teacher',
+      username: 'teacher',
       isActive: true,
       name: 'Guru Mapel',
       roles: [],
@@ -427,7 +427,7 @@ describe('academic router landingPath and guards', () => {
 
     store.setUser({
       id: 'user-6',
-      identifier: 'zero-perms',
+      username: 'zero-perms',
       isActive: true,
       name: 'Tanpa Izin',
       roles: [],

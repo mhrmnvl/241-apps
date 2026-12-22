@@ -48,7 +48,7 @@ describe('employee schemas, utils, and routes', () => {
     })
   })
 
-  it('builds create payload with nip fallback to nik as identifier', () => {
+  it('builds create payload with nip fallback to nik as username', () => {
     const withNip = buildEmployeeCreatePayload({
       name: 'Budi Santoso',
       nik: '3205012345678901',
@@ -62,7 +62,7 @@ describe('employee schemas, utils, and routes', () => {
       phone: '',
       positionId: '',
     })
-    expect(withNip.identifier).toBe('199005012020')
+    expect(withNip.username).toBe('199005012020')
     expect(withNip.positionId).toBeUndefined()
 
     const withoutNip = buildEmployeeCreatePayload({
@@ -78,7 +78,7 @@ describe('employee schemas, utils, and routes', () => {
       phone: '08123456789',
       positionId: 'pos-1',
     })
-    expect(withoutNip.identifier).toBe('3205012345678902')
+    expect(withoutNip.username).toBe('3205012345678902')
     expect(withoutNip.positionId).toBe('pos-1')
   })
 

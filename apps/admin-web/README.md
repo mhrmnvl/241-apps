@@ -25,6 +25,6 @@
 
 ## Gotchas
 
-- `GET /users` currently returns `UserPublicResponseDto` without `profile.name` or `userRoles`, and `GET /audit-logs` returns `userId` without nested `user.identifier`. The UI strictly follows the OpenAPI contract without N+1 profile enrichment; role assignment uses explicit `POST /roles/{id}/assign` and `DELETE /roles/{id}/users/{userId}` actions gated by `roles.assign`.
+- `GET /users` currently returns `UserPublicResponseDto` without `profile.name` or `userRoles`, and `GET /audit-logs` returns `userId` without nested `user.username`. The UI strictly follows the OpenAPI contract without N+1 profile enrichment; role assignment uses explicit `POST /roles/{id}/assign` and `DELETE /roles/{id}/users/{userId}` actions gated by `roles.assign`.
 - `DELETE /school-unit-types/{id}` requires `school-units.update` in `identity-service`, and `GET /permissions` requires `roles.read`.
 - `DELETE /files/{id}` may return `409 FILE_IN_USE` with a `references` list; the UI surfaces referencing labels cleanly.

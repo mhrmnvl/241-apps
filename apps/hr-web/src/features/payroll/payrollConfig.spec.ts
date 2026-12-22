@@ -47,7 +47,7 @@ vi.mock('./assignment/api/salaryAssignmentApi', () => ({
 vi.mock('@/features/lookup/composables/useLookups', () => ({
   useEmployeeLookup: () => ({
     data: {
-      value: [{ userId: 'u-1', name: 'Budi Santoso', identifier: '198001' }],
+      value: [{ userId: 'u-1', name: 'Budi Santoso', username: '198001' }],
     },
     isPending: { value: false },
   }),

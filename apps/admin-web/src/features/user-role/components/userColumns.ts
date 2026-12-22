@@ -10,7 +10,7 @@ export function createUserColumns(
 ): TableColumn<UserAccount>[] {
   return [
     {
-      accessorKey: 'identifier',
+      accessorKey: 'username',
       header: 'Username',
       meta: { align: 'left', strong: true, mobile: 'title' },
     },

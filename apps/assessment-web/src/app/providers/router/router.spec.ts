@@ -213,7 +213,7 @@ describe('assessment-web router & 29-route permission matrix', () => {
 
     store.setUser({
       id: 'u-1',
-      identifier: 'guru',
+      username: 'guru',
       isActive: true,
       roles: [],
       permissions: ['student-scores.read'],

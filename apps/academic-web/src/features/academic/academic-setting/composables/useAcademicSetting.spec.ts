@@ -18,7 +18,7 @@ function mountSetting(permissions: string[] = ['academic-settings.read']) {
   setActivePinia(pinia)
   useAuthStore().setUser({
     id: 'user-1',
-    identifier: 'tester',
+    username: 'tester',
     isActive: true,
     name: 'Pengguna Uji',
     roles: [],

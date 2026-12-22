@@ -34,8 +34,8 @@ export const lookupApi = {
       .filter((emp) => Boolean(emp.user?.id))
       .map((emp) => ({
         userId: emp.user?.id ?? emp.userId,
-        name: emp.user?.profile?.name ?? emp.user?.identifier ?? 'Tanpa nama',
-        identifier: emp.nip ?? emp.user?.identifier ?? '-',
+        name: emp.user?.profile?.name ?? emp.user?.username ?? 'Tanpa nama',
+        username: emp.nip ?? emp.user?.username ?? '-',
       }))
   },
 
@@ -49,8 +49,8 @@ export const lookupApi = {
     )
     return rows.map((student) => ({
       userId: student.user.id,
-      name: student.user.profile?.name ?? student.user.identifier,
-      identifier: student.user.identifier,
+      name: student.user.profile?.name ?? student.user.username,
+      username: student.user.username,
     }))
   },
 

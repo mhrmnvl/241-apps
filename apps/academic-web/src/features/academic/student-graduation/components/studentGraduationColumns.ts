@@ -18,7 +18,7 @@ export function createStudentGraduationColumns(
       cell: ({ row }) =>
         actions.resolveNis(
           row.original.studentId,
-          row.original.student?.user?.identifier,
+          row.original.student?.user?.username,
         ),
     },
     {

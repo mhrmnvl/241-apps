@@ -22,7 +22,7 @@ function submit(custom?: Parameters<typeof useLoginForm>[0]) {
       },
     }),
   )
-  api.form.setValues({ identifier: 'admin', password: 'secret' })
+  api.form.setValues({ login: 'admin', password: 'secret' })
   return api
 }
 
@@ -52,11 +52,11 @@ describe('useLoginForm', () => {
   it('hands the trimmed credentials to a custom sign-in instead of the app login', async () => {
     const custom = vi.fn().mockResolvedValue(undefined)
     const api = submit(custom)
-    api.form.setValues({ identifier: ' admin ', password: 'secret' })
+    api.form.setValues({ login: ' admin ', password: 'secret' })
     await api.onSubmit()
     await flushPromises()
     expect(custom).toHaveBeenCalledWith({
-      identifier: 'admin',
+      login: 'admin',
       password: 'secret',
     })
     expect(loginUser).not.toHaveBeenCalled()

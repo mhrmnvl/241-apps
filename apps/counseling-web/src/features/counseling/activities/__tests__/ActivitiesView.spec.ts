@@ -81,7 +81,7 @@ async function mountActivities(permissions: string[], path = '/activities') {
   const authStore = useAuthStore()
   authStore.setUser({
     id: 'user-1',
-    identifier: 'bk1',
+    username: 'bk1',
     isActive: true,
     name: 'Staf Kesantrian',
     roles: [],

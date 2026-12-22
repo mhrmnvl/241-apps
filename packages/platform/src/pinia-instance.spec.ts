@@ -7,7 +7,7 @@ describe('one pinia instance', () => {
     setActivePinia(createPinia())
     useAuthStore().setUser({
       id: 'u1',
-      identifier: 'admin',
+      username: 'admin',
       isActive: true,
       roles: ['ADMIN'],
       permissions: ['a.read'],

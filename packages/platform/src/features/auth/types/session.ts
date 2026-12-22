@@ -7,7 +7,7 @@ export interface AuthProfile {
 
 export interface AuthUser {
   id: string
-  identifier: string
+  username: string
   isActive: boolean
   roles: string[]
   permissions: string[]

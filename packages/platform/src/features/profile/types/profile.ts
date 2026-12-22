@@ -77,7 +77,7 @@ export interface TeacherPositionRecord {
 export interface ProfileRecord {
   id?: string
   userId?: string
-  identifier?: string
+  username?: string
   isActive?: boolean
   nik?: string
   name?: string

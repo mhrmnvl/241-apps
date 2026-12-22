@@ -37,7 +37,7 @@ describe('admin router and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-1',
-      identifier: 'operator1',
+      username: 'operator1',
       isActive: true,
       name: 'Operator',
       roles: [],
@@ -53,7 +53,7 @@ describe('admin router and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-2',
-      identifier: 'staff1',
+      username: 'staff1',
       isActive: true,
       name: 'Staf',
       roles: [],
@@ -79,7 +79,7 @@ describe('admin router and guards', () => {
 
     store.setUser({
       id: 'user-3',
-      identifier: 'staff2',
+      username: 'staff2',
       isActive: true,
       name: 'Staf 2',
       roles: [],

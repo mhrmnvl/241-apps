@@ -12,7 +12,7 @@ defineProps<{
   firstName: string | null
   fullName: string
   initials: string
-  identifier: string
+  username: string
   appCount: number
   agenda: readonly UpcomingAgenda[]
   agendaLoaded: boolean
@@ -83,7 +83,7 @@ const query = defineModel<string>('query', { required: true })
         <span
           class="block truncate text-xs text-primary-foreground/70 tabular-nums"
         >
-          {{ identifier }}
+          {{ username }}
         </span>
       </span>
       <span

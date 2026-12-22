@@ -19,7 +19,6 @@ configureAuth({
   logoSrc: '/istiqra.webp',
   loginTitle: 'Masuk ke Istiqra',
   loginSubtitle: 'Masuk untuk melanjutkan ke ujian.',
-  identifierLabel: 'ID Pengguna',
   homeRoute: '/',
   ssoApp: 'exam',
 })

@@ -32,7 +32,7 @@ const roomOpen = ref(false)
 const editingRoom = ref<ExamRoom | null>(null)
 
 const technicianName = (userId: string | null) =>
-  technicians.value.find((person) => person.id === userId)?.identifier ??
+  technicians.value.find((person) => person.id === userId)?.username ??
   'Belum ditugaskan'
 
 const columns = computed(() =>

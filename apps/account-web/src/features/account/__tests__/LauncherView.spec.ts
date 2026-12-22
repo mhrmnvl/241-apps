@@ -31,7 +31,7 @@ const upcomingMock = vi.fn()
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
   useAuthStore: () => ({
-    user: { id: 'u1', identifier: 'admin', name: 'Budi Santoso' },
+    user: { id: 'u1', username: 'admin', name: 'Budi Santoso' },
   }),
   useSsoApps: () => ({
     apps: appsRef,

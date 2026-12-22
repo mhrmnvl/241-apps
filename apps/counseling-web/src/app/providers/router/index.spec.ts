@@ -77,7 +77,7 @@ describe('counseling router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-1',
-      identifier: 'bk1',
+      username: 'bk1',
       isActive: true,
       name: 'Guru BK',
       roles: [],
@@ -93,7 +93,7 @@ describe('counseling router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-2',
-      identifier: 'staff1',
+      username: 'staff1',
       isActive: true,
       name: 'Staf',
       roles: [],
@@ -106,7 +106,7 @@ describe('counseling router landingPath and guards', () => {
 
     store.setUser({
       id: 'user-3',
-      identifier: 'guest',
+      username: 'guest',
       isActive: true,
       name: 'Tamu',
       roles: [],

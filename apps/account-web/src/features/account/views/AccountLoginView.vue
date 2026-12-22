@@ -6,13 +6,13 @@ import { accountLoginService } from '../services/accountLoginService'
 const route = useRoute()
 
 async function signIn({
-  identifier,
+  login,
   password,
 }: {
-  identifier: string
+  login: string
   password: string
 }) {
-  const result = await accountLoginService.signIn(identifier, password)
+  const result = await accountLoginService.signIn(login, password)
   if (result !== 'ok') throw new Error(result)
   await accountLoginService.continueAfterSignIn(route.query.continue)
 }

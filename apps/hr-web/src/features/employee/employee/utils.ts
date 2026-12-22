@@ -59,7 +59,7 @@ export function buildEmployeeCreatePayload(
     birthDate: values.birthDate,
     employmentTypeId: values.employmentTypeId,
     positionId: values.positionId?.trim() || undefined,
-    identifier: nip ?? nik,
+    username: nip ?? nik,
     email: values.email?.trim() || undefined,
     phone: values.phone?.trim() || undefined,
     nip,

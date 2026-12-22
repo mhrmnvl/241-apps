@@ -72,7 +72,7 @@ function printSheet() {
             {{ credential.holder.displayName ?? 'Tanpa nama' }}
           </p>
           <p class="text-sm text-muted-foreground">
-            {{ credential.holder.identifier }}
+            {{ credential.holder.username }}
           </p>
           <p class="text-xs text-muted-foreground">
             {{ credential.subjectType === 'STUDENT' ? 'Siswa' : 'Pegawai' }}

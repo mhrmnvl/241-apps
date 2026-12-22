@@ -37,7 +37,7 @@ export type SeatFlag = Schemas['SeatFlagDto']
 
 export interface UserOption {
   id: string
-  identifier: string
+  username: string
 }
 
 export type AuditLogEntry = Schemas['AuditLogDto']

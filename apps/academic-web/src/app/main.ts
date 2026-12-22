@@ -18,7 +18,6 @@ configureAuth({
   loginTitle: 'Masuk ke 241 Academic',
   loginSubtitle:
     'Sistem informasi akademik, kurikulum, jadwal, dan kesiswaan madrasah.',
-  identifierLabel: 'Nama pengguna',
   homeRoute: '/academic/info',
   ssoApp: 'academic',
 })

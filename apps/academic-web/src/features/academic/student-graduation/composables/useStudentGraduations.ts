@@ -1,4 +1,5 @@
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { watchDebounced } from '@vueuse/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
@@ -42,6 +43,22 @@ export function useStudentGraduations() {
 
   const academicYearId = useQueryState('academicYearId', queryString(''))
   const search = useQueryState('search', queryString(''))
+
+  const searchInput = ref(search.value)
+
+  watchDebounced(
+    searchInput,
+    (val) => {
+      search.value = val
+      page.value = 1
+    },
+    { debounce: 300 },
+  )
+
+  function handleAcademicYearFilter(val: string | null) {
+    academicYearId.value = val ?? ''
+    page.value = 1
+  }
 
   const listQuery = useQuery({
     queryKey: computed(() => [
@@ -111,7 +128,8 @@ export function useStudentGraduations() {
     page,
     pageSize,
     academicYearId,
-    search,
+    searchInput,
+    handleAcademicYearFilter,
     isSaving: computed(
       () => createMutation.isPending.value || updateMutation.isPending.value,
     ),

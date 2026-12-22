@@ -1,7 +1,7 @@
 export interface PersonOption {
   userId: string
   name: string
-  identifier: string
+  username: string
 }
 
 export interface AcademicYearOption {

@@ -1,5 +1,5 @@
 export interface LoginPayload {
-  identifier: string
+  login: string
   password: string
 }
 

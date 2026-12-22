@@ -8,7 +8,7 @@ import {
   toDisplayText,
 } from './importCellRenderers'
 
-const IDENTIFIER_ERROR_ALIASES = ['username', 'identifier', 'identitas']
+const USERNAME_ERROR_ALIASES = ['username', 'identitas']
 const PASSWORD_ERROR_ALIASES = ['password', 'kata sandi']
 
 export interface BuildImportColumnsOptions {
@@ -30,20 +30,20 @@ export function buildImportColumns<TData extends object>(
     cell: ({ row }) => row.original.row,
   }
 
-  const identifierColumn: DataTableColumnDef<ImportPreviewRow<TData>> = {
-    id: 'identifier',
-    header: 'Identifier',
+  const usernameColumn: DataTableColumnDef<ImportPreviewRow<TData>> = {
+    id: 'username',
+    header: 'Username',
     meta: { align: 'center' },
     cell: ({ row }) => {
-      const resolved = readFieldValue(row.original.data, 'identifier')
+      const resolved = readFieldValue(row.original.data, 'username')
       const value =
         resolved === undefined || resolved === ''
-          ? row.original.identifier
+          ? row.original.username
           : resolved
       return renderCellWithError(
         row.original,
         descriptors,
-        IDENTIFIER_ERROR_ALIASES,
+        USERNAME_ERROR_ALIASES,
         toDisplayText(value),
       )
     },
@@ -97,7 +97,7 @@ export function buildImportColumns<TData extends object>(
 
   return [
     rowColumn,
-    identifierColumn,
+    usernameColumn,
     ...dataColumns,
     passwordColumn,
     actionsColumn,

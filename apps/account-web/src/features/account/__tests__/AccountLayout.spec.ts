@@ -14,7 +14,7 @@ const loadMock = vi.fn().mockResolvedValue(undefined)
 vi.mock('@mts241alikhlash/platform/auth', () => ({
   authService: { logoutUser: () => logoutMock() },
   useAuthStore: () => ({
-    user: { id: 'u1', identifier: 'ustadz.ahmad', name: 'Ahmad Fauzi' },
+    user: { id: 'u1', username: 'ustadz.ahmad', name: 'Ahmad Fauzi' },
   }),
   useSsoApps: () => ({
     apps: appsRef,

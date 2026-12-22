@@ -7,24 +7,43 @@ import ChangePasswordSection from '../../profile/components/ChangePasswordSectio
 import ForgotPasswordView from './ForgotPasswordView.vue'
 import { configureAuth } from '../config'
 
-it('labels the identifier with the configured text and keeps mobile keyboards from capitalising it', () => {
-  configureAuth({ identifierLabel: 'Email atau ID Pengguna' })
+it('labels the login with the configured text and keeps mobile keyboards from capitalising it', async () => {
+  configureAuth({ usernameLabel: 'Username atau email' })
   const wrapper = mount(ForgotPasswordView, {
     global: {
       plugins: [createRouter({ history: createMemoryHistory(), routes: [] })],
     },
   })
-  const input = wrapper.get('input[name="identifier"]')
+  const input = wrapper.get('input[name="login"]')
   expect(
     wrapper.get(`label[for="${input.attributes('id')}"]`).text(),
-  ).toContain('Email atau ID Pengguna')
+  ).toContain('Username atau email')
   expect(wrapper.text()).toContain(
-    'Masukkan Email atau ID Pengguna Anda untuk menerima tautan reset password',
+    'Masukkan Username atau email Anda untuk menerima tautan reset password',
   )
   expect(input.attributes('autocapitalize')).toBe('none')
   expect(input.attributes('autocomplete')).toBe('username')
   expect(input.attributes('spellcheck')).toBe('false')
-  wrapper.unmount()
+  const request = vi.fn().mockResolvedValue(
+    new Response(JSON.stringify({ data: { success: true } }), {
+      status: 200,
+    }),
+  )
+  vi.stubGlobal('fetch', request)
+  try {
+    await input.setValue('  Guru@Example.org  ')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(request).toHaveBeenCalledWith(
+      expect.stringContaining('/auth/forgot-password'),
+      expect.objectContaining({
+        body: JSON.stringify({ login: 'Guru@Example.org' }),
+      }),
+    )
+  } finally {
+    vi.unstubAllGlobals()
+    wrapper.unmount()
+  }
 })
 
 for (const reset of [true, false]) {

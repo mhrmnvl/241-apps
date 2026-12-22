@@ -1548,8 +1548,8 @@ export interface components {
             displayName?: string | null;
             /** Format: uuid */
             id: string;
-            identifier: string;
             photoUrl?: string | null;
+            username: string;
         };
         /** @enum {string} */
         CredentialStatus: "ACTIVE" | "REVOKED" | "REPLACED";
@@ -1662,7 +1662,7 @@ export interface components {
             displayName?: string | null;
             /** Format: uuid */
             id: string;
-            identifier: string;
+            username: string;
         };
         DailyPresenceListItemDto: {
             /** Format: date-time */
@@ -2240,7 +2240,7 @@ export interface components {
             displayName?: string | null;
             /** Format: uuid */
             id: string;
-            identifier: string;
+            username: string;
         };
         WorkPatternDayDto: {
             endTime: string;

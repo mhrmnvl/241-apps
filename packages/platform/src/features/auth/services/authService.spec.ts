@@ -31,7 +31,7 @@ const { authApi } = await import('../api/authApi')
 
 const IDENTITY: AuthUser = {
   id: 'user-1',
-  identifier: 'guru01',
+  username: 'guru01',
   isActive: true,
   roles: ['TEACHER'],
   permissions: ['presence-records.read-own'],
@@ -54,7 +54,7 @@ describe('authService.restoreSession', () => {
   it('trusts the identity this origin already holds, without refetching', async () => {
     vi.mocked(mintTokenFromCookie).mockResolvedValue({
       id: 'user-1',
-      identifier: 'guru01',
+      username: 'guru01',
       isActive: true,
     })
     vi.mocked(authSessionService.hydrateUser).mockReturnValue(IDENTITY)
@@ -66,7 +66,7 @@ describe('authService.restoreSession', () => {
   it('fetches and persists the identity on an origin that has none', async () => {
     vi.mocked(mintTokenFromCookie).mockResolvedValue({
       id: 'user-1',
-      identifier: 'guru01',
+      username: 'guru01',
       isActive: true,
     })
     vi.mocked(authSessionService.hydrateUser).mockReturnValue(null)
@@ -79,7 +79,7 @@ describe('authService.restoreSession', () => {
   it('drops the token when the identity cannot be read', async () => {
     vi.mocked(mintTokenFromCookie).mockResolvedValue({
       id: 'user-1',
-      identifier: 'guru01',
+      username: 'guru01',
       isActive: true,
     })
     vi.mocked(authSessionService.hydrateUser).mockReturnValue(null)
@@ -94,6 +94,16 @@ describe('authService.restoreSession', () => {
 })
 
 describe('authService.loginUser', () => {
+  it('shows the remaining lock time on a 429', async () => {
+    const message = 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.'
+    vi.mocked(authApi.login).mockRejectedValue(
+      new ServiceRequestError(429, { code: 'ACCOUNT_LOCKED', message }),
+    )
+    await expect(
+      authService.loginUser({ login: 'guru', password: 'x' }),
+    ).rejects.toThrow(message)
+  })
+
   it('shows the server message naming the right door on a 403', async () => {
     vi.mocked(authApi.login).mockRejectedValue(
       new ServiceRequestError(403, {
@@ -102,7 +112,7 @@ describe('authService.loginUser', () => {
     )
 
     await expect(
-      authService.loginUser({ identifier: 'guru', password: 'x' }),
+      authService.loginUser({ login: 'guru', password: 'x' }),
     ).rejects.toThrow('Staf masuk lewat akun sekolah')
   })
 })

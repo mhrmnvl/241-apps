@@ -15,7 +15,6 @@ configureAuth({
   logoAlt: 'Logo 241 Inventory',
   loginTitle: 'Masuk ke 241 Inventory',
   loginSubtitle: 'Manajemen aset dan inventaris madrasah.',
-  identifierLabel: 'Nama pengguna',
   homeRoute: '/dashboard',
   ssoApp: 'inventory',
 })

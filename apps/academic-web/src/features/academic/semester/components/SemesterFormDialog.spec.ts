@@ -34,7 +34,7 @@ describe('semester-type permission gating (Spec 6 #2)', () => {
     const authStore = useAuthStore()
     authStore.setUser({
       id: 'user-1',
-      identifier: 'curriculum-staff',
+      username: 'curriculum-staff',
       isActive: true,
       name: 'Staf Kurikulum',
       roles: [],

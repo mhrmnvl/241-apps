@@ -1999,8 +1999,8 @@ export interface components {
             data: {
                 /** Format: uuid */
                 id: string;
-                identifier: string;
                 registrationNumber: string;
+                username: string;
             };
             message: string;
             /** Format: int32 */
@@ -2479,9 +2479,9 @@ export interface components {
         ApplicationUserSummaryDto: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             /** Format: date-time */
             lastLoginAt?: string | null;
+            username: string;
         };
         ApplicationWaveDto: {
             academicYear?: components["schemas"]["AcademicYearRefDto"] | null;
@@ -3612,8 +3612,8 @@ export interface components {
         RegisteredApplicantDto: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             registrationNumber: string;
+            username: string;
         };
         RejectApplicationRequest: {
             reason: string;

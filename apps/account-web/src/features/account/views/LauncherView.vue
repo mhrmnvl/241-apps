@@ -22,7 +22,7 @@ const { apps, loaded, query, category, categories, tiles, denied, loadApps } =
   useLauncherApps()
 
 const fullName = computed(
-  () => store.user?.name?.trim() || store.user?.identifier || 'Pengguna',
+  () => store.user?.name?.trim() || store.user?.username || 'Pengguna',
 )
 
 const initials = computed(() =>
@@ -37,7 +37,7 @@ const firstName = computed(
   () => store.user?.name?.trim().split(/\s+/)[0] || null,
 )
 
-const identifier = computed(() => store.user?.identifier ?? '')
+const username = computed(() => store.user?.username ?? '')
 const agenda = ref<UpcomingAgenda[]>([])
 const agendaLoaded = ref(false)
 
@@ -84,7 +84,7 @@ onMounted(async () => {
             :first-name="firstName"
             :full-name="fullName"
             :initials="initials"
-            :identifier="identifier"
+            :username="username"
             :app-count="apps.length"
             :agenda="agenda"
             :agenda-loaded="agendaLoaded"

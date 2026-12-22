@@ -19,7 +19,7 @@ describe('GradeCurriculumAssignments permission gating', () => {
     const auth = useAuthStore()
     auth.setUser({
       id: 'u-1',
-      identifier: 'staff',
+      username: 'staff',
       isActive: true,
       name: 'Staf',
       roles: [],

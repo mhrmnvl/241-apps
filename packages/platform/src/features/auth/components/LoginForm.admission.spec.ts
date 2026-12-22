@@ -26,8 +26,8 @@ it('connects the password label and validation state to the textbox', async () =
   wrapper.unmount()
 })
 
-it('labels the identifier with the configured text and keeps mobile keyboards from capitalising it', () => {
-  configureAuth({ identifierLabel: 'Email atau ID Pengguna' })
+it('labels the login with the configured text and keeps mobile keyboards from capitalising it', () => {
+  configureAuth({ usernameLabel: 'Username atau email' })
   const wrapper = mount(LoginForm, {
     global: {
       plugins: [
@@ -36,10 +36,10 @@ it('labels the identifier with the configured text and keeps mobile keyboards fr
       ],
     },
   })
-  const input = wrapper.get('input[name="identifier"]')
+  const input = wrapper.get('input[name="login"]')
   expect(
     wrapper.get(`label[for="${input.attributes('id')}"]`).text(),
-  ).toContain('Email atau ID Pengguna')
+  ).toContain('Username atau email')
   expect(input.attributes('autocapitalize')).toBe('none')
   expect(input.attributes('autocomplete')).toBe('username')
   expect(input.attributes('spellcheck')).toBe('false')

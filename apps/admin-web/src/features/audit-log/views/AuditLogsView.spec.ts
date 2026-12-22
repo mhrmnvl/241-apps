@@ -139,7 +139,7 @@ describe('AuditLogsView', () => {
     )
   })
 
-  it('renders paginated audit logs using userId and Sistem fallback without user.identifier', async () => {
+  it('renders paginated audit logs using userId and Sistem fallback without user.username', async () => {
     const { wrapper } = await mountView()
 
     expect(clientMocks.get).toHaveBeenCalledWith('/audit-logs', {

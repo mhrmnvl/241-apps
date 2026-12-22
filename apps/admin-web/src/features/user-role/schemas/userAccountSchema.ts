@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 export const userAccountSchema = z
   .object({
-    identifier: z
+    username: z
       .string()
       .trim()
       .min(3, 'Username minimal 3 karakter.')

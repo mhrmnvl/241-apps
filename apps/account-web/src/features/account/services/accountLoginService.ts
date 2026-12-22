@@ -18,12 +18,14 @@ const MESSAGES: Record<number, string> = {
 }
 
 export const accountLoginService = {
-  signIn: async (identifier: string, password: string): Promise<string> => {
+  signIn: async (login: string, password: string): Promise<string> => {
     try {
-      const { response } = await identityClient.POST('/sso/login', {
-        body: { identifier, password },
+      const { response, error } = await identityClient.POST('/sso/login', {
+        body: { login, password },
       })
       if (response.ok) return 'ok'
+      if (response.status === 429 && error?.code === 'ACCOUNT_LOCKED')
+        return error.message
       return MESSAGES[response.status] ?? 'Layanan masuk sedang tidak tersedia.'
     } catch {
       return 'Layanan masuk sedang tidak tersedia.'

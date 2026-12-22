@@ -43,7 +43,7 @@ export function createAttendanceColumns(
           h(
             'span',
             { class: 'block text-xs text-muted-foreground' },
-            row.original.holder.identifier,
+            row.original.holder.username,
           ),
         ]),
     },

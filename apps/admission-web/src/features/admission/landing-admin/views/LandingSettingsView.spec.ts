@@ -29,7 +29,7 @@ async function mountWithPermissions(permissions: string[]) {
   const authStore = useAuthStore()
   authStore.setUser({
     id: 'admin-1',
-    identifier: 'admin@example.com',
+    username: 'admin@example.com',
     isActive: true,
     name: 'Admin PSB',
     roles: [],

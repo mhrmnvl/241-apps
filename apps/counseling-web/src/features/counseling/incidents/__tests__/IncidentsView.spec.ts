@@ -147,7 +147,7 @@ async function mountIncidents(permissions: string[], path = '/incidents') {
   const authStore = useAuthStore()
   authStore.setUser({
     id: 'user-1',
-    identifier: 'staff1',
+    username: 'staff1',
     isActive: true,
     name: 'Petugas Piket',
     roles: [],

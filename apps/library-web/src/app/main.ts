@@ -16,7 +16,6 @@ configureAuth({
   loginTitle: 'Masuk ke Perpustakaan',
   loginSubtitle:
     'Katalog koleksi, sirkulasi peminjaman, denda, dan bebas pustaka.',
-  identifierLabel: 'ID Pengguna',
   homeRoute: '/',
   ssoApp: 'library',
 })

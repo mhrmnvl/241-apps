@@ -121,7 +121,7 @@ describe('correspondence router landingPath and guards', () => {
   it('hydrates user from authSessionService when store is empty', () => {
     vi.spyOn(authSessionService, 'hydrateUser').mockReturnValue({
       id: 'user-hydrated',
-      identifier: 'tu-hydrated',
+      username: 'tu-hydrated',
       isActive: true,
       name: 'Staf TU',
       roles: [],
@@ -148,7 +148,7 @@ describe('correspondence router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'staff-1',
-      identifier: 'pegawai1',
+      username: 'pegawai1',
       isActive: true,
       name: 'Pegawai',
       roles: [],
@@ -166,7 +166,7 @@ describe('correspondence router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'staff-2',
-      identifier: 'pegawai2',
+      username: 'pegawai2',
       isActive: true,
       name: 'Pegawai',
       roles: [],
@@ -188,7 +188,7 @@ describe('correspondence router landingPath and guards', () => {
 
     store.setUser({
       id: 'guest-1',
-      identifier: 'guest1',
+      username: 'guest1',
       isActive: true,
       name: 'Tamu',
       roles: [],
@@ -204,7 +204,7 @@ describe('correspondence router landingPath and guards', () => {
 
     store.setUser({
       id: 'loop-1',
-      identifier: 'loop1',
+      username: 'loop1',
       isActive: true,
       name: 'Uji Loop',
       roles: [],
@@ -228,7 +228,7 @@ describe('correspondence router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'tu-1',
-      identifier: 'tu1',
+      username: 'tu1',
       isActive: true,
       name: 'Staf TU',
       roles: [],
@@ -239,7 +239,7 @@ describe('correspondence router landingPath and guards', () => {
 
     store.setUser({
       id: 'lead-1',
-      identifier: 'lead1',
+      username: 'lead1',
       isActive: true,
       name: 'Pimpinan',
       roles: [],

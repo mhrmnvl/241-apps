@@ -18,7 +18,7 @@ export function createCurrentAssignmentColumns(): DataTableColumnDef<WorkPattern
       header: 'Pegawai',
       meta: { align: 'left' },
       cell: ({ row }) =>
-        row.original.holder.displayName ?? row.original.holder.identifier,
+        row.original.holder.displayName ?? row.original.holder.username,
     },
     {
       id: 'patternName',
@@ -42,7 +42,7 @@ export function createHistoryAssignmentColumns(): DataTableColumnDef<WorkPattern
       header: 'Pegawai',
       meta: { align: 'left' },
       cell: ({ row }) =>
-        row.original.holder.displayName ?? row.original.holder.identifier,
+        row.original.holder.displayName ?? row.original.holder.username,
     },
     {
       id: 'patternName',

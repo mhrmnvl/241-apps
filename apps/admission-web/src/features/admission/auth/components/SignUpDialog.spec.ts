@@ -85,7 +85,7 @@ describe('SignUpDialog', () => {
       accessToken: 'token-1',
       user: {
         id: 'u1',
-        identifier: 'ahmad@example.com',
+        username: 'ahmad@example.com',
         isActive: true,
         name: 'Ahmad Fauzi',
         roles: [],
@@ -135,7 +135,7 @@ describe('SignUpDialog', () => {
       .spyOn(publicAuthApi, 'registerApplicant')
       .mockResolvedValue({
         id: 'app-1',
-        identifier: 'ahmad@example.com',
+        username: 'ahmad@example.com',
         registrationNumber: 'PSB2026-0001',
       })
 
@@ -155,7 +155,7 @@ describe('SignUpDialog', () => {
       targetGradeId: 'g8',
     })
     expect(authService.loginUser).toHaveBeenCalledWith({
-      identifier: 'ahmad@example.com',
+      login: 'ahmad@example.com',
       password: 'rahasia panjang',
     })
     expect(wrapper.emitted('update:modelValue')).toEqual([[false]])

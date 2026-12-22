@@ -8,7 +8,7 @@ interface AuthConfig {
   logoSrc: string
   loginTitle: string
   loginSubtitle: string
-  identifierLabel: string
+  usernameLabel: string
   homeRoute: string
   ssoApp: string
   signUpUrl: string | null
@@ -24,7 +24,7 @@ export const authConfig = ref<AuthConfig>({
   logoSrc: '/logo.webp',
   loginTitle: 'Masuk ke 241 Apps',
   loginSubtitle: 'Masukkan kredensial Anda untuk melanjutkan',
-  identifierLabel: 'ID Pengguna',
+  usernameLabel: 'Username atau email',
   homeRoute: '/',
   ssoApp: '',
   signUpUrl: null,

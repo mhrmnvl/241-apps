@@ -94,7 +94,7 @@ function mountSemesterView(permissions: string[]) {
   const authStore = useAuthStore()
   authStore.setUser({
     id: 'user-1',
-    identifier: 'staff',
+    username: 'staff',
     isActive: true,
     name: 'Staf',
     roles: [],

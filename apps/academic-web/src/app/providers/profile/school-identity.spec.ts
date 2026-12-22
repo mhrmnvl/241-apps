@@ -32,7 +32,7 @@ describe('schoolIdentityProvider', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'student-user-1',
-      identifier: '241001',
+      username: '241001',
       isActive: true,
       name: 'Ahmad Santri',
       roles: [],
@@ -61,7 +61,7 @@ describe('schoolIdentityProvider', () => {
               id: 'emp-1',
               user: {
                 id: 'usr-emp-1',
-                identifier: 'ustadz.ali',
+                username: 'ustadz.ali',
                 isActive: true,
                 profile: { name: 'Ustadz Ali' },
               },
@@ -94,7 +94,7 @@ describe('schoolIdentityProvider', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'staff-user-1',
-      identifier: 'ustadz.budi',
+      username: 'ustadz.budi',
       isActive: true,
       name: 'Ustadz Budi',
       roles: [],
@@ -191,7 +191,7 @@ describe('schoolIdentityProvider', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'staff-user-2',
-      identifier: 'operator1',
+      username: 'operator1',
       isActive: true,
       name: 'Operator',
       roles: [],

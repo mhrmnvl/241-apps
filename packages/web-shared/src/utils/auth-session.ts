@@ -6,7 +6,7 @@ import type { ServiceErrorBody } from './request-error'
 
 export interface RefreshedUser {
   id: string
-  identifier: string
+  username: string
   isActive: boolean
 }
 

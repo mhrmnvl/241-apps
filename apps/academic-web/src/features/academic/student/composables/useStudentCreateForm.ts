@@ -21,38 +21,13 @@ import { studentCreateSchema } from '../schemas/studentSchemas'
 import type { StudentWizardParent } from '../types'
 import { resolvePostCreatePath } from './studentRedirect'
 
-const STEPS = [
-  { value: 1, title: 'Profil' },
-  { value: 2, title: 'Akademik' },
-  { value: 3, title: 'Alamat' },
-  { value: 4, title: 'Orang Tua' },
-  { value: 5, title: 'Ringkasan' },
-]
-
-const PROFIL_FIELDS = [
-  'name',
-  'nik',
-  'gender',
-  'birthPlace',
-  'birthDate',
-  'email',
-  'phone',
-] as const
-
-const AKADEMIK_FIELDS = ['nis', 'nisn', 'gradeId', 'classroomId'] as const
-
-type FieldName =
-  (typeof PROFIL_FIELDS)[number] | (typeof AKADEMIK_FIELDS)[number]
-
-function isValidParent(p: StudentWizardParent): boolean {
-  return (
-    p.name.trim() !== '' &&
-    /^\d{16}$/.test(p.nik.trim()) &&
-    p.birthPlace.trim() !== '' &&
-    p.birthDate !== '' &&
-    p.occupationId !== ''
-  )
-}
+import {
+  STEPS,
+  PROFIL_FIELDS,
+  AKADEMIK_FIELDS,
+  isValidParent,
+  type FieldName,
+} from './studentWizardSteps'
 
 export function useStudentCreateForm() {
   const router = useRouter()
@@ -171,7 +146,7 @@ export function useStudentCreateForm() {
         nisn: values.nisn || null,
         gradeId: values.gradeId || null,
         classroomId: values.classroomId || null,
-        identifier: values.nis || null,
+        username: values.nis || null,
         address: hasAddress.value
           ? {
               street: address.value.street.trim(),

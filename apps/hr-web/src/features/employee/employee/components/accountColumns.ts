@@ -27,9 +27,9 @@ export function createAccountColumns(
       cell: ({ row }) => row.original.user?.profile?.name ?? '-',
     },
     {
-      id: 'identifier',
+      id: 'username',
       header: 'Username',
-      cell: ({ row }) => row.original.user?.identifier ?? '-',
+      cell: ({ row }) => row.original.user?.username ?? '-',
     },
     {
       id: 'position',
@@ -66,7 +66,7 @@ export function createAccountColumns(
               : 'Aktifkan'
             : undefined,
           deleteTitle: 'Hapus Akun Pegawai?',
-          deleteDescription: `Yakin ingin menghapus akun "${employee.user?.identifier ?? ''}"? Tindakan ini tidak dapat dibatalkan.`,
+          deleteDescription: `Yakin ingin menghapus akun "${employee.user?.username ?? ''}"? Tindakan ini tidak dapat dibatalkan.`,
           onManage: actions.canUpdate
             ? () => void actions.onToggleActive(employee, !isActive)
             : undefined,

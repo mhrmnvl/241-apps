@@ -92,8 +92,8 @@ function startGoogleSignIn() {
     <div :class="cn('flex flex-col gap-2', google && '-mt-4')">
       <FloatingField
         v-slot="{ componentField }"
-        name="identifier"
-        :label="authConfig.identifierLabel"
+        name="login"
+        :label="authConfig.usernameLabel"
       >
         <FormControl>
           <Input

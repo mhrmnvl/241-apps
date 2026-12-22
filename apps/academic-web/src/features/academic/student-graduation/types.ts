@@ -37,7 +37,7 @@ export interface GraduationPreviewRow {
 }
 
 export interface StudentGraduationColumnActions {
-  resolveNis: (studentId: string, identifier?: string) => string
+  resolveNis: (studentId: string, username?: string) => string
   resolveNisn: (studentId: string) => string
   canUpdate: boolean
   canDelete: boolean

@@ -105,7 +105,7 @@ async function mountLetterDetail(
   const authStore = useAuthStore()
   authStore.setUser({
     id: 'usr-1',
-    identifier: 'bk1',
+    username: 'bk1',
     isActive: true,
     name: 'Guru BK',
     roles: [],
