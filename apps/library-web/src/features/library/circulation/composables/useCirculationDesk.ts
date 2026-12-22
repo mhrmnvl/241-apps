@@ -16,7 +16,7 @@ export function useCirculationDesk() {
       circulationService.searchBorrowers({
         borrowerType: borrowerType.value,
         search: borrowerSearch.value.trim() || undefined,
-        limit: 25,
+        limit: 20,
       }),
   })
 

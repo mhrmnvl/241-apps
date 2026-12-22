@@ -5,6 +5,7 @@ import {
   queryBoolean,
   queryEnum,
   queryInt,
+  queryPageSize,
   querySort,
   queryString,
   useQueryState,
@@ -43,7 +44,7 @@ const BORROWER_TYPE_FILTER: readonly (BorrowerType | 'ALL')[] = [
 export function useLoans() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const search = useQueryState('search', queryString(''))
   const status = useQueryState(
     'status',

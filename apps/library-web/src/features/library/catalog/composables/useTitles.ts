@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   queryBoolean,
   queryInt,
+  queryPageSize,
   querySort,
   queryString,
   useQueryState,
@@ -27,7 +28,7 @@ const SORT_COLUMN_MAP: Record<string, TitleSortBy> = {
 export function useTitles() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const search = useQueryState('search', queryString(''))
   const categoryId = useQueryState('category', queryString('ALL'))
   const availableOnly = useQueryState('available', queryBoolean(false))
