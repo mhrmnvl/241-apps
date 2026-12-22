@@ -1,0 +1,48 @@
+data_dir: /var/lib/vector
+
+sources:
+  docker:
+    type: docker_logs
+  nginx:
+    type: file
+    include:
+      - /var/log/nginx/access.log
+
+transforms:
+  docker_fields:
+    type: remap
+    inputs: [docker]
+    source: |
+      service = .label."com.docker.compose.service" || .container_name
+      time = .timestamp
+      del(.label)
+      parsed, err = parse_json(.message)
+      if err == null && is_object(parsed) {
+        . = merge(., object!(parsed))
+        if is_object(.fields) {
+          fields = object!(del(.fields))
+          . = merge(., fields)
+        }
+      }
+      if exists(."x-request-id") {
+        .request_id = del(."x-request-id")
+      }
+      .service = service
+      .timestamp = time
+  nginx_fields:
+    type: remap
+    inputs: [nginx]
+    source: |
+      .service = "nginx"
+
+sinks:
+  victoria_logs:
+    type: http
+    inputs: [docker_fields, nginx_fields]
+    uri: http://victoria-logs:9428/insert/jsonline?_stream_fields=service&_msg_field=message&_time_field=timestamp
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    healthcheck:
+      enabled: false
