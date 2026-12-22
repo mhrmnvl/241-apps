@@ -2,8 +2,6 @@ import { HIJRI_MONTH_NAMES, MONTH_NAMES } from '../constants/labels'
 
 export type DateValue = string | Date | null | undefined
 
-type DateStyle = 'short' | 'long' | 'weekday' | 'weekdayLong' | 'numeric'
-
 interface ParsedDate {
   date: Date
   plain: boolean
@@ -14,24 +12,6 @@ const DATE_PREFIX = /^(\d{4})-(\d{2})-(\d{2})(?=$|T)/
 const OFFSET_SUFFIX = /(?:Z|[+-]\d{2}:?\d{2})$/i
 const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/
 
-const DATE_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
-  short: { day: 'numeric', month: 'short', year: 'numeric' },
-  long: { day: 'numeric', month: 'long', year: 'numeric' },
-  weekday: {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  },
-  weekdayLong: {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  },
-  numeric: { day: '2-digit', month: '2-digit', year: 'numeric' },
-}
-
 const inBothZones = (locale: string, options: Intl.DateTimeFormatOptions) => ({
   plain: new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }),
   wib: new Intl.DateTimeFormat(locale, {
@@ -41,12 +21,29 @@ const inBothZones = (locale: string, options: Intl.DateTimeFormatOptions) => ({
 })
 
 const DATE_FORMATTERS = {
-  short: inBothZones('id-ID', DATE_OPTIONS.short),
-  long: inBothZones('id-ID', DATE_OPTIONS.long),
-  weekday: inBothZones('id-ID', DATE_OPTIONS.weekday),
-  weekdayLong: inBothZones('id-ID', DATE_OPTIONS.weekdayLong),
-  numeric: inBothZones('id-ID', DATE_OPTIONS.numeric),
+  short: inBothZones('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }),
+  long: inBothZones('id-ID', { dateStyle: 'long' }),
+  weekday: inBothZones('id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }),
+  weekdayLong: inBothZones('id-ID', { dateStyle: 'full' }),
+  numeric: inBothZones('id-ID', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }),
 }
+
+type DateStyle = keyof typeof DATE_FORMATTERS
+
+const WEEKDAY_FORMATTERS = inBothZones('id-ID', { weekday: 'long' })
 
 const HIJRI_FORMATTERS = inBothZones('en-u-ca-islamic-umalqura-nu-latn', {
   day: 'numeric',
@@ -60,6 +57,7 @@ const INPUT_FORMATTERS = inBothZones('sv-SE', {
   day: '2-digit',
   hour: '2-digit',
   minute: '2-digit',
+  second: '2-digit',
   hourCycle: 'h23',
 })
 
@@ -112,24 +110,52 @@ export function formatDate(
   return parsed ? formatWith(DATE_FORMATTERS[style], parsed) : EMPTY
 }
 
+export function formatWeekday(value: DateValue): string {
+  const parsed = parseDate(value)
+  return parsed ? formatWith(WEEKDAY_FORMATTERS, parsed) : EMPTY
+}
+
 export function formatTime(value: DateValue): string {
   return toTimeInput(value).replace(':', '.') || EMPTY
 }
 
 export function formatDateTime(
   value: DateValue,
-  options: { style?: 'short' | 'long'; zone?: boolean } = {},
+  options: {
+    style?: 'short' | 'long'
+    zone?: boolean
+    seconds?: boolean
+  } = {},
 ): string {
   const date = formatDate(value, options.style)
-  const time = formatTime(value)
-  if (date === EMPTY || time === EMPTY) return date
+  const parsed = parseDate(value)
+  if (!parsed || parsed.plain) return date
+  const time = formatWith(INPUT_FORMATTERS, parsed)
+    .slice(11, options.seconds ? 19 : 16)
+    .replaceAll(':', '.')
   return `${date}, ${time}${options.zone ? ' WIB' : ''}`
 }
 
-export function formatDateRange(start: DateValue, end: DateValue): string {
-  const from = formatDate(start)
-  const to = formatDate(end)
-  return from === to ? from : `${from} – ${to}`
+export function formatDateRange(
+  start: DateValue,
+  end: DateValue,
+  style?: DateStyle,
+): string {
+  const dates = [formatDate(start, style), formatDate(end, style)].filter(
+    (text) => text !== EMPTY,
+  )
+  return [...new Set(dates)].join(' – ') || EMPTY
+}
+
+export function formatDateTimeRange(
+  start: DateValue,
+  end: DateValue,
+  style: DateStyle = 'weekday',
+): string {
+  const [from, to] = [formatDate(start, style), formatDate(end, style)]
+  if (from === EMPTY || to === EMPTY) return EMPTY
+  const endDay = from === to ? '' : `${to}, `
+  return `${from}, ${formatTime(start)} – ${endDay}${formatTime(end)} WIB`
 }
 
 export function formatMonthYear(year: number, month: number): string {
@@ -158,7 +184,7 @@ export function toTimeInput(value: DateValue): string {
   if (clock) return `${clock[1]}:${clock[2]}`
   const parsed = parseDate(value)
   return parsed && !parsed.plain
-    ? formatWith(INPUT_FORMATTERS, parsed).slice(11)
+    ? formatWith(INPUT_FORMATTERS, parsed).slice(11, 16)
     : ''
 }
 

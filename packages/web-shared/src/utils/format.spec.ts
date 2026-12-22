@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { GENDER_LABELS, MONTH_NAMES, WEEKDAY_NAMES } from '../constants/labels'
+import {
+  GENDER_LABELS,
+  MONTH_NAMES,
+  WEEKDAY_NAMES,
+  genderInitial,
+} from '../constants/labels'
 import {
   formatBytes,
   formatDate,
   formatDateRange,
   formatDateTime,
+  formatDateTimeRange,
   formatHijriDate,
   formatMonthYear,
   formatNumber,
   formatRupiah,
   formatTime,
+  formatWeekday,
   toDateInput,
   todayWib,
   toTimeInput,
@@ -33,6 +40,12 @@ describe('formatDate', () => {
     expect(formatDate('2026-12-22')).toBe('22 Des 2026')
     expect(formatDate('1948-01-01', 'long')).toBe('1 Januari 1948')
     expect(formatDate('2026-12-07', 'numeric')).toBe('07/12/2026')
+  })
+
+  it('names the weekday', () => {
+    expect(formatWeekday('2026-12-21T17:30:00Z')).toBe('Selasa')
+    expect(formatWeekday('2026-12-27')).toBe('Minggu')
+    expect(formatWeekday(null)).toBe('-')
   })
 
   it('moves an instant after 17.00 UTC to the next day in WIB', () => {
@@ -60,6 +73,12 @@ describe('formatTime and formatDateTime', () => {
     expect(formatDateTime(T, { zone: true })).toBe('22 Des 2026, 08.00 WIB')
     expect(formatDateTime(T, { style: 'long' })).toBe('22 Desember 2026, 08.00')
     expect(formatDateTime('2026-12-21T17:30:00Z')).toBe('22 Des 2026, 00.30')
+  })
+
+  it('adds seconds only when asked', () => {
+    expect(formatDateTime('2026-12-22T01:00:07Z', { seconds: true })).toBe(
+      '22 Des 2026, 08.00.07',
+    )
   })
 
   it('reads a value without an offset as WIB', () => {
@@ -101,9 +120,35 @@ describe('formatDateRange', () => {
     )
   })
 
-  it('marks a missing end', () => {
+  it('prints only the end that exists', () => {
     expect(formatDateRange(null, undefined)).toBe('-')
-    expect(formatDateRange('2026-12-22', null)).toBe('22 Des 2026 – -')
+    expect(formatDateRange('2026-12-22', null)).toBe('22 Des 2026')
+    expect(formatDateRange(null, '2026-12-22')).toBe('22 Des 2026')
+  })
+
+  it('accepts a date style', () => {
+    expect(formatDateRange('2026-12-01', '2026-12-05', 'long')).toBe(
+      '1 Desember 2026 – 5 Desember 2026',
+    )
+  })
+})
+
+describe('formatDateTimeRange', () => {
+  it('prints a shared WIB day once', () => {
+    expect(formatDateTimeRange(T, '2026-12-22T02:30:00Z')).toBe(
+      'Sel, 22 Des 2026, 08.00 – 09.30 WIB',
+    )
+  })
+
+  it('prints both days when the range crosses midnight in WIB', () => {
+    expect(formatDateTimeRange(T, '2026-12-22T17:30:00Z', 'weekdayLong')).toBe(
+      'Selasa, 22 Desember 2026, 08.00 – Rabu, 23 Desember 2026, 00.30 WIB',
+    )
+  })
+
+  it('prints a dash when either end is missing', () => {
+    expect(formatDateTimeRange(T, null)).toBe('-')
+    expect(formatDateTimeRange('bukan tanggal', T)).toBe('-')
   })
 })
 
@@ -182,6 +227,9 @@ describe('labels', () => {
     expect(MONTH_NAMES).toHaveLength(12)
     expect(WEEKDAY_NAMES[0]).toBe('Minggu')
     expect(WEEKDAY_NAMES[5]).toBe('Jumat')
+    expect(genderInitial('MALE')).toBe('L')
+    expect(genderInitial('FEMALE')).toBe('P')
+    expect(genderInitial(null)).toBe('-')
     expect(GENDER_LABELS).toEqual({ MALE: 'Laki-laki', FEMALE: 'Perempuan' })
   })
 })

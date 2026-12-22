@@ -38,7 +38,11 @@ export const HIJRI_MONTH_NAMES = [
   'Dzulhijjah',
 ] as const
 
-export const GENDER_LABELS = {
+export const GENDER_LABELS: Record<string, string> = {
   MALE: 'Laki-laki',
   FEMALE: 'Perempuan',
-} as const
+}
+
+export function genderInitial(gender: string | null | undefined): string {
+  return GENDER_LABELS[gender ?? '']?.charAt(0) ?? '-'
+}
