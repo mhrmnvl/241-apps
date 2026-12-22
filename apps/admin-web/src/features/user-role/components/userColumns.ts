@@ -1,6 +1,6 @@
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatDateTimeWib } from '@/shared/format'
 import type { TableColumn } from '@/shared/table'
 import type { RoleSummary, UserAccount } from '../types'
 import UserRoleActionCell from './UserRoleActionCell.vue'
@@ -37,7 +37,7 @@ export function createUserColumns(
         h(
           'span',
           { class: 'text-sm text-muted-foreground tabular-nums' },
-          formatDateTimeWib(row.original.lastLoginAt),
+          formatDateTime(row.original.lastLoginAt, { zone: true }),
         ),
     },
     {

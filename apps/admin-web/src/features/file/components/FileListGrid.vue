@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import {
   Download,
@@ -18,7 +19,6 @@ import {
   AlertDialogTitle,
 } from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatBytes } from '@/shared/format'
 import type { FileItem } from '../types'
 
 defineProps<{
