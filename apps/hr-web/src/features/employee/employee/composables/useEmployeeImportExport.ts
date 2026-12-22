@@ -2,7 +2,7 @@ import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { extractErrorMessage, notifyHrError } from '@/shared/api/errorMessage'
-import { downloadBlob } from '@/shared/download'
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { employeeApi } from '../api/employeeApi'
 import type {
   BulkImportEmployeeRow,

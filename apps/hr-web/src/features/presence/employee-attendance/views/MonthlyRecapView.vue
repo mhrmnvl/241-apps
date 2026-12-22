@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { notifyHrError } from '@/shared/api/errorMessage'
-import { downloadCsv } from '@/shared/download'
+import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 import { employeeAttendanceApi } from '../api/employeeAttendanceApi'
 import { recapColumns } from '../components/recapColumns'
 import { useMonthlyRecap } from '../composables/useEmployeeAttendance'
@@ -56,7 +56,11 @@ async function handleExport() {
       year.value,
       month.value,
     )
-    downloadCsv(rows, `rekap-kehadiran-${year.value}-${month.value}.csv`)
+    downloadCsv(
+      `rekap-kehadiran-${year.value}-${month.value}.csv`,
+      Object.keys(rows[0] ?? {}),
+      rows.map((row) => Object.values(row)),
+    )
   } catch (error: unknown) {
     notifyHrError(error, 'Gagal mengekspor rekap kehadiran.')
   } finally {

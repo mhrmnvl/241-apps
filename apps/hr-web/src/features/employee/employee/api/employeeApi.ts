@@ -1,10 +1,5 @@
-import {
-  hrClient,
-  unwrap,
-  unwrapBlob,
-  unwrapPage,
-  uploadFormData,
-} from '@/shared/api/clients'
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
+import { hrClient, unwrap, unwrapBlob, unwrapPage } from '@/shared/api/clients'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import type {
   BulkImportResult,

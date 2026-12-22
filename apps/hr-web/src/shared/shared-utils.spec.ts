@@ -1,16 +1,15 @@
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   clearSession,
   setAccessToken,
 } from '@mts241alikhlash/web-shared/utils/auth-session'
-import { uploadFormData } from '@/shared/api/clients'
 import { KioskHttpError, kioskRequest } from '@/shared/api/kioskClient'
 import {
   extractIncompleteRecords,
   extractUnconfiguredEmployees,
 } from '@/shared/api/errorMessage'
 import { defaultPreviousPeriod } from '@/shared/period'
-import { serializeCsv } from '@/shared/download'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/request-error'
 
 afterEach(() => {
@@ -73,11 +72,6 @@ describe('shared utilities and API helpers', () => {
       year: 2026,
       month: 3,
     })
-  })
-
-  it('neutralizes CSV formula prefixes and adds UTF-8 BOM', () => {
-    const csv = serializeCsv([{ Nama: '=SUM(A1)', Hadir: 20 }])
-    expect(csv).toBe("\uFEFFNama,Hadir\n'=SUM(A1),20")
   })
 
   it('builds FormData cleanly and extracts structured 422/409 error arrays', () => {
