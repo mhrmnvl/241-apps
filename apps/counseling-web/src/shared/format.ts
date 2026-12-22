@@ -1,3 +1,4 @@
+import { createErrorReader } from '@mts241alikhlash/web-shared/utils/error-reader'
 import {
   formatTime,
   formatWeekday,
@@ -5,8 +6,6 @@ import {
   toTimeInput,
   type DateValue,
 } from '@mts241alikhlash/web-shared/utils/format'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
-import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 
 const ROMAN_MONTHS = [
   'I',
@@ -58,31 +57,6 @@ export function formatRomanMonth(iso: string | null | undefined): string {
   return toRomanMonth(Number(toDateInput(iso).slice(5, 7))) || '-'
 }
 
-const ENGLISH_STATUS_MESSAGE_RE =
-  /^(?:forbidden|unauthorized|not found|bad request|conflict|unprocessable entity|internal server error|request failed with status \d+)$/i
-
-export function extractCounselingError(
-  error: unknown,
-  fallback: string,
-): string {
-  if (error instanceof ServiceRequestError) {
-    const code = error.code ?? error.response.data.code
-    if (code && COUNSELING_ERROR_MESSAGES[code]) {
-      return COUNSELING_ERROR_MESSAGES[code]
-    }
-    const status = error.response.status
-    if (status >= 400 && status < 500 && status !== 401 && status !== 403) {
-      const raw = error.response.data.message
-      if (typeof raw === 'string') {
-        const trimmed = raw.trim()
-        if (trimmed.length > 0 && !ENGLISH_STATUS_MESSAGE_RE.test(trimmed)) {
-          return trimmed
-        }
-      }
-      if (Array.isArray(raw) && raw.length > 0) {
-        return raw.join(', ')
-      }
-    }
-  }
-  return getIndonesianErrorMessage(error, fallback)
-}
+export const extractCounselingError = createErrorReader(
+  COUNSELING_ERROR_MESSAGES,
+)

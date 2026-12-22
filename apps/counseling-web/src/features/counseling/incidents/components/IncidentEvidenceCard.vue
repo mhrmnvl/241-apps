@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref } from 'vue'
 import { Download, FileText, Trash2 } from '@lucide/vue'
 import {
@@ -13,7 +14,7 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { toast } from 'vue-sonner'
 import { counselingClient, unwrapBlob } from '@/shared/api/clients'
-import { useAuthenticatedAsset } from '@/shared/api/useAuthenticatedAsset'
+import { useCounselingAttachment } from '@/shared/api/useCounselingAttachment'
 import { extractCounselingError } from '@/shared/format'
 import type { IncidentEvidence } from '../types'
 
@@ -34,7 +35,7 @@ const isImage = computed(() =>
   props.evidence.attachment.mimeType.startsWith('image/'),
 )
 
-const { url, loading, error } = useAuthenticatedAsset(() =>
+const { url, loading, error } = useCounselingAttachment(() =>
   isImage.value ? props.evidence.attachment.id : null,
 )
 
@@ -57,14 +58,7 @@ async function handleDownload() {
         parseAs: 'blob',
       }),
     )
-    const objectUrl = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = objectUrl
-    link.download = props.evidence.attachment.originalName
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(objectUrl)
+    downloadBlob(blob, props.evidence.attachment.originalName)
   } catch (err: unknown) {
     toast.error(extractCounselingError(err, 'Gagal mengunduh berkas bukti.'))
   } finally {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { Download, FileText, Trash2 } from '@lucide/vue'
@@ -48,14 +49,7 @@ async function handleDownload() {
         parseAs: 'blob',
       }),
     )
-    const objectUrl = URL.createObjectURL(blob)
-    const link = window.document.createElement('a')
-    link.href = objectUrl
-    link.download = props.document.attachment.originalName
-    window.document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(objectUrl)
+    downloadBlob(blob, props.document.attachment.originalName)
   } catch (err: unknown) {
     toast.error(extractCounselingError(err, 'Gagal mengunduh dokumen.'))
   } finally {

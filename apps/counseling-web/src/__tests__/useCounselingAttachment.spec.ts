@@ -3,9 +3,9 @@ import { defineComponent, ref } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { counselingClient } from '@/shared/api/clients'
-import { useAuthenticatedAsset } from '@/shared/api/useAuthenticatedAsset'
+import { useCounselingAttachment } from '@/shared/api/useCounselingAttachment'
 
-describe('useAuthenticatedAsset', () => {
+describe('useCounselingAttachment', () => {
   let serial = 0
   let createObjectURLSpy: ReturnType<typeof vi.spyOn>
   let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>
@@ -30,11 +30,11 @@ describe('useAuthenticatedAsset', () => {
 
   function mountAssetConsumer(initialId: string | null | undefined) {
     const attachmentId = ref<string | null | undefined>(initialId)
-    let state!: ReturnType<typeof useAuthenticatedAsset>
+    let state!: ReturnType<typeof useCounselingAttachment>
 
     const Harness = defineComponent({
       setup() {
-        state = useAuthenticatedAsset(attachmentId)
+        state = useCounselingAttachment(attachmentId)
         return () => null
       },
     })
