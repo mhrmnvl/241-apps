@@ -11,7 +11,6 @@ import {
 } from '../schemas/assessmentItemSchema'
 import type { AssessmentItem, AssessmentType } from '../types'
 
-
 export function useAssessmentItemForm(options: {
   assignments: () => TeachingAssignment[]
   gradeIdForClassroom: (classroomId: string | null) => string | null

@@ -21,9 +21,7 @@ import {
 import AttendanceDetailDialog from '../components/AttendanceDetailDialog.vue'
 import MyAttendanceCalendarGrid from '../components/MyAttendanceCalendarGrid.vue'
 import { useMyAttendance } from '../composables/useMyAttendance'
-import {
-  type CalendarDayCell,
-} from '../logic/myAttendanceCalendar'
+import { type CalendarDayCell } from '../logic/myAttendanceCalendar'
 import type { Attendance } from '../types'
 
 const filterId = useId()
