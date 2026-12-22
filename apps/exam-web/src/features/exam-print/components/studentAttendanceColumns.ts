@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -6,14 +10,6 @@ import type {
   AttendanceRoom,
   AttendanceSubject,
 } from '../utils/attendanceUnits'
-import { formatEventDate } from '../utils/printViewHelpers'
-
-const clock = (iso: string): string =>
-  new Intl.DateTimeFormat('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(new Date(iso))
 
 const printItem = (onClick: () => void) => ({
   label: 'Cetak',
@@ -31,10 +27,10 @@ export function buildAttendanceDayColumns(options: {
       header: 'Tanggal',
       meta: {
         mobile: 'title',
-        mobileValue: (row: AttendanceDay) => formatEventDate(row.startsAt),
+        mobileValue: (row: AttendanceDay) => formatDate(row.startsAt),
         sortValue: (row: AttendanceDay) => row.startsAt,
       },
-      cell: ({ row }) => formatEventDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'subjects',
@@ -99,20 +95,20 @@ export function buildAttendanceSubjectColumns(options: {
       header: 'Jam Mulai',
       meta: {
         align: 'center',
-        mobileValue: (row: AttendanceSubject) => clock(row.startsAt),
+        mobileValue: (row: AttendanceSubject) => formatTime(row.startsAt),
         sortValue: (row: AttendanceSubject) => row.startsAt,
       },
-      cell: ({ row }) => clock(row.original.startsAt),
+      cell: ({ row }) => formatTime(row.original.startsAt),
     },
     {
       id: 'end',
       header: 'Jam Selesai',
       meta: {
         align: 'center',
-        mobileValue: (row: AttendanceSubject) => clock(row.endsAt),
+        mobileValue: (row: AttendanceSubject) => formatTime(row.endsAt),
         sortValue: (row: AttendanceSubject) => row.endsAt,
       },
-      cell: ({ row }) => clock(row.original.endsAt),
+      cell: ({ row }) => formatTime(row.original.endsAt),
     },
     {
       id: 'rooms',

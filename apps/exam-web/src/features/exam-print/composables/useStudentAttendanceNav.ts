@@ -1,9 +1,9 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { watch, type Ref } from 'vue'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import type { ExamEvent } from '@/features/exam-event/types'
 import { provideCardHeader } from '@/features/exam-room/components/cardHeader'
 import type { AttendanceDay, AttendanceSubject } from '../utils/attendanceUnits'
-import { formatEventDate } from '../utils/printViewHelpers'
 
 export function useStudentAttendanceNav(options: {
   loading: Ref<boolean>
@@ -101,7 +101,7 @@ export function useStudentAttendanceNav(options: {
     ...(options.activeDay.value && options.activeEvent.value
       ? [
           {
-            title: formatEventDate(options.activeDay.value.startsAt),
+            title: formatDate(options.activeDay.value.startsAt, 'long'),
             href: options.activeSubject.value
               ? `/exam/print/student-attendance/${options.activeEvent.value.id}/${options.activeDay.value.id}`
               : '#',

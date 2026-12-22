@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+  formatWeekday,
+  toDateInput,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import type { RoomReport } from '../types'
 import { useCardHeader } from './cardHeader'
@@ -8,7 +14,6 @@ import {
   capitalizeWords,
   offlineSubjectsOf,
   onlineSubjectsOf,
-  reportClock,
   spellNumber,
 } from './roomReportFormatters'
 import RoomReportNotesSection from './RoomReportNotesSection.vue'
@@ -24,23 +29,15 @@ const props = defineProps<{
   }
 }>()
 
-const longDay = computed(() =>
-  new Intl.DateTimeFormat('id-ID', { weekday: 'long' }).format(
-    new Date(props.report.slot.startsAt),
-  ),
-)
-const longDate = computed(() =>
-  new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(
-    new Date(props.report.slot.startsAt),
-  ),
-)
+const longDay = computed(() => formatWeekday(props.report.slot.startsAt))
+const longDate = computed(() => formatDate(props.report.slot.startsAt, 'long'))
 const yearWord = computed(() =>
   capitalizeWords(
-    spellNumber(new Date(props.report.slot.startsAt).getFullYear()),
+    spellNumber(Number(toDateInput(props.report.slot.startsAt).slice(0, 4))),
   ),
 )
-const startClock = computed(() => reportClock(props.report.slot.startsAt))
-const endClock = computed(() => reportClock(props.report.slot.endsAt))
+const startClock = computed(() => formatTime(props.report.slot.startsAt))
+const endClock = computed(() => formatTime(props.report.slot.endsAt))
 const onlineSubjects = computed(() => onlineSubjectsOf(props.report.schedules))
 const offlineSubjects = computed(() =>
   offlineSubjectsOf(props.report.schedules),

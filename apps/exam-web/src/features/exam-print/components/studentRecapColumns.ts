@@ -1,10 +1,13 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { GradingSchedule } from '@/features/exam-grading/types'
 import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
-import { formatPrintDate, formatPrintTime } from '../format'
 
 export interface RecapSubjectNode {
   id: string
@@ -108,10 +111,11 @@ export function buildRecapClassColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Hari, Tanggal',
-        mobileValue: (row: GradingSchedule) => formatPrintDate(row.startsAt),
+        mobileValue: (row: GradingSchedule) =>
+          formatDate(row.startsAt, 'weekdayLong'),
         sortValue: (row: GradingSchedule) => row.startsAt,
       },
-      cell: ({ row }) => formatPrintDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt, 'weekdayLong'),
     },
     {
       id: 'start',
@@ -119,10 +123,10 @@ export function buildRecapClassColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Jam Mulai',
-        mobileValue: (row: GradingSchedule) => formatPrintTime(row.startsAt),
+        mobileValue: (row: GradingSchedule) => formatTime(row.startsAt),
         sortValue: (row: GradingSchedule) => row.startsAt,
       },
-      cell: ({ row }) => formatPrintTime(row.original.startsAt),
+      cell: ({ row }) => formatTime(row.original.startsAt),
     },
     {
       id: 'end',
@@ -130,10 +134,10 @@ export function buildRecapClassColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Jam Selesai',
-        mobileValue: (row: GradingSchedule) => formatPrintTime(row.endsAt),
+        mobileValue: (row: GradingSchedule) => formatTime(row.endsAt),
         sortValue: (row: GradingSchedule) => row.endsAt,
       },
-      cell: ({ row }) => formatPrintTime(row.original.endsAt),
+      cell: ({ row }) => formatTime(row.original.endsAt),
     },
     {
       id: 'sessions',

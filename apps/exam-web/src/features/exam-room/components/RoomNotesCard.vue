@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import {
   DataTable,
@@ -26,11 +27,6 @@ const props = defineProps<{
 
 defineEmits<{ add: [] }>()
 
-const clock = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
 type Note = RoomReport['fieldNotes'][number]
 
 const notes = ref<RoomReport['fieldNotes']>([])
@@ -53,9 +49,9 @@ const columns = computed<DataTableColumnDef<Note>[]>(() => [
     meta: {
       align: 'center',
       mobileLabel: 'Jam',
-      mobileValue: (note: Note) => clock.format(new Date(note.recordedAt)),
+      mobileValue: (note: Note) => formatTime(note.recordedAt),
     },
-    cell: ({ row }) => clock.format(new Date(row.original.recordedAt)),
+    cell: ({ row }) => formatTime(row.original.recordedAt),
   },
   {
     id: 'number',

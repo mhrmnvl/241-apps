@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -10,7 +11,6 @@ import {
 import { examTypeLabel } from '@/features/exam-schedule/types'
 
 export function buildPrintEventColumns(options: {
-  formatDate: (iso: string) => string
   onView: (event: ExamEvent) => void
   onPrint: (event: ExamEvent) => void
 }): DataTableColumnDef<ExamEvent>[] {
@@ -41,10 +41,10 @@ export function buildPrintEventColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal Mulai',
-        mobileValue: (row: ExamEvent) => options.formatDate(row.startsAt),
+        mobileValue: (row: ExamEvent) => formatDate(row.startsAt),
         sortValue: (row: ExamEvent) => row.startsAt,
       },
-      cell: ({ row }) => options.formatDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'endDate',
@@ -52,10 +52,10 @@ export function buildPrintEventColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal Selesai',
-        mobileValue: (row: ExamEvent) => options.formatDate(row.endsAt),
+        mobileValue: (row: ExamEvent) => formatDate(row.endsAt),
         sortValue: (row: ExamEvent) => row.endsAt,
       },
-      cell: ({ row }) => options.formatDate(row.original.endsAt),
+      cell: ({ row }) => formatDate(row.original.endsAt),
     },
     {
       id: 'status',

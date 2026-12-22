@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -6,10 +10,6 @@ import { KeyRound, Users } from '@lucide/vue'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import { examTypeLabel } from '@/features/exam-schedule/types'
-import {
-  formatDay,
-  formatTime,
-} from '@/features/exam-schedule/utils/formatWindow'
 import type { GradingSchedule } from '../types'
 
 const typeText = (row: GradingSchedule) =>
@@ -70,10 +70,10 @@ export function buildGradingScheduleColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal',
-        mobileValue: (row: GradingSchedule) => formatDay(row.startsAt),
+        mobileValue: (row: GradingSchedule) => formatDate(row.startsAt),
         sortValue: (row: GradingSchedule) => row.startsAt,
       },
-      cell: ({ row }) => formatDay(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'start',

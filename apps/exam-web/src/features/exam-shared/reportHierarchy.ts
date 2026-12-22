@@ -1,3 +1,4 @@
+import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import type { components } from '@mts241alikhlash/exam-api'
 
 export type RoomReportSummary = components['schemas']['RoomReportSummaryDto']
@@ -28,28 +29,16 @@ export interface DayGroup {
   summary: string
 }
 
-const localTimeZone = (): string =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone
-
 export const statusSummary = (submitted: number, total: number): string =>
   `${submitted} dari ${total} diserahkan`
 
 const isSubmitted = (row: RoomReportSummary): boolean => row.status !== 'DRAFT'
 
-export function groupReports(
-  rows: RoomReportSummary[],
-  timeZone: string = localTimeZone(),
-): DayGroup[] {
-  const dayFormat = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
+export function groupReports(rows: RoomReportSummary[]): DayGroup[] {
   const subjects = new Map<string, SubjectGroup>()
   const slotsByDay = new Map<string, Map<string, RoomReportSummary>>()
   for (const row of rows) {
-    const dayKey = dayFormat.format(new Date(row.startsAt))
+    const dayKey = toDateInput(row.startsAt)
     const slots = slotsByDay.get(dayKey) ?? new Map<string, RoomReportSummary>()
     slots.set(row.slotId, row)
     slotsByDay.set(dayKey, slots)
@@ -118,13 +107,7 @@ export const newestFirst = (days: DayGroup[]): DayGroup[] =>
 export function startedDays(
   days: DayGroup[],
   now: Date = new Date(),
-  timeZone: string = localTimeZone(),
 ): DayGroup[] {
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
+  const today = todayWib(now)
   return days.filter((day) => day.id <= today)
 }

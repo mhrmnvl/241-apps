@@ -1,10 +1,10 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { GradingSchedule } from '@/features/exam-grading/types'
 import { usePackageSubjects } from '@/features/exam-shared/usePackageSubjects'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
-import { formatPrintDate } from '../format'
 import {
   buildGradingDays,
   buildGradingGradeOptions,
@@ -89,7 +89,7 @@ export function useGradingSheetData() {
   )
   const filteredDays = computed(() =>
     days.value.filter((day) =>
-      matchesKeyword(formatPrintDate(day.startsAt), search.value),
+      matchesKeyword(formatDate(day.startsAt, 'weekdayLong'), search.value),
     ),
   )
   const filteredSubjects = computed(() =>

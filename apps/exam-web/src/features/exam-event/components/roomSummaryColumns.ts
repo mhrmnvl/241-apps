@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatDateRange } from '@/features/exam-shared/formatDateRange'
+import { formatDateRange } from '@mts241alikhlash/web-shared/utils/format'
 import { eventStatusLabel, eventStatusVariant } from '../types'
 import type { ExamEvent, ExamRoom } from '../types'
 

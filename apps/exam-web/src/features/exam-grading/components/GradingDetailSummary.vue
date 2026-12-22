@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatScore } from '../types'
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import type { GradingDetail } from '../types'
 
 defineProps<{
@@ -29,7 +29,7 @@ defineProps<{
       <dd class="font-medium">
         {{
           detail.session.rawScore != null
-            ? `${formatScore(detail.session.rawScore)} / ${formatScore(detail.session.maxScore ?? 0)}`
+            ? `${formatNumber(detail.session.rawScore)} / ${formatNumber(detail.session.maxScore ?? 0)}`
             : '-'
         }}
       </dd>

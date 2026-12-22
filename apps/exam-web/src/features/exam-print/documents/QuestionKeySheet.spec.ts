@@ -14,7 +14,7 @@ const mountSheet = (
       grade: 'Kelas 7',
       packageTitle: 'ASAS Matematika 7',
       date: 'Senin, 23 November 2026',
-      timeRange: '07:00 - 08:30',
+      timeRange: '07.00 - 08.30',
       items,
       ...extra,
     },
@@ -50,7 +50,7 @@ describe('QuestionKeySheet', () => {
     expect(text).toContain('Kelas 7')
     expect(text).toContain('ASAS Matematika 7')
     expect(text).toContain('Senin, 23 November 2026')
-    expect(text).toContain('07:00 - 08:30')
+    expect(text).toContain('07.00 - 08.30')
     expect(text).toContain('1 soal · Total nilai 2')
     expect(wrapper.find('.sheet-signatures').exists()).toBe(false)
     expect(text).not.toContain('Kepala Madrasah')

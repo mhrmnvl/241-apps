@@ -1,7 +1,7 @@
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
-import { formatScore } from '@/features/exam-grading/types'
 import type { SessionPerson } from '../services/gradingSheetService'
 
 const SESSION_LABELS: Record<string, string> = {
@@ -12,8 +12,8 @@ const SESSION_LABELS: Record<string, string> = {
 
 const sessionScoreLabel = (person: SessionPerson): string => {
   if (person.rawScore == null && person.maxScore == null) return '-'
-  const raw = person.rawScore == null ? '-' : formatScore(person.rawScore)
-  const max = person.maxScore == null ? '-' : formatScore(person.maxScore)
+  const raw = person.rawScore == null ? '-' : formatNumber(person.rawScore)
+  const max = person.maxScore == null ? '-' : formatNumber(person.maxScore)
   return `${raw} / ${max}`
 }
 

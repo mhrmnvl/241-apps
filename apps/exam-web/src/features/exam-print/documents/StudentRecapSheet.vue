@@ -1,12 +1,9 @@
 <script setup lang="ts">
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import { useCardHeader } from '@/features/exam-room/components/cardHeader'
 import QuestionHtml from '@/features/exam-bank/components/QuestionHtml.vue'
-import {
-  formatScore,
-  itemTypeLabel,
-  type GradingItem,
-} from '@/features/exam-grading/types'
+import { itemTypeLabel, type GradingItem } from '@/features/exam-grading/types'
 import type { GradingSheetStudent } from './gradingSheet'
 import StudentRecapAnswerCell from './StudentRecapAnswerCell.vue'
 import { formatTotalScore } from './studentScoreRecap'
@@ -23,7 +20,7 @@ defineProps<{
 }>()
 
 const itemScoreLabel = (item: GradingItem): string =>
-  `${item.score == null ? '-' : formatScore(item.score)} / ${formatScore(item.points)}`
+  `${item.score == null ? '-' : formatNumber(item.score)} / ${formatNumber(item.points)}`
 </script>
 
 <template>

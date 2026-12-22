@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Copy, RotateCw, Settings2, Timer } from '@lucide/vue'
 import { TooltipButton } from '@mts241alikhlash/ui'
@@ -32,11 +33,6 @@ const props = defineProps<{
 }>()
 
 defineEmits<{ copy: []; rotateToken: []; extendTime: [] }>()
-
-const clock = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-})
 
 const range = computed(() =>
   props.startsAt === null || props.endsAt === null
@@ -181,7 +177,7 @@ const connection = computed(() =>
         <div class="flex items-center justify-between text-control">
           <span class="text-muted-foreground">
             <template v-if="range">
-              {{ clock.format(range.start) }} – {{ clock.format(range.end) }}
+              {{ formatTime(startsAt) }} – {{ formatTime(endsAt) }}
             </template>
             <template v-else>Tidak ada sesi aktif</template>
           </span>

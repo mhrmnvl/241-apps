@@ -1,12 +1,8 @@
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { RoomMonitorParticipant, RoomMonitorSession } from '../types'
 import { eventLabel, reasonLabel } from '../types'
-
-const timeFormat = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-})
 
 const LOW_BATTERY = 15
 
@@ -54,20 +50,17 @@ export const readinessText = (
   return warnings.length === 0 ? 'Siap' : `Belum siap: ${warnings.join(' · ')}`
 }
 
-const clockText = (iso: string | null | undefined): string =>
-  iso == null ? '-' : timeFormat.format(new Date(iso))
-
 export const startedText = (
   session: RoomMonitorSession | null | undefined,
-): string => (session == null ? '-' : clockText(session.startedAt))
+): string => formatTime(session?.startedAt)
 
 export const lastSeenText = (
   session: RoomMonitorSession | null | undefined,
-): string => (session == null ? '-' : clockText(session.lastSeenAt))
+): string => formatTime(session?.lastSeenAt)
 
 export const submittedText = (
   session: RoomMonitorSession | null | undefined,
-): string => (session == null ? '-' : clockText(session.submittedAt))
+): string => formatTime(session?.submittedAt)
 
 export const disturbanceText = (row: RoomMonitorParticipant): string => {
   const session = row.session
@@ -76,7 +69,7 @@ export const disturbanceText = (row: RoomMonitorParticipant): string => {
   if (session.violationCount > 0) parts.push(`${session.violationCount}×`)
   if (session.lastEvent != null) {
     parts.push(
-      `${eventLabel(session.lastEvent.type)} ${timeFormat.format(new Date(session.lastEvent.occurredAt))}`,
+      `${eventLabel(session.lastEvent.type)} ${formatTime(session.lastEvent.occurredAt)}`,
     )
   }
   return parts.length === 0 ? '-' : parts.join(' · ')

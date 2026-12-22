@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, onMounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -16,8 +20,6 @@ import {
   buildSupervisorDayColumns,
   buildSupervisorRoomColumns,
   buildSupervisorSubjectColumns,
-  formatScheduleClock,
-  formatScheduleDate,
 } from './supervisorScheduleColumns'
 
 const props = defineProps<{
@@ -54,7 +56,7 @@ const activeSubject = computed(
 
 const levelTitle = computed(() => {
   if (activeSubject.value) return activeSubject.value.subjectName
-  if (activeDay.value) return formatScheduleDate(activeDay.value.startsAt)
+  if (activeDay.value) return formatDate(activeDay.value.startsAt, 'long')
   return null
 })
 
@@ -123,7 +125,7 @@ const scheduleText = computed(() => {
   const subject = activeSubject.value
   const day = activeDay.value
   if (subject === null || day === null) return ''
-  return `${formatScheduleDate(day.startsAt)} · ${formatScheduleClock(subject.startsAt)} - ${formatScheduleClock(subject.endsAt)} · ${subject.subjectName}`
+  return `${formatDate(day.startsAt, 'long')} · ${formatTime(subject.startsAt)} - ${formatTime(subject.endsAt)} · ${subject.subjectName}`
 })
 
 defineExpose({ generateSlots, openAdd, generating })

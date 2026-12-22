@@ -48,8 +48,8 @@ describe('ScoreSheet', () => {
     expect(text).toContain('VII A')
     expect(text).toContain('Offline · Written')
     expect(text).toMatch(/Nilai Maksimal\s*:\s*50/)
-    expect(text).toMatch(/Mulai\s*:\s*\d{2}:\d{2}/)
-    expect(text).toMatch(/Selesai\s*:\s*\d{2}:\d{2}/)
+    expect(text).toMatch(/Mulai\s*:\s*\d{2}\.\d{2}/)
+    expect(text).toMatch(/Selesai\s*:\s*\d{2}\.\d{2}/)
   })
 
   it('lists every student with an empty score box, and absent students as TIDAK HADIR', () => {

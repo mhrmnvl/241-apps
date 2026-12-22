@@ -1,12 +1,10 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { describe, expect, it, vi } from 'vitest'
 import type { RoomOverview, RoomReportSummary } from '../types'
 import {
   buildMyAssignedRoomColumns,
   buildMyAssignedRoomRows,
-  formatAssignedDate,
-  formatAssignedDay,
   formatAssignedTime,
-  localDayKey,
   pickDefaultAssignedDay,
 } from './myAssignedRoomColumns'
 
@@ -89,9 +87,7 @@ describe('myAssignedRoomColumns', () => {
 
   it('picks today by default when scheduled today, else nearest upcoming day, else ALL', () => {
     const todayRows = buildMyAssignedRoomRows([report()], [overview()], NOW)
-    expect(pickDefaultAssignedDay(todayRows, NOW)).toBe(
-      localDayKey(new Date(NOW)),
-    )
+    expect(pickDefaultAssignedDay(todayRows, NOW)).toBe(todayWib(new Date(NOW)))
 
     const upcomingRows = buildMyAssignedRoomRows(
       [
@@ -104,7 +100,7 @@ describe('myAssignedRoomColumns', () => {
       NOW,
     )
     expect(pickDefaultAssignedDay(upcomingRows, NOW)).toBe(
-      localDayKey(new Date('2026-12-21T01:00:00.000Z')),
+      todayWib(new Date('2026-12-21T01:00:00.000Z')),
     )
 
     const pastRows = buildMyAssignedRoomRows(
@@ -169,8 +165,6 @@ describe('myAssignedRoomColumns', () => {
 
     expect(roomText).toBe('Ruang 01')
     expect(roomText).not.toContain('R01')
-    expect(formatAssignedDay(rows[0].startsAt)).toBeTruthy()
-    expect(formatAssignedDate(rows[0].startsAt)).toContain('2026')
     expect(formatAssignedTime(rows[0].startsAt, rows[0].endsAt)).toContain('–')
   })
 })

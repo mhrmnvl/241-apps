@@ -1,9 +1,9 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
-import {
-  formatDay,
-  formatTime,
-} from '@/features/exam-schedule/utils/formatWindow'
 import { offlineKindLabel, type OfflineSchedule } from '../types'
 
 type Count = 'scored' | 'absent' | 'missing' | 'published'
@@ -42,7 +42,7 @@ export function buildOfflineScheduleColumns(options: {
     },
     textColumn('classroom', 'Kelas', classroomText),
     textColumn('kind', 'Jenis', kindText),
-    textColumn('date', 'Tanggal', (row) => formatDay(row.startsAt)),
+    textColumn('date', 'Tanggal', (row) => formatDate(row.startsAt)),
     textColumn('start', 'Mulai', (row) => formatTime(row.startsAt)),
     textColumn('end', 'Selesai', (row) => formatTime(row.endsAt)),
     textColumn('maxScore', 'Maksimum', (row) => String(row.maxScore)),

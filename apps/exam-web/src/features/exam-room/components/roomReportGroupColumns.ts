@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h, type Component } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Printer, Send } from '@lucide/vue'
@@ -5,14 +9,6 @@ import type { DayGroup, SubjectGroup } from '../composables/useReportHierarchy'
 import { draftsOf } from '../composables/useReportSubmission'
 import type { RoomReportSummary } from '../types'
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' })
-const timeFormat = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
-
-const clock = (iso: string): string => timeFormat.format(new Date(iso))
 const num = (value: number) => h('span', String(value))
 
 export interface NodeActions<T> {
@@ -79,10 +75,9 @@ export function buildDayColumns(
       header: 'Tanggal',
       meta: {
         mobile: 'title',
-        mobileValue: (row: DayGroup) =>
-          dateFormat.format(new Date(row.startsAt)),
+        mobileValue: (row: DayGroup) => formatDate(row.startsAt),
       },
-      cell: ({ row }) => dateFormat.format(new Date(row.original.startsAt)),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'subjects',
@@ -138,20 +133,20 @@ export function buildSubjectColumns(
       header: 'Jam Mulai',
       meta: {
         align: 'center',
-        mobileValue: (row: SubjectGroup) => clock(row.startsAt),
+        mobileValue: (row: SubjectGroup) => formatTime(row.startsAt),
         sortValue: (row: SubjectGroup) => row.startsAt,
       },
-      cell: ({ row }) => h('span', clock(row.original.startsAt)),
+      cell: ({ row }) => h('span', formatTime(row.original.startsAt)),
     },
     {
       id: 'end',
       header: 'Jam Selesai',
       meta: {
         align: 'center',
-        mobileValue: (row: SubjectGroup) => clock(row.endsAt),
+        mobileValue: (row: SubjectGroup) => formatTime(row.endsAt),
         sortValue: (row: SubjectGroup) => row.endsAt,
       },
-      cell: ({ row }) => h('span', clock(row.original.endsAt)),
+      cell: ({ row }) => h('span', formatTime(row.original.endsAt)),
     },
     {
       id: 'rooms',

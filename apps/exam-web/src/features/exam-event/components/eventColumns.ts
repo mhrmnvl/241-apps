@@ -1,16 +1,10 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { ExamEvent } from '../types'
 import { eventStatusLabel, eventStatusVariant } from '../types'
 import { examTypeLabel } from '@/features/exam-shared/examType'
-
-const dateFormat = new Intl.DateTimeFormat('id-ID', {
-  timeZone: 'Asia/Jakarta',
-  dateStyle: 'long',
-})
-
-const formatDate = (iso: string): string => dateFormat.format(new Date(iso))
 
 export interface EventColumnOptions {
   canManage: boolean

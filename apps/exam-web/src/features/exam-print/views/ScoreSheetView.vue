@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h, nextTick, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import {
@@ -22,13 +26,8 @@ import {
   offlineKindLabel,
   type OfflineSchedule,
 } from '@/features/exam-offline/types'
-import {
-  formatDay,
-  formatTime,
-} from '@/features/exam-schedule/utils/formatWindow'
 import ScoreSheet from '../documents/ScoreSheet.vue'
 import type { ScoreSheetStudent } from '../documents/scoreSheet'
-import { formatPrintDate } from '../format'
 import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { waitForPrintImages } from '../printImages'
 
@@ -107,7 +106,7 @@ const columns: DataTableColumnDef<OfflineSchedule>[] = [
   },
   text('classroom', 'Kelas', (row) => row.classroomName ?? '-'),
   text('kind', 'Jenis', (row) => offlineKindLabel(row.offlineKind)),
-  text('date', 'Tanggal', (row) => formatDay(row.startsAt)),
+  text('date', 'Tanggal', (row) => formatDate(row.startsAt)),
   text('start', 'Mulai', (row) => formatTime(row.startsAt)),
   text('end', 'Selesai', (row) => formatTime(row.endsAt)),
   {
@@ -198,7 +197,7 @@ function changePageSize(size: number) {
           :max-score="sheet.schedule.maxScore"
           :exam-type="sheet.schedule.examType"
           :semester-id="sheet.schedule.semesterId"
-          :date="formatPrintDate(sheet.schedule.startsAt)"
+          :date="formatDate(sheet.schedule.startsAt, 'weekdayLong')"
           :starts-at="sheet.schedule.startsAt"
           :ends-at="sheet.schedule.endsAt"
           :students="sheet.students"

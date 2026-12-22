@@ -1,10 +1,13 @@
+import {
+  formatDate,
+  toDateInput,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { RoomReportSummary } from '@/features/exam-room/types'
-import { formatPrintDate, formatPrintRange } from '../format'
+import { formatPrintRange } from '../format'
 import type { PrintPackRoom } from '../types'
-import { formatEventDate } from '../utils/printViewHelpers'
 
 export interface StaffDayEntry {
   id: string
@@ -32,23 +35,15 @@ export interface BuiltStaffSheet {
   }[]
 }
 
-const staffDayKey = (iso: string): string =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(iso))
-
 export function daysOfStaffRooms(rooms: PrintPackRoom[]): StaffDayEntry[] {
   const map = new Map<string, StaffDayEntry>()
   for (const room of rooms) {
     const keys = new Set(
-      room.supervisors.map((slot) => staffDayKey(slot.startsAt)),
+      room.supervisors.map((slot) => toDateInput(slot.startsAt)),
     )
     for (const key of keys) {
       const firstSlot = room.supervisors.find(
-        (slot) => staffDayKey(slot.startsAt) === key,
+        (slot) => toDateInput(slot.startsAt) === key,
       )
       if (!firstSlot) continue
       const entry = map.get(key) ?? {
@@ -67,7 +62,7 @@ export function daysOfStaffRooms(rooms: PrintPackRoom[]): StaffDayEntry[] {
       (sum, room) =>
         sum +
         room.supervisors.filter(
-          (slot) => staffDayKey(slot.startsAt) === entry.id,
+          (slot) => toDateInput(slot.startsAt) === entry.id,
         ).length,
       0,
     )
@@ -85,7 +80,7 @@ export function buildStaffSheet(
       reportRows
         .filter(
           (row) =>
-            ownRooms.has(row.roomId) && staffDayKey(row.startsAt) === day.id,
+            ownRooms.has(row.roomId) && toDateInput(row.startsAt) === day.id,
         )
         .map((row) => [row.slotId, row]),
     ).values(),
@@ -131,7 +126,7 @@ export function buildStaffSheet(
     .sort((a, b) => a.roomName.localeCompare(b.roomName, 'id'))
   return {
     key: day.id,
-    date: formatPrintDate(day.startsAt),
+    date: formatDate(day.startsAt, 'weekdayLong'),
     supervisors,
     technicians,
   }
@@ -147,10 +142,10 @@ export function buildStaffDayColumns(options: {
       header: 'Tanggal',
       meta: {
         mobile: 'title',
-        mobileValue: (row: StaffDayEntry) => formatEventDate(row.startsAt),
+        mobileValue: (row: StaffDayEntry) => formatDate(row.startsAt),
         sortValue: (row: StaffDayEntry) => row.startsAt,
       },
-      cell: ({ row }) => formatEventDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'rooms',

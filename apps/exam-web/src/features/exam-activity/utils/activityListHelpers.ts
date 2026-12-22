@@ -17,11 +17,6 @@ export const ORPHAN_PERIOD: ExamEvent = {
   minSubmitMinutes: 0,
 }
 
-export const todayInJakarta = (): string =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(
-    new Date(),
-  )
-
 const gradeNumber = (name: string | null | undefined): number =>
   gradeNumberOf(name ?? null) ?? Number.MAX_SAFE_INTEGER
 

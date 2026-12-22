@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  toDateInput,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
@@ -13,18 +17,12 @@ import {
 import type { ExamSchedule } from '../types'
 import {
   NO_PERIOD,
-  dayKeyOf,
   groupDays,
   groupPeriods,
   periodKeyOf,
 } from '../utils/groupSchedules'
 import { useScheduleList } from './useScheduleList'
 import { useScheduleListActions } from './useScheduleListActions'
-
-const dateText = new Intl.DateTimeFormat('id-ID', {
-  timeZone: 'Asia/Jakarta',
-  dateStyle: 'long',
-})
 
 const byClassroom = (left: ExamSchedule, right: ExamSchedule): number =>
   compareClassroom(left.classroomName ?? null, right.classroomName ?? null) ||
@@ -91,9 +89,9 @@ export function useScheduleListView() {
         : 'Jadwal Ujian'
     }
     const day = inPeriod.value.find(
-      (item) => dayKeyOf(item.startsAt) === dayId.value,
+      (item) => toDateInput(item.startsAt) === dayId.value,
     )
-    return day ? dateText.format(new Date(day.startsAt)) : 'Jadwal Ujian'
+    return day ? formatDate(day.startsAt, 'long') : 'Jadwal Ujian'
   })
 
   const backLabel = computed(() =>
@@ -144,7 +142,7 @@ export function useScheduleListView() {
   const dayRows = computed(() => groupDays(inPeriod.value))
   const scheduleRows = computed(() =>
     inPeriod.value
-      .filter((item) => dayKeyOf(item.startsAt) === dayId.value)
+      .filter((item) => toDateInput(item.startsAt) === dayId.value)
       .sort(byClassroom),
   )
 

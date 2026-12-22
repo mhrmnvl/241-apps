@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Printer } from '@lucide/vue'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -20,8 +21,7 @@ import {
 } from '../components/questionKeyColumns'
 import { useQuestionKeyView } from '../composables/useQuestionKeyView'
 import QuestionKeySheet from '../documents/QuestionKeySheet.vue'
-import { formatPrintDate, formatPrintRange } from '../format'
-import { formatEventDate } from '../utils/printViewHelpers'
+import { formatPrintRange } from '../format'
 
 const {
   activeEvent,
@@ -48,7 +48,6 @@ const {
 } = useQuestionKeyView()
 
 const eventColumns = buildPrintEventColumns({
-  formatDate: formatEventDate,
   onView: (event) => goTo(event.id),
   onPrint: (event) => void printEvent(event.id),
 })
@@ -176,7 +175,7 @@ const gradeColumns = buildQuestionKeyGradeColumns({
         :subject="preview.target.subjectName"
         :grade="gradeText(preview.target.gradeName)"
         :package-title="preview.pkg.title"
-        :date="formatPrintDate(preview.target.startsAt)"
+        :date="formatDate(preview.target.startsAt, 'weekdayLong')"
         :time-range="
           formatPrintRange(preview.target.startsAt, preview.target.endsAt)
         "
@@ -196,7 +195,7 @@ const gradeColumns = buildQuestionKeyGradeColumns({
           :subject="sheet.target.subjectName"
           :grade="gradeText(sheet.target.gradeName)"
           :package-title="sheet.pkg.title"
-          :date="formatPrintDate(sheet.target.startsAt)"
+          :date="formatDate(sheet.target.startsAt, 'weekdayLong')"
           :time-range="
             formatPrintRange(sheet.target.startsAt, sheet.target.endsAt)
           "

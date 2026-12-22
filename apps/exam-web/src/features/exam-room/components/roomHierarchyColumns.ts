@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import type {
@@ -5,17 +9,7 @@ import type {
   SubjectGroup,
 } from '@/features/exam-shared/reportHierarchy'
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' })
-const timeFormat = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
-
-const dayLabel = (day: DayGroup): string =>
-  dateFormat.format(new Date(day.startsAt))
-
-const clock = (iso: string): string => timeFormat.format(new Date(iso))
+const dayLabel = (day: DayGroup): string => formatDate(day.startsAt)
 
 export function buildMonitorDayColumns(options: {
   onOpen: (row: DayGroup) => void
@@ -84,20 +78,20 @@ export function buildMonitorSubjectColumns(options: {
       header: 'Jam Mulai',
       meta: {
         align: 'center',
-        mobileValue: (row: SubjectGroup) => clock(row.startsAt),
+        mobileValue: (row: SubjectGroup) => formatTime(row.startsAt),
         sortValue: (row: SubjectGroup) => row.startsAt,
       },
-      cell: ({ row }) => clock(row.original.startsAt),
+      cell: ({ row }) => formatTime(row.original.startsAt),
     },
     {
       id: 'end',
       header: 'Jam Selesai',
       meta: {
         align: 'center',
-        mobileValue: (row: SubjectGroup) => clock(row.endsAt),
+        mobileValue: (row: SubjectGroup) => formatTime(row.endsAt),
         sortValue: (row: SubjectGroup) => row.endsAt,
       },
-      cell: ({ row }) => clock(row.original.endsAt),
+      cell: ({ row }) => formatTime(row.original.endsAt),
     },
     {
       id: 'rooms',

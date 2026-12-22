@@ -2,15 +2,6 @@ import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { eventStatusLabel, type ExamEvent } from '@/features/exam-event/types'
 import { examTypeLabel } from '@/features/exam-schedule/types'
 
-const eventDateFormat = new Intl.DateTimeFormat('id-ID', {
-  timeZone: 'Asia/Jakarta',
-  dateStyle: 'long',
-})
-
-export function formatEventDate(iso: string): string {
-  return eventDateFormat.format(new Date(iso))
-}
-
 export function readRouteParam(
   route: RouteLocationNormalizedLoaded,
   name: string,

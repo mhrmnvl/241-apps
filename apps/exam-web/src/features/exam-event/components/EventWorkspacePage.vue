@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { examTypeLabel } from '@/features/exam-shared/examType'
-import { formatDateRange } from '@/features/exam-shared/formatDateRange'
+import { formatDateRange } from '@mts241alikhlash/web-shared/utils/format'
 import { eventStatusLabel, eventStatusVariant } from '../types'
 import type { ExamEvent } from '../types'
 
