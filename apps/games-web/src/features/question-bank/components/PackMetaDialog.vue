@@ -1,15 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
@@ -58,71 +49,46 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="mode === 'create' ? 'Buat Paket Soal Baru' : 'Ubah Info Paket'"
+    description="Paket soal dapat dipakai di Kotak Bernomor dan mode game lainnya."
+    submit-label="Simpan"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ mode === 'create' ? 'Buat Paket Soal Baru' : 'Ubah Info Paket' }}
-        </DialogTitle>
-        <DialogDescription>
-          Paket soal dapat dipakai di Kotak Bernomor dan mode game lainnya.
-        </DialogDescription>
-      </DialogHeader>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="title"
+      label="Judul Paket Soal"
+      required
+    >
+      <FormControl>
+        <Input v-bind="componentField" />
+      </FormControl>
+    </FloatingField>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <FloatingField
-            v-slot="{ componentField }"
-            name="title"
-            label="Judul Paket Soal"
-            required
-          >
-            <FormControl>
-              <Input v-bind="componentField" />
-            </FormControl>
-          </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="subject"
+      label="Mata Pelajaran (opsional)"
+    >
+      <FormControl>
+        <Input v-bind="componentField" />
+      </FormControl>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ componentField }"
-            name="subject"
-            label="Mata Pelajaran (opsional)"
-          >
-            <FormControl>
-              <Input v-bind="componentField" />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="description"
-            label="Deskripsi Singkat (opsional)"
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button type="submit">Simpan</Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="description"
+      label="Deskripsi Singkat (opsional)"
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>
