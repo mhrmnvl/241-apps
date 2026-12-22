@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -7,7 +8,6 @@ import {
   LETTER_STATUS_VARIANTS,
   LETTER_TYPE_LABELS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { LetterSummary } from '../types'
 import { renderLetterActions } from './letterActionCell'
 

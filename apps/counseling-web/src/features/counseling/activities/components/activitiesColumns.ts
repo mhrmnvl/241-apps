@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -8,7 +9,6 @@ import {
   ACTIVITY_STATUS_LABELS,
   ACTIVITY_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { Activity } from '../types'
 
 export interface ActivityColumnHandlers {

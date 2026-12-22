@@ -1,15 +1,8 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref } from 'vue'
 import { Download, FileText, Trash2 } from '@lucide/vue'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { toast } from 'vue-sonner'
@@ -146,32 +139,13 @@ function confirmDelete() {
       </Button>
     </div>
 
-    <AlertDialog v-model:open="confirmOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus bukti insiden?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Berkas "{{ evidence.attachment.originalName }}" akan dihapus dari
-            catatan insiden ini.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            @click="confirmOpen = false"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            @click="confirmDelete"
-          >
-            Hapus
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="confirmOpen"
+      title="Hapus bukti insiden?"
+      :description="`Berkas “${evidence.attachment.originalName}” akan dihapus dari catatan insiden ini.`"
+      confirm-label="Hapus"
+      destructive
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

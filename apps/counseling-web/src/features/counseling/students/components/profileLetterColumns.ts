@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -6,7 +7,6 @@ import {
   LETTER_STATUS_VARIANTS,
   LETTER_TYPE_LABELS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { StudentProfileLetter } from '../types'
 
 export function createProfileLetterColumns(): TableColumn<StudentProfileLetter>[] {

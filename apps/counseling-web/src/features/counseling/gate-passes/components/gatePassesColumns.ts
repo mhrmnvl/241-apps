@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import {
   formatDate,
   formatTime,
@@ -11,7 +12,6 @@ import {
   GATE_PASS_STATUS_LABELS,
   GATE_PASS_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { GatePass } from '../types'
 import {
   renderGatePassActions,

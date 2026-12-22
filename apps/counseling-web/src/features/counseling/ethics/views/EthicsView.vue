@@ -2,7 +2,12 @@
 import { computed, ref } from 'vue'
 import { Filter, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -12,7 +17,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import CounselingFilterDialog from '@/shared/components/CounselingFilterDialog.vue'
 import { extractCounselingError } from '@/shared/format'
 import EthicsFilterControls from '../components/EthicsFilterControls.vue'
 import EthicsRuleFormDialog from '../components/EthicsRuleFormDialog.vue'
@@ -203,7 +207,7 @@ const columns = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <CounselingFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Kode Etik"
       description="Saring aturan kode etik berdasarkan tingkat pelanggaran dan status aktif."
@@ -214,7 +218,7 @@ const columns = computed(() =>
         v-model:active-filter="activeFilter"
         full-width
       />
-    </CounselingFilterDialog>
+    </FilterDialog>
 
     <EthicsRuleFormDialog
       v-if="canManage"

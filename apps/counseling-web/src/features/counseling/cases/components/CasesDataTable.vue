@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { ref } from 'vue'
 import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { SemesterRef } from '@/features/counseling/references/types'
-import CounselingFilterDialog from '@/shared/components/CounselingFilterDialog.vue'
-import type { TableColumn } from '@/shared/table'
 import type { CaseCategory, CaseItem, CaseStatus } from '../types'
 import CasesFilterControls from './CasesFilterControls.vue'
 
@@ -102,7 +106,7 @@ const filterOpen = ref(false)
     </template>
   </DataTable>
 
-  <CounselingFilterDialog
+  <FilterDialog
     v-model:open="filterOpen"
     title="Filter Kasus Konseling"
     description="Saring kasus berdasarkan bidang, status, dan semester."
@@ -118,5 +122,5 @@ const filterOpen = ref(false)
       @update:status="emit('update:status', $event)"
       @update:semester-id="emit('update:semesterId', $event)"
     />
-  </CounselingFilterDialog>
+  </FilterDialog>
 </template>

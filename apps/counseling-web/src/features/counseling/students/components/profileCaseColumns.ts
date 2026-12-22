@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -6,7 +7,6 @@ import {
   CASE_STATUS_LABELS,
   CASE_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { StudentProfileCase } from '../types'
 
 export function createProfileCaseColumns(): TableColumn<StudentProfileCase>[] {

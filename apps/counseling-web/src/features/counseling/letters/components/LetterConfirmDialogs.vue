@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
-import { Button } from '@mts241alikhlash/ui/button'
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 
 defineProps<{
   issueOpen: boolean
@@ -26,65 +18,24 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <AlertDialog
+  <ConfirmDialog
     :open="issueOpen"
+    title="Terbitkan Surat Resmi?"
+    description="Nomor surat resmi akan diberikan secara otomatis dan isi draf surat serta lampirannya tidak dapat diubah lagi setelah terbit."
+    :confirm-label="issuing ? 'Menerbitkan...' : 'Ya, Terbitkan'"
+    :busy="issuing"
     @update:open="emit('update:issueOpen', $event)"
-  >
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Terbitkan Surat Resmi?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Nomor surat resmi akan diberikan secara otomatis dan isi draf surat
-          serta lampirannya tidak dapat diubah lagi setelah terbit.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('update:issueOpen', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="button"
-          :disabled="issuing"
-          @click="emit('confirmIssue')"
-        >
-          {{ issuing ? 'Menerbitkan...' : 'Ya, Terbitkan' }}
-        </Button>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    @confirm="emit('confirmIssue')"
+  />
 
-  <AlertDialog
+  <ConfirmDialog
     :open="deleteOpen"
+    title="Hapus Draf Surat?"
+    :description="`Draf “${subject}” akan dihapus permanen.`"
+    :confirm-label="deleting ? 'Menghapus...' : 'Hapus Draf'"
+    :busy="deleting"
+    destructive
     @update:open="emit('update:deleteOpen', $event)"
-  >
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Hapus Draf Surat?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Draf "{{ subject }}" akan dihapus permanen.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          @click="emit('update:deleteOpen', false)"
-        >
-          Batal
-        </Button>
-        <Button
-          type="button"
-          variant="destructive"
-          :disabled="deleting"
-          @click="emit('confirmDelete')"
-        >
-          {{ deleting ? 'Menghapus...' : 'Hapus Draf' }}
-        </Button>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    @confirm="emit('confirmDelete')"
+  />
 </template>

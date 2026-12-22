@@ -1,10 +1,10 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Star } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import AuthenticatedAssetImage from '@/shared/components/AuthenticatedAssetImage.vue'
 import { SIGNER_ROLE_SLOT_LABELS } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { LetterSigner } from '../types'
 
 export interface SignerColumnHandlers {

@@ -1,18 +1,11 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import {
   formatDate,
   formatTime,
 } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import { Pencil, Trash2 } from '@lucide/vue'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { SESSION_METHOD_LABELS } from '@/shared/labels'
@@ -116,33 +109,13 @@ function confirmDelete() {
       </p>
     </div>
 
-    <AlertDialog v-model:open="confirmOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus catatan sesi BK?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Catatan sesi tanggal
-            {{ formatDate(session.sessionDate) }} akan dihapus permanen dari
-            kasus ini.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            @click="confirmOpen = false"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            @click="confirmDelete"
-          >
-            Hapus
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="confirmOpen"
+      title="Hapus catatan sesi BK?"
+      :description="`Catatan sesi tanggal ${formatDate(session.sessionDate)} akan dihapus permanen dari kasus ini.`"
+      confirm-label="Hapus"
+      destructive
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

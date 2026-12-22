@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import {
   formatDate,
   formatTime,
@@ -12,7 +13,6 @@ import {
   INCIDENT_STATUS_LABELS,
   INCIDENT_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { StudentProfileIncident } from '../types'
 
 export function createProfileIncidentColumns(): TableColumn<StudentProfileIncident>[] {
