@@ -1,1 +1,3 @@
-export { default as AppLayout } from './AppLayout.vue'
+export { provideAppShell, useAppShell } from './appShell'
+export type { AppShellConfig } from './appShell'
+export { appShellRoute, notFoundRoute } from './appShellRoute'

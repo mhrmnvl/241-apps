@@ -7,12 +7,11 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { correspondenceMenuSections } from '@/config/menuConfig'
-import router, {
-  appLayout,
-  correspondenceRouteGuard,
-  landingPath,
-  routes,
-} from './router'
+import router, { correspondenceRouteGuard, landingPath, routes } from './router'
+
+const appLayout = routes.find(
+  (route) => route.path === '/' && route.children,
+)?.component
 
 const createTestRouter = () =>
   createRouter({ history: createMemoryHistory(), routes })

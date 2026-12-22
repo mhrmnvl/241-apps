@@ -6,7 +6,9 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { menuSections } from '@/config/menuConfig'
-import router, { appLayout, financeRouteGuard, landingPath } from './router'
+import router, { financeRouteGuard, landingPath } from './router'
+
+const appLayout = router.resolve('/profile').matched[0]?.components?.default
 
 const EXPECTED_DOMAIN_ROUTE_NAMES = [
   'finance-dashboard',

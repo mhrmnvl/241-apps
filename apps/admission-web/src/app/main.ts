@@ -9,6 +9,8 @@ import { installZodErrorMap } from '@/shared/zodErrorMap'
 import App from './App.vue'
 import router from './providers/router'
 import store from './providers/store'
+import { provideAppShell } from '@mts241alikhlash/platform/layout'
+import { appShell } from '@/config/appShell'
 
 installZodErrorMap()
 
@@ -30,5 +32,6 @@ configureAuth({
 void authService.restoreSession().finally(() => {
   const app = createApp(App as Component)
   app.config.errorHandler = (error) => console.error(error)
+  provideAppShell(app, appShell)
   app.use(store).use(VueQueryPlugin, { queryClient }).use(router).mount('#app')
 })

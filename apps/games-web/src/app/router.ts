@@ -1,7 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { Router, RouterHistory } from 'vue-router'
-import AppShell from '@/layouts/AppShell.vue'
-import HubView from '@/features/hub/views/HubView.vue'
 
 export function createGamesRouter(
   history: RouterHistory = createWebHistory(),
@@ -11,12 +9,12 @@ export function createGamesRouter(
     routes: [
       {
         path: '/',
-        component: AppShell,
+        component: () => import('@/layouts/AppShell.vue'),
         children: [
           {
             path: '',
             name: 'hub',
-            component: HubView,
+            component: () => import('@/features/hub/views/HubView.vue'),
           },
           {
             path: 'bank-soal',

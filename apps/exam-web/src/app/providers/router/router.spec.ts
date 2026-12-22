@@ -4,7 +4,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
 import { examRouteGuard } from './index'
-import { appLayout, landingPath, routes } from './routes'
+import { landingPath, routes } from './routes'
+
+const appLayout = routes.find(
+  (route) => route.path === '/' && route.children,
+)?.component
 
 const makeRouter = () =>
   createRouter({ history: createMemoryHistory(), routes })

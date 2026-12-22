@@ -27,6 +27,7 @@ import {
   effectivePermissions,
   resolveHomeRoute,
 } from './homeRoute'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 const guestAuthRoutes = authRoutes.filter((route) => route.name !== 'login')
 
@@ -56,33 +57,24 @@ export const routes: RouteRecordRaw[] = [
       return resolveHomeRoute(permissions)
     },
   },
-  {
-    path: '/',
-    component: () => import('@/layouts/AppLayout.vue'),
-    children: [
-      ...applicantRoutes,
-      ...statsRoutes,
-      ...applicationRoutes,
-      ...paymentRoutes,
-      ...documentReviewRoutes,
-      ...lateDocumentRoutes,
-      ...decisionRoutes,
-      ...enrollmentRoutes,
-      ...waveRoutes,
-      ...bankAccountRoutes,
-      ...documentTypeRoutes,
-      ...downloadRoutes,
-      ...announcementRoutes,
-      ...landingAdminRoutes,
-      ...profileRoutes,
-    ],
-  },
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  appShellRoute([
+    ...applicantRoutes,
+    ...statsRoutes,
+    ...applicationRoutes,
+    ...paymentRoutes,
+    ...documentReviewRoutes,
+    ...lateDocumentRoutes,
+    ...decisionRoutes,
+    ...enrollmentRoutes,
+    ...waveRoutes,
+    ...bankAccountRoutes,
+    ...documentTypeRoutes,
+    ...downloadRoutes,
+    ...announcementRoutes,
+    ...landingAdminRoutes,
+    ...profileRoutes,
+  ]),
+  notFoundRoute,
 ]
 
 export function admissionRouteGuard(to: {

@@ -24,6 +24,7 @@ import {
 } from '@/features/school-profile'
 import { portalTaxonomyRoutes } from '@/features/taxonomy'
 import { portalScrollBehavior } from './scrollBehavior'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -48,13 +49,10 @@ export function adminLandingPath(permissions: readonly string[]): string {
   return '/profile'
 }
 
-export const publicLayout = () => import('@/layouts/PublicLayout.vue')
-export const appLayout = () => import('@/layouts/AppLayout.vue')
-
 export const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    component: publicLayout,
+    component: () => import('@/layouts/PublicLayout.vue'),
     children: [
       ...portalHomeRoutes,
       ...portalPublicPostRoutes,
@@ -65,31 +63,22 @@ export const routes: RouteRecordRaw[] = [
   },
   ...ssoAuthRoutes,
   ...portalSchoolProfilePreviewRoutes,
-  {
-    path: '/',
-    component: appLayout,
-    children: [
-      ...portalPostRoutes,
-      ...portalTaxonomyRoutes,
-      ...portalPageRoutes,
-      ...portalHomepageAdminRoutes,
-      ...portalSchoolProfileRoutes,
-      ...portalAgendaRoutes,
-      ...portalGalleryRoutes,
-      ...profileRoutes,
-    ],
-  },
+  appShellRoute([
+    ...portalPostRoutes,
+    ...portalTaxonomyRoutes,
+    ...portalPageRoutes,
+    ...portalHomepageAdminRoutes,
+    ...portalSchoolProfileRoutes,
+    ...portalAgendaRoutes,
+    ...portalGalleryRoutes,
+    ...profileRoutes,
+  ]),
   {
     path: '/dashboard',
     name: 'dashboard',
     redirect: () => adminLandingPath(useAuthStore().user?.permissions ?? []),
   },
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  notFoundRoute,
 ]
 
 const router = createRouter({

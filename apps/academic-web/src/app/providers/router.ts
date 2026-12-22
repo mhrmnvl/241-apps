@@ -31,6 +31,7 @@ import { subjectRoutes } from '@/features/academic/subject'
 import { subjectLayoutRoutes } from '@/features/academic/subject-layout'
 import { teachingAssignmentRoutes } from '@/features/academic/teaching-assignment'
 import { timeSlotRoutes } from '@/features/academic/time-slot'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('academic-calendars.read')) return '/academic/info'
@@ -47,51 +48,40 @@ export function landingPath(permissions: readonly string[]): string {
   return '/profile'
 }
 
-export const appLayout = () => import('@/layouts/AppLayout.vue')
-
 export const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    component: appLayout,
-    children: [
-      {
-        path: '',
-        redirect: '/academic/info',
-      },
-      ...academicInfoRoutes,
-      ...academicYearRoutes,
-      ...semesterRoutes,
-      ...academicCalendarRoutes,
-      ...gradeRoutes,
-      ...classroomRoutes,
-      ...curriculumRoutes,
-      ...curriculumSubjectRoutes,
-      ...subjectRoutes,
-      ...subjectLayoutRoutes,
-      ...teachingAssignmentRoutes,
-      ...timeSlotRoutes,
-      ...lessonRoutes,
-      ...scheduleRoutes,
-      ...studentRoutes,
-      ...parentRoutes,
-      ...studentParentRoutes,
-      ...studentGraduationRoutes,
-      ...extracurricularRoutes,
-      ...achievementRoutes,
-      ...academicSettingRoutes,
-      ...academicCalendarTypeRoutes,
-      ...semesterTypeRoutes,
-      ...referenceListRoutes,
-      ...profileRoutes,
-    ],
-  },
+  appShellRoute([
+    {
+      path: '',
+      redirect: '/academic/info',
+    },
+    ...academicInfoRoutes,
+    ...academicYearRoutes,
+    ...semesterRoutes,
+    ...academicCalendarRoutes,
+    ...gradeRoutes,
+    ...classroomRoutes,
+    ...curriculumRoutes,
+    ...curriculumSubjectRoutes,
+    ...subjectRoutes,
+    ...subjectLayoutRoutes,
+    ...teachingAssignmentRoutes,
+    ...timeSlotRoutes,
+    ...lessonRoutes,
+    ...scheduleRoutes,
+    ...studentRoutes,
+    ...parentRoutes,
+    ...studentParentRoutes,
+    ...studentGraduationRoutes,
+    ...extracurricularRoutes,
+    ...achievementRoutes,
+    ...academicSettingRoutes,
+    ...academicCalendarTypeRoutes,
+    ...semesterTypeRoutes,
+    ...referenceListRoutes,
+    ...profileRoutes,
+  ]),
   ...ssoAuthRoutes,
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  notFoundRoute,
 ]
 
 const router = createRouter({

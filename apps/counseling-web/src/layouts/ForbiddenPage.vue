@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ShieldX } from '@lucide/vue'
 import { useAuthStore } from '@mts241alikhlash/platform/auth'
+import { AppShellLayout } from '@mts241alikhlash/platform/layout/shell'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -11,7 +12,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { landingPath } from '@/app/providers/router'
-import AppLayout from './AppLayout.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -29,7 +29,7 @@ function goHome() {
 </script>
 
 <template>
-  <AppLayout
+  <AppShellLayout
     v-if="isAuthenticated"
     :breadcrumbs="breadcrumbs"
   >
@@ -55,7 +55,7 @@ function goHome() {
         </Button>
       </CardContent>
     </Card>
-  </AppLayout>
+  </AppShellLayout>
   <div
     v-else
     class="flex min-h-svh items-center justify-center p-4"
