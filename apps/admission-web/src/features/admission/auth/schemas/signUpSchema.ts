@@ -1,3 +1,4 @@
+import { newPasswordSchema } from '@mts241alikhlash/platform/auth'
 import { z } from 'zod'
 
 export const signUpSchema = z
@@ -8,10 +9,7 @@ export const signUpSchema = z
       .min(1, 'Nama lengkap wajib diisi')
       .max(100, 'Maksimal 100 karakter'),
     email: z.string().trim().email('Format email tidak valid'),
-    password: z
-      .string()
-      .min(8, 'Kata sandi minimal 8 karakter')
-      .max(72, 'Kata sandi maksimal 72 karakter'),
+    password: newPasswordSchema,
     passwordConfirm: z.string().min(1, 'Konfirmasi kata sandi wajib diisi'),
     admissionType: z.enum(['NEW', 'TRANSFER'], {
       message: 'Jenis pendaftaran wajib dipilih',

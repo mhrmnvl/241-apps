@@ -119,7 +119,7 @@ describe('UserEditView', () => {
     const { wrapper } = await mountEditView()
 
     const inputs = wrapper.findAll('input')
-    await inputs[1].setValue('rahasia123')
+    await inputs[1].setValue('rahasia panjang')
     await inputs[2].setValue('berbeda123')
     await wrapper.get('form').trigger('submit')
     await flushPromises()

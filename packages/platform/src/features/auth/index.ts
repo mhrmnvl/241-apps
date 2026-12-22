@@ -1,3 +1,4 @@
+export { newPasswordSchema } from './passwordPolicy'
 export { authConfig, configureAuth } from './config'
 export { authApi } from './api/authApi'
 export { accountApi } from './api/accountApi'

@@ -1,14 +1,22 @@
 <script setup lang="ts">
+import PasswordStrength from '../components/PasswordStrength.vue'
+import {
+  resetPasswordSchema,
+  passwordError,
+  usePasswordVerdict,
+} from '../passwordPolicy'
 import { ref, onMounted } from 'vue'
 import { authConfig } from '../config'
 import { useRouter, useRoute } from 'vue-router'
-import { useForm } from '@mts241alikhlash/ui/form'
-import { toTypedSchema } from '@mts241alikhlash/ui/form'
-import * as z from 'zod'
 import { authApi } from '../api/authApi'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
-import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
+import {
+  FloatingField,
+  FormControl,
+  toTypedSchema,
+  useForm,
+} from '@mts241alikhlash/ui/form'
 import { toast } from 'vue-sonner'
 import AuthLogo from '../components/AuthLogo.vue'
 import LoginHero from '../components/LoginHero.vue'
@@ -17,7 +25,6 @@ import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const router = useRouter()
 const route = useRoute()
-const isSubmitting = ref(false)
 const success = ref(false)
 const token = ref<string>('')
 
@@ -30,32 +37,25 @@ onMounted(() => {
   }
 })
 
-const formSchema = toTypedSchema(
-  z
-    .object({
-      password: z.string().min(8, 'Password baru minimal harus 8 karakter.'),
-      confirmPassword: z.string().min(1, 'Konfirmasi password wajib diisi.'),
-    })
-    .refine((data) => data.password === data.confirmPassword, {
-      message: 'Konfirmasi password tidak cocok.',
-      path: ['confirmPassword'],
-    }),
-)
-
-const { handleSubmit } = useForm({
-  validationSchema: formSchema,
+const {
+  values: fields,
+  isSubmitting,
+  handleSubmit,
+} = useForm({
+  validationSchema: toTypedSchema(resetPasswordSchema),
   initialValues: {
     password: '',
     confirmPassword: '',
   },
 })
 
+const verdict = usePasswordVerdict(() => fields.password)
+
 const onSubmit = handleSubmit(async (values) => {
   if (!token.value) {
     toast.error('Token reset tidak valid. Silakan ajukan ulang lupa password.')
     return
   }
-  isSubmitting.value = true
   try {
     await authApi.resetPassword({
       token: token.value,
@@ -64,9 +64,9 @@ const onSubmit = handleSubmit(async (values) => {
     success.value = true
     toast.success('Password berhasil direset')
   } catch (error) {
-    notifyError(error, 'Gagal mereset password.')
-  } finally {
-    isSubmitting.value = false
+    const message = passwordError(error)
+    if (message && values.password === fields.password) verdict.value = message
+    else if (!message) notifyError(error, 'Gagal mereset password.')
   }
 })
 </script>
@@ -165,6 +165,10 @@ const onSubmit = handleSubmit(async (values) => {
                   />
                 </FormControl>
               </FloatingField>
+              <PasswordStrength
+                :password="fields.password"
+                :error="verdict"
+              />
 
               <FloatingField
                 v-slot="{ componentField }"
