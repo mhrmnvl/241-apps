@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Download, Eye } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -9,7 +10,6 @@ import {
   INCOMING_URGENCY_LABELS,
   INCOMING_URGENCY_VARIANTS,
 } from '@/features/correspondence/incoming/schemas/incomingSchemas'
-import { formatGregorianDate } from '@/features/correspondence/outgoing/utils/hijriDate'
 import type { TableColumn } from '@/shared/table'
 import { hasMyDispositionAttachment } from '../composables/useMyDispositions'
 import type { MyDisposition } from '../types'
@@ -29,7 +29,7 @@ function formatAgenda(row: MyDisposition): string {
 }
 
 function formatOptionalDate(value: string | null | undefined): string {
-  return value ? formatGregorianDate(value) : '-'
+  return formatDate(value)
 }
 
 function buildRowItems(
@@ -69,11 +69,9 @@ export function createMyDispositionColumns(
       enableSorting: false,
       meta: {
         mobileLabel: 'Tgl. Terima',
-        mobileValue: (row) =>
-          formatGregorianDate(row.incomingLetter.receivedDate),
+        mobileValue: (row) => formatDate(row.incomingLetter.receivedDate),
       },
-      cell: ({ row }) =>
-        formatGregorianDate(row.original.incomingLetter.receivedDate),
+      cell: ({ row }) => formatDate(row.original.incomingLetter.receivedDate),
     },
     {
       id: 'originLetterNumber',

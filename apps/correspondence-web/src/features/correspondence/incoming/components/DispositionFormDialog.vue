@@ -19,7 +19,7 @@ import {
   useForm,
 } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { toDateInputValue } from '@/features/correspondence/outgoing/utils/hijriDate'
+import { dateInputOrToday } from '@/features/correspondence/outgoing/utils/hijriDate'
 import { dispositionFormSchema } from '../schemas/incomingSchemas'
 import type {
   CreateDispositionPayload,
@@ -65,7 +65,7 @@ watch(
         assigneeName: editing?.assigneeNameSnapshot ?? '',
         assigneePosition: editing?.assigneePositionSnapshot ?? '',
         instruction: editing?.instruction ?? '',
-        dueDate: editing?.dueDate ? toDateInputValue(editing.dueDate) : '',
+        dueDate: editing?.dueDate ? dateInputOrToday(editing.dueDate) : '',
       },
     })
   },

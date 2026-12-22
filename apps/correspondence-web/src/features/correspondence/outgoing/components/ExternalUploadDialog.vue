@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -20,7 +21,6 @@ import {
   validateArchiveUpload,
 } from '../schemas/outgoingSchemas'
 import type { CreateOutgoingLetterPayload } from '../types'
-import { todayIsoDate } from '../utils/hijriDate'
 import ExternalUploadFields from './ExternalUploadFields.vue'
 
 const props = defineProps<{
@@ -50,7 +50,7 @@ const { handleSubmit, resetForm, values, setFieldValue } = useForm({
   validationSchema: externalUploadSchema,
   initialValues: {
     categoryId: '',
-    letterDate: todayIsoDate(),
+    letterDate: todayWib(),
     city: props.defaultCity || 'Bandung',
     subject: '',
     recipientSummary: '',
@@ -67,7 +67,7 @@ watch(
     resetForm({
       values: {
         categoryId: activeCategories.value[0]?.id ?? '',
-        letterDate: todayIsoDate(),
+        letterDate: todayWib(),
         city: props.defaultCity || 'Bandung',
         subject: '',
         recipientSummary: '',

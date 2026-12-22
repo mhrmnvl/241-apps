@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import { ClipboardList, Plus } from '@lucide/vue'
 import {
@@ -24,7 +25,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@mts241alikhlash/ui/empty'
-import { formatGregorianDate } from '@/features/correspondence/outgoing/utils/hijriDate'
 import {
   DISPOSITION_STATUS_LABELS,
   DISPOSITION_STATUS_VARIANTS,
@@ -131,10 +131,10 @@ function confirmDelete(): void {
             class="flex flex-wrap items-center gap-x-4 gap-y-1 text-control text-muted-foreground"
           >
             <span v-if="item.dueDate">
-              Tenggat: {{ formatGregorianDate(item.dueDate) }}
+              Tenggat: {{ formatDate(item.dueDate, 'long') }}
             </span>
             <span v-if="item.completedAt">
-              Selesai: {{ formatGregorianDate(item.completedAt) }}
+              Selesai: {{ formatDate(item.completedAt, 'long') }}
             </span>
           </div>
 

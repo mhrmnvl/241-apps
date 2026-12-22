@@ -20,7 +20,7 @@ import type {
   SiakadEmployeesTablePayload,
   SiakadStudentPayload,
 } from '../types'
-import { tryFormatHijriDate } from '../utils/hijriDate'
+import { letterHijriDate } from '../utils/hijriDate'
 import {
   type OutgoingEditorSaveDeps,
   createOutgoingEditorSave,
@@ -49,7 +49,7 @@ export function createOutgoingEditorActions(deps: OutgoingEditorActionDeps) {
   function handleLetterDateChange(nextDate: string): void {
     form.letterDate = nextDate
     if (!form.hijriCustomized) {
-      form.hijriDateText = tryFormatHijriDate(nextDate)
+      form.hijriDateText = letterHijriDate(nextDate)
     }
   }
 

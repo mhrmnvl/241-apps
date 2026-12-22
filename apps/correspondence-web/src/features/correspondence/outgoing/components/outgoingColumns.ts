@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -8,7 +9,6 @@ import {
   OUTGOING_STATUS_VARIANTS,
 } from '../schemas/outgoingSchemas'
 import type { OutgoingLetter } from '../types'
-import { formatGregorianDate } from '../utils/hijriDate'
 import {
   type OutgoingRowActionHandlers,
   buildOutgoingRowActions,
@@ -46,9 +46,9 @@ export function createOutgoingColumns(
       meta: {
         sortable: true,
         mobileLabel: 'Tanggal',
-        mobileValue: (row) => formatGregorianDate(row.letterDate),
+        mobileValue: (row) => formatDate(row.letterDate),
       },
-      cell: ({ row }) => formatGregorianDate(row.original.letterDate),
+      cell: ({ row }) => formatDate(row.original.letterDate),
     },
     {
       accessorKey: 'subject',

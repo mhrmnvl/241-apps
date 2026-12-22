@@ -1,8 +1,8 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Download } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatGregorianDate } from '@/features/correspondence/outgoing/utils/hijriDate'
 import { type RowDeleteContext, runRowDelete } from '@/shared/api/rowDelete'
 import type { TableColumn } from '@/shared/table'
 import {
@@ -72,9 +72,9 @@ export function createIncomingColumns(
       meta: {
         sortable: true,
         mobileLabel: 'Tgl. Terima',
-        mobileValue: (row) => formatGregorianDate(row.receivedDate),
+        mobileValue: (row) => formatDate(row.receivedDate),
       },
-      cell: ({ row }) => formatGregorianDate(row.original.receivedDate),
+      cell: ({ row }) => formatDate(row.original.receivedDate),
     },
     {
       accessorKey: 'originLetterNumber',

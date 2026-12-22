@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import type { DecreeSections } from '@/features/correspondence/templates/types'
 import type {
@@ -7,7 +8,7 @@ import type {
   LetterPrintSigner,
   OutgoingLetterStatus,
 } from '../types'
-import { formatGregorianDate, tryFormatHijriDate } from '../utils/hijriDate'
+import { letterHijriDate } from '../utils/hijriDate'
 import { sanitizeLetterHtml } from '../utils/sanitizeLetterHtml'
 import DecreeBodyBlock from './DecreeBodyBlock.vue'
 import LetterAppendixBlock from './LetterAppendixBlock.vue'
@@ -56,10 +57,10 @@ const props = withDefaults(
 
 const resolvedLogoUrl = computed(() => props.assetUrls?.logoUrl ?? '/logo.webp')
 const formattedGregorianDate = computed(() =>
-  formatGregorianDate(props.letterDate),
+  formatDate(props.letterDate, 'long'),
 )
 const resolvedHijriDate = computed(
-  () => props.hijriDateText?.trim() || tryFormatHijriDate(props.letterDate),
+  () => props.hijriDateText?.trim() || letterHijriDate(props.letterDate),
 )
 const sanitizedRecipientHtml = computed(() =>
   sanitizeLetterHtml(props.recipientHtml),

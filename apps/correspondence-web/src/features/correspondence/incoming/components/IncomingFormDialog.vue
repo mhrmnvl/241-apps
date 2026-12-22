@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -13,10 +14,7 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
-import {
-  toDateInputValue,
-  todayIsoDate,
-} from '@/features/correspondence/outgoing/utils/hijriDate'
+import { dateInputOrToday } from '@/features/correspondence/outgoing/utils/hijriDate'
 import { extractFirstFile } from '@/shared/api/imageUpload'
 import {
   type IncomingLetterFormValues,
@@ -65,10 +63,8 @@ function buildFormValues(
   return {
     originLetterNumber: letter?.originLetterNumber ?? '',
     senderName: letter?.senderName ?? '',
-    letterDate: letter ? toDateInputValue(letter.letterDate) : todayIsoDate(),
-    receivedDate: letter
-      ? toDateInputValue(letter.receivedDate)
-      : todayIsoDate(),
+    letterDate: letter ? dateInputOrToday(letter.letterDate) : todayWib(),
+    receivedDate: letter ? dateInputOrToday(letter.receivedDate) : todayWib(),
     subject: letter?.subject ?? '',
     urgency: letter?.urgency ?? 'NORMAL',
     summary: letter?.summary ?? '',
