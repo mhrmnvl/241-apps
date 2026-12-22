@@ -1,11 +1,10 @@
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
-import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
-import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import {
-  compareClassroom,
-  compareGrade,
-  gradeOfClassroom,
-} from '@/features/exam-shared/classroomName'
+  gradeText,
+  compareGrades,
+} from '@mts241alikhlash/web-shared/utils/grade'
+import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
+import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import type { RoomMonitorParticipant } from '../types'
 import type { LiveRoom } from './useAllRoomsMonitor'
 
@@ -44,7 +43,7 @@ export function useRoomsLiveFilters(options: {
       ),
     ]
       .filter((grade) => grade !== '-')
-      .sort(compareGrade),
+      .sort(compareGrades),
   )
 
   const classOptions = computed(() =>
@@ -60,7 +59,7 @@ export function useRoomsLiveFilters(options: {
       ),
     ]
       .filter((name) => name !== '')
-      .sort(compareClassroom),
+      .sort(compareGrades),
   )
 
   function setGrade(value: string) {

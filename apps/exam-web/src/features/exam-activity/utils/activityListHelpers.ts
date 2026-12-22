@@ -1,5 +1,5 @@
+import { gradeLevel } from '@mts241alikhlash/web-shared/utils/grade'
 import type { ExamEvent } from '@/features/exam-event/types'
-import { gradeNumberOf } from '@/features/exam-shared/classroomName'
 import { examTypeLabel } from '@/features/exam-shared/examType'
 import { NO_PERIOD } from '../components/activityPeriodColumns'
 import type { ActivityStatus, ExamActivityRecord } from '../types'
@@ -18,7 +18,7 @@ export const ORPHAN_PERIOD: ExamEvent = {
 }
 
 const gradeNumber = (name: string | null | undefined): number =>
-  gradeNumberOf(name ?? null) ?? Number.MAX_SAFE_INTEGER
+  gradeLevel(name ?? null) ?? Number.MAX_SAFE_INTEGER
 
 export function filterAndSortActivities(
   items: ExamActivityRecord[],

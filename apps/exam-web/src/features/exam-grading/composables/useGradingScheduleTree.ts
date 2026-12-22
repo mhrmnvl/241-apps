@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -13,7 +14,6 @@ import {
   type SubjectNode,
 } from '../utils/gradingTreeNodes'
 import {
-  compareClassroom,
   useEventGradingSchedules,
   useGradingSchedules,
   type GradingEventOption,
@@ -95,7 +95,7 @@ export function useGradingScheduleTree() {
   )
   const classRows = computed<GradingSchedule[]>(() =>
     [...(activeGrade.value?.classes ?? [])].sort((left, right) =>
-      compareClassroom(left.classroomName ?? null, right.classroomName ?? null),
+      compareGrades(left.classroomName ?? null, right.classroomName ?? null),
     ),
   )
 

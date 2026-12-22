@@ -1,7 +1,7 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { nextTick, ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import type { GradingSchedule } from '@/features/exam-grading/types'
-import { compareClassroom } from '@/features/exam-shared/classroomName'
 import type { RecapPrintConfirmPayload } from '../documents/studentScoreRecap'
 import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { waitForPrintImages } from '../printImages'
@@ -44,10 +44,7 @@ export function useStudentRecapPrint(options: {
     const sorted = [...targets].sort(
       (left, right) =>
         left.startsAt.localeCompare(right.startsAt) ||
-        compareClassroom(
-          left.classroomName ?? null,
-          right.classroomName ?? null,
-        ),
+        compareGrades(left.classroomName ?? null, right.classroomName ?? null),
     )
     const loaded: LoadedSheet[] = []
     for (const schedule of sorted) {

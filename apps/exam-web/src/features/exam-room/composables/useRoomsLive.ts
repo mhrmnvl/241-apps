@@ -1,10 +1,8 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, ref, type ComputedRef, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
-import {
-  compareGrade,
-  gradeOfClassroom,
-} from '@/features/exam-shared/classroomName'
+import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import { buildLiveNoteColumns } from '../components/liveNoteColumns'
 import { attentionOf } from '../components/roomAttention'
 import { buildRoomParticipantColumns } from '../components/roomParticipantColumns'
@@ -57,12 +55,12 @@ export function useRoomsLive(options: {
           .map((row) => gradeOfClassroom(row.classroomName ?? null))
           .filter((grade) => grade !== '-'),
       ),
-    ].sort(compareGrade)
+    ].sort(compareGrades)
 
   const sortedRooms = computed(() =>
     [...options.rooms.value].sort(
       (left, right) =>
-        compareGrade(
+        compareGrades(
           roomGrades(left)[0] ?? null,
           roomGrades(right)[0] ?? null,
         ) ||

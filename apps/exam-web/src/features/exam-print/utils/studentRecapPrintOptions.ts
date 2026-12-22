@@ -1,8 +1,6 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import type { GradingSchedule } from '@/features/exam-grading/types'
-import {
-  compareClassroom,
-  gradeOfClassroom,
-} from '@/features/exam-shared/classroomName'
+import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import type { RecapDocType } from '../documents/studentScoreRecap'
 
 export function buildRecapSubjectOptions(
@@ -25,10 +23,8 @@ export function filterRecapBySubject(
       : schedules.filter((schedule) => subjectOf(schedule) === selectedSubject)
   return [...list].sort(
     (left, right) =>
-      compareClassroom(
-        left.classroomName ?? null,
-        right.classroomName ?? null,
-      ) || subjectOf(left).localeCompare(subjectOf(right), 'id'),
+      compareGrades(left.classroomName ?? null, right.classroomName ?? null) ||
+      subjectOf(left).localeCompare(subjectOf(right), 'id'),
   )
 }
 

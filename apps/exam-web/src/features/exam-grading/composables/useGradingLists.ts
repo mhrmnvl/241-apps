@@ -140,8 +140,6 @@ export function useEventGradingSchedules() {
   }
 }
 
-export { compareClassroom } from '@/features/exam-shared/classroomName'
-
 export function useSortedGradingSessions(
   scheduleId: Ref<string>,
   status: Ref<string>,

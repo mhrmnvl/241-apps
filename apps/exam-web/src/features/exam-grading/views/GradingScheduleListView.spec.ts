@@ -39,8 +39,6 @@ vi.mock('../composables/useGradingLists', () => ({
     refresh: vi.fn(),
     schedulesOf: () => [],
   }),
-  compareClassroom: (left: string | null, right: string | null) =>
-    (left ?? '').localeCompare(right ?? '', 'id', { numeric: true }),
 }))
 vi.mock(
   '@/features/exam-schedule/components/MakeupParticipantsDialog.vue',

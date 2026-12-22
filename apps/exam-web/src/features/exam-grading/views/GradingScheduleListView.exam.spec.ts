@@ -83,8 +83,6 @@ vi.mock('../composables/useGradingLists', () => ({
     refresh: vi.fn(),
     schedulesOf: (id: string) => (id === 'e1' ? all : []),
   }),
-  compareClassroom: (left: string | null, right: string | null) =>
-    (left ?? '').localeCompare(right ?? '', 'id', { numeric: true }),
 }))
 
 const passthrough = defineComponent({ template: '<div><slot /></div>' })

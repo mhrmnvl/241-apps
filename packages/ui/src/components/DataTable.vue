@@ -55,7 +55,7 @@ import {
   ChevronUp,
 } from '@lucide/vue'
 import SearchInput from './SearchInput.vue'
-import { gradeSortKey } from './gradeSortKey'
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 
 const props = withDefaults(
   defineProps<{
@@ -255,9 +255,9 @@ const gradeSortingFn: SortFn<DataTableFeatures, TData> = (
   right,
   columnId,
 ) =>
-  sortCollator.compare(
-    gradeSortKey(String(left.getValue(columnId) ?? '')),
-    gradeSortKey(String(right.getValue(columnId) ?? '')),
+  compareGrades(
+    String(left.getValue(columnId) ?? ''),
+    String(right.getValue(columnId) ?? ''),
   )
 
 const textSortingFn: SortFn<DataTableFeatures, TData> = (

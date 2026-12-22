@@ -1,3 +1,4 @@
+import { gradeLevel } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, type Ref } from 'vue'
 import { refDebounced } from '@vueuse/core'
 import { usePagedList } from '@/features/exam-bank/composables/usePagedList'
@@ -14,21 +15,6 @@ export interface PackageFilters {
 
 const unless = (value: string) => (value === 'ALL' ? undefined : value)
 
-const ROMAN_ORDER: Record<string, number> = {
-  I: 1,
-  II: 2,
-  III: 3,
-  IV: 4,
-  V: 5,
-  VI: 6,
-  VII: 7,
-  VIII: 8,
-  IX: 9,
-  X: 10,
-  XI: 11,
-  XII: 12,
-}
-
 function gradeRank(
   gradeId: string,
   levels: Map<string, number | null | undefined>,
@@ -36,12 +22,7 @@ function gradeRank(
 ): number {
   const level = levels.get(gradeId)
   if (typeof level === 'number' && Number.isFinite(level)) return level
-  const label = gradeName(gradeId).toUpperCase()
-  if (label in ROMAN_ORDER) return ROMAN_ORDER[label]
-  const parsed = Number(label)
-  return Number.isFinite(parsed) && parsed > 0
-    ? parsed
-    : Number.MAX_SAFE_INTEGER
+  return gradeLevel(gradeName(gradeId)) ?? Number.MAX_SAFE_INTEGER
 }
 
 function sortByGrade(

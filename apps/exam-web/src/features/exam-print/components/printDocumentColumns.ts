@@ -1,11 +1,10 @@
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
-import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import {
-  compareClassroom,
-  compareGrade,
-} from '@/features/exam-shared/classroomName'
+  gradeText,
+  compareGrades,
+} from '@mts241alikhlash/web-shared/utils/grade'
 import type { PrintScopeOption } from '../composables/usePrintScope'
 import { ALL_SCOPES } from '../composables/usePrintScope'
 import { gradeOf } from '../format'
@@ -29,12 +28,12 @@ export function buildPrintScopes(rooms: PrintPackRoom[]): PrintScopeOption[] {
           .filter((name): name is string => name !== null),
       ),
     ),
-  ].sort(compareClassroom)
+  ].sort(compareGrades)
   const grades = [
     ...new Set(
       classes.map((name) => gradeOf(name)).filter((grade) => grade !== null),
     ),
-  ].sort(compareGrade)
+  ].sort(compareGrades)
   return [
     ...rooms.map((room) => ({
       key: `room:${room.id}`,

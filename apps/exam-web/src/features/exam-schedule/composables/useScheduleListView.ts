@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import {
   formatDate,
   toDateInput,
@@ -7,7 +8,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
-import { compareClassroom } from '@/features/exam-shared/classroomName'
 import { usePackageSubjects } from '@/features/exam-shared/usePackageSubjects'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
 import {
@@ -25,7 +25,7 @@ import { useScheduleList } from './useScheduleList'
 import { useScheduleListActions } from './useScheduleListActions'
 
 const byClassroom = (left: ExamSchedule, right: ExamSchedule): number =>
-  compareClassroom(left.classroomName ?? null, right.classroomName ?? null) ||
+  compareGrades(left.classroomName ?? null, right.classroomName ?? null) ||
   left.startsAt.localeCompare(right.startsAt) ||
   (left.packageTitle ?? '').localeCompare(right.packageTitle ?? '', 'id')
 

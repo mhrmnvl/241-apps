@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import {
   formatDate,
   formatTime,
@@ -7,10 +8,7 @@ import {
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import { useCardHeader } from '@/features/exam-room/components/cardHeader'
-import {
-  compareGrade,
-  gradeOfClassroom,
-} from '@/features/exam-shared/classroomName'
+import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import { usePackageSubjects } from '@/features/exam-shared/usePackageSubjects'
 import type { PrintPack, PrintSchedule } from '../types'
 
@@ -60,7 +58,7 @@ const grades = computed(() =>
     ),
   ]
     .filter((grade) => grade !== '-')
-    .sort(compareGrade),
+    .sort(compareGrades),
 )
 
 const classesOfGrade = computed(() => {

@@ -1,13 +1,10 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import {
   formatDate,
   toDateInput,
 } from '@mts241alikhlash/web-shared/utils/format'
 import type { ExamEvent } from '@/features/exam-event/types'
 import type { GradingSchedule } from '@/features/exam-grading/types'
-import {
-  compareClassroom,
-  compareGrade,
-} from '@/features/exam-shared/classroomName'
 import { gradeOf } from '../format'
 import { matchesKeyword } from './printViewHelpers'
 
@@ -85,7 +82,7 @@ export function buildGradingGradeOptions(classes: GradingSchedule[]): string[] {
         .map((item) => gradeOf(item.classroomName ?? null))
         .filter((grade): grade is string => grade !== null),
     ),
-  ].sort(compareGrade)
+  ].sort(compareGrades)
 }
 
 export function filterGradingClasses(
@@ -101,7 +98,7 @@ export function filterGradingClasses(
     )
     .filter((item) => matchesKeyword(item.classroomName ?? '', search))
     .sort((left, right) =>
-      compareClassroom(left.classroomName ?? null, right.classroomName ?? null),
+      compareGrades(left.classroomName ?? null, right.classroomName ?? null),
     )
 }
 
