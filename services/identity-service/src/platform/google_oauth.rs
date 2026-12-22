@@ -15,6 +15,19 @@ pub struct GoogleUserInfo {
     pub provider_user_id: String,
     pub email: String,
     pub email_verified: bool,
+    pub hosted_domain: Option<String>,
+}
+
+impl GoogleUserInfo {
+    pub fn matches_hosted_domain(&self, config: &GoogleOAuthConfig) -> bool {
+        config.hosted_domain.as_ref().is_none_or(|expected| {
+            self.email_verified
+                && self
+                    .hosted_domain
+                    .as_ref()
+                    .is_some_and(|hd| hd.eq_ignore_ascii_case(expected))
+        })
+    }
 }
 
 #[async_trait]
@@ -53,6 +66,7 @@ struct UserInfoResponse {
     email: Option<String>,
     #[serde(default)]
     email_verified: bool,
+    hd: Option<String>,
 }
 
 impl HttpGoogleOAuthClient {
@@ -97,6 +111,9 @@ impl GoogleOAuthPort for HttpGoogleOAuthClient {
             pairs.append_pair("redirect_uri", redirect_uri);
             pairs.append_pair("response_type", "code");
             pairs.append_pair("scope", "email profile");
+            if let Some(domain) = &self.cfg.hosted_domain {
+                pairs.append_pair("hd", domain);
+            }
             if let Some(st) = state.filter(|s| !s.is_empty()) {
                 pairs.append_pair("state", st);
             }
@@ -180,6 +197,7 @@ impl HttpGoogleOAuthClient {
             provider_user_id: info.sub,
             email,
             email_verified: info.email_verified,
+            hosted_domain: info.hd,
         })
     }
 }

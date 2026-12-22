@@ -29,7 +29,7 @@ use crate::state::IdentityState;
         (status = 200, body = ApiResponse<AuthLoginResponseDto>),
         (status = 401),
         (status = 403),
-        (status = 429)
+        (status = 429, body = platform_core::error::ErrorEnvelope)
     )
 )]
 pub async fn login(

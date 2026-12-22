@@ -7,7 +7,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::header::{CONTENT_TYPE, LOCATION, SET_COOKIE};
 use axum::http::{Method, Request, StatusCode};
 use identity_service::catalog;
-use identity_service::config::{GoogleOAuthConfig, IdentityConfig};
+use identity_service::config::IdentityConfig;
 use identity_service::modules::auth;
 use identity_service::modules::auth::oauth_redirect::{
     OAuthIntent, OAuthRealm, encode_oauth_state,
@@ -140,14 +140,9 @@ async fn google_oauth_exchanges_code_and_reads_userinfo() -> TestResult {
         .mount(&server)
         .await;
 
-    let cfg = GoogleOAuthConfig {
-        client_id: "cid".to_owned(),
-        client_secret: "csec".to_owned(),
-        callback_url: "http://localhost:3000/auth/google/callback".to_owned(),
-        success_redirect_url: "http://localhost:5180/oauth/callback".to_owned(),
-        redirect_allowlist: vec!["http://localhost:5180".to_owned()],
-        signup_enabled: false,
-    };
+    let cfg = IdentityConfig::from_map(&oauth_env_map())?
+        .google_oauth
+        .ok_or("missing Google config")?;
     let client = HttpGoogleOAuthClient::new(reqwest::Client::new(), cfg).with_endpoints(
         format!("{}/auth", server.uri()),
         format!("{}/token", server.uri()),

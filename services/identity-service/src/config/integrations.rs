@@ -70,6 +70,10 @@ pub(crate) fn parse_google_config(
         success_redirect_url,
         redirect_allowlist,
         signup_enabled,
+        hosted_domain: map
+            .get("GOOGLE_HOSTED_DOMAIN")
+            .map(|v| v.trim().to_ascii_lowercase())
+            .filter(|v| !v.is_empty()),
     }))
 }
 

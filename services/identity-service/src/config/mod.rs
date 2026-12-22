@@ -34,6 +34,7 @@ pub struct GoogleOAuthConfig {
     pub success_redirect_url: String,
     pub redirect_allowlist: Vec<String>,
     pub signup_enabled: bool,
+    pub hosted_domain: Option<String>,
 }
 
 #[derive(Debug, Clone)]

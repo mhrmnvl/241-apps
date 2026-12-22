@@ -6350,6 +6350,16 @@
           "302": {
             "description": "Redirects back to caller with session cookie"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Google Workspace domain not allowed"
+          },
           "503": {
             "description": "Google OAuth is not configured"
           }
@@ -6419,7 +6429,15 @@
           },
           "401": {},
           "403": {},
-          "429": {}
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
         },
         "tags": [
           "Authentication"
@@ -6502,7 +6520,15 @@
           "400": {},
           "401": {},
           "403": {},
-          "429": {}
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
         },
         "tags": [
           "Native Authentication"
@@ -9204,7 +9230,15 @@
           "204": {},
           "401": {},
           "403": {},
-          "429": {}
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
         },
         "tags": [
           "Single sign-on"
