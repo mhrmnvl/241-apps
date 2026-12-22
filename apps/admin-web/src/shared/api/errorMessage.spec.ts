@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import { describe, expect, it } from 'vitest'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import { uploadFormData } from './clients'
 import {
   extractAdminError,
   extractFileInUseReferences,

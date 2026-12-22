@@ -1,5 +1,5 @@
+import { createErrorReader } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { components as PortalComponents } from '@mts241alikhlash/portal-api'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 
 export type FileUsageReference =
@@ -28,15 +28,6 @@ const ADMIN_ERROR_CODES: Record<string, string> = {
   INVALID_FILE_TYPE: 'Tipe berkas tidak diizinkan atau tidak valid.',
   INVALID_MULTIPART: 'Data unggahan berkas tidak valid.',
 }
-
-const GENERIC_ENGLISH_MESSAGES = new Set([
-  'conflict',
-  'bad request',
-  'unauthorized',
-  'forbidden',
-  'not found',
-  'internal server error',
-])
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -71,41 +62,11 @@ export function isSchoolUnitNotSetUpError(error: unknown): boolean {
   return /school unit has not been set up yet/i.test(text)
 }
 
+const readAdminError = createErrorReader(ADMIN_ERROR_CODES)
+
 export function extractAdminError(error: unknown, fallback: string): string {
-  if (error instanceof ServiceRequestError) {
-    const code = error.code ?? error.response.data.code
-    if (code === 'FILE_IN_USE') {
-      const refs = extractFileInUseReferences(error)
-      if (refs.length > 0) {
-        const labels = refs.map((item) => item.label).join(', ')
-        return `Berkas masih digunakan oleh: ${labels}.`
-      }
-      return ADMIN_ERROR_CODES.FILE_IN_USE ?? fallback
-    }
-    if (code && Object.hasOwn(ADMIN_ERROR_CODES, code)) {
-      const mapped = ADMIN_ERROR_CODES[code]
-      if (mapped) return mapped
-    }
-    const status = error.response.status
-    if (status >= 400 && status < 500 && status !== 401 && status !== 403) {
-      const raw = error.response.data.message
-      if (Array.isArray(raw)) {
-        const joined = raw
-          .map((item) => item.trim())
-          .filter((item) => item.length > 0)
-          .join(', ')
-        if (joined.length > 0) return joined
-      }
-      if (typeof raw === 'string') {
-        const trimmed = raw.trim()
-        if (
-          trimmed.length > 0 &&
-          !GENERIC_ENGLISH_MESSAGES.has(trimmed.toLowerCase())
-        ) {
-          return trimmed
-        }
-      }
-    }
-  }
-  return getIndonesianErrorMessage(error, fallback)
+  const labels = extractFileInUseReferences(error).map((item) => item.label)
+  return labels.length > 0
+    ? `Berkas masih digunakan oleh: ${labels.join(', ')}.`
+    : readAdminError(error, fallback)
 }
