@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed } from 'vue'
 import { Users } from '@lucide/vue'
 import {
@@ -30,12 +31,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ manageMembers: [] }>()
-
-function formatGender(value?: string | null): string {
-  if (value === 'MALE') return 'L'
-  if (value === 'FEMALE') return 'P'
-  return '-'
-}
 
 const rows = computed<MemberRow[]>(() =>
   props.members.map((member, index) => ({
@@ -79,7 +74,7 @@ const columns: DataTableColumnDef<MemberRow>[] = [
     header: 'L/P',
     size: 56,
     meta: { align: 'center', mobileLabel: 'L/P' },
-    cell: ({ row }) => formatGender(row.original.studentGender),
+    cell: ({ row }) => genderInitial(row.original.studentGender),
   },
   {
     id: 'classroom',

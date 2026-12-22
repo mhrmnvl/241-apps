@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
@@ -31,12 +32,6 @@ const rows = computed<TeachingStudentRow[]>(() =>
     no: index + 1,
   })),
 )
-
-function formatGender(value: string | null | undefined): string {
-  if (value === 'MALE') return 'L'
-  if (value === 'FEMALE') return 'P'
-  return '-'
-}
 
 function formatBirthPlaceDate(student: FinalScoreStudentDto): string {
   const place = student.studentBirthPlace?.trim() ?? ''
@@ -81,7 +76,7 @@ const columns: DataTableColumnDef<TeachingStudentRow>[] = [
     header: 'L/P',
     size: 56,
     meta: { align: 'center', mobileLabel: 'L/P' },
-    cell: ({ row }) => formatGender(row.original.studentGender),
+    cell: ({ row }) => genderInitial(row.original.studentGender),
   },
   {
     id: 'birthPlaceDate',

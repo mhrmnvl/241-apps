@@ -1,3 +1,4 @@
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import {
@@ -17,12 +18,6 @@ import {
 import { createExtracurricularDescriptionColumn } from './extracurricularDescriptionColumn'
 
 const NONE = 'none'
-
-function genderLetter(row: ExtracurricularScore): string {
-  if (row.studentGender === 'MALE') return 'L'
-  if (row.studentGender === 'FEMALE') return 'P'
-  return '-'
-}
 
 export function createExtracurricularColumns(options: {
   canManage: () => boolean
@@ -71,13 +66,14 @@ export function createExtracurricularColumns(options: {
       id: 'gender',
       header: 'L/P',
       size: 56,
-      accessorFn: genderLetter,
+      accessorFn: (row) => genderInitial(row.studentGender),
       meta: {
         align: 'center',
         mobileLabel: 'L/P',
-        mobileValue: genderLetter,
+        mobileValue: (row: ExtracurricularScore) =>
+          genderInitial(row.studentGender),
       },
-      cell: ({ row }) => genderLetter(row.original),
+      cell: ({ row }) => genderInitial(row.original.studentGender),
     },
     {
       id: 'tingkat',

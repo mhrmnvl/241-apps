@@ -1,3 +1,4 @@
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
@@ -50,12 +51,7 @@ export function buildPrintRaporColumns(
       header: 'L/P',
       meta: { align: 'center', sortable: true },
       accessorFn: (row) => row.gender ?? '',
-      cell: ({ row }) =>
-        row.original.gender === 'MALE'
-          ? 'L'
-          : row.original.gender === 'FEMALE'
-            ? 'P'
-            : '-',
+      cell: ({ row }) => genderInitial(row.original.gender),
     },
     {
       id: 'birth',

@@ -1,3 +1,4 @@
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { MessageSquarePlus, Pencil } from '@lucide/vue'
@@ -33,12 +34,6 @@ export function keepsAdjustment(row: StudentScoreRosterItem): boolean {
     row.preservesOriginalScore === true ||
     isAdjusted(row)
   )
-}
-
-function formatGender(row: StudentScoreTableRow): string {
-  if (row.gender === 'MALE') return 'L'
-  if (row.gender === 'FEMALE') return 'P'
-  return '-'
 }
 
 export function createStudentScoreInputColumns(
@@ -91,9 +86,9 @@ export function createStudentScoreInputColumns(
       meta: {
         align: 'center',
         mobileLabel: 'L/P',
-        mobileValue: formatGender,
+        mobileValue: (row: StudentScoreTableRow) => genderInitial(row.gender),
       },
-      cell: ({ row }) => formatGender(row.original),
+      cell: ({ row }) => genderInitial(row.original.gender),
     },
     {
       id: 'score',

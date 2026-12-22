@@ -1,3 +1,4 @@
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import {
@@ -16,12 +17,6 @@ import {
 } from '../types'
 
 const NONE = 'none'
-
-function genderLetter(row: CocurricularStudent): string {
-  if (row.studentGender === 'MALE') return 'L'
-  if (row.studentGender === 'FEMALE') return 'P'
-  return '-'
-}
 
 export function createCocurricularStudentColumns(options: {
   canManage: () => boolean
@@ -71,15 +66,16 @@ export function createCocurricularStudentColumns(options: {
     },
     {
       id: 'gender',
-      accessorFn: genderLetter,
+      accessorFn: (row) => genderInitial(row.studentGender),
       header: 'L/P',
       size: 56,
       meta: {
         align: 'center',
         mobileLabel: 'L/P',
-        mobileValue: genderLetter,
+        mobileValue: (row: CocurricularStudent) =>
+          genderInitial(row.studentGender),
       },
-      cell: ({ row }) => genderLetter(row.original),
+      cell: ({ row }) => genderInitial(row.original.studentGender),
     },
     {
       id: 'level',
