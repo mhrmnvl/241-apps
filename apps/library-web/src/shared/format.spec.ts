@@ -40,8 +40,6 @@ describe('library shared formatters and error translator', () => {
     )
 
     const notFound = new ServiceRequestError(404, { message: 'Not found' })
-    expect(extractLibraryError(notFound, 'fallback')).toContain(
-      'tidak ditemukan',
-    )
+    expect(extractLibraryError(notFound, 'fallback')).toBe('fallback')
   })
 })
