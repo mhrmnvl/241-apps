@@ -24,6 +24,8 @@ export DATABASE_URL="postgresql://mts241:mts241@127.0.0.1:5433/postgres"
 bash scripts/gate.sh
 ```
 
+`bun run fe:apps` validates every web app, two at a time. Set `FE_APPS_CONCURRENCY` to change the limit. `bun run fe:apps --changed` validates only the apps affected since the merge base with `main`, including uncommitted and untracked files. A change to shared packages, contracts or root tooling selects every app.
+
 ## Local service secrets
 
 Generate credentials with `openssl rand -hex 32`. Supply one shared `PROVISIONING_SERVICE_TOKEN` to identity and each local service, and generate an independent `JWT_SECRET` for identity. There are no defaults. Keep both values out of tracked files, shell history, and logs. Use the process environment or a local secret store.
