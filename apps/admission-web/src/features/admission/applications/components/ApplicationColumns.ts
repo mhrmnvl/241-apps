@@ -1,6 +1,6 @@
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { h } from 'vue'
-import { formatDateTime } from '@/shared/format'
 import type { TableColumn } from '@/shared/table'
 import StatusBadge from '../../shared/components/StatusBadge.vue'
 import {

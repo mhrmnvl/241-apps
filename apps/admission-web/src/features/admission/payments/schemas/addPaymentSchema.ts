@@ -1,5 +1,5 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import * as z from 'zod'
-import { jakartaToday } from '@/shared/format'
 
 export const addPaymentSchema = z.object({
   applicationId: z.string().min(1, 'Pilih pendaftar'),
@@ -14,7 +14,7 @@ export const addPaymentSchema = z.object({
     .string()
     .min(1, 'Tanggal transfer wajib diisi')
     .refine(
-      (v) => v <= jakartaToday(),
+      (v) => v <= todayWib(),
       'Tanggal transfer tidak boleh melewati hari ini',
     ),
 })

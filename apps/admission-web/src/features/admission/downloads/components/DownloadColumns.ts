@@ -1,9 +1,9 @@
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { ChevronDown, ChevronUp } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { h } from 'vue'
-import { formatFileSize } from '@/shared/format'
 import type { TableColumn } from '@/shared/table'
 import type { DownloadAdminDto } from '../types'
 
@@ -81,7 +81,7 @@ export function buildDownloadColumns(
         h(
           'span',
           { class: 'text-muted-foreground' },
-          `${row.original.fileName} · ${formatFileSize(row.original.sizeBytes)}`,
+          `${row.original.fileName} · ${formatBytes(row.original.sizeBytes)}`,
         ),
     },
     {

@@ -1,6 +1,7 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { documentSummaryText, formatDate } from '@/shared/format'
+import { documentSummaryText } from '@/shared/format'
 import type { TableColumn } from '@/shared/table'
 import type { DocumentReviewRowDto, DocumentReviewTab } from '../types'
 

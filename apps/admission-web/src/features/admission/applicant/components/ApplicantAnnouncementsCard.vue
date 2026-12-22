@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { CircleDashed, Megaphone } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -8,7 +9,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { ScrollArea } from '@mts241alikhlash/ui/scroll-area'
-import { formatDateTime } from '@/shared/format'
 import type { AnnouncementDto } from '../types'
 
 defineProps<{

@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { formatDateRange } from '@mts241alikhlash/web-shared/utils/format'
 import { Button } from '@mts241alikhlash/ui/button'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { formatDateRange } from '@/shared/format'
 import { imageUrl } from '../composables/useLandingContent'
 import { LANDING_DEFAULTS } from '../data/landingDefaults'
 import type { ActiveWaveDto, LandingHeroContent } from '../types'
@@ -23,7 +23,7 @@ const waveLabel = computed(() => {
   return {
     academicYear: props.wave.academicYear,
     name: props.wave.name,
-    range: formatDateRange(props.wave.startDate, props.wave.endDate),
+    range: formatDateRange(props.wave.startDate, props.wave.endDate, 'long'),
   }
 })
 </script>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { Download, FileText, RefreshCw } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -14,7 +15,6 @@ import {
 import { Spinner } from '@mts241alikhlash/ui/spinner'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { extractAdmissionBlobError } from '@/shared/error'
-import { formatFileSize } from '@/shared/format'
 import { getFileBlob } from '../api/referenceApi'
 import type { PreviewableFile } from '../types'
 
@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
           {{ file?.originalName ?? 'Pratinjau Berkas' }}
         </DialogTitle>
         <DialogDescription v-if="file?.sizeBytes">
-          Ukuran berkas: {{ formatFileSize(file.sizeBytes) }}
+          Ukuran berkas: {{ formatBytes(file.sizeBytes) }}
         </DialogDescription>
       </DialogHeader>
 

@@ -1,8 +1,11 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Check, Eye, RotateCcw, X } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { h } from 'vue'
-import { formatDate, formatIDR } from '@/shared/format'
 import type { TableColumn } from '@/shared/table'
 import {
   PAYMENT_STATUS_LABELS,
@@ -41,7 +44,7 @@ export function buildPaymentColumns(
     {
       id: 'amount',
       header: 'Nominal',
-      cell: ({ row }) => formatIDR(row.original.amount),
+      cell: ({ row }) => formatRupiah(row.original.amount),
     },
     {
       id: 'sender',
