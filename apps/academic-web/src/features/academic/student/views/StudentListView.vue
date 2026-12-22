@@ -12,13 +12,15 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { watchDebounced } from '@vueuse/core'
 import { toast } from 'vue-sonner'
-import { ImportExportDialog } from '@mts241alikhlash/platform/import-export'
+import {
+  ImportExportActions,
+  ImportExportDialog,
+} from '@mts241alikhlash/platform/import-export'
 import { ImportPreviewDialog } from '@mts241alikhlash/platform/import-preview'
 import { extractAcademicError } from '@/shared/api/errorMessage'
 import { studentProfilePath } from '@/shared/profileRoute'
 import EditStudentIdentityDialog from '../components/EditStudentIdentityDialog.vue'
 import StudentFilterDialog from '../components/StudentFilterDialog.vue'
-import StudentHeaderActions from '../components/StudentHeaderActions.vue'
 import { createStudentColumns } from '../components/studentColumns'
 import { useStudentImportExport } from '../composables/useStudentImportExport'
 import { useStudents } from '../composables/useStudents'
@@ -123,7 +125,8 @@ function resetFilters() {
     >
       <CardHeader standard>
         <CardTitle size="lg">Daftar Siswa</CardTitle>
-        <StudentHeaderActions
+        <ImportExportActions
+          create-label="Tambah Siswa"
           :can-create="can('students.create')"
           :can-import="canImport"
           @create="router.push('/student/create')"

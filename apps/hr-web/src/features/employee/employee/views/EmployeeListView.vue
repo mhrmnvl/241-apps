@@ -8,12 +8,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { ImportExportDialog } from '@mts241alikhlash/platform/import-export'
+import {
+  ImportExportActions,
+  ImportExportDialog,
+} from '@mts241alikhlash/platform/import-export'
 import { ImportPreviewDialog } from '@mts241alikhlash/platform/import-preview'
 import EmployeeEditDialog from '../components/EmployeeEditDialog.vue'
 import EmployeeFilterBar from '../components/EmployeeFilterBar.vue'
 import EmployeeFilterDialog from '../components/EmployeeFilterDialog.vue'
-import EmployeeHeaderActions from '../components/EmployeeHeaderActions.vue'
 import { useEmployeeListView } from '../composables/useEmployeeListView'
 import { employeeImportExportLabels } from '../importExportLabels'
 import { employeeImportColumns } from '../importPreviewColumns'
@@ -26,7 +28,8 @@ const view = useEmployeeListView()
     <Card gap="none">
       <CardHeader standard>
         <CardTitle size="lg">Daftar Pegawai</CardTitle>
-        <EmployeeHeaderActions
+        <ImportExportActions
+          create-label="Tambah Pegawai"
           :can-create="view.canCreate.value"
           :can-import="view.canImport.value"
           @create="void view.router.push('/staff/create')"

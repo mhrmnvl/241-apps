@@ -1,4 +1,5 @@
 export { default as AddressFields } from './components/AddressFields.vue'
+export { default as StepFormCard } from './components/StepFormCard.vue'
 export { useAddressSubform } from './composables/useAddressSubform'
 export { useDynamicEntryList } from './composables/useDynamicEntryList'
 export { useMultiStepForm } from './composables/useMultiStepForm'

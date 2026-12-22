@@ -9,6 +9,7 @@ import {
 } from '@mts241alikhlash/ui/dropdown-menu'
 
 defineProps<{
+  createLabel: string
   canCreate: boolean
   canImport: boolean
 }>()
@@ -39,7 +40,7 @@ const emit = defineEmits<{
         @click="emit('create')"
       >
         <Plus class="size-4" />
-        Tambah Pegawai
+        {{ createLabel }}
       </Button>
     </div>
 
@@ -67,7 +68,7 @@ const emit = defineEmits<{
             @click="emit('create')"
           >
             <Plus class="mr-2 size-4 text-muted-foreground" />
-            Tambah Pegawai
+            {{ createLabel }}
           </DropdownMenuItem>
           <DropdownMenuItem
             v-if="canImport"
