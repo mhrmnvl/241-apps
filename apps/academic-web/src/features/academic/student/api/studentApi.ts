@@ -1,9 +1,9 @@
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import {
   studentClient,
   unwrap,
   unwrapBlob,
   unwrapPage,
-  uploadFormData,
 } from '@/shared/api/clients'
 import type {
   CreateStudentWithRelationsPayload,
