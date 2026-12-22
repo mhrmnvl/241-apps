@@ -22,6 +22,6 @@ Dev port `5181`.
 
 ## Gotchas
 
-- `@source` lines in `src/style.css` are required for shared UI/platform classes; `scripts/tailwind-sources.spec.ts` checks compiled output.
+- `@source` lines in `packages/ui/src/app-base.css` are required for shared UI/platform classes; `scripts/tailwind-sources.spec.ts` checks compiled output.
 - `VITE_SEB_QUIT_URL` must match the Quit URL in `.seb` configs when configured; empty disables the external quit link.
 - `DataTable` renders both table cells and mobile cards (`[data-slot="data-table-cards"]`); scope interactive specs accordingly.

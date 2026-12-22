@@ -27,17 +27,6 @@ async function buildCss(): Promise<string> {
     .join('\n')
 }
 
-it('declares @source directives for ui, platform, and web-shared', () => {
-  const raw = readFileSync(stylePath, 'utf8')
-  expect(raw).toContain("@source '../node_modules/@mts241alikhlash/ui/src'")
-  expect(raw).toContain(
-    "@source '../node_modules/@mts241alikhlash/platform/src'",
-  )
-  expect(raw).toContain(
-    "@source '../node_modules/@mts241alikhlash/web-shared/src'",
-  )
-})
-
 it('declares local @font-face rules for Tusker Grotesk, Ruberoid, and Trajan Pro', () => {
   const raw = readFileSync(stylePath, 'utf8')
   expect(raw).toContain('@font-face')

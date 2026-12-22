@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import type { ExamCategory } from '@/features/exam-shared/examType'
 import type { ExamSchedule } from '../types'
 import { NO_PERIOD } from '../utils/groupSchedules'
@@ -91,30 +82,16 @@ const emit = defineEmits<{
     "
   />
 
-  <AlertDialog
+  <ConfirmDialog
     :open="cancelTarget !== null"
+    title="Batalkan jadwal?"
+    :description="`Jadwal ${cancelTarget ? subjectName(cancelTarget) : ''} untuk ${cancelTarget?.classroomName ?? 'kelas ini'} dibatalkan dan tokennya tidak berlaku lagi.`"
+    confirm-label="Ya, batalkan"
+    cancel-label="Kembali"
+    :busy="cancelling"
     @update:open="
       (value: boolean) => !value && emit('update:cancelTarget', null)
     "
-  >
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Batalkan jadwal?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Jadwal {{ cancelTarget ? subjectName(cancelTarget) : '' }} untuk
-          {{ cancelTarget?.classroomName ?? 'kelas ini' }} dibatalkan dan
-          tokennya tidak berlaku lagi.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Kembali</AlertDialogCancel>
-        <AlertDialogAction
-          :disabled="cancelling"
-          @click="emit('confirmCancel')"
-        >
-          Ya, batalkan
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    @confirm="emit('confirmCancel')"
+  />
 </template>
