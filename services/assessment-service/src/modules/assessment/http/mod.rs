@@ -13,9 +13,8 @@ use utoipa::OpenApi;
 
 use self::dtos::{
     BulkStudentScoreRecordRequest, BulkUpsertStudentScoreRequest, CreateAssessmentItemRequest,
-    CreateStudentScoreRequest, ExamAdjustmentType, ExamItemImportRequest,
-    ExamScoreAdjustmentInputRequest, ReplaceAssessmentWeightsRequest,
-    SaveExamScoreAdjustmentsRequest, UpdateAssessmentItemRequest, UpdateStudentScoreRequest,
+    ExamAdjustmentType, ExamItemImportRequest, ExamScoreAdjustmentInputRequest,
+    ReplaceAssessmentWeightsRequest, SaveExamScoreAdjustmentsRequest, UpdateAssessmentItemRequest,
 };
 use crate::modules::assessment::models_items::{
     AssessmentClassroomRefDto, AssessmentEmployeeRefDto, AssessmentItemCountDto, AssessmentItemDto,
@@ -43,12 +42,9 @@ use crate::state::AssessmentState;
         weights::handle_get_weights,
         weights::handle_replace_weights,
         scores::handle_list_scores,
-        scores::handle_create_score,
         scores::handle_list_my_scores,
         scores::handle_get_roster,
         scores::handle_get_score,
-        scores::handle_update_score,
-        scores::handle_delete_score,
         scores_bulk::handle_bulk_upsert,
         scores_bulk::handle_bulk_upsert_assigned,
         exam_import::handle_list_titles,
@@ -80,8 +76,6 @@ use crate::state::AssessmentState;
         StudentScoreRosterItemDto,
         StudentScoreRosterDto,
         StudentScoreBulkResultDto,
-        CreateStudentScoreRequest,
-        UpdateStudentScoreRequest,
         BulkStudentScoreRecordRequest,
         BulkUpsertStudentScoreRequest,
         ExamItemImportRequest,
@@ -114,18 +108,10 @@ pub(crate) fn router() -> Router<AssessmentState> {
             "/assessment-weights",
             get(weights::handle_get_weights).put(weights::handle_replace_weights),
         )
-        .route(
-            "/student-scores",
-            get(scores::handle_list_scores).post(scores::handle_create_score),
-        )
+        .route("/student-scores", get(scores::handle_list_scores))
         .route("/student-scores/me", get(scores::handle_list_my_scores))
         .route("/student-scores/roster", get(scores::handle_get_roster))
-        .route(
-            "/student-scores/{id}",
-            get(scores::handle_get_score)
-                .patch(scores::handle_update_score)
-                .delete(scores::handle_delete_score),
-        )
+        .route("/student-scores/{id}", get(scores::handle_get_score))
         .route(
             "/exam-item-imports/titles",
             get(exam_import::handle_list_titles),

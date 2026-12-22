@@ -17,12 +17,6 @@ pub(crate) struct AttendanceRow {
     pub note: Option<String>,
 }
 
-pub(crate) enum ExistingAttendanceState {
-    Missing,
-    Active,
-    SoftDeleted(Uuid),
-}
-
 pub(crate) struct AttendanceListSqlFilter<'a> {
     pub enrollment_ids: Option<&'a [Uuid]>,
     pub schedule_id: Option<Uuid>,
@@ -85,101 +79,6 @@ pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<Attenda
         .bind(id)
         .fetch_optional(pool)
         .await?)
-}
-
-pub(crate) async fn find_existing_key(
-    pool: &PgPool,
-    enrollment_id: Uuid,
-    date: Date,
-    schedule_id: Option<Uuid>,
-) -> Result<ExistingAttendanceState, AppError> {
-    let row: Option<(Uuid, Option<jiff_sqlx::Timestamp>)> = sqlx::query_as(
-        "SELECT id, deleted_at FROM attendances \
-         WHERE enrollment_id = $1 AND date = $2 AND schedule_id IS NOT DISTINCT FROM $3",
-    )
-    .bind(enrollment_id)
-    .bind(jiff_sqlx::Date::from(date))
-    .bind(schedule_id)
-    .fetch_optional(pool)
-    .await?;
-    Ok(match row {
-        None => ExistingAttendanceState::Missing,
-        Some((_, None)) => ExistingAttendanceState::Active,
-        Some((id, Some(_))) => ExistingAttendanceState::SoftDeleted(id),
-    })
-}
-
-pub(crate) async fn insert(
-    pool: &PgPool,
-    enrollment_id: Uuid,
-    schedule_id: Option<Uuid>,
-    date: Date,
-    status: AttendanceStatus,
-    note: Option<&str>,
-) -> Result<AttendanceRow, AppError> {
-    let sql = format!(
-        "INSERT INTO attendances (enrollment_id, schedule_id, date, status, note) \
-         VALUES ($1, $2, $3, $4, $5) RETURNING {ATTENDANCE_COLS}"
-    );
-    Ok(sqlx::query_as::<_, AttendanceRow>(sqlx::AssertSqlSafe(sql))
-        .bind(enrollment_id)
-        .bind(schedule_id)
-        .bind(jiff_sqlx::Date::from(date))
-        .bind(status.as_str())
-        .bind(note)
-        .fetch_one(pool)
-        .await?)
-}
-
-pub(crate) async fn restore(
-    pool: &PgPool,
-    id: Uuid,
-    status: AttendanceStatus,
-    note: Option<&str>,
-) -> Result<AttendanceRow, AppError> {
-    let sql = format!(
-        "UPDATE attendances SET status = $2, note = $3, deleted_at = NULL \
-         WHERE id = $1 RETURNING {ATTENDANCE_COLS}"
-    );
-    Ok(sqlx::query_as::<_, AttendanceRow>(sqlx::AssertSqlSafe(sql))
-        .bind(id)
-        .bind(status.as_str())
-        .bind(note)
-        .fetch_one(pool)
-        .await?)
-}
-
-pub(crate) async fn update(
-    pool: &PgPool,
-    id: Uuid,
-    status: Option<AttendanceStatus>,
-    note: PatchField<String>,
-) -> Result<Option<AttendanceRow>, AppError> {
-    let (note_mode, note_val) = patch_str_parts(note);
-    let sql = format!(
-        "UPDATE attendances SET \
-         status = COALESCE($2, status), \
-         note = CASE WHEN $3 = 1 THEN $4 WHEN $3 = 2 THEN NULL ELSE note END \
-         WHERE id = $1 AND deleted_at IS NULL \
-         RETURNING {ATTENDANCE_COLS}"
-    );
-    Ok(sqlx::query_as::<_, AttendanceRow>(sqlx::AssertSqlSafe(sql))
-        .bind(id)
-        .bind(status.map(AttendanceStatus::as_str))
-        .bind(note_mode)
-        .bind(note_val)
-        .fetch_optional(pool)
-        .await?)
-}
-
-pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<bool, AppError> {
-    let res = sqlx::query(
-        "UPDATE attendances SET deleted_at = NOW() WHERE id = $1 AND deleted_at IS NULL",
-    )
-    .bind(id)
-    .execute(pool)
-    .await?;
-    Ok(res.rows_affected() > 0)
 }
 
 pub(super) fn patch_str_parts(field: PatchField<String>) -> (i16, Option<String>) {

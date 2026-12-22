@@ -203,11 +203,11 @@ fn assert_refs_and_operation_ids(doc: &OpenApi, raw: &Value) {
         duplicates.is_empty(),
         "duplicate operationIds: {duplicates:?}"
     );
-    assert_eq!(operation_ids.len(), 91);
+    assert_eq!(operation_ids.len(), 85);
 }
 
 #[test]
-fn openapi_document_has_exact_70_paths_91_operations_and_valid_schema() -> TestResult {
+fn openapi_document_has_exact_70_paths_85_operations_and_valid_schema() -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.title, "241 Assessment Service API");
     assert_eq!(doc.info.version, env!("CARGO_PKG_VERSION"));
@@ -219,7 +219,7 @@ fn openapi_document_has_exact_70_paths_91_operations_and_valid_schema() -> TestR
         .values()
         .map(|item| path_operations(item).len())
         .sum();
-    assert_eq!(op_count, 91);
+    assert_eq!(op_count, 85);
 
     let raw = canonicalize(serde_json::to_value(&doc)?);
     let paths = raw
