@@ -1,5 +1,7 @@
 use platform_core::ids::dedup_uuids;
+use platform_core::profiles::{HasUserId, ProfileBatchClient, ProfileView};
 use std::fmt;
+use std::time::Duration;
 
 use async_trait::async_trait;
 use platform_core::error::AppError;
@@ -8,7 +10,6 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-pub const PROFILE_BATCH_CHUNK_SIZE: usize = 200;
 pub const PASSWORD_RESET_CHUNK_SIZE: usize = 25;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -65,14 +66,31 @@ struct AccountLookupWire {
     nik_owner_id: Option<Uuid>,
 }
 
+impl HasUserId for ProfileSummary {
+    fn user_id(&self) -> Uuid {
+        self.user_id
+    }
+}
+
 pub struct HttpIdentityDirectory {
     client: ServiceClient,
     base_url: String,
+    profiles: ProfileBatchClient<ProfileSummary>,
 }
 
 impl HttpIdentityDirectory {
     pub fn new(client: ServiceClient, base_url: String) -> Self {
-        Self { client, base_url }
+        Self {
+            profiles: ProfileBatchClient::new(
+                client.clone(),
+                base_url.clone(),
+                ProfileView::Full,
+                Duration::ZERO,
+                0,
+            ),
+            client,
+            base_url,
+        }
     }
 }
 
@@ -82,23 +100,8 @@ impl IdentityDirectoryPort for HttpIdentityDirectory {
         &self,
         user_ids: &[Uuid],
     ) -> Result<Vec<ProfileSummary>, AppError> {
-        let unique = dedup_uuids(user_ids.iter().copied());
-        if unique.is_empty() {
-            return Ok(Vec::new());
-        }
-        let mut profiles = Vec::with_capacity(unique.len());
-        for chunk in unique.chunks(PROFILE_BATCH_CHUNK_SIZE) {
-            let batch: Vec<ProfileSummary> = self
-                .client
-                .post_data(
-                    &self.base_url,
-                    "/profiles/batch",
-                    &UserIdsRequest { user_ids: chunk },
-                )
-                .await?;
-            profiles.extend(batch);
-        }
-        Ok(profiles)
+        let mut found = self.profiles.find_by_user_ids(user_ids).await?;
+        Ok(user_ids.iter().filter_map(|id| found.remove(id)).collect())
     }
 
     async fn find_user_id_by_nik(&self, nik: &str) -> Result<Option<Uuid>, AppError> {

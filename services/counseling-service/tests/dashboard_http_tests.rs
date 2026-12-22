@@ -206,7 +206,7 @@ async fn mount_semesters_and_lookups(server: &MockServer, ids: &DashIds) {
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": ids.stu_a_user, "name": "Ahmad Fauzi" },

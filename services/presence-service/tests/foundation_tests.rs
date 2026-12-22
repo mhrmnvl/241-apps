@@ -553,7 +553,7 @@ async fn http_profile_lookup_caches_within_ttl_and_evicts_oldest() -> TestResult
 async fn http_profile_lookup_fails_closed_503_on_upstream_error_and_bad_json() -> TestResult {
     let server_500 = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&server_500)
         .await;
@@ -573,7 +573,7 @@ async fn http_profile_lookup_fails_closed_503_on_upstream_error_and_bad_json() -
 
     let server_bad = MockServer::start().await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_string("{not-json"))
         .mount(&server_bad)
         .await;

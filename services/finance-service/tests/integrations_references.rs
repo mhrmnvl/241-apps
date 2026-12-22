@@ -1365,7 +1365,7 @@ async fn mount_student_admission_ref_mocks(servers: &TestServers, ids: &RefMockI
         .mount(&servers.student)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{ "userId": ids.user1, "name": "Ahmad Fauzi" }]
         })))

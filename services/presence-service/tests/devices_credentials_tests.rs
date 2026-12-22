@@ -1041,7 +1041,7 @@ async fn credentials_issue_and_replace_fail_closed_503_before_tx_on_identity_out
     )
     .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .and(header("x-provisioning-token", TEST_PROVISIONING_TOKEN))
         .respond_with(ResponseTemplate::new(500))
         .mount(&server)

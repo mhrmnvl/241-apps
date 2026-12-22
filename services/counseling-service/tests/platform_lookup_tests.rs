@@ -229,7 +229,7 @@ async fn profile_lookup_resolves_cached_names() -> TestResult {
     let user_id = Uuid::new_v4();
 
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{ "userId": user_id, "name": "Ustadzah Aisyah" }]
         })))

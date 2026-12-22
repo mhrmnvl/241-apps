@@ -256,7 +256,7 @@ async fn mount_academic_profile_mocks(server: &MockServer, ids: &TestIds) {
         .mount(server)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [
                 { "userId": ids.student_a_user, "name": "Ahmad Fauzi" },
@@ -1112,7 +1112,7 @@ async fn letter_draft_edit_delete_external_dispensation_and_degraded_profile_wor
     let degraded = MockServer::start().await;
     mount_tokens(&degraded, &ids).await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(ResponseTemplate::new(500))
         .mount(&degraded)
         .await;

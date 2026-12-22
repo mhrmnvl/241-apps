@@ -2255,6 +2255,57 @@
         ],
         "type": "object"
       },
+      "ApiResponse_Vec_ProfileNameResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "avatarStorageKey": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "isActive": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "username",
+                "name",
+                "isActive"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_Vec_ProfileSummaryResponseDto": {
         "properties": {
           "data": {
@@ -4094,6 +4145,36 @@
           "mimeType",
           "sizeBytes",
           "storageKey"
+        ],
+        "type": "object"
+      },
+      "ProfileNameResponseDto": {
+        "properties": {
+          "avatarStorageKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "username",
+          "name",
+          "isActive"
         ],
         "type": "object"
       },
@@ -7469,6 +7550,42 @@
         "security": [
           {
             "bearer_auth": []
+          }
+        ],
+        "tags": [
+          "Profiles"
+        ]
+      }
+    },
+    "/profiles/names": {
+      "post": {
+        "operationId": "profile_names",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchProfileLookupDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Vec_ProfileNameResponseDto"
+                }
+              }
+            }
+          },
+          "400": {},
+          "401": {}
+        },
+        "security": [
+          {
+            "provisioning_token": []
           }
         ],
         "tags": [

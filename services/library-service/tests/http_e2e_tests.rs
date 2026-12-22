@@ -416,7 +416,7 @@ async fn reference_routes_and_policy_audit_match_real_upstream_contracts(
         .mount(&mock)
         .await;
     Mock::given(method("POST"))
-        .and(path("/profiles/batch"))
+        .and(path("/profiles/names"))
         .respond_with(
             ResponseTemplate::new(200).set_body_json(
                 json!({ "data": [{ "userId": emp_user, "name": "Ustadzah Sari" }] }),

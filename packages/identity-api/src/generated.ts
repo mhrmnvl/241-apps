@@ -660,6 +660,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profiles/names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["profile_names"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/regions/{code}/children": {
         parameters: {
             query?: never;
@@ -1752,6 +1768,19 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        ApiResponse_Vec_ProfileNameResponseDto: {
+            data: {
+                avatarStorageKey?: string | null;
+                isActive: boolean;
+                name: string;
+                /** Format: uuid */
+                userId: string;
+                username: string;
+            }[];
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
         ApiResponse_Vec_ProfileSummaryResponseDto: {
             data: {
                 avatarStorageKey?: string | null;
@@ -2218,6 +2247,14 @@ export interface components {
             /** Format: int32 */
             sizeBytes: number;
             storageKey: string;
+        };
+        ProfileNameResponseDto: {
+            avatarStorageKey?: string | null;
+            isActive: boolean;
+            name: string;
+            /** Format: uuid */
+            userId: string;
+            username: string;
         };
         ProfileRefItemDto: {
             id: string;
@@ -4586,6 +4623,41 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    profile_names: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchProfileLookupDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Vec_ProfileNameResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

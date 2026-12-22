@@ -6,6 +6,5 @@ pub mod enrollment_lookup;
 pub mod hr_lookup;
 mod http_helpers;
 pub mod presence_lookup;
-mod profile_cache;
 pub mod profile_lookup;
 pub mod student_identity;

@@ -84,6 +84,16 @@ pub struct BatchProfileLookupDto {
     pub user_ids: Vec<Uuid>,
 }
 
+#[derive(Debug, Clone, Serialize, ToSchema, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct ProfileNameResponseDto {
+    pub user_id: Uuid,
+    pub username: String,
+    pub name: String,
+    pub is_active: bool,
+    pub avatar_storage_key: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ProfileSummaryResponseDto {

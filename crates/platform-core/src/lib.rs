@@ -12,6 +12,7 @@ pub mod middleware;
 pub mod pagination;
 pub mod password_policy;
 pub mod patch;
+pub mod profiles;
 pub mod provisioning;
 pub mod response;
 pub mod secrets;

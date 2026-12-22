@@ -131,6 +131,7 @@ fn should_skip_default_rate_limit(method: &Method, path: &str) -> bool {
         || path == "/auth/introspect"
         || (method == Method::POST && path == "/audit-logs")
         || path == "/profiles/batch"
+        || path == "/profiles/names"
         || path.starts_with("/profiles/by-role/")
         || path == "/addresses"
         || path == "/addresses/by-user-ids"
