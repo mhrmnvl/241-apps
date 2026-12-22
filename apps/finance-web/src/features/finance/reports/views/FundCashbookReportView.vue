@@ -2,7 +2,7 @@
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { Filter, RefreshCw } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty, FilterDialog } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -12,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import FundCashbookFilterFields from '../components/FundCashbookFilterFields.vue'
 import FundCashbookPrintTable from '../components/FundCashbookPrintTable.vue'
 import FundCashbookSummaryStrip from '../components/FundCashbookSummaryStrip.vue'
@@ -209,7 +208,7 @@ const fundLabel = computed(() => {
       />
     </Card>
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Buku Kas per Pos"
       description="Saring buku kas per pos berdasarkan pos dana dan rentang tanggal."
@@ -221,6 +220,6 @@ const fundLabel = computed(() => {
         :funds="funds"
         :semester-presets="semesterPresets"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
   </div>
 </template>

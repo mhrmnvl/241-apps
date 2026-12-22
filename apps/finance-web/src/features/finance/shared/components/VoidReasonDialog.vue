@@ -1,18 +1,7 @@
 <script setup lang="ts">
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { watch } from 'vue'
-import { DatePicker } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { DatePicker, FormDialog } from '@mts241alikhlash/ui'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { voidReasonSchema } from '../schemas/voidSchema'
@@ -63,96 +52,51 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="`${title}${documentNumber ? ` (${documentNumber})` : ''}`"
+    description="Masukkan alasan pembatalan untuk membuat jurnal pembalik otomatis."
+    data-testid="void-reason-dialog"
+    :submit-label="confirmLabel ?? 'Batalkan Transaksi'"
+    submitting-label="Membatalkan..."
+    submit-test-id="confirm-void-button"
+    :submitting="submitting"
+    :error-message="errorMessage"
+    destructive
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      data-testid="void-reason-dialog"
+    <FloatingField
+      v-slot="{ componentField }"
+      name="voidReason"
+      label="Alasan Pembatalan"
+      required
     >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ title }}{{ documentNumber ? ` (${documentNumber})` : '' }}
-        </DialogTitle>
-        <DialogDescription>
-          Masukkan alasan pembatalan untuk membuat jurnal pembalik otomatis.
-        </DialogDescription>
-      </DialogHeader>
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          name="voidReason"
+          rows="3"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="voidReason"
-            label="Alasan Pembatalan"
-            required
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                name="voidReason"
-                rows="3"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="reversalDate"
-            label="Tanggal Pembalikan (Opsional)"
-            always-float
-          >
-            <FormControl>
-              <DatePicker
-                :model-value="typeof value === 'string' ? value : ''"
-                :placeholder="todayWib()"
-                allow-future-dates
-                :disabled="submitting"
-                @update:model-value="handleChange"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            variant="destructive"
-            :disabled="submitting"
-            data-testid="confirm-void-button"
-          >
-            {{
-              submitting
-                ? 'Membatalkan...'
-                : (confirmLabel ?? 'Batalkan Transaksi')
-            }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="reversalDate"
+      label="Tanggal Pembalikan (Opsional)"
+      always-float
+    >
+      <FormControl>
+        <DatePicker
+          :model-value="typeof value === 'string' ? value : ''"
+          :placeholder="todayWib()"
+          allow-future-dates
+          :disabled="submitting"
+          @update:model-value="handleChange"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

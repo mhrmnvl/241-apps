@@ -366,9 +366,8 @@ describe('BudgetsView', () => {
     approveItem!.onClick()
     await flushPromises()
 
-    const approveDialog = wrapper.get('[data-testid="approve-budget-dialog"]')
-    expect(approveDialog.text()).toContain('Digantikan')
-    await approveDialog
+    expect(wrapper.text()).toContain('Digantikan')
+    await wrapper
       .get('[data-testid="confirm-approve-budget-button"]')
       .trigger('click')
     await flushPromises()

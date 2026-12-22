@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FilterDialog } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Download, Layers, Plus } from '@lucide/vue'
@@ -11,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import type { StudentBillItem } from '../../shared/types'
 import { createBillColumns } from '../components/billColumns'
 import BillFilterFields from '../components/BillFilterFields.vue'
@@ -160,7 +160,7 @@ const columns = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="dialogs.filterOpen.value"
       title="Filter Tagihan & Tunggakan"
       description="Saring daftar tagihan berdasarkan pos dana, tahun ajaran, status, jatuh tempo, dan saldo awal."
@@ -177,7 +177,7 @@ const columns = computed(() =>
         :academic-years="state.academicYears.value"
         :grades="state.grades.value"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
 
     <IssueBillDialog
       v-model:open="dialogs.issueDialogOpen.value"

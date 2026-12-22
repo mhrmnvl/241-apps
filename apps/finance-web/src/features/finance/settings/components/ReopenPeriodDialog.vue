@@ -1,17 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { formatMonthYear } from '@mts241alikhlash/web-shared/utils/format'
 import { watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { reopenPeriodSchema } from '../schemas/periodSchema'
@@ -55,77 +45,33 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="`Buka Kembali Periode ${period ? formatMonthYear(period.year, period.month) : ''}`"
+    description="Masukkan alasan pembukaan kembali periode fiskal untuk pencatatan audit."
+    data-testid="reopen-period-dialog"
+    submit-label="Buka Kembali"
+    submitting-label="Memproses..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @open-auto-focus.prevent
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      data-testid="reopen-period-dialog"
-      @open-auto-focus.prevent
+    <FloatingField
+      v-slot="{ componentField }"
+      name="reopenReason"
+      label="Alasan Buka Kembali"
+      required
     >
-      <DialogHeader standard>
-        <DialogTitle>
-          Buka Kembali Periode
-          {{ period ? formatMonthYear(period.year, period.month) : '' }}
-        </DialogTitle>
-        <DialogDescription>
-          Masukkan alasan pembukaan kembali periode fiskal untuk pencatatan
-          audit.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        id="reopen-period-form"
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="reopenReason"
-            label="Alasan Buka Kembali"
-            required
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                name="reopenReason"
-                rows="3"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Memproses...' : 'Buka Kembali' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          name="reopenReason"
+          rows="3"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

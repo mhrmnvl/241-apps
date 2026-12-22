@@ -1,17 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type { AdjustBillPayload, BillLineItem } from '../../shared/types'
 import { createAdjustBillSchema } from '../schemas/billSchemas'
@@ -89,62 +79,22 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Koreksi Tagihan (Potongan / Hapus Buku)"
+    description="Kurangi sisa item tagihan melalui potongan keringanan atau penghapusan piutang tak tertagih."
+    data-testid="adjust-bill-dialog"
+    submit-label="Simpan Koreksi"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      data-testid="adjust-bill-dialog"
-    >
-      <DialogHeader standard>
-        <DialogTitle>Koreksi Tagihan (Potongan / Hapus Buku)</DialogTitle>
-        <DialogDescription>
-          Kurangi sisa item tagihan melalui potongan keringanan atau penghapusan
-          piutang tak tertagih.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <AdjustBillFields
-            :adjustable-items="adjustableItems"
-            :selected-item="selectedItem"
-            :submitting="submitting"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan Koreksi' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <AdjustBillFields
+      :adjustable-items="adjustableItems"
+      :selected-item="selectedItem"
+      :submitting="submitting"
+    />
+  </FormDialog>
 </template>

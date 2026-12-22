@@ -1,17 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { FormattedNumberInput } from '@mts241alikhlash/ui'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { FormDialog, FormattedNumberInput } from '@mts241alikhlash/ui'
 import {
   FloatingField,
   FloatingLabelField,
@@ -68,163 +57,122 @@ const {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Paket Biaya PPDB' : 'Tambah Paket Biaya PPDB'"
+    description="Gabungkan beberapa jenis biaya dalam satu paket beserta batas maksimal cicilan semester."
+    size="xl"
+    data-testid="fee-package-form-dialog"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @open-auto-focus.prevent
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="xl"
-      data-testid="fee-package-form-dialog"
-      @open-auto-focus.prevent
-    >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Paket Biaya PPDB' : 'Tambah Paket Biaya PPDB' }}
-        </DialogTitle>
-        <DialogDescription>
-          Gabungkan beberapa jenis biaya dalam satu paket beserta batas maksimal
-          cicilan semester.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+    <div class="grid gap-4 sm:grid-cols-2">
+      <FloatingField
+        v-slot="{ componentField }"
+        name="code"
+        label="Kode Paket"
+        required
       >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <div class="grid gap-4 sm:grid-cols-2">
-            <FloatingField
-              v-slot="{ componentField }"
-              name="code"
-              label="Kode Paket"
-              required
-            >
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  name="code"
-                  :disabled="submitting"
-                />
-              </FormControl>
-            </FloatingField>
-
-            <FloatingField
-              v-slot="{ componentField }"
-              name="name"
-              label="Nama Paket"
-              required
-            >
-              <FormControl>
-                <Input
-                  v-bind="componentField"
-                  name="name"
-                  :disabled="submitting"
-                />
-              </FormControl>
-            </FloatingField>
-
-            <FloatingField
-              v-slot="{ value, handleChange }"
-              name="maxInstallmentSemesters"
-              label="Maksimal Cicilan"
-              required
-              always-float
-            >
-              <FormControl>
-                <FormattedNumberInput
-                  :model-value="value"
-                  suffix=" semester"
-                  numeric
-                  :max-digits="2"
-                  :disabled="submitting"
-                  data-testid="fee-package-max-semesters-input"
-                  @update:model-value="handleChange"
-                />
-              </FormControl>
-            </FloatingField>
-
-            <FloatingLabelField
-              label="Status"
-              :for="switchId"
-              floating
-            >
-              <Select
-                :model-value="values.isActive ? 'ACTIVE' : 'INACTIVE'"
-                :disabled="submitting"
-                @update:model-value="
-                  (val) => setFieldValue('isActive', val === 'ACTIVE')
-                "
-              >
-                <SelectTrigger
-                  :id="switchId"
-                  class="w-full"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ACTIVE">Aktif</SelectItem>
-                  <SelectItem value="INACTIVE">Nonaktif</SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
-
-            <FloatingField
-              v-slot="{ componentField }"
-              name="description"
-              label="Deskripsi Paket"
-              class="sm:col-span-2"
-            >
-              <FormControl>
-                <Textarea
-                  v-bind="componentField"
-                  name="description"
-                  rows="2"
-                  :disabled="submitting"
-                />
-              </FormControl>
-            </FloatingField>
-          </div>
-
-          <FeePackageItemsEditor
-            :item-keys="itemKeys"
-            :active-fee-type-options="activeFeeTypeOptions"
-            :total-amount="totalAmount"
-            :items-error="errors.items"
-            :submitting="submitting"
-            @add-item="addItem"
-            @remove-item="removeItem"
-            @select-fee-type="handleSelectFeeType"
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            name="code"
+            :disabled="submitting"
           />
-        </DialogBody>
+        </FormControl>
+      </FloatingField>
 
-        <DialogFooter
-          standard
-          class="justify-between"
+      <FloatingField
+        v-slot="{ componentField }"
+        name="name"
+        label="Nama Paket"
+        required
+      >
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            name="name"
+            :disabled="submitting"
+          />
+        </FormControl>
+      </FloatingField>
+
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="maxInstallmentSemesters"
+        label="Maksimal Cicilan"
+        required
+        always-float
+      >
+        <FormControl>
+          <FormattedNumberInput
+            :model-value="value"
+            suffix=" semester"
+            numeric
+            :max-digits="2"
+            :disabled="submitting"
+            data-testid="fee-package-max-semesters-input"
+            @update:model-value="handleChange"
+          />
+        </FormControl>
+      </FloatingField>
+
+      <FloatingLabelField
+        label="Status"
+        :for="switchId"
+        floating
+      >
+        <Select
+          :model-value="values.isActive ? 'ACTIVE' : 'INACTIVE'"
+          :disabled="submitting"
+          @update:model-value="
+            (val) => setFieldValue('isActive', val === 'ACTIVE')
+          "
         >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
+          <SelectTrigger
+            :id="switchId"
+            class="w-full"
           >
-            Batal
-          </Button>
-          <Button
-            type="submit"
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ACTIVE">Aktif</SelectItem>
+            <SelectItem value="INACTIVE">Nonaktif</SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingLabelField>
+
+      <FloatingField
+        v-slot="{ componentField }"
+        name="description"
+        label="Deskripsi Paket"
+        class="sm:col-span-2"
+      >
+        <FormControl>
+          <Textarea
+            v-bind="componentField"
+            name="description"
+            rows="2"
             :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+          />
+        </FormControl>
+      </FloatingField>
+    </div>
+
+    <FeePackageItemsEditor
+      :item-keys="itemKeys"
+      :active-fee-type-options="activeFeeTypeOptions"
+      :total-amount="totalAmount"
+      :items-error="errors.items"
+      :submitting="submitting"
+      @add-item="addItem"
+      @remove-item="removeItem"
+      @select-fee-type="handleSelectFeeType"
+    />
+  </FormDialog>
 </template>

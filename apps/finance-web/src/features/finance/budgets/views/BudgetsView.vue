@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FilterDialog } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
@@ -11,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import type { BudgetPlanItem } from '../../shared/types'
 import BudgetApproveDialog from '../components/BudgetApproveDialog.vue'
 import BudgetFilterFields from '../components/BudgetFilterFields.vue'
@@ -160,7 +160,7 @@ const columns = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="dialogs.filterOpen.value"
       title="Filter Anggaran RAPBM"
       description="Saring daftar rencana anggaran berdasarkan tahun ajaran dan status persetujuan."
@@ -171,7 +171,7 @@ const columns = computed(() =>
         v-model:status="statusFilter"
         :academic-years="academicYears"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
 
     <BudgetPlanFormDialog
       v-model:open="dialogs.formOpen.value"

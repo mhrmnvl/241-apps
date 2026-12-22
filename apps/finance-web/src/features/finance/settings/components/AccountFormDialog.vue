@@ -1,16 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type {
   AccountItem,
@@ -136,69 +127,34 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Akun COA' : 'Tambah Akun COA'"
+    description="Kelola kode akun, tipe laporan keuangan, saldo normal, dan induk hierarki COA."
+    size="xl"
+    data-testid="account-form-dialog"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
     @update:open="emit('update:open', $event)"
+    @open-auto-focus.prevent
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="xl"
-      data-testid="account-form-dialog"
-      @open-auto-focus.prevent
+    <Alert
+      v-if="errorMessage"
+      variant="destructive"
+      role="alert"
+      class="sm:col-span-2"
     >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Akun COA' : 'Tambah Akun COA' }}
-        </DialogTitle>
-        <DialogDescription>
-          Kelola kode akun, tipe laporan keuangan, saldo normal, dan induk
-          hierarki COA.
-        </DialogDescription>
-      </DialogHeader>
+      <AlertDescription>{{ errorMessage }}</AlertDescription>
+    </Alert>
 
-      <form
-        id="account-form"
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="grid gap-4 sm:grid-cols-2">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-            class="sm:col-span-2"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <AccountFormFields
-            :is-system="isSystem"
-            :submitting="submitting"
-            :header-parent-options="headerParentOptions"
-            :is-posting="Boolean(values.isPosting)"
-            @update:is-posting="(val) => setFieldValue('isPosting', val)"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <AccountFormFields
+      :is-system="isSystem"
+      :submitting="submitting"
+      :header-parent-options="headerParentOptions"
+      :is-posting="Boolean(values.isPosting)"
+      @update:is-posting="(val) => setFieldValue('isPosting', val)"
+    />
+  </FormDialog>
 </template>

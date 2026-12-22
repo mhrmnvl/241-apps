@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import FinanceFilterDialog from '@/features/finance/shared/components/FinanceFilterDialog.vue'
+import { FilterDialog } from '@mts241alikhlash/ui'
 import ReceiptPrintDialog from '@/features/finance/shared/components/ReceiptPrintDialog.vue'
 import type {
   DateRangeValue,
@@ -76,7 +76,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <FinanceFilterDialog
+  <FilterDialog
     v-model:open="billFilterOpen"
     title="Filter Tagihan Saya"
     description="Saring tagihan berdasarkan status dan jadwal jatuh tempo."
@@ -86,9 +86,9 @@ const emit = defineEmits<{
       v-model:status="billStatusFilter"
       v-model:schedule="billScheduleFilter"
     />
-  </FinanceFilterDialog>
+  </FilterDialog>
 
-  <FinanceFilterDialog
+  <FilterDialog
     v-model:open="paymentFilterOpen"
     title="Filter Riwayat Pembayaran"
     description="Saring riwayat pembayaran berdasarkan status dan rentang tanggal."
@@ -98,9 +98,9 @@ const emit = defineEmits<{
       v-model:status="paymentStatusFilter"
       v-model:date-range="paymentDateRange"
     />
-  </FinanceFilterDialog>
+  </FilterDialog>
 
-  <FinanceFilterDialog
+  <FilterDialog
     v-model:open="savingsFilterOpen"
     title="Filter Mutasi Tabungan"
     description="Saring mutasi tabungan berdasarkan jenis, status, dan rentang tanggal."
@@ -111,7 +111,7 @@ const emit = defineEmits<{
       v-model:status="savingsStatusFilter"
       v-model:date-range="savingsDateRange"
     />
-  </FinanceFilterDialog>
+  </FilterDialog>
 
   <MyBillDetailDialog
     v-model:open="billDetailOpen"

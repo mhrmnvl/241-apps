@@ -1,17 +1,8 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { isOperationalFund } from '../../shared/format'
 import type {
@@ -96,63 +87,32 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Tambah Pindah Pos"
+    description="Pindahkan atau subsidikan saldo antar pos dana operasional."
+    size="xl"
+    data-testid="fund-transfer-form-dialog"
+    submit-label="Simpan"
+    submitting-label="Memposting..."
+    submit-test-id="submit-fund-transfer"
+    :submitting="submitting"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="xl"
-      data-testid="fund-transfer-form-dialog"
+    <Alert
+      v-if="errorMessage"
+      variant="destructive"
+      role="alert"
+      class="sm:col-span-2"
     >
-      <DialogHeader standard>
-        <DialogTitle>Tambah Pindah Pos</DialogTitle>
-        <DialogDescription>
-          Pindahkan atau subsidikan saldo antar pos dana operasional.
-        </DialogDescription>
-      </DialogHeader>
+      <AlertDescription>{{ errorMessage }}</AlertDescription>
+    </Alert>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="grid gap-4 sm:grid-cols-2">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-            class="sm:col-span-2"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <FundTransferFields
-            :cash-account-options="cashAccountOptions"
-            :operational-fund-options="operationalFundOptions"
-            :submitting="submitting"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-            data-testid="submit-fund-transfer"
-          >
-            {{ submitting ? 'Memposting...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FundTransferFields
+      :cash-account-options="cashAccountOptions"
+      :operational-fund-options="operationalFundOptions"
+      :submitting="submitting"
+    />
+  </FormDialog>
 </template>

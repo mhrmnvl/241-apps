@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import { isOperationalFund } from '../../shared/format'
 import type { AccountItem, FeeTypeItem, FundItem } from '../../shared/types'
 import { createFeeTypeColumns } from './feeTypeColumns'
@@ -192,7 +196,7 @@ const columns = computed(() =>
       </template>
     </DataTable>
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Jenis Biaya"
       description="Saring daftar jenis biaya berdasarkan pos dana, siklus, dan status."
@@ -204,6 +208,6 @@ const columns = computed(() =>
         v-model:status-filter="statusFilter"
         :operational-funds="operationalFunds"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
   </div>
 </template>
