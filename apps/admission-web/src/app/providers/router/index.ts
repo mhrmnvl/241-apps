@@ -1,12 +1,13 @@
 import '@mts241alikhlash/web-shared/types/router'
 import {
   authRoutes,
-  authSessionService,
+  createRouteGuard,
+  installRouteTitle,
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { createRouter, createWebHistory } from 'vue-router'
-import type { RouteMeta, RouteRecordRaw } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router'
 import { announcementRoutes } from '@/features/admission/announcements/routes'
 import { applicantRoutes } from '@/features/admission/applicant/routes'
 import { applicationRoutes } from '@/features/admission/applications/routes'
@@ -22,11 +23,7 @@ import { lateDocumentRoutes } from '@/features/admission/late-documents/routes'
 import { paymentRoutes } from '@/features/admission/payments/routes'
 import { statsRoutes } from '@/features/admission/stats/routes'
 import { waveRoutes } from '@/features/admission/waves/routes'
-import {
-  deniedRedirect,
-  effectivePermissions,
-  resolveHomeRoute,
-} from './homeRoute'
+import { effectivePermissions, resolveHomeRoute } from './homeRoute'
 import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 const guestAuthRoutes = authRoutes.filter((route) => route.name !== 'login')
@@ -52,9 +49,9 @@ export const routes: RouteRecordRaw[] = [
     name: 'dashboard',
     meta: { requiresAuth: true, title: 'Dashboard PSB' },
     redirect: () => {
-      const store = useAuthStore()
-      const permissions = effectivePermissions(store.user?.permissions ?? [])
-      return resolveHomeRoute(permissions)
+      const { user } = useAuthStore()
+      if (!user) return { name: 'login' }
+      return resolveHomeRoute(effectivePermissions(user.permissions ?? []))
     },
   },
   appShellRoute([
@@ -77,43 +74,10 @@ export const routes: RouteRecordRaw[] = [
   notFoundRoute,
 ]
 
-export function admissionRouteGuard(to: {
-  path: string
-  meta: RouteMeta
-}): true | string | { name: string } {
-  const store = useAuthStore()
-  if (!store.user) {
-    const hydrated = authSessionService.hydrateUser()
-    if (hydrated) store.setUser(hydrated)
-  }
-
-  const hasSession = Boolean(store.user)
-  const permissions = effectivePermissions(store.user?.permissions ?? [])
-
-  if (to.meta.requiresAuth && !hasSession) {
-    return { name: 'login' }
-  }
-
-  if (to.meta.guestOnly && hasSession) {
-    return resolveHomeRoute(permissions)
-  }
-
-  if (
-    to.meta.requiredPermission &&
-    !permissions.includes(to.meta.requiredPermission)
-  ) {
-    return deniedRedirect(to.path, permissions)
-  }
-
-  if (
-    to.meta.requiredAnyPermission?.length &&
-    !to.meta.requiredAnyPermission.some((perm) => permissions.includes(perm))
-  ) {
-    return deniedRedirect(to.path, permissions)
-  }
-
-  return true
-}
+export const admissionRouteGuard = createRouteGuard({
+  home: resolveHomeRoute,
+  permissionsFor: effectivePermissions,
+})
 
 const router = createRouter({
   history: createWebHistory(),
@@ -121,13 +85,9 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
-router.beforeEach((to) => admissionRouteGuard(to))
-
-router.afterEach((to) => {
-  const title = typeof to.meta.title === 'string' ? to.meta.title : null
-  document.title = title
-    ? `${title} — PSB MTs Persis 241`
-    : 'PSB — MTs Persis 241 Al-Ikhlash'
-})
+router.beforeEach(admissionRouteGuard)
+installRouteTitle(router, (title) =>
+  title ? `${title} — PSB MTs Persis 241` : 'PSB — MTs Persis 241 Al-Ikhlash',
+)
 
 export default router

@@ -54,11 +54,10 @@ export async function recordRouteAccess(router: Router): Promise<RouteAccess> {
   const guarded = records
     .map(({ path }) => router.resolve(samplePath(path)))
     .filter(
-      ({ meta }) =>
-        meta.requiresAuth ||
-        meta.guestOnly ||
-        meta.requiredPermission ||
-        meta.requiredAnyPermission,
+      (route) =>
+        Boolean(route.meta.requiresAuth) ||
+        Boolean(route.meta.guestOnly) ||
+        requiredCodes(route).length > 0,
     )
   const allCodes = [...new Set(guarded.flatMap(requiredCodes))].sort()
 
