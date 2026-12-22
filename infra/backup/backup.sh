@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+root="${BACKUP_ROOT:-/var/backups/241-apps}"
+keep="${BACKUP_KEEP_DAYS:-14}"
+day="${BACKUP_DATE:-$(TZ="${TZ:-Asia/Jakarta}" date +%F)}"
+recipient="${BACKUP_AGE_RECIPIENT:-}"
+read -ra databases <<<"${BACKUP_DATABASES:-identity academic student hr presence inventory portal admission assessment exam finance correspondence counseling library}"
+read -ra as_postgres <<<"${BACKUP_AS_POSTGRES:-}"
+
+if [[ -z $recipient ]] || ! age -r "$recipient" </dev/null >/dev/null; then
+  echo "BACKUP_AGE_RECIPIENT is missing or invalid" >&2
+  exit 1
+fi
+
+target="$root/$day"
+install -d -m 700 "$root" "$target"
+
+dump() {
+  local db="$1" out="$target/$1.dump"
+  "${as_postgres[@]}" pg_dump --format=custom --dbname="$db" >"$out.partial" &&
+    "${as_postgres[@]}" pg_restore --list <"$out.partial" >/dev/null &&
+    age -r "$recipient" -o "$out.age.partial" "$out.partial" &&
+    mv "$out.age.partial" "$out.age" &&
+    mv "$out.partial" "$out"
+}
+
+failed=0
+for db in "${databases[@]}"; do
+  if dump "$db"; then
+    echo "dumped $db"
+  else
+    rm -f "$target/$db.dump.partial" "$target/$db.dump.age.partial"
+    echo "FAILED $db" >&2
+    failed=1
+  fi
+done
+
+(
+  cd "$target"
+  shopt -s nullglob
+  files=(*.dump.age)
+  ((${#files[@]} == 0)) || sha256sum "${files[@]}" >SHA256SUMS
+)
+
+((failed == 0)) || exit 1
+
+rm -f "$target"/*.dump
+
+cutoff="$(date -d "$day - $((keep - 1)) days" +%F)"
+for dir in "$root"/*/; do
+  name="$(basename "$dir")"
+  [[ $name =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || continue
+  if [[ $name < $cutoff ]]; then
+    rm -rf -- "${root:?}/$name"
+    echo "removed $name"
+  fi
+done
