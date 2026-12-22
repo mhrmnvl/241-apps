@@ -1,5 +1,4 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
-import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
+import { createErrorReader } from '@mts241alikhlash/web-shared/utils/error-reader'
 
 const INVENTORY_ERROR_MESSAGES: Record<string, string> = {
   APPROVAL_NOT_PENDING:
@@ -27,9 +26,6 @@ const INVENTORY_ERROR_MESSAGES: Record<string, string> = {
     'Status unit sedang terkunci oleh proses peminjaman aktif.',
 }
 
-const ENGLISH_STATUS_MESSAGE_RE =
-  /^(?:forbidden|unauthorized|not found|bad request|conflict|unprocessable entity|internal server error|request failed with status \d+)$/i
-
 export function blankToNull(value: string | null | undefined): string | null {
   if (value === null || value === undefined) return null
   const trimmed = value.trim()
@@ -44,28 +40,4 @@ export function blankToUndefined(
   return trimmed.length > 0 ? trimmed : undefined
 }
 
-export function extractInventoryError(
-  error: unknown,
-  fallback: string,
-): string {
-  if (error instanceof ServiceRequestError) {
-    const code = error.code ?? error.response.data.code
-    if (code && INVENTORY_ERROR_MESSAGES[code]) {
-      return INVENTORY_ERROR_MESSAGES[code]
-    }
-    const status = error.response.status
-    if (status >= 400 && status < 500 && status !== 401 && status !== 403) {
-      const raw = error.response.data.message
-      if (typeof raw === 'string') {
-        const trimmed = raw.trim()
-        if (trimmed.length > 0 && !ENGLISH_STATUS_MESSAGE_RE.test(trimmed)) {
-          return trimmed
-        }
-      }
-      if (Array.isArray(raw) && raw.length > 0) {
-        return raw.join(', ')
-      }
-    }
-  }
-  return getIndonesianErrorMessage(error, fallback)
-}
+export const extractInventoryError = createErrorReader(INVENTORY_ERROR_MESSAGES)

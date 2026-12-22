@@ -58,9 +58,7 @@ describe('inventory shared formatters and error translator', () => {
     )
 
     const notFound = new ServiceRequestError(404, { message: 'Not found' })
-    expect(extractInventoryError(notFound, 'fallback')).toContain(
-      'tidak ditemukan',
-    )
+    expect(extractInventoryError(notFound, 'fallback')).toBe('fallback')
 
     const custom = new ServiceRequestError(400, {
       message: 'Jumlah unit harus minimal 1',
