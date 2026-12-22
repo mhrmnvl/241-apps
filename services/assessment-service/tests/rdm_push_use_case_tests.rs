@@ -720,14 +720,7 @@ async fn push_all_holds_single_flight_permit_and_list_status_joins_all_fields(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
-    let (sem, cls, ta, emp, user, op) = (
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-        Uuid::new_v4(),
-    );
+    let [sem, cls, ta, emp, user, op] = [(); 6].map(|()| Uuid::new_v4());
     let enr = make_enr(cls, sem, Some("1001"), None, "Ahmad");
     let detail = make_detail(ta, sem, cls, emp, user, "IX.A", "Informatika");
     mount_basic_peers(
@@ -801,8 +794,14 @@ async fn push_all_holds_single_flight_permit_and_list_status_joins_all_fields(
         .ok_or("expected 409 busy")?;
     assert_eq!(busy.to_string(), RDM_PUSH_BUSY_MESSAGE);
     release.notify_one();
-    tokio::time::sleep(Duration::from_millis(80)).await;
-    let status_rows = list_status(&state, sem).await?;
+    let mut status_rows = list_status(&state, sem).await?;
+    for _ in 0..200 {
+        if status_rows.iter().all(|row| row.last_push.is_some()) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        status_rows = list_status(&state, sem).await?;
+    }
     assert_eq!(status_rows.len(), 1);
     assert_eq!(status_rows[0].teacher_name.as_deref(), Some("Bu Guru"));
     assert!(status_rows[0].account_verified && status_rows[0].has_snapshot);
