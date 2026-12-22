@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -12,7 +13,6 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { todayIsoDate } from '../../shared/format'
 import type {
   CashAccountItem,
   CreateCashTransferPayload,
@@ -49,7 +49,7 @@ const fundOptions = computed(() =>
 const { handleSubmit, resetForm } = useForm({
   validationSchema: cashTransferSchema,
   initialValues: {
-    transferDate: todayIsoDate(),
+    transferDate: todayWib(),
     fromCashAccountId: '',
     toCashAccountId: '',
     fundId: '',
@@ -64,7 +64,7 @@ watch(
     if (!isOpen) return
     resetForm({
       values: {
-        transferDate: todayIsoDate(),
+        transferDate: todayWib(),
         fromCashAccountId: '',
         toCashAccountId: '',
         fundId: '',

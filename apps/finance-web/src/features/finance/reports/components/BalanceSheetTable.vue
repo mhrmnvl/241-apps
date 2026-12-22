@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
+import {
   Card,
   CardContent,
   CardHeader,
@@ -14,7 +18,6 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { BalanceSheetReport } from '../../shared/types'
 import Isak35SectionRows from './Isak35SectionRows.vue'
 
@@ -28,7 +31,7 @@ defineProps<{
     <CardHeader standard>
       <CardTitle size="md">
         Laporan Posisi Keuangan (Neraca) per
-        {{ formatAccountingDate(report.asOfDate) }}
+        {{ formatDate(report.asOfDate) }}
       </CardTitle>
     </CardHeader>
     <CardContent variant="flush">

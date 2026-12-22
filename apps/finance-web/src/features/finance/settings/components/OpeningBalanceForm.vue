@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { DatePicker } from '@mts241alikhlash/ui'
@@ -12,7 +13,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { todayIsoDate } from '../../shared/format'
 import type {
   AccountItem,
   CashAccountItem,
@@ -75,7 +75,7 @@ const lineKeys = ref<string[]>([createLineKey(), createLineKey()])
 const { handleSubmit, values, errors, resetForm, setFieldValue } = useForm({
   validationSchema,
   initialValues: {
-    entryDate: todayIsoDate(),
+    entryDate: todayWib(),
     description: '',
     lines: [createEmptyOpeningLine(), createEmptyOpeningLine()],
   },
@@ -110,7 +110,7 @@ function resetEntry() {
   lineKeys.value = [createLineKey(), createLineKey()]
   resetForm({
     values: {
-      entryDate: todayIsoDate(),
+      entryDate: todayWib(),
       description: '',
       lines: [createEmptyOpeningLine(), createEmptyOpeningLine()],
     },

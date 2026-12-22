@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { Filter, RefreshCw } from '@lucide/vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -12,7 +13,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
-import { formatAccountingDate } from '../../shared/format'
 import CashbookFilterFields from '../components/CashbookFilterFields.vue'
 import CashbookPrintTable from '../components/CashbookPrintTable.vue'
 import CashbookSummaryStrip from '../components/CashbookSummaryStrip.vue'
@@ -48,7 +48,7 @@ const columns = computed(() => createCashbookColumns({ showFundColumn: true }))
 
 const printSubtitle = computed(() => {
   if (!report.value) return undefined
-  return `Periode ${formatAccountingDate(report.value.fromDate)} s.d. ${formatAccountingDate(report.value.toDate)}`
+  return `Periode ${formatDate(report.value.fromDate)} s.d. ${formatDate(report.value.toDate)}`
 })
 
 const selectedAccountLabel = computed(() => {

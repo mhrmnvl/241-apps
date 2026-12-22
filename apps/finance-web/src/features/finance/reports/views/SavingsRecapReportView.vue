@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { RefreshCw } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -11,7 +12,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { usePrintReport } from '../../shared/composables/usePrintReport'
-import { formatAccountingDate } from '../../shared/format'
 import type { SavingsRecapItem } from '../../shared/types'
 import ReportActions from '../components/ReportActions.vue'
 import ReportPrintHeader from '../components/ReportPrintHeader.vue'
@@ -57,7 +57,7 @@ const columns = computed(() =>
 
 const printSubtitle = computed(() => {
   if (!report.value) return undefined
-  return `Per tanggal ${formatAccountingDate(report.value.asOfDate)}`
+  return `Per tanggal ${formatDate(report.value.asOfDate)}`
 })
 </script>
 

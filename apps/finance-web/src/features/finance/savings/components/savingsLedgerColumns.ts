@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h, type Component } from 'vue'
 import { Printer, XCircle } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -15,7 +19,6 @@ import {
   SAVINGS_TX_TYPE_LABELS,
   SAVINGS_TX_TYPE_VARIANTS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type {
   CashAccountItem,
   StudentSavingsTransactionItem,
@@ -62,13 +65,13 @@ export function createSavingsLedgerColumns(options: {
         sortable: true,
         mobileLabel: 'Tanggal',
         mobileValue: (row: StudentSavingsTransactionItem) =>
-          formatAccountingDate(row.transactionDate),
+          formatDate(row.transactionDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.transactionDate),
+          formatDate(row.original.transactionDate),
         ),
     },
     {

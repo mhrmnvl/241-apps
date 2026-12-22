@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { RefreshCw } from '@lucide/vue'
@@ -21,7 +25,6 @@ import {
   EmptyTitle,
 } from '@mts241alikhlash/ui/empty'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import { reportsService } from '../services/reportsService'
 import SavingsCardTransactionsTable from './SavingsCardTransactionsTable.vue'
 
@@ -159,7 +162,7 @@ const card = computed(() => cardQuery.data.value ?? null)
               <EmptyTitle>Belum ada mutasi tabungan</EmptyTitle>
               <EmptyDescription>
                 Belum ada setoran atau penarikan yang tercatat hingga tanggal
-                {{ formatAccountingDate(card.asOfDate) }}.
+                {{ formatDate(card.asOfDate) }}.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

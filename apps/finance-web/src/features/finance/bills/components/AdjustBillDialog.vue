@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -12,7 +13,6 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { todayIsoDate } from '../../shared/format'
 import type { AdjustBillPayload, BillLineItem } from '../../shared/types'
 import { createAdjustBillSchema } from '../schemas/billSchemas'
 import AdjustBillFields from './AdjustBillFields.vue'
@@ -46,7 +46,7 @@ const { handleSubmit, resetForm, values } = useForm({
     kind: 'WAIVER' as AdjustBillPayload['kind'],
     itemId: '',
     amount: 0,
-    adjustmentDate: todayIsoDate(),
+    adjustmentDate: todayWib(),
     reason: '',
   },
 })
@@ -68,7 +68,7 @@ watch(
         kind: 'WAIVER',
         itemId: defaultItem,
         amount: 0,
-        adjustmentDate: todayIsoDate(),
+        adjustmentDate: todayWib(),
         reason: '',
       },
     })

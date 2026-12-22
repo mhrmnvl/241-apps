@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Plus } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -11,7 +12,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { formatRupiah } from '../../shared/format'
 import type {
   AcademicYearRefItem,
   BudgetPlanItem,

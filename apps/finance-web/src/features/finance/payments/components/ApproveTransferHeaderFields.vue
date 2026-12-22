@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { DatePicker } from '@mts241alikhlash/ui'
 import { Label } from '@mts241alikhlash/ui/label'
 import {
@@ -8,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { formatRupiah } from '../../shared/format'
 import type {
   CashAccountItem,
   TransferConfirmationItem,

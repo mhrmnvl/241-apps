@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { useId } from 'vue'
 import { DatePicker, FormattedNumberInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -14,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { MONTH_NAMES } from '../../shared/config'
 import type { AcademicYearRefItem, SemesterRefItem } from '../../shared/types'
 
 defineProps<{

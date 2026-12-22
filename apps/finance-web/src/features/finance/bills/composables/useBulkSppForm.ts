@@ -1,7 +1,7 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
-import { todayIsoDate } from '../../shared/format'
 import type {
   AcademicYearRefItem,
   BulkSppPayload,
@@ -37,9 +37,9 @@ export function useBulkSppForm(
       feeTypeId: '',
       academicYearId: '',
       semesterId: '',
-      periodMonth: String(Number(todayIsoDate().slice(5, 7))),
-      periodYear: Number(todayIsoDate().slice(0, 4)),
-      issueDate: todayIsoDate(),
+      periodMonth: String(Number(todayWib().slice(5, 7))),
+      periodYear: Number(todayWib().slice(0, 4)),
+      issueDate: todayWib(),
       dueDate: '',
       targetMode: 'ALL' as BulkTargetMode,
       gradeId: '',
@@ -78,7 +78,7 @@ export function useBulkSppForm(
     () => props.open,
     (isOpen) => {
       if (!isOpen) return
-      const today = todayIsoDate()
+      const today = todayWib()
       studentSearch.value = ''
       resetForm({
         values: {

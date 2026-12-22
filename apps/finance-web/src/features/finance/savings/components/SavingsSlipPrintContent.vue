@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -8,11 +13,6 @@ import {
   SAVINGS_TX_TYPE_LABELS,
   SAVINGS_TX_TYPE_VARIANTS,
 } from '../../shared/config'
-import {
-  formatAccountingDate,
-  formatRupiah,
-  todayIsoDate,
-} from '../../shared/format'
 import type {
   SchoolUnitLetterhead,
   StudentSavingsTransactionItem,
@@ -37,7 +37,7 @@ const schoolCodesLine = computed(() => {
   return parts.join(' | ')
 })
 
-const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
+const printedDate = computed(() => formatDate(todayWib()))
 </script>
 
 <template>
@@ -108,7 +108,7 @@ const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
       <div>
         <dt class="text-control text-muted-foreground">Tanggal Transaksi</dt>
         <dd class="font-medium tabular-nums">
-          {{ formatAccountingDate(transaction.transactionDate) }}
+          {{ formatDate(transaction.transactionDate) }}
         </dd>
       </div>
       <div>

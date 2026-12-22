@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Wallet } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -15,7 +16,6 @@ import {
   EmptyTitle,
 } from '@mts241alikhlash/ui/empty'
 import { FUND_KIND_LABELS, RESTRICTION_LABELS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type { DashboardFund } from '../../shared/types'
 
 defineProps<{

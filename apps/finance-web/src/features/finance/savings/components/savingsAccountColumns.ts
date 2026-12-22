@@ -1,7 +1,10 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { StudentSavingsAccountItem, TableColumn } from '../../shared/types'
 
 export function createSavingsAccountColumns(options: {
@@ -74,13 +77,13 @@ export function createSavingsAccountColumns(options: {
         sortable: true,
         mobileLabel: 'Mutasi Terakhir',
         mobileValue: (row: StudentSavingsAccountItem) =>
-          formatAccountingDate(row.updatedAt),
+          formatDate(row.updatedAt),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.updatedAt),
+          formatDate(row.original.updatedAt),
         ),
     },
     {

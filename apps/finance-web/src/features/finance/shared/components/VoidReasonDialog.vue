@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { watch } from 'vue'
 import { DatePicker } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -14,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { todayIsoDate } from '../format'
 import { voidReasonSchema } from '../schemas/voidSchema'
 
 const props = defineProps<{
@@ -118,7 +118,7 @@ const onSubmit = handleSubmit((form) => {
             <FormControl>
               <DatePicker
                 :model-value="typeof value === 'string' ? value : ''"
-                :placeholder="todayIsoDate()"
+                :placeholder="todayWib()"
                 allow-future-dates
                 :disabled="submitting"
                 @update:model-value="handleChange"

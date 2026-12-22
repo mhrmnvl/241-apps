@@ -1,7 +1,8 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import { BILL_STATUS_LABELS, PAYER_KIND_LABELS } from '../../shared/config'
 import { downloadCsvExcel } from '../../shared/exportCsv'
-import { extractFinanceError, formatAccountingDate } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import type {
   BulkSppPayload,
   BulkSppResult,
@@ -34,8 +35,8 @@ export function exportBillsToCsv(
       row.payerCodeSnapshot,
       gradeNameByUserId.get(row.payerUserId) ?? '-',
       PAYER_KIND_LABELS[row.payerKind],
-      formatAccountingDate(row.issueDate),
-      formatAccountingDate(row.dueDate),
+      formatDate(row.issueDate),
+      formatDate(row.dueDate),
       row.totalAmount,
       row.paidAmount,
       row.remainingAmount,

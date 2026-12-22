@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
   Card,
@@ -15,7 +19,6 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { CashFlowItem, CashFlowReport } from '../../shared/types'
 
 const props = defineProps<{
@@ -66,8 +69,8 @@ const sections = computed<SectionBlock[]>(() => [
   <Card gap="none">
     <CardHeader standard>
       <CardTitle size="md">
-        Laporan Arus Kas: {{ formatAccountingDate(report.fromDate) }} s.d.
-        {{ formatAccountingDate(report.toDate) }}
+        Laporan Arus Kas: {{ formatDate(report.fromDate) }} s.d.
+        {{ formatDate(report.toDate) }}
       </CardTitle>
     </CardHeader>
     <CardContent variant="flush">

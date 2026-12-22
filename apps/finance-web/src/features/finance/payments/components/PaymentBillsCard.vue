@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Plus } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -15,7 +16,6 @@ import {
   EmptyTitle,
 } from '@mts241alikhlash/ui/empty'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { formatRupiah } from '../../shared/format'
 import type { AllocationValidationResult } from '../schemas/paymentSchema'
 import type {
   ActivityGroupKey,

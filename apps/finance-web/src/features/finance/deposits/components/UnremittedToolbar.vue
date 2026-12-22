@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { DatePicker, DateRangePicker, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -12,7 +13,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { CASHIER_DEPOSIT_SOURCE_LABELS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type {
   CashierDepositSourceType,
   DateRangeValue,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { ArrowRight } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import {
@@ -7,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { formatRupiah } from '../../shared/format'
 
 defineProps<{
   activeStudentReceivables: number

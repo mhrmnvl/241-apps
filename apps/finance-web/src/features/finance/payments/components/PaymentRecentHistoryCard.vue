@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Printer } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -13,7 +17,6 @@ import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { StudentPaymentItem } from '../../shared/types'
 
 defineProps<{
@@ -73,7 +76,7 @@ const emit = defineEmits<{
               </Badge>
             </div>
             <p class="text-control text-muted-foreground tabular-nums">
-              {{ formatAccountingDate(payment.paymentDate) }} ·
+              {{ formatDate(payment.paymentDate) }} ·
               {{ PAYMENT_METHOD_LABELS[payment.paymentMethod] }}
             </p>
           </div>

@@ -1,9 +1,9 @@
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { CreditCard, Eye, MessageCircle } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { PAYER_KIND_LABELS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type { ArrearsPayerItem, TableColumn } from '../../shared/types'
 import { buildArrearsWhatsAppUrl } from '../../shared/whatsapp'
 

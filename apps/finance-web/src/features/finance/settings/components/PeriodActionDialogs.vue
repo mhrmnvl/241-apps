@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatMonthYear,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
   AlertDialog,
@@ -9,7 +13,6 @@ import {
   AlertDialogTitle,
 } from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatMonthLabel, formatRupiah } from '../../shared/format'
 import type { PostOpeningBalancePayload } from '../../shared/types'
 import type { PeriodMonthRow } from './periodColumns'
 
@@ -47,7 +50,7 @@ const pendingOpeningTotal = computed(
           Tutup Periode
           {{
             closeTarget
-              ? formatMonthLabel(closeTarget.year, closeTarget.month)
+              ? formatMonthYear(closeTarget.year, closeTarget.month)
               : ''
           }}?
         </AlertDialogTitle>

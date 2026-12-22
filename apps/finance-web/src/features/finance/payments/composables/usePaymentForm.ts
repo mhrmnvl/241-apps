@@ -1,9 +1,10 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { PAYER_KINDS } from '../../shared/config'
-import { extractFinanceError, todayIsoDate } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import {
   paymentFormSchema,
   validatePaymentAllocations,
@@ -32,7 +33,7 @@ export function usePaymentForm() {
     initialValues: {
       payerKind: initialPayerKind,
       payerUserId: initialPayerUserId,
-      paymentDate: todayIsoDate(),
+      paymentDate: todayWib(),
       cashAccountId: '',
       paymentMethod: 'CASH' as 'CASH' | 'TRANSFER',
       note: '',

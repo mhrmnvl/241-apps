@@ -1,8 +1,11 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Power } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type {
   FeeTypeItem,
   StudentFeeConcessionItem,
@@ -77,15 +80,15 @@ export function createConcessionColumns(options: {
       meta: {
         mobileLabel: 'Masa Berlaku',
         mobileValue: (row: StudentFeeConcessionItem) =>
-          `${formatAccountingDate(row.effectiveFrom)} s.d. ${row.effectiveTo ? formatAccountingDate(row.effectiveTo) : 'Seterusnya'}`,
+          `${formatDate(row.effectiveFrom)} s.d. ${row.effectiveTo ? formatDate(row.effectiveTo) : 'Seterusnya'}`,
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          `${formatAccountingDate(row.original.effectiveFrom)} s.d. ${
+          `${formatDate(row.original.effectiveFrom)} s.d. ${
             row.original.effectiveTo
-              ? formatAccountingDate(row.original.effectiveTo)
+              ? formatDate(row.original.effectiveTo)
               : 'Seterusnya'
           }`,
         ),

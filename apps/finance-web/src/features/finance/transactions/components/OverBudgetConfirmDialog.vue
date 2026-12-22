@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -8,7 +9,7 @@ import {
   AlertDialogTitle,
 } from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatRupiah, type OverBudgetDetails } from '../../shared/format'
+import { type OverBudgetDetails } from '../../shared/format'
 
 defineProps<{
   open: boolean

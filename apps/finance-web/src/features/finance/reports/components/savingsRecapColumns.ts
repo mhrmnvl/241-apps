@@ -1,8 +1,8 @@
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Eye } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatRupiah } from '../../shared/format'
 import type { SavingsRecapItem, TableColumn } from '../../shared/types'
 
 export function createSavingsRecapColumns(options: {

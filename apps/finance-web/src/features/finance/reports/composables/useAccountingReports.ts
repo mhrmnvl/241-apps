@@ -1,10 +1,11 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import { extractFinanceError, todayIsoDate } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import type {
   ActivityQuery,
   BalanceSheetQuery,
@@ -34,7 +35,7 @@ export function useAccountingReports() {
 
   const activeTab = ref<AccountingReportTab>('general-ledger')
   const dateRange = ref<DateRangeValue>(defaultMonthDateRange())
-  const asOfDate = ref<string>(todayIsoDate())
+  const asOfDate = ref<string>(todayWib())
   const glAccountFilter = ref<string>('')
   const fundFilter = ref<string>('ALL')
 

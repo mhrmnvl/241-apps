@@ -1,15 +1,15 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   CASHIER_DEPOSIT_STATUS_LABELS,
   CASHIER_DEPOSIT_STATUS_VARIANTS,
 } from '../../shared/config'
-import {
-  formatAccountingDate,
-  formatRupiah,
-  todayIsoDate,
-} from '../../shared/format'
 import type { CashierDepositDetailItem } from '../../shared/types'
 import DepositSlipItemsTable from './DepositSlipItemsTable.vue'
 
@@ -40,7 +40,7 @@ const schoolCodesLine = computed(() => {
   return parts.join(' | ')
 })
 
-const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
+const printedDate = computed(() => formatDate(todayWib()))
 </script>
 
 <template>
@@ -91,7 +91,7 @@ const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
       <div>
         <dt class="text-xs text-muted-foreground">Tanggal Setor</dt>
         <dd class="text-control font-medium tabular-nums">
-          {{ formatAccountingDate(detail.deposit.depositDate) }}
+          {{ formatDate(detail.deposit.depositDate) }}
         </dd>
       </div>
       <div>

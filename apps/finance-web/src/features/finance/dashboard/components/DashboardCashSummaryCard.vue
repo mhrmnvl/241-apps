@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Banknote, Landmark } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -15,7 +16,6 @@ import {
   EmptyTitle,
 } from '@mts241alikhlash/ui/empty'
 import { CASH_ACCOUNT_TYPE_LABELS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type { DashboardCashAccount } from '../../shared/types'
 
 defineProps<{

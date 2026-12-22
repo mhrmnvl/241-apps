@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
+import {
   Table,
   TableBody,
   TableCell,
@@ -9,7 +13,6 @@ import {
   TableRow,
 } from '@mts241alikhlash/ui/table'
 import { JOURNAL_SOURCE_TYPE_LABELS } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { CashbookEntry, FundCashbookReport } from '../../shared/types'
 
 defineProps<{
@@ -53,7 +56,7 @@ defineProps<{
             {{ entry.entryNumber }}
           </TableCell>
           <TableCell class="px-2 py-1.5 tabular-nums whitespace-nowrap">
-            {{ formatAccountingDate(entry.entryDate) }}
+            {{ formatDate(entry.entryDate) }}
           </TableCell>
           <TableCell class="px-2 py-1.5">
             {{ entry.cashAccountName }}

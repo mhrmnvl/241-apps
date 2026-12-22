@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { AlertTriangle, RefreshCw } from '@lucide/vue'
@@ -204,10 +205,10 @@ function exportFeeTypeRecap() {
         <AlertTitle>Batas Pengambilan Data Tercapai</AlertTitle>
         <AlertDescription>
           Rekap progres menghitung
-          {{ bills.length.toLocaleString('id-ID') }} dari total
-          {{ totalBillsCount.toLocaleString('id-ID') }} tagihan (maksimal 1.000
-          tagihan pertama). Persempit filter pos dana atau tahun ajaran untuk
-          melihat seluruh data.
+          {{ formatNumber(bills.length) }} dari total
+          {{ formatNumber(totalBillsCount) }} tagihan (maksimal 1.000 tagihan
+          pertama). Persempit filter pos dana atau tahun ajaran untuk melihat
+          seluruh data.
         </AlertDescription>
       </Alert>
 

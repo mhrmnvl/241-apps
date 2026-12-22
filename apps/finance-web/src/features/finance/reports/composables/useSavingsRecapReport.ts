@@ -1,8 +1,9 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
-import { extractFinanceError, todayIsoDate } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import type { SavingsRecapReportQuery } from '../../shared/types'
 import { reportsService } from '../services/reportsService'
 
@@ -12,7 +13,7 @@ export function useSavingsRecapReport() {
 
   const page = ref(1)
   const pageSize = ref(10)
-  const asOfDate = ref<string>(todayIsoDate())
+  const asOfDate = ref<string>(todayWib())
   const activeStatusFilter = ref<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL')
   const search = ref('')
 
@@ -47,7 +48,7 @@ export function useSavingsRecapReport() {
   })
 
   function resetFilters() {
-    asOfDate.value = todayIsoDate()
+    asOfDate.value = todayWib()
     activeStatusFilter.value = 'ALL'
     search.value = ''
     page.value = 1
@@ -56,7 +57,7 @@ export function useSavingsRecapReport() {
   const activeFiltersCount = computed(() => {
     let count = 0
     if (activeStatusFilter.value !== 'ALL') count += 1
-    if (asOfDate.value && asOfDate.value !== todayIsoDate()) count += 1
+    if (asOfDate.value && asOfDate.value !== todayWib()) count += 1
     return count
   })
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { useId } from 'vue'
 import { CheckCircle2, RefreshCw } from '@lucide/vue'
 import { AppCombobox, DatePicker } from '@mts241alikhlash/ui'
@@ -10,7 +11,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import { formatRupiah } from '../../shared/format'
 
 defineProps<{
   cashAccountOptions: { value: string; label: string }[]

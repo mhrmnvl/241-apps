@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatMonthYear } from '@mts241alikhlash/web-shared/utils/format'
 import { watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -13,7 +14,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { formatMonthLabel } from '../../shared/format'
 import { reopenPeriodSchema } from '../schemas/periodSchema'
 
 const props = defineProps<{
@@ -67,7 +67,7 @@ const onSubmit = handleSubmit((form) => {
       <DialogHeader standard>
         <DialogTitle>
           Buka Kembali Periode
-          {{ period ? formatMonthLabel(period.year, period.month) : '' }}
+          {{ period ? formatMonthYear(period.year, period.month) : '' }}
         </DialogTitle>
         <DialogDescription>
           Masukkan alasan pembukaan kembali periode fiskal untuk pencatatan

@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
+import {
+  formatMonthYear,
+  formatNumber,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
-import { MONTH_NAMES } from '../../shared/config'
-import { formatMonthLabel, formatRupiah } from '../../shared/format'
 import type { DashboardMonthlyPoint } from '../../shared/types'
 
 const props = defineProps<{
@@ -43,7 +47,7 @@ const barGroups = computed(() => {
   return props.monthlySeries.map((point, index) => {
     const monthName = MONTH_NAMES[point.monthNumber - 1] ?? point.month
     const shortLabel = `${monthName.slice(0, 3)} ${String(point.year).slice(-2)}`
-    const fullLabel = formatMonthLabel(point.year, point.monthNumber)
+    const fullLabel = formatMonthYear(point.year, point.monthNumber)
     const centerX = PAD_LEFT + slotWidth * (index + 0.5)
     const inflowHeight = Math.max(
       point.inflow > 0 ? 2 : 0,
@@ -74,10 +78,10 @@ const barGroups = computed(() => {
 function formatYTick(tick: number): string {
   const abs = Math.abs(tick)
   if (abs >= 1_000_000_000) {
-    return `${(tick / 1_000_000_000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} M`
+    return `${formatNumber(tick / 1_000_000_000, 1)} M`
   }
   if (abs >= 1_000_000) {
-    return `${(tick / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} jt`
+    return `${formatNumber(tick / 1_000_000, 1)} jt`
   }
   if (abs >= 1_000) {
     return `${Math.round(tick / 1_000)} rb`

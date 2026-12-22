@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { DatePicker, FormattedNumberInput } from '@mts241alikhlash/ui'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import {
@@ -9,8 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { MONTH_NAMES } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type {
   AcademicYearRefItem,
   FeeTypeItem,

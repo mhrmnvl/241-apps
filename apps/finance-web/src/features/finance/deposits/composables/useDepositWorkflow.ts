@@ -1,9 +1,6 @@
+import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, reactive, ref, type Ref } from 'vue'
-import {
-  extractFinanceError,
-  toAccountingDateInput,
-  todayIsoDate,
-} from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import type {
   CashierDepositItem,
   CashierDepositSourceItemPayload,
@@ -44,7 +41,7 @@ export function useDepositWorkflow(options: {
   }
 
   const editTarget = ref<CashierDepositItem | null>(null)
-  const editDate = ref(todayIsoDate())
+  const editDate = ref(todayWib())
   const editNote = ref('')
   const editSelectedKeys = reactive<Record<string, boolean>>({})
   const editError = ref<string | null>(null)
@@ -82,8 +79,7 @@ export function useDepositWorkflow(options: {
 
   function openEditDraft(deposit: CashierDepositItem) {
     editTarget.value = deposit
-    editDate.value =
-      toAccountingDateInput(deposit.depositDate) || todayIsoDate()
+    editDate.value = toDateInput(deposit.depositDate) || todayWib()
     editNote.value = deposit.note ?? ''
     editError.value = null
     for (const key of Object.keys(editSelectedKeys))
@@ -114,7 +110,7 @@ export function useDepositWorkflow(options: {
       await options.updateDeposit({
         id: editTarget.value.id,
         body: {
-          depositDate: editDate.value || todayIsoDate(),
+          depositDate: editDate.value || todayWib(),
           items,
           note: editNote.value.trim() || null,
         },

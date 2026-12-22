@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { PAYER_KIND_LABELS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type { StudentBillsReport } from '../../shared/types'
 
 defineProps<{

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { RefreshCw } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -16,7 +20,6 @@ import {
   CASHIER_DEPOSIT_SOURCE_SHORT_LABELS,
   CASHIER_DEPOSIT_SOURCE_VARIANTS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { UnremittedCashReceiptItem } from '../../shared/types'
 import { receiptKey } from '../composables/useUnremittedSelection'
 
@@ -127,7 +130,7 @@ function onToggleRow(key: string, event: Event) {
             {{ item.documentNumber }}
           </TableCell>
           <TableCell class="px-3 py-2 tabular-nums whitespace-nowrap">
-            {{ formatAccountingDate(item.transactionDate) }}
+            {{ formatDate(item.transactionDate) }}
           </TableCell>
           <TableCell class="px-3 py-2">
             <div class="font-medium">

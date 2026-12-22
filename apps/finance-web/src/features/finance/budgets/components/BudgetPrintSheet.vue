@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
+import {
   Table,
   TableBody,
   TableCell,
@@ -9,11 +13,7 @@ import {
 } from '@mts241alikhlash/ui/table'
 import ReportPrintHeader from '../../reports/components/ReportPrintHeader.vue'
 import { CATEGORY_DIRECTION_LABELS } from '../../shared/config'
-import {
-  formatAccountingDate,
-  formatPercent,
-  formatRupiah,
-} from '../../shared/format'
+import { formatPercent } from '../../shared/format'
 import type {
   BudgetPlanItem,
   BudgetRealizationResponse,
@@ -34,7 +34,7 @@ defineProps<{
   >
     <ReportPrintHeader
       title="Laporan Realisasi Anggaran RAPBM"
-      :subtitle="`${plan.name} (${formatAccountingDate(plan.startDate)} - ${formatAccountingDate(plan.endDate)})`"
+      :subtitle="`${plan.name} (${formatDate(plan.startDate)} - ${formatDate(plan.endDate)})`"
       :fund-label="`Tahun Ajaran ${academicYearName}`"
     />
 
