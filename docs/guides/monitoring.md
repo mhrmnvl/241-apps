@@ -38,9 +38,17 @@ Open the bell icon on the system and enable:
 - **Disk Usage**: above 85 %
 - **Memory Usage**: above 90 % for 5 minutes
 
+## Stopped services
+
+Container Health does not fire for a stopped container. Add a monitor for every service instead:
+
+1. Open **Network Monitors** and add a monitor with protocol HTTP, run by this server, with the service's `/health` URL as target. The agent uses the host network, so the URL must be reachable from the host, for example a port published on `127.0.0.1`.
+2. In the server's alerts, enable **Network Monitor Loss** with a low threshold. It measures loss over one hour, so a higher threshold alerts later.
+3. Stop one service, confirm the Telegram message arrives, and start it again.
+
 ## Limits
 
-- Beszel does not alert when a container is stopped. Only running containers are reported, and only those with a health check can become unhealthy. `restart: unless-stopped` brings crashed containers back.
+- Only running containers are reported, and only those with a health check can become unhealthy. A stopped container without a `/health` URL raises no alert.
 - A server that is completely down cannot send its own alert, because the hub runs on the same server.
 
 Backup failures are reported by the backup scripts, not by Beszel.

@@ -33,7 +33,7 @@ Errors in the last hour:
 _time:1h level:ERROR
 ```
 
-Everything about one request:
+Everything about one request. The Rust services do not log the request id yet, so this finds only lines from programs that do:
 
 ```logsql
 request_id:"3f1c2a9e-0000-0000-0000-000000000000"

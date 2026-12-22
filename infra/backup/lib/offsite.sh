@@ -12,7 +12,10 @@ offsite_objects() {
 
 offsite_monthly() {
   local dest="$remote/monthly/${day%-*}"
-  if rclone lsf "$dest" 2>/dev/null | grep -qx SHA256SUMS; then
+  local names status=0
+  names=$(rclone lsf "$dest" 2>/dev/null) || status=$?
+  ((status == 0 || status == 3)) || return 1
+  if grep -qx SHA256SUMS <<<"$names"; then
     return 0
   fi
   rclone copy "$target" "$dest" --include '/*.dump.age' &&

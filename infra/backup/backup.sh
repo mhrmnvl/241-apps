@@ -12,6 +12,7 @@ on_exit() {
   ((status == 0)) || notify_failure "241-apps backup failed on $(uname -n): ${problems[*]:-exit status $status}"
 }
 trap on_exit EXIT
+trap 'exit 143' TERM INT HUP
 
 root="${BACKUP_ROOT:-/var/backups/241-apps}"
 keep="${BACKUP_KEEP_DAYS:-14}"
@@ -30,6 +31,12 @@ fi
 if [[ -z $remote ]]; then
   problems+=("BACKUP_RCLONE_REMOTE is missing")
   echo "BACKUP_RCLONE_REMOTE is missing" >&2
+  exit 1
+fi
+
+if ((${#databases[@]} == 0)); then
+  problems+=("BACKUP_DATABASES is empty")
+  echo "BACKUP_DATABASES is empty" >&2
   exit 1
 fi
 

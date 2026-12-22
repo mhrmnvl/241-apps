@@ -57,4 +57,14 @@ grep -q "chat_id=42" "$SINK" || fail "no alert for bad configuration"
 TELEGRAM_BOT_TOKEN="" BACKUP_AGE_RECIPIENT="" backup && fail "missing recipient accepted"
 grep -q "Telegram is not configured" "$tmp/out" || fail "unset Telegram not logged"
 
+if BACKUP_DATABASES="  " backup; then fail "empty database list accepted"; fi
+
+cat >"$tmp/bin/pg_dump" <<'SHIM'
+#!/usr/bin/env bash
+kill -TERM "$PPID"
+SHIM
+: >"$SINK"
+if backup; then fail "terminated run exits zero"; fi
+grep -q "chat_id=42" "$SINK" || fail "no alert for a terminated run"
+
 echo PASS

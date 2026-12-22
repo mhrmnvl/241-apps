@@ -16,7 +16,7 @@ Put the `age1...` public key in `BACKUP_AGE_RECIPIENT`. Store `key.txt` offline.
 
 ## Install
 
-On the server, with `age`, `rclone` and the PostgreSQL client installed:
+First installation only, on the server, with `age`, `rclone` and the PostgreSQL client installed. On an upgrade, copy only `infra/backup` and the units, because the `backup.env` line would overwrite your settings:
 
 ```bash
 sudo install -d -m 700 /etc/241-apps /var/backups/241-apps

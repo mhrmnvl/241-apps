@@ -36,4 +36,28 @@ backup || fail "second run exits non-zero"
 [[ $(sha256sum "$remote/monthly/2027-01/$db_a.dump.age") == "$monthly" ]] || fail "monthly copy replaced"
 [[ $(cat "$remote/objects-versions/2027-01-01/doc") == one ]] || fail "old object version not kept"
 
+mv "$tmp/bin" "$tmp/shims"
+mkdir "$tmp/bin"
+cp "$tmp/shims"/* "$tmp/bin"
+export REAL_RCLONE
+REAL_RCLONE=$(command -v rclone)
+cat >"$tmp/bin/rclone" <<'SHIM'
+#!/usr/bin/env bash
+if [[ $1 == lsf && $2 == */monthly/2027-01 ]]; then
+  [[ -z ${LSF_BROKEN:-} ]] || exit 1
+  echo SHA256SUMS
+  sleep 1
+  echo "late.dump.age"
+  exit 0
+fi
+exec "$REAL_RCLONE" "$@"
+SHIM
+chmod +x "$tmp/bin/rclone"
+
+monthly=$(sha256sum "$remote/monthly/2027-01/$db_a.dump.age")
+backup || fail "run with a slow listing exits non-zero"
+[[ $(sha256sum "$remote/monthly/2027-01/$db_a.dump.age") == "$monthly" ]] || fail "monthly copy replaced after a slow listing"
+if LSF_BROKEN=1 backup; then fail "listing error ignored"; fi
+[[ $(sha256sum "$remote/monthly/2027-01/$db_a.dump.age") == "$monthly" ]] || fail "monthly copy replaced after a listing error"
+
 echo PASS
