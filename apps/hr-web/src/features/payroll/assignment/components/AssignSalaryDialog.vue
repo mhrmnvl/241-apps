@@ -1,17 +1,7 @@
 <script setup lang="ts">
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
-import { DatePicker } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
+import { DatePicker, FormDialog } from '@mts241alikhlash/ui'
 import {
   FloatingField,
   FormControl,
@@ -91,104 +81,76 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Tetapkan Gaji Pegawai"
+    description="Pilih komponen gaji, nominal Rupiah bulat, dan tanggal berlaku."
+    submit-label="Simpan"
+    :submitting="isSaving || !userId"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Tetapkan Gaji Pegawai</DialogTitle>
-        <DialogDescription>
-          Pilih komponen gaji, nominal Rupiah bulat, dan tanggal berlaku.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="componentId"
+      label="Komponen Gaji"
+      required
+    >
+      <Select
+        :model-value="String(value ?? '')"
+        :disabled="isSaving"
+        @update:model-value="handleChange"
       >
-        <DialogBody class="space-y-4">
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="componentId"
-            label="Komponen Gaji"
-            required
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Pilih komponen gaji" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem
+            v-for="component in activeComponents"
+            :key="component.id"
+            :value="component.id"
           >
-            <Select
-              :model-value="String(value ?? '')"
-              :disabled="isSaving"
-              @update:model-value="handleChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue placeholder="Pilih komponen gaji" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem
-                  v-for="component in activeComponents"
-                  :key="component.id"
-                  :value="component.id"
-                >
-                  {{ component.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingField>
+            {{ component.name }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ componentField }"
-            name="value"
-            :label="isDriven ? 'Tarif per Satuan (Rp)' : 'Nominal (Rp)'"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                inputmode="numeric"
-                :disabled="isSaving"
-              />
-            </FormControl>
-            <FormDescription v-if="isDriven && selected?.driver">
-              Dikalikan {{ DRIVER_LABEL[selected.driver].toLowerCase() }} pada
-              bulan yang dihitung.
-            </FormDescription>
-          </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="value"
+      :label="isDriven ? 'Tarif per Satuan (Rp)' : 'Nominal (Rp)'"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          inputmode="numeric"
+          :disabled="isSaving"
+        />
+      </FormControl>
+      <FormDescription v-if="isDriven && selected?.driver">
+        Dikalikan {{ DRIVER_LABEL[selected.driver].toLowerCase() }} pada bulan
+        yang dihitung.
+      </FormDescription>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="effectiveFrom"
-            label="Berlaku Mulai"
-            required
-            always-float
-          >
-            <FormControl>
-              <DatePicker
-                :model-value="String(value ?? '')"
-                placeholder="Pilih tanggal berlaku"
-                @update:model-value="handleChange"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter standard>
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isSaving"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="isSaving || !userId"
-          >
-            Simpan
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="effectiveFrom"
+      label="Berlaku Mulai"
+      required
+      always-float
+    >
+      <FormControl>
+        <DatePicker
+          :model-value="String(value ?? '')"
+          placeholder="Pilih tanggal berlaku"
+          @update:model-value="handleChange"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

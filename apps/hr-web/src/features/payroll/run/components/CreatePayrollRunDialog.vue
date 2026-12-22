@@ -1,16 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { watch } from 'vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -77,135 +68,107 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Hitung Penggajian Bulanan"
+    description="Pilih periode bulan dan jenis perhitungan gaji."
+    submit-label="Hitung"
+    :submitting="isWorking"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Hitung Penggajian Bulanan</DialogTitle>
-        <DialogDescription>
-          Pilih periode bulan dan jenis perhitungan gaji.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+    <div class="grid grid-cols-2 gap-3">
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="year"
+        label="Tahun"
+        required
       >
-        <DialogBody class="space-y-4">
-          <div class="grid grid-cols-2 gap-3">
-            <FloatingField
-              v-slot="{ value, handleChange }"
-              name="year"
-              label="Tahun"
-              required
+        <Select
+          :model-value="String(value ?? defaultPeriod.year)"
+          :disabled="isWorking"
+          @update:model-value="handleChange(Number($event))"
+        >
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue placeholder="Tahun" />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="y in YEAR_OPTIONS"
+              :key="y"
+              :value="String(y)"
             >
-              <Select
-                :model-value="String(value ?? defaultPeriod.year)"
-                :disabled="isWorking"
-                @update:model-value="handleChange(Number($event))"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full">
-                    <SelectValue placeholder="Tahun" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem
-                    v-for="y in YEAR_OPTIONS"
-                    :key="y"
-                    :value="String(y)"
-                  >
-                    {{ y }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingField>
+              {{ y }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingField>
 
-            <FloatingField
-              v-slot="{ value, handleChange }"
-              name="month"
-              label="Bulan"
-              required
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="month"
+        label="Bulan"
+        required
+      >
+        <Select
+          :model-value="String(value ?? defaultPeriod.month)"
+          :disabled="isWorking"
+          @update:model-value="handleChange(Number($event))"
+        >
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue placeholder="Bulan" />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="(name, index) in MONTH_NAMES"
+              :key="name"
+              :value="String(index + 1)"
             >
-              <Select
-                :model-value="String(value ?? defaultPeriod.month)"
-                :disabled="isWorking"
-                @update:model-value="handleChange(Number($event))"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full">
-                    <SelectValue placeholder="Bulan" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem
-                    v-for="(name, index) in MONTH_NAMES"
-                    :key="name"
-                    :value="String(index + 1)"
-                  >
-                    {{ name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingField>
-          </div>
+              {{ name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingField>
+    </div>
 
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="kind"
-            label="Jenis Perhitungan"
-            required
-          >
-            <Select
-              :model-value="String(value ?? 'ORIGINAL')"
-              :disabled="isWorking"
-              @update:model-value="handleChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue placeholder="Pilih jenis" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="ORIGINAL">Utama</SelectItem>
-                <SelectItem value="ADJUSTMENT">Penyesuaian</SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingField>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="kind"
+      label="Jenis Perhitungan"
+      required
+    >
+      <Select
+        :model-value="String(value ?? 'ORIGINAL')"
+        :disabled="isWorking"
+        @update:model-value="handleChange"
+      >
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Pilih jenis" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem value="ORIGINAL">Utama</SelectItem>
+          <SelectItem value="ADJUSTMENT">Penyesuaian</SelectItem>
+        </SelectContent>
+      </Select>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ componentField }"
-            name="note"
-            label="Catatan"
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isWorking"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter standard>
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isWorking"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="isWorking"
-          >
-            Hitung
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="note"
+      label="Catatan"
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isWorking"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

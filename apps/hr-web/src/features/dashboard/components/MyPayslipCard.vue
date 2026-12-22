@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { DashboardCard } from '@mts241alikhlash/ui'
 import { formatMonthYear } from '@mts241alikhlash/web-shared/utils/format'
 import { useQuery } from '@tanstack/vue-query'
 import { RouterLink } from 'vue-router'
 import { dashboardApi } from '../api/dashboardApi'
-import DashboardCard from './DashboardCard.vue'
 
 const query = useQuery({
   queryKey: ['dashboard', 'latest-payslip-period'],

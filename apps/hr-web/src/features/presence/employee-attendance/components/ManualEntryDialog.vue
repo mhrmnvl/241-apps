@@ -3,18 +3,9 @@ import { computed, watch } from 'vue'
 import {
   AppCombobox,
   DatePicker,
+  FormDialog,
   type ComboboxOption,
 } from '@mts241alikhlash/ui'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -72,141 +63,113 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Catat Kehadiran Manual"
+    description="Catat kehadiran pegawai secara manual (waktu WIB / Asia/Jakarta)."
+    submit-label="Simpan"
+    :submitting="isSaving"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Catat Kehadiran Manual</DialogTitle>
-        <DialogDescription>
-          Catat kehadiran pegawai secara manual (waktu WIB / Asia/Jakarta).
-        </DialogDescription>
-      </DialogHeader>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="userId"
+      label="Pegawai"
+      required
+      always-float
+    >
+      <FormControl>
+        <AppCombobox
+          :model-value="String(value ?? '')"
+          :options="employeeOptions"
+          placeholder="Pilih Pegawai"
+          search-placeholder="Cari nama atau NIP pegawai..."
+          empty-text="Pegawai tidak ditemukan."
+          :disabled="employeesQuery.isPending.value || isSaving"
+          @update:model-value="handleChange"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+    <div class="grid grid-cols-2 gap-4">
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="date"
+        label="Tanggal"
+        required
+        always-float
       >
-        <DialogBody class="space-y-4">
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="userId"
-            label="Pegawai"
-            required
-            always-float
-          >
-            <FormControl>
-              <AppCombobox
-                :model-value="String(value ?? '')"
-                :options="employeeOptions"
-                placeholder="Pilih Pegawai"
-                search-placeholder="Cari nama atau NIP pegawai..."
-                empty-text="Pegawai tidak ditemukan."
-                :disabled="employeesQuery.isPending.value || isSaving"
-                @update:model-value="handleChange"
-              />
-            </FormControl>
-          </FloatingField>
+        <FormControl>
+          <DatePicker
+            :model-value="String(value ?? '')"
+            @update:model-value="handleChange"
+          />
+        </FormControl>
+      </FloatingField>
 
-          <div class="grid grid-cols-2 gap-4">
-            <FloatingField
-              v-slot="{ value, handleChange }"
-              name="date"
-              label="Tanggal"
-              required
-              always-float
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="status"
+        label="Status"
+        required
+      >
+        <Select
+          :model-value="String(value ?? 'PRESENT')"
+          :disabled="isSaving"
+          @update:model-value="handleChange"
+        >
+          <FormControl>
+            <SelectTrigger class="w-full">
+              <SelectValue placeholder="Pilih status" />
+            </SelectTrigger>
+          </FormControl>
+          <SelectContent>
+            <SelectItem
+              v-for="(label, key) in DAY_STATUS_LABEL"
+              :key="key"
+              :value="key"
             >
-              <FormControl>
-                <DatePicker
-                  :model-value="String(value ?? '')"
-                  @update:model-value="handleChange"
-                />
-              </FormControl>
-            </FloatingField>
+              {{ label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingField>
+    </div>
 
-            <FloatingField
-              v-slot="{ value, handleChange }"
-              name="status"
-              label="Status"
-              required
-            >
-              <Select
-                :model-value="String(value ?? 'PRESENT')"
-                :disabled="isSaving"
-                @update:model-value="handleChange"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full">
-                    <SelectValue placeholder="Pilih status" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem
-                    v-for="(label, key) in DAY_STATUS_LABEL"
-                    :key="key"
-                    :value="key"
-                  >
-                    {{ label }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingField>
-          </div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <FloatingField
-              v-for="(label, name) in TIME_LABELS"
-              :key="name"
-              v-slot="{ componentField }"
-              :name="name"
-              :label="label"
-              always-float
-            >
-              <FormControl>
-                <Input
-                  type="time"
-                  v-bind="componentField"
-                  :disabled="isSaving"
-                />
-              </FormControl>
-            </FloatingField>
-          </div>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="reason"
-            label="Alasan pencatatan"
-            required
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="2"
-                class="resize-none"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter standard>
-          <Button
-            type="button"
-            variant="outline"
+    <div class="grid grid-cols-2 gap-4">
+      <FloatingField
+        v-for="(label, name) in TIME_LABELS"
+        :key="name"
+        v-slot="{ componentField }"
+        :name="name"
+        :label="label"
+        always-float
+      >
+        <FormControl>
+          <Input
+            type="time"
+            v-bind="componentField"
             :disabled="isSaving"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="isSaving"
-          >
-            Simpan
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+          />
+        </FormControl>
+      </FloatingField>
+    </div>
+
+    <FloatingField
+      v-slot="{ componentField }"
+      name="reason"
+      label="Alasan pencatatan"
+      required
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="2"
+          class="resize-none"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>
