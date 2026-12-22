@@ -18,6 +18,19 @@ Apply to changed behavior in web apps and shared packages. The [root rules](../.
 - Apply selection and ordering before pagination. Use the same selection for rows, totals and exports. Verify ties, an empty page and the last partial page. Fetch all pages only when the user action requires the complete set. Never report partial data as complete.
 - Prevent double submission. After an ambiguous write outcome, verify the recorded result before retrying. Bound polling, retries and parallel requests. Stop timers on disposal and scope changes. Keep pending, failed and unknown outcomes distinguishable.
 
+## Where shared code lives
+
+Look here before writing a helper, dialog or table part. Move code here in the same change that gives it a second app.
+
+| Location | Holds |
+| --- | --- |
+| `packages/web-shared` | Rules without a screen: dates, times, money and file sizes (`utils/format`), grades (`utils/grade`), labels, error messages, list reading, uploads and downloads |
+| `packages/ui` | Screen parts without business data: tables and their column types, `ConfirmDialog`, `FilterDialog`, `FormDialog`, `confirmedDelete`, `vDigits`, base styles |
+| `packages/platform` | Signed-in features used by several apps: session, route guard, app start, profile, address, Excel import and step forms |
+| `packages/vite-config` | Build settings and the table of service routes |
+
+`scripts/check-clones.py` compares blocks of eight or more equal lines between apps and packages and fails when the total in `scripts/clone-baseline.json` grows. Share the new copy. When two files look alike but follow different rules, add them to `allow` with the reason. After removing copies run `python3 scripts/check-clones.py --update`.
+
 ## Rendering, lifetime and network
 
 - Write every route component lazily: `component: () => import('./View.vue')`. A wrapper that takes the loader, such as `sebGated`, is allowed. Wrap signed-in pages with `appShellRoute` and use `notFoundRoute` for the catch-all. Start an app with `mountApp` from `@mts241alikhlash/platform/app` and configure its shell once with `provideAppShell` in the `setup` option. Guard routes with `createRouteGuard` and set page titles with `installRouteTitle`, both from `@mts241alikhlash/platform/auth`. `src/app/providers/routeAccess.json` records who can open each route; update it with `vitest -u` only when an access change is intended. `bun run check:routes` rejects component identifiers and static `.vue` imports in route files.
