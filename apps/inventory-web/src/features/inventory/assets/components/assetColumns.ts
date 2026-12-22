@@ -1,13 +1,12 @@
-import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
-import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
-import { Badge } from '@mts241alikhlash/ui/badge'
-import { createExternalSelectColumn } from '@/shared/table'
 import type {
   DataTableColumnDef,
   DeleteActionCallbacks,
   ExternalSelectColumnOptions,
-} from '@/shared/table'
+} from '@mts241alikhlash/ui'
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
+import { h } from 'vue'
+import { ActionCell, createExternalSelectColumn } from '@mts241alikhlash/ui'
+import { Badge } from '@mts241alikhlash/ui/badge'
 import type { InventoryStatus } from '../../reference-data/types'
 import { countAvailableUnits } from '../logic/unitHelpers'
 import type { InventoryAsset } from '../types'

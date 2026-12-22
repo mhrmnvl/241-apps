@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Filter, Plus } from '@lucide/vue'
@@ -13,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import AssetFilterDialog from '../components/AssetFilterDialog.vue'
 import { createAssetColumns } from '../components/assetColumns'
