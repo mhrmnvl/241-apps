@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { WEEKDAY_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { Plus, Trash2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
@@ -10,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { DAY_LABELS, type ScheduleDraft } from '../types'
+import type { ScheduleDraft } from '../types'
 
 defineProps<{
   idPrefix: string
@@ -68,7 +69,7 @@ const emit = defineEmits<{
                 :key="day"
                 :value="String(day)"
               >
-                {{ DAY_LABELS[day] }}
+                {{ WEEKDAY_NAMES[day % 7] }}
               </SelectItem>
             </SelectContent>
           </Select>

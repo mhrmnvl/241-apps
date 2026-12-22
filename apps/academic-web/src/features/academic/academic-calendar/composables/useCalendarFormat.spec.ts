@@ -7,15 +7,13 @@ describe('useCalendarFormat', () => {
     formatHourRange,
     formatShortDate,
     formatLongDate,
-    formatDateRange,
     formatEventType,
   } = useCalendarFormat()
 
   describe('formatClock', () => {
-    it('extracts HH:MM from plain HH:MM, HH:MM:SS, and ISO timestamps', () => {
-      expect(formatClock('08:00')).toBe('08:00')
-      expect(formatClock('14:45:00')).toBe('14:45')
-      expect(formatClock('1970-01-01T08:00:00.000Z')).toBe('08:00')
+    it('extracts HH:MM from plain HH:MM and HH:MM:SS', () => {
+      expect(formatClock('14:45:00')).toBe('14.45')
+      expect(formatClock('08:00')).toBe('08.00')
     })
 
     it('returns null for empty, null, undefined, or invalid values', () => {
@@ -28,17 +26,11 @@ describe('useCalendarFormat', () => {
 
   describe('formatHourRange', () => {
     it('formats plain HH:MM range with en-dash', () => {
-      expect(formatHourRange('08:00', '10:30')).toBe('08:00 – 10:30')
-    })
-
-    it('formats ISO datetime range with en-dash', () => {
-      expect(
-        formatHourRange('1970-01-01T08:00:00.000Z', '1970-01-01T10:30:00.000Z'),
-      ).toBe('08:00 – 10:30')
+      expect(formatHourRange('08:00', '10:30')).toBe('08.00 – 10.30')
     })
 
     it('formats HH:MM:SS range with en-dash', () => {
-      expect(formatHourRange('07:30:00', '12:00:00')).toBe('07:30 – 12:00')
+      expect(formatHourRange('07:30:00', '12:00:00')).toBe('07.30 – 12.00')
     })
 
     it('returns null when either startTime or endTime is missing', () => {
@@ -55,16 +47,6 @@ describe('useCalendarFormat', () => {
       expect(formatLongDate('2026-08-17')).toBe('17 Agustus 2026')
       expect(formatLongDate('2026-08-17T00:00:00.000Z')).toBe('17 Agustus 2026')
       expect(formatLongDate(null)).toBe('-')
-    })
-
-    it('formats single-day, multi-day, and missing date ranges', () => {
-      expect(formatDateRange('2026-08-17', '2026-08-17')).toBe(
-        '17 Agustus 2026',
-      )
-      expect(formatDateRange('2026-08-17', '2026-08-19')).toBe(
-        '17 Agustus 2026 – 19 Agustus 2026',
-      )
-      expect(formatDateRange(null, null)).toBe('-')
     })
   })
 

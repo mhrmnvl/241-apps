@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { createExternalSelectColumn } from '@/shared/table'
@@ -6,7 +7,6 @@ import type {
   DeleteActionCallbacks,
   ExternalSelectColumnOptions,
 } from '@/shared/table'
-import { formatIndonesianDate } from '@/shared/time'
 import { useCalendarFormat } from '../composables/useCalendarFormat'
 import type { CalendarColumnActions, CalendarEventData } from '../types'
 
@@ -46,16 +46,14 @@ export function createCalendarColumns(
       accessorKey: 'startDate',
       header: 'Tanggal Mulai',
       meta: { mobileLabel: 'Tanggal Mulai' },
-      cell: ({ row }) =>
-        h('div', formatIndonesianDate(row.original.startDate, 'long')),
+      cell: ({ row }) => h('div', formatDate(row.original.startDate)),
     },
     {
       id: 'endDate',
       accessorKey: 'endDate',
       header: 'Tanggal Selesai',
       meta: { mobileLabel: 'Tanggal Selesai' },
-      cell: ({ row }) =>
-        h('div', formatIndonesianDate(row.original.endDate, 'long')),
+      cell: ({ row }) => h('div', formatDate(row.original.endDate)),
     },
     {
       id: 'hours',

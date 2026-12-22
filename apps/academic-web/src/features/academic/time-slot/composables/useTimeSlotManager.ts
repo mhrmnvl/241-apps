@@ -1,7 +1,7 @@
+import { toTimeInput } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import { extractHHMM } from '@/shared/time'
 import { timeSlotApi } from '../api/timeSlotApi'
 import {
   addMinutes,
@@ -37,8 +37,8 @@ function toRow(timeSlot: TimeSlot): EditableTimeSlotRow {
   const row: EditableTimeSlotRow = {
     id: timeSlot.id,
     name: timeSlot.name,
-    startTime: extractHHMM(timeSlot.startTime),
-    endTime: extractHHMM(timeSlot.endTime),
+    startTime: toTimeInput(timeSlot.startTime),
+    endTime: toTimeInput(timeSlot.endTime),
     order: timeSlot.order,
     typeId: timeSlot.type.id || timeSlot.typeId,
     saving: false,

@@ -1,9 +1,9 @@
+import { toTimeInput } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import { extractHHMM } from '@/shared/time'
 import { academicCalendarApi } from '../api/academicCalendarApi'
 import type {
   CalendarCreatePayload,
@@ -165,7 +165,7 @@ export function useAcademicCalendars() {
           .slice(0, 10)
           .localeCompare(b.startDate.slice(0, 10))
         if (diff !== 0) return diff
-        return extractHHMM(a.startTime).localeCompare(extractHHMM(b.startTime))
+        return toTimeInput(a.startTime).localeCompare(toTimeInput(b.startTime))
       })
       .slice(0, 5)
   })

@@ -1,7 +1,7 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import type { DataTableColumnDef } from '@/shared/table'
-import { formatIndonesianDate } from '@/shared/time'
 import type {
   StudentGraduation,
   StudentGraduationColumnActions,
@@ -43,7 +43,7 @@ export function createStudentGraduationColumns(
       meta: { align: 'center' },
       cell: ({ row }) =>
         row.original.graduationDate
-          ? formatIndonesianDate(row.original.graduationDate, 'long')
+          ? formatDate(row.original.graduationDate)
           : '-',
     },
     {

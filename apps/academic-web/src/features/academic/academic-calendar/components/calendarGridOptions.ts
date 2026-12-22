@@ -1,21 +1,6 @@
 import type { Calendar } from '@event-calendar/vue'
 import type { CalendarEventData } from '../types'
 
-export const CALENDAR_MONTHS = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-]
-
 const EVENT_COLORS = [
   'var(--primary)',
   'var(--success)',

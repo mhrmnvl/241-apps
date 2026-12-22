@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref } from 'vue'
 import {
   DayGrid,
@@ -14,7 +15,6 @@ import type { CalendarEventData, DateClickInfo } from '../types'
 import CalendarToolbar from './CalendarToolbar.vue'
 import {
   buildCalendarYears,
-  CALENDAR_MONTHS,
   holidayTheme,
   mapEventsForEventCalendar,
 } from './calendarGridOptions'
@@ -100,7 +100,7 @@ function handleYearChange(val: string) {
     <CalendarToolbar
       :current-month="currentMonth"
       :current-year="currentYear"
-      :months="CALENDAR_MONTHS"
+      :months="MONTH_NAMES"
       :years="years"
       @prev="handlePrev"
       @next="handleNext"

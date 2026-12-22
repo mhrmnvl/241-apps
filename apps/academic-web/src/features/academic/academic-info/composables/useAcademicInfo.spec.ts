@@ -172,7 +172,7 @@ describe('useAcademicInfo', () => {
     vi.useRealTimers()
   })
 
-  it('formats Rust HH:MM calendar times via extractHHMM, keeps today events, and caps upcoming events to 5', async () => {
+  it('formats Rust HH:MM calendar times as display clocks, keeps today events, and caps upcoming events to 5', async () => {
     vi.spyOn(academicInfoApi, 'getCalendars').mockResolvedValue([
       makeCalendar({
         id: 'past',
@@ -231,7 +231,7 @@ describe('useAcademicInfo', () => {
     const { state } = mountComposable(['academic-calendars.read'])
     await flushPromises()
 
-    expect(state.todayLabel.value).toBe('Senin')
+    expect(state.todayLabel).toBe('Senin')
     expect(getSchedulesSpy).not.toHaveBeenCalled()
     expect(getTimeSlotsSpy).not.toHaveBeenCalled()
     expect(state.isLoadingSchedule.value).toBe(false)
@@ -245,10 +245,10 @@ describe('useAcademicInfo', () => {
       'ev-4',
       'ev-5',
     ])
-    expect(state.upcomingEvents.value[0]?.startTime).toBe('07:30')
-    expect(state.upcomingEvents.value[0]?.endTime).toBe('09:00')
-    expect(state.upcomingEvents.value[1]?.startTime).toBe('10:00')
-    expect(state.upcomingEvents.value[1]?.endTime).toBe('11:30')
+    expect(state.upcomingEvents.value[0]?.startTime).toBe('07.30')
+    expect(state.upcomingEvents.value[0]?.endTime).toBe('09.00')
+    expect(state.upcomingEvents.value[1]?.startTime).toBe('10.00')
+    expect(state.upcomingEvents.value[1]?.endTime).toBe('11.30')
   })
 
   it('loads today lessons sorted by timeSlot order and excludes non-lesson slots when permitted', async () => {
@@ -317,10 +317,10 @@ describe('useAcademicInfo', () => {
       'Bahasa Arab',
       'Matematika',
     ])
-    expect(state.todayLessons.value[0]?.startTime).toBe('07:00')
-    expect(state.todayLessons.value[0]?.endTime).toBe('07:45')
-    expect(state.todayLessons.value[1]?.startTime).toBe('07:45')
-    expect(state.todayLessons.value[1]?.endTime).toBe('08:30')
+    expect(state.todayLessons.value[0]?.startTime).toBe('07.00')
+    expect(state.todayLessons.value[0]?.endTime).toBe('07.45')
+    expect(state.todayLessons.value[1]?.startTime).toBe('07.45')
+    expect(state.todayLessons.value[1]?.endTime).toBe('08.30')
   })
 
   it('derives today lessons from /schedules/me without calling /time-slots when lacking time-slots.read', async () => {

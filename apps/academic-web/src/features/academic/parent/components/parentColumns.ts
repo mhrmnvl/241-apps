@@ -1,8 +1,8 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { DataTableColumnDef } from '@/shared/table'
-import { formatIndonesianDate } from '@/shared/time'
 import {
   getIncomeRangeLabel,
   type Parent,
@@ -29,7 +29,7 @@ export function createParentColumns(
       cell: ({ row }) =>
         h(
           'div',
-          `${row.original.birthPlace}, ${formatIndonesianDate(row.original.birthDate, 'short')}`,
+          `${row.original.birthPlace}, ${formatDate(row.original.birthDate)}`,
         ),
     },
     {

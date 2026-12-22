@@ -8,17 +8,6 @@ export type SaveExtracurricularPayload =
 export type SaveExtracurricularSchedulePayload =
   components['schemas']['SaveExtracurricularScheduleInput']
 
-export const DAY_LABELS = [
-  '',
-  'Senin',
-  'Selasa',
-  'Rabu',
-  'Kamis',
-  'Jumat',
-  'Sabtu',
-  'Ahad',
-] as const
-
 export interface ScheduleDraft {
   dayOfWeek: number
   startTime: string
