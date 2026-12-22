@@ -1,7 +1,7 @@
 use axum::extract::Multipart;
-use axum::extract::multipart::{Field, MultipartError};
-use axum::http::StatusCode;
+use axum::extract::multipart::Field;
 use platform_core::error::AppError;
+use platform_core::multipart::{MultipartFailure, UploadedFile, read_file_field};
 use platform_core::pagination::SortOrder;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -56,28 +56,24 @@ pub(crate) struct UploadActivityDocumentForm {
     pub sort_order: Option<i32>,
 }
 
-fn map_multipart_err(err: &MultipartError) -> AppError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return AppError::bad_request_code(
+fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
+    match failure.into() {
+        MultipartFailure::TooLarge => AppError::bad_request_code(
             "FILE_TOO_LARGE",
             "Ukuran file melebihi batas maksimal 10 MiB",
-        );
+        ),
+        MultipartFailure::Invalid(err) => {
+            AppError::bad_request(format!("Gagal membaca data multipart: {err}"))
+        }
+        MultipartFailure::Missing => AppError::bad_request("File dokumen wajib diunggah"),
+        MultipartFailure::Duplicate => {
+            AppError::bad_request("Hanya satu file dokumen yang diizinkan per unggahan")
+        }
     }
-    AppError::bad_request(format!("Gagal membaca data multipart: {err}"))
-}
-
-async fn read_file_field(field: Field<'_>) -> Result<(String, Vec<u8>), AppError> {
-    let file_name = field.file_name().unwrap_or("upload").to_owned();
-    let bytes = field
-        .bytes()
-        .await
-        .map_err(|err| map_multipart_err(&err))?
-        .to_vec();
-    Ok((file_name, bytes))
 }
 
 async fn read_text_field(field: Field<'_>) -> Result<String, AppError> {
-    field.text().await.map_err(|err| map_multipart_err(&err))
+    field.text().await.map_err(upload_error)
 }
 
 fn parse_sort_order(raw: &str) -> Result<i32, AppError> {
@@ -93,17 +89,13 @@ fn parse_sort_order(raw: &str) -> Result<i32, AppError> {
 pub(super) async fn parse_upload_activity_document_form(
     mut multipart: Multipart,
 ) -> Result<UploadActivityDocumentCommand, AppError> {
-    let mut file_data: Option<(String, Vec<u8>)> = None;
+    let mut file_data: Option<UploadedFile> = None;
     let mut doc_type: Option<ActivityDocType> = None;
     let mut title: Option<String> = None;
     let mut notes: Option<String> = None;
     let mut sort_order: i32 = 0;
 
-    while let Some(field) = multipart
-        .next_field()
-        .await
-        .map_err(|err| map_multipart_err(&err))?
-    {
+    while let Some(field) = multipart.next_field().await.map_err(upload_error)? {
         match field.name() {
             Some("file") => {
                 if file_data.is_some() {
@@ -111,7 +103,11 @@ pub(super) async fn parse_upload_activity_document_form(
                         "Hanya satu file dokumen yang diizinkan per unggahan",
                     ));
                 }
-                file_data = Some(read_file_field(field).await?);
+                file_data = Some(
+                    read_file_field(field, "upload")
+                        .await
+                        .map_err(upload_error)?,
+                );
             }
             Some("docType") => {
                 doc_type = Some(ActivityDocType::parse_input(
@@ -125,8 +121,10 @@ pub(super) async fn parse_upload_activity_document_form(
         }
     }
 
-    let (file_name, bytes) =
-        file_data.ok_or_else(|| AppError::bad_request("File dokumen wajib diunggah"))?;
+    let UploadedFile {
+        name: file_name,
+        bytes,
+    } = file_data.ok_or_else(|| upload_error(MultipartFailure::Missing))?;
     let doc_type = doc_type.ok_or_else(|| AppError::bad_request("docType wajib diisi"))?;
     let title = title.ok_or_else(|| AppError::bad_request("Judul dokumen wajib diisi"))?;
     Ok(UploadActivityDocumentCommand {

@@ -1,10 +1,10 @@
 use axum::body::Body;
 use axum::extract::Multipart;
-use axum::extract::multipart::{Field, MultipartError};
 use axum::http::header::{CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS};
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use platform_core::error::AppError;
+use platform_core::multipart::{MultipartFailure, read_single_file};
 use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
 
 use super::visibility::AppKey;
@@ -16,51 +16,30 @@ const MAX_FILENAME_LEN: usize = 128;
 
 pub type ValidatedPortalUpload = ValidatedUpload;
 
-fn map_multipart_err(err: &MultipartError) -> AppError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return AppError::bad_request_code(
-            "FILE_TOO_LARGE",
-            "Ukuran file melebihi batas maksimal 5 MB",
-        );
-    }
-    AppError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Gagal membaca data multipart: {err}"),
-    )
-}
-
-async fn read_file_field(field: Field<'_>) -> Result<(String, Vec<u8>), AppError> {
-    let file_name = field
-        .file_name()
-        .filter(|name| !name.trim().is_empty())
-        .unwrap_or("upload")
-        .to_owned();
-    let bytes = field
-        .bytes()
-        .await
-        .map_err(|err| map_multipart_err(&err))?
-        .to_vec();
-    Ok((file_name, bytes))
-}
-
-pub async fn extract_single_file(mut multipart: Multipart) -> Result<(String, Vec<u8>), AppError> {
-    let mut file_data: Option<(String, Vec<u8>)> = None;
-    while let Some(field) = multipart
-        .next_field()
-        .await
-        .map_err(|err| map_multipart_err(&err))?
-    {
-        if field.name() == Some("file") {
-            if file_data.is_some() {
-                return Err(AppError::bad_request_code(
-                    "INVALID_MULTIPART",
-                    "Hanya satu file yang diizinkan per unggahan",
-                ));
-            }
-            file_data = Some(read_file_field(field).await?);
+fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
+    match failure.into() {
+        MultipartFailure::TooLarge => {
+            AppError::bad_request_code("FILE_TOO_LARGE", "Ukuran file melebihi batas maksimal 5 MB")
         }
+        MultipartFailure::Invalid(err) => AppError::bad_request_code(
+            "INVALID_MULTIPART",
+            format!("Gagal membaca data multipart: {err}"),
+        ),
+        MultipartFailure::Missing => {
+            AppError::bad_request_code("EMPTY_FILE", "File upload wajib diisi")
+        }
+        MultipartFailure::Duplicate => AppError::bad_request_code(
+            "INVALID_MULTIPART",
+            "Hanya satu file yang diizinkan per unggahan",
+        ),
     }
-    file_data.ok_or_else(|| AppError::bad_request_code("EMPTY_FILE", "File upload wajib diisi"))
+}
+
+pub async fn extract_single_file(multipart: Multipart) -> Result<(String, Vec<u8>), AppError> {
+    let file = read_single_file(multipart, "file", "upload")
+        .await
+        .map_err(upload_error)?;
+    Ok((file.name, file.bytes))
 }
 
 pub fn validate_portal_upload(

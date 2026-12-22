@@ -1,7 +1,9 @@
 use axum::Json;
+use axum::extract::multipart::MultipartRejection;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::MultipartFailure;
 use uuid::Uuid;
 
 pub const MAX_PROOF_BYTES: usize = 5 * 1024 * 1024;
@@ -141,6 +143,36 @@ fn sanitize_filename(raw: &str, extension: &str) -> String {
         return format!("proof{suffix}");
     }
     format!("{clean_stem}{suffix}")
+}
+
+pub(crate) fn upload_error(failure: impl Into<MultipartFailure>) -> ProofUploadError {
+    match failure.into() {
+        MultipartFailure::TooLarge => {
+            ProofUploadError::PayloadTooLarge("Ukuran berkas bukti maksimal 5 MB".to_owned())
+        }
+        MultipartFailure::Invalid(err) => ProofUploadError::App(AppError::bad_request_code(
+            "INVALID_PROOF_FILE",
+            format!("Gagal membaca data multipart: {err}"),
+        )),
+        MultipartFailure::Missing => ProofUploadError::App(AppError::bad_request_code(
+            "INVALID_PROOF_FILE",
+            "Berkas bukti wajib dilampirkan",
+        )),
+        MultipartFailure::Duplicate => ProofUploadError::App(AppError::bad_request_code(
+            "INVALID_PROOF_FILE",
+            "Hanya satu berkas bukti yang diizinkan",
+        )),
+    }
+}
+
+pub(crate) fn rejection_error(err: &MultipartRejection) -> ProofUploadError {
+    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
+        return ProofUploadError::PayloadTooLarge("Ukuran berkas bukti maksimal 5 MB".to_owned());
+    }
+    ProofUploadError::App(AppError::bad_request_code(
+        "INVALID_PROOF_FILE",
+        format!("Data multipart tidak valid: {err}"),
+    ))
 }
 
 #[cfg(test)]

@@ -1,6 +1,5 @@
 use axum::Json;
 use axum::body::Body;
-use axum::extract::multipart::MultipartError;
 use axum::extract::{Multipart, Query, State};
 use axum::http::header::{
     CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS,
@@ -10,6 +9,7 @@ use axum::response::{IntoResponse, Response};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::{MultipartFailure, read_single_file};
 use platform_core::response::ApiResponse;
 
 use crate::modules::students::http::dto::parse_optional_uuid;
@@ -132,40 +132,28 @@ fn xlsx_response(bytes: Vec<u8>, disposition: &'static str) -> Response {
         .into_response()
 }
 
-fn map_multipart_err(err: &MultipartError) -> AppError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return AppError::bad_request_code(
-            "FILE_TOO_LARGE",
-            "Excel file exceeds maximum size of 5 MiB",
-        );
+fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
+    match failure.into() {
+        MultipartFailure::TooLarge => {
+            AppError::bad_request_code("FILE_TOO_LARGE", "Excel file exceeds maximum size of 5 MiB")
+        }
+        MultipartFailure::Invalid(err) => AppError::bad_request_code(
+            "INVALID_MULTIPART",
+            format!("Gagal membaca data multipart: {err}"),
+        ),
+        MultipartFailure::Missing => {
+            AppError::bad_request_code("EMPTY_FILE", "File upload wajib diisi")
+        }
+        MultipartFailure::Duplicate => AppError::bad_request_code(
+            "INVALID_MULTIPART",
+            "Hanya satu file yang diizinkan per unggahan",
+        ),
     }
-    AppError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Gagal membaca data multipart: {err}"),
-    )
 }
 
-async fn extract_import_file(mut multipart: Multipart) -> Result<Vec<u8>, AppError> {
-    let mut file_bytes: Option<Vec<u8>> = None;
-    while let Some(field) = multipart
-        .next_field()
+async fn extract_import_file(multipart: Multipart) -> Result<Vec<u8>, AppError> {
+    let file = read_single_file(multipart, "file", "upload")
         .await
-        .map_err(|err| map_multipart_err(&err))?
-    {
-        if field.name() == Some("file") {
-            if file_bytes.is_some() {
-                return Err(AppError::bad_request_code(
-                    "INVALID_MULTIPART",
-                    "Hanya satu file yang diizinkan per unggahan",
-                ));
-            }
-            let bytes = field
-                .bytes()
-                .await
-                .map_err(|err| map_multipart_err(&err))?
-                .to_vec();
-            file_bytes = Some(bytes);
-        }
-    }
-    file_bytes.ok_or_else(|| AppError::bad_request_code("EMPTY_FILE", "File upload wajib diisi"))
+        .map_err(upload_error)?;
+    Ok(file.bytes)
 }

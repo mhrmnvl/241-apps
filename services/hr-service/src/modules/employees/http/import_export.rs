@@ -1,6 +1,6 @@
 use axum::Json;
 use axum::body::Body;
-use axum::extract::multipart::{MultipartError, MultipartRejection};
+use axum::extract::multipart::MultipartRejection;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Multipart, Query, State};
 use axum::http::header::{
@@ -11,6 +11,7 @@ use axum::response::{IntoResponse, Response};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::multipart::{MultipartFailure, read_single_file};
 use platform_core::response::ApiResponse;
 use utoipa::ToSchema;
 
@@ -59,38 +60,30 @@ fn payload_too_large_response(message: String) -> Response {
     (status, Json(body)).into_response()
 }
 
-fn map_multipart_err(err: &MultipartError) -> AppError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return AppError::bad_request_code(
-            "FILE_TOO_LARGE",
-            "Excel file exceeds maximum size of 5 MiB",
-        );
+fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
+    match failure.into() {
+        MultipartFailure::TooLarge => {
+            AppError::bad_request_code("FILE_TOO_LARGE", "Excel file exceeds maximum size of 5 MiB")
+        }
+        MultipartFailure::Invalid(err) => AppError::bad_request_code(
+            "INVALID_MULTIPART",
+            format!("Invalid multipart upload: {err}"),
+        ),
+        MultipartFailure::Missing => {
+            AppError::bad_request_code("EMPTY_FILE", "Excel file is required")
+        }
+        MultipartFailure::Duplicate => AppError::bad_request_code(
+            "INVALID_MULTIPART",
+            "Only one file field is allowed per upload",
+        ),
     }
-    AppError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Invalid multipart upload: {err}"),
-    )
 }
 
-async fn extract_xlsx_file(mut multipart: Multipart) -> Result<Vec<u8>, AppError> {
-    let mut bytes: Option<Vec<u8>> = None;
-    while let Some(field) = multipart
-        .next_field()
+async fn extract_xlsx_file(multipart: Multipart) -> Result<Vec<u8>, AppError> {
+    let file = read_single_file(multipart, "file", "upload")
         .await
-        .map_err(|err| map_multipart_err(&err))?
-    {
-        if field.name() == Some("file") {
-            if bytes.is_some() {
-                return Err(AppError::bad_request_code(
-                    "INVALID_MULTIPART",
-                    "Only one file field is allowed per upload",
-                ));
-            }
-            let data = field.bytes().await.map_err(|err| map_multipart_err(&err))?;
-            bytes = Some(data.to_vec());
-        }
-    }
-    bytes.ok_or_else(|| AppError::bad_request_code("EMPTY_FILE", "Excel file is required"))
+        .map_err(upload_error)?;
+    Ok(file.bytes)
 }
 
 #[utoipa::path(

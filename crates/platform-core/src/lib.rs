@@ -6,9 +6,12 @@ pub mod config;
 pub mod db;
 pub mod error;
 pub mod health;
+#[cfg(feature = "html")]
+pub mod html;
 pub mod identity;
 pub mod ids;
 pub mod middleware;
+pub mod multipart;
 pub mod pagination;
 pub mod password;
 pub mod password_policy;
