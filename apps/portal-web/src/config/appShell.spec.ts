@@ -44,8 +44,10 @@ describe('portal app shell', () => {
     expect(appShell.menuSections).toBe(portalMenuSections)
   })
 
-  it('renders inside the shell for an admin', async () => {
-    const wrapper = await mountShell(['portal-posts.read'])
-    expect(wrapper.find('[data-app-scroll]').exists()).toBe(true)
+  it('shows an admin the pages they may open', async () => {
+    const reader = await mountShell(['portal-posts.read'])
+    expect(reader.find('a[href="/admin/news"]').exists()).toBe(true)
+    const nobody = await mountShell()
+    expect(nobody.find('a[href="/admin/news"]').exists()).toBe(false)
   })
 })

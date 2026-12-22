@@ -52,6 +52,10 @@ check "shared package" pull_request true "$all" packages/ui/a.vue
 check "backend only" pull_request false '[]' services/hr-service/src/a.rs
 check "lockfile only" pull_request true "$all" bun.lock
 check "non-ascii path" pull_request true '["hr-web"]' apps/hr-web/é.ts
+check "quoted name" pull_request true '["hr-web"]' 'apps/hr-web/say "hi".ts'
+check "backslash name" pull_request true '["hr-web"]' 'apps/hr-web/a\b.ts'
+check "line break in name" pull_request false '[]' $'docs/a\napps/hr-web/b.md'
+check "clone check" pull_request true '[]' scripts/check-clones.py
 check "push to main" push true "$all" services/hr-service/src/a.rs
 
 git checkout -q -B case "$base"
