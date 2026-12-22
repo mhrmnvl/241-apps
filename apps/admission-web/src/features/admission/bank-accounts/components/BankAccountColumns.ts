@@ -1,7 +1,7 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { h } from 'vue'
-import type { TableColumn } from '@/shared/table'
 import type { BankAccountDto } from '../types'
 
 interface BankAccountColumnCallbacks {

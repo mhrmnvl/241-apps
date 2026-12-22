@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import {
   formatDate,
   formatRupiah,
@@ -5,7 +6,6 @@ import {
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { h } from 'vue'
-import type { TableColumn } from '@/shared/table'
 import type { WaveSummaryDto } from '../types'
 
 interface WaveColumnCallbacks {

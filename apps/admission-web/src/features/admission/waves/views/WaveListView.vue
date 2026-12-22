@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
+import {
+  ConfirmDialog,
+  DataTable,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -19,8 +24,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { extractAdmissionError } from '@/shared/error'
-import AdmissionConfirmDialog from '../../shared/components/AdmissionConfirmDialog.vue'
-import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { useAcademicYears } from '../../shared/composables/useAcademicYears'
@@ -185,11 +188,10 @@ async function confirmDelete(): Promise<void> {
       <CardFooter plain />
     </Card>
 
-    <AdmissionFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Gelombang"
       description="Saring gelombang berdasarkan tahun ajaran dan status."
-      :active-count="activeFilterCount"
       @reset="((yearFilter = 'ALL'), (statusFilter = 'ALL'))"
     >
       <WaveFilterControls
@@ -198,7 +200,7 @@ async function confirmDelete(): Promise<void> {
         :academic-years="academicYears"
         full-width
       />
-    </AdmissionFilterDialog>
+    </FilterDialog>
 
     <WaveFormDialog
       v-model:open="isFormOpen"
@@ -208,7 +210,7 @@ async function confirmDelete(): Promise<void> {
       @save="handleSave"
     />
 
-    <AdmissionConfirmDialog
+    <ConfirmDialog
       :open="pendingDelete !== null"
       title="Hapus gelombang?"
       :description="`Gelombang &quot;${pendingDelete?.name ?? ''}&quot; akan dihapus permanen.`"

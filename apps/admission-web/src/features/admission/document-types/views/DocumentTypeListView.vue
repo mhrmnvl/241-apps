@@ -1,18 +1,9 @@
 <script setup lang="ts">
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { AlertCircle, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { ActionCell, DataTable } from '@mts241alikhlash/ui'
+import { ActionCell, ConfirmDialog, DataTable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -24,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { computed, h, ref } from 'vue'
 import { extractAdmissionError } from '@/shared/error'
-import type { TableColumn } from '@/shared/table'
 import DocumentTypeFormDialog from '../components/DocumentTypeFormDialog.vue'
 import { useDocumentTypeList } from '../composables/useDocumentTypeList'
 import type { DocumentTypeDto, DocumentTypeFormPayload } from '../types'
@@ -188,28 +178,15 @@ async function confirmDelete(): Promise<void> {
       @save="handleSave"
     />
 
-    <AlertDialog
+    <ConfirmDialog
       :open="pendingDelete !== null"
+      title="Hapus jenis berkas?"
+      :description="`Jenis berkas “${pendingDelete?.name ?? ''}” belum pernah diunggah dan akan dihapus permanen.`"
+      confirm-label="Hapus"
+      :busy="isDeleting"
+      destructive
       @update:open="!$event && (pendingDelete = null)"
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus jenis berkas?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Jenis berkas "{{ pendingDelete?.name }}" belum pernah diunggah dan
-            akan dihapus permanen.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="isDeleting">Batal</AlertDialogCancel>
-          <AlertDialogAction
-            :disabled="isDeleting"
-            @click="confirmDelete"
-          >
-            Hapus
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

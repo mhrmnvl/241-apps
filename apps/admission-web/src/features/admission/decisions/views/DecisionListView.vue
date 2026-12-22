@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
+import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
 import {
   Card,
   CardContent,
@@ -18,7 +18,6 @@ import {
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { extractAdmissionError } from '@/shared/error'
-import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import WaveFilterSelect from '../../shared/components/WaveFilterSelect.vue'
@@ -169,11 +168,10 @@ const loadError = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <AdmissionFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Keputusan"
       description="Saring antrean keputusan berdasarkan gelombang."
-      :active-count="activeFilterCount"
       @reset="waveFilter = 'ALL'"
     >
       <WaveFilterSelect
@@ -181,7 +179,7 @@ const loadError = computed(() =>
         :waves="service.waves.value"
         full-width
       />
-    </AdmissionFilterDialog>
+    </FilterDialog>
 
     <DecisionActionDialog
       :kind="ctrl.actionKind.value"

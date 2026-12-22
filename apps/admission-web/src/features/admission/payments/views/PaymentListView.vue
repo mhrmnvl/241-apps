@@ -2,7 +2,7 @@
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
+import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -21,7 +21,6 @@ import {
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { extractAdmissionError } from '@/shared/error'
-import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
@@ -194,11 +193,10 @@ async function handleReasonConfirm(note: string): Promise<void> {
       <CardFooter plain />
     </Card>
 
-    <AdmissionFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Pembayaran"
       description="Saring antrean pembayaran berdasarkan gelombang."
-      :active-count="activeFilterCount"
       @reset="waveFilter = 'ALL'"
     >
       <WaveFilterSelect
@@ -206,7 +204,7 @@ async function handleReasonConfirm(note: string): Promise<void> {
         :waves="waves"
         full-width
       />
-    </AdmissionFilterDialog>
+    </FilterDialog>
 
     <PaymentReasonDialog
       :kind="reasonKind"

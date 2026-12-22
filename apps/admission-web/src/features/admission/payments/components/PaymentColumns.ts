@@ -1,3 +1,4 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import {
   formatDate,
   formatRupiah,
@@ -6,7 +7,6 @@ import { Check, Eye, RotateCcw, X } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { h } from 'vue'
-import type { TableColumn } from '@/shared/table'
 import {
   PAYMENT_STATUS_LABELS,
   PAYMENT_STATUS_VARIANTS,

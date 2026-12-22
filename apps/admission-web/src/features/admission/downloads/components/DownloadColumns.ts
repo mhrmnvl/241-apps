@@ -1,10 +1,10 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { ChevronDown, ChevronUp } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { h } from 'vue'
-import type { TableColumn } from '@/shared/table'
 import type { DownloadAdminDto } from '../types'
 
 interface DownloadColumnCallbacks {

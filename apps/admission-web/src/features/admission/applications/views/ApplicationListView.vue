@@ -2,7 +2,7 @@
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
+import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -22,7 +22,6 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { extractAdmissionError } from '@/shared/error'
 import { getActiveWaves } from '../../landing/api/landingPublicApi'
-import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { usePublicGrades } from '../../shared/composables/usePublicGrades'
@@ -195,11 +194,10 @@ function fillForm(): void {
       <CardFooter plain />
     </Card>
 
-    <AdmissionFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Pendaftar"
       description="Saring daftar pendaftar berdasarkan status dan gelombang."
-      :active-count="activeFilterCount"
       @reset="((statusFilter = 'ALL'), (waveFilter = 'ALL'))"
     >
       <ApplicationFilterControls
@@ -208,7 +206,7 @@ function fillForm(): void {
         :waves="waves"
         full-width
       />
-    </AdmissionFilterDialog>
+    </FilterDialog>
 
     <RegisterApplicantDialog
       v-model:open="registerOpen"

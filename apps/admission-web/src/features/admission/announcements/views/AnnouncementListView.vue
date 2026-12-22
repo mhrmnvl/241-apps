@@ -2,7 +2,12 @@
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
+import {
+  ConfirmDialog,
+  DataTable,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -20,8 +25,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { extractAdmissionError } from '@/shared/error'
-import AdmissionConfirmDialog from '../../shared/components/AdmissionConfirmDialog.vue'
-import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { buildAnnouncementColumns } from '../components/AnnouncementColumns'
@@ -182,11 +185,10 @@ async function confirmPendingAction(): Promise<void> {
       <CardFooter plain />
     </Card>
 
-    <AdmissionFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Pengumuman"
       description="Saring pengumuman berdasarkan status dan gelombang."
-      :active-count="activeFilterCount"
       @reset="((statusFilter = 'ALL'), (waveFilter = 'ALL'))"
     >
       <AnnouncementFilterControls
@@ -195,7 +197,7 @@ async function confirmPendingAction(): Promise<void> {
         :waves="waves"
         full-width
       />
-    </AdmissionFilterDialog>
+    </FilterDialog>
 
     <AnnouncementFormDialog
       v-model:open="isFormOpen"
@@ -205,7 +207,7 @@ async function confirmPendingAction(): Promise<void> {
       @save="handleSave"
     />
 
-    <AdmissionConfirmDialog
+    <ConfirmDialog
       :open="pendingAction !== null"
       :title="
         pendingAction?.kind === 'publish'

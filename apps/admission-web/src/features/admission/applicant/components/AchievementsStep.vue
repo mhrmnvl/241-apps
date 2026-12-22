@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { Plus } from '@lucide/vue'
 import { ActionCell, DataTable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -10,7 +11,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { computed, h, watch } from 'vue'
-import type { TableColumn } from '@/shared/table'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
 import { useAchievementsEditor } from '../composables/useAchievementsEditor'
 import { achievementsSchemaFor } from '../schemas/achievementsAndPaymentSchemas'

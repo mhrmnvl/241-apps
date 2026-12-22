@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ActionCell, DataTable, FileDropzone } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -24,7 +25,6 @@ import {
   TooltipTrigger,
 } from '@mts241alikhlash/ui/tooltip'
 import { computed, h, ref } from 'vue'
-import type { TableColumn } from '@/shared/table'
 import {
   DOCUMENT_STATUS_LABELS,
   DOCUMENT_STATUS_VARIANTS,
