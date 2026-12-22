@@ -23,7 +23,7 @@ struct SessionSqlRow {
     parent_revoked_at: Option<jiff_sqlx::Timestamp>,
     parent_expires_at: Option<jiff_sqlx::Timestamp>,
     parent_absolute_expires_at: Option<jiff_sqlx::Timestamp>,
-    user_identifier: String,
+    username: String,
     user_is_active: bool,
     user_deleted_at: Option<jiff_sqlx::Timestamp>,
 }
@@ -48,7 +48,7 @@ impl From<SessionSqlRow> for SessionRecord {
             parent_absolute_expires_at: r
                 .parent_absolute_expires_at
                 .map(jiff_sqlx::Timestamp::to_jiff),
-            user_identifier: r.user_identifier,
+            username: r.username,
             user_is_active: r.user_is_active,
             user_deleted_at: r.user_deleted_at.map(jiff_sqlx::Timestamp::to_jiff),
         }
@@ -67,7 +67,7 @@ pub struct NewSession<'a> {
     pub app_key: Option<&'a str>,
 }
 
-const SESSION_SELECT: &str = "SELECT s.id, s.user_id, s.token_hash, s.previous_token_hash, s.previous_rotated_at, s.user_agent, s.ip_address, s.expires_at, s.absolute_expires_at, s.revoked_at, s.parent_session_id, s.app_key, p.revoked_at AS parent_revoked_at, p.expires_at AS parent_expires_at, p.absolute_expires_at AS parent_absolute_expires_at, u.identifier AS user_identifier, u.is_active AS user_is_active, u.deleted_at AS user_deleted_at FROM auth_sessions s JOIN users u ON u.id = s.user_id LEFT JOIN auth_sessions p ON p.id = s.parent_session_id";
+const SESSION_SELECT: &str = "SELECT s.id, s.user_id, s.token_hash, s.previous_token_hash, s.previous_rotated_at, s.user_agent, s.ip_address, s.expires_at, s.absolute_expires_at, s.revoked_at, s.parent_session_id, s.app_key, p.revoked_at AS parent_revoked_at, p.expires_at AS parent_expires_at, p.absolute_expires_at AS parent_absolute_expires_at, u.username, u.is_active AS user_is_active, u.deleted_at AS user_deleted_at FROM auth_sessions s JOIN users u ON u.id = s.user_id LEFT JOIN auth_sessions p ON p.id = s.parent_session_id";
 
 pub async fn find_session_with_user(
     pool: &PgPool,

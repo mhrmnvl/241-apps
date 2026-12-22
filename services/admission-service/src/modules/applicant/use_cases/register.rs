@@ -42,7 +42,7 @@ async fn resolve_wave(state: &AdmissionState, wave_id: Option<Uuid>) -> Result<W
 fn build_draft_input(
     wave: &WaveRow,
     user_id: Uuid,
-    identifier: String,
+    username: String,
     grade: Option<(Uuid, i32)>,
     input: &RegisterApplicantInput,
 ) -> CreateDraftInput {
@@ -58,7 +58,7 @@ fn build_draft_input(
         registration_fee: wave.registration_fee,
         user_id,
         full_name: input.full_name.trim().to_owned(),
-        identifier,
+        username,
         phone,
         admission_type: grade.and(input.admission_type),
         target_grade_id: grade.map(|(id, _)| id),
@@ -70,16 +70,16 @@ async fn insert_draft_or_deprovision(
     state: &AdmissionState,
     wave: &WaveRow,
     user_id: Uuid,
-    identifier: String,
+    username: String,
     grade: Option<(Uuid, i32)>,
     input: &RegisterApplicantInput,
 ) -> Result<RegisteredApplicantDto, AppError> {
-    let draft_input = build_draft_input(wave, user_id, identifier.clone(), grade, input);
+    let draft_input = build_draft_input(wave, user_id, username.clone(), grade, input);
     match create_draft_application(&state.pool, &draft_input).await {
         Ok(created) => Ok(RegisteredApplicantDto {
             id: created.id,
             registration_number: created.registration_number,
-            identifier,
+            username,
         }),
         Err(err) => {
             if let Err(deprov_err) = state.account_provisioning.deprovision(user_id).await {
@@ -102,9 +102,9 @@ pub async fn register_applicant(
     let grade = resolve_target_grade(state, input.target_grade_id).await?;
     let wave = resolve_wave(state, input.wave_id).await?;
 
-    let identifier = input.email.trim().to_ascii_lowercase();
-    let lookup = state.account_provisioning.lookup(&identifier).await?;
-    if lookup.identifier_taken {
+    let username = input.email.trim().to_ascii_lowercase();
+    let lookup = state.account_provisioning.lookup(&username).await?;
+    if lookup.username_taken {
         return Err(AppError::conflict(
             "ACCOUNT_CONFLICT",
             "Email sudah terdaftar. Silakan masuk.",
@@ -115,11 +115,11 @@ pub async fn register_applicant(
     let provisioned = state
         .account_provisioning
         .provision(&ProvisionAccountInput {
-            identifier: identifier.clone(),
+            username: username.clone(),
             password_hash,
             role_code: Some("APPLICANT".to_owned()),
         })
         .await?;
 
-    insert_draft_or_deprovision(state, &wave, provisioned.id, identifier, grade, &input).await
+    insert_draft_or_deprovision(state, &wave, provisioned.id, username, grade, &input).await
 }

@@ -152,7 +152,7 @@ mod tests {
             u1,
             ProfileSummary {
                 user_id: u1,
-                identifier: "E-1".to_owned(),
+                username: "E-1".to_owned(),
                 is_active: true,
                 name: "Ahmad".to_owned(),
                 avatar_storage_key: None,

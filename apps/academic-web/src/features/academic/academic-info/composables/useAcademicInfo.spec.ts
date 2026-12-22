@@ -85,7 +85,7 @@ function makeSchedule(overrides: {
             nip: null,
             user: {
               id: 'usr-1',
-              identifier: 'guru1',
+              username: 'guru1',
               isActive: true,
               profile: { name: overrides.teacherName },
             },
@@ -130,7 +130,7 @@ function mountComposable(permissions: string[]) {
   setActivePinia(pinia)
   useAuthStore().setUser({
     id: 'user-1',
-    identifier: 'tester',
+    username: 'tester',
     isActive: true,
     name: 'Pengguna Uji',
     roles: [],

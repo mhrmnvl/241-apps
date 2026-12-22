@@ -61,7 +61,7 @@ function mountView(permissions: string[]) {
   const auth = useAuthStore()
   auth.setUser({
     id: 'user-1',
-    identifier: 'admin',
+    username: 'admin',
     isActive: true,
     roles: [],
     permissions,

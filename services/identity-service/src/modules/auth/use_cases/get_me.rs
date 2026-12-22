@@ -13,7 +13,7 @@ pub async fn execute(state: &IdentityState, user_id: Uuid) -> Result<AuthMeRespo
     let (role_codes, permissions) = load_user_grants(&state.pool, user.id).await?;
     Ok(AuthMeResponseDto {
         id: user.id.to_string(),
-        identifier: user.identifier,
+        username: user.username,
         is_active: user.is_active,
         name: user.profile_name,
         role_codes,

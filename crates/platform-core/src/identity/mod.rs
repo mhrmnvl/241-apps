@@ -12,7 +12,7 @@ use crate::error::AppError;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Identity {
     pub user_id: String,
-    pub identifier: String,
+    pub username: String,
     pub session_id: String,
     pub roles: Vec<String>,
     pub permissions: Vec<String>,

@@ -22,16 +22,19 @@ pub struct ProvisionProfileParams<'a> {
 
 pub async fn provision_account_tx(
     pool: &PgPool,
-    identifier: &str,
+    username: &str,
     password_hash: &str,
     role_code: Option<&str>,
     profile: Option<&ProvisionProfileParams<'_>>,
 ) -> Result<Uuid, AppError> {
     let mut tx = pool.begin().await?;
     let user_id: Uuid = sqlx::query_scalar(
-        "INSERT INTO users (identifier, password_hash, is_active) VALUES ($1, $2, true) RETURNING id",
+        "INSERT INTO users (username, password_hash, is_active) VALUES ($1, $2, true) RETURNING id",
     )
-    .bind(identifier).bind(password_hash).fetch_one(&mut *tx).await?;
+    .bind(username)
+    .bind(password_hash)
+    .fetch_one(&mut *tx)
+    .await?;
 
     if let Some(code) = role_code {
         let role_id: Option<Uuid> = sqlx::query_scalar("SELECT id FROM roles WHERE code = $1")
@@ -80,7 +83,7 @@ pub async fn set_account_active(
     let row: Option<UserPublicRow> = sqlx::query_as(
         "UPDATE users SET is_active = $1, updated_at = now()
          WHERE id = $2 AND deleted_at IS NULL
-         RETURNING id, identifier, is_active, last_login_at, created_at, updated_at",
+         RETURNING id, username, is_active, last_login_at, created_at, updated_at",
     )
     .bind(is_active)
     .bind(user_id)
@@ -173,16 +176,17 @@ pub async fn reset_passwords_tx(
     for (uid, hash) in updates {
         let ident: Option<String> = sqlx::query_scalar(
             "UPDATE users SET password_hash = $1, updated_at = now()
-             WHERE id = $2 AND deleted_at IS NULL RETURNING identifier",
+             WHERE id = $2 AND deleted_at IS NULL RETURNING username",
         )
         .bind(hash)
         .bind(*uid)
         .fetch_optional(&mut *tx)
         .await?;
-        if let Some(identifier) = ident {
+        if let Some(username) = ident {
+            crate::modules::auth::lockout::unlock(&mut tx, *uid, None).await?;
             sqlx::query("UPDATE auth_sessions SET revoked_at = now(), updated_at = now() WHERE user_id = $1 AND revoked_at IS NULL")
                 .bind(*uid).execute(&mut *tx).await?;
-            out.push((*uid, identifier));
+            out.push((*uid, username));
         }
     }
     tx.commit().await?;

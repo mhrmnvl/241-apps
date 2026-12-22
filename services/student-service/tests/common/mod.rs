@@ -49,7 +49,7 @@ impl MockIdentityPort {
             token.to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: format!("user-{user_id}"),
+                username: format!("user-{user_id}"),
                 session_id: format!("sess-{user_id}"),
                 roles: Vec::new(),
                 permissions: permissions.iter().map(|perm| (*perm).to_owned()).collect(),
@@ -119,7 +119,7 @@ pub fn build_single_server_state(
 pub fn sample_profile_summary(user_id: Uuid, name: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
-        identifier: "241001".to_owned(),
+        username: "241001".to_owned(),
         is_active: true,
         name: name.to_owned(),
         nik: "3204011204110001".to_owned(),

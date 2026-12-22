@@ -139,8 +139,8 @@ pub fn validate_provisioned_hash(hash: &str) -> Result<(), AppError> {
 
 pub fn random_readable_password() -> String {
     let mut rng = rand::rng();
-    let mut out = String::with_capacity(10);
-    for _ in 0..10 {
+    let mut out = String::with_capacity(16);
+    for _ in 0..16 {
         let idx = rng.random_range(0..READABLE_ALPHABET.len());
         out.push(char::from(READABLE_ALPHABET[idx]));
     }

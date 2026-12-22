@@ -2,6 +2,7 @@ use std::str::FromStr;
 use std::time::Duration;
 
 use platform_core::config::{ConfigError, DbConfig, PlatformConfig};
+use platform_core::secrets::validate_secret;
 use platform_core::storage::S3StorageConfig;
 use platform_core::time::jakarta_tz;
 
@@ -99,6 +100,8 @@ fn platform_from_lookup<F: Fn(&str) -> Option<String>>(
         idle_timeout: Duration::from_secs(opt(lookup, "DB_IDLE_TIMEOUT_SECS", 60u64)?),
         acquire_timeout: Duration::from_secs(opt(lookup, "DB_ACQUIRE_TIMEOUT_SECS", 5u64)?),
     };
+    let provisioning_service_token = req(lookup, "PROVISIONING_SERVICE_TOKEN")?;
+    validate_secret("PROVISIONING_SERVICE_TOKEN", &provisioning_service_token)?;
     Ok(PlatformConfig {
         port: opt(lookup, "PORT", DEFAULT_PORT)?,
         tokio_worker_threads: opt(lookup, "TOKIO_WORKER_THREADS", 1usize)?.max(1),
@@ -111,7 +114,7 @@ fn platform_from_lookup<F: Fn(&str) -> Option<String>>(
             .unwrap_or_else(jakarta_tz),
         db,
         identity_service_url: req(lookup, "IDENTITY_SERVICE_URL")?,
-        provisioning_service_token: req(lookup, "PROVISIONING_SERVICE_TOKEN")?,
+        provisioning_service_token,
         identity_cache_ttl: Duration::from_millis(opt(lookup, "IDENTITY_CACHE_TTL_MS", 30_000u64)?),
         identity_timeout: Duration::from_millis(opt(lookup, "IDENTITY_TIMEOUT_MS", 3_000u64)?),
         identity_cache_max_entries: opt(lookup, "IDENTITY_CACHE_MAX_ENTRIES", 1_000usize)?,

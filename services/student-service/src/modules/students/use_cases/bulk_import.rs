@@ -209,7 +209,7 @@ fn build_result(
     BulkImportRowResultDto {
         row,
         status,
-        identifier: Some(dto.identifier.clone()),
+        username: Some(dto.username.clone()),
         error,
         existing_id,
         data: Some(dto),

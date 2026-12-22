@@ -1915,9 +1915,9 @@ export interface components {
         AssessmentUserRefDto: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
             profile?: components["schemas"]["AssessmentUserProfileRefDto"] | null;
+            username: string;
         };
         AssessmentWeightDto: {
             type: components["schemas"]["AssessmentType"];
@@ -2053,9 +2053,9 @@ export interface components {
         AttendanceUserDto: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
             profile?: components["schemas"]["AttendanceUserProfileDto"] | null;
+            username: string;
         };
         AttendanceUserProfileDto: {
             name: string;

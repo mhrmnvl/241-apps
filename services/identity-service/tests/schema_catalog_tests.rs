@@ -99,7 +99,7 @@ async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -
     .await;
     assert!(short_err.is_err());
 
-    let admin_id = catalog::seed_admin::seed_admin(&pool, "AdminPassword123!", false, |raw| {
+    let admin_id = catalog::seed_admin::seed_admin(&pool, "InitialPass123!", false, |raw| {
         Ok(format!("$argon2id$v=19$m=19456,t=2,p=1$salt${raw}"))
     })
     .await?;
@@ -144,10 +144,10 @@ fn base_env_map() -> HashMap<String, String> {
             "postgresql://mts241:mts241@127.0.0.1:5433/identity".to_owned(),
         ),
         ("NODE_ENV".to_owned(), "development".to_owned()),
-        ("JWT_SECRET".to_owned(), "dev-secret-16-chars!".to_owned()),
+        ("JWT_SECRET".to_owned(), "1a2b3c4d".repeat(8)),
         (
             "PROVISIONING_SERVICE_TOKEN".to_owned(),
-            "dev-prov-token-16c!".to_owned(),
+            "9e8f7a6b".repeat(8),
         ),
         (
             "SSO_ACCOUNTS_ORIGIN".to_owned(),

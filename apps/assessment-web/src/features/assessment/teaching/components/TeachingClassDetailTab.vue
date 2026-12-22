@@ -76,7 +76,7 @@ const homeroomTeacher = computed(() => {
     supervisors.find((s) => s.semesterId === props.assignment.semesterId) ??
     supervisors[0]
   const user = match?.employee?.user
-  return user?.profile?.name?.trim() || user?.identifier?.trim() || '-'
+  return user?.profile?.name?.trim() || user?.username?.trim() || '-'
 })
 
 const academicYearName = computed(

@@ -7,7 +7,7 @@ import { useAuthLogin } from './useAuthLogin'
 import { authConfig } from '../config'
 
 export type LoginSubmit = (credentials: {
-  identifier: string
+  login: string
   password: string
 }) => Promise<void>
 
@@ -20,9 +20,10 @@ export function useLoginForm(submit?: LoginSubmit) {
 
   const formSchema = toTypedSchema(
     z.object({
-      identifier: z
+      login: z
         .string()
-        .min(1, `${authConfig.value.identifierLabel} wajib diisi.`),
+        .trim()
+        .min(1, `${authConfig.value.usernameLabel} wajib diisi.`),
       password: z.string().min(1, 'Password wajib diisi.'),
     }),
   )
@@ -30,7 +31,7 @@ export function useLoginForm(submit?: LoginSubmit) {
   const form = useForm({
     validationSchema: formSchema,
     initialValues: {
-      identifier: '',
+      login: '',
       password: '',
     },
   })
@@ -41,7 +42,7 @@ export function useLoginForm(submit?: LoginSubmit) {
 
     try {
       const credentials = {
-        identifier: values.identifier.trim(),
+        login: values.login,
         password: values.password,
       }
       if (submit) {

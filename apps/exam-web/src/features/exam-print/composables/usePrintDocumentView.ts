@@ -115,7 +115,7 @@ export function usePrintDocumentView(doc: Ref<PrintDocumentKey>) {
     const issued = new Map(
       result.data.items.map((item) => [
         item.studentId,
-        { identifier: item.identifier, password: item.password },
+        { username: item.username, password: item.password },
       ]),
     )
     data.pack.value = {

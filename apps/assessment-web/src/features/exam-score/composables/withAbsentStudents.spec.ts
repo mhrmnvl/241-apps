@@ -39,7 +39,7 @@ function makeStudent(id: string, name: string, nis: string): StudentRef {
     enrollments: [],
     user: {
       id: `user-${id}`,
-      identifier: nis,
+      username: nis,
       isActive: true,
       profile: {
         name,

@@ -10,10 +10,8 @@ use crate::platform::account_provisioning::UpdateAccountProfileInput;
 use crate::shared::date::parse_flexible_date;
 use crate::shared::password::random_password;
 
-const MIN_IDENTIFIER_LEN: usize = 3;
-const MAX_IDENTIFIER_LEN: usize = 50;
-const MIN_PASSWORD_LEN: usize = 8;
-const MAX_PASSWORD_LEN: usize = 255;
+const MIN_USERNAME_LEN: usize = 3;
+const MAX_USERNAME_LEN: usize = 50;
 const MAX_NAME_LEN: usize = 100;
 const MAX_NIK_LEN: usize = 16;
 const MAX_PLACE_LEN: usize = 100;
@@ -85,26 +83,24 @@ fn validate_gender(raw: &str) -> Result<String, AppError> {
     }
 }
 
-fn validate_identifier(raw: String) -> Result<String, AppError> {
+fn validate_username(raw: String) -> Result<String, AppError> {
     let len = raw.chars().count();
-    if !(MIN_IDENTIFIER_LEN..=MAX_IDENTIFIER_LEN).contains(&len) {
+    if !(MIN_USERNAME_LEN..=MAX_USERNAME_LEN).contains(&len) {
         return Err(AppError::bad_request(format!(
-            "Identifier harus antara {MIN_IDENTIFIER_LEN} sampai {MAX_IDENTIFIER_LEN} karakter"
+            "Username harus antara {MIN_USERNAME_LEN} sampai {MAX_USERNAME_LEN} karakter"
         )));
     }
     Ok(raw)
 }
 
-fn validate_optional_password(raw: Option<String>) -> Result<String, AppError> {
+fn validate_optional_password(raw: Option<String>, username: &str) -> Result<String, AppError> {
     let Some(value) = raw.filter(|s| !s.is_empty()) else {
-        return Ok(random_password());
+        return Ok(platform_core::password_policy::generate_password(
+            Some(username),
+            random_password,
+        ));
     };
-    let len = value.chars().count();
-    if !(MIN_PASSWORD_LEN..=MAX_PASSWORD_LEN).contains(&len) {
-        return Err(AppError::bad_request(format!(
-            "Password harus antara {MIN_PASSWORD_LEN} sampai {MAX_PASSWORD_LEN} karakter"
-        )));
-    }
+    platform_core::password_policy::check_password(&value, Some(username))?;
     Ok(value)
 }
 
@@ -145,16 +141,16 @@ pub(crate) fn validate_create(
     let nip = validate_optional(input.nip, "NIP", MAX_NIP_LEN)?;
     let nuptk = validate_optional(input.nuptk, "NUPTK", MAX_NUPTK_LEN)?;
     let chosen_id = input
-        .identifier
+        .username
         .map(|s| s.trim().to_owned())
         .filter(|s| !s.is_empty())
         .or_else(|| nip.clone())
         .or_else(|| nuptk.clone())
         .unwrap_or_else(|| nik.clone());
-    let identifier = validate_identifier(chosen_id)?;
-    let password = validate_optional_password(input.password)?;
+    let username = validate_username(chosen_id)?;
+    let password = validate_optional_password(input.password, &username)?;
     Ok(ValidatedCreateEmployee {
-        identifier,
+        username,
         password,
         name,
         nik,
@@ -229,20 +225,37 @@ mod tests {
     #[test]
     fn validate_optional_password_enforces_length_and_preserves_whitespace() {
         assert_eq!(
-            validate_optional_password(None).ok().map(|p| p.len()),
-            Some(32)
-        );
-        assert_eq!(
-            validate_optional_password(Some(String::new()))
+            validate_optional_password(None, "employee")
                 .ok()
                 .map(|p| p.len()),
             Some(32)
         );
-        assert!(validate_optional_password(Some("   ".to_owned())).is_err());
-        assert!(validate_optional_password(Some("1234567".to_owned())).is_err());
         assert_eq!(
-            validate_optional_password(Some("  pass12  ".to_owned())).ok(),
-            Some("  pass12  ".to_owned())
+            validate_optional_password(Some(String::new()), "employee")
+                .ok()
+                .map(|p| p.len()),
+            Some(32)
+        );
+        assert!(validate_optional_password(Some("   ".to_owned()), "employee").is_err());
+        assert!(validate_optional_password(Some("1234567".to_owned()), "employee").is_err());
+        assert_eq!(
+            validate_optional_password(Some("  pass1234  ".to_owned()), "employee").ok(),
+            Some("  pass1234  ".to_owned())
         );
     }
+}
+
+#[cfg(test)]
+#[test]
+fn employee_password_uses_resolved_username_and_policy() -> Result<(), Box<dyn std::error::Error>> {
+    for password in ["password1234", "laboratory12abc", "abcdefghijk"] {
+        let input = serde_json::from_value(serde_json::json!({
+            "password": password, "name": "Sample", "nik": "1234567890123456", "gender": "MALE",
+            "birthPlace": "Bandung", "birthDate": "1990-01-01", "nip": "12abc", "employmentTypeId": Uuid::new_v4()
+        }))?;
+        assert!(
+            matches!(validate_create(input), Err(AppError::BadRequest {code: Some(code), ..}) if code.starts_with("PASSWORD_"))
+        );
+    }
+    Ok(())
 }

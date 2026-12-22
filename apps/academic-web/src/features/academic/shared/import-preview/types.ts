@@ -5,7 +5,7 @@ export interface ImportPreviewRow<
 > {
   row: number
   status: ImportRowStatus
-  identifier?: string | null
+  username?: string | null
   error?: string | null
   existingId?: string | null
   data?: TData | null

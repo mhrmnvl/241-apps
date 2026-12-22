@@ -154,7 +154,7 @@ async fn mount_signer_profile_mocks(
                 "Ustadz Wali"
             };
             ResponseTemplate::new(200).set_body_json(json!({ "data": [{
-                "userId": uid, "identifier": "id", "isActive": true, "name": name,
+                "userId": uid, "username": "id", "isActive": true, "name": name,
                 "gender": "MALE", "nik": "1", "birthPlace": "Garut", "birthDate": "1980-01-01"
             }]}))
         })

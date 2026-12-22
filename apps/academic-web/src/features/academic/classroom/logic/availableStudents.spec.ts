@@ -17,7 +17,7 @@ function makeStudent(id: string, name: string, nis: string): StudentRosterItem {
     enrollments: [{ classroom: { code: '7A' } }],
     user: {
       id: `u-${id}`,
-      identifier: nis,
+      username: nis,
       isActive: true,
       profile: {
         name,
@@ -41,7 +41,7 @@ function makeEnrollment(studentId: string): ClassroomEnrollment {
       nis: '1001',
       user: {
         id: `u-${studentId}`,
-        identifier: '1001',
+        username: '1001',
         isActive: true,
         profile: { name: 'Terdaftar' },
       },
@@ -88,7 +88,7 @@ describe('resolveMyClassroomSupervisorName', () => {
         nip: '19800101',
         user: {
           id: 'u-emp-1',
-          identifier: '19800101',
+          username: '19800101',
           isActive: true,
           profile: { name: 'Ustadz Hasan' },
         },

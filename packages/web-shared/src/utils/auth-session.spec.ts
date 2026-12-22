@@ -76,10 +76,10 @@ describe('handleRefreshFailure', () => {
     handleRefreshFailure({ response: { status: 401 } })
 
     expect(getAccessToken()).toBeNull()
-    expect(toastError).toHaveBeenCalledWith('Sesi telah berakhir', {
-      description: 'Kamu akan diarahkan ke halaman login.',
-      duration: 4000,
-    })
+    expect(toastError).toHaveBeenCalledWith(
+      'Sesi Anda telah berakhir. Silakan login kembali.',
+      { duration: 4000 },
+    )
     vi.useRealTimers()
   })
 

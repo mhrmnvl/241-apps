@@ -42,7 +42,8 @@ Indonesian domain terms for MTs Persis 241 Al-Ikhlash Rust services, the English
 
 ## Identity & Account (`identity-service`)
 
-- **Pengguna / Akun** — `User` (`users`) — single madrasah account identified by `identifier` (NIS/NIP/username) with Argon2id password hash (transparently upgraded from legacy bcrypt on login), active flag, and soft deletion.
+- **Pengguna / Akun** — `User` (`users`) — single madrasah account identified by `username` with Argon2id password hash (transparently upgraded from legacy bcrypt on login), active flag, and soft deletion.
+- **Username** — `users.username` — case-insensitive account name, often an NIS or NIP. Login and password recovery accept `login` (username or profile email). An applicant without a profile email can use their email-shaped username. Ambiguous matches are rejected.
 - **Sesi Autentikasi** — `AuthSession` (`auth_sessions`) — sliding refresh-token session with absolute expiry cap, rotation grace windows (30s web reuse grace, 5m native exam recovery grace), and parent-child SSO session families (`parent_session_id`, `app_key`).
 - **SSO PKCE** — `SsoAuthorizationCode` (`sso_authorization_codes`) — single-use S256 PKCE authorization code bridging the central 241 Akun session (`central_refresh_token`) to per-app child sessions (`refresh_token`) across all 12 launchable apps.
 - **Aplikasi Ujian Native** — `NativeAuth` (`/auth/native/{login,refresh,logout}`) — cookie-less, device-bound (`native:{deviceId}`) tablet authentication restricted to exam roles (`STUDENT`, `TEACHER`).

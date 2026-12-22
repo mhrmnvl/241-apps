@@ -12,7 +12,7 @@ pub async fn execute(
         return Ok(AuthIntrospectionResponseDto {
             active: false,
             user_id: None,
-            identifier: None,
+            username: None,
             session_id: None,
             role_codes: None,
             permissions: None,
@@ -20,7 +20,7 @@ pub async fn execute(
     };
     let platform_core::identity::Identity {
         user_id,
-        identifier,
+        username,
         session_id,
         roles: role_codes,
         permissions,
@@ -28,7 +28,7 @@ pub async fn execute(
     Ok(AuthIntrospectionResponseDto {
         active: true,
         user_id: Some(user_id),
-        identifier: Some(identifier),
+        username: Some(username),
         session_id: Some(session_id),
         role_codes: Some(role_codes),
         permissions: Some(permissions),

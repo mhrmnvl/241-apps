@@ -98,7 +98,7 @@ describe('ExtracurricularMembersDialog', () => {
           userId: 'u-1',
           user: {
             id: 'u-1',
-            identifier: '241001',
+            username: '241001',
             isActive: true,
             profile: { name: 'Ahmad Fauzi' },
           },

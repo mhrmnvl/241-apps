@@ -76,7 +76,7 @@ pub struct ReplaceWorkPatternDaysInput {
 #[serde(rename_all = "camelCase")]
 pub struct WorkPatternAssignmentHolderDto {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub display_name: Option<String>,
 }
 
@@ -85,12 +85,12 @@ impl WorkPatternAssignmentHolderDto {
         match profile {
             Some(found) => Self {
                 id: user_id,
-                identifier: found.identifier.clone(),
+                username: found.username.clone(),
                 display_name: Some(found.name.clone()),
             },
             None => Self {
                 id: user_id,
-                identifier: String::new(),
+                username: String::new(),
                 display_name: None,
             },
         }

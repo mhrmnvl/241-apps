@@ -1,5 +1,6 @@
 pub mod domain;
 pub mod http;
+pub mod lockout;
 pub mod native_domain;
 pub mod oauth_redirect;
 pub mod repo;

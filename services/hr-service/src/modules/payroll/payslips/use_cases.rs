@@ -16,7 +16,7 @@ fn employee_dto(user_id: Uuid, profile: Option<&ProfileSummary>) -> PayslipEmplo
     PayslipEmployeeDto {
         user_id,
         display_name: profile.map(|p| p.name.clone()),
-        identifier: profile.map_or_else(String::new, |p| p.identifier.clone()),
+        username: profile.map_or_else(String::new, |p| p.username.clone()),
     }
 }
 

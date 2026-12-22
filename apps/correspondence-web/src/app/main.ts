@@ -15,7 +15,6 @@ configureAuth({
   logoAlt: 'Logo 241 Persuratan',
   loginTitle: 'Masuk ke 241 Persuratan',
   loginSubtitle: 'Pengelolaan surat keluar, surat masuk, dan disposisi.',
-  identifierLabel: 'ID Pengguna',
   homeRoute: '/',
   ssoApp: 'correspondence',
 })

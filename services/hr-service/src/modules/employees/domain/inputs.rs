@@ -7,7 +7,7 @@ use uuid::Uuid;
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateEmployeeInput {
-    pub identifier: Option<String>,
+    pub username: Option<String>,
     pub password: Option<String>,
     pub name: String,
     pub nik: String,
@@ -63,7 +63,7 @@ pub(crate) struct ListEmployeesFilter {
 
 #[derive(Debug, Clone)]
 pub(crate) struct ValidatedCreateEmployee {
-    pub identifier: String,
+    pub username: String,
     pub password: String,
     pub name: String,
     pub nik: String,

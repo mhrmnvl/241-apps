@@ -114,7 +114,7 @@ fn assemble_dtos(
 fn to_user_dto(profile: &ProfileSummary) -> GraduationStudentUserDto {
     GraduationStudentUserDto {
         id: profile.user_id,
-        identifier: profile.identifier.clone(),
+        username: profile.username.clone(),
         is_active: profile.is_active,
         profile: Some(GraduationStudentProfileDto {
             name: profile.name.clone(),

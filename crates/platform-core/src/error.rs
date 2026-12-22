@@ -15,7 +15,15 @@ pub enum AppError {
     #[error("{message}")]
     Unauthorized { message: String },
     #[error("{message}")]
-    Forbidden { message: String },
+    TooManyRequests {
+        code: Option<String>,
+        message: String,
+    },
+    #[error("{message}")]
+    Forbidden {
+        code: Option<String>,
+        message: String,
+    },
     #[error("{message}")]
     NotFound { message: String },
     #[error("{message}")]
@@ -64,6 +72,7 @@ impl AppError {
 
     pub fn forbidden(message: impl Into<String>) -> Self {
         Self::Forbidden {
+            code: None,
             message: message.into(),
         }
     }
@@ -98,6 +107,7 @@ impl AppError {
             Self::BadRequest { .. } => StatusCode::BAD_REQUEST,
             Self::Unauthorized { .. } => StatusCode::UNAUTHORIZED,
             Self::Forbidden { .. } => StatusCode::FORBIDDEN,
+            Self::TooManyRequests { .. } => StatusCode::TOO_MANY_REQUESTS,
             Self::NotFound { .. } => StatusCode::NOT_FOUND,
             Self::Conflict { .. } => StatusCode::CONFLICT,
             Self::ServiceUnavailable { .. } => StatusCode::SERVICE_UNAVAILABLE,
@@ -140,7 +150,10 @@ impl IntoResponse for AppError {
                 };
                 (status, Json(body)).into_response()
             }
-            Self::BadRequest { code, message } | Self::Conflict { code, message } => {
+            Self::BadRequest { code, message }
+            | Self::Forbidden { code, message }
+            | Self::Conflict { code, message }
+            | Self::TooManyRequests { code, message } => {
                 let body = ErrorEnvelope {
                     status_code: status.as_u16(),
                     code,
@@ -151,7 +164,6 @@ impl IntoResponse for AppError {
                 (status, Json(body)).into_response()
             }
             Self::Unauthorized { message }
-            | Self::Forbidden { message }
             | Self::NotFound { message }
             | Self::ServiceUnavailable { message } => {
                 let body = ErrorEnvelope {

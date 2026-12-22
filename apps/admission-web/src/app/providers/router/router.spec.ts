@@ -48,7 +48,7 @@ describe('admission router and guard', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'staff-1',
-      identifier: 'staff@example.com',
+      username: 'staff@example.com',
       isActive: true,
       name: 'Panitia',
       roles: [],
@@ -64,7 +64,7 @@ describe('admission router and guard', () => {
 
     store.setUser({
       id: 'applicant-1',
-      identifier: 'calon@example.com',
+      username: 'calon@example.com',
       isActive: true,
       name: 'Calon Santri',
       roles: [],
@@ -82,7 +82,7 @@ describe('admission router and guard', () => {
   it('hydrates persisted user and enforces effectivePermissions on protected routes', () => {
     vi.spyOn(authSessionService, 'hydrateUser').mockReturnValue({
       id: 'staff-2',
-      identifier: 'panitia@example.com',
+      username: 'panitia@example.com',
       isActive: true,
       name: 'Panitia PSB',
       roles: [],
@@ -108,7 +108,7 @@ describe('admission router and guard', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-empty',
-      identifier: 'empty@example.com',
+      username: 'empty@example.com',
       isActive: true,
       name: 'Tanpa Izin',
       roles: [],
@@ -130,7 +130,7 @@ describe('admission router and guard', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'staff-3',
-      identifier: 'panitia3@example.com',
+      username: 'panitia3@example.com',
       isActive: true,
       name: 'Panitia 3',
       roles: [],

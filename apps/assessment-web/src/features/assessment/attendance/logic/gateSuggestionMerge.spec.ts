@@ -30,7 +30,7 @@ function makeEnrollment(
       userId: `u-${id}`,
       user: {
         id: `u-${id}`,
-        identifier: nis,
+        username: nis,
         isActive: true,
         profile: { name },
       },

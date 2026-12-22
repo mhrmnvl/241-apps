@@ -35,7 +35,8 @@ export const authService = {
     } catch (error) {
       if (
         error instanceof ServiceRequestError &&
-        error.response.status === 403
+        (error.response.status === 403 ||
+          (error.response.status === 429 && error.code === 'ACCOUNT_LOCKED'))
       ) {
         const message = error.response.data.message
         if (typeof message === 'string')

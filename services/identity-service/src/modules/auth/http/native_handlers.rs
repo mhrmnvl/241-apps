@@ -22,7 +22,7 @@ use crate::state::IdentityState;
         (status = 400),
         (status = 401),
         (status = 403),
-        (status = 429)
+        (status = 429, body = platform_core::error::ErrorEnvelope)
     )
 )]
 pub async fn native_login(
@@ -33,7 +33,7 @@ pub async fn native_login(
 ) -> Response {
     if let Err(resp) = state
         .rate_limiter
-        .check_auth(&headers, peer_ip, Some(&dto.identifier))
+        .check_auth(&headers, peer_ip, Some(&dto.login))
     {
         return resp;
     }

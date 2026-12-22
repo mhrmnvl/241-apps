@@ -19,7 +19,6 @@ configureAuth({
   logoAlt: 'Logo MTs Persis 241 Al-Ikhlash',
   loginTitle: 'Masuk PSB',
   loginSubtitle: 'Masuk untuk melanjutkan pendaftaran atau mengelola PSB.',
-  identifierLabel: 'Email / Username',
   homeRoute: '/dashboard',
   ssoApp: 'admission',
   signUpUrl: '/register',

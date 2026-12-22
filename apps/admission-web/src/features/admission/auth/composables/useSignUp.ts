@@ -29,7 +29,7 @@ export function useSignUp(options: {
         targetGradeId: values.targetGradeId,
       })
       await authService.loginUser({
-        identifier: values.email.trim(),
+        login: values.email.trim(),
         password: values.password,
       })
     },

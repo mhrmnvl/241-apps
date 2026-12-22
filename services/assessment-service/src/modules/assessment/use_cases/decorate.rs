@@ -30,7 +30,7 @@ pub(super) fn to_assignment_ref(
             user_id: uid,
             user: profiles.get(&uid).map(|profile| AssessmentUserRefDto {
                 id: profile.user_id,
-                identifier: profile.identifier.clone(),
+                username: profile.username.clone(),
                 is_active: profile.is_active,
                 profile: Some(AssessmentUserProfileRefDto {
                     name: profile.name.clone(),

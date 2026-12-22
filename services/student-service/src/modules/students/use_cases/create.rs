@@ -18,7 +18,7 @@ pub(crate) async fn execute(
     let provisioned = state
         .account_provisioning
         .provision(&ProvisionAccountInput {
-            identifier: data.identifier,
+            username: data.username,
             password_hash,
             role_code: Some("STUDENT".to_owned()),
             profile: Some(ProvisionAccountProfileInput {

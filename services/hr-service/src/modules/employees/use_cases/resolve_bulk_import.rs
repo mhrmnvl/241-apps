@@ -33,12 +33,12 @@ async fn resolve_target(
     {
         return Ok(ResolvedTarget::Existing(id));
     }
-    let identifier = data.identifier.trim();
+    let username = data.username.trim();
     let nik = data.nik.trim();
     let lookup = state
         .account_provisioning
         .lookup(
-            (!identifier.is_empty()).then_some(identifier),
+            (!username.is_empty()).then_some(username),
             (!nik.is_empty()).then_some(nik),
         )
         .await?;
@@ -57,7 +57,7 @@ async fn create_from_row(
     lookup: AccountLookupResult,
 ) -> Result<(), AppError> {
     let input = CreateEmployeeInput {
-        identifier: Some(data.identifier.trim().to_owned()),
+        username: Some(data.username.trim().to_owned()),
         password: Some(data.password.clone()),
         name: data.name.trim().to_owned(),
         nik: data.nik.trim().to_owned(),

@@ -17,6 +17,7 @@ use crate::state::IdentityState;
 pub fn router() -> Router<IdentityState> {
     Router::new()
         .route("/users", get(list_users).post(create_user))
+        .route("/users/{id}/unlock", axum::routing::post(unlock_user))
         .route("/users/summary", get(get_users_summary))
         .route(
             "/users/{id}",
@@ -158,6 +159,22 @@ pub async fn delete_user(
     assert_permissions(&user, &["users.delete"])?;
     let caller_id = parse_caller_id(&user)?;
     use_cases::delete_user::execute(&state.pool, caller_id, id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    post, path = "/users/{id}/unlock", operation_id = "unlock_user", tag = "Users",
+    security(("bearer_auth" = [])),
+    params(("id" = Uuid, Path, description = "User UUID")),
+    responses((status = 204), (status = 401), (status = 403), (status = 404))
+)]
+pub async fn unlock_user(
+    State(state): State<IdentityState>,
+    user: AuthenticatedUser,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, AppError> {
+    assert_permissions(&user, &["users.update"])?;
+    use_cases::unlock::execute(&state.pool, parse_caller_id(&user)?, id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

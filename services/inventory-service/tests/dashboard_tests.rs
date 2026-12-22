@@ -48,7 +48,7 @@ impl IdentityPort for StubIdentity {
         };
         Ok(Some(Identity {
             user_id: actor.user_id.to_string(),
-            identifier: format!("user-{}@mts241", actor.user_id),
+            username: format!("user-{}@mts241", actor.user_id),
             session_id: "sess-dashboard".to_owned(),
             roles: vec![],
             permissions: actor.permissions.clone(),

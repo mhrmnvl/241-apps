@@ -62,7 +62,7 @@ fn base_env() -> HashMap<String, String> {
         ),
         (
             "PROVISIONING_SERVICE_TOKEN".to_owned(),
-            "test-prov-secret".to_owned(),
+            "synthetic-presence-provisioning-token-for-tests".to_owned(),
         ),
     ])
 }

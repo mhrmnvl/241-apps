@@ -46,7 +46,7 @@ const TEMPLATE_HEADERS: [&str; 12] = [
     "Tanggal Lahir",
     "Email",
     "Telepon",
-    "Identifier",
+    "Username",
     "Password",
 ];
 
@@ -62,7 +62,7 @@ const EXPORT_HEADERS: [&str; 13] = [
     "Email",
     "Telepon",
     "Jabatan",
-    "Identifier",
+    "Username",
     "Status",
 ];
 
@@ -123,7 +123,7 @@ async fn mount_identity(server: &MockServer, perms: &[&str]) {
             "data": {
                 "active": true,
                 "userId": Uuid::new_v4().to_string(),
-                "identifier": "hr-admin@mts241",
+                "username": "hr-admin@mts241",
                 "sessionId": "sess-import",
                 "roles": [],
                 "permissions": perms
@@ -292,16 +292,16 @@ async fn insert_primary_position(
     Ok(())
 }
 
-fn sample_row_json(identifier: &str, nik: &str, et_code: &str) -> Value {
+fn sample_row_json(username: &str, nik: &str, et_code: &str) -> Value {
     json!({
-        "identifier": identifier,
+        "username": username,
         "password": "Password123!",
-        "name": format!("Pegawai {identifier}"),
+        "name": format!("Pegawai {username}"),
         "nik": nik,
         "gender": "MALE",
         "birthPlace": "Garut",
         "birthDate": "1990-05-15",
-        "email": format!("{identifier}@mts241.sch.id"),
+        "email": format!("{username}@mts241.sch.id"),
         "phone": "+628123456789",
         "employmentTypeCode": et_code
     })
@@ -373,7 +373,7 @@ async fn export_returns_filtered_sorted_xlsx_with_13_columns(pool: PgPool) -> Te
             "data": [
                 {
                     "userId": u_zaki.to_string(),
-                    "identifier": "19800001",
+                    "username": "19800001",
                     "isActive": true,
                     "name": "Zaki Ahmad",
                     "nik": "3205010101800001",
@@ -385,7 +385,7 @@ async fn export_returns_filtered_sorted_xlsx_with_13_columns(pool: PgPool) -> Te
                 },
                 {
                     "userId": u_budi.to_string(),
-                    "identifier": "19800002",
+                    "username": "19800002",
                     "isActive": false,
                     "name": "budi santoso",
                     "nik": "3205010101810002",
@@ -397,7 +397,7 @@ async fn export_returns_filtered_sorted_xlsx_with_13_columns(pool: PgPool) -> Te
                 },
                 {
                     "userId": u_citra.to_string(),
-                    "identifier": "citra.gty",
+                    "username": "citra.gty",
                     "isActive": true,
                     "name": "Citra Dewi",
                     "nik": "3205010101820003",
@@ -598,7 +598,7 @@ async fn bulk_import_is_strictly_read_only_and_rejects_unknown_or_blank_employme
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -692,7 +692,7 @@ async fn bulk_import_is_strictly_read_only_and_rejects_unknown_or_blank_employme
 
     assert_eq!(results[2]["row"], 4);
     assert_eq!(results[2]["status"], "SUCCESS");
-    assert_eq!(results[2]["identifier"], "emp.valid");
+    assert_eq!(results[2]["username"], "emp.valid");
 
     let et_after: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM employment_types")
         .fetch_one(&pool)
@@ -726,15 +726,15 @@ async fn bulk_import_detects_in_file_duplicates_db_conflicts_and_identity_failur
         .and(path("/accounts/lookup"))
         .and(query_param("nik", "3578000000000003"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": nik_emp_user.to_string() }
+            "data": { "usernameTaken": false, "nikOwnerId": nik_emp_user.to_string() }
         })))
         .mount(&mock)
         .await;
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
-        .and(query_param("identifier", "taken.user"))
+        .and(query_param("username", "taken.user"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": true, "nikOwnerId": null }
+            "data": { "usernameTaken": true, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -742,14 +742,14 @@ async fn bulk_import_detects_in_file_duplicates_db_conflicts_and_identity_failur
         .and(path("/accounts/lookup"))
         .and(query_param("nik", "3578000000000099"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": unrelated_user.to_string() }
+            "data": { "usernameTaken": false, "nikOwnerId": unrelated_user.to_string() }
         })))
         .mount(&mock)
         .await;
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -772,7 +772,7 @@ async fn bulk_import_detects_in_file_duplicates_db_conflicts_and_identity_failur
                 "Password123!",
             ],
             vec![
-                "Dup Identifier",
+                "Dup Username",
                 "3578000000000011",
                 "19900002",
                 "88880002",
@@ -870,7 +870,7 @@ async fn bulk_import_detects_in_file_duplicates_db_conflicts_and_identity_failur
                 "Password123!",
             ],
             vec![
-                "Taken Identifier",
+                "Taken Username",
                 "3578000000000016",
                 "",
                 "",
@@ -1117,38 +1117,38 @@ async fn resolve_bulk_import_requires_both_permissions_and_validates_request_upf
 
     let invalid_cases = vec![
         json!({ "conflicts": [{ "action": "update", "data": {
-            "identifier": "ok1", "password": "Password123!", "name": "A", "nik": "123",
+            "username": "ok1", "password": "Password123!", "name": "A", "nik": "123",
             "gender": "OTHER", "birthPlace": "Garut", "birthDate": "1990-01-01",
             "employmentTypeCode": "PNS"
         }}]}),
         json!({ "conflicts": [{ "action": "update", "data": {
-            "identifier": "ok1", "password": "Password123!", "name": "A", "nik": "123",
+            "username": "ok1", "password": "Password123!", "name": "A", "nik": "123",
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "2025-02-30",
             "employmentTypeCode": "PNS"
         }}]}),
         json!({ "conflicts": [{ "action": "update", "data": {
-            "identifier": "ok1", "password": "short", "name": "A", "nik": "123",
+            "username": "ok1", "password": "short", "name": "A", "nik": "123",
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
             "employmentTypeCode": "PNS"
         }}]}),
         json!({ "conflicts": [{ "action": "update", "data": {
-            "identifier": "ok1", "password": "Password123!", "name": "A", "nik": "123",
+            "username": "ok1", "password": "Password123!", "name": "A", "nik": "123",
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
             "email": "invalid-email", "employmentTypeCode": "PNS"
         }}]}),
         json!({ "conflicts": [{ "action": "update", "data": {
-            "identifier": "ok1", "password": "Password123!", "name": "A", "nik": "123",
+            "username": "ok1", "password": "Password123!", "name": "A", "nik": "123",
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
             "phone": "0812-abc", "employmentTypeCode": "PNS"
         }}]}),
         json!({ "conflicts": [{ "action": "delete", "data": sample_row_json("ok1", "123", "PNS") }]}),
         json!({ "conflicts": [{ "action": "update", "data": {
-            "identifier": "ab", "password": "Password123!", "name": "A", "nik": "123",
+            "username": "ab", "password": "Password123!", "name": "A", "nik": "123",
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
             "employmentTypeCode": "PNS"
         }}]}),
         json!({ "conflicts": [{ "action": "update", "data": {
-            "identifier": "ok1", "password": "Password123!", "name": "A", "nik": "123",
+            "username": "ok1", "password": "Password123!", "name": "A", "nik": "123",
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
             "employmentTypeCode": ""
         }}]}),
@@ -1193,7 +1193,7 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "userId": existing_user.to_string(),
-                "identifier": "19850001",
+                "username": "19850001",
                 "isActive": true,
                 "name": "Nama Lama",
                 "nik": "3205010101850001",
@@ -1231,14 +1231,14 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
         .and(path("/accounts/lookup"))
         .and(query_param("nik", "3205010101850001"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": existing_user.to_string() }
+            "data": { "usernameTaken": false, "nikOwnerId": existing_user.to_string() }
         })))
         .mount(&mock)
         .await;
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -1271,7 +1271,7 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
             {
                 "action": "update",
                 "data": {
-                    "identifier": "new.gty.emp",
+                    "username": "new.gty.emp",
                     "password": "MySecretPass1!",
                     "name": "Pegawai Baru GTY",
                     "nik": "3205010101900002",
@@ -1292,7 +1292,7 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
                 "existingId": existing_emp.to_string(),
                 "action": "update",
                 "data": {
-                    "identifier": "19850001",
+                    "username": "19850001",
                     "password": "IgnoredPassword1!",
                     "name": "Nama Baru",
                     "nik": "3205010101850001",
@@ -1354,7 +1354,7 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
     let provisions = captured_provisions.lock().await;
     assert_eq!(provisions.len(), 1);
     assert_eq!(provisions[0]["roleCode"], "EMPLOYEE");
-    assert_eq!(provisions[0]["identifier"], "new.gty.emp");
+    assert_eq!(provisions[0]["username"], "new.gty.emp");
     let phc = provisions[0]["passwordHash"]
         .as_str()
         .ok_or("passwordHash")?;
@@ -1372,7 +1372,7 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "userId": existing_user.to_string(),
-                "identifier": "19850001",
+                "username": "19850001",
                 "isActive": true,
                 "name": "Nama Baru",
                 "nik": "3205010101850001",
@@ -1440,7 +1440,7 @@ async fn resolve_bulk_import_aborts_immediately_with_503_when_identity_fails(
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -1483,7 +1483,7 @@ async fn resolve_bulk_import_resolves_fallback_id_continues_after_4xx_and_roundt
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -1492,7 +1492,7 @@ async fn resolve_bulk_import_resolves_fallback_id_continues_after_4xx_and_roundt
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "userId": existing_user.to_string(),
-                "identifier": "19880001",
+                "username": "19880001",
                 "isActive": true,
                 "name": "Existing Fallback",
                 "nik": "3205010101880001",
@@ -1571,7 +1571,7 @@ async fn resolve_bulk_import_resolves_fallback_id_continues_after_4xx_and_roundt
             {
                 "action": "update",
                 "data": {
-                    "identifier": "19880001",
+                    "username": "19880001",
                     "password": "Password123!",
                     "name": "Updated Via Fallback",
                     "nik": "3205010101880001",
@@ -1668,8 +1668,8 @@ async fn bulk_router_applies_bulk_timeout_and_body_limits_independently(
                 "existingId": Uuid::new_v4().to_string(),
                 "action": "skip",
                 "data": {
-                    "identifier": format!("emp_{i:04}_{}", "x".repeat(40)),
-                    "password": format!("Password123!_{}", "p".repeat(240)),
+                    "username": format!("emp_{i:04}_{}", "x".repeat(40)),
+                    "password": format!("Password123!_{}", "🐎".repeat(80)),
                     "name": format!("{padding}_{i:04}"),
                     "nik": format!("320501010190{i:04}"),
                     "gender": "MALE",
@@ -1703,7 +1703,7 @@ async fn bulk_router_applies_bulk_timeout_and_body_limits_independently(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn bulk_import_rejects_short_identifier_under_3_chars(pool: PgPool) -> TestResult {
+async fn bulk_import_rejects_short_username_under_3_chars(pool: PgPool) -> TestResult {
     let mock = MockServer::start().await;
     let app = make_app(pool, &mock.uri())?;
     mount_identity(&mock, &["employees.create"]).await;
@@ -1818,7 +1818,7 @@ async fn bulk_import_invalid_or_failed_rows_do_not_poison_duplicate_detection(
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -1869,7 +1869,7 @@ async fn bulk_import_invalid_or_failed_rows_do_not_poison_duplicate_detection(
                 "Password123!",
             ],
             vec![
-                "Dup Identifier Failed Row",
+                "Dup Username Failed Row",
                 "3205010101910002",
                 "19910002",
                 "",
@@ -1883,7 +1883,7 @@ async fn bulk_import_invalid_or_failed_rows_do_not_poison_duplicate_detection(
                 "Password123!",
             ],
             vec![
-                "Valid After Dup Identifier",
+                "Valid After Dup Username",
                 "3205010101910002",
                 "19910002",
                 "",
@@ -1948,7 +1948,7 @@ async fn resolve_bulk_import_nik_conflict_leaves_local_db_unchanged_and_skips_pr
         .and(path("/accounts/lookup"))
         .and(query_param("nik", "3205010101999999"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": other_user.to_string() }
+            "data": { "usernameTaken": false, "nikOwnerId": other_user.to_string() }
         })))
         .mount(&mock)
         .await;
@@ -1958,7 +1958,7 @@ async fn resolve_bulk_import_nik_conflict_leaves_local_db_unchanged_and_skips_pr
             "existingId": emp_id.to_string(),
             "action": "update",
             "data": {
-                "identifier": "19860001",
+                "username": "19860001",
                 "password": "Password123!",
                 "name": "Should Not Mutate",
                 "nik": "3205010101999999",
@@ -2000,7 +2000,7 @@ async fn resolve_bulk_import_nik_conflict_leaves_local_db_unchanged_and_skips_pr
         .and(path("/accounts/lookup"))
         .and(query_param("nik", "3205010101860001"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": emp_user.to_string() }
+            "data": { "usernameTaken": false, "nikOwnerId": emp_user.to_string() }
         })))
         .mount(&mock)
         .await;
@@ -2027,7 +2027,7 @@ async fn resolve_bulk_import_nik_conflict_leaves_local_db_unchanged_and_skips_pr
             "existingId": emp_id.to_string(),
             "action": "update",
             "data": {
-                "identifier": "19860001",
+                "username": "19860001",
                 "password": "Password123!",
                 "name": "Updated Cleanly",
                 "nik": "3205010101860001",
@@ -2152,7 +2152,7 @@ async fn resolve_bulk_import_new_row_issues_single_account_lookup(pool: PgPool) 
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -2192,7 +2192,7 @@ async fn resolve_bulk_import_new_row_issues_single_account_lookup(pool: PgPool) 
         .collect();
     assert_eq!(lookups.len(), 1);
     let query = lookups[0].url.query().unwrap_or_default();
-    assert!(query.contains("identifier=single.lookup.emp"));
+    assert!(query.contains("username=single.lookup.emp"));
     assert!(query.contains("nik=3205010101970001"));
     Ok(())
 }
@@ -2205,7 +2205,7 @@ async fn bulk_import_response_sets_private_no_store_cache_control(pool: PgPool) 
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;

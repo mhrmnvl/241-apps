@@ -43,7 +43,7 @@ const employeesQuery = useEmployeeLookup(() => props.open)
 const employeeOptions = computed<ComboboxOption[]>(() =>
   (employeesQuery.data.value ?? []).map((e) => ({
     value: e.userId,
-    label: `${e.name} (${e.identifier})`,
+    label: `${e.name} (${e.username})`,
   })),
 )
 

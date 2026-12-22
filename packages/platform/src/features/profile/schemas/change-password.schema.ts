@@ -1,9 +1,10 @@
+import { newPasswordSchema } from '../../auth/passwordPolicy'
 import { z } from 'zod'
 
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, 'Password saat ini wajib diisi'),
-    newPassword: z.string().min(8, 'Password baru minimal harus 8 karakter'),
+    newPassword: newPasswordSchema,
     confirmPassword: z.string().min(1, 'Konfirmasi password baru wajib diisi'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {

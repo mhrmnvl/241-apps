@@ -300,7 +300,7 @@ impl StudentLookupPort for FakeStudentLookup {
 fn identity_with_perms(user_id: Uuid, perms: &[&str]) -> Identity {
     Identity {
         user_id: user_id.to_string(),
-        identifier: format!("user-{user_id}@mts241.sch.id"),
+        username: format!("user-{user_id}@mts241.sch.id"),
         session_id: Uuid::new_v4().to_string(),
         roles: Vec::new(),
         permissions: perms.iter().map(|p| (*p).to_owned()).collect(),

@@ -38,7 +38,7 @@ impl IdentityState {
             config.jwt_secret.clone(),
             config.jwt_access_ttl,
             config.jwt_refresh_ttl,
-            Duration::from_hours(config.sso_absolute_session_days.saturating_mul(24)),
+            config.session_absolute_ttl,
         );
         let (storage, google_oauth, email_sender) = build_adapters(&config, http, is_prod);
         let identity_port: Arc<dyn IdentityPort> =

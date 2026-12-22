@@ -110,10 +110,10 @@ struct Harness {
     admin_id: Uuid,
 }
 
-fn make_identity(user_id: Uuid, identifier: &str, perms: &[&str]) -> Identity {
+fn make_identity(user_id: Uuid, username: &str, perms: &[&str]) -> Identity {
     Identity {
         user_id: user_id.to_string(),
-        identifier: identifier.to_owned(),
+        username: username.to_owned(),
         session_id: Uuid::new_v4().to_string(),
         roles: Vec::new(),
         permissions: perms.iter().map(|p| (*p).to_owned()).collect(),
@@ -1166,7 +1166,7 @@ async fn mount_admin_detail_mocks(
     Mock::given(method("GET"))
         .and(path(format!("/accounts/{user_id}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": user_id, "identifier": "santri@test.id", "lastLoginAt": null }
+            "data": { "id": user_id, "username": "santri@test.id", "lastLoginAt": null }
         })))
         .mount(upstream)
         .await;
@@ -1258,7 +1258,7 @@ async fn assert_stats_list_and_detail(
     assert_eq!(s_det1, StatusCode::OK);
     assert_eq!(det1["data"]["duplicateNikCount"], 1);
     assert_eq!(det1["data"]["waveIsFull"], false);
-    assert_eq!(det1["data"]["user"]["identifier"], "santri@test.id");
+    assert_eq!(det1["data"]["user"]["username"], "santri@test.id");
     assert_eq!(det1["data"]["religion"]["name"], "Islam");
 
     let (s_det2, det2) = send_json(
@@ -1570,8 +1570,7 @@ async fn assisted_registration_and_legacy_doc_revision_routes_work(pool: PgPool)
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(
-            ResponseTemplate::new(200)
-                .set_body_json(json!({ "data": { "identifierTaken": false } })),
+            ResponseTemplate::new(200).set_body_json(json!({ "data": { "usernameTaken": false } })),
         )
         .mount(&upstream)
         .await;

@@ -30,7 +30,7 @@ impl ListUsersQuery {
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateUserDto {
-    pub identifier: String,
+    pub username: String,
     pub password: String,
 }
 
@@ -38,7 +38,7 @@ pub struct CreateUserDto {
 #[serde(rename_all = "camelCase")]
 pub struct UpdateUserDto {
     #[serde(default)]
-    pub identifier: Option<String>,
+    pub username: Option<String>,
     #[serde(default)]
     pub password: Option<String>,
 }
@@ -51,21 +51,12 @@ pub struct UserStatsResponseDto {
     pub inactive: i64,
 }
 
-pub fn validate_identifier(raw: &str) -> Result<String, AppError> {
+pub fn validate_username(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.len() < 3 || trimmed.len() > 50 {
         return Err(AppError::bad_request(
-            "Identifier must be between 3 and 50 characters",
+            "Username harus 3 sampai 50 karakter.",
         ));
     }
     Ok(trimmed.to_owned())
-}
-
-pub fn validate_password(raw: &str) -> Result<(), AppError> {
-    if raw.len() < 6 || raw.len() > 100 {
-        return Err(AppError::bad_request(
-            "Password must be between 6 and 100 characters",
-        ));
-    }
-    Ok(())
 }

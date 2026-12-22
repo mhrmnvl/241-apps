@@ -155,7 +155,7 @@ async fn mount_identity(server: &MockServer, token: &str, user_id: Uuid, perms: 
             "data": {
                 "active": true,
                 "userId": user_id.to_string(),
-                "identifier": "staff@mts241",
+                "username": "staff@mts241",
                 "sessionId": "sess-1",
                 "roles": [],
                 "permissions": perms
@@ -1450,7 +1450,7 @@ async fn advance_status_cas_race_regular_sessions_and_audit_mirror(pool: PgPool)
 
     let admin_user = AuthenticatedUser {
         user_id: admin_id.to_string(),
-        identifier: "admin@mts241".to_owned(),
+        username: "admin@mts241".to_owned(),
         session_id: "s1".to_owned(),
         roles: Vec::new(),
         permissions: vec![
@@ -2047,7 +2047,7 @@ async fn manual_close_calls_session_closer_after_concurrent_scheduled_to_active_
     let closer = Arc::new(RecordingCloser::new());
     let admin_user = AuthenticatedUser {
         user_id: admin_id.to_string(),
-        identifier: "admin@mts241".to_owned(),
+        username: "admin@mts241".to_owned(),
         session_id: "s1".to_owned(),
         roles: Vec::new(),
         permissions: vec![

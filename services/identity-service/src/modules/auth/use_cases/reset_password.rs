@@ -7,17 +7,15 @@ use crate::shared::sha256_hex;
 use crate::state::IdentityState;
 
 pub async fn execute(state: &IdentityState, dto: &ResetPasswordDto) -> Result<(), AppError> {
-    if dto.new_password.len() < 8 {
-        return Err(AppError::bad_request("Kata sandi baru minimal 8 karakter"));
-    }
     let token_hash = sha256_hex(&dto.token);
-    let (token_id, user_id) =
+    let (token_id, user_id, username) =
         queries::find_active_password_reset_token(&state.pool, &token_hash, Timestamp::now())
             .await?
             .ok_or_else(|| {
                 AppError::bad_request("Password reset link is invalid or has expired")
             })?;
 
+    platform_core::password_policy::check_password(&dto.new_password, Some(&username))?;
     let new_hash = state.password.hash(&dto.new_password).await?;
     if !commands::consume_reset_token_and_update_password(&state.pool, token_id, user_id, &new_hash)
         .await?

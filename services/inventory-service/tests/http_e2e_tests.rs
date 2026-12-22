@@ -105,7 +105,7 @@ async fn mount_identity(
             "data": {
                 "active": true,
                 "userId": user_id.to_string(),
-                "identifier": format!("{token}@mts241"),
+                "username": format!("{token}@mts241"),
                 "sessionId": format!("sess-{token}"),
                 "roles": roles,
                 "permissions": perms

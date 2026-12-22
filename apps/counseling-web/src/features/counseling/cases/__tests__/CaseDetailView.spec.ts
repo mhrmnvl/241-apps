@@ -80,7 +80,7 @@ async function mountCaseDetail(permissions: string[]) {
   const authStore = useAuthStore()
   authStore.setUser({
     id: 'user-1',
-    identifier: 'bk1',
+    username: 'bk1',
     isActive: true,
     name: 'Pengguna Kasus',
     roles: [],

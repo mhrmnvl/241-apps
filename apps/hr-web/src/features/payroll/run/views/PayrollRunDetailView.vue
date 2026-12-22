@@ -18,6 +18,7 @@ import {
   notifyHrError,
 } from '@/shared/api/errorMessage'
 import { formatPeriod, formatRupiah } from '@/shared/money'
+import PayrollRunTotals from '../components/PayrollRunTotals.vue'
 import RecalculateComparison from '../components/RecalculateComparison.vue'
 import RunWorkflowActions from '../components/RunWorkflowActions.vue'
 import {
@@ -145,32 +146,7 @@ useBreadcrumbs(() => {
         />
       </div>
 
-      <div class="grid gap-3 sm:grid-cols-4">
-        <div class="rounded-lg border p-4">
-          <p class="text-xs text-muted-foreground">Pegawai</p>
-          <p class="text-lg font-semibold">
-            {{ currentRun.totals.employeeCount }}
-          </p>
-        </div>
-        <div class="rounded-lg border p-4">
-          <p class="text-xs text-muted-foreground">Bruto</p>
-          <p class="text-lg font-semibold">
-            {{ formatRupiah(currentRun.totals.gross) }}
-          </p>
-        </div>
-        <div class="rounded-lg border p-4">
-          <p class="text-xs text-muted-foreground">Potongan</p>
-          <p class="text-lg font-semibold">
-            {{ formatRupiah(currentRun.totals.deductions) }}
-          </p>
-        </div>
-        <div class="rounded-lg border p-4">
-          <p class="text-xs text-muted-foreground">Bersih</p>
-          <p class="text-lg font-semibold">
-            {{ formatRupiah(currentRun.totals.net) }}
-          </p>
-        </div>
-      </div>
+      <PayrollRunTotals :totals="currentRun.totals" />
 
       <RecalculateComparison
         v-if="previousDraft"
@@ -198,7 +174,7 @@ useBreadcrumbs(() => {
             >
               <TableCell>{{ slip.employee.displayName ?? '-' }}</TableCell>
               <TableCell class="text-xs">
-                {{ slip.employee.identifier }}
+                {{ slip.employee.username }}
               </TableCell>
               <TableCell class="text-right">
                 {{ formatRupiah(slip.gross) }}

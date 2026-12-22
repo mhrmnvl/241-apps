@@ -52,7 +52,7 @@ const EXPECTED_TEMPLATE_HEADERS: [&str; 12] = [
     "Tanggal Lahir",
     "Email",
     "Telepon",
-    "Identifier",
+    "Username",
     "Password",
 ];
 
@@ -68,7 +68,7 @@ const EXPECTED_EXPORT_HEADERS: [&str; 13] = [
     "Email",
     "Telepon",
     "Jabatan",
-    "Identifier",
+    "Username",
     "Status",
 ];
 
@@ -166,7 +166,7 @@ fn sample_export_rows() -> Vec<EmployeeExportRow> {
             email: Some("budi@example.com".to_owned()),
             phone: Some("081298765432".to_owned()),
             primary_position: Some("Guru".to_owned()),
-            identifier: "198006152005011001".to_owned(),
+            username: "198006152005011001".to_owned(),
             is_active: true,
         },
         EmployeeExportRow {
@@ -181,7 +181,7 @@ fn sample_export_rows() -> Vec<EmployeeExportRow> {
             email: None,
             phone: None,
             primary_position: None,
-            identifier: "siti.aminah".to_owned(),
+            username: "siti.aminah".to_owned(),
             is_active: false,
         },
     ]
@@ -341,7 +341,7 @@ fn parse_employees_xlsx_maps_indonesian_headers_and_serial_dates() -> TestResult
     assert_eq!(
         rows[0],
         ParsedEmployeeRow {
-            identifier: "198006152005011001".to_owned(),
+            username: "198006152005011001".to_owned(),
             password: "explicit-pass".to_owned(),
             name: "Budi Santoso".to_owned(),
             nik: "3578010101700001".to_owned(),
@@ -365,13 +365,13 @@ fn parse_employees_xlsx_applies_fallbacks_and_skips_blank_rows() -> TestResult {
     let rows = parse_employees_xlsx(&bytes)?;
     assert_eq!(rows.len(), 3);
 
-    assert_eq!(rows[1].identifier, "9876543210123456");
+    assert_eq!(rows[1].username, "9876543210123456");
     assert_eq!(rows[1].password.len(), 32);
     assert_eq!(rows[1].gender.as_deref(), Some("FEMALE"));
     assert_eq!(rows[1].employment_type_code, "");
     assert_eq!(rows[1].nip, None);
 
-    assert_eq!(rows[2].identifier, "3578010303900003");
+    assert_eq!(rows[2].username, "3578010303900003");
     assert_eq!(rows[2].gender.as_deref(), Some("OTHER"));
     Ok(())
 }
@@ -405,14 +405,14 @@ fn parse_employees_xlsx_maps_english_header_aliases() -> TestResult {
             "dedi@example.com",
             "0811111111",
             "dedi.k",
-            "pass123456",
+            "  pass123456  ",
         ]],
     )?;
     let rows = parse_employees_xlsx(&bytes)?;
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].name, "Dedi Kurniawan");
-    assert_eq!(rows[0].identifier, "dedi.k");
-    assert_eq!(rows[0].password, "pass123456");
+    assert_eq!(rows[0].username, "dedi.k");
+    assert_eq!(rows[0].password, "  pass123456  ");
     assert_eq!(rows[0].employment_type_code, "GTY");
     assert_eq!(rows[0].gender.as_deref(), Some("MALE"));
     assert_eq!(rows[0].birth_place, "Tasikmalaya");
@@ -1049,7 +1049,7 @@ async fn payroll_audit_records_denied_on_403_and_swallows_upstream_errors() -> T
     let method = Method::GET;
     let user = AuthenticatedUser {
         user_id: "user-1".to_owned(),
-        identifier: "u1".to_owned(),
+        username: "u1".to_owned(),
         session_id: "s1".to_owned(),
         roles: vec![],
         permissions: vec!["payroll-runs.read".to_owned()],
@@ -1107,7 +1107,7 @@ async fn payroll_audit_denied_drops_non_uuid_resource_id() -> TestResult {
     let method = Method::GET;
     let user = AuthenticatedUser {
         user_id: "user-1".to_owned(),
-        identifier: "u1".to_owned(),
+        username: "u1".to_owned(),
         session_id: "s1".to_owned(),
         roles: vec![],
         permissions: vec![],

@@ -107,7 +107,7 @@ describe('finance router landingPath, 27 domain routes, and guards', () => {
     store.setUser({
       id: 'u1',
       name: 'TU Keuangan',
-      identifier: 'tu',
+      username: 'tu',
       isActive: true,
       roles: ['FINANCE_STAFF'],
       permissions: ['finance-dashboards.read'],

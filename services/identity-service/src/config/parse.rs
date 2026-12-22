@@ -80,7 +80,7 @@ pub(crate) fn parse_clamped_u32(
 
 pub fn parse_duration_str(key: &'static str, raw: &str) -> Result<Duration, ConfigError> {
     let trimmed = raw.trim();
-    if trimmed.len() < 2 {
+    if trimmed.len() < 2 || !trimmed.is_ascii() {
         return Err(ConfigError::Invalid(
             key,
             "must match <number><s|m|h|d>".to_owned(),

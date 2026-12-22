@@ -18,10 +18,10 @@ export function createStudentAccountColumns(
       cell: ({ row }) => row.original.user.profile?.name || '-',
     },
     {
-      id: 'identifier',
+      id: 'username',
       header: 'Username',
-      accessorFn: (row) => row.user.identifier,
-      cell: ({ row }) => row.original.user.identifier || '-',
+      accessorFn: (row) => row.user.username,
+      cell: ({ row }) => row.original.user.username || '-',
     },
     {
       id: 'level',
@@ -65,7 +65,7 @@ export function createStudentAccountColumns(
               : 'Aktifkan'
             : undefined,
           deleteTitle: 'Hapus Akun Siswa?',
-          deleteDescription: `Yakin ingin menghapus akun "${student.user.identifier}" milik ${student.user.profile?.name || ''}? Tindakan ini tidak dapat dibatalkan.`,
+          deleteDescription: `Yakin ingin menghapus akun "${student.user.username}" milik ${student.user.profile?.name || ''}? Tindakan ini tidak dapat dibatalkan.`,
           onManage: () => {
             void actions.onToggleActive?.(student, !isActive)
           },

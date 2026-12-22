@@ -56,7 +56,7 @@ const onSubmit = handleSubmit((values) => {
           Tuliskan alasan pencabutan kartu untuk
           {{
             credential?.holder.displayName ??
-            credential?.holder.identifier ??
+            credential?.holder.username ??
             '-'
           }}.
         </DialogDescription>

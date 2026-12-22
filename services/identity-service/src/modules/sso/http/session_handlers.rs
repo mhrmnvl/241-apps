@@ -19,7 +19,7 @@ use crate::state::IdentityState;
     operation_id = "sso_login",
     tag = "Single sign-on",
     request_body = LoginDto,
-    responses((status = 204), (status = 401), (status = 403), (status = 429))
+    responses((status = 204), (status = 401), (status = 403), (status = 429, body = platform_core::error::ErrorEnvelope))
 )]
 pub async fn login(
     State(state): State<IdentityState>,
@@ -32,7 +32,7 @@ pub async fn login(
     }
     if let Err(resp) = state
         .rate_limiter
-        .check_auth(&headers, peer_ip, Some(&dto.identifier))
+        .check_auth(&headers, peer_ip, Some(&dto.login))
     {
         return resp;
     }

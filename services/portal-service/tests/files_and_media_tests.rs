@@ -52,7 +52,7 @@ impl FakeIdentity {
             "tok-files".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "admin1".to_owned(),
+                username: "admin1".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: vec![
@@ -71,7 +71,7 @@ impl FakeIdentity {
             "tok-none".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "viewer".to_owned(),
+                username: "viewer".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: Vec::new(),
@@ -172,7 +172,7 @@ fn build_state(
             "postgresql://u:p@localhost:5432/portal".to_owned(),
         ),
         ("IDENTITY_SERVICE_URL", "http://127.0.0.1:4100".to_owned()),
-        ("PROVISIONING_SERVICE_TOKEN", "prov-tok".to_owned()),
+        ("PROVISIONING_SERVICE_TOKEN", "prov-tok".repeat(4)),
         ("S3_ENDPOINT", "http://127.0.0.1:9000".to_owned()),
         ("S3_PUBLIC_ENDPOINT", "https://cdn.mts241.sch.id".to_owned()),
         ("S3_BUCKET", "portal-bucket".to_owned()),
@@ -182,7 +182,7 @@ fn build_state(
     let cfg = PortalConfig::from_env_with(|k| env.get(k).cloned())?;
     let client = ServiceClient::new(
         ServiceClient::build_http_client()?,
-        "prov-tok".to_owned(),
+        "prov-tok".repeat(4),
         Duration::from_secs(3),
     );
     let profile_lookup: Arc<dyn ProfileLookupPort> = Arc::new(HttpProfileLookup::new(

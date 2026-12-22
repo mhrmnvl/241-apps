@@ -1,3 +1,4 @@
+import { newPasswordSchema } from '@mts241alikhlash/platform/auth'
 import * as z from 'zod'
 
 export const registerApplicantSchema = z
@@ -13,7 +14,7 @@ export const registerApplicantSchema = z
       .min(1, 'Email wajib diisi')
       .email('Format email tidak valid'),
     phone: z.string().max(15, 'Nomor HP maksimal 15 karakter'),
-    password: z.string().min(8, 'Kata sandi minimal 8 karakter'),
+    password: newPasswordSchema,
     passwordConfirm: z.string().min(1, 'Konfirmasi kata sandi wajib diisi'),
     waveId: z.string().min(1, 'Gelombang wajib dipilih'),
     admissionType: z.enum(['NEW', 'TRANSFER'], {

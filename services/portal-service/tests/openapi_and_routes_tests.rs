@@ -323,7 +323,7 @@ impl FakeIdentity {
             "tok-admin".to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: "portal-admin".to_owned(),
+                username: "portal-admin".to_owned(),
                 session_id: Uuid::new_v4().to_string(),
                 roles: Vec::new(),
                 permissions: vec![
@@ -406,7 +406,7 @@ fn build_test_router(pool: PgPool) -> Result<Router, Box<dyn std::error::Error>>
             "postgresql://u:p@localhost:5432/portal".to_owned(),
         ),
         ("IDENTITY_SERVICE_URL", "http://127.0.0.1:4100".to_owned()),
-        ("PROVISIONING_SERVICE_TOKEN", "prov-tok".to_owned()),
+        ("PROVISIONING_SERVICE_TOKEN", "prov-tok".repeat(4)),
         ("S3_ENDPOINT", "http://127.0.0.1:9000".to_owned()),
         ("S3_BUCKET", "portal-bucket".to_owned()),
         ("S3_ACCESS_KEY_ID", "ak-test".to_owned()),

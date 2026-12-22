@@ -3,7 +3,7 @@ export type ImportRowStatus = 'SUCCESS' | 'FAILED' | 'CONFLICT'
 export interface ImportPreviewRow<TData = Record<string, unknown>> {
   row: number
   status: ImportRowStatus
-  identifier?: string | null
+  username?: string | null
   error?: string | null
   existingId?: string | null
   data?: TData | null

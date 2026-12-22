@@ -25,7 +25,7 @@ defineProps<{ payslip: PayslipDetail }>()
           </h1>
           <p class="text-sm text-muted-foreground">
             {{ payslip.employee.displayName ?? '-' }} ·
-            {{ payslip.employee.identifier }}
+            {{ payslip.employee.username }}
           </p>
         </div>
       </div>

@@ -112,7 +112,7 @@ function handleUnassign() {
         <DialogDescription>
           Pilih role lalu tetapkan atau cabut untuk akun
           <span class="font-semibold text-foreground">{{
-            user.identifier
+            user.username
           }}</span>.
         </DialogDescription>
       </DialogHeader>

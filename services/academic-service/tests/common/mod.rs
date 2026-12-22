@@ -51,7 +51,7 @@ impl StubIdentityPort {
             token,
             Identity {
                 user_id: user_id.to_string(),
-                identifier: format!("user-{token}"),
+                username: format!("user-{token}"),
                 session_id: format!("sess-{token}"),
                 roles: Vec::new(),
                 permissions: permissions.iter().map(|p| (*p).to_owned()).collect(),

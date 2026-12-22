@@ -681,8 +681,8 @@ export interface components {
         AccountRecord: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
+            username: string;
         };
         ApiResponse_AccountProfile: {
             data: {
@@ -707,8 +707,8 @@ export interface components {
             data: {
                 /** Format: uuid */
                 id: string;
-                identifier: string;
                 isActive: boolean;
+                username: string;
             };
             message: string;
             /** Format: int32 */
@@ -1122,22 +1122,22 @@ export interface components {
             email?: string | null;
             employmentTypeCode: string;
             gender: string;
-            identifier: string;
             name: string;
             nik: string;
             nip?: string | null;
             nuptk?: string | null;
             password: string;
             phone?: string | null;
+            username: string;
         };
         BulkImportEmployeeRowResultDto: {
             data?: components["schemas"]["BulkImportEmployeeRowDto"] | null;
             error?: string | null;
             /** Format: uuid */
             existingId?: string | null;
-            identifier?: string | null;
             row: number;
             status: components["schemas"]["BulkImportRowStatus"];
+            username?: string | null;
         };
         BulkImportEmployeesForm: {
             /** Format: binary */
@@ -1159,7 +1159,6 @@ export interface components {
             /** Format: uuid */
             employmentTypeId: string;
             gender: string;
-            identifier?: string | null;
             name: string;
             nik: string;
             nip?: string | null;
@@ -1168,6 +1167,7 @@ export interface components {
             phone?: string | null;
             /** Format: uuid */
             positionId?: string | null;
+            username?: string | null;
         };
         CreateEmployeePositionInput: {
             hireDate: string;
@@ -1299,9 +1299,9 @@ export interface components {
         EmployeeUserDto: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
             profile?: components["schemas"]["EmployeeProfileRefDto"] | null;
+            username: string;
         };
         EmploymentTypeDto: {
             code: string;
@@ -1485,9 +1485,9 @@ export interface components {
         };
         PayslipEmployeeDto: {
             displayName?: string | null;
-            identifier: string;
             /** Format: uuid */
             userId: string;
+            username: string;
         };
         PayslipLineDto: {
             /** Format: int64 */

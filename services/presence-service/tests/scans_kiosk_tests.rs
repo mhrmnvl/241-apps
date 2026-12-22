@@ -38,7 +38,7 @@ fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
 fn make_super_admin_identity(user_id: Uuid) -> Identity {
     Identity {
         user_id: user_id.to_string(),
-        identifier: "super-admin".to_owned(),
+        username: "super-admin".to_owned(),
         session_id: "sess-super".to_owned(),
         roles: vec!["SUPER_ADMIN".to_owned()],
         permissions: Vec::new(),
@@ -47,13 +47,13 @@ fn make_super_admin_identity(user_id: Uuid) -> Identity {
 
 fn active_profile(
     user_id: Uuid,
-    identifier: &str,
+    username: &str,
     name: &str,
     avatar: Option<&str>,
 ) -> ProfileSummary {
     ProfileSummary {
         user_id,
-        identifier: identifier.to_owned(),
+        username: username.to_owned(),
         is_active: true,
         name: name.to_owned(),
         avatar_storage_key: avatar.map(str::to_owned),
@@ -745,7 +745,7 @@ async fn scan_rejections_omit_person_and_record_evidence(pool: PgPool) -> TestRe
         .profile_lookup
         .insert(ProfileSummary {
             user_id: inact_user,
-            identifier: "EMP-OFF".to_owned(),
+            username: "EMP-OFF".to_owned(),
             is_active: false,
             name: "Nonaktif".to_owned(),
             avatar_storage_key: None,

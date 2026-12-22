@@ -4,7 +4,7 @@ import type { AuthUser, SessionIdentity } from '../types'
 function toAuthUser(identity: SessionIdentity): AuthUser {
   return {
     id: identity.id,
-    identifier: identity.identifier,
+    username: identity.username,
     isActive: identity.isActive,
     roles: identity.roles ?? [],
     permissions: identity.permissions ?? [],

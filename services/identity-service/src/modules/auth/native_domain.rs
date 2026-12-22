@@ -5,7 +5,7 @@ use utoipa::ToSchema;
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct NativeLoginDto {
-    pub identifier: String,
+    pub login: String,
     pub password: String,
     pub device_id: String,
 }

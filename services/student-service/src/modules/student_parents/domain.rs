@@ -64,7 +64,7 @@ pub struct StudentParentStudentUserProfileDto {
 #[serde(rename_all = "camelCase")]
 pub struct StudentParentStudentUserDto {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub profile: Option<StudentParentStudentUserProfileDto>,
 }

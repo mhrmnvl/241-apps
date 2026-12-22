@@ -19,7 +19,7 @@ pub struct UserProfileNameDto {
 #[serde(rename_all = "camelCase")]
 pub struct UserRefDto {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub profile: UserProfileNameDto,
 }
@@ -45,7 +45,7 @@ pub struct StudentPersonRef {
 fn to_user_ref(profile: &ProfileSummary) -> UserRefDto {
     UserRefDto {
         id: profile.user_id,
-        identifier: profile.identifier.clone(),
+        username: profile.username.clone(),
         is_active: profile.is_active,
         profile: UserProfileNameDto {
             name: profile.name.clone(),

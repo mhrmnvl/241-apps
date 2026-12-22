@@ -4,6 +4,7 @@ use std::time::Duration;
 
 use jiff::tz::TimeZone;
 use platform_core::config::{ConfigError, DbConfig, PlatformConfig};
+use platform_core::secrets::validate_secret;
 use platform_core::storage::S3StorageConfig;
 use platform_core::time::jakarta_tz;
 
@@ -133,13 +134,15 @@ fn platform_from_lookup<F: Fn(&str) -> Option<String>>(
         idle_timeout: Duration::from_secs(opt(lookup, "DB_IDLE_TIMEOUT_SECS", 60u64)?),
         acquire_timeout: Duration::from_secs(opt(lookup, "DB_ACQUIRE_TIMEOUT_SECS", 5u64)?),
     };
+    let provisioning_service_token = req(lookup, "PROVISIONING_SERVICE_TOKEN")?;
+    validate_secret("PROVISIONING_SERVICE_TOKEN", &provisioning_service_token)?;
     Ok(PlatformConfig {
         port: opt(lookup, "PORT", DEFAULT_PORT)?,
         tokio_worker_threads: opt(lookup, "TOKIO_WORKER_THREADS", 1usize)?.max(1),
         school_time_zone: tz,
         db,
         identity_service_url: req(lookup, "IDENTITY_SERVICE_URL")?,
-        provisioning_service_token: req(lookup, "PROVISIONING_SERVICE_TOKEN")?,
+        provisioning_service_token,
         identity_cache_ttl: Duration::from_millis(opt(lookup, "IDENTITY_CACHE_TTL_MS", 30_000u64)?),
         identity_timeout: Duration::from_millis(opt(lookup, "IDENTITY_TIMEOUT_MS", 3_000u64)?),
         identity_cache_max_entries: opt(lookup, "IDENTITY_CACHE_MAX_ENTRIES", 1_000usize)?,
@@ -230,10 +233,7 @@ mod tests {
                 "ASSESSMENT_SERVICE_URL",
                 "http://assessment:3005".to_owned(),
             ),
-            (
-                "PROVISIONING_SERVICE_TOKEN",
-                "provisioning-token-at-least-16".to_owned(),
-            ),
+            ("PROVISIONING_SERVICE_TOKEN", "9e8f7a6b".repeat(8)),
             (
                 "EXAM_ACCESS_CODE_SECRET",
                 "exam-access-code-secret-at-least-32-chars".to_owned(),
@@ -325,10 +325,7 @@ mod tests {
             "DATABASE_URL",
             "postgresql://examuser:super-secret-db-pass-999@db.internal:5432/exam".to_owned(),
         );
-        env.insert(
-            "PROVISIONING_SERVICE_TOKEN",
-            "super-secret-prov-token-888".to_owned(),
-        );
+        env.insert("PROVISIONING_SERVICE_TOKEN", "1a2b3c4d".repeat(8));
         env.insert(
             "EXAM_ACCESS_CODE_SECRET",
             "super-secret-access-code-hmac-key-7777777".to_owned(),
@@ -337,7 +334,7 @@ mod tests {
         let cfg = load(&env)?;
         let rendered = format!("{cfg:?}");
         assert!(!rendered.contains("super-secret-db-pass-999"));
-        assert!(!rendered.contains("super-secret-prov-token-888"));
+        assert!(!rendered.contains("1a2b3c4d"));
         assert!(!rendered.contains("super-secret-access-code-hmac-key-7777777"));
         assert!(!rendered.contains("super-secret-s3-key-666"));
         assert!(rendered.contains("[REDACTED]"));

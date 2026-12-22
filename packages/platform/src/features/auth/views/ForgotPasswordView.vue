@@ -22,16 +22,17 @@ const debugToken = ref<string | null>(null)
 
 const formSchema = toTypedSchema(
   z.object({
-    identifier: z
+    login: z
       .string()
-      .min(1, `${authConfig.value.identifierLabel} wajib diisi.`),
+      .trim()
+      .min(1, `${authConfig.value.usernameLabel} wajib diisi.`),
   }),
 )
 
 const { handleSubmit } = useForm({
   validationSchema: formSchema,
   initialValues: {
-    identifier: '',
+    login: '',
   },
 })
 
@@ -40,7 +41,7 @@ const onSubmit = handleSubmit(async (values) => {
   successMessage.value = null
   debugToken.value = null
   try {
-    const res = await authApi.forgotPassword({ identifier: values.identifier })
+    const res = await authApi.forgotPassword({ login: values.login })
     const msg = res.data?.message
     successMessage.value = Array.isArray(msg)
       ? msg.join(', ')
@@ -133,15 +134,15 @@ const onSubmit = handleSubmit(async (values) => {
             <div class="flex flex-col items-center gap-1 text-center">
               <h1 class="text-2xl font-semibold">Lupa Password?</h1>
               <p class="text-muted-foreground text-sm text-balance">
-                Masukkan {{ authConfig.identifierLabel }} Anda untuk menerima
+                Masukkan {{ authConfig.usernameLabel }} Anda untuk menerima
                 tautan reset password
               </p>
             </div>
 
             <FloatingField
               v-slot="{ componentField }"
-              name="identifier"
-              :label="authConfig.identifierLabel"
+              name="login"
+              :label="authConfig.usernameLabel"
               required
             >
               <FormControl>

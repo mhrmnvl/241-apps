@@ -13,11 +13,11 @@ beforeEach(() => {
 describe('staffApi', () => {
   it('lists users from the identity contract', async () => {
     GET.mockResolvedValue({
-      data: { data: [{ id: 'u', identifier: 'x' }] },
+      data: { data: [{ id: 'u', username: 'x' }] },
       response: new Response(null, { status: 200 }),
     })
     const result = await staffApi.getUsers({ roleCode: 'TEACHER', limit: 9 })
-    expect(result.data).toEqual([{ id: 'u', identifier: 'x' }])
+    expect(result.data).toEqual([{ id: 'u', username: 'x' }])
     expect(GET).toHaveBeenCalledWith('/users', {
       params: { query: { roleCode: 'TEACHER', limit: 9 } },
     })

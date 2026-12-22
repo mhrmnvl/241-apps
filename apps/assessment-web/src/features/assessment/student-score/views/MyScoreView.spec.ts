@@ -67,7 +67,7 @@ describe('MyScoreView', () => {
               userId: 'u-1',
               user: {
                 id: 'u-1',
-                identifier: 'guru1',
+                username: 'guru1',
                 isActive: true,
                 profile: { name: 'Ust. Ahmad' },
               },
@@ -102,7 +102,7 @@ describe('MyScoreView', () => {
               userId: 'u-2',
               user: {
                 id: 'u-2',
-                identifier: 'guru2',
+                username: 'guru2',
                 isActive: true,
                 profile: { name: 'Ust. Budi' },
               },

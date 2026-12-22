@@ -157,7 +157,7 @@ async fn mount_identity(server: &MockServer, token: &str, user_id: Uuid, perms: 
             "data": {
                 "active": true,
                 "userId": user_id.to_string(),
-                "identifier": "staff@mts241",
+                "username": "staff@mts241",
                 "sessionId": "sess-1",
                 "roles": [],
                 "permissions": perms
@@ -178,7 +178,7 @@ async fn mount_audit_ok(server: &MockServer) {
 fn auth_user(id: Uuid, perms: &[&str]) -> AuthenticatedUser {
     AuthenticatedUser {
         user_id: id.to_string(),
-        identifier: "u".to_owned(),
+        username: "u".to_owned(),
         session_id: "s".to_owned(),
         roles: Vec::new(),
         permissions: perms.iter().map(|p| (*p).to_owned()).collect(),
@@ -1080,7 +1080,7 @@ impl Respond for ChunkResetResponder {
             .map(|(i, uid)| {
                 json!({
                     "userId": uid,
-                    "identifier": format!("nis-{uid}"),
+                    "username": format!("nis-{uid}"),
                     "password": format!("SECRET-PASS-{i}-{uid}")
                 })
             })

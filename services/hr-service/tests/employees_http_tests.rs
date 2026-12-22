@@ -145,7 +145,7 @@ async fn mount_identity_for(server: &MockServer, user_id: Uuid, perms: &[&str]) 
             "data": {
                 "active": true,
                 "userId": user_id.to_string(),
-                "identifier": "hr-tester@mts241",
+                "username": "hr-tester@mts241",
                 "sessionId": "sess-1",
                 "roles": [],
                 "permissions": perms
@@ -221,7 +221,7 @@ async fn insert_emp_pos_row(
 fn profile_json(user_id: Uuid, name: &str, nik: &str, is_active: bool) -> Value {
     json!({
         "userId": user_id.to_string(),
-        "identifier": nik,
+        "username": nik,
         "isActive": is_active,
         "name": name,
         "nik": nik,
@@ -278,10 +278,10 @@ impl AccountProvisioningPort for SoftDeleteAfterProvision {
 
     async fn lookup(
         &self,
-        identifier: Option<&str>,
+        username: Option<&str>,
         nik: Option<&str>,
     ) -> Result<AccountLookupResult, AppError> {
-        self.inner.lookup(identifier, nik).await
+        self.inner.lookup(username, nik).await
     }
 }
 
@@ -371,7 +371,7 @@ async fn auth_and_permissions_enforced_for_employee_and_position_routes(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn create_employee_defaults_identifier_hashes_argon2id_and_assigns_primary(
+async fn create_employee_defaults_username_hashes_argon2id_and_assigns_primary(
     pool: PgPool,
 ) -> TestResult {
     let mock = MockServer::start().await;
@@ -383,7 +383,7 @@ async fn create_employee_defaults_identifier_hashes_argon2id_and_assigns_primary
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -420,7 +420,7 @@ async fn create_employee_defaults_identifier_hashes_argon2id_and_assigns_primary
     assert_eq!(body["data"]["userId"], created_uid.to_string());
     assert_eq!(body["data"]["nip"], "198006152005011001");
     assert_eq!(body["data"]["employmentType"]["code"], "PNS");
-    assert_eq!(body["data"]["user"]["identifier"], "198006152005011001");
+    assert_eq!(body["data"]["user"]["username"], "198006152005011001");
     assert_eq!(body["data"]["user"]["profile"]["name"], "Budi Santoso");
     assert_eq!(body["data"]["user"]["profile"]["birthPlace"], "Surabaya");
     assert_eq!(body["data"]["user"]["profile"]["birthDate"], "1980-06-15");
@@ -446,7 +446,7 @@ async fn create_employee_defaults_identifier_hashes_argon2id_and_assigns_primary
         .find(|r| r.method == Method::POST && r.url.path() == "/accounts")
         .ok_or("missing POST /accounts")?;
     let sent: Value = serde_json::from_slice(&post_acc.body)?;
-    assert_eq!(sent["identifier"], "198006152005011001");
+    assert_eq!(sent["username"], "198006152005011001");
     assert_eq!(sent["roleCode"], "EMPLOYEE");
     let hash = sent["passwordHash"].as_str().ok_or("passwordHash")?;
     assert!(hash.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
@@ -455,7 +455,7 @@ async fn create_employee_defaults_identifier_hashes_argon2id_and_assigns_primary
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn create_employee_identifier_fallback_and_validation_errors(pool: PgPool) -> TestResult {
+async fn create_employee_username_fallback_and_validation_errors(pool: PgPool) -> TestResult {
     let mock = MockServer::start().await;
     mount_identity(&mock, &["employees.create"]).await;
     let et_id = seeded_et_id(&pool, "GTY").await?;
@@ -471,7 +471,7 @@ async fn create_employee_identifier_fallback_and_validation_errors(pool: PgPool)
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -488,7 +488,7 @@ async fn create_employee_identifier_fallback_and_validation_errors(pool: PgPool)
         "/employees",
         Some("tok"),
         Some(json!({
-            "identifier": "ab",
+            "username": "ab",
             "name": "Pendek",
             "nik": "3201011505800002",
             "gender": "FEMALE",
@@ -571,7 +571,7 @@ async fn create_employee_identifier_fallback_and_validation_errors(pool: PgPool)
     )
     .await?;
     assert_eq!(st_nuptk, StatusCode::CREATED);
-    assert_eq!(body_nuptk["data"]["user"]["identifier"], "9988776655443322");
+    assert_eq!(body_nuptk["data"]["user"]["username"], "9988776655443322");
 
     let (st_nik, body_nik) = send_json(
         &app,
@@ -590,7 +590,7 @@ async fn create_employee_identifier_fallback_and_validation_errors(pool: PgPool)
     )
     .await?;
     assert_eq!(st_nik, StatusCode::CREATED);
-    assert_eq!(body_nik["data"]["user"]["identifier"], "3201011505800005");
+    assert_eq!(body_nik["data"]["user"]["username"], "3201011505800005");
     let reqs = mock.received_requests().await.ok_or("reqs")?;
     let last_post = reqs
         .iter()
@@ -678,9 +678,9 @@ async fn create_employee_rejects_duplicates_and_ignores_soft_deleted(pool: PgPoo
 
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
-        .and(query_param("identifier", "taken-id"))
+        .and(query_param("username", "taken-id"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": true, "nikOwnerId": null }
+            "data": { "usernameTaken": true, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -688,7 +688,7 @@ async fn create_employee_rejects_duplicates_and_ignores_soft_deleted(pool: PgPoo
         .and(path("/accounts/lookup"))
         .and(query_param("nik", "3201011505800013"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": Uuid::new_v4().to_string() }
+            "data": { "usernameTaken": false, "nikOwnerId": Uuid::new_v4().to_string() }
         })))
         .mount(&mock)
         .await;
@@ -696,7 +696,7 @@ async fn create_employee_rejects_duplicates_and_ignores_soft_deleted(pool: PgPoo
         .and(path("/accounts/lookup"))
         .and(query_param("nik", "3201011505800014"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -712,7 +712,7 @@ async fn create_employee_rejects_duplicates_and_ignores_soft_deleted(pool: PgPoo
         "/employees",
         Some("tok"),
         Some(json!({
-            "identifier": "taken-id",
+            "username": "taken-id",
             "name": "Dup Id",
             "nik": "3201011505800012",
             "gender": "MALE",
@@ -775,7 +775,7 @@ async fn create_employee_compensates_account_on_constraint_and_race_failure(
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -1198,7 +1198,7 @@ async fn patch_profile_and_toggle_active_invalidate_profile_cache(pool: PgPool) 
         .and(path("/accounts/lookup"))
         .and(query_param("nik", "3201010000000045"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;
@@ -1206,7 +1206,7 @@ async fn patch_profile_and_toggle_active_invalidate_profile_cache(pool: PgPool) 
         .and(path("/accounts/lookup"))
         .and(query_param("nik", "3201010000000046"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": Uuid::new_v4().to_string() }
+            "data": { "usernameTaken": false, "nikOwnerId": Uuid::new_v4().to_string() }
         })))
         .mount(&mock)
         .await;
@@ -1230,7 +1230,7 @@ async fn patch_profile_and_toggle_active_invalidate_profile_cache(pool: PgPool) 
     Mock::given(method("PATCH"))
         .and(path(format!("/accounts/{u1}")))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "id": u1.to_string(), "identifier": "emp-1", "isActive": false }
+            "data": { "id": u1.to_string(), "username": "emp-1", "isActive": false }
         })))
         .mount(&mock)
         .await;
@@ -1814,7 +1814,7 @@ async fn reference_soft_deletes_serialize_with_employee_and_position_writes(
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": false, "nikOwnerId": null }
+            "data": { "usernameTaken": false, "nikOwnerId": null }
         })))
         .mount(&mock)
         .await;

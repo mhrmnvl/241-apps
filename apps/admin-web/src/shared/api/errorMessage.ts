@@ -6,7 +6,7 @@ export type FileUsageReference =
   PortalComponents['schemas']['FileUsageReference']
 
 const ADMIN_ERROR_CODES: Record<string, string> = {
-  USER_IDENTIFIER_EXISTS: 'Username sudah digunakan oleh akun lain.',
+  USER_USERNAME_EXISTS: 'Username sudah digunakan oleh akun lain.',
   ROLE_CODE_EXISTS: 'Kode role sudah digunakan.',
   ROLE_ALREADY_ASSIGNED: 'Pengguna sudah memiliki role tersebut.',
   PERMISSION_CODE_EXISTS: 'Kode permission sudah terdaftar.',

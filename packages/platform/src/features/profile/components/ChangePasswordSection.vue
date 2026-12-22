@@ -1,21 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { toTypedSchema } from '@mts241alikhlash/ui/form'
-import { useForm } from '@mts241alikhlash/ui/form'
+import PasswordStrength from '../../auth/components/PasswordStrength.vue'
+import { passwordError, usePasswordVerdict } from '../../auth/passwordPolicy'
 import { changePasswordSchema } from '../schemas/change-password.schema'
 import { authApi } from '../../auth'
 import { toast } from 'vue-sonner'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
-import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
+import {
+  FloatingField,
+  FormControl,
+  toTypedSchema,
+  useForm,
+} from '@mts241alikhlash/ui/form'
 import { Loader2 } from '@lucide/vue'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
-const isSubmitting = ref(false)
-
 const formSchema = toTypedSchema(changePasswordSchema)
 
-const { handleSubmit, resetForm } = useForm({
+const {
+  values: fields,
+  isSubmitting,
+  handleSubmit,
+  resetForm,
+} = useForm({
   validationSchema: formSchema,
   initialValues: {
     currentPassword: '',
@@ -24,8 +31,9 @@ const { handleSubmit, resetForm } = useForm({
   },
 })
 
+const verdict = usePasswordVerdict(() => fields.newPassword)
+
 const onSubmit = handleSubmit(async (values) => {
-  isSubmitting.value = true
   try {
     await authApi.changePassword({
       currentPassword: values.currentPassword,
@@ -36,9 +44,10 @@ const onSubmit = handleSubmit(async (values) => {
     )
     resetForm()
   } catch (error) {
-    notifyError(error, 'Gagal mengubah password.')
-  } finally {
-    isSubmitting.value = false
+    const message = passwordError(error)
+    if (message && values.newPassword === fields.newPassword)
+      verdict.value = message
+    else if (!message) notifyError(error, 'Gagal mengubah password.')
   }
 })
 </script>
@@ -76,6 +85,10 @@ const onSubmit = handleSubmit(async (values) => {
           />
         </FormControl>
       </FloatingField>
+      <PasswordStrength
+        :password="fields.newPassword"
+        :error="verdict"
+      />
 
       <FloatingField
         v-slot="{ componentField }"

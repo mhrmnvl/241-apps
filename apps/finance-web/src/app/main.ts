@@ -15,7 +15,6 @@ configureAuth({
   logoAlt: 'Logo Keuangan MTs Persis 241 Al-Ikhlash',
   loginTitle: 'Masuk ke Keuangan',
   loginSubtitle: 'Kas harian, pembukuan, dan laporan keuangan madrasah.',
-  identifierLabel: 'ID Pengguna',
   homeRoute: '/',
   ssoApp: 'finance',
 })

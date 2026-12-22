@@ -2835,19 +2835,19 @@
             "format": "uuid",
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "photoUrl": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier"
+          "username"
         ],
         "type": "object"
       },
@@ -3236,13 +3236,13 @@
             "format": "uuid",
             "type": "string"
           },
-          "identifier": {
+          "username": {
             "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier"
+          "username"
         ],
         "type": "object"
       },
@@ -5244,13 +5244,13 @@
             "format": "uuid",
             "type": "string"
           },
-          "identifier": {
+          "username": {
             "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier"
+          "username"
         ],
         "type": "object"
       },

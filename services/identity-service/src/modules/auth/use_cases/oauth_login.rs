@@ -35,6 +35,14 @@ async fn find_existing_oauth_user(
     info: &GoogleUserInfo,
     intent: OAuthIntent,
 ) -> Result<Option<ResolvedOAuthUser>, AppError> {
+    if let Some(cfg) = &state.config.google_oauth
+        && !info.matches_hosted_domain(cfg)
+    {
+        return Err(AppError::Forbidden {
+            code: Some("GOOGLE_DOMAIN_NOT_ALLOWED".to_owned()),
+            message: "Gunakan akun Google sekolah.".to_owned(),
+        });
+    }
     if let Some(uid) =
         queries::find_oauth_account_user_id(&state.pool, "google", &info.provider_user_id).await?
     {
@@ -145,7 +153,7 @@ pub async fn execute_applicant_oauth(
     let refresh_token = state.jwt.sign_refresh(
         &user.id.to_string(),
         &session_id.to_string(),
-        &user.identifier,
+        &user.username,
     )?;
     let token_hash = sha256_hex(&refresh_token);
     let now = Timestamp::now();

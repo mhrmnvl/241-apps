@@ -12,7 +12,7 @@ export const supervisorDisplayName = (
   people: UserOption[],
 ): string => {
   if (userId === null) return 'Belum ditentukan'
-  return people.find((person) => person.id === userId)?.identifier ?? userId
+  return people.find((person) => person.id === userId)?.username ?? userId
 }
 
 const windowFormat = new Intl.DateTimeFormat('id-ID', {

@@ -51,7 +51,7 @@ async fn grant_user_token(app: &TestApp, token: &str, user_id: Uuid, perms: &[&s
             token,
             Identity {
                 user_id: user_id.to_string(),
-                identifier: format!("user-{token}"),
+                username: format!("user-{token}"),
                 session_id: format!("sess-{token}"),
                 roles: Vec::new(),
                 permissions: perms.iter().map(|p| (*p).to_owned()).collect(),
@@ -140,7 +140,7 @@ async fn insert_subject(
         .await
 }
 
-async fn seed_employee(app: &TestApp, nip: &str, identifier: &str, name: &str) -> (Uuid, Uuid) {
+async fn seed_employee(app: &TestApp, nip: &str, username: &str, name: &str) -> (Uuid, Uuid) {
     let employee_id = Uuid::new_v4();
     let user_id = Uuid::new_v4();
     app.hr_lookup
@@ -153,7 +153,7 @@ async fn seed_employee(app: &TestApp, nip: &str, identifier: &str, name: &str) -
     app.profile_lookup
         .insert(ProfileSummary {
             user_id,
-            identifier: identifier.to_owned(),
+            username: username.to_owned(),
             is_active: true,
             name: name.to_owned(),
         })

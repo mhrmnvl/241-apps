@@ -10,17 +10,17 @@ pub async fn execute(
     pool: &PgPool,
     dto: &ProvisionAccountDto,
 ) -> Result<AccountProvisionResultResponseDto, AppError> {
-    let identifier = dto.identifier.trim();
-    if identifier.len() < 3 || identifier.len() > 100 {
+    let username = dto.username.trim();
+    if username.len() < 3 || username.len() > 100 {
         return Err(AppError::bad_request(
-            "Identifier harus 3 sampai 100 karakter",
+            "Username harus 3 sampai 100 karakter",
         ));
     }
     validate_provisioned_hash(&dto.password_hash)?;
-    if queries::identifier_exists(pool, identifier).await? {
+    if queries::username_exists(pool, username).await? {
         return Err(AppError::conflict(
-            "DUPLICATE_IDENTIFIER",
-            format!("Identifier {identifier} already in use"),
+            "DUPLICATE_USERNAME",
+            "Username sudah digunakan oleh akun lain.",
         ));
     }
 
@@ -48,7 +48,7 @@ pub async fn execute(
 
     let id = commands::provision_account_tx(
         pool,
-        identifier,
+        username,
         &dto.password_hash,
         dto.role_code.as_deref(),
         params.as_ref(),

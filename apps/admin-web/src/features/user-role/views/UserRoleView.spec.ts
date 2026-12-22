@@ -39,7 +39,7 @@ vi.mock('../api/userRoleApi', () => ({
 const sampleUsers = [
   {
     id: 'self-user',
-    identifier: 'admin.utama',
+    username: 'admin.utama',
     isActive: true,
     lastLoginAt: '2026-05-10T01:30:00Z',
     createdAt: '2026-01-01T00:00:00Z',
@@ -47,7 +47,7 @@ const sampleUsers = [
   },
   {
     id: 'target-user',
-    identifier: 'guru.budi',
+    username: 'guru.budi',
     isActive: false,
     lastLoginAt: null,
     createdAt: '2026-01-02T00:00:00Z',

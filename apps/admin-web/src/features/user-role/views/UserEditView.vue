@@ -26,16 +26,17 @@ const router = useRouter()
 const queryClient = useQueryClient()
 
 const userId = computed(() => String(route.params.id ?? ''))
-const currentIdentifier = ref('')
+const passwordLabels = {
+  password: 'Password Baru',
+  confirmPassword: 'Konfirmasi Password Baru',
+}
+const currentUsername = ref('')
 const submitError = ref<string | null>(null)
 
+const initialValues = { username: '', password: '', confirmPassword: '' }
 const { handleSubmit, resetForm } = useForm({
   validationSchema: userAccountSchema,
-  initialValues: {
-    identifier: '',
-    password: '',
-    confirmPassword: '',
-  },
+  initialValues,
 })
 
 const userQuery = useQuery({
@@ -48,14 +49,8 @@ watch(
   () => userQuery.data.value,
   (user) => {
     if (!user) return
-    currentIdentifier.value = user.identifier
-    resetForm({
-      values: {
-        identifier: user.identifier,
-        password: '',
-        confirmPassword: '',
-      },
-    })
+    currentUsername.value = user.username
+    resetForm({ values: { ...initialValues, username: user.username } })
   },
   { immediate: true },
 )
@@ -80,12 +75,10 @@ function goBack() {
 const onSubmit = handleSubmit((values) => {
   submitError.value = null
   const payload: UpdateUserPayload = {}
-  if (values.identifier && values.identifier !== currentIdentifier.value) {
-    payload.identifier = values.identifier
+  if (values.username && values.username !== currentUsername.value) {
+    payload.username = values.username
   }
-  if (values.password && values.password.length > 0) {
-    payload.password = values.password
-  }
+  if (values.password) payload.password = values.password
   if (Object.keys(payload).length === 0) {
     toast.info('Tidak ada perubahan untuk disimpan.')
     return
@@ -94,7 +87,7 @@ const onSubmit = handleSubmit((values) => {
 })
 
 useBreadcrumbs(() => {
-  const name = currentIdentifier.value
+  const name = currentUsername.value
   if (!name) return null
   const trail = route.meta.breadcrumbs ?? []
   return [...trail.slice(0, -1), { title: name }]
@@ -155,7 +148,7 @@ useBreadcrumbs(() => {
 
             <FloatingField
               v-slot="{ componentField }"
-              name="identifier"
+              name="username"
               label="Username"
               required
             >
@@ -169,23 +162,11 @@ useBreadcrumbs(() => {
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FloatingField
+                v-for="(label, name) in passwordLabels"
+                :key="name"
                 v-slot="{ componentField }"
-                name="password"
-                label="Password Baru"
-              >
-                <FormControl>
-                  <Input
-                    type="password"
-                    v-bind="componentField"
-                    :disabled="updateMutation.isPending.value"
-                  />
-                </FormControl>
-              </FloatingField>
-
-              <FloatingField
-                v-slot="{ componentField }"
-                name="confirmPassword"
-                label="Konfirmasi Password Baru"
+                :name="name"
+                :label="label"
               >
                 <FormControl>
                   <Input

@@ -20,7 +20,7 @@ pub struct NamedRefDto {
 #[serde(rename_all = "camelCase")]
 pub struct ApplicationUserSummaryDto {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub last_login_at: Option<Timestamp>,
 }
 

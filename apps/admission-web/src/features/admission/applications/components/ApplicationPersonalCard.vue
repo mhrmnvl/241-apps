@@ -85,7 +85,7 @@ function optionName(
       />
       <DetailItem
         label="Email"
-        :value="presentValue(application.email ?? application.user?.identifier)"
+        :value="presentValue(application.email ?? application.user?.username)"
       />
       <DetailItem
         label="Anak ke- / Saudara"

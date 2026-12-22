@@ -126,7 +126,7 @@ impl IdentityPort for FakeIdentityPort {
         };
         Ok(Some(Identity {
             user_id: user_id.to_string(),
-            identifier: format!("{access_token}@mts241.sch.id"),
+            username: format!("{access_token}@mts241.sch.id"),
             session_id: "sess-incoming".to_owned(),
             roles: Vec::new(),
             permissions: perms.into_iter().map(str::to_owned).collect(),

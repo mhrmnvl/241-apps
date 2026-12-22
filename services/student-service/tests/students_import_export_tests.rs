@@ -42,7 +42,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "IX-A20",
         "ahmad.baru",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
     &[
         "2410001",
@@ -57,7 +57,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "IX-A20",
         "konflik.db",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
     &[
         "2410002",
@@ -72,7 +72,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "IX-A20",
         "dup.file",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
     &[
         "2410005",
@@ -102,7 +102,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "IX-A20",
         "siti.kedua",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
     &[
         "2410007",
@@ -117,7 +117,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "NO-CLASS",
         "kelas.hilang",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
     &[
         "2410008",
@@ -132,7 +132,7 @@ const ROUND_TRIP_ROWS: [&[&str]; 7] = [
         "7",
         "IX-A20",
         "konflik.nisn",
-        "Pass1234!",
+        "TrainRide1234!",
     ],
 ];
 
@@ -351,16 +351,16 @@ fn build_round_trip_workbook(headers: &[String]) -> Result<Vec<u8>, Box<dyn std:
     Ok(wb.save_to_buffer()?)
 }
 
-fn sample_row_json(nis: &str, nisn: &str, identifier: &str, overrides: Option<Value>) -> Value {
+fn sample_row_json(nis: &str, nisn: &str, username: &str, overrides: Option<Value>) -> Value {
     let mut base = json!({
-        "identifier": identifier,
+        "username": username,
         "password": "SantriPass2026!",
         "name": format!("Santri {nis}"),
         "nik": format!("32040110{nis}"),
         "gender": "MALE",
         "birthPlace": "Bandung",
         "birthDate": "2011-04-12",
-        "email": format!("{identifier}@example.com"),
+        "email": format!("{username}@example.com"),
         "phone": "081234567890",
         "nis": nis,
         "nisn": nisn
@@ -467,7 +467,7 @@ fn export_profiles_payload(existing_user: Uuid, second_user: Uuid) -> Value {
     json!([
         {
             "userId": existing_user,
-            "identifier": "zaki.user",
+            "username": "zaki.user",
             "isActive": false,
             "name": "Zaki Ramadhan",
             "nik": "3204010101100001",
@@ -479,7 +479,7 @@ fn export_profiles_payload(existing_user: Uuid, second_user: Uuid) -> Value {
         },
         {
             "userId": second_user,
-            "identifier": "ahmad.user",
+            "username": "ahmad.user",
             "isActive": true,
             "name": "Ahmad Alfian",
             "nik": "3204010101100099",
@@ -836,7 +836,7 @@ async fn mount_resolve_mocks(mock: &MockServer, f: &ResolveFixtures) {
 async fn mount_resolve_identity_mocks(mock: &MockServer, f: &ResolveFixtures) {
     Mock::given(method("POST"))
         .and(path("/accounts"))
-        .and(body_partial_json(json!({ "identifier": "new.santri" })))
+        .and(body_partial_json(json!({ "username": "new.santri" })))
         .respond_with(
             ResponseTemplate::new(201)
                 .set_body_json(json!({ "statusCode": 201, "data": { "id": f.new_user } })),
@@ -846,10 +846,10 @@ async fn mount_resolve_identity_mocks(mock: &MockServer, f: &ResolveFixtures) {
         .await;
     Mock::given(method("POST"))
         .and(path("/accounts"))
-        .and(body_partial_json(json!({ "identifier": "dup.account" })))
+        .and(body_partial_json(json!({ "username": "dup.account" })))
         .respond_with(ResponseTemplate::new(409).set_body_json(json!({
             "code": "ACCOUNT_CONFLICT",
-            "message": "Identifier sudah digunakan"
+            "message": "Username sudah digunakan"
         })))
         .expect(1)
         .mount(mock)
@@ -911,7 +911,7 @@ async fn assert_resolve_argon2_and_db(
             r.url.path() == "/accounts"
                 && serde_json::from_slice::<Value>(&r.body)
                     .ok()
-                    .and_then(|v| v["identifier"].as_str().map(|s| s == "new.santri"))
+                    .and_then(|v| v["username"].as_str().map(|s| s == "new.santri"))
                     .unwrap_or(false)
         })
         .ok_or("missing POST /accounts request for new.santri")?;
@@ -1083,7 +1083,7 @@ fn build_single_row_workbook(row: &[&str]) -> Result<Vec<u8>, Box<dyn std::error
         "Telepon",
         "Tingkat",
         "Kelas",
-        "Identifier",
+        "Username",
         "Password",
     ];
     let mut wb = Workbook::new();
@@ -1129,7 +1129,7 @@ async fn bulk_import_classifies_dot_segment_classroom_code_as_failed_row_not_503
         "7",
         "..",
         "siswa.dot",
-        "Pass1234!",
+        "TrainRide1234!",
     ])?;
 
     let app = build_app(pool, &mock.uri(), test_identities())?;

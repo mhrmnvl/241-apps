@@ -89,14 +89,14 @@ describe('examEventService.generateSupervisorSlots', () => {
 })
 
 describe('examEventService.loadStaff', () => {
-  it('fetches across multiple pages using limit 100 and sorts by identifier', async () => {
+  it('fetches across multiple pages using limit 100 and sorts by username', async () => {
     getUsers.mockImplementation(
       ({ page }: { roleCode: string; page: number; limit: number }) =>
         Promise.resolve({
           data:
             page === 1
-              ? [{ id: 'u2', identifier: 'guru.b' }]
-              : [{ id: 'u1', identifier: 'guru.a' }],
+              ? [{ id: 'u2', username: 'guru.b' }]
+              : [{ id: 'u1', username: 'guru.a' }],
           meta: { total: 101, page, limit: 100 },
         }),
     )
@@ -114,8 +114,8 @@ describe('examEventService.loadStaff', () => {
       limit: 100,
     })
     expect(staff).toEqual([
-      { id: 'u1', identifier: 'guru.a' },
-      { id: 'u2', identifier: 'guru.b' },
+      { id: 'u1', username: 'guru.a' },
+      { id: 'u2', username: 'guru.b' },
     ])
   })
 

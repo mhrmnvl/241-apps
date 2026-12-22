@@ -34,7 +34,7 @@ vi.mock('@mts241alikhlash/platform/auth', () => ({
 vi.mock('@/features/lookup/composables/useLookups', () => ({
   useEmployeeLookup: () => ({
     data: {
-      value: [{ userId: 'u-1', name: 'Budi Santoso', identifier: '198001' }],
+      value: [{ userId: 'u-1', name: 'Budi Santoso', username: '198001' }],
     },
     isPending: { value: false },
   }),
@@ -71,7 +71,7 @@ const sampleAnomalyRow: DailyPresenceItem = {
   corrected: false,
   createdAt: '2026-03-10T00:05:00Z',
   updatedAt: '2026-03-10T00:05:00Z',
-  holder: { id: 'u-1', displayName: 'Budi Santoso', identifier: '198001' },
+  holder: { id: 'u-1', displayName: 'Budi Santoso', username: '198001' },
 }
 
 describe('Employee attendance Jakarta time & diff payloads', () => {

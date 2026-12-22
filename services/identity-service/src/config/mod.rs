@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use jiff::tz::TimeZone;
 use platform_core::config::{ConfigError, DbConfig};
+use platform_core::secrets::validate_secret;
 use platform_core::storage::S3StorageConfig;
 
 use self::integrations::{parse_google_config, parse_optional_s3, validate_production_rules};
@@ -33,6 +34,7 @@ pub struct GoogleOAuthConfig {
     pub success_redirect_url: String,
     pub redirect_allowlist: Vec<String>,
     pub signup_enabled: bool,
+    pub hosted_domain: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -57,7 +59,7 @@ pub struct IdentityConfig {
     pub jwt_secret: String,
     pub jwt_access_ttl: Duration,
     pub jwt_refresh_ttl: Duration,
-    pub sso_absolute_session_days: u64,
+    pub session_absolute_ttl: Duration,
     pub provisioning_service_token: String,
     pub frontend_urls: Vec<String>,
     pub sso_accounts_origin: String,
@@ -97,8 +99,8 @@ impl IdentityConfig {
             jwt_secret: jwt.0,
             jwt_access_ttl: jwt.1,
             jwt_refresh_ttl: jwt.2,
-            sso_absolute_session_days: jwt.3,
-            provisioning_service_token: parse_min_secret(map, "PROVISIONING_SERVICE_TOKEN", 16)?,
+            session_absolute_ttl: jwt.3,
+            provisioning_service_token: parse_secret(map, "PROVISIONING_SERVICE_TOKEN")?,
             frontend_urls: parse_frontend_urls(map)?,
             sso_accounts_origin: parse_url_origin(map, "SSO_ACCOUNTS_ORIGIN")?,
             sso_apps: parse_sso_apps(&parse_required(map, "SSO_APPS")?)?,
@@ -154,18 +156,25 @@ fn parse_throttle(
 
 fn parse_jwt_cfg(
     map: &HashMap<String, String>,
-) -> Result<(String, Duration, Duration, u64), ConfigError> {
-    let secret = parse_min_secret(map, "JWT_SECRET", 16)?;
+) -> Result<(String, Duration, Duration, Duration), ConfigError> {
+    let secret = parse_secret(map, "JWT_SECRET")?;
     let access = parse_duration_str(
         "JWT_ACCESS_EXPIRATION",
         &parse_string(map, "JWT_ACCESS_EXPIRATION", "15m"),
     )?;
     let refresh = parse_duration_str(
         "JWT_REFRESH_EXPIRATION",
-        &parse_string(map, "JWT_REFRESH_EXPIRATION", "7d"),
+        &parse_string(map, "JWT_REFRESH_EXPIRATION", "60m"),
     )?;
-    let abs_days = parse_clamped_u64(map, "SSO_ABSOLUTE_SESSION_DAYS", 30, 1, 365)?;
-    Ok((secret, access, refresh, abs_days))
+    let key = "SESSION_ABSOLUTE_TTL";
+    let absolute = parse_duration_str(key, &parse_string(map, key, "24h"))?;
+    if !(Duration::from_hours(1)..=Duration::from_hours(30 * 24)).contains(&absolute) {
+        return Err(ConfigError::Invalid(
+            key,
+            "must be between 1h and 30d".to_owned(),
+        ));
+    }
+    Ok((secret, access, refresh, absolute))
 }
 
 fn parse_db_config(map: &HashMap<String, String>) -> Result<DbConfig, ConfigError> {
@@ -177,19 +186,10 @@ fn parse_db_config(map: &HashMap<String, String>) -> Result<DbConfig, ConfigErro
     })
 }
 
-fn parse_min_secret(
-    map: &HashMap<String, String>,
-    key: &'static str,
-    min_len: usize,
-) -> Result<String, ConfigError> {
-    let val = parse_required(map, key)?;
-    if val.len() < min_len {
-        return Err(ConfigError::Invalid(
-            key,
-            format!("must be at least {min_len} characters"),
-        ));
-    }
-    Ok(val)
+fn parse_secret(map: &HashMap<String, String>, key: &'static str) -> Result<String, ConfigError> {
+    let value = parse_required(map, key)?;
+    validate_secret(key, &value)?;
+    Ok(value)
 }
 
 fn parse_url_origin(

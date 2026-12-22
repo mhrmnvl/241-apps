@@ -16,7 +16,7 @@ const EMPTY_SHEET_MESSAGE: &str = "Excel file is empty or has no valid data rows
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedEmployeeRow {
-    pub identifier: String,
+    pub username: String,
     pub password: String,
     pub name: String,
     pub nik: String,
@@ -151,7 +151,7 @@ fn find_cell<'a>(
         for (header, col) in headers {
             if header.eq_ignore_ascii_case(alias)
                 && let Some(cell) = row.get(*col)
-                && !is_blank_cell(cell)
+                && (alias.eq_ignore_ascii_case("password") || !is_blank_cell(cell))
             {
                 return Some(cell);
             }
@@ -182,11 +182,16 @@ fn map_row(row: &[Data], headers: &[(String, usize)]) -> ParsedEmployeeRow {
     let nip = pick_opt(row, headers, &["nip"]);
     let nuptk = pick_opt(row, headers, &["nuptk"]);
     let nik = pick_str(row, headers, &["nik"]);
-    let identifier = pick_opt(row, headers, &["identifier", "username"])
+    let username = pick_opt(row, headers, &["username"])
         .or_else(|| nip.clone())
         .or_else(|| nuptk.clone())
         .unwrap_or_else(|| nik.clone());
-    let password = pick_opt(row, headers, &["password"]).unwrap_or_else(random_password);
+    let password = match find_cell(row, headers, &["password"]) {
+        Some(Data::String(value)) if !value.is_empty() => value.clone(),
+        _ => pick_opt(row, headers, &["password"]).unwrap_or_else(|| {
+            platform_core::password_policy::generate_password(Some(&username), random_password)
+        }),
+    };
     let birth_date = find_cell(row, headers, &["tanggal lahir", "birthdate"])
         .map_or_default(cell_to_date_string);
     let status_aliases = &[
@@ -196,7 +201,7 @@ fn map_row(row: &[Data], headers: &[(String, usize)]) -> ParsedEmployeeRow {
     ];
 
     ParsedEmployeeRow {
-        identifier,
+        username,
         password,
         name: pick_str(row, headers, &["nama", "name"]),
         nik,

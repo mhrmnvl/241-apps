@@ -45,7 +45,7 @@ describe('AchievementView degraded permission handling', () => {
     const auth = useAuthStore()
     auth.setUser({
       id: 'u-staff',
-      identifier: 'student_affairs',
+      username: 'student_affairs',
       isActive: true,
       name: 'Staf Kesiswaan',
       roles: [],

@@ -25,17 +25,17 @@ fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
 fn make_super_admin_identity(user_id: Uuid) -> Identity {
     Identity {
         user_id: user_id.to_string(),
-        identifier: "super-admin".to_owned(),
+        username: "super-admin".to_owned(),
         session_id: "sess-super".to_owned(),
         roles: vec!["SUPER_ADMIN".to_owned()],
         permissions: Vec::new(),
     }
 }
 
-fn profile(user_id: Uuid, identifier: &str, name: &str) -> ProfileSummary {
+fn profile(user_id: Uuid, username: &str, name: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
-        identifier: identifier.to_owned(),
+        username: username.to_owned(),
         is_active: true,
         name: name.to_owned(),
         avatar_storage_key: None,
@@ -549,7 +549,7 @@ async fn assignments_resolve_pre_tx_close_prior_open_and_list_filtered(pool: PgP
     assert_eq!(a1_b["data"]["patternName"], "Pola Pagi");
     assert_eq!(a1_b["data"]["effectiveFrom"], "2026-08-01");
     assert!(a1_b["data"]["effectiveTo"].is_null());
-    assert_eq!(a1_b["data"]["holder"]["identifier"], "EMP-10");
+    assert_eq!(a1_b["data"]["holder"]["username"], "EMP-10");
     assert_eq!(a1_b["data"]["holder"]["displayName"], "Ahmad");
 
     let (a2_s, a2_b) = send_json(
@@ -584,7 +584,7 @@ async fn assignments_resolve_pre_tx_close_prior_open_and_list_filtered(pool: PgP
     .await?;
     assert_eq!(a3_s, StatusCode::CREATED);
     let a3_id = Uuid::parse_str(a3_b["data"]["id"].as_str().ok_or("a3")?)?;
-    assert_eq!(a3_b["data"]["holder"]["identifier"], "");
+    assert_eq!(a3_b["data"]["holder"]["username"], "");
     assert!(a3_b["data"]["holder"]["displayName"].is_null());
 
     let (list_u1_s, list_u1_b) = send_json(
@@ -940,7 +940,7 @@ async fn work_patterns_enforce_rbac_and_wiremock_pre_tx_lookup(pool: PgPool) -> 
             "data": {
                 "active": true,
                 "userId": admin_id.to_string(),
-                "identifier": "super",
+                "username": "super",
                 "sessionId": "sess-s",
                 "roles": ["SUPER_ADMIN"],
                 "permissions": []
@@ -1068,7 +1068,7 @@ async fn work_patterns_enforce_rbac_and_wiremock_pre_tx_lookup(pool: PgPool) -> 
     .await?;
     assert_eq!(assign_s, StatusCode::CREATED);
     assert_eq!(assign_b["data"]["holder"]["displayName"], "Pengguna 0");
-    assert_eq!(assign_b["data"]["holder"]["identifier"], "usr-0000");
+    assert_eq!(assign_b["data"]["holder"]["username"], "usr-0000");
 
     let (bulk_s, bulk_b) = send_json(
         &app,

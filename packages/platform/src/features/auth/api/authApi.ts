@@ -37,7 +37,7 @@ export const authApi = {
     )
   },
 
-  forgotPassword: (payload: { identifier: string }) => {
+  forgotPassword: (payload: { login: string }) => {
     return api.post<ApiEnvelope<{ success: boolean; message: string }>>(
       '/auth/forgot-password',
       payload,

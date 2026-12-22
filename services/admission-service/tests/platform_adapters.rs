@@ -79,7 +79,7 @@ fn enrollment_client(
 
 fn sample_provision_input() -> ProvisionAccountInput {
     ProvisionAccountInput {
-        identifier: "calon@mts241.sch.id".to_owned(),
+        username: "calon@mts241.sch.id".to_owned(),
         password_hash: "$argon2id$v=19$m=19456,t=2,p=1$salt$hash".to_owned(),
         role_code: Some("APPLICANT".to_owned()),
     }
@@ -164,7 +164,7 @@ async fn account_provision_sends_applicant_role() -> TestResult {
         .and(path("/accounts"))
         .and(header("x-provisioning-token", PROV_TOKEN))
         .and(body_json(json!({
-            "identifier": "calon@mts241.sch.id",
+            "username": "calon@mts241.sch.id",
             "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$salt$hash",
             "roleCode": "APPLICANT"
         })))
@@ -187,7 +187,7 @@ async fn account_provision_maps_409_conflict_and_missing_id_to_503() -> TestResu
     Mock::given(method("POST"))
         .and(path("/accounts"))
         .respond_with(ResponseTemplate::new(409).set_body_json(json!({
-            "code": "DUPLICATE_IDENTIFIER",
+            "code": "DUPLICATE_USERNAME",
             "message": "Email sudah dipakai"
         })))
         .up_to_n_times(1)
@@ -227,10 +227,10 @@ async fn account_lookup_and_find_summary_handle_found_and_404() -> TestResult {
     let missing_id = Uuid::new_v4();
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
-        .and(query_param("identifier", "calon+1@mts241.sch.id"))
+        .and(query_param("username", "calon+1@mts241.sch.id"))
         .and(header("x-provisioning-token", PROV_TOKEN))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": { "identifierTaken": true, "nikOwnerId": null }
+            "data": { "usernameTaken": true, "nikOwnerId": null }
         })))
         .mount(&server)
         .await;
@@ -240,7 +240,7 @@ async fn account_lookup_and_find_summary_handle_found_and_404() -> TestResult {
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": {
                 "id": user_id.to_string(),
-                "identifier": "calon+1@mts241.sch.id",
+                "username": "calon+1@mts241.sch.id",
                 "lastLoginAt": "2026-07-01T10:00:00Z"
             }
         })))
@@ -256,7 +256,7 @@ async fn account_lookup_and_find_summary_handle_found_and_404() -> TestResult {
     assert_eq!(
         client.lookup("calon+1@mts241.sch.id").await?,
         AccountLookupResult {
-            identifier_taken: true
+            username_taken: true
         }
     );
     let summary = client
@@ -264,7 +264,7 @@ async fn account_lookup_and_find_summary_handle_found_and_404() -> TestResult {
         .await?
         .ok_or("expected account summary")?;
     assert_eq!(summary.id, user_id);
-    assert_eq!(summary.identifier, "calon+1@mts241.sch.id");
+    assert_eq!(summary.username, "calon+1@mts241.sch.id");
     assert!(summary.last_login_at.is_some());
     assert_eq!(client.find_summary(missing_id).await?, None);
     Ok(())

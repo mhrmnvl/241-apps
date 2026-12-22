@@ -17,7 +17,7 @@ const DEFAULT_MAX_ENTRIES: usize = 2_000;
 #[serde(rename_all = "camelCase")]
 pub struct ProfileSummary {
     pub user_id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub name: String,
     pub nik: String,

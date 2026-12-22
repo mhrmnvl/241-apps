@@ -131,7 +131,7 @@ pub(crate) async fn reset_event_credentials(
         match by_user.get(&user_id) {
             Some(cred) => items.push(ResetCredentialsItemDto {
                 student_id,
-                identifier: cred.identifier.clone(),
+                username: cred.username.clone(),
                 password: cred.password.clone(),
             }),
             None => skipped.push(student_id),

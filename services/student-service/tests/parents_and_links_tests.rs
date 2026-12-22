@@ -1063,7 +1063,7 @@ async fn create_and_update_student_parent_toggle_single_primary_atomically_and_r
     let student_user_id = Uuid::new_v4();
 
     let mut profile = sample_profile_summary(student_user_id, "Ahmad Fauzi");
-    profile.identifier = "241010".to_owned();
+    profile.username = "241010".to_owned();
     mount_profiles_batch(&server, vec![serde_json::to_value(&profile)?]).await;
     mount_reference_batches(
         &server,
@@ -1429,9 +1429,9 @@ async fn list_student_parents_works_without_student_id_enriches_student_name_and
     let user_deleted = Uuid::new_v4();
 
     let mut p_ahmad = sample_profile_summary(user_ahmad, "Ahmad Syarif");
-    p_ahmad.identifier = "241201".to_owned();
+    p_ahmad.username = "241201".to_owned();
     let mut p_zainab = sample_profile_summary(user_zainab, "Zainab Putri");
-    p_zainab.identifier = "241202".to_owned();
+    p_zainab.username = "241202".to_owned();
     p_zainab.is_active = false;
     let p_deleted = sample_profile_summary(user_deleted, "Deleted Ahmad");
 
@@ -1505,7 +1505,7 @@ async fn list_student_parents_works_without_student_id_enriches_student_name_and
     assert_eq!(items[0]["student"]["id"], s_ahmad.to_string());
     assert_eq!(items[0]["student"]["userId"], user_ahmad.to_string());
     assert_eq!(items[0]["student"]["user"]["id"], user_ahmad.to_string());
-    assert_eq!(items[0]["student"]["user"]["identifier"], "241201");
+    assert_eq!(items[0]["student"]["user"]["username"], "241201");
     assert_eq!(items[0]["student"]["user"]["isActive"], true);
     assert_eq!(
         items[0]["student"]["user"]["profile"]["name"],
@@ -1642,7 +1642,7 @@ async fn get_student_parent_by_id_returns_parent_occupation_and_student_profile_
     let edu_id = Uuid::new_v4();
     let student_user_id = Uuid::new_v4();
     let mut profile = sample_profile_summary(student_user_id, "Fulanah Az-Zahra");
-    profile.identifier = "241301".to_owned();
+    profile.username = "241301".to_owned();
 
     mount_profiles_batch(&server, vec![serde_json::to_value(&profile)?]).await;
     mount_reference_batches(
@@ -1726,7 +1726,7 @@ async fn get_student_parent_by_id_returns_parent_occupation_and_student_profile_
         body["data"]["student"]["user"]["id"],
         student_user_id.to_string()
     );
-    assert_eq!(body["data"]["student"]["user"]["identifier"], "241301");
+    assert_eq!(body["data"]["student"]["user"]["username"], "241301");
     assert_eq!(body["data"]["student"]["user"]["isActive"], true);
     assert_eq!(
         body["data"]["student"]["user"]["profile"]["name"],

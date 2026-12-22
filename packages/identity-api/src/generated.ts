@@ -1156,6 +1156,22 @@ export interface paths {
         patch: operations["update_user"];
         trace?: never;
     };
+    "/users/{id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["unlock_user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/summary": {
         parameters: {
             query?: never;
@@ -1177,8 +1193,8 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         AccountLookupResponseDto: {
-            identifierTaken: boolean;
             nikOwnerId?: string | null;
+            usernameTaken: boolean;
         };
         AccountProfileResponseDto: {
             /** Format: date */
@@ -1197,9 +1213,9 @@ export interface components {
         };
         AccountSummaryResponseDto: {
             id: string;
-            identifier: string;
             /** Format: date-time */
             lastLoginAt?: string | null;
+            username: string;
         };
         AddressesForUserDto: {
             addresses: components["schemas"]["ProfileAddressResponseDto"][];
@@ -1207,8 +1223,8 @@ export interface components {
         };
         ApiResponse_AccountLookupResponseDto: {
             data: {
-                identifierTaken: boolean;
                 nikOwnerId?: string | null;
+                usernameTaken: boolean;
             };
             message: string;
             /** Format: int32 */
@@ -1242,9 +1258,9 @@ export interface components {
         ApiResponse_AccountSummaryResponseDto: {
             data: {
                 id: string;
-                identifier: string;
                 /** Format: date-time */
                 lastLoginAt?: string | null;
+                username: string;
             };
             message: string;
             /** Format: int32 */
@@ -1281,11 +1297,11 @@ export interface components {
         ApiResponse_AuthIntrospectionResponseDto: {
             data: {
                 active: boolean;
-                identifier?: string | null;
                 permissions?: string[] | null;
                 roles?: string[] | null;
                 sessionId?: string | null;
                 userId?: string | null;
+                username?: string | null;
             };
             message: string;
             /** Format: int32 */
@@ -1303,11 +1319,11 @@ export interface components {
         ApiResponse_AuthMeResponseDto: {
             data: {
                 id: string;
-                identifier: string;
                 isActive: boolean;
                 name?: string | null;
                 permissions: string[];
                 roles: string[];
+                username: string;
             };
             message: string;
             /** Format: int32 */
@@ -1483,7 +1499,6 @@ export interface components {
                 email?: string | null;
                 gender: string;
                 id: string;
-                identifier: string;
                 isActive: boolean;
                 maritalStatus?: string | null;
                 name: string;
@@ -1493,6 +1508,7 @@ export interface components {
                 phone?: string | null;
                 religion?: components["schemas"]["ProfileRefItemDto"] | null;
                 userId: string;
+                username: string;
             };
             message: string;
             /** Format: int32 */
@@ -1629,12 +1645,12 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
                 id: string;
-                identifier: string;
                 isActive: boolean;
                 /** Format: date-time */
                 lastLoginAt?: string | null;
                 /** Format: date-time */
                 updatedAt: string;
+                username: string;
             };
             message: string;
             /** Format: int32 */
@@ -1744,13 +1760,13 @@ export interface components {
                 birthPlace: string;
                 email?: string | null;
                 gender: string;
-                identifier: string;
                 isActive: boolean;
                 name: string;
                 nik: string;
                 phone?: string | null;
                 religionName?: string | null;
                 userId: string;
+                username: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -1779,9 +1795,9 @@ export interface components {
         };
         ApiResponse_Vec_ResetPasswordEntryDto: {
             data: {
-                identifier: string;
                 password: string;
                 userId: string;
+                username: string;
             }[];
             message: string;
             /** Format: int32 */
@@ -1873,11 +1889,11 @@ export interface components {
         };
         AuthIntrospectionResponseDto: {
             active: boolean;
-            identifier?: string | null;
             permissions?: string[] | null;
             roles?: string[] | null;
             sessionId?: string | null;
             userId?: string | null;
+            username?: string | null;
         };
         AuthLoginResponseDto: {
             accessToken: string;
@@ -1885,17 +1901,17 @@ export interface components {
         };
         AuthLoginUserResponseDto: {
             id: string;
-            identifier: string;
             isActive: boolean;
             roles: string[];
+            username: string;
         };
         AuthMeResponseDto: {
             id: string;
-            identifier: string;
             isActive: boolean;
             name?: string | null;
             permissions: string[];
             roles: string[];
+            username: string;
         };
         AuthMessageResponseDto: {
             message: string;
@@ -1931,8 +1947,8 @@ export interface components {
         };
         AuthSessionUserResponseDto: {
             id: string;
-            identifier: string;
             isActive: boolean;
+            username: string;
         };
         BatchAddressLookupDto: {
             userIds: string[];
@@ -2016,8 +2032,8 @@ export interface components {
             name: string;
         };
         CreateUserDto: {
-            identifier: string;
             password: string;
+            username: string;
         };
         ErrorEnvelope: {
             code?: string | null;
@@ -2028,7 +2044,7 @@ export interface components {
             statusCode: number;
         };
         ForgotPasswordDto: {
-            identifier: string;
+            login: string;
         };
         HealthInfo: {
             database: components["schemas"]["HealthStatusDetail"];
@@ -2055,7 +2071,7 @@ export interface components {
             token: string;
         };
         LoginDto: {
-            identifier: string;
+            login: string;
             password: string;
         };
         NativeAuthResponseDto: {
@@ -2067,7 +2083,7 @@ export interface components {
         };
         NativeLoginDto: {
             deviceId: string;
-            identifier: string;
+            login: string;
             password: string;
         };
         NativeLogoutDto: {
@@ -2127,12 +2143,12 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
                 id: string;
-                identifier: string;
                 isActive: boolean;
                 /** Format: date-time */
                 lastLoginAt?: string | null;
                 /** Format: date-time */
                 updatedAt: string;
+                username: string;
             }[];
             message: string;
             meta: components["schemas"]["PaginationMeta"];
@@ -2214,13 +2230,13 @@ export interface components {
             birthPlace: string;
             email?: string | null;
             gender: string;
-            identifier: string;
             isActive: boolean;
             name: string;
             nik: string;
             phone?: string | null;
             religionName?: string | null;
             userId: string;
+            username: string;
         };
         ProfileWithAvatarResponseDto: {
             avatarFile?: components["schemas"]["ProfileAvatarFileDto"] | null;
@@ -2232,7 +2248,6 @@ export interface components {
             email?: string | null;
             gender: string;
             id: string;
-            identifier: string;
             isActive: boolean;
             maritalStatus?: string | null;
             name: string;
@@ -2242,6 +2257,7 @@ export interface components {
             phone?: string | null;
             religion?: components["schemas"]["ProfileRefItemDto"] | null;
             userId: string;
+            username: string;
         };
         ProvisionAccountAddressDto: {
             city: string;
@@ -2255,10 +2271,10 @@ export interface components {
             village: string;
         };
         ProvisionAccountDto: {
-            identifier: string;
             passwordHash: string;
             profile?: components["schemas"]["ProvisionAccountProfileDto"] | null;
             roleCode?: string | null;
+            username: string;
         };
         ProvisionAccountProfileDto: {
             address?: components["schemas"]["ProvisionAccountAddressDto"] | null;
@@ -2293,9 +2309,9 @@ export interface components {
             token: string;
         };
         ResetPasswordEntryDto: {
-            identifier: string;
             password: string;
             userId: string;
+            username: string;
         };
         ResetPasswordsDto: {
             userIds: string[];
@@ -2533,19 +2549,19 @@ export interface components {
             name: string;
         };
         UpdateUserDto: {
-            identifier?: string | null;
             password?: string | null;
+            username?: string | null;
         };
         UserPublicResponseDto: {
             /** Format: date-time */
             createdAt: string;
             id: string;
-            identifier: string;
             isActive: boolean;
             /** Format: date-time */
             lastLoginAt?: string | null;
             /** Format: date-time */
             updatedAt: string;
+            username: string;
         };
         UserStatsResponseDto: {
             /** Format: int64 */
@@ -2798,8 +2814,8 @@ export interface operations {
     lookup: {
         parameters: {
             query?: {
-                identifier?: string | null;
                 nik?: string | null;
+                username?: string | null;
             };
             header?: never;
             path?: never;
@@ -3147,6 +3163,15 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Google Workspace domain not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
             /** @description Google OAuth is not configured */
             503: {
                 headers: {
@@ -3222,7 +3247,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
             };
         };
     };
@@ -3319,7 +3346,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
             };
         };
     };
@@ -6170,7 +6199,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
             };
         };
     };
@@ -6389,6 +6420,44 @@ export interface operations {
                 content?: never;
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    unlock_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -60,15 +60,15 @@ fn build_app(state: IdentityState) -> Router {
 async fn seed_user_with_profile(
     pool: &PgPool,
     state: &IdentityState,
-    identifier: &str,
+    username: &str,
     nik: &str,
     role: &str,
 ) -> Result<(Uuid, String), Box<dyn std::error::Error>> {
     let uid = Uuid::new_v4();
     let sid = Uuid::new_v4();
-    sqlx::query("INSERT INTO users (id, identifier, is_active) VALUES ($1, $2, true)")
+    sqlx::query("INSERT INTO users (id, username, is_active) VALUES ($1, $2, true)")
         .bind(uid)
-        .bind(identifier)
+        .bind(username)
         .execute(pool)
         .await?;
     sqlx::query(
@@ -88,7 +88,7 @@ async fn seed_user_with_profile(
         .bind(sid).bind(uid).bind(exp).execute(pool).await?;
     let tok = state
         .jwt
-        .sign_access(&uid.to_string(), &sid.to_string(), identifier, &[], &[])?;
+        .sign_access(&uid.to_string(), &sid.to_string(), username, &[], &[])?;
     Ok((uid, format!("Bearer {tok}")))
 }
 
@@ -424,7 +424,7 @@ async fn accounts_provision_bcrypt_lookup_and_sso_upgrade(pool: PgPool) -> TestR
     let app = accounts::router().merge(sso::router()).with_state(state);
     let prov = [("x-provisioning-token", PROV_TOKEN)];
 
-    let plain = json!({ "identifier": "bad.plain", "passwordHash": "plaintext123" });
+    let plain = json!({ "username": "bad.plain", "passwordHash": "plaintext123" });
     assert_eq!(
         send_json(&app, Method::POST, "/accounts", Some(&plain), &prov)
             .await?
@@ -434,7 +434,7 @@ async fn accounts_provision_bcrypt_lookup_and_sso_upgrade(pool: PgPool) -> TestR
 
     let bhash = bcrypt::hash("LegacyStaff123!", 4)?;
     let req_body = json!({
-        "identifier": "guru.prov",
+        "username": "guru.prov",
         "passwordHash": bhash,
         "roleCode": "TEACHER",
         "profile": {
@@ -453,13 +453,13 @@ async fn accounts_provision_bcrypt_lookup_and_sso_upgrade(pool: PgPool) -> TestR
     let (lst, lbody) = send_json(
         &app,
         Method::GET,
-        "/accounts/lookup?identifier=guru.prov&nik=3204010101800099",
+        "/accounts/lookup?username=guru.prov&nik=3204010101800099",
         None,
         &prov,
     )
     .await?;
     assert_eq!(lst, StatusCode::OK);
-    assert_eq!(lbody["data"]["identifierTaken"], true);
+    assert_eq!(lbody["data"]["usernameTaken"], true);
     assert_eq!(lbody["data"]["nikOwnerId"], uid);
 
     let login = app
@@ -472,13 +472,13 @@ async fn accounts_provision_bcrypt_lookup_and_sso_upgrade(pool: PgPool) -> TestR
                 .header(HOST, "localhost:3000")
                 .header(ORIGIN, "http://localhost:5180")
                 .body(Body::from(
-                    json!({ "identifier": "guru.prov", "password": "LegacyStaff123!" }).to_string(),
+                    json!({ "login": "guru.prov", "password": "LegacyStaff123!" }).to_string(),
                 ))?,
         )
         .await?;
     assert_eq!(login.status(), StatusCode::NO_CONTENT);
     let upgraded: String =
-        sqlx::query_scalar("SELECT password_hash FROM users WHERE identifier = 'guru.prov'")
+        sqlx::query_scalar("SELECT password_hash FROM users WHERE username = 'guru.prov'")
             .fetch_one(&pool)
             .await?;
     assert!(upgraded.starts_with("$argon2id$"));
@@ -502,7 +502,7 @@ async fn accounts_profile_upsert_roles_lifecycle_and_batch_password_reset(
         &app,
         Method::POST,
         "/accounts",
-        Some(&json!({ "identifier": "no.prof", "passwordHash": hash })),
+        Some(&json!({ "username": "no.prof", "passwordHash": hash })),
         &prov,
     )
     .await?;
@@ -586,7 +586,7 @@ async fn accounts_profile_upsert_roles_lifecycle_and_batch_password_reset(
         serde_json::from_slice(&to_bytes(reset_resp.into_body(), usize::MAX).await?)?;
     assert_eq!(
         rjson["data"][0]["password"].as_str().ok_or("pwd")?.len(),
-        10
+        16
     );
 
     let audit_cnt: i64 = sqlx::query_scalar(

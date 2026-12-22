@@ -146,7 +146,7 @@ mod tests {
     fn user_with(id: Uuid, permissions: &[&str]) -> AuthenticatedUser {
         AuthenticatedUser {
             user_id: id.to_string(),
-            identifier: "u".to_owned(),
+            username: "u".to_owned(),
             session_id: Uuid::new_v4().to_string(),
             roles: Vec::new(),
             permissions: permissions.iter().map(|p| (*p).to_owned()).collect(),

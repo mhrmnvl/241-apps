@@ -32,17 +32,17 @@ fn d(y: i16, m: i8, day: i8) -> Result<Date, Box<dyn std::error::Error>> {
 fn make_super_admin_identity(user_id: Uuid) -> Identity {
     Identity {
         user_id: user_id.to_string(),
-        identifier: "super-admin".to_owned(),
+        username: "super-admin".to_owned(),
         session_id: "sess-super".to_owned(),
         roles: vec!["SUPER_ADMIN".to_owned()],
         permissions: Vec::new(),
     }
 }
 
-fn profile(user_id: Uuid, identifier: &str, name: &str, avatar: Option<&str>) -> ProfileSummary {
+fn profile(user_id: Uuid, username: &str, name: &str, avatar: Option<&str>) -> ProfileSummary {
     ProfileSummary {
         user_id,
-        identifier: identifier.to_owned(),
+        username: username.to_owned(),
         is_active: true,
         name: name.to_owned(),
         avatar_storage_key: avatar.map(str::to_owned),
@@ -485,7 +485,7 @@ async fn credentials_issue_returns_16_byte_code_once_and_rejects_second_active(
     assert_eq!(b1["data"]["subjectType"], "EMPLOYEE");
     assert_eq!(b1["data"]["issuedBy"], actor_id.to_string());
     assert_eq!(b1["data"]["holder"]["id"], user_id.to_string());
-    assert_eq!(b1["data"]["holder"]["identifier"], "EMP-01");
+    assert_eq!(b1["data"]["holder"]["username"], "EMP-01");
     assert_eq!(b1["data"]["holder"]["displayName"], "Ustadz Ahmad");
     assert_eq!(b1["data"]["holder"]["photoUrl"], "/files/avatars/a.png");
 
@@ -511,7 +511,7 @@ async fn credentials_issue_returns_16_byte_code_once_and_rejects_second_active(
     )
     .await?;
     assert_eq!(s_missing_prof, StatusCode::CREATED);
-    assert_eq!(b_missing_prof["data"]["holder"]["identifier"], "");
+    assert_eq!(b_missing_prof["data"]["holder"]["username"], "");
     assert!(b_missing_prof["data"]["holder"]["displayName"].is_null());
     assert!(b_missing_prof["data"]["holder"]["photoUrl"].is_null());
     Ok(())

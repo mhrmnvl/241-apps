@@ -39,13 +39,13 @@ vi.mock('@mts241alikhlash/platform/auth', () => ({
 vi.mock('@/features/lookup/composables/useLookups', () => ({
   useEmployeeLookup: () => ({
     data: {
-      value: [{ userId: 'u-1', name: 'Budi Santoso', identifier: '198001' }],
+      value: [{ userId: 'u-1', name: 'Budi Santoso', username: '198001' }],
     },
     isPending: { value: false },
   }),
   useStudentLookup: () => ({
     data: {
-      value: [{ userId: 's-1', name: 'Ahmad Fauzi', identifier: '202601' }],
+      value: [{ userId: 's-1', name: 'Ahmad Fauzi', username: '202601' }],
     },
     isPending: { value: false },
   }),
@@ -76,7 +76,7 @@ const sampleCredential: Credential = {
   issuedAt: '2026-01-01T00:00:00Z',
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
-  holder: { id: 'u-1', displayName: 'Budi Santoso', identifier: '198001' },
+  holder: { id: 'u-1', displayName: 'Budi Santoso', username: '198001' },
 }
 
 const samplePrintBatch: CredentialWithCode[] = [

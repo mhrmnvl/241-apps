@@ -15,7 +15,7 @@ pub trait HasIdentityPort {
 #[derive(Debug, Clone)]
 pub struct AuthenticatedUser {
     pub user_id: String,
-    pub identifier: String,
+    pub username: String,
     pub session_id: String,
     pub roles: Vec<String>,
     pub permissions: Vec<String>,
@@ -54,7 +54,7 @@ where
 
         Ok(Self {
             user_id: identity.user_id,
-            identifier: identity.identifier,
+            username: identity.username,
             session_id: identity.session_id,
             roles: identity.roles,
             permissions: identity.permissions,

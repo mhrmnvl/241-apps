@@ -10,7 +10,7 @@ export const STUDENT_SORT_BY: Record<string, StudentSortBy> = {
   nis: 'nis',
   nisn: 'nisn',
   name: 'name',
-  identifier: 'identifier',
+  username: 'username',
   gender: 'gender',
   level: 'grade',
   class: 'classroom',

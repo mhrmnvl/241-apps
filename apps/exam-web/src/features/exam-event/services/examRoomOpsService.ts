@@ -152,8 +152,8 @@ export const examRoomOpsService = {
         staffApi.getUsers({ roleCode, page, limit }),
       )
       return users
-        .map((row) => ({ id: row.id, identifier: row.identifier }))
-        .sort((a, b) => a.identifier.localeCompare(b.identifier))
+        .map((row) => ({ id: row.id, username: row.username }))
+        .sort((a, b) => a.username.localeCompare(b.username))
     } catch (err: unknown) {
       if (!quiet && statusOf(err) !== 403) {
         notifyError(err, 'Gagal memuat daftar petugas.')

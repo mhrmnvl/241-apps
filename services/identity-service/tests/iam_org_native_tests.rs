@@ -56,14 +56,14 @@ fn build_app(state: IdentityState) -> Router {
 async fn seed_actor(
     pool: &PgPool,
     state: &IdentityState,
-    identifier: &str,
+    username: &str,
     role_code: &str,
 ) -> Result<(Uuid, String), Box<dyn std::error::Error>> {
     let uid = Uuid::new_v4();
     let sid = Uuid::new_v4();
-    sqlx::query("INSERT INTO users (id, identifier, is_active) VALUES ($1, $2, true)")
+    sqlx::query("INSERT INTO users (id, username, is_active) VALUES ($1, $2, true)")
         .bind(uid)
-        .bind(identifier)
+        .bind(username)
         .execute(pool)
         .await?;
     sqlx::query(
@@ -85,7 +85,7 @@ async fn seed_actor(
     .await?;
     let tok = state
         .jwt
-        .sign_access(&uid.to_string(), &sid.to_string(), identifier, &[], &[])?;
+        .sign_access(&uid.to_string(), &sid.to_string(), username, &[], &[])?;
     Ok((uid, tok))
 }
 
@@ -478,16 +478,16 @@ async fn send_anon(
 
 async fn seed_native_user(
     pool: &PgPool,
-    identifier: &str,
+    username: &str,
     password_hash: &str,
     role_code: &str,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
     let uid = Uuid::new_v4();
     sqlx::query(
-        "INSERT INTO users (id, identifier, password_hash, is_active) VALUES ($1, $2, $3, true)",
+        "INSERT INTO users (id, username, password_hash, is_active) VALUES ($1, $2, $3, true)",
     )
     .bind(uid)
-    .bind(identifier)
+    .bind(username)
     .bind(password_hash)
     .execute(pool)
     .await?;
@@ -514,7 +514,7 @@ async fn native_exam_auth_roles_device_binding_recovery_and_logout(pool: PgPool)
     let (forb_st, _, forb_body) = send_anon(
         &app,
         "/auth/native/login",
-        json!({ "identifier": "lib202601", "password": "ExamPass123", "deviceId": "tab-01" }),
+        json!({ "login": "lib202601", "password": "ExamPass123", "deviceId": "tab-01" }),
     )
     .await?;
     assert_eq!(forb_st, StatusCode::FORBIDDEN);
@@ -526,7 +526,7 @@ async fn native_exam_auth_roles_device_binding_recovery_and_logout(pool: PgPool)
     let (ok_st, has_cookie, body) = send_anon(
         &app,
         "/auth/native/login",
-        json!({ "identifier": "nis202601", "password": "ExamPass123", "deviceId": "tab-01" }),
+        json!({ "login": "nis202601", "password": "ExamPass123", "deviceId": "tab-01" }),
     )
     .await?;
     assert_eq!(ok_st, StatusCode::OK);

@@ -48,7 +48,7 @@ async fn identity_client_coalesces_concurrent_requests_and_caches() -> TestResul
                     "data": {
                         "active": true,
                         "userId": "11111111-1111-1111-1111-111111111111",
-                        "identifier": "librarian@mts241",
+                        "username": "librarian@mts241",
                         "sessionId": "sess-1",
                         "roles": ["LIBRARIAN"],
                         "permissions": ["library-catalog.read"]
@@ -131,7 +131,7 @@ async fn identity_client_returns_none_for_inactive_and_503_on_outage() -> TestRe
 fn access_control_enforces_permissions_and_single_super_admin_bypass() -> TestResult {
     let staff = AuthenticatedUser {
         user_id: "u1".to_owned(),
-        identifier: "staff".to_owned(),
+        username: "staff".to_owned(),
         session_id: "s1".to_owned(),
         roles: vec!["LIBRARIAN".to_owned()],
         permissions: vec!["library-catalog.read".to_owned()],
@@ -147,7 +147,7 @@ fn access_control_enforces_permissions_and_single_super_admin_bypass() -> TestRe
 
     let super_admin = AuthenticatedUser {
         user_id: "u0".to_owned(),
-        identifier: "root".to_owned(),
+        username: "root".to_owned(),
         session_id: "s0".to_owned(),
         roles: vec!["SUPER_ADMIN".to_owned()],
         permissions: vec![],
@@ -274,7 +274,7 @@ async fn identity_client_recovers_when_first_caller_is_cancelled_mid_flight() ->
                     "data": {
                         "active": true,
                         "userId": "22222222-2222-2222-2222-222222222222",
-                        "identifier": "user@mts241",
+                        "username": "user@mts241",
                         "sessionId": "sess-2",
                         "roles": [],
                         "permissions": ["library-catalog.read"]
@@ -318,7 +318,7 @@ async fn identity_client_evicts_oldest_expiring_entry_when_full() -> TestResult 
                 "data": {
                     "active": true,
                     "userId": "33333333-3333-3333-3333-333333333333",
-                    "identifier": tok,
+                    "username": tok,
                     "sessionId": "sess-evict",
                     "roles": [],
                     "permissions": []

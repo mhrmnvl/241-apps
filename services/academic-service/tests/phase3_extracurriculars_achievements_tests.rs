@@ -447,7 +447,7 @@ async fn grant_member_identities(app: &TestApp) -> (Uuid, Uuid) {
             "super-admin",
             Identity {
                 user_id: Uuid::new_v4().to_string(),
-                identifier: "sa".to_owned(),
+                username: "sa".to_owned(),
                 session_id: "sess-sa".to_owned(),
                 roles: vec!["SUPER_ADMIN".to_owned()],
                 permissions: Vec::new(),

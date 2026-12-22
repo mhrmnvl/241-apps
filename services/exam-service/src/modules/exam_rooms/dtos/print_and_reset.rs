@@ -74,7 +74,7 @@ pub struct ResetCredentialsRequest {
 #[serde(rename_all = "camelCase")]
 pub struct ResetCredentialsItemDto {
     pub student_id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub password: String,
 }
 

@@ -46,7 +46,7 @@ export function teacherNameOf(assignment: TeachingAssignment): string {
   const user = assignment.employee?.user
   const profileName = user?.profile?.name?.trim()
   if (profileName) return profileName
-  return user?.identifier?.trim() || '-'
+  return user?.username?.trim() || '-'
 }
 
 export function semesterLabelOf(semester: Semester): string {

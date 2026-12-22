@@ -20,6 +20,6 @@ export const PRINT_DOCUMENT_KEYS = ['cards', 'desks', 'schedule'] as const
 export type PrintDocumentKey = (typeof PRINT_DOCUMENT_KEYS)[number]
 
 export interface PrintCredential {
-  identifier: string
+  username: string
   password: string
 }

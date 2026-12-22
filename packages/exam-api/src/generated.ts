@@ -4548,10 +4548,10 @@ export interface components {
             skipped: string[];
         };
         ResetCredentialsItemDto: {
-            identifier: string;
             password: string;
             /** Format: uuid */
             studentId: string;
+            username: string;
         };
         ResetCredentialsRequest: {
             confirm: boolean;

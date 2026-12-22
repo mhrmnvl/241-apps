@@ -16,7 +16,6 @@ configureAuth({
   loginTitle: 'Masuk ke BK & Kesantrian',
   loginSubtitle:
     'Pengelolaan pelanggaran, konseling BK, surat internal, izin keluar-masuk, dan arsip kegiatan.',
-  identifierLabel: 'ID Pengguna',
   homeRoute: '/',
   ssoApp: 'counseling',
 })

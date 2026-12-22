@@ -62,7 +62,7 @@ impl MockIdentityPort {
             token.to_owned(),
             Identity {
                 user_id: user_id.to_string(),
-                identifier: format!("user-{user_id}"),
+                username: format!("user-{user_id}"),
                 session_id: format!("sess-{user_id}"),
                 roles: Vec::new(),
                 permissions: permissions.iter().map(|perm| (*perm).to_owned()).collect(),

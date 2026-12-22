@@ -35,7 +35,7 @@ async fn seed_employee(
         app.profile_lookup
             .insert(ProfileSummary {
                 user_id,
-                identifier: format!("id-{emp_id}"),
+                username: format!("id-{emp_id}"),
                 is_active: true,
                 name: name.to_owned(),
             })

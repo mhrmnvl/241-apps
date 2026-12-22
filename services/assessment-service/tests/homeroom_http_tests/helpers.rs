@@ -468,7 +468,7 @@ pub fn make_enrollment(
 pub fn make_profile(user_id: Uuid, name: &str, gender: &str, birth_place: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
-        identifier: format!("id-{user_id}"),
+        username: format!("id-{user_id}"),
         is_active: true,
         name: name.to_owned(),
         gender: gender.to_owned(),

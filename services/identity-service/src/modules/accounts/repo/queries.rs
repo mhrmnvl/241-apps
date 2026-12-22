@@ -9,7 +9,7 @@ use crate::modules::accounts::domain::{
 #[derive(FromRow)]
 struct AccountSummaryRow {
     id: Uuid,
-    identifier: String,
+    username: String,
     last_login_at: Option<jiff_sqlx::Timestamp>,
 }
 
@@ -45,7 +45,7 @@ impl From<AccountProfileRow> for AccountProfileResponseDto {
 #[derive(FromRow)]
 pub struct UserPublicRow {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub last_login_at: Option<jiff_sqlx::Timestamp>,
     pub created_at: jiff_sqlx::Timestamp,
@@ -56,7 +56,7 @@ impl From<UserPublicRow> for UserPublicResponseDto {
     fn from(r: UserPublicRow) -> Self {
         Self {
             id: r.id.to_string(),
-            identifier: r.identifier,
+            username: r.username,
             is_active: r.is_active,
             last_login_at: r.last_login_at.map(jiff_sqlx::Timestamp::to_jiff),
             created_at: r.created_at.to_jiff(),
@@ -65,10 +65,10 @@ impl From<UserPublicRow> for UserPublicResponseDto {
     }
 }
 
-pub async fn identifier_exists(pool: &PgPool, identifier: &str) -> Result<bool, AppError> {
+pub async fn username_exists(pool: &PgPool, username: &str) -> Result<bool, AppError> {
     let exists: bool =
-        sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM users WHERE identifier = $1)")
-            .bind(identifier)
+        sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM users WHERE lower(username) = lower($1)) OR EXISTS(SELECT 1 FROM profiles WHERE lower(email) = lower($1))")
+            .bind(username)
             .fetch_one(pool)
             .await?;
     Ok(exists)
@@ -97,14 +97,14 @@ pub async fn find_account_summary(
     user_id: Uuid,
 ) -> Result<Option<AccountSummaryResponseDto>, AppError> {
     let row: Option<AccountSummaryRow> = sqlx::query_as(
-        "SELECT id, identifier, last_login_at FROM users WHERE id = $1 AND deleted_at IS NULL",
+        "SELECT id, username, last_login_at FROM users WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(user_id)
     .fetch_optional(pool)
     .await?;
     Ok(row.map(|r| AccountSummaryResponseDto {
         id: r.id.to_string(),
-        identifier: r.identifier,
+        username: r.username,
         last_login_at: r.last_login_at.map(jiff_sqlx::Timestamp::to_jiff),
     }))
 }
@@ -121,4 +121,16 @@ pub async fn find_account_profile(
     .fetch_optional(pool)
     .await?;
     Ok(row.map(Into::into))
+}
+
+pub async fn password_targets(
+    pool: &PgPool,
+    ids: &[Uuid],
+) -> Result<Vec<(Uuid, String)>, AppError> {
+    Ok(sqlx::query_as(
+        "SELECT id, username FROM users WHERE id = ANY($1) AND deleted_at IS NULL ORDER BY id",
+    )
+    .bind(ids)
+    .fetch_all(pool)
+    .await?)
 }

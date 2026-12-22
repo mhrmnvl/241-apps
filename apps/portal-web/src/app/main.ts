@@ -15,7 +15,6 @@ configureAuth({
   logoAlt: 'Logo MTs Persis 241 Al-Ikhlash',
   loginTitle: 'Masuk ke 241 Portal',
   loginSubtitle: 'Pengelolaan konten dan profil publik madrasah.',
-  identifierLabel: 'ID Pengguna',
   homeRoute: '/dashboard',
   ssoApp: 'portal',
 })

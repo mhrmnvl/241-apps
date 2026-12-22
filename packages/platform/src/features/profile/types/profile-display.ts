@@ -84,7 +84,7 @@ export interface AddressData {
 
 export interface ProfileStoreData {
   roles?: string[]
-  identifier?: string
+  username?: string
   nik?: string
   nip?: string | null
   nuptk?: string | null

@@ -44,7 +44,7 @@ describe('accountLoginService', () => {
     const result = await accountLoginService.signIn('admin', 'secret')
     expect(result).toBe('ok')
     expect(postMock).toHaveBeenCalledWith('/sso/login', {
-      body: { identifier: 'admin', password: 'secret' },
+      body: { login: 'admin', password: 'secret' },
     })
   })
 
@@ -69,6 +69,13 @@ describe('accountLoginService', () => {
     expect(await accountLoginService.signIn('admin', 'secret')).toBe(
       'Terlalu banyak percobaan. Coba lagi sebentar lagi.',
     )
+
+    const message = 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.'
+    postMock.mockResolvedValueOnce({
+      response: new Response(null, { status: 429 }),
+      error: { code: 'ACCOUNT_LOCKED', message },
+    })
+    expect(await accountLoginService.signIn('admin', 'secret')).toBe(message)
 
     postMock.mockRejectedValueOnce(new TypeError('network down'))
     expect(await accountLoginService.signIn('admin', 'secret')).toBe(

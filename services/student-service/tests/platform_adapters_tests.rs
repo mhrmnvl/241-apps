@@ -39,7 +39,7 @@ fn make_account_adapter(
 fn sample_provision_input() -> ProvisionAccountInput {
     let birth_date = jiff::civil::date(2011, 4, 12);
     ProvisionAccountInput {
-        identifier: "241001".to_owned(),
+        username: "241001".to_owned(),
         password_hash: "$argon2id$v=19$m=19456,t=2,p=1$salt$hash".to_owned(),
         role_code: Some("STUDENT".to_owned()),
         profile: Some(ProvisionAccountProfileInput {
@@ -106,7 +106,7 @@ impl Respond for BatchProfileResponder {
             .map(|(idx, uid)| {
                 json!({
                     "userId": uid,
-                    "identifier": format!("siswa-{idx}"),
+                    "username": format!("siswa-{idx}"),
                     "isActive": true,
                     "name": format!("Santri {idx}"),
                     "nik": format!("320401010110{idx:04}"),
@@ -134,8 +134,8 @@ async fn account_provisioning_forwards_409_and_fails_closed_503_on_500_or_malfor
         .and(path("/accounts"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(ResponseTemplate::new(409).set_body_json(json!({
-            "code": "IDENTIFIER_TAKEN",
-            "message": "Identifier sudah digunakan"
+            "code": "USERNAME_TAKEN",
+            "message": "Username sudah digunakan"
         })))
         .mount(&conflict_server)
         .await;
@@ -200,7 +200,7 @@ async fn account_provisioning_set_active_parses_record_without_password_hash() -
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": {
                 "id": user_id,
-                "identifier": "241001",
+                "username": "241001",
                 "passwordHash": "$argon2id$must-be-dropped",
                 "isActive": false,
                 "lastLoginAt": "2026-01-10T08:30:00Z",
@@ -214,13 +214,13 @@ async fn account_provisioning_set_active_parses_record_without_password_hash() -
     let adapter = make_account_adapter(&server.uri(), Duration::from_secs(3))?;
     let record = adapter.set_active(user_id, false).await?;
     assert_eq!(record.id, user_id);
-    assert_eq!(record.identifier, "241001");
+    assert_eq!(record.username, "241001");
     assert!(!record.is_active);
     assert!(record.last_login_at.is_some());
 
     let serialized = serde_json::to_value(&record)?;
     assert!(serialized.get("passwordHash").is_none());
-    assert_eq!(serialized["identifier"], "241001");
+    assert_eq!(serialized["username"], "241001");
     assert_eq!(serialized["isActive"], false);
     Ok(())
 }
@@ -242,13 +242,12 @@ async fn mount_account_lifecycle_mocks(server: &MockServer, user_id: Uuid) {
         .await;
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
-        .and(query_param("identifier", "241001"))
+        .and(query_param("username", "241001"))
         .and(query_param("nik", "3204011204110001"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(
-            ResponseTemplate::new(200).set_body_json(
-                json!({ "data": { "identifierTaken": true, "nikOwnerId": user_id } }),
-            ),
+            ResponseTemplate::new(200)
+                .set_body_json(json!({ "data": { "usernameTaken": true, "nikOwnerId": user_id } })),
         )
         .mount(server)
         .await;
@@ -303,11 +302,11 @@ async fn account_provisioning_supports_provision_deprovision_lookup_role_and_add
     adapter.deprovision(user_id).await?;
     let lookup = adapter
         .lookup(&AccountLookupInput {
-            identifier: Some("241001".to_owned()),
+            username: Some("241001".to_owned()),
             nik: Some("3204011204110001".to_owned()),
         })
         .await?;
-    assert!(lookup.identifier_taken);
+    assert!(lookup.username_taken);
     assert_eq!(lookup.nik_owner_id, Some(user_id));
     adapter.assign_role(user_id, "STUDENT").await?;
     adapter
@@ -415,7 +414,7 @@ async fn profile_lookup_bypasses_cache_when_ttl_zero_and_fails_closed_503_on_ups
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "userId": user_id,
-                "identifier": "241001",
+                "username": "241001",
                 "isActive": true,
                 "name": "Ahmad",
                 "nik": "3204011204110001",

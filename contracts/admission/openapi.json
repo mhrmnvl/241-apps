@@ -2822,17 +2822,17 @@
                 "format": "uuid",
                 "type": "string"
               },
-              "identifier": {
+              "registrationNumber": {
                 "type": "string"
               },
-              "registrationNumber": {
+              "username": {
                 "type": "string"
               }
             },
             "required": [
               "id",
               "registrationNumber",
-              "identifier"
+              "username"
             ],
             "type": "object"
           },
@@ -4745,20 +4745,20 @@
             "format": "uuid",
             "type": "string"
           },
-          "identifier": {
-            "type": "string"
-          },
           "lastLoginAt": {
             "format": "date-time",
             "type": [
               "string",
               "null"
             ]
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "identifier"
+          "username"
         ],
         "type": "object"
       },
@@ -8866,17 +8866,17 @@
             "format": "uuid",
             "type": "string"
           },
-          "identifier": {
+          "registrationNumber": {
             "type": "string"
           },
-          "registrationNumber": {
+          "username": {
             "type": "string"
           }
         },
         "required": [
           "id",
           "registrationNumber",
-          "identifier"
+          "username"
         ],
         "type": "object"
       },

@@ -26,7 +26,7 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { useEmployeeLookup } from '@/features/lookup/composables/useLookups'
-import { DAY_STATUS_LABEL } from '../labels'
+import { DAY_STATUS_LABEL, TIME_LABELS } from '../labels'
 import {
   buildManualEntryPayload,
   defaultManualEntryValues,
@@ -49,7 +49,7 @@ const employeesQuery = useEmployeeLookup()
 const employeeOptions = computed<ComboboxOption[]>(() =>
   (employeesQuery.data.value ?? []).map((emp) => ({
     value: emp.userId,
-    label: `${emp.name} (${emp.identifier})`,
+    label: `${emp.name} (${emp.username})`,
   })),
 )
 
@@ -156,24 +156,11 @@ const onSubmit = handleSubmit((values) => {
 
           <div class="grid grid-cols-2 gap-4">
             <FloatingField
+              v-for="(label, name) in TIME_LABELS"
+              :key="name"
               v-slot="{ componentField }"
-              name="checkInAt"
-              label="Jam Masuk (WIB)"
-              always-float
-            >
-              <FormControl>
-                <Input
-                  type="time"
-                  v-bind="componentField"
-                  :disabled="isSaving"
-                />
-              </FormControl>
-            </FloatingField>
-
-            <FloatingField
-              v-slot="{ componentField }"
-              name="checkOutAt"
-              label="Jam Pulang (WIB)"
+              :name="name"
+              :label="label"
               always-float
             >
               <FormControl>

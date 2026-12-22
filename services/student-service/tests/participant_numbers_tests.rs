@@ -334,7 +334,7 @@ async fn issue_formats_241_yyseq_grade_ordinal_sorts_by_grade_name_nis_skips_ung
 
     mount_semester_context(&server, semester_id, Some("2026/2027"), 1).await;
     let mut blank_profile = sample_profile_summary(unnamed_hi_uid, "   ");
-    blank_profile.identifier = "blank".to_owned();
+    blank_profile.username = "blank".to_owned();
     mount_issue_lookups(
         &server,
         vec![

@@ -13,8 +13,8 @@ describe('extractAdminError and error helpers', () => {
     expect(
       extractAdminError(
         new ServiceRequestError(409, {
-          code: 'USER_IDENTIFIER_EXISTS',
-          message: 'User identifier already exists',
+          code: 'USER_USERNAME_EXISTS',
+          message: 'User username already exists',
         }),
         'Gagal',
       ),

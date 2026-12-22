@@ -202,10 +202,10 @@ struct TestHarness {
     other_applicant_id: Uuid,
 }
 
-fn identity(user_id: Uuid, identifier: &str, permissions: Vec<&str>) -> Identity {
+fn identity(user_id: Uuid, username: &str, permissions: Vec<&str>) -> Identity {
     Identity {
         user_id: user_id.to_string(),
-        identifier: identifier.to_owned(),
+        username: username.to_owned(),
         session_id: Uuid::new_v4().to_string(),
         roles: Vec::new(),
         permissions: permissions.into_iter().map(str::to_owned).collect(),

@@ -93,7 +93,7 @@ const sampleEmployee: Employee = {
   ],
   user: {
     id: 'u-1',
-    identifier: 'budi',
+    username: 'budi',
     isActive: true,
     profile: {
       name: 'Budi Santoso',

@@ -52,7 +52,7 @@ pub(crate) struct AttendanceUserProfileDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AttendanceUserDto {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub profile: Option<AttendanceUserProfileDto>,
 }

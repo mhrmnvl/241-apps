@@ -665,7 +665,7 @@ fn base_portal_env() -> HashMap<&'static str, String> {
             "postgresql://u:p@localhost:5432/portal".to_owned(),
         ),
         ("IDENTITY_SERVICE_URL", "http://127.0.0.1:4100".to_owned()),
-        ("PROVISIONING_SERVICE_TOKEN", "tok".to_owned()),
+        ("PROVISIONING_SERVICE_TOKEN", "9e8f7a6b".repeat(8)),
         ("S3_ENDPOINT", "http://127.0.0.1:9000".to_owned()),
         ("S3_BUCKET", "portal".to_owned()),
         ("S3_ACCESS_KEY_ID", "ak".to_owned()),

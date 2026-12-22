@@ -33,8 +33,8 @@ const backTo = computed(() =>
 )
 
 const userData = computed(() => ({
-  name: store.user?.name?.trim() || store.user?.identifier || 'Pengguna',
-  email: store.user?.identifier ?? '',
+  name: store.user?.name?.trim() || store.user?.username || 'Pengguna',
+  email: store.user?.username ?? '',
   avatar: '',
 }))
 

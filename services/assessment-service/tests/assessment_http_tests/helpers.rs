@@ -359,7 +359,7 @@ pub fn make_enrollment(
 pub fn make_profile(user_id: Uuid, name: &str) -> ProfileSummary {
     ProfileSummary {
         user_id,
-        identifier: format!("nip-{user_id}"),
+        username: format!("nip-{user_id}"),
         is_active: true,
         name: name.to_owned(),
         gender: "MALE".to_owned(),
@@ -383,7 +383,7 @@ pub fn full_identity(
         token,
         Identity {
             user_id: user_id.to_string(),
-            identifier: format!("u-{user_id}"),
+            username: format!("u-{user_id}"),
             session_id: format!("s-{user_id}"),
             roles: Vec::new(),
             permissions: perms.iter().map(|p| (*p).to_owned()).collect(),

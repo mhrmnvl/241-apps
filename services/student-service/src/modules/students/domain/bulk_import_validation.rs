@@ -2,32 +2,23 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::students::domain::validation::{
-    MAX_BIRTH_PLACE_LEN, MAX_EMAIL_LEN, MAX_IDENTIFIER_LEN, MAX_NAME_LEN, MAX_NIK_LEN, MAX_NIS_LEN,
-    MAX_PASSWORD_LEN, MAX_PHONE_LEN, validate_optional_text, validate_required_text,
+    MAX_BIRTH_PLACE_LEN, MAX_EMAIL_LEN, MAX_NAME_LEN, MAX_NIK_LEN, MAX_NIS_LEN, MAX_PHONE_LEN,
+    MAX_USERNAME_LEN, validate_optional_text, validate_required_text,
 };
 use crate::modules::students::domain::{CreateStudentInput, UserGender};
 use crate::modules::students::http::import_export_dto::BulkImportStudentRowDto;
 use crate::shared::date::parse_flexible_date;
 
-const MIN_PASSWORD_LEN: usize = 8;
 const MAX_CLASSROOM_CODE_LEN: usize = 50;
 
 pub(crate) fn validate_import_row(dto: &BulkImportStudentRowDto) -> Vec<String> {
     let mut errors = Vec::new();
-    check_text_len(
-        &dto.identifier,
-        1,
-        MAX_IDENTIFIER_LEN,
-        "identifier",
-        &mut errors,
-    );
-    check_raw_len(
-        &dto.password,
-        MIN_PASSWORD_LEN,
-        MAX_PASSWORD_LEN,
-        "password",
-        &mut errors,
-    );
+    check_text_len(&dto.username, 1, MAX_USERNAME_LEN, "username", &mut errors);
+    if let Err(rule) =
+        platform_core::password_policy::check_password(&dto.password, Some(dto.username.trim()))
+    {
+        errors.push(rule.message().to_owned());
+    }
     check_text_len(&dto.name, 1, MAX_NAME_LEN, "name", &mut errors);
     check_text_len(&dto.nik, 1, MAX_NIK_LEN, "nik", &mut errors);
     if !matches!(dto.gender.as_deref(), Some("MALE" | "FEMALE")) {
@@ -56,10 +47,10 @@ pub(crate) fn build_create_input(
 ) -> Result<CreateStudentInput, AppError> {
     let nis = validate_required_text(&data.nis, MAX_NIS_LEN, "NIS")?;
     let nisn = validate_required_text(&data.nisn, MAX_NIS_LEN, "NISN")?;
-    let password = validate_resolve_password(&data.password)?;
-    let identifier = non_empty(&data.identifier);
+    let password = (!data.password.is_empty()).then(|| data.password.clone());
+    let username = non_empty(&data.username);
     Ok(CreateStudentInput {
-        identifier,
+        username,
         password,
         name: data.name.clone(),
         nik: data.nik.clone(),
@@ -108,26 +99,6 @@ fn check_text_len(value: &str, min: usize, max: usize, field: &str, errors: &mut
     if len < min || len > max {
         errors.push(format!("{field} must be between {min} and {max} chars"));
     }
-}
-
-fn check_raw_len(value: &str, min: usize, max: usize, field: &str, errors: &mut Vec<String>) {
-    let len = value.chars().count();
-    if len < min || len > max {
-        errors.push(format!("{field} must be between {min} and {max} chars"));
-    }
-}
-
-fn validate_resolve_password(raw: &str) -> Result<Option<String>, AppError> {
-    if raw.is_empty() {
-        return Ok(None);
-    }
-    let len = raw.chars().count();
-    if !(MIN_PASSWORD_LEN..=MAX_PASSWORD_LEN).contains(&len) {
-        return Err(AppError::bad_request(format!(
-            "Password harus berisi {MIN_PASSWORD_LEN} sampai {MAX_PASSWORD_LEN} karakter"
-        )));
-    }
-    Ok(Some(raw.to_owned()))
 }
 
 pub(crate) fn parse_gender(raw: Option<&str>) -> Result<UserGender, AppError> {

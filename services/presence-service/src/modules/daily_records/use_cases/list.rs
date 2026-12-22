@@ -85,8 +85,8 @@ pub(crate) async fn execute(
         .collect();
     items.sort_by(|a, b| {
         a.holder
-            .identifier
-            .cmp(&b.holder.identifier)
+            .username
+            .cmp(&b.holder.username)
             .then_with(|| a.id.cmp(&b.id))
     });
     let total = i64::try_from(items.len())

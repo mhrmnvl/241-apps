@@ -43,10 +43,10 @@ describe('buildSeatColumns permissions', () => {
 })
 
 describe('supervisorDisplayName', () => {
-  it('names a person by identifier when the user is known', () => {
-    expect(
-      supervisorDisplayName('u1', [{ id: 'u1', identifier: 'Budi' }]),
-    ).toBe('Budi')
+  it('names a person by username when the user is known', () => {
+    expect(supervisorDisplayName('u1', [{ id: 'u1', username: 'Budi' }])).toBe(
+      'Budi',
+    )
   })
 
   it('shows Belum ditentukan when no person is set', () => {

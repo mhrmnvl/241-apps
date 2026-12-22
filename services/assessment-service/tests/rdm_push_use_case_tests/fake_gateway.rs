@@ -320,7 +320,7 @@ fn profile_json(user_id: Uuid, name: &str) -> serde_json::Value {
     json!({
         "data": [{
             "userId": user_id,
-            "identifier": "guru01",
+            "username": "guru01",
             "isActive": true,
             "name": name,
             "gender": "FEMALE",

@@ -36,6 +36,35 @@ it('leaves Google out when asked to', () => {
     },
   })
   expect(wrapper.text()).not.toContain('Google')
-  expect(wrapper.text()).not.toContain('atau')
+  expect(wrapper.findAll('span').some((node) => node.text() === 'atau')).toBe(
+    false,
+  )
+  wrapper.unmount()
+})
+
+it('accepts a username or email and submits only login and password', async () => {
+  const submit = vi.fn().mockResolvedValue(undefined)
+  const wrapper = mount(LoginForm, {
+    props: { submit },
+    global: {
+      plugins: [
+        createPinia(),
+        createRouter({ history: createMemoryHistory(), routes: [] }),
+      ],
+    },
+  })
+  const input = wrapper.get('input[name="login"]')
+  expect(
+    wrapper.get(`label[for="${input.attributes('id')}"]`).text(),
+  ).toContain('Username atau email')
+  await input.setValue('  Guru@Example.org  ')
+  await wrapper.get('input[name="password"]').setValue('  keep spaces  ')
+  await wrapper.get('form').trigger('submit')
+  await vi.waitFor(() =>
+    expect(submit).toHaveBeenCalledWith({
+      login: 'Guru@Example.org',
+      password: '  keep spaces  ',
+    }),
+  )
   wrapper.unmount()
 })

@@ -3,7 +3,6 @@ import { AUTH_USER_STORAGE_KEY as USER_KEY } from '@mts241alikhlash/web-shared/c
 
 interface StoredAuthUser extends Partial<AuthUser> {
   role?: string
-  username?: string
 }
 
 function isStoredAuthUser(value: unknown): value is StoredAuthUser {
@@ -27,14 +26,15 @@ export const authSessionService = {
         if (!isStoredAuthUser(parsed)) return null
 
         const roles = parsed.roles ?? (parsed.role ? [parsed.role] : [])
-        const identifier = parsed.identifier ?? parsed.username
+        const { username } = parsed
 
-        if (!parsed.id || !identifier) return null
+        if (!parsed.id || typeof username !== 'string' || !username.trim())
+          return null
 
         return {
           ...parsed,
           id: parsed.id,
-          identifier,
+          username,
           isActive: parsed.isActive ?? true,
           roles,
           permissions: parsed.permissions ?? [],

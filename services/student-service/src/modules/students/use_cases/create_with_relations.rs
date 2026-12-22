@@ -77,7 +77,7 @@ fn build_provision_input(
     password_hash: String,
 ) -> ProvisionAccountInput {
     ProvisionAccountInput {
-        identifier: data.student.identifier.clone(),
+        username: data.student.username.clone(),
         password_hash,
         role_code: Some("STUDENT".to_owned()),
         profile: Some(ProvisionAccountProfileInput {

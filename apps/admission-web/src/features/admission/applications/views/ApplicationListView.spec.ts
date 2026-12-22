@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type * as PlatformAuth from '@mts241alikhlash/platform/auth'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -36,7 +37,8 @@ vi.mock('../../shared/api/referenceApi', () => ({
   getGrades: mocks.getGrades,
 }))
 
-vi.mock('@mts241alikhlash/platform/auth', () => ({
+vi.mock('@mts241alikhlash/platform/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof PlatformAuth>()),
   useRoleGuard: () => ({
     can: (perm: string) => mocks.permissions.includes(perm),
   }),

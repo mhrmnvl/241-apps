@@ -69,8 +69,8 @@ async function fillValidForm(
 ) {
   await wrapper.get('input[name="fullName"]').setValue('Ahmad Fauzi')
   await wrapper.get('input[name="email"]').setValue('ahmad@example.com')
-  await wrapper.get('input[name="password"]').setValue('rahasia123')
-  await wrapper.get('input[name="passwordConfirm"]').setValue('rahasia123')
+  await wrapper.get('input[name="password"]').setValue('rahasia panjang')
+  await wrapper.get('input[name="passwordConfirm"]').setValue('rahasia panjang')
   const selects = wrapper.findAll('select')
   await selects[0]?.setValue(admissionType)
   await selects[1]?.setValue(gradeId)
@@ -85,7 +85,7 @@ describe('SignUpDialog', () => {
       accessToken: 'token-1',
       user: {
         id: 'u1',
-        identifier: 'ahmad@example.com',
+        username: 'ahmad@example.com',
         isActive: true,
         name: 'Ahmad Fauzi',
         roles: [],
@@ -116,8 +116,10 @@ describe('SignUpDialog', () => {
 
     await wrapper.get('input[name="fullName"]').setValue('Ahmad Fauzi')
     await wrapper.get('input[name="email"]').setValue('ahmad@example.com')
-    await wrapper.get('input[name="password"]').setValue('rahasia123')
-    await wrapper.get('input[name="passwordConfirm"]').setValue('rahasia123')
+    await wrapper.get('input[name="password"]').setValue('rahasia panjang')
+    await wrapper
+      .get('input[name="passwordConfirm"]')
+      .setValue('rahasia panjang')
     await wrapper.findAll('select')[0]?.setValue('TRANSFER')
 
     await wrapper.get('form').trigger('submit')
@@ -133,7 +135,7 @@ describe('SignUpDialog', () => {
       .spyOn(publicAuthApi, 'registerApplicant')
       .mockResolvedValue({
         id: 'app-1',
-        identifier: 'ahmad@example.com',
+        username: 'ahmad@example.com',
         registrationNumber: 'PSB2026-0001',
       })
 
@@ -147,14 +149,14 @@ describe('SignUpDialog', () => {
     expect(registerSpy).toHaveBeenCalledWith({
       fullName: 'Ahmad Fauzi',
       email: 'ahmad@example.com',
-      password: 'rahasia123',
-      passwordConfirm: 'rahasia123',
+      password: 'rahasia panjang',
+      passwordConfirm: 'rahasia panjang',
       admissionType: 'TRANSFER',
       targetGradeId: 'g8',
     })
     expect(authService.loginUser).toHaveBeenCalledWith({
-      identifier: 'ahmad@example.com',
-      password: 'rahasia123',
+      login: 'ahmad@example.com',
+      password: 'rahasia panjang',
     })
     expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
     expect(pushMock).toHaveBeenCalledWith({ name: 'applicant-form' })

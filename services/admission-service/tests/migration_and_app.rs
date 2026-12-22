@@ -181,7 +181,7 @@ impl AccountProvisioningPort for StubPlatform {
         Err(AppError::service_unavailable("stub"))
     }
 
-    async fn lookup(&self, _identifier: &str) -> Result<AccountLookupResult, AppError> {
+    async fn lookup(&self, _username: &str) -> Result<AccountLookupResult, AppError> {
         Err(AppError::service_unavailable("stub"))
     }
 
@@ -273,7 +273,7 @@ fn build_test_state(pool: PgPool) -> AdmissionState {
         "valid-token".to_owned(),
         Identity {
             user_id: Uuid::new_v4().to_string(),
-            identifier: "admin@mts241.sch.id".to_owned(),
+            username: "admin@mts241.sch.id".to_owned(),
             session_id: Uuid::new_v4().to_string(),
             roles: Vec::new(),
             permissions: vec!["admissions.read".to_owned()],
@@ -450,7 +450,7 @@ async fn health_endpoint_returns_200_and_standard_route_rejects_over_1_mib(
 }
 
 async fn check_auth(user: AuthenticatedUser) -> String {
-    user.identifier
+    user.username
 }
 
 async fn check_prov(_token: ProvisioningToken) -> StatusCode {

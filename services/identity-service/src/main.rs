@@ -9,7 +9,7 @@ use identity_service::config::IdentityConfig;
 use identity_service::modules::auth;
 use identity_service::shared::password::hash_argon2id_sync;
 use identity_service::state::IdentityState;
-use platform_core::config::{DbConfig, optional_parsed, required_string};
+use platform_core::config::{ConfigError, DbConfig, optional_parsed};
 use platform_core::db::create_pool;
 use platform_core::middleware::{build_runtime, init_tracing, shutdown_signal};
 use platform_core::service_client::ServiceClient;
@@ -19,6 +19,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if args.iter().any(|a| a == "--healthcheck") {
         let port = optional_parsed("PORT", 3000u16)?;
         return build_runtime(1)?.block_on(run_healthcheck(port));
+    }
+    if args.iter().any(|a| a == "--report-password-hashes") {
+        return build_runtime(1)?.block_on(report_password_hashes());
     }
     if args.iter().any(|a| a == "--migrate") {
         init_tracing();
@@ -55,6 +58,13 @@ async fn run_healthcheck(port: u16) -> Result<(), Box<dyn std::error::Error>> {
     }
 }
 
+async fn report_password_hashes() -> Result<(), Box<dyn std::error::Error>> {
+    let pool = create_pool(&DbConfig::from_env()?).await?;
+    let (argon2id, bcrypt, none) = auth::repo::queries::password_hash_counts(&pool).await?;
+    println!("argon2id={argon2id} bcrypt={bcrypt} none={none}");
+    Ok(())
+}
+
 async fn run_migrate() -> Result<(), Box<dyn std::error::Error>> {
     let pool = create_pool(&DbConfig::from_env()?).await?;
     sqlx::migrate!("./migrations").run(&pool).await?;
@@ -69,7 +79,8 @@ async fn run_migrate() -> Result<(), Box<dyn std::error::Error>> {
 
 async fn run_seed_admin() -> Result<(), Box<dyn std::error::Error>> {
     let pool = create_pool(&DbConfig::from_env()?).await?;
-    let password = required_string("SEED_ADMIN_PASSWORD")?;
+    let password = std::env::var("SEED_ADMIN_PASSWORD")
+        .map_err(|_| ConfigError::Missing("SEED_ADMIN_PASSWORD"))?;
     let reset = std::env::var("SEED_ADMIN_RESET").is_ok_and(|v| v.trim() == "true");
     let admin_id =
         catalog::seed_admin::seed_admin(&pool, &password, reset, hash_argon2id_sync).await?;

@@ -27,7 +27,7 @@ const EXPECTED_EXPORT_HEADERS: [&str; 14] = [
     "Tingkat",
     "Kelas",
     "Status",
-    "Identifier",
+    "Username",
     "Akun Aktif",
 ];
 
@@ -43,7 +43,7 @@ const EXPECTED_TEMPLATE_HEADERS: [&str; 13] = [
     "Telepon",
     "Tingkat",
     "Kelas",
-    "Identifier",
+    "Username",
     "Password",
 ];
 
@@ -123,7 +123,7 @@ fn write_second_student_row(
     sheet.write_string(3, 9, "8")?;
     sheet.write_string(3, 10, "VIII-A02")?;
     sheet.write_string(3, 11, "siti.custom")?;
-    sheet.write_string(3, 12, "SecretPass123")?;
+    sheet.write_string(3, 12, "  SecretPass123  ")?;
     Ok(())
 }
 
@@ -157,7 +157,7 @@ fn sample_export_rows() -> Vec<ExportStudentRow> {
             grade_level: Some(7),
             classroom_code: Some("VII-A".to_owned()),
             status: "ACTIVE".to_owned(),
-            identifier: "2024001".to_owned(),
+            username: "2024001".to_owned(),
             is_active: true,
         },
         ExportStudentRow {
@@ -173,7 +173,7 @@ fn sample_export_rows() -> Vec<ExportStudentRow> {
             grade_level: None,
             classroom_code: None,
             status: "GRADUATED".to_owned(),
-            identifier: "siti.aminah".to_owned(),
+            username: "siti.aminah".to_owned(),
             is_active: false,
         },
     ]
@@ -329,7 +329,7 @@ fn assert_parsed_alias_rows(rows: &[student_service::shared::excel::ParsedStuden
     assert_eq!(
         *first,
         student_service::shared::excel::ParsedStudentRow {
-            identifier: "2024001".to_owned(),
+            username: "2024001".to_owned(),
             password: first.password.clone(),
             name: "Ahmad Fauzi".to_owned(),
             nik: "3201010101100001".to_owned(),
@@ -347,8 +347,8 @@ fn assert_parsed_alias_rows(rows: &[student_service::shared::excel::ParsedStuden
     assert_eq!(
         rows[1],
         student_service::shared::excel::ParsedStudentRow {
-            identifier: "siti.custom".to_owned(),
-            password: "SecretPass123".to_owned(),
+            username: "siti.custom".to_owned(),
+            password: "  SecretPass123  ".to_owned(),
             name: "Siti Aminah".to_owned(),
             nik: "3201010101100002".to_owned(),
             gender: Some("FEMALE".to_owned()),

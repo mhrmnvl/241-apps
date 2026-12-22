@@ -45,7 +45,7 @@ fn jwt_roundtrip_and_permission_budget() -> TestResult {
     let claims = jwt.verify_access(&access, now)?;
     assert_eq!(claims.sub, "u1");
     assert_eq!(claims.session_id, "s1");
-    assert_eq!(claims.identifier, "guru1");
+    assert_eq!(claims.username, "guru1");
     assert_eq!(claims.role_codes, roles);
     assert_eq!(claims.permissions, Some(perms));
 
@@ -85,7 +85,7 @@ fn jwt_rejects_alg_confusion_and_padding() -> TestResult {
     let secret = "test-jwt-secret-key-at-least-32-bytes";
     let now = 1_700_000_000i64;
     let payload = format!(
-        r#"{{"sub":"u1","sessionId":"s1","identifier":"g","type":"access","roles":[],"iat":{},"exp":{}}}"#,
+        r#"{{"sub":"u1","sessionId":"s1","username":"g","type":"access","roles":[],"iat":{},"exp":{}}}"#,
         now - 10,
         now + 60
     );
@@ -120,12 +120,12 @@ fn jwt_rejects_expiry_nbf_tampering_and_bad_segments() -> TestResult {
     let now = 1_700_000_000i64;
     let hdr = r#"{"alg":"HS256","typ":"JWT"}"#;
     let valid_payload = format!(
-        r#"{{"sub":"u1","sessionId":"s1","identifier":"g","type":"access","roles":[],"iat":{},"exp":{}}}"#,
+        r#"{{"sub":"u1","sessionId":"s1","username":"g","type":"access","roles":[],"iat":{},"exp":{}}}"#,
         now - 10,
         now + 60
     );
     let exact_exp = format!(
-        r#"{{"sub":"u1","sessionId":"s1","identifier":"g","type":"access","roles":[],"iat":{},"exp":{now}}}"#,
+        r#"{{"sub":"u1","sessionId":"s1","username":"g","type":"access","roles":[],"iat":{},"exp":{now}}}"#,
         now - 10
     );
     assert!(
@@ -134,7 +134,7 @@ fn jwt_rejects_expiry_nbf_tampering_and_bad_segments() -> TestResult {
     );
 
     let future_nbf = format!(
-        r#"{{"sub":"u1","sessionId":"s1","identifier":"g","type":"access","roles":[],"iat":{now},"nbf":{},"exp":{}}}"#,
+        r#"{{"sub":"u1","sessionId":"s1","username":"g","type":"access","roles":[],"iat":{now},"nbf":{},"exp":{}}}"#,
         now + 5,
         now + 60
     );
@@ -229,7 +229,7 @@ async fn password_argon2id_and_bcrypt_dual_verify_with_non_ascii_guard() -> Test
     let allowed = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
     for _ in 0..50 {
         let pwd = random_readable_password();
-        assert_eq!(pwd.len(), 10);
+        assert!(pwd.len() >= 12);
         assert!(pwd.chars().all(|c| allowed.contains(c)));
     }
     Ok(())

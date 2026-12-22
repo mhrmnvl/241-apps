@@ -44,7 +44,7 @@ impl MapIdentity {
     fn default_set(actor_id: Uuid) -> Self {
         let make = |perms: &[&str]| Identity {
             user_id: actor_id.to_string(),
-            identifier: "tester".to_owned(),
+            username: "tester".to_owned(),
             roles: Vec::new(),
             permissions: perms.iter().map(|p| (*p).to_owned()).collect(),
             session_id: Uuid::new_v4().to_string(),

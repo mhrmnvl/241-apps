@@ -7,7 +7,7 @@ export interface LoginResponse {
 
 export interface SessionIdentity {
   id: string
-  identifier: string
+  username: string
   isActive: boolean
   name: string | null
   roles: string[]

@@ -18,7 +18,7 @@ pub struct CreateDraftInput {
     pub registration_fee: i64,
     pub user_id: Uuid,
     pub full_name: String,
-    pub identifier: String,
+    pub username: String,
     pub phone: Option<String>,
     pub admission_type: Option<AdmissionType>,
     pub target_grade_id: Option<Uuid>,

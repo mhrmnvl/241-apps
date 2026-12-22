@@ -134,7 +134,7 @@ fn to_enrollment_dto(
 fn to_user_dto(profile: &ProfileSummary) -> EnrollmentStudentUserDto {
     EnrollmentStudentUserDto {
         id: profile.user_id,
-        identifier: profile.identifier.clone(),
+        username: profile.username.clone(),
         is_active: profile.is_active,
         profile: Some(EnrollmentStudentProfileDto {
             name: profile.name.clone(),

@@ -30,7 +30,7 @@ pub struct ProfileAvatarFileDto {
 pub struct ProfileWithAvatarResponseDto {
     pub id: String,
     pub user_id: String,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub name: String,
     pub nik: String,
@@ -89,7 +89,7 @@ pub struct BatchProfileLookupDto {
 #[serde(rename_all = "camelCase")]
 pub struct ProfileSummaryResponseDto {
     pub user_id: String,
-    pub identifier: String,
+    pub username: String,
     pub is_active: bool,
     pub name: String,
     pub gender: String,

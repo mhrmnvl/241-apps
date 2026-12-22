@@ -59,7 +59,7 @@ describe('library router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-1',
-      identifier: 'santri1',
+      username: 'santri1',
       isActive: true,
       name: 'Santri',
       roles: ['STUDENT'],
@@ -75,7 +75,7 @@ describe('library router landingPath and guards', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'user-2',
-      identifier: 'santri2',
+      username: 'santri2',
       isActive: true,
       name: 'Santri',
       roles: ['STUDENT'],
@@ -88,7 +88,7 @@ describe('library router landingPath and guards', () => {
 
     store.setUser({
       id: 'user-3',
-      identifier: 'guest',
+      username: 'guest',
       isActive: true,
       name: 'Tamu',
       roles: [],

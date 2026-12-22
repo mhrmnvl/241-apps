@@ -5458,9 +5458,9 @@ export interface components {
         UserRefDto: {
             /** Format: uuid */
             id: string;
-            identifier: string;
             isActive: boolean;
             profile: components["schemas"]["UserProfileNameDto"];
+            username: string;
         };
     };
     responses: never;

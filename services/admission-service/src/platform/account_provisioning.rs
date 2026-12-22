@@ -19,7 +19,7 @@ const IDENTITY_SERVICE_LABEL: &str = "layanan identitas";
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProvisionAccountInput {
-    pub identifier: String,
+    pub username: String,
     pub password_hash: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role_code: Option<String>,
@@ -34,14 +34,14 @@ pub struct ProvisionedAccount {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountLookupResult {
-    pub identifier_taken: bool,
+    pub username_taken: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountSummary {
     pub id: Uuid,
-    pub identifier: String,
+    pub username: String,
     #[serde(default)]
     pub last_login_at: Option<Timestamp>,
 }
@@ -53,7 +53,7 @@ pub trait AccountProvisioningPort: Send + Sync {
         input: &ProvisionAccountInput,
     ) -> Result<ProvisionedAccount, AppError>;
     async fn deprovision(&self, user_id: Uuid) -> Result<(), AppError>;
-    async fn lookup(&self, identifier: &str) -> Result<AccountLookupResult, AppError>;
+    async fn lookup(&self, username: &str) -> Result<AccountLookupResult, AppError>;
     async fn find_summary(&self, user_id: Uuid) -> Result<Option<AccountSummary>, AppError>;
 }
 
@@ -133,13 +133,13 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
         Ok(())
     }
 
-    async fn lookup(&self, identifier: &str) -> Result<AccountLookupResult, AppError> {
+    async fn lookup(&self, username: &str) -> Result<AccountLookupResult, AppError> {
         let path = "/accounts/lookup";
         let resp = self
             .send(
                 self.http
                     .get(self.url(path))
-                    .query(&[("identifier", identifier)]),
+                    .query(&[("username", username)]),
                 path,
             )
             .await?;

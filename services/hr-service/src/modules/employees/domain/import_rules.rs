@@ -6,10 +6,8 @@ use crate::shared::date::parse_flexible_date;
 use crate::shared::excel::parser::MAX_IMPORT_ROWS;
 use crate::shared::excel::writer::EmployeeExportRow;
 
-const MIN_IDENTIFIER_LEN: usize = 3;
-const MAX_IDENTIFIER_LEN: usize = 50;
-const MIN_PASSWORD_LEN: usize = 8;
-const MAX_PASSWORD_LEN: usize = 255;
+const MIN_USERNAME_LEN: usize = 3;
+const MAX_USERNAME_LEN: usize = 50;
 const MAX_NAME_LEN: usize = 100;
 const MAX_NIK_LEN: usize = 16;
 const MAX_PLACE_LEN: usize = 100;
@@ -57,25 +55,14 @@ fn is_valid_phone(phone: &str) -> bool {
     phone.chars().all(|ch| ch.is_ascii_digit() || ch == '+')
 }
 
-fn check_identifier(raw: &str, errors: &mut Vec<String>) {
+fn check_username(raw: &str, errors: &mut Vec<String>) {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if trimmed.is_empty() {
-        errors.push("identifier must not be empty".to_owned());
-    } else if !(MIN_IDENTIFIER_LEN..=MAX_IDENTIFIER_LEN).contains(&len) {
+        errors.push("username must not be empty".to_owned());
+    } else if !(MIN_USERNAME_LEN..=MAX_USERNAME_LEN).contains(&len) {
         errors.push(format!(
-            "identifier must be between {MIN_IDENTIFIER_LEN} and {MAX_IDENTIFIER_LEN} characters"
-        ));
-    }
-}
-
-fn check_password(password: &str, errors: &mut Vec<String>) {
-    let len = password.chars().count();
-    if password.trim().is_empty() {
-        errors.push("password must not be empty".to_owned());
-    } else if !(MIN_PASSWORD_LEN..=MAX_PASSWORD_LEN).contains(&len) {
-        errors.push(format!(
-            "password must be between {MIN_PASSWORD_LEN} and {MAX_PASSWORD_LEN} characters"
+            "username must be between {MIN_USERNAME_LEN} and {MAX_USERNAME_LEN} characters"
         ));
     }
 }
@@ -102,8 +89,12 @@ fn check_optional_fields(row: &BulkImportEmployeeRowDto, errors: &mut Vec<String
 
 pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<String> {
     let mut errors = Vec::new();
-    check_identifier(&row.identifier, &mut errors);
-    check_password(&row.password, &mut errors);
+    check_username(&row.username, &mut errors);
+    if let Err(rule) =
+        platform_core::password_policy::check_password(&row.password, Some(row.username.trim()))
+    {
+        errors.push(rule.message().to_owned());
+    }
     check_required(&row.name, "name", MAX_NAME_LEN, &mut errors);
     check_required(&row.nik, "nik", MAX_NIK_LEN, &mut errors);
     if !matches!(row.gender.trim(), "MALE" | "FEMALE") {
@@ -156,10 +147,10 @@ pub(crate) fn to_export_row(dto: &EmployeeDto) -> EmployeeExportRow {
         email: profile.and_then(|p| p.email.clone()),
         phone: profile.and_then(|p| p.phone.clone()),
         primary_position,
-        identifier: dto
+        username: dto
             .user
             .as_ref()
-            .map_or_else(String::new, |u| u.identifier.clone()),
+            .map_or_else(String::new, |u| u.username.clone()),
         is_active: dto.user.as_ref().is_some_and(|u| u.is_active),
     }
 }
@@ -170,7 +161,7 @@ mod tests {
 
     fn valid_row() -> BulkImportEmployeeRowDto {
         BulkImportEmployeeRowDto {
-            identifier: "emp001".to_owned(),
+            username: "emp001".to_owned(),
             password: "Password123!".to_owned(),
             name: "Budi".to_owned(),
             nik: "3205010101900001".to_owned(),
@@ -190,7 +181,7 @@ mod tests {
         assert_eq!(validate_import_row(&valid_row()), Vec::<String>::new());
 
         let mut bad = valid_row();
-        bad.identifier = "ab".to_owned();
+        bad.username = "ab".to_owned();
         bad.password = "short".to_owned();
         bad.gender = "OTHER".to_owned();
         bad.birth_date = "2025-02-30".to_owned();

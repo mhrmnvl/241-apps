@@ -35,7 +35,7 @@ async function mountLayout(props: Record<string, unknown> = {}) {
   setActivePinia(pinia)
   useAuthStore().setUser({
     id: 'u1',
-    identifier: 'admin',
+    username: 'admin',
     isActive: true,
     roles: ['ADMIN'],
     permissions: ['hidden.read'],

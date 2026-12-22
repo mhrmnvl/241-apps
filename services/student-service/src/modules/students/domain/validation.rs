@@ -8,8 +8,7 @@ use crate::modules::student_parents::domain::ParentRelation;
 use crate::platform::account_provisioning::PersonAddressInput;
 use crate::shared::password::random_password;
 
-pub(crate) const MAX_IDENTIFIER_LEN: usize = 50;
-pub(crate) const MAX_PASSWORD_LEN: usize = 255;
+pub(crate) const MAX_USERNAME_LEN: usize = 50;
 pub(crate) const MAX_NAME_LEN: usize = 100;
 pub(crate) const MAX_NIK_LEN: usize = 16;
 pub(crate) const MAX_BIRTH_PLACE_LEN: usize = 100;
@@ -151,12 +150,12 @@ pub(crate) fn validate_address(
     })
 }
 
-pub(crate) fn resolve_identifier(
+pub(crate) fn resolve_username(
     explicit: Option<String>,
     nis: &str,
     name: &str,
 ) -> Result<String, AppError> {
-    if let Some(value) = validate_optional_text(explicit, MAX_IDENTIFIER_LEN, "Identifier")? {
+    if let Some(value) = validate_optional_text(explicit, MAX_USERNAME_LEN, "Username")? {
         return Ok(value);
     }
     if !nis.is_empty() {
@@ -170,17 +169,16 @@ pub(crate) fn resolve_identifier(
     Ok(collapsed)
 }
 
-pub(crate) fn resolve_password(explicit: Option<String>) -> Result<String, AppError> {
-    let Some(raw) = explicit else {
-        return Ok(random_password());
+pub(crate) fn resolve_password(
+    explicit: Option<String>,
+    username: &str,
+) -> Result<String, AppError> {
+    let Some(raw) = explicit.filter(|s| !s.is_empty()) else {
+        return Ok(platform_core::password_policy::generate_password(
+            Some(username),
+            random_password,
+        ));
     };
-    if raw.is_empty() {
-        return Ok(random_password());
-    }
-    if raw.chars().count() > MAX_PASSWORD_LEN {
-        return Err(AppError::bad_request(format!(
-            "Password maksimal {MAX_PASSWORD_LEN} karakter"
-        )));
-    }
+    platform_core::password_policy::check_password(&raw, Some(username))?;
     Ok(raw)
 }

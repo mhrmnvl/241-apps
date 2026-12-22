@@ -19,7 +19,7 @@ describe('useAcademicYears cache invalidation on partial failure', () => {
     const authStore = useAuthStore()
     authStore.setUser({
       id: 'user-1',
-      identifier: 'admin',
+      username: 'admin',
       isActive: true,
       name: 'Admin',
       roles: [],

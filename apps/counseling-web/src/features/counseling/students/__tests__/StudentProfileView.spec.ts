@@ -134,7 +134,7 @@ async function mountProfile(path: string, permissions: string[]) {
   const authStore = useAuthStore()
   authStore.setUser({
     id: 'user-1',
-    identifier: 'staff1',
+    username: 'staff1',
     isActive: true,
     name: 'Pengguna Uji',
     roles: [],

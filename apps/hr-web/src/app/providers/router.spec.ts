@@ -41,7 +41,7 @@ describe('hrRouteGuard', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'u-1',
-      identifier: 'emp1',
+      username: 'emp1',
       isActive: true,
       roles: [],
       permissions: ['presence-records.read-own'],
@@ -58,7 +58,7 @@ describe('hrRouteGuard', () => {
     const store = useAuthStore()
     store.setUser({
       id: 'u-1',
-      identifier: 'hr1',
+      username: 'hr1',
       isActive: true,
       roles: [],
       permissions: ['employment-types.read'],

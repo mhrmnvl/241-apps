@@ -41,7 +41,7 @@ describe('useCalendarFormPage permission-gated lookups (Spec 6 #3)', () => {
     const authStore = useAuthStore()
     authStore.setUser({
       id: 'user-1',
-      identifier: 'curriculum-staff',
+      username: 'curriculum-staff',
       isActive: true,
       name: 'Staf Kurikulum',
       roles: [],
@@ -106,7 +106,7 @@ describe('useCalendarFormPage permission-gated lookups (Spec 6 #3)', () => {
     const authStore = useAuthStore()
     authStore.setUser({
       id: 'user-2',
-      identifier: 'editor-limited',
+      username: 'editor-limited',
       isActive: true,
       name: 'Editor Terbatas',
       roles: [],

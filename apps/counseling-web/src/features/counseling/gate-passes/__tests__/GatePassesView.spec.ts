@@ -120,7 +120,7 @@ async function mountGatePasses(permissions: string[], path = '/gate-passes') {
   const authStore = useAuthStore()
   authStore.setUser({
     id: 'user-1',
-    identifier: 'piket1',
+    username: 'piket1',
     isActive: true,
     name: 'Petugas Piket',
     roles: [],

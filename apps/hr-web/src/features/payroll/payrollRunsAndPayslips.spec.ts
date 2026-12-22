@@ -91,7 +91,7 @@ const samplePayslipSummary: PayslipSummary = {
   employee: {
     userId: 'u-1',
     displayName: 'Budi Santoso',
-    identifier: '198001',
+    username: '198001',
   },
   gross: 3_500_000,
   deductions: 100_000,
@@ -103,7 +103,7 @@ const samplePayslipDetail: PayslipDetail = {
   employee: {
     userId: 'u-1',
     displayName: 'Budi Santoso',
-    identifier: '198001',
+    username: '198001',
   },
   run: {
     id: 'run-1',

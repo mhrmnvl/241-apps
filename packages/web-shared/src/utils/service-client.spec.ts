@@ -146,7 +146,7 @@ describe('createServiceClient', () => {
     expect(err.response.status).toBe(401)
     expect(getAccessToken()).toBeNull()
     expect(toast.error).toHaveBeenCalledWith(
-      'Sesi telah berakhir',
+      'Sesi Anda telah berakhir. Silakan login kembali.',
       expect.anything(),
     )
     vi.useRealTimers()
