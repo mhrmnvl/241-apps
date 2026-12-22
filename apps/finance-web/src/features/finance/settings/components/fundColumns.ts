@@ -1,6 +1,6 @@
 import { h } from 'vue'
 import { ChevronDown, ChevronUp, Plus, Power } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { FUND_KIND_LABELS, RESTRICTION_LABELS } from '../../shared/config'
@@ -153,22 +153,7 @@ export function createFundColumns(
                 ]),
           ],
           onEdit: () => handlers.onEdit(row.original),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(row.original)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         }),
     },
   ]

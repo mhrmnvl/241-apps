@@ -4,7 +4,6 @@ import {
   extractCounselingError,
   formatRomanMonth,
   formatTimeWib,
-  toRomanMonth,
   weekdayOrEmpty,
 } from './format'
 
@@ -22,11 +21,6 @@ describe('counseling shared formatters and error translator', () => {
   })
 
   it('converts months 1..12 to Roman numerals', () => {
-    expect(toRomanMonth(1)).toBe('I')
-    expect(toRomanMonth(8)).toBe('VIII')
-    expect(toRomanMonth(12)).toBe('XII')
-    expect(toRomanMonth(0)).toBe('')
-    expect(toRomanMonth(13)).toBe('')
     expect(formatRomanMonth('2026-08-15')).toBe('VIII')
     expect(formatRomanMonth(null)).toBe('-')
   })

@@ -1,6 +1,6 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import type { PostTag } from '../types'
 
 export interface TagColumnHandlers {
@@ -45,22 +45,7 @@ export function createTagColumns(
             ? () => handlers.onEdit(row.original)
             : undefined,
           onDelete: handlers.canDelete
-            ? async ({
-                closeAlert,
-                setLoading,
-              }: {
-                closeAlert: () => void
-                setLoading: (state: boolean) => void
-              }) => {
-                setLoading(true)
-                try {
-                  await handlers.onDelete(row.original)
-                  setLoading(false)
-                  closeAlert()
-                } catch {
-                  setLoading(false)
-                }
-              }
+            ? confirmedDelete(() => handlers.onDelete(row.original))
             : undefined,
         }),
     })

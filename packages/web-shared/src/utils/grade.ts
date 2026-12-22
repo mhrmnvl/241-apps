@@ -13,10 +13,14 @@ const ROMAN = [
   'XII',
 ]
 
+export function romanNumeral(value: number): string {
+  return ROMAN[value - 1] ?? ''
+}
+
 export function gradeText(name: string | null | undefined): string {
   if (!name) return '-'
   const short = name.replace(/^(?:kelas|tingkat)\s+/i, '')
-  return /^\d+$/.test(short) ? (ROMAN[Number(short) - 1] ?? short) : short
+  return /^\d+$/.test(short) ? romanNumeral(Number(short)) || short : short
 }
 
 const ROMAN_PART =

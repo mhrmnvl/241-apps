@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { GENDER_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
-import { DatePicker } from '@mts241alikhlash/ui'
+import { DatePicker, vDigits } from '@mts241alikhlash/ui'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -14,30 +14,30 @@ import {
 
 <template>
   <div class="grid items-start gap-4 md:grid-cols-2">
-    <div class="md:col-span-2">
-      <FloatingField
-        v-slot="{ componentField }"
-        name="name"
-        label="Nama Lengkap"
-        required
-      >
-        <FormControl>
-          <Input
-            maxlength="100"
-            v-bind="componentField"
-          />
-        </FormControl>
-      </FloatingField>
-    </div>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama Lengkap"
+      required
+      class="md:col-span-2"
+    >
+      <FormControl>
+        <Input
+          maxlength="100"
+          v-bind="componentField"
+        />
+      </FormControl>
+    </FloatingField>
 
     <FloatingField
       v-slot="{ componentField }"
       name="nik"
-      label="NIK"
+      label="NIK (16 digit)"
       required
     >
       <FormControl>
         <Input
+          v-digits
           maxlength="16"
           inputmode="numeric"
           v-bind="componentField"

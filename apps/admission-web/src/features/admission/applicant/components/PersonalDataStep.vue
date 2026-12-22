@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { GENDER_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
-import { DatePicker } from '@mts241alikhlash/ui'
+import { DatePicker, vDigits } from '@mts241alikhlash/ui'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -11,7 +11,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { watch } from 'vue'
-import { vDigits } from '@/shared/vDigits'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import OptionSelect from '../../shared/components/OptionSelect.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'

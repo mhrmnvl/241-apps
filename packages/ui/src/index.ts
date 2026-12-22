@@ -69,7 +69,9 @@ export type {
   DataTableColumnDef,
   DataTableFeatures,
 } from './components/dataTableFeatures'
+export { vDigits } from './components/vDigits'
 export {
+  confirmedDelete,
   createExternalSelectColumn,
   type DeleteActionCallbacks,
   type ExternalSelectColumnOptions,

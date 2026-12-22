@@ -1,4 +1,7 @@
-import type { DataTableColumnDef } from '@mts241alikhlash/ui'
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import type { Achievement, AchievementColumnActions } from '../types'
@@ -49,10 +52,8 @@ export function createAchievementColumns(
           deleteTitle: `Hapus ${row.original.name}?`,
           deleteDescription: 'Prestasi ini tidak akan dicetak lagi di rapor.',
           onEdit: () => actions.onEdit(row.original),
-          onDelete: (callbacks: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => actions.onDelete(row.original, callbacks),
+          onDelete: (callbacks: DeleteActionCallbacks) =>
+            actions.onDelete(row.original, callbacks),
         }),
     })
   }

@@ -2,7 +2,7 @@ import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   CASE_CATEGORY_LABELS,
@@ -147,22 +147,7 @@ export function createCasesColumns(
             'Kasus konseling beserta sesi terkait tidak lagi tampil di daftar aktif.',
           onView: () => handlers.onView(row.original),
           onEdit: () => handlers.onEdit(row.original),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(row.original)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         }),
     })
   }

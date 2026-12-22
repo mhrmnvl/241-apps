@@ -1,3 +1,4 @@
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import type { components } from '@mts241alikhlash/academic-api'
 
 export type Extracurricular = components['schemas']['ExtracurricularDto']
@@ -23,6 +24,6 @@ export interface ExtracurricularColumnActions {
   onEdit: (item: Extracurricular) => void
   onDelete: (
     item: Extracurricular,
-    callbacks: { closeAlert: () => void; setLoading: (state: boolean) => void },
+    callbacks: DeleteActionCallbacks,
   ) => Promise<void>
 }

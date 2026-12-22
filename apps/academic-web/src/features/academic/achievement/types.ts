@@ -1,3 +1,4 @@
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import type { components } from '@mts241alikhlash/academic-api'
 import type { ReferenceListItem } from '@/features/academic/reference-list'
 
@@ -14,6 +15,6 @@ export interface AchievementColumnActions {
   onEdit: (item: Achievement) => void
   onDelete: (
     item: Achievement,
-    callbacks: { closeAlert: () => void; setLoading: (state: boolean) => void },
+    callbacks: DeleteActionCallbacks,
   ) => Promise<void>
 }

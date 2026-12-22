@@ -2,7 +2,7 @@ import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ArrowDownToLine, Send } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { PAGE_STATUS_LABELS, type PortalPage } from '../types'
 
@@ -85,22 +85,7 @@ export function createPageColumns(
             'Menu navigasi yang mengarah ke halaman ini akan berhenti bekerja.',
           items,
           onEdit: () => handlers.onEdit(page),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(page)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(page)),
         })
       },
     },

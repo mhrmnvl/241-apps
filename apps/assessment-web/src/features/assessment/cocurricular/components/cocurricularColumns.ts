@@ -1,6 +1,10 @@
 import { h } from 'vue'
 import { ListChecks, Send } from '@lucide/vue'
-import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
+import {
+  ActionCell,
+  type DataTableColumnDef,
+  confirmedDelete,
+} from '@mts241alikhlash/ui'
 import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
 import type { CocurricularActivity } from '../types'
 
@@ -109,21 +113,7 @@ export function createCocurricularActivityColumns(options: {
               : []),
           ],
           onEdit: () => options.onEdit(row.original),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await options.onDelete(row.original)
-              closeAlert()
-            } finally {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => options.onDelete(row.original)),
         }),
     },
   ]

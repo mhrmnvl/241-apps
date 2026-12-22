@@ -1,4 +1,7 @@
-import type { DataTableColumnDef } from '@mts241alikhlash/ui'
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -67,10 +70,8 @@ export function createStudentGraduationColumns(
           deleteDescription:
             'Data kelulusan ini akan dihapus secara permanen. Status siswa TIDAK akan dikembalikan otomatis.',
           onEdit: () => actions.onEdit(item),
-          onDelete: (callbacks: {
-            closeAlert: () => void
-            setLoading: (v: boolean) => void
-          }) => actions.onDelete(item, callbacks),
+          onDelete: (callbacks: DeleteActionCallbacks) =>
+            actions.onDelete(item, callbacks),
         })
       },
     })

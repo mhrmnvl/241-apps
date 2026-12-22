@@ -1,9 +1,8 @@
 import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { extractCorrespondenceError } from './errorMessage'
 import { extractFirstFile, validateImageUpload } from './imageUpload'
-import { runRowDelete } from './rowDelete'
 
 describe('extractCorrespondenceError', () => {
   it('maps all Rust correspondence SCREAMING_SNAKE_CASE error codes to Indonesian messages', () => {
@@ -70,7 +69,7 @@ describe('extractCorrespondenceError', () => {
   })
 })
 
-describe('uploadFormData, imageUpload, and runRowDelete', () => {
+describe('uploadFormData and imageUpload', () => {
   it('builds a FormData payload without casts for multipart file uploads', () => {
     const file = new File(['hello'], 'kop.png', { type: 'image/png' })
     const payload = uploadFormData(file)
@@ -108,24 +107,5 @@ describe('uploadFormData, imageUpload, and runRowDelete', () => {
     Object.defineProperty(event, 'target', { value: target })
     expect(extractFirstFile(event)).toBe(picked)
     expect(target.value).toBe('')
-  })
-
-  it('toggles loading and closes alert only when runRowDelete succeeds', async () => {
-    const closeAlert = vi.fn()
-    const setLoading = vi.fn()
-
-    await runRowDelete(() => Promise.resolve(), { closeAlert, setLoading })
-    expect(setLoading.mock.calls).toEqual([[true], [false]])
-    expect(closeAlert).toHaveBeenCalledTimes(1)
-
-    closeAlert.mockClear()
-    setLoading.mockClear()
-
-    await runRowDelete(() => Promise.reject(new Error('boom')), {
-      closeAlert,
-      setLoading,
-    })
-    expect(setLoading.mock.calls).toEqual([[true], [false]])
-    expect(closeAlert).not.toHaveBeenCalled()
   })
 })

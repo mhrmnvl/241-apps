@@ -1,7 +1,7 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   ACQUISITION_SOURCE_LABELS,
@@ -99,22 +99,7 @@ export function createCopyColumns(
           hideEdit: row.original.status === 'BORROWED',
           hideDelete: row.original.status === 'BORROWED',
           onEdit: () => handlers.onEdit(row.original),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(row.original)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         }),
     })
   }

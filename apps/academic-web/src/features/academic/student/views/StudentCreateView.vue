@@ -6,7 +6,6 @@ import {
 } from '@mts241alikhlash/platform/multi-step-form'
 import StudentAcademicStep from '../components/create/StudentAcademicStep.vue'
 import StudentParentStep from '../components/create/StudentParentStep.vue'
-import StudentProfileStep from '../components/create/StudentProfileStep.vue'
 import StudentReviewStep from '../components/create/StudentReviewStep.vue'
 import { useStudentCreateForm } from '../composables/useStudentCreateForm'
 import type { StudentWizardParent } from '../types'
@@ -60,7 +59,7 @@ function handleUpdateParent(
     @next="void next()"
     @submit="void submit()"
   >
-    <StudentProfileStep v-show="activeStep === 1" />
+    <PersonFields v-show="activeStep === 1" />
 
     <StudentAcademicStep
       v-show="activeStep === 2"

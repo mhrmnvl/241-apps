@@ -1,3 +1,8 @@
+import {
+  compareGrades,
+  gradeLevel,
+  romanNumeral,
+} from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -7,35 +12,11 @@ import { rdmKeys } from '../queryKeys'
 import { rdmErrorMessage } from '../utils/rdmDownload'
 
 const POLL_MS = 3000
-const ROMAN_ORDER = [
-  'I',
-  'II',
-  'III',
-  'IV',
-  'V',
-  'VI',
-  'VII',
-  'VIII',
-  'IX',
-  'X',
-  'XI',
-  'XII',
-]
-
 function gradeOfClass(className: string): string {
-  const cleaned = className.trim().replace(/^(?:kelas|tingkat)\s+/i, '')
-  const roman = /^(XII|XI|IX|X|VIII|VII|VI|IV|V|III|II|I)\b/i.exec(cleaned)
-  if (roman?.[1]) return roman[1].toUpperCase()
-  const num = /^(\d+)/.exec(cleaned)
-  if (num?.[1]) return ROMAN_ORDER[Number(num[1]) - 1] ?? num[1]
-  return cleaned.split(/[\s-]+/)[0] ?? ''
-}
-
-function compareGrades(a: string, b: string): number {
-  const ia = ROMAN_ORDER.indexOf(a)
-  const ib = ROMAN_ORDER.indexOf(b)
-  if (ia !== -1 && ib !== -1) return ia - ib
-  return a.localeCompare(b, 'id', { numeric: true })
+  const level = gradeLevel(className)
+  return level === null
+    ? (className.trim().split(/[\s-]+/)[0] ?? '')
+    : romanNumeral(level) || String(level)
 }
 
 export function useRdmPushAll() {

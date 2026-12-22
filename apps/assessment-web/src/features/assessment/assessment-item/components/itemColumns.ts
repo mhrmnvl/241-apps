@@ -1,6 +1,10 @@
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
+import {
+  ActionCell,
+  type DataTableColumnDef,
+  type DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
 import { ASSESSMENT_TYPE_LABELS } from '../constants/category'
 import type { AssessmentItem, AssessmentItemColumnActions } from '../types'
@@ -133,10 +137,8 @@ export function createAssessmentItemColumns(
           'Tugas ini beserta nilai siswa yang terkait akan dihapus secara permanen.',
         onEdit: () => actions.onEdit?.(item),
         onManage: () => actions.onGrade?.(item),
-        onDelete: (callbacks: {
-          closeAlert: () => void
-          setLoading: (v: boolean) => void
-        }) => actions.onDelete?.(item, callbacks),
+        onDelete: (callbacks: DeleteActionCallbacks) =>
+          actions.onDelete?.(item, callbacks),
       })
     },
   }

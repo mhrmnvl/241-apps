@@ -2,7 +2,7 @@ import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Archive, ArrowDownToLine, Pin, PinOff, RotateCcw } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { CONTENT_STATUS_LABELS, type PostAdminSummary } from '../types'
 
@@ -111,22 +111,7 @@ export function createPostColumns(
             'Konten akan dipindahkan ke tempat sampah dan dapat dipulihkan dalam 30 hari.',
           items,
           onEdit: () => handlers.onEdit(post),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(post)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(post)),
         })
       },
     },

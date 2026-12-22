@@ -1,6 +1,6 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { BookTitle } from '../types'
@@ -81,22 +81,7 @@ export function createTitleColumns(
                 'Judul buku yang masih memiliki eksemplar aktif tidak dapat dihapus.',
               onManage: () => handlers.onView(row.original),
               onEdit: () => handlers.onEdit(row.original),
-              onDelete: async ({
-                closeAlert,
-                setLoading,
-              }: {
-                closeAlert: () => void
-                setLoading: (state: boolean) => void
-              }) => {
-                setLoading(true)
-                try {
-                  await handlers.onDelete(row.original)
-                  setLoading(false)
-                  closeAlert()
-                } catch {
-                  setLoading(false)
-                }
-              },
+              onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
             })
           : h(
               Button,

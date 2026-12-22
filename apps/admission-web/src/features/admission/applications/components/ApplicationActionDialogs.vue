@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vDigits } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -14,7 +15,6 @@ import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { computed, watch } from 'vue'
 import * as z from 'zod'
-import { vDigits } from '@/shared/vDigits'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import type { ApplicationDialogKind } from '../types'
 

@@ -1,6 +1,6 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { Role, RoleUsage } from '../types'
 import { roleUsageWarning } from '../utils/roleUsage'
@@ -78,22 +78,7 @@ export function createRoleColumns(
             .filter(Boolean)
             .join(' '),
           onEdit: () => handlers.onEdit(role),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(role)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(role)),
         })
       },
     },

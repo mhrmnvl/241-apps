@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareGrades, gradeLevel, gradeText } from './grade'
+import { compareGrades, gradeLevel, romanNumeral, gradeText } from './grade'
 
 describe('gradeText', () => {
   it('shows a numbered grade in roman numerals', () => {
@@ -52,5 +52,12 @@ describe('compareGrades', () => {
       null,
       'Tahfidz',
     ])
+  })
+})
+
+describe('romanNumeral', () => {
+  it('writes 1 to 12 and nothing else', () => {
+    expect([1, 7, 12].map(romanNumeral)).toEqual(['I', 'VII', 'XII'])
+    expect([0, 13, 1.5, Number.NaN].map(romanNumeral)).toEqual(['', '', '', ''])
   })
 })

@@ -1,9 +1,8 @@
 import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Power, Star } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { type RowDeleteContext, runRowDelete } from '@/shared/api/rowDelete'
 import type { CorrespondenceSigner } from '../types'
 
 export interface SignerColumnHandlers {
@@ -121,8 +120,7 @@ export function createSignerColumns(
             'Penandatangan yang dihapus tidak akan muncul untuk surat baru, tetapi arsip surat lama tetap utuh.',
           items,
           onEdit: () => handlers.onEdit(row.original),
-          onDelete: (ctx: RowDeleteContext) =>
-            runRowDelete(() => handlers.onDelete(row.original), ctx),
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         })
       },
     })

@@ -1,4 +1,7 @@
-import type { DataTableColumnDef } from '@mts241alikhlash/ui'
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { WEEKDAY_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { h } from 'vue'
 import { Users } from '@lucide/vue'
@@ -86,10 +89,8 @@ export function createExtracurricularColumns(
               ]
             : [],
           onEdit: () => actions.onEdit(row.original),
-          onDelete: (callbacks: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => actions.onDelete(row.original, callbacks),
+          onDelete: (callbacks: DeleteActionCallbacks) =>
+            actions.onDelete(row.original, callbacks),
         }),
     })
   }

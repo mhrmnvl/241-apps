@@ -6,7 +6,6 @@ import {
 } from '@mts241alikhlash/platform/multi-step-form'
 import EmployeeEmploymentStep from '../components/create/EmployeeEmploymentStep.vue'
 import EmployeePositionStep from '../components/create/EmployeePositionStep.vue'
-import EmployeeProfileStep from '../components/create/EmployeeProfileStep.vue'
 import EmployeeReviewStep from '../components/create/EmployeeReviewStep.vue'
 import { useEmployeeCreateForm } from '../composables/useEmployeeCreateForm'
 
@@ -50,7 +49,7 @@ const {
     @next="void next()"
     @submit="void submit()"
   >
-    <EmployeeProfileStep v-show="activeStep === 1" />
+    <PersonFields v-show="activeStep === 1" />
 
     <EmployeeEmploymentStep
       v-show="activeStep === 2"

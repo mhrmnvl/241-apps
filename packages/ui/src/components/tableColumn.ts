@@ -8,6 +8,19 @@ export interface DeleteActionCallbacks {
   setLoading: (state: boolean) => void
 }
 
+export function confirmedDelete<T>(run: () => Promise<T>) {
+  return async ({ closeAlert, setLoading }: DeleteActionCallbacks) => {
+    setLoading(true)
+    try {
+      await run()
+      setLoading(false)
+      closeAlert()
+    } catch {
+      setLoading(false)
+    }
+  }
+}
+
 export interface TableColumnMeta<TData extends object> {
   align?: 'left' | 'center' | 'right'
   truncate?: boolean

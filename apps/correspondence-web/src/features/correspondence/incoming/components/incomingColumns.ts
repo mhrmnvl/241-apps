@@ -2,9 +2,8 @@ import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Download } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { type RowDeleteContext, runRowDelete } from '@/shared/api/rowDelete'
 import {
   formatAgendaNumber,
   INCOMING_URGENCY_LABELS,
@@ -156,8 +155,7 @@ export function createIncomingColumns(
           items: buildRowItems(row.original, handlers.onDownload),
           onView: () => handlers.onOpen(row.original),
           onEdit: () => handlers.onEdit(row.original),
-          onDelete: (ctx: RowDeleteContext) =>
-            runRowDelete(() => handlers.onDelete(row.original), ctx),
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         }),
     },
   ]

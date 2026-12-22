@@ -1,4 +1,5 @@
 import { createErrorReader } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { romanNumeral } from '@mts241alikhlash/web-shared/utils/grade'
 import {
   formatTime,
   formatWeekday,
@@ -6,21 +7,6 @@ import {
   toTimeInput,
   type DateValue,
 } from '@mts241alikhlash/web-shared/utils/format'
-
-const ROMAN_MONTHS = [
-  'I',
-  'II',
-  'III',
-  'IV',
-  'V',
-  'VI',
-  'VII',
-  'VIII',
-  'IX',
-  'X',
-  'XI',
-  'XII',
-] as const
 
 const COUNSELING_ERROR_MESSAGES: Record<string, string> = {
   STUDENT_NOT_FOUND: 'Data santri tidak ditemukan.',
@@ -48,13 +34,8 @@ export function weekdayOrEmpty(value: DateValue): string {
   return toDateInput(value) ? formatWeekday(value) : ''
 }
 
-export function toRomanMonth(month: number): string {
-  if (!Number.isInteger(month) || month < 1 || month > 12) return ''
-  return ROMAN_MONTHS[month - 1] ?? ''
-}
-
 export function formatRomanMonth(iso: string | null | undefined): string {
-  return toRomanMonth(Number(toDateInput(iso).slice(5, 7))) || '-'
+  return romanNumeral(Number(toDateInput(iso).slice(5, 7))) || '-'
 }
 
 export const extractCounselingError = createErrorReader(

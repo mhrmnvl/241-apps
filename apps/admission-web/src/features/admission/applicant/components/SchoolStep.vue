@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { vDigits } from '@mts241alikhlash/ui'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { watch } from 'vue'
-import { vDigits } from '@/shared/vDigits'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import { schoolSchema } from '../schemas/addressAndSchoolSchemas'
 import type { SchoolForm } from '../types'

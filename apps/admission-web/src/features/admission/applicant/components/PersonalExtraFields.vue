@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { FormattedNumberInput } from '@mts241alikhlash/ui'
+import { FormattedNumberInput, vDigits } from '@mts241alikhlash/ui'
 import { FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { vDigits } from '@/shared/vDigits'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import OptionSelect from '../../shared/components/OptionSelect.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'

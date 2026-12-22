@@ -1,3 +1,4 @@
+export { default as PersonFields } from './components/PersonFields.vue'
 export { default as AddressFields } from './components/AddressFields.vue'
 export { default as StepFormCard } from './components/StepFormCard.vue'
 export { useAddressSubform } from './composables/useAddressSubform'

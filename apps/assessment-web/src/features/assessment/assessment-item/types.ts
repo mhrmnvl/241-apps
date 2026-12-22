@@ -1,3 +1,4 @@
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import type { components } from '@mts241alikhlash/assessment-api'
 
 export type AssessmentType = components['schemas']['AssessmentType']
@@ -34,6 +35,6 @@ export interface AssessmentItemColumnActions {
   onGrade?: (item: AssessmentItem) => void
   onDelete?: (
     item: AssessmentItem,
-    callbacks: { closeAlert: () => void; setLoading: (v: boolean) => void },
+    callbacks: DeleteActionCallbacks,
   ) => void | Promise<void>
 }
