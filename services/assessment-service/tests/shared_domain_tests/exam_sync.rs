@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use crate::common::{TestResult, make_service_client as make_client};
 use assessment_service::platform::academic_lookup::HttpAcademicLookup;
+use assessment_service::platform::enrollment_lookup::HttpEnrollmentLookup;
 use assessment_service::shared::exam_sync::{
     ExamItemCandidate, ExamPeriod, ExamSyncInput, find_exam_item, rapor_item_name_of,
     rapor_item_type_of, sync_exam_score_to_assessment,
@@ -95,6 +96,29 @@ fn rapor_item_name_trims_and_ignores_blank_event_name() {
     );
 }
 
+async fn mount_roster(
+    server: &MockServer,
+    classroom_id: Uuid,
+    enrollment_id: Uuid,
+) -> Result<HttpEnrollmentLookup, Box<dyn std::error::Error>> {
+    Mock::given(method("GET"))
+        .and(path(format!(
+            "/student-enrollments/by-classroom/{classroom_id}"
+        )))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [{
+            "id": enrollment_id,
+            "studentId": Uuid::new_v4(),
+            "classroomId": classroom_id,
+            "semesterId": Uuid::new_v4(),
+        }] })))
+        .mount(server)
+        .await;
+    Ok(HttpEnrollmentLookup::new(
+        make_client(Duration::from_secs(3))?,
+        server.uri(),
+    ))
+}
+
 #[sqlx::test(migrations = "./migrations")]
 async fn exam_sync_creates_item_preserves_adjusted_score_and_handles_missing_ta(
     pool: PgPool,
@@ -116,9 +140,11 @@ async fn exam_sync_creates_item_preserves_adjusted_score_and_handles_missing_ta(
         .mount(&server)
         .await;
     let acad = HttpAcademicLookup::new(make_client(Duration::from_secs(3))?, server.uri());
+    let enrollment_id = Uuid::new_v4();
+    let enrollments = mount_roster(&server, cls_id, enrollment_id).await?;
 
     let input = ExamSyncInput {
-        enrollment_id: Uuid::new_v4(),
+        enrollment_id,
         classroom_id: cls_id,
         subject_id: Uuid::new_v4(),
         semester_id: Uuid::new_v4(),
@@ -128,7 +154,7 @@ async fn exam_sync_creates_item_preserves_adjusted_score_and_handles_missing_ta(
         exam_type: Some("MIDTERM".to_owned()),
         score: 76.0,
     };
-    assert!(sync_exam_score_to_assessment(&pool, &acad, &input).await?);
+    assert!(sync_exam_score_to_assessment(&pool, &acad, &enrollments, &input).await?);
 
     let item_id: Uuid = sqlx::query_scalar(
         "SELECT id FROM assessment_items WHERE teaching_assignment_id = $1 AND name = 'ASTS Fikih' AND type = 'MIDTERM'",
@@ -141,7 +167,7 @@ async fn exam_sync_creates_item_preserves_adjusted_score_and_handles_missing_ta(
         score: 80.0,
         ..input.clone()
     };
-    assert!(sync_exam_score_to_assessment(&pool, &acad, &second).await?);
+    assert!(sync_exam_score_to_assessment(&pool, &acad, &enrollments, &second).await?);
     let (raw_score, adjusted_score): (Option<f64>, Option<f64>) = sqlx::query_as(
         "SELECT score, adjusted_score FROM student_scores WHERE enrollment_id = $1 AND assessment_item_id = $2",
     )
@@ -153,7 +179,7 @@ async fn exam_sync_creates_item_preserves_adjusted_score_and_handles_missing_ta(
         classroom_id: missing_cls,
         ..input
     };
-    assert!(!sync_exam_score_to_assessment(&pool, &acad, &missing_input).await?);
+    assert!(!sync_exam_score_to_assessment(&pool, &acad, &enrollments, &missing_input).await?);
     Ok(())
 }
 
@@ -171,9 +197,11 @@ async fn exam_sync_links_existing_unlinked_item_to_event_without_duplicating(
         .mount(&server)
         .await;
     let acad = HttpAcademicLookup::new(make_client(Duration::from_secs(3))?, server.uri());
+    let enrollment_id = Uuid::new_v4();
+    let enrollments = mount_roster(&server, cls_id, enrollment_id).await?;
 
     let unlinked = ExamSyncInput {
-        enrollment_id: Uuid::new_v4(),
+        enrollment_id,
         classroom_id: cls_id,
         subject_id: Uuid::new_v4(),
         semester_id: Uuid::new_v4(),
@@ -183,7 +211,7 @@ async fn exam_sync_links_existing_unlinked_item_to_event_without_duplicating(
         exam_type: Some("FINAL".to_owned()),
         score: 68.0,
     };
-    assert!(sync_exam_score_to_assessment(&pool, &acad, &unlinked).await?);
+    assert!(sync_exam_score_to_assessment(&pool, &acad, &enrollments, &unlinked).await?);
     let before: Vec<(Uuid, Option<Uuid>)> = sqlx::query_as(
         "SELECT id, exam_event_id FROM assessment_items WHERE teaching_assignment_id = $1",
     )
@@ -200,7 +228,7 @@ async fn exam_sync_links_existing_unlinked_item_to_event_without_duplicating(
         score: 74.0,
         ..unlinked.clone()
     };
-    assert!(sync_exam_score_to_assessment(&pool, &acad, &with_event).await?);
+    assert!(sync_exam_score_to_assessment(&pool, &acad, &enrollments, &with_event).await?);
 
     let after: Vec<(Uuid, Option<Uuid>)> = sqlx::query_as(
         "SELECT id, exam_event_id FROM assessment_items WHERE teaching_assignment_id = $1",

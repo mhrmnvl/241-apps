@@ -4,13 +4,13 @@ use uuid::Uuid;
 
 use super::super::domain::{from_rdm_value, is_rdm_no_op};
 use super::super::dtos::RdmImportRowIssueDto;
-use super::super::repo::RdmImportScoreRecord;
 use super::super::workbook_reader::{RdmParsedCellValue, RdmWorkbookRow};
+use crate::modules::assessment::score_writer::ScoreRow;
 
 pub(super) struct SheetScoreSummary {
     pub has_valid_score: bool,
     pub unchanged: usize,
-    pub scores: Vec<RdmImportScoreRecord>,
+    pub scores: Vec<ScoreRow>,
 }
 
 pub(super) fn collect_sheet_scores(
@@ -40,10 +40,7 @@ pub(super) fn collect_sheet_scores(
                     if is_rdm_no_op(stored, value, max_score) {
                         unchanged += 1;
                     } else {
-                        scores.push(RdmImportScoreRecord {
-                            enrollment_id: enr_id,
-                            score: from_rdm_value(value, max_score),
-                        });
+                        scores.push(ScoreRow::score(enr_id, from_rdm_value(value, max_score)));
                     }
                 }
             }

@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
@@ -7,10 +7,11 @@ use uuid::Uuid;
 
 use super::domain::{
     ExtracurricularScoreDto, ExtracurricularScoreInput, ExtracurricularScoreSummaryDto,
-    sort_score_rows, validate_save_scores,
+    NormalizedScoreRow, sort_score_rows, validate_save_scores,
 };
 use super::repo;
 use crate::platform::academic_lookup::ExtracurricularRoster;
+use crate::shared::classroom_lock::{ClassScope, load_class_scope};
 use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
 
@@ -151,6 +152,26 @@ pub(crate) async fn get_scores(
     scores_for_roster(state, &roster, semester.id).await
 }
 
+async fn load_member_classes(
+    state: &AssessmentState,
+    semester_id: Uuid,
+    rows: &[NormalizedScoreRow],
+) -> Result<Vec<ClassScope>, AppError> {
+    let ids: Vec<Uuid> = rows.iter().map(|row| row.enrollment_id).collect();
+    let enrollments = state.enrollments.list_by_ids(&ids).await?;
+    let classroom_ids: BTreeSet<Uuid> = enrollments
+        .into_iter()
+        .filter(|enrollment| enrollment.semester_id == semester_id)
+        .map(|enrollment| enrollment.classroom_id)
+        .collect();
+    let mut classes = Vec::with_capacity(classroom_ids.len());
+    for classroom_id in classroom_ids {
+        classes
+            .push(load_class_scope(state.enrollments.as_ref(), classroom_id, semester_id).await?);
+    }
+    Ok(classes)
+}
+
 pub(crate) async fn save_scores(
     state: &AssessmentState,
     user: &AuthenticatedUser,
@@ -170,11 +191,13 @@ pub(crate) async fn save_scores(
     }
     let members: HashSet<Uuid> = roster.enrollment_ids.iter().copied().collect();
     let normalized = validate_save_scores(inputs, &members)?;
+    let classes = load_member_classes(state, semester.id, &normalized).await?;
     repo::save_scores_and_sync_homeroom_tx(
         &state.pool,
         roster.id,
         semester.id,
         &roster.name,
+        &classes,
         &normalized,
     )
     .await?;

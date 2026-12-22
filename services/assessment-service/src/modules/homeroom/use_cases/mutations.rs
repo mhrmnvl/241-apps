@@ -2,14 +2,16 @@ use std::collections::HashSet;
 
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::patch::PatchField;
 use uuid::Uuid;
 
+use crate::modules::assessment::score_writer::ScoreRow;
 use crate::modules::homeroom::access::{assert_may_write_subject, resolve_subject_assignment};
 use crate::modules::homeroom::domain::HOMEROOM_ENROLLMENT_LIMIT;
 use crate::modules::homeroom::domain_final::validate_manual_scores;
 use crate::modules::homeroom::dtos_final::{ManualScoreInput, ScoreSubmissionResultDto};
 use crate::modules::homeroom::repo::{scores, scores_write};
-use crate::shared::classroom_lock::{ensure_classroom_unlocked, ensure_enrollments_unlocked};
+use crate::shared::classroom_lock::{ensure_enrollments_unlocked, load_class_scope};
 use crate::shared::grading::ReportCardScoreRow;
 use crate::shared::grading_query::find_latest_submissions;
 use crate::shared::submission_rows::{ScoreSubmissionRecord, SubmittedScoreRow, to_submitted_rows};
@@ -47,40 +49,23 @@ pub(crate) async fn save_manual_scores(
     validate_manual_scores(&records)?;
     let scope = resolve_subject_assignment(state, classroom_id, subject_id, semester_id).await?;
     assert_may_write_subject(state, user, scope, MANUAL_REFUSED_MSG).await?;
-    ensure_classroom_unlocked(state, classroom_id, scope.semester_id).await?;
-    let mut seen = HashSet::with_capacity(records.len());
-    let unique_ids: Vec<Uuid> = records
-        .iter()
-        .map(|r| r.enrollment_id)
-        .filter(|id| seen.insert(*id))
+    let class =
+        load_class_scope(state.enrollments.as_ref(), classroom_id, scope.semester_id).await?;
+    let rows: Vec<ScoreRow> = records
+        .into_iter()
+        .map(|record| ScoreRow {
+            enrollment_id: record.enrollment_id,
+            score: record.score,
+            adjusted_score: PatchField::Unchanged,
+            note: PatchField::Unchanged,
+        })
         .collect();
-    if !unique_ids.is_empty() {
-        let enrollments = state.enrollments.list_by_ids(&unique_ids).await?;
-        if enrollments.len() != unique_ids.len() {
-            return Err(AppError::bad_request(
-                "Some enrollments were not found or are not active",
-            ));
-        }
-        if enrollments.iter().any(|e| e.classroom_id != classroom_id) {
-            return Err(AppError::bad_request(
-                "Some enrollments do not belong to the assessment item classroom",
-            ));
-        }
-        if enrollments
-            .iter()
-            .any(|e| e.semester_id != scope.semester_id)
-        {
-            return Err(AppError::bad_request(
-                "Some enrollments do not belong to the assessment item semester",
-            ));
-        }
-    }
-    let user_uuid = user.user_uuid()?;
-    scores_write::upsert_manual_scores_tx(
+    scores_write::save_manual_scores_tx(
         &state.pool,
+        &class,
         scope.teaching_assignment_id,
-        &records,
-        user_uuid,
+        &rows,
+        user.user_uuid()?,
     )
     .await
 }

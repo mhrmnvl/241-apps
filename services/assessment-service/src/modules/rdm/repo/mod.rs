@@ -8,8 +8,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 pub(super) use import_write::{
-    RdmImportCreatePlan, RdmImportPlan, RdmImportScoreRecord, RdmImportUpdatePlan,
-    apply_import_plan,
+    RdmImportCreatePlan, RdmImportPlan, RdmImportResult, RdmImportUpdatePlan, apply_import_plan,
 };
 
 use super::domain::{RdmSetting, default_rdm_setting};

@@ -1,20 +1,30 @@
 use platform_core::error::AppError;
+use sqlx::{PgExecutor, Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::platform::enrollment_lookup::EnrollmentLookupPort;
 use crate::state::AssessmentState;
 
-const ENROLLMENT_LIMIT: i64 = 2_000;
+pub(crate) const CLASS_ROSTER_LIMIT: i64 = 2_000;
 const LOCKED_MSG: &str =
     "Nilai kelas ini sudah dikunci. Buka kunci terlebih dahulu untuk mengubah nilai.";
 
-pub(crate) async fn is_classroom_locked(
-    state: &AssessmentState,
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClassScope {
+    pub classroom_id: Uuid,
+    pub semester_id: Uuid,
+    pub roster: Vec<Uuid>,
+}
+
+pub(crate) fn class_locked() -> AppError {
+    AppError::conflict("CLASSROOM_LOCKED", LOCKED_MSG)
+}
+
+async fn has_published_card(
+    executor: impl PgExecutor<'_>,
     enrollment_ids: &[Uuid],
 ) -> Result<bool, AppError> {
-    if enrollment_ids.is_empty() {
-        return Ok(false);
-    }
-    let locked: bool = sqlx::query_scalar(
+    Ok(sqlx::query_scalar(
         "SELECT EXISTS( \
              SELECT 1 FROM report_cards \
              WHERE enrollment_id = ANY($1) \
@@ -23,9 +33,63 @@ pub(crate) async fn is_classroom_locked(
          )",
     )
     .bind(enrollment_ids)
-    .fetch_one(&state.pool)
-    .await?;
-    Ok(locked)
+    .fetch_one(executor)
+    .await?)
+}
+
+pub(crate) async fn load_class_scope(
+    enrollments: &dyn EnrollmentLookupPort,
+    classroom_id: Uuid,
+    semester_id: Uuid,
+) -> Result<ClassScope, AppError> {
+    let roster = enrollments
+        .list_by_classroom(classroom_id, Some(semester_id), Some(CLASS_ROSTER_LIMIT))
+        .await?;
+    Ok(ClassScope {
+        classroom_id,
+        semester_id,
+        roster: roster.into_iter().map(|e| e.id).collect(),
+    })
+}
+
+pub(crate) async fn guard_class_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    classroom_id: Uuid,
+    semester_id: Uuid,
+) -> Result<(), AppError> {
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+        .bind(format!("score-class:{classroom_id}:{semester_id}"))
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
+}
+
+pub(crate) async fn is_class_locked_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    class: &ClassScope,
+) -> Result<bool, AppError> {
+    guard_class_tx(tx, class.classroom_id, class.semester_id).await?;
+    has_published_card(&mut **tx, &class.roster).await
+}
+
+pub(crate) async fn ensure_class_unlocked_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    class: &ClassScope,
+) -> Result<(), AppError> {
+    if is_class_locked_tx(tx, class).await? {
+        return Err(class_locked());
+    }
+    Ok(())
+}
+
+pub(crate) async fn is_classroom_locked(
+    state: &AssessmentState,
+    enrollment_ids: &[Uuid],
+) -> Result<bool, AppError> {
+    if enrollment_ids.is_empty() {
+        return Ok(false);
+    }
+    has_published_card(&state.pool, enrollment_ids).await
 }
 
 pub(crate) async fn ensure_enrollments_unlocked(
@@ -33,7 +97,7 @@ pub(crate) async fn ensure_enrollments_unlocked(
     enrollment_ids: &[Uuid],
 ) -> Result<(), AppError> {
     if is_classroom_locked(state, enrollment_ids).await? {
-        return Err(AppError::conflict("CLASSROOM_LOCKED", LOCKED_MSG));
+        return Err(class_locked());
     }
     Ok(())
 }
@@ -43,12 +107,8 @@ pub(crate) async fn ensure_classroom_unlocked(
     classroom_id: Uuid,
     semester_id: Uuid,
 ) -> Result<(), AppError> {
-    let enrollments = state
-        .enrollments
-        .list_by_classroom(classroom_id, Some(semester_id), Some(ENROLLMENT_LIMIT))
-        .await?;
-    let ids: Vec<Uuid> = enrollments.into_iter().map(|e| e.id).collect();
-    ensure_enrollments_unlocked(state, &ids).await
+    let class = load_class_scope(state.enrollments.as_ref(), classroom_id, semester_id).await?;
+    ensure_enrollments_unlocked(state, &class.roster).await
 }
 
 pub(crate) async fn ensure_assignment_unlocked(

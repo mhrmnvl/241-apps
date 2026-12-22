@@ -2,7 +2,10 @@ use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+use crate::modules::assessment::score_writer::{ScoreRow, ScoreSource, write_scores_tx};
 use crate::platform::academic_lookup::AcademicLookupPort;
+use crate::platform::enrollment_lookup::EnrollmentLookupPort;
+use crate::shared::classroom_lock::{ensure_class_unlocked_tx, load_class_scope};
 use crate::shared::types::AssessmentType;
 
 const ITEM_NAME_MAX_LENGTH: usize = 100;
@@ -156,34 +159,10 @@ pub async fn exam_item_for(
     Ok(created)
 }
 
-async fn upsert_exam_student_score(
-    tx: &mut Transaction<'_, Postgres>,
-    enrollment_id: Uuid,
-    item_id: Uuid,
-    score: f64,
-) -> Result<(), AppError> {
-    sqlx::query(
-        "INSERT INTO student_scores (enrollment_id, assessment_item_id, score, updated_at) \
-         VALUES ($1, $2, $3, NOW()) \
-         ON CONFLICT (enrollment_id, assessment_item_id) \
-         DO UPDATE SET \
-             score = EXCLUDED.score, \
-             deleted_at = NULL, \
-             corrected_by_id = NULL, \
-             corrected_at = NULL, \
-             updated_at = NOW()",
-    )
-    .bind(enrollment_id)
-    .bind(item_id)
-    .bind(score)
-    .execute(&mut **tx)
-    .await?;
-    Ok(())
-}
-
 pub async fn sync_exam_score_to_assessment(
     pool: &PgPool,
     academic: &dyn AcademicLookupPort,
+    enrollments: &dyn EnrollmentLookupPort,
     input: &ExamSyncInput,
 ) -> Result<bool, AppError> {
     let Some(teaching_assignment_id) = academic
@@ -204,9 +183,20 @@ pub async fn sync_exam_score_to_assessment(
         exam_title: input.exam_title.clone(),
         exam_type: input.exam_type.clone(),
     };
+    let class = load_class_scope(enrollments, input.classroom_id, input.semester_id).await?;
     let mut tx = pool.begin().await?;
+    ensure_class_unlocked_tx(&mut tx, &class).await?;
     let item_id = exam_item_for(&mut tx, teaching_assignment_id, &period).await?;
-    upsert_exam_student_score(&mut tx, input.enrollment_id, item_id, input.score).await?;
+    let row = ScoreRow::score(input.enrollment_id, input.score);
+    write_scores_tx(
+        &mut tx,
+        &class,
+        item_id,
+        ScoreSource::ExamSync,
+        None,
+        &[row],
+    )
+    .await?;
     tx.commit().await?;
     Ok(true)
 }

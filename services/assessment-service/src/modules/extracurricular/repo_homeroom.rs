@@ -13,7 +13,7 @@ struct HomeroomExtraRow {
     extracurriculars: Value,
 }
 
-fn collect_unique_enrollment_ids(rows: &[NormalizedScoreRow]) -> Vec<Uuid> {
+fn collect_unique_enrollment_ids(rows: &[&NormalizedScoreRow]) -> Vec<Uuid> {
     let mut seen = HashSet::with_capacity(rows.len());
     let mut unique = Vec::with_capacity(rows.len());
     for row in rows {
@@ -46,7 +46,7 @@ async fn upsert_homeroom_extras_tx(
 pub(super) async fn sync_homeroom_records_tx(
     tx: &mut Transaction<'_, Postgres>,
     roster_name: &str,
-    rows: &[NormalizedScoreRow],
+    rows: &[&NormalizedScoreRow],
 ) -> Result<(), AppError> {
     let unique_ids = collect_unique_enrollment_ids(rows);
     let existing: Vec<HomeroomExtraRow> = sqlx::query_as(

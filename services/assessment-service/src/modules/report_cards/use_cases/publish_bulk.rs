@@ -10,7 +10,8 @@ use crate::modules::report_cards::domain::{
     AUDIT_BULK_PUBLISHED, AUDIT_BULK_UNPUBLISHED, BULK_GENERATE_ENROLLMENT_LIMIT,
 };
 use crate::modules::report_cards::dtos::{PublishClassReportCardDto, UnpublishClassReportCardDto};
-use crate::modules::report_cards::repo::{commands_publish, queries};
+use crate::modules::report_cards::repo::commands_publish::{self, ClassKey};
+use crate::modules::report_cards::repo::queries;
 use crate::shared::rapor_builder::build_frozen_snapshots;
 use crate::state::AssessmentState;
 
@@ -48,7 +49,15 @@ async fn freeze_and_mark_published(
         .into_iter()
         .map(|(cid, eid)| (cid, snapshots.remove(&eid)))
         .collect();
-    commands_publish::set_bulk_published_tx(&state.pool, &batch).await
+    commands_publish::set_bulk_published_tx(
+        &state.pool,
+        ClassKey {
+            classroom_id,
+            semester_id,
+        },
+        &batch,
+    )
+    .await
 }
 
 pub(crate) async fn publish_class(
@@ -111,8 +120,15 @@ pub(crate) async fn unpublish_class(
         )
         .await?;
     let enr_ids: Vec<Uuid> = enrollments.iter().map(|e| e.id).collect();
-    let unpublished =
-        commands_publish::set_bulk_unpublished_clear_snapshots(&state.pool, &enr_ids).await?;
+    let unpublished = commands_publish::set_bulk_unpublished_clear_snapshots(
+        &state.pool,
+        ClassKey {
+            classroom_id,
+            semester_id,
+        },
+        &enr_ids,
+    )
+    .await?;
     let result = UnpublishClassReportCardDto {
         total: enrollments.len(),
         unpublished,
