@@ -1,3 +1,4 @@
+import { PAGINATION } from '../constants/pagination'
 import { computed, ref } from 'vue'
 import type { Ref, WritableComputedRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -71,6 +72,17 @@ export function queryInt(defaultValue: number, min = 1): QueryCodec<number> {
         : defaultValue
     },
     serialize: (value) => (value === defaultValue ? undefined : String(value)),
+  }
+}
+
+export function queryPageSize(): QueryCodec<number> {
+  const codec = queryInt(PAGINATION.DEFAULT_PAGE_SIZE)
+  return {
+    ...codec,
+    parse: (raw) => {
+      const size = codec.parse(raw)
+      return size <= PAGINATION.FETCH_PAGE_SIZE ? size : codec.defaultValue
+    },
   }
 }
 

@@ -224,7 +224,9 @@ describe('DataTable hidden pagination', () => {
   })
 
   it('still pages rows when pagination is shown', () => {
-    const w = mount(DataTable, { props: { columns, data: many } })
+    const w = mount(DataTable, {
+      props: { columns, data: many, pageSize: 10 },
+    })
     expect(w.findAll('tbody tr')).toHaveLength(10)
   })
 })
