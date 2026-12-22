@@ -126,7 +126,6 @@ watch(() => [props.roomId, props.slotId, props.refreshKey], loadNotes, {
         mobile="cards"
         :columns="columns"
         :data="notes"
-        :page-size="100"
         :total-items="notes.length"
         :is-loading="loading"
         hide-pagination

@@ -19,7 +19,7 @@ import { subjectApi } from '@/features/lookup/subject'
 import { examPackageApi } from '@/features/exam-package/api/examPackageApi'
 import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { examEventService } from '@/features/exam-event/services/examEventService'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import ActivityForm from '../components/ActivityForm.vue'
 import { examActivityApi } from '../api/examActivityApi'
 import type {

@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -50,7 +51,7 @@ export function useActivityList() {
   const statusFilter = ref<'ALL' | ActivityStatus>('ALL')
   const filterOpen = ref(false)
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
   const periodKey = (item: ExamActivityRecord): string =>
     item.eventId !== null &&

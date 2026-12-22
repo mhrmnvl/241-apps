@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -20,7 +21,7 @@ export function useStudentAttendanceView() {
   const data = useStudentAttendanceData()
 
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const previewOpen = ref(false)
   const previewRoom = ref<AttendanceRoom | null>(null)
   const batch = ref<AttendanceRoom[]>([])

@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -8,8 +9,6 @@ import { abilitiesFor, examRoomService } from '../services/examRoomService'
 import type { RoomMonitorParticipant } from '../types'
 import { useRoomMonitor } from './useRoomMonitor'
 import { useRoomRecovery } from './useRoomRecovery'
-
-export const MONITOR_ALL = 100
 
 const paramText = (
   value: LocationQueryValue | LocationQueryValue[] | undefined,
@@ -29,7 +28,7 @@ export function useRoomMonitorDetail() {
   )
 
   const monitor = useRoomMonitor({ roomId, slotId })
-  monitor.pageSize.value = MONITOR_ALL
+  monitor.pageSize.value = PAGINATION.FETCH_PAGE_SIZE
   const abilities = computed(() => abilitiesFor(hasPermission))
 
   const notePicker = ref(false)

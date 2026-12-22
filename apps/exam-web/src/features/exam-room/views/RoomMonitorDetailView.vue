@@ -125,6 +125,8 @@ const {
           <RoomMonitorParticipantsCard
             v-model:status="monitor.status.value"
             v-model:search="monitor.search.value"
+            v-model:page="monitor.page.value"
+            v-model:page-size="monitor.pageSize.value"
             :columns="columns"
             :participants="monitor.participants.value"
             :total-items="monitor.totalItems.value"

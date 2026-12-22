@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -17,7 +18,7 @@ import { OFFLINE_SCORES_PATH, type OfflineSchedule } from '../types'
 const router = useRouter()
 const { schedules, loading, listError, refresh } = useOfflineSchedules()
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
 const open = (schedule: OfflineSchedule) =>
   void router.push(`${OFFLINE_SCORES_PATH}/${schedule.scheduleId}`)
@@ -63,7 +64,6 @@ function changePageSize(size: number) {
           :data="schedules"
           :page="page"
           :page-size="pageSize"
-          :hide-pagination="schedules.length <= 50"
           :is-loading="loading"
           item-label="ujian"
           @row-click="open"

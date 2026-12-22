@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
@@ -40,7 +41,7 @@ const subjectId = ref('ALL')
 const gradeId = ref('ALL')
 const status = ref('SUBMITTED')
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 const filterOpen = ref(false)
 const historyTarget = ref<ExamPackageSummary | null>(null)
 
@@ -121,7 +122,6 @@ onMounted(() => examPackageService.loadReferences())
           :page="page"
           :page-size="pageSize"
           :total-items="totalItems"
-          :hide-pagination="totalItems <= 50"
           :is-loading="loading || filtersPending"
           item-label="paket"
           @row-click="openPackage"

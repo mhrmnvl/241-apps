@@ -2,7 +2,7 @@ import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 import { subjectApi } from '@/features/lookup/subject'
 import { loadAssignments } from '@/features/lookup/teaching-assignment'
 import { messageOf } from '@/features/exam-shared/messageOf'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examBankApi } from '../api/examBankApi'
 import { useExamBankStore } from '../stores/examBankStore'
 import type {

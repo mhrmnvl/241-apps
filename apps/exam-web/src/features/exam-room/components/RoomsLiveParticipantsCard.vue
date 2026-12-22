@@ -68,7 +68,6 @@ function changePageSize(size: number) {
         :page="page"
         :page-size="pageSize"
         :total-items="totalItems"
-        :hide-pagination="totalItems <= 50"
         :is-loading="loading"
         item-label="peserta"
         @update:page="emit('update:page', $event)"

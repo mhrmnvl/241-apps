@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import {
@@ -32,7 +33,7 @@ export function useRoomsLiveFilters(options: {
   const search = ref('')
   const filterOpen = ref(false)
   const participantPage = ref(1)
-  const participantPageSize = ref(50)
+  const participantPageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
   const gradeOptions = computed(() =>
     [

@@ -58,6 +58,7 @@ describe('AssignClassroomsDialog', () => {
         { id: 'c7b', gradeId: 'grade-7', displayName: 'VII B' },
         { id: 'c9', gradeId: 'grade-9', displayName: 'IX A' },
       ],
+      meta: { total: 1 },
     })
   })
 

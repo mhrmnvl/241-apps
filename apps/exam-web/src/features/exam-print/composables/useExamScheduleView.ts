@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toDateInput } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -27,7 +28,7 @@ export function useExamScheduleView() {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const previewOpen = ref(false)
   const previewDay = ref<ScheduleDayEntry | null>(null)
   const printList = ref<PrintSchedule[]>([])

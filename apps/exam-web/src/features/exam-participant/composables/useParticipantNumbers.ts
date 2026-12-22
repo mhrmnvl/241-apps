@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
@@ -24,7 +25,7 @@ export function useParticipantNumbers() {
   const grade = ref('ALL')
   const classroom = ref('ALL')
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const lastIssue = ref<IssueParticipantNumbersResult | null>(null)
   let requestId = 0
 

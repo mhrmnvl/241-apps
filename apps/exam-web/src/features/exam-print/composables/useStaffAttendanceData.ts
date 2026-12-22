@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
@@ -26,7 +27,7 @@ export function useStaffAttendanceData() {
   const status = ref('ALL')
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const reports = ref<RoomReportSummary[]>([])
 
   const loading = computed(() => loadingEvents.value || loadingData.value)

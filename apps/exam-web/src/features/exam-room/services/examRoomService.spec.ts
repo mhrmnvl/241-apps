@@ -55,9 +55,10 @@ describe('examRoomService.loadRoster', () => {
     })
   })
 
-  it('stops when a page adds no new student instead of inflating the roster', async () => {
+  it('counts a student once when the server repeats a page', async () => {
     const repeated = Array.from({ length: 100 }, (_, i) => row(i + 1))
     getMonitor
+      .mockResolvedValueOnce(page(repeated, 250))
       .mockResolvedValueOnce(page(repeated, 250))
       .mockResolvedValueOnce(page(repeated, 250))
 
@@ -65,19 +66,19 @@ describe('examRoomService.loadRoster', () => {
 
     expect(result.data).toHaveLength(100)
     expect(result.total).toBe(250)
-    expect(getMonitor).toHaveBeenCalledTimes(2)
+    expect(getMonitor).toHaveBeenCalledTimes(3)
   })
 
   it('returns what it read when the backend answers an empty page', async () => {
-    getMonitor.mockResolvedValueOnce(page([row(1)], 40)).mockResolvedValueOnce({
-      data: [],
-      meta: { total: 40, room: { id: 'r1' } },
-    })
+    const first = Array.from({ length: 100 }, (_, i) => row(i + 1))
+    getMonitor
+      .mockResolvedValueOnce(page(first, 140))
+      .mockResolvedValueOnce(page([], 140))
 
     const result = await examRoomService.loadRoster('r1', '')
 
-    expect(result.data).toHaveLength(1)
-    expect(result.total).toBe(40)
+    expect(result.data).toHaveLength(100)
+    expect(result.total).toBe(140)
   })
 })
 

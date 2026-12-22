@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import {
   formatDate,
   formatTime,
@@ -38,7 +39,7 @@ interface LoadedSheet {
 
 const { schedules, loading, listError, refresh } = useOfflineSchedules()
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 const printing = ref(false)
 const printList = ref<LoadedSheet[]>([])
 
@@ -169,7 +170,6 @@ function changePageSize(size: number) {
           :data="schedules"
           :page="page"
           :page-size="pageSize"
-          :hide-pagination="schedules.length <= 50"
           :is-loading="loading"
           item-label="kelas"
           @update:page="page = $event"

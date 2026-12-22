@@ -131,7 +131,6 @@ const onScheduled = (type: ExamType) =>
           :page="page"
           :page-size="pageSize"
           :total-items="totalItems"
-          :hide-pagination="totalItems <= 50"
           :is-loading="loading || filtersPending"
           item-label="paket"
           @row-click="openPackage"

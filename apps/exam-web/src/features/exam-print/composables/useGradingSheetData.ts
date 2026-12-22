@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
@@ -36,7 +37,7 @@ export function useGradingSheetData() {
   const search = ref('')
   const gradeFilter = ref(GRADING_ALL)
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
   const loaders = useGradingSheetLoaders({ category, isExam, semesterId })
 

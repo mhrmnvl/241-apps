@@ -43,11 +43,9 @@ export function useScheduleListView() {
     )
 
   const status = ref('ALL')
-  const page = ref(1)
-  const pageSize = ref(1000)
 
   const { schedules, loading, listError, filtersPending, refresh } =
-    useScheduleList({ status, category }, page, pageSize)
+    useScheduleList({ status, category })
 
   const periodNames = ref(new Map<string, string>())
   const periodEvents = ref(new Map<string, ExamEvent>())
