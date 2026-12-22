@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toTimeInput } from '@mts241alikhlash/web-shared/utils/format'
 import { watch } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -20,7 +21,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { extractJakartaTime } from '@/shared/date'
 import { DAY_STATUS_LABEL } from '../labels'
 import {
   buildCorrectionPayload,
@@ -60,8 +60,8 @@ watch(
     if (!isOpen || !rec) return
     resetForm({
       values: {
-        checkInAt: extractJakartaTime(rec.checkInAt),
-        checkOutAt: extractJakartaTime(rec.checkOutAt),
+        checkInAt: toTimeInput(rec.checkInAt),
+        checkOutAt: toTimeInput(rec.checkOutAt),
         status: rec.status,
         note: rec.note ?? '',
         reason: '',

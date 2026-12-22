@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import {
   AppCombobox,
@@ -24,7 +25,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { useEmployeeLookup } from '@/features/lookup/composables/useLookups'
-import { todayJakartaDate } from '@/shared/date'
 import { assignWorkPatternTypedSchema } from '../schemas/workPatternSchemas'
 import type { CreateWorkPatternAssignmentInput, WorkPattern } from '../types'
 
@@ -52,7 +52,7 @@ const { handleSubmit, resetForm } = useForm({
   initialValues: {
     userId: '',
     workPatternId: '',
-    effectiveFrom: todayJakartaDate(),
+    effectiveFrom: todayWib(),
   },
 })
 
@@ -64,7 +64,7 @@ watch(
       values: {
         userId: '',
         workPatternId: '',
-        effectiveFrom: todayJakartaDate(),
+        effectiveFrom: todayWib(),
       },
     })
   },

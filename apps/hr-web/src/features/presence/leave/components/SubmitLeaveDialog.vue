@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { DatePicker } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -21,7 +22,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { todayJakartaDate } from '@/shared/date'
 import type { LeaveType } from '../../leave-type/types'
 import { submitLeaveTypedSchema } from '../schemas/leaveSchemas'
 import type { CreateLeaveRequestInput } from '../types'
@@ -42,8 +42,8 @@ const { handleSubmit, resetForm, values } = useForm({
   validationSchema: submitLeaveTypedSchema,
   initialValues: {
     leaveTypeId: '',
-    startDate: todayJakartaDate(),
-    endDate: todayJakartaDate(),
+    startDate: todayWib(),
+    endDate: todayWib(),
     reason: '',
   },
 })
@@ -56,7 +56,7 @@ watch(
   () => props.open,
   (isOpen) => {
     if (!isOpen) return
-    const today = todayJakartaDate()
+    const today = todayWib()
     resetForm({
       values: {
         leaveTypeId: '',

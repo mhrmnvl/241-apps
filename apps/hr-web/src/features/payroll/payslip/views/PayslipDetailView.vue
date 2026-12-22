@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { formatMonthYear } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BackButton } from '@mts241alikhlash/ui'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { formatPeriod } from '@/shared/money'
 import PayslipCard from '../components/PayslipCard.vue'
 import { usePayslipDetail } from '../composables/usePayslips'
 
@@ -15,7 +15,7 @@ const payslip = computed(() => detailQuery.data.value ?? null)
 
 useBreadcrumbs(() => {
   const name = payslip.value
-    ? `${payslip.value.employee.displayName ?? payslip.value.employee.username} · ${formatPeriod(payslip.value.run.year, payslip.value.run.month)}`
+    ? `${payslip.value.employee.displayName ?? payslip.value.employee.username} · ${formatMonthYear(payslip.value.run.year, payslip.value.run.month)}`
     : null
   if (!name) return null
   const trail = route.meta.breadcrumbs ?? []

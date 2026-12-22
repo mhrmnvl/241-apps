@@ -1,3 +1,4 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -8,7 +9,6 @@ import {
   useMultiStepForm,
 } from '@/features/shared/multi-step-form'
 import { extractErrorMessage } from '@/shared/api/errorMessage'
-import { todayJakartaDate } from '@/shared/date'
 import { useAllEmploymentTypes } from '../../employment-type/composables/useEmploymentTypes'
 import { useActivePositions } from '../../position/composables/usePositions'
 import { employeeCreateTypedSchema } from '../schemas/employeeSchemas'
@@ -77,7 +77,7 @@ export function useEmployeeCreateForm() {
     removeItem: removePosition,
   } = useDynamicEntryList<EmployeePositionInput>(() => ({
     positionId: '',
-    hireDate: todayJakartaDate(),
+    hireDate: todayWib(),
     isPrimary: false,
   }))
 

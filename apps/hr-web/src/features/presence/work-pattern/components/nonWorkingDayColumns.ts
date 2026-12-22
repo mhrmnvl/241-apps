@@ -1,19 +1,9 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Trash2 } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { NonWorkingDay } from '../types'
-
-function formatDate(value: string): string {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleDateString('id-ID', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-}
 
 export function createNonWorkingDayColumns(
   canDelete: boolean,
@@ -24,7 +14,7 @@ export function createNonWorkingDayColumns(
       id: 'date',
       header: 'Tanggal',
       meta: { align: 'left' },
-      cell: ({ row }) => formatDate(row.original.date),
+      cell: ({ row }) => formatDate(row.original.date, 'weekday'),
     },
     {
       id: 'name',

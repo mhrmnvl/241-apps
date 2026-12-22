@@ -11,17 +11,7 @@ import {
   extractIncompleteRecords,
   extractUnconfiguredEmployees,
 } from '@/shared/api/errorMessage'
-import {
-  extractJakartaTime,
-  formatJakartaTime,
-  toJakartaIso,
-  todayJakartaDate,
-} from '@/shared/date'
-import {
-  defaultPreviousPeriod,
-  formatPeriod,
-  formatRupiah,
-} from '@/shared/money'
+import { defaultPreviousPeriod } from '@/shared/period'
 import { serializeCsv } from '@/shared/download'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/request-error'
 
@@ -109,26 +99,12 @@ describe('shared utilities and API helpers', () => {
     expect(new KioskHttpError(403, 'Forbidden').status).toBe(403)
   })
 
-  it('formats and converts daily attendance timestamps in Asia/Jakarta (+07:00)', () => {
-    expect(formatJakartaTime('2026-04-10T00:30:00.000Z')).toBe('07:30')
-    expect(extractJakartaTime('2026-04-10T07:15:00.000Z')).toBe('14:15')
-    expect(toJakartaIso('2026-04-10', '07:30')).toBe(
-      '2026-04-10T07:30:00+07:00',
-    )
-    expect(todayJakartaDate(new Date('2026-04-10T18:30:00.000Z'))).toBe(
-      '2026-04-11',
-    )
-  })
-
-  it('formats integer Rupiah and rolls January previous period back to December of prior year', () => {
-    expect(formatRupiah(3_500_000)).toMatch(/3\.500\.000/)
-    expect(formatRupiah(null)).toBe('-')
-    expect(formatPeriod(2026, 4)).toBe('April 2026')
-    expect(defaultPreviousPeriod(new Date(2026, 0, 15))).toEqual({
+  it('rolls January previous period back to December of prior year', () => {
+    expect(defaultPreviousPeriod(new Date('2026-01-15T00:00:00Z'))).toEqual({
       year: 2025,
       month: 12,
     })
-    expect(defaultPreviousPeriod(new Date(2026, 3, 15))).toEqual({
+    expect(defaultPreviousPeriod(new Date('2026-04-15T00:00:00Z'))).toEqual({
       year: 2026,
       month: 3,
     })

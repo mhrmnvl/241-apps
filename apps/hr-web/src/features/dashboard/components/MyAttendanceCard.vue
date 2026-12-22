@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { useQuery } from '@tanstack/vue-query'
-import { formatJakartaTime } from '@/shared/date'
 import { DAY_STATUS_LABEL } from '@/shared/presenceLabels'
 import { dashboardApi } from '../api/dashboardApi'
 import DashboardCard from './DashboardCard.vue'
@@ -28,8 +28,8 @@ const query = useQuery({
       }}
     </p>
     <p class="text-muted-foreground">
-      Masuk {{ formatJakartaTime(query.data.value?.today?.clockIn ?? null) }} ·
-      Pulang {{ formatJakartaTime(query.data.value?.today?.clockOut ?? null) }}
+      Masuk {{ formatTime(query.data.value?.today?.clockIn ?? null) }} · Pulang
+      {{ formatTime(query.data.value?.today?.clockOut ?? null) }}
     </p>
   </DashboardCard>
 </template>

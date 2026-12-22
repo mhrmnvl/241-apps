@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { watch } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -19,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { defaultPreviousPeriod, MONTH_NAMES } from '@/shared/money'
+import { defaultPreviousPeriod } from '@/shared/period'
 import { createPayrollRunTypedSchema } from '../schemas/payrollRunSchema'
 import type { CreatePayrollRunInput } from '../types'
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { formatMonthYear } from '@mts241alikhlash/web-shared/utils/format'
 import { useQuery } from '@tanstack/vue-query'
 import { RouterLink } from 'vue-router'
-import { formatPeriod } from '@/shared/money'
 import { dashboardApi } from '../api/dashboardApi'
 import DashboardCard from './DashboardCard.vue'
 
@@ -22,7 +22,7 @@ const query = useQuery({
     <p class="text-lg font-medium">
       {{
         query.data.value
-          ? formatPeriod(query.data.value.year, query.data.value.month)
+          ? formatMonthYear(query.data.value.year, query.data.value.month)
           : '-'
       }}
     </p>

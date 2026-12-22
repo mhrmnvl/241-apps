@@ -6,7 +6,6 @@ import {
   defaultWeek,
   mergeWorkPatternDays,
 } from './work-pattern/schemas/workPatternSchemas'
-import { WEEKDAY_LABEL } from './work-pattern/types'
 import { workPatternRoutes } from './work-pattern/routes'
 import PositionFormDialog from '../employee/position/components/PositionFormDialog.vue'
 import SalaryComponentFormDialog from '../payroll/component/components/SalaryComponentFormDialog.vue'
@@ -77,9 +76,6 @@ describe('Whole-branch review regression checks', () => {
   it('uses Rust 0..6 Sunday-zero weekdays and merges partial pattern days to 7 entries', () => {
     const week = defaultWeek()
     expect(week.map((d) => d.weekday)).toEqual([1, 2, 3, 4, 5, 6, 0])
-    expect(WEEKDAY_LABEL[0]).toBe('Minggu')
-    expect(WEEKDAY_LABEL[6]).toBe('Sabtu')
-    expect(WEEKDAY_LABEL[7]).toBeUndefined()
 
     const merged = mergeWorkPatternDays([
       { weekday: 1, isWorkingDay: true, startTime: '08:00', endTime: '15:00' },

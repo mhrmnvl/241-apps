@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { DatePicker } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -25,7 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { todayJakartaDate } from '@/shared/date'
 import type { SalaryComponent } from '../../component/types'
 import { DRIVER_LABEL } from '../../shared/labels'
 import {
@@ -51,7 +51,7 @@ const { handleSubmit, resetForm, values } = useForm({
   initialValues: {
     componentId: '',
     value: '',
-    effectiveFrom: todayJakartaDate(),
+    effectiveFrom: todayWib(),
   },
 })
 
@@ -75,7 +75,7 @@ watch(
       values: {
         componentId: '',
         value: '',
-        effectiveFrom: todayJakartaDate(),
+        effectiveFrom: todayWib(),
       },
     })
   },
