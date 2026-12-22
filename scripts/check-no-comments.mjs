@@ -4,12 +4,7 @@ import path from 'node:path'
 
 const ROOT = process.cwd()
 const TARGETS = ['src', 'scripts']
-const ROOT_FILES = [
-  'vite.config.ts',
-  'vitest.config.ts',
-  'api-routes.config.ts',
-  'eslint.config.mjs',
-]
+const ROOT_FILES = ['vite.config.ts', 'vitest.config.ts', 'eslint.config.mjs']
 const EXTENSIONS = new Set(['.ts', '.vue', '.css', '.mjs', '.js'])
 const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'generated', '.git'])
 const SKIPPED = [/^src\/generated\//, /(?:^|\/)src\/generated\.ts$/]

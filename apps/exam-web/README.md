@@ -9,7 +9,7 @@ Dev port `5181`.
 ## Depends on
 
 - Packages: `@mts241alikhlash/exam-api`, `@mts241alikhlash/academic-api`, `@mts241alikhlash/student-api`, `@mts241alikhlash/identity-api`, `@mts241alikhlash/platform`, `@mts241alikhlash/ui`, `@mts241alikhlash/web-shared`.
-- Services (API prefixes in `api-routes.config.ts`): `identity-service` (`3000`), `academic-service` (`3200`), `student-service` (`3900`), `exam-service` (`4100`).
+- Services (API prefixes in `packages/vite-config/service-routes.js`): `identity-service` (`3000`), `academic-service` (`3200`), `student-service` (`3900`), `exam-service` (`4100`).
 - Sign-on through `account-web`; registered in identity `SSO_APPS` (`exam=http://localhost:5181/oauth/callback`).
 
 ## Rules specific to this package

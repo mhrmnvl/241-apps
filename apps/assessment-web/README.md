@@ -9,7 +9,7 @@ Dev port `5179`.
 ## Depends on
 
 - Packages: `@mts241alikhlash/assessment-api`, `@mts241alikhlash/academic-api`, `@mts241alikhlash/student-api`, `@mts241alikhlash/platform`, `@mts241alikhlash/ui`, `@mts241alikhlash/web-shared`.
-- Services (API prefixes in `api-routes.config.ts`): `identity-service` (`3000`), `academic-service` (`3200`), `student-service` (`3900`), `assessment-service` (`4000`).
+- Services (API prefixes in `packages/vite-config/service-routes.js`): `identity-service` (`3000`), `academic-service` (`3200`), `student-service` (`3900`), `assessment-service` (`4000`).
 - Sign-on through `account-web`; registered in identity `SSO_APPS` (`assessment=http://localhost:5179/oauth/callback`).
 
 ## Rules specific to this package

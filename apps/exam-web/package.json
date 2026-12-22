@@ -29,7 +29,6 @@
     "@mts241alikhlash/student-api": "workspace:*",
     "@mts241alikhlash/ui": "workspace:*",
     "@mts241alikhlash/web-shared": "workspace:*",
-    "@tailwindcss/vite": "catalog:",
     "@tanstack/vue-query": "catalog:",
     "@tanstack/vue-table": "catalog:",
     "@tiptap/core": "^3.32.0",
@@ -53,9 +52,9 @@
   "devDependencies": {
     "@mts241alikhlash/eslint-config": "workspace:*",
     "@mts241alikhlash/typescript-config": "workspace:*",
+    "@mts241alikhlash/vite-config": "workspace:*",
     "@mts241alikhlash/vitest-config": "workspace:*",
     "@types/node": "catalog:",
-    "@vitejs/plugin-vue": "catalog:",
     "@vue/test-utils": "catalog:",
     "eslint": "catalog:",
     "happy-dom": "catalog:",

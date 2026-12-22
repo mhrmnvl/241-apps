@@ -1,0 +1,318 @@
+{
+  "academic": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/profiles",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "academic": [
+      "/academic-settings",
+      "/academic-years",
+      "/academic-calendars",
+      "/academic-calendar-types",
+      "/achievements",
+      "/classrooms",
+      "/classroom-structures",
+      "/classroom-supervisors",
+      "/competition-fields",
+      "/competition-levels",
+      "/curricula",
+      "/curriculum-subjects",
+      "/disability-types",
+      "/domiciles",
+      "/educations",
+      "/extracurriculars",
+      "/financing-sources",
+      "/grades",
+      "/grade-academic-years",
+      "/income-ranges",
+      "/occupations",
+      "/parent-life-statuses",
+      "/parent-residences",
+      "/schedules",
+      "/scholarship-categories",
+      "/scholarship-provider-types",
+      "/semesters",
+      "/semester-rollovers",
+      "/semester-types",
+      "/special-needs",
+      "/student-residences",
+      "/subject-layouts",
+      "/subjects",
+      "/teaching-assignments",
+      "/time-slots",
+      "/transportations",
+      "/travel-distances",
+      "/travel-times"
+    ],
+    "student": [
+      "/students",
+      "/student-enrollments",
+      "/student-parents",
+      "/student-graduations",
+      "/student-promotions",
+      "/parents"
+    ],
+    "hr": ["/employees"]
+  },
+  "account": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/profiles",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "portal": ["/portal/public"]
+  },
+  "admin": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/users",
+      "/profiles",
+      "/roles",
+      "/permissions",
+      "/audit-logs",
+      "/school-units",
+      "/school-unit-addresses",
+      "/school-unit-types",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "portal": ["/files"],
+    "inventory": ["/inventory/workflows/role-usage"]
+  },
+  "admission": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/users",
+      "/profiles",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "academic": ["/academic-years"],
+    "admission": ["/admissions"]
+  },
+  "assessment": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/users",
+      "/profiles",
+      "/roles",
+      "/permissions",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "assessment": [
+      "/assessment-items",
+      "/assessment-settings",
+      "/assessment-weights",
+      "/attendances",
+      "/cocurricular-scores",
+      "/dashboards",
+      "/exam-item-imports",
+      "/exam-scores",
+      "/extracurricular-scores",
+      "/final-scores",
+      "/homeroom",
+      "/report-card-formats",
+      "/student-report-cards",
+      "/student-scores"
+    ],
+    "academic": [
+      "/academic-years",
+      "/classrooms",
+      "/extracurriculars",
+      "/grades",
+      "/semesters",
+      "/subjects",
+      "/teaching-assignments"
+    ],
+    "student": ["/students", "/student-enrollments"]
+  },
+  "correspondence": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/profiles",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "correspondence": ["/correspondence"]
+  },
+  "counseling": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/profiles",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "counseling": [
+      "/counseling-dashboard",
+      "/counseling-students",
+      "/counseling-ethics",
+      "/counseling-incidents",
+      "/counseling-cases",
+      "/counseling-letters",
+      "/counseling-letter-settings",
+      "/counseling-signers",
+      "/counseling-gate-passes",
+      "/counseling-activities",
+      "/counseling-attachments",
+      "/counseling-references"
+    ]
+  },
+  "exam": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/users",
+      "/profiles",
+      "/roles",
+      "/permissions",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "exam": [
+      "/exam-activities",
+      "/exam-events",
+      "/exam-rooms",
+      "/exam-files",
+      "/exam-grading",
+      "/exam-imports",
+      "/exam-offline",
+      "/exam-packages",
+      "/exam-participant-numbers",
+      "/exam-policy-presets",
+      "/exam-questions",
+      "/exam-schedules",
+      "/exam-sessions",
+      "/me/exams",
+      "/seb-configs",
+      "/public/seb-configs",
+      "/student-exams"
+    ],
+    "academic": [
+      "/academic-years",
+      "/classrooms",
+      "/grades",
+      "/semesters",
+      "/subjects",
+      "/teaching-assignments"
+    ],
+    "student": ["/students", "/student-enrollments"]
+  },
+  "finance": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/profiles",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "finance": [
+      "/finance-accounts",
+      "/finance-bills",
+      "/finance-budgets",
+      "/finance-cash-accounts",
+      "/finance-cash-transfers",
+      "/finance-dashboard",
+      "/finance-fee-configs",
+      "/finance-fund-transfers",
+      "/finance-funds",
+      "/finance-integrations",
+      "/finance-journals",
+      "/finance-payments",
+      "/finance-periods",
+      "/finance-references",
+      "/finance-reports",
+      "/finance-savings",
+      "/finance-transactions",
+      "/me/finance"
+    ]
+  },
+  "hr": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/profiles",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "presence": ["/presence"],
+    "academic": [
+      "/academic-years",
+      "/academic-calendar-types",
+      "/academic-calendars"
+    ],
+    "hr": [
+      "/employees",
+      "/employee-positions",
+      "/positions",
+      "/position-categories",
+      "/employment-types",
+      "/payroll"
+    ],
+    "student": ["/students"]
+  },
+  "inventory": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/profiles",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "inventory": ["/inventory"]
+  },
+  "library": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/profiles",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "library": ["/library", "/me/library"]
+  },
+  "portal": {
+    "identity": [
+      "/auth",
+      "/sso",
+      "/profiles",
+      "/school-units",
+      "/religions",
+      "/blood-types",
+      "/regions"
+    ],
+    "portal": ["/portal", "/files"]
+  }
+}
