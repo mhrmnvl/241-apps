@@ -2,7 +2,7 @@
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
 import { describe, expect, it } from 'vitest'
-import App from '../App.vue'
+import { AppRoot } from '@mts241alikhlash/ui'
 import { createGamesRouter } from '../router'
 
 describe('games-web shell', () => {
@@ -11,7 +11,7 @@ describe('games-web shell', () => {
     await router.push('/')
     await router.isReady()
 
-    const wrapper = mount(App, { global: { plugins: [router] } })
+    const wrapper = mount(AppRoot, { global: { plugins: [router] } })
 
     expect(wrapper.text()).toContain('241 Games')
     expect(wrapper.text()).toContain('Kotak Bernomor')

@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import 'vue-sonner/style.css'
-import { ErrorBoundary } from '@mts241alikhlash/ui'
-import { Toaster } from '@mts241alikhlash/ui/sonner'
+import ErrorBoundary from './ErrorBoundary.vue'
+import { Toaster } from './ui/sonner'
 </script>
 
 <template>

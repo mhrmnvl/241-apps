@@ -20,7 +20,7 @@ Apply to changed behavior in web apps and shared packages. The [root rules](../.
 
 ## Rendering, lifetime and network
 
-- Write every route component lazily: `component: () => import('./View.vue')`. A wrapper that takes the loader, such as `sebGated`, is allowed. Wrap signed-in pages with `appShellRoute` and use `notFoundRoute` for the catch-all. Configure the shell once per app with `provideAppShell` in `main.ts`. `bun run check:routes` rejects component identifiers and static `.vue` imports in route files.
+- Write every route component lazily: `component: () => import('./View.vue')`. A wrapper that takes the loader, such as `sebGated`, is allowed. Wrap signed-in pages with `appShellRoute` and use `notFoundRoute` for the catch-all. Start an app with `mountApp` from `@mts241alikhlash/platform/app` and configure its shell once with `provideAppShell` in the `setup` option. Guard routes with `createRouteGuard` and set page titles with `installRouteTitle`, both from `@mts241alikhlash/platform/auth`. `src/app/providers/routeAccess.json` records who can open each route; update it with `vitest -u` only when an access change is intended. `bun run check:routes` rejects component identifiers and static `.vue` imports in route files.
 - Trace the first useful render from route entry to required data. Start independent reads together within a bound. Delay optional panels until needed. Prefer an existing scoped detail operation over walking a directory for one ID. Compare request waterfalls before and after.
 - Keep expensive filtering, sorting and formatting outside repeated row rendering. Derive one reusable result per effective input. Use stable row keys and preserve object identity where meaningful. Check a one-row edit against a large list for unrelated renders and focus loss.
 - For large collections prefer server paging. Consider virtualization only after measuring DOM cost and checking keyboard selection, screen-reader navigation, search, printing and exports. Keep complete export paths independent of visible rows.
@@ -37,12 +37,12 @@ Avoid per-row requests. Batch distinct keys and request only necessary fields. K
 
 Isolate component tests from live services. Stub the transport, including secondary lookups and background refreshes. Fail the affected test on unexpected requests. Exercise expected errors explicitly. Restore clocks, unsubscribe listeners, stop polling and dispose query clients after each test. Report any unexpected network activity even when the suite exits successfully.
 
-| Change | Evidence required |
-|---|---|
-| Read or cache | Cold and warm request counts, response identity and a delayed response after scope change |
-| Write | Exact payload, prevention of duplicate effects, rejected request, lost response and recovery |
-| List or export | IDs, order, total and relevant aggregates across page boundaries |
+| Change            | Evidence required                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Read or cache     | Cold and warm request counts, response identity and a delayed response after scope change                                                   |
+| Write             | Exact payload, prevention of duplicate effects, rejected request, lost response and recovery                                                |
+| List or export    | IDs, order, total and relevant aggregates across page boundaries                                                                            |
 | Performance claim | Same data, build mode, cache conditions and concurrency before and after. Repeat runs and report variability, errors and the actual metric. |
-| Shared package | Package tests and representative consumer checks for each affected behavior |
+| Shared package    | Package tests and representative consumer checks for each affected behavior                                                                 |
 
 Use the [UI checks](ui.md) for visible changes and the [testing standard](testing.md) for regression coverage. Run the affected app's validation and the root gate. Inspect the final diff, report commands, failures and skipped checks, and distinguish automated evidence from unverified interactions. Never weaken a check or update an expectation solely to make a failure disappear.

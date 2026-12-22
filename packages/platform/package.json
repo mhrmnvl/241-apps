@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./app": "./src/features/app/index.ts",
     "./auth": "./src/features/auth/index.ts",
     "./auth/login-view": "./src/features/auth/loginView.ts",
     "./auth/testing": "./src/features/auth/testing/index.ts",

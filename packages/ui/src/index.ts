@@ -76,6 +76,7 @@ export {
   type TableColumn,
   type TableColumnMeta,
 } from './components/tableColumn'
+export { default as AppRoot } from './components/AppRoot.vue'
 export { default as ConfirmDialog } from './components/ConfirmDialog.vue'
 export { default as DashboardCard } from './components/DashboardCard.vue'
 export { default as FilterDialog } from './components/FilterDialog.vue'

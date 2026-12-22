@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import type { Component } from 'vue'
 import '@/style.css'
-import App from '@/app/App.vue'
+import { AppRoot } from '@mts241alikhlash/ui'
 import { createGamesRouter } from '@/app/router'
 import {
   applyMotionAttribute,
@@ -10,6 +10,6 @@ import {
 
 applyMotionAttribute(isGameMotionEnabled())
 
-const app = createApp(App as Component)
+const app = createApp(AppRoot as Component)
 app.config.errorHandler = (error) => console.error(error)
 app.use(createGamesRouter()).mount('#app')
