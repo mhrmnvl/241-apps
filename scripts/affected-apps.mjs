@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 
 const GLOBAL =
   /^(packages\/|contracts\/|package\.json$|bun\.lock$|bunfig\.toml$|\.prettierrc$|\.prettierignore$|scripts\/[^/]*\.mjs$|\.github\/workflows\/validate\.yml$)/
@@ -8,6 +8,7 @@ export function discoverApps(root = process.cwd()) {
   return readdirSync(`${root}/apps`, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name.endsWith('-web'))
     .map((entry) => entry.name)
+    .filter((name) => existsSync(`${root}/apps/${name}/package.json`))
     .sort()
 }
 

@@ -14,6 +14,7 @@ git_t() {
 mkdir -p "$work/scripts" "$work/apps/hr-web" "$work/apps/library-web"
 cp "$root/scripts/affected-apps.mjs" "$work/scripts/"
 touch "$work/apps/hr-web/x" "$work/apps/library-web/x"
+touch "$work/apps/hr-web/package.json" "$work/apps/library-web/package.json"
 cd "$work"
 git init -q -b main
 git add -A

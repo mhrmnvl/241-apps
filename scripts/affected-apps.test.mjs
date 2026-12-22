@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { affectedApps } from './affected-apps.mjs'
@@ -10,8 +10,13 @@ const script = path.join(import.meta.dir, 'affected-apps.mjs')
 
 async function cli(input, args = [], apps = ['hr-web', 'new-web']) {
   const cwd = await mkdtemp(path.join(tmpdir(), 'affected-'))
-  for (const app of [...apps, 'not-an-app'])
+  for (const app of [...apps, 'not-an-app']) {
     await mkdir(path.join(cwd, 'apps', app), { recursive: true })
+    await writeFile(path.join(cwd, 'apps', app, 'package.json'), '{}')
+  }
+  await mkdir(path.join(cwd, 'apps', 'old-web', 'node_modules'), {
+    recursive: true,
+  })
   const child = Bun.spawn(['bun', script, ...args], {
     cwd,
     stdin: new Blob([input]),
@@ -67,6 +72,10 @@ describe('affectedApps', () => {
 describe('affected-apps CLI', () => {
   test('discovers apps on disk', async () => {
     expect(await cli('apps/new-web/x\n')).toEqual(['new-web'])
+  })
+
+  test('ignores a leftover directory without package.json', async () => {
+    expect(await cli('apps/old-web/x\n')).toEqual([])
   })
 
   test('prints an empty array when nothing is affected', async () => {
