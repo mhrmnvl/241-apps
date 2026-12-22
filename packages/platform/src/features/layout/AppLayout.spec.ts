@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 import { useAuthStore } from '../auth'
-import { AppLayout } from './index'
+import AppLayout from './AppLayout.vue'
 
 vi.mock('../auth/services/authService', () => ({
   authService: {

@@ -23,12 +23,11 @@ import { kioskRoutes } from '@/features/presence/kiosk/routes'
 import { leaveRoutes } from '@/features/presence/leave/routes'
 import { leaveTypeRoutes } from '@/features/presence/leave-type/routes'
 import { workPatternRoutes } from '@/features/presence/work-pattern/routes'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 export function landingPath(_permissions: readonly string[]): string {
   return '/dashboard'
 }
-
-export const appLayout = () => import('@/layouts/AppLayout.vue')
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -37,34 +36,25 @@ export const routes: RouteRecordRaw[] = [
   },
   ...ssoAuthRoutes,
   ...kioskRoutes,
-  {
-    path: '/',
-    component: appLayout,
-    children: [
-      ...dashboardRoutes,
-      ...employeeRoutes,
-      ...positionRoutes,
-      ...positionCategoryRoutes,
-      ...employmentTypeRoutes,
-      ...salaryComponentRoutes,
-      ...salaryAssignmentRoutes,
-      ...payrollRunRoutes,
-      ...payslipRoutes,
-      ...credentialRoutes,
-      ...presenceDeviceRoutes,
-      ...employeeAttendanceRoutes,
-      ...leaveTypeRoutes,
-      ...leaveRoutes,
-      ...workPatternRoutes,
-      ...profileRoutes,
-    ],
-  },
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  appShellRoute([
+    ...dashboardRoutes,
+    ...employeeRoutes,
+    ...positionRoutes,
+    ...positionCategoryRoutes,
+    ...employmentTypeRoutes,
+    ...salaryComponentRoutes,
+    ...salaryAssignmentRoutes,
+    ...payrollRunRoutes,
+    ...payslipRoutes,
+    ...credentialRoutes,
+    ...presenceDeviceRoutes,
+    ...employeeAttendanceRoutes,
+    ...leaveTypeRoutes,
+    ...leaveRoutes,
+    ...workPatternRoutes,
+    ...profileRoutes,
+  ]),
+  notFoundRoute,
 ]
 
 const router = createRouter({

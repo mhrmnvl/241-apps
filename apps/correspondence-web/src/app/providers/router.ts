@@ -13,6 +13,7 @@ import { myDispositionsRoutes } from '@/features/correspondence/my-dispositions/
 import { outgoingRoutes } from '@/features/correspondence/outgoing/routes'
 import { settingsRoutes } from '@/features/correspondence/settings/routes'
 import { templatesRoutes } from '@/features/correspondence/templates/routes'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 export function landingPath(permissions: readonly string[]): string {
   if (
@@ -34,29 +35,18 @@ export function landingPath(permissions: readonly string[]): string {
   return '/profile'
 }
 
-export const appLayout = () => import('@/layouts/AppLayout.vue')
-
 export const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    component: appLayout,
-    children: [
-      ...dashboardRoutes,
-      ...outgoingRoutes,
-      ...incomingRoutes,
-      ...myDispositionsRoutes,
-      ...templatesRoutes,
-      ...settingsRoutes,
-      ...profileRoutes,
-    ],
-  },
+  appShellRoute([
+    ...dashboardRoutes,
+    ...outgoingRoutes,
+    ...incomingRoutes,
+    ...myDispositionsRoutes,
+    ...templatesRoutes,
+    ...settingsRoutes,
+    ...profileRoutes,
+  ]),
   ...ssoAuthRoutes,
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  notFoundRoute,
 ]
 
 const router = createRouter({

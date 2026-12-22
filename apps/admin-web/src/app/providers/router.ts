@@ -17,10 +17,9 @@ import { rolesRoutes } from '@/features/role'
 import { schoolUnitRoutes } from '@/features/school-unit'
 import { schoolUnitTypeRoutes } from '@/features/school-unit-type'
 import { userRoleRoutes } from '@/features/user-role'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 const HOME = '/dashboard'
-
-export const appLayout = () => import('@/layouts/AppLayout.vue')
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -28,29 +27,20 @@ export const routes: RouteRecordRaw[] = [
     redirect: HOME,
   },
   ...ssoAuthRoutes,
-  {
-    path: '/',
-    component: appLayout,
-    children: [
-      ...dashboardRoutes,
-      ...userRoleRoutes,
-      ...rolesRoutes,
-      ...permissionsRoutes,
-      ...schoolUnitRoutes,
-      ...schoolUnitTypeRoutes,
-      ...religionRoutes,
-      ...bloodTypeRoutes,
-      ...fileRoutes,
-      ...auditLogsRoutes,
-      ...profileRoutes,
-    ],
-  },
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  appShellRoute([
+    ...dashboardRoutes,
+    ...userRoleRoutes,
+    ...rolesRoutes,
+    ...permissionsRoutes,
+    ...schoolUnitRoutes,
+    ...schoolUnitTypeRoutes,
+    ...religionRoutes,
+    ...bloodTypeRoutes,
+    ...fileRoutes,
+    ...auditLogsRoutes,
+    ...profileRoutes,
+  ]),
+  notFoundRoute,
 ]
 
 const router = createRouter({

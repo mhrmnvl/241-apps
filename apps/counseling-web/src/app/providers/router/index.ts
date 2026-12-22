@@ -16,6 +16,7 @@ import { incidentsRoutes } from '@/features/counseling/incidents/routes'
 import { letterSettingsRoutes } from '@/features/counseling/letter-settings/routes'
 import { lettersRoutes } from '@/features/counseling/letters/routes'
 import { studentProfileRoutes } from '@/features/counseling/students/routes'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('counseling-dashboard.read')) return '/'
@@ -30,25 +31,19 @@ export function landingPath(permissions: readonly string[]): string {
   return '/profile'
 }
 
-export const appLayout = () => import('@/layouts/AppLayout.vue')
-
 export const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    component: appLayout,
-    children: [
-      ...dashboardRoutes,
-      ...studentProfileRoutes,
-      ...incidentsRoutes,
-      ...casesRoutes,
-      ...gatePassesRoutes,
-      ...lettersRoutes,
-      ...activitiesRoutes,
-      ...ethicsRoutes,
-      ...letterSettingsRoutes,
-      ...profileRoutes,
-    ],
-  },
+  appShellRoute([
+    ...dashboardRoutes,
+    ...studentProfileRoutes,
+    ...incidentsRoutes,
+    ...casesRoutes,
+    ...gatePassesRoutes,
+    ...lettersRoutes,
+    ...activitiesRoutes,
+    ...ethicsRoutes,
+    ...letterSettingsRoutes,
+    ...profileRoutes,
+  ]),
   ...ssoAuthRoutes,
   {
     path: '/403',
@@ -56,12 +51,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/ForbiddenPage.vue'),
     meta: { title: 'Akses Ditolak' },
   },
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  notFoundRoute,
 ]
 
 const router = createRouter({

@@ -14,6 +14,7 @@ import { dashboardRoutes } from '@/features/library/dashboard/routes'
 import { finesRoutes } from '@/features/library/fines/routes'
 import { meRoutes } from '@/features/library/me/routes'
 import { policyRoutes } from '@/features/library/policy/routes'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('library-dashboards.read')) return '/'
@@ -28,30 +29,19 @@ export function landingPath(permissions: readonly string[]): string {
   return '/profile'
 }
 
-export const appLayout = () => import('@/layouts/AppLayout.vue')
-
 export const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    component: appLayout,
-    children: [
-      ...dashboardRoutes,
-      ...meRoutes,
-      ...catalogRoutes,
-      ...circulationRoutes,
-      ...finesRoutes,
-      ...clearanceRoutes,
-      ...policyRoutes,
-      ...profileRoutes,
-    ],
-  },
+  appShellRoute([
+    ...dashboardRoutes,
+    ...meRoutes,
+    ...catalogRoutes,
+    ...circulationRoutes,
+    ...finesRoutes,
+    ...clearanceRoutes,
+    ...policyRoutes,
+    ...profileRoutes,
+  ]),
   ...ssoAuthRoutes,
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  notFoundRoute,
 ]
 
 const router = createRouter({

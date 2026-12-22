@@ -9,7 +9,8 @@
     "./profile": "./src/features/profile/index.ts",
     "./address": "./src/features/address/index.ts",
     "./reference-data": "./src/features/reference-data/index.ts",
-    "./layout": "./src/features/layout/index.ts"
+    "./layout": "./src/features/layout/index.ts",
+    "./layout/shell": "./src/features/layout/shell.ts"
   },
   "scripts": {
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",

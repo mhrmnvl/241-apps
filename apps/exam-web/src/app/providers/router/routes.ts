@@ -16,6 +16,7 @@ import {
   studentExamFocusRoutes,
   studentExamRoutes,
 } from '@/features/student-exam'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('exam-rooms.supervise')) return '/exam/rooms'
@@ -39,34 +40,23 @@ export function landingPath(permissions: readonly string[]): string {
   return '/profile'
 }
 
-export const appLayout = () => import('@/layouts/AppLayout.vue')
-
 export const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    component: appLayout,
-    children: [
-      ...examActivityRoutes,
-      ...examEventRoutes,
-      ...examGradingRoutes,
-      ...examOfflineRoutes,
-      ...examPackageRoutes,
-      ...examParticipantRoutes,
-      ...examPresetRoutes,
-      ...examPrintRoutes,
-      ...examRoomRoutes,
-      ...examScheduleRoutes,
-      ...examSebRoutes,
-      ...profileRoutes,
-    ],
-  },
+  appShellRoute([
+    ...examActivityRoutes,
+    ...examEventRoutes,
+    ...examGradingRoutes,
+    ...examOfflineRoutes,
+    ...examPackageRoutes,
+    ...examParticipantRoutes,
+    ...examPresetRoutes,
+    ...examPrintRoutes,
+    ...examRoomRoutes,
+    ...examScheduleRoutes,
+    ...examSebRoutes,
+    ...profileRoutes,
+  ]),
   ...ssoAuthRoutes,
   ...studentExamRoutes,
   ...studentExamFocusRoutes,
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  notFoundRoute,
 ]

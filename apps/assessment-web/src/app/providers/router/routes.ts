@@ -15,6 +15,7 @@ import { rdmRoutes } from '@/features/assessment/rdm'
 import { studentScoreRoutes } from '@/features/assessment/student-score'
 import { teachingRoutes } from '@/features/assessment/teaching'
 import { examScoreRoutes } from '@/features/exam-score'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -22,31 +23,22 @@ export const routes: RouteRecordRaw[] = [
     redirect: '/dashboard',
   },
   ...ssoAuthRoutes,
-  {
-    path: '/',
-    component: () => import('@/layouts/AppLayout.vue'),
-    children: [
-      ...myDashboardRoutes,
-      ...teachingRoutes,
-      ...assessmentItemRoutes,
-      ...assessmentWeightRoutes,
-      ...studentScoreRoutes,
-      ...examScoreRoutes,
-      ...attendanceRoutes,
-      ...extracurricularRoutes,
-      ...cocurricularRoutes,
-      ...homeroomRoutes,
-      ...finalScoreRoutes,
-      ...raporFormatRoutes,
-      ...raporRoutes,
-      ...rdmRoutes,
-      ...profileRoutes,
-    ],
-  },
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  appShellRoute([
+    ...myDashboardRoutes,
+    ...teachingRoutes,
+    ...assessmentItemRoutes,
+    ...assessmentWeightRoutes,
+    ...studentScoreRoutes,
+    ...examScoreRoutes,
+    ...attendanceRoutes,
+    ...extracurricularRoutes,
+    ...cocurricularRoutes,
+    ...homeroomRoutes,
+    ...finalScoreRoutes,
+    ...raporFormatRoutes,
+    ...raporRoutes,
+    ...rdmRoutes,
+    ...profileRoutes,
+  ]),
+  notFoundRoute,
 ]

@@ -8,6 +8,8 @@ import '@/style.css'
 import App from '@/app/App.vue'
 import router from '@/app/providers/router'
 import store from '@/app/providers/store'
+import { provideAppShell } from '@mts241alikhlash/platform/layout'
+import { appShell } from '@/config/appShell'
 
 installPrintFont()
 
@@ -30,5 +32,6 @@ void authService.restoreSession().finally(() => {
 
   app.config.errorHandler = (error) => console.error(error)
 
+  provideAppShell(app, appShell)
   app.use(router).mount('#app')
 })

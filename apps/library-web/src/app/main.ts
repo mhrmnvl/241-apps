@@ -7,6 +7,8 @@ import '@/style.css'
 import App from '@/app/App.vue'
 import router from '@/app/providers/router'
 import store from '@/app/providers/store'
+import { provideAppShell } from '@mts241alikhlash/platform/layout'
+import { menuSections } from '@/config/menuConfig'
 
 configureAuth({
   appKey: 'LIBRARY',
@@ -27,5 +29,6 @@ void authService.restoreSession().finally(() => {
 
   app.config.errorHandler = (error) => console.error(error)
 
+  provideAppShell(app, { name: 'Perpustakaan', menuSections })
   app.use(router).mount('#app')
 })

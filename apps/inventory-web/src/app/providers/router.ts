@@ -12,6 +12,7 @@ import { assetRoutes } from '@/features/inventory/assets/routes'
 import { circulationRoutes } from '@/features/inventory/circulation/routes'
 import { dashboardRoutes } from '@/features/inventory/dashboard/routes'
 import { referenceDataRoutes } from '@/features/inventory/reference-data/routes'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 export function landingPath(permissions: readonly string[]): string {
   if (
@@ -27,28 +28,17 @@ export function landingPath(permissions: readonly string[]): string {
   return '/profile'
 }
 
-export const appLayout = () => import('@/layouts/AppLayout.vue')
-
 export const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    component: appLayout,
-    children: [
-      ...dashboardRoutes,
-      ...assetRoutes,
-      ...circulationRoutes,
-      ...approvalRoutes,
-      ...referenceDataRoutes,
-      ...profileRoutes,
-    ],
-  },
+  appShellRoute([
+    ...dashboardRoutes,
+    ...assetRoutes,
+    ...circulationRoutes,
+    ...approvalRoutes,
+    ...referenceDataRoutes,
+    ...profileRoutes,
+  ]),
   ...ssoAuthRoutes,
-  {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
-  },
+  notFoundRoute,
 ]
 
 const router = createRouter({

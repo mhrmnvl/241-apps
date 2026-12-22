@@ -21,6 +21,7 @@ import { settingsRoutes } from '@/features/finance/settings/routes'
 import { transactionsRoutes } from '@/features/finance/transactions/routes'
 import { transfersRoutes } from '@/features/finance/transfers/routes'
 import { myFinanceRoutes } from '@/features/my-finance/routes'
+import { appShellRoute, notFoundRoute } from '@mts241alikhlash/platform/layout'
 
 const LANDING_CANDIDATES: readonly {
   path: string
@@ -72,36 +73,34 @@ export function landingPath(permissions: readonly string[]): string {
   return '/profile'
 }
 
-export const appLayout = () => import('@/layouts/AppLayout.vue')
-
 export const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    component: appLayout,
-    children: [
-      ...dashboardRoutes,
-      ...billsRoutes,
-      ...budgetsRoutes,
-      ...depositsRoutes,
-      ...feeConfigsRoutes,
-      ...integrationsRoutes,
-      ...journalsRoutes,
-      ...paymentsRoutes,
-      ...reportsRoutes,
-      ...savingsRoutes,
-      ...settingsRoutes,
-      ...transactionsRoutes,
-      ...transfersRoutes,
-      ...myFinanceRoutes,
-      ...profileRoutes,
-    ],
-  },
+  appShellRoute([
+    ...dashboardRoutes,
+    ...billsRoutes,
+    ...budgetsRoutes,
+    ...depositsRoutes,
+    ...feeConfigsRoutes,
+    ...integrationsRoutes,
+    ...journalsRoutes,
+    ...paymentsRoutes,
+    ...reportsRoutes,
+    ...savingsRoutes,
+    ...settingsRoutes,
+    ...transactionsRoutes,
+    ...transfersRoutes,
+    ...myFinanceRoutes,
+    ...profileRoutes,
+  ]),
   ...ssoAuthRoutes,
   {
-    path: '/:pathMatch(.*)*',
-    name: 'not-found',
-    component: () => import('@/layouts/NotFoundPage.vue'),
-    meta: { title: 'Halaman Tidak Ditemukan' },
+    ...notFoundRoute,
+    meta: {
+      ...notFoundRoute.meta,
+      breadcrumbs: [
+        { title: 'Beranda', href: '/' },
+        { title: 'Halaman Tidak Ditemukan' },
+      ],
+    },
   },
 ]
 

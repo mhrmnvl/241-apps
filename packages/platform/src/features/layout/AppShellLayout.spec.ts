@@ -8,7 +8,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MenuSection } from '@mts241alikhlash/web-shared/types/menu.types'
 import { configureAuth, useAuthStore } from '../auth'
-import { AppShellLayout, provideAppShell } from './index'
+import AppShellLayout from './AppShellLayout.vue'
+import { provideAppShell } from './index'
 import type { AppShellConfig } from './index'
 
 const { sso } = vi.hoisted(() => ({

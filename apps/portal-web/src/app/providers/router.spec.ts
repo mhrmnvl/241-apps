@@ -7,14 +7,13 @@ import {
   authSessionService,
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
-import router, {
-  adminLandingPath,
-  appLayout,
-  portalRouteGuard,
-  publicLayout,
-  routes,
-} from './router'
+import router, { adminLandingPath, portalRouteGuard, routes } from './router'
 import { portalScrollBehavior } from './scrollBehavior'
+
+const publicLayout = routes[0]?.component
+const appLayout = routes.find(
+  (route) => route !== routes[0] && route.path === '/' && route.children,
+)?.component
 
 const createTestRouter = () =>
   createRouter({ history: createMemoryHistory(), routes })
