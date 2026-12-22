@@ -49,7 +49,8 @@ pub(crate) async fn restore(
     let columns = columns(rows);
     let restored: Vec<StudentSemester> = sqlx::query_as(
         "UPDATE student_enrollments e \
-         SET classroom_id = latest.classroom_id, deleted_at = NULL, status = 'ACTIVE' \
+         SET classroom_id = latest.classroom_id, deleted_at = NULL, ended_at = NULL, \
+             status = 'ACTIVE' \
          FROM ( \
            SELECT DISTINCT ON (d.student_id, d.semester_id) d.id, r.classroom_id \
            FROM student_enrollments d \

@@ -84,12 +84,19 @@ pub struct PlacementRequest {
     body: Value,
 }
 
-fn ok(data: &Value) -> ResponseTemplate {
+pub fn ok(data: &Value) -> ResponseTemplate {
     ResponseTemplate::new(200).set_body_json(json!({ "statusCode": 200, "data": data }))
 }
 
 fn semester_json(id: Uuid, year: Uuid) -> Value {
     json!({ "id": id, "academicYearId": year, "academicYearName": "2026/2027", "isActive": true, "sequence": 1 })
+}
+
+pub fn profile_json() -> Value {
+    json!({
+        "id": Uuid::new_v4(), "userId": Uuid::new_v4(), "name": "Santri", "nik": "3204011111111111",
+        "gender": "MALE", "birthPlace": "Bandung", "birthDate": "2011-04-12"
+    })
 }
 
 impl World {
@@ -223,13 +230,9 @@ impl World {
             .respond_with(ok(&json!({})))
             .mount(&self.server)
             .await;
-        let profile = json!({
-            "id": Uuid::new_v4(), "userId": Uuid::new_v4(), "name": "Santri", "nik": "3204011111111111",
-            "gender": "MALE", "birthPlace": "Bandung", "birthDate": "2011-04-12"
-        });
         Mock::given(method("PATCH"))
             .and(path_regex("^/accounts/[^/]+/profile$"))
-            .respond_with(ok(&profile))
+            .respond_with(ok(&profile_json()))
             .mount(&self.server)
             .await;
     }
@@ -337,8 +340,7 @@ impl World {
     ) -> TestResult<(String, Value)> {
         let student = self.student().await?;
         if entry == Entry::BulkCreate {
-            let row = json!({ "studentId": student, "classroomId": class_id, "semesterId": self.semester });
-            let body = json!({ "enrollments": [row] });
+            let body = json!({ "enrollments": [{ "studentId": student, "classroomId": class_id, "semesterId": self.semester }] });
             return Ok(("/student-enrollments/bulk".to_owned(), body));
         }
         if entry == Entry::Promotion {
@@ -361,8 +363,7 @@ impl World {
         entry: Entry,
         class: (Uuid, &str),
     ) -> TestResult<(String, Value)> {
-        let digits = Uuid::new_v4().as_u128() % 10_000_000_000;
-        let number = format!("{digits:010}");
+        let number = format!("{:010}", Uuid::new_v4().as_u128() % 10_000_000_000);
         let mut person = json!({
             "username": format!("u{number}"), "password": "SantriPass2026!", "name": "Santri Baru",
             "nik": format!("320401{number}"), "gender": "MALE", "birthPlace": "Bandung",

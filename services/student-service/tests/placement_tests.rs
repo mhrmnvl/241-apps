@@ -1,16 +1,20 @@
 mod common;
 mod placement_world;
 
+use std::time::Duration;
+
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use rust_xlsxwriter::Workbook;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
+use wiremock::Mock;
+use wiremock::matchers::path_regex;
 
 use common::PROVISIONING_TOKEN;
 use placement_world::{
-    ENTRIES, Entry, FIRST_FREE, FULL, NO_SEATS, OPEN, SOURCE, TestResult, World,
+    ENTRIES, Entry, FIRST_FREE, FULL, NO_SEATS, OPEN, SOURCE, TestResult, World, ok, profile_json,
 };
 
 async fn refusals(
@@ -153,10 +157,12 @@ async fn rollover_restores_deleted_rows_and_may_exceed_the_capacity(pool: PgPool
         students.push(student);
     }
     let deleted = world.enroll(students[0], OPEN, world.semester).await?;
-    sqlx::query("UPDATE student_enrollments SET deleted_at = now() WHERE id = $1")
-        .bind(deleted)
-        .execute(&world.pool)
-        .await?;
+    sqlx::query(
+        "UPDATE student_enrollments SET deleted_at = now(), ended_at = now() WHERE id = $1",
+    )
+    .bind(deleted)
+    .execute(&world.pool)
+    .await?;
     let source = world.rooms[SOURCE].id.to_string();
     let body = json!({
         "sourceSemesterId": world.source_semester,
@@ -171,11 +177,12 @@ async fn rollover_restores_deleted_rows_and_may_exceed_the_capacity(pool: PgPool
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["data"], json!({ "created": 3, "skipped": 0 }));
     assert_eq!(world.occupancy(FULL).await?, 4);
-    let restored: bool =
-        sqlx::query_scalar("SELECT deleted_at IS NULL FROM student_enrollments WHERE id = $1")
-            .bind(deleted)
-            .fetch_one(&world.pool)
-            .await?;
+    let restored: bool = sqlx::query_scalar(
+        "SELECT deleted_at IS NULL AND ended_at IS NULL FROM student_enrollments WHERE id = $1",
+    )
+    .bind(deleted)
+    .fetch_one(&world.pool)
+    .await?;
     assert!(restored);
     Ok(())
 }
@@ -252,6 +259,44 @@ async fn an_imported_class_moves_the_student_once_and_keeps_dropped_students_out
     let before = world.snapshot().await?;
     assert!(world.attempt(&dropped).await?.is_err());
     assert_eq!(world.snapshot().await?, before);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn an_import_waits_for_the_enrollment_without_holding_the_student(
+    pool: PgPool,
+) -> TestResult {
+    let world = World::start(pool, true).await?;
+    let room = world.rooms[FIRST_FREE].clone();
+    let slow = ok(&profile_json()).set_delay(Duration::from_millis(700));
+    Mock::given(path_regex("/profile$"))
+        .respond_with(slow)
+        .with_priority(1)
+        .mount(&world.server)
+        .await;
+    let request = world
+        .prepare(Entry::ImportExisting, (room.id, &room.code))
+        .await?;
+    let dropping = async {
+        while world.identity_calls("PATCH", "/profile").await == 0 {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        let mut tx = world.pool.begin().await?;
+        sqlx::query("SELECT id FROM student_enrollments FOR UPDATE")
+            .execute(&mut *tx)
+            .await?;
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+        sqlx::query("SET LOCAL lock_timeout = '300ms'")
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query("SELECT id FROM students FOR UPDATE")
+            .execute(&mut *tx)
+            .await?;
+        TestResult::Ok(tx.commit().await?)
+    };
+    let (imported, dropped) = tokio::join!(world.attempt(&request), dropping);
+    dropped?;
+    assert_eq!(imported?, Ok(()));
     Ok(())
 }
 

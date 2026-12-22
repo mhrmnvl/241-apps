@@ -31,12 +31,12 @@ pub(crate) async fn update_raw(
     .await?;
 
     let mut tx = state.pool.begin().await?;
-    let updated = update_commands::update(&mut *tx, id, &data)
-        .await?
-        .ok_or_else(|| AppError::not_found("Data siswa tidak ditemukan"))?;
     if let Some(class) = class {
         ensure_in_tx(&mut tx, class, id).await?;
     }
+    let updated = update_commands::update(&mut *tx, id, &data)
+        .await?
+        .ok_or_else(|| AppError::not_found("Data siswa tidak ditemukan"))?;
     tx.commit().await?;
     Ok(updated)
 }
