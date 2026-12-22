@@ -4,19 +4,11 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use platform_core::error::AppError;
+use platform_core::time::parse_flexible_date;
 use uuid::Uuid;
 
 pub(crate) fn parse_iso_date(raw: &str) -> Result<Date, AppError> {
-    let trimmed = raw.trim();
-    if trimmed.len() == 10
-        && let Ok(date) = trimmed.parse::<Date>()
-    {
-        return Ok(date);
-    }
-    if let Ok(ts) = trimmed.parse::<Timestamp>() {
-        return Ok(ts.to_zoned_datetime(TimeZone::UTC).date());
-    }
-    Err(AppError::bad_request("Format tanggal tidak valid"))
+    parse_flexible_date(raw).ok_or_else(|| AppError::bad_request("Format tanggal tidak valid"))
 }
 
 pub(crate) fn date_to_utc_midnight(date: Date) -> Result<Timestamp, AppError> {
@@ -103,6 +95,12 @@ mod tests {
                 if s == jiff::civil::date(2024, 2, 1)
                     && e == jiff::civil::date(2024, 2, 29)
         ));
+    }
+
+    #[test]
+    fn timestamps_keep_their_wib_date() {
+        let parsed = parse_iso_date("2026-12-21T17:30:00Z").ok();
+        assert_eq!(parsed, Some(jiff::civil::date(2026, 12, 22)));
     }
 
     #[test]
