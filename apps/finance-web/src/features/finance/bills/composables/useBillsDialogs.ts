@@ -1,7 +1,7 @@
+import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import { BILL_STATUS_LABELS, PAYER_KIND_LABELS } from '../../shared/config'
-import { downloadCsvExcel } from '../../shared/exportCsv'
 import { extractFinanceError } from '../../shared/format'
 import type {
   BulkSppPayload,
@@ -14,7 +14,7 @@ export function exportBillsToCsv(
   bills: StudentBillItem[],
   gradeNameByUserId: ReadonlyMap<string, string>,
 ) {
-  downloadCsvExcel(
+  downloadCsv(
     'tagihan-santri.csv',
     [
       'No. Tagihan',

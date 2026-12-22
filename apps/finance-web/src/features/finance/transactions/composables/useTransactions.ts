@@ -1,3 +1,4 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -5,7 +6,7 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import { downloadBlobFile, extractFinanceError } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   CashTransactionItem,
@@ -145,7 +146,7 @@ export function useTransactions() {
     try {
       const blob = await transactionsService.downloadProof(tx.id)
       const fileName = tx.proofFile?.originalName ?? `${tx.documentNumber}.pdf`
-      downloadBlobFile(blob, fileName)
+      downloadBlob(blob, fileName)
     } catch (error: unknown) {
       toast.error(extractFinanceError(error, 'Gagal mengunduh berkas bukti.'))
     }

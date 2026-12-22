@@ -1,5 +1,5 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
-import { downloadBlobFile } from '../../shared/format'
 import type {
   AcademicYearRefItem,
   ActivityQuery,
@@ -143,6 +143,6 @@ export const reportsService = {
     query?: ExportReportQuery,
   ): Promise<void> {
     const blob = await reportsApi.exportReport(reportType, query)
-    downloadBlobFile(blob, buildExportFilename(reportType, query))
+    downloadBlob(blob, buildExportFilename(reportType, query))
   },
 }

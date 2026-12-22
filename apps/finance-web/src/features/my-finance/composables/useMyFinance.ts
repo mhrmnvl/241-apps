@@ -1,3 +1,4 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { computed, ref, type InjectionKey } from 'vue'
 import {
@@ -8,10 +9,7 @@ import {
 } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import {
-  downloadBlobFile,
-  extractFinanceError,
-} from '@/features/finance/shared/format'
+import { extractFinanceError } from '@/features/finance/shared/format'
 import { computeTotalPages } from '@/features/finance/shared/pagination'
 import type { TransferConfirmationItem } from '@/features/finance/shared/types'
 import type { CreateMeTransferConfirmationPayload } from '../api/myFinanceApi'
@@ -122,7 +120,7 @@ export function useMyFinance() {
       const blob = await myFinanceService.downloadTransferConfirmationProof(
         item.id,
       )
-      downloadBlobFile(blob, item.proofFile.originalName)
+      downloadBlob(blob, item.proofFile.originalName)
     } catch (error: unknown) {
       toast.error(
         extractFinanceError(error, 'Gagal mengunduh berkas bukti transfer.'),

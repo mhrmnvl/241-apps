@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { Download, Layers } from '@lucide/vue'
@@ -16,7 +17,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@mts241alikhlash/ui/empty'
-import { downloadCsvExcel } from '../../shared/exportCsv'
 import type {
   AcademicYearRefItem,
   DashboardClassActivityRecap,
@@ -108,7 +108,7 @@ const totals = computed(() => {
 })
 
 function handleExportExcel() {
-  downloadCsvExcel(
+  downloadCsv(
     `rekap-kegiatan-per-kelas-${todayWib()}.csv`,
     [
       'Kelas / Kelompok',

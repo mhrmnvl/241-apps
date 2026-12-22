@@ -34,15 +34,3 @@ export function formatPercent(value: number | null | undefined): string {
   const text = formatNumber(value)
   return text === '-' ? text : `${text}%`
 }
-
-export function downloadBlobFile(blob: Blob, fileName: string): void {
-  if (typeof URL.createObjectURL !== 'function') return
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}

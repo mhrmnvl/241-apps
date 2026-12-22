@@ -602,7 +602,7 @@ describe('PaymentFormView', () => {
     await flushPromises()
 
     expect(toast.error).toHaveBeenCalledWith(
-      'Pembayaran KWT-202612-0003 tercatat, namun bukti gagal diunggah: Permintaan tidak valid. Periksa kembali data yang Anda kirim.',
+      'Pembayaran KWT-202612-0003 tercatat, namun bukti gagal diunggah: Upload gagal',
     )
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ['finance', 'payments'],

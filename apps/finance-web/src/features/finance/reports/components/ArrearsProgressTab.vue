@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -15,7 +16,6 @@ import {
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { billsService } from '../../bills/services/billsService'
 import { feeConfigsService } from '../../fee-configs/services/feeConfigsService'
-import { downloadCsvExcel } from '../../shared/exportCsv'
 import { referencesService } from '../../shared/services/referencesService'
 import {
   buildFeeTypeBillingProgress,
@@ -94,7 +94,7 @@ const feeTypeProgress = computed(() =>
 )
 
 function exportGradeRecap() {
-  downloadCsvExcel(
+  downloadCsv(
     'rekap-progres-per-kelas.csv',
     [
       'Tingkat / Kelas',
@@ -118,7 +118,7 @@ function exportGradeRecap() {
 }
 
 function exportFeeTypeRecap() {
-  downloadCsvExcel(
+  downloadCsv(
     'rekap-progres-per-jenis-biaya.csv',
     [
       'Jenis Biaya',
