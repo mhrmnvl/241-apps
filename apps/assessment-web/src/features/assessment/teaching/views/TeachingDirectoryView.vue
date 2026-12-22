@@ -160,7 +160,6 @@ const columns = createTeachingDirectoryColumns(openClass)
           :is-loading="assignmentsQuery.isPending.value"
           item-label="mata pelajaran"
           hide-pagination
-          :page-size="500"
           :row-clickable="() => true"
           @row-click="(row: TeachingDirectoryRow) => openClass(row.id)"
         >

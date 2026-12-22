@@ -106,7 +106,6 @@ const state = useTeachingSumatif(
           :data="state.filteredItems.value"
           :page="state.page.value"
           :page-size="state.pageSize.value"
-          :hide-pagination="state.filteredItems.value.length <= 25"
           :is-loading="loading"
           item-label="tugas"
           :row-clickable="() => true"

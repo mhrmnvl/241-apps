@@ -146,7 +146,6 @@ useBreadcrumbs(() => [
           :is-loading="listQuery.isPending.value"
           item-label="ekstrakurikuler"
           hide-pagination
-          :page-size="500"
           :row-clickable="() => true"
           @row-click="(row: ExtracurricularDirectoryRow) => openDetail(row.id)"
         >

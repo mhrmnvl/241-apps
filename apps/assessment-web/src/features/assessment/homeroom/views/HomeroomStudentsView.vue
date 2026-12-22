@@ -146,7 +146,6 @@ useBreadcrumbs(() => [
           :is-loading="hr.loading.value"
           item-label="siswa"
           hide-pagination
-          :page-size="500"
           :row-clickable="() => true"
           @row-click="
             (row: HomeroomStudentRow) => (selectedStudentId = row.enrollmentId)

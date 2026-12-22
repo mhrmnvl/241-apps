@@ -95,7 +95,6 @@ const columns: DataTableColumnDef<AchievementTableRow>[] = [
           :data="rows"
           item-label="prestasi"
           hide-pagination
-          :page-size="500"
         >
           <template #empty>
             <DataTableEmpty message="Belum ada prestasi tercatat." />

@@ -147,7 +147,6 @@ const columns: DataTableColumnDef<MemberRow>[] = [
           :is-loading="loading"
           item-label="anggota"
           hide-pagination
-          :page-size="500"
         >
           <template #empty>
             <DataTableEmpty message="Belum ada anggota terdaftar." />

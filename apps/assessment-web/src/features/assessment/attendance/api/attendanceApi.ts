@@ -1,5 +1,5 @@
 import { assessmentClient, unwrap, unwrapPage } from '@/shared/api/clients'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import type {
   Attendance,
   AttendanceQueryParams,

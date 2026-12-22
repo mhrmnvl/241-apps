@@ -109,7 +109,6 @@ async function handleConfirmPush() {
           :is-loading="state.loading.value"
           item-label="mata pelajaran"
           hide-pagination
-          :page-size="500"
           :row-clickable="() => true"
           @row-click="openDetail"
         >

@@ -79,7 +79,6 @@ useBreadcrumbs(() => [
           :is-loading="state.loading.value"
           item-label="mata pelajaran"
           hide-pagination
-          :page-size="500"
           :row-clickable="(row: ScoreStatusRow) => row.isGroup"
           @row-click="state.toggleGroup"
         >

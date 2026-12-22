@@ -101,7 +101,6 @@ const columns: DataTableColumnDef<TeachingStudentRow>[] = [
         :is-loading="loading"
         item-label="siswa"
         hide-pagination
-        :page-size="500"
       >
         <template #empty>
           <DataTableEmpty message="Belum ada siswa terdaftar." />

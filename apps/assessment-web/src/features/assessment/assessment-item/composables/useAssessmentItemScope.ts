@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type ComputedRef } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { reconcileFilter } from '@/features/lookup'
@@ -27,7 +28,7 @@ export function useAssessmentItemScope(
   const taskSubjectId = ref<string>(EVERY_SUBJECT)
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
   const subjectById = computed(
     () => new Map(context.subjects.value.map((s) => [s.id, s.name])),

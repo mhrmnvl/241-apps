@@ -144,7 +144,6 @@ const noteText = computed(() => {
             :is-loading="summaryQuery.isPending.value"
             :item-label="meta.itemLabel"
             hide-pagination
-            :page-size="500"
           >
             <template #empty>
               <DataTableEmpty :message="meta.emptyMessage" />
@@ -159,7 +158,6 @@ const noteText = computed(() => {
             :is-loading="summaryQuery.isPending.value"
             :item-label="meta.itemLabel"
             hide-pagination
-            :page-size="500"
           >
             <template #empty>
               <DataTableEmpty :message="meta.emptyMessage" />
@@ -174,7 +172,6 @@ const noteText = computed(() => {
             :is-loading="summaryQuery.isPending.value"
             :item-label="meta.itemLabel"
             hide-pagination
-            :page-size="500"
           >
             <template #empty>
               <DataTableEmpty :message="meta.emptyMessage" />
@@ -189,7 +186,6 @@ const noteText = computed(() => {
             :is-loading="summaryQuery.isPending.value"
             :item-label="meta.itemLabel"
             hide-pagination
-            :page-size="500"
           >
             <template #empty>
               <DataTableEmpty :message="meta.emptyMessage" />
@@ -204,7 +200,6 @@ const noteText = computed(() => {
             :is-loading="summaryQuery.isPending.value"
             :item-label="meta.itemLabel"
             hide-pagination
-            :page-size="500"
           >
             <template #empty>
               <DataTableEmpty :message="meta.emptyMessage" />
