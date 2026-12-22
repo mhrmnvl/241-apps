@@ -1,7 +1,7 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { resolveAppLabel } from '@/features/role/constants/permissionLabels'
-import type { TableColumn } from '@/shared/table'
 import type { PermissionCatalogItem } from '../types'
 
 export function createPermissionColumns(): TableColumn<PermissionCatalogItem>[] {

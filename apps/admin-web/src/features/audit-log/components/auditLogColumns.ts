@@ -1,8 +1,8 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import type { TableColumn } from '@/shared/table'
 import type { AuditLog } from '../types'
 
 export type ActionBadgeVariant =

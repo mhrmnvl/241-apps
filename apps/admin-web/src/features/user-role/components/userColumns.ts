@@ -1,7 +1,7 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { TableColumn } from '@/shared/table'
 import type { RoleSummary, UserAccount } from '../types'
 import UserRoleActionCell from './UserRoleActionCell.vue'
 

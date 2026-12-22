@@ -1,7 +1,7 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { TableColumn } from '@/shared/table'
 import type { Role, RoleUsage } from '../types'
 import { roleUsageWarning } from '../utils/roleUsage'
 
