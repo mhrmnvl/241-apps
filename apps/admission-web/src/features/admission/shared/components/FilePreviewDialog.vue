@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { Download, FileText, RefreshCw } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -77,12 +78,7 @@ async function downloadFile(): Promise<void> {
   if (!current) return
   try {
     const blob = await getFileBlob(current.id, true)
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = current.originalName
-    anchor.click()
-    setTimeout(() => URL.revokeObjectURL(url), 0)
+    downloadBlob(blob, current.originalName)
   } catch (err: unknown) {
     error.value = await extractAdmissionBlobError(
       err,
