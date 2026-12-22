@@ -1,29 +1,6 @@
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 
-const RUPIAH_FORMATTER = new Intl.NumberFormat('id-ID', {
-  style: 'currency',
-  currency: 'IDR',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-})
-
-const DATE_FORMATTER = new Intl.DateTimeFormat('id-ID', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
-const DATETIME_FORMATTER = new Intl.DateTimeFormat('id-ID', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Asia/Jakarta',
-})
-
 const LIBRARY_ERROR_MESSAGES: Record<string, string> = {
   COPY_NOT_AVAILABLE: 'Eksemplar buku sedang tidak tersedia untuk dipinjam.',
   COPY_BORROWED:
@@ -43,26 +20,6 @@ const LIBRARY_ERROR_MESSAGES: Record<string, string> = {
   TITLE_HAS_COPIES: 'Judul buku masih memiliki eksemplar aktif.',
   INVALID_REFERENCE: 'Referensi data tidak ditemukan atau sudah dihapus.',
   FINE_ALREADY_SETTLED: 'Denda ini sudah dilunasi atau dibebaskan.',
-}
-
-export function formatRupiah(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '-'
-  return RUPIAH_FORMATTER.format(value)
-}
-
-export function formatLibraryDate(iso: string | null | undefined): string {
-  if (!iso) return '-'
-  const match = /^(\d{4}-\d{2}-\d{2})/.exec(iso)
-  if (!match) return '-'
-  const [year, month, day] = match[1].split('-').map(Number)
-  return DATE_FORMATTER.format(new Date(Date.UTC(year, month - 1, day)))
-}
-
-export function formatLibraryDateTime(iso: string | null | undefined): string {
-  if (!iso) return '-'
-  const parsed = new Date(iso)
-  if (Number.isNaN(parsed.getTime())) return '-'
-  return `${DATETIME_FORMATTER.format(parsed)} WIB`
 }
 
 const ENGLISH_STATUS_MESSAGE_RE =

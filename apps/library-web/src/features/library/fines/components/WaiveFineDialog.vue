@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -14,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { formatRupiah } from '@/shared/format'
 import { waiveFineSchema } from '../schemas/waiveFineSchema'
 import type { LoanFine, WaiveFineInput } from '../types'
 

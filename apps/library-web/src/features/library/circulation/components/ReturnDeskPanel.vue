@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -19,7 +20,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { formatRupiah } from '@/shared/format'
 import { FINE_REASON_LABELS, RETURN_CONDITION_LABELS } from '@/shared/labels'
 import { returnByCodeSchema } from '../schemas/circulationSchemas'
 import type {

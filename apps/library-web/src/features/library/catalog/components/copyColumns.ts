@@ -1,7 +1,7 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatLibraryDate } from '@/shared/format'
 import {
   ACQUISITION_SOURCE_LABELS,
   COPY_CONDITION_LABELS,
@@ -68,9 +68,9 @@ export function createCopyColumns(
       header: 'Tanggal Masuk',
       meta: {
         mobileLabel: 'Tanggal Masuk',
-        mobileValue: (row) => formatLibraryDate(row.acquiredAt),
+        mobileValue: (row) => formatDate(row.acquiredAt),
       },
-      cell: ({ row }) => formatLibraryDate(row.original.acquiredAt),
+      cell: ({ row }) => formatDate(row.original.acquiredAt),
     },
     {
       accessorKey: 'notes',

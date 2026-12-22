@@ -1,8 +1,8 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { AlertTriangle, CheckCircle2, RefreshCw } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatLibraryDate } from '@/shared/format'
 import {
   BORROWER_TYPE_LABELS,
   LOAN_STATUS_LABELS,
@@ -50,9 +50,9 @@ export function createLoanColumns(
       meta: {
         sortable: true,
         mobileLabel: 'Tgl Pinjam',
-        mobileValue: (row) => formatLibraryDate(row.borrowedAt),
+        mobileValue: (row) => formatDate(row.borrowedAt),
       },
-      cell: ({ row }) => formatLibraryDate(row.original.borrowedAt),
+      cell: ({ row }) => formatDate(row.original.borrowedAt),
     },
     {
       accessorKey: 'dueDate',
@@ -60,7 +60,7 @@ export function createLoanColumns(
       meta: {
         sortable: true,
         mobileLabel: 'Jatuh Tempo',
-        mobileValue: (row) => formatLibraryDate(row.dueDate),
+        mobileValue: (row) => formatDate(row.dueDate),
       },
       cell: ({ row }) =>
         h(
@@ -70,7 +70,7 @@ export function createLoanColumns(
               ? 'text-destructive tabular-nums'
               : 'tabular-nums',
           },
-          formatLibraryDate(row.original.dueDate),
+          formatDate(row.original.dueDate),
         ),
     },
     {

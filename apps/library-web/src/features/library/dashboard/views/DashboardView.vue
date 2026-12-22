@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -12,7 +13,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { formatRupiah } from '@/shared/format'
 import { createTopTitlesColumns } from '../components/topTitlesColumns'
 import { useLibraryDashboard } from '../composables/useLibraryDashboard'
 import type { TopBorrowedTitle } from '../types'

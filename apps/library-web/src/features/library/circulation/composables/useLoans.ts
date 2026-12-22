@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -9,7 +10,7 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { extractLibraryError, formatLibraryDate } from '@/shared/format'
+import { extractLibraryError } from '@/shared/format'
 import { circulationService } from '../services/circulationService'
 import type {
   BorrowerType,
@@ -110,7 +111,7 @@ export function useLoans() {
     mutationFn: (id: string) => circulationService.renewLoan(id),
     onSuccess: async (loan) => {
       toast.success(
-        `Pinjaman "${loan.title}" diperpanjang hingga ${formatLibraryDate(loan.dueDate)}.`,
+        `Pinjaman "${loan.title}" diperpanjang hingga ${formatDate(loan.dueDate)}.`,
       )
       await invalidateAll()
     },
