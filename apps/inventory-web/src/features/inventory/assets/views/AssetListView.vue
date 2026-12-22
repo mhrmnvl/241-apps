@@ -13,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { clampPageLimit } from '@/shared/format'
 import type { DeleteActionCallbacks } from '@/shared/table'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import AssetFilterDialog from '../components/AssetFilterDialog.vue'
@@ -61,7 +60,7 @@ async function handleDelete(
 
 const tableColumns = computed(() =>
   createAssetColumns({
-    rowOffset: (page.value - 1) * clampPageLimit(pageSize.value),
+    rowOffset: (page.value - 1) * pageSize.value,
     statuses: metadata.value.statuses,
     showActions:
       can('inventory-assets.update') || can('inventory-assets.delete'),
@@ -143,11 +142,11 @@ const tableColumns = computed(() =>
             :data="assets"
             :total-items="totalItems"
             :page="page"
-            :page-size="clampPageLimit(pageSize)"
+            :page-size="pageSize"
             :is-loading="isPending"
             item-label="aset"
             @update:page="page = $event"
-            @update:page-size="pageSize = clampPageLimit($event)"
+            @update:page-size="pageSize = $event"
           />
         </div>
       </CardContent>

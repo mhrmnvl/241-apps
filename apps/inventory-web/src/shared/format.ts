@@ -44,11 +44,6 @@ export function blankToUndefined(
   return trimmed.length > 0 ? trimmed : undefined
 }
 
-export function clampPageLimit(limit: number): number {
-  if (!Number.isFinite(limit)) return 1
-  return Math.min(100, Math.max(1, Math.trunc(limit)))
-}
-
 export function extractInventoryError(
   error: unknown,
   fallback: string,

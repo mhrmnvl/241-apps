@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import {
-  blankToNull,
-  blankToUndefined,
-  clampPageLimit,
-  extractInventoryError,
-} from './format'
+import { blankToNull, blankToUndefined, extractInventoryError } from './format'
 
 const INVENTORY_ERROR_CODES = [
   'APPROVAL_NOT_PENDING',
@@ -39,16 +34,6 @@ describe('inventory shared formatters and error translator', () => {
     expect(blankToUndefined(undefined)).toBeUndefined()
     expect(blankToUndefined('abc')).toBe('abc')
     expect(blankToUndefined('  abc  ')).toBe('abc')
-  })
-
-  it('clamps page limit strictly within 1..=100', () => {
-    expect(clampPageLimit(500)).toBe(100)
-    expect(clampPageLimit(100)).toBe(100)
-    expect(clampPageLimit(25)).toBe(25)
-    expect(clampPageLimit(0)).toBe(1)
-    expect(clampPageLimit(-10)).toBe(1)
-    expect(clampPageLimit(Number.NaN)).toBe(1)
-    expect(clampPageLimit(10.9)).toBe(10)
   })
 
   it('maps all 14 backend inventory error codes to Indonesian copy', () => {
