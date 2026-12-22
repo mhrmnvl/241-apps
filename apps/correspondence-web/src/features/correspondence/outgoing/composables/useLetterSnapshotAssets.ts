@@ -4,7 +4,7 @@ import type {
   CorrespondenceSetting,
   CorrespondenceSigner,
 } from '@/features/correspondence/settings/types'
-import { useAuthenticatedAsset } from '@/shared/api/useAuthenticatedAsset'
+import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { outgoingService } from '../services/outgoingService'
 import type {
   LetterPrintAssetUrls,

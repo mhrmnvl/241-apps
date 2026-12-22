@@ -106,10 +106,6 @@ export function useTemplateDialogs(mutations: TemplateDialogMutations) {
       sequenceError.value = extractCorrespondenceError(
         error,
         'Gagal memperbarui nomor urut kategori.',
-        {
-          conflictFallback:
-            'Nomor urut tidak boleh lebih kecil dari nomor surat yang sudah terbit atau terjadi konflik.',
-        },
       )
     }
   }

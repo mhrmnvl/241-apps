@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { extractCorrespondenceError } from '@/shared/api/errorMessage'
-import { useAuthenticatedAsset } from '@/shared/api/useAuthenticatedAsset'
+import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { incomingService } from '../services/incomingService'
 import type {
   CreateDispositionPayload,

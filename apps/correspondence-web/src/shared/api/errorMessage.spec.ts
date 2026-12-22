@@ -1,6 +1,6 @@
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import { describe, expect, it, vi } from 'vitest'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import { uploadFormData } from './clients'
 import { extractCorrespondenceError } from './errorMessage'
 import { extractFirstFile, validateImageUpload } from './imageUpload'
 import { runRowDelete } from './rowDelete'
@@ -49,14 +49,12 @@ describe('extractCorrespondenceError', () => {
     )
   })
 
-  it('uses conflictFallback for generic 409 conflict messages and delegates 5xx/unknown errors to Indonesian error handler', () => {
+  it('falls back for generic 409 conflict messages and delegates 5xx/unknown errors to Indonesian error handler', () => {
     const genericConflict = new ServiceRequestError(409, {
       message: 'Conflict',
     })
     expect(
-      extractCorrespondenceError(genericConflict, 'Fallback', {
-        conflictFallback: 'Nomor urut konflik.',
-      }),
+      extractCorrespondenceError(genericConflict, 'Nomor urut konflik.'),
     ).toBe('Nomor urut konflik.')
 
     const serverError = new ServiceRequestError(500, {

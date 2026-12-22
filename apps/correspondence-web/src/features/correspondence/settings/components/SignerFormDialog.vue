@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { useAuthenticatedAsset } from '@/shared/api/useAuthenticatedAsset'
+import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { signerFormSchema } from '../schemas/settingsSchemas'
 import { settingsService } from '../services/settingsService'
 import type {
