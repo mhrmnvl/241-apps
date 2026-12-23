@@ -55,8 +55,9 @@ updates:
 
   - package-ecosystem: "docker"
     directories:
-      - "/services/*"
-      - "/apps/*"
+      - "/services"
+      - "/apps"
+      - "/infra/gateway"
     schedule:
       interval: "weekly"
       day: "monday"

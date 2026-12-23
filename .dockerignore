@@ -1,0 +1,10 @@
+.git
+.worktrees
+.superpowers
+docs
+**/target
+**/node_modules
+**/dist
+**/dist-dev
+**/.env*
+!**/.env.example
