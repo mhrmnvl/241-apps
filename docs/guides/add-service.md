@@ -6,4 +6,4 @@
 4. Expose `--migrate` and `--healthcheck` flags in `src/main.rs` and `src/bin/emit_openapi.rs` writing `contracts/<name>/openapi.json`.
 5. Add a multi-stage `Dockerfile` using `cargo-chef` and `gcr.io/distroless/cc-debian12`.
 6. Write unit tests, `#[sqlx::test]` repository tests, and full-router `wiremock` E2E tests.
-7. Verify `bash scripts/gate.sh` passes with zero warnings and zero guardrail violations.
+7. The [full gate](../standards/testing.md#full-gate) passes.
