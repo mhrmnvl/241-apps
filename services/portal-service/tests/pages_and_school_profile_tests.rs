@@ -831,12 +831,12 @@ async fn navigation_crud_destination_xor_reset_reorder_and_public_filtering(
         send_json(&h.app, Method::GET, "/portal/public/navigation", None, None).await?;
     assert_eq!(st_pub_after, StatusCode::OK);
     let items_after = pub_after["data"].as_array().ok_or("missing items")?;
-    let visi = items_after
+    let vision = items_after
         .iter()
         .find(|i| i["label"] == "Visi Misi")
         .ok_or("missing visi misi")?;
-    assert_eq!(visi["href"], "/visi-misi");
-    assert_eq!(visi["isExternal"], false);
+    assert_eq!(vision["href"], "/visi-misi");
+    assert_eq!(vision["isExternal"], false);
     let ppdb = items_after
         .iter()
         .find(|i| i["label"] == "PPDB")

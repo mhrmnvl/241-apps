@@ -195,9 +195,9 @@ struct SeededSummaryFixture {
 
 struct SeededSubjects {
     math: Uuid,
-    fiqih: Uuid,
-    indo: Uuid,
-    nahwu: Uuid,
+    fiqh: Uuid,
+    indonesian: Uuid,
+    grammar: Uuid,
     stale: Uuid,
     deleted: Uuid,
     removed_cs: Uuid,
@@ -206,9 +206,9 @@ struct SeededSubjects {
 async fn seed_subjects(pool: &PgPool) -> Result<SeededSubjects, sqlx::Error> {
     Ok(SeededSubjects {
         math: insert_subject(pool, Some("MTK"), "Matematika", false).await?,
-        fiqih: insert_subject(pool, Some("FQH"), "Fiqih", false).await?,
-        indo: insert_subject(pool, None, "Bahasa Indonesia", false).await?,
-        nahwu: insert_subject(pool, Some("NHW"), "Nahwu", false).await?,
+        fiqh: insert_subject(pool, Some("FQH"), "Fiqih", false).await?,
+        indonesian: insert_subject(pool, None, "Bahasa Indonesia", false).await?,
+        grammar: insert_subject(pool, Some("NHW"), "Nahwu", false).await?,
         stale: insert_subject(pool, Some("STL"), "Mapel Non Kurikulum", false).await?,
         deleted: insert_subject(pool, Some("DEL"), "Mapel Dihapus", true).await?,
         removed_cs: insert_subject(pool, Some("RMV"), "Mapel Keluar", false).await?,
@@ -222,12 +222,12 @@ async fn seed_curriculum_subjects(
     subs: &SeededSubjects,
 ) -> Result<(), sqlx::Error> {
     link_curriculum_subject(pool, cur_merdeka, subs.math, false).await?;
-    link_curriculum_subject(pool, cur_merdeka, subs.fiqih, false).await?;
-    link_curriculum_subject(pool, cur_merdeka, subs.indo, false).await?;
+    link_curriculum_subject(pool, cur_merdeka, subs.fiqh, false).await?;
+    link_curriculum_subject(pool, cur_merdeka, subs.indonesian, false).await?;
     link_curriculum_subject(pool, cur_merdeka, subs.deleted, false).await?;
     link_curriculum_subject(pool, cur_merdeka, subs.removed_cs, true).await?;
     link_curriculum_subject(pool, cur_k13, subs.math, false).await?;
-    link_curriculum_subject(pool, cur_k13, subs.nahwu, false).await?;
+    link_curriculum_subject(pool, cur_k13, subs.grammar, false).await?;
     Ok(())
 }
 
@@ -240,10 +240,10 @@ async fn seed_layouts(
 ) -> Result<(), sqlx::Error> {
     insert_layout(pool, g7, subs.stale, Some("Peminatan"), 0).await?;
     insert_layout(pool, g7, subs.deleted, Some("Diniyah"), 1).await?;
-    insert_layout(pool, g7, subs.fiqih, Some("Diniyah"), 2).await?;
+    insert_layout(pool, g7, subs.fiqh, Some("Diniyah"), 2).await?;
     insert_layout(pool, g7, subs.math, None, 3).await?;
     insert_layout(pool, g8, subs.math, Some("   "), 1).await?;
-    insert_layout(pool, g8, subs.nahwu, Some("Diniyah"), 2).await?;
+    insert_layout(pool, g8, subs.grammar, Some("Diniyah"), 2).await?;
     insert_layout(pool, g9, subs.deleted, Some("Diniyah"), 0).await?;
     insert_layout(pool, g9, subs.stale, None, 1).await?;
     Ok(())

@@ -1,10 +1,10 @@
 import { computed, type ComputedRef, onScopeDispose, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { outgoingService } from '../services/outgoingService'
-import type { SiakadLookupMode } from '../types'
+import type { DirectoryLookupMode } from '../types'
 
-export function useSiakadLookup(
-  mode: ComputedRef<SiakadLookupMode>,
+export function useDirectoryLookup(
+  mode: ComputedRef<DirectoryLookupMode>,
   searchTerm: ComputedRef<string>,
 ) {
   const debouncedSearch = ref(searchTerm.value)

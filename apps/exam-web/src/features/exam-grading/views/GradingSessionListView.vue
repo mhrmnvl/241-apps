@@ -31,27 +31,27 @@ const scheduleId = computed(() => String(route.params.scheduleId ?? ''))
 const { sectionPrefix } = useRouteCategory()
 const gradingBaseHref = computed(() => `${sectionPrefix.value}/grading`)
 const backLabel = computed(() =>
-  typeof route.query.periode === 'string' && route.query.periode !== ''
+  typeof route.query.event === 'string' && route.query.event !== ''
     ? 'Kembali ke daftar kelas'
     : 'Kembali ke Penilaian Ujian',
 )
 const backHref = computed(() => {
-  const periode = route.query.periode
-  const mapel = route.query.mapel
-  const tingkat = route.query.tingkat
-  if (typeof periode !== 'string' || periode === '') {
+  const event = route.query.event
+  const subject = route.query.subject
+  const grade = route.query.grade
+  if (typeof event !== 'string' || event === '') {
     return gradingBaseHref.value
   }
-  const base = `${gradingBaseHref.value}/period/${periode}`
-  if (typeof mapel !== 'string' || mapel === '') return base
-  const subject = `${base}/${mapel}`
-  return typeof tingkat === 'string' && tingkat !== ''
-    ? `${subject}/${tingkat}`
-    : subject
+  const base = `${gradingBaseHref.value}/period/${event}`
+  if (typeof subject !== 'string' || subject === '') return base
+  const subjectHref = `${base}/${subject}`
+  return typeof grade === 'string' && grade !== ''
+    ? `${subjectHref}/${grade}`
+    : subjectHref
 })
 const examTitle = computed(() =>
-  typeof route.query.judul === 'string' && route.query.judul !== ''
-    ? route.query.judul
+  typeof route.query.title === 'string' && route.query.title !== ''
+    ? route.query.title
     : 'Daftar Siswa',
 )
 const status = ref('ALL')

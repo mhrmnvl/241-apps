@@ -94,11 +94,11 @@ export function useRocketRaceBoard() {
     commit(engine.selectRocketChoice(s, key), false)
   }
 
-  function onAwardRebutan(teamId: string | null): void {
+  function onAwardBuzzer(teamId: string | null): void {
     const s = session.value
     if (!s) return
     if (teamId) sound.play('bonus')
-    commit(engine.awardRocketRebutan(s, teamId), true)
+    commit(engine.awardRocketBuzzer(s, teamId), true)
   }
 
   function onCloseResolved(): void {
@@ -156,7 +156,7 @@ export function useRocketRaceBoard() {
     onRevealAnswer,
     onJudgeShort,
     onSelectChoice,
-    onAwardRebutan,
+    onAwardBuzzer,
     onCloseResolved,
     onSelectTeam,
     onNudgeStep,

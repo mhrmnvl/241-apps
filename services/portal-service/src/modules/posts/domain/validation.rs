@@ -59,7 +59,8 @@ fn validate_type_specific_create(
     expires_at: Option<Timestamp>,
     attachment_file_id: Option<Uuid>,
 ) -> Result<(), AppError> {
-    if post_type != PostType::Pengumuman && (expires_at.is_some() || attachment_file_id.is_some()) {
+    if post_type != PostType::Announcement && (expires_at.is_some() || attachment_file_id.is_some())
+    {
         return Err(AppError::bad_request("ANNOUNCEMENT_ONLY_FIELDS"));
     }
     Ok(())
@@ -70,7 +71,7 @@ pub(crate) fn validate_type_specific_update(
     expires_at: &PatchField<Timestamp>,
     attachment_file_id: &PatchField<Uuid>,
 ) -> Result<(), AppError> {
-    if post_type != PostType::Pengumuman
+    if post_type != PostType::Announcement
         && (expires_at.value().is_some() || attachment_file_id.value().is_some())
     {
         return Err(AppError::bad_request("ANNOUNCEMENT_ONLY_FIELDS"));

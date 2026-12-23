@@ -1,0 +1,34 @@
+{
+  "allow": {
+    "apps/correspondence-web": [
+      "alamat_sekolah",
+      "jabatan_pegawai",
+      "jabatan_penandatangan",
+      "jenis_kelamin_siswa",
+      "kelas",
+      "kelas_siswa",
+      "nama_pegawai",
+      "nama_penandatangan",
+      "nama_sekolah",
+      "nama_siswa",
+      "nip_pegawai",
+      "tabel_pegawai",
+      "tahun_ajaran",
+      "ttl_siswa"
+    ],
+    "apps/exam-web": ["Kelas", "Soal", "Tingkat"],
+    "apps/finance-web": ["UJIAN_AKHIR"],
+    "apps/portal-web": [
+      "ARTIKEL",
+      "BERITA",
+      "PENGUMUMAN",
+      "berita",
+      "galeri",
+      "pengumuman"
+    ]
+  },
+  "frozen": {
+    "apps/assessment-web": 778,
+    "services/assessment-service": 804
+  }
+}

@@ -1,9 +1,9 @@
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import type {
   EmployeeLookupItem,
-  SiakadEmployeePayload,
-  SiakadEmployeesTablePayload,
-  SiakadStudentPayload,
+  DirectoryEmployeePayload,
+  DirectoryEmployeesTablePayload,
+  DirectoryStudentPayload,
   StudentLookupItem,
 } from '../types'
 import {
@@ -44,7 +44,7 @@ export function formatStudentBirthInfo(
 
 export function buildStudentPayload(
   student: StudentLookupItem,
-): SiakadStudentPayload {
+): DirectoryStudentPayload {
   const classroom = student.classroomName ?? '-'
   return {
     entityId: student.id,
@@ -64,7 +64,7 @@ export function buildStudentPayload(
 
 export function buildEmployeePayload(
   employee: EmployeeLookupItem,
-): SiakadEmployeePayload {
+): DirectoryEmployeePayload {
   const position = employee.positions.join(', ') || '-'
   return {
     entityId: employee.id,
@@ -81,7 +81,7 @@ export function buildEmployeePayload(
 
 export function buildEmployeesTablePayload(
   entries: readonly { item: EmployeeLookupItem; role: string }[],
-): SiakadEmployeesTablePayload {
+): DirectoryEmployeesTablePayload {
   const rows: EmployeeTableRow[] = entries.map((entry) => ({
     name: entry.item.name,
     position: entry.item.positions.join(', ') || '-',

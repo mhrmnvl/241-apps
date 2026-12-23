@@ -8,7 +8,6 @@ import type {
   MyDailyPresence,
   PresenceDayStatus,
   PresenceRecap,
-  PresenceRecapExportRow,
   UpdateDailyPresenceInput,
 } from '../types'
 
@@ -58,16 +57,6 @@ export const employeeAttendanceApi = {
   getRecap(year: number, month: number): Promise<PresenceRecap> {
     return unwrap(
       presenceClient.GET('/presence/daily-records/recap', {
-        params: {
-          query: { year, month, subjectType: 'EMPLOYEE' },
-        },
-      }),
-    )
-  },
-
-  exportRecap(year: number, month: number): Promise<PresenceRecapExportRow[]> {
-    return unwrap(
-      presenceClient.GET('/presence/daily-records/recap/export', {
         params: {
           query: { year, month, subjectType: 'EMPLOYEE' },
         },

@@ -111,13 +111,13 @@ pub fn build_docx_template() -> Result<Vec<u8>, AppError> {
     let mut q_rows = Vec::with_capacity(1 + TEMPLATE_QUESTIONS.len());
     q_rows.push(QUESTION_HEADERS.iter().map(|h| (*h).to_owned()).collect());
     for q in &TEMPLATE_QUESTIONS {
-        let mut row = vec![q.no.to_string(), q.jenis.to_owned(), q.soal.to_owned()];
+        let mut row = vec![q.no.to_string(), q.kind.to_owned(), q.question.to_owned()];
         for choice in q.choices {
             row.push(choice.unwrap_or("").to_owned());
         }
-        row.push(q.kunci.to_owned());
-        row.push(q.abaikan_harakat.unwrap_or("").to_owned());
-        row.push(format!("{}", q.poin));
+        row.push(q.answer_key.to_owned());
+        row.push(q.ignore_harakat.unwrap_or("").to_owned());
+        row.push(format!("{}", q.points));
         q_rows.push(row);
     }
     let mut body = String::new();

@@ -22,7 +22,7 @@ import {
 } from '@mts241alikhlash/ui/select'
 import type { PrintScopeOption } from '../composables/usePrintScope'
 import type { PrintDocumentKey } from '../types'
-import { CAKUPAN, type Cakupan } from './printDocumentColumns'
+import { COVERAGES, type Coverage } from './printDocumentColumns'
 
 const props = defineProps<{
   doc: PrintDocumentKey
@@ -31,7 +31,7 @@ const props = defineProps<{
   printOpen: boolean
   confirmingReset: boolean
   resetting: boolean
-  cakupan: Cakupan
+  coverage: Coverage
   target: string
   scopes: PrintScopeOption[]
 }>()
@@ -39,7 +39,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:printOpen': [value: boolean]
   'update:confirmingReset': [value: boolean]
-  'update:cakupan': [value: Cakupan]
+  'update:coverage': [value: Coverage]
   'update:target': [value: string]
   confirmPrint: []
   confirmReset: []
@@ -48,39 +48,39 @@ const emit = defineEmits<{
 const scopeFieldId = useId()
 const targetFieldId = useId()
 
-const availableCakupan = computed(() =>
-  (Object.keys(CAKUPAN) as Cakupan[]).filter(
+const availableCoverages = computed(() =>
+  (Object.keys(COVERAGES) as Coverage[]).filter(
     (key) => key === 'all' || props.scopes.some((item) => item.group === key),
   ),
 )
 
 const targetScopes = computed(() =>
-  props.scopes.filter((item) => item.group === props.cakupan),
+  props.scopes.filter((item) => item.group === props.coverage),
 )
 
 const targetLabel = computed(() =>
-  props.cakupan === 'grade'
+  props.coverage === 'grade'
     ? 'Tingkat'
-    : props.cakupan === 'room'
+    : props.coverage === 'room'
       ? 'Ruang'
       : 'Kelas',
 )
 
 const targetPlaceholder = computed(() =>
-  props.cakupan === 'grade'
+  props.coverage === 'grade'
     ? 'Pilih tingkat'
-    : props.cakupan === 'room'
+    : props.coverage === 'room'
       ? 'Pilih ruangan'
       : 'Pilih kelas',
 )
 
 const canConfirm = computed(
   () =>
-    props.cakupan === 'all' ||
+    props.coverage === 'all' ||
     targetScopes.value.some((item) => item.key === props.target),
 )
 
-function changeCakupan(value: AcceptableValue) {
+function changeCoverage(value: AcceptableValue) {
   const next = typeof value === 'string' ? value : ''
   if (
     next !== 'all' &&
@@ -90,7 +90,7 @@ function changeCakupan(value: AcceptableValue) {
   ) {
     return
   }
-  emit('update:cakupan', next)
+  emit('update:coverage', next)
   emit('update:target', '')
 }
 </script>
@@ -114,8 +114,8 @@ function changeCakupan(value: AcceptableValue) {
           floating
         >
           <Select
-            :model-value="cakupan"
-            @update:model-value="changeCakupan"
+            :model-value="coverage"
+            @update:model-value="changeCoverage"
           >
             <SelectTrigger
               :id="scopeFieldId"
@@ -125,18 +125,18 @@ function changeCakupan(value: AcceptableValue) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem
-                v-for="key in availableCakupan"
+                v-for="key in availableCoverages"
                 :key="key"
                 :value="key"
               >
-                {{ CAKUPAN[key] }}
+                {{ COVERAGES[key] }}
               </SelectItem>
             </SelectContent>
           </Select>
         </FloatingLabelField>
 
         <FloatingLabelField
-          v-if="cakupan !== 'all'"
+          v-if="coverage !== 'all'"
           :label="targetLabel"
           :for="targetFieldId"
           floating

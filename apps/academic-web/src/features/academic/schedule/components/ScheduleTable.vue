@@ -46,7 +46,7 @@ function lessonSubtitle(lesson: ScheduleLesson): string | null {
   return teacher
 }
 
-function formatPukul(start: string, end: string): string {
+function formatClock(start: string, end: string): string {
   return `${formatTime(start)} - ${formatTime(end)}`
 }
 </script>
@@ -75,7 +75,7 @@ function formatPukul(start: string, end: string): string {
       >
         <template v-if="ts.isLesson === false">
           <div class="cell break-cell">
-            {{ formatPukul(ts.startTime, ts.endTime) }}
+            {{ formatClock(ts.startTime, ts.endTime) }}
           </div>
           <div class="cell break-cell font-semibold">
             {{ formatEntityName(ts.name) }}
@@ -106,7 +106,7 @@ function formatPukul(start: string, end: string): string {
             class="cell lesson-cell"
             :class="idx % 2 === 1 ? 'stripe' : ''"
           >
-            {{ formatPukul(ts.startTime, ts.endTime) }}
+            {{ formatClock(ts.startTime, ts.endTime) }}
           </div>
           <div
             class="cell lesson-cell text-sm"

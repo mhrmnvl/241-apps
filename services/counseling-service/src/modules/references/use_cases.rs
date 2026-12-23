@@ -6,14 +6,14 @@ use uuid::Uuid;
 use crate::modules::references::dto::{
     EmployeeReferenceDto, SearchStudentsQuery, StudentContextDto, StudentReferenceDto,
 };
-use crate::platform::student_lookup::{StudentBiodataPartyRef, StudentSearchQuery};
+use crate::platform::student_lookup::{StudentPersonalDataPartyRef, StudentSearchQuery};
 use crate::state::CounselingState;
 
 fn clean_opt(raw: Option<String>) -> Option<String> {
     raw.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty())
 }
 
-fn clean_party_name(party: Option<StudentBiodataPartyRef>) -> Option<String> {
+fn clean_party_name(party: Option<StudentPersonalDataPartyRef>) -> Option<String> {
     party.and_then(|p| clean_opt(Some(p.name)))
 }
 
@@ -94,8 +94,8 @@ pub(super) async fn get_student_context(
         .find(|s| s.id == student_id)
         .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND"))?;
     let user_ids = [student.user_id];
-    let (biodata, names, directory, classrooms) = tokio::try_join!(
-        state.student_lookup.biodata_by_ids(&student_ids),
+    let (personal_data, names, directory, classrooms) = tokio::try_join!(
+        state.student_lookup.personal_data_by_ids(&student_ids),
         state.profile_lookup.resolve_names(&user_ids),
         state.student_lookup.list_active_directory(),
         state.academic_lookup.list_classrooms(),
@@ -104,7 +104,7 @@ pub(super) async fn get_student_context(
     let full_name = clean_opt(names.get(&student.user_id).cloned())
         .or_else(|| clean_opt(Some(student.nis.clone())))
         .unwrap_or_else(|| "Santri".to_owned());
-    let bio = biodata.into_iter().find(|b| b.id == student_id);
+    let bio = personal_data.into_iter().find(|b| b.id == student_id);
     let (father_name, mother_name, guardian_name) = match bio {
         Some(b) => (
             clean_party_name(b.father),

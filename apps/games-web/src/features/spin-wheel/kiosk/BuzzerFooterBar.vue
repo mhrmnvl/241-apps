@@ -26,7 +26,7 @@ const emit = defineEmits<{
         v-for="team in teams"
         :key="team.id"
         type="button"
-        :data-testid="`rebutan-win-${team.id}`"
+        :data-testid="`buzzer-win-${team.id}`"
         class="arcade-btn rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-700 px-5 py-3 text-lg font-extrabold text-white"
         @click="emit('pickTeam', team.id)"
       >
@@ -34,7 +34,7 @@ const emit = defineEmits<{
       </button>
       <button
         type="button"
-        data-testid="rebutan-none-btn"
+        data-testid="buzzer-none-btn"
         class="arcade-btn inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 px-5 py-3 text-lg font-extrabold text-white"
         @click="emit('pickNone')"
       >

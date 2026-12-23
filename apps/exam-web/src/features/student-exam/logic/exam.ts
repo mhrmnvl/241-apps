@@ -11,27 +11,27 @@ export function formatRemaining(ms: number): string {
     : `${pad(minutes)}:${pad(seconds)}`
 }
 
-export type ExamGroup = 'BISA_DIKERJAKAN' | 'AKAN_DATANG' | 'SELESAI'
+export type ExamGroup = 'OPEN' | 'UPCOMING' | 'FINISHED'
 
 export const GROUP_LABEL: Record<ExamGroup, string> = {
-  BISA_DIKERJAKAN: 'Bisa dikerjakan',
-  AKAN_DATANG: 'Akan datang',
-  SELESAI: 'Selesai',
+  OPEN: 'Bisa dikerjakan',
+  UPCOMING: 'Akan datang',
+  FINISHED: 'Selesai',
 }
 
 export function groupExams(exams: MyExam[]): Record<ExamGroup, MyExam[]> {
   const groups: Record<ExamGroup, MyExam[]> = {
-    BISA_DIKERJAKAN: [],
-    AKAN_DATANG: [],
-    SELESAI: [],
+    OPEN: [],
+    UPCOMING: [],
+    FINISHED: [],
   }
   for (const exam of exams) {
     const group: ExamGroup =
       exam.status === 'OPEN' || exam.status === 'IN_PROGRESS'
-        ? 'BISA_DIKERJAKAN'
+        ? 'OPEN'
         : exam.status === 'UPCOMING'
-          ? 'AKAN_DATANG'
-          : 'SELESAI'
+          ? 'UPCOMING'
+          : 'FINISHED'
     groups[group].push(exam)
   }
   return groups

@@ -378,7 +378,7 @@ async fn create_employee_defaults_username_hashes_argon2id_and_assigns_primary(
     mount_identity(&mock, &["employees.create", "employees.read-personal"]).await;
     let created_uid = Uuid::new_v4();
     let et_id = seeded_et_id(&pool, "PNS").await?;
-    let guru_id = seeded_pos_id(&pool, "Guru").await?;
+    let teacher_id = seeded_pos_id(&pool, "Guru").await?;
 
     Mock::given(method("GET"))
         .and(path("/accounts/lookup"))
@@ -412,7 +412,7 @@ async fn create_employee_defaults_username_hashes_argon2id_and_assigns_primary(
             "phone": "081234567890",
             "nip": "198006152005011001",
             "employmentTypeId": et_id,
-            "positionId": guru_id
+            "positionId": teacher_id
         })),
     )
     .await?;
@@ -871,8 +871,8 @@ async fn list_employees_filters_sorts_and_returns_primary_position_only(
     mount_identity(&mock, &["employees.read"]).await;
     let pns = seeded_et_id(&pool, "PNS").await?;
     let gty = seeded_et_id(&pool, "GTY").await?;
-    let guru = seeded_pos_id(&pool, "Guru").await?;
-    let bendahara = seeded_pos_id(&pool, "Bendahara").await?;
+    let teacher = seeded_pos_id(&pool, "Guru").await?;
+    let treasurer = seeded_pos_id(&pool, "Bendahara").await?;
     let educator_cat = seeded_cat_id(&pool, "EDUCATOR").await?;
     let d = jiff::civil::date(2024, 1, 1);
 
@@ -882,10 +882,10 @@ async fn list_employees_filters_sorts_and_returns_primary_position_only(
     let e1 = insert_employee_row(&pool, u1, Some("NIP-Z"), Some("NUPTK-Z"), pns).await?;
     let e2 = insert_employee_row(&pool, u2, Some("NIP-A1"), None, gty).await?;
     let e3 = insert_employee_row(&pool, u3, None, Some("NUPTK-A2"), pns).await?;
-    insert_emp_pos_row(&pool, e1, guru, d, true).await?;
-    insert_emp_pos_row(&pool, e1, bendahara, d, false).await?;
-    insert_emp_pos_row(&pool, e2, bendahara, d, true).await?;
-    insert_emp_pos_row(&pool, e2, guru, d, false).await?;
+    insert_emp_pos_row(&pool, e1, teacher, d, true).await?;
+    insert_emp_pos_row(&pool, e1, treasurer, d, false).await?;
+    insert_emp_pos_row(&pool, e2, treasurer, d, true).await?;
+    insert_emp_pos_row(&pool, e2, teacher, d, false).await?;
 
     Mock::given(method("POST"))
         .and(path("/profiles/batch"))
@@ -1026,16 +1026,16 @@ async fn get_by_id_me_and_summary_respect_scoping_and_local_db_only(pool: PgPool
     .await;
     let pns = seeded_et_id(&pool, "PNS").await?;
     let gty = seeded_et_id(&pool, "GTY").await?;
-    let guru = seeded_pos_id(&pool, "Guru").await?;
-    let bendahara = seeded_pos_id(&pool, "Bendahara").await?;
+    let teacher = seeded_pos_id(&pool, "Guru").await?;
+    let treasurer = seeded_pos_id(&pool, "Bendahara").await?;
     let d1 = jiff::civil::date(2023, 1, 1);
     let d2 = jiff::civil::date(2024, 1, 1);
 
     let e_me = insert_employee_row(&pool, me_uid, Some("NIP-ME"), None, pns).await?;
     let e_other = insert_employee_row(&pool, other_uid, None, None, gty).await?;
-    insert_emp_pos_row(&pool, e_me, guru, d1, true).await?;
-    insert_emp_pos_row(&pool, e_me, bendahara, d2, false).await?;
-    insert_emp_pos_row(&pool, e_other, bendahara, d1, true).await?;
+    insert_emp_pos_row(&pool, e_me, teacher, d1, true).await?;
+    insert_emp_pos_row(&pool, e_me, treasurer, d2, false).await?;
+    insert_emp_pos_row(&pool, e_other, treasurer, d1, true).await?;
 
     let profile_hits = Arc::new(AtomicUsize::new(0));
     Mock::given(method("POST"))
@@ -1412,7 +1412,7 @@ async fn employee_positions_crud_guards_and_reassignment(pool: PgPool) -> TestRe
     )
     .await;
     let pns = seeded_et_id(&pool, "PNS").await?;
-    let guru = seeded_pos_id(&pool, "Guru").await?;
+    let teacher = seeded_pos_id(&pool, "Guru").await?;
     let humas = seeded_pos_id(&pool, "Humas").await?;
     let cat = seeded_cat_id(&pool, "EDUCATOR").await?;
     let inactive_pos: Uuid = sqlx::query_scalar(
@@ -1444,7 +1444,7 @@ async fn employee_positions_crud_guards_and_reassignment(pool: PgPool) -> TestRe
         Method::POST,
         &base,
         Some("tok"),
-        Some(json!({ "positionId": guru, "hireDate": "2024-01-01", "isPrimary": true })),
+        Some(json!({ "positionId": teacher, "hireDate": "2024-01-01", "isPrimary": true })),
     )
     .await?;
     assert_eq!(st_c1, StatusCode::CREATED);
@@ -1456,7 +1456,7 @@ async fn employee_positions_crud_guards_and_reassignment(pool: PgPool) -> TestRe
         Method::POST,
         &base,
         Some("tok"),
-        Some(json!({ "positionId": guru, "hireDate": "2024-02-01" })),
+        Some(json!({ "positionId": teacher, "hireDate": "2024-02-01" })),
     )
     .await?;
     assert_eq!(st_dup, StatusCode::CONFLICT);
@@ -1506,7 +1506,7 @@ async fn employee_positions_crud_guards_and_reassignment(pool: PgPool) -> TestRe
         Method::POST,
         &base,
         Some("tok"),
-        Some(json!({ "positionId": guru, "hireDate": "2025-01-01" })),
+        Some(json!({ "positionId": teacher, "hireDate": "2025-01-01" })),
     )
     .await?;
     assert_eq!(st_reassign, StatusCode::CREATED);
@@ -1621,7 +1621,7 @@ async fn internal_endpoints_return_exact_consumer_contracts(pool: PgPool) -> Tes
     let pns = seeded_et_id(&pool, "PNS").await?;
     let kepmad = seeded_pos_id(&pool, "Kepala Madrasah").await?;
     let wakamad = seeded_pos_id(&pool, "Wakamad Kurikulum").await?;
-    let guru = seeded_pos_id(&pool, "Guru").await?;
+    let teacher = seeded_pos_id(&pool, "Guru").await?;
     let operator = seeded_pos_id(&pool, "Operator").await?;
     let d1 = jiff::civil::date(2023, 1, 1);
     let d2 = jiff::civil::date(2024, 1, 1);
@@ -1637,7 +1637,7 @@ async fn internal_endpoints_return_exact_consumer_contracts(pool: PgPool) -> Tes
         .execute(&pool)
         .await?;
     insert_emp_pos_row(&pool, e1, wakamad, d2, false).await?;
-    insert_emp_pos_row(&pool, e1, guru, d1, true).await?;
+    insert_emp_pos_row(&pool, e1, teacher, d1, true).await?;
     insert_emp_pos_row(&pool, e2, kepmad, d1, true).await?;
     insert_emp_pos_row(&pool, e2, operator, d2, false).await?;
 

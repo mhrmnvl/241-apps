@@ -50,7 +50,7 @@ const {
 const canImport = computed(
   () => can('students.create') && can('students.update'),
 )
-const isBiodataOpen = ref(false)
+const isPersonalOpen = ref(false)
 const editingStudentId = ref('')
 const searchInput = ref(search.value)
 
@@ -80,7 +80,7 @@ const columns = computed(() =>
       },
       onEdit: (student) => {
         editingStudentId.value = student.id
-        isBiodataOpen.value = true
+        isPersonalOpen.value = true
       },
       onDelete: async (student, { closeAlert, setLoading }) => {
         setLoading(true)
@@ -198,7 +198,7 @@ function resetFilters() {
     />
 
     <EditStudentIdentityDialog
-      v-model:open="isBiodataOpen"
+      v-model:open="isPersonalOpen"
       :student-id="editingStudentId"
       :grades="grades"
       @reload="invalidateStudents"

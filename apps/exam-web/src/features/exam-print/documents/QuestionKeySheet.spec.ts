@@ -139,12 +139,12 @@ describe('QuestionKeySheet', () => {
       },
     ])
 
-    const soalRows = wrapper.findAll('tbody tr.item-soal')
+    const questionRows = wrapper.findAll('tbody tr.item-soal')
     const jawabRows = wrapper.findAll('tbody tr.item-jawab')
-    expect(soalRows).toHaveLength(6)
+    expect(questionRows).toHaveLength(6)
     expect(jawabRows).toHaveLength(6)
 
-    expect(soalRows[0].text()).toContain('Soal')
+    expect(questionRows[0].text()).toContain('Soal')
     expect(jawabRows[0].text()).toContain('Pilihan')
     expect(jawabRows[0].findAll('.choice-item.is-correct')).toHaveLength(1)
     expect(jawabRows[0].find('.choice-item.is-correct').text()).toContain('B.')

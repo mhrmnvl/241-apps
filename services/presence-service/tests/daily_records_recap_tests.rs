@@ -788,10 +788,6 @@ async fn me_endpoint_defaults_jakarta_month_ignores_user_id_and_denies_wider_rou
             Method::GET,
             "/presence/daily-records/recap?year=2026&month=8".to_owned(),
         ),
-        (
-            Method::GET,
-            "/presence/daily-records/recap/export?year=2026&month=8".to_owned(),
-        ),
         (Method::GET, format!("/presence/daily-records/{rec_id}")),
     ] {
         let (denied, _) =
@@ -813,9 +809,7 @@ async fn me_endpoint_defaults_jakarta_month_ignores_user_id_and_denies_wider_rou
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn recap_and_export_compute_roster_working_days_and_indonesian_keys(
-    pool: PgPool,
-) -> TestResult {
+async fn recap_computes_roster_and_working_days(pool: PgPool) -> TestResult {
     seed_default_pattern(&pool, 10).await?;
     seed_holiday(&pool, d(2026, 8, 17)?, "HUT RI").await?;
     close_period(&pool, 2026, 8).await?;
@@ -907,30 +901,6 @@ async fn recap_and_export_compute_roster_working_days_and_indonesian_keys(
     assert_eq!(rows[1]["leaveDays"], 1);
     assert_eq!(rows[1]["officialDutyDays"], 1);
     assert_eq!(rows[1]["attendanceRate"], 94.7);
-
-    let (exp_st, export) = send_json(
-        &harness.router,
-        Method::GET,
-        "/presence/daily-records/recap/export?year=2026&month=8",
-        Some("reader"),
-        None,
-        None,
-    )
-    .await?;
-    assert_eq!(exp_st, StatusCode::OK);
-    let exp_rows = export["data"].as_array().ok_or("exp rows")?;
-    assert_eq!(exp_rows[0]["Nama"], "—");
-    assert_eq!(exp_rows[0]["Persentase Kehadiran"], 0.0);
-    assert_eq!(exp_rows[1]["Nama"], "Zainab");
-    assert_eq!(exp_rows[1]["Hadir"], 18);
-    assert_eq!(exp_rows[1]["Alpa"], 1);
-    assert_eq!(exp_rows[1]["Terlambat"], 1);
-    assert_eq!(exp_rows[1]["Menit Terlambat"], 12);
-    assert_eq!(exp_rows[1]["Pulang Cepat"], 1);
-    assert_eq!(exp_rows[1]["Izin"], 1);
-    assert_eq!(exp_rows[1]["Dinas Luar"], 1);
-    assert!(exp_rows[1]["Persentase Kehadiran"].is_f64());
-    assert_eq!(exp_rows[1]["Persentase Kehadiran"], 94.7);
 
     let student_id = Uuid::new_v4();
     seed_credential(

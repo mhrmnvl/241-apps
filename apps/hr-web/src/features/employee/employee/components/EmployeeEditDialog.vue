@@ -98,7 +98,7 @@ const dialog = useEmployeeEditForm({
         floating
       >
         <Select
-          :model-value="dialog.kategori.value"
+          :model-value="dialog.categoryId.value"
           @update:model-value="
             (v) => dialog.setCategory(typeof v === 'string' ? v : '')
           "

@@ -833,14 +833,14 @@ async fn positions_patch_rejects_soft_deleted_category(pool: PgPool) -> TestResu
     .await?;
     assert_eq!(st_del, StatusCode::NO_CONTENT);
 
-    let guru_id: Uuid =
+    let teacher_id: Uuid =
         sqlx::query_scalar("SELECT id FROM positions WHERE name = 'Guru' AND deleted_at IS NULL")
             .fetch_one(&pool)
             .await?;
     let (st_patch, _) = send_json(
         &app,
         Method::PATCH,
-        &format!("/positions/{guru_id}"),
+        &format!("/positions/{teacher_id}"),
         Some("t"),
         Some(json!({ "categoryId": del_cat_id })),
     )

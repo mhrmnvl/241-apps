@@ -187,10 +187,10 @@ async fn assert_subject_auth_and_create_guards(
         )
         .await?;
     assert_eq!(long_code, StatusCode::BAD_REQUEST);
-    let fiqih_id = create_subject_ok(app, "  Fiqih  ", Some("  FQH  ")).await?;
+    let fiqh_id = create_subject_ok(app, "  Fiqih  ", Some("  FQH  ")).await?;
     let mtk_id = create_subject_ok(app, "Matematika", Some("   ")).await?;
     assert_subject_create_conflicts(app).await?;
-    Ok((fiqih_id, mtk_id))
+    Ok((fiqh_id, mtk_id))
 }
 
 async fn assert_subject_create_conflicts(app: &TestApp) -> TestResult {
@@ -252,7 +252,7 @@ async fn assert_patch_set_keep_conflict(app: &TestApp, mtk_id: Uuid) -> TestResu
     Ok(())
 }
 
-async fn assert_patch_clear_and_blank(app: &TestApp, fiqih_id: Uuid, mtk_id: Uuid) -> TestResult {
+async fn assert_patch_clear_and_blank(app: &TestApp, fiqh_id: Uuid, mtk_id: Uuid) -> TestResult {
     let (st_null, body_null) = app
         .bearer(
             Method::PATCH,
@@ -264,11 +264,11 @@ async fn assert_patch_clear_and_blank(app: &TestApp, fiqih_id: Uuid, mtk_id: Uui
     assert_eq!(st_null, StatusCode::OK);
     assert!(body_null["data"]["code"].is_null());
 
-    let fiqih_path = format!("/subjects/{fiqih_id}");
+    let fiqh_path = format!("/subjects/{fiqh_id}");
     let (st_blank, body_blank) = app
         .bearer(
             Method::PATCH,
-            &fiqih_path,
+            &fiqh_path,
             "update",
             Some(json!({ "code": "   " })),
         )
@@ -279,7 +279,7 @@ async fn assert_patch_clear_and_blank(app: &TestApp, fiqih_id: Uuid, mtk_id: Uui
     let (st_restore, _) = app
         .bearer(
             Method::PATCH,
-            &fiqih_path,
+            &fiqh_path,
             "update",
             Some(json!({ "code": "FQH" })),
         )
@@ -290,7 +290,7 @@ async fn assert_patch_clear_and_blank(app: &TestApp, fiqih_id: Uuid, mtk_id: Uui
 
 async fn assert_enriched_list_and_search(
     app: &TestApp,
-    fiqih_id: Uuid,
+    fiqh_id: Uuid,
     mtk_id: Uuid,
     ta_a: Uuid,
     ta_b: Uuid,
@@ -301,7 +301,7 @@ async fn assert_enriched_list_and_search(
     assert_eq!(st_list, StatusCode::OK);
     assert_eq!(body_list["meta"]["total"], json!(2));
     assert_eq!(body_list["meta"]["limit"], json!(100));
-    assert_first_subject_assignments(&body_list["data"][0], fiqih_id, ta_a, ta_b);
+    assert_first_subject_assignments(&body_list["data"][0], fiqh_id, ta_a, ta_b);
     assert_eq!(body_list["data"][1]["id"], json!(mtk_id));
     assert_eq!(
         body_list["data"][1]["_count"]["teachingAssignments"],
@@ -313,12 +313,12 @@ async fn assert_enriched_list_and_search(
         .await?;
     assert_eq!(st_search, StatusCode::OK);
     assert_eq!(body_search["meta"]["total"], json!(1));
-    assert_eq!(body_search["data"][0]["id"], json!(fiqih_id));
+    assert_eq!(body_search["data"][0]["id"], json!(fiqh_id));
     Ok(())
 }
 
-fn assert_first_subject_assignments(first: &Value, fiqih_id: Uuid, ta_a: Uuid, ta_b: Uuid) {
-    assert_eq!(first["id"], json!(fiqih_id));
+fn assert_first_subject_assignments(first: &Value, fiqh_id: Uuid, ta_a: Uuid, ta_b: Uuid) {
+    assert_eq!(first["id"], json!(fiqh_id));
     assert_eq!(first["_count"]["teachingAssignments"], json!(2));
     assert_eq!(first["teachingAssignments"][0]["id"], json!(ta_a));
     assert_eq!(
@@ -336,14 +336,14 @@ fn assert_first_subject_assignments(first: &Value, fiqih_id: Uuid, ta_a: Uuid, t
     );
 }
 
-async fn assert_internal_by_ids(app: &TestApp, fiqih_id: Uuid, mtk_id: Uuid) -> TestResult {
+async fn assert_internal_by_ids(app: &TestApp, fiqh_id: Uuid, mtk_id: Uuid) -> TestResult {
     let (st_unauth, _) = send_json(
         &app.router,
         Method::POST,
         "/subjects/by-ids",
         None,
         None,
-        Some(json!({ "ids": [fiqih_id] })),
+        Some(json!({ "ids": [fiqh_id] })),
     )
     .await?;
     assert_eq!(st_unauth, StatusCode::UNAUTHORIZED);
@@ -352,14 +352,14 @@ async fn assert_internal_by_ids(app: &TestApp, fiqih_id: Uuid, mtk_id: Uuid) -> 
         .internal(
             Method::POST,
             "/subjects/by-ids",
-            Some(json!({ "ids": [fiqih_id, mtk_id, Uuid::new_v4()] })),
+            Some(json!({ "ids": [fiqh_id, mtk_id, Uuid::new_v4()] })),
         )
         .await?;
     assert_eq!(st_ids, StatusCode::OK);
     assert_eq!(
         body_ids["data"],
         json!([
-            { "id": fiqih_id, "name": "Fiqih", "code": "FQH" },
+            { "id": fiqh_id, "name": "Fiqih", "code": "FQH" },
             { "id": mtk_id, "name": "Matematika Wajib", "code": null }
         ])
     );
@@ -382,8 +382,8 @@ async fn assert_internal_by_ids(app: &TestApp, fiqih_id: Uuid, mtk_id: Uuid) -> 
     Ok(())
 }
 
-async fn assert_get_one_and_delete(app: &TestApp, fiqih_id: Uuid) -> TestResult {
-    let path = format!("/subjects/{fiqih_id}");
+async fn assert_get_one_and_delete(app: &TestApp, fiqh_id: Uuid) -> TestResult {
+    let path = format!("/subjects/{fiqh_id}");
     let (st_fetch, body_fetch) = app.bearer(Method::GET, &path, "read", None).await?;
     assert_eq!(st_fetch, StatusCode::OK);
     assert_eq!(
@@ -412,9 +412,9 @@ async fn subjects_crud_active_semester_enrichment_and_zero_write_overfetch(
 ) -> TestResult {
     let app = TestApp::new(pool.clone());
     grant_subject_perms(&app).await;
-    let (fiqih_id, mtk_id) = assert_subject_auth_and_create_guards(&app).await?;
+    let (fiqh_id, mtk_id) = assert_subject_auth_and_create_guards(&app).await?;
     assert_patch_set_keep_conflict(&app, mtk_id).await?;
-    assert_patch_clear_and_blank(&app, fiqih_id, mtk_id).await?;
+    assert_patch_clear_and_blank(&app, fiqh_id, mtk_id).await?;
     assert_eq!(app.hr_lookup.call_count(), 0);
     assert_eq!(app.profile_lookup.call_count(), 0);
 
@@ -428,15 +428,15 @@ async fn subjects_crud_active_semester_enrichment_and_zero_write_overfetch(
 
     let (emp_1, _) = seed_employee(&app, Some("198001"), Some("Ustadz Hasan")).await;
     let (emp_2, _) = seed_employee(&app, Some("198002"), None).await;
-    let ta_b = insert_assignment(&pool, emp_2, c_b, fiqih_id, sem_active, false).await?;
-    let ta_a = insert_assignment(&pool, emp_1, c_a, fiqih_id, sem_active, false).await?;
-    insert_assignment(&pool, emp_1, c_del, fiqih_id, sem_active, false).await?;
-    insert_assignment(&pool, emp_1, c_b, fiqih_id, sem_active, true).await?;
-    insert_assignment(&pool, emp_1, c_a, fiqih_id, sem_inactive, false).await?;
+    let ta_b = insert_assignment(&pool, emp_2, c_b, fiqh_id, sem_active, false).await?;
+    let ta_a = insert_assignment(&pool, emp_1, c_a, fiqh_id, sem_active, false).await?;
+    insert_assignment(&pool, emp_1, c_del, fiqh_id, sem_active, false).await?;
+    insert_assignment(&pool, emp_1, c_b, fiqh_id, sem_active, true).await?;
+    insert_assignment(&pool, emp_1, c_a, fiqh_id, sem_inactive, false).await?;
 
-    assert_enriched_list_and_search(&app, fiqih_id, mtk_id, ta_a, ta_b).await?;
-    assert_internal_by_ids(&app, fiqih_id, mtk_id).await?;
-    assert_get_one_and_delete(&app, fiqih_id).await
+    assert_enriched_list_and_search(&app, fiqh_id, mtk_id, ta_a, ta_b).await?;
+    assert_internal_by_ids(&app, fiqh_id, mtk_id).await?;
+    assert_get_one_and_delete(&app, fiqh_id).await
 }
 
 #[sqlx::test(migrations = "./migrations")]

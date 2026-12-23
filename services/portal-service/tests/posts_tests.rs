@@ -871,7 +871,7 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn public_posts_listing_pengumuman_scopes_related_and_author_fallback(
+async fn public_posts_listing_announcements_scopes_related_and_author_fallback(
     pool: PgPool,
 ) -> TestResult {
     let h = build_harness(pool.clone())?;
@@ -1025,7 +1025,7 @@ async fn public_posts_listing_pengumuman_scopes_related_and_author_fallback(
     assert_eq!(st_deg, StatusCode::OK);
     assert_eq!(deg_body["data"]["authorName"], "—");
 
-    let latest_ann = find_latest_public(&h.state, PostType::Pengumuman, 5, now).await?;
+    let latest_ann = find_latest_public(&h.state, PostType::Announcement, 5, now).await?;
     assert_eq!(latest_ann.len(), 1);
     assert_eq!(latest_ann[0].slug, "aktif-pengumuman");
 
@@ -1035,7 +1035,7 @@ async fn public_posts_listing_pengumuman_scopes_related_and_author_fallback(
     let sitemap = find_visible_for_sitemap(&pool, now).await?;
     assert_eq!(sitemap.len(), 7);
 
-    let meta = find_public_meta(&pool, PostType::Berita, "berita-same", now).await?;
+    let meta = find_public_meta(&pool, PostType::News, "berita-same", now).await?;
     assert!(meta.is_some());
     Ok(())
 }

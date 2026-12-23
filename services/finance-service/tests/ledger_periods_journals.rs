@@ -163,7 +163,7 @@ async fn send_json(
 }
 
 struct SeedFixture {
-    kas_id: Uuid,
+    cash_id: Uuid,
     coa_1101: Uuid,
     coa_3101: Uuid,
     coa_3201: Uuid,
@@ -171,13 +171,13 @@ struct SeedFixture {
     coa_5101: Uuid,
     fund_spp: Uuid,
     fund_bos: Uuid,
-    fund_tabungan: Uuid,
+    savings_fund: Uuid,
     cat_spp_in: Uuid,
     cat_bos_out: Uuid,
 }
 
 async fn load_seed(pool: &PgPool) -> Result<SeedFixture, sqlx::Error> {
-    let kas_id: Uuid = sqlx::query_scalar("SELECT id FROM cash_accounts WHERE code = 'KAS_TUNAI'")
+    let cash_id: Uuid = sqlx::query_scalar("SELECT id FROM cash_accounts WHERE code = 'KAS_TUNAI'")
         .fetch_one(pool)
         .await?;
     let coa_1101 = account_id(pool, "1101").await?;
@@ -187,7 +187,7 @@ async fn load_seed(pool: &PgPool) -> Result<SeedFixture, sqlx::Error> {
     let coa_5101 = account_id(pool, "5101").await?;
     let fund_spp = fund_id(pool, "SPP").await?;
     let fund_bos = fund_id(pool, "BOS").await?;
-    let fund_tabungan = fund_id(pool, "TABUNGAN").await?;
+    let savings_fund = fund_id(pool, "TABUNGAN").await?;
     let cat_spp_in: Uuid = sqlx::query_scalar(
         "SELECT id FROM transaction_categories WHERE fund_id = $1 AND code = 'UANG_SPP'",
     )
@@ -201,7 +201,7 @@ async fn load_seed(pool: &PgPool) -> Result<SeedFixture, sqlx::Error> {
     .fetch_one(pool)
     .await?;
     Ok(SeedFixture {
-        kas_id,
+        cash_id,
         coa_1101,
         coa_3101,
         coa_3201,
@@ -209,7 +209,7 @@ async fn load_seed(pool: &PgPool) -> Result<SeedFixture, sqlx::Error> {
         coa_5101,
         fund_spp,
         fund_bos,
-        fund_tabungan,
+        savings_fund,
         cat_spp_in,
         cat_bos_out,
     })
@@ -381,8 +381,8 @@ async fn concurrent_cash_outflow_race_allows_one_and_blocks_second(pool: PgPool)
         AppError::Conflict(ref refusal) if refusal.code == "CASH_ACCOUNT_BALANCE_INSUFFICIENT"
     ));
 
-    let snap = read_balances_snapshot(&pool, &[s.kas_id], &[s.fund_spp]).await?;
-    assert_eq!(snap.cash_account_balances.get(&s.kas_id), Some(&100_000));
+    let snap = read_balances_snapshot(&pool, &[s.cash_id], &[s.fund_spp]).await?;
+    assert_eq!(snap.cash_account_balances.get(&s.cash_id), Some(&100_000));
     assert_eq!(snap.fund_cash_balances.get(&s.fund_spp), Some(&100_000));
     Ok(())
 }
@@ -500,7 +500,7 @@ async fn fiscal_period_close_blocks_pending_approval_and_closed_period_blocks_po
          (document_number, direction, transaction_date, cash_account_id, fund_id, category_id, amount, description, status, created_by) \
          VALUES ('KK-202611-0001', 'OUTFLOW', '2026-11-15', $1, $2, $3, 50000, 'Pending', 'PENDING_APPROVAL', $4)",
     )
-    .bind(s.kas_id)
+    .bind(s.cash_id)
     .bind(s.fund_bos)
     .bind(s.cat_bos_out)
     .bind(actor)
@@ -846,7 +846,7 @@ async fn assert_opening_balance_rejections(state: &FinanceState, s: &SeedFixture
         Some(json!({
             "entryDate": "2026-12-01",
             "description": "Saldo tabungan",
-            "lines": [{ "accountId": s.coa_1101, "fundId": s.fund_tabungan, "debit": 100_000 }]
+            "lines": [{ "accountId": s.coa_1101, "fundId": s.savings_fund, "debit": 100_000 }]
         })),
     )
     .await?;
@@ -1188,8 +1188,8 @@ async fn concurrent_double_reversal_race_allows_exactly_one(pool: PgPool) -> Tes
     };
     assert_eq!(err.status_code(), StatusCode::CONFLICT);
 
-    let snap = read_balances_snapshot(&pool, &[s.kas_id], &[s.fund_spp]).await?;
-    assert_eq!(snap.cash_account_balances.get(&s.kas_id), Some(&0));
+    let snap = read_balances_snapshot(&pool, &[s.cash_id], &[s.fund_spp]).await?;
+    assert_eq!(snap.cash_account_balances.get(&s.cash_id), Some(&0));
     assert_eq!(snap.fund_cash_balances.get(&s.fund_spp), Some(&0));
     Ok(())
 }

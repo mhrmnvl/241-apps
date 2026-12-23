@@ -452,9 +452,9 @@ async fn public_cache_discards_stale_fill_after_in_flight_invalidate() -> TestRe
 
 fn assert_visibility_enums_and_locks() {
     assert_eq!(PUBLIC_MEDIA_PATH, "/portal/public/media");
-    assert_eq!(PostType::from_public_path("BeRiTa"), Some(PostType::Berita));
-    assert_eq!(PostType::Pengumuman.as_public_path(), "pengumuman");
-    assert_eq!(PostType::Artikel.as_str(), "ARTIKEL");
+    assert_eq!(PostType::from_public_path("BeRiTa"), Some(PostType::News));
+    assert_eq!(PostType::Announcement.as_public_path(), "pengumuman");
+    assert_eq!(PostType::Article.as_str(), "ARTIKEL");
     assert_eq!(ContentStatus::Scheduled.as_str(), "SCHEDULED");
     assert_eq!(MediaUsageKind::AlbumPhoto.as_str(), "ALBUM_PHOTO");
     assert_eq!(AppKey::Portal.as_lower(), "portal");

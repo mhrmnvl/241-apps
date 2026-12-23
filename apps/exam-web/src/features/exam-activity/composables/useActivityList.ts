@@ -29,7 +29,7 @@ export function useActivityList() {
   )
 
   const periodId = computed(() => {
-    const raw = route.query.periode
+    const raw = route.query.event
     const value = Array.isArray(raw) ? raw[0] : raw
     return typeof value === 'string' && value !== '' ? value : null
   })
@@ -112,7 +112,7 @@ export function useActivityList() {
   }
   function openPeriod(id: string) {
     page.value = 1
-    void router.push({ path: route.path, query: { periode: id } })
+    void router.push({ path: route.path, query: { event: id } })
   }
   function goBack() {
     page.value = 1
@@ -121,7 +121,7 @@ export function useActivityList() {
   function openCreate() {
     const query =
       periodId.value !== null && periodId.value !== NO_PERIOD
-        ? { periode: periodId.value }
+        ? { event: periodId.value }
         : undefined
     void router.push({ path: `${sectionPrefix.value}/activities/new`, query })
   }

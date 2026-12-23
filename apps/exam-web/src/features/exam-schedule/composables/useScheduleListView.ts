@@ -56,8 +56,8 @@ export function useScheduleListView() {
     return typeof value === 'string' && value !== '' ? value : null
   }
 
-  const periodId = computed(() => queryValue('periode'))
-  const dayId = computed(() => queryValue('hari'))
+  const periodId = computed(() => queryValue('event'))
+  const dayId = computed(() => queryValue('day'))
   const hasPeriods = computed(() =>
     schedules.value.some((item) => item.eventId != null),
   )
@@ -98,10 +98,10 @@ export function useScheduleListView() {
       : 'Kembali ke semua periode',
   )
 
-  function go(periode: string | null, hari: string | null = null) {
+  function go(event: string | null, day: string | null = null) {
     const query: Record<string, string> = {}
-    if (periode !== null) query.periode = periode
-    if (hari !== null) query.hari = hari
+    if (event !== null) query.event = event
+    if (day !== null) query.day = day
     void router.push({ path: route.path, query })
   }
 

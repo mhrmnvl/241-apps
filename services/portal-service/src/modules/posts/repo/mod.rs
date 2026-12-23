@@ -78,9 +78,9 @@ pub(super) struct PostDbRow {
 
 pub(super) fn parse_post_type(raw: &str) -> Result<PostType, AppError> {
     match raw {
-        "BERITA" => Ok(PostType::Berita),
-        "ARTIKEL" => Ok(PostType::Artikel),
-        "PENGUMUMAN" => Ok(PostType::Pengumuman),
+        "BERITA" => Ok(PostType::News),
+        "ARTIKEL" => Ok(PostType::Article),
+        "PENGUMUMAN" => Ok(PostType::Announcement),
         other => Err(AppError::internal(format!("unknown post type: {other}"))),
     }
 }

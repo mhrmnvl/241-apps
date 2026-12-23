@@ -95,7 +95,7 @@ pub(crate) async fn list_with_counts_and_schedules(
     }
 
     let ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
-    let mut by_ekskul = fetch_schedules_map(pool, &ids).await?;
+    let mut by_extracurricular = fetch_schedules_map(pool, &ids).await?;
     Ok(rows
         .into_iter()
         .map(|row| ExtracurricularDto {
@@ -103,7 +103,7 @@ pub(crate) async fn list_with_counts_and_schedules(
             name: row.name,
             description: row.description,
             supervisor_employee_id: row.supervisor_employee_id,
-            schedules: by_ekskul.remove(&row.id).unwrap_or_default(),
+            schedules: by_extracurricular.remove(&row.id).unwrap_or_default(),
             member_count: row.member_count,
         })
         .collect())
@@ -138,9 +138,9 @@ pub(crate) async fn list_rosters(
     .fetch_all(pool)
     .await?;
 
-    let mut by_ekskul: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
+    let mut by_extracurricular: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
     for m in member_rows {
-        by_ekskul
+        by_extracurricular
             .entry(m.extracurricular_id)
             .or_default()
             .push(m.enrollment_id);
@@ -152,7 +152,7 @@ pub(crate) async fn list_rosters(
             id: row.id,
             name: row.name,
             supervisor_employee_id: row.supervisor_employee_id,
-            enrollment_ids: by_ekskul.remove(&row.id).unwrap_or_default(),
+            enrollment_ids: by_extracurricular.remove(&row.id).unwrap_or_default(),
         })
         .collect())
 }

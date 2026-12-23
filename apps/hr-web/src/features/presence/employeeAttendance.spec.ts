@@ -17,7 +17,6 @@ import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 const heldPermissions = new Set<string>()
 const listDayMock = vi.fn()
 const getRecapMock = vi.fn()
-const exportRecapMock = vi.fn()
 const getMineMock = vi.fn()
 
 vi.mock('@mts241alikhlash/web-shared/utils/download', () => ({
@@ -47,7 +46,6 @@ vi.mock('./employee-attendance/api/employeeAttendanceApi', () => ({
     createManual: vi.fn(),
     correct: vi.fn(),
     getRecap: (...args: unknown[]) => getRecapMock(...args),
-    exportRecap: (...args: unknown[]) => exportRecapMock(...args),
     getMine: (...args: unknown[]) => getMineMock(...args),
   },
 }))
@@ -157,19 +155,6 @@ describe('Employee attendance views', () => {
         },
       ],
     })
-    exportRecapMock.mockResolvedValue([
-      {
-        Nama: 'Budi Santoso',
-        Hadir: 20,
-        Alpa: 0,
-        Terlambat: 1,
-        'Menit Terlambat': 10,
-        'Pulang Cepat': 0,
-        Izin: 1,
-        'Dinas Luar': 1,
-        'Persentase Kehadiran': 95.5,
-      },
-    ])
     vi.mocked(downloadCsv).mockClear()
 
     const wrapper = mount(MonthlyRecapView, {
@@ -190,6 +175,20 @@ describe('Employee attendance views', () => {
     expect(vi.mocked(downloadCsv).mock.calls[0]?.[0]).toMatch(
       /^rekap-kehadiran-\d{4}-\d+\.csv$/,
     )
+    expect(vi.mocked(downloadCsv).mock.calls[0]?.[1]).toEqual([
+      'Nama',
+      'Hadir',
+      'Alpa',
+      'Terlambat',
+      'Menit Terlambat',
+      'Pulang Cepat',
+      'Izin',
+      'Dinas Luar',
+      'Persentase Kehadiran',
+    ])
+    expect(vi.mocked(downloadCsv).mock.calls[0]?.[2]).toEqual([
+      ['Budi Santoso', 20, 0, 1, 10, 0, 1, 1, 95.5],
+    ])
   })
 
   it('computes MyAttendanceView summary totals correctly', async () => {

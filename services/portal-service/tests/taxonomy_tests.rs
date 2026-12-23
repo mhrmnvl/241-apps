@@ -555,11 +555,11 @@ async fn public_categories_counts_visible_posts_including_expired_announcements_
     .await?;
     assert_eq!(st_d, StatusCode::NO_CONTENT);
 
-    let kegiatan_id: Uuid =
+    let activity_id: Uuid =
         sqlx::query_scalar("SELECT id FROM portal_post_categories WHERE slug = 'kegiatan'")
             .fetch_one(&pool)
             .await?;
-    insert_visibility_matrix_posts(&pool, kegiatan_id).await?;
+    insert_visibility_matrix_posts(&pool, activity_id).await?;
 
     let (st_pub, pub_body) =
         send_json(&app, Method::GET, "/portal/public/categories", None, None).await?;
@@ -574,21 +574,21 @@ async fn public_categories_counts_visible_posts_including_expired_announcements_
     assert_eq!(items[1]["publishedCount"], 0);
 
     sqlx::query("UPDATE portal_post_categories SET name = 'Kegiatan Diedit' WHERE id = $1")
-        .bind(kegiatan_id)
+        .bind(activity_id)
         .execute(&pool)
         .await?;
     let (_, cached_body) =
         send_json(&app, Method::GET, "/portal/public/categories", None, None).await?;
     assert_eq!(cached_body["data"][0]["name"], "Kegiatan");
 
-    let prestasi_id: Uuid =
+    let achievement_id: Uuid =
         sqlx::query_scalar("SELECT id FROM portal_post_categories WHERE slug = 'prestasi'")
             .fetch_one(&pool)
             .await?;
     let (st_mut, _) = send_json(
         &app,
         Method::PATCH,
-        &format!("/portal/categories/{prestasi_id}"),
+        &format!("/portal/categories/{achievement_id}"),
         Some("tok-taxonomy"),
         Some(json!({ "displayOrder": 2 })),
     )

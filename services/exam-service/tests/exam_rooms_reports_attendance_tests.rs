@@ -1169,7 +1169,7 @@ async fn room_monitor_paginates_filters_summarises_and_scopes_access(pool: PgPoo
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn berita_acara_lifecycle_draft_submit_replace_download_verify_reopen(
+async fn exam_report_lifecycle_draft_submit_replace_download_verify_reopen(
     pool: PgPool,
 ) -> TestResult {
     let mock = MockServer::start().await;

@@ -10,7 +10,9 @@ use assessment_service::platform::academic_lookup::{
     SubjectNameRef, SubjectPlacementRef,
 };
 use assessment_service::platform::hr_lookup::EmployeeNumbers;
-use assessment_service::platform::student_identity::{StudentBiodataParty, StudentBiodataSummary};
+use assessment_service::platform::student_identity::{
+    StudentPersonalDataParty, StudentPersonalDataSummary,
+};
 use axum::http::{Method, StatusCode};
 use common::{MockIdentityPort, PROVISIONING_TOKEN, TestResult, send_json};
 use report_cards_and_rapor_tests::helpers::{
@@ -529,14 +531,14 @@ async fn rapor_data_parts_sampul_nilai_rapor_reconciliation_and_signers(
 
 fn seed_identitas_crowd(fx: &mut ClassFixture) {
     let party = |name: &str, occupation: Option<&str>| {
-        Some(StudentBiodataParty {
+        Some(StudentPersonalDataParty {
             name: name.to_owned(),
             occupation: occupation.map(str::to_owned),
         })
     };
     fx.world.biodata.insert(
         fx.stu_a,
-        StudentBiodataSummary {
+        StudentPersonalDataSummary {
             id: fx.stu_a,
             user_id: fx.user_a,
             child_order: Some(2),

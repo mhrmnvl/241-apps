@@ -196,22 +196,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/presence/daily-records/recap/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["handle_export_recap"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/presence/dashboard/attendance-today": {
         parameters: {
             query?: never;
@@ -1281,30 +1265,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_PresenceRecapExportRowDto: {
-            data: {
-                /** Format: int32 */
-                Alpa: number;
-                /** Format: int32 */
-                "Dinas Luar": number;
-                /** Format: int32 */
-                Hadir: number;
-                /** Format: int32 */
-                Izin: number;
-                /** Format: int32 */
-                "Menit Terlambat": number;
-                Nama: string;
-                /** Format: double */
-                "Persentase Kehadiran": number;
-                /** Format: int32 */
-                "Pulang Cepat": number;
-                /** Format: int32 */
-                Terlambat: number;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_Vec_WorkPatternAssignmentDto: {
             data: {
                 /** Format: date-time */
@@ -2038,25 +1998,6 @@ export interface components {
         PresenceRecapDto: {
             period: components["schemas"]["RecapPeriodDto"];
             rows: components["schemas"]["PresenceRecapRowDto"][];
-        };
-        PresenceRecapExportRowDto: {
-            /** Format: int32 */
-            Alpa: number;
-            /** Format: int32 */
-            "Dinas Luar": number;
-            /** Format: int32 */
-            Hadir: number;
-            /** Format: int32 */
-            Izin: number;
-            /** Format: int32 */
-            "Menit Terlambat": number;
-            Nama: string;
-            /** Format: double */
-            "Persentase Kehadiran": number;
-            /** Format: int32 */
-            "Pulang Cepat": number;
-            /** Format: int32 */
-            Terlambat: number;
         };
         PresenceRecapRowDto: {
             /** Format: int32 */
@@ -3031,62 +2972,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_PresenceRecapDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    handle_export_recap: {
-        parameters: {
-            query: {
-                month: number;
-                subjectType?: components["schemas"]["PresenceSubjectType"];
-                userId?: string;
-                year: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_PresenceRecapExportRowDto"];
                 };
             };
             400: {

@@ -26,7 +26,7 @@ const props = defineProps<{
   schoolProfile?: SchoolProfileRef | null
 }>()
 
-const madrasahName = computed(
+const schoolName = computed(
   () => props.schoolProfile?.name || 'MTs Persis 241 Al-Ikhlash',
 )
 
@@ -63,7 +63,7 @@ function handlePrint() {
         <p
           class="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
         >
-          {{ madrasahName }}
+          {{ schoolName }}
         </p>
         <h3 class="mt-1 text-base font-bold uppercase tracking-wider">
           SLIP IZIN MASUK KELAS

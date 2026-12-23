@@ -5,24 +5,24 @@ import { SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { TemplateEntitySource } from '@/features/correspondence/templates/types'
-import { useSiakadLookup } from '../composables/useSiakadLookup'
+import { useDirectoryLookup } from '../composables/useDirectoryLookup'
 import type {
   EmployeeLookupItem,
   SelectedEmployeeEntry,
-  SiakadEmployeePayload,
-  SiakadEmployeesTablePayload,
-  SiakadLookupMode,
-  SiakadStudentPayload,
+  DirectoryEmployeePayload,
+  DirectoryEmployeesTablePayload,
+  DirectoryLookupMode,
+  DirectoryStudentPayload,
   StudentLookupItem,
 } from '../types'
 import {
   buildEmployeePayload,
   buildEmployeesTablePayload,
   buildStudentPayload,
-} from '../utils/siakadPayloads'
-import SiakadEmployeeList from './SiakadEmployeeList.vue'
-import SiakadMultiEmployeeList from './SiakadMultiEmployeeList.vue'
-import SiakadStudentList from './SiakadStudentList.vue'
+} from '../utils/directoryPayloads'
+import DirectoryEmployeeList from './DirectoryEmployeeList.vue'
+import DirectoryMultiEmployeeList from './DirectoryMultiEmployeeList.vue'
+import DirectoryStudentList from './DirectoryStudentList.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -36,13 +36,13 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  'apply-student': [payload: SiakadStudentPayload]
-  'apply-employee': [payload: SiakadEmployeePayload]
-  'apply-employees-table': [payload: SiakadEmployeesTablePayload]
+  'apply-student': [payload: DirectoryStudentPayload]
+  'apply-employee': [payload: DirectoryEmployeePayload]
+  'apply-employees-table': [payload: DirectoryEmployeesTablePayload]
   degraded: [value: boolean]
 }>()
 
-const activeMode = ref<SiakadLookupMode>(
+const activeMode = ref<DirectoryLookupMode>(
   props.entitySource === 'NONE' ? 'STUDENT' : props.entitySource,
 )
 const searchTerm = ref('')
@@ -55,7 +55,7 @@ watch(
   },
 )
 
-const { students, employees, isPending, degraded } = useSiakadLookup(
+const { students, employees, isPending, degraded } = useDirectoryLookup(
   computed(() => activeMode.value),
   computed(() => searchTerm.value),
 )
@@ -105,7 +105,7 @@ function applyEmployeesTable(): void {
   )
 }
 
-const MODE_OPTIONS: readonly { value: SiakadLookupMode; label: string }[] = [
+const MODE_OPTIONS: readonly { value: DirectoryLookupMode; label: string }[] = [
   { value: 'STUDENT', label: '1 Santri' },
   { value: 'EMPLOYEE', label: '1 Pegawai' },
   { value: 'EMPLOYEES_MULTI', label: 'Banyak Pegawai' },
@@ -115,7 +115,7 @@ const MODE_OPTIONS: readonly { value: SiakadLookupMode; label: string }[] = [
 <template>
   <div
     class="space-y-3 rounded-md border bg-muted/20 p-3"
-    data-testid="siakad-entity-picker"
+    data-testid="directory-entity-picker"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 text-control font-semibold">
@@ -133,7 +133,7 @@ const MODE_OPTIONS: readonly { value: SiakadLookupMode; label: string }[] = [
           size="xs"
           :variant="activeMode === opt.value ? 'default' : 'outline'"
           :disabled="disabled"
-          :data-testid="`siakad-mode-${opt.value}`"
+          :data-testid="`directory-mode-${opt.value}`"
           @click="activeMode = opt.value"
         >
           {{ opt.label }}
@@ -143,7 +143,7 @@ const MODE_OPTIONS: readonly { value: SiakadLookupMode; label: string }[] = [
 
     <Alert
       v-if="degraded"
-      data-testid="siakad-degraded-alert"
+      data-testid="directory-degraded-alert"
       class="border-warning/30 bg-warning/10 text-warning"
     >
       <AlertTriangle class="size-4" />
@@ -172,21 +172,21 @@ const MODE_OPTIONS: readonly { value: SiakadLookupMode; label: string }[] = [
       Mencari data SIAKAD...
     </p>
 
-    <SiakadStudentList
+    <DirectoryStudentList
       v-else-if="activeMode === 'STUDENT'"
       :students="students"
       :disabled="disabled"
       @select="selectStudent"
     />
 
-    <SiakadEmployeeList
+    <DirectoryEmployeeList
       v-else-if="activeMode === 'EMPLOYEE'"
       :employees="employees"
       :disabled="disabled"
       @select="selectEmployee"
     />
 
-    <SiakadMultiEmployeeList
+    <DirectoryMultiEmployeeList
       v-else
       :employees="employees"
       :selected-employees="selectedEmployees"

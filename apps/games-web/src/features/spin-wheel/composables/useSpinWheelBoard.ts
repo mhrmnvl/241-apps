@@ -137,11 +137,11 @@ export function useSpinWheelBoard(spinDurationMs?: number) {
     commit(engine.selectSpinChoice(session.value, key))
   }
 
-  function onAwardRebutan(teamId: string | null): void {
+  function onAwardBuzzer(teamId: string | null): void {
     if (!session.value) return
     timer.stop()
     if (teamId) sound.play('bonus')
-    commit(engine.awardRebutanWinner(session.value, teamId))
+    commit(engine.awardBuzzerWinner(session.value, teamId))
   }
 
   function onCloseResolved(): void {
@@ -227,7 +227,7 @@ export function useSpinWheelBoard(spinDurationMs?: number) {
     onRevealAnswer,
     onJudgeShort,
     onSelectChoice,
-    onAwardRebutan,
+    onAwardBuzzer,
     onCloseResolved,
     onApplySurprise,
     onCancelModal,

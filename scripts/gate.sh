@@ -16,6 +16,8 @@ lint() {
   python3 scripts/check-error-codes.py
   python3 scripts/test_check_clones.py
   python3 scripts/check-clones.py
+  python3 scripts/test_check_english_names.py
+  python3 scripts/check-english-names.py
   if command -v cargo-deny >/dev/null 2>&1; then
     cargo deny check
   fi

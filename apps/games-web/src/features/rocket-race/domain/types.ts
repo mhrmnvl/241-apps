@@ -55,7 +55,7 @@ export const rocketRaceSessionSchema = z.object({
   revealed: z.boolean(),
   selectedChoice: choiceKeySchema.nullable(),
   resolved: z.boolean(),
-  rebutanWinnerPending: z.boolean(),
+  buzzerWinnerPending: z.boolean(),
   phase: gamePhaseSchema,
   undoStack: z.array(rocketRaceSnapshotSchema),
 })

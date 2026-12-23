@@ -20,7 +20,7 @@ const {
   back,
   values,
   clearPrimaryPosition,
-  kategori,
+  categoryId,
   categoryOptions,
   filteredPositions,
   address,
@@ -53,7 +53,7 @@ const {
 
     <EmployeeEmploymentStep
       v-show="activeStep === 2"
-      v-model:kategori="kategori"
+      v-model:category-id="categoryId"
       :employment-types="employmentTypes"
       :category-options="categoryOptions"
       :filtered-positions="filteredPositions"

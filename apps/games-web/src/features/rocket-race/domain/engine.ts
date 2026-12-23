@@ -65,7 +65,7 @@ export function createRocketRaceSession(
     revealed: false,
     selectedChoice: null,
     resolved: false,
-    rebutanWinnerPending: false,
+    buzzerWinnerPending: false,
     phase: 'PLAYING',
     undoStack: [],
   }
@@ -91,7 +91,7 @@ function finalizeStep(
     revealed: false,
     selectedChoice: null,
     resolved: false,
-    rebutanWinnerPending: false,
+    buzzerWinnerPending: false,
     phase: done ? 'FINISHED' : 'PLAYING',
     undoStack: withUndo ? pushRocketUndo(session) : session.undoStack,
   }
@@ -134,7 +134,7 @@ export function selectRocketChoice(
       ...session,
       selectedChoice: key,
       resolved: true,
-      rebutanWinnerPending: isCorrect,
+      buzzerWinnerPending: isCorrect,
       undoStack: isCorrect ? session.undoStack : pushRocketUndo(session),
     }
   }
@@ -159,7 +159,7 @@ export function selectRocketChoice(
   }
 }
 
-export function awardRocketRebutan(
+export function awardRocketBuzzer(
   session: RocketRaceSession,
   teamId: string | null,
 ): RocketRaceSession {

@@ -18,9 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { notifyHrError } from '@/shared/api/errorMessage'
 import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
-import { employeeAttendanceApi } from '../api/employeeAttendanceApi'
 import { recapColumns } from '../components/recapColumns'
 import { useMonthlyRecap } from '../composables/useEmployeeAttendance'
 
@@ -30,7 +28,6 @@ const YEAR_OPTIONS = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i)
 
 const year = ref(currentYear)
 const month = ref(now.getMonth() + 1)
-const exporting = ref(false)
 
 const recapQuery = useMonthlyRecap(year, month)
 const recap = computed(() => recapQuery.data.value ?? null)
@@ -49,23 +46,34 @@ const selectedYear = computed({
   },
 })
 
-async function handleExport() {
-  exporting.value = true
-  try {
-    const rows = await employeeAttendanceApi.exportRecap(
-      year.value,
-      month.value,
-    )
-    downloadCsv(
-      `rekap-kehadiran-${year.value}-${month.value}.csv`,
-      Object.keys(rows[0] ?? {}),
-      rows.map((row) => Object.values(row)),
-    )
-  } catch (error: unknown) {
-    notifyHrError(error, 'Gagal mengekspor rekap kehadiran.')
-  } finally {
-    exporting.value = false
-  }
+const CSV_HEADERS = [
+  'Nama',
+  'Hadir',
+  'Alpa',
+  'Terlambat',
+  'Menit Terlambat',
+  'Pulang Cepat',
+  'Izin',
+  'Dinas Luar',
+  'Persentase Kehadiran',
+]
+
+function handleExport() {
+  downloadCsv(
+    `rekap-kehadiran-${year.value}-${month.value}.csv`,
+    CSV_HEADERS,
+    (recap.value?.rows ?? []).map((row) => [
+      row.displayName || '—',
+      row.presentDays,
+      row.absentDays,
+      row.lateCount,
+      row.lateMinutes,
+      row.earlyLeaveCount,
+      row.leaveDays,
+      row.officialDutyDays,
+      row.attendanceRate,
+    ]),
+  )
 }
 </script>
 
@@ -76,8 +84,8 @@ async function handleExport() {
         <CardTitle size="lg">Rekap Kehadiran Bulanan</CardTitle>
         <Button
           variant="outline"
-          :disabled="exporting || (recap?.rows.length ?? 0) === 0"
-          @click="void handleExport()"
+          :disabled="(recap?.rows.length ?? 0) === 0"
+          @click="handleExport"
         >
           <Download class="h-4 w-4" />
           Ekspor CSV

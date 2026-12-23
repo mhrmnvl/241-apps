@@ -28,7 +28,7 @@ use crate::platform::academic_lookup::{ClassroomRef, SemesterRef};
 use crate::platform::hr_lookup::HrDirectoryRef;
 use crate::platform::profile_lookup::SchoolProfileRef;
 use crate::platform::student_lookup::{
-    StudentBasicRef, StudentBiodataPartyRef, StudentBiodataRef, StudentDirectoryRef,
+    StudentBasicRef, StudentDirectoryRef, StudentPersonalDataPartyRef, StudentPersonalDataRef,
     StudentSearchRef,
 };
 use platform_core::error::ErrorEnvelope;
@@ -96,8 +96,8 @@ use platform_core::response::PaginationMeta;
         StudentSearchRef,
         StudentDirectoryRef,
         StudentBasicRef,
-        StudentBiodataPartyRef,
-        StudentBiodataRef,
+        StudentPersonalDataPartyRef,
+        StudentPersonalDataRef,
         SemesterRef,
         ClassroomRef,
         HrDirectoryRef,

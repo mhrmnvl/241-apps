@@ -20,11 +20,11 @@ defineProps<{
   employmentTypes: EmploymentTypeOption[]
   categoryOptions: PositionCategoryRef[]
   filteredPositions: Position[]
-  kategori: string
+  categoryId: string
 }>()
 
 const emit = defineEmits<{
-  'update:kategori': [value: string]
+  'update:categoryId': [value: string]
   clearPrimaryPosition: []
 }>()
 </script>
@@ -90,10 +90,10 @@ const emit = defineEmits<{
       for="employee-create-category-filter"
     >
       <Select
-        :model-value="kategori"
+        :model-value="categoryId"
         @update:model-value="
           (v) => {
-            emit('update:kategori', typeof v === 'string' ? v : '')
+            emit('update:categoryId', typeof v === 'string' ? v : '')
             emit('clearPrimaryPosition')
           }
         "

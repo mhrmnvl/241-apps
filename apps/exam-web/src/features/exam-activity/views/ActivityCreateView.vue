@@ -36,7 +36,7 @@ const route = useRoute()
 const router = useRouter()
 const { category, sectionPrefix } = useRouteCategory()
 const fixedEventId = computed(() =>
-  typeof route.query.periode === 'string' ? route.query.periode : '',
+  typeof route.query.event === 'string' ? route.query.event : '',
 )
 const semesterId = ref('')
 const grades = ref<GradeOption[]>([])

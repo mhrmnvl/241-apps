@@ -165,12 +165,12 @@ async fn creates_all_29_tables_and_idempotent_reference_seed(pool: PgPool) -> Te
     assert_eq!(count_rows(&pool, "fee_packages").await?, 2);
     assert_eq!(count_rows(&pool, "fee_package_items").await?, 9);
 
-    let kas_code: String = sqlx::query_scalar(
+    let cash_code: String = sqlx::query_scalar(
         "SELECT code FROM cash_accounts WHERE is_default = true AND type = 'CASH'",
     )
     .fetch_one(&pool)
     .await?;
-    assert_eq!(kas_code, "KAS_TUNAI");
+    assert_eq!(cash_code, "KAS_TUNAI");
 
     let spp_default: i64 =
         sqlx::query_scalar("SELECT default_amount FROM fee_types WHERE code = 'SPP_BULANAN'")

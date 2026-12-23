@@ -4,8 +4,8 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::super::domain::{
-    MonthlySummaryTotals, PresenceRecapDto, PresenceRecapExportRowDto, PresenceRecapRowDto,
-    RecapPeriodDto, compute_attendance_rate, summarize_daily_rows,
+    MonthlySummaryTotals, PresenceRecapDto, PresenceRecapRowDto, RecapPeriodDto,
+    compute_attendance_rate, summarize_daily_rows,
 };
 use super::super::repo;
 use crate::modules::credentials::PresenceSubjectType;
@@ -83,16 +83,4 @@ pub(crate) async fn execute(
         },
         rows,
     })
-}
-
-pub(crate) async fn export(
-    state: &PresenceState,
-    filter: RecapFilter,
-) -> Result<Vec<PresenceRecapExportRowDto>, AppError> {
-    let recap = execute(state, filter).await?;
-    Ok(recap
-        .rows
-        .into_iter()
-        .map(PresenceRecapExportRowDto::from)
-        .collect())
 }

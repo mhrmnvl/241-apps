@@ -5,7 +5,7 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import type { ExamEvent } from '@/features/exam-event/types'
 import {
   filterPrintedRooms,
-  type Cakupan,
+  type Coverage,
 } from '../components/printDocumentColumns'
 import { closePrintTab, openPrintTab } from '../printDocument'
 import { examPrintService } from '../services/examPrintService'
@@ -25,7 +25,7 @@ export function usePrintDocumentView(doc: Ref<PrintDocumentKey>) {
   const resetting = ref(false)
   const confirmingReset = ref(false)
   const printOpen = ref(false)
-  const cakupan = ref<Cakupan>('all')
+  const coverage = ref<Coverage>('all')
   const target = ref('')
 
   const printSourcePack = computed(
@@ -59,7 +59,7 @@ export function usePrintDocumentView(doc: Ref<PrintDocumentKey>) {
       void printWith(`room:${data.activeRoom.value.id}`)
       return
     }
-    cakupan.value = 'all'
+    coverage.value = 'all'
     target.value = ''
     printOpen.value = true
   }
@@ -145,7 +145,7 @@ export function usePrintDocumentView(doc: Ref<PrintDocumentKey>) {
     resetting,
     confirmingReset,
     printOpen,
-    cakupan,
+    coverage,
     target,
     printSourcePack,
     printedRooms,

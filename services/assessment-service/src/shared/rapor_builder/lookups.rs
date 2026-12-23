@@ -8,7 +8,7 @@ use crate::platform::academic_lookup::{
 };
 use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::platform::profile_lookup::ProfileSummary;
-use crate::platform::student_identity::StudentBiodataSummary;
+use crate::platform::student_identity::StudentPersonalDataSummary;
 use crate::shared::rapor_assemble::AssembleContext;
 use crate::shared::rapor_layout::{SubjectPlacement, class_name_with_words, phase_of_grade_level};
 use crate::shared::rapor_types::{
@@ -18,7 +18,7 @@ use crate::state::AssessmentState;
 
 pub(super) struct IdentitasLookups {
     pub profiles: HashMap<Uuid, ProfileSummary>,
-    pub biodata: HashMap<Uuid, StudentBiodataSummary>,
+    pub biodata: HashMap<Uuid, StudentPersonalDataSummary>,
     pub addresses: HashMap<Uuid, String>,
 }
 
@@ -58,7 +58,7 @@ pub(super) async fn load_identitas(
     let student_ids: Vec<Uuid> = enrollments.iter().map(|e| e.student_id).collect();
     let (profiles, bio_list, addresses) = tokio::try_join!(
         state.profiles.find_by_user_ids(&user_ids),
-        state.students.find_biodata_by_student_ids(&student_ids),
+        state.students.find_personal_data(&student_ids),
         state.profiles.find_addresses_by_user_ids(&user_ids),
     )?;
     let biodata = bio_list.into_iter().map(|b| (b.id, b)).collect();

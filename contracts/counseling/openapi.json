@@ -7502,70 +7502,6 @@
         ],
         "type": "object"
       },
-      "StudentBiodataPartyRef": {
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "occupation": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "type": "object"
-      },
-      "StudentBiodataRef": {
-        "properties": {
-          "father": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentBiodataPartyRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "guardian": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentBiodataPartyRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "mother": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/StudentBiodataPartyRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "userId"
-        ],
-        "type": "object"
-      },
       "StudentContextDto": {
         "properties": {
           "classroomId": {
@@ -7760,6 +7696,70 @@
           "cases",
           "letters",
           "gatePasses"
+        ],
+        "type": "object"
+      },
+      "StudentPersonalDataPartyRef": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "occupation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "StudentPersonalDataRef": {
+        "properties": {
+          "father": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StudentPersonalDataPartyRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "guardian": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StudentPersonalDataPartyRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mother": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StudentPersonalDataPartyRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId"
         ],
         "type": "object"
       },

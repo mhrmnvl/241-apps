@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { FamilyStatus, Student, UpdateStudentPayload } from '../types'
 
-export type BiodataTextFieldName =
+export type PersonalTextFieldName =
   | 'nis'
   | 'nisn'
   | 'childOrder'
@@ -10,8 +10,8 @@ export type BiodataTextFieldName =
   | 'previousSchoolNpsn'
   | 'previousSchoolAddress'
 
-export const BIODATA_TEXT_FIELDS: {
-  name: BiodataTextFieldName
+export const PERSONAL_TEXT_FIELDS: {
+  name: PersonalTextFieldName
   label: string
   maxlength: number
   numeric?: boolean
@@ -47,7 +47,7 @@ const smallCount = z
   .string()
   .regex(/^([0-9]|[12][0-9]|30)?$/, 'Isi angka 0 sampai 30.')
 
-export const studentBiodataSchema = z.object({
+export const studentPersonalSchema = z.object({
   nis: limitedText(20),
   nisn: limitedText(20),
   childOrder: smallCount.refine((value) => value !== '0', 'Mulai dari 1.'),
@@ -63,11 +63,11 @@ export const studentBiodataSchema = z.object({
   admittedGradeId: z.string(),
 })
 
-export type StudentBiodataValues = z.infer<typeof studentBiodataSchema>
+export type StudentPersonalValues = z.infer<typeof studentPersonalSchema>
 
-export function toStudentBiodataValues(
+export function toStudentPersonalValues(
   student?: Partial<Student>,
-): StudentBiodataValues {
+): StudentPersonalValues {
   return {
     nis: student?.nis ?? '',
     nisn: student?.nisn ?? '',
@@ -84,7 +84,7 @@ export function toStudentBiodataValues(
 }
 
 export function toStudentUpdatePayload(
-  values: StudentBiodataValues,
+  values: StudentPersonalValues,
 ): UpdateStudentPayload {
   const optional = (value: string) => value.trim() || null
   const num = (value: string) => (value === '' ? null : Number(value))

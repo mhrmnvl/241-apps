@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { Check, Eye, Sparkles, X } from '@lucide/vue'
 import QuestionChoiceGrid from '@/features/mystery-box/kiosk/QuestionChoiceGrid.vue'
 import QuestionTimerPill from '@/features/mystery-box/kiosk/QuestionTimerPill.vue'
-import RebutanFooterBar from '@/features/spin-wheel/kiosk/RebutanFooterBar.vue'
+import BuzzerFooterBar from '@/features/spin-wheel/kiosk/BuzzerFooterBar.vue'
 import type {
   ChoiceKey,
   QuestionItem,
@@ -19,7 +19,7 @@ const props = defineProps<{
   revealed: boolean
   selectedChoice: ChoiceKey | null
   resolved: boolean
-  rebutanWinnerPending: boolean
+  buzzerWinnerPending: boolean
   timerEnabled: boolean
   timerTotalSeconds: number
   secondsLeft: number
@@ -31,13 +31,13 @@ const emit = defineEmits<{
   reveal: []
   judgeShort: [isCorrect: boolean, winnerTeamId?: string]
   selectChoice: [key: ChoiceKey]
-  awardRebutan: [teamId: string | null]
+  awardBuzzer: [teamId: string | null]
   closeResolved: []
   toggleTimer: []
   resetTimer: []
 }>()
 
-const rebutanTeamsAsScore = computed(() =>
+const buzzerTeamsAsScore = computed(() =>
   props.teams.map((t) => ({
     id: t.id,
     name: t.name,
@@ -46,10 +46,10 @@ const rebutanTeamsAsScore = computed(() =>
   })),
 )
 
-const needsRebutanPick = computed(() => {
+const needsBuzzerPick = computed(() => {
   if (props.mode !== 'REBUTAN') return false
   if (props.question.type === 'SHORT_ANSWER') return true
-  return props.resolved && props.rebutanWinnerPending
+  return props.resolved && props.buzzerWinnerPending
 })
 </script>
 
@@ -151,19 +151,19 @@ const needsRebutanPick = computed(() => {
       v-if="question.type === 'SHORT_ANSWER' || resolved"
       class="mt-auto flex flex-wrap justify-center gap-3 border-t border-white/10 pt-4"
     >
-      <RebutanFooterBar
-        v-if="needsRebutanPick"
-        :teams="rebutanTeamsAsScore"
+      <BuzzerFooterBar
+        v-if="needsBuzzerPick"
+        :teams="buzzerTeamsAsScore"
         :points="1"
         @pick-team="
           question.type === 'SHORT_ANSWER'
             ? emit('judgeShort', true, $event)
-            : emit('awardRebutan', $event)
+            : emit('awardBuzzer', $event)
         "
         @pick-none="
           question.type === 'SHORT_ANSWER'
             ? emit('judgeShort', false)
-            : emit('awardRebutan', null)
+            : emit('awardBuzzer', null)
         "
       />
 

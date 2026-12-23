@@ -32,7 +32,7 @@ const MANDATORY_OPERATIONS: [(&str, &str); 21] = [
     ("/students/internal/search", "get"),
     ("/students/public-summary", "get"),
     ("/students/by-ids", "post"),
-    ("/students/biodata/by-ids", "post"),
+    ("/students/personal-data/by-ids", "post"),
     ("/students/participant-numbers/lookup", "post"),
     ("/students/participant-numbers/issue", "post"),
     ("/students/by-id/{studentId}/participant-number", "get"),

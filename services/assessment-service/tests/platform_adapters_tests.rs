@@ -385,7 +385,7 @@ async fn mount_biodata_responder(
     user_id: Uuid,
 ) {
     Mock::given(method("POST"))
-        .and(path("/students/biodata/by-ids"))
+        .and(path("/students/personal-data/by-ids"))
         .and(header("x-provisioning-token", TOKEN))
         .respond_with(move |req: &Request| {
             let Ok(v) = serde_json::from_slice::<Value>(&req.body) else {
@@ -434,10 +434,10 @@ async fn verify_student_identity_and_biodata_chunks(
         students.find_student_id_by_user_id(user_id).await?,
         Some(student_id)
     );
-    assert_eq!(students.find_biodata_by_student_ids(&[]).await?, Vec::new());
+    assert_eq!(students.find_personal_data(&[]).await?, Vec::new());
 
     let ids: Vec<Uuid> = (0..520).map(|_| Uuid::new_v4()).collect();
-    let rows = students.find_biodata_by_student_ids(&ids).await?;
+    let rows = students.find_personal_data(&ids).await?;
     assert_eq!(rows.len(), 520);
     assert_eq!(
         chunk_sizes.lock().map_err(|_| "mutex poisoned")?.clone(),

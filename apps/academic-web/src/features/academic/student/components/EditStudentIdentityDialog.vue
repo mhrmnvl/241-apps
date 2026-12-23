@@ -32,10 +32,10 @@ import { toast } from 'vue-sonner'
 import type { Grade } from '@/features/academic/grade'
 import { studentApi } from '../api/studentApi'
 import {
-  BIODATA_TEXT_FIELDS,
+  PERSONAL_TEXT_FIELDS,
   FAMILY_STATUS_OPTIONS,
-  studentBiodataSchema,
-  toStudentBiodataValues,
+  studentPersonalSchema,
+  toStudentPersonalValues,
   toStudentUpdatePayload,
 } from '../schemas/studentSchemas'
 
@@ -56,8 +56,8 @@ const loaded = ref(false)
 const isSaving = ref(false)
 
 const form = useForm({
-  validationSchema: toTypedSchema(studentBiodataSchema),
-  initialValues: toStudentBiodataValues(),
+  validationSchema: toTypedSchema(studentPersonalSchema),
+  initialValues: toStudentPersonalValues(),
 })
 
 watch(
@@ -65,10 +65,10 @@ watch(
   async ([isOpen, studentId]) => {
     loaded.value = false
     if (!isOpen || !studentId) return
-    form.resetForm({ values: toStudentBiodataValues() })
+    form.resetForm({ values: toStudentPersonalValues() })
     try {
       const student = await studentApi.getStudent(studentId)
-      form.resetForm({ values: toStudentBiodataValues(student) })
+      form.resetForm({ values: toStudentPersonalValues(student) })
       loaded.value = true
     } catch (err) {
       toast.error(readServiceError(err, 'Gagal memuat biodata siswa.'))
@@ -115,7 +115,7 @@ const onSubmit = form.handleSubmit(async (values) => {
           <DialogBody>
             <div class="grid gap-4 md:grid-cols-2">
               <FloatingField
-                v-for="field in BIODATA_TEXT_FIELDS"
+                v-for="field in PERSONAL_TEXT_FIELDS"
                 :key="field.name"
                 v-slot="{ componentField }"
                 :name="field.name"

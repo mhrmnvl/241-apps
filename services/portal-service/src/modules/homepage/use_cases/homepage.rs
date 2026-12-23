@@ -21,11 +21,12 @@ async fn fetch_section_items(
 ) -> Result<Vec<HomepageItemDto>, AppError> {
     match key {
         "berita" => {
-            let items = posts::find_latest_public(state, PostType::Berita, limit, now).await?;
+            let items = posts::find_latest_public(state, PostType::News, limit, now).await?;
             Ok(items.into_iter().map(HomepageItemDto::Post).collect())
         }
         "pengumuman" => {
-            let items = posts::find_latest_public(state, PostType::Pengumuman, limit, now).await?;
+            let items =
+                posts::find_latest_public(state, PostType::Announcement, limit, now).await?;
             Ok(items.into_iter().map(HomepageItemDto::Post).collect())
         }
         "agenda" => {

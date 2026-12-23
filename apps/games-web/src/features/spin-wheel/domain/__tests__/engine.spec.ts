@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { QuestionPack } from '@/features/question-bank/domain/types'
 import {
   applySpinSurprise,
-  awardRebutanWinner,
+  awardBuzzerWinner,
   closeResolvedSpinQuestion,
   createSpinWheelSession,
   getWheelSegments,
@@ -111,9 +111,9 @@ describe('spin-wheel engine', () => {
     const selected = selectSpinChoice(q2, 'B')
     expect(selected.activeModal?.kind).toBe('QUESTION')
     if (selected.activeModal?.kind === 'QUESTION') {
-      expect(selected.activeModal.rebutanWinnerPending).toBe(true)
+      expect(selected.activeModal.buzzerWinnerPending).toBe(true)
     }
-    const finished = awardRebutanWinner(selected, start.teams[1]?.id ?? '')
+    const finished = awardBuzzerWinner(selected, start.teams[1]?.id ?? '')
     expect(finished.teams[1]?.score).toBe(100)
     expect(finished.phase).toBe('FINISHED')
 

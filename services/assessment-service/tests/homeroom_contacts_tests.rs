@@ -43,7 +43,7 @@ async fn a_homeroom_teacher_reaches_the_parents_of_the_own_class_only(pool: PgPo
         MockIdentityPort::new().with_user("homeroom", teacher, &["homeroom-records.read"]);
     let ctx = setup_app(pool, world, identity).await?;
     let contact = json!({ "relation": "FATHER", "name": "Mahmud", "phone": "081234567890" });
-    Mock::given(path("/students/biodata/by-ids"))
+    Mock::given(path("/students/personal-data/by-ids"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [
             {
                 "id": students[0], "userId": Uuid::new_v4(),

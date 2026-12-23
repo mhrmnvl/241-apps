@@ -7,9 +7,15 @@ it('sorts a grade column by class level', async () => {
   const wrapper = mount(DataTable, {
     props: {
       columns: [
-        { accessorKey: 'kelas', header: 'Kelas', meta: { sortKind: 'grade' } },
+        {
+          accessorKey: 'classroom',
+          header: 'Kelas',
+          meta: { sortKind: 'grade' },
+        },
       ],
-      data: ['IX-A', 'VIII-A', 'VII-B', 'VII-A'].map((kelas) => ({ kelas })),
+      data: ['IX-A', 'VIII-A', 'VII-B', 'VII-A'].map((classroom) => ({
+        classroom,
+      })),
       pageSize: 10,
     },
   })

@@ -762,7 +762,7 @@ async fn enroll_rejects_missing_active_semester_before_calling_identity(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn patch_student_clears_nullable_biodata_and_toggle_active_omits_password_hash(
+async fn patch_student_clears_nullable_personal_data_and_toggle_active_omits_password_hash(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
@@ -1413,7 +1413,7 @@ async fn seed_internal_rows(
     .await?;
     let s_step =
         insert_student_row(pool, u_step, "241003", "001003", "ACTIVE", Some(grade_id)).await?;
-    seed_internal_biodata(pool, (s_active, s_step, s_grad), grade_id).await?;
+    seed_internal_personal_data(pool, (s_active, s_step, s_grad), grade_id).await?;
     seed_internal_parents(pool, (s_active, s_step), occ_ids).await?;
 
     let cls_latest = Uuid::new_v4();
@@ -1441,7 +1441,7 @@ async fn seed_internal_rows(
     ))
 }
 
-async fn seed_internal_biodata(
+async fn seed_internal_personal_data(
     pool: &PgPool,
     students: (Uuid, Uuid, Uuid),
     grade_id: Uuid,
@@ -1569,7 +1569,7 @@ async fn internal_endpoints_match_library_counseling_correspondence_wire_contrac
     verify_by_user_wire(&app, &seeded).await?;
     verify_directory_wire(&app, &seeded).await?;
     verify_internal_search_and_by_ids(&app, &seeded).await?;
-    verify_biodata_and_summary(&app, &seeded).await
+    verify_personal_data_and_summary(&app, &seeded).await
 }
 
 async fn verify_by_user_wire(app: &Router, seeded: &InternalSeed) -> TestResult {
@@ -1703,12 +1703,12 @@ async fn verify_internal_search_and_by_ids(app: &Router, seeded: &InternalSeed) 
     Ok(())
 }
 
-async fn verify_biodata_and_summary(app: &Router, seeded: &InternalSeed) -> TestResult {
+async fn verify_personal_data_and_summary(app: &Router, seeded: &InternalSeed) -> TestResult {
     let too_many: Vec<Uuid> = (0..501).map(|_| Uuid::new_v4()).collect();
     let (st_over_bio, _) = send_json(
         app,
         Method::POST,
-        "/students/biodata/by-ids",
+        "/students/personal-data/by-ids",
         None,
         Some(PROVISIONING_TOKEN),
         Some(json!({ "ids": too_many })),
@@ -1719,15 +1719,17 @@ async fn verify_biodata_and_summary(app: &Router, seeded: &InternalSeed) -> Test
     let (st_bio, bio) = send_json(
         app,
         Method::POST,
-        "/students/biodata/by-ids",
+        "/students/personal-data/by-ids",
         None,
         Some(PROVISIONING_TOKEN),
         Some(json!({ "ids": [seeded.s_active, seeded.s_step, seeded.s_grad] })),
     )
     .await?;
     assert_eq!(st_bio, StatusCode::OK);
-    let rows = bio["data"].as_array().ok_or("missing biodata array")?;
-    assert_biodata_entries(rows, seeded)?;
+    let rows = bio["data"]
+        .as_array()
+        .ok_or("missing personal_data array")?;
+    assert_personal_data_entries(rows, seeded)?;
 
     let (st_sum, sum) = send_json(
         app,
@@ -1744,11 +1746,11 @@ async fn verify_biodata_and_summary(app: &Router, seeded: &InternalSeed) -> Test
     Ok(())
 }
 
-fn assert_biodata_entries(rows: &[Value], seeded: &InternalSeed) -> TestResult {
+fn assert_personal_data_entries(rows: &[Value], seeded: &InternalSeed) -> TestResult {
     let find_row = |id: Uuid| -> Result<&Value, Box<dyn std::error::Error>> {
         rows.iter()
             .find(|r| r["id"] == json!(id))
-            .ok_or_else(|| format!("missing biodata for {id}").into())
+            .ok_or_else(|| format!("missing personal_data for {id}").into())
     };
     let active_bio = find_row(seeded.s_active)?;
     assert_eq!(active_bio["familyStatus"], "Anak Kandung");
@@ -1810,7 +1812,7 @@ async fn cross_module_helpers_and_openapi_register_all_20_operations(pool: PgPoo
         "/students/public-summary",
         "/students/directory",
         "/students/by-ids",
-        "/students/biodata/by-ids",
+        "/students/personal-data/by-ids",
         "/students/by-user/{userId}",
     ] {
         assert!(paths.contains(expected), "missing OpenAPI path {expected}");

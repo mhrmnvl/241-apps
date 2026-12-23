@@ -351,15 +351,15 @@ async fn send_proof_upload(
 }
 
 struct SeedFixture {
-    kas_tunai: Uuid,
+    cash_on_hand: Uuid,
     spp_fund: Uuid,
-    ujian_fund: Uuid,
+    exam_fund: Uuid,
     ppdb_fund: Uuid,
-    tabungan_fund: Uuid,
+    savings_fund: Uuid,
     spp_inflow_cat: Uuid,
     spp_outflow_cat: Uuid,
     ppdb_inflow_cat: Uuid,
-    tabungan_inflow_cat: Uuid,
+    savings_inflow_cat: Uuid,
 }
 
 async fn query_fund_id(pool: &PgPool, code: &str) -> Result<Uuid, sqlx::Error> {
@@ -384,40 +384,40 @@ async fn query_first_category(
 }
 
 async fn load_seed_fixture(pool: &PgPool) -> Result<SeedFixture, Box<dyn std::error::Error>> {
-    let kas_tunai: Uuid =
+    let cash_on_hand: Uuid =
         sqlx::query_scalar("SELECT id FROM cash_accounts WHERE code = 'KAS_TUNAI'")
             .fetch_one(pool)
             .await?;
     let spp_fund = query_fund_id(pool, "SPP").await?;
-    let ujian_fund = query_fund_id(pool, "UJIAN").await?;
+    let exam_fund = query_fund_id(pool, "UJIAN").await?;
     let ppdb_fund = query_fund_id(pool, "PPDB").await?;
-    let tabungan_fund = query_fund_id(pool, "TABUNGAN").await?;
+    let savings_fund = query_fund_id(pool, "TABUNGAN").await?;
     let spp_inflow_cat = query_first_category(pool, spp_fund, "INFLOW").await?;
     let spp_outflow_cat = query_first_category(pool, spp_fund, "OUTFLOW").await?;
     let ppdb_inflow_cat = query_first_category(pool, ppdb_fund, "INFLOW").await?;
     let coa_4109: Uuid = sqlx::query_scalar("SELECT id FROM accounts WHERE code = '4109'")
         .fetch_one(pool)
         .await?;
-    let tabungan_inflow_cat = Uuid::new_v4();
+    let savings_inflow_cat = Uuid::new_v4();
     sqlx::query(
         "INSERT INTO transaction_categories (id, fund_id, code, name, direction, scope, coa_account_id, is_active) \
          VALUES ($1, $2, 'TEST_TABUNGAN_IN', 'Test Tabungan Inflow', 'INFLOW', 'GENERAL', $3, true)",
     )
-    .bind(tabungan_inflow_cat)
-    .bind(tabungan_fund)
+    .bind(savings_inflow_cat)
+    .bind(savings_fund)
     .bind(coa_4109)
     .execute(pool)
     .await?;
     Ok(SeedFixture {
-        kas_tunai,
+        cash_on_hand,
         spp_fund,
-        ujian_fund,
+        exam_fund,
         ppdb_fund,
-        tabungan_fund,
+        savings_fund,
         spp_inflow_cat,
         spp_outflow_cat,
         ppdb_inflow_cat,
-        tabungan_inflow_cat,
+        savings_inflow_cat,
     })
 }
 
@@ -627,7 +627,7 @@ fn domain_transfer_validation_and_lines() -> TestResult {
 fn domain_fund_transfer_equity_reclassification() -> TestResult {
     let cash_coa = Uuid::new_v4();
     let spp = sample_fund(FundKind::Operational, FundRestriction::Unrestricted, true);
-    let ujian = sample_fund(FundKind::Operational, FundRestriction::Restricted, true);
+    let exam = sample_fund(FundKind::Operational, FundRestriction::Restricted, true);
     let ppdb = sample_fund(FundKind::Operational, FundRestriction::Restricted, true);
     let u3101 = sample_equity("3101", FundRestriction::Unrestricted);
     let r3201 = sample_equity("3201", FundRestriction::Restricted);
@@ -635,7 +635,7 @@ fn domain_fund_transfer_equity_reclassification() -> TestResult {
     let same_rest = build_fund_transfer_journal_lines(&FundTransferJournalInput {
         cash_coa_id: cash_coa,
         from_fund: &ppdb,
-        to_fund: &ujian,
+        to_fund: &exam,
         amount: 200_000,
         description: "same".to_owned(),
         unrestricted_account: None,
@@ -646,7 +646,7 @@ fn domain_fund_transfer_equity_reclassification() -> TestResult {
     let cross = build_fund_transfer_journal_lines(&FundTransferJournalInput {
         cash_coa_id: cash_coa,
         from_fund: &spp,
-        to_fund: &ujian,
+        to_fund: &exam,
         amount: 200_000,
         description: "subsidi".to_owned(),
         unrestricted_account: Some(&u3101),
@@ -657,7 +657,7 @@ fn domain_fund_transfer_equity_reclassification() -> TestResult {
     assert_eq!(cross[2].fund_id, Some(spp.id));
     assert_eq!(cross[2].debit, 200_000);
     assert_eq!(cross[3].account_id, r3201.id);
-    assert_eq!(cross[3].fund_id, Some(ujian.id));
+    assert_eq!(cross[3].fund_id, Some(exam.id));
     assert_eq!(cross[3].credit, 200_000);
     Ok(())
 }
@@ -707,7 +707,7 @@ async fn cash_tx_inflow_outflow_permissions_and_savings_guard(pool: PgPool) -> T
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_inflow_cat,
             "amount": 500_000,
@@ -731,9 +731,9 @@ async fn cash_tx_inflow_outflow_permissions_and_savings_guard(pool: PgPool) -> T
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
-            "fundId": ids.tabungan_fund,
-            "categoryId": ids.tabungan_inflow_cat,
+            "cashAccountId": ids.cash_on_hand,
+            "fundId": ids.savings_fund,
+            "categoryId": ids.savings_inflow_cat,
             "amount": 50_000,
             "description": "Invalid savings inflow"
         })),
@@ -750,7 +750,7 @@ async fn cash_tx_inflow_outflow_permissions_and_savings_guard(pool: PgPool) -> T
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 100_000,
@@ -771,7 +771,7 @@ async fn cash_tx_inflow_outflow_permissions_and_savings_guard(pool: PgPool) -> T
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 50_000,
@@ -790,7 +790,7 @@ async fn cash_tx_inflow_outflow_permissions_and_savings_guard(pool: PgPool) -> T
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 50_000,
@@ -811,7 +811,7 @@ async fn cash_tx_inflow_outflow_permissions_and_savings_guard(pool: PgPool) -> T
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 50_000,
@@ -830,7 +830,7 @@ async fn cash_tx_inflow_outflow_permissions_and_savings_guard(pool: PgPool) -> T
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 120_000,
@@ -886,7 +886,7 @@ async fn cash_tx_rapbm_over_budget_confirmation_and_audit(pool: PgPool) -> TestR
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-08-01",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_inflow_cat,
             "amount": 1_000_000,
@@ -935,7 +935,7 @@ async fn cash_tx_rapbm_over_budget_confirmation_and_audit(pool: PgPool) -> TestR
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-08-10",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 150_000,
@@ -955,7 +955,7 @@ async fn cash_tx_rapbm_over_budget_confirmation_and_audit(pool: PgPool) -> TestR
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-08-10",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 150_000,
@@ -976,7 +976,7 @@ async fn cash_tx_rapbm_over_budget_confirmation_and_audit(pool: PgPool) -> TestR
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-08-11",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 25_000,
@@ -1066,7 +1066,7 @@ async fn cash_tx_workflow_list_void_and_deposit_lock_guard(pool: PgPool) -> Test
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_inflow_cat,
             "amount": 400_000,
@@ -1085,7 +1085,7 @@ async fn cash_tx_workflow_list_void_and_deposit_lock_guard(pool: PgPool) -> Test
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-12-05",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 100_000,
@@ -1325,7 +1325,7 @@ async fn cash_tx_proof_upload_validation_orphan_cleanup_refcount_and_download(
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_inflow_cat,
             "amount": 100_000,
@@ -1488,7 +1488,7 @@ async fn cash_tx_proof_upload_validation_orphan_cleanup_refcount_and_download(
     )
     .bind(Uuid::new_v4())
     .bind(actor)
-    .bind(ids.kas_tunai)
+    .bind(ids.cash_on_hand)
     .bind(proof2_id)
     .execute(&pool)
     .await?;
@@ -1590,7 +1590,7 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_inflow_cat,
             "amount": 500_000,
@@ -1608,7 +1608,7 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.ppdb_fund,
             "categoryId": ids.ppdb_inflow_cat,
             "amount": 300_000,
@@ -1625,8 +1625,8 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
         Some("full"),
         Some(json!({
             "transferDate": "2026-12-04",
-            "fromCashAccountId": ids.kas_tunai,
-            "toCashAccountId": ids.kas_tunai,
+            "fromCashAccountId": ids.cash_on_hand,
+            "toCashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "amount": 50_000,
             "description": "Same cash account"
@@ -1642,9 +1642,9 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
         Some("full"),
         Some(json!({
             "transferDate": "2026-12-04",
-            "fromCashAccountId": ids.kas_tunai,
+            "fromCashAccountId": ids.cash_on_hand,
             "toCashAccountId": bank_id,
-            "fundId": ids.ujian_fund,
+            "fundId": ids.exam_fund,
             "amount": 100_000,
             "description": "Ujian has 0 balance"
         })),
@@ -1660,7 +1660,7 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
         Some("full"),
         Some(json!({
             "transferDate": "2026-12-04",
-            "fromCashAccountId": ids.kas_tunai,
+            "fromCashAccountId": ids.cash_on_hand,
             "toCashAccountId": bank_id,
             "fundId": ids.spp_fund,
             "amount": 200_000,
@@ -1713,9 +1713,9 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
         Some("full"),
         Some(json!({
             "transferDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fromFundId": ids.spp_fund,
-            "toFundId": ids.tabungan_fund,
+            "toFundId": ids.savings_fund,
             "amount": 50_000,
             "description": "Forbid savings"
         })),
@@ -1731,9 +1731,9 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
         Some("full"),
         Some(json!({
             "transferDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fromFundId": ids.spp_fund,
-            "toFundId": ids.ujian_fund,
+            "toFundId": ids.exam_fund,
             "amount": 150_000,
             "description": "Subsidi ujian dari SPP"
         })),
@@ -1762,7 +1762,7 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
         equity_lines,
         vec![
             ("3101".to_owned(), Some(ids.spp_fund), 150_000, 0),
-            ("3201".to_owned(), Some(ids.ujian_fund), 0, 150_000),
+            ("3201".to_owned(), Some(ids.exam_fund), 0, 150_000),
         ]
     );
 
@@ -1773,9 +1773,9 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
         Some("full"),
         Some(json!({
             "transferDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fromFundId": ids.ppdb_fund,
-            "toFundId": ids.ujian_fund,
+            "toFundId": ids.exam_fund,
             "amount": 100_000,
             "description": "Same restriction transfer"
         })),
@@ -1801,8 +1801,8 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
         Some("full"),
         Some(json!({
             "transferDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
-            "fromFundId": ids.ujian_fund,
+            "cashAccountId": ids.cash_on_hand,
+            "fromFundId": ids.exam_fund,
             "toFundId": ids.spp_fund,
             "amount": 50_000,
             "description": "Pengembalian sisa ujian ke SPP"
@@ -1828,7 +1828,7 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
     assert_eq!(
         rev_equity,
         vec![
-            ("3201".to_owned(), Some(ids.ujian_fund), 50_000, 0),
+            ("3201".to_owned(), Some(ids.exam_fund), 50_000, 0),
             ("3101".to_owned(), Some(ids.spp_fund), 0, 50_000),
         ]
     );
@@ -1836,7 +1836,7 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
     let (ft_list_st, ft_list) = send_json(
         &app,
         Method::GET,
-        &format!("/finance-fund-transfers?fundId={}", ids.ujian_fund),
+        &format!("/finance-fund-transfers?fundId={}", ids.exam_fund),
         Some("full"),
         None,
     )
@@ -1857,18 +1857,18 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
 
     let snap = read_balances_snapshot(
         &pool,
-        &[ids.kas_tunai, bank_id],
-        &[ids.spp_fund, ids.ppdb_fund, ids.ujian_fund],
+        &[ids.cash_on_hand, bank_id],
+        &[ids.spp_fund, ids.ppdb_fund, ids.exam_fund],
     )
     .await?;
     assert_eq!(
-        snap.cash_account_balances.get(&ids.kas_tunai),
+        snap.cash_account_balances.get(&ids.cash_on_hand),
         Some(&800_000)
     );
     assert_eq!(snap.cash_account_balances.get(&bank_id), Some(&0));
     assert_eq!(snap.fund_cash_balances.get(&ids.spp_fund), Some(&550_000));
     assert_eq!(snap.fund_cash_balances.get(&ids.ppdb_fund), Some(&200_000));
-    assert_eq!(snap.fund_cash_balances.get(&ids.ujian_fund), Some(&50_000));
+    assert_eq!(snap.fund_cash_balances.get(&ids.exam_fund), Some(&50_000));
 
     let entries = audit.snapshot()?;
     let actions: Vec<&str> = entries.iter().map(|e| e.action.as_str()).collect();
@@ -1944,7 +1944,7 @@ async fn permission_matrix_closed_period_and_void_balance_guard(pool: PgPool) ->
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-11-05",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_inflow_cat,
             "amount": 100_000,
@@ -1963,7 +1963,7 @@ async fn permission_matrix_closed_period_and_void_balance_guard(pool: PgPool) ->
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-11-06",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 80_000,
@@ -2003,7 +2003,7 @@ async fn permission_matrix_closed_period_and_void_balance_guard(pool: PgPool) ->
         Some(json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-11-20",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 10_000,
@@ -2044,7 +2044,7 @@ async fn concurrent_outflows_serialize_on_same_cash_account_and_fund(pool: PgPoo
         Some(json!({
             "direction": "INFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_inflow_cat,
             "amount": 100_000,
@@ -2058,7 +2058,7 @@ async fn concurrent_outflows_serialize_on_same_cash_account_and_fund(pool: PgPoo
         json!({
             "direction": "OUTFLOW",
             "transactionDate": "2026-12-04",
-            "cashAccountId": ids.kas_tunai,
+            "cashAccountId": ids.cash_on_hand,
             "fundId": ids.spp_fund,
             "categoryId": ids.spp_outflow_cat,
             "amount": 80_000,
@@ -2103,9 +2103,9 @@ async fn concurrent_outflows_serialize_on_same_cash_account_and_fund(pool: PgPoo
     let conflict_body = if s1 == StatusCode::CONFLICT { b1 } else { b2 };
     assert_eq!(conflict_body["code"], "CASH_ACCOUNT_BALANCE_INSUFFICIENT");
 
-    let snap = read_balances_snapshot(&pool, &[ids.kas_tunai], &[ids.spp_fund]).await?;
+    let snap = read_balances_snapshot(&pool, &[ids.cash_on_hand], &[ids.spp_fund]).await?;
     assert_eq!(
-        snap.cash_account_balances.get(&ids.kas_tunai),
+        snap.cash_account_balances.get(&ids.cash_on_hand),
         Some(&20_000)
     );
     assert_eq!(snap.fund_cash_balances.get(&ids.spp_fund), Some(&20_000));

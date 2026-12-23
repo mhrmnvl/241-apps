@@ -1,5 +1,5 @@
 use crate::platform::profile_lookup::ProfileSummary;
-use crate::platform::student_identity::StudentBiodataSummary;
+use crate::platform::student_identity::StudentPersonalDataSummary;
 use crate::shared::rapor_types::{
     PrintedAbsenceDto, PrintedAchievementDto, PrintedCocurricularDto, RekapScores,
     StudentBiodataDto,
@@ -74,7 +74,7 @@ fn non_empty_str(raw: &str) -> Option<String> {
 
 pub fn biodata_of(
     profile: Option<&ProfileSummary>,
-    student: Option<&StudentBiodataSummary>,
+    student: Option<&StudentPersonalDataSummary>,
     address: Option<&str>,
 ) -> StudentBiodataDto {
     let addr = address.map(str::to_owned);

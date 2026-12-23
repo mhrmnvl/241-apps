@@ -30,7 +30,7 @@ const STEPS = [
   { value: 5, title: 'Ringkasan' },
 ]
 
-const PROFIL_FIELDS: CreateFieldName[] = [
+const PROFILE_FIELDS: CreateFieldName[] = [
   'name',
   'nik',
   'gender',
@@ -39,7 +39,11 @@ const PROFIL_FIELDS: CreateFieldName[] = [
   'email',
   'phone',
 ]
-const KEPEG_FIELDS: CreateFieldName[] = ['nip', 'nuptk', 'employmentTypeId']
+const EMPLOYMENT_FIELDS: CreateFieldName[] = [
+  'nip',
+  'nuptk',
+  'employmentTypeId',
+]
 
 export function useEmployeeCreateForm() {
   const router = useRouter()
@@ -49,7 +53,7 @@ export function useEmployeeCreateForm() {
 
   const employmentTypes = computed(() => employmentTypesQuery.data.value ?? [])
   const positions = computed(() => positionsQuery.data.value ?? [])
-  const { kategori, categoryOptions, filteredPositions } =
+  const { categoryId, categoryOptions, filteredPositions } =
     usePositionCategoryFilter(positions)
 
   const { values, validateField, setFieldValue } = useForm({
@@ -85,8 +89,8 @@ export function useEmployeeCreateForm() {
     steps: STEPS,
     validateField: (field) => validateField(field),
     gates: [
-      { fields: PROFIL_FIELDS, unlocksStep: 2 },
-      { fields: KEPEG_FIELDS, unlocksStep: 3 },
+      { fields: PROFILE_FIELDS, unlocksStep: 2 },
+      { fields: EMPLOYMENT_FIELDS, unlocksStep: 3 },
     ],
     onCancel: () => void router.push('/staff'),
   })
@@ -144,7 +148,7 @@ export function useEmployeeCreateForm() {
     back: wizard.back,
     values,
     clearPrimaryPosition: () => setFieldValue('positionId', ''),
-    kategori,
+    categoryId,
     categoryOptions,
     filteredPositions,
     address,

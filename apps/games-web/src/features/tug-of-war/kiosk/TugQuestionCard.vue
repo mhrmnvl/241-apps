@@ -19,7 +19,7 @@ const props = defineProps<{
   revealed: boolean
   selectedChoice: ChoiceKey | null
   resolved: boolean
-  rebutanPullPending: boolean
+  buzzerPullPending: boolean
   timerEnabled: boolean
   timerTotalSeconds: number
   secondsLeft: number
@@ -44,7 +44,7 @@ const activeTeamName = computed(() =>
 const needsPullPick = computed(() => {
   if (props.mode !== 'REBUTAN') return false
   if (props.question.type === 'SHORT_ANSWER') return true
-  return props.resolved && props.rebutanPullPending
+  return props.resolved && props.buzzerPullPending
 })
 </script>
 

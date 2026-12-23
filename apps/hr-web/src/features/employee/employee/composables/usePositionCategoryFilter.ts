@@ -3,7 +3,7 @@ import type { Position } from '../../position/types'
 import type { PositionCategoryRef } from '../types'
 
 export function usePositionCategoryFilter(positions: Ref<Position[]>) {
-  const kategori = ref('')
+  const categoryId = ref('')
 
   const categoryOptions = computed(() => {
     const map = new Map<string, PositionCategoryRef>()
@@ -14,9 +14,9 @@ export function usePositionCategoryFilter(positions: Ref<Position[]>) {
   })
 
   const filteredPositions = computed(() => {
-    if (!kategori.value) return positions.value
-    return positions.value.filter((p) => p.category?.id === kategori.value)
+    if (!categoryId.value) return positions.value
+    return positions.value.filter((p) => p.category?.id === categoryId.value)
   })
 
-  return { kategori, categoryOptions, filteredPositions }
+  return { categoryId, categoryOptions, filteredPositions }
 }

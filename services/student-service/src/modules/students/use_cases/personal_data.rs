@@ -3,24 +3,24 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::modules::students::domain::biodata::{
-    format_family_status_label, parent_contacts, resolve_biodata_parties,
+use crate::modules::students::domain::personal_data::{
+    format_family_status_label, parent_contacts, resolve_personal_data_parties,
 };
-use crate::modules::students::domain::{StudentBiodataDto, StudentIdsInput};
-use crate::modules::students::repo::biodata_read;
+use crate::modules::students::domain::{StudentIdsInput, StudentPersonalDataDto};
+use crate::modules::students::repo::personal_data_read;
 use crate::modules::students::use_cases::enrich::unique_ids;
 use crate::state::StudentState;
 
 pub(crate) async fn execute(
     state: &StudentState,
     input: &StudentIdsInput,
-) -> Result<Vec<StudentBiodataDto>, AppError> {
+) -> Result<Vec<StudentPersonalDataDto>, AppError> {
     input.validate()?;
     if input.ids.is_empty() {
         return Ok(Vec::new());
     }
 
-    let rows = biodata_read::list_biodata_by_ids(&state.pool, &input.ids).await?;
+    let rows = personal_data_read::list_personal_data_by_ids(&state.pool, &input.ids).await?;
     if rows.is_empty() {
         return Ok(Vec::new());
     }
@@ -48,12 +48,12 @@ pub(crate) async fn execute(
     rows.into_iter()
         .map(|row| {
             let (father, mother, guardian) =
-                resolve_biodata_parties(&row.parents, &occupation_names);
+                resolve_personal_data_parties(&row.parents, &occupation_names);
             let admitted_grade_name = row
                 .student
                 .admitted_grade_id
                 .and_then(|gid| grade_names.get(&gid).cloned());
-            Ok(StudentBiodataDto {
+            Ok(StudentPersonalDataDto {
                 id: row.student.id,
                 user_id: row.student.user_id,
                 child_order: row.student.child_order,

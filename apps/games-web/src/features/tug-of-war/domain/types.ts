@@ -49,7 +49,7 @@ export const tugOfWarSessionSchema = z.object({
   revealed: z.boolean(),
   selectedChoice: choiceKeySchema.nullable(),
   resolved: z.boolean(),
-  rebutanPullPending: z.boolean(),
+  buzzerPullPending: z.boolean(),
   phase: gamePhaseSchema,
   undoStack: z.array(tugOfWarSnapshotSchema),
 })

@@ -83,9 +83,9 @@ export function buildRoomDetailRoute(
     path: `/exam/rooms/${room.id}`,
     query: {
       ...(room.slotId ? { slot: room.slotId } : {}),
-      ...(context.eventId ? { periode: context.eventId } : {}),
-      ...(context.dayId ? { hari: context.dayId } : {}),
-      ...(context.subjectId ? { mapel: context.subjectId } : {}),
+      ...(context.eventId ? { event: context.eventId } : {}),
+      ...(context.dayId ? { day: context.dayId } : {}),
+      ...(context.subjectId ? { subject: context.subjectId } : {}),
     },
   }
 }

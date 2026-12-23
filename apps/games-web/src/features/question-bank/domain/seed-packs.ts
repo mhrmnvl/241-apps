@@ -47,7 +47,7 @@ function sa(
   }
 }
 
-const UMUM_QUESTIONS: QuestionItem[] = [
+const GENERAL_QUESTIONS: QuestionItem[] = [
   mc(
     'seed-u-1',
     'Jumlah rukun Islam yang wajib diketahui setiap muslim adalah...',
@@ -192,7 +192,7 @@ export function createSeedPacks(): QuestionPack[] {
         'Paket contoh siap main berisi 12 soal campuran pilihan ganda dan isian singkat.',
       createdAt: SEED_TIMESTAMP,
       updatedAt: SEED_TIMESTAMP,
-      questions: UMUM_QUESTIONS.map((q) => ({ ...q })),
+      questions: GENERAL_QUESTIONS.map((q) => ({ ...q })),
     },
     {
       schemaVersion: 1,

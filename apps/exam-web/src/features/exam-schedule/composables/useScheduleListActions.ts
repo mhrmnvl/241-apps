@@ -91,8 +91,10 @@ export function useScheduleListActions(options: {
       void router.push({
         path: `${options.sectionPrefix.value}/schedules/${schedule.id}/sessions`,
         query: {
-          judul: `${options.subjectName(schedule)} · ${schedule.classroomName ?? '-'}`,
-          ...(schedule.classroomName ? { kelas: schedule.classroomName } : {}),
+          title: `${options.subjectName(schedule)} · ${schedule.classroomName ?? '-'}`,
+          ...(schedule.classroomName
+            ? { classroom: schedule.classroomName }
+            : {}),
         },
       })
     },

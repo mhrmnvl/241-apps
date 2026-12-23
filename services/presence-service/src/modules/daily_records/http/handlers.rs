@@ -8,7 +8,7 @@ use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
-use super::super::domain::{PresenceRecapDto, PresenceRecapExportRowDto};
+use super::super::domain::PresenceRecapDto;
 use super::super::use_cases::{self, list::ListDailyRecordsFilter, recap::RecapFilter};
 use super::dto::{
     CreateDailyPresenceInput, DailyPresenceDetailDto, DailyPresenceDto, DailyPresenceListItemDto,
@@ -36,10 +36,6 @@ pub(super) fn bulk_router() -> Router<PresenceState> {
     Router::new()
         .route("/presence/daily-records", get(handle_list_daily_records))
         .route("/presence/daily-records/recap", get(handle_get_recap))
-        .route(
-            "/presence/daily-records/recap/export",
-            get(handle_export_recap),
-        )
 }
 
 #[utoipa::path(
@@ -115,31 +111,6 @@ pub(crate) async fn handle_get_recap(
     };
     Ok(ApiResponse::ok(
         use_cases::recap::execute(&state, filter).await?,
-    ))
-}
-
-#[utoipa::path(
-    get, path = "/presence/daily-records/recap/export", tag = "Daily Records", params(RecapQuery),
-    responses(
-        (status = 200, body = ApiResponse<Vec<PresenceRecapExportRowDto>>),
-        (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope), (status = 503, body = ErrorEnvelope)
-    )
-)]
-pub(crate) async fn handle_export_recap(
-    user: AuthenticatedUser,
-    State(state): State<PresenceState>,
-    Query(query): Query<RecapQuery>,
-) -> Result<ApiResponse<Vec<PresenceRecapExportRowDto>>, AppError> {
-    assert_permissions(&user, &["presence-records.read"])?;
-    let filter = RecapFilter {
-        year: query.year,
-        month: query.month,
-        subject_type: query.subject_type,
-        user_id: query.user_id,
-    };
-    Ok(ApiResponse::ok(
-        use_cases::recap::export(&state, filter).await?,
     ))
 }
 
