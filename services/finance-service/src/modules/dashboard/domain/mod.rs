@@ -4,6 +4,8 @@ pub mod months;
 
 use jiff::civil::Date;
 use platform_core::error::AppError;
+use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 use uuid::Uuid;
 
 pub use analytics::{
@@ -41,16 +43,18 @@ pub fn validate_dashboard_input(
     if let Some(y) = year
         && !(2000..=2100).contains(&y)
     {
-        return Err(AppError::bad_request(
-            "Parameter year harus berada di antara 2000 dan 2100",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "year")
+            .with("min", 2000)
+            .with("max", 2100));
     }
     if let Some(m) = months
         && !(1..=24).contains(&m)
     {
-        return Err(AppError::bad_request(
-            "Parameter months harus berada di antara 1 dan 24",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "monthCount")
+            .with("min", 1)
+            .with("max", 24));
     }
     let academic_year_scope = parse_academic_year_scope(academic_year_id)?;
     Ok(ValidatedDashboardInput {
@@ -68,9 +72,7 @@ fn parse_academic_year_scope(raw: Option<&str>) -> Result<AcademicYearScope, App
     if value.eq_ignore_ascii_case("ALL") {
         return Ok(AcademicYearScope::All);
     }
-    let id = Uuid::parse_str(value).map_err(|_| {
-        AppError::bad_request("Parameter academicYearId harus berupa UUID valid atau ALL")
-    })?;
+    let id = Uuid::parse_str(value).map_err(|_| AppError::bad_request("INVALID_FILTER"))?;
     Ok(AcademicYearScope::Specific(id))
 }
 
@@ -165,9 +167,19 @@ pub struct DashboardBillItemRecapRow {
     pub paid_amount: i64,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum PayerGroup {
+    Class,
+    Alumni,
+    Applicant,
+    Other,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct DashboardClassActivityRecap {
-    pub class_label: String,
+    pub payer_group: PayerGroup,
+    pub class_label: Option<String>,
     pub grade_level: Option<i32>,
     pub fee_type_id: Uuid,
     pub fee_type_code: String,

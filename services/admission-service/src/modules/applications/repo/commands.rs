@@ -48,7 +48,7 @@ async fn lock_active_application_for_doc(
     .fetch_optional(&mut **tx)
     .await?;
     if locked.is_none() {
-        return Err(AppError::not_found("Berkas tidak ditemukan"));
+        return Err(AppError::not_found("FILE_NOT_FOUND"));
     }
     Ok(())
 }
@@ -74,16 +74,13 @@ pub(in crate::modules::applications) async fn verify_doc_tx(
     .bind(application_id)
     .fetch_optional(&mut *tx)
     .await?;
-    let target = target.ok_or_else(|| AppError::not_found("Berkas tidak ditemukan"))?;
+    let target = target.ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))?;
     let requirement = target
         .requirement
         .parse::<AdmissionDocumentRequirement>()
         .map_err(|e| AppError::internal(e.to_string()))?;
     if requirement == AdmissionDocumentRequirement::Later {
-        return Err(AppError::conflict(
-            "LATE_DOCUMENT_SEPARATE",
-            "Berkas susulan diperiksa lewat menu Berkas Susulan",
-        ));
+        return Err(AppError::conflict("LATE_DOCUMENT_SEPARATE"));
     }
 
     sqlx::query(
@@ -125,8 +122,7 @@ pub(in crate::modules::applications) async fn set_revision_needed_tx(
     .bind(application_id)
     .fetch_optional(&mut *tx)
     .await?;
-    let status_str =
-        raw.ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+    let status_str = raw.ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     let status = status_str
         .parse::<AdmissionStatus>()
         .map_err(|e| AppError::internal(e.to_string()))?;

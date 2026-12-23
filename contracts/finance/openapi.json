@@ -5144,7 +5144,10 @@
                   "type": "string"
                 },
                 "description": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "documentNumber": {
                   "type": "string"
@@ -5172,7 +5175,6 @@
                 "sourceId",
                 "documentNumber",
                 "transactionDate",
-                "description",
                 "counterpartyName",
                 "counterpartyCode",
                 "cashAccountId",
@@ -6215,16 +6217,22 @@
             "format": "int64",
             "type": "integer"
           },
+          "categoryName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "code": {
             "type": "string"
           },
-          "label": {
-            "type": "string"
+          "sourceType": {
+            "$ref": "#/components/schemas/JournalSourceType"
           }
         },
         "required": [
           "code",
-          "label",
+          "sourceType",
           "amount"
         ],
         "type": "object"
@@ -6847,7 +6855,10 @@
             "type": "string"
           },
           "description": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "documentNumber": {
             "type": "string"
@@ -6880,7 +6891,6 @@
           "sourceId",
           "documentNumber",
           "transactionDate",
-          "description",
           "counterpartyName",
           "counterpartyCode",
           "sourceStatus",
@@ -7628,7 +7638,10 @@
             "type": "integer"
           },
           "classLabel": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "feeTypeCode": {
             "type": "string"
@@ -7658,6 +7671,9 @@
             "minimum": 0,
             "type": "integer"
           },
+          "payerGroup": {
+            "$ref": "#/components/schemas/PayerGroup"
+          },
           "progressPercent": {
             "format": "double",
             "type": "number"
@@ -7668,7 +7684,7 @@
           }
         },
         "required": [
-          "classLabel",
+          "payerGroup",
           "feeTypeId",
           "feeTypeCode",
           "feeTypeName",
@@ -7961,12 +7977,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -8301,7 +8311,10 @@
             ]
           },
           "categoryName": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "credit": {
             "format": "int64",
@@ -8337,7 +8350,6 @@
           }
         },
         "required": [
-          "categoryName",
           "debit",
           "credit",
           "net"
@@ -10497,6 +10509,15 @@
           "payerCode"
         ],
         "type": "object"
+      },
+      "PayerGroup": {
+        "enum": [
+          "CLASS",
+          "ALUMNI",
+          "APPLICANT",
+          "OTHER"
+        ],
+        "type": "string"
       },
       "PayerKind": {
         "enum": [
@@ -13031,7 +13052,10 @@
             "type": "string"
           },
           "description": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "documentNumber": {
             "type": "string"
@@ -13059,7 +13083,6 @@
           "sourceId",
           "documentNumber",
           "transactionDate",
-          "description",
           "counterpartyName",
           "counterpartyCode",
           "cashAccountId",
@@ -13906,7 +13929,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Akun berhasil dihapus"
+            "description": "Account deleted"
           },
           "401": {
             "content": {
@@ -17326,7 +17349,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Dana berhasil dihapus"
+            "description": "Fund deleted"
           },
           "401": {
             "content": {

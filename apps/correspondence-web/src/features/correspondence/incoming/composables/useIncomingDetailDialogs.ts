@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import type { Router } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import { extractFirstFile } from '@/shared/api/imageUpload'
 import { validateArchiveUpload } from '../schemas/incomingSchemas'
 import type {
@@ -57,7 +57,7 @@ export function useIncomingDetailDialogs(detail: DetailStore, router: Router) {
         file: detail.canUpdateIncoming.value ? payload.file : null,
       })
       if (result.uploadError) {
-        const message = extractCorrespondenceError(
+        const message = readServiceError(
           result.uploadError,
           'Data surat masuk tersimpan, tetapi unggah berkas scan gagal.',
         )
@@ -72,7 +72,7 @@ export function useIncomingDetailDialogs(detail: DetailStore, router: Router) {
           : 'Surat masuk berhasil diperbarui.',
       )
     } catch (error: unknown) {
-      editError.value = extractCorrespondenceError(
+      editError.value = readServiceError(
         error,
         'Gagal memperbarui surat masuk.',
       )
@@ -132,7 +132,7 @@ export function useIncomingDetailDialogs(detail: DetailStore, router: Router) {
           dispositionFormOpen.value = false
         },
         onError: (error: unknown) => {
-          dispositionFormError.value = extractCorrespondenceError(
+          dispositionFormError.value = readServiceError(
             error,
             'Gagal menambahkan disposisi.',
           )
@@ -153,7 +153,7 @@ export function useIncomingDetailDialogs(detail: DetailStore, router: Router) {
           dispositionFormOpen.value = false
         },
         onError: (error: unknown) => {
-          dispositionFormError.value = extractCorrespondenceError(
+          dispositionFormError.value = readServiceError(
             error,
             'Gagal memperbarui disposisi.',
           )
@@ -174,7 +174,7 @@ export function useIncomingDetailDialogs(detail: DetailStore, router: Router) {
           statusDialogOpen.value = false
         },
         onError: (error: unknown) => {
-          statusError.value = extractCorrespondenceError(
+          statusError.value = readServiceError(
             error,
             'Gagal memperbarui status disposisi.',
           )

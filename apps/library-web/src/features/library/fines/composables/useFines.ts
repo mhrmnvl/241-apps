@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -7,7 +8,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { extractLibraryError } from '@/shared/format'
 import { finesService } from '../services/finesService'
 import type { FineStatus, ListFinesQuery, WaiveFineInput } from '../types'
 
@@ -60,9 +60,7 @@ export function useFines() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractLibraryError(error, 'Gagal mencatat pembayaran denda.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mencatat pembayaran denda.'))
     },
   })
 
@@ -74,7 +72,7 @@ export function useFines() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal membebaskan denda.'))
+      toast.error(readServiceError(error, 'Gagal membebaskan denda.'))
     },
   })
 

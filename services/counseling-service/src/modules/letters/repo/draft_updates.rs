@@ -170,10 +170,7 @@ pub(in crate::modules::letters) async fn update_draft_letter(
     let mut tx = pool.begin().await?;
     let status = lock_letter_for_update(&mut tx, id).await?;
     if !status.can_edit_draft() {
-        return Err(AppError::conflict(
-            "LETTER_NOT_DRAFT",
-            "Hanya surat berstatus DRAFT yang dapat diubah",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_DRAFT"));
     }
     ensure_no_cross_student_evidence_in_tx(&mut tx, id, &patch.target_students).await?;
     update_draft_header_in_tx(&mut tx, id, patch).await?;

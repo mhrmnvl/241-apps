@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { MAX_FILE_SIZE } from './useApplicationUploads'
 import { blankAchievement, blankScholarship } from '../domain/formMappers'
 import type { AchievementForm, ScholarshipForm } from '../types'
@@ -155,7 +155,7 @@ export function useAchievementsEditor(options: UseAchievementsEditorOptions) {
           fileName: pendingFile.value.name,
         })
       } catch (err: unknown) {
-        toast.error(extractAdmissionError(err, 'Gagal mengunggah lampiran.'))
+        toast.error(readServiceError(err, 'Gagal mengunggah lampiran.'))
         return
       } finally {
         uploading.value = false

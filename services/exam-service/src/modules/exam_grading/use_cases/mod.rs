@@ -12,7 +12,6 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::{find_package_status, load_paper_sources_for_package};
 use crate::modules::exam_schedules::{ExamSchedule, find_schedule_by_id};
 use crate::modules::questions::PaperSource;
@@ -32,24 +31,21 @@ pub(crate) struct PaginatedResult<T> {
     pub(crate) limit: i64,
 }
 
-pub(crate) fn session_in_progress_error() -> ExamError {
-    ExamError::Platform(AppError::Conflict {
-        code: None,
-        message: "Sesi ujian belum selesai".to_owned(),
-    })
+pub(crate) fn session_in_progress_error() -> AppError {
+    AppError::conflict("SESSION_NOT_FINISHED")
 }
 
 pub(crate) async fn read_scope(
     state: &ExamState,
     user: &AuthenticatedUser,
-) -> Result<GradingScope, ExamError> {
+) -> Result<GradingScope, AppError> {
     GradingScope::for_read(Arc::clone(&state.hr), Arc::clone(&state.academic), user).await
 }
 
 pub(crate) async fn write_scope(
     state: &ExamState,
     user: &AuthenticatedUser,
-) -> Result<GradingScope, ExamError> {
+) -> Result<GradingScope, AppError> {
     GradingScope::for_write(Arc::clone(&state.hr), Arc::clone(&state.academic), user).await
 }
 
@@ -57,18 +53,18 @@ pub(crate) async fn authorize_read_schedule(
     state: &ExamState,
     user: &AuthenticatedUser,
     schedule_id: Uuid,
-) -> Result<ExamSchedule, ExamError> {
+) -> Result<ExamSchedule, AppError> {
     let schedule = find_schedule_by_id(&state.pool, schedule_id).await?;
     let mut scope = read_scope(state, user).await?;
     let Some(schedule) = schedule else {
-        return Err(ExamError::not_found("Jadwal tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"));
     };
     let subject_id = schedule.subject_id.unwrap_or_else(Uuid::nil);
     if !scope
         .allows(subject_id, schedule.classroom_id, schedule.semester_id)
         .await?
     {
-        return Err(ExamError::not_found("Jadwal tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"));
     }
     Ok(schedule)
 }
@@ -76,18 +72,18 @@ pub(crate) async fn authorize_read_schedule(
 pub(crate) async fn load_paper_sources_for_schedule(
     state: &ExamState,
     schedule_id: Uuid,
-) -> Result<Vec<PaperSource>, ExamError> {
+) -> Result<Vec<PaperSource>, AppError> {
     let schedule = find_schedule_by_id(&state.pool, schedule_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Jadwal ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     let package_id = schedule
         .package_id
-        .ok_or_else(|| ExamError::not_found("Paket soal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     if find_package_status(&state.pool, package_id)
         .await?
         .is_none()
     {
-        return Err(ExamError::not_found("Paket soal tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_PACKAGE_NOT_FOUND"));
     }
     load_paper_sources_for_package(&state.pool, package_id).await
 }
@@ -95,7 +91,7 @@ pub(crate) async fn load_paper_sources_for_schedule(
 pub(crate) async fn student_refs_by_ids(
     state: &ExamState,
     student_ids: &[Uuid],
-) -> Result<HashMap<Uuid, StudentLabel>, ExamError> {
+) -> Result<HashMap<Uuid, StudentLabel>, AppError> {
     if student_ids.is_empty() {
         return Ok(HashMap::new());
     }

@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -5,7 +6,6 @@ import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { toast } from 'vue-sonner'
 import { classroomApi, studentEnrollmentApi } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { attendanceApi } from '../api/attendanceApi'
 import { mergeGateSuggestions } from '../logic/gateSuggestionMerge'
 import { attendanceQueryKeys } from '../queryKeys'
@@ -129,10 +129,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
     (error) => {
       if (!error) return
       inputRows.value = []
-      formError.value = assessmentErrorMessage(
-        error,
-        'Gagal memuat data kehadiran.',
-      )
+      formError.value = readServiceError(error, 'Gagal memuat data kehadiran.')
     },
   )
 
@@ -161,10 +158,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
       })
       return { success: true }
     } catch (error: unknown) {
-      const message = assessmentErrorMessage(
-        error,
-        'Gagal menyimpan kehadiran.',
-      )
+      const message = readServiceError(error, 'Gagal menyimpan kehadiran.')
       formError.value = message
       toast.error(message)
       return { success: false, error: message }

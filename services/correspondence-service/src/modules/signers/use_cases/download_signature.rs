@@ -13,6 +13,6 @@ pub(crate) async fn execute(
     let storage_key = signer
         .as_ref()
         .and_then(|row| row.signature_storage_key.as_deref())
-        .ok_or_else(|| AppError::not_found("Gambar tanda tangan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SIGNATURE_IMAGE_NOT_FOUND"))?;
     state.storage.get(storage_key).await
 }

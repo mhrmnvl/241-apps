@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { toast } from 'vue-sonner'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { examGradingApi } from '../api/examGradingApi'
 import type { GradePayload, GradingDetail, GradingItem } from '../types'
 
@@ -13,7 +13,7 @@ export const examGradingService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal memuat jawaban siswa.'),
+        error: readServiceError(err, 'Gagal memuat jawaban siswa.'),
       }
     }
   },
@@ -28,7 +28,7 @@ export const examGradingService = {
       toast.success('Nilai disimpan.')
       return item
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal menyimpan nilai.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan nilai.'))
       return null
     }
   },

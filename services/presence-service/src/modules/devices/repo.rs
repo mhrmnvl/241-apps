@@ -109,7 +109,7 @@ pub(super) async fn rotate_token(
         .fetch_optional(pool)
         .await?;
     row.map(DeviceDto::from)
-        .ok_or_else(|| AppError::not_found("Perangkat tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("DEVICE_NOT_FOUND"))
 }
 
 pub(super) async fn update(
@@ -142,7 +142,7 @@ pub(super) async fn update(
         .fetch_optional(pool)
         .await?;
     row.map(DeviceDto::from)
-        .ok_or_else(|| AppError::not_found("Perangkat tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("DEVICE_NOT_FOUND"))
 }
 
 pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<DeviceDto, AppError> {
@@ -157,7 +157,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<DeviceDto, Ap
         .fetch_optional(pool)
         .await?;
     row.map(DeviceDto::from)
-        .ok_or_else(|| AppError::not_found("Perangkat tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("DEVICE_NOT_FOUND"))
 }
 
 pub(super) async fn touch_last_seen(

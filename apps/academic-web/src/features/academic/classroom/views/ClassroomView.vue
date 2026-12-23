@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -27,7 +28,6 @@ import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import ClassroomFormDialog from '../components/ClassroomFormDialog.vue'
 import { createClassroomColumns } from '../components/classroomColumns'
 import { useClassrooms } from '../composables/useClassrooms'
@@ -98,7 +98,7 @@ async function handleSubmit(values: ClassroomFormValues) {
     await saveClassroom(null, values)
     isFormOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractAcademicError(error, 'Gagal menyimpan kelas.')
+    formError.value = readServiceError(error, 'Gagal menyimpan kelas.')
   }
 }
 

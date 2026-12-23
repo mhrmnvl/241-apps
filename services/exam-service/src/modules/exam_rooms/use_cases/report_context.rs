@@ -2,10 +2,10 @@ use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::monitor::ExamRoomActivityRef;
 use crate::modules::exam_rooms::domain::report_rules::report_locked_error;
 use crate::modules::exam_rooms::domain::reports::{ExamRoomReport, RoomReportStatus};
@@ -113,11 +113,11 @@ pub(crate) async fn load_slot(
     pool: &PgPool,
     room_id: Uuid,
     slot_id: Uuid,
-) -> Result<ExamRoomSupervisor, ExamError> {
+) -> Result<ExamRoomSupervisor, AppError> {
     repo::supervisor_queries::find_supervisor_by_id(pool, slot_id)
         .await?
         .filter(|s| s.room_id == room_id)
-        .ok_or_else(|| ExamError::not_found("Jadwal pengawasan tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("SUPERVISION_SLOT_NOT_FOUND"))
 }
 
 pub(crate) async fn load_report_context(
@@ -125,7 +125,7 @@ pub(crate) async fn load_report_context(
     user: &AuthenticatedUser,
     room_id: Uuid,
     slot_id: Uuid,
-) -> Result<ReportContext, ExamError> {
+) -> Result<ReportContext, AppError> {
     let slot = load_slot(pool, room_id, slot_id).await?;
     let room = RoomAccessService::new(pool)
         .assert_can_view_slot(user, room_id, &slot)
@@ -140,7 +140,7 @@ pub(crate) async fn load_editable_context(
     room_id: Uuid,
     slot_id: Uuid,
     now: Timestamp,
-) -> Result<ReportContext, ExamError> {
+) -> Result<ReportContext, AppError> {
     let slot = load_slot(pool, room_id, slot_id).await?;
     let room = RoomAccessService::new(pool)
         .assert_can_write_slot(user, room_id, &slot, now)

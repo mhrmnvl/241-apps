@@ -65,7 +65,11 @@ describe('RdmFillPanel', () => {
       fileBase64: btoa('filled-xlsx'),
       summary: {
         kind: 'sumatif',
-        classSubjectWarning: 'Periksa header kelas.',
+        classSubjectWarning: {
+          code: 'CLASS_SUBJECT_MISMATCH',
+          message: 'Class subject mismatch',
+          data: { inFile: '7B/IPA', selected: '7A/IPA' },
+        },
         sheets: [
           {
             sheetName: 'SUM 1',

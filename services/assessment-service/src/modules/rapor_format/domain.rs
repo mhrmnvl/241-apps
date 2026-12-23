@@ -10,8 +10,6 @@ use crate::shared::types::ScaleBand;
 const MAX_PRINT_PLACE_LEN: usize = 100;
 const MAX_SCALE_BANDS: usize = 12;
 const MAX_BAND_LABEL_LEN: usize = 60;
-const SCALE_INVALID_MSG: &str =
-    "Skala predikat harus diurutkan dari nilai minimum tertinggi dan berakhir di 0";
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -58,7 +56,7 @@ fn validate_print_date(raw: Option<String>) -> Result<Option<String>, AppError> 
         return Ok(None);
     };
     if date.len() != 10 || date.parse::<Date>().is_err() {
-        return Err(AppError::bad_request("Tanggal cetak tidak valid"));
+        return Err(AppError::bad_request("INVALID_DATE"));
     }
     Ok(Some(date))
 }
@@ -69,7 +67,9 @@ pub(crate) fn validate_settings_request(
     let print_place = match req.print_place {
         Some(raw) => {
             if raw.chars().count() > MAX_PRINT_PLACE_LEN {
-                return Err(AppError::bad_request("Tempat cetak maksimal 100 karakter"));
+                return Err(AppError::bad_request("FIELD_TOO_LONG")
+                    .with("field", "printPlace")
+                    .with("max", 100));
             }
             let trimmed = raw.trim();
             (!trimmed.is_empty()).then(|| trimmed.to_owned())
@@ -78,7 +78,7 @@ pub(crate) fn validate_settings_request(
     };
     let print_date = validate_print_date(req.print_date)?;
     if !is_valid_scale(&req.conduct_scale) {
-        return Err(AppError::bad_request(SCALE_INVALID_MSG));
+        return Err(AppError::bad_request("INVALID_PREDICATE_SCALE"));
     }
     let conduct_scale = req
         .conduct_scale

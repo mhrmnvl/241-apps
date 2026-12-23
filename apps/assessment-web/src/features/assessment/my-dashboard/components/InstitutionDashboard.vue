@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
@@ -14,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { rdmApi, rdmKeys } from '@/features/assessment/rdm'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { useInstitutionDashboardQuery } from '../composables/useInstitutionDashboardQuery'
 import {
   buildInstitutionKpis,
@@ -40,7 +40,7 @@ const rdmQuery = useQuery({
 const completeness = computed(() => query.data.value?.scoreCompleteness ?? [])
 const loadError = computed(() =>
   query.error.value
-    ? assessmentErrorMessage(query.error.value, 'Gagal memuat data dasbor.')
+    ? readServiceError(query.error.value, 'Gagal memuat data dasbor.')
     : null,
 )
 const rdmStats = computed(() => summarizeRdmStatus(rdmQuery.data.value))

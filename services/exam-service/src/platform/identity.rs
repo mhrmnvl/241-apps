@@ -107,7 +107,7 @@ impl IdentityDirectoryPort for HttpIdentityDirectory {
     async fn find_user_id_by_nik(&self, nik: &str) -> Result<Option<Uuid>, AppError> {
         let encoded =
             reqwest::Url::parse_with_params("http://localhost/accounts/lookup", &[("nik", nik)])
-                .map_err(|_| AppError::bad_request("NIK tidak valid"))?;
+                .map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "nik"))?;
         let path = match encoded.query() {
             Some(q) => format!("/accounts/lookup?{q}"),
             None => "/accounts/lookup".to_owned(),

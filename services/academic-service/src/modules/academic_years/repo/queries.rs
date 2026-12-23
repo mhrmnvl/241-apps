@@ -16,7 +16,7 @@ pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<AcademicYearDt
     .bind(id)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Tahun ajaran tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"))?;
     Ok(AcademicYearDto::from(row))
 }
 

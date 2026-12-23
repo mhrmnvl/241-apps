@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import { BILL_STATUS_LABELS, PAYER_KIND_LABELS } from '../../shared/config'
-import { extractFinanceError } from '../../shared/format'
 import type {
   BulkSppPayload,
   BulkSppResult,
@@ -73,10 +73,7 @@ export function useBillsDialogs(actions: {
       await actions.issueBill(payload)
       issueDialogOpen.value = false
     } catch (error: unknown) {
-      issueError.value = extractFinanceError(
-        error,
-        'Gagal menerbitkan tagihan.',
-      )
+      issueError.value = readServiceError(error, 'Gagal menerbitkan tagihan.')
     }
   }
 
@@ -85,7 +82,7 @@ export function useBillsDialogs(actions: {
     try {
       bulkResult.value = await actions.runBulkSpp(payload)
     } catch (error: unknown) {
-      bulkError.value = extractFinanceError(
+      bulkError.value = readServiceError(
         error,
         'Gagal membuat tagihan SPP massal.',
       )

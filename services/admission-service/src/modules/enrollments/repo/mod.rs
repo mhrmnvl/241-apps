@@ -244,7 +244,7 @@ mod tests {
         if let Some(exp) = expected_changes
             && plan.changes != exp
         {
-            return Err(AppError::conflict("NIS_PLAN_CHANGED", "changed"));
+            return Err(AppError::conflict("NIS_PLAN_CHANGED"));
         }
         let changes = plan
             .assignments

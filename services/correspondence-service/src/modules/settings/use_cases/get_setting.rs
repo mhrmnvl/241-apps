@@ -13,5 +13,5 @@ pub async fn execute(state: &CorrespondenceState) -> Result<CorrespondenceSettin
     repo::insert_default_if_missing(&state.pool, &bootstrap).await?;
     repo::find_default(&state.pool)
         .await?
-        .ok_or_else(|| AppError::internal("Pengaturan default persuratan gagal diinisialisasi"))
+        .ok_or_else(|| AppError::internal("default correspondence settings missing after insert"))
 }

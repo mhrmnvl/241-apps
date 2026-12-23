@@ -1,5 +1,7 @@
 use std::collections::HashSet;
 
+use platform_core::error::Refusal;
+
 use crate::modules::question_imports::domain::inline_latex::inline_to_html;
 use crate::modules::question_imports::domain::validate::{is_blank, plain};
 use crate::modules::question_imports::domain::vertical_lines::{
@@ -38,7 +40,7 @@ pub(super) struct Draft {
     pub(super) answering: bool,
     pub(super) key: String,
     pub(super) ignore_harakat: bool,
-    pub(super) error: Option<String>,
+    pub(super) error: Option<Refusal>,
 }
 
 impl Draft {
@@ -57,16 +59,6 @@ impl Draft {
     }
 }
 
-pub(super) const fn section_name(q_type: QuestionType) -> &'static str {
-    match q_type {
-        QuestionType::MultipleChoice => "PG",
-        QuestionType::MultipleResponse => "PG Kompleks",
-        QuestionType::TrueFalse => "Benar/Salah",
-        QuestionType::ShortAnswer => "Isian",
-        QuestionType::Essay => "Uraian",
-    }
-}
-
 pub(super) const fn has_choices(q_type: QuestionType) -> bool {
     matches!(
         q_type,
@@ -74,7 +66,7 @@ pub(super) const fn has_choices(q_type: QuestionType) -> bool {
     )
 }
 
-fn check_typed_order(choices: &[String]) -> Result<(), String> {
+fn check_typed_order(choices: &[String]) -> Result<(), Refusal> {
     let mut end = choices.len();
     while end > 0 && is_blank(&strip_choice_marker(&choices[end - 1])) {
         end -= 1;
@@ -86,9 +78,7 @@ fn check_typed_order(choices: &[String]) -> Result<(), String> {
         if is_blank(&strip_choice_marker(choice))
             || choice_marker(&plain(choice)).map(|(k, _)| k) != Some(expected)
         {
-            return Err(format!(
-                "Pilihan harus berurutan A, B, C dan seterusnya, pilihan {expected:?} kosong atau tidak berurutan"
-            ));
+            return Err(Refusal::new("CHOICES_OUT_OF_ORDER").with("choiceKey", expected));
         }
     }
     Ok(())
@@ -98,7 +88,7 @@ fn resolve_choice_key(
     q_type: QuestionType,
     choices: &[Choice],
     raw_key: &str,
-) -> Result<String, String> {
+) -> Result<String, Refusal> {
     let available: HashSet<String> = choices.iter().map(|c| format!("{:?}", c.key)).collect();
     let letters: Vec<String> = raw_key
         .split(|c: char| c.is_whitespace() || c == ',' || c == ';')
@@ -107,28 +97,20 @@ fn resolve_choice_key(
         .collect();
     for letter in &letters {
         if !available.contains(letter.as_str()) {
-            return Err(format!(
-                "Kunci {letter} tidak ada di antara pilihan soal ini"
-            ));
+            return Err(Refusal::new("KEY_NOT_AMONG_CHOICES").with("choiceKey", letter));
         }
     }
     if q_type == QuestionType::MultipleChoice && letters.len() != 1 {
-        return Err(
-            "PG hanya boleh satu Kunci; gunakan BAGIAN PG KOMPLEKS untuk lebih dari satu jawaban"
-                .to_owned(),
-        );
+        return Err(Refusal::new("ONE_KEY_PER_MULTIPLE_CHOICE"));
     }
     Ok(letters.join(", "))
 }
 
-fn validate_points_line(points: Option<&str>, cut: bool) -> Result<&str, String> {
+fn validate_points_line(points: Option<&str>, cut: bool) -> Result<&str, Refusal> {
     match points {
-        None if cut => Err(
-            "soal tidak diakhiri baris Poin (baris yang diawali angka dibaca sebagai soal baru; tulis pernyataan sebagai (1), (2))"
-                .to_owned(),
-        ),
-        None => Err("soal tidak diakhiri baris Poin".to_owned()),
-        Some("") => Err("Poin belum diisi (hapus slot soal yang tidak dipakai)".to_owned()),
+        None if cut => Err(Refusal::new("NUMBERED_LINE_SPLIT_QUESTION")),
+        None => Err(Refusal::new("POINTS_LINE_MISSING")),
+        Some("") => Err(Refusal::new("POINTS_EMPTY")),
         Some(raw) => Ok(raw),
     }
 }
@@ -137,17 +119,17 @@ fn build_draft_question(
     draft: &Draft,
     points: Option<&str>,
     cut: bool,
-) -> Result<ParsedQuestion, String> {
+) -> Result<ParsedQuestion, Refusal> {
     if let Some(ref err) = draft.error {
         return Err(err.clone());
     }
     let pts = validate_points_line(points, cut)?;
     if draft.choice_source == ChoiceSource::Mixed {
-        return Err("pilihan tidak boleh mencampur ketikan dan penomoran otomatis".to_owned());
+        return Err(Refusal::new("MIXED_CHOICE_NUMBERING"));
     }
     let body_html = inline_to_html(&strip_question_number(&draft.body.join("<br>")));
     if is_blank(&body_html) {
-        return Err("soal kosong".to_owned());
+        return Err(Refusal::new("QUESTION_EMPTY"));
     }
     if draft.choice_source == ChoiceSource::Typed {
         check_typed_order(&draft.choices)?;
@@ -158,10 +140,12 @@ fn build_draft_question(
         .filter(|c| !is_blank(&strip_choice_marker(c)))
         .collect();
     if has_choices(draft.q_type) && !(2..=CHOICE_KEYS.len()).contains(&filled.len()) {
-        return Err("Pilihan jawaban harus 2 sampai 5".to_owned());
+        return Err(Refusal::new("CHOICE_COUNT_OUT_OF_RANGE")
+            .with("min", 2)
+            .with("max", CHOICE_KEYS.len()));
     }
     if draft.q_type != QuestionType::Essay && draft.key.trim().is_empty() {
-        return Err("Kunci jawaban harus diisi".to_owned());
+        return Err(Refusal::new("FIELD_REQUIRED").with("field", "answerKey"));
     }
     let choices: Vec<Choice> = filled
         .iter()
@@ -193,13 +177,12 @@ pub(super) fn finish_draft(
 ) {
     match build_draft_question(draft, points, cut) {
         Ok(question) => result.questions.push(question),
-        Err(msg) => result.errors.push(ImportRowIssue {
+        Err(problem) => result.errors.push(ImportRowIssue {
             row: draft.order,
-            reason: format!(
-                "Bagian {}, soal {}: {msg}",
-                section_name(draft.q_type),
-                draft.order
-            ),
+            refusal: Refusal::new("SECTION_QUESTION_INVALID")
+                .with("importSection", draft.q_type)
+                .with("questionNumber", draft.order)
+                .with("problem", problem),
         }),
     }
 }

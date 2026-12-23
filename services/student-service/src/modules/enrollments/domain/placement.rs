@@ -1,3 +1,4 @@
+use serde::Serialize;
 use uuid::Uuid;
 
 use crate::platform::academic_types::ClassroomDetail;
@@ -28,7 +29,8 @@ impl From<ClassroomDetail> for ClassSeats {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct FullClass {
     pub classroom_id: Uuid,
     pub code: String,

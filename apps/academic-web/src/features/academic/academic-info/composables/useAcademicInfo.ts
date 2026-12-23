@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { WEEKDAY_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import {
   formatDate,
@@ -9,7 +10,6 @@ import {
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { academicInfoApi } from '../api/academicInfoApi'
 import type { ScheduleItem } from '../api/academicInfoApi'
 
@@ -173,7 +173,7 @@ export function useAcademicInfo() {
 
   const scheduleError = computed(() =>
     schedulesQuery.isError.value
-      ? extractAcademicError(
+      ? readServiceError(
           schedulesQuery.error.value,
           'Gagal memuat jadwal hari ini.',
         )
@@ -182,7 +182,7 @@ export function useAcademicInfo() {
 
   const eventsError = computed(() =>
     calendarsQuery.isError.value
-      ? extractAcademicError(
+      ? readServiceError(
           calendarsQuery.error.value,
           'Gagal memuat kegiatan mendatang.',
         )

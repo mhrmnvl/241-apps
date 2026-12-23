@@ -129,9 +129,9 @@ fn check_max_chars(value: &str, label: &str, max_chars: Option<usize>) -> Result
     if let Some(limit) = max_chars
         && value.chars().count() > limit
     {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {limit} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", limit));
     }
     Ok(())
 }
@@ -143,7 +143,7 @@ fn require_trimmed_text(
 ) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     check_max_chars(trimmed, label, max_chars)?;
     Ok(trimmed.to_owned())
@@ -151,27 +151,24 @@ fn require_trimmed_text(
 
 fn validate_points(points: i32) -> Result<i32, AppError> {
     if points < 0 {
-        return Err(AppError::bad_request(
-            "Poin pelanggaran tidak boleh negatif",
-        ));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "violationPoints"));
     }
     Ok(points)
 }
 
 impl CreateEthicsRuleInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
-        self.code = require_trimmed_text(&self.code, "Kode aturan", Some(MAX_CODE_CHARS))?;
-        self.article =
-            require_trimmed_text(&self.article, "Pasal aturan", Some(MAX_ARTICLE_CHARS))?;
-        self.title = require_trimmed_text(&self.title, "Judul aturan", Some(MAX_TITLE_CHARS))?;
-        self.description = require_trimmed_text(&self.description, "Deskripsi aturan", None)?;
+        self.code = require_trimmed_text(&self.code, "ruleCode", Some(MAX_CODE_CHARS))?;
+        self.article = require_trimmed_text(&self.article, "ruleArticle", Some(MAX_ARTICLE_CHARS))?;
+        self.title = require_trimmed_text(&self.title, "ruleTitle", Some(MAX_TITLE_CHARS))?;
+        self.description = require_trimmed_text(&self.description, "ruleDescription", None)?;
         self.points = Some(validate_points(self.points.unwrap_or(0))?);
         self.default_sanction = self
             .default_sanction
             .map(|value| value.trim().to_owned())
             .filter(|value| !value.is_empty());
         if let Some(ref sanction) = self.default_sanction {
-            check_max_chars(sanction, "Sanksi bawaan", Some(MAX_SANCTION_CHARS))?;
+            check_max_chars(sanction, "defaultSanction", Some(MAX_SANCTION_CHARS))?;
         }
         self.is_active = Some(self.is_active.unwrap_or(true));
         self.sort_order = Some(self.sort_order.unwrap_or(0));
@@ -184,31 +181,31 @@ impl UpdateEthicsRuleInput {
         if let Some(raw) = self.code {
             self.code = Some(require_trimmed_text(
                 &raw,
-                "Kode aturan",
+                "ruleCode",
                 Some(MAX_CODE_CHARS),
             )?);
         }
         if let Some(raw) = self.article {
             self.article = Some(require_trimmed_text(
                 &raw,
-                "Pasal aturan",
+                "ruleArticle",
                 Some(MAX_ARTICLE_CHARS),
             )?);
         }
         if let Some(raw) = self.title {
             self.title = Some(require_trimmed_text(
                 &raw,
-                "Judul aturan",
+                "ruleTitle",
                 Some(MAX_TITLE_CHARS),
             )?);
         }
         if let Some(raw) = self.description {
-            self.description = Some(require_trimmed_text(&raw, "Deskripsi aturan", None)?);
+            self.description = Some(require_trimmed_text(&raw, "ruleDescription", None)?);
         }
         self.points = self.points.map(validate_points).transpose()?;
         self.default_sanction = self.default_sanction.normalize();
         if let PatchField::Set(ref sanction) = self.default_sanction {
-            check_max_chars(sanction, "Sanksi bawaan", Some(MAX_SANCTION_CHARS))?;
+            check_max_chars(sanction, "defaultSanction", Some(MAX_SANCTION_CHARS))?;
         }
         Ok(self)
     }

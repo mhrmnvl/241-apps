@@ -46,7 +46,7 @@ pub(crate) async fn handle_add_album_photo(
     params(("id" = Uuid, Path)),
     request_body = ReorderAlbumPhotosInput,
     responses(
-        (status = 204, description = "Urutan foto diperbarui"),
+        (status = 204, description = "Photo order updated"),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
@@ -96,7 +96,7 @@ pub(crate) async fn handle_update_album_photo(
     tag = "Portal Gallery",
     params(("id" = Uuid, Path), ("photoId" = Uuid, Path)),
     responses(
-        (status = 204, description = "Foto album dihapus"),
+        (status = 204, description = "Album photo deleted"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)

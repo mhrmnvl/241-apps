@@ -156,7 +156,7 @@ pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<CurriculumDto,
     .fetch_optional(pool)
     .await?;
     row.map(CurriculumDto::from)
-        .ok_or_else(|| AppError::not_found("Kurikulum tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("CURRICULUM_NOT_FOUND"))
 }
 
 pub(crate) async fn find_detail_by_id(

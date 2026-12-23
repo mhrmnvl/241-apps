@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import {
@@ -11,7 +12,6 @@ import {
   queryEnum,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import CorrespondencePageCard from '@/shared/components/CorrespondencePageCard.vue'
 import LetterheadSettingsTab from '../components/LetterheadSettingsTab.vue'
 import SignerFormDialog from '../components/SignerFormDialog.vue'
@@ -87,7 +87,7 @@ async function handleCreateSigner(payload: {
       signatureFile: payload.signatureFile,
     })
     if (result.uploadError) {
-      const message = extractCorrespondenceError(
+      const message = readServiceError(
         result.uploadError,
         'Penandatangan berhasil ditambahkan, tetapi unggah tanda tangan gagal. Klik Simpan untuk mengunggah ulang.',
       )
@@ -98,7 +98,7 @@ async function handleCreateSigner(payload: {
     }
     signerDialogOpen.value = false
   } catch (error: unknown) {
-    signerError.value = extractCorrespondenceError(
+    signerError.value = readServiceError(
       error,
       'Gagal menambahkan penandatangan.',
     )
@@ -119,7 +119,7 @@ async function handleUpdateSigner(payload: {
     })
     signerDialogOpen.value = false
   } catch (error: unknown) {
-    signerError.value = extractCorrespondenceError(
+    signerError.value = readServiceError(
       error,
       'Gagal memperbarui penandatangan.',
     )
@@ -135,7 +135,7 @@ function mutateSignerField(
     { id: signer.id, payload },
     {
       onError: (error: unknown) => {
-        toast.error(extractCorrespondenceError(error, fallbackError))
+        toast.error(readServiceError(error, fallbackError))
       },
     },
   )

@@ -120,19 +120,13 @@ async fn assert_reversible_entry_tx(
             .fetch_optional(&mut **tx)
             .await?;
     let Some((status, source_type)) = row else {
-        return Err(AppError::not_found("Entri jurnal tidak ditemukan"));
+        return Err(AppError::not_found("JOURNAL_NOT_FOUND"));
     };
     if status == "REVERSED" {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Entri jurnal sudah dibalik sebelumnya".to_owned(),
-        });
+        return Err(AppError::conflict("JOURNAL_ALREADY_REVERSED"));
     }
     if source_type == "REVERSAL" {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Entri jurnal pembalik tidak dapat dibalik kembali".to_owned(),
-        });
+        return Err(AppError::conflict("REVERSAL_NOT_REVERSIBLE"));
     }
     Ok(())
 }

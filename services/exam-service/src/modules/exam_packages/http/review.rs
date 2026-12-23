@@ -2,11 +2,10 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::dtos::{
     AdjustPackageItemKeyRequest, AdjustedPackageItemKeyDto, ApproveExamPackageRequest,
     ExamPackageDetailDto, ReturnExamPackageRequest,
@@ -32,7 +31,7 @@ pub(crate) async fn handle_submit_package(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-packages.update"])?;
     let updated = use_cases::submit_package(&state, &user, id).await?;
     Ok(ApiResponse::ok(ExamPackageDetailDto::from(updated)))
@@ -59,7 +58,7 @@ pub(crate) async fn handle_approve_package(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<ApproveExamPackageRequest>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-questions.approve"])?;
     let updated = use_cases::approve_package(&state, &user, id, req).await?;
     Ok(ApiResponse::ok(ExamPackageDetailDto::from(updated)))
@@ -86,7 +85,7 @@ pub(crate) async fn handle_return_package(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<ReturnExamPackageRequest>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-questions.approve"])?;
     let updated = use_cases::return_package(&state, &user, id, req).await?;
     Ok(ApiResponse::ok(ExamPackageDetailDto::from(updated)))
@@ -115,7 +114,7 @@ pub(crate) async fn handle_adjust_item_key(
     State(state): State<ExamState>,
     Path((id, item_id)): Path<(Uuid, Uuid)>,
     Json(req): Json<AdjustPackageItemKeyRequest>,
-) -> Result<ApiResponse<AdjustedPackageItemKeyDto>, ExamError> {
+) -> Result<ApiResponse<AdjustedPackageItemKeyDto>, AppError> {
     assert_permissions(&user, &["exam-packages.adjust-key"])?;
     let adjusted = use_cases::adjust_item_key(&state, &user, id, item_id, req).await?;
     Ok(ApiResponse::ok(AdjustedPackageItemKeyDto::from(adjusted)))

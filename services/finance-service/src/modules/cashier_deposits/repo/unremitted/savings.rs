@@ -66,8 +66,7 @@ fn map_row(row: SavingsUnremittedRow) -> UnremittedCashReceiptRow {
         .as_deref()
         .map(str::trim)
         .filter(|s| !s.is_empty())
-        .unwrap_or("Setoran Tabungan Santri")
-        .to_owned();
+        .map(str::to_owned);
     UnremittedCashReceiptRow {
         source_type: CashierDepositSourceType::SavingsDeposit,
         source_id: row.id,

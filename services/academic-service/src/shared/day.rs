@@ -49,15 +49,4 @@ impl Day {
             Self::Saturday => 6,
         }
     }
-
-    pub fn indonesian_label(self) -> &'static str {
-        match self {
-            Self::Monday => "Senin",
-            Self::Tuesday => "Selasa",
-            Self::Wednesday => "Rabu",
-            Self::Thursday => "Kamis",
-            Self::Friday => "Jumat",
-            Self::Saturday => "Sabtu",
-        }
-    }
 }

@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -10,7 +11,6 @@ import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { myDispositionsService } from '../services/myDispositionsService'
 import type {
@@ -45,9 +45,7 @@ export async function downloadMyDispositionFileWithToast(
       item.incomingLetter.fileOriginalName,
     )
   } catch (error: unknown) {
-    toast.error(
-      extractCorrespondenceError(error, 'Gagal mengunduh berkas scan surat.'),
-    )
+    toast.error(readServiceError(error, 'Gagal mengunduh berkas scan surat.'))
   }
 }
 

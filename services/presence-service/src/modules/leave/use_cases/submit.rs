@@ -12,14 +12,13 @@ use super::super::repo::types::find_leave_type;
 use super::build_leave_request_dto;
 use crate::modules::work_patterns;
 use crate::shared::date::require_date;
-use crate::shared::error::PresenceHttpError;
 use crate::state::PresenceState;
 
 async fn validate_and_expand_submit(
     state: &PresenceState,
     requester_id: Uuid,
     input: &CreateLeaveRequestInput,
-) -> Result<(Date, Date, String, LeaveTypeRow, Vec<Date>), PresenceHttpError> {
+) -> Result<(Date, Date, String, LeaveTypeRow, Vec<Date>), AppError> {
     let start_date = require_date(&input.start_date)?;
     let end_date = require_date(&input.end_date)?;
     let reason = validate_leave_reason(&input.reason)?;
@@ -27,12 +26,9 @@ async fn validate_and_expand_submit(
 
     let leave_type = find_leave_type(&state.pool, input.leave_type_id, true)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis cuti/izin tidak ditemukan atau tidak aktif"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_TYPE_NOT_ACTIVE"))?;
     if leave_type.requires_document && input.document_file_id.is_none() {
-        return Err(PresenceHttpError::unprocessable(
-            "DOCUMENT_REQUIRED",
-            "Jenis cuti/izin ini memerlukan lampiran dokumen pendukung",
-        ));
+        return Err(AppError::unprocessable("DOCUMENT_REQUIRED"));
     }
 
     let ctx =
@@ -40,10 +36,7 @@ async fn validate_and_expand_submit(
             .await?;
     let days = expand_working_days(&ctx, start_date, end_date);
     if days.is_empty() {
-        return Err(PresenceHttpError::unprocessable(
-            "NO_WORKING_DAYS",
-            "Tidak ada hari kerja efektif pada rentang tanggal yang dipilih",
-        ));
+        return Err(AppError::unprocessable("NO_WORKING_DAYS"));
     }
     Ok((start_date, end_date, reason, leave_type, days))
 }
@@ -52,7 +45,7 @@ pub(crate) async fn execute(
     state: &PresenceState,
     requester_id: Uuid,
     input: CreateLeaveRequestInput,
-) -> Result<LeaveRequestDto, PresenceHttpError> {
+) -> Result<LeaveRequestDto, AppError> {
     let (start_date, end_date, reason, leave_type, days) =
         validate_and_expand_submit(state, requester_id, &input).await?;
     let working_day_count = i32::try_from(days.len()).unwrap_or(i32::MAX);

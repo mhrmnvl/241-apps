@@ -12,11 +12,11 @@ use std::sync::Arc;
 
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{ActivityStatus, AutoStatusReason, ExamActivity};
 use crate::modules::exam_activities::repo;
 use crate::platform::academic::AcademicLookupPort;
@@ -37,14 +37,14 @@ pub(crate) use schedules::{assign_classrooms, attach_package};
 pub async fn find_activity_by_id(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<ExamActivity>, ExamError> {
+) -> Result<Option<ExamActivity>, AppError> {
     repo::read::find_by_id(pool, id).await
 }
 
 pub async fn find_activities_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
-) -> Result<Vec<ExamActivity>, ExamError> {
+) -> Result<Vec<ExamActivity>, AppError> {
     repo::read::find_by_ids(pool, ids).await
 }
 
@@ -55,7 +55,7 @@ pub async fn update_status_if_cas(
     next: ActivityStatus,
     actor_id: Uuid,
     reason: AutoStatusReason,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     repo::advance::update_status_if(pool, id, expected, next, actor_id, reason, false).await
 }
 
@@ -66,14 +66,14 @@ pub async fn update_status_if_idle_cas(
     next: ActivityStatus,
     actor_id: Uuid,
     reason: AutoStatusReason,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     repo::advance::update_status_if(pool, id, expected, next, actor_id, reason, true).await
 }
 
 pub(super) fn scope_for(
     state: &ExamState,
     user: &AuthenticatedUser,
-) -> Result<ScheduleScope, ExamError> {
+) -> Result<ScheduleScope, AppError> {
     ScheduleScope::for_user(Arc::clone(&state.hr), Arc::clone(&state.academic), user)
 }
 
@@ -95,7 +95,7 @@ pub(super) async fn assert_classrooms_in_grade(
     academic: &dyn AcademicLookupPort,
     grade_id: Uuid,
     classroom_ids: &[Uuid],
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let unique: Vec<Uuid> = classroom_ids
         .iter()
         .copied()
@@ -110,9 +110,7 @@ pub(super) async fn assert_classrooms_in_grade(
         .map(|room| room.id)
         .collect();
     if !unique.iter().all(|id| valid_ids.contains(id)) {
-        return Err(ExamError::bad_request(
-            "Kelas tidak ditemukan atau bukan tingkat kegiatan ini",
-        ));
+        return Err(AppError::bad_request("CLASSROOM_NOT_IN_ACTIVITY_GRADE"));
     }
     Ok(())
 }

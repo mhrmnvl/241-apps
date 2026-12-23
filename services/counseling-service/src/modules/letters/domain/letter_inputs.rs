@@ -57,30 +57,26 @@ pub(crate) fn validate_dispensation_subjects(
     subjects: Vec<LetterSubjectInput>,
 ) -> Result<Vec<LetterSubjectInput>, AppError> {
     if subjects.is_empty() || subjects.len() > 100 {
-        return Err(AppError::bad_request(
-            "Subjek surat dispensasi harus berjumlah antara 1 sampai 100",
-        ));
+        return Err(AppError::bad_request("SUBJECT_COUNT_OUT_OF_RANGE"));
     }
     let mut seen_students = HashSet::new();
     let mut cleaned = Vec::with_capacity(subjects.len());
     for mut item in subjects {
-        item.class_or_role = trim_opt(item.class_or_role, "Kelas atau peran", 100)?;
-        item.institution = trim_opt(item.institution, "Asal instansi", 200)?;
+        item.class_or_role = trim_opt(item.class_or_role, "classOrRole", 100)?;
+        item.institution = trim_opt(item.institution, "originInstitution", 200)?;
         match subject_kind {
             LetterSubjectKind::Student => {
-                let sid = item.student_id.ok_or_else(|| {
-                    AppError::bad_request("studentId wajib diisi untuk setiap subjek santri")
-                })?;
+                let sid = item
+                    .student_id
+                    .ok_or_else(|| AppError::bad_request("STUDENT_REQUIRED"))?;
                 if !seen_students.insert(sid) {
-                    return Err(AppError::bad_request(
-                        "Santri tidak boleh duplikat dalam daftar subjek",
-                    ));
+                    return Err(AppError::bad_request("DUPLICATE_LETTER_SUBJECT"));
                 }
-                item.name = trim_opt(item.name, "Nama subjek", 150)?;
+                item.name = trim_opt(item.name, "letterSubjectName", 150)?;
             }
             LetterSubjectKind::ExternalPerson => {
                 let raw_name = item.name.as_deref().unwrap_or_default();
-                item.name = Some(require_text(raw_name, "Nama pihak eksternal", Some(150))?);
+                item.name = Some(require_text(raw_name, "externalPartyName", Some(150))?);
                 item.student_id = None;
             }
         }
@@ -91,16 +87,16 @@ pub(crate) fn validate_dispensation_subjects(
 
 impl CreateLetterInput {
     pub(crate) fn validate(mut self) -> Result<(Self, Option<i16>), AppError> {
-        self.subject = require_text(&self.subject, "Perihal surat", Some(300))?;
-        self.city = trim_opt(self.city, "Kota surat", 80)?;
-        self.attachment_label = trim_opt(self.attachment_label, "Label lampiran", 100)?;
-        self.academic_year_label = trim_opt(self.academic_year_label, "Tahun ajaran", 30)?;
-        self.recipient_name = trim_opt(self.recipient_name, "Nama penerima", 200)?;
-        self.recipient_address = trim_opt(self.recipient_address, "Alamat penerima", 255)?;
-        self.parent_name = trim_opt(self.parent_name, "Nama orang tua/wali", 150)?;
-        self.birth_place_date = trim_opt(self.birth_place_date, "Tempat tanggal lahir", 120)?;
+        self.subject = require_text(&self.subject, "letterSubject", Some(300))?;
+        self.city = trim_opt(self.city, "letterCity", 80)?;
+        self.attachment_label = trim_opt(self.attachment_label, "attachmentLabel", 100)?;
+        self.academic_year_label = trim_opt(self.academic_year_label, "academicYear", 30)?;
+        self.recipient_name = trim_opt(self.recipient_name, "recipientName", 200)?;
+        self.recipient_address = trim_opt(self.recipient_address, "recipientAddress", 255)?;
+        self.parent_name = trim_opt(self.parent_name, "parentName", 150)?;
+        self.birth_place_date = trim_opt(self.birth_place_date, "birthPlaceAndDate", 120)?;
         self.body_text = self.body_text.trim().to_owned();
-        self.notes = trim_opt(self.notes, "Catatan", 2000)?;
+        self.notes = trim_opt(self.notes, "notes", 2000)?;
         let (details, warning_level) = self.details.validate(self.letter_type)?;
         self.details = details;
         let kind = self.subject_kind.unwrap_or(LetterSubjectKind::Student);
@@ -110,21 +106,13 @@ impl CreateLetterInput {
             self.subjects = Some(validate_dispensation_subjects(kind, list)?);
         } else {
             if kind != LetterSubjectKind::Student {
-                return Err(AppError::bad_request_code(
-                    "INVALID_SUBJECT_KIND",
-                    "Jenis surat ini wajib memilih subjek santri",
-                ));
+                return Err(AppError::bad_request("LETTER_SUBJECT_MUST_BE_STUDENT"));
             }
             if self.student_id.is_none() {
-                return Err(AppError::bad_request_code(
-                    "STUDENT_REQUIRED",
-                    "studentId wajib diisi untuk jenis surat ini",
-                ));
+                return Err(AppError::bad_request("STUDENT_REQUIRED"));
             }
             if self.subjects.as_ref().is_some_and(|list| !list.is_empty()) {
-                return Err(AppError::bad_request(
-                    "Daftar subjek majemuk hanya berlaku untuk surat dispensasi",
-                ));
+                return Err(AppError::bad_request("MULTIPLE_SUBJECTS_NOT_ALLOWED"));
             }
         }
         Ok((self, warning_level))

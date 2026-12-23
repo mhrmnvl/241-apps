@@ -1,4 +1,5 @@
 use jiff::Timestamp;
+use platform_core::error::Refusal;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -84,7 +85,7 @@ impl From<OfflineRosterRow> for OfflineRosterRowDto {
 pub struct OfflineImportRejectionDto {
     pub row: usize,
     pub participant_number: Option<String>,
-    pub reason: String,
+    pub refusal: Refusal,
 }
 
 impl From<OfflineImportRejection> for OfflineImportRejectionDto {
@@ -92,7 +93,7 @@ impl From<OfflineImportRejection> for OfflineImportRejectionDto {
         Self {
             row: r.row,
             participant_number: r.participant_number,
-            reason: r.reason,
+            refusal: r.refusal,
         }
     }
 }

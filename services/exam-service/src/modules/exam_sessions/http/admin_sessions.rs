@@ -3,11 +3,10 @@ use axum::extract::{Path, State};
 use jiff::Timestamp;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::dtos::{
     ExtendSessionTimeRequest, RecoveryReasonRequest, RecoverySessionDto, ScheduleSessionDto,
 };
@@ -37,7 +36,7 @@ pub(crate) async fn handle_release_session(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<RecoveryReasonRequest>,
-) -> Result<ApiResponse<ScheduleSessionDto>, ExamError> {
+) -> Result<ApiResponse<ScheduleSessionDto>, AppError> {
     assert_permissions(&user, &["exam-sessions.release"])?;
     let released = use_cases::admin_recovery::release_session(
         &state,
@@ -73,7 +72,7 @@ pub(crate) async fn handle_reopen_session(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<RecoveryReasonRequest>,
-) -> Result<ApiResponse<RecoverySessionDto>, ExamError> {
+) -> Result<ApiResponse<RecoverySessionDto>, AppError> {
     assert_any_permission(&user, TECH_PERMS)?;
     let reopened = use_cases::admin_reopen_reset::reopen_session(
         &state,
@@ -107,7 +106,7 @@ pub(crate) async fn handle_reset_session(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<RecoveryReasonRequest>,
-) -> Result<ApiResponse<RecoverySessionDto>, ExamError> {
+) -> Result<ApiResponse<RecoverySessionDto>, AppError> {
     assert_any_permission(&user, TECH_PERMS)?;
     let reset = use_cases::admin_reopen_reset::reset_session(
         &state,
@@ -141,7 +140,7 @@ pub(crate) async fn handle_extend_session_time(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<ExtendSessionTimeRequest>,
-) -> Result<ApiResponse<RecoverySessionDto>, ExamError> {
+) -> Result<ApiResponse<RecoverySessionDto>, AppError> {
     assert_any_permission(&user, TECH_PERMS)?;
     let extended =
         use_cases::admin_recovery::extend_session_time(&state, &user, id, req.minutes, &req.reason)

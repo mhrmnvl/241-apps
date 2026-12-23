@@ -23,7 +23,7 @@ pub(in crate::modules::fee_configs) async fn execute(
     let mut tx = state.pool.begin().await?;
     let existing = find_concession_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Potongan biaya santri tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CONCESSION_NOT_FOUND"))?;
     let update_input = build_update_input(existing, &req, actor_id)?;
     let updated = update_concession_tx(&mut tx, id, &update_input).await?;
     tx.commit().await?;
@@ -44,7 +44,7 @@ fn build_update_input(
     actor_id: Uuid,
 ) -> Result<UpdateConcessionRepoInput, AppError> {
     let reason = match req.reason.as_deref() {
-        Some(raw) => validate_required_text(raw, "Alasan potongan", MAX_REASON_LEN)?,
+        Some(raw) => validate_required_text(raw, "concessionReason", MAX_REASON_LEN)?,
         None => existing.reason,
     };
     let discount_type = req.discount_type.unwrap_or(existing.discount_type);

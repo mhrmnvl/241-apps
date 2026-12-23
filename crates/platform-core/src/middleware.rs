@@ -12,7 +12,7 @@ use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::EnvFilter;
 
-use crate::error::ErrorEnvelope;
+use crate::error::{ErrorEnvelope, Refusal};
 
 pub const DEFAULT_BODY_LIMIT_BYTES: usize = 1024 * 1024;
 pub const DEFAULT_REQUEST_TIMEOUT_SECS: u64 = 15;
@@ -45,23 +45,15 @@ pub async fn envelope_rejection(response: Response) -> Response {
     if !status.is_client_error() || !is_plain_text {
         return response;
     }
-    let message = match status {
-        StatusCode::PAYLOAD_TOO_LARGE => "Data atau berkas yang dikirim terlalu besar.",
-        StatusCode::UNPROCESSABLE_ENTITY => {
-            "Data yang dikirim belum lengkap atau formatnya salah. Periksa kembali isian Anda."
-        }
-        _ => "Permintaan tidak valid. Muat ulang halaman lalu coba lagi.",
+    let code = match status {
+        StatusCode::PAYLOAD_TOO_LARGE => "PAYLOAD_TOO_LARGE",
+        StatusCode::UNPROCESSABLE_ENTITY => "INVALID_BODY",
+        _ => "INVALID_REQUEST",
     };
     let (mut parts, _) = response.into_parts();
     parts.headers.remove(CONTENT_LENGTH);
     parts.headers.remove(CONTENT_TYPE);
-    let body = ErrorEnvelope {
-        status_code: status.as_u16(),
-        code: None,
-        message: message.to_owned(),
-        error: None,
-        data: None,
-    };
+    let body = ErrorEnvelope::new(status, Refusal::new(code));
     (parts, Json(body)).into_response()
 }
 

@@ -26,7 +26,7 @@ pub(super) async fn resolve_active_semester_tx(
     )
     .fetch_optional(&mut **tx)
     .await?;
-    sem.ok_or_else(|| AppError::bad_request("Tidak ada semester aktif"))
+    sem.ok_or_else(|| AppError::bad_request("NO_ACTIVE_SEMESTER"))
 }
 
 pub(super) async fn validate_classroom_and_slots_tx(
@@ -46,11 +46,9 @@ pub(super) async fn validate_classroom_and_slots_tx(
     .bind(classroom_id)
     .fetch_optional(&mut **tx)
     .await?;
-    let year = cls_year.ok_or_else(|| AppError::not_found("Kelas tidak ditemukan"))?;
+    let year = cls_year.ok_or_else(|| AppError::not_found("CLASSROOM_NOT_FOUND"))?;
     if year != active_year_id {
-        return Err(AppError::bad_request(
-            "Kelas tidak berada pada tahun ajaran semester aktif",
-        ));
+        return Err(AppError::bad_request("CLASSROOM_NOT_IN_ACTIVE_YEAR"));
     }
     if slot_ids.is_empty() {
         return Ok(());
@@ -64,7 +62,7 @@ pub(super) async fn validate_classroom_and_slots_tx(
     .fetch_one(&mut **tx)
     .await?;
     if found != i64::try_from(slot_ids.len()).unwrap_or(i64::MAX) {
-        return Err(AppError::bad_request("Jam pelajaran tidak ditemukan"));
+        return Err(AppError::bad_request("TIME_SLOT_NOT_FOUND"));
     }
     Ok(())
 }
@@ -133,15 +131,12 @@ pub(super) async fn resolve_or_create_ta_tx(
     if let Some(pair) = existing {
         return Ok(pair);
     }
-    let live_subj: bool = sqlx::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM subjects WHERE id = $1 AND deleted_at IS NULL)",
-    )
-    .bind(subject_id)
-    .fetch_one(&mut **tx)
-    .await?;
-    if !live_subj {
-        return Err(AppError::bad_request("Mata pelajaran tidak ditemukan"));
-    }
+    let subject_name: String =
+        sqlx::query_scalar("SELECT name FROM subjects WHERE id = $1 AND deleted_at IS NULL")
+            .bind(subject_id)
+            .fetch_optional(&mut **tx)
+            .await?
+            .ok_or_else(|| AppError::bad_request("SUBJECT_NOT_FOUND"))?;
     let employee_id: Option<Uuid> = sqlx::query_scalar(
         "SELECT employee_id FROM teaching_assignments
          WHERE subject_id = $1 AND deleted_at IS NULL
@@ -152,9 +147,7 @@ pub(super) async fn resolve_or_create_ta_tx(
     .fetch_optional(&mut **tx)
     .await?;
     let employee_id = employee_id.ok_or_else(|| {
-        AppError::bad_request(format!(
-            "Belum ada guru pengampu untuk mata pelajaran {subject_id}"
-        ))
+        AppError::bad_request("SUBJECT_HAS_NO_TEACHER").with("subjectName", &subject_name)
     })?;
     let ta_id =
         restore_or_insert_ta_tx(tx, employee_id, classroom_id, subject_id, semester_id).await?;

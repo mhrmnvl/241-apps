@@ -123,7 +123,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -142,7 +142,7 @@ impl ProfileLookupPort for FakeProfileLookup {
         _user_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
         if self.fail_outage.load(std::sync::atomic::Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(HashMap::new())
     }
@@ -402,7 +402,7 @@ async fn assert_gallery_publish_422_and_photo_add(
     .await?;
     assert_eq!(st_422, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(body_422["code"], "INCOMPLETE_CONTENT");
-    assert_eq!(body_422["missingFields"], json!(["photos"]));
+    assert_eq!(body_422["data"]["missingFields"], json!(["photos"]));
 
     let (st_blank_alt, _, _) = send_json(
         app,
@@ -485,7 +485,7 @@ async fn assert_gallery_patch_errors_and_clear(app: &Router, fx: &GalleryFixture
     )
     .await?;
     assert_eq!(st_v409, StatusCode::CONFLICT);
-    assert_eq!(v409["code"], "CONFLICT_VERSION");
+    assert_eq!(v409["code"], "CONCURRENT_MODIFICATION");
 
     let (st_slug409, _, s409) = send_json(
         app,
@@ -861,7 +861,7 @@ async fn assert_agenda_create_and_patch(
     )
     .await?;
     assert_eq!(st_v409, StatusCode::CONFLICT);
-    assert_eq!(v409["code"], "CONFLICT_VERSION");
+    assert_eq!(v409["code"], "CONCURRENT_MODIFICATION");
     Ok((id1, slug1))
 }
 

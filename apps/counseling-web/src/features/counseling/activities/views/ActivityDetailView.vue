@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Pencil } from '@lucide/vue'
@@ -15,7 +16,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractCounselingError } from '@/shared/format'
 import ActivityDocumentsCard from '../components/ActivityDocumentsCard.vue'
 import ActivityFormDialog from '../components/ActivityFormDialog.vue'
 import ActivityLinkedLettersCard from '../components/ActivityLinkedLettersCard.vue'
@@ -73,10 +73,7 @@ async function handleUpdate(payload: {
     await updateMutation.mutateAsync(payload)
     editOpen.value = false
   } catch (err: unknown) {
-    editError.value = extractCounselingError(
-      err,
-      'Gagal memperbarui data kegiatan.',
-    )
+    editError.value = readServiceError(err, 'Gagal memperbarui data kegiatan.')
   }
 }
 

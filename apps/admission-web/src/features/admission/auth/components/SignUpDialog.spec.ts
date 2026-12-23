@@ -163,14 +163,17 @@ describe('SignUpDialog', () => {
     wrapper.unmount()
   })
 
-  it('handles 409 email conflict and 429 rate-limit feedback cleanly', async () => {
+  it('tells a taken email apart from a full wave and too many attempts', async () => {
     const registerSpy = vi
       .spyOn(publicAuthApi, 'registerApplicant')
       .mockRejectedValueOnce(
-        new ServiceRequestError(409, { message: 'Email sudah terdaftar' }),
+        new ServiceRequestError(409, { code: 'EMAIL_ALREADY_REGISTERED' }),
       )
       .mockRejectedValueOnce(
-        new ServiceRequestError(429, { message: 'Terlalu banyak percobaan.' }),
+        new ServiceRequestError(409, { code: 'WAVE_FULL' }),
+      )
+      .mockRejectedValueOnce(
+        new ServiceRequestError(429, { code: 'TOO_MANY_REQUESTS' }),
       )
 
     const wrapper = mountDialog()
@@ -190,7 +193,13 @@ describe('SignUpDialog', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(registerSpy).toHaveBeenCalledTimes(2)
+    expect(wrapper.text()).toContain('Kuota gelombang ini sudah penuh')
+    expect(wrapper.text()).not.toContain('Email ini sudah terdaftar')
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(registerSpy).toHaveBeenCalledTimes(3)
     expect(wrapper.text()).toContain('Terlalu banyak percobaan')
     wrapper.unmount()
   })

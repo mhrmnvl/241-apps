@@ -1462,7 +1462,7 @@ export interface components {
         };
         ApiResponse_RdmImportPreviewDto: {
             data: {
-                classSubjectWarning?: string | null;
+                classSubjectWarning?: components["schemas"]["Refusal"] | null;
                 invalidValues: components["schemas"]["RdmImportRowIssueDto"][];
                 sheets: components["schemas"]["RdmImportSheetPreviewDto"][];
                 unmatchedRows: components["schemas"]["RdmImportRowIssueDto"][];
@@ -1493,7 +1493,7 @@ export interface components {
         ApiResponse_RdmPushResponseDto: {
             data: {
                 differences: components["schemas"]["RdmPushDifferenceDto"][];
-                message: string;
+                refusal?: components["schemas"]["Refusal"] | null;
                 status: components["schemas"]["RdmPushStatus"];
                 step?: components["schemas"]["RdmPushStep"] | null;
                 unsentChanges: boolean;
@@ -2286,7 +2286,6 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -2949,7 +2948,7 @@ export interface components {
         };
         RdmFillSummaryDto: {
             ambiguousRows: number[];
-            classSubjectWarning?: string | null;
+            classSubjectWarning?: components["schemas"]["Refusal"] | null;
             itemsNotSent: components["schemas"]["RdmItemRefDto"][];
             kind: components["schemas"]["RdmKind"];
             missingStudents: string[];
@@ -2966,7 +2965,7 @@ export interface components {
         /** @enum {string} */
         RdmImportAction: "create" | "update";
         RdmImportPreviewDto: {
-            classSubjectWarning?: string | null;
+            classSubjectWarning?: components["schemas"]["Refusal"] | null;
             invalidValues: components["schemas"]["RdmImportRowIssueDto"][];
             sheets: components["schemas"]["RdmImportSheetPreviewDto"][];
             unmatchedRows: components["schemas"]["RdmImportRowIssueDto"][];
@@ -3009,7 +3008,7 @@ export interface components {
             batchId?: string | null;
             /** Format: date-time */
             createdAt: string;
-            message: string;
+            refusal?: components["schemas"]["Refusal"] | null;
             status: components["schemas"]["RdmPushStatus"];
             step?: components["schemas"]["RdmPushStep"] | null;
         };
@@ -3026,7 +3025,7 @@ export interface components {
         };
         RdmPushResponseDto: {
             differences: components["schemas"]["RdmPushDifferenceDto"][];
-            message: string;
+            refusal?: components["schemas"]["Refusal"] | null;
             status: components["schemas"]["RdmPushStatus"];
             step?: components["schemas"]["RdmPushStep"] | null;
             unsentChanges: boolean;
@@ -3080,6 +3079,13 @@ export interface components {
             studentNis?: string | null;
             /** Format: uuid */
             subjectId: string;
+        };
+        Refusal: {
+            code: string;
+            data: {
+                [key: string]: unknown;
+            };
+            message: string;
         };
         ReplaceAssessmentWeightsRequest: {
             /** Format: uuid */
@@ -3780,14 +3786,6 @@ export interface operations {
                 };
             };
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            502: {
                 headers: {
                     [name: string]: unknown;
                 };

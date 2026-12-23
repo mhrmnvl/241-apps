@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
@@ -24,7 +25,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { computed, ref, useId } from 'vue'
-import { extractAdmissionError } from '@/shared/error'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import { buildBankAccountColumns } from '../components/BankAccountColumns'
@@ -78,7 +78,7 @@ const columns = computed(() =>
 
 const loadError = computed(() =>
   accountsQuery.isError.value
-    ? extractAdmissionError(
+    ? readServiceError(
         accountsQuery.error.value,
         'Gagal memuat daftar rekening.',
       )

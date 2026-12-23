@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import { outgoingService } from '../services/outgoingService'
 import type {
   CreateExternalResult,
@@ -14,7 +14,7 @@ const ARCHIVE_UPLOAD_FALLBACK =
 
 function toUploadError(error: unknown): Error {
   if (error instanceof Error) return error
-  return new Error(extractCorrespondenceError(error, ARCHIVE_UPLOAD_FALLBACK))
+  return new Error(readServiceError(error, ARCHIVE_UPLOAD_FALLBACK))
 }
 
 async function createExternalLetter(input: {
@@ -66,10 +66,7 @@ export function useOutgoingMutations() {
       invalidateOutgoing()
       if (result.uploadError) {
         toast.error(
-          extractCorrespondenceError(
-            result.uploadError,
-            ARCHIVE_UPLOAD_FALLBACK,
-          ),
+          readServiceError(result.uploadError, ARCHIVE_UPLOAD_FALLBACK),
         )
         return
       }
@@ -84,9 +81,7 @@ export function useOutgoingMutations() {
       toast.success('Surat keluar berhasil diterbitkan.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menerbitkan surat keluar.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menerbitkan surat keluar.'))
     },
   })
 
@@ -106,9 +101,7 @@ export function useOutgoingMutations() {
       toast.success('Surat berhasil diduplikasi menjadi draf baru.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menduplikasi surat keluar.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menduplikasi surat keluar.'))
     },
   })
 
@@ -119,9 +112,7 @@ export function useOutgoingMutations() {
       toast.success('Draf surat keluar berhasil dihapus.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menghapus draf surat keluar.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus draf surat keluar.'))
     },
   })
 

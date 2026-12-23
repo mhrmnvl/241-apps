@@ -31,10 +31,10 @@ pub fn normalize_recovery_account_code(raw: Option<&str>) -> Result<Option<Strin
     };
     let trimmed = value.trim();
     if trimmed.is_empty() || trimmed.chars().count() > MAX_RECOVERY_CODE_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_PAYROLL_ALLOCATION",
-            format!("Kode akun pemulihan harus 1-{MAX_RECOVERY_CODE_LEN} karakter"),
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "recoveryAccountCode")
+            .with("min", 1)
+            .with("max", MAX_RECOVERY_CODE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -46,9 +46,9 @@ pub fn validate_payroll_contra_account(
 ) -> Result<AccountRow, AppError> {
     let account = account.ok_or_else(|| {
         if is_recovery {
-            AppError::not_found(format!("Akun pemulihan {code} tidak ditemukan"))
+            AppError::not_found("RECOVERY_ACCOUNT_NOT_FOUND").with("accountCode", code)
         } else {
-            AppError::not_found(format!("Akun beban payroll {code} tidak ditemukan"))
+            AppError::not_found("PAYROLL_ACCOUNT_NOT_FOUND").with("accountCode", code)
         }
     })?;
     if is_recovery {
@@ -57,19 +57,14 @@ pub fn validate_payroll_contra_account(
             AccountType::Revenue | AccountType::Expense
         );
         if !account.is_active || !account.is_posting || !valid_type {
-            return Err(AppError::bad_request_code(
-                "INVALID_PAYROLL_ALLOCATION",
-                format!(
-                    "Akun pemulihan {code} harus berupa akun posting aktif bertipe REVENUE atau EXPENSE"
-                ),
-            ));
+            return Err(
+                AppError::bad_request("RECOVERY_ACCOUNT_NOT_POSTABLE").with("accountCode", code)
+            );
         }
         return Ok(account);
     }
     if !account.is_active || !account.is_posting {
-        return Err(AppError::bad_request(format!(
-            "Akun beban payroll {code} harus berupa akun posting aktif"
-        )));
+        return Err(AppError::bad_request("PAYROLL_ACCOUNT_NOT_POSTABLE").with("accountCode", code));
     }
     Ok(account)
 }
@@ -112,13 +107,9 @@ pub fn resolve_payroll_line_allocations(
         let category_id =
             pick_payroll_category_id_for_fund(categories, contra_account, alloc.fund.id)
                 .ok_or_else(|| {
-                    AppError::bad_request_code(
-                        "INVALID_PAYROLL_ALLOCATION",
-                        format!(
-                            "Pos {} belum memiliki kategori aktif untuk akun {}",
-                            alloc.fund.name, contra_account.code
-                        ),
-                    )
+                    AppError::bad_request("PAYROLL_FUND_HAS_NO_CATEGORY")
+                        .with("fundName", &alloc.fund.name)
+                        .with("accountCode", &contra_account.code)
                 })?;
         line_allocations.push(PayrollLineAllocation {
             fund: alloc.fund.clone(),

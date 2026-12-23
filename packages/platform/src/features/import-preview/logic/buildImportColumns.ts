@@ -8,9 +8,6 @@ import {
   toDisplayText,
 } from './importCellRenderers'
 
-const USERNAME_ERROR_ALIASES = ['username', 'identitas']
-const PASSWORD_ERROR_ALIASES = ['password', 'kata sandi']
-
 export interface BuildImportColumnsOptions {
   descriptors: ImportColumnDescriptor[]
   actions: Record<number, 'update' | 'skip'>
@@ -40,11 +37,7 @@ export function buildImportColumns<TData extends object>(
         resolved === undefined || resolved === ''
           ? row.original.username
           : resolved
-      return renderCellWithError(
-        row.original,
-        USERNAME_ERROR_ALIASES,
-        toDisplayText(value),
-      )
+      return renderCellWithError(row.original, 'username', toDisplayText(value))
     },
   }
 
@@ -61,7 +54,7 @@ export function buildImportColumns<TData extends object>(
             : rawValue
         return renderCellWithError(
           row.original,
-          descriptor.errorAliases ?? [descriptor.key],
+          descriptor.key,
           toDisplayText(displayValue),
         )
       },
@@ -76,11 +69,7 @@ export function buildImportColumns<TData extends object>(
       if (row.original.status !== 'SUCCESS' && val) {
         return renderMaskedPasswordCell()
       }
-      return renderCellWithError(
-        row.original,
-        PASSWORD_ERROR_ALIASES,
-        toDisplayText(val),
-      )
+      return renderCellWithError(row.original, 'password', toDisplayText(val))
     },
   }
 

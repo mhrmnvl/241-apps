@@ -125,7 +125,7 @@ pub(crate) async fn get_public_meta(
             }
             resolve_detail_meta(state, &normalized, Timestamp::now())
                 .await?
-                .ok_or_else(|| AppError::not_found("Metadata halaman tidak ditemukan"))
+                .ok_or_else(|| AppError::not_found("PAGE_METADATA_NOT_FOUND"))
         })
         .await
 }

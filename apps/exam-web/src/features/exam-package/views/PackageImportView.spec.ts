@@ -3,9 +3,29 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
+import examErrors from '@mts241alikhlash/web-shared/errors/exam.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import PackageImportView from './PackageImportView.vue'
 import type { ExamPackageView } from '../types'
 import type { ImportPreview } from '@/features/exam-bank/types'
+
+addErrorSentences(examErrors)
+
+const textRequired = {
+  code: 'FIELD_REQUIRED',
+  message: 'Field required',
+  data: { field: 'questionText' },
+}
+const badKey = {
+  code: 'ANSWER_KEY_NOT_A_CHOICE',
+  message: 'Answer key not a choice',
+  data: {},
+}
+const badPoints = {
+  code: 'POINTS_NOT_A_NUMBER',
+  message: 'Points not a number',
+  data: {},
+}
 
 type Wrapper = Pick<VueWrapper, 'findAll' | 'get'>
 
@@ -210,14 +230,14 @@ describe('PackageImportView', () => {
       success: true,
       data: preview({
         canSave: false,
-        errors: [{ row: 2, reason: 'Isi soal wajib diisi' }],
+        errors: [{ row: 2, refusal: textRequired }],
       }),
     })
     const wrapper = await mountView()
 
     await choose(wrapper, new File(['x'], 'soal.xlsx'))
 
-    expect(wrapper.text()).toContain('Baris 2: Isi soal wajib diisi')
+    expect(wrapper.text()).toContain('Baris 2: Isi soal wajib diisi.')
     expect(saveButton(wrapper).attributes('disabled')).toBeDefined()
     wrapper.unmount()
   })
@@ -277,7 +297,7 @@ describe('PackageImportView', () => {
       data: preview({
         canSave: false,
         duplicateRows: [3],
-        errors: [{ row: 1, reason: 'Poin tidak valid' }],
+        errors: [{ row: 1, refusal: badPoints }],
       }),
     })
     const wrapper = await mountView()
@@ -296,8 +316,8 @@ describe('PackageImportView', () => {
         created: 3,
         questionIds: ['a', 'b', 'c'],
         errors: [
-          { row: 4, reason: 'Kunci di luar pilihan' },
-          { row: 9, reason: 'Poin tidak valid' },
+          { row: 4, refusal: badKey },
+          { row: 9, refusal: badPoints },
         ],
       },
     })
@@ -312,8 +332,8 @@ describe('PackageImportView', () => {
     expect(result).toContain('2 baris gagal')
     const rows = wrapper.findAll('[data-testid="import-error"]')
     expect(rows.map((row) => row.text())).toEqual([
-      'Baris 4: Kunci di luar pilihan',
-      'Baris 9: Poin tidak valid',
+      'Baris 4: Kunci jawaban harus salah satu pilihan.',
+      'Baris 9: Poin harus berupa angka.',
     ])
     await findButton(wrapper, 'Kembali ke paket')!.trigger('click')
     expect(push).toHaveBeenCalledWith('/exam/packages/p1')
@@ -326,7 +346,7 @@ describe('PackageImportView', () => {
       data: {
         created: 0,
         questionIds: [],
-        errors: [{ row: 2, reason: 'Isi soal wajib diisi' }],
+        errors: [{ row: 2, refusal: textRequired }],
       },
     })
     const wrapper = await mountView()
@@ -335,7 +355,7 @@ describe('PackageImportView', () => {
     await saveButton(wrapper).trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Baris 2: Isi soal wajib diisi')
+    expect(wrapper.text()).toContain('Baris 2: Isi soal wajib diisi.')
     expect(findButton(wrapper, 'Kembali ke paket')).toBeUndefined()
     wrapper.unmount()
   })
@@ -423,7 +443,13 @@ describe('PackageImportView', () => {
 
     expect(downloadTemplate).toHaveBeenCalledWith('docx', {
       layout: 'vertical',
-      counts: { pg: 18, pgKompleks: 10, benarSalah: 10, isian: 0, uraian: 5 },
+      counts: {
+        multipleChoice: 18,
+        multipleResponse: 10,
+        trueFalse: 10,
+        shortAnswer: 0,
+        essay: 5,
+      },
     })
     wrapper.unmount()
   })
@@ -441,14 +467,27 @@ describe('PackageImportView', () => {
   it('shows a count warning as a note and keeps Impor enabled', async () => {
     previewImport.mockResolvedValue({
       success: true,
-      data: preview({ canSave: true, warnings: ['PG 18 dari 20'] }),
+      data: preview({
+        canSave: true,
+        warnings: [
+          {
+            code: 'QUESTION_COUNT_DIFFERS',
+            message: 'Question count differs',
+            data: {
+              importSection: 'MULTIPLE_CHOICE',
+              actual: 18,
+              standard: 20,
+            },
+          },
+        ],
+      }),
     })
     const wrapper = await mountView()
 
     await choose(wrapper, new File(['x'], 'soal.docx'))
 
     expect(wrapper.get('[data-testid="import-preview"]').text()).toContain(
-      'PG 18 dari 20',
+      'PG 18 dari 20.',
     )
     expect(saveButton(wrapper).attributes('disabled')).toBeUndefined()
     wrapper.unmount()

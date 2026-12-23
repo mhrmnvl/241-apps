@@ -14,7 +14,7 @@ pub fn resolve_date_range(
     let resolved_to = to_date.unwrap_or_else(|| today_jakarta(tz));
     let resolved_from = from_date.unwrap_or_else(|| resolved_to.first_of_month());
     if resolved_from > resolved_to {
-        return Err(AppError::bad_request("fromDate tidak boleh setelah toDate"));
+        return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }
     Ok((resolved_from, resolved_to))
 }
@@ -29,9 +29,7 @@ pub fn validate_optional_search(raw: Option<&str>) -> Result<Option<String>, App
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_SEARCH_LENGTH {
-        return Err(AppError::bad_request(
-            "Parameter pencarian maksimal 100 karakter",
-        ));
+        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", 100));
     }
     Ok(Some(trimmed.to_owned()))
 }

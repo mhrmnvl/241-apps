@@ -12,5 +12,5 @@ pub(in crate::modules::approvals) async fn execute(
     let mut conn = pool.acquire().await?;
     repo::workflow_repo::get_workflow(&mut conn, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Alur persetujuan tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("APPROVAL_WORKFLOW_NOT_FOUND"))
 }

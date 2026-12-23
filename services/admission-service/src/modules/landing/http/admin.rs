@@ -11,7 +11,7 @@ use crate::modules::landing::dto::{
 };
 use crate::modules::landing::use_cases;
 use crate::modules::landing::use_cases::upload_image::UploadLandingImageInput;
-use crate::shared::upload::{extract_multipart_parts, map_multipart_rejection};
+use crate::shared::upload::{extract_multipart_parts, upload_error};
 use crate::state::AdmissionState;
 
 #[utoipa::path(
@@ -83,7 +83,7 @@ pub(crate) async fn handle_upload_landing_image(
 ) -> Result<ApiResponse<LandingImageDto>, AppError> {
     assert_permissions(&user, &["admission-landing.update"])?;
     let actor_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
+    let multipart = multipart.map_err(upload_error)?;
     let mut parts = extract_multipart_parts(multipart).await?;
     let input = UploadLandingImageInput {
         purpose: parts.fields.remove("purpose").unwrap_or_default(),

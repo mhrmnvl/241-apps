@@ -99,9 +99,7 @@ async fn assert_references_active_in_tx(
         .fetch_one(&mut **tx)
         .await?;
         if !ok {
-            return Err(AppError::bad_request(
-                "Bidang lomba tidak ditemukan atau tidak aktif",
-            ));
+            return Err(AppError::bad_request("COMPETITION_FIELD_NOT_FOUND"));
         }
     }
     if let Some(lid) = level_id {
@@ -115,9 +113,7 @@ async fn assert_references_active_in_tx(
         .fetch_one(&mut **tx)
         .await?;
         if !ok {
-            return Err(AppError::bad_request(
-                "Tingkat lomba tidak ditemukan atau tidak aktif",
-            ));
+            return Err(AppError::bad_request("COMPETITION_LEVEL_NOT_FOUND"));
         }
     }
     Ok(())
@@ -157,7 +153,7 @@ pub(crate) async fn update_tx(
     .fetch_optional(&mut *tx)
     .await?;
     if locked.is_none() {
-        return Err(AppError::not_found("Prestasi tidak ditemukan"));
+        return Err(AppError::not_found("ACHIEVEMENT_NOT_FOUND"));
     }
 
     assert_references_active_in_tx(&mut tx, input.field_id, input.level_id).await?;
@@ -198,7 +194,7 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Prestasi tidak ditemukan"));
+        return Err(AppError::not_found("ACHIEVEMENT_NOT_FOUND"));
     }
     Ok(())
 }

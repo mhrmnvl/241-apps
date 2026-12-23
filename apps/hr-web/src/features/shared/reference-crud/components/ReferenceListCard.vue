@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
@@ -12,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractErrorMessage } from '@/shared/api/errorMessage'
 import type {
   ReferenceCreatePayload,
   ReferenceRecord,
@@ -95,7 +95,7 @@ async function handleSubmit(payload: ReferenceCreatePayload) {
     }
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractErrorMessage(
+    formError.value = readServiceError(
       error,
       `Gagal menyimpan ${props.singularLabel.toLowerCase()}`,
     )
@@ -115,7 +115,7 @@ async function handleDelete(
     callbacks.closeAlert()
   } catch (error: unknown) {
     toast.error(
-      extractErrorMessage(
+      readServiceError(
         error,
         `Gagal menghapus ${props.singularLabel.toLowerCase()}`,
       ),

@@ -3,7 +3,6 @@ use std::collections::{HashMap, HashSet};
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use super::transitions::conflict_plain;
 use super::{CashierDepositSourceRef, DepositCandidateSourceRow};
 use crate::shared::enums::{
     CashAccountType, CashierDepositSourceType, CategoryDirection, PaymentMethod, SavingsTxType,
@@ -20,9 +19,7 @@ pub fn normalize_deposit_items(
         }
     }
     if unique.is_empty() {
-        return Err(AppError::bad_request(
-            "Minimal satu penerimaan kas tunai wajib dipilih",
-        ));
+        return Err(AppError::bad_request("NO_CASH_RECEIPT_SELECTED"));
     }
     Ok(unique)
 }
@@ -49,7 +46,7 @@ pub fn validate_deposit_candidate_sources(
     for item in requested {
         let candidate = *by_key
             .get(item)
-            .ok_or_else(|| AppError::not_found("Dokumen penerimaan tunai tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("CASH_RECEIPT_NOT_FOUND"))?;
         validate_single_candidate(candidate, allowed_deposit_id)?;
         resolved.push(candidate.clone());
     }
@@ -68,71 +65,59 @@ fn validate_single_candidate(
     if let Some(active_id) = candidate.active_deposit_id
         && Some(active_id) != allowed_deposit_id
     {
-        return Err(conflict_plain(format!(
-            "Dokumen {} sudah masuk pada setoran aktif lain",
-            candidate.document_number
-        )));
+        return Err(AppError::conflict("RECEIPT_ALREADY_DEPOSITED")
+            .with("documentNumber", &candidate.document_number));
     }
     Ok(())
 }
 
 fn validate_bill_payment_candidate(c: &DepositCandidateSourceRow) -> Result<(), AppError> {
     if c.source_status != "POSTED" {
-        return Err(conflict_plain(format!(
-            "Kuitansi {} berstatus {} dan tidak dapat disetor",
-            c.document_number, c.source_status
-        )));
+        return Err(AppError::conflict("RECEIPT_NOT_DEPOSITABLE")
+            .with("documentNumber", &c.document_number)
+            .with("status", &c.source_status));
     }
     if c.payment_method != Some(PaymentMethod::Cash) || c.cash_account_type != CashAccountType::Cash
     {
-        return Err(conflict_plain(format!(
-            "Kuitansi {} bukan pembayaran kas tunai",
-            c.document_number
-        )));
+        return Err(
+            AppError::conflict("RECEIPT_NOT_CASH").with("documentNumber", &c.document_number)
+        );
     }
     Ok(())
 }
 
 fn validate_savings_candidate(c: &DepositCandidateSourceRow) -> Result<(), AppError> {
     if c.source_status != "POSTED" {
-        return Err(conflict_plain(format!(
-            "Slip tabungan {} berstatus {} dan tidak dapat disetor",
-            c.document_number, c.source_status
-        )));
+        return Err(AppError::conflict("RECEIPT_NOT_DEPOSITABLE")
+            .with("documentNumber", &c.document_number)
+            .with("status", &c.source_status));
     }
     if c.savings_type != Some(SavingsTxType::Deposit) {
-        return Err(conflict_plain(format!(
-            "Transaksi tabungan {} bukan setoran tabungan",
-            c.document_number
-        )));
+        return Err(AppError::conflict("SAVINGS_TX_NOT_A_DEPOSIT")
+            .with("documentNumber", &c.document_number));
     }
     if c.cash_account_type != CashAccountType::Cash {
-        return Err(conflict_plain(format!(
-            "Slip tabungan {} bukan penerimaan kas tunai",
-            c.document_number
-        )));
+        return Err(
+            AppError::conflict("RECEIPT_NOT_CASH").with("documentNumber", &c.document_number)
+        );
     }
     Ok(())
 }
 
 fn validate_cash_inflow_candidate(c: &DepositCandidateSourceRow) -> Result<(), AppError> {
     if c.source_status != "APPROVED" {
-        return Err(conflict_plain(format!(
-            "Transaksi kas {} berstatus {} dan tidak dapat disetor",
-            c.document_number, c.source_status
-        )));
+        return Err(AppError::conflict("RECEIPT_NOT_DEPOSITABLE")
+            .with("documentNumber", &c.document_number)
+            .with("status", &c.source_status));
     }
     if c.cash_direction != Some(CategoryDirection::Inflow) {
-        return Err(conflict_plain(format!(
-            "Transaksi kas {} bukan pemasukan kas",
-            c.document_number
-        )));
+        return Err(AppError::conflict("CASH_TRANSACTION_NOT_INFLOW")
+            .with("documentNumber", &c.document_number));
     }
     if c.cash_account_type != CashAccountType::Cash {
-        return Err(conflict_plain(format!(
-            "Transaksi kas {} bukan akun kas tunai",
-            c.document_number
-        )));
+        return Err(
+            AppError::conflict("RECEIPT_NOT_CASH").with("documentNumber", &c.document_number)
+        );
     }
     Ok(())
 }

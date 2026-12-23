@@ -39,7 +39,10 @@ async fn gateway_login_classes_rows_and_auth_refusal() -> TestResult {
         .err()
         .ok_or("expected error")?;
     assert_eq!((err.step, err.auth), (RdmStep::Login, true));
-    assert_eq!(err.message, "Username dan password tidak sesuai.");
+    assert_eq!(
+        err.refusal.data["detail"],
+        "Username dan password tidak sesuai."
+    );
     assert!(!format!("{err:?} {err}").contains(PASSWORD));
     Ok(())
 }
@@ -196,7 +199,10 @@ async fn gateway_reports_non_json_http_500_non_spreadsheet_and_refusal() -> Test
     assert_eq!((imp_err.step, imp_err.auth), (RdmStep::Import, false));
     let rows_err = session.rows(IXA).await.err().ok_or("rows err")?;
     assert_eq!(rows_err.step, RdmStep::Rows);
-    assert_eq!(rows_err.message, "Anda tidak memiliki akses ke data ini.");
+    assert_eq!(
+        rows_err.refusal.data["detail"],
+        "Anda tidak memiliki akses ke data ini."
+    );
     Ok(())
 }
 

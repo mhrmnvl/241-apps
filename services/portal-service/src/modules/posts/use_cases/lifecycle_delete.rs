@@ -17,7 +17,7 @@ pub(crate) async fn delete_post(
     let mut tx = state.pool.begin().await?;
     let deleted = lifecycle_commands::soft_delete_post_tx(&mut tx, id, Timestamp::now())
         .await?
-        .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("POST_NOT_FOUND"))?;
     tx.commit().await?;
 
     let post_type = parse_post_type(&deleted.0)?;
@@ -45,12 +45,12 @@ pub(crate) async fn restore_post(
     let mut tx = state.pool.begin().await?;
     let deleted_at = lifecycle_commands::lock_post_deleted_state_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Konten tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("POST_NOT_FOUND"))?;
     validate_restore_window(deleted_at, now)?;
     lifecycle_commands::restore_post_tx(&mut tx, id, now).await?;
     let restored = commands::find_post_by_id_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::internal("Gagal memuat konten setelah pemulihan"))?;
+        .ok_or_else(|| AppError::internal("post not found after the restore"))?;
     tx.commit().await?;
 
     state.public_cache.invalidate().await;

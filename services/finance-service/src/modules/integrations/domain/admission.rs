@@ -30,9 +30,10 @@ pub fn admission_source_ref(payment_id: Uuid) -> String {
 pub fn validate_admission_queue_limit(limit: Option<i64>) -> Result<i64, AppError> {
     let resolved = limit.unwrap_or(DEFAULT_ADMISSION_QUEUE_LIMIT);
     if !(1..=ADMISSION_FETCH_LIMIT).contains(&resolved) {
-        return Err(AppError::bad_request(format!(
-            "Parameter limit harus antara 1 dan {ADMISSION_FETCH_LIMIT}"
-        )));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "limit")
+            .with("min", 1)
+            .with("max", ADMISSION_FETCH_LIMIT));
     }
     Ok(resolved)
 }
@@ -72,18 +73,12 @@ pub fn build_admission_payment_queue<S: BuildHasher>(
 
 pub fn assert_unique_non_empty_payment_ids(payment_ids: &[Uuid]) -> Result<(), AppError> {
     if payment_ids.is_empty() {
-        return Err(AppError::bad_request_code(
-            "INVALID_ADMISSION_PAYMENT",
-            "Minimal satu paymentId wajib diisi",
-        ));
+        return Err(AppError::bad_request("NO_ADMISSION_PAYMENT_SELECTED"));
     }
     let mut seen = HashSet::with_capacity(payment_ids.len());
     for &payment_id in payment_ids {
         if !seen.insert(payment_id) {
-            return Err(AppError::bad_request_code(
-                "INVALID_ADMISSION_PAYMENT",
-                "paymentIds tidak boleh duplikat",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_ADMISSION_PAYMENT"));
         }
     }
     Ok(())
@@ -97,19 +92,15 @@ pub fn validate_admission_payment_selection<'a, S: BuildHasher>(
     let mut resolved = Vec::with_capacity(payment_ids.len());
     for &payment_id in payment_ids {
         let payment = payments_by_id.get(&payment_id).ok_or_else(|| {
-            AppError::not_found(format!("Pembayaran PPDB {payment_id} tidak ditemukan"))
+            AppError::not_found("ADMISSION_PAYMENT_NOT_FOUND").with("paymentId", payment_id)
         })?;
         if payment.amount <= 0 {
-            return Err(AppError::bad_request_code(
-                "INVALID_ADMISSION_PAYMENT",
-                format!("Nominal pembayaran PPDB {payment_id} harus lebih besar dari nol"),
-            ));
+            return Err(AppError::bad_request("ADMISSION_PAYMENT_NOT_POSITIVE")
+                .with("paymentId", payment_id));
         }
         if payment.status != AdmissionPaymentStatus::Verified {
-            return Err(AppError::bad_request_code(
-                "INVALID_ADMISSION_PAYMENT",
-                format!("Pembayaran PPDB {payment_id} harus berstatus VERIFIED"),
-            ));
+            return Err(AppError::bad_request("ADMISSION_PAYMENT_NOT_VERIFIED")
+                .with("paymentId", payment_id));
         }
         resolved.push(payment);
     }
@@ -120,14 +111,13 @@ pub fn validate_admission_posting_targets(
     cash_account: Option<CashAccountRow>,
     ppdb_fund: Option<FundRow>,
 ) -> Result<(CashAccountRow, FundRow), AppError> {
-    let cash_account =
-        cash_account.ok_or_else(|| AppError::not_found("Akun kas tidak ditemukan"))?;
+    let cash_account = cash_account.ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
     if !cash_account.is_active {
-        return Err(AppError::bad_request("Akun kas tidak aktif"));
+        return Err(AppError::bad_request("CASH_ACCOUNT_INACTIVE"));
     }
-    let ppdb_fund = ppdb_fund.ok_or_else(|| AppError::not_found("Dana PPDB tidak ditemukan"))?;
+    let ppdb_fund = ppdb_fund.ok_or_else(|| AppError::not_found("ADMISSION_FUND_NOT_FOUND"))?;
     if !ppdb_fund.is_active {
-        return Err(AppError::bad_request("Dana PPDB tidak aktif"));
+        return Err(AppError::bad_request("ADMISSION_FUND_INACTIVE"));
     }
     Ok((cash_account, ppdb_fund))
 }
@@ -152,7 +142,7 @@ pub fn pick_default_ppdb_inflow_category(
     candidates
         .first()
         .map(|cat| (*cat).clone())
-        .ok_or_else(|| AppError::not_found("Kategori pemasukan PPDB default tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("ADMISSION_CATEGORY_NOT_FOUND"))
 }
 
 #[must_use]

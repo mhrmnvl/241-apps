@@ -8,11 +8,8 @@ use crate::modules::report_cards::dtos_enrollment::UpdateReportCardRequest;
 use crate::modules::report_cards::repo::{commands, commands_publish, queries};
 use crate::state::AssessmentState;
 
-const PUBLISHED_UPDATE_CONFLICT_MSG: &str =
-    "Rapor sudah diterbitkan sehingga tidak dapat diubah. Batalkan penerbitannya dulu.";
-
 fn not_found() -> AppError {
-    AppError::not_found("Rapor tidak ditemukan")
+    AppError::not_found("REPORT_CARD_NOT_FOUND")
 }
 
 pub(crate) async fn update_report_card(
@@ -24,10 +21,7 @@ pub(crate) async fn update_report_card(
         .await?
         .ok_or_else(not_found)?;
     if existing.is_published {
-        return Err(AppError::conflict(
-            "REPORT_CARD_PUBLISHED",
-            PUBLISHED_UPDATE_CONFLICT_MSG,
-        ));
+        return Err(AppError::conflict("REPORT_CARD_PUBLISHED"));
     }
     let updated = match req.employee_note {
         PatchField::Unchanged => existing,

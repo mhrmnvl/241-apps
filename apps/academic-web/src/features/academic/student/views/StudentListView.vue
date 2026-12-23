@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -17,7 +18,6 @@ import {
   ImportExportDialog,
 } from '@mts241alikhlash/platform/import-export'
 import { ImportPreviewDialog } from '@mts241alikhlash/platform/import-preview'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { studentProfilePath } from '@/shared/profileRoute'
 import EditStudentIdentityDialog from '../components/EditStudentIdentityDialog.vue'
 import StudentFilterDialog from '../components/StudentFilterDialog.vue'
@@ -89,7 +89,7 @@ const columns = computed(() =>
           toast.success('Siswa berhasil dihapus.')
           closeAlert()
         } catch (err) {
-          toast.error(extractAcademicError(err, 'Gagal menghapus data siswa.'))
+          toast.error(readServiceError(err, 'Gagal menghapus data siswa.'))
         } finally {
           setLoading(false)
         }

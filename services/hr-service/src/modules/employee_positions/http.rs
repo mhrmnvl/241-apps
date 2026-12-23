@@ -124,7 +124,7 @@ pub(crate) async fn handle_update_employee_position(
         EmployeeIdQuery
     ),
     responses(
-        (status = 204, description = "Penugasan jabatan berhasil dihapus"),
+        (status = 204, description = "Position assignment deleted"),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),

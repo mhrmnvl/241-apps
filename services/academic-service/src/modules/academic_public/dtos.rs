@@ -98,7 +98,7 @@ pub(crate) struct AcademicPublicSubjectDto {
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AcademicPublicSubjectGroupDto {
-    pub label: String,
+    pub label: Option<String>,
     pub subjects: Vec<AcademicPublicSubjectDto>,
 }
 

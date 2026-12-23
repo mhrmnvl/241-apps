@@ -6,15 +6,11 @@ import {
 } from '@mts241alikhlash/web-shared/utils/format'
 import { describe, expect, it } from 'vitest'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import {
-  extractFinanceError,
-  extractFinanceErrorCode,
-  extractOverBudgetDetails,
-} from './errorFormat'
 import { computeDebitCreditTotals, formatPercent } from './format'
+import { readOverBudget } from './overBudget'
 import { computeTotalPages } from './pagination'
 
-describe('finance shared formatters and error parsers', () => {
+describe('finance shared formatters and over-budget reader', () => {
   it('computes pagination totalPages safely without meta.totalPages', () => {
     expect(computeTotalPages(0, 20)).toBe(1)
     expect(computeTotalPages(20, 20)).toBe(1)
@@ -38,45 +34,28 @@ describe('finance shared formatters and error parsers', () => {
     ).toEqual({ totalDebit: 100000, totalCredit: 100000, isBalanced: true })
   })
 
-  it('parses Rust Indonesian OVER_BUDGET_CONFIRMATION_REQUIRED error messages', () => {
-    const rustError = new ServiceRequestError(409, {
-      code: 'OVER_BUDGET_CONFIRMATION_REQUIRED',
-      message:
-        'Pengeluaran melebihi batas anggaran RAPBM (rencana: 5000000, realisasi: 4800000, proyeksi: 5300000, selisih: 300000). Konfirmasi dengan confirmOverBudget: true untuk melanjutkan.',
-    })
+  it('reads the budget numbers from an over-budget refusal only', () => {
+    const refusal = (code: string) =>
+      new ServiceRequestError(409, {
+        code,
+        message: 'Over budget confirmation required',
+        data: {
+          planned: 5000000,
+          realized: 4800000,
+          projected: 5300000,
+          overage: 300000,
+        },
+      })
 
-    expect(extractFinanceErrorCode(rustError)).toBe(
-      'OVER_BUDGET_CONFIRMATION_REQUIRED',
-    )
-    expect(extractOverBudgetDetails(rustError, 500000)).toEqual({
+    expect(
+      readOverBudget(refusal('OVER_BUDGET_CONFIRMATION_REQUIRED')),
+    ).toEqual({
       planned: 5000000,
       realized: 4800000,
       requested: 500000,
       projected: 5300000,
       overage: 300000,
-      fundName: undefined,
-      categoryName: undefined,
     })
-  })
-
-  it('parses English over-budget details and maps known finance error codes', () => {
-    const legacyError = {
-      response: {
-        data: {
-          code: 'INSUFFICIENT_BALANCE',
-          message: 'planned: 1000000, realized: 900000, requested: 250000',
-        },
-      },
-    }
-    expect(extractOverBudgetDetails(legacyError)).toEqual({
-      planned: 1000000,
-      realized: 900000,
-      requested: 250000,
-      projected: 1150000,
-      overage: 150000,
-      fundName: undefined,
-      categoryName: undefined,
-    })
-    expect(extractFinanceError(legacyError, 'Gagal')).toContain('Saldo')
+    expect(readOverBudget(refusal('FUND_BALANCE_INSUFFICIENT'))).toBeNull()
   })
 })

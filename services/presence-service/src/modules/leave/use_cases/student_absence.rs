@@ -14,7 +14,6 @@ use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::daily_records::PresenceDayStatus;
 use crate::modules::{attendance_periods, daily_records, work_patterns};
 use crate::shared::date::require_date;
-use crate::shared::error::PresenceHttpError;
 use crate::state::PresenceState;
 
 async fn persist_student_absence_tx(
@@ -24,15 +23,11 @@ async fn persist_student_absence_tx(
     leave_type: &LeaveTypeRow,
     params: InsertLeaveRequestParams,
     days: &[Date],
-) -> Result<LeaveRequestRow, PresenceHttpError> {
+) -> Result<LeaveRequestRow, AppError> {
     let months = distinct_year_months(days);
     let mut tx = state.pool.begin().await?;
     if attendance_periods::lock_periods_shared_and_check_closed_in_tx(&mut tx, &months).await? {
-        return Err(AppError::conflict(
-            "PERIOD_CLOSED",
-            "Periode presensi pada tanggal ketidakhadiran sudah ditutup",
-        )
-        .into());
+        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED"));
     }
     let created = insert_request_with_days_in_tx(&mut tx, params, days).await?;
     let target_status = PresenceDayStatus::from(leave_type.treatment);
@@ -55,7 +50,7 @@ async fn persist_student_absence_tx(
 async fn load_validated_context(
     state: &PresenceState,
     input: &CreateStudentAbsenceInput,
-) -> Result<(Date, Date, String, LeaveTypeRow, Vec<Date>), PresenceHttpError> {
+) -> Result<(Date, Date, String, LeaveTypeRow, Vec<Date>), AppError> {
     let start_date = require_date(&input.start_date)?;
     let end_date = input
         .end_date
@@ -68,12 +63,9 @@ async fn load_validated_context(
 
     let leave_type = find_leave_type(&state.pool, input.leave_type_id, true)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis cuti/izin tidak ditemukan atau tidak aktif"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_TYPE_NOT_ACTIVE"))?;
     if leave_type.applies_to != PresenceSubjectType::Student {
-        return Err(PresenceHttpError::unprocessable(
-            "INVALID_LEAVE_TYPE_SUBJECT",
-            "Jenis izin ini tidak berlaku untuk siswa",
-        ));
+        return Err(AppError::unprocessable("LEAVE_TYPE_NOT_FOR_STUDENTS"));
     }
 
     let ctx = work_patterns::load_expansion_context(
@@ -85,18 +77,11 @@ async fn load_validated_context(
     .await?;
     let days = expand_working_days(&ctx, start_date, end_date);
     if days.is_empty() {
-        return Err(PresenceHttpError::unprocessable(
-            "NO_WORKING_DAYS",
-            "Tidak ada hari belajar efektif pada rentang tanggal yang dipilih",
-        ));
+        return Err(AppError::unprocessable("NO_SCHOOL_DAYS"));
     }
     let months = distinct_year_months(&days);
     if attendance_periods::any_period_closed(&state.pool, &months).await? {
-        return Err(AppError::conflict(
-            "PERIOD_CLOSED",
-            "Periode presensi pada tanggal ketidakhadiran sudah ditutup",
-        )
-        .into());
+        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED"));
     }
     Ok((start_date, end_date, reason, leave_type, days))
 }
@@ -105,7 +90,7 @@ pub(crate) async fn execute(
     state: &PresenceState,
     actor_id: Uuid,
     input: CreateStudentAbsenceInput,
-) -> Result<LeaveRequestDto, PresenceHttpError> {
+) -> Result<LeaveRequestDto, AppError> {
     let (start_date, end_date, reason, leave_type, days) =
         load_validated_context(state, &input).await?;
     let profiles = state

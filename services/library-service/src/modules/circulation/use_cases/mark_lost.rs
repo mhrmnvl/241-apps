@@ -25,18 +25,13 @@ pub async fn mark_loan_lost(
     input: MarkLostInput,
 ) -> Result<LoanSettlement, AppError> {
     if input.replacement_amount_rupiah.is_some_and(|amt| amt < 0) {
-        return Err(AppError::bad_request(
-            "Biaya ganti rugi tidak boleh negatif",
-        ));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "replacementCost"));
     }
     let notes = normalize_optional(input.notes);
     let mut tx = pool.begin().await?;
     let locked = locks::lock_loan_by_id(&mut tx, loan_id).await?;
     if locked.status != LoanStatus::Active.as_db() {
-        return Err(AppError::conflict(
-            "LOAN_NOT_ACTIVE",
-            "Peminjaman sudah ditutup",
-        ));
+        return Err(AppError::conflict("LOAN_NOT_ACTIVE"));
     }
 
     commands::mark_lost_row(&mut tx, locked.id, handled_by, notes.as_deref()).await?;

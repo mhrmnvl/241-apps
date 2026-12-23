@@ -71,12 +71,9 @@ pub fn compute_savings_running_balances(
         };
         running = running
             .checked_add(delta)
-            .ok_or_else(|| AppError::bad_request("Saldo tabungan melebihi batas Rupiah"))?;
+            .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))?;
         if running < 0 {
-            return Err(AppError::conflict(
-                "INSUFFICIENT_SAVINGS_BALANCE",
-                "Pembatalan transaksi menyebabkan saldo tabungan negatif pada riwayat transaksi berikutnya",
-            ));
+            return Err(AppError::conflict("SAVINGS_VOID_BREAKS_HISTORY"));
         }
         if tx.balance_after != running {
             changed_updates.push(RunningBalanceChange {

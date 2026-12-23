@@ -1,12 +1,12 @@
 use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::{
     Eligibility, ExamSchedule, ExamScheduleStatus, NewParticipant, Sitting,
-    assess_makeup_eligibility, refusal_message,
+    assess_makeup_eligibility, refusal_code,
 };
 use crate::modules::exam_schedules::repo;
 use crate::state::ExamState;
@@ -25,7 +25,7 @@ pub(crate) async fn evaluate_candidates(
     state: &ExamState,
     original: &ExamSchedule,
     now: Timestamp,
-) -> Result<Vec<MakeupCandidate>, ExamError> {
+) -> Result<Vec<MakeupCandidate>, AppError> {
     let roster = state
         .student
         .list_active_enrollments_by_classroom(original.classroom_id, original.semester_id)
@@ -80,7 +80,7 @@ pub(crate) async fn assert_not_on_makeup(
     state: &ExamState,
     makeup_id: Uuid,
     participants: &[NewParticipant],
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let current: HashSet<Uuid> = repo::participants::list_participants(&state.pool, makeup_id)
         .await?
         .into_iter()
@@ -96,32 +96,30 @@ pub(crate) async fn assert_not_on_makeup(
     let who = refs
         .get(&dupe.student_id)
         .and_then(|r| r.name.as_deref().or(r.nis.as_deref()))
-        .unwrap_or("Siswa");
-    Err(ExamError::bad_request(format!(
-        "{who} sudah terdaftar di susulan ini"
-    )))
+        .unwrap_or("-");
+    Err(AppError::bad_request("NAMED_STUDENT_ALREADY_IN_MAKEUP").with("studentName", who))
 }
 
-fn validate_participant_batch(participants: &[NewParticipant]) -> Result<Vec<Uuid>, ExamError> {
+fn validate_participant_batch(participants: &[NewParticipant]) -> Result<Vec<Uuid>, AppError> {
     if participants.is_empty() {
-        return Err(ExamError::bad_request("Pilih minimal satu siswa"));
+        return Err(AppError::bad_request("NO_STUDENT_SELECTED"));
     }
     if participants.len() > MAX_PARTICIPANTS {
-        return Err(ExamError::bad_request(format!(
-            "Paling banyak {MAX_PARTICIPANTS} siswa sekali susulan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_MAKEUP_STUDENTS").with("max", MAX_PARTICIPANTS));
     }
     let mut seen = HashSet::with_capacity(participants.len());
     let mut ids = Vec::with_capacity(participants.len());
     for p in participants {
         if !seen.insert(p.student_id) {
-            return Err(ExamError::bad_request("Siswa terdaftar dua kali"));
+            return Err(AppError::bad_request("STUDENT_LISTED_TWICE"));
         }
         if p.note
             .as_deref()
             .is_some_and(|n| n.chars().count() > MAX_NOTE_CHARS)
         {
-            return Err(ExamError::bad_request("Catatan paling banyak 200 karakter"));
+            return Err(AppError::bad_request("FIELD_TOO_LONG")
+                .with("field", "notes")
+                .with("max", 200));
         }
         ids.push(p.student_id);
     }
@@ -133,7 +131,7 @@ pub(crate) async fn assert_eligible(
     original: &ExamSchedule,
     participants: &[NewParticipant],
     now: Timestamp,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let student_ids = validate_participant_batch(participants)?;
     let (candidates, refs) = tokio::try_join!(
         evaluate_candidates(state, original, now),
@@ -145,17 +143,14 @@ pub(crate) async fn assert_eligible(
         .collect();
     for student_id in student_ids {
         let Some(&eligibility) = by_student.get(&student_id) else {
-            return Err(ExamError::bad_request("Siswa bukan bagian dari kelas ini"));
+            return Err(AppError::bad_request("STUDENT_NOT_IN_CLASSROOM"));
         };
         if let Some(reason) = eligibility.refusal() {
             let who = refs
                 .get(&student_id)
                 .and_then(|r| r.name.as_deref().or(r.nis.as_deref()))
-                .unwrap_or("Siswa");
-            return Err(ExamError::bad_request(format!(
-                "{who} {}",
-                refusal_message(reason)
-            )));
+                .unwrap_or("-");
+            return Err(AppError::bad_request(refusal_code(reason)).with("studentName", who));
         }
     }
     Ok(())

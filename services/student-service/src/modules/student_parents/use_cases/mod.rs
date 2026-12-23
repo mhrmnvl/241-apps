@@ -19,7 +19,7 @@ use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 
 pub(crate) fn not_found_error() -> AppError {
-    AppError::not_found("Hubungan siswa dan orang tua/wali tidak ditemukan")
+    AppError::not_found("STUDENT_PARENT_NOT_FOUND")
 }
 
 pub(crate) async fn decorate_rows(

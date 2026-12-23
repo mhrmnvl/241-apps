@@ -1,4 +1,5 @@
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -10,7 +11,7 @@ use crate::modules::downloads::dto::DownloadAdminDto;
 use crate::modules::downloads::repo;
 use crate::modules::downloads::repo::writer::CreateDownloadRecord;
 use crate::shared::audit::record_audit;
-use crate::shared::upload::{UploadedFile, validate_pdf_upload};
+use crate::shared::upload::{MAX_UPLOAD_BYTES, UploadedFile, validate_pdf_upload};
 use crate::state::AdmissionState;
 
 pub(in crate::modules::downloads) struct CreateDownloadInput {
@@ -40,10 +41,9 @@ fn parse_create_input(input: CreateDownloadInput) -> Result<ParsedCreate, AppErr
     };
     let (raw_name, raw_bytes) = input
         .file
-        .ok_or_else(|| AppError::bad_request("Berkas harus PDF dan maksimal 5 MB"))?;
+        .ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
     let pdf = validate_pdf_upload(&raw_name, raw_bytes)?;
-    let size_bytes = i32::try_from(pdf.size_bytes)
-        .map_err(|_| AppError::bad_request("Ukuran berkas melebihi batas"))?;
+    let size_bytes = i32::try_from(pdf.size_bytes).map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
     Ok(ParsedCreate {
         title,
         description,
@@ -88,10 +88,7 @@ pub(in crate::modules::downloads) async fn execute(
 ) -> Result<DownloadAdminDto, AppError> {
     let parsed = parse_create_input(input)?;
     if repo::reader::title_taken(&state.pool, &parsed.title, None).await? {
-        return Err(AppError::conflict(
-            "DUPLICATE_DOWNLOAD_TITLE",
-            "Judul berkas sudah ada",
-        ));
+        return Err(AppError::conflict("DUPLICATE_DOWNLOAD_TITLE"));
     }
 
     let sort_order = repo::reader::max_sort_order(&state.pool).await? + 1;

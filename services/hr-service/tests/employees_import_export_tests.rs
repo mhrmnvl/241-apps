@@ -526,7 +526,7 @@ async fn import_template_returns_xlsx_with_visible_template_and_hidden_referensi
         headers
             .get("content-disposition")
             .and_then(|v| v.to_str().ok()),
-        Some("attachment; filename=\"template_import_pegawai.xlsx\"")
+        Some("attachment; filename=\"employee_import_template.xlsx\"")
     );
 
     let mut wb = Xlsx::new(Cursor::new(bytes.as_slice()))?;
@@ -676,18 +676,18 @@ async fn bulk_import_is_strictly_read_only_and_rejects_unknown_or_blank_employme
     let results = data["results"].as_array().ok_or("results array")?;
     assert_eq!(results[0]["row"], 2);
     assert_eq!(results[0]["status"], "FAILED");
-    assert!(
-        results[0]["error"]
-            .as_str()
-            .is_some_and(|e| e.contains("kode \"UNKNOWN_X\" tidak ditemukan"))
+    assert_eq!(
+        results[0]["issues"][0]["code"],
+        "EMPLOYMENT_TYPE_CODE_NOT_FOUND"
     );
+    assert_eq!(results[0]["issues"][0]["data"]["code"], "UNKNOWN_X");
 
     assert_eq!(results[1]["row"], 3);
     assert_eq!(results[1]["status"], "FAILED");
-    assert!(
-        results[1]["error"]
-            .as_str()
-            .is_some_and(|e| e.contains("Status kepegawaian wajib diisi"))
+    assert_eq!(results[1]["issues"][0]["code"], "FIELD_REQUIRED");
+    assert_eq!(
+        results[1]["issues"][0]["data"]["field"],
+        "employmentTypeCode"
     );
 
     assert_eq!(results[2]["row"], 4);
@@ -1004,7 +1004,7 @@ async fn bulk_import_rejects_bad_uploads_and_fails_closed_503(pool: PgPool) -> T
         &oversized,
     )
     .await?;
-    assert_eq!(st_big, StatusCode::BAD_REQUEST);
+    assert_eq!(st_big, StatusCode::PAYLOAD_TOO_LARGE);
     assert_eq!(body_big["code"], "FILE_TOO_LARGE");
 
     let too_many_rows: Vec<Vec<&str>> = (0..1001)
@@ -1141,7 +1141,6 @@ async fn resolve_bulk_import_requires_both_permissions_and_validates_request_upf
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
             "phone": "0812-abc", "employmentTypeCode": "PNS"
         }}]}),
-        json!({ "conflicts": [{ "action": "delete", "data": sample_row_json("ok1", "123", "PNS") }]}),
         json!({ "conflicts": [{ "action": "update", "data": {
             "username": "ab", "password": "Password123!", "name": "A", "nik": "123",
             "gender": "MALE", "birthPlace": "Garut", "birthDate": "1990-01-01",
@@ -1165,6 +1164,12 @@ async fn resolve_bulk_import_requires_both_permissions_and_validates_request_upf
         .await?;
         assert_eq!(st, StatusCode::BAD_REQUEST);
     }
+
+    let unknown_action = json!({ "conflicts": [{ "action": "delete", "data": sample_row_json("ok1", "123", "PNS") }]});
+    let uri = "/employees/bulk-import/resolve";
+    let (st, body) = send_json(&app, Method::POST, uri, Some("tok"), Some(unknown_action)).await?;
+    assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(body["code"], "INVALID_BODY");
     Ok(())
 }
 
@@ -1327,11 +1332,8 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
     let errors = data["errors"].as_array().ok_or("errors array")?;
     assert_eq!(errors.len(), 1);
     assert_eq!(errors[0]["existingId"], "NEW_ROW");
-    assert!(
-        errors[0]["error"]
-            .as_str()
-            .is_some_and(|e| e.contains("UNKNOWN_Z"))
-    );
+    assert_eq!(errors[0]["error"]["code"], "EMPLOYMENT_TYPE_CODE_NOT_FOUND");
+    assert_eq!(errors[0]["error"]["data"]["code"], "UNKNOWN_Z");
 
     let et_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM employment_types")
         .fetch_one(&pool)
@@ -1739,10 +1741,9 @@ async fn bulk_import_rejects_short_username_under_3_chars(pool: PgPool) -> TestR
     assert_eq!(body["data"]["failed"], 1);
     assert_eq!(body["data"]["success"], 0);
     assert_eq!(body["data"]["results"][0]["status"], "FAILED");
-    assert!(
-        body["data"]["results"][0]["error"]
-            .as_str()
-            .is_some_and(|e| e.contains("Username"))
+    assert_eq!(
+        body["data"]["results"][0]["issues"][0]["data"]["field"],
+        "username"
     );
     Ok(())
 }
@@ -1798,10 +1799,9 @@ async fn bulk_import_fails_unknown_employment_type_even_when_nip_collides_withou
     assert_eq!(body["data"]["failed"], 1);
     assert_eq!(body["data"]["conflict"], 0);
     assert_eq!(body["data"]["results"][0]["status"], "FAILED");
-    assert!(
-        body["data"]["results"][0]["error"]
-            .as_str()
-            .is_some_and(|e| e.contains("kode \"UNKNOWN_X\" tidak ditemukan"))
+    assert_eq!(
+        body["data"]["results"][0]["issues"][0]["data"]["code"],
+        "UNKNOWN_X"
     );
     assert_eq!(lookup_hits.load(Ordering::SeqCst), 0);
     Ok(())

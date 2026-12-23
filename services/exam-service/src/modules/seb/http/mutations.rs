@@ -4,11 +4,10 @@ use axum::extract::{Multipart, Path, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::seb::domain::{
     CreateSebConfigForm, GenerateSebConfigRequest, SebConfigDto, UpdateSebConfigRequest,
 };
@@ -16,19 +15,6 @@ use crate::modules::seb::use_cases::{create, mutate};
 use crate::shared::multipart::extract_file_and_fields;
 use crate::shared::upload_magic::SEB_CONFIG_MAX_BYTES;
 use crate::state::ExamState;
-
-const SEB_TOO_LARGE_MSG: &str = "Ukuran berkas maksimal 1 MB";
-const SEB_REQUIRED_MSG: &str = "Berkas konfigurasi wajib dilampirkan";
-
-fn map_rejection(err: &MultipartRejection) -> ExamError {
-    if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-        return ExamError::payload_too_large(SEB_TOO_LARGE_MSG);
-    }
-    ExamError::bad_request_code(
-        "INVALID_MULTIPART",
-        format!("Data multipart tidak valid: {err}"),
-    )
-}
 
 #[utoipa::path(
     post,
@@ -49,17 +35,10 @@ pub(crate) async fn handle_create_seb_config(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     multipart: Result<Multipart, MultipartRejection>,
-) -> Result<ApiResponse<SebConfigDto>, ExamError> {
+) -> Result<ApiResponse<SebConfigDto>, AppError> {
     assert_permissions(&user, &["exam-settings.manage"])?;
     let actor_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| map_rejection(&err))?;
-    let (file, mut fields) = extract_file_and_fields(
-        multipart,
-        SEB_CONFIG_MAX_BYTES,
-        SEB_TOO_LARGE_MSG,
-        SEB_REQUIRED_MSG,
-    )
-    .await?;
+    let (file, mut fields) = extract_file_and_fields(multipart, SEB_CONFIG_MAX_BYTES).await?;
     let name = fields.remove("name").unwrap_or_default();
     let config_key = fields.remove("configKey").unwrap_or_default();
     let created = create::create(
@@ -95,7 +74,7 @@ pub(crate) async fn handle_generate_seb_config(
     State(state): State<ExamState>,
     headers: HeaderMap,
     Json(body): Json<GenerateSebConfigRequest>,
-) -> Result<ApiResponse<SebConfigDto>, ExamError> {
+) -> Result<ApiResponse<SebConfigDto>, AppError> {
     assert_permissions(&user, &["exam-settings.manage"])?;
     let actor_id = user.user_uuid()?;
     let origin = headers
@@ -125,7 +104,7 @@ pub(crate) async fn handle_update_seb_config(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(body): Json<UpdateSebConfigRequest>,
-) -> Result<ApiResponse<SebConfigDto>, ExamError> {
+) -> Result<ApiResponse<SebConfigDto>, AppError> {
     assert_permissions(&user, &["exam-settings.manage"])?;
     let actor_id = user.user_uuid()?;
     let updated = mutate::update(&state, actor_id, id, body).await?;
@@ -149,7 +128,7 @@ pub(crate) async fn handle_delete_seb_config(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<StatusCode, ExamError> {
+) -> Result<StatusCode, AppError> {
     assert_permissions(&user, &["exam-settings.manage"])?;
     let actor_id = user.user_uuid()?;
     mutate::delete(&state, actor_id, id).await?;

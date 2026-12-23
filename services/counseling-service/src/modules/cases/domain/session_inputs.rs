@@ -60,13 +60,13 @@ impl CreateSessionInput {
             .transpose()?;
         self.location = trim_opt(self.location);
         if let Some(ref loc) = self.location {
-            check_len(loc, "Lokasi sesi", MAX_LOCATION_CHARS)?;
+            check_len(loc, "sessionLocation", MAX_LOCATION_CHARS)?;
         }
         self.attendees_summary = trim_opt(self.attendees_summary);
         if let Some(ref att) = self.attendees_summary {
-            check_len(att, "Peserta sesi", MAX_ATTENDEES_CHARS)?;
+            check_len(att, "sessionParticipants", MAX_ATTENDEES_CHARS)?;
         }
-        self.confidential_notes = require_text(&self.confidential_notes, "Catatan rahasia", None)?;
+        self.confidential_notes = require_text(&self.confidential_notes, "confidentialNote", None)?;
         self.assessment = trim_opt(self.assessment);
         self.action_plan = trim_opt(self.action_plan);
         Ok(self)
@@ -81,14 +81,14 @@ impl UpdateSessionInput {
         }
         self.location = self.location.normalize();
         if let PatchField::Set(ref loc) = self.location {
-            check_len(loc, "Lokasi sesi", MAX_LOCATION_CHARS)?;
+            check_len(loc, "sessionLocation", MAX_LOCATION_CHARS)?;
         }
         self.attendees_summary = self.attendees_summary.normalize();
         if let PatchField::Set(ref att) = self.attendees_summary {
-            check_len(att, "Peserta sesi", MAX_ATTENDEES_CHARS)?;
+            check_len(att, "sessionParticipants", MAX_ATTENDEES_CHARS)?;
         }
         if let Some(raw) = self.confidential_notes {
-            self.confidential_notes = Some(require_text(&raw, "Catatan rahasia", None)?);
+            self.confidential_notes = Some(require_text(&raw, "confidentialNote", None)?);
         }
         self.assessment = self.assessment.normalize();
         self.action_plan = self.action_plan.normalize();

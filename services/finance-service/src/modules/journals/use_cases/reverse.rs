@@ -20,7 +20,7 @@ pub(crate) async fn execute(
     let mut tx = state.pool.begin().await?;
     let header = find_header_tx(&mut tx, journal_entry_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Entri jurnal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("JOURNAL_NOT_FOUND"))?;
     assert_directly_reversible(header.source_type, header.source_id, &header.entry_number)?;
 
     let reversal = reverse_journal_tx(

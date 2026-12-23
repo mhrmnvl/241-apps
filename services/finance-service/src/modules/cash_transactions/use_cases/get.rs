@@ -11,6 +11,6 @@ pub(in crate::modules::cash_transactions) async fn execute(
 ) -> Result<CashTransactionDto, AppError> {
     let record = reader::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Transaksi kas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CASH_TRANSACTION_NOT_FOUND"))?;
     Ok(CashTransactionDto::from(record))
 }

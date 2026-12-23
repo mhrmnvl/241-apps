@@ -101,7 +101,7 @@ impl ActivityDocType {
             "PHOTO" => Ok(Self::Photo),
             "LETTER" => Ok(Self::Letter),
             "OTHER" => Ok(Self::Other),
-            _ => Err(AppError::bad_request("Jenis dokumen kegiatan tidak valid")),
+            _ => Err(AppError::bad_request("INVALID_DOCUMENT_TYPE")),
         }
     }
 }

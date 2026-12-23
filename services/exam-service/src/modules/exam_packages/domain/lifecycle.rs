@@ -1,33 +1,30 @@
+use platform_core::error::AppError;
 use serde_json::Value;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{ExamPackageStatus, QuestionMarker};
 use crate::modules::questions::QuestionType;
 
 pub const MAX_PACKAGE_QUESTIONS: usize = 200;
 pub const MAX_TITLE_LENGTH: usize = 200;
-pub const PACKAGE_CHANGED_MESSAGE: &str = "Status paket sudah berubah, muat ulang";
 
 use crate::modules::questions::ChoiceKey;
 
-fn refuse_status(action: &str, status: ExamPackageStatus) -> ExamError {
-    ExamError::conflict(
-        "INVALID_PACKAGE_STATUS",
-        format!(
-            "Paket berstatus {} dan tidak bisa {action}",
-            status.as_str()
-        ),
-    )
+fn refuse_status(action: &str, status: ExamPackageStatus) -> AppError {
+    AppError::conflict("INVALID_PACKAGE_STATUS")
+        .with("packageStatus", status.as_str())
+        .with("packageAction", action)
 }
 
-pub fn normalize_title(title: &str) -> Result<String, ExamError> {
+pub fn normalize_title(title: &str) -> Result<String, AppError> {
     let trimmed = title.trim();
     if trimmed.is_empty() {
-        return Err(ExamError::bad_request("Judul paket wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "packageTitle"));
     }
     if trimmed.chars().count() > MAX_TITLE_LENGTH {
-        return Err(ExamError::bad_request("Judul paket maksimal 200 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "packageTitle")
+            .with("max", 200));
     }
     Ok(trimmed.to_owned())
 }
@@ -42,55 +39,52 @@ pub const fn question_marker(copied_from: Option<Uuid>, current_version: i32) ->
     }
 }
 
-pub fn assert_editable(status: ExamPackageStatus) -> Result<ExamPackageStatus, ExamError> {
+pub fn assert_editable(status: ExamPackageStatus) -> Result<ExamPackageStatus, AppError> {
     match status {
         ExamPackageStatus::Draft | ExamPackageStatus::Returned => Ok(status),
         ExamPackageStatus::Approved => Ok(ExamPackageStatus::Draft),
         ExamPackageStatus::Submitted | ExamPackageStatus::Locked => {
-            Err(refuse_status("diubah", status))
+            Err(refuse_status("EDIT", status))
         }
     }
 }
 
-pub fn assert_can_submit(status: ExamPackageStatus, item_count: usize) -> Result<(), ExamError> {
+pub fn assert_can_submit(status: ExamPackageStatus, item_count: usize) -> Result<(), AppError> {
     if !matches!(
         status,
         ExamPackageStatus::Draft | ExamPackageStatus::Returned
     ) {
-        return Err(refuse_status("diajukan", status));
+        return Err(refuse_status("SUBMIT", status));
     }
     if item_count == 0 {
-        return Err(ExamError::conflict(
-            "EMPTY_PACKAGE",
-            "Paket belum berisi soal",
-        ));
+        return Err(AppError::conflict("EMPTY_PACKAGE"));
     }
     Ok(())
 }
 
-pub fn assert_can_review(status: ExamPackageStatus) -> Result<(), ExamError> {
+pub fn assert_can_review(status: ExamPackageStatus) -> Result<(), AppError> {
     if status != ExamPackageStatus::Submitted {
-        return Err(refuse_status("ditinjau", status));
+        return Err(refuse_status("REVIEW", status));
     }
     Ok(())
 }
 
-pub fn assert_can_schedule(status: ExamPackageStatus) -> Result<(), ExamError> {
+pub fn assert_can_schedule(status: ExamPackageStatus) -> Result<(), AppError> {
     if !matches!(
         status,
         ExamPackageStatus::Approved | ExamPackageStatus::Locked
     ) {
-        return Err(refuse_status("dijadwalkan", status));
+        return Err(refuse_status("SCHEDULE", status));
     }
     Ok(())
 }
 
-pub fn assert_can_take_from(status: ExamPackageStatus) -> Result<(), ExamError> {
+pub fn assert_can_take_from(status: ExamPackageStatus) -> Result<(), AppError> {
     if !matches!(
         status,
         ExamPackageStatus::Approved | ExamPackageStatus::Locked
     ) {
-        return Err(refuse_status("dipakai untuk mengambil soal", status));
+        return Err(refuse_status("COPY_FROM", status));
     }
     Ok(())
 }
@@ -99,18 +93,16 @@ pub fn assert_can_change(
     author_id: Uuid,
     user_id: Uuid,
     can_manage_all: bool,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if author_id != user_id && !can_manage_all {
-        return Err(ExamError::forbidden("Paket ini disusun guru lain"));
+        return Err(AppError::forbidden("PACKAGE_OF_OTHER_TEACHER"));
     }
     Ok(())
 }
 
-pub fn assert_not_own_review(author_id: Uuid, reviewer_id: Uuid) -> Result<(), ExamError> {
+pub fn assert_not_own_review(author_id: Uuid, reviewer_id: Uuid) -> Result<(), AppError> {
     if author_id == reviewer_id {
-        return Err(ExamError::forbidden(
-            "Anda tidak bisa menyetujui paket yang Anda susun sendiri",
-        ));
+        return Err(AppError::forbidden("OWN_PACKAGE_REVIEW"));
     }
     Ok(())
 }
@@ -150,13 +142,9 @@ fn valid_short_answer_override(ans: &serde_json::Map<String, Value>) -> bool {
 pub fn assert_override_matches_type(
     q_type: QuestionType,
     override_content: &Value,
-) -> Result<(), ExamError> {
-    let err = || {
-        ExamError::bad_request(format!(
-            "Kunci pengganti tidak cocok untuk tipe soal {}",
-            q_type.as_str()
-        ))
-    };
+) -> Result<(), AppError> {
+    let err =
+        || AppError::bad_request("KEY_OVERRIDE_MISMATCH").with("questionType", q_type.as_str());
     let obj = override_content.as_object().ok_or_else(err)?;
     let ans = obj.get("answer").and_then(Value::as_object);
     let ok = match q_type {
@@ -218,13 +206,11 @@ mod tests {
         for blocked in [ExamPackageStatus::Submitted, ExamPackageStatus::Locked] {
             let err = assert_editable(blocked).err();
             assert_eq!(
-                err.as_ref().map(ExamError::status_code),
+                err.as_ref().map(AppError::status_code),
                 Some(StatusCode::CONFLICT)
             );
-            assert!(
-                err.as_ref()
-                    .is_some_and(|e| e.to_string().contains(blocked.as_str()))
-            );
+            let refused = err.map_or_default(AppError::into_refusal);
+            assert_eq!(refused.data["packageStatus"], blocked.as_str());
         }
     }
 
@@ -233,9 +219,9 @@ mod tests {
         assert_eq!(
             assert_can_submit(ExamPackageStatus::Draft, 0)
                 .err()
-                .map(|e| e.to_string())
+                .map(|e| e.into_refusal().code)
                 .as_deref(),
-            Some("Paket belum berisi soal")
+            Some("EMPTY_PACKAGE")
         );
         assert!(assert_can_submit(ExamPackageStatus::Draft, 1).is_ok());
         assert!(assert_can_submit(ExamPackageStatus::Returned, 1).is_ok());

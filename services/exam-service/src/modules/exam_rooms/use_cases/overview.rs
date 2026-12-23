@@ -2,9 +2,9 @@ use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSupervisor};
 use crate::modules::exam_rooms::dtos::{RoomFieldNoteDto, RoomOverviewDto};
 use crate::modules::exam_rooms::repo;
@@ -18,7 +18,7 @@ pub(crate) async fn list_rooms_overview(
     user: &AuthenticatedUser,
     event_id: Option<Uuid>,
     now: Timestamp,
-) -> Result<Vec<RoomOverviewDto>, ExamError> {
+) -> Result<Vec<RoomOverviewDto>, AppError> {
     let mut rooms = visible_rooms(&state.pool, user).await?;
     if let Some(target) = event_id {
         rooms.retain(|r| r.event_id == target);
@@ -84,7 +84,7 @@ pub(crate) async fn list_field_notes(
     user: &AuthenticatedUser,
     slot_ids: Option<Vec<Uuid>>,
     now: Timestamp,
-) -> Result<Vec<RoomFieldNoteDto>, ExamError> {
+) -> Result<Vec<RoomFieldNoteDto>, AppError> {
     let rooms = visible_rooms(&state.pool, user).await?;
     if rooms.is_empty() {
         return Ok(Vec::new());

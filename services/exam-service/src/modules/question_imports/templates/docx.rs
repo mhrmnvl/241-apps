@@ -1,9 +1,9 @@
 use std::io::{Cursor, Write};
 
+use platform_core::error::AppError;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
-use crate::error::ExamError;
 use crate::modules::question_imports::domain::TypeCounts;
 use crate::modules::question_imports::templates::{
     QUESTION_HEADERS, TEMPLATE_IDENTITY, TEMPLATE_NOTES, TEMPLATE_QUESTIONS,
@@ -76,7 +76,7 @@ fn table(rows: &[Vec<String>]) -> String {
     out
 }
 
-fn build_docx_package(body: &str) -> Result<Vec<u8>, ExamError> {
+fn build_docx_package(body: &str) -> Result<Vec<u8>, AppError> {
     let document = format!(
         r#"{XML_HEADER}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{body}</w:body></w:document>"#
     );
@@ -91,19 +91,19 @@ fn build_docx_package(body: &str) -> Result<Vec<u8>, ExamError> {
         ] {
             writer
                 .start_file(name, opts)
-                .map_err(|err| ExamError::internal(format!("docx zip start: {err}")))?;
+                .map_err(|err| AppError::internal(format!("docx zip start: {err}")))?;
             writer
                 .write_all(content)
-                .map_err(|err| ExamError::internal(format!("docx zip write: {err}")))?;
+                .map_err(|err| AppError::internal(format!("docx zip write: {err}")))?;
         }
         writer
             .finish()
-            .map_err(|err| ExamError::internal(format!("docx zip finish: {err}")))?;
+            .map_err(|err| AppError::internal(format!("docx zip finish: {err}")))?;
     }
     Ok(cursor.into_inner())
 }
 
-pub fn build_docx_template() -> Result<Vec<u8>, ExamError> {
+pub fn build_docx_template() -> Result<Vec<u8>, AppError> {
     let id_rows: Vec<Vec<String>> = TEMPLATE_IDENTITY
         .iter()
         .map(|(k, v)| vec![(*k).to_owned(), (*v).to_owned()])
@@ -143,7 +143,7 @@ fn vertical_section_meta(q_type: QuestionType) -> (&'static str, &'static [&'sta
     }
 }
 
-pub fn build_vertical_docx_template(counts: TypeCounts) -> Result<Vec<u8>, ExamError> {
+pub fn build_vertical_docx_template(counts: TypeCounts) -> Result<Vec<u8>, AppError> {
     let id_rows = vec![
         vec!["Versi Template".to_owned(), "2".to_owned()],
         vec!["Nama Guru".to_owned(), String::new()],
@@ -280,7 +280,7 @@ mod tests {
                 .sheet
                 .errors
                 .iter()
-                .all(|e| e.reason.starts_with("Bagian "))
+                .all(|e| e.refusal.code == "SECTION_QUESTION_INVALID")
         );
         Ok(())
     }

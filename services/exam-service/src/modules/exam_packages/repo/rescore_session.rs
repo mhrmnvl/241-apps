@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
 use jiff::{SignedDuration, Timestamp};
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::questions::{
     AnswerPayload, ExamAnswerForScoring, PaperSource, ScoredAnswer, compute_session_result,
 };
@@ -38,7 +38,7 @@ fn monotonic_timestamp(requested: Timestamp, previous: Option<Timestamp>) -> Tim
 async fn load_session_answers(
     tx: &mut Transaction<'_, Postgres>,
     session_id: Uuid,
-) -> Result<Vec<ExamAnswerForScoring>, ExamError> {
+) -> Result<Vec<ExamAnswerForScoring>, AppError> {
     let raw: Vec<SessionAnswerRow> = sqlx::query_as(
         "SELECT id, question_id, answer, score, graded_at
          FROM exam_answers WHERE session_id = $1 ORDER BY id ASC",
@@ -48,9 +48,8 @@ async fn load_session_answers(
     .await?;
     raw.into_iter()
         .map(|row| {
-            let payload: AnswerPayload = serde_json::from_value(row.answer).map_err(|err| {
-                ExamError::internal(format!("corrupt exam answer payload: {err}"))
-            })?;
+            let payload: AnswerPayload = serde_json::from_value(row.answer)
+                .map_err(|err| AppError::internal(format!("corrupt exam answer payload: {err}")))?;
             Ok(ExamAnswerForScoring {
                 id: row.id,
                 question_id: row.question_id,
@@ -91,7 +90,7 @@ async fn update_session_answer_scores(
     tx: &mut Transaction<'_, Postgres>,
     answers: &[ExamAnswerForScoring],
     scores: &[ScoredAnswer],
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let existing: HashMap<Uuid, Option<f64>> = answers.iter().map(|a| (a.id, a.score)).collect();
     let mut ids = Vec::new();
     let mut next_scores: Vec<Option<f64>> = Vec::new();
@@ -125,7 +124,7 @@ async fn sync_score_publication(
     session: &FinishedSessionRow,
     has_answers: bool,
     next_graded_at: Option<Timestamp>,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let Some(ts) = next_graded_at else {
         sqlx::query("DELETE FROM score_publications WHERE session_id = $1")
             .bind(session.id)
@@ -172,7 +171,7 @@ pub(super) async fn rescore_one_session(
     sources: &[PaperSource],
     session: &FinishedSessionRow,
     now: Timestamp,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let answers = load_session_answers(tx, session.id).await?;
     let result = compute_session_result(sources, &answers);
     update_session_answer_scores(tx, &answers, &result.scores).await?;

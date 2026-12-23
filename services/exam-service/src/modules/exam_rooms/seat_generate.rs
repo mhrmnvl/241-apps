@@ -208,9 +208,9 @@ mod tests {
     use std::collections::HashMap;
 
     use axum::http::StatusCode;
+    use platform_core::error::AppError;
 
     use super::*;
-    use crate::error::ExamError;
     use crate::modules::exam_rooms::seat_layout::{SeatSide, desk_of, layout_of};
 
     fn uid(tag: u128) -> Uuid {
@@ -498,9 +498,8 @@ mod tests {
         assert!(assert_can_replace_seats(5, true).is_ok());
         let err = assert_can_replace_seats(5, false).err();
         assert_eq!(
-            err.as_ref().map(ExamError::status_code),
+            err.as_ref().map(AppError::status_code),
             Some(StatusCode::CONFLICT)
         );
-        assert!(matches!(err, Some(ExamError::Platform(_))));
     }
 }

@@ -57,10 +57,10 @@ pub(crate) async fn upload(
     activity_id: Uuid,
     cmd: UploadActivityDocumentCommand,
 ) -> Result<ActivityDocumentDto, AppError> {
-    let title = require_text(&cmd.title, "Judul dokumen", 200)?;
+    let title = require_text(&cmd.title, "documentTitle", 200)?;
     let notes = trim_opt(cmd.notes);
     if let Some(ref value) = notes {
-        check_len(value, "Catatan dokumen", 300)?;
+        check_len(value, "documentNote", 300)?;
     }
     repo::activities::ensure_active_activity_exists(&state.pool, activity_id).await?;
     let attachment = store_attachment(

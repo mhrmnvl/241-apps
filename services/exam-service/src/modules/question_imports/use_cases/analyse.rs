@@ -1,7 +1,7 @@
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::{
     ExamPackageDetail, ExamPackageStatus, assert_can_change, assert_editable, find_package_detail,
 };
@@ -31,7 +31,7 @@ pub(super) struct ImportAnalysis {
     pub(super) next: ExamPackageStatus,
     pub(super) author_employee_id: Option<Uuid>,
     pub(super) identity: SheetIdentity,
-    pub(super) warnings: Vec<String>,
+    pub(super) warnings: Vec<Refusal>,
     pub(super) rows: usize,
     pub(super) good: Vec<PreparedRow>,
     pub(super) errors: Vec<ImportRowIssue>,
@@ -43,10 +43,10 @@ async fn load_editable_package(
     state: &ExamState,
     user: &AuthenticatedUser,
     package_id: Uuid,
-) -> Result<(ExamPackageDetail, ExamPackageStatus, bool, Uuid), ExamError> {
+) -> Result<(ExamPackageDetail, ExamPackageStatus, bool, Uuid), AppError> {
     let pkg = find_package_detail(&state.pool, package_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
     scope.assert_covers(pkg.package.subject_id, pkg.package.grade_id)?;
     let manage_all = scope == TeacherScopeResult::All;
@@ -63,7 +63,7 @@ async fn resolve_nik_author(
     manage_all: bool,
     nik_raw: &str,
     errors: &mut Vec<ImportRowIssue>,
-) -> Result<Option<Uuid>, ExamError> {
+) -> Result<Option<Uuid>, AppError> {
     let nik = nik_raw.trim();
     if nik.is_empty() {
         return Ok(None);
@@ -76,14 +76,14 @@ async fn resolve_nik_author(
     let Some(emp_id) = nik_emp_id else {
         errors.push(ImportRowIssue {
             row: 0,
-            reason: "NIK guru tidak ditemukan".to_owned(),
+            refusal: Refusal::new("TEACHER_NIK_NOT_FOUND"),
         });
         return Ok(None);
     };
     if !manage_all {
         let own = state.hr.find_employee_id_by_user_id(user_id).await?;
         if own != Some(emp_id) {
-            return Err(ExamError::forbidden("NIK pada berkas bukan NIK Anda"));
+            return Err(AppError::forbidden("NIK_IN_FILE_NOT_YOURS"));
         }
     }
     let resolved = resolve_author(&*state.hr, user, manage_all, Some(emp_id)).await?;
@@ -93,7 +93,7 @@ async fn resolve_nik_author(
 fn prepare_rows(
     questions: &[ParsedQuestion],
     errors: &mut Vec<ImportRowIssue>,
-) -> Result<(Vec<PreparedRow>, Vec<ParsedQuestion>), ExamError> {
+) -> Result<(Vec<PreparedRow>, Vec<ParsedQuestion>), AppError> {
     let mut good = Vec::new();
     let mut good_parsed = Vec::new();
     for q in questions {
@@ -112,7 +112,7 @@ fn prepare_rows(
             Err(err) if err.status_code().is_client_error() => {
                 errors.push(ImportRowIssue {
                     row: q.row,
-                    reason: err.to_string(),
+                    refusal: err.into_refusal(),
                 });
             }
             Err(err) => return Err(err),
@@ -125,7 +125,7 @@ async fn find_duplicates(
     state: &ExamState,
     pkg: &ExamPackageDetail,
     good_parsed: &[ParsedQuestion],
-) -> Result<Vec<usize>, ExamError> {
+) -> Result<Vec<usize>, AppError> {
     let pins: Vec<QuestionPin> = pkg
         .items
         .iter()
@@ -147,14 +147,14 @@ pub(super) async fn analyse_import(
     user: &AuthenticatedUser,
     input: ImportInput,
     validate_images: bool,
-) -> Result<ImportAnalysis, ExamError> {
+) -> Result<ImportAnalysis, AppError> {
     let is_excel = validate_upload_header(&input)?;
     let (pkg, next, manage_all, user_id) =
         load_editable_package(state, user, input.package_id).await?;
     let (sheet, images) = parse_file(state, input.bytes, is_excel, validate_images).await?;
     let rows = sheet.questions.len() + sheet.errors.len();
     if rows > IMPORT_MAX_QUESTIONS {
-        return Err(ExamError::bad_request("Maksimal 500 soal per berkas"));
+        return Err(AppError::bad_request("TOO_MANY_QUESTIONS_IN_FILE").with("max", 500));
     }
     let mut errors = sheet.errors;
     let subject_ids = [pkg.package.subject_id];
@@ -164,12 +164,10 @@ pub(super) async fn analyse_import(
         state.academic.grades_by_ids(&grade_ids)
     )?;
     let (Some(subject), Some(grade)) = (subjects.first(), grades.first()) else {
-        return Err(ExamError::bad_request(
-            "Mapel atau tingkat paket tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("PACKAGE_SUBJECT_OR_GRADE_NOT_FOUND"));
     };
-    for reason in validate_identity(&sheet.identity, &subject.name, grade.level) {
-        errors.push(ImportRowIssue { row: 0, reason });
+    for refusal in validate_identity(&sheet.identity, &subject.name, grade.level) {
+        errors.push(ImportRowIssue { row: 0, refusal });
     }
     let author_employee_id = resolve_nik_author(
         state,

@@ -1,7 +1,7 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::{ExamRoomSeat, find_room_by_id, room_scope};
 use crate::modules::exam_schedules::{
     ExamSchedule, ExamScheduleKind, ExamScheduleStatus, assess_makeup_eligibility,
@@ -24,32 +24,30 @@ pub async fn assert_schedule_eligibility(
     student_id: Uuid,
     classroom_id: Uuid,
     semester_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if schedule.kind == ExamScheduleKind::Makeup {
         if find_participation(&state.pool, schedule.id, student_id)
             .await?
             .is_none()
         {
-            return Err(ExamError::forbidden(
-                "Anda tidak terdaftar di ujian susulan ini",
-            ));
+            return Err(AppError::forbidden("NOT_IN_THIS_MAKEUP"));
         }
         if let Some(orig_id) = schedule.makeup_of_id {
             let orig = find_schedule_by_id(&state.pool, orig_id).await?;
             if orig.is_none_or(|o| o.status != ExamScheduleStatus::Scheduled) {
-                return Err(ExamError::forbidden("Ujian utama sudah dibatalkan"));
+                return Err(AppError::forbidden("ORIGINAL_EXAM_CANCELLED"));
             }
             let sittings =
                 load_sittings_for_student(&state.pool, orig_id, student_id, Some(schedule.id))
                     .await?;
             if !assess_makeup_eligibility(&sittings, false).is_eligible() {
-                return Err(ExamError::forbidden("Anda sudah mengikuti ujian ini"));
+                return Err(AppError::forbidden("EXAM_ALREADY_TAKEN"));
             }
         }
         return Ok(());
     }
     if schedule.classroom_id != classroom_id || schedule.semester_id != semester_id {
-        return Err(ExamError::forbidden("Ujian ini bukan untuk kelas Anda"));
+        return Err(AppError::forbidden("EXAM_NOT_FOR_YOUR_CLASSROOM"));
     }
     let makeups: Vec<Uuid> = find_makeups_of(&state.pool, schedule.id)
         .await?
@@ -62,7 +60,7 @@ pub async fn assert_schedule_eligibility(
             .await?
             .is_empty()
     {
-        return Err(ExamError::forbidden("Anda sudah mengikuti ujian ini"));
+        return Err(AppError::forbidden("EXAM_ALREADY_TAKEN"));
     }
     Ok(())
 }
@@ -74,7 +72,7 @@ pub async fn verify_start_code(
     student_id: Uuid,
     access_code: &str,
     now: Timestamp,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let seat_room = match seat {
         Some(s) => find_room_by_id(&state.pool, s.room_id).await?,
         None => None,
@@ -115,7 +113,7 @@ pub async fn verify_platform_client(
     platform: ClientPlatform,
     seb: Option<&SebProof>,
     policy: &ExamPolicy,
-) -> Result<ExamClient, ExamError> {
+) -> Result<ExamClient, AppError> {
     let seb_verified = if platform == ClientPlatform::Web {
         verify_seb_proof(state, seb).await?.verified
     } else {
@@ -145,7 +143,7 @@ pub async fn resume_existing(
     client: ExamClient,
     device_id: &str,
     now: Timestamp,
-) -> Result<StartedSessionDto, ExamError> {
+) -> Result<StartedSessionDto, AppError> {
     let finalized = finalize::finalize_if_due(state, session, now).await?;
     let updated = repo::session_tx::resume_or_bind_device_tx(
         &state.pool,

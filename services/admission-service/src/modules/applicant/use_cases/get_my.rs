@@ -13,7 +13,7 @@ pub async fn execute(state: &AdmissionState, user_id: Uuid) -> Result<MyApplicat
     let application =
         find_application_detail_by_user(&state.pool, state.reference_lookup.as_ref(), user_id)
             .await?
-            .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
 
     let active_types = list_active_document_types(&state.pool).await?;
     let academic_year_id = application.wave.as_ref().map(|w| w.academic_year_id);

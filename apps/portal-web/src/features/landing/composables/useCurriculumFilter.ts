@@ -4,6 +4,7 @@ import type {
   SchoolAcademicGrade,
   SchoolAcademicSnapshot,
 } from '../types'
+import { subjectGroupLabel } from '../utils/subjectGroupLabel'
 
 export function useCurriculumFilter(
   academic: Ref<SchoolAcademicSnapshot | null | undefined>,
@@ -63,8 +64,9 @@ export function useCurriculumFilter(
     const needle = normalizedKeyword.value
     return activeGrade.value.subjectGroups
       .map((group) => {
-        if (!needle) return group
-        const groupMatches = group.label.toLowerCase().includes(needle)
+        const label = subjectGroupLabel(group)
+        if (!needle) return { label, subjects: group.subjects }
+        const groupMatches = label.toLowerCase().includes(needle)
         const subjects = groupMatches
           ? group.subjects
           : group.subjects.filter((subject) =>
@@ -72,7 +74,7 @@ export function useCurriculumFilter(
                 .toLowerCase()
                 .includes(needle),
             )
-        return { ...group, subjects }
+        return { label, subjects }
       })
       .filter((group) => group.subjects.length > 0)
   })

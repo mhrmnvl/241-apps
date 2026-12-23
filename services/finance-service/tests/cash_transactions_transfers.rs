@@ -174,7 +174,7 @@ impl ObjectStoragePort for MemoryStorage {
         guard
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("Objek bukti tidak ditemukan"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -505,7 +505,7 @@ fn domain_cash_tx_refs_and_journal_lines() -> TestResult {
     });
     assert!(matches!(
         savings_err,
-        Err(AppError::Conflict { code: Some(ref c), .. }) if c == "SAVINGS_TRANSFER_FORBIDDEN"
+        Err(AppError::Conflict(ref refusal)) if refusal.code == "SAVINGS_TRANSFER_FORBIDDEN"
     ));
 
     let valid = validate_cash_tx_refs(CashTxRefsInput {
@@ -587,7 +587,7 @@ fn domain_cash_tx_deposit_and_budget_guards() -> TestResult {
     let budget_err = assert_over_budget_confirmed(&exceeded_check, false);
     assert!(matches!(
         budget_err,
-        Err(AppError::Conflict { code: Some(ref c), .. }) if c == "OVER_BUDGET_CONFIRMATION_REQUIRED"
+        Err(AppError::Conflict(ref refusal)) if refusal.code == "OVER_BUDGET_CONFIRMATION_REQUIRED"
     ));
     assert!(assert_over_budget_confirmed(&exceeded_check, true).is_ok());
     let meta = over_budget_audit_fields(Some(&exceeded_check))
@@ -610,7 +610,7 @@ fn domain_transfer_validation_and_lines() -> TestResult {
     let sav_err = assert_operational_funds_for_transfer(Some(savings), Some(spp.clone()));
     assert!(matches!(
         sav_err,
-        Err(AppError::Conflict { code: Some(ref c), .. }) if c == "SAVINGS_TRANSFER_FORBIDDEN"
+        Err(AppError::Conflict(ref refusal)) if refusal.code == "SAVINGS_TRANSFER_FORBIDDEN"
     ));
 
     let cash_lines =
@@ -1356,7 +1356,7 @@ async fn cash_tx_proof_upload_validation_orphan_cleanup_refcount_and_download(
     )
     .await?;
     assert_eq!(bad_st, StatusCode::BAD_REQUEST);
-    assert_eq!(bad_body["code"], "INVALID_PROOF_FILE");
+    assert_eq!(bad_body["code"], "INVALID_FILE_TYPE");
 
     let mut huge_pdf = b"%PDF-1.7\n".to_vec();
     huge_pdf.resize(MAX_PROOF_BYTES + 1, b'0');
@@ -1651,7 +1651,7 @@ async fn cash_and_fund_transfers_balance_checks_reclassification_and_void(
     )
     .await?;
     assert_eq!(ct_short_fund, StatusCode::CONFLICT);
-    assert_eq!(ct_short_body["code"], "INSUFFICIENT_BALANCE");
+    assert_eq!(ct_short_body["code"], "FUND_BALANCE_INSUFFICIENT");
 
     let (ct_st, ct) = send_json(
         &app,
@@ -1983,7 +1983,7 @@ async fn permission_matrix_closed_period_and_void_balance_guard(pool: PgPool) ->
     )
     .await?;
     assert_eq!(void_short_st, StatusCode::CONFLICT);
-    assert_eq!(void_short_body["code"], "INSUFFICIENT_BALANCE");
+    assert_eq!(void_short_body["code"], "CASH_ACCOUNT_BALANCE_INSUFFICIENT");
 
     let (close_st, _) = send_json(
         &app,
@@ -2101,7 +2101,7 @@ async fn concurrent_outflows_serialize_on_same_cash_account_and_fund(pool: PgPoo
         1
     );
     let conflict_body = if s1 == StatusCode::CONFLICT { b1 } else { b2 };
-    assert_eq!(conflict_body["code"], "INSUFFICIENT_BALANCE");
+    assert_eq!(conflict_body["code"], "CASH_ACCOUNT_BALANCE_INSUFFICIENT");
 
     let snap = read_balances_snapshot(&pool, &[ids.kas_tunai], &[ids.spp_fund]).await?;
     assert_eq!(

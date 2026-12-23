@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { parseOptionalDecimalScore } from '@/shared/utils/scoreInput'
 import { examScoreApi } from '../api/examScoreApi'
 import { examScoreQueryKeys } from '../queryKeys'
@@ -64,7 +64,7 @@ export function useScoreAdjustments(
       })
     },
     onError: (error: unknown) => {
-      toast.error(assessmentErrorMessage(error, 'Gagal menyimpan nilai ubah.'))
+      toast.error(readServiceError(error, 'Gagal menyimpan nilai ubah.'))
     },
   })
 

@@ -70,10 +70,7 @@ impl LetterDetailsDto {
         expected_type: LetterType,
     ) -> Result<(Self, Option<i16>), AppError> {
         if self.letter_type() != expected_type {
-            return Err(AppError::bad_request_code(
-                "LETTER_DETAILS_TYPE_MISMATCH",
-                "Tipe detail surat tidak sesuai dengan jenis surat",
-            ));
+            return Err(AppError::bad_request("LETTER_DETAILS_TYPE_MISMATCH"));
         }
         match expected_type {
             LetterType::ParentSummons | LetterType::WarningLetter => {

@@ -124,7 +124,7 @@ pub(crate) async fn create(
     .await?;
     find_row_by_id(pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Jam pelajaran tidak ditemukan"))?
+        .ok_or_else(|| AppError::not_found("TIME_SLOT_NOT_FOUND"))?
         .into_dto()
 }
 
@@ -151,10 +151,10 @@ pub(crate) async fn update(
     .bind(input.type_id)
     .fetch_optional(pool)
     .await?;
-    let updated_id = updated.ok_or_else(|| AppError::not_found("Jam pelajaran tidak ditemukan"))?;
+    let updated_id = updated.ok_or_else(|| AppError::not_found("TIME_SLOT_NOT_FOUND"))?;
     find_row_by_id(pool, updated_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Jam pelajaran tidak ditemukan"))?
+        .ok_or_else(|| AppError::not_found("TIME_SLOT_NOT_FOUND"))?
         .into_dto()
 }
 

@@ -108,7 +108,7 @@ pub(in crate::modules::activities) async fn insert_document_with_lock(
     .fetch_optional(&mut *tx)
     .await?;
     if active_activity.is_none() {
-        return Err(AppError::not_found("Kegiatan kesantrian tidak ditemukan"));
+        return Err(AppError::not_found("ACTIVITY_NOT_FOUND"));
     }
 
     crate::modules::attachments::lock_active_attachment_in_tx(&mut tx, input.attachment.id).await?;
@@ -160,7 +160,7 @@ pub(in crate::modules::activities) async fn delete_document_returning_attachment
     .bind(activity_id)
     .fetch_optional(pool)
     .await?;
-    attachment_id.ok_or_else(|| AppError::not_found("Dokumen kegiatan tidak ditemukan"))
+    attachment_id.ok_or_else(|| AppError::not_found("ACTIVITY_DOCUMENT_NOT_FOUND"))
 }
 
 #[cfg(test)]
@@ -218,7 +218,7 @@ mod tests {
                 .await
                 .get(key)
                 .cloned()
-                .ok_or_else(|| AppError::not_found("missing object"))
+                .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
         }
 
         async fn delete(&self, key: &str) -> Result<(), AppError> {

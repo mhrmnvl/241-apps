@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::reports::{
     ExamRoomFieldNote, ExamRoomFieldNoteWithSlot, NewExamRoomFieldNote,
 };
@@ -52,7 +52,7 @@ struct FieldNoteWithSlotRow {
 pub(crate) async fn record_field_note(
     pool: &PgPool,
     input: &NewExamRoomFieldNote,
-) -> Result<ExamRoomFieldNote, ExamError> {
+) -> Result<ExamRoomFieldNote, AppError> {
     let mut tx = pool.begin().await?;
     assert_draft_report_tx(&mut tx, input.report_id).await?;
     let row: FieldNoteRow = sqlx::query_as(
@@ -76,7 +76,7 @@ pub(crate) async fn record_field_note(
 pub(crate) async fn list_field_notes_by_report(
     pool: &PgPool,
     report_id: Uuid,
-) -> Result<Vec<ExamRoomFieldNote>, ExamError> {
+) -> Result<Vec<ExamRoomFieldNote>, AppError> {
     let rows: Vec<FieldNoteRow> = sqlx::query_as(
         "SELECT id, report_id, student_id, session_id, category, note, recorded_by, created_at
          FROM exam_room_field_notes WHERE report_id = $1
@@ -91,7 +91,7 @@ pub(crate) async fn list_field_notes_by_report(
 pub(crate) async fn list_field_notes_for_slots(
     pool: &PgPool,
     slot_ids: &[Uuid],
-) -> Result<Vec<ExamRoomFieldNoteWithSlot>, ExamError> {
+) -> Result<Vec<ExamRoomFieldNoteWithSlot>, AppError> {
     if slot_ids.is_empty() {
         return Ok(Vec::new());
     }

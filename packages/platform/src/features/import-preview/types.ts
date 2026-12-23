@@ -1,3 +1,5 @@
+import type { Refusal } from '@mts241alikhlash/web-shared/utils/error-sentences'
+
 export type ImportRowStatus = 'SUCCESS' | 'FAILED' | 'CONFLICT'
 
 export interface ImportPreviewRow<
@@ -6,7 +8,7 @@ export interface ImportPreviewRow<
   row: number
   status: ImportRowStatus
   username?: string | null
-  error?: string | null
+  issues?: Refusal[]
   existingId?: string | null
   data?: TData | null
 }
@@ -15,7 +17,6 @@ export interface ImportColumnDescriptor {
   key: string
   header: string
   align: 'left' | 'center'
-  errorAliases?: string[]
   valueMap?: Record<string, string>
 }
 

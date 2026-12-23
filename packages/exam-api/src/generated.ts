@@ -1839,7 +1839,7 @@ export interface components {
             name: string;
         };
         ActivityReadinessCheckDto: {
-            detail: string;
+            detail: components["schemas"]["Refusal"];
             key: components["schemas"]["ReadinessKey"];
             ok: boolean;
         };
@@ -2285,7 +2285,7 @@ export interface components {
                 total: number;
                 /** Format: double */
                 totalPoints: number;
-                warnings: string[];
+                warnings: components["schemas"]["Refusal"][];
             };
             message: string;
             /** Format: int32 */
@@ -2366,7 +2366,7 @@ export interface components {
             data: {
                 event: components["schemas"]["PrintPackEventDto"];
                 rooms: components["schemas"]["PrintPackRoomDto"][];
-                warnings: string[];
+                warnings: components["schemas"]["Refusal"][];
             };
             message: string;
             /** Format: int32 */
@@ -3329,7 +3329,6 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -3866,7 +3865,7 @@ export interface components {
             TRUE_FALSE: number;
         };
         ImportErrorDto: {
-            reason: string;
+            refusal: components["schemas"]["Refusal"];
             row: number;
         };
         ImportPointsDto: {
@@ -3892,7 +3891,7 @@ export interface components {
             total: number;
             /** Format: double */
             totalPoints: number;
-            warnings: string[];
+            warnings: components["schemas"]["Refusal"][];
         };
         ImportPreviewForm: {
             /** Format: binary */
@@ -4000,7 +3999,7 @@ export interface components {
         };
         OfflineImportRejectionDto: {
             participantNumber?: string | null;
-            reason: string;
+            refusal: components["schemas"]["Refusal"];
             row: number;
         };
         OfflineImportResultDto: {
@@ -4014,7 +4013,7 @@ export interface components {
             row: number;
         };
         /** @enum {string} */
-        OfflineImportSkipReason: "KOSONG" | "TIDAK_HADIR";
+        OfflineImportSkipReason: "EMPTY" | "ABSENT";
         OfflinePublicationCountsDto: {
             absent: number;
             missing: number;
@@ -4310,7 +4309,7 @@ export interface components {
         PrintPackDto: {
             event: components["schemas"]["PrintPackEventDto"];
             rooms: components["schemas"]["PrintPackRoomDto"][];
-            warnings: string[];
+            warnings: components["schemas"]["Refusal"][];
         };
         PrintPackEventDto: {
             /** Format: date-time */
@@ -4464,6 +4463,13 @@ export interface components {
             submittedAt?: string | null;
             /** Format: int32 */
             violationCount: number;
+        };
+        Refusal: {
+            code: string;
+            data: {
+                [key: string]: unknown;
+            };
+            message: string;
         };
         RenameExamPackageRequest: {
             title: string;
@@ -6970,13 +6976,13 @@ export interface operations {
     handle_download_template: {
         parameters: {
             query: {
-                benarSalah?: number;
+                essay?: number;
                 format: components["schemas"]["TemplateFormatParam"];
-                isian?: number;
                 layout?: components["schemas"]["TemplateLayoutParam"];
-                pg?: number;
-                pgKompleks?: number;
-                uraian?: number;
+                multipleChoice?: number;
+                multipleResponse?: number;
+                shortAnswer?: number;
+                trueFalse?: number;
             };
             header?: never;
             path?: never;

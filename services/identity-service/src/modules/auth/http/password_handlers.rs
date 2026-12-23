@@ -34,7 +34,7 @@ pub async fn change_password(
 ) -> Result<ApiResponse<AuthResultResponseDto>, AppError> {
     let uid = user.user_uuid()?;
     let sid = Uuid::parse_str(&user.session_id)
-        .map_err(|_| AppError::unauthorized("ID sesi tidak valid"))?;
+        .map_err(|_| AppError::unauthorized("INVALID_SESSION_ID"))?;
     change_password::execute(&state, uid, sid, &dto).await?;
     Ok(ApiResponse::ok(AuthResultResponseDto {
         success: true,

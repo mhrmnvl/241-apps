@@ -153,9 +153,7 @@ pub(crate) async fn hard_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
         .await?
         .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found(
-            "Pemetaan kurikulum tingkat tidak ditemukan",
-        ));
+        return Err(AppError::not_found("GRADE_CURRICULUM_NOT_FOUND"));
     }
     Ok(())
 }

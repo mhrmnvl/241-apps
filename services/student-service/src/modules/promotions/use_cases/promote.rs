@@ -16,9 +16,7 @@ pub(crate) async fn execute(
     input: &PromotionInput,
 ) -> Result<PromotionResultDto, AppError> {
     if input.students.is_empty() {
-        return Err(AppError::bad_request(
-            "Daftar siswa untuk kenaikan kelas tidak boleh kosong",
-        ));
+        return Err(AppError::bad_request("NO_STUDENT_SELECTED"));
     }
 
     let semesters = semester_resolver::resolve_both(
@@ -75,10 +73,10 @@ fn validate_all_decisions(
     for student in &input.students {
         let source = classroom_by_id
             .get(&student.source_classroom_id)
-            .ok_or_else(|| AppError::not_found("Kelas asal tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("SOURCE_CLASS_NOT_FOUND"))?;
         let target = classroom_by_id
             .get(&student.target_classroom_id)
-            .ok_or_else(|| AppError::not_found("Kelas tujuan tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("TARGET_CLASS_NOT_FOUND"))?;
         validate_student_decision(
             student,
             source,

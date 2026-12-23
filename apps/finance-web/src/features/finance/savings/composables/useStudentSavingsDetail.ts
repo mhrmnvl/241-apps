@@ -1,10 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
-import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   DateRangeValue,
@@ -112,9 +112,7 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractFinanceError(error, 'Gagal mencatat setoran tabungan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mencatat setoran tabungan.'))
     },
   })
 
@@ -126,9 +124,7 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractFinanceError(error, 'Gagal mencatat penarikan tabungan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mencatat penarikan tabungan.'))
     },
   })
 
@@ -145,9 +141,7 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractFinanceError(error, 'Gagal membatalkan mutasi tabungan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal membatalkan mutasi tabungan.'))
     },
   })
 

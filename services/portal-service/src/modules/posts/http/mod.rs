@@ -4,6 +4,7 @@ mod public_handlers;
 
 use axum::Router;
 use axum::routing::{get, post};
+use platform_core::error::ErrorEnvelope;
 use utoipa::OpenApi;
 
 use super::domain::{
@@ -11,7 +12,6 @@ use super::domain::{
     PostDetailDto, PostSummaryDto, PublishPostInput, UpdatePostInput, VersionInput,
 };
 use crate::modules::taxonomy::{PostCategoryRefDto, PostTagRefDto};
-use crate::shared::error::UnprocessableEnvelope;
 use crate::shared::visibility::{ContentStatus, PostType};
 use crate::state::PortalState;
 
@@ -48,7 +48,7 @@ use crate::state::PortalState;
         VersionInput,
         PublishPostInput,
         PinPostInput,
-        UnprocessableEnvelope,
+        ErrorEnvelope,
     ))
 )]
 pub(crate) struct PostsApi;

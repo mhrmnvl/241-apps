@@ -20,10 +20,7 @@ pub(crate) struct GateSuggestionOutput {
 
 fn validate_user_id_limit(user_ids: &[Uuid]) -> Result<(), AppError> {
     if user_ids.len() > MAX_INTERNAL_USER_IDS {
-        return Err(AppError::bad_request_code(
-            "TOO_MANY_USER_IDS",
-            format!("Maksimal {MAX_INTERNAL_USER_IDS} userIds per permintaan"),
-        ));
+        return Err(AppError::bad_request("TOO_MANY_USER_IDS").with("max", MAX_INTERNAL_USER_IDS));
     }
     Ok(())
 }

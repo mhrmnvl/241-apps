@@ -12,5 +12,5 @@ pub(in crate::modules::circulation) async fn execute(
     let mut conn = pool.acquire().await?;
     repo::loan_queries::get_loan(&mut conn, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Data peminjaman tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("ASSET_LOAN_NOT_FOUND"))
 }

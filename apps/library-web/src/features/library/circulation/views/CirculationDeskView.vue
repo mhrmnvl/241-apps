@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
 import {
   Card,
@@ -13,7 +14,6 @@ import {
   TabsList,
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
-import { extractLibraryError } from '@/shared/format'
 import BorrowDeskPanel from '../components/BorrowDeskPanel.vue'
 import ReturnDeskPanel from '../components/ReturnDeskPanel.vue'
 import { useCirculationDesk } from '../composables/useCirculationDesk'
@@ -45,7 +45,7 @@ async function handleBorrow(payload: BorrowCopyInput) {
     await borrowMutation.mutateAsync(payload)
     borrowPanelRef.value?.clearAfterSuccess()
   } catch (error: unknown) {
-    borrowError.value = extractLibraryError(error, 'Gagal mencatat peminjaman.')
+    borrowError.value = readServiceError(error, 'Gagal mencatat peminjaman.')
   }
 }
 
@@ -55,10 +55,7 @@ async function handleReturnByCode(payload: ReturnByCodeInput) {
     lastSettlement.value = await returnByCodeMutation.mutateAsync(payload)
     returnPanelRef.value?.clearAfterSuccess()
   } catch (error: unknown) {
-    returnError.value = extractLibraryError(
-      error,
-      'Gagal mencatat pengembalian.',
-    )
+    returnError.value = readServiceError(error, 'Gagal mencatat pengembalian.')
   }
 }
 </script>

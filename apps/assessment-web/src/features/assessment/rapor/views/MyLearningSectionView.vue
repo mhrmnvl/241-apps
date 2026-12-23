@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
@@ -12,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { raporApi } from '../api/raporApi'
 import {
   myRaporAbsenceColumns,
@@ -91,7 +91,7 @@ const absenceRows = computed<MyAbsenceRow[]>(() => {
 })
 const errorMessage = computed(() =>
   summaryQuery.error.value
-    ? assessmentErrorMessage(
+    ? readServiceError(
         summaryQuery.error.value,
         'Gagal memuat data hasil belajar.',
       )

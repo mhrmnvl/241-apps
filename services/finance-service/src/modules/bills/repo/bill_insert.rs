@@ -135,10 +135,7 @@ fn map_monthly_unique_error(err: sqlx::Error) -> AppError {
         && db_err.code().as_deref() == Some("23505")
         && db_err.constraint() == Some("student_bill_items_monthly_unique")
     {
-        return AppError::Conflict {
-            code: None,
-            message: "Tagihan untuk pembayar, jenis biaya, dan periode ini sudah ada".to_owned(),
-        };
+        return AppError::conflict("DUPLICATE_BILL");
     }
     AppError::from(err)
 }

@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
+import { CASH_FLOW_SOURCE_LABELS } from '../../shared/config'
 import type { CashFlowItem, CashFlowReport } from '../../shared/types'
 
 const props = defineProps<{
@@ -113,7 +114,10 @@ const sections = computed<SectionBlock[]>(() => [
                   {{ item.code }}
                 </TableCell>
                 <TableCell class="px-4 py-2">
-                  {{ item.label }}
+                  {{
+                    item.categoryName ??
+                    CASH_FLOW_SOURCE_LABELS[item.sourceType]
+                  }}
                 </TableCell>
                 <TableCell
                   class="px-4 py-2 text-right tabular-nums whitespace-nowrap"

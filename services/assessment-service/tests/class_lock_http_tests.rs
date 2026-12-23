@@ -148,7 +148,7 @@ async fn exam_import_into_a_locked_class_is_rejected(pool: PgPool) -> TestResult
     )
     .await?;
     assert_eq!(status, StatusCode::CONFLICT);
-    assert_eq!(body["code"], "CLASSROOM_LOCKED");
+    assert_eq!(body["code"], "CLASS_LOCKED");
     assert_eq!(count(&pool, "items").await?, 0);
     assert_eq!(count(&pool, "scores").await?, 0);
     Ok(())
@@ -162,7 +162,7 @@ async fn exam_delivery_to_a_locked_class_is_stored_but_not_acknowledged(
     publish_card(&pool, class.classmate).await?;
     let (status, body) = deliver_exam_score(&class, 78.0).await?;
     assert_eq!(status, StatusCode::CONFLICT);
-    assert_eq!(body["code"], "CLASSROOM_LOCKED");
+    assert_eq!(body["code"], "CLASS_LOCKED");
     assert_eq!(count(&pool, "exam").await?, 2);
     assert_eq!(count(&pool, "items").await?, 0);
     assert_eq!(count(&pool, "scores").await?, 0);

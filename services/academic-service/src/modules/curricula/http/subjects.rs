@@ -146,7 +146,7 @@ pub(crate) async fn handle_update_curriculum_subject(
     tag = "Curriculum Subjects",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Mata pelajaran kurikulum berhasil dihapus"),
+        (status = 204, description = "Curriculum subject deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

@@ -46,10 +46,7 @@ async fn fail_five(app: &Router, minutes: i32) -> TestResult {
     let (status, body) = attempt(app, "/auth/login", "wrong").await?;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
     assert_eq!(body["code"], "ACCOUNT_LOCKED");
-    assert_eq!(
-        body["message"],
-        format!("Terlalu banyak percobaan login. Coba lagi dalam {minutes} menit.")
-    );
+    assert_eq!(body["data"]["minutes"], minutes);
     Ok(())
 }
 
@@ -68,10 +65,7 @@ async fn lock_escalates_and_applies_to_all_password_entries(pool: PgPool) -> Tes
     fail_five(&app, 30).await?;
     sqlx::query("UPDATE login_lockouts SET locked_until = now() - interval '1 second', lock_level = 100, failed_count = 4").execute(&pool).await?;
     let (_, body) = attempt(&app, "/auth/login", "wrong").await?;
-    assert_eq!(
-        body["message"],
-        "Terlalu banyak percobaan login. Coba lagi dalam 1440 menit."
-    );
+    assert_eq!(body["data"]["minutes"], 1440);
     sqlx::query(
         "UPDATE login_lockouts SET locked_until = now() - interval '1 second', failed_count = 3",
     )

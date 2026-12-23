@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { listDocumentTypes } from '../../document-types/api/documentTypeApi'
 import { admissionKeys } from '../../shared/queryKeys'
 import {
@@ -63,7 +63,7 @@ export function useLateDocumentList(params: Ref<LateDocumentQuery>) {
       ])
       return true
     } catch (err: unknown) {
-      toast.error(extractAdmissionError(err, 'Gagal mengunggah berkas.'))
+      toast.error(readServiceError(err, 'Gagal mengunggah berkas.'))
       return false
     } finally {
       acting.value = false
@@ -97,7 +97,7 @@ export function useLateDocumentList(params: Ref<LateDocumentQuery>) {
       ])
       return true
     } catch (err: unknown) {
-      toast.error(extractAdmissionError(err, 'Gagal menyimpan keputusan.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan keputusan.'))
       return false
     } finally {
       acting.value = false

@@ -23,7 +23,7 @@ pub(in crate::modules::applications) async fn execute(
         .filter(|s| !s.is_empty())
         .map(str::to_owned);
     if req.status == VerifyDocumentStatus::Rejected && clean_note.is_none() {
-        return Err(AppError::bad_request("Alasan penolakan berkas wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "rejectReason"));
     }
 
     let db_status = match req.status {

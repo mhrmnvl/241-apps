@@ -26,7 +26,8 @@ use portal_service::modules::files::{
     assert_active_file_tx, assert_active_image_files_tx, find_active_file_by_id, upload_portal_file,
 };
 use portal_service::modules::media::{
-    MediaOwnerColumn, SyncMediaUsageCommand, find_file_references_tx, replace_usages_tx,
+    MediaOwnerColumn, MediaUsageOwnerType, SyncMediaUsageCommand, find_file_references_tx,
+    replace_usages_tx,
 };
 use portal_service::platform::profile_lookup::{HttpProfileLookup, ProfileLookupPort};
 use portal_service::platform::school_snapshot::{HttpSchoolSnapshot, SchoolSnapshotPort};
@@ -142,7 +143,7 @@ impl ObjectStoragePort for InMemoryStorage {
         guard
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("missing object"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -343,7 +344,7 @@ async fn upload_list_and_delete_file_lifecycle_and_permissions(pool: PgPool) -> 
     let jpg_data = &jpg_body["data"];
     let jpg_id = Uuid::parse_str(jpg_data["id"].as_str().ok_or("missing jpg id")?)?;
     let jpg_key = jpg_data["storageKey"].as_str().ok_or("missing key")?;
-    assert!(jpg_key.starts_with("portal/files/Umum/"));
+    assert!(jpg_key.starts_with("portal/files/general/"));
     assert_eq!(jpg_data["mimeType"], "image/jpeg");
     assert_eq!(jpg_data["sizeBytes"], SAMPLE_JPEG.len());
     assert_eq!(jpg_data["uploadedBy"], user_id.to_string());
@@ -388,7 +389,7 @@ async fn upload_list_and_delete_file_lifecycle_and_permissions(pool: PgPool) -> 
         unk_body["data"]["storageKey"]
             .as_str()
             .ok_or("missing key")?
-            .starts_with("portal/files/Umum/")
+            .starts_with("portal/files/general/")
     );
 
     let (st_list, list_body) = send_req(&app, Method::GET, "/files", Some("tok-files")).await?;
@@ -454,7 +455,7 @@ async fn upload_rejects_spoofed_file_and_enforces_5mb_payload_and_6mb_body_limit
         &over_5mb,
     )
     .await?;
-    assert_eq!(st_5mb, StatusCode::BAD_REQUEST);
+    assert_eq!(st_5mb, StatusCode::PAYLOAD_TOO_LARGE);
     assert_eq!(body_5mb["code"], "FILE_TOO_LARGE");
 
     let mut over_6mb = SAMPLE_JPEG.to_vec();
@@ -661,7 +662,7 @@ async fn assert_usage_and_delete_blocked(
     file_id: Uuid,
     expected_reachable: bool,
     expected_owner_type: &str,
-    expected_label: &str,
+    expected_title: &str,
 ) -> TestResult {
     let (st_u, body_u) = send_req(
         app,
@@ -692,13 +693,12 @@ async fn assert_usage_and_delete_blocked(
     .await?;
     assert_eq!(st_d, StatusCode::CONFLICT);
     assert_eq!(body_d["code"], "FILE_IN_USE");
-    let refs = body_d["references"]
+    let refs = body_d["data"]["references"]
         .as_array()
         .ok_or("missing references")?;
-    assert!(
-        refs.iter()
-            .any(|r| r["label"] == expected_label && r["isPublic"] == expected_reachable)
-    );
+    assert!(refs.iter().any(|r| r["ownerType"] == expected_owner_type
+        && r["title"] == expected_title
+        && r["isPublic"] == expected_reachable));
     Ok(())
 }
 
@@ -739,8 +739,7 @@ async fn public_media_authorizes_all_five_owners_and_blocks_delete_when_in_use(
     .execute(&pool)
     .await?;
     assert_public_media_404(&app, post_file).await?;
-    assert_usage_and_delete_blocked(&app, post_file, false, "post", "Konten \"Berita Uji\"")
-        .await?;
+    assert_usage_and_delete_blocked(&app, post_file, false, "post", "Berita Uji").await?;
 
     sqlx::query("UPDATE portal_posts SET status = 'PUBLISHED', published_at = $2 WHERE id = $1")
         .bind(post_id)
@@ -750,15 +749,14 @@ async fn public_media_authorizes_all_five_owners_and_blocks_delete_when_in_use(
         .execute(&pool)
         .await?;
     assert_public_media_302(&app, post_file).await?;
-    assert_usage_and_delete_blocked(&app, post_file, true, "post", "Konten \"Berita Uji\"").await?;
+    assert_usage_and_delete_blocked(&app, post_file, true, "post", "Berita Uji").await?;
 
     sqlx::query("UPDATE portal_posts SET deleted_at = NOW() WHERE id = $1")
         .bind(post_id)
         .execute(&pool)
         .await?;
     assert_public_media_404(&app, post_file).await?;
-    assert_usage_and_delete_blocked(&app, post_file, false, "post", "Konten \"Berita Uji\"")
-        .await?;
+    assert_usage_and_delete_blocked(&app, post_file, false, "post", "Berita Uji").await?;
 
     verify_agenda_album_page_and_profile_owners(&pool, &app, author_id).await
 }
@@ -800,7 +798,7 @@ async fn verify_agenda_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> Te
         .execute(pool)
         .await?;
     assert_public_media_302(app, agenda_file).await?;
-    assert_usage_and_delete_blocked(app, agenda_file, true, "agenda", "Agenda \"Rapat\"").await
+    assert_usage_and_delete_blocked(app, agenda_file, true, "agenda", "Rapat").await
 }
 
 async fn verify_album_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> TestResult {
@@ -826,7 +824,7 @@ async fn verify_album_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> Tes
     .execute(pool)
     .await?;
     assert_public_media_302(app, album_file).await?;
-    assert_usage_and_delete_blocked(app, album_file, true, "album", "Album \"Album Uji\"").await
+    assert_usage_and_delete_blocked(app, album_file, true, "album", "Album Uji").await
 }
 
 async fn verify_page_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> TestResult {
@@ -854,7 +852,7 @@ async fn verify_page_owner(pool: &PgPool, app: &Router, author_id: Uuid) -> Test
         .execute(pool)
         .await?;
     assert_public_media_302(app, page_file).await?;
-    assert_usage_and_delete_blocked(app, page_file, true, "page", "Halaman \"Profil\"").await
+    assert_usage_and_delete_blocked(app, page_file, true, "page", "Profil").await
 }
 
 async fn verify_agenda_album_page_and_profile_owners(
@@ -883,16 +881,14 @@ async fn assert_draft_profile_conflict(
     .await?;
     assert_eq!(st_draft_del, StatusCode::CONFLICT);
     assert_eq!(body_draft_del["code"], "FILE_IN_USE");
-    assert_eq!(
-        body_draft_del["references"][0]["label"],
-        "Draf Profil Madrasah"
-    );
-    assert_eq!(body_draft_del["references"][0]["isPublic"], false);
+    let reference = &body_draft_del["data"]["references"][0];
+    assert_eq!(reference["ownerType"], "profile");
+    assert_eq!(reference["isPublic"], false);
     let mut tx = pool.begin().await?;
     let refs = find_file_references_tx(&mut tx, draft_profile_file, Timestamp::now()).await?;
     tx.rollback().await?;
     assert_eq!(refs.len(), 1);
-    assert_eq!(refs[0].label, "Draf Profil Madrasah");
+    assert_eq!(refs[0].owner_type, MediaUsageOwnerType::Profile);
     assert!(!refs[0].is_public);
     Ok(())
 }
@@ -918,8 +914,7 @@ async fn verify_profile_published_and_draft_protection(pool: &PgPool, app: &Rout
     .await?;
 
     assert_public_media_302(app, pub_profile_file).await?;
-    assert_usage_and_delete_blocked(app, pub_profile_file, true, "profile", "Profil Madrasah")
-        .await?;
+    assert_usage_and_delete_blocked(app, pub_profile_file, true, "profile", "").await?;
     assert_draft_profile_conflict(pool, app, draft_profile_file).await
 }
 
@@ -1073,7 +1068,6 @@ fn files_and_media_openapi_contains_expected_paths_and_schemas() -> TestResult {
     for schema in [
         "PortalFileResponseDto",
         "UploadFileForm",
-        "FileInUseConflictEnvelope",
         "MediaLibraryItemDto",
         "MediaUsageDto",
         "MediaUsageOwnerDto",

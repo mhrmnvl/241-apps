@@ -6,9 +6,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@mts241alikhlash/ui/tooltip'
+import {
+  refusalSentence,
+  type Refusal,
+} from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { cn } from '@mts241alikhlash/web-shared/utils/utils'
 import type { ImportPreviewRow } from '../types'
-import { getFieldErrorDetail } from './getFieldErrorDetail'
 
 export function readFieldValue<TData extends object>(
   data: TData | null | undefined,
@@ -22,6 +25,10 @@ export function toDisplayText(value: unknown): string | null {
   if (typeof value === 'string' && value !== '') return value
   if (typeof value === 'number') return String(value)
   return null
+}
+
+function issueText(issues: Refusal[] = []): string {
+  return issues.map(refusalSentence).join(' ')
 }
 
 export function renderTooltip(
@@ -43,10 +50,12 @@ export function renderTooltip(
 
 export function renderCellWithError<TData extends object>(
   row: ImportPreviewRow<TData>,
-  aliases: string[],
+  field: string,
   displayText: string | null,
 ): VNode {
-  const detail = getFieldErrorDetail(aliases, row.error ?? '')
+  const detail = issueText(
+    row.issues?.filter((issue) => issue.data.field === field),
+  )
 
   if (!detail) {
     return h('span', { class: 'truncate' }, displayText ?? '-')
@@ -101,7 +110,7 @@ export function renderActionCell<TData extends object>(
         { class: 'flex w-full cursor-help items-center justify-center' },
         [h(AlertCircle, { class: 'size-5 shrink-0 text-destructive' })],
       ),
-      'Tidak akan diimpor',
+      issueText(row.issues) || 'Tidak akan diimpor',
       tooltipClass,
     )
   }

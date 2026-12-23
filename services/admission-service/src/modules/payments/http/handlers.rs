@@ -15,7 +15,7 @@ use crate::modules::payments::domain::dto::{
 };
 use crate::modules::payments::use_cases;
 use crate::shared::response::QueueResponse;
-use crate::shared::upload::{extract_multipart_parts, map_multipart_rejection};
+use crate::shared::upload::{extract_multipart_parts, upload_error};
 use crate::state::AdmissionState;
 
 #[utoipa::path(
@@ -87,14 +87,14 @@ pub(crate) async fn handle_add_payment(
 ) -> Result<ApiResponse<PaymentDecisionDto>, AppError> {
     assert_permissions(&user, &["admission-payments.create"])?;
     let admin_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
+    let multipart = multipart.map_err(upload_error)?;
     let mut parts = extract_multipart_parts(multipart).await?;
     let app_raw = parts.fields.remove("applicationId").unwrap_or_default();
     let application_id = Uuid::parse_str(app_raw.trim())
-        .map_err(|_| AppError::bad_request("Pendaftaran tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "applicationId"))?;
     let bank_raw = parts.fields.remove("bankAccountId").unwrap_or_default();
     let bank_account_id = Uuid::parse_str(bank_raw.trim())
-        .map_err(|_| AppError::bad_request("Rekening tujuan tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_BANK_ACCOUNT"))?;
     let input = UploadPaymentProofInput {
         application_id,
         uploaded_by: admin_id,

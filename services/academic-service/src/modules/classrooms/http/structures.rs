@@ -108,7 +108,7 @@ pub(crate) async fn handle_update_classroom_structure(
     tag = "Classroom Structures",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Struktur kelas berhasil dihapus"),
+        (status = 204, description = "Classroom structure deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

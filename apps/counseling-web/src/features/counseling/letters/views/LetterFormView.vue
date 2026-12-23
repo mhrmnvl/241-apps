@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -15,7 +16,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractCounselingError } from '@/shared/format'
 import LetterFormBody from '../components/LetterFormBody.vue'
 import { useLetterForm } from '../composables/useLetterForm'
 import { useLetterFormSync } from '../composables/useLetterFormSync'
@@ -131,7 +131,7 @@ const onSubmit = handleSubmit(async (form) => {
     const created = await createMutation.mutateAsync(toCreateLetterInput(form))
     await router.push(`/letters/${created.id}`)
   } catch (err: unknown) {
-    formError.value = extractCounselingError(err, 'Gagal menyimpan draf surat.')
+    formError.value = readServiceError(err, 'Gagal menyimpan draf surat.')
   }
 })
 </script>

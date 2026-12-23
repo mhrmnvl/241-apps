@@ -128,7 +128,7 @@ impl ObjectStoragePort for InMemoryStorage {
         guard
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("missing object"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -426,17 +426,14 @@ async fn categories_crud_permissions_partial_unique_slug_and_delete_guard(
     .await?;
     assert_eq!(st_in_use, StatusCode::CONFLICT);
     assert_eq!(in_use_body["code"], "CATEGORY_IN_USE");
-    assert_eq!(in_use_body["count"], 6);
-    let titles: Vec<&str> = in_use_body["sampleTitles"]
+    assert_eq!(in_use_body["data"]["count"], 6);
+    let titles: Vec<&str> = in_use_body["data"]["sampleTitles"]
         .as_array()
         .ok_or("missing sampleTitles")?
         .iter()
         .filter_map(Value::as_str)
         .collect();
-    assert_eq!(
-        titles,
-        vec!["Judul 6", "Judul 5", "Judul 4", "Judul 3", "Judul 2"]
-    );
+    assert_eq!(titles, ["Judul 6", "Judul 5", "Judul 4"]);
 
     sqlx::query("UPDATE portal_posts SET deleted_at = NOW() WHERE category_id = $1")
         .bind(cat_id)
@@ -862,7 +859,6 @@ fn taxonomy_openapi_contains_expected_paths_and_schemas() -> TestResult {
         "PostTagRefDto",
         "CreateTagInput",
         "UpdateTagInput",
-        "CategoryInUseConflictEnvelope",
     ] {
         assert!(schemas.contains_key(schema), "missing schema {schema}");
     }

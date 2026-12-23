@@ -42,7 +42,7 @@ pub async fn return_by_code(
     returned_by: Uuid,
     input: ReturnLoanInput,
 ) -> Result<LoanSettlement, AppError> {
-    let code = require_non_empty(copy_code, "Kode eksemplar")?;
+    let code = require_non_empty(copy_code, "copyCode")?;
     let loan_id = queries::find_active_id_by_copy_code(pool, &code).await?;
     return_loan(pool, tz, loan_id, returned_by, input).await
 }
@@ -95,7 +95,7 @@ pub async fn return_loan(
     input: ReturnLoanInput,
 ) -> Result<LoanSettlement, AppError> {
     if input.damage_fee_rupiah.is_some_and(|fee| fee < 0) {
-        return Err(AppError::bad_request("Biaya kerusakan tidak boleh negatif"));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "damageCost"));
     }
     let notes = normalize_optional(input.notes.clone());
     let now = Timestamp::now();
@@ -104,10 +104,7 @@ pub async fn return_loan(
     let mut tx = pool.begin().await?;
     let locked = locks::lock_loan_by_id(&mut tx, loan_id).await?;
     if locked.status != LoanStatus::Active.as_db() {
-        return Err(AppError::conflict(
-            "LOAN_NOT_ACTIVE",
-            "Peminjaman sudah ditutup",
-        ));
+        return Err(AppError::conflict("LOAN_NOT_ACTIVE"));
     }
     let policy = get_policy_tx(&mut tx, BorrowerType::from_db(&locked.borrower_type)?).await?;
     let overdue_days = compute_overdue_days(locked.due_date, now, tz);

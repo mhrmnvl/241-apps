@@ -1,8 +1,8 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::session_times::{
     compute_suspension_minutes, shift_deadline_by,
 };
@@ -31,16 +31,13 @@ pub async fn suspend_session_tx(
     seconds: i32,
     schedule_ends_at: Option<Timestamp>,
     now: Timestamp,
-) -> Result<SuspensionTxOutcome, ExamError> {
+) -> Result<SuspensionTxOutcome, AppError> {
     let mut tx = pool.begin().await?;
     let cur = lock_session_tx(&mut tx, session_id)
         .await?
-        .ok_or_else(|| ExamError::conflict("WINDOW_CLOSED", "Sesi ujian tidak sedang berjalan"))?;
+        .ok_or_else(|| AppError::conflict("WINDOW_CLOSED").with("windowState", "NOT_RUNNING"))?;
     if cur.status != ExamSessionStatus::InProgress {
-        return Err(ExamError::conflict(
-            "WINDOW_CLOSED",
-            "Sesi ujian tidak sedang berjalan",
-        ));
+        return Err(AppError::conflict("WINDOW_CLOSED").with("windowState", "NOT_RUNNING"));
     }
     let detail = format!("Ujian dijeda karena panggilan ({seconds} detik)");
     let inserted: Option<Uuid> = sqlx::query_scalar(

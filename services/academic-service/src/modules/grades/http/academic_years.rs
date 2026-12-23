@@ -63,7 +63,7 @@ pub(crate) async fn handle_assign_curriculum(
     tag = "Grade Academic Years",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Pemetaan kurikulum tingkat berhasil dihapus"),
+        (status = 204, description = "Grade curriculum mapping deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

@@ -12,15 +12,9 @@ use crate::state::AdmissionState;
 
 fn map_cancel_outcome(outcome: CancelOutcome) -> Result<(AdmissionPaymentDto, bool), AppError> {
     match outcome {
-        CancelOutcome::NotFound => Err(AppError::not_found("Data pembayaran tidak ditemukan")),
-        CancelOutcome::NotVerified => Err(AppError::conflict(
-            "PAYMENT_NOT_VERIFIED",
-            "Pembayaran belum diverifikasi",
-        )),
-        CancelOutcome::Decided => Err(AppError::conflict(
-            "APPLICATION_ALREADY_DECIDED",
-            "Pembayaran tidak bisa dibatalkan setelah pendaftaran diputuskan",
-        )),
+        CancelOutcome::NotFound => Err(AppError::not_found("PAYMENT_NOT_FOUND")),
+        CancelOutcome::NotVerified => Err(AppError::conflict("PAYMENT_NOT_VERIFIED")),
+        CancelOutcome::Decided => Err(AppError::conflict("APPLICATION_ALREADY_DECIDED")),
         CancelOutcome::Cancelled { payment, reopened } => Ok((*payment, reopened)),
     }
 }
@@ -33,12 +27,12 @@ pub(in crate::modules::payments) async fn execute(
 ) -> Result<PaymentDecisionDto, AppError> {
     let note = raw_note.trim();
     if note.is_empty() {
-        return Err(AppError::bad_request("Alasan pembatalan wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cancelReason"));
     }
 
     let summary = find_payment_summary(&state.pool, application_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Data pembayaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("PAYMENT_NOT_FOUND"))?;
 
     let outcome = cancel_verification(&state.pool, application_id, summary.id, note).await?;
     let (payment, reopened) = map_cancel_outcome(outcome)?;

@@ -53,9 +53,9 @@ pub(crate) struct UpdateGatePassInput {
 
 fn check_len(value: &str, label: &str, max_chars: usize) -> Result<(), AppError> {
     if value.chars().count() > max_chars {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_chars} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_chars));
     }
     Ok(())
 }
@@ -63,7 +63,7 @@ fn check_len(value: &str, label: &str, max_chars: usize) -> Result<(), AppError>
 fn require_text(raw: &str, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     Ok(trimmed.to_owned())
 }
@@ -83,7 +83,7 @@ fn validate_hh_mm(raw: &str) -> Result<String, AppError> {
             && m.parse::<u8>().is_ok_and(|v| v <= 59)
     });
     ok.then(|| t.to_owned())
-        .ok_or_else(|| AppError::bad_request("Format waktu harus HH:mm (00:00 sampai 23:59)"))
+        .ok_or_else(|| AppError::bad_request("INVALID_TIME"))
 }
 
 fn normalize_opt_hh_mm(field: PatchField<String>) -> Result<PatchField<String>, AppError> {
@@ -107,18 +107,18 @@ fn normalize_opt_len(
 
 impl CreateGatePassInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
-        self.reason = require_text(&self.reason, "Alasan izin")?;
+        self.reason = require_text(&self.reason, "gatePassReason")?;
         self.departure_time = validate_hh_mm(&self.departure_time)?;
         self.expected_return_time = trim_opt(self.expected_return_time)
             .map(|v| validate_hh_mm(&v))
             .transpose()?;
         self.pickup_person_name = trim_opt(self.pickup_person_name);
         if let Some(ref name) = self.pickup_person_name {
-            check_len(name, "Nama penjemput", 150)?;
+            check_len(name, "pickupName", 150)?;
         }
         self.pickup_person_relation = trim_opt(self.pickup_person_relation);
         if let Some(ref rel) = self.pickup_person_relation {
-            check_len(rel, "Hubungan penjemput", 60)?;
+            check_len(rel, "pickupRelation", 60)?;
         }
         self.notes = trim_opt(self.notes);
         Ok(self)
@@ -128,17 +128,16 @@ impl CreateGatePassInput {
 impl UpdateGatePassInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
         if let Some(raw) = self.reason {
-            self.reason = Some(require_text(&raw, "Alasan izin")?);
+            self.reason = Some(require_text(&raw, "gatePassReason")?);
         }
         if let Some(raw) = self.departure_time {
             self.departure_time = Some(validate_hh_mm(&raw)?);
         }
         self.expected_return_time = normalize_opt_hh_mm(self.expected_return_time)?;
         self.actual_return_time = normalize_opt_hh_mm(self.actual_return_time)?;
-        self.pickup_person_name =
-            normalize_opt_len(self.pickup_person_name, "Nama penjemput", 150)?;
+        self.pickup_person_name = normalize_opt_len(self.pickup_person_name, "pickupName", 150)?;
         self.pickup_person_relation =
-            normalize_opt_len(self.pickup_person_relation, "Hubungan penjemput", 60)?;
+            normalize_opt_len(self.pickup_person_relation, "pickupRelation", 60)?;
         self.notes = self.notes.normalize();
         Ok(self)
     }

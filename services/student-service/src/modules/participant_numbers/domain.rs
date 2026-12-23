@@ -1,6 +1,5 @@
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
-use std::fmt;
 
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
@@ -48,9 +47,7 @@ pub struct LookupParticipantNumbersInput {
 impl LookupParticipantNumbersInput {
     pub(crate) fn validate(&self) -> Result<(), AppError> {
         if self.student_ids.len() > MAX_LOOKUP_STUDENT_IDS {
-            return Err(AppError::bad_request(format!(
-                "Maksimal {MAX_LOOKUP_STUDENT_IDS} ID siswa per permintaan"
-            )));
+            return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_LOOKUP_STUDENT_IDS));
         }
         Ok(())
     }
@@ -79,59 +76,16 @@ pub struct NewParticipantNumber {
     pub number: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ParticipantNumberDomainError {
-    InvalidAcademicYearName,
-    InvalidSequence(i32),
-}
-
-impl ParticipantNumberDomainError {
-    pub fn message(&self, semester_id: Uuid) -> String {
-        match self {
-            Self::InvalidAcademicYearName => format!(
-                "Semester {semester_id} tidak memiliki nama tahun ajaran yang diawali 4 digit tahun"
-            ),
-            Self::InvalidSequence(sequence) => format!(
-                "Semester {semester_id} memiliki urutan {sequence}; nomor peserta memerlukan urutan 1-9"
-            ),
-        }
-    }
-}
-
-impl fmt::Display for ParticipantNumberDomainError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::InvalidAcademicYearName => {
-                f.write_str("Nama tahun ajaran harus diawali 4 digit tahun")
-            }
-            Self::InvalidSequence(sequence) => {
-                write!(
-                    f,
-                    "Urutan semester {sequence} harus berada pada rentang 1-9"
-                )
-            }
-        }
-    }
-}
-
-impl std::error::Error for ParticipantNumberDomainError {}
-
-pub fn build_prefix(
-    academic_year_name: Option<&str>,
-    sequence: i32,
-) -> Result<String, ParticipantNumberDomainError> {
+pub fn build_prefix(academic_year_name: Option<&str>, sequence: i32) -> Result<String, AppError> {
     let year_head = academic_year_name
         .and_then(|name| name.get(..4))
         .filter(|head| head.bytes().all(|byte| byte.is_ascii_digit()))
-        .ok_or(ParticipantNumberDomainError::InvalidAcademicYearName)?;
+        .ok_or_else(|| AppError::unprocessable("INVALID_ACADEMIC_YEAR_NAME"))?;
     if !(1..=9).contains(&sequence) {
-        return Err(ParticipantNumberDomainError::InvalidSequence(sequence));
+        return Err(AppError::unprocessable("INVALID_SEMESTER_SEQUENCE"));
     }
-    let start_year = year_head
-        .parse::<u32>()
-        .map_err(|_| ParticipantNumberDomainError::InvalidAcademicYearName)?;
-    let short_year = start_year % 100;
-    Ok(format!("{SCHOOL_CODE}-{short_year:02}{sequence}-"))
+    let short_year = &year_head[2..];
+    Ok(format!("{SCHOOL_CODE}-{short_year}{sequence}-"))
 }
 
 pub fn plan_issuance(

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import {
   Card,
@@ -33,8 +34,14 @@ const counts = computed(() =>
   })),
 )
 
-const rowText = (row: number, reason: string) =>
-  row > 0 ? `Baris ${row}: ${reason}` : reason
+const errorLines = computed(() =>
+  props.preview.errors.map(({ row, refusal }) => {
+    const sentence = refusalSentence(refusal)
+    return row > 0 ? `Baris ${row}: ${sentence}` : sentence
+  }),
+)
+
+const warningLines = computed(() => props.preview.warnings.map(refusalSentence))
 
 const identity = computed(() => [
   { label: 'Guru', value: props.preview.identity.teacherName },
@@ -127,10 +134,10 @@ const identity = computed(() => [
           <AlertDescription>
             <ul class="space-y-1">
               <li
-                v-for="error in preview.errors"
-                :key="`${error.row}-${error.reason}`"
+                v-for="line in errorLines"
+                :key="line"
               >
-                {{ rowText(error.row, error.reason) }}
+                {{ line }}
               </li>
             </ul>
           </AlertDescription>
@@ -148,10 +155,10 @@ const identity = computed(() => [
       <CardContent variant="standard">
         <ul class="space-y-1 text-muted-foreground">
           <li
-            v-for="warning in preview.warnings"
-            :key="warning"
+            v-for="line in warningLines"
+            :key="line"
           >
-            {{ warning }}
+            {{ line }}
           </li>
         </ul>
       </CardContent>

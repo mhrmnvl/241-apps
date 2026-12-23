@@ -8,5 +8,5 @@ use crate::state::FinanceState;
 pub(crate) async fn execute(state: &FinanceState, id: Uuid) -> Result<JournalEntryDto, AppError> {
     find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Entri jurnal tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("JOURNAL_NOT_FOUND"))
 }

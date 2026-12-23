@@ -52,9 +52,10 @@ pub fn validate_payroll_year_filter(year: Option<i32>) -> Result<Option<i32>, Ap
     if let Some(value) = year
         && !(2000..=2100).contains(&value)
     {
-        return Err(AppError::bad_request(
-            "Parameter year harus antara 2000 dan 2100",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "year")
+            .with("min", 2000)
+            .with("max", 2100));
     }
     Ok(year)
 }
@@ -62,7 +63,7 @@ pub fn validate_payroll_year_filter(year: Option<i32>) -> Result<Option<i32>, Ap
 pub fn sum_i64_checked(values: impl IntoIterator<Item = i64>) -> Result<i64, AppError> {
     values.into_iter().try_fold(0i64, |acc, value| {
         acc.checked_add(value)
-            .ok_or_else(|| AppError::bad_request("Nominal melebihi batas integer yang didukung"))
+            .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))
     })
 }
 
@@ -111,9 +112,11 @@ fn append_period_queue_items<S: BuildHasher>(
     )?;
 
     for &run in period_runs {
-        let delta_net = run.totals.net.checked_sub(posted_net).ok_or_else(|| {
-            AppError::bad_request("Selisih payroll melebihi batas integer yang didukung")
-        })?;
+        let delta_net = run
+            .totals
+            .net
+            .checked_sub(posted_net)
+            .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))?;
         let imported = posted_by_source_ref.get(&payroll_source_ref(run.id));
         let superseded = highest_approved.is_some_and(|best| {
             compare_payroll_run_order(best.kind, best.sequence, run.kind, run.sequence).is_gt()

@@ -18,7 +18,7 @@ pub(super) async fn lock_letter_for_update(
     .bind(id)
     .fetch_optional(&mut **tx)
     .await?;
-    let raw = raw.ok_or_else(|| AppError::not_found("Surat tidak ditemukan"))?;
+    let raw = raw.ok_or_else(|| AppError::not_found("LETTER_NOT_FOUND"))?;
     LetterStatus::from_db(&raw)
 }
 

@@ -81,10 +81,7 @@ pub(crate) async fn assert_explicit_slug_available_tx(
     .fetch_one(&mut **tx)
     .await?;
     if taken_in_posts {
-        return Err(AppError::conflict(
-            "DUPLICATE_SLUG",
-            "Slug konten sudah digunakan",
-        ));
+        return Err(AppError::conflict("DUPLICATE_SLUG"));
     }
 
     let taken_in_history: bool = sqlx::query_scalar(
@@ -98,10 +95,7 @@ pub(crate) async fn assert_explicit_slug_available_tx(
     .fetch_one(&mut **tx)
     .await?;
     if taken_in_history {
-        return Err(AppError::conflict(
-            "DUPLICATE_SLUG",
-            "Slug konten sudah digunakan oleh riwayat slug konten lain",
-        ));
+        return Err(AppError::conflict("SLUG_USED_BEFORE"));
     }
     Ok(())
 }

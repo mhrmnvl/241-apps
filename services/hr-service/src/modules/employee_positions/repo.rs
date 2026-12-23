@@ -55,10 +55,7 @@ fn map_unique_error(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict(
-            "EMPLOYEE_POSITION_EXISTS",
-            "Jabatan tersebut sudah ditugaskan ke pegawai ini",
-        );
+        return AppError::conflict("EMPLOYEE_POSITION_EXISTS");
     }
     AppError::from(err)
 }
@@ -71,7 +68,7 @@ async fn lock_employee(tx: &mut Transaction<'_, Postgres>, emp_id: Uuid) -> Resu
         .await?;
     found
         .map(|_| ())
-        .ok_or_else(|| AppError::not_found("Pegawai tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("EMPLOYEE_NOT_FOUND"))
 }
 
 async fn clear_other_primary(
@@ -113,7 +110,7 @@ pub(super) async fn list_by_employee(
     .fetch_one(pool)
     .await?;
     if !exists {
-        return Err(AppError::not_found("Pegawai tidak ditemukan"));
+        return Err(AppError::not_found("EMPLOYEE_NOT_FOUND"));
     }
     let sql = sqlx::AssertSqlSafe(format!(
         "{LINK_SELECT} WHERE ep.employee_id = $1 AND ep.deleted_at IS NULL AND p.is_active = true \
@@ -136,12 +133,9 @@ pub(super) async fn insert(
     .fetch_optional(&mut *tx)
     .await?;
     lock_employee(&mut tx, emp_id).await?;
-    let active = pos_active.ok_or_else(|| AppError::not_found("Jabatan tidak ditemukan"))?;
+    let active = pos_active.ok_or_else(|| AppError::not_found("POSITION_NOT_FOUND"))?;
     if !active {
-        return Err(AppError::bad_request_code(
-            "POSITION_INACTIVE",
-            "Jabatan sudah tidak aktif dan tidak dapat ditugaskan",
-        ));
+        return Err(AppError::bad_request("POSITION_INACTIVE"));
     }
     if input.is_primary {
         clear_other_primary(&mut tx, emp_id, None).await?;
@@ -185,7 +179,7 @@ pub(super) async fn update(
     .fetch_optional(&mut *tx)
     .await?;
     if updated.is_none() {
-        return Err(AppError::not_found("Penugasan jabatan tidak ditemukan"));
+        return Err(AppError::not_found("EMPLOYEE_POSITION_NOT_FOUND"));
     }
     let dto = fetch_link(&mut tx, id).await?;
     tx.commit().await?;
@@ -205,7 +199,7 @@ pub(super) async fn soft_delete(pool: &PgPool, emp_id: Uuid, id: Uuid) -> Result
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Penugasan jabatan tidak ditemukan"));
+        return Err(AppError::not_found("EMPLOYEE_POSITION_NOT_FOUND"));
     }
     tx.commit().await?;
     Ok(())

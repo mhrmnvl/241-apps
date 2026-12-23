@@ -6,9 +6,7 @@ use super::super::dtos_push::{RdmPushResponseDto, RdmPushStatus, RdmPushStep};
 use super::super::repo::push_repo::{self, RecordRdmPushInput};
 use super::helpers::{assert_teaches_user_id, load_active_roster};
 use super::push_rdm_compare::send_and_verify;
-use super::push_rdm_helpers::{
-    PushFailure, PushStop, RDM_RESEND_MESSAGE, find_rdm_class, sync_weights_if_needed,
-};
+use super::push_rdm_helpers::{PushFailure, PushStop, find_rdm_class, sync_weights_if_needed};
 use super::push_rdm_upload::{has_unsent_for_assignment, upload_templates};
 use super::rdm_account::{login_teacher, require_cipher};
 use crate::platform::academic_lookup::TeachingAssignmentDetail;
@@ -43,7 +41,7 @@ async fn finish_push(
             batch_id: input.batch_id,
             status: result.status,
             step: result.step,
-            message: result.message.clone(),
+            refusal: result.refusal.clone(),
             written: i32::try_from(result.written).unwrap_or(i32::MAX),
         },
     )
@@ -59,10 +57,7 @@ async fn prepare_class_for_upload(
 ) -> Result<(), PushFailure> {
     let before = session.rows(rdm_class_id).await?;
     if before.sent && !confirm_resend {
-        return Err(PushFailure::App(AppError::Conflict {
-            code: Some("RDM_ALREADY_SENT".to_owned()),
-            message: RDM_RESEND_MESSAGE.to_owned(),
-        }));
+        return Err(PushFailure::App(AppError::conflict("RDM_ALREADY_SENT")));
     }
     sync_weights_if_needed(session, rdm_class_id, before.weights, snapshot).await?;
     if before.sent {
@@ -79,13 +74,7 @@ async fn run_push_steps(
 ) -> Result<RdmPushResponseDto, PushFailure> {
     let snapshots = find_latest_submissions(&state.pool, &[detail.id]).await?;
     let Some(snapshot) = snapshots.get(&detail.id) else {
-        return Err(PushStop {
-            status: RdmPushStatus::Skipped,
-            step: RdmPushStep::Snapshot,
-            message: "Belum ada nilai yang dikirim ke wali kelas".to_owned(),
-            differences: Vec::new(),
-        }
-        .into());
+        return Err(PushStop::skipped(RdmPushStep::Snapshot, "NO_SENT_SCORES").into());
     };
     let session = login_teacher(state, detail, cipher).await?;
     let rdm_class_id = find_rdm_class(session.as_ref(), detail).await?;
@@ -120,7 +109,7 @@ async fn run_push_steps(
     Ok(RdmPushResponseDto {
         status: RdmPushStatus::Success,
         step: None,
-        message: "Nilai terkirim ke RDM".to_owned(),
+        refusal: None,
         written: after.rows.len(),
         unsent_changes,
         differences: Vec::new(),
@@ -139,13 +128,13 @@ pub async fn push_rdm_unlocked(
     let detail = details
         .into_iter()
         .find(|d| d.id == input.teaching_assignment_id)
-        .ok_or_else(|| AppError::not_found("Penugasan mengajar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
     let outcome = match run_push_steps(state, &input, cipher, &detail).await {
         Ok(success) => success,
         Err(PushFailure::Stop(stop)) => RdmPushResponseDto {
             status: stop.status,
             step: Some(stop.step),
-            message: stop.message,
+            refusal: Some(stop.refusal),
             written: 0,
             unsent_changes: false,
             differences: stop.differences,
@@ -153,15 +142,15 @@ pub async fn push_rdm_unlocked(
         Err(PushFailure::Gateway(err)) => RdmPushResponseDto {
             status: RdmPushStatus::Failed,
             step: Some(err.step.into()),
-            message: err.message,
+            refusal: Some(err.refusal),
             written: 0,
             unsent_changes: false,
             differences: Vec::new(),
         },
-        Err(PushFailure::App(AppError::BadRequest { message, .. })) => RdmPushResponseDto {
+        Err(PushFailure::App(AppError::BadRequest(refusal))) => RdmPushResponseDto {
             status: RdmPushStatus::Failed,
             step: Some(RdmPushStep::Template),
-            message,
+            refusal: Some(refusal),
             written: 0,
             unsent_changes: false,
             differences: Vec::new(),

@@ -27,24 +27,16 @@ fn validate_issue_preconditions(
         letter.status,
         OutgoingLetterStatus::Draft | OutgoingLetterStatus::Reserved
     ) {
-        return Err(AppError::conflict(
-            "LETTER_STATUS_INVALID",
-            "Hanya surat berstatus DRAFT atau RESERVED yang dapat diterbitkan",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_ISSUABLE"));
     }
     if letter.use_digital_signature || letter.use_digital_stamp {
         assert_sign_digital(user)?;
     }
     if letter.mode == OutgoingLetterMode::ReservedOnly {
-        return Err(AppError::bad_request_code(
-            "LETTER_MODE_INVALID",
-            "Mode surat RESERVED_ONLY harus diubah sebelum diterbitkan",
-        ));
+        return Err(AppError::bad_request("LETTER_IS_RESERVATION"));
     }
     if letter.subject.trim().is_empty() {
-        return Err(AppError::bad_request(
-            "Perihal surat wajib diisi sebelum diterbitkan",
-        ));
+        return Err(AppError::bad_request("LETTER_SUBJECT_MISSING"));
     }
     Ok(())
 }
@@ -57,11 +49,11 @@ async fn resolve_number_for_issue(
     if letter.status == OutgoingLetterStatus::Reserved {
         let seq = letter
             .sequence_number
-            .ok_or_else(|| AppError::internal("Nomor urut reservasi tidak ditemukan"))?;
+            .ok_or_else(|| AppError::internal("reserved sequence number missing"))?;
         let number = letter
             .letter_number
             .clone()
-            .ok_or_else(|| AppError::internal("Nomor surat reservasi tidak ditemukan"))?;
+            .ok_or_else(|| AppError::internal("reserved letter number missing"))?;
         return Ok((seq, number));
     }
     let category = repo::find_category_for_share(tx, letter.category_id).await?;
@@ -91,7 +83,7 @@ pub(crate) async fn execute(
     let mut tx = state.pool.begin().await?;
     let existing = repo::lock_by_id_for_update(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Surat keluar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
     validate_issue_preconditions(user, &existing)?;
     let signer = resolve_signer_for_issuance(&mut tx, existing.mode, existing.signer_id).await?;
     if existing.mode == OutgoingLetterMode::Composed

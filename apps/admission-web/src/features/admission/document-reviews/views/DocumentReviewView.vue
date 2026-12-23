@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { BackButton } from '@mts241alikhlash/ui'
 import {
@@ -11,7 +12,7 @@ import {
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { errorStatus, extractAdmissionError } from '@/shared/error'
+import { errorStatus } from '@/shared/error'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
 import { useFilePreview } from '../../shared/composables/useFilePreview'
@@ -75,7 +76,7 @@ const isNotFound = computed(
 
 const loadError = computed(() =>
   detailQuery.isError.value
-    ? extractAdmissionError(
+    ? readServiceError(
         detailQuery.error.value,
         'Gagal memuat berkas pendaftar.',
       )

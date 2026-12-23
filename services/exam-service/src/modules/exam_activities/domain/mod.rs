@@ -4,6 +4,7 @@ pub mod rules;
 pub mod validation;
 
 use jiff::Timestamp;
+use platform_core::error::Refusal;
 use uuid::Uuid;
 
 use crate::shared::policy::{ExamPolicy, ExamType};
@@ -115,7 +116,7 @@ pub struct PolicyPresetRecord {
 pub struct ReadinessCheck {
     pub key: ReadinessKey,
     pub ok: bool,
-    pub detail: String,
+    pub detail: Refusal,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

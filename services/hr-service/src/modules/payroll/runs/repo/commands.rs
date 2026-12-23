@@ -22,14 +22,8 @@ pub(in super::super) fn check_kind_availability(
     has_original: bool,
 ) -> Result<(), AppError> {
     match (kind, has_original) {
-        (PayrollRunKind::Original, true) => Err(AppError::conflict(
-            "ORIGINAL_EXISTS",
-            "Penggajian periode ini sudah ada. Buat penggajian penyesuaian.",
-        )),
-        (PayrollRunKind::Adjustment, false) => Err(AppError::conflict(
-            "ORIGINAL_MISSING",
-            "Penggajian penyesuaian belum dapat dibuat karena penggajian periode ini belum ada",
-        )),
+        (PayrollRunKind::Original, true) => Err(AppError::conflict("ORIGINAL_EXISTS")),
+        (PayrollRunKind::Adjustment, false) => Err(AppError::conflict("ORIGINAL_MISSING")),
         _ => Ok(()),
     }
 }
@@ -46,7 +40,7 @@ async fn lock_run_for_update(
     .bind(run_id)
     .fetch_optional(&mut **tx)
     .await?
-    .ok_or_else(|| AppError::not_found("Penggajian tidak ditemukan"))
+    .ok_or_else(|| AppError::not_found("PAYROLL_NOT_FOUND"))
 }
 
 pub(in super::super) async fn create_run_with_payslips(

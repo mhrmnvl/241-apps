@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
 use jiff::Timestamp;
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{ReadinessCheck, ReadinessKey};
 use crate::modules::exam_activities::repo;
 use crate::modules::exam_activities::repo::readiness::{
@@ -15,7 +15,7 @@ use crate::state::ExamState;
 pub(super) async fn package_check(
     state: &ExamState,
     package_id: Option<Uuid>,
-) -> Result<ReadinessCheck, ExamError> {
+) -> Result<ReadinessCheck, AppError> {
     let status = match package_id {
         None => None,
         Some(pid) => repo::read::find_package_status(&state.pool, pid).await?,
@@ -25,16 +25,16 @@ pub(super) async fn package_check(
         Some(ExamPackageStatus::Approved | ExamPackageStatus::Locked)
     );
     let detail = if ok {
-        "Paket soal siap"
+        "PACKAGE_READY"
     } else if status.is_none() {
-        "Paket soal belum dipasang"
+        "PACKAGE_MISSING"
     } else {
-        "Paket belum disetujui"
+        "PACKAGE_NOT_APPROVED"
     };
     Ok(ReadinessCheck {
         key: ReadinessKey::Package,
         ok,
-        detail: detail.to_owned(),
+        detail: Refusal::new(detail),
     })
 }
 
@@ -42,7 +42,7 @@ pub(super) async fn schedules_check(
     state: &ExamState,
     activity_id: Uuid,
     grade_classrooms: &[Uuid],
-) -> Result<ReadinessCheck, ExamError> {
+) -> Result<ReadinessCheck, AppError> {
     let scheduled: HashSet<Uuid> = repo::read::list_schedules(&state.pool, activity_id)
         .await?
         .into_iter()
@@ -56,9 +56,9 @@ pub(super) async fn schedules_check(
         key: ReadinessKey::Schedules,
         ok: unscheduled == 0,
         detail: if unscheduled == 0 {
-            "Semua kelas sudah punya jadwal".to_owned()
+            Refusal::new("ALL_CLASSROOMS_SCHEDULED")
         } else {
-            format!("{unscheduled} kelas belum punya jadwal")
+            Refusal::new("CLASSROOMS_UNSCHEDULED").with("count", unscheduled)
         },
     })
 }
@@ -71,12 +71,8 @@ fn has_covering_supervisor(slots: &[EventSupervisorRow], starts_at: Timestamp) -
     })
 }
 
-fn format_room_names(rooms: &[&EventRoomRow]) -> String {
-    rooms
-        .iter()
-        .map(|room| room.name.as_str())
-        .collect::<Vec<_>>()
-        .join(", ")
+fn room_names<'a>(rooms: &[&'a EventRoomRow]) -> Vec<&'a str> {
+    rooms.iter().map(|room| room.name.as_str()).collect()
 }
 
 async fn number_check(
@@ -98,9 +94,9 @@ async fn number_check(
                 key: ReadinessKey::Numbers,
                 ok: missing == 0,
                 detail: if missing == 0 {
-                    "Semua siswa sudah punya nomor peserta".to_owned()
+                    Refusal::new("ALL_STUDENTS_NUMBERED")
                 } else {
-                    format!("{missing} siswa belum punya nomor peserta")
+                    Refusal::new("STUDENTS_WITHOUT_NUMBER").with("count", missing)
                 },
             }
         }
@@ -113,7 +109,7 @@ async fn number_check(
             ReadinessCheck {
                 key: ReadinessKey::Numbers,
                 ok: false,
-                detail: "Nomor peserta tidak dapat dimuat".to_owned(),
+                detail: Refusal::new("PARTICIPANT_NUMBERS_UNAVAILABLE"),
             }
         }
     }
@@ -145,18 +141,18 @@ fn room_staffing_checks(
             key: ReadinessKey::Supervisors,
             ok: unsupervised.is_empty(),
             detail: if unsupervised.is_empty() {
-                "Semua ruang punya pengawas".to_owned()
+                Refusal::new("ALL_ROOMS_SUPERVISED")
             } else {
-                format!("Ruang tanpa pengawas: {}", format_room_names(&unsupervised))
+                Refusal::new("ROOMS_WITHOUT_SUPERVISOR").with("rooms", room_names(&unsupervised))
             },
         },
         ReadinessCheck {
             key: ReadinessKey::Technicians,
             ok: untended.is_empty(),
             detail: if untended.is_empty() {
-                "Semua ruang punya teknisi".to_owned()
+                Refusal::new("ALL_ROOMS_TENDED")
             } else {
-                format!("Ruang tanpa teknisi: {}", format_room_names(&untended))
+                Refusal::new("ROOMS_WITHOUT_TECHNICIAN").with("rooms", room_names(&untended))
             },
         },
     ]
@@ -190,9 +186,9 @@ pub(super) async fn evaluate_room_checks(
             key: ReadinessKey::Seats,
             ok: unseated == 0,
             detail: if unseated == 0 {
-                "Semua siswa sudah punya kursi".to_owned()
+                Refusal::new("ALL_STUDENTS_SEATED")
             } else {
-                format!("{unseated} siswa belum punya kursi")
+                Refusal::new("STUDENTS_WITHOUT_SEAT").with("count", unseated)
             },
         },
         number_check(state, &seated_vec, semester_id).await,

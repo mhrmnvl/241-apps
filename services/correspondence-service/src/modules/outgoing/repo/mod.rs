@@ -45,7 +45,7 @@ pub(super) fn serialize_opt_json<T: Serialize>(
     value
         .map(serde_json::to_value)
         .transpose()
-        .map_err(|err| AppError::internal(format!("Gagal serialisasi {label}: {err}")))
+        .map_err(|err| AppError::internal(format!("failed to serialize {label}: {err}")))
 }
 
 #[expect(

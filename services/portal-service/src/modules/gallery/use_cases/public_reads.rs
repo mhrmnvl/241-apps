@@ -62,7 +62,7 @@ pub(crate) async fn get_public_album(
             let now = Timestamp::now();
             let album = public_repo::find_public_album_by_slug(&state.pool, slug, now)
                 .await?
-                .ok_or_else(|| AppError::not_found("Album tidak ditemukan"))?;
+                .ok_or_else(|| AppError::not_found("ALBUM_NOT_FOUND"))?;
             let (photos, total_photos) =
                 public_repo::find_public_album_photos(&state.pool, album.id, limit, offset).await?;
             Ok::<_, AppError>(CachedAlbumDetail {

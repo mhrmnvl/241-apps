@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import { templatesService } from '../services/templatesService'
 import type {
   CreateCategoryPayload,
@@ -91,9 +91,7 @@ export function useTemplates() {
       toast.success('Kategori surat berhasil dihapus.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menghapus kategori surat.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus kategori surat.'))
     },
   })
 
@@ -131,9 +129,7 @@ export function useTemplates() {
       toast.success('Template surat berhasil dihapus.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menghapus template surat.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus template surat.'))
     },
   })
 
@@ -144,9 +140,7 @@ export function useTemplates() {
       toast.success('Template surat berhasil diduplikasi.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menduplikasi template surat.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menduplikasi template surat.'))
     },
   })
 

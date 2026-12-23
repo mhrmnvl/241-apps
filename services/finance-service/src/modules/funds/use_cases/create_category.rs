@@ -16,19 +16,17 @@ pub(crate) async fn execute(
     fund_id: Uuid,
     input: CreateCategoryRequest,
 ) -> Result<TransactionCategoryDto, AppError> {
-    let code = validate_required_text(&input.code, "Kode kategori", MAX_CATEGORY_CODE_LEN)?;
-    let name = validate_required_text(&input.name, "Nama kategori", MAX_CATEGORY_NAME_LEN)?;
+    let code = validate_required_text(&input.code, "categoryCode", MAX_CATEGORY_CODE_LEN)?;
+    let name = validate_required_text(&input.name, "categoryName", MAX_CATEGORY_NAME_LEN)?;
 
     let Some(fund) = fund_repo::find_fund_by_id_tx(&state.pool, fund_id).await? else {
-        return Err(AppError::not_found("Dana tidak ditemukan"));
+        return Err(AppError::not_found("FUND_NOT_FOUND"));
     };
     let Some(coa) = find_account_by_id_tx(&state.pool, input.coa_account_id).await? else {
-        return Err(AppError::not_found("Akun COA tidak ditemukan"));
+        return Err(AppError::not_found("COA_ACCOUNT_NOT_FOUND"));
     };
     if !coa.is_posting || !coa.is_active {
-        return Err(AppError::bad_request(
-            "Akun COA kategori harus berupa akun posting aktif",
-        ));
+        return Err(AppError::bad_request("CATEGORY_ACCOUNT_NOT_POSTABLE"));
     }
     assert_category_coa_alignment(input.direction, coa.account_type)?;
 
@@ -36,13 +34,9 @@ pub(crate) async fn execute(
         .await?
         .is_some()
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!(
-                "Kode kategori {code} sudah terdaftar pada dana {}",
-                fund.code
-            ),
-        });
+        return Err(AppError::conflict("DUPLICATE_CATEGORY_CODE")
+            .with("code", &code)
+            .with("fundCode", &fund.code));
     }
 
     let created = category_repo::create(

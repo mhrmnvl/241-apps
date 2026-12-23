@@ -168,11 +168,11 @@ describe('examBankService.downloadTemplate', () => {
     const blob = new Blob(['x'])
     downloadTemplate.mockResolvedValue(blob)
     const counts = {
-      pg: 18,
-      pgKompleks: 10,
-      benarSalah: 10,
-      isian: 0,
-      uraian: 5,
+      multipleChoice: 18,
+      multipleResponse: 10,
+      trueFalse: 10,
+      shortAnswer: 0,
+      essay: 5,
     }
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')

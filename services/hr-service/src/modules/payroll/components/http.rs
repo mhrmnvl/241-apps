@@ -13,9 +13,7 @@ use uuid::Uuid;
 use super::{
     CreateSalaryComponentInput, SalaryComponentDto, UpdateSalaryComponentInput, use_cases,
 };
-use crate::modules::payroll::error::{
-    PayrollHttpError, PayrollUnprocessableEnvelope, parse_json_body,
-};
+use crate::modules::payroll::error::parse_json_body;
 use crate::state::HrState;
 
 #[derive(Debug, Deserialize, IntoParams)]
@@ -68,14 +66,14 @@ pub(crate) async fn handle_list_components(
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
-        (status = 422, body = PayrollUnprocessableEnvelope)
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_component(
     user: AuthenticatedUser,
     State(state): State<HrState>,
     body: Bytes,
-) -> Result<ApiResponse<SalaryComponentDto>, PayrollHttpError> {
+) -> Result<ApiResponse<SalaryComponentDto>, AppError> {
     assert_permissions(&user, &["payroll-components.create"])?;
     let input: CreateSalaryComponentInput = parse_json_body(&body)?;
     Ok(ApiResponse::created(
@@ -96,7 +94,7 @@ pub(crate) async fn handle_create_component(
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
-        (status = 422, body = PayrollUnprocessableEnvelope)
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_update_component(
@@ -104,7 +102,7 @@ pub(crate) async fn handle_update_component(
     State(state): State<HrState>,
     Path(id): Path<Uuid>,
     body: Bytes,
-) -> Result<ApiResponse<SalaryComponentDto>, PayrollHttpError> {
+) -> Result<ApiResponse<SalaryComponentDto>, AppError> {
     assert_permissions(&user, &["payroll-components.update"])?;
     let input: UpdateSalaryComponentInput = parse_json_body(&body)?;
     Ok(ApiResponse::ok(

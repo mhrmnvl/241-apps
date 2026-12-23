@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -19,7 +20,6 @@ import {
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { watchDebounced } from '@vueuse/core'
 import { toast } from 'vue-sonner'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { createParentColumns } from '../components/parentColumns'
 import ParentFormDialog from '../components/ParentFormDialog.vue'
 import { useParents } from '../composables/useParents'
@@ -79,9 +79,7 @@ const columns = computed(() =>
         toast.success('Data orang tua berhasil dihapus.')
         closeAlert()
       } catch (err) {
-        toast.error(
-          extractAcademicError(err, 'Gagal menghapus data orang tua.'),
-        )
+        toast.error(readServiceError(err, 'Gagal menghapus data orang tua.'))
       } finally {
         setLoading(false)
       }
@@ -101,10 +99,7 @@ async function handleSave(payload: CreateParentPayload) {
     }
     isModalOpen.value = false
   } catch (err) {
-    formError.value = extractAcademicError(
-      err,
-      'Gagal menyimpan data orang tua.',
-    )
+    formError.value = readServiceError(err, 'Gagal menyimpan data orang tua.')
   }
 }
 

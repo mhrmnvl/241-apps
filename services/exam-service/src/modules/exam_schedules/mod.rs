@@ -11,7 +11,7 @@ pub use domain::{
     ScheduleParticipant, ScheduleWindow, Sitting, SittingOutcome, SittingStatus, assert_openable,
     assert_post_session_patch_allowed, assert_uses_token, assert_window_not_past,
     assess_makeup_eligibility, code_scope_of_schedule, exam_lifecycle, lifecycle_window,
-    refusal_message, schedule_lifecycle, sitting_outcome, validate_min_submit_minutes,
+    refusal_code, schedule_lifecycle, sitting_outcome, validate_min_submit_minutes,
     validate_schedule_window,
 };
 pub use dtos::{

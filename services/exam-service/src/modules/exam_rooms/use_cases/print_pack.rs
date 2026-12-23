@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::{AppError, Refusal};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSeat, ExamRoomSupervisor};
 use crate::modules::exam_rooms::dtos::{
     PrintPackDto, PrintPackEventDto, PrintPackRoomDto, PrintPackStudentDto, PrintPackSupervisorDto,
@@ -88,7 +88,7 @@ async fn load_room_relations(
     state: &ExamState,
     event_id: Uuid,
     rooms: &[ExamRoom],
-) -> Result<RoomRelations, ExamError> {
+) -> Result<RoomRelations, AppError> {
     let room_ids: Vec<Uuid> = rooms.iter().map(|r| r.id).collect();
     let room_set: HashSet<Uuid> = room_ids.iter().copied().collect();
     let (all_seats, all_slots) = tokio::try_join!(
@@ -128,25 +128,18 @@ async fn load_pack_lookups(
     state: &ExamState,
     semester_id: Uuid,
     rel: &RoomRelations,
-) -> Result<PackLookups, ExamError> {
+) -> Result<PackLookups, AppError> {
     let (students, classrooms, numbers) = if rel.student_ids.is_empty() {
         (HashMap::new(), HashMap::new(), HashMap::new())
     } else {
         let (st_map, class_rows, num_map) = tokio::try_join!(
             resolve_student_directory(state, &rel.student_ids),
-            async {
-                state
-                    .academic
-                    .classrooms_by_ids(&rel.classroom_ids)
-                    .await
-                    .map_err(ExamError::from)
-            },
+            async { state.academic.classrooms_by_ids(&rel.classroom_ids).await },
             async {
                 state
                     .student
                     .lookup_participant_numbers(&rel.student_ids, semester_id)
                     .await
-                    .map_err(ExamError::from)
             }
         )?;
         let cls_map = class_rows.into_iter().map(|c| (c.id, c.name)).collect();
@@ -165,15 +158,15 @@ pub(crate) async fn get_print_pack(
     state: &ExamState,
     event_id: Uuid,
     room_id: Option<Uuid>,
-) -> Result<PrintPackDto, ExamError> {
+) -> Result<PrintPackDto, AppError> {
     let event = repo::events::find_event_by_id(&state.pool, event_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Acara ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_EVENT_NOT_FOUND"))?;
     let mut rooms = repo::rooms::list_rooms_by_event(&state.pool, event_id).await?;
     if let Some(target) = room_id {
         rooms.retain(|r| r.id == target);
         if rooms.is_empty() {
-            return Err(ExamError::not_found("Ruang tidak ditemukan"));
+            return Err(AppError::not_found("EXAM_ROOM_NOT_FOUND"));
         }
     }
     let mut rel = load_room_relations(state, event_id, &rooms).await?;
@@ -192,7 +185,7 @@ pub(crate) async fn get_print_pack(
         })
         .collect();
     let warnings = if missing > 0 {
-        vec![format!("{missing} siswa belum bernomor peserta")]
+        vec![Refusal::new("STUDENTS_WITHOUT_NUMBER").with("count", missing)]
     } else {
         Vec::new()
     };

@@ -14,7 +14,7 @@ use crate::modules::downloads::dto::{
 use crate::modules::downloads::use_cases;
 use crate::modules::downloads::use_cases::create::CreateDownloadInput;
 use crate::modules::downloads::use_cases::update::UpdateDownloadInput;
-use crate::shared::upload::{extract_multipart_parts, map_multipart_rejection};
+use crate::shared::upload::{extract_multipart_parts, upload_error};
 use crate::state::AdmissionState;
 
 #[utoipa::path(
@@ -58,7 +58,7 @@ pub(crate) async fn handle_create_download(
 ) -> Result<ApiResponse<DownloadAdminDto>, AppError> {
     assert_permissions(&user, &["admission-downloads.create"])?;
     let actor_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
+    let multipart = multipart.map_err(upload_error)?;
     let mut parts = extract_multipart_parts(multipart).await?;
     let input = CreateDownloadInput {
         title: parts.fields.remove("title").unwrap_or_default(),
@@ -121,7 +121,7 @@ pub(crate) async fn handle_update_download(
 ) -> Result<ApiResponse<DownloadAdminDto>, AppError> {
     assert_permissions(&user, &["admission-downloads.update"])?;
     let actor_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
+    let multipart = multipart.map_err(upload_error)?;
     let mut parts = extract_multipart_parts(multipart).await?;
     let input = UpdateDownloadInput {
         title: parts.fields.remove("title"),

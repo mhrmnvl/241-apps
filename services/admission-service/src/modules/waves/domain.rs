@@ -70,21 +70,17 @@ pub fn pick_target_wave(
 
 pub(super) fn validate_wave_dates(start_date: Date, end_date: Date) -> Result<(), AppError> {
     if end_date <= start_date {
-        return Err(AppError::bad_request(
-            "Tanggal selesai harus setelah tanggal mulai",
-        ));
+        return Err(AppError::bad_request("END_NOT_AFTER_START"));
     }
     Ok(())
 }
 
 pub(super) fn validate_wave_numbers(quota: i32, registration_fee: i64) -> Result<(), AppError> {
     if quota < 1 {
-        return Err(AppError::bad_request("Kuota minimal 1"));
+        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "waveQuota"));
     }
     if registration_fee < 0 {
-        return Err(AppError::bad_request(
-            "Biaya pendaftaran tidak boleh negatif",
-        ));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "registrationFee"));
     }
     Ok(())
 }

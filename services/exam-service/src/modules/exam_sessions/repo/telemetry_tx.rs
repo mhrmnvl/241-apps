@@ -1,8 +1,8 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::absence_gap::violation_limit_of;
 use crate::modules::exam_sessions::domain::{
     ExamSession, ExamSessionEvent, ExamSessionStatus, NewExamSessionEvent, SessionEventType,
@@ -17,7 +17,7 @@ async fn insert_events_returning_tx(
     conn: &mut PgConnection,
     session_id: Uuid,
     events: &[NewExamSessionEvent],
-) -> Result<Vec<ExamSessionEvent>, ExamError> {
+) -> Result<Vec<ExamSessionEvent>, AppError> {
     if events.is_empty() {
         return Ok(Vec::new());
     }
@@ -53,7 +53,7 @@ async fn fetch_requested_events_tx(
     conn: &mut PgConnection,
     session_id: Uuid,
     events: &[NewExamSessionEvent],
-) -> Result<Vec<ExamSessionEvent>, ExamError> {
+) -> Result<Vec<ExamSessionEvent>, AppError> {
     if events.is_empty() {
         return Ok(Vec::new());
     }
@@ -103,7 +103,7 @@ pub async fn record_session_events_tx(
     session_id: Uuid,
     events: &[NewExamSessionEvent],
     now: Timestamp,
-) -> Result<Option<(Vec<ExamSessionEvent>, ExamSession)>, ExamError> {
+) -> Result<Option<(Vec<ExamSessionEvent>, ExamSession)>, AppError> {
     let mut tx = pool.begin().await?;
     let Some(cur) = lock_session_tx(&mut tx, session_id).await? else {
         return Ok(None);

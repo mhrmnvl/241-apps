@@ -1,5 +1,7 @@
 use std::fmt::Write as _;
 
+use platform_core::error::Refusal;
+
 use super::domain::RdmKind;
 
 fn sanitize_file_segment(value: &str) -> String {
@@ -86,7 +88,7 @@ pub(super) fn build_class_subject_warning(
     classroom_code: &str,
     classroom_name: Option<&str>,
     subject_name: &str,
-) -> Option<String> {
+) -> Option<Refusal> {
     let actual = e2.map_or_default(str::trim);
     let code = classroom_code.trim();
     let name = classroom_name.map_or_default(str::trim);
@@ -114,7 +116,9 @@ pub(super) fn build_class_subject_warning(
         expected_by_code
     };
     let shown_actual = if actual.is_empty() { "-" } else { actual };
-    Some(format!(
-        "Kelas/mapel di file ({shown_actual}) berbeda dengan kelas dan mapel yang dipilih ({expected_label})"
-    ))
+    Some(
+        Refusal::new("CLASS_SUBJECT_MISMATCH")
+            .with("inFile", shown_actual)
+            .with("selected", expected_label),
+    )
 }

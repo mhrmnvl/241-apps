@@ -37,7 +37,7 @@ pub(crate) async fn execute(
     let payer_info = match find_optional_payer_by_user_id(state, input.user_id, &bills).await {
         Some(entry) => entry,
         None if payments.is_empty() => {
-            return Err(AppError::not_found("Pembayar tidak ditemukan"));
+            return Err(AppError::not_found("PAYER_NOT_FOUND"));
         }
         None => PayerDirectoryEntry {
             user_id: input.user_id,

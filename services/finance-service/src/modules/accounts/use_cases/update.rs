@@ -17,7 +17,7 @@ pub(crate) async fn execute(
     input: UpdateAccountRequest,
 ) -> Result<AccountDto, AppError> {
     let Some(existing) = repo::find_account_by_id_tx(&state.pool, id).await? else {
-        return Err(AppError::not_found("Akun tidak ditemukan"));
+        return Err(AppError::not_found("ACCOUNT_NOT_FOUND"));
     };
     let code = input.code.as_deref().map(validate_code).transpose()?;
     let name = input.name.as_deref().map(validate_name).transpose()?;
@@ -77,10 +77,7 @@ async fn assert_code_available(
         return Ok(());
     };
     if repo::find_account_by_code_tx(pool, code).await?.is_some() {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode akun {code} sudah terdaftar"),
-        });
+        return Err(AppError::conflict("DUPLICATE_ACCOUNT_CODE").with("accountCode", code));
     }
     Ok(())
 }
@@ -103,9 +100,7 @@ async fn validate_hierarchy_and_usage(
         && let Some(parent) = repo::find_account_by_id_tx(pool, parent_id).await?
         && parent.account_type != effective_type
     {
-        return Err(AppError::bad_request(
-            "Tipe akun anak harus sama dengan tipe akun induk",
-        ));
+        return Err(AppError::bad_request("PARENT_ACCOUNT_TYPE_DIFFERS"));
     }
 
     if type_changed || posting_changed {
@@ -125,18 +120,14 @@ async fn validate_new_parent(
         return Ok(());
     };
     if parent_id == account_id {
-        return Err(AppError::bad_request(
-            "Akun tidak boleh menjadi induk bagi dirinya sendiri",
-        ));
+        return Err(AppError::bad_request("ACCOUNT_OWN_PARENT"));
     }
     let Some(parent) = repo::find_account_by_id_tx(pool, parent_id).await? else {
-        return Err(AppError::not_found("Akun induk tidak ditemukan"));
+        return Err(AppError::not_found("PARENT_ACCOUNT_NOT_FOUND"));
     };
     assert_parent_compatible(&parent, effective_type)?;
     if repo::would_create_cycle(pool, account_id, parent_id).await? {
-        return Err(AppError::bad_request(
-            "Hierarki induk melingkar tidak diperbolehkan",
-        ));
+        return Err(AppError::bad_request("CIRCULAR_ACCOUNT_PARENT"));
     }
     Ok(())
 }

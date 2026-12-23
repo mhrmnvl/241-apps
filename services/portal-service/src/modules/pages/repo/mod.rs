@@ -51,9 +51,7 @@ fn parse_content_status(raw: &str) -> Result<ContentStatus, AppError> {
         "SCHEDULED" => Ok(ContentStatus::Scheduled),
         "PUBLISHED" => Ok(ContentStatus::Published),
         "ARCHIVED" => Ok(ContentStatus::Archived),
-        other => Err(AppError::internal(format!(
-            "Status halaman tidak dikenal: {other}"
-        ))),
+        other => Err(AppError::internal(format!("unknown page status: {other}"))),
     }
 }
 
@@ -84,7 +82,7 @@ pub(super) fn map_slug_conflict(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db) = err
         && db.code().as_deref() == Some("23505")
     {
-        return AppError::conflict("DUPLICATE_SLUG", "Slug halaman sudah digunakan");
+        return AppError::conflict("DUPLICATE_SLUG");
     }
     AppError::from(err)
 }

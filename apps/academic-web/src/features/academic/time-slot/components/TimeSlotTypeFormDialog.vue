@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { Loader2 } from '@lucide/vue'
 import { toast } from 'vue-sonner'
@@ -16,7 +17,6 @@ import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
 import { Switch } from '@mts241alikhlash/ui/switch'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { timeSlotApi } from '../api/timeSlotApi'
 import { WEEK_DAYS } from '../constants'
 import {
@@ -86,7 +86,7 @@ const onSubmit = handleSubmit(async (values) => {
     emit('success')
     emit('update:open', false)
   } catch (error: unknown) {
-    toast.error(extractAcademicError(error, 'Gagal menyimpan tipe jam.'))
+    toast.error(readServiceError(error, 'Gagal menyimpan tipe jam.'))
   } finally {
     isSubmitting.value = false
   }

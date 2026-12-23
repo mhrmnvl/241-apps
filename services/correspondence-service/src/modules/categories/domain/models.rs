@@ -28,7 +28,7 @@ impl LetterLayoutType {
             "FORMAL_LETTER" => Ok(Self::FormalLetter),
             "DECREE" => Ok(Self::Decree),
             other => Err(AppError::internal(format!(
-                "Nilai layout_type tidak dikenal di database: {other}"
+                "unknown layout_type in the database: {other}"
             ))),
         }
     }
@@ -61,7 +61,7 @@ impl TemplateEntitySource {
             "EMPLOYEE" => Ok(Self::Employee),
             "EMPLOYEES_MULTI" => Ok(Self::EmployeesMulti),
             other => Err(AppError::internal(format!(
-                "Nilai entity_source tidak dikenal di database: {other}"
+                "unknown entity_source in the database: {other}"
             ))),
         }
     }
@@ -111,9 +111,9 @@ pub struct CategorySequenceResponse {
 
 pub fn validate_year(year: i32) -> Result<i32, AppError> {
     if !(MIN_SEQUENCE_YEAR..=MAX_SEQUENCE_YEAR).contains(&year) {
-        return Err(AppError::bad_request(format!(
-            "Tahun harus antara {MIN_SEQUENCE_YEAR} hingga {MAX_SEQUENCE_YEAR}"
-        )));
+        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE")
+            .with("min", MIN_SEQUENCE_YEAR)
+            .with("max", MAX_SEQUENCE_YEAR));
     }
     Ok(year)
 }

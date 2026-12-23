@@ -101,7 +101,7 @@ pub(crate) async fn handle_bulk_create_enrollments(
     tag = "Enrollments",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Enrollment berhasil dihapus"),
+        (status = 204, description = "Enrollment deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

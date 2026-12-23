@@ -116,9 +116,7 @@ async fn commit_in_tx(
     }
     let Some(ready) = judgement else {
         tx.rollback().await?;
-        return Err(AppError::internal(
-            "Penilaian kedatangan/kepulangan tidak tersedia",
-        ));
+        return Err(AppError::internal("arrival or departure judgement missing"));
     };
     if insert_tx_scan(&mut tx, &ctx, ScanOutcome::Accepted).await? {
         return rollback_and_replay(tx, &state.pool, &ctx).await;
@@ -141,7 +139,7 @@ async fn commit_and_heartbeat(
         ScanCommitment::Replayed(dto) | ScanCommitment::Rejected(dto) => Ok(dto),
         ScanCommitment::Committed(dto) => {
             if let Err(err) = devices::touch_last_seen(&state.pool, device_id, occurred_at).await {
-                tracing::warn!(device_id = %device_id, error = %err, "Gagal memperbarui last_seen_at perangkat");
+                tracing::warn!(device_id = %device_id, error = %err, "failed to update the device last_seen_at");
             }
             Ok(dto)
         }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
@@ -12,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractErrorMessage, notifyHrError } from '@/shared/api/errorMessage'
+import { notifyHrError } from '@/shared/api/errorMessage'
 import { useActivePositions } from '../../position/composables/usePositions'
 import { useAllPositionCategories } from '../../position-category/composables/usePositionCategories'
 import { createAccountColumns } from '../components/accountColumns'
@@ -45,7 +46,7 @@ const employees = computed(() => listQuery.data.value?.data ?? [])
 const totalItems = computed(() => listQuery.data.value?.total ?? 0)
 const loadError = computed(() =>
   listQuery.isError.value
-    ? extractErrorMessage(listQuery.error.value, 'Gagal memuat akun pegawai.')
+    ? readServiceError(listQuery.error.value, 'Gagal memuat akun pegawai.')
     : null,
 )
 const activeFiltersCount = computed(() => {

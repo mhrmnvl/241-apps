@@ -22,6 +22,7 @@ import {
 } from '../../shared/config'
 import type { UnremittedCashReceiptItem } from '../../shared/types'
 import { receiptKey } from '../composables/useUnremittedSelection'
+import { receiptDescription } from '../utils/receiptDescription'
 
 defineProps<{
   unremitted: UnremittedCashReceiptItem[]
@@ -134,7 +135,7 @@ function onToggleRow(key: string, event: Event) {
           </TableCell>
           <TableCell class="px-3 py-2">
             <div class="font-medium">
-              {{ item.counterpartyName || item.description || '-' }}
+              {{ item.counterpartyName || receiptDescription(item) }}
             </div>
             <div
               v-if="item.counterpartyCode"
@@ -143,10 +144,10 @@ function onToggleRow(key: string, event: Event) {
               {{ item.counterpartyCode }}
             </div>
             <div
-              v-else-if="item.counterpartyName && item.description"
+              v-else-if="item.counterpartyName"
               class="text-xs text-muted-foreground"
             >
-              {{ item.description }}
+              {{ receiptDescription(item) }}
             </div>
           </TableCell>
           <TableCell class="px-3 py-2">

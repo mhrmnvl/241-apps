@@ -73,7 +73,7 @@ pub(crate) async fn execute(
     let can_sign_digital = has_sign_digital(user);
     let existing = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Surat keluar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
     let source_id = existing.id;
     let letter_date = jakarta_date(Timestamp::now(), &state.tz);
     let mut tx = state.pool.begin().await?;

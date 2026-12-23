@@ -6,21 +6,21 @@ const UNITS: [&str; 10] = [
 
 pub fn number_to_indonesian_words(value: f64) -> Result<String, AppError> {
     if !value.is_finite() {
-        return Err(AppError::bad_request(format!(
-            "Nilai {value} tidak dapat ditulis dengan huruf karena harus antara 0 dan 100"
-        )));
+        return Err(AppError::bad_request("SCORE_OUT_OF_RANGE")
+            .with("max", 100)
+            .with("score", value));
     }
     let rounded = value.round();
     if !(0.0..=100.0).contains(&rounded) {
-        return Err(AppError::bad_request(format!(
-            "Nilai {value} tidak dapat ditulis dengan huruf karena harus antara 0 dan 100"
-        )));
+        return Err(AppError::bad_request("SCORE_OUT_OF_RANGE")
+            .with("max", 100)
+            .with("score", value));
     }
     let Some(n) = (0_u8..=100).find(|&candidate| (f64::from(candidate) - rounded).abs() < 0.5)
     else {
-        return Err(AppError::bad_request(format!(
-            "Nilai {value} tidak dapat ditulis dengan huruf karena harus antara 0 dan 100"
-        )));
+        return Err(AppError::bad_request("SCORE_OUT_OF_RANGE")
+            .with("max", 100)
+            .with("score", value));
     };
     let words = match n {
         0 => "nol".to_owned(),

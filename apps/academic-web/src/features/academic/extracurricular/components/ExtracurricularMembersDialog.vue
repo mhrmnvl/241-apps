@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, useId, watch } from 'vue'
 import { Loader2, Trash2 } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -17,7 +18,6 @@ import {
   type Classroom,
   type ClassroomEnrollment,
 } from '@/features/academic/classroom'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { extracurricularApi } from '../api/extracurricularApi'
 import type { Extracurricular } from '../types'
 import ExtracurricularMemberPicker from './ExtracurricularMemberPicker.vue'
@@ -85,7 +85,7 @@ watch(
       memberIds.value = new Set(roster)
       enrollments.value = enrolled
     } catch (err) {
-      toast.error(extractAcademicError(err, 'Gagal memuat anggota.'))
+      toast.error(readServiceError(err, 'Gagal memuat anggota.'))
     } finally {
       loading.value = false
     }
@@ -126,7 +126,7 @@ async function save() {
     emit('saved')
     open.value = false
   } catch (err) {
-    toast.error(extractAcademicError(err, 'Gagal menyimpan anggota.'))
+    toast.error(readServiceError(err, 'Gagal menyimpan anggota.'))
   } finally {
     saving.value = false
   }

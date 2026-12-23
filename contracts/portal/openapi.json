@@ -2526,40 +2526,6 @@
         ],
         "type": "string"
       },
-      "CategoryInUseConflictEnvelope": {
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "count": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "data": {},
-          "message": {
-            "type": "string"
-          },
-          "sampleTitles": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "code",
-          "message",
-          "count",
-          "sampleTitles"
-        ],
-        "type": "object"
-      },
       "ContentStatus": {
         "enum": [
           "DRAFT",
@@ -2838,12 +2804,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -2859,46 +2819,21 @@
         ],
         "type": "object"
       },
-      "FileInUseConflictEnvelope": {
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "data": {},
-          "message": {
-            "type": "string"
-          },
-          "references": {
-            "items": {
-              "$ref": "#/components/schemas/FileUsageReference"
-            },
-            "type": "array"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "code",
-          "message",
-          "references"
-        ],
-        "type": "object"
-      },
       "FileUsageReference": {
         "properties": {
           "isPublic": {
             "type": "boolean"
           },
-          "label": {
+          "ownerType": {
+            "$ref": "#/components/schemas/MediaUsageOwnerType"
+          },
+          "title": {
             "type": "string"
           }
         },
         "required": [
-          "label",
+          "ownerType",
+          "title",
           "isPublic"
         ],
         "type": "object"
@@ -5308,7 +5243,10 @@
       "SchoolAcademicSubjectGroupSnapshot": {
         "properties": {
           "label": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "subjects": {
             "items": {
@@ -5318,7 +5256,6 @@
           }
         },
         "required": [
-          "label",
           "subjects"
         ],
         "type": "object"
@@ -5831,35 +5768,6 @@
           "desc"
         ],
         "type": "string"
-      },
-      "UnprocessableEnvelope": {
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "data": {},
-          "message": {
-            "type": "string"
-          },
-          "missingFields": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "code",
-          "message",
-          "missingFields"
-        ],
-        "type": "object"
       },
       "UpdateAgendaInput": {
         "properties": {
@@ -6401,7 +6309,7 @@
         ],
         "responses": {
           "204": {
-            "description": "File berhasil dihapus"
+            "description": "File deleted"
           },
           "401": {
             "content": {
@@ -6434,7 +6342,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FileInUseConflictEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -6626,7 +6534,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Agenda berhasil dihapus"
+            "description": "Agenda deleted"
           },
           "401": {
             "content": {
@@ -7263,7 +7171,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Album berhasil dihapus"
+            "description": "Album deleted"
           },
           "401": {
             "content": {
@@ -7538,7 +7446,7 @@
         },
         "responses": {
           "204": {
-            "description": "Urutan foto diperbarui"
+            "description": "Photo order updated"
           },
           "400": {
             "content": {
@@ -7607,7 +7515,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Foto album dihapus"
+            "description": "Album photo deleted"
           },
           "401": {
             "content": {
@@ -7808,7 +7716,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -8020,7 +7928,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Kategori berhasil dihapus"
+            "description": "Category deleted"
           },
           "401": {
             "content": {
@@ -8053,7 +7961,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CategoryInUseConflictEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -8459,7 +8367,7 @@
         },
         "responses": {
           "204": {
-            "description": "Urutan navigasi diperbarui"
+            "description": "Navigation order updated"
           },
           "400": {
             "content": {
@@ -8510,7 +8418,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Item navigasi dihapus"
+            "description": "Navigation item deleted"
           },
           "401": {
             "content": {
@@ -8736,7 +8644,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Halaman berhasil dihapus"
+            "description": "Page deleted"
           },
           "401": {
             "content": {
@@ -9247,7 +9155,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Konten berhasil dihapus"
+            "description": "Post deleted"
           },
           "401": {
             "content": {
@@ -9730,7 +9638,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -10232,7 +10140,7 @@
             }
           },
           "301": {
-            "description": "Redirect permanen ke slug halaman terbaru"
+            "description": "Permanent redirect to the latest page slug"
           },
           "404": {
             "content": {
@@ -10369,7 +10277,7 @@
             }
           },
           "301": {
-            "description": "Redirect permanen ke slug konten terbaru"
+            "description": "Permanent redirect to the latest post slug"
           },
           "404": {
             "content": {
@@ -10746,7 +10654,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Stream gambar profil madrasah"
+            "description": "School profile image stream"
           },
           "401": {
             "content": {
@@ -10962,7 +10870,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Tag berhasil dihapus"
+            "description": "Tag deleted"
           },
           "401": {
             "content": {

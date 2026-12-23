@@ -1,12 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { fundsService } from '../../settings/services/fundsService'
-import {
-  extractFinanceError,
-  extractFinanceErrorCode,
-  extractOverBudgetDetails,
-  type OverBudgetDetails,
-} from '../../shared/format'
+import { readOverBudget, type OverBudgetDetails } from '../../shared/overBudget'
 import type { CashTransactionItem, FundItem } from '../../shared/types'
 
 export function useApprovalsDialogs(options: {
@@ -69,16 +65,8 @@ export function useApprovalsDialogs(options: {
       overBudgetState.value = null
       detailOpen.value = false
     } catch (error: unknown) {
-      if (
-        extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
-      ) {
-        overBudgetState.value = {
-          tx,
-          details: extractOverBudgetDetails(error, tx.amount),
-        }
-        return
-      }
-      overBudgetState.value = null
+      const details = readOverBudget(error)
+      overBudgetState.value = details && { tx, details }
     }
   }
 
@@ -98,7 +86,7 @@ export function useApprovalsDialogs(options: {
       rejectTarget.value = null
       detailOpen.value = false
     } catch (error: unknown) {
-      rejectError.value = extractFinanceError(
+      rejectError.value = readServiceError(
         error,
         'Gagal menolak pengajuan pengeluaran.',
       )

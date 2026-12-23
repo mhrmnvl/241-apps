@@ -11,9 +11,7 @@ use utoipa::IntoParams;
 use uuid::Uuid;
 
 use super::{CreateSalaryAssignmentInput, SalaryAssignmentDto, use_cases};
-use crate::modules::payroll::error::{
-    PayrollHttpError, PayrollUnprocessableEnvelope, parse_json_body,
-};
+use crate::modules::payroll::error::parse_json_body;
 use crate::state::HrState;
 
 #[derive(Debug, Deserialize, IntoParams)]
@@ -95,7 +93,7 @@ pub(crate) async fn handle_list_user_assignments(
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
-        (status = 422, body = PayrollUnprocessableEnvelope),
+        (status = 422, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -103,7 +101,7 @@ pub(crate) async fn handle_create_assignment(
     user: AuthenticatedUser,
     State(state): State<HrState>,
     body: Bytes,
-) -> Result<ApiResponse<SalaryAssignmentDto>, PayrollHttpError> {
+) -> Result<ApiResponse<SalaryAssignmentDto>, AppError> {
     assert_permissions(&user, &["payroll-salaries.update"])?;
     let actor_id = user.user_uuid()?;
     let input: CreateSalaryAssignmentInput = parse_json_body(&body)?;

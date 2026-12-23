@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -16,7 +17,6 @@ import {
   useSchoolProfileQuery,
   useSemestersQuery,
 } from '@/features/counseling/references/composables/useCounselingReferences'
-import { extractCounselingError } from '@/shared/format'
 import { incidentsService } from '../services/incidentsService'
 import type {
   CreateIncidentInput,
@@ -131,9 +131,7 @@ export function useIncidents() {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCounselingError(error, 'Gagal menyimpan catatan insiden.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menyimpan catatan insiden.'))
     },
   })
 
@@ -145,9 +143,7 @@ export function useIncidents() {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCounselingError(error, 'Gagal memperbarui catatan insiden.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memperbarui catatan insiden.'))
     },
   })
 
@@ -158,9 +154,7 @@ export function useIncidents() {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractCounselingError(error, 'Gagal menghapus catatan insiden.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus catatan insiden.'))
     },
   })
 

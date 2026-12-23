@@ -7,7 +7,7 @@ use crate::modules::sessions::repo;
 
 pub async fn execute(pool: &PgPool, session_id: Uuid) -> Result<(), AppError> {
     if !repo::session_exists(pool, session_id).await? {
-        return Err(AppError::not_found("Sesi tidak ditemukan"));
+        return Err(AppError::not_found("SESSION_NOT_FOUND"));
     }
     revoke_session_family_by_id(pool, session_id).await
 }

@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { toast } from 'vue-sonner'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import type { Outcome } from '@/features/exam-room/services/examRoomService'
 import { attendanceFileApi } from '../api/attendanceFileApi'
 import type {
@@ -28,7 +28,7 @@ export const attendanceFileService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, `Gagal mengunggah ${KIND_LABEL[kind]}.`),
+        error: readServiceError(err, `Gagal mengunggah ${KIND_LABEL[kind]}.`),
       }
     }
   },
@@ -45,7 +45,7 @@ export const attendanceFileService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal memuat berkas daftar hadir.'),
+        error: readServiceError(err, 'Gagal memuat berkas daftar hadir.'),
       }
     }
   },
@@ -58,7 +58,7 @@ export const attendanceFileService = {
       const blob = await attendanceFileApi.download(eventId, file.id)
       downloadBlob(blob, file.originalName)
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal mengunduh berkas daftar hadir.'))
+      toast.error(readServiceError(err, 'Gagal mengunduh berkas daftar hadir.'))
     }
   },
 }

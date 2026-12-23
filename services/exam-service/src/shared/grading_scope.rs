@@ -2,9 +2,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::platform::academic::{AcademicLookupPort, TeachingAssignmentRef};
 use crate::platform::hr::HrLookupPort;
 use crate::shared::teacher_scope::has_permission;
@@ -22,7 +22,7 @@ impl GradingScope {
         hr: Arc<dyn HrLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
-    ) -> Result<Self, ExamError> {
+    ) -> Result<Self, AppError> {
         if has_permission(user, "exam-grading.manage-all")
             || has_permission(user, "exam-grading.read-all")
         {
@@ -39,7 +39,7 @@ impl GradingScope {
         hr: Arc<dyn HrLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
-    ) -> Result<Self, ExamError> {
+    ) -> Result<Self, AppError> {
         if has_permission(user, "exam-grading.manage-all") {
             return Ok(Self::fixed(academic, true, false));
         }
@@ -63,7 +63,7 @@ impl GradingScope {
         hr: Arc<dyn HrLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
-    ) -> Result<Self, ExamError> {
+    ) -> Result<Self, AppError> {
         let employee_id = hr.find_employee_id_by_user_id(user.user_uuid()?).await?;
         Ok(Self {
             all: false,
@@ -81,7 +81,7 @@ impl GradingScope {
     pub async fn pairs_for(
         &mut self,
         semester_id: Uuid,
-    ) -> Result<Vec<TeachingAssignmentRef>, ExamError> {
+    ) -> Result<Vec<TeachingAssignmentRef>, AppError> {
         if self.all || self.empty {
             return Ok(Vec::new());
         }
@@ -104,7 +104,7 @@ impl GradingScope {
         subject_id: Uuid,
         classroom_id: Uuid,
         semester_id: Uuid,
-    ) -> Result<bool, ExamError> {
+    ) -> Result<bool, AppError> {
         if self.all {
             return Ok(true);
         }

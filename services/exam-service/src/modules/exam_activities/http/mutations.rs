@@ -2,11 +2,10 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::dtos::{
     ExamActivityDto, UpdateActivityAutoStatusRequest, UpdateActivityPolicyRequest,
     UpdateActivityStatusRequest,
@@ -34,7 +33,7 @@ pub(crate) async fn handle_update_status(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<UpdateActivityStatusRequest>,
-) -> Result<ApiResponse<ExamActivityDto>, ExamError> {
+) -> Result<ApiResponse<ExamActivityDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.manage"])?;
     let updated = use_cases::update_activity_status(&state, &user, id, req.status).await?;
     Ok(ApiResponse::ok(ExamActivityDto::from(updated)))
@@ -59,7 +58,7 @@ pub(crate) async fn handle_update_auto_status(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<UpdateActivityAutoStatusRequest>,
-) -> Result<ApiResponse<ExamActivityDto>, ExamError> {
+) -> Result<ApiResponse<ExamActivityDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.manage"])?;
     let updated = use_cases::update_auto_status(&state, &user, id, req.auto_status).await?;
     Ok(ApiResponse::ok(ExamActivityDto::from(updated)))
@@ -86,7 +85,7 @@ pub(crate) async fn handle_update_policy(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<UpdateActivityPolicyRequest>,
-) -> Result<ApiResponse<ExamActivityDto>, ExamError> {
+) -> Result<ApiResponse<ExamActivityDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.manage-all"])?;
     let actor_id = user.user_uuid()?;
     let updated = use_cases::update_policy(&state, actor_id, id, req).await?;
@@ -111,7 +110,7 @@ pub(crate) async fn handle_rotate_token(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
-) -> Result<ApiResponse<ExamActivityDto>, ExamError> {
+) -> Result<ApiResponse<ExamActivityDto>, AppError> {
     assert_permissions(&user, &["exam-schedules.manage-all"])?;
     let actor_id = user.user_uuid()?;
     let updated = use_cases::rotate_token(&state, actor_id, id).await?;

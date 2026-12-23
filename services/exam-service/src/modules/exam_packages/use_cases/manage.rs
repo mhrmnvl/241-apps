@@ -1,10 +1,9 @@
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{
-    ExamPackageDetail, MAX_TITLE_LENGTH, PACKAGE_CHANGED_MESSAGE, assert_can_change,
-    assert_can_take_from, normalize_title,
+    ExamPackageDetail, MAX_TITLE_LENGTH, assert_can_change, assert_can_take_from, normalize_title,
 };
 use crate::modules::exam_packages::dtos::CreateExamPackageRequest;
 use crate::modules::exam_packages::repo;
@@ -16,13 +15,11 @@ use crate::modules::questions::resolve_author;
 use crate::shared::teacher_scope::{TeacherScope, TeacherScopeResult};
 use crate::state::ExamState;
 
-const KEPT_MESSAGE: &str = "Paket yang menunggu tinjauan atau sudah dijadwalkan tidak bisa dihapus";
-
 pub(crate) async fn create_package(
     state: &ExamState,
     user: &AuthenticatedUser,
     req: CreateExamPackageRequest,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     let title = normalize_title(&req.title)?;
     let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
     scope.assert_covers(req.subject_id, req.grade_id)?;
@@ -44,22 +41,22 @@ pub(crate) async fn rename_package(
     user: &AuthenticatedUser,
     id: Uuid,
     title: &str,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     let clean = normalize_title(title)?;
     let (_, _, edit) = load_owned_editable(state, user, id).await?;
     repo::mutations::rename_package(&state.pool, id, edit, &clean)
         .await?
-        .ok_or_else(|| ExamError::conflict("PACKAGE_CONFLICT", PACKAGE_CHANGED_MESSAGE))
+        .ok_or_else(|| AppError::conflict("PACKAGE_CONFLICT"))
 }
 
 pub(crate) async fn delete_package(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let existing = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     let user_id = user.user_uuid()?;
     assert_can_change(
         existing.package.created_by_id,
@@ -67,7 +64,7 @@ pub(crate) async fn delete_package(
         can_manage_all(user),
     )?;
     if !repo::mutations::soft_delete_unscheduled(&state.pool, id).await? {
-        return Err(ExamError::conflict("PACKAGE_LOCKED", KEPT_MESSAGE));
+        return Err(AppError::conflict("PACKAGE_LOCKED"));
     }
     Ok(())
 }
@@ -76,10 +73,10 @@ pub(crate) async fn copy_package(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<ExamPackageDetail, ExamError> {
+) -> Result<ExamPackageDetail, AppError> {
     let source = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
     scope.assert_covers(source.package.subject_id, source.package.grade_id)?;
     assert_can_take_from(source.package.status)?;

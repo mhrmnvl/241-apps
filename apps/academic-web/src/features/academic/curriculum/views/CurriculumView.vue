@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -26,7 +27,6 @@ import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import CurriculumFormDialog from '../components/CurriculumFormDialog.vue'
 import { createCurriculumColumns } from '../components/curriculumColumns'
 import { useCurricula } from '../composables/useCurricula'
@@ -97,7 +97,7 @@ async function handleSubmit(values: CurriculumFormValues) {
     await saveCurriculum(editingItem.value, values)
     isFormOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractAcademicError(error, 'Gagal menyimpan kurikulum.')
+    formError.value = readServiceError(error, 'Gagal menyimpan kurikulum.')
   }
 }
 

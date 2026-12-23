@@ -1,4 +1,5 @@
 use jiff::Timestamp;
+use platform_core::error::Refusal;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -13,7 +14,7 @@ use crate::shared::policy::{ExamCategory, ExamPolicy, ExamType, category_of};
 pub struct ActivityReadinessCheckDto {
     pub key: ReadinessKey,
     pub ok: bool,
-    pub detail: String,
+    pub detail: Refusal,
 }
 
 impl From<ReadinessCheck> for ActivityReadinessCheckDto {

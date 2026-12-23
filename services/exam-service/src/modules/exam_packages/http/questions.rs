@@ -2,11 +2,10 @@ use axum::Json;
 use axum::extract::{Path, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::dtos::{
     AddPackageQuestionRequest, ExamPackageDetailDto, ReorderPackageQuestionsRequest,
     TakePackageQuestionsRequest, UpdatePackageQuestionRequest,
@@ -32,7 +31,7 @@ pub(crate) async fn handle_get_package_question(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path((id, question_id)): Path<(Uuid, Uuid)>,
-) -> Result<ApiResponse<QuestionDetailDto>, ExamError> {
+) -> Result<ApiResponse<QuestionDetailDto>, AppError> {
     assert_permissions(&user, &["exam-packages.read"])?;
     let question = use_cases::get_package_question(&state, &user, id, question_id).await?;
     Ok(ApiResponse::ok(QuestionDetailDto::from(question)))
@@ -59,7 +58,7 @@ pub(crate) async fn handle_add_package_question(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<AddPackageQuestionRequest>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-packages.update"])?;
     let updated = use_cases::add_question(&state, &user, id, req).await?;
     Ok(ApiResponse::created(ExamPackageDetailDto::from(updated)))
@@ -86,7 +85,7 @@ pub(crate) async fn handle_take_package_questions(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<TakePackageQuestionsRequest>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-packages.update"])?;
     let updated = use_cases::take_questions(&state, &user, id, req).await?;
     Ok(ApiResponse::created(ExamPackageDetailDto::from(updated)))
@@ -113,7 +112,7 @@ pub(crate) async fn handle_reorder_package_questions(
     State(state): State<ExamState>,
     Path(id): Path<Uuid>,
     Json(req): Json<ReorderPackageQuestionsRequest>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-packages.update"])?;
     let updated = use_cases::reorder_questions(&state, &user, id, req).await?;
     Ok(ApiResponse::ok(ExamPackageDetailDto::from(updated)))
@@ -140,7 +139,7 @@ pub(crate) async fn handle_update_package_question(
     State(state): State<ExamState>,
     Path((id, question_id)): Path<(Uuid, Uuid)>,
     Json(req): Json<UpdatePackageQuestionRequest>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-packages.update"])?;
     let updated = use_cases::update_question(&state, &user, id, question_id, req).await?;
     Ok(ApiResponse::ok(ExamPackageDetailDto::from(updated)))
@@ -164,7 +163,7 @@ pub(crate) async fn handle_remove_package_question(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Path((id, question_id)): Path<(Uuid, Uuid)>,
-) -> Result<ApiResponse<ExamPackageDetailDto>, ExamError> {
+) -> Result<ApiResponse<ExamPackageDetailDto>, AppError> {
     assert_permissions(&user, &["exam-packages.update"])?;
     let updated = use_cases::remove_question(&state, &user, id, question_id).await?;
     Ok(ApiResponse::ok(ExamPackageDetailDto::from(updated)))

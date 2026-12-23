@@ -2,9 +2,9 @@ use std::collections::HashMap;
 
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::monitor::{MonitorStatus, clamp_monitor_limit};
 use crate::modules::exam_rooms::domain::{ExamRoom, ExamRoomSupervisor};
 use crate::modules::exam_rooms::dtos::{
@@ -43,7 +43,7 @@ async fn load_monitor_context(
     room_id: Uuid,
     slot_id: Option<Uuid>,
     now: Timestamp,
-) -> Result<MonitorContext, ExamError> {
+) -> Result<MonitorContext, AppError> {
     let room = RoomAccessService::new(&state.pool)
         .assert_can_view(user, room_id)
         .await?;
@@ -61,20 +61,8 @@ async fn load_monitor_context(
     let pkg_ids: Vec<Uuid> = schedules.iter().filter_map(|s| s.package_id).collect();
     let (students, class_rows, subj_rows, q_counts) = tokio::try_join!(
         resolve_student_directory(state, &student_ids),
-        async {
-            state
-                .academic
-                .classrooms_by_ids(&classroom_ids)
-                .await
-                .map_err(ExamError::from)
-        },
-        async {
-            state
-                .academic
-                .subjects_by_ids(&subject_ids)
-                .await
-                .map_err(ExamError::from)
-        },
+        async { state.academic.classrooms_by_ids(&classroom_ids).await },
+        async { state.academic.subjects_by_ids(&subject_ids).await },
         repo::monitor_queries::count_questions_by_packages(&state.pool, &pkg_ids),
     )?;
     let classrooms = class_rows.into_iter().map(|c| (c.id, c.name)).collect();
@@ -101,7 +89,7 @@ async fn build_monitor_page(
     page: i64,
     limit: i64,
     now: Timestamp,
-) -> Result<RoomMonitorResponseDto, ExamError> {
+) -> Result<RoomMonitorResponseDto, AppError> {
     let (start, end) = page_bounds(filtered.len(), page, limit);
     let slice = &filtered[start..end];
     let sess_ids: Vec<Uuid> = slice
@@ -152,7 +140,7 @@ pub(crate) async fn get_room_monitor(
     room_id: Uuid,
     query: RoomMonitorQuery,
     now: Timestamp,
-) -> Result<RoomMonitorResponseDto, ExamError> {
+) -> Result<RoomMonitorResponseDto, AppError> {
     let ctx = load_monitor_context(state, user, room_id, query.slot_id, now).await?;
     let status_filter = query.status.unwrap_or(MonitorStatus::All);
     let filtered: Vec<&RosterEntry> = ctx

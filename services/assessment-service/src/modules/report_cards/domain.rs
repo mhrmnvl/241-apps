@@ -37,9 +37,7 @@ pub(crate) struct DraftRankPlan {
 
 pub(crate) fn validate_averages_ids(ids: &[Uuid]) -> Result<(), AppError> {
     if ids.len() > MAX_AVERAGES_ENROLLMENT_IDS {
-        return Err(AppError::bad_request(
-            "Maksimal 1000 siswa dalam satu permintaan",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_STUDENTS").with("max", 1000));
     }
     Ok(())
 }

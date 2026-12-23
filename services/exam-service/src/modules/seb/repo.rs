@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::seb::domain::SebConfigRecord;
 
 #[derive(FromRow)]
@@ -45,7 +45,7 @@ pub(super) struct SebConfigPatch {
     pub active: Option<bool>,
 }
 
-pub(super) async fn list(pool: &PgPool) -> Result<Vec<SebConfigRecord>, ExamError> {
+pub(super) async fn list(pool: &PgPool) -> Result<Vec<SebConfigRecord>, AppError> {
     let rows: Vec<SebConfigRow> = sqlx::query_as(
         "SELECT id, name, config_key, storage_key, active, created_by_id, created_at, updated_at \
          FROM seb_configs \
@@ -56,7 +56,7 @@ pub(super) async fn list(pool: &PgPool) -> Result<Vec<SebConfigRecord>, ExamErro
     Ok(rows.into_iter().map(Into::into).collect())
 }
 
-pub(super) async fn list_active(pool: &PgPool) -> Result<Vec<SebConfigRecord>, ExamError> {
+pub(super) async fn list_active(pool: &PgPool) -> Result<Vec<SebConfigRecord>, AppError> {
     let rows: Vec<SebConfigRow> = sqlx::query_as(
         "SELECT id, name, config_key, storage_key, active, created_by_id, created_at, updated_at \
          FROM seb_configs \
@@ -71,7 +71,7 @@ pub(super) async fn list_active(pool: &PgPool) -> Result<Vec<SebConfigRecord>, E
 pub(super) async fn find_by_id(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<SebConfigRecord>, ExamError> {
+) -> Result<Option<SebConfigRecord>, AppError> {
     let row: Option<SebConfigRow> = sqlx::query_as(
         "SELECT id, name, config_key, storage_key, active, created_by_id, created_at, updated_at \
          FROM seb_configs \
@@ -86,7 +86,7 @@ pub(super) async fn find_by_id(
 pub(super) async fn find_by_config_key(
     pool: &PgPool,
     config_key: &str,
-) -> Result<Option<SebConfigRecord>, ExamError> {
+) -> Result<Option<SebConfigRecord>, AppError> {
     let row: Option<SebConfigRow> = sqlx::query_as(
         "SELECT id, name, config_key, storage_key, active, created_by_id, created_at, updated_at \
          FROM seb_configs \
@@ -101,7 +101,7 @@ pub(super) async fn find_by_config_key(
 pub(super) async fn insert(
     pool: &PgPool,
     input: &NewSebConfig<'_>,
-) -> Result<SebConfigRecord, ExamError> {
+) -> Result<SebConfigRecord, AppError> {
     let res: Result<SebConfigRow, sqlx::Error> = sqlx::query_as(
         "INSERT INTO seb_configs (id, name, config_key, storage_key, active, created_by_id) \
          VALUES ($1, $2, $3, $4, $5, $6) \
@@ -117,10 +117,10 @@ pub(super) async fn insert(
     .await;
     match res {
         Ok(row) => Ok(row.into()),
-        Err(sqlx::Error::Database(db_err)) if db_err.code().as_deref() == Some("23505") => Err(
-            ExamError::conflict("CONFIG_KEY_EXISTS", "Config Key sudah terdaftar"),
-        ),
-        Err(err) => Err(ExamError::from(err)),
+        Err(sqlx::Error::Database(db_err)) if db_err.code().as_deref() == Some("23505") => {
+            Err(AppError::conflict("CONFIG_KEY_EXISTS"))
+        }
+        Err(err) => Err(AppError::from(err)),
     }
 }
 
@@ -128,7 +128,7 @@ pub(super) async fn update(
     pool: &PgPool,
     id: Uuid,
     patch: &SebConfigPatch,
-) -> Result<Option<SebConfigRecord>, ExamError> {
+) -> Result<Option<SebConfigRecord>, AppError> {
     let row: Option<SebConfigRow> = sqlx::query_as(
         "UPDATE seb_configs \
          SET name = COALESCE($2, name), \
@@ -145,7 +145,7 @@ pub(super) async fn update(
     Ok(row.map(Into::into))
 }
 
-pub(super) async fn delete(pool: &PgPool, id: Uuid) -> Result<Option<SebConfigRecord>, ExamError> {
+pub(super) async fn delete(pool: &PgPool, id: Uuid) -> Result<Option<SebConfigRecord>, AppError> {
     let row: Option<SebConfigRow> = sqlx::query_as(
         "DELETE FROM seb_configs \
          WHERE id = $1 \

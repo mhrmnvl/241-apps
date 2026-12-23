@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -86,7 +87,7 @@ const emit = defineEmits<{
                 v-for="item in preview.skipped"
                 :key="item.applicationId"
               >
-                {{ item.applicantName }}: {{ item.reason }}
+                {{ item.applicantName }}: {{ refusalSentence(item.refusal) }}
               </li>
             </ul>
           </div>

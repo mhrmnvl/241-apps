@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
@@ -7,7 +8,6 @@ import {
   academicYearApi,
 } from '@/features/academic/academic-year'
 import { semesterTypeApi } from '@/features/academic/semester-type'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { semesterApi } from '../api/semesterApi'
 import {
   toSemesterCreatePayload,
@@ -113,7 +113,7 @@ export function useSemesters() {
       toast.success('Semester berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal menghapus semester.'))
+      toast.error(readServiceError(error, 'Gagal menghapus semester.'))
       return false
     }
   }
@@ -134,7 +134,7 @@ export function useSemesters() {
       return fresh.data ?? semestersQuery.data.value ?? []
     } catch (error: unknown) {
       toast.error(
-        extractAcademicError(
+        readServiceError(
           error,
           type === 'activate'
             ? 'Gagal mengaktifkan semester.'
@@ -153,7 +153,7 @@ export function useSemesters() {
       toast.success('Penyalinan data semester berhasil!')
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal menyalin data semester.'))
+      toast.error(readServiceError(error, 'Gagal menyalin data semester.'))
       return false
     }
   }

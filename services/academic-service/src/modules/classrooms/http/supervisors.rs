@@ -132,7 +132,7 @@ pub(crate) async fn handle_update_classroom_supervisor(
     tag = "Classroom Supervisors",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Wali kelas berhasil dihapus"),
+        (status = 204, description = "Homeroom teacher removed"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

@@ -1,8 +1,8 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::domain::OfflineResult;
 
 use super::{OfflineResultRow, RESULT_COLS};
@@ -17,7 +17,7 @@ pub(crate) async fn queue_publication(
     pool: &PgPool,
     schedule_id: Uuid,
     student_ids: &[Uuid],
-) -> Result<usize, ExamError> {
+) -> Result<usize, AppError> {
     if student_ids.is_empty() {
         return Ok(0);
     }
@@ -45,7 +45,7 @@ pub(crate) async fn find_candidates(
     now: Timestamp,
     limit: i64,
     exclude_ids: &[Uuid],
-) -> Result<Vec<OfflineResult>, ExamError> {
+) -> Result<Vec<OfflineResult>, AppError> {
     let sql = format!(
         "SELECT {RESULT_COLS}
          FROM exam_offline_results
@@ -74,7 +74,7 @@ pub(crate) async fn mark_sent(
     id: Uuid,
     at: Timestamp,
     expected_entered_at: Timestamp,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     let res = sqlx::query(
         "UPDATE exam_offline_results
          SET publication_status = 'SENT',
@@ -101,7 +101,7 @@ pub(crate) async fn mark_failed(
     reason: &str,
     permanent: bool,
     expected_entered_at: Timestamp,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     let next_status = if permanent { "FAILED" } else { "PENDING" };
     let res = sqlx::query(
         "UPDATE exam_offline_results

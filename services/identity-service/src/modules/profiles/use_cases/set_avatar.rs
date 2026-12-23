@@ -1,10 +1,11 @@
 use axum::extract::Multipart;
 use platform_core::error::AppError;
+use platform_core::multipart::read_single_file;
 use uuid::Uuid;
 
 use crate::modules::profiles::domain::ProfileWithAvatarResponseDto;
 use crate::modules::profiles::repo::{avatar_repo, profile_repo};
-use crate::shared::upload::{extract_single_file, validate_avatar_upload};
+use crate::shared::upload::{MAX_AVATAR_BYTES, validate_avatar_upload};
 use crate::state::IdentityState;
 
 use super::get_profile;
@@ -17,18 +18,20 @@ pub async fn execute(
     let storage = state
         .storage
         .as_ref()
-        .ok_or_else(|| AppError::service_unavailable("Penyimpanan file belum dikonfigurasi"))?;
+        .ok_or_else(|| AppError::service_unavailable("STORAGE_NOT_CONFIGURED"))?;
     if profile_repo::find_by_user_id(&state.pool, user_id)
         .await?
         .is_none()
     {
-        return Err(AppError::not_found("Profil akun tidak ditemukan"));
+        return Err(AppError::not_found("PROFILE_NOT_FOUND"));
     }
 
-    let (raw_name, raw_bytes) = extract_single_file(multipart).await?;
-    let validated = validate_avatar_upload(&raw_name, raw_bytes)?;
+    let file = read_single_file(multipart, "file", "avatar.bin")
+        .await
+        .map_err(|failure| failure.into_error(MAX_AVATAR_BYTES))?;
+    let validated = validate_avatar_upload(&file.name, file.bytes)?;
     let size_bytes = i32::try_from(validated.bytes.len())
-        .map_err(|_| AppError::bad_request("Ukuran file tidak valid"))?;
+        .map_err(|_| AppError::bad_request("INVALID_FILE_SIZE"))?;
     let file_uuid = Uuid::new_v4();
     let filename = format!("{file_uuid}.{}", validated.extension);
     let storage_key = format!("profiles/avatars/{user_id}/{filename}");

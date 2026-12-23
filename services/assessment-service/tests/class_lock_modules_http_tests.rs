@@ -98,7 +98,7 @@ async fn extracurricular_scores_reject_changes_in_a_locked_class_only(pool: PgPo
     let (status, rejected) =
         extra::put(&clubs.ctx.app, &url, Some("admin"), body(Some("B"))).await?;
     assert_eq!(status, StatusCode::CONFLICT);
-    assert_eq!(rejected["code"], "CLASSROOM_LOCKED");
+    assert_eq!(rejected["code"], "CLASS_LOCKED");
     let saved = "SELECT enrollment_id FROM extracurricular_scores";
     let rows: Vec<Uuid> = sqlx::query_scalar(saved).fetch_all(&pool).await?;
     assert_eq!(rows, [] as [uuid::Uuid; 0]);
@@ -160,7 +160,7 @@ async fn rdm_import_after_preview_writes_nothing_once_the_class_is_locked(
     publish_card(&pool, classmate.id).await?;
     let (status, rejected) = send("/assessment-items/rdm/import").await?;
     assert_eq!(status, StatusCode::CONFLICT);
-    assert_eq!(rejected["code"], "CLASSROOM_LOCKED");
+    assert_eq!(rejected["code"], "CLASS_LOCKED");
     let written: i64 =
         sqlx::query_scalar("SELECT COUNT(*) FROM student_scores WHERE assessment_item_id = $1")
             .bind(item)

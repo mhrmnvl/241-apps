@@ -53,7 +53,7 @@ pub(crate) struct SyncCaseIncidentsInput {
 
 impl CreateCaseInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
-        self.title = require_text(&self.title, "Judul kasus", Some(MAX_TITLE_CHARS))?;
+        self.title = require_text(&self.title, "caseTitle", Some(MAX_TITLE_CHARS))?;
         self.summary = trim_opt(self.summary);
         Ok(self)
     }
@@ -62,7 +62,7 @@ impl CreateCaseInput {
 impl UpdateCaseInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
         if let Some(raw) = self.title {
-            self.title = Some(require_text(&raw, "Judul kasus", Some(MAX_TITLE_CHARS))?);
+            self.title = Some(require_text(&raw, "caseTitle", Some(MAX_TITLE_CHARS))?);
         }
         self.summary = self.summary.normalize();
         Ok(self)

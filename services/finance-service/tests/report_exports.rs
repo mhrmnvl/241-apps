@@ -103,7 +103,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -1237,7 +1237,7 @@ async fn handles_fail_soft_school_profile_and_bulk_router_timeout(pool: PgPool) 
         tokens.clone(),
         Arc::new(RecordingAudit::default()),
         empty_ports(Arc::new(StubIdentityLookup {
-            profile: Err(AppError::service_unavailable("identity down")),
+            profile: Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE")),
             delay: Duration::ZERO,
         })),
         Duration::from_secs(60),

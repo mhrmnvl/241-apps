@@ -401,12 +401,12 @@ impl World {
             .call(request.verb.clone(), &request.uri, &request.body)
             .await?;
         if !status.is_success() {
-            let text = format!("{} {}", body["code"], body["message"]);
+            let text = format!("{} {}", body["code"], body["data"]);
             return Ok(Err((status.as_u16(), text)));
         }
-        Ok(body["data"]["errors"][0]["error"]
-            .as_str()
-            .map_or(Ok(()), |error| Err((0, error.to_owned()))))
+        Ok(body["data"]["errors"][0]
+            .get("error")
+            .map_or(Ok(()), |error| Err((0, error.to_string()))))
     }
 
     pub async fn post(&self, uri: &str, body: &Value) -> TestResult<(StatusCode, Value)> {

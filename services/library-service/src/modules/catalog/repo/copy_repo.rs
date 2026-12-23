@@ -133,12 +133,7 @@ pub(crate) async fn update(
     .bind(input.notes.value())
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| {
-        AppError::conflict(
-            "COPY_BORROWED_OR_MISSING",
-            "Eksemplar sedang dipinjam atau tidak ditemukan",
-        )
-    })?;
+    let row = row.ok_or_else(|| AppError::conflict("COPY_BORROWED_OR_MISSING"))?;
     BookCopy::try_from(row)
 }
 
@@ -153,10 +148,7 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::conflict(
-            "COPY_BORROWED_OR_MISSING",
-            "Eksemplar sedang dipinjam atau tidak ditemukan",
-        ));
+        return Err(AppError::conflict("COPY_BORROWED_OR_MISSING"));
     }
     Ok(())
 }

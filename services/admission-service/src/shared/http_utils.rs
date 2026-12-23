@@ -9,8 +9,6 @@ use serde::Deserialize;
 use serde::de::Deserializer;
 use uuid::Uuid;
 
-const INVALID_DATE_MESSAGE: &str = "Format tanggal tidak valid";
-
 pub fn extract_bearer_token(headers: &HeaderMap) -> Option<String> {
     let raw = headers.get(AUTHORIZATION)?.to_str().ok()?.trim();
     let (scheme, token) = raw.split_once(char::is_whitespace)?;
@@ -64,7 +62,7 @@ fn percent_encode_rfc5987(input: &str) -> String {
 }
 
 pub fn require_date(raw: &str) -> Result<Date, AppError> {
-    parse_flexible_date(raw).ok_or_else(|| AppError::bad_request(INVALID_DATE_MESSAGE))
+    parse_flexible_date(raw).ok_or_else(|| AppError::bad_request("INVALID_DATE"))
 }
 
 pub fn parse_optional_uuid(raw: Option<&str>, field_label: &str) -> Result<Option<Uuid>, AppError> {
@@ -73,7 +71,7 @@ pub fn parse_optional_uuid(raw: Option<&str>, field_label: &str) -> Result<Optio
     };
     Uuid::parse_str(trimmed)
         .map(Some)
-        .map_err(|_| AppError::bad_request(format!("{field_label} tidak valid")))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", field_label))
 }
 
 pub fn format_rupiah_id(amount: i64) -> String {
@@ -96,15 +94,16 @@ pub fn format_rupiah_id(amount: i64) -> String {
 pub fn require_trimmed_non_empty(
     raw: &str,
     max_chars: usize,
-    empty_msg: &str,
-    too_long_msg: &str,
+    field: &str,
 ) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(empty_msg));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", field));
     }
     if trimmed.chars().count() > max_chars {
-        return Err(AppError::bad_request(too_long_msg));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max_chars));
     }
     Ok(trimmed.to_owned())
 }
@@ -146,7 +145,7 @@ where
                 "" => Ok(None),
                 "true" | "1" => Ok(Some(true)),
                 "false" | "0" => Ok(Some(false)),
-                _ => Err(E::custom("nilai boolean tidak valid")),
+                _ => Err(E::custom("invalid boolean value")),
             }
         }
     }
@@ -164,7 +163,7 @@ where
     };
     Uuid::parse_str(trimmed)
         .map(Some)
-        .map_err(|_| serde::de::Error::custom("format UUID tidak valid"))
+        .map_err(|_| serde::de::Error::custom("invalid UUID"))
 }
 
 pub fn deserialize_optional_from_str<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>

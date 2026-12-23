@@ -84,7 +84,7 @@ pub(in crate::modules::reference_data) async fn update(
     .bind(is_usable)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Kondisi inventaris tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("ASSET_CONDITION_NOT_FOUND"))?;
     Ok(InventoryConditionDto::from(row))
 }
 
@@ -99,7 +99,7 @@ pub(in crate::modules::reference_data) async fn delete(
         .map_err(map_pg_delete_err)?
         .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Kondisi inventaris tidak ditemukan"));
+        return Err(AppError::not_found("ASSET_CONDITION_NOT_FOUND"));
     }
     Ok(())
 }

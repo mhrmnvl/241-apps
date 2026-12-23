@@ -4,7 +4,6 @@ use serde_json::json;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_grading::domain::validate_grade_input;
 use crate::modules::exam_sessions::{
     ExamAnswerRecord, ExamSession, ExamSessionStatus, session_status_str,
@@ -34,7 +33,7 @@ async fn find_answer_tx(
     tx: &mut Transaction<'_, Postgres>,
     session_id: Uuid,
     question_id: Uuid,
-) -> Result<Option<ExamAnswerRecord>, ExamError> {
+) -> Result<Option<ExamAnswerRecord>, AppError> {
     let sql = format!(
         "SELECT {ANSWER_COLS} FROM exam_answers WHERE session_id = $1 AND question_id = $2"
     );
@@ -51,7 +50,7 @@ async fn upsert_graded_answer_tx(
     input: &GradeAnswerWrite<'_>,
     note: Option<&str>,
     at: Timestamp,
-) -> Result<ExamAnswerRecord, ExamError> {
+) -> Result<ExamAnswerRecord, AppError> {
     let q_id = input.source.question_id;
     let client_id = format!("paper-{q_id}");
     let sql = format!(
@@ -83,7 +82,7 @@ async fn upsert_graded_answer_tx(
 async fn load_scoring_answers_tx(
     tx: &mut Transaction<'_, Postgres>,
     session_id: Uuid,
-) -> Result<Vec<ExamAnswerForScoring>, ExamError> {
+) -> Result<Vec<ExamAnswerForScoring>, AppError> {
     let ans_sql = format!(
         "SELECT {ANSWER_COLS} FROM exam_answers WHERE session_id = $1 ORDER BY created_at ASC, id ASC"
     );
@@ -109,7 +108,7 @@ async fn load_scoring_answers_tx(
 async fn queue_score_publication_tx(
     tx: &mut Transaction<'_, Postgres>,
     session_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     sqlx::query(
         "INSERT INTO score_publications (session_id)
          VALUES ($1)
@@ -131,7 +130,7 @@ async fn queue_score_publication_tx(
 async fn lock_finished_session_tx(
     tx: &mut Transaction<'_, Postgres>,
     session_id: Uuid,
-) -> Result<Option<ExamSession>, ExamError> {
+) -> Result<Option<ExamSession>, AppError> {
     let lock_sql = format!("SELECT {SESSION_COLS} FROM exam_sessions WHERE id = $1 FOR UPDATE");
     let current_row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(lock_sql))
         .bind(session_id)
@@ -142,10 +141,7 @@ async fn lock_finished_session_tx(
     };
     let current: ExamSession = current_row.try_into()?;
     if current.status == ExamSessionStatus::InProgress {
-        return Err(ExamError::Platform(AppError::Conflict {
-            code: None,
-            message: "Sesi ujian belum selesai".to_owned(),
-        }));
+        return Err(AppError::conflict("SESSION_NOT_FINISHED"));
     }
     Ok(Some(current))
 }
@@ -154,7 +150,7 @@ pub(crate) async fn apply_grade(
     pool: &PgPool,
     input: &GradeAnswerWrite<'_>,
     sources: &[PaperSource],
-) -> Result<Option<(ExamAnswerRecord, ExamSession)>, ExamError> {
+) -> Result<Option<(ExamAnswerRecord, ExamSession)>, AppError> {
     let mut tx = pool.begin().await?;
     let Some(current) = lock_finished_session_tx(&mut tx, input.session_id).await? else {
         return Ok(None);

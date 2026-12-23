@@ -19,12 +19,12 @@ pub(crate) async fn execute(
 ) -> Result<BudgetPlanDto, AppError> {
     let mut tx = state.pool.begin().await?;
     let Some(academic_year_id) = plan_repo::find_academic_year_id_tx(&mut *tx, id).await? else {
-        return Err(AppError::not_found("Rencana anggaran tidak ditemukan"));
+        return Err(AppError::not_found("BUDGET_PLAN_NOT_FOUND"));
     };
     acquire_advisory_locks_tx(&mut tx, &[budget_year_lock_key(academic_year_id)]).await?;
 
     let Some(source) = plan_repo::find_by_id_tx(&mut tx, id).await? else {
-        return Err(AppError::not_found("Rencana anggaran tidak ditemukan"));
+        return Err(AppError::not_found("BUDGET_PLAN_NOT_FOUND"));
     };
     assert_revisable_budget_plan(&source)?;
 

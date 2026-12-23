@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { ServiceRequestError } from '@/shared/api/clients'
@@ -5,7 +6,6 @@ import { rdmApi } from '../api/rdmApi'
 import { rdmKeys } from '../queryKeys'
 import type { RdmAccountFormValues } from '../schemas/rdmAccountSchema'
 import type { RdmAccountResponseDto, RdmPushResponseDto } from '../types'
-import { rdmErrorMessage } from '../utils/rdmDownload'
 
 export function useRdmPush(
   teachingAssignmentId: () => string,
@@ -48,7 +48,7 @@ export function useRdmPush(
     () => accountQuery.error.value,
     (err) => {
       if (isOpen() && err) {
-        error.value = rdmErrorMessage(err, 'Gagal memuat akun RDM.')
+        error.value = readServiceError(err, 'Gagal memuat akun RDM.')
       }
     },
   )
@@ -65,7 +65,7 @@ export function useRdmPush(
       error.value = ''
     },
     onError: (err) => {
-      error.value = rdmErrorMessage(err, 'Gagal menyimpan akun RDM.')
+      error.value = readServiceError(err, 'Gagal menyimpan akun RDM.')
     },
   })
 
@@ -78,7 +78,7 @@ export function useRdmPush(
       resendMessage.value = ''
     },
     onError: (err) => {
-      const message = rdmErrorMessage(err, 'Gagal mengirim nilai ke RDM.')
+      const message = readServiceError(err, 'Gagal mengirim nilai ke RDM.')
       const isAlreadySent =
         err instanceof ServiceRequestError && err.code === 'RDM_ALREADY_SENT'
       if (isAlreadySent) resendMessage.value = message

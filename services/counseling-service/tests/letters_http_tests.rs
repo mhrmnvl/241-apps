@@ -72,7 +72,7 @@ impl ObjectStoragePort for SpyStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("missing object"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -1248,7 +1248,7 @@ async fn letter_cross_incident_guard_and_delete_attachment_cleanup_work(
     )
     .await?;
     assert_eq!(cross_400, StatusCode::BAD_REQUEST);
-    assert_eq!(cross_body["code"], "CROSS_STUDENT_REFERENCE");
+    assert_eq!(cross_body["code"], "LETTER_INCIDENT_MISMATCH");
 
     let draft = create_warning_draft(&app, ids.student_a, 1, "2026-09-10").await?;
     let letter_id = draft["data"]["id"].as_str().ok_or("missing id")?;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
 import {
   FloatingField,
@@ -19,7 +20,6 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { Switch } from '@mts241alikhlash/ui/switch'
-import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { examActivityApi } from '../api/examActivityApi'
 import type { ExamPolicy } from '../types'
 import {
@@ -82,7 +82,10 @@ const onSubmit = handleSubmit(async (form) => {
     emit('saved', response.policy)
     emit('update:open', false)
   } catch (err: unknown) {
-    saveError.value = messageOf(err, 'Kebijakan kegiatan gagal disimpan.')
+    saveError.value = readServiceError(
+      err,
+      'Kebijakan kegiatan gagal disimpan.',
+    )
   }
 })
 </script>

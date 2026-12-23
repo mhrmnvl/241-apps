@@ -20,7 +20,7 @@ import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { createAlbumColumns } from '../components/albumColumns'
 import {
   useAlbumsListQuery,
@@ -57,7 +57,7 @@ async function handlePublish(album: GalleryAlbumListItem) {
       body: { version: album.version },
     })
   } catch (error: unknown) {
-    toast.error(getPortalErrorMessage(error, 'Gagal menerbitkan album.'))
+    toast.error(readServiceError(error, 'Gagal menerbitkan album.'))
   }
 }
 

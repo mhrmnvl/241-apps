@@ -51,7 +51,7 @@ pub(in crate::modules::cases) async fn ensure_active_case_exists(
             .await?;
     found
         .map(|_| ())
-        .ok_or_else(|| AppError::not_found("Kasus konseling tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("COUNSELING_CASE_NOT_FOUND"))
 }
 
 pub(in crate::modules::cases) async fn find_by_id(
@@ -67,7 +67,7 @@ pub(in crate::modules::cases) async fn find_by_id(
         .bind(id)
         .fetch_optional(pool)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Kasus konseling tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("COUNSELING_CASE_NOT_FOUND"))?;
     CaseRecord::try_from(row)
 }
 

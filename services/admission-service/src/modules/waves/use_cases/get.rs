@@ -12,7 +12,7 @@ pub(in crate::modules::waves) async fn execute(
 ) -> Result<WaveDto, AppError> {
     let (wave, app_count) = repo::reader::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Gelombang pendaftaran tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("WAVE_NOT_FOUND"))?;
     let ay_map = academic_year_map(state, &[wave.academic_year_id]).await?;
     let academic_year = ay_map.get(&wave.academic_year_id).cloned();
     Ok(WaveDto::from_row(wave, academic_year, Some(app_count)))

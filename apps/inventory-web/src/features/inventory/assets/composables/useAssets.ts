@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -7,7 +8,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { extractInventoryError } from '@/shared/format'
 import { assetService } from '../services/assetService'
 import type { AssetListQuery } from '../types'
 
@@ -71,7 +71,7 @@ export function useAssets() {
       ])
     },
     onError: (error: unknown) => {
-      toast.error(extractInventoryError(error, 'Gagal menghapus data aset.'))
+      toast.error(readServiceError(error, 'Gagal menghapus data aset.'))
     },
   })
 
@@ -95,7 +95,7 @@ export function useAssets() {
   const totalItems = computed(() => listQuery.data.value?.meta.total ?? 0)
   const loadError = computed(() =>
     listQuery.isError.value
-      ? extractInventoryError(
+      ? readServiceError(
           listQuery.error.value,
           'Gagal memuat daftar aset inventaris.',
         )

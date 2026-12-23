@@ -20,12 +20,12 @@ pub(in crate::modules::cash_transactions) async fn execute(
     req: VoidCashTransactionRequest,
     actor_id: Uuid,
 ) -> Result<CashTransactionDto, AppError> {
-    let void_reason = normalize_reason(&req.void_reason, "Alasan pembatalan")?;
+    let void_reason = normalize_reason(&req.void_reason, "cancelReason")?;
 
     let mut tx = state.pool.begin().await?;
     let existing = find_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Transaksi kas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CASH_TRANSACTION_NOT_FOUND"))?;
     let journal_entry_id = assert_voidable_status(existing.status, existing.journal_entry_id)?;
 
     let active_deposit = find_active_deposit_for_cash_tx(&mut tx, existing.id).await?;

@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { semesterApi } from '../api/semesterApi'
 import type {
   PromotionPayload,
@@ -46,7 +46,7 @@ export function usePromotionMutations(options: {
       ])
     },
     onError: (error: unknown) => {
-      toast.error(extractAcademicError(error, 'Gagal menyalin kelas.'))
+      toast.error(readServiceError(error, 'Gagal menyalin kelas.'))
     },
   })
 
@@ -58,7 +58,7 @@ export function usePromotionMutations(options: {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractAcademicError(error, 'Gagal memuat ringkasan kenaikan kelas.'),
+        readServiceError(error, 'Gagal memuat ringkasan kenaikan kelas.'),
       )
     },
   })
@@ -74,9 +74,7 @@ export function usePromotionMutations(options: {
       })
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractAcademicError(error, 'Gagal memproses kenaikan kelas.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memproses kenaikan kelas.'))
     },
   })
 

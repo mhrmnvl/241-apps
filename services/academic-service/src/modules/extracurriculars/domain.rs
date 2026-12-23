@@ -86,12 +86,12 @@ pub(crate) struct ValidatedExtracurricular {
 pub(crate) fn validate_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Nama ekstrakurikuler wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "extracurricularName"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Nama ekstrakurikuler maksimal {MAX_NAME_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "extracurricularName")
+            .with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
@@ -109,9 +109,9 @@ pub(crate) fn validate_optional_text(
         return Ok(None);
     }
     if trimmed.chars().count() > max_chars {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_chars} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_chars));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -120,14 +120,14 @@ pub(crate) fn validate_schedule(
     input: SaveExtracurricularScheduleInput,
 ) -> Result<ValidatedSchedule, AppError> {
     if !(1..=7).contains(&input.day_of_week) {
-        return Err(AppError::bad_request("Jadwal latihan tidak valid"));
+        return Err(AppError::bad_request("INVALID_PRACTICE_SCHEDULE"));
     }
     let start = parse_hh_mm(&input.start_time)?;
     let end = parse_hh_mm(&input.end_time)?;
     if end <= start {
-        return Err(AppError::bad_request("Jadwal latihan tidak valid"));
+        return Err(AppError::bad_request("INVALID_PRACTICE_SCHEDULE"));
     }
-    let place = validate_optional_text(input.place, MAX_PLACE_CHARS, "Tempat latihan")?;
+    let place = validate_optional_text(input.place, MAX_PLACE_CHARS, "practicePlace")?;
     Ok(ValidatedSchedule {
         day_of_week: input.day_of_week,
         start_time: format_hh_mm(start),
@@ -138,9 +138,7 @@ pub(crate) fn validate_schedule(
 
 pub(crate) fn validate_enrollment_ids(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.len() > MAX_ENROLLMENT_IDS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_ENROLLMENT_IDS} anggota per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_MEMBERS").with("max", MAX_ENROLLMENT_IDS));
     }
     let mut seen = HashSet::with_capacity(ids.len());
     let mut unique = Vec::with_capacity(ids.len());
@@ -158,12 +156,12 @@ impl SaveExtracurricularInput {
         let description = validate_optional_text(
             self.description,
             MAX_DESCRIPTION_CHARS,
-            "Deskripsi ekstrakurikuler",
+            "extracurricularDescription",
         )?;
         if self.schedules.len() > MAX_SCHEDULES {
-            return Err(AppError::bad_request(format!(
-                "Maksimal {MAX_SCHEDULES} jadwal latihan"
-            )));
+            return Err(
+                AppError::bad_request("TOO_MANY_PRACTICE_SCHEDULES").with("max", MAX_SCHEDULES)
+            );
         }
         let schedules = self
             .schedules

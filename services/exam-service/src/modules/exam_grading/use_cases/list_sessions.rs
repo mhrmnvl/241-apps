@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_grading::domain::{GradingSessionRow, without_superseded_sessions};
 use crate::modules::exam_grading::dtos::GradingSessionQuery;
 use crate::modules::exam_grading::repo::sessions::find_page_by_schedules;
@@ -34,7 +34,7 @@ async fn list_filtered_page(
     page: i64,
     limit: i64,
     status: Option<ExamSessionStatus>,
-) -> Result<PaginatedResult<GradingSessionRow>, ExamError> {
+) -> Result<PaginatedResult<GradingSessionRow>, AppError> {
     let offset = (page - 1).saturating_mul(limit);
     let (raw, total) =
         find_page_by_schedules(&state.pool, schedule_ids, status, limit, offset).await?;
@@ -61,7 +61,7 @@ async fn list_filtered_page(
 async fn makeup_participant_ids(
     state: &ExamState,
     makeup_ids: &[Uuid],
-) -> Result<HashSet<Uuid>, ExamError> {
+) -> Result<HashSet<Uuid>, AppError> {
     let mut on_makeup = HashSet::new();
     for &mid in makeup_ids {
         for p in list_schedule_participants(&state.pool, mid).await? {
@@ -78,7 +78,7 @@ async fn list_regular_roster_page(
     makeup_ids: &[Uuid],
     page: i64,
     limit: i64,
-) -> Result<PaginatedResult<GradingSessionRow>, ExamError> {
+) -> Result<PaginatedResult<GradingSessionRow>, AppError> {
     let (sessions, _) =
         find_page_by_schedules(&state.pool, schedule_ids, None, ROSTER_LIMIT, 0).await?;
     let current = without_superseded_sessions(sessions, schedule.id);
@@ -130,7 +130,7 @@ pub(crate) async fn list_grading_sessions(
     user: &AuthenticatedUser,
     schedule_id: Uuid,
     query: GradingSessionQuery,
-) -> Result<PaginatedResult<GradingSessionRow>, ExamError> {
+) -> Result<PaginatedResult<GradingSessionRow>, AppError> {
     let schedule = authorize_read_schedule(state, user, schedule_id).await?;
     let page = query.page.unwrap_or(1).max(1);
     let limit = query.limit.unwrap_or(10).clamp(1, 1000);

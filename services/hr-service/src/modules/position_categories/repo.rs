@@ -27,10 +27,7 @@ fn map_insert_error(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict(
-            "POSITION_CATEGORY_CODE_EXISTS",
-            "Kode kategori jabatan sudah digunakan",
-        );
+        return AppError::conflict("POSITION_CATEGORY_CODE_EXISTS");
     }
     AppError::from(err)
 }
@@ -82,7 +79,7 @@ pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<PositionCatego
     .await?;
 
     row.map(PositionCategoryDto::from)
-        .ok_or_else(|| AppError::not_found("Kategori jabatan tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("POSITION_CATEGORY_NOT_FOUND"))
 }
 
 pub(super) async fn insert(
@@ -121,7 +118,7 @@ pub(super) async fn update_name(
     .await?;
 
     row.map(PositionCategoryDto::from)
-        .ok_or_else(|| AppError::not_found("Kategori jabatan tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("POSITION_CATEGORY_NOT_FOUND"))
 }
 
 pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
@@ -137,7 +134,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .await?;
 
     if locked.is_none() {
-        return Err(AppError::not_found("Kategori jabatan tidak ditemukan"));
+        return Err(AppError::not_found("POSITION_CATEGORY_NOT_FOUND"));
     }
 
     let in_use: bool = sqlx::query_scalar(
@@ -151,10 +148,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .await?;
 
     if in_use {
-        return Err(AppError::conflict(
-            "POSITION_CATEGORY_IN_USE",
-            "Kategori jabatan masih digunakan oleh jabatan aktif",
-        ));
+        return Err(AppError::conflict("POSITION_CATEGORY_IN_USE"));
     }
 
     sqlx::query("UPDATE position_categories SET deleted_at = now() WHERE id = $1")

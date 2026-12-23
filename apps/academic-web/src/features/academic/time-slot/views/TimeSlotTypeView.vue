@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -15,7 +16,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import TimeSlotTypeFormDialog from '../components/TimeSlotTypeFormDialog.vue'
 import { createTimeSlotTypeColumns } from '../components/timeSlotTypeColumns'
 import { timeSlotApi } from '../api/timeSlotApi'
@@ -63,7 +63,7 @@ async function handleDelete(
     toast.success('Tipe jam berhasil dihapus.')
     closeAlert()
   } catch (error: unknown) {
-    toast.error(extractAcademicError(error, 'Gagal menghapus tipe jam.'))
+    toast.error(readServiceError(error, 'Gagal menghapus tipe jam.'))
   } finally {
     setLoading(false)
   }

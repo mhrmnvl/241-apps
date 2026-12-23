@@ -17,14 +17,13 @@ use super::build_leave_request_dto;
 use crate::modules::credentials::PresenceSubjectType;
 use crate::modules::daily_records::PresenceDayStatus;
 use crate::modules::{attendance_periods, credentials, daily_records};
-use crate::shared::error::PresenceHttpError;
 use crate::state::PresenceState;
 
 async fn enforce_quota_in_tx(
     tx: &mut Transaction<'_, Postgres>,
     req: &LeaveRequestRow,
     leave_type: &LeaveTypeRow,
-) -> Result<(), PresenceHttpError> {
+) -> Result<(), AppError> {
     if !leave_type.consumes_quota {
         return Ok(());
     }
@@ -46,34 +45,23 @@ async fn lock_and_check_approve_tx(
     tx: &mut Transaction<'_, Postgres>,
     approver_id: Uuid,
     id: Uuid,
-) -> Result<(LeaveRequestRow, LeaveTypeRow, Vec<jiff::civil::Date>), PresenceHttpError> {
+) -> Result<(LeaveRequestRow, LeaveTypeRow, Vec<jiff::civil::Date>), AppError> {
     let locked = lock_request_for_update_in_tx(tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengajuan cuti/izin tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_REQUEST_NOT_FOUND"))?;
     if locked.status != LeaveRequestStatus::Pending {
-        return Err(AppError::conflict(
-            "REQUEST_ALREADY_DECIDED",
-            "Pengajuan cuti/izin sudah diputuskan sebelumnya",
-        )
-        .into());
+        return Err(AppError::conflict("REQUEST_ALREADY_DECIDED"));
     }
     if locked.requester_id == approver_id {
-        return Err(AppError::forbidden(
-            "Tidak dapat menyetujui pengajuan cuti/izin milik sendiri",
-        )
-        .into());
+        return Err(AppError::forbidden("OWN_LEAVE_APPROVAL"));
     }
     let leave_type = find_leave_type(&mut **tx, locked.leave_type_id, false)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis cuti/izin tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_TYPE_NOT_FOUND"))?;
     let days = find_days_for_request(&mut **tx, locked.id).await?;
     let months = distinct_year_months(&days);
     if attendance_periods::lock_periods_shared_and_check_closed_in_tx(tx, &months).await? {
-        return Err(AppError::conflict(
-            "PERIOD_CLOSED",
-            "Periode presensi pada tanggal pengajuan sudah ditutup",
-        )
-        .into());
+        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED"));
     }
     enforce_quota_in_tx(tx, &locked, &leave_type).await?;
     Ok((locked, leave_type, days))
@@ -84,7 +72,7 @@ async fn apply_approve_tx(
     approver_id: Uuid,
     id: Uuid,
     subject_type: PresenceSubjectType,
-) -> Result<(LeaveRequestRow, LeaveTypeRow, Vec<jiff::civil::Date>), PresenceHttpError> {
+) -> Result<(LeaveRequestRow, LeaveTypeRow, Vec<jiff::civil::Date>), AppError> {
     let mut tx = state.pool.begin().await?;
     let (locked, leave_type, days) = lock_and_check_approve_tx(&mut tx, approver_id, id).await?;
     let updated = update_decision_in_tx(
@@ -116,10 +104,10 @@ pub(crate) async fn execute(
     state: &PresenceState,
     approver_id: Uuid,
     id: Uuid,
-) -> Result<LeaveRequestDto, PresenceHttpError> {
+) -> Result<LeaveRequestDto, AppError> {
     let preloaded = find_request_with_type(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengajuan cuti/izin tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_REQUEST_NOT_FOUND"))?;
     let profiles = state
         .profile_lookup
         .resolve_profiles(&[preloaded.request.requester_id, approver_id])

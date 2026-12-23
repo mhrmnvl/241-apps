@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import type { ComputedRef } from 'vue'
 import { toast } from 'vue-sonner'
-import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
 import { createWave, deleteWave, listWaves, updateWave } from '../api/waveApi'
 import type { WaveFormPayload, WaveListQuery } from '../types'
@@ -71,7 +71,7 @@ export function useWaveList(queryParams: ComputedRef<WaveListQuery>) {
       )
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menyimpan gelombang.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan gelombang.'))
     },
   })
 
@@ -82,7 +82,7 @@ export function useWaveList(queryParams: ComputedRef<WaveListQuery>) {
       toast.success('Gelombang berhasil dihapus.')
     },
     onError: (err: unknown) => {
-      toast.error(extractAdmissionError(err, 'Gagal menghapus gelombang.'))
+      toast.error(readServiceError(err, 'Gagal menghapus gelombang.'))
     },
   })
 

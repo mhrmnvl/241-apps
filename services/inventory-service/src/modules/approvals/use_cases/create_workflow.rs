@@ -22,9 +22,9 @@ pub(in crate::modules::approvals) async fn execute(
     pool: &PgPool,
     input: CreateWorkflowInput,
 ) -> Result<ApprovalWorkflowDto, AppError> {
-    let name = require_trimmed_len("Nama alur persetujuan", &input.name, 100)?;
-    let target_entity = require_trimmed_len("Entitas target", &input.target_entity, 100)?;
-    let description = optional_trimmed_len("Deskripsi", input.description, None)?;
+    let name = require_trimmed_len("workflowName", &input.name, 100)?;
+    let target_entity = require_trimmed_len("workflowTarget", &input.target_entity, 100)?;
+    let description = optional_trimmed_len("description", input.description, None)?;
     let steps = validate_workflow_steps(&input.steps)?;
 
     let mut tx = pool.begin().await?;

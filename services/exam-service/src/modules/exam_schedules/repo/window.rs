@@ -1,8 +1,8 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::ExamSchedule;
 use crate::shared::policy::ExamType;
 
@@ -42,7 +42,7 @@ async fn check_makeup_bounds_in_tx(
     id: Uuid,
     state: &LockedScheduleState,
     fields: &ScheduleWindowFields,
-) -> Result<Option<UpdateWindowOutcome>, ExamError> {
+) -> Result<Option<UpdateWindowOutcome>, AppError> {
     if state.kind == "MAKEUP"
         && let Some(orig_id) = state.makeup_of_id
     {
@@ -77,7 +77,7 @@ async fn execute_window_update(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
     fields: &ScheduleWindowFields,
-) -> Result<Option<Uuid>, ExamError> {
+) -> Result<Option<Uuid>, AppError> {
     let updated: Option<Uuid> = sqlx::query_scalar(
         "UPDATE exam_schedules
          SET starts_at = $2,
@@ -117,7 +117,7 @@ pub(crate) async fn update_window(
     pool: &PgPool,
     id: Uuid,
     fields: &ScheduleWindowFields,
-) -> Result<UpdateWindowOutcome, ExamError> {
+) -> Result<UpdateWindowOutcome, AppError> {
     let mut tx = pool.begin().await?;
     let family_id: Option<Uuid> =
         sqlx::query_scalar("SELECT COALESCE(makeup_of_id, id) FROM exam_schedules WHERE id = $1")

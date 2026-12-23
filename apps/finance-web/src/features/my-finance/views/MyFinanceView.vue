@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, provide, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -9,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractFinanceError } from '@/features/finance/shared/format'
 import type {
   StudentBillItem,
   StudentPaymentItem,
@@ -49,7 +49,7 @@ async function handleSubmitTransferConfirmation(
     await state.createTransferConfirmationMutation.mutateAsync(payload)
     state.transferDialogOpen.value = false
   } catch (error: unknown) {
-    transferDialogError.value = extractFinanceError(
+    transferDialogError.value = readServiceError(
       error,
       'Gagal mengirim konfirmasi transfer.',
     )

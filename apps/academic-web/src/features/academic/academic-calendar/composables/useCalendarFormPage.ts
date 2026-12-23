@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoute, useRouter } from 'vue-router'
@@ -6,7 +7,6 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { academicCalendarTypeApi } from '@/features/academic/academic-calendar-type'
 import { useAcademicYears } from '@/features/academic/academic-year'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { academicCalendarApi } from '../api/academicCalendarApi'
 import {
   calendarFormSchema,
@@ -155,7 +155,7 @@ export function useCalendarFormPage() {
     (hasError) => {
       if (!hasError || !isEditMode.value) return
       toast.error(
-        extractAcademicError(
+        readServiceError(
           detailQuery.error.value,
           'Gagal memuat detail agenda kalender.',
         ),

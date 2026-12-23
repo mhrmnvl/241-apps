@@ -129,9 +129,7 @@ pub(crate) fn validate_date_range(
     if let (Some(start), Some(end)) = (start_date, end_date)
         && end <= start
     {
-        return Err(AppError::bad_request(
-            "Tanggal selesai semester harus setelah tanggal mulai",
-        ));
+        return Err(AppError::bad_request("SEMESTER_END_NOT_AFTER_START"));
     }
     Ok(())
 }
@@ -154,9 +152,7 @@ fn parse_patch_date(field: PatchField<String>) -> Result<PatchField<Date>, AppEr
 
 pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_BY_IDS} ID semester per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
     }
     let mut unique = Vec::with_capacity(ids.len());
     for &id in ids {

@@ -4,10 +4,7 @@ use platform_core::pagination::SortOrder;
 use platform_core::response::PaginationMeta;
 use utoipa::OpenApi;
 
-use crate::shared::error::{
-    CategoryInUseConflictEnvelope, FileInUseConflictEnvelope, FileUsageReference,
-    UnprocessableEnvelope,
-};
+use crate::shared::error::FileUsageReference;
 
 #[utoipa::path(
     get,
@@ -29,15 +26,12 @@ fn handle_health() {}
     info(title = "241 Portal Service API"),
     paths(handle_health),
     components(schemas(
-        ErrorEnvelope,
         PaginationMeta,
         SortOrder,
         HealthResponse,
         HealthInfo,
         HealthStatusDetail,
-        UnprocessableEnvelope,
-        FileInUseConflictEnvelope,
-        CategoryInUseConflictEnvelope,
+        ErrorEnvelope,
         FileUsageReference,
     ))
 )]

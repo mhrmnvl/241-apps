@@ -1,8 +1,8 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::{ExamClient, ExamSession};
 use crate::shared::policy::ExamPolicy;
 
@@ -29,7 +29,7 @@ pub struct NewExamSession {
     pub policy: ExamPolicy,
 }
 
-pub async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSession>, ExamError> {
+pub async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSession>, AppError> {
     let sql = format!("SELECT {SESSION_COLS} FROM exam_sessions WHERE id = $1");
     let row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
@@ -42,7 +42,7 @@ pub async fn find_by_schedule_and_student(
     pool: &PgPool,
     schedule_id: Uuid,
     student_id: Uuid,
-) -> Result<Option<ExamSession>, ExamError> {
+) -> Result<Option<ExamSession>, AppError> {
     let sql = format!(
         "SELECT {SESSION_COLS} FROM exam_sessions WHERE schedule_id = $1 AND student_id = $2"
     );
@@ -57,9 +57,9 @@ pub async fn find_by_schedule_and_student(
 pub async fn create_initial(
     pool: &PgPool,
     input: &NewExamSession,
-) -> Result<Option<ExamSession>, ExamError> {
+) -> Result<Option<ExamSession>, AppError> {
     let policy_val =
-        serde_json::to_value(input.policy).map_err(|e| ExamError::internal(e.to_string()))?;
+        serde_json::to_value(input.policy).map_err(|e| AppError::internal(e.to_string()))?;
     let sql = format!(
         "INSERT INTO exam_sessions
          (schedule_id, student_id, user_id, device_id, enrollment_id, shuffle_seed, started_at,
@@ -87,11 +87,11 @@ pub async fn create_initial(
     match res {
         Ok(row) => Ok(Some(row.try_into()?)),
         Err(err) if is_pg_unique_violation(&err) => Ok(None),
-        Err(err) => Err(ExamError::from(err)),
+        Err(err) => Err(AppError::from(err)),
     }
 }
 
-pub async fn record_violations(pool: &PgPool, id: Uuid, count: i32) -> Result<(), ExamError> {
+pub async fn record_violations(pool: &PgPool, id: Uuid, count: i32) -> Result<(), AppError> {
     sqlx::query(
         "UPDATE exam_sessions
          SET violation_count = $2, updated_at = NOW()

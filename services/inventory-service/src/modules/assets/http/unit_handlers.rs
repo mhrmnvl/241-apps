@@ -120,7 +120,7 @@ pub(crate) async fn handle_update_unit(
     tag = "Inventory Assets",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Unit aset berhasil dihapus"),
+        (status = 204, description = "Asset unit deleted"),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),

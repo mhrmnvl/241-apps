@@ -9,9 +9,7 @@ use assessment_service::config::RdmPushConfig;
 use assessment_service::modules::rdm::gateway::{
     RdmClassWeights, RdmGatewayError, RdmReportRow, RdmRows, RdmStep, RdmTemplateKind,
 };
-use assessment_service::modules::rdm::push_lock::{
-    RDM_PUSH_BUSY_MESSAGE, RdmPushLock, SingleFlightPushLock,
-};
+use assessment_service::modules::rdm::push_lock::{RdmPushLock, SingleFlightPushLock};
 use assessment_service::shared::grading::SubmissionWeight;
 use assessment_service::shared::types::AssessmentType;
 use axum::http::{Method, StatusCode};
@@ -172,7 +170,7 @@ async fn rdm_account_put_maps_400_502_and_200_envelopes(pool: PgPool) -> TestRes
     let (app, _) = build_http_app(pool, &server.uri(), teacher, operator, gw.clone(), true)?;
 
     gw.inner.lock().map_err(|_| "lock")?.open_error =
-        Some(RdmGatewayError::auth(RdmStep::Login, "Password salah"));
+        Some(RdmGatewayError::refused(RdmStep::Login, "Password salah").bad_login());
     let (st, body) = send_json(
         &app,
         Method::PUT,
@@ -186,12 +184,11 @@ async fn rdm_account_put_maps_400_502_and_200_envelopes(pool: PgPool) -> TestRes
         (st, body["statusCode"].as_u64()),
         (StatusCode::BAD_REQUEST, Some(400))
     );
-    assert_eq!(body["message"], "RDM: Password salah");
+    assert_eq!(body["code"], "RDM_REFUSED");
+    assert_eq!(body["data"]["detail"], "Password salah");
 
-    gw.inner.lock().map_err(|_| "lock")?.open_error = Some(RdmGatewayError::new(
-        RdmStep::Login,
-        "RDM tidak dapat dihubungi",
-    ));
+    gw.inner.lock().map_err(|_| "lock")?.open_error =
+        Some(RdmGatewayError::new(RdmStep::Login, "RDM_UNREACHABLE"));
     let (st, body) = send_json(
         &app,
         Method::PUT,
@@ -203,9 +200,9 @@ async fn rdm_account_put_maps_400_502_and_200_envelopes(pool: PgPool) -> TestRes
     .await?;
     assert_eq!(
         (st, body["statusCode"].as_u64()),
-        (StatusCode::BAD_GATEWAY, Some(502))
+        (StatusCode::SERVICE_UNAVAILABLE, Some(503))
     );
-    assert_eq!(body["message"], "RDM: RDM tidak dapat dihubungi");
+    assert_eq!(body["code"], "RDM_UNREACHABLE");
 
     gw.inner.lock().map_err(|_| "lock")?.open_error = None;
     let (st, body) = send_json(
@@ -383,8 +380,8 @@ async fn rdm_push_single_batch_202_busy_409_and_status_200(pool: PgPool) -> Test
     )
     .await?;
     assert_eq!(
-        (st, body["message"].as_str()),
-        (StatusCode::CONFLICT, Some(RDM_PUSH_BUSY_MESSAGE))
+        (st, body["code"].as_str()),
+        (StatusCode::CONFLICT, Some("RDM_PUSH_RUNNING"))
     );
     drop(held);
 

@@ -5,7 +5,6 @@ import {
 } from '@mts241alikhlash/web-shared/utils/api'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
-import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { useReferenceList } from '../../reference-data'
 import { authApi } from '../api/authApi'
 import { useAuthStore } from '../stores/authStore'
@@ -33,14 +32,6 @@ export const authService = {
 
       return { ...data, user }
     } catch (error) {
-      if (
-        error instanceof ServiceRequestError &&
-        error.response.status === 401
-      ) {
-        const message = error.response.data.message
-        if (typeof message === 'string')
-          throw new Error(message, { cause: error })
-      }
       throw new Error(
         readServiceError(error, 'Login gagal. Silakan coba lagi.'),
         { cause: error },

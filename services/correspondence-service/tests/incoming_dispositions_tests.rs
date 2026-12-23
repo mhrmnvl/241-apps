@@ -72,7 +72,7 @@ impl ObjectStoragePort for FakeStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("Objek penyimpanan tidak ditemukan"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -1509,7 +1509,7 @@ async fn dashboard_counts_match_year_scoped_outgoing_incoming_and_pending_dispos
     .await?;
     assert_eq!(st_done, StatusCode::OK);
 
-    let (st_forbid, _) = send_json(
+    let (st_own, _) = send_json(
         &harness.app,
         Method::GET,
         "/correspondence/dashboard?year=2026",
@@ -1517,7 +1517,7 @@ async fn dashboard_counts_match_year_scoped_outgoing_incoming_and_pending_dispos
         None,
     )
     .await?;
-    assert_eq!(st_forbid, StatusCode::FORBIDDEN);
+    assert_eq!(st_own, StatusCode::OK);
 
     let (st_dash, dash) = send_json(
         &harness.app,

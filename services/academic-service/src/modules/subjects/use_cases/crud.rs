@@ -35,18 +35,12 @@ pub(crate) async fn create(
 ) -> Result<SubjectRecordDto, AppError> {
     let validated = input.validate()?;
     if repo::has_duplicate_name(pool, &validated.name, None).await? {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Nama mata pelajaran sudah digunakan",
-        ));
+        return Err(AppError::conflict("DUPLICATE_SUBJECT_NAME"));
     }
     if let Some(ref code) = validated.code
         && repo::has_duplicate_code(pool, code, None).await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Kode mata pelajaran sudah digunakan",
-        ));
+        return Err(AppError::conflict("DUPLICATE_SUBJECT_CODE"));
     }
     repo::insert(pool, &validated).await
 }
@@ -62,19 +56,13 @@ pub(crate) async fn update(
         && name != &current.name
         && repo::has_duplicate_name(pool, name, Some(id)).await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Nama mata pelajaran sudah digunakan",
-        ));
+        return Err(AppError::conflict("DUPLICATE_SUBJECT_NAME"));
     }
     if let PatchField::Set(ref code) = validated.code
         && current.code.as_deref() != Some(code.as_str())
         && repo::has_duplicate_code(pool, code, Some(id)).await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Kode mata pelajaran sudah digunakan",
-        ));
+        return Err(AppError::conflict("DUPLICATE_SUBJECT_CODE"));
     }
     repo::update(pool, id, &validated).await
 }

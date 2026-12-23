@@ -12,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractAdminError } from '@/shared/api/errorMessage'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { ReferenceFormPayload, ReferenceRecord } from '../types'
 import { createReferenceColumns } from './referenceColumns'
 import ReferenceFormDialog from './ReferenceFormDialog.vue'
@@ -91,7 +91,7 @@ async function handleSubmit(payload: ReferenceFormPayload) {
     }
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = extractAdminError(
+    formError.value = readServiceError(
       error,
       `Gagal menyimpan ${props.singularLabel.toLowerCase()}.`,
     )
@@ -106,7 +106,7 @@ async function handleDelete(item: ReferenceRecord) {
     toast.success(`${props.singularLabel} berhasil dihapus.`)
   } catch (error: unknown) {
     toast.error(
-      extractAdminError(
+      readServiceError(
         error,
         `Gagal menghapus ${props.singularLabel.toLowerCase()}.`,
       ),

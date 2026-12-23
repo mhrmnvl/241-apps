@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, toValue, watch } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { counselingClient, unwrapBlob } from '@/shared/api/clients'
-import { extractCounselingError } from '@/shared/format'
 
 export function useCounselingAttachment(
   attachmentId: MaybeRefOrGetter<string | null | undefined>,
@@ -36,10 +36,7 @@ export function useCounselingAttachment(
     error: computed(() =>
       asset.error.value === null
         ? null
-        : extractCounselingError(
-            asset.error.value,
-            'Gagal memuat berkas lampiran.',
-          ),
+        : readServiceError(asset.error.value, 'Gagal memuat berkas lampiran.'),
     ),
     reload: asset.reload,
   }

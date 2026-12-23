@@ -1,7 +1,7 @@
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_offline::domain::{OfflinePublicationCounts, OfflineStudentState};
 use crate::modules::exam_offline::repo::publications::queue_publication;
 use crate::state::ExamState;
@@ -13,7 +13,7 @@ pub(crate) async fn request_offline_publication(
     user: &AuthenticatedUser,
     schedule_id: Uuid,
     confirm_missing: bool,
-) -> Result<OfflinePublicationCounts, ExamError> {
+) -> Result<OfflinePublicationCounts, AppError> {
     let roster = load_offline_roster(state, user, schedule_id, OfflineAccess::Write).await?;
     let missing: Vec<_> = roster
         .rows
@@ -23,21 +23,11 @@ pub(crate) async fn request_offline_publication(
     if !missing.is_empty() && !confirm_missing {
         let names: Vec<&str> = missing
             .iter()
-            .map(|r| {
-                r.name
-                    .as_deref()
-                    .or(r.participant_number.as_deref())
-                    .unwrap_or("tanpa nama")
-            })
+            .filter_map(|r| r.name.as_deref().or(r.participant_number.as_deref()))
             .collect();
-        return Err(ExamError::conflict(
-            "OFFLINE_SCORES_MISSING",
-            format!(
-                "Nilai {} siswa belum diisi: {}. Konfirmasi untuk tetap mengirim tanpa mereka.",
-                missing.len(),
-                names.join(", ")
-            ),
-        ));
+        return Err(AppError::conflict("OFFLINE_SCORES_MISSING")
+            .with("count", missing.len())
+            .with("students", names));
     }
     let scored_ids: Vec<Uuid> = roster
         .rows

@@ -1,8 +1,6 @@
-use crate::error::ExamError;
+use platform_core::error::AppError;
 
-use super::{RAW_ROW_LIMIT, TOO_MANY_ROWS, Table};
-
-const CSV_UNREADABLE: &str = "Berkas CSV tidak bisa dibaca";
+use super::{RAW_ROW_LIMIT, Table, too_many_rows};
 
 fn has_control_characters(text: &str) -> bool {
     text.chars().any(|ch| {
@@ -18,7 +16,7 @@ fn detect_delimiter(text: &str) -> char {
     if semicolons > commas { ';' } else { ',' }
 }
 
-fn split_csv(text: &str, delimiter: char) -> Result<Vec<Vec<String>>, ExamError> {
+fn split_csv(text: &str, delimiter: char) -> Result<Vec<Vec<String>>, AppError> {
     let mut records: Vec<Vec<String>> = Vec::new();
     let mut record: Vec<String> = Vec::new();
     let mut field = String::new();
@@ -47,7 +45,7 @@ fn split_csv(text: &str, delimiter: char) -> Result<Vec<Vec<String>>, ExamError>
             record.push(std::mem::take(&mut field));
             records.push(std::mem::take(&mut record));
             if records.len() > RAW_ROW_LIMIT {
-                return Err(ExamError::bad_request(TOO_MANY_ROWS));
+                return Err(too_many_rows());
             }
         } else {
             field.push(ch);
@@ -57,7 +55,7 @@ fn split_csv(text: &str, delimiter: char) -> Result<Vec<Vec<String>>, ExamError>
         record.push(field);
         records.push(record);
         if records.len() > RAW_ROW_LIMIT {
-            return Err(ExamError::bad_request(TOO_MANY_ROWS));
+            return Err(too_many_rows());
         }
     }
     Ok(records)
@@ -80,10 +78,10 @@ impl Table for CsvTable {
     }
 }
 
-pub(super) fn read_csv(bytes: &[u8]) -> Result<CsvTable, ExamError> {
-    let raw = std::str::from_utf8(bytes).map_err(|_| ExamError::bad_request(CSV_UNREADABLE))?;
+pub(super) fn read_csv(bytes: &[u8]) -> Result<CsvTable, AppError> {
+    let raw = std::str::from_utf8(bytes).map_err(|_| AppError::bad_request("INVALID_CSV_FILE"))?;
     if has_control_characters(raw) {
-        return Err(ExamError::bad_request(CSV_UNREADABLE));
+        return Err(AppError::bad_request("INVALID_CSV_FILE"));
     }
     let text = raw.strip_prefix('\u{feff}').unwrap_or(raw);
     let delimiter = detect_delimiter(text);

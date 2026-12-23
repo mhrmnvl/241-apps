@@ -1,7 +1,7 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::{ExamSession, ExamSessionStatus};
 use crate::modules::exam_sessions::repo;
 use crate::state::ExamState;
@@ -14,18 +14,12 @@ pub struct SessionActor {
     pub device_id: String,
 }
 
-fn assert_not_gated(session: &ExamSession) -> Result<(), ExamError> {
+fn assert_not_gated(session: &ExamSession) -> Result<(), AppError> {
     if session.locked_by_violation {
-        return Err(ExamError::forbidden_code(
-            "SESSION_LOCKED_BY_VIOLATION",
-            "Sesi terkunci karena pelanggaran. Hubungi Teknisi Ruangan",
-        ));
+        return Err(AppError::forbidden("SESSION_LOCKED_BY_VIOLATION"));
     }
     if session.requires_token_reentry {
-        return Err(ExamError::forbidden_code(
-            "TOKEN_REENTRY_REQUIRED",
-            "Masukkan token ujian untuk melanjutkan",
-        ));
+        return Err(AppError::forbidden("TOKEN_REENTRY_REQUIRED"));
     }
     Ok(())
 }
@@ -35,22 +29,22 @@ pub async fn load_owned(
     actor: &SessionActor,
     session_id: Uuid,
     now: Timestamp,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let session = repo::sessions::find_by_id(&state.pool, session_id)
         .await?
         .filter(|s| s.user_id == actor.user_id)
-        .ok_or_else(|| ExamError::not_found_code("SESSION_LOST", "Sesi ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SESSION_LOST").with("sessionLoss", "NOT_FOUND"))?;
     let current = finalize::finalize_if_due(state, session, now).await?;
     lifecycle_gate::assert_session_open(state, &current, now, None).await?;
     if current.status == ExamSessionStatus::InProgress
         && current.device_id.as_deref() != Some(actor.device_id.as_str())
     {
-        let message = if current.device_id.is_none() {
-            "Sesi dilepas. Mulai ujian lagi"
+        let loss = if current.device_id.is_none() {
+            "RELEASED"
         } else {
-            "Sesi aktif di perangkat lain. Minta pengawas melepas sesi"
+            "OTHER_DEVICE"
         };
-        return Err(ExamError::conflict("SESSION_LOST", message));
+        return Err(AppError::conflict("SESSION_LOST").with("sessionLoss", loss));
     }
     Ok(current)
 }
@@ -60,7 +54,7 @@ pub async fn load_writable(
     actor: &SessionActor,
     session_id: Uuid,
     now: Timestamp,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let session = load_owned(state, actor, session_id, now).await?;
     assert_not_gated(&session)?;
     Ok(session)
@@ -71,13 +65,10 @@ pub async fn load_readable(
     actor: &SessionActor,
     session_id: Uuid,
     now: Timestamp,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let session = load_writable(state, actor, session_id, now).await?;
     if now >= session.finalize_at {
-        return Err(ExamError::conflict(
-            "SESSION_LOST",
-            "Waktu ujian sudah berakhir",
-        ));
+        return Err(AppError::conflict("SESSION_LOST").with("sessionLoss", "TIME_OVER"));
     }
     Ok(session)
 }

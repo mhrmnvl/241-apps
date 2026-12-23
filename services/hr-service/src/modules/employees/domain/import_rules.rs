@@ -1,20 +1,15 @@
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
+use platform_core::password_policy::check_password;
 
 use super::import_models::{BulkImportEmployeeRowDto, ResolveBulkImportConflictsDto};
 use super::models::EmployeeDto;
+use super::validation::{
+    MAX_NAME_LEN, MAX_NIK_LEN, MAX_NIP_LEN, MAX_NUPTK_LEN, MAX_PHONE_LEN, MAX_PLACE_LEN,
+    validate_email, validate_gender, validate_optional, validate_required, validate_username,
+};
 use crate::shared::date::require_date;
 use crate::shared::excel::parser::MAX_IMPORT_ROWS;
 use crate::shared::excel::writer::EmployeeExportRow;
-
-const MIN_USERNAME_LEN: usize = 3;
-const MAX_USERNAME_LEN: usize = 50;
-const MAX_NAME_LEN: usize = 100;
-const MAX_NIK_LEN: usize = 16;
-const MAX_PLACE_LEN: usize = 100;
-const MAX_EMAIL_LEN: usize = 255;
-const MAX_PHONE_LEN: usize = 15;
-const MAX_NIP_LEN: usize = 20;
-const MAX_NUPTK_LEN: usize = 20;
 
 pub(crate) fn normalize_optional(raw: Option<&str>) -> Option<String> {
     raw.map(str::trim)
@@ -22,112 +17,53 @@ pub(crate) fn normalize_optional(raw: Option<&str>) -> Option<String> {
         .map(str::to_owned)
 }
 
-fn check_required(raw: &str, label: &str, max_len: usize, errors: &mut Vec<String>) {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() {
-        errors.push(format!("{label} wajib diisi"));
-    } else if trimmed.chars().count() > max_len {
-        errors.push(format!("{label} maksimal {max_len} karakter"));
-    }
-}
-
-fn check_optional_len(raw: Option<&str>, label: &str, max_len: usize, errors: &mut Vec<String>) {
-    if let Some(value) = normalize_optional(raw)
-        && value.chars().count() > max_len
-    {
-        errors.push(format!("{label} maksimal {max_len} karakter"));
-    }
-}
-
-fn is_valid_email(email: &str) -> bool {
-    let parts: Vec<&str> = email.split('@').collect();
-    !email.chars().any(char::is_whitespace)
-        && parts.len() == 2
-        && !parts[0].is_empty()
-        && !parts[1].is_empty()
-        && parts[1].contains('.')
-        && !parts[1].starts_with('.')
-        && !parts[1].ends_with('.')
-        && !parts[1].contains("..")
-}
-
 fn is_valid_phone(phone: &str) -> bool {
     phone.chars().all(|ch| ch.is_ascii_digit() || ch == '+')
 }
 
-fn check_username(raw: &str, errors: &mut Vec<String>) {
-    let trimmed = raw.trim();
-    let len = trimmed.chars().count();
-    if trimmed.is_empty() {
-        errors.push("Username wajib diisi".to_owned());
-    } else if !(MIN_USERNAME_LEN..=MAX_USERNAME_LEN).contains(&len) {
-        errors.push(format!(
-            "Username harus {MIN_USERNAME_LEN} sampai {MAX_USERNAME_LEN} karakter"
-        ));
-    }
-}
-
-fn check_optional_fields(row: &BulkImportEmployeeRowDto, errors: &mut Vec<String>) {
-    if let Some(email) = normalize_optional(row.email.as_deref()) {
-        if email.chars().count() > MAX_EMAIL_LEN {
-            errors.push(format!("Email maksimal {MAX_EMAIL_LEN} karakter"));
-        } else if !is_valid_email(&email) {
-            errors.push("Email tidak valid".to_owned());
-        }
-    }
-    if let Some(phone) = normalize_optional(row.phone.as_deref()) {
-        if phone.chars().count() > MAX_PHONE_LEN {
-            errors.push(format!("Nomor telepon maksimal {MAX_PHONE_LEN} karakter"));
-        }
-        if !is_valid_phone(&phone) {
-            errors.push("Nomor telepon hanya boleh berisi angka atau +".to_owned());
-        }
-    }
-    check_optional_len(row.nip.as_deref(), "NIP", MAX_NIP_LEN, errors);
-    check_optional_len(row.nuptk.as_deref(), "NUPTK", MAX_NUPTK_LEN, errors);
-}
-
-pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<String> {
-    let mut errors = Vec::new();
-    check_username(&row.username, &mut errors);
-    if let Err(rule) =
-        platform_core::password_policy::check_password(&row.password, Some(row.username.trim()))
-    {
-        errors.push(rule.message().to_owned());
-    }
-    check_required(&row.name, "Nama", MAX_NAME_LEN, &mut errors);
-    check_required(&row.nik, "NIK", MAX_NIK_LEN, &mut errors);
-    if !matches!(row.gender.trim(), "MALE" | "FEMALE") {
-        errors.push("Jenis kelamin harus Laki-laki atau Perempuan".to_owned());
-    }
-    check_required(&row.birth_place, "Tempat lahir", MAX_PLACE_LEN, &mut errors);
+pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<Refusal> {
+    let mut issues: Vec<Refusal> = [
+        validate_username(row.username.trim().to_owned()).err(),
+        check_password(&row.password, Some(row.username.trim()))
+            .err()
+            .map(AppError::from),
+        validate_required(&row.name, "name", MAX_NAME_LEN).err(),
+        validate_required(&row.nik, "nik", MAX_NIK_LEN).err(),
+        validate_gender(&row.gender).err(),
+        validate_required(&row.birth_place, "birthPlace", MAX_PLACE_LEN).err(),
+        validate_email(row.email.clone()).err(),
+        validate_optional(row.phone.clone(), "phone", MAX_PHONE_LEN).err(),
+        validate_optional(row.nip.clone(), "nip", MAX_NIP_LEN).err(),
+        validate_optional(row.nuptk.clone(), "nuptk", MAX_NUPTK_LEN).err(),
+    ]
+    .into_iter()
+    .flatten()
+    .map(AppError::into_refusal)
+    .collect();
     if require_date(&row.birth_date).is_err() {
-        errors.push("Tanggal lahir tidak valid".to_owned());
+        issues.push(Refusal::new("FIELD_INVALID").with("field", "birthDate"));
+    }
+    if normalize_optional(row.phone.as_deref()).is_some_and(|phone| !is_valid_phone(&phone)) {
+        issues.push(Refusal::new("FIELD_INVALID").with("field", "phone"));
     }
     if row.employment_type_code.trim().is_empty() {
-        errors.push("Status kepegawaian wajib diisi".to_owned());
+        issues.push(Refusal::new("FIELD_REQUIRED").with("field", "employmentTypeCode"));
     }
-    check_optional_fields(row, &mut errors);
-    errors
+    issues
 }
 
 pub(crate) fn validate_resolve_request(
     input: &ResolveBulkImportConflictsDto,
 ) -> Result<(), AppError> {
     if input.conflicts.len() > MAX_IMPORT_ROWS {
-        return Err(AppError::bad_request_code(
-            "TOO_MANY_CONFLICTS",
-            format!("Maksimal {MAX_IMPORT_ROWS} item dalam satu permintaan"),
-        ));
+        return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", MAX_IMPORT_ROWS));
     }
     for (idx, item) in input.conflicts.iter().enumerate() {
-        let errs = validate_import_row(&item.data);
-        if !errs.is_empty() {
-            return Err(AppError::bad_request(format!(
-                "Data ke-{} tidak valid: {}",
-                idx + 1,
-                errs.join("; ")
-            )));
+        let issues = validate_import_row(&item.data);
+        if !issues.is_empty() {
+            return Err(AppError::bad_request("INVALID_IMPORT_ROW")
+                .with("row", idx + 1)
+                .with("issues", issues));
         }
     }
     Ok(())
@@ -179,7 +115,7 @@ mod tests {
 
     #[test]
     fn validate_import_row_accepts_valid_and_rejects_bad_fields() {
-        assert_eq!(validate_import_row(&valid_row()), Vec::<String>::new());
+        assert_eq!(validate_import_row(&valid_row()), Vec::new());
 
         let mut bad = valid_row();
         bad.username = "ab".to_owned();
@@ -189,7 +125,22 @@ mod tests {
         bad.email = Some("bad-email".to_owned());
         bad.phone = Some("0812-345".to_owned());
         bad.employment_type_code = "  ".to_owned();
-        let errs = validate_import_row(&bad);
-        assert_eq!(errs.len(), 7);
+        let mut fields: Vec<String> = validate_import_row(&bad)
+            .into_iter()
+            .map(|issue| issue.data["field"].as_str().unwrap_or_default().to_owned())
+            .collect();
+        fields.sort();
+        assert_eq!(
+            fields,
+            [
+                "birthDate",
+                "email",
+                "employmentTypeCode",
+                "gender",
+                "password",
+                "phone",
+                "username"
+            ]
+        );
     }
 }

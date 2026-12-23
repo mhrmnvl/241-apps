@@ -122,13 +122,13 @@ pub(super) async fn verify_balance_sufficiency_tx(
         &target_cash,
         &snap.cash_account_balances,
         &cash_deltas,
-        "Saldo akun kas tidak mencukupi",
+        "CASH_ACCOUNT_BALANCE_INSUFFICIENT",
     )?;
     assert_non_negative(
         &target_funds,
         &snap.fund_cash_balances,
         &fund_deltas,
-        "Saldo kas dana tidak mencukupi",
+        "FUND_BALANCE_INSUFFICIENT",
     )
 }
 
@@ -136,13 +136,13 @@ fn assert_non_negative(
     targets: &[Uuid],
     balances: &HashMap<Uuid, i64>,
     deltas: &HashMap<Uuid, i128>,
-    message: &str,
+    code: &str,
 ) -> Result<(), AppError> {
     for id in targets {
         let cur = i128::from(balances.get(id).copied().unwrap_or(0));
         let delta = deltas.get(id).copied().unwrap_or(0);
         if cur + delta < 0 {
-            return Err(AppError::conflict("INSUFFICIENT_BALANCE", message));
+            return Err(AppError::conflict(code));
         }
     }
     Ok(())

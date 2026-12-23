@@ -83,6 +83,6 @@ pub(super) async fn update_singleton(
         .bind(input.school_address.value())
         .fetch_optional(pool)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Pengaturan akademik tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("ACADEMIC_SETTINGS_NOT_FOUND"))?;
     Ok(AcademicSettingDto::from(row))
 }

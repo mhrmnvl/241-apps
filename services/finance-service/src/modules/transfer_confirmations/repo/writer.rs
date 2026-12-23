@@ -45,7 +45,9 @@ pub(in crate::modules::transfer_confirmations) async fn create_with_proof_and_it
     insert_items_tx(tx, input.id, &input.items).await?;
     find_by_id_on_conn(&mut *tx, input.id)
         .await?
-        .ok_or_else(|| AppError::internal("Konfirmasi transfer gagal dimuat setelah dibuat"))
+        .ok_or_else(|| {
+            AppError::internal("Transfer confirmation could not be loaded after creation")
+        })
 }
 
 async fn insert_items_tx(
@@ -98,9 +100,9 @@ pub(in crate::modules::transfer_confirmations) async fn mark_approved_tx(
     .execute(&mut **tx)
     .await?;
 
-    find_by_id_on_conn(&mut *tx, id)
-        .await?
-        .ok_or_else(|| AppError::internal("Konfirmasi transfer gagal dimuat setelah disetujui"))
+    find_by_id_on_conn(&mut *tx, id).await?.ok_or_else(|| {
+        AppError::internal("Transfer confirmation could not be loaded after approval")
+    })
 }
 
 pub(in crate::modules::transfer_confirmations) async fn mark_rejected_tx(
@@ -126,7 +128,7 @@ pub(in crate::modules::transfer_confirmations) async fn mark_rejected_tx(
     .execute(&mut **tx)
     .await?;
 
-    find_by_id_on_conn(&mut *tx, id)
-        .await?
-        .ok_or_else(|| AppError::internal("Konfirmasi transfer gagal dimuat setelah ditolak"))
+    find_by_id_on_conn(&mut *tx, id).await?.ok_or_else(|| {
+        AppError::internal("Transfer confirmation could not be loaded after rejection")
+    })
 }

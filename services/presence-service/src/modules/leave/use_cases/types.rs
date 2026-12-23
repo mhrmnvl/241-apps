@@ -11,7 +11,6 @@ use super::super::repo::types::{
     InsertLeaveTypeParams, UpdateLeaveTypeParams, apply_leave_type_update_in_tx,
     find_leave_type_for_update_in_tx, insert_leave_type, list_leave_types, soft_delete_leave_type,
 };
-use crate::shared::error::PresenceHttpError;
 
 pub(crate) async fn list(
     pool: &PgPool,
@@ -24,7 +23,7 @@ pub(crate) async fn list(
 pub(crate) async fn create(
     pool: &PgPool,
     input: CreateLeaveTypeInput,
-) -> Result<LeaveTypeDto, PresenceHttpError> {
+) -> Result<LeaveTypeDto, AppError> {
     let code = validate_leave_type_code(&input.code)?;
     let name = validate_leave_type_name(&input.name)?;
     validate_quota_config(input.consumes_quota, input.annual_quota)?;
@@ -48,11 +47,11 @@ pub(crate) async fn update(
     pool: &PgPool,
     id: Uuid,
     input: UpdateLeaveTypeInput,
-) -> Result<LeaveTypeDto, PresenceHttpError> {
+) -> Result<LeaveTypeDto, AppError> {
     let mut tx = pool.begin().await?;
     let existing = find_leave_type_for_update_in_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis cuti/izin tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("LEAVE_TYPE_NOT_FOUND"))?;
     let name = match input.name {
         Some(raw) => validate_leave_type_name(&raw)?,
         None => existing.name,

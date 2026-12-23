@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import identityErrors from '@mts241alikhlash/web-shared/errors/identity.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import type { AuthUser } from '../types'
 
@@ -28,6 +30,8 @@ const { authSessionService } = await import('./authSessionService')
 const { authIdentityService } = await import('./authIdentityService')
 const { authService } = await import('./authService')
 const { authApi } = await import('../api/authApi')
+
+addErrorSentences(identityErrors)
 
 const IDENTITY: AuthUser = {
   id: 'user-1',
@@ -94,35 +98,20 @@ describe('authService.restoreSession', () => {
 })
 
 describe('authService.loginUser', () => {
-  it('shows the remaining lock time on a 429', async () => {
-    const message = 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.'
+  it.each([
+    [
+      429,
+      { code: 'ACCOUNT_LOCKED', data: { minutes: 15 } },
+      'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.',
+    ],
+    [401, { code: 'INVALID_CREDENTIALS' }, 'Username atau password salah.'],
+    [403, { code: 'STAFF_USE_SCHOOL_LOGIN' }, 'Staf masuk lewat akun sekolah.'],
+  ])('explains a %i refusal', async (status, body, sentence) => {
     vi.mocked(authApi.login).mockRejectedValue(
-      new ServiceRequestError(429, { code: 'ACCOUNT_LOCKED', message }),
+      new ServiceRequestError(status, body),
     )
     await expect(
       authService.loginUser({ login: 'guru', password: 'x' }),
-    ).rejects.toThrow(message)
-  })
-
-  it('shows why a sign-in was refused on a 401', async () => {
-    const message = 'Username atau kata sandi salah.'
-    vi.mocked(authApi.login).mockRejectedValue(
-      new ServiceRequestError(401, { message }),
-    )
-    await expect(
-      authService.loginUser({ login: 'guru', password: 'x' }),
-    ).rejects.toThrow(message)
-  })
-
-  it('shows the server message naming the right door on a 403', async () => {
-    vi.mocked(authApi.login).mockRejectedValue(
-      new ServiceRequestError(403, {
-        message: 'Staf masuk lewat akun sekolah',
-      }),
-    )
-
-    await expect(
-      authService.loginUser({ login: 'guru', password: 'x' }),
-    ).rejects.toThrow('Staf masuk lewat akun sekolah')
+    ).rejects.toThrow(sentence)
   })
 })

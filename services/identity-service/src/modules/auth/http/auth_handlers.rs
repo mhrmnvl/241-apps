@@ -87,8 +87,7 @@ pub async fn refresh(
     }
     let is_prod = state.config.is_production();
     let Some(raw_token) = read_cookie(&headers, app_cookie_name(is_prod)) else {
-        return AppError::unauthorized("Sesi Anda telah berakhir. Silakan login kembali.")
-            .into_response();
+        return AppError::unauthorized("SESSION_EXPIRED").into_response();
     };
     let subj = auth_secret_subject(&raw_token);
     if let Err(resp) = state
@@ -127,7 +126,7 @@ pub async fn logout(
 ) -> Result<Response, AppError> {
     state.same_origin.check(&headers)?;
     let session_id = Uuid::parse_str(&user.session_id)
-        .map_err(|_| AppError::unauthorized("ID sesi tidak valid"))?;
+        .map_err(|_| AppError::unauthorized("INVALID_SESSION_ID"))?;
     logout::revoke_session_family_by_id(&state.pool, session_id).await?;
     let is_prod = state.config.is_production();
     let mut resp = ApiResponse::ok(AuthMessageResponseDto {

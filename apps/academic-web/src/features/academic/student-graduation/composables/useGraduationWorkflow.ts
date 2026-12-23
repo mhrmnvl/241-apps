@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { studentGraduationApi } from '../api/studentGraduationApi'
 import type {
   BulkGraduatePayload,
@@ -122,7 +122,7 @@ export function useGraduationWorkflow() {
       graduationDate.value = ''
       selectedClass.value = ''
     } catch (err) {
-      toast.error(extractAcademicError(err, 'Gagal memproses kelulusan.'))
+      toast.error(readServiceError(err, 'Gagal memproses kelulusan.'))
     }
   }
 

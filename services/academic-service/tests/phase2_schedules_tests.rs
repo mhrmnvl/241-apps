@@ -703,6 +703,14 @@ async fn assert_single_schedule_writes_are_gone(
     Ok(())
 }
 
+async fn assert_missing_schedule_is_named(app: &TestApp) -> TestResult {
+    let uri = format!("/schedules/{}", Uuid::new_v4());
+    let (status, body) = app.bearer(Method::GET, &uri, "admin", None).await?;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body["code"], "SCHEDULE_NOT_FOUND");
+    Ok(())
+}
+
 async fn assert_teacher_conflict_and_ordering(
     app: &TestApp,
     pool: &PgPool,
@@ -713,12 +721,8 @@ async fn assert_teacher_conflict_and_ordering(
     let hist_sch = insert_schedule(pool, fx.ta_hist, fx.slot1, "MONDAY", None).await?;
     let (st_clash, b_clash) = put_tuesday_lesson(app, fx, fx.c2).await?;
     assert_eq!(st_clash, StatusCode::CONFLICT);
-    assert!(
-        b_clash["message"]
-            .as_str()
-            .unwrap_or_default()
-            .contains("Ustadz Ali")
-    );
+    assert_eq!(b_clash["code"], "TEACHER_SCHEDULE_CONFLICT");
+    assert_eq!(b_clash["data"]["teacherName"], "Ustadz Ali");
     let (st_all, b_all) = app.bearer(Method::GET, "/schedules", "read", None).await?;
     assert_eq!(
         (st_all, &b_all["meta"]["total"]),
@@ -864,6 +868,7 @@ async fn single_schedule_writes_are_gone_and_reads_keep_history_and_me(pool: PgP
     grant_all_perms(&app).await;
     let fx = seed_crud_fixture(&app, &pool).await?;
     assert_single_schedule_writes_are_gone(&app, &pool, &fx).await?;
+    assert_missing_schedule_is_named(&app).await?;
     let hist_sch = assert_teacher_conflict_and_ordering(&app, &pool, &fx).await?;
     assert_schedule_historical_and_classroom(&app, &fx, hist_sch).await?;
     assert_schedule_me_dual_role(&app, &fx).await?;
@@ -1025,12 +1030,8 @@ async fn assert_batch_rollback_on_conflict(
         )
         .await?;
     assert_eq!(st_conflict, StatusCode::CONFLICT);
-    assert!(
-        body_conflict["message"]
-            .as_str()
-            .unwrap_or_default()
-            .contains("Ustadz Budi")
-    );
+    assert_eq!(body_conflict["code"], "TEACHER_SCHEDULE_CONFLICT");
+    assert_eq!(body_conflict["data"]["teacherName"], "Ustadz Budi");
 
     for id in [fx.s2_orig_sch, fx.s1_prev_sch] {
         let alive: bool = sqlx::query_scalar(
@@ -1197,8 +1198,8 @@ async fn schedules_batch_upsert_is_atomic_and_scoped_to_active_semester(
         )
         .await?;
     assert_eq!(
-        (st_no_sem, &body_no_sem["message"]),
-        (StatusCode::BAD_REQUEST, &json!("Tidak ada semester aktif"))
+        (st_no_sem, &body_no_sem["code"]),
+        (StatusCode::BAD_REQUEST, &json!("NO_ACTIVE_SEMESTER"))
     );
     Ok(())
 }

@@ -13,7 +13,7 @@ use crate::modules::late_documents::domain::dto::{
 };
 use crate::modules::late_documents::use_cases;
 use crate::shared::response::QueueResponse;
-use crate::shared::upload::{extract_multipart_file, map_multipart_rejection};
+use crate::shared::upload::{extract_multipart_file, upload_error};
 use crate::state::AdmissionState;
 
 #[utoipa::path(
@@ -67,7 +67,7 @@ pub(crate) async fn handle_upload_late_document(
 ) -> Result<ApiResponse<LateDocumentSavedDto>, AppError> {
     assert_permissions(&user, &["admission-late-documents.upload"])?;
     let admin_id = user.user_uuid()?;
-    let multipart = multipart.map_err(|err| map_multipart_rejection(&err))?;
+    let multipart = multipart.map_err(upload_error)?;
     let file = extract_multipart_file(multipart).await?;
     Ok(ApiResponse::created(
         use_cases::upload_late_document(&state, application_id, document_type_id, admin_id, file)

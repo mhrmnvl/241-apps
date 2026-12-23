@@ -13,9 +13,6 @@ use crate::shared::signers::resolve_homeroom_semester;
 use crate::state::AssessmentState;
 
 const PERM_HOMEROOM_READ_ALL: &str = "homeroom-records.read-all";
-const HOMEROOM_REFUSED_MSG: &str =
-    "Hanya wali kelas dari kelas ini yang dapat membuka data wali kelas";
-
 async fn ensure_homeroom_read_access(
     state: &AssessmentState,
     user: &AuthenticatedUser,
@@ -27,14 +24,14 @@ async fn ensure_homeroom_read_access(
     }
     let user_uuid = user.user_uuid()?;
     let Some(employee_id) = state.hr.find_employee_id_by_user_id(user_uuid).await? else {
-        return Err(AppError::forbidden(HOMEROOM_REFUSED_MSG));
+        return Err(AppError::forbidden("HOMEROOM_TEACHER_ONLY"));
     };
     let supervises = state
         .academic
         .supervises_classroom(employee_id, classroom_id, semester_id)
         .await?;
     if !supervises {
-        return Err(AppError::forbidden(HOMEROOM_REFUSED_MSG));
+        return Err(AppError::forbidden("HOMEROOM_TEACHER_ONLY"));
     }
     Ok(())
 }

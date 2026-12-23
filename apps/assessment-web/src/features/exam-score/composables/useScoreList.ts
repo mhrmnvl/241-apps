@@ -1,6 +1,6 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, type Ref } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { examScoreApi } from '../api/examScoreApi'
 import { examScoreQueryKeys } from '../queryKeys'
 
@@ -25,7 +25,7 @@ export function useScoreList(filters: ScoreFilters) {
   const scores = computed(() => query.data.value ?? [])
   const listError = computed(() =>
     query.error.value
-      ? assessmentErrorMessage(query.error.value, 'Gagal memuat nilai ujian.')
+      ? readServiceError(query.error.value, 'Gagal memuat nilai ujian.')
       : null,
   )
 

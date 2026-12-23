@@ -2,8 +2,9 @@ use std::time::Duration;
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use serde_json::{Map, Value};
 
-use crate::error::AppError;
+use crate::error::{AppError, Refusal};
 use crate::provisioning::PROVISIONING_HEADER;
 
 #[derive(Clone)]
@@ -16,6 +17,21 @@ pub struct ServiceClient {
 #[derive(serde::Deserialize)]
 struct DataEnvelope<T> {
     data: T,
+}
+
+#[derive(serde::Deserialize)]
+struct RefusalBody {
+    code: String,
+    data: Option<Map<String, Value>>,
+}
+
+pub async fn read_refusal(resp: reqwest::Response) -> Option<Refusal> {
+    let body: RefusalBody = resp.json().await.ok()?;
+    let code = body.code.trim();
+    (!code.is_empty()).then(|| Refusal {
+        data: body.data.unwrap_or_default(),
+        ..Refusal::new(code)
+    })
 }
 
 impl ServiceClient {
@@ -49,7 +65,7 @@ impl ServiceClient {
             .await
             .map_err(|err| {
                 tracing::error!(url = %url, error = %err, "upstream GET failed");
-                AppError::service_unavailable("Layanan terkait sedang tidak dapat dihubungi")
+                AppError::service_unavailable("UPSTREAM_UNREACHABLE")
             })?;
         parse_envelope(resp, &url).await
     }
@@ -71,7 +87,7 @@ impl ServiceClient {
             .await
             .map_err(|err| {
                 tracing::error!(url = %url, error = %err, "upstream POST failed");
-                AppError::service_unavailable("Layanan terkait sedang tidak dapat dihubungi")
+                AppError::service_unavailable("UPSTREAM_UNREACHABLE")
             })?;
         parse_envelope(resp, &url).await
     }
@@ -83,13 +99,11 @@ async fn parse_envelope<T: DeserializeOwned>(
 ) -> Result<T, AppError> {
     if !resp.status().is_success() {
         tracing::error!(url = %url, status = resp.status().as_u16(), "upstream non-2xx");
-        return Err(AppError::service_unavailable(
-            "Layanan terkait mengembalikan respons gagal",
-        ));
+        return Err(AppError::service_unavailable("UPSTREAM_FAILED"));
     }
     let parsed: DataEnvelope<T> = resp.json().await.map_err(|err| {
         tracing::error!(url = %url, error = %err, "upstream invalid json");
-        AppError::service_unavailable("Respons layanan terkait tidak valid")
+        AppError::service_unavailable("UPSTREAM_UNREADABLE")
     })?;
     Ok(parsed.data)
 }

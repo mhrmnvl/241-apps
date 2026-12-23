@@ -1,5 +1,5 @@
-use axum::extract::Multipart;
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use platform_core::storage::{UploadPolicy, ValidatedUpload, validate_upload};
 
 use super::sha256_bytes_hex;
@@ -7,40 +7,12 @@ use super::sha256_bytes_hex;
 pub const MAX_AVATAR_BYTES: usize = 5 * 1024 * 1024;
 const MAX_FILENAME_LEN: usize = 128;
 
-pub async fn extract_single_file(mut multipart: Multipart) -> Result<(String, Vec<u8>), AppError> {
-    while let Some(field) = multipart
-        .next_field()
-        .await
-        .map_err(|_| AppError::bad_request("Gagal membaca file multipart"))?
-    {
-        if field.file_name().is_none() && field.name() != Some("file") {
-            continue;
-        }
-        let name = field.file_name().unwrap_or("avatar.bin").to_owned();
-        let bytes = field
-            .bytes()
-            .await
-            .map_err(|_| AppError::bad_request("Gagal membaca isi file upload"))?;
-        return Ok((name, bytes.to_vec()));
-    }
-    Err(AppError::bad_request_code(
-        "EMPTY_FILE",
-        "File upload tidak ditemukan",
-    ))
-}
-
 pub fn validate_avatar_upload(name: &str, bytes: Vec<u8>) -> Result<ValidatedUpload, AppError> {
     if bytes.is_empty() {
-        return Err(AppError::bad_request_code(
-            "EMPTY_FILE",
-            "File upload tidak boleh kosong",
-        ));
+        return Err(AppError::bad_request("EMPTY_FILE"));
     }
     if bytes.len() > MAX_AVATAR_BYTES {
-        return Err(AppError::bad_request_code(
-            "FILE_TOO_LARGE",
-            format!("Ukuran file melebihi batas maksimal {MAX_AVATAR_BYTES} byte"),
-        ));
+        return Err(file_too_large(MAX_AVATAR_BYTES).with("max", MAX_AVATAR_BYTES));
     }
     if is_avif_magic(&bytes) {
         let sha256 = sha256_bytes_hex(&bytes);

@@ -37,12 +37,12 @@ pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<AcademicCalend
         .bind(id)
         .fetch_optional(pool)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Entri kalender akademik tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("CALENDAR_ENTRY_NOT_FOUND"))?;
     let mut items = vec![AcademicCalendarDto::from(row)];
     hydrate_classrooms(pool, &mut items).await?;
     items
         .pop()
-        .ok_or_else(|| AppError::not_found("Entri kalender akademik tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("CALENDAR_ENTRY_NOT_FOUND"))
 }
 
 pub(crate) async fn lock_state_in_tx(
@@ -58,7 +58,7 @@ pub(crate) async fn lock_state_in_tx(
     .bind(id)
     .fetch_optional(&mut **tx)
     .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Entri kalender akademik tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("CALENDAR_ENTRY_NOT_FOUND"))?;
     Ok(CalendarState::from(row))
 }
 

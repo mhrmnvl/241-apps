@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { academicYearApi } from '../api/academicYearApi'
 import {
   toAcademicYearCreatePayload,
@@ -88,7 +88,7 @@ export function useAcademicYears() {
       toast.success('Tahun ajaran berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal menghapus tahun ajaran.'))
+      toast.error(readServiceError(error, 'Gagal menghapus tahun ajaran.'))
       return false
     }
   }
@@ -108,7 +108,7 @@ export function useAcademicYears() {
       return true
     } catch (error: unknown) {
       toast.error(
-        extractAcademicError(
+        readServiceError(
           error,
           type === 'activate'
             ? 'Gagal mengaktifkan tahun ajaran.'

@@ -1,8 +1,6 @@
 use jiff::civil::Date;
 use platform_core::error::AppError;
 
-use crate::shared::error::PresenceHttpError;
-
 pub const MIN_LEAVE_TYPE_NAME_LEN: usize = 2;
 pub const MAX_LEAVE_TYPE_NAME_LEN: usize = 100;
 pub const MIN_ANNUAL_QUOTA: i32 = 1;
@@ -22,10 +20,7 @@ pub fn validate_leave_type_code(raw: &str) -> Result<String, AppError> {
         .iter()
         .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || *b == b'_');
     if !valid_len || !valid_first || !valid_rest {
-        return Err(AppError::bad_request_code(
-            "INVALID_LEAVE_TYPE_CODE",
-            "Kode jenis cuti harus 2..=30 karakter huruf kapital, angka, atau garis bawah",
-        ));
+        return Err(AppError::bad_request("INVALID_LEAVE_TYPE_CODE"));
     }
     Ok(raw.to_owned())
 }
@@ -34,12 +29,10 @@ pub fn validate_leave_type_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(MIN_LEAVE_TYPE_NAME_LEN..=MAX_LEAVE_TYPE_NAME_LEN).contains(&len) {
-        return Err(AppError::bad_request_code(
-            "INVALID_LEAVE_TYPE_NAME",
-            format!(
-                "Nama jenis cuti harus antara {MIN_LEAVE_TYPE_NAME_LEN} hingga {MAX_LEAVE_TYPE_NAME_LEN} karakter"
-            ),
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "leaveTypeName")
+            .with("min", MIN_LEAVE_TYPE_NAME_LEN)
+            .with("max", MAX_LEAVE_TYPE_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -47,34 +40,25 @@ pub fn validate_leave_type_name(raw: &str) -> Result<String, AppError> {
 pub fn validate_quota_config(
     consumes_quota: bool,
     annual_quota: Option<i32>,
-) -> Result<(), PresenceHttpError> {
+) -> Result<(), AppError> {
     let coherent = match (consumes_quota, annual_quota) {
         (true, Some(q)) => (MIN_ANNUAL_QUOTA..=MAX_ANNUAL_QUOTA).contains(&q),
         (false, None) => true,
         (true, None) | (false, Some(_)) => false,
     };
     if !coherent {
-        return Err(PresenceHttpError::unprocessable(
-            "QUOTA_CONFIG_INVALID",
-            "Konfigurasi kuota tahunan tidak valid",
-        ));
+        return Err(AppError::unprocessable("QUOTA_CONFIG_INVALID"));
     }
     Ok(())
 }
 
 pub fn validate_date_range(start: Date, end: Date) -> Result<(), AppError> {
     if end < start {
-        return Err(AppError::bad_request_code(
-            "INVALID_DATE_RANGE",
-            "Tanggal selesai harus sama atau setelah tanggal mulai",
-        ));
+        return Err(AppError::bad_request("END_DATE_BEFORE_START"));
     }
     let span_days = i64::from((end - start).get_days()) + 1;
     if span_days > MAX_LEAVE_SPAN_DAYS {
-        return Err(AppError::bad_request_code(
-            "DATE_RANGE_TOO_LARGE",
-            format!("Rentang tanggal maksimal {MAX_LEAVE_SPAN_DAYS} hari"),
-        ));
+        return Err(AppError::bad_request("DATE_RANGE_TOO_LARGE").with("max", MAX_LEAVE_SPAN_DAYS));
     }
     Ok(())
 }
@@ -83,10 +67,10 @@ fn validate_trimmed_reason(raw: &str, max_len: usize) -> Result<String, AppError
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(MIN_REASON_LEN..=max_len).contains(&len) {
-        return Err(AppError::bad_request_code(
-            "INVALID_REASON",
-            format!("Alasan harus antara {MIN_REASON_LEN} hingga {max_len} karakter"),
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "reason")
+            .with("min", MIN_REASON_LEN)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -103,10 +87,9 @@ pub fn validate_optional_year(year: Option<i32>) -> Result<Option<i32>, AppError
     if let Some(y) = year
         && !(MIN_YEAR..=MAX_YEAR).contains(&y)
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_YEAR",
-            format!("Tahun harus antara {MIN_YEAR} hingga {MAX_YEAR}"),
-        ));
+        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE")
+            .with("min", MIN_YEAR)
+            .with("max", MAX_YEAR));
     }
     Ok(year)
 }
@@ -116,16 +99,13 @@ pub fn check_quota_sufficiency(
     working_day_count: i32,
     quota: i32,
     used: i32,
-) -> Result<(), PresenceHttpError> {
+) -> Result<(), AppError> {
     if !consumes_quota {
         return Ok(());
     }
     let remaining = i64::from(quota) - i64::from(used);
     if i64::from(working_day_count) > remaining {
-        return Err(PresenceHttpError::unprocessable(
-            "INSUFFICIENT_QUOTA",
-            "Sisa kuota cuti tahunan tidak mencukupi",
-        ));
+        return Err(AppError::unprocessable("INSUFFICIENT_QUOTA"));
     }
     Ok(())
 }

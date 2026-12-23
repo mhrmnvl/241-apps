@@ -67,9 +67,7 @@ pub(in crate::modules::incidents) async fn find_active_ethics_rule(
     .bind(rule_id)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| {
-        AppError::bad_request_code("INVALID_REFERENCE", "Aturan kode etik tidak ditemukan")
-    })?;
+    let row = row.ok_or_else(|| AppError::bad_request("ETHICS_RULE_NOT_FOUND"))?;
     Ok(EthicsRuleDefaults {
         severity: EthicsSeverity::from_db(&row.severity)?,
         points: row.points,
@@ -86,7 +84,7 @@ pub(in crate::modules::incidents) async fn ensure_active_incident_exists(
     .bind(id)
     .fetch_optional(pool)
     .await?;
-    let raw = raw.ok_or_else(|| AppError::not_found("Catatan insiden tidak ditemukan"))?;
+    let raw = raw.ok_or_else(|| AppError::not_found("INCIDENT_NOT_FOUND"))?;
     IncidentKind::from_db(&raw)
 }
 
@@ -104,7 +102,7 @@ pub(in crate::modules::incidents) async fn find_by_id(
         .bind(id)
         .fetch_optional(pool)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Catatan insiden tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("INCIDENT_NOT_FOUND"))?;
     IncidentRecord::try_from(row)
 }
 

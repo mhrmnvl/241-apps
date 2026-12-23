@@ -53,20 +53,14 @@ fn normalize_items(
     mut items: Vec<ReturnLoanItemInput>,
 ) -> Result<Vec<ReturnLoanItemInput>, AppError> {
     if items.is_empty() {
-        return Err(AppError::bad_request_code(
-            "INVALID_RETURN_ITEMS",
-            "Daftar unit pengembalian wajib diisi",
-        ));
+        return Err(AppError::bad_request("RETURN_UNITS_REQUIRED"));
     }
     let mut seen = HashSet::with_capacity(items.len());
     for item in &mut items {
         if !seen.insert(item.unit_id) {
-            return Err(AppError::bad_request_code(
-                "INVALID_RETURN_ITEMS",
-                "Daftar unit pengembalian tidak boleh mengandung duplikat",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_RETURN_UNITS"));
         }
-        item.notes = optional_trimmed_len("Catatan pengembalian", item.notes.take(), None)?;
+        item.notes = optional_trimmed_len("returnNote", item.notes.take(), None)?;
     }
     Ok(items)
 }
@@ -109,18 +103,12 @@ async fn lock_and_validate_return(
 ) -> Result<(LockedLoan, Vec<Uuid>), AppError> {
     let loan = repo::return_commands::lock_loan(tx, loan_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Data peminjaman tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ASSET_LOAN_NOT_FOUND"))?;
     if loan.actual_return_date.is_some() {
-        return Err(AppError::bad_request_code(
-            "LOAN_ALREADY_RETURNED",
-            "Pinjaman ini sudah dikembalikan",
-        ));
+        return Err(AppError::bad_request("LOAN_ALREADY_RETURNED"));
     }
     if loan.status_id != loan_approved_id {
-        return Err(AppError::bad_request_code(
-            "LOAN_NOT_RETURNABLE",
-            "Pinjaman belum disetujui sehingga tidak dapat dikembalikan",
-        ));
+        return Err(AppError::bad_request("LOAN_NOT_RETURNABLE"));
     }
     let expected_unit_ids = repo::return_commands::fetch_loan_item_unit_ids(tx, loan_id).await?;
     validate_return_item_coverage(&expected_unit_ids, items)?;
@@ -131,10 +119,7 @@ async fn lock_and_validate_return(
         .into_iter()
         .collect();
     if !repo::return_commands::all_conditions_exist(tx, &cond_ids).await? {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Kondisi pengembalian tidak ditemukan",
-        ));
+        return Err(AppError::bad_request("RETURN_CONDITION_NOT_FOUND"));
     }
     Ok((loan, expected_unit_ids))
 }

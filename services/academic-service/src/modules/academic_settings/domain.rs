@@ -51,19 +51,15 @@ pub(crate) struct UpdateAcademicSettingInput {
 
 fn validate_weekly_holidays(days: &[i32]) -> Result<(), AppError> {
     if days.len() > MAX_WEEKLY_HOLIDAYS {
-        return Err(AppError::bad_request("Hari libur mingguan maksimal 7 hari"));
+        return Err(AppError::bad_request("TOO_MANY_WEEKLY_HOLIDAYS"));
     }
     let mut seen = HashSet::with_capacity(days.len());
     for &day in days {
         if !(MIN_WEEKDAY..=MAX_WEEKDAY).contains(&day) {
-            return Err(AppError::bad_request(
-                "Hari libur mingguan harus berada pada rentang 0 sampai 6",
-            ));
+            return Err(AppError::bad_request("WEEKLY_HOLIDAY_OUT_OF_RANGE"));
         }
         if !seen.insert(day) {
-            return Err(AppError::bad_request(
-                "Hari libur mingguan tidak boleh duplikat",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_WEEKLY_HOLIDAY"));
         }
     }
     Ok(())
@@ -71,9 +67,10 @@ fn validate_weekly_holidays(days: &[i32]) -> Result<(), AppError> {
 
 fn validate_passing_score(score: i32) -> Result<i32, AppError> {
     if !(MIN_PASSING_SCORE..=MAX_PASSING_SCORE).contains(&score) {
-        return Err(AppError::bad_request(
-            "KKM bawaan harus berada pada rentang 1 sampai 100",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "defaultPassingScore")
+            .with("min", MIN_PASSING_SCORE)
+            .with("max", MAX_PASSING_SCORE));
     }
     Ok(score)
 }
@@ -87,9 +84,9 @@ fn validate_patch_max_chars(
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > max_chars
     {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_chars} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_chars));
     }
     Ok(normalized)
 }
@@ -104,10 +101,10 @@ impl UpdateAcademicSettingInput {
             .map(validate_passing_score)
             .transpose()?;
         self.school_name =
-            validate_patch_max_chars(self.school_name, "Nama sekolah", MAX_SCHOOL_NAME_CHARS)?;
+            validate_patch_max_chars(self.school_name, "schoolName", MAX_SCHOOL_NAME_CHARS)?;
         self.school_address = validate_patch_max_chars(
             self.school_address,
-            "Alamat sekolah",
+            "schoolAddress",
             MAX_SCHOOL_ADDRESS_CHARS,
         )?;
         Ok(self)

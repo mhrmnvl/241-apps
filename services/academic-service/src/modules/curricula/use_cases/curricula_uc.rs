@@ -36,7 +36,7 @@ pub(crate) async fn create(
 ) -> Result<CurriculumDto, AppError> {
     let validated = input.validate()?;
     if !curricula_queries::academic_year_exists(pool, validated.academic_year_id).await? {
-        return Err(AppError::not_found("Tahun ajaran tidak ditemukan"));
+        return Err(AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"));
     }
     if curricula_queries::has_duplicate_name(
         pool,
@@ -46,10 +46,7 @@ pub(crate) async fn create(
     )
     .await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Nama kurikulum sudah digunakan pada tahun ajaran ini",
-        ));
+        return Err(AppError::conflict("DUPLICATE_CURRICULUM_NAME"));
     }
     curricula_commands::insert(pool, &validated).await
 }
@@ -65,7 +62,7 @@ pub(crate) async fn update(
         && year_id != current.academic_year_id
         && !curricula_queries::academic_year_exists(pool, year_id).await?
     {
-        return Err(AppError::not_found("Tahun ajaran tidak ditemukan"));
+        return Err(AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"));
     }
     let effective_year_id = validated
         .academic_year_id
@@ -74,10 +71,7 @@ pub(crate) async fn update(
     if curricula_queries::has_duplicate_name(pool, effective_year_id, effective_name, Some(id))
         .await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Nama kurikulum sudah digunakan pada tahun ajaran ini",
-        ));
+        return Err(AppError::conflict("DUPLICATE_CURRICULUM_NAME"));
     }
     curricula_commands::update(pool, id, &validated).await
 }

@@ -92,18 +92,15 @@ pub(crate) async fn create(
 ) -> Result<ClassroomContextStructureDto, AppError> {
     OfficerIds::from_create(&input).validate_distinct()?;
     if !queries::live_classroom_exists(&state.pool, input.classroom_id).await? {
-        return Err(AppError::not_found("Kelas tidak ditemukan"));
+        return Err(AppError::not_found("CLASSROOM_NOT_FOUND"));
     }
     if !queries::live_semester_exists(&state.pool, input.semester_id).await? {
-        return Err(AppError::not_found("Semester tidak ditemukan"));
+        return Err(AppError::not_found("SEMESTER_NOT_FOUND"));
     }
     if structures_repo::has_duplicate(&state.pool, input.classroom_id, input.semester_id, None)
         .await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Struktur kelas sudah terdaftar untuk kelas dan semester ini",
-        ));
+        return Err(AppError::conflict("DUPLICATE_CLASSROOM_STRUCTURE"));
     }
     let row = structures_repo::insert(&state.pool, &input).await?;
     enrich_one(state, row).await
@@ -116,7 +113,7 @@ pub(crate) async fn update(
 ) -> Result<ClassroomContextStructureDto, AppError> {
     let current = structures_repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Struktur kelas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))?;
     let current_officers = OfficerIds {
         president_id: current.president_id,
         vice_president_id: current.vice_president_id,
@@ -128,13 +125,13 @@ pub(crate) async fn update(
         && classroom_id != current.classroom_id
         && !queries::live_classroom_exists(&state.pool, classroom_id).await?
     {
-        return Err(AppError::not_found("Kelas tidak ditemukan"));
+        return Err(AppError::not_found("CLASSROOM_NOT_FOUND"));
     }
     if let Some(semester_id) = input.semester_id
         && semester_id != current.semester_id
         && !queries::live_semester_exists(&state.pool, semester_id).await?
     {
-        return Err(AppError::not_found("Semester tidak ditemukan"));
+        return Err(AppError::not_found("SEMESTER_NOT_FOUND"));
     }
     let effective_classroom = input.classroom_id.unwrap_or(current.classroom_id);
     let effective_semester = input.semester_id.unwrap_or(current.semester_id);
@@ -147,10 +144,7 @@ pub(crate) async fn update(
         )
         .await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Struktur kelas sudah terdaftar untuk kelas dan semester ini",
-        ));
+        return Err(AppError::conflict("DUPLICATE_CLASSROOM_STRUCTURE"));
     }
     let row = structures_repo::update(
         &state.pool,

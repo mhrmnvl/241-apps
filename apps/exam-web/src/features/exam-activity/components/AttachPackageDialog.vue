@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import {
@@ -11,7 +12,6 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { Button } from '@mts241alikhlash/ui/button'
-import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { examPackageApi } from '@/features/exam-package/api/examPackageApi'
 import { classroomApi } from '@/features/lookup/classroom'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
@@ -72,7 +72,7 @@ async function loadOptions(activity: ExamActivityRecord): Promise<void> {
         label: room.displayName,
       }))
   } catch (err: unknown) {
-    error.value = messageOf(err, 'Daftar paket dan kelas gagal dimuat.')
+    error.value = readServiceError(err, 'Daftar paket dan kelas gagal dimuat.')
   } finally {
     loading.value = false
   }
@@ -115,7 +115,7 @@ async function submit(): Promise<void> {
     emit('attached')
     emit('update:open', false)
   } catch (err: unknown) {
-    toast.error(messageOf(err, 'Paket soal gagal dipasang.'))
+    toast.error(readServiceError(err, 'Paket soal gagal dipasang.'))
   } finally {
     saving.value = false
   }

@@ -17,14 +17,10 @@ pub(crate) async fn deactivate(state: &AcademicState, id: Uuid) -> Result<Semest
 pub(crate) async fn delete(state: &AcademicState, id: Uuid) -> Result<(), AppError> {
     let semester = queries::find_by_id(&state.pool, id).await?;
     if semester.is_active {
-        return Err(AppError::bad_request(
-            "Tidak dapat menghapus semester yang sedang aktif",
-        ));
+        return Err(AppError::bad_request("SEMESTER_ACTIVE"));
     }
     if let Some(dep) = dependents::find_first_dependent(state, id).await? {
-        return Err(AppError::bad_request(format!(
-            "Tidak dapat menghapus semester karena masih memiliki {dep}"
-        )));
+        return Err(AppError::bad_request("SEMESTER_NOT_DELETABLE").with("dependent", dep));
     }
     commands::soft_delete_tx(&state.pool, id).await
 }

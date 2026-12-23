@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import {
   extractFirstFile,
   validatePortalAttachment,
@@ -113,7 +113,7 @@ async function handleUpload(event: Event) {
     selectedId.value = uploaded.id
     toast.success('Berkas diunggah.')
   } catch (error: unknown) {
-    toast.error(getPortalErrorMessage(error, 'Gagal mengunggah berkas.'))
+    toast.error(readServiceError(error, 'Gagal mengunggah berkas.'))
   }
 }
 

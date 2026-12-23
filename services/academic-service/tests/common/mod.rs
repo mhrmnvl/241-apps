@@ -70,7 +70,7 @@ impl StubIdentityPort {
 impl IdentityPort for StubIdentityPort {
     async fn resolve(&self, access_token: &str) -> Result<Option<Identity>, AppError> {
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("identity unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self.tokens.read().await.get(access_token).cloned())
     }
@@ -109,7 +109,7 @@ impl ProfileLookupPort for MockProfileLookup {
     ) -> Result<HashMap<Uuid, ProfileSummary>, AppError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("profile unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let guard = self.profiles.read().await;
         let mut out = HashMap::new();
@@ -159,7 +159,7 @@ impl HrLookupPort for MockHrLookup {
     async fn find_employee_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("hr unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self.by_user.read().await.get(&user_id).copied())
     }
@@ -167,7 +167,7 @@ impl HrLookupPort for MockHrLookup {
     async fn employee_exists(&self, id: Uuid) -> Result<bool, AppError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("hr unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self.existing.read().await.contains(&id))
     }
@@ -175,7 +175,7 @@ impl HrLookupPort for MockHrLookup {
     async fn list_employees_by_ids(&self, ids: &[Uuid]) -> Result<Vec<EmployeeRef>, AppError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("hr unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let guard = self.employees.read().await;
         Ok(ids.iter().filter_map(|id| guard.get(id).cloned()).collect())
@@ -282,7 +282,7 @@ impl MockStudentLookup {
     fn record_call(&self) -> Result<(), AppError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_503.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("student unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(())
     }

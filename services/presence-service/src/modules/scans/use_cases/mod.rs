@@ -13,7 +13,7 @@ use super::domain::ScanOutcome;
 use super::http::dto::ScanResultDto;
 use super::repo::{self, InsertScanParams, InsertScanResult};
 
-pub(super) const PERIOD_CLOSED_REASON: &str = "Periode presensi bulan ini sudah ditutup";
+pub(super) const PERIOD_CLOSED_REASON: &str = "ATTENDANCE_PERIOD_CLOSED";
 
 pub(super) async fn replay_existing(
     pool: &PgPool,
@@ -22,7 +22,7 @@ pub(super) async fn replay_existing(
 ) -> Result<ScanResultDto, AppError> {
     let existing = repo::find_by_device_and_event_id(pool, device_id, client_event_id)
         .await?
-        .ok_or_else(|| AppError::internal("Data pemindaian replay tidak ditemukan"))?;
+        .ok_or_else(|| AppError::internal("replayed scan not found"))?;
     Ok(ScanResultDto::replay(&existing))
 }
 

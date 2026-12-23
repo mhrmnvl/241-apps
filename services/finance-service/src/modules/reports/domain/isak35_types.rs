@@ -1,6 +1,8 @@
 use jiff::civil::Date;
 use uuid::Uuid;
 
+use crate::shared::enums::JournalSourceType;
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct TriColumnAmount {
     pub unrestricted: i64,
@@ -61,7 +63,8 @@ pub struct BalanceSheetReport {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CashFlowItem {
     pub code: String,
-    pub label: String,
+    pub source_type: JournalSourceType,
+    pub category_name: Option<String>,
     pub amount: i64,
 }
 

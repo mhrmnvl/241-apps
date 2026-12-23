@@ -5,10 +5,8 @@ use std::sync::{Arc, Mutex};
 use argon2::password_hash::phc::PasswordHash;
 use argon2::{Argon2, PasswordVerifier};
 use async_trait::async_trait;
-use axum::body::to_bytes;
 use axum::extract::OriginalUri;
 use axum::http::{Method, Uri};
-use axum::response::IntoResponse;
 use calamine::{Data, DataType, Reader, SheetVisible, Xlsx};
 use hr_service::modules::payroll::audit::{
     ACTION_PAYSLIP_DENIED, ACTION_RUN_CREATE, PAYROLL_AUDIT_RESOURCE, assert_payroll_permission,
@@ -21,7 +19,6 @@ use hr_service::modules::payroll::domain::{
     period_end, validate_assignment_value, validate_component_code, validate_component_driver,
     validate_component_name,
 };
-use hr_service::modules::payroll::error::PayrollHttpError;
 use hr_service::platform::presence_lookup::MonthlyPresenceSummary;
 use hr_service::shared::date::require_date;
 use hr_service::shared::excel::parser::{
@@ -36,7 +33,7 @@ use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use platform_core::password::{PasswordHasher, random_password};
 use rust_xlsxwriter::{ExcelDateTime, Format, Workbook};
-use serde_json::{Value, json};
+use serde_json::json;
 use uuid::Uuid;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -440,11 +437,10 @@ fn parse_employees_xlsx_rejects_invalid_and_oversized_inputs() -> TestResult {
 
     let mut oversized = vec![0_u8; MAX_IMPORT_BYTES + 1];
     oversized[..4].copy_from_slice(b"PK\x03\x04");
-    assert_bad_request(
-        &parse_employees_xlsx(&oversized)
-            .err()
-            .ok_or("expected > 5 MiB to fail")?,
-    );
+    assert!(matches!(
+        parse_employees_xlsx(&oversized),
+        Err(AppError::PayloadTooLarge(_))
+    ));
 
     let headers_only = build_workbook_bytes(&["Nama", "NIK"], &[])?;
     let blank_only = build_workbook_bytes(&["Nama", "NIK"], &[vec![" ", ""]])?;
@@ -458,10 +454,7 @@ fn parse_employees_xlsx_rejects_invalid_and_oversized_inputs() -> TestResult {
             .err()
             .ok_or("expected empty sheet to fail")?;
         assert_bad_request(&err);
-        assert_eq!(
-            err.to_string(),
-            "Berkas Excel kosong atau tidak memiliki baris data"
-        );
+        assert_eq!(err.into_refusal().code, "EMPTY_SPREADSHEET");
     }
     Ok(())
 }
@@ -484,10 +477,7 @@ fn parse_employees_xlsx_rejects_more_than_1000_rows_with_too_many_rows() -> Test
     assert_bad_request(&err);
     assert!(matches!(
         err,
-        AppError::BadRequest {
-            code: Some(ref code),
-            ..
-        } if code == "TOO_MANY_ROWS"
+        AppError::BadRequest(ref refusal) if refusal.code == "TOO_MANY_ROWS"
     ));
     Ok(())
 }
@@ -588,7 +578,7 @@ impl AuditLogClient for RecordingAuditClient {
             guard.push(entry);
         }
         if self.fail {
-            return Err(AppError::service_unavailable("audit down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(())
     }
@@ -966,7 +956,7 @@ fn payroll_run_status_transition_guards_enforce_lifecycle_and_maker_checker() ->
         .err()
         .ok_or("expected conflict")?;
     assert_eq!(recalc_approved.status_code(), StatusCode::CONFLICT);
-    assert!(recalc_approved.to_string().contains("penyesuaian"));
+    assert_eq!(recalc_approved.into_refusal().code, "APPROVED_TERMINAL");
 
     assert!(assert_submit_allowed(PayrollRunStatus::Draft).is_ok());
     assert_eq!(
@@ -980,7 +970,7 @@ fn payroll_run_status_transition_guards_enforce_lifecycle_and_maker_checker() ->
         .err()
         .ok_or("expected conflict")?;
     assert_eq!(submit_approved.status_code(), StatusCode::CONFLICT);
-    assert!(submit_approved.to_string().contains("penyesuaian"));
+    assert_eq!(submit_approved.into_refusal().code, "APPROVED_TERMINAL");
 
     assert_eq!(
         assert_approve_allowed(PayrollRunStatus::Draft, maker, checker)
@@ -993,52 +983,13 @@ fn payroll_run_status_transition_guards_enforce_lifecycle_and_maker_checker() ->
         .err()
         .ok_or("expected conflict")?;
     assert_eq!(approve_approved.status_code(), StatusCode::CONFLICT);
-    assert!(approve_approved.to_string().contains("penyesuaian"));
+    assert_eq!(approve_approved.into_refusal().code, "APPROVED_TERMINAL");
 
     let self_approve = assert_approve_allowed(PayrollRunStatus::Submitted, maker, maker)
         .err()
         .ok_or("expected 403")?;
     assert_eq!(self_approve.status_code(), StatusCode::FORBIDDEN);
     assert!(assert_approve_allowed(PayrollRunStatus::Submitted, maker, checker).is_ok());
-    Ok(())
-}
-
-#[tokio::test]
-async fn payroll_http_error_renders_422_envelope_and_transparent_app_errors() -> TestResult {
-    let plain = PayrollHttpError::unprocessable("DRIVER_REQUIRED", "Need driver").into_response();
-    assert_eq!(plain.status(), StatusCode::UNPROCESSABLE_ENTITY);
-    let plain_body: Value = serde_json::from_slice(&to_bytes(plain.into_body(), 1024).await?)?;
-    assert_eq!(
-        plain_body,
-        json!({
-            "statusCode": 422,
-            "code": "DRIVER_REQUIRED",
-            "message": "Need driver",
-            "data": null
-        })
-    );
-
-    let with_emps = PayrollHttpError::unprocessable_with_employees(
-        "UNCONFIGURED_EMPLOYEES",
-        "The following employees have no salary components",
-        vec!["Budi".to_owned(), "Siti".to_owned()],
-    )
-    .into_response();
-    assert_eq!(with_emps.status(), StatusCode::UNPROCESSABLE_ENTITY);
-    let emps_body: Value = serde_json::from_slice(&to_bytes(with_emps.into_body(), 1024).await?)?;
-    assert_eq!(
-        emps_body,
-        json!({
-            "statusCode": 422,
-            "code": "UNCONFIGURED_EMPLOYEES",
-            "message": "The following employees have no salary components",
-            "employees": ["Budi", "Siti"],
-            "data": null
-        })
-    );
-
-    let conflict = PayrollHttpError::from(AppError::conflict("DUP", "Conflict")).into_response();
-    assert_eq!(conflict.status(), StatusCode::CONFLICT);
     Ok(())
 }
 

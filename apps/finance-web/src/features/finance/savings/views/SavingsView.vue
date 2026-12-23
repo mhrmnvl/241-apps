@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowDownCircle, ArrowUpCircle } from '@lucide/vue'
@@ -11,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { extractFinanceError } from '../../shared/format'
 import type {
   DepositSavingsPayload,
   StudentSavingsAccountItem,
@@ -77,7 +77,7 @@ async function handleDeposit(payload: DepositSavingsPayload) {
     await depositMutation.mutateAsync(payload)
     depositOpen.value = false
   } catch (error: unknown) {
-    depositError.value = extractFinanceError(
+    depositError.value = readServiceError(
       error,
       'Gagal mencatat setoran tabungan.',
     )
@@ -90,7 +90,7 @@ async function handleWithdraw(payload: WithdrawSavingsPayload) {
     await withdrawMutation.mutateAsync(payload)
     withdrawOpen.value = false
   } catch (error: unknown) {
-    withdrawError.value = extractFinanceError(
+    withdrawError.value = readServiceError(
       error,
       'Gagal mencatat penarikan tabungan.',
     )

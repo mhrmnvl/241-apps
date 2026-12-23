@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { Link2, Paperclip } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -15,7 +16,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@mts241alikhlash/ui/empty'
-import { extractCounselingError } from '@/shared/format'
 import type {
   LetterAttachment,
   LetterDetail,
@@ -56,10 +56,7 @@ async function handleLinkEvidence(payload: LinkEvidenceInput) {
     await props.linkEvidence(payload)
     linkDialogOpen.value = false
   } catch (err: unknown) {
-    linkError.value = extractCounselingError(
-      err,
-      'Gagal menautkan bukti insiden.',
-    )
+    linkError.value = readServiceError(err, 'Gagal menautkan bukti insiden.')
   }
 }
 </script>

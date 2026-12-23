@@ -1,10 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   CreateCashTransferPayload,
@@ -78,7 +78,7 @@ export function useTransfers() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menyimpan pindah kas.'))
+      toast.error(readServiceError(error, 'Gagal menyimpan pindah kas.'))
     },
   })
 
@@ -97,7 +97,7 @@ export function useTransfers() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal membatalkan pindah kas.'))
+      toast.error(readServiceError(error, 'Gagal membatalkan pindah kas.'))
     },
   })
 
@@ -109,7 +109,7 @@ export function useTransfers() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menyimpan pindah pos.'))
+      toast.error(readServiceError(error, 'Gagal menyimpan pindah pos.'))
     },
   })
 
@@ -128,7 +128,7 @@ export function useTransfers() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal membatalkan pindah pos.'))
+      toast.error(readServiceError(error, 'Gagal membatalkan pindah pos.'))
     },
   })
 

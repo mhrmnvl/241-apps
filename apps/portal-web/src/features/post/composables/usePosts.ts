@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { postApi } from '../api/postApi'
 import type {
   CreatePostInput,
@@ -83,7 +83,7 @@ export function usePostMutations() {
       toast.success('Konten dikembalikan ke draf.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menarik konten.'))
+      toast.error(readServiceError(err, 'Gagal menarik konten.'))
     },
   })
 
@@ -95,7 +95,7 @@ export function usePostMutations() {
       toast.success('Konten diarsipkan.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal mengarsipkan konten.'))
+      toast.error(readServiceError(err, 'Gagal mengarsipkan konten.'))
     },
   })
 
@@ -107,7 +107,7 @@ export function usePostMutations() {
       toast.success(post.pinnedAt ? 'Konten disematkan.' : 'Semat dilepas.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal mengubah status semat.'))
+      toast.error(readServiceError(err, 'Gagal mengubah status semat.'))
     },
   })
 
@@ -118,7 +118,7 @@ export function usePostMutations() {
       toast.success('Konten dipindahkan ke tempat sampah.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal menghapus konten.'))
+      toast.error(readServiceError(err, 'Gagal menghapus konten.'))
     },
   })
 
@@ -129,7 +129,7 @@ export function usePostMutations() {
       toast.success('Konten dipulihkan ke draf.')
     },
     onError: (err: unknown) => {
-      toast.error(getPortalErrorMessage(err, 'Gagal memulihkan konten.'))
+      toast.error(readServiceError(err, 'Gagal memulihkan konten.'))
     },
   })
 

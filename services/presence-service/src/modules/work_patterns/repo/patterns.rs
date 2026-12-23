@@ -16,10 +16,7 @@ fn map_pattern_write_error(err: sqlx::Error) -> AppError {
         && db_err.code().as_deref() == Some("23505")
         && db_err.constraint() == Some("work_patterns_single_default_key")
     {
-        return AppError::conflict(
-            "DEFAULT_PATTERN_EXISTS",
-            "Sudah ada pola kerja default aktif; nonaktifkan pola default sebelumnya terlebih dahulu",
-        );
+        return AppError::conflict("DEFAULT_PATTERN_EXISTS");
     }
     AppError::from(err)
 }
@@ -72,7 +69,7 @@ async fn lock_active_pattern(
     .bind(id)
     .fetch_optional(&mut **tx)
     .await?;
-    is_default.ok_or_else(|| AppError::not_found("Pola kerja tidak ditemukan"))
+    is_default.ok_or_else(|| AppError::not_found("WORK_PATTERN_NOT_FOUND"))
 }
 
 pub(in crate::modules::work_patterns) async fn insert_pattern(
@@ -105,10 +102,7 @@ async fn ensure_no_other_default(
     .fetch_one(&mut **tx)
     .await?;
     if other_default {
-        return Err(AppError::conflict(
-            "DEFAULT_PATTERN_EXISTS",
-            "Sudah ada pola kerja default aktif; nonaktifkan pola default sebelumnya terlebih dahulu",
-        ));
+        return Err(AppError::conflict("DEFAULT_PATTERN_EXISTS"));
     }
     Ok(())
 }
@@ -148,10 +142,7 @@ pub(in crate::modules::work_patterns) async fn soft_delete_pattern(
 ) -> Result<WorkPatternDto, AppError> {
     let mut tx = pool.begin().await?;
     if lock_active_pattern(&mut tx, id).await? {
-        return Err(AppError::conflict(
-            "CANNOT_DELETE_DEFAULT_PATTERN",
-            "Pola kerja default tidak dapat dihapus",
-        ));
+        return Err(AppError::conflict("CANNOT_DELETE_DEFAULT_PATTERN"));
     }
     let assigned_count: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM work_pattern_assignments WHERE work_pattern_id = $1 AND deleted_at IS NULL",
@@ -160,10 +151,7 @@ pub(in crate::modules::work_patterns) async fn soft_delete_pattern(
     .fetch_one(&mut *tx)
     .await?;
     if assigned_count > 0 {
-        return Err(AppError::conflict(
-            "WORK_PATTERN_IN_USE",
-            "Pola kerja masih digunakan oleh penugasan aktif",
-        ));
+        return Err(AppError::conflict("WORK_PATTERN_IN_USE"));
     }
     let row: WorkPatternRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "UPDATE work_patterns SET deleted_at = now(), updated_at = now() \

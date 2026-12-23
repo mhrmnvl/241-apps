@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import type { ComputedRef, Ref } from 'vue'
 import type { Router } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { extractCorrespondenceError } from '@/shared/api/errorMessage'
 import {
   buildCreateOutgoingPayload,
   buildUpdateOutgoingPayload,
@@ -86,7 +86,7 @@ export function createOutgoingEditorSave(deps: OutgoingEditorSaveDeps) {
       }
       toast.success('Perubahan surat keluar berhasil disimpan.')
     } catch (error: unknown) {
-      deps.formError.value = extractCorrespondenceError(
+      deps.formError.value = readServiceError(
         error,
         'Gagal menyimpan surat keluar.',
       )
@@ -100,9 +100,7 @@ export function createOutgoingEditorSave(deps: OutgoingEditorSaveDeps) {
       toast.success('Surat diduplikasi menjadi draf baru.')
       await deps.router.push(`/outgoing/${duplicated.id}`)
     } catch (error: unknown) {
-      toast.error(
-        extractCorrespondenceError(error, 'Gagal menduplikasi surat keluar.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menduplikasi surat keluar.'))
     }
   }
 

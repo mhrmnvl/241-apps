@@ -4,11 +4,10 @@ use axum::http::HeaderMap;
 use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::client_gate::{
     parse_device_id_header, platform_from_headers,
 };
@@ -21,7 +20,7 @@ use crate::modules::exam_sessions::use_cases;
 use crate::modules::exam_sessions::use_cases::session_access::SessionActor;
 use crate::state::ExamState;
 
-fn session_actor(user: &AuthenticatedUser, headers: &HeaderMap) -> Result<SessionActor, ExamError> {
+fn session_actor(user: &AuthenticatedUser, headers: &HeaderMap) -> Result<SessionActor, AppError> {
     assert_permissions(user, &["exam-sessions.take"])?;
     Ok(SessionActor {
         user_id: user.user_uuid()?,
@@ -54,7 +53,7 @@ pub(crate) async fn handle_record_violations(
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
     Json(req): Json<RecordViolationsRequest>,
-) -> Result<ApiResponse<ViolationCountDto>, ExamError> {
+) -> Result<ApiResponse<ViolationCountDto>, AppError> {
     let actor = session_actor(&user, &headers)?;
     let violation_count = use_cases::telemetry::record_violations(
         &state,
@@ -92,7 +91,7 @@ pub(crate) async fn handle_record_events(
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
     Json(req): Json<RecordSessionEventsRequest>,
-) -> Result<ApiResponse<RecordSessionEventsResponseDto>, ExamError> {
+) -> Result<ApiResponse<RecordSessionEventsResponseDto>, AppError> {
     let actor = session_actor(&user, &headers)?;
     let now = Timestamp::now();
     let res =
@@ -123,7 +122,7 @@ pub(crate) async fn handle_heartbeat(
     headers: HeaderMap,
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
-) -> Result<ApiResponse<SessionHeartbeatDto>, ExamError> {
+) -> Result<ApiResponse<SessionHeartbeatDto>, AppError> {
     let actor = session_actor(&user, &headers)?;
     let beat =
         use_cases::heartbeat::session_heartbeat(&state, &actor, session_id, Timestamp::now())
@@ -156,7 +155,7 @@ pub(crate) async fn handle_suspension(
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
     Json(req): Json<SessionSuspensionRequest>,
-) -> Result<ApiResponse<SessionSuspensionDto>, ExamError> {
+) -> Result<ApiResponse<SessionSuspensionDto>, AppError> {
     let actor = session_actor(&user, &headers)?;
     let win =
         use_cases::suspension::suspend_session(&state, &actor, session_id, req, Timestamp::now())
@@ -186,7 +185,7 @@ pub(crate) async fn handle_resume(
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
     Json(req): Json<ResumeSessionRequest>,
-) -> Result<ApiResponse<ResumeSessionResponseDto>, ExamError> {
+) -> Result<ApiResponse<ResumeSessionResponseDto>, AppError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let (uid, plat, now) = (
         user.user_uuid()?,

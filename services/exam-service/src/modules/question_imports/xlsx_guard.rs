@@ -1,8 +1,8 @@
 use std::sync::OnceLock;
 
+use platform_core::error::AppError;
 use regex::Regex;
 
-use crate::error::ExamError;
 use crate::shared::archive_guard::{TOO_BIG, XmlBudget};
 pub use crate::shared::xlsx_guard::UNREADABLE_XLSX;
 use crate::shared::xlsx_guard::{
@@ -20,12 +20,11 @@ const MAX_SHEET_ELEMENTS: usize = 60_000;
 const MAX_MERGED_CELLS: usize = 5_000;
 const MAX_MERGE_ROW: usize = 2_000;
 
-pub const TOO_MANY_SHEETS: &str = "Berkas berisi terlalu banyak lembar";
-pub const WIDE_MERGE: &str =
-    "Sel gabungan di berkas Excel terlalu luas. Pisahkan sel gabungan lalu unggah lagi";
-pub const TOO_MANY_CELLS: &str = "Berkas Excel berisi terlalu banyak sel atau baris";
-pub const TOO_MANY_STRINGS: &str = "Berkas Excel berisi terlalu banyak teks";
-pub const TOO_MANY_STYLES: &str = "Berkas Excel berisi terlalu banyak gaya sel";
+pub const TOO_MANY_SHEETS: &str = "TOO_MANY_WORKSHEETS";
+pub const WIDE_MERGE: &str = "MERGED_CELLS_TOO_WIDE";
+pub const TOO_MANY_CELLS: &str = "TOO_MANY_CELLS";
+pub const TOO_MANY_STRINGS: &str = "TOO_MANY_STRINGS";
+pub const TOO_MANY_STYLES: &str = "TOO_MANY_CELL_STYLES";
 
 const SHEET_LAYOUT: &[&str] = &[
     "cols",
@@ -54,12 +53,12 @@ const COUNTED_PARTS: &[CountedPartLimit<'static>] = &[
     CountedPartLimit {
         part: "xl/sharedStrings.xml",
         max_elements: MAX_STRING_ELEMENTS,
-        message: TOO_MANY_STRINGS,
+        code: TOO_MANY_STRINGS,
     },
     CountedPartLimit {
         part: "xl/styles.xml",
         max_elements: MAX_STYLE_ELEMENTS,
-        message: TOO_MANY_STYLES,
+        code: TOO_MANY_STYLES,
     },
 ];
 
@@ -109,23 +108,23 @@ const QUESTION_XLSX_CONFIG: XlsxGuardConfig<'static> = XlsxGuardConfig {
     book_layout_drop: BOOK_LAYOUT,
 };
 
-fn merged_area(ref_str: &str) -> Result<usize, ExamError> {
+fn merged_area(ref_str: &str) -> Result<usize, AppError> {
     let re =
         MERGE_REF_RE.get_or_init(|| Regex::new(r"^([A-Z])(\d{1,4})(?::([A-Z])(\d{1,4}))?$").ok());
     let Some(caps) = re.as_ref().and_then(|r| r.captures(ref_str)) else {
-        return Err(ExamError::bad_request(WIDE_MERGE));
+        return Err(AppError::bad_request(WIDE_MERGE));
     };
     let from_col = caps[1].as_bytes()[0];
     let from_row: usize = caps[2]
         .parse()
-        .map_err(|_| ExamError::bad_request(WIDE_MERGE))?;
+        .map_err(|_| AppError::bad_request(WIDE_MERGE))?;
     let to_col = caps.get(3).map_or(from_col, |m| m.as_str().as_bytes()[0]);
     let to_row: usize = caps
         .get(4)
         .map_or(Ok(from_row), |m| m.as_str().parse())
-        .map_err(|_| ExamError::bad_request(WIDE_MERGE))?;
+        .map_err(|_| AppError::bad_request(WIDE_MERGE))?;
     if from_row.min(to_row) < 1 || from_row.max(to_row) > MAX_MERGE_ROW {
-        return Err(ExamError::bad_request(WIDE_MERGE));
+        return Err(AppError::bad_request(WIDE_MERGE));
     }
     Ok((usize::from(from_col.abs_diff(to_col)) + 1) * (from_row.abs_diff(to_row) + 1))
 }
@@ -134,7 +133,7 @@ fn tally_sheet_open(
     local: &str,
     merge_ref: Option<&str>,
     tally: &mut SheetTally,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     tally.elements += 1;
     match local {
         "c" => tally.cells += 1,
@@ -143,15 +142,15 @@ fn tally_sheet_open(
         _ => {}
     }
     if tally.elements > MAX_SHEET_ELEMENTS || tally.cells > MAX_CELLS || tally.rows > MAX_ROWS {
-        return Err(ExamError::bad_request(TOO_MANY_CELLS));
+        return Err(AppError::bad_request(TOO_MANY_CELLS));
     }
     if tally.merged > MAX_MERGED_CELLS {
-        return Err(ExamError::bad_request(WIDE_MERGE));
+        return Err(AppError::bad_request(WIDE_MERGE));
     }
     Ok(())
 }
 
-pub fn prepare_xlsx(bytes: &[u8]) -> Result<Vec<u8>, ExamError> {
+pub fn prepare_xlsx(bytes: &[u8]) -> Result<Vec<u8>, AppError> {
     let mut tally = SheetTally::default();
     sanitize_xlsx(bytes, &QUESTION_XLSX_CONFIG, |local, mref| {
         tally_sheet_open(local, mref, &mut tally)
@@ -240,6 +239,10 @@ mod tests {
         xml.replacen("</sheetData>", &format!("</sheetData>{inserted}"), 1)
     }
 
+    fn refused_code(bytes: &[u8]) -> Option<String> {
+        prepare_xlsx(bytes).err().map(|e| e.into_refusal().code)
+    }
+
     #[test]
     fn keeps_cells_and_strips_layout_bombs_and_unused_parts() -> TestResult {
         let template = build_xlsx_template()?;
@@ -301,17 +304,11 @@ mod tests {
             "<mergeCells>",
         ] {
             let bad = edit_part(&template, SHEET2, |xml| after_sheet_data(xml, broken))?;
-            assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.to_string()),
-                Some(UNREADABLE_XLSX.to_owned())
-            );
+            assert_eq!(refused_code(&bad), Some(UNREADABLE_XLSX.to_owned()));
         }
 
         let truncated = edit_part(&template, BOOK, |xml| xml[..xml.len() - 20].to_owned())?;
-        assert_eq!(
-            prepare_xlsx(&truncated).err().map(|e| e.to_string()),
-            Some(UNREADABLE_XLSX.to_owned())
-        );
+        assert_eq!(refused_code(&truncated), Some(UNREADABLE_XLSX.to_owned()));
 
         for weird_name in [
             "xl/worksheets/sheet9.xml.bak",
@@ -322,10 +319,7 @@ mod tests {
                 &template,
                 &[(weird_name, b"<worksheet><sheetData/></worksheet>".to_vec())],
             )?;
-            assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.to_string()),
-                Some(UNREADABLE_XLSX.to_owned())
-            );
+            assert_eq!(refused_code(&bad), Some(UNREADABLE_XLSX.to_owned()));
         }
 
         let extra_sheets: Vec<(String, Vec<u8>)> = (4..=10)
@@ -341,10 +335,7 @@ mod tests {
             .map(|(k, v)| (k.as_str(), v.clone()))
             .collect();
         let too_many = with_parts(&template, &refs)?;
-        assert_eq!(
-            prepare_xlsx(&too_many).err().map(|e| e.to_string()),
-            Some(TOO_MANY_SHEETS.to_owned())
-        );
+        assert_eq!(refused_code(&too_many), Some(TOO_MANY_SHEETS.to_owned()));
         Ok(())
     }
 
@@ -358,10 +349,7 @@ mod tests {
                 1,
             )
         })?;
-        assert_eq!(
-            prepare_xlsx(&big_sheet).err().map(|e| e.to_string()),
-            Some(TOO_BIG.to_owned())
-        );
+        assert_eq!(refused_code(&big_sheet), Some(TOO_BIG.to_owned()));
 
         let padded_sheet = format!(
             "<worksheet><sheetData>{}</sheetData></worksheet>",
@@ -376,10 +364,7 @@ mod tests {
                 ("xl/worksheets/sheet6.xml", padded_sheet),
             ],
         )?;
-        assert_eq!(
-            prepare_xlsx(&over_2mb).err().map(|e| e.to_string()),
-            Some(TOO_BIG.to_owned())
-        );
+        assert_eq!(refused_code(&over_2mb), Some(TOO_BIG.to_owned()));
         Ok(())
     }
 
@@ -390,10 +375,7 @@ mod tests {
         let ok_shared = with_parts(&template, &[("xl/sharedStrings.xml", strings.clone())])?;
         assert!(prepare_xlsx(&ok_shared).is_ok());
         let bad_shared = with_parts(&template, &[("other/xl/sharedStrings.xml", strings)])?;
-        assert_eq!(
-            prepare_xlsx(&bad_shared).err().map(|e| e.to_string()),
-            Some(TOO_BIG.to_owned())
-        );
+        assert_eq!(refused_code(&bad_shared), Some(TOO_BIG.to_owned()));
 
         let ok_media = with_parts(
             &template,
@@ -407,10 +389,7 @@ mod tests {
                 vec![0_u8; 1024 * 1024 + 1],
             )],
         )?;
-        assert_eq!(
-            prepare_xlsx(&bad_bin).err().map(|e| e.to_string()),
-            Some(TOO_BIG.to_owned())
-        );
+        assert_eq!(refused_code(&bad_bin), Some(TOO_BIG.to_owned()));
 
         let chunk = format!("<a>{}</a>", " ".repeat(1_000_000)).into_bytes();
         let extras: Vec<(String, Vec<u8>)> = (0..9)
@@ -421,10 +400,7 @@ mod tests {
             .map(|(k, v)| (k.as_str(), v.clone()))
             .collect();
         let over_8mb = with_parts(&template, &extra_refs)?;
-        assert_eq!(
-            prepare_xlsx(&over_8mb).err().map(|e| e.to_string()),
-            Some(TOO_BIG.to_owned())
-        );
+        assert_eq!(refused_code(&over_8mb), Some(TOO_BIG.to_owned()));
         Ok(())
     }
 
@@ -459,10 +435,7 @@ mod tests {
                 .to_owned(),
         ] {
             let bad = edit_part(&template, SHEET2, |xml| after_sheet_data(xml, &bomb))?;
-            assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.to_string()),
-                Some(WIDE_MERGE.to_owned())
-            );
+            assert_eq!(refused_code(&bad), Some(WIDE_MERGE.to_owned()));
         }
         Ok(())
     }
@@ -502,10 +475,7 @@ mod tests {
             ),
         ] {
             let bad = with_parts(&template, &[(part, xml.into_bytes())])?;
-            assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.to_string()),
-                Some(expected.to_owned())
-            );
+            assert_eq!(refused_code(&bad), Some(expected.to_owned()));
         }
 
         let too_many_styles = edit_part(&template, "xl/styles.xml", |xml| {
@@ -516,7 +486,7 @@ mod tests {
             )
         })?;
         assert_eq!(
-            prepare_xlsx(&too_many_styles).err().map(|e| e.to_string()),
+            refused_code(&too_many_styles),
             Some(TOO_MANY_STYLES.to_owned())
         );
         Ok(())
@@ -536,10 +506,7 @@ mod tests {
         let redirected = edit_part(&redirected, "xl/_rels/workbook.xml.rels", |xml| {
             xml.replacen("worksheets/sheet2.xml", "theme/theme1.xml", 1)
         })?;
-        assert_eq!(
-            prepare_xlsx(&redirected).err().map(|e| e.to_string()),
-            Some(UNREADABLE_XLSX.to_owned())
-        );
+        assert_eq!(refused_code(&redirected), Some(UNREADABLE_XLSX.to_owned()));
 
         let external = edit_part(&template, "xl/_rels/workbook.xml.rels", |xml| {
             xml.replacen(
@@ -548,18 +515,12 @@ mod tests {
                 1,
             )
         })?;
-        assert_eq!(
-            prepare_xlsx(&external).err().map(|e| e.to_string()),
-            Some(UNREADABLE_XLSX.to_owned())
-        );
+        assert_eq!(refused_code(&external), Some(UNREADABLE_XLSX.to_owned()));
 
         let bad_root = edit_part(&template, "_rels/.rels", |xml| {
             xml.replacen("xl/workbook.xml", "docProps/core.xml", 1)
         })?;
-        assert_eq!(
-            prepare_xlsx(&bad_root).err().map(|e| e.to_string()),
-            Some(UNREADABLE_XLSX.to_owned())
-        );
+        assert_eq!(refused_code(&bad_root), Some(UNREADABLE_XLSX.to_owned()));
 
         let type_spoof = edit_part(&redirected, "xl/_rels/workbook.xml.rels", |xml| {
             xml.replacen(
@@ -568,10 +529,7 @@ mod tests {
                 1,
             )
         })?;
-        assert_eq!(
-            prepare_xlsx(&type_spoof).err().map(|e| e.to_string()),
-            Some(UNREADABLE_XLSX.to_owned())
-        );
+        assert_eq!(refused_code(&type_spoof), Some(UNREADABLE_XLSX.to_owned()));
         Ok(())
     }
 }

@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::reports::{
     ExamRoomReport, ExamRoomReportAttachment, RoomExecutionCondition, RoomReportStatus,
 };
@@ -38,7 +38,7 @@ pub(crate) struct ReportRow {
 }
 
 impl TryFrom<ReportRow> for ExamRoomReport {
-    type Error = ExamError;
+    type Error = AppError;
 
     fn try_from(r: ReportRow) -> Result<Self, Self::Error> {
         let attachment = match (
@@ -88,7 +88,7 @@ pub(crate) async fn find_report_by_slot(
     pool: &PgPool,
     room_id: Uuid,
     slot_id: Uuid,
-) -> Result<Option<ExamRoomReport>, ExamError> {
+) -> Result<Option<ExamRoomReport>, AppError> {
     let sql = format!(
         "SELECT {REPORT_COLS} FROM exam_room_reports
          WHERE room_id = $1 AND supervisor_slot_id = $2"
@@ -104,7 +104,7 @@ pub(crate) async fn find_report_by_slot(
 pub(crate) async fn list_reports_by_slots(
     pool: &PgPool,
     slot_ids: &[Uuid],
-) -> Result<HashMap<Uuid, ExamRoomReport>, ExamError> {
+) -> Result<HashMap<Uuid, ExamRoomReport>, AppError> {
     if slot_ids.is_empty() {
         return Ok(HashMap::new());
     }
@@ -129,7 +129,7 @@ pub(crate) async fn ensure_report(
     pool: &PgPool,
     room_id: Uuid,
     slot_id: Uuid,
-) -> Result<ExamRoomReport, ExamError> {
+) -> Result<ExamRoomReport, AppError> {
     sqlx::query(
         "INSERT INTO exam_room_reports (room_id, supervisor_slot_id)
          VALUES ($1, $2)
@@ -141,5 +141,5 @@ pub(crate) async fn ensure_report(
     .await?;
     find_report_by_slot(pool, room_id, slot_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Berita acara tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("ROOM_REPORT_NOT_FOUND"))
 }

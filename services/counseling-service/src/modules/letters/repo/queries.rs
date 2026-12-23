@@ -66,7 +66,7 @@ pub(in crate::modules::letters) async fn find_letter_by_id(
         .bind(id)
         .fetch_optional(pool)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Surat tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("LETTER_NOT_FOUND"))?;
     LetterRecord::try_from(row)
 }
 
@@ -80,7 +80,7 @@ pub(in crate::modules::letters) async fn find_letter_status(
     .bind(id)
     .fetch_optional(pool)
     .await?;
-    let raw = raw.ok_or_else(|| AppError::not_found("Surat tidak ditemukan"))?;
+    let raw = raw.ok_or_else(|| AppError::not_found("LETTER_NOT_FOUND"))?;
     LetterStatus::from_db(&raw)
 }
 

@@ -156,7 +156,7 @@ pub(crate) async fn handle_enroll_applicant(
     assert_permissions(&user, &["admission-enrollments.process"])?;
     let actor_id = user.user_uuid()?;
     let bearer = extract_bearer_token(&headers)
-        .ok_or_else(|| AppError::unauthorized("Token autentikasi wajib disertakan"))?;
+        .ok_or_else(|| AppError::unauthorized("ACCESS_TOKEN_REQUIRED"))?;
     let req = body.map_or_default(|Json(b)| b);
     Ok(ApiResponse::created(
         use_cases::enroll::enroll_applicant(&state, id, req, &bearer, actor_id).await?,

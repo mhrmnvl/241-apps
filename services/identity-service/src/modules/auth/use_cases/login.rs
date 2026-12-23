@@ -25,7 +25,7 @@ pub async fn execute(
 ) -> Result<LoginOutput, AppError> {
     let user = verify_credentials_with_upgrade(state, &dto.login, &dto.password).await?;
     if !is_applicant(&user.role_codes) {
-        return Err(AppError::forbidden("Staf masuk lewat akun sekolah"));
+        return Err(AppError::forbidden("STAFF_USE_SCHOOL_LOGIN"));
     }
 
     let session_id = Uuid::new_v4();

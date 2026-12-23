@@ -101,7 +101,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -370,24 +370,23 @@ fn domain_concession_rule_validation() -> TestResult {
         )
         .is_ok()
     );
-    for (dtype, val, from, to) in [
-        (DiscountType::Percentage, 0, d(2026, 7, 1)?, None),
-        (DiscountType::Percentage, 101, d(2026, 7, 1)?, None),
-        (DiscountType::FixedAmount, 0, d(2026, 7, 1)?, None),
+    let start = d(2026, 7, 1)?;
+    let before = d(2026, 6, 30)?;
+    for (dtype, val, to, code) in [
+        (DiscountType::Percentage, 0, None, "FIELD_OUT_OF_RANGE"),
+        (DiscountType::Percentage, 101, None, "FIELD_OUT_OF_RANGE"),
+        (DiscountType::FixedAmount, 0, None, "FIELD_NOT_POSITIVE"),
         (
             DiscountType::FixedAmount,
             10_000,
-            d(2026, 7, 10)?,
-            Some(d(2026, 7, 9)?),
+            Some(before),
+            "END_DATE_BEFORE_START",
         ),
     ] {
-        let err = assert_valid_concession_rule(dtype, val, from, to);
+        let err = assert_valid_concession_rule(dtype, val, start, to);
         assert!(matches!(
             err,
-            Err(AppError::BadRequest {
-                code: Some(ref c),
-                ..
-            }) if c == "INVALID_FEE_CONFIGURATION"
+            Err(AppError::BadRequest(ref refusal)) if refusal.code == code
         ));
     }
     Ok(())
@@ -551,7 +550,7 @@ async fn fee_configs_crud_concessions_and_audit(pool: PgPool) -> TestResult {
     )
     .await?;
     assert_eq!(bad_savings, StatusCode::BAD_REQUEST);
-    assert_eq!(bad_savings_body["code"], "INVALID_FEE_CONFIGURATION");
+    assert_eq!(bad_savings_body["code"], "FEE_TYPE_USES_SAVINGS_FUND");
 
     let (created_status, created_type) = send_json(
         &app,
@@ -657,7 +656,7 @@ async fn fee_configs_crud_concessions_and_audit(pool: PgPool) -> TestResult {
     )
     .await?;
     assert_eq!(bad_conc_status, StatusCode::BAD_REQUEST);
-    assert_eq!(bad_conc["code"], "INVALID_FEE_CONFIGURATION");
+    assert_eq!(bad_conc["code"], "FIELD_OUT_OF_RANGE");
 
     let (conc_status, conc_body) = send_json(
         &app,
@@ -1100,7 +1099,7 @@ async fn bulk_spp_idempotency_concurrency_and_abort_on_closed_period(pool: PgPoo
     )
     .await?;
     assert_eq!(non_monthly_status, StatusCode::BAD_REQUEST);
-    assert_eq!(non_monthly_body["code"], "INVALID_FEE_CONFIGURATION");
+    assert_eq!(non_monthly_body["code"], "BULK_SPP_NEEDS_MONTHLY_FEE");
 
     let payload = json!({
         "feeTypeId": spp_type_id,
@@ -1585,7 +1584,7 @@ async fn fee_configs_list_filters_and_concurrent_patch_serialization(pool: PgPoo
     assert_eq!(st_a, StatusCode::OK);
     assert!(
         st_b == StatusCode::OK
-            || (st_b == StatusCode::BAD_REQUEST && body_b["code"] == "INVALID_FEE_CONFIGURATION"),
+            || (st_b == StatusCode::BAD_REQUEST && body_b["code"] == "FIELD_OUT_OF_RANGE"),
         "unexpected concurrent PATCH result: st_a={st_a} body_a={body_a} st_b={st_b} body_b={body_b}"
     );
     let (final_type, final_val): (String, i64) = sqlx::query_as(

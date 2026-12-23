@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, useId } from 'vue'
 import { AlertCircle, Plus } from '@lucide/vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -21,7 +22,6 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { toast } from 'vue-sonner'
 import type { Semester } from '@/features/academic/semester'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import ExtracurricularFormDialog from '../components/ExtracurricularFormDialog.vue'
 import ExtracurricularMembersDialog from '../components/ExtracurricularMembersDialog.vue'
 import { createExtracurricularColumns } from '../components/extracurricularColumns'
@@ -85,9 +85,7 @@ const columns = computed(() =>
         toast.success('Ekstrakurikuler dihapus.')
         closeAlert()
       } catch (err) {
-        toast.error(
-          extractAcademicError(err, 'Gagal menghapus ekstrakurikuler.'),
-        )
+        toast.error(readServiceError(err, 'Gagal menghapus ekstrakurikuler.'))
       } finally {
         setLoading(false)
       }

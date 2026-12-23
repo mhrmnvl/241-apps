@@ -64,14 +64,12 @@ pub(crate) async fn sync_members_tx(
     .await?;
 
     let (supervisor_id,) =
-        locked.ok_or_else(|| AppError::not_found("Ekstrakurikuler tidak ditemukan"))?;
+        locked.ok_or_else(|| AppError::not_found("EXTRACURRICULAR_NOT_FOUND"))?;
 
     if let Some(required) = required_supervisor_id
         && supervisor_id != Some(required)
     {
-        return Err(AppError::forbidden(
-            "Hanya pembina ekstrakurikuler ini yang dapat mengubah anggotanya",
-        ));
+        return Err(AppError::forbidden("EXTRACURRICULAR_MEMBERS_COACH_ONLY"));
     }
 
     replace_members_in_tx(&mut tx, extracurricular_id, semester_id, enrollment_ids).await?;

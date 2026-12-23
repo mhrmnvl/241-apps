@@ -34,9 +34,7 @@ pub(super) async fn check_batch(
     user_ids: &[Uuid],
 ) -> Result<Vec<BorrowerClearance>, AppError> {
     if user_ids.len() > MAX_BATCH_USERS {
-        return Err(AppError::bad_request(
-            "Maksimal 500 pengguna per permintaan cek bebas pustaka",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_CLEARANCE_USERS"));
     }
     let map = repo::check_many(pool, user_ids, today_jakarta(tz)).await?;
     Ok(user_ids
@@ -95,9 +93,10 @@ pub(super) async fn check_classroom(
 ) -> Result<ClassroomClearanceReport, AppError> {
     let resolved_semester = match semester_id {
         Some(id) => id,
-        None => academic.active_semester_id().await?.ok_or_else(|| {
-            AppError::bad_request("Tidak ada semester aktif untuk cek bebas pustaka kelas")
-        })?,
+        None => academic
+            .active_semester_id()
+            .await?
+            .ok_or_else(|| AppError::bad_request("NO_ACTIVE_SEMESTER"))?,
     };
     let enrolled = students
         .list_active_by_classroom(classroom_id, resolved_semester)

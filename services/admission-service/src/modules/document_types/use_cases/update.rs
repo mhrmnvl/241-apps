@@ -19,12 +19,7 @@ fn resolve_update_fields(
     req: UpdateDocumentTypeRequest,
 ) -> Result<(String, AdmissionDocumentRequirement, Option<i32>, bool), AppError> {
     let name = match req.name {
-        Some(raw) => require_trimmed_non_empty(
-            &raw,
-            100,
-            "Nama jenis berkas wajib diisi",
-            "Nama jenis berkas maksimal 100 karakter",
-        )?,
+        Some(raw) => require_trimmed_non_empty(&raw, 100, "documentTypeName")?,
         None => existing.name.clone(),
     };
     let effective_req =
@@ -63,14 +58,11 @@ pub(in crate::modules::document_types) async fn execute(
 ) -> Result<DocumentTypeDto, AppError> {
     let existing = repo::reader::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Jenis berkas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("DOCUMENT_TYPE_NOT_FOUND"))?;
     let (name, requirement, late_due_months, is_active) = resolve_update_fields(&existing, req)?;
 
     if repo::reader::name_taken(&state.pool, &name, Some(id)).await? {
-        return Err(AppError::conflict(
-            "DUPLICATE_DOCUMENT_TYPE",
-            "Nama jenis berkas sudah ada",
-        ));
+        return Err(AppError::conflict("DUPLICATE_DOCUMENT_TYPE"));
     }
 
     let updated = repo::writer::update_document_type(

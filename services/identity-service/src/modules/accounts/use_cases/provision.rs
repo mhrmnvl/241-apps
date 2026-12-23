@@ -12,16 +12,14 @@ pub async fn execute(
 ) -> Result<AccountProvisionResultResponseDto, AppError> {
     let username = dto.username.trim();
     if username.len() < 3 || username.len() > 100 {
-        return Err(AppError::bad_request(
-            "Username harus 3 sampai 100 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "username")
+            .with("min", 3)
+            .with("max", 100));
     }
     validate_provisioned_hash(&dto.password_hash)?;
     if queries::username_exists(pool, username).await? {
-        return Err(AppError::conflict(
-            "DUPLICATE_USERNAME",
-            "Username sudah digunakan oleh akun lain.",
-        ));
+        return Err(AppError::conflict("USER_USERNAME_EXISTS"));
     }
 
     let profile_owned = if let Some(ref p) = dto.profile {

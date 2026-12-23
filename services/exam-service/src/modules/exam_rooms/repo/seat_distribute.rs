@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
+use platform_core::error::AppError;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{
     AssignSeatInput, ExamRoomSeat, NewExamRoomSeat, interleave_by_classroom,
 };
@@ -14,7 +14,7 @@ use super::seats::insert_seat_tx;
 async fn load_taken_by_room(
     conn: &mut PgConnection,
     room_ids: &[Uuid],
-) -> Result<HashMap<Uuid, HashSet<i32>>, ExamError> {
+) -> Result<HashMap<Uuid, HashSet<i32>>, AppError> {
     let rows: Vec<(Uuid, i32)> =
         sqlx::query_as("SELECT room_id, seat_number FROM exam_room_seats WHERE room_id = ANY($1)")
             .bind(room_ids)
@@ -42,7 +42,7 @@ pub(crate) async fn auto_distribute_seats(
     room_ids: &[Uuid],
     students: &[NewExamRoomSeat],
     interleave: bool,
-) -> Result<Vec<ExamRoomSeat>, ExamError> {
+) -> Result<Vec<ExamRoomSeat>, AppError> {
     let ordered = if interleave {
         interleave_by_classroom(students)
     } else {

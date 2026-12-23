@@ -53,7 +53,7 @@ async fn resolve_section(
             tracing::error!(
                 section = %row.key,
                 error = %err,
-                "gagal memuat seksi beranda; mengembalikan daftar kosong"
+                "failed to load a homepage section; returning an empty list"
             );
             (Vec::new(), true)
         }
@@ -93,7 +93,7 @@ async fn load_enabled_sections_concurrently(
             Ok((_, None)) => {}
             Err(err) => {
                 any_degraded = true;
-                tracing::error!(error = %err, "task seksi beranda berhenti tidak normal");
+                tracing::error!(error = %err, "homepage section task stopped abnormally");
             }
         }
     }

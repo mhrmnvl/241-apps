@@ -59,9 +59,7 @@ impl HttpS3Storage {
         let clean_bucket = self.cfg.bucket.trim_matches('/');
         let clean_key = key.trim_start_matches('/');
         if clean_bucket.is_empty() || clean_key.is_empty() {
-            return Err(AppError::bad_request(
-                "Bucket dan key objek S3 tidak boleh kosong",
-            ));
+            return Err(AppError::bad_request("OBJECT_KEY_REQUIRED"));
         }
         let encoded_bucket = sigv4::encode_s3_key(clean_bucket);
         let encoded_key = sigv4::encode_s3_key(clean_key);
@@ -71,7 +69,7 @@ impl HttpS3Storage {
         );
         reqwest::Url::parse(&raw).map_err(|err| {
             tracing::error!(error = %err, "invalid S3 object URL");
-            AppError::internal("Konfigurasi endpoint S3 tidak valid")
+            AppError::internal("invalid S3 endpoint")
         })
     }
 
@@ -110,7 +108,7 @@ impl HttpS3Storage {
 
         req.send().await.map_err(|err| {
             tracing::error!(url = %url, error = %err, "S3 storage request failed");
-            AppError::service_unavailable("Layanan penyimpanan objek sedang tidak dapat dihubungi")
+            AppError::service_unavailable("STORAGE_UNREACHABLE")
         })
     }
 }
@@ -128,9 +126,7 @@ impl ObjectStoragePort for HttpS3Storage {
                 status = resp.status().as_u16(),
                 "S3 PUT returned non-2xx"
             );
-            return Err(AppError::service_unavailable(
-                "Layanan penyimpanan objek gagal menyimpan file",
-            ));
+            return Err(AppError::service_unavailable("STORAGE_WRITE_FAILED"));
         }
         Ok(())
     }
@@ -141,7 +137,7 @@ impl ObjectStoragePort for HttpS3Storage {
             .send_signed(reqwest::Method::GET, &url, None, Vec::new())
             .await?;
         if resp.status() == StatusCode::NOT_FOUND {
-            return Err(AppError::not_found("Objek penyimpanan tidak ditemukan"));
+            return Err(AppError::not_found("FILE_NOT_FOUND"));
         }
         if !resp.status().is_success() {
             tracing::error!(
@@ -149,9 +145,7 @@ impl ObjectStoragePort for HttpS3Storage {
                 status = resp.status().as_u16(),
                 "S3 GET returned non-2xx"
             );
-            return Err(AppError::service_unavailable(
-                "Layanan penyimpanan objek gagal mengambil file",
-            ));
+            return Err(AppError::service_unavailable("STORAGE_READ_FAILED"));
         }
         let content_type = resp
             .headers()
@@ -161,7 +155,7 @@ impl ObjectStoragePort for HttpS3Storage {
             .to_owned();
         let bytes = resp.bytes().await.map_err(|err| {
             tracing::error!(url = %url, error = %err, "S3 GET body read failed");
-            AppError::service_unavailable("Respons layanan penyimpanan objek tidak valid")
+            AppError::service_unavailable("STORAGE_UNREADABLE")
         })?;
         Ok(StoredObject {
             bytes: bytes.to_vec(),
@@ -182,9 +176,7 @@ impl ObjectStoragePort for HttpS3Storage {
             status = resp.status().as_u16(),
             "S3 DELETE returned unexpected status"
         );
-        Err(AppError::service_unavailable(
-            "Layanan penyimpanan objek gagal menghapus file",
-        ))
+        Err(AppError::service_unavailable("STORAGE_DELETE_FAILED"))
     }
 }
 

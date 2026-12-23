@@ -406,7 +406,7 @@ async fn submit_leave_request_expansion_validations_and_pre_tx_503(pool: PgPool)
     )
     .await?;
     assert_eq!(st_rng, StatusCode::BAD_REQUEST);
-    assert_eq!(b_rng["code"], "INVALID_DATE_RANGE");
+    assert_eq!(b_rng["code"], "END_DATE_BEFORE_START");
 
     let (st_large, b_large) = create_leave_request(
         &harness,
@@ -633,7 +633,7 @@ async fn approve_leave_checks_self_closed_period_override_quota_and_call_b2(
     )
     .await?;
     assert_eq!(st_closed, StatusCode::CONFLICT);
-    assert_eq!(b_closed["code"], "PERIOD_CLOSED");
+    assert_eq!(b_closed["code"], "ATTENDANCE_PERIOD_CLOSED");
 
     let (_, r4) = create_leave_request(
         &harness,
@@ -955,7 +955,7 @@ async fn student_absences_validation_closed_period_and_materialization(pool: PgP
     )
     .await?;
     assert_eq!(st_subj, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(b_subj["code"], "INVALID_LEAVE_TYPE_SUBJECT");
+    assert_eq!(b_subj["code"], "LEAVE_TYPE_NOT_FOR_STUDENTS");
 
     sqlx::query("INSERT INTO attendance_periods (year, month, status) VALUES (2026, 7, 'CLOSED')")
         .execute(&pool)
@@ -976,7 +976,7 @@ async fn student_absences_validation_closed_period_and_materialization(pool: PgP
     )
     .await?;
     assert_eq!(st_closed, StatusCode::CONFLICT);
-    assert_eq!(b_closed["code"], "PERIOD_CLOSED");
+    assert_eq!(b_closed["code"], "ATTENDANCE_PERIOD_CLOSED");
 
     let (st_ok, body) = send_json(
         &harness.router,

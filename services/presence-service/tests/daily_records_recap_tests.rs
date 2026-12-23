@@ -425,7 +425,7 @@ async fn post_daily_record_creates_allows_self_rejects_dup_closed_and_tolerates_
     )
     .await?;
     assert_eq!(closed_st, StatusCode::CONFLICT);
-    assert_eq!(closed_body["code"], "PERIOD_CLOSED");
+    assert_eq!(closed_body["code"], "ATTENDANCE_PERIOD_CLOSED");
 
     let server = MockServer::start().await;
     Mock::given(method("POST"))
@@ -591,7 +591,7 @@ async fn patch_daily_record_enforces_rules_writes_corrections_and_applies_call_b
     )
     .await?;
     assert_eq!(closed_st, StatusCode::CONFLICT);
-    assert_eq!(closed_body["code"], "PERIOD_CLOSED");
+    assert_eq!(closed_body["code"], "ATTENDANCE_PERIOD_CLOSED");
     let _ = actor;
     Ok(())
 }

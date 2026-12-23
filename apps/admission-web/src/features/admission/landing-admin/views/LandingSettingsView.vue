@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -18,7 +19,6 @@ import {
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, reactive, ref } from 'vue'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
-import { extractAdmissionError } from '@/shared/error'
 import { LANDING_DEFAULTS } from '../../landing/data/landingDefaults'
 import { LANDING_SECTION_KEYS } from '../../landing/types'
 import type { LandingContent, LandingSectionKey } from '../../landing/types'
@@ -63,7 +63,7 @@ const busy = computed(
 )
 const loadError = computed(() =>
   draftQuery.isError.value
-    ? extractAdmissionError(
+    ? readServiceError(
         draftQuery.error.value,
         'Gagal memuat pengaturan halaman depan.',
       )

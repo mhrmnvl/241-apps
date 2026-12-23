@@ -114,10 +114,7 @@ pub(crate) async fn create_batch_tx(
     }
     if created_ids.is_empty() {
         tx.rollback().await?;
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Penugasan mengajar sudah ada untuk semua kelas yang dipilih",
-        ));
+        return Err(AppError::conflict("ALL_TEACHING_ASSIGNMENTS_EXIST"));
     }
     tx.commit().await?;
     Ok(MultiCreateOutcome {
@@ -150,11 +147,10 @@ pub(crate) async fn update(
     .bind(input.passing_score.value().copied())
     .fetch_optional(pool)
     .await?;
-    let updated_id =
-        updated.ok_or_else(|| AppError::not_found("Penugasan mengajar tidak ditemukan"))?;
+    let updated_id = updated.ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
     queries::find_by_id(pool, updated_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Penugasan mengajar tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))
 }
 
 pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
@@ -166,7 +162,7 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .fetch_optional(pool)
     .await?;
     if deleted.is_none() {
-        return Err(AppError::not_found("Penugasan mengajar tidak ditemukan"));
+        return Err(AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"));
     }
     Ok(())
 }

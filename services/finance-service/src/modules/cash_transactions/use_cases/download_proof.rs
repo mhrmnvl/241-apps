@@ -12,10 +12,10 @@ pub(in crate::modules::cash_transactions) async fn execute(
 ) -> Result<(FinanceProofFileRecord, StoredObject), AppError> {
     let existing = find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Transaksi kas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CASH_TRANSACTION_NOT_FOUND"))?;
     let proof = existing
         .proof_file
-        .ok_or_else(|| AppError::not_found("Berkas bukti tidak terlampir pada transaksi ini"))?;
+        .ok_or_else(|| AppError::not_found("PROOF_NOT_ATTACHED"))?;
     let object = state.storage.get(&proof.storage_key).await?;
     Ok((proof, object))
 }

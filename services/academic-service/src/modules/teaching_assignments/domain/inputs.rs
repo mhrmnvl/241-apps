@@ -75,14 +75,12 @@ fn dedup_ordered(ids: &[Uuid]) -> Vec<Uuid> {
 impl CreateTeachingAssignmentInput {
     pub(crate) fn validate(self) -> Result<ValidatedCreateTeachingAssignment, AppError> {
         if self.classroom_ids.is_empty() {
-            return Err(AppError::bad_request(
-                "Daftar kelas penugasan mengajar tidak boleh kosong",
-            ));
+            return Err(AppError::bad_request("NO_CLASSROOM_SELECTED"));
         }
         if self.classroom_ids.len() > MAX_CREATE_CLASSROOMS {
-            return Err(AppError::bad_request(format!(
-                "Maksimal {MAX_CREATE_CLASSROOMS} kelas per permintaan penugasan mengajar"
-            )));
+            return Err(
+                AppError::bad_request("TOO_MANY_CLASSROOMS").with("max", MAX_CREATE_CLASSROOMS)
+            );
         }
         Ok(ValidatedCreateTeachingAssignment {
             employee_id: self.employee_id,
@@ -98,9 +96,10 @@ impl UpdateTeachingAssignmentInput {
         if let PatchField::Set(score) = self.passing_score
             && !(MIN_PASSING_SCORE..=MAX_PASSING_SCORE).contains(&score)
         {
-            return Err(AppError::bad_request(format!(
-                "KKM harus antara {MIN_PASSING_SCORE} dan {MAX_PASSING_SCORE}"
-            )));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+                .with("field", "passingScore")
+                .with("min", MIN_PASSING_SCORE)
+                .with("max", MAX_PASSING_SCORE));
         }
         Ok(ValidatedUpdateTeachingAssignment {
             employee_id: self.employee_id,
@@ -114,9 +113,7 @@ impl UpdateTeachingAssignmentInput {
 
 pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_BY_IDS} ID penugasan mengajar per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
     }
     Ok(dedup_ordered(ids))
 }

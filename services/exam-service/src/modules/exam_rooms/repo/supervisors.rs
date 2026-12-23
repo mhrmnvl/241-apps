@@ -1,9 +1,9 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{
     ExamRoomSupervisor, NewExamSessionAuditLog, SessionAuditAction,
 };
@@ -49,7 +49,7 @@ pub(crate) async fn assign_supervisor_with_audit(
     ends_at: Timestamp,
     actor_id: Uuid,
     reason: &str,
-) -> Result<ExamRoomSupervisor, ExamError> {
+) -> Result<ExamRoomSupervisor, AppError> {
     let mut tx = pool.begin().await?;
     let exists: Option<Uuid> =
         sqlx::query_scalar("SELECT id FROM exam_rooms WHERE id = $1 FOR UPDATE")
@@ -57,7 +57,7 @@ pub(crate) async fn assign_supervisor_with_audit(
             .fetch_optional(&mut *tx)
             .await?;
     if exists.is_none() {
-        return Err(ExamError::not_found("Ruangan ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_ROOM_NOT_FOUND"));
     }
     let row: SupervisorRow = sqlx::query_as(
         "INSERT INTO exam_room_supervisors (room_id, starts_at, ends_at, scheduled_user_id, actual_user_id)
@@ -95,7 +95,7 @@ pub(crate) async fn assign_supervisor_with_audit(
 pub(crate) async fn list_supervisors(
     pool: &PgPool,
     room_id: Uuid,
-) -> Result<Vec<ExamRoomSupervisor>, ExamError> {
+) -> Result<Vec<ExamRoomSupervisor>, AppError> {
     let rows: Vec<SupervisorRow> = sqlx::query_as(
         "SELECT * FROM exam_room_supervisors WHERE room_id = $1 ORDER BY starts_at ASC, id ASC",
     )
@@ -108,7 +108,7 @@ pub(crate) async fn list_supervisors(
 pub(crate) async fn list_supervisors_for_rooms(
     pool: &PgPool,
     room_ids: &[Uuid],
-) -> Result<Vec<ExamRoomSupervisor>, ExamError> {
+) -> Result<Vec<ExamRoomSupervisor>, AppError> {
     if room_ids.is_empty() {
         return Ok(Vec::new());
     }
@@ -126,7 +126,7 @@ pub(crate) async fn find_supervisor_slot_for_user(
     room_id: Uuid,
     user_id: Uuid,
     at: Timestamp,
-) -> Result<Option<ExamRoomSupervisor>, ExamError> {
+) -> Result<Option<ExamRoomSupervisor>, AppError> {
     let row: Option<SupervisorRow> = sqlx::query_as(
         "SELECT * FROM exam_room_supervisors
          WHERE room_id = $1 AND actual_user_id = $2 AND starts_at <= $3 AND ends_at > $3
@@ -148,7 +148,7 @@ pub(crate) async fn substitute_supervisor(
     actor_id: Uuid,
     reason: &str,
     at: Timestamp,
-) -> Result<Option<ExamRoomSupervisor>, ExamError> {
+) -> Result<Option<ExamRoomSupervisor>, AppError> {
     let mut tx = pool.begin().await?;
     let locked: Option<Uuid> = sqlx::query_scalar(
         "SELECT id FROM exam_room_supervisors WHERE id = $1 AND room_id = $2 FOR UPDATE",

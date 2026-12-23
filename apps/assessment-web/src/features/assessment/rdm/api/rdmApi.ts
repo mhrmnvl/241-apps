@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import { toast } from 'vue-sonner'
@@ -21,7 +22,7 @@ import type {
   ReplaceRdmSettingRequest,
   SaveRdmAccountRequest,
 } from '../types'
-import { parseAttachmentFilename, rdmErrorMessage } from '../utils/rdmDownload'
+import { parseAttachmentFilename } from '../utils/rdmDownload'
 
 export const rdmApi = {
   getCandidates: (
@@ -47,14 +48,7 @@ export const rdmApi = {
         },
       )
       if (!response.ok || !(data instanceof Blob)) {
-        const message =
-          error &&
-          typeof error === 'object' &&
-          'message' in error &&
-          typeof error.message === 'string'
-            ? error.message
-            : undefined
-        throw new ServiceRequestError(response.status, { message })
+        throw new ServiceRequestError(response.status, error ?? {})
       }
       const fallbackName =
         kind === 'sas' ? 'Nilai SAS.xlsx' : 'Nilai Sumatif.xlsx'
@@ -76,7 +70,7 @@ export const rdmApi = {
       }
       return { fileName, itemsNotIncluded }
     } catch (err) {
-      toast.error(rdmErrorMessage(err, 'Gagal mengunduh file nilai RDM.'), {
+      toast.error(readServiceError(err, 'Gagal mengunduh file nilai RDM.'), {
         id: toastId,
       })
       throw err

@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{ExamEventStatus, ExamRoom};
 use crate::modules::exam_rooms::repo;
 use crate::shared::teacher_scope::has_permission;
@@ -14,7 +14,7 @@ use super::room_access::{PERM_MANAGE_ALL, PERM_READ_ALL, PERM_SUPERVISE, PERM_TE
 pub async fn visible_rooms(
     pool: &PgPool,
     user: &AuthenticatedUser,
-) -> Result<Vec<ExamRoom>, ExamError> {
+) -> Result<Vec<ExamRoom>, AppError> {
     if has_permission(user, PERM_MANAGE_ALL) || has_permission(user, PERM_READ_ALL) {
         return repo::rooms::list_rooms_by_event_status(pool, ExamEventStatus::Active).await;
     }

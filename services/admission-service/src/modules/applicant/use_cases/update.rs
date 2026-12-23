@@ -37,7 +37,7 @@ async fn verify_options_and_files(
     if !file_ids.is_empty() {
         let expected = i64::try_from(file_ids.len()).unwrap_or(i64::MAX);
         if count_owned_files(&state.pool, app.id, &file_ids).await? != expected {
-            return Err(AppError::bad_request("Lampiran tidak ditemukan"));
+            return Err(AppError::bad_request("ATTACHMENT_NOT_FOUND"));
         }
     }
 
@@ -79,10 +79,7 @@ async fn apply_update(
     mut req: UpdateMyApplicationRequest,
 ) -> Result<ApplicationDetailDto, AppError> {
     if !is_editable(app.status) {
-        return Err(AppError::conflict(
-            "APPLICATION_NOT_EDITABLE",
-            "Formulir hanya bisa diubah saat masih draf atau diminta revisi",
-        ));
+        return Err(AppError::conflict("APPLICATION_NOT_EDITABLE"));
     }
     let validated = validate_update_request(&req)?;
     let settled_parents = settle_parents_input(&mut req, validated.parent_birth_dates);
@@ -115,7 +112,7 @@ async fn apply_update(
 
     find_application_detail_by_id(&state.pool, state.reference_lookup.as_ref(), app_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))
 }
 
 pub async fn update_my_application(
@@ -126,7 +123,7 @@ pub async fn update_my_application(
     let app =
         find_application_detail_by_user(&state.pool, state.reference_lookup.as_ref(), user_id)
             .await?
-            .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     apply_update(state, app, req).await
 }
 
@@ -138,6 +135,6 @@ pub async fn update_application_by_id(
     let app =
         find_application_detail_by_id(&state.pool, state.reference_lookup.as_ref(), application_id)
             .await?
-            .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     apply_update(state, app, req).await
 }

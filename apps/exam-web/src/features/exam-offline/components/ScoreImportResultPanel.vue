@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import {
   Table,
   TableBody,
@@ -41,7 +42,7 @@ defineProps<{
       <TableBody>
         <TableRow
           v-for="item in result.rejected"
-          :key="`${item.row}-${item.reason}`"
+          :key="item.row"
         >
           <TableCell class="text-center">
             {{ item.row }}
@@ -50,7 +51,7 @@ defineProps<{
             {{ item.participantNumber ?? '-' }}
           </TableCell>
           <TableCell class="whitespace-normal text-destructive">
-            {{ item.reason }}
+            {{ refusalSentence(item.refusal) }}
           </TableCell>
         </TableRow>
       </TableBody>

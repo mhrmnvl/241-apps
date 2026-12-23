@@ -1,7 +1,9 @@
+import {
+  readFailure,
+  readServiceError,
+} from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { toast } from 'vue-sonner'
-import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import type { Outcome } from '@/features/exam-room/services/examRoomService'
 import { examOfflineApi } from '../api/examOfflineApi'
 import {
@@ -21,22 +23,6 @@ export type PublishOutcome =
   | { success: true; data: OfflinePublicationCounts }
   | { success: false; error: string; missing: boolean }
 
-function codeOf(err: unknown): string | undefined {
-  if (err instanceof ServiceRequestError) {
-    return typeof err.response.data.code === 'string'
-      ? err.response.data.code
-      : err.code
-  }
-  if (err && typeof err === 'object' && 'response' in err) {
-    const response = (err as { response?: { data?: { code?: unknown } } })
-      .response
-    return typeof response?.data?.code === 'string'
-      ? response.data.code
-      : undefined
-  }
-  return undefined
-}
-
 async function attempt<T>(
   call: () => Promise<T>,
   fallback: string,
@@ -44,7 +30,7 @@ async function attempt<T>(
   try {
     return { success: true, data: await call() }
   } catch (err: unknown) {
-    return { success: false, error: messageOf(err, fallback) }
+    return { success: false, error: readServiceError(err, fallback) }
   }
 }
 
@@ -72,11 +58,11 @@ export const examOfflineService = {
         data: await examOfflineApi.save(scheduleId, studentId, body),
       }
     } catch (err: unknown) {
-      const code = codeOf(err)
+      const { code } = readFailure(err)
       return {
         success: false,
-        error: messageOf(err, 'Gagal menyimpan nilai.'),
-        ...(code === undefined ? {} : { code }),
+        error: readServiceError(err, 'Gagal menyimpan nilai.'),
+        ...(code ? { code } : {}),
       }
     }
   },
@@ -96,7 +82,7 @@ export const examOfflineService = {
       downloadBlob(blob, fileName)
       return true
     } catch (err: unknown) {
-      toast.error(messageOf(err, 'Gagal mengunduh lembar nilai.'))
+      toast.error(readServiceError(err, 'Gagal mengunduh lembar nilai.'))
       return false
     }
   },
@@ -116,8 +102,8 @@ export const examOfflineService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: messageOf(err, 'Gagal mengirim nilai ke penilaian.'),
-        missing: codeOf(err) === SCORES_MISSING_CODE,
+        error: readServiceError(err, 'Gagal mengirim nilai ke penilaian.'),
+        missing: readFailure(err).code === SCORES_MISSING_CODE,
       }
     }
   },

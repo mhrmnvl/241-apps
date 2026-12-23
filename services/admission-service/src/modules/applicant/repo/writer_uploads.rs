@@ -18,8 +18,7 @@ async fn lock_status(
     .bind(application_id)
     .fetch_optional(&mut **tx)
     .await?;
-    let status_str =
-        raw.ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+    let status_str = raw.ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     status_str
         .parse::<AdmissionStatus>()
         .map_err(|e| AppError::internal(e.to_string()))
@@ -32,10 +31,7 @@ pub async fn save_document_tx(
     let mut tx = pool.begin().await?;
     let status = lock_status(&mut tx, input.application_id).await?;
     if !is_editable(status) {
-        return Err(AppError::conflict(
-            "APPLICATION_NOT_EDITABLE",
-            "Berkas hanya bisa diunggah saat formulir masih draf atau diminta revisi",
-        ));
+        return Err(AppError::conflict("APPLICATION_NOT_EDITABLE"));
     }
     let file = save_file_record(
         &mut *tx,
@@ -77,10 +73,7 @@ pub async fn save_attachment_tx(
     let mut tx = pool.begin().await?;
     let status = lock_status(&mut tx, application_id).await?;
     if !is_editable(status) {
-        return Err(AppError::conflict(
-            "APPLICATION_NOT_EDITABLE",
-            "Lampiran hanya bisa diunggah saat formulir masih draf atau diminta revisi",
-        ));
+        return Err(AppError::conflict("APPLICATION_NOT_EDITABLE"));
     }
     let saved = save_file_record(&mut *tx, file).await?;
     tx.commit().await?;
@@ -97,10 +90,7 @@ pub async fn save_payment_proof_tx(
         status,
         AdmissionStatus::Draft | AdmissionStatus::Submitted | AdmissionStatus::RevisionNeeded
     ) {
-        return Err(AppError::conflict(
-            "PAYMENT_UPLOAD_FORBIDDEN",
-            "Bukti pembayaran hanya bisa diunggah sebelum formulir diverifikasi",
-        ));
+        return Err(AppError::conflict("PAYMENT_UPLOAD_FORBIDDEN"));
     }
     let claimed = sqlx::query(
         "UPDATE admission_payments SET \

@@ -1,10 +1,10 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { PAYER_KINDS } from '../../shared/config'
-import { extractFinanceError } from '../../shared/format'
 import {
   paymentFormSchema,
   validatePaymentAllocations,
@@ -198,7 +198,7 @@ export function usePaymentForm() {
       setFieldValue('note', '', false)
       openReceipt(result.payment.id)
     } catch (error: unknown) {
-      formError.value = extractFinanceError(
+      formError.value = readServiceError(
         error,
         'Gagal mencatat pembayaran loket.',
       )

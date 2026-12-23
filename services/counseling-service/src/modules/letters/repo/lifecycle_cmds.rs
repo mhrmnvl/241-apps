@@ -16,10 +16,7 @@ pub(in crate::modules::letters) async fn soft_delete_draft_letter(
     let mut tx = pool.begin().await?;
     let status = lock_letter_for_update(&mut tx, id).await?;
     if !status.can_edit_draft() {
-        return Err(AppError::conflict(
-            "LETTER_NOT_DRAFT",
-            "Hanya surat berstatus DRAFT yang dapat dihapus",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_DRAFT"));
     }
     let att_ids: Vec<Uuid> = sqlx::query_scalar(
         "SELECT attachment_id FROM counseling_letter_attachments WHERE letter_id = $1",
@@ -50,10 +47,7 @@ pub(in crate::modules::letters) async fn void_letter(
     let mut tx = pool.begin().await?;
     let status = lock_letter_for_update(&mut tx, id).await?;
     if !status.can_archive_or_void() {
-        return Err(AppError::conflict(
-            "LETTER_CANNOT_VOID",
-            "Hanya surat berstatus ISSUED atau SIGNED_ARCHIVED yang dapat dibatalkan",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_VOIDABLE"));
     }
     sqlx::query(
         "UPDATE counseling_letters
@@ -91,13 +85,10 @@ pub(in crate::modules::letters) async fn set_signed_archive(
     .fetch_optional(&mut *tx)
     .await?;
     let (status_raw, old_archive_id) =
-        row.ok_or_else(|| AppError::not_found("Surat tidak ditemukan"))?;
+        row.ok_or_else(|| AppError::not_found("LETTER_NOT_FOUND"))?;
     let status = LetterStatus::from_db(&status_raw)?;
     if !status.can_archive_or_void() {
-        return Err(AppError::conflict(
-            "LETTER_CANNOT_ARCHIVE",
-            "Scan bertanda tangan hanya dapat diunggah untuk surat berstatus ISSUED atau SIGNED_ARCHIVED",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_ARCHIVABLE"));
     }
     lock_active_attachment_in_tx(&mut tx, attachment_id).await?;
     sqlx::query(

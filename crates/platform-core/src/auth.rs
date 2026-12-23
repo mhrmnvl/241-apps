@@ -23,8 +23,7 @@ pub struct AuthenticatedUser {
 
 impl AuthenticatedUser {
     pub fn user_uuid(&self) -> Result<Uuid, AppError> {
-        Uuid::parse_str(&self.user_id)
-            .map_err(|_| AppError::unauthorized("ID pengguna pada sesi tidak valid"))
+        Uuid::parse_str(&self.user_id).map_err(|_| AppError::unauthorized("INVALID_SESSION_USER"))
     }
 }
 
@@ -39,18 +38,18 @@ where
             .headers
             .get(AUTHORIZATION)
             .and_then(|value| value.to_str().ok())
-            .ok_or_else(|| AppError::unauthorized("Token otorisasi diperlukan"))?;
+            .ok_or_else(|| AppError::unauthorized("ACCESS_TOKEN_REQUIRED"))?;
         let token = header
             .strip_prefix("Bearer ")
             .map(str::trim)
             .filter(|value| !value.is_empty())
-            .ok_or_else(|| AppError::unauthorized("Format token otorisasi tidak valid"))?;
+            .ok_or_else(|| AppError::unauthorized("INVALID_ACCESS_TOKEN"))?;
 
         let identity = state
             .identity_port()
             .resolve(token)
             .await?
-            .ok_or_else(|| AppError::unauthorized("Sesi tidak aktif atau sudah berakhir"))?;
+            .ok_or_else(|| AppError::unauthorized("SESSION_ENDED"))?;
 
         Ok(Self {
             user_id: identity.user_id,

@@ -4,12 +4,14 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::modules::reports::domain::{CashFlowItem, CashFlowReport};
+use crate::shared::enums::JournalSourceType;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CashFlowItemDto {
     pub code: String,
-    pub label: String,
+    pub source_type: JournalSourceType,
+    pub category_name: Option<String>,
     pub amount: i64,
 }
 
@@ -37,7 +39,8 @@ impl From<CashFlowItem> for CashFlowItemDto {
     fn from(item: CashFlowItem) -> Self {
         Self {
             code: item.code,
-            label: item.label,
+            source_type: item.source_type,
+            category_name: item.category_name,
             amount: item.amount,
         }
     }

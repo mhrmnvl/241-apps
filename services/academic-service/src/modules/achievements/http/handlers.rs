@@ -40,7 +40,7 @@ pub(crate) async fn handle_list_achievements(
     tag = "Achievements",
     request_body = SaveAchievementInput,
     responses(
-        (status = 204, description = "Prestasi siswa berhasil disimpan"),
+        (status = 204, description = "Achievement saved"),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope)
     )
@@ -62,7 +62,7 @@ pub(crate) async fn handle_create_achievement(
     params(("id" = Uuid, Path)),
     request_body = SaveAchievementInput,
     responses(
-        (status = 204, description = "Prestasi siswa berhasil diperbarui"),
+        (status = 204, description = "Achievement updated"),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
@@ -85,7 +85,7 @@ pub(crate) async fn handle_update_achievement(
     tag = "Achievements",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Prestasi siswa berhasil dihapus"),
+        (status = 204, description = "Achievement deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

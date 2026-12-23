@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { refusalSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { ImportResult } from '@/features/exam-bank/types'
@@ -30,10 +31,10 @@ const emit = defineEmits<{
       >
         <li
           v-for="error in result.errors"
-          :key="`${error.row}-${error.reason}`"
+          :key="`${error.row}-${refusalSentence(error.refusal)}`"
           data-testid="import-error"
         >
-          Baris {{ error.row }}: {{ error.reason }}
+          Baris {{ error.row }}: {{ refusalSentence(error.refusal) }}
         </li>
       </ul>
       <Button

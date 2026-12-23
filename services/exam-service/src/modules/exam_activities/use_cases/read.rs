@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::domain::{
     ActivityDetail, ActivityDetailSchedule, ExamActivity, NamedActivity,
 };
@@ -19,7 +19,7 @@ pub(super) async fn list_visible_in_semester(
     user: &AuthenticatedUser,
     semester_id: Uuid,
     category: Option<ExamCategory>,
-) -> Result<Vec<ExamActivity>, ExamError> {
+) -> Result<Vec<ExamActivity>, AppError> {
     let rows = repo::read::list_by_semester(&state.pool, semester_id, category).await?;
     let mut scope = scope_for(state, user)?;
     if scope.all_read() {
@@ -46,7 +46,7 @@ pub(super) async fn list_visible_in_semester(
 pub(super) async fn enrich_named(
     state: &ExamState,
     activities: Vec<ExamActivity>,
-) -> Result<Vec<NamedActivity>, ExamError> {
+) -> Result<Vec<NamedActivity>, AppError> {
     let subject_ids: Vec<Uuid> = activities
         .iter()
         .map(|row| row.subject_id)
@@ -72,7 +72,7 @@ pub(super) async fn enrich_named(
         .await?
         .into_iter()
         .map(|row| {
-            let name = row.name.unwrap_or_else(|| format!("Kelas {}", row.level));
+            let name = row.name.unwrap_or_else(|| row.level.to_string());
             (row.id, name)
         })
         .collect();
@@ -94,7 +94,7 @@ pub(super) async fn list_named_with_semester(
     state: &ExamState,
     user: &AuthenticatedUser,
     category: Option<ExamCategory>,
-) -> Result<Option<(ActiveSemester, Vec<NamedActivity>)>, ExamError> {
+) -> Result<Option<(ActiveSemester, Vec<NamedActivity>)>, AppError> {
     let Some(semester) = state.academic.active_semester().await? else {
         return Ok(None);
     };
@@ -107,7 +107,7 @@ pub(crate) async fn list_named_activities(
     state: &ExamState,
     user: &AuthenticatedUser,
     category: Option<ExamCategory>,
-) -> Result<Vec<NamedActivity>, ExamError> {
+) -> Result<Vec<NamedActivity>, AppError> {
     let Some((_, named)) = list_named_with_semester(state, user, category).await? else {
         return Ok(Vec::new());
     };
@@ -118,10 +118,10 @@ pub(crate) async fn find_one_activity(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<ActivityDetail, ExamError> {
+) -> Result<ActivityDetail, AppError> {
     let activity = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_ACTIVITY_NOT_FOUND"))?;
     let mut scope = scope_for(state, user)?;
     let rows = repo::read::list_schedules(&state.pool, id).await?;
     let classroom_ids: Vec<Uuid> = rows.iter().map(|r| r.classroom_id).collect();
@@ -159,10 +159,10 @@ pub(crate) async fn find_one_activity(
 pub(crate) async fn issue_participant_numbers(
     state: &ExamState,
     activity_id: Uuid,
-) -> Result<bool, ExamError> {
+) -> Result<bool, AppError> {
     let activity = repo::read::find_by_id(&state.pool, activity_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Kegiatan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_ACTIVITY_NOT_FOUND"))?;
     match state
         .student
         .issue_participant_numbers(activity.semester_id)

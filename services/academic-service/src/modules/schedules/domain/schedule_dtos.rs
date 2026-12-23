@@ -123,36 +123,22 @@ pub(crate) struct ScheduleConflictInfo {
     pub time_slot_name: String,
 }
 
-fn describe_conflict(conflict: &ScheduleConflictInfo) -> String {
-    format!(
-        "{} ({}) hari {} {}",
-        conflict.subject_name,
-        conflict.classroom_code,
-        conflict.day.indonesian_label(),
-        conflict.time_slot_name
-    )
+fn schedule_conflict(code: &str, conflict: &ScheduleConflictInfo) -> AppError {
+    AppError::conflict(code)
+        .with("subjectName", &conflict.subject_name)
+        .with("classroomCode", &conflict.classroom_code)
+        .with("day", conflict.day)
+        .with("timeSlotName", &conflict.time_slot_name)
 }
 
 pub(crate) fn classroom_conflict_error(conflict: &ScheduleConflictInfo) -> AppError {
-    AppError::conflict(
-        "SCHEDULE_CONFLICT",
-        format!(
-            "Kelas ini sudah ada pelajaran pada jam tersebut: {}.",
-            describe_conflict(conflict)
-        ),
-    )
+    schedule_conflict("CLASSROOM_SCHEDULE_CONFLICT", conflict)
 }
 
 pub(crate) fn teacher_conflict_error(
     conflict: &ScheduleConflictInfo,
     teacher_name: Option<&str>,
 ) -> AppError {
-    let label = teacher_name.unwrap_or("Guru ini");
-    AppError::conflict(
-        "SCHEDULE_CONFLICT",
-        format!(
-            "{label} sudah mengajar pada jam tersebut: {}.",
-            describe_conflict(conflict)
-        ),
-    )
+    schedule_conflict("TEACHER_SCHEDULE_CONFLICT", conflict)
+        .with("teacherName", teacher_name.unwrap_or("UNKNOWN"))
 }

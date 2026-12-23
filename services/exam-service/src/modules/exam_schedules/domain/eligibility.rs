@@ -35,11 +35,11 @@ pub struct Sitting {
     pub answer_count: i64,
 }
 
-pub const fn refusal_message(reason: MakeupRefusal) -> &'static str {
+pub const fn refusal_code(reason: MakeupRefusal) -> &'static str {
     match reason {
-        MakeupRefusal::AlreadySat => "sudah mengikuti ujian ini",
-        MakeupRefusal::InProgress => "sedang mengerjakan ujian ini",
-        MakeupRefusal::OnLiveMakeup => "sudah terdaftar di susulan lain",
+        MakeupRefusal::AlreadySat => "MAKEUP_STUDENT_ALREADY_SAT",
+        MakeupRefusal::InProgress => "MAKEUP_STUDENT_IN_PROGRESS",
+        MakeupRefusal::OnLiveMakeup => "MAKEUP_STUDENT_ON_OTHER_MAKEUP",
     }
 }
 

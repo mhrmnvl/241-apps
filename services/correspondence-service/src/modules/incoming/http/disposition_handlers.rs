@@ -69,7 +69,7 @@ pub(crate) async fn handle_update_disposition(
     tag = "Correspondence Dispositions",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Disposisi berhasil dihapus"),
+        (status = 204, description = "Disposition deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

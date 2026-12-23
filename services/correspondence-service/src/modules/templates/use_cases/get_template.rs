@@ -11,5 +11,5 @@ pub(crate) async fn execute(
 ) -> Result<LetterTemplate, AppError> {
     repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Template surat tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("LETTER_TEMPLATE_NOT_FOUND"))
 }

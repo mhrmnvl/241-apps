@@ -35,7 +35,7 @@ const makeRow = (id: string, batchId?: string): RdmPushStatusRowDto => ({
     ? {
         status: 'SUCCESS',
         step: null,
-        message: 'Nilai terkirim ke RDM',
+        refusal: null,
         batchId,
         createdAt: '2026-12-12T09:00:00.000Z',
       }

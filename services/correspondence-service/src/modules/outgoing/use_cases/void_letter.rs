@@ -21,15 +21,12 @@ pub(crate) async fn execute(
     let mut tx = state.pool.begin().await?;
     let existing = repo::lock_by_id_for_update(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Surat keluar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
     if !matches!(
         existing.status,
         OutgoingLetterStatus::Reserved | OutgoingLetterStatus::Issued
     ) {
-        return Err(AppError::conflict(
-            "LETTER_STATUS_INVALID",
-            "Hanya surat berstatus RESERVED atau ISSUED yang dapat dibatalkan",
-        ));
+        return Err(AppError::conflict("LETTER_NOT_CANCELLABLE"));
     }
     let previous_status = existing.status;
     let voided = repo::void_locked_letter_in_tx(&mut tx, id, actor_id, &reason).await?;

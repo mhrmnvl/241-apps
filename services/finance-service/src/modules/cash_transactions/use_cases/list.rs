@@ -15,7 +15,7 @@ pub(in crate::modules::cash_transactions) async fn execute(
     if let (Some(from), Some(to)) = (query.from_date, query.to_date)
         && from > to
     {
-        return Err(AppError::bad_request("fromDate tidak boleh setelah toDate"));
+        return Err(AppError::bad_request("FROM_DATE_AFTER_TO_DATE"));
     }
 
     let search_pattern = normalize_search(query.search.as_deref())?;
@@ -55,9 +55,7 @@ fn normalize_search(raw: Option<&str>) -> Result<Option<String>, AppError> {
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request(format!(
-            "Kata kunci pencarian maksimal {MAX_SEARCH_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
     }
     Ok(contains_pattern(Some(trimmed)))
 }

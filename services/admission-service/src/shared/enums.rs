@@ -111,9 +111,6 @@ define_admission_enum!(ParentRelation {
     Guardian => "GUARDIAN",
 });
 
-pub const APPLICATION_CHANGED_MESSAGE: &str =
-    "Pendaftaran berubah saat Anda bekerja, muat ulang dan coba lagi";
-
 pub const fn is_editable(status: AdmissionStatus) -> bool {
     matches!(
         status,
@@ -147,10 +144,7 @@ pub fn assert_transition(from: AdmissionStatus, to: AdmissionStatus) -> Result<(
     if can_transition(from, to) {
         Ok(())
     } else {
-        Err(AppError::conflict(
-            "INVALID_STATUS_TRANSITION",
-            "Status pendaftaran sudah berubah sehingga tindakan ini tidak dapat dilakukan. Muat ulang halaman.",
-        ))
+        Err(AppError::conflict("INVALID_STATUS_TRANSITION"))
     }
 }
 

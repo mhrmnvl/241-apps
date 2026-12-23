@@ -105,7 +105,7 @@ impl AuditLogClient for RecordingAudit {
     {
         Box::pin(async move {
             if self.fail {
-                return Err(AppError::service_unavailable("audit down"));
+                return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
             }
             let mut guard = self
                 .entries
@@ -148,7 +148,7 @@ impl ObjectStoragePort for StubStorage {
         'life1: 'async_trait,
         Self: 'async_trait,
     {
-        Box::pin(async { Err(AppError::not_found("missing")) })
+        Box::pin(async { Err(AppError::not_found("FILE_NOT_FOUND")) })
     }
 
     fn delete<'life0, 'life1, 'async_trait>(
@@ -174,15 +174,15 @@ impl AccountProvisioningPort for StubPlatform {
         &self,
         _input: &ProvisionAccountInput,
     ) -> Result<ProvisionedAccount, AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
     async fn deprovision(&self, _user_id: Uuid) -> Result<(), AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
     async fn lookup(&self, _username: &str) -> Result<AccountLookupResult, AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
     async fn find_summary(&self, _user_id: Uuid) -> Result<Option<AccountSummary>, AppError> {
@@ -254,7 +254,7 @@ impl StudentEnrollmentPort for StubPlatform {
         _input: &EnrollStudentPayload,
         _bearer: &str,
     ) -> Result<EnrollStudentResult, AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
     async fn update_nis(
@@ -263,7 +263,7 @@ impl StudentEnrollmentPort for StubPlatform {
         _nis: &str,
         _bearer: &str,
     ) -> Result<(), AppError> {
-        Err(AppError::service_unavailable("stub"))
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 }
 

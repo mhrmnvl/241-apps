@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{
     ExamRoom, ExamRoomEdit, ExamSessionAuditLog, NewExamRoom,
 };
@@ -22,30 +22,34 @@ fn validate_room_fields(
     name: Option<&str>,
     building: Option<&str>,
     capacity: Option<i32>,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if let Some(c) = code
         && !(1..=30).contains(&c.chars().count())
     {
-        return Err(ExamError::bad_request(
-            "Kode ruangan harus 1 sampai 30 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "roomCode")
+            .with("min", 1)
+            .with("max", 30));
     }
     if let Some(n) = name
         && !(1..=100).contains(&n.chars().count())
     {
-        return Err(ExamError::bad_request(
-            "Nama ruangan harus 1 sampai 100 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "roomName")
+            .with("min", 1)
+            .with("max", 100));
     }
     if let Some(b) = building
         && b.chars().count() > 100
     {
-        return Err(ExamError::bad_request("Nama gedung maksimal 100 karakter"));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "buildingName")
+            .with("max", 100));
     }
     if let Some(cap) = capacity
         && cap < 1
     {
-        return Err(ExamError::bad_request("Kapasitas ruangan minimal 1"));
+        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "roomCapacity"));
     }
     Ok(())
 }
@@ -54,7 +58,7 @@ pub(crate) async fn list_rooms_for_user(
     state: &ExamState,
     user: &AuthenticatedUser,
     event_id: Uuid,
-) -> Result<Vec<ExamRoom>, ExamError> {
+) -> Result<Vec<ExamRoom>, AppError> {
     super::events::get_event_for_user(state, user, event_id).await?;
     if has_permission(user, PERM_EVENTS_READ)
         || has_permission(user, PERM_READ_ALL)
@@ -87,7 +91,7 @@ pub(crate) async fn create_room(
     state: &ExamState,
     event_id: Uuid,
     req: CreateExamRoomRequest,
-) -> Result<ExamRoom, ExamError> {
+) -> Result<ExamRoom, AppError> {
     validate_room_fields(
         Some(&req.code),
         Some(&req.name),
@@ -109,7 +113,7 @@ pub(crate) async fn update_room(
     state: &ExamState,
     room_id: Uuid,
     req: UpdateExamRoomRequest,
-) -> Result<ExamRoom, ExamError> {
+) -> Result<ExamRoom, AppError> {
     let building = req.building.into_option();
     validate_room_fields(
         req.code.as_deref(),
@@ -126,14 +130,14 @@ pub(crate) async fn update_room(
     };
     repo::rooms::update_room(&state.pool, room_id, &edit)
         .await?
-        .ok_or_else(|| ExamError::not_found("Ruangan ujian tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("EXAM_ROOM_NOT_FOUND"))
 }
 
 pub(crate) async fn list_room_audit_logs(
     state: &ExamState,
     user: &AuthenticatedUser,
     room_id: Uuid,
-) -> Result<Vec<ExamSessionAuditLog>, ExamError> {
+) -> Result<Vec<ExamSessionAuditLog>, AppError> {
     RoomAccessService::new(&state.pool)
         .assert_can_view(user, room_id)
         .await?;

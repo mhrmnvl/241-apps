@@ -74,44 +74,29 @@ pub fn assert_bill_adjustable(
 ) -> Result<&BillItemRow, AppError> {
     assert_positive_rupiah(amount, "amount")?;
     if bill.status == BillStatus::Voided {
-        return Err(AppError::conflict(
-            "BILL_ALREADY_VOIDED",
-            "Tidak dapat menyesuaikan tagihan yang sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("BILL_ALREADY_VOIDED"));
     }
     let item = bill
         .items
         .iter()
         .find(|candidate| candidate.id == item_id)
-        .ok_or_else(|| AppError::not_found("Item tagihan tidak ditemukan pada tagihan ini"))?;
+        .ok_or_else(|| AppError::not_found("BILL_ITEM_NOT_FOUND"))?;
     if item.is_voided {
-        return Err(AppError::conflict(
-            "BILL_ALREADY_VOIDED",
-            "Tidak dapat menyesuaikan item tagihan yang sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("BILL_ITEM_ALREADY_VOIDED"));
     }
     let remaining = compute_bill_item_remaining(item);
     if amount > remaining {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Nominal penyesuaian melebihi sisa tagihan item".to_owned(),
-        });
+        return Err(AppError::conflict("ADJUSTMENT_EXCEEDS_REMAINING"));
     }
     Ok(item)
 }
 
 pub fn assert_bill_voidable(bill: &BillRow) -> Result<(), AppError> {
     if bill.status == BillStatus::Voided {
-        return Err(AppError::conflict(
-            "BILL_ALREADY_VOIDED",
-            "Tagihan sudah dibatalkan sebelumnya",
-        ));
+        return Err(AppError::conflict("BILL_ALREADY_VOIDED"));
     }
     if bill.paid_amount > 0 {
-        return Err(AppError::conflict(
-            "BILL_HAS_PAYMENTS",
-            "Tagihan yang sudah memiliki pembayaran tidak dapat dibatalkan",
-        ));
+        return Err(AppError::conflict("BILL_HAS_PAYMENTS"));
     }
     Ok(())
 }

@@ -1,7 +1,7 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::ExamRoomSeat;
 use crate::modules::exam_schedules::{ExamSchedule, find_schedule_by_id};
 use crate::modules::exam_sessions::domain::client_gate::{LateGateInput, assert_not_late};
@@ -14,14 +14,14 @@ use crate::state::ExamState;
 use super::lifecycle_gate;
 use super::start_guards::assert_schedule_eligibility;
 
-pub fn validate_start_input(req: &StartSessionRequest) -> Result<(), ExamError> {
+pub fn validate_start_input(req: &StartSessionRequest) -> Result<(), AppError> {
     let code_len = req.access_code.chars().count();
     let dev_len = req.device_id.chars().count();
     if code_len == 0 || code_len > 20 {
-        return Err(ExamError::bad_request("Token ujian tidak valid"));
+        return Err(AppError::bad_request("FIELD_INVALID").with("field", "examToken"));
     }
     if req.device_id.trim().is_empty() || dev_len > 100 {
-        return Err(ExamError::bad_request("deviceId wajib diisi"));
+        return Err(AppError::bad_request("DEVICE_ID_REQUIRED"));
     }
     Ok(())
 }
@@ -30,20 +30,20 @@ pub async fn load_student_and_schedule(
     state: &ExamState,
     user_id: Uuid,
     schedule_id: Uuid,
-) -> Result<(Uuid, ActiveEnrollment, ExamSchedule), ExamError> {
+) -> Result<(Uuid, ActiveEnrollment, ExamSchedule), AppError> {
     let student_id = state
         .student
         .find_student_id_by_user_id(user_id)
         .await?
-        .ok_or_else(|| ExamError::forbidden("Akun ini bukan akun siswa"))?;
+        .ok_or_else(|| AppError::forbidden("NOT_A_STUDENT_ACCOUNT"))?;
     let enrollment = state
         .student
         .find_active_enrollment(student_id, None)
         .await?
-        .ok_or_else(|| ExamError::forbidden("Anda belum terdaftar di kelas aktif"))?;
+        .ok_or_else(|| AppError::forbidden("NOT_IN_ACTIVE_CLASSROOM"))?;
     let schedule = find_schedule_by_id(&state.pool, schedule_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Jadwal ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     assert_schedule_eligibility(
         state,
         &schedule,
@@ -62,7 +62,7 @@ pub fn check_late_if_event(
     existing: Option<&ExamSession>,
     seat: Option<&ExamRoomSeat>,
     now: Timestamp,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if event_id.is_none() {
         return Ok(());
     }
@@ -82,7 +82,7 @@ pub async fn assert_window_and_policy(
     existing: Option<&ExamSession>,
     stu_ctx: (Uuid, Uuid),
     now: Timestamp,
-) -> Result<ExamPolicy, ExamError> {
+) -> Result<ExamPolicy, AppError> {
     if let Some(ex) = existing
         && ex.status == ExamSessionStatus::InProgress
     {

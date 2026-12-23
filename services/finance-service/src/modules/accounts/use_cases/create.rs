@@ -18,15 +18,12 @@ pub(crate) async fn execute(
         .await?
         .is_some()
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!("Kode akun {code} sudah terdaftar"),
-        });
+        return Err(AppError::conflict("DUPLICATE_ACCOUNT_CODE").with("accountCode", &code));
     }
 
     if let Some(parent_id) = input.parent_id {
         let Some(parent) = repo::find_account_by_id_tx(&state.pool, parent_id).await? else {
-            return Err(AppError::not_found("Akun induk tidak ditemukan"));
+            return Err(AppError::not_found("PARENT_ACCOUNT_NOT_FOUND"));
         };
         assert_parent_compatible(&parent, input.account_type)?;
     }

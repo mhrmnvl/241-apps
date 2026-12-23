@@ -10,7 +10,7 @@ use crate::shared::grading_query::get_attendance_status_counts;
 use crate::state::AssessmentState;
 
 fn not_found() -> AppError {
-    AppError::not_found("Rapor tidak ditemukan")
+    AppError::not_found("REPORT_CARD_NOT_FOUND")
 }
 
 async fn assemble_detail(

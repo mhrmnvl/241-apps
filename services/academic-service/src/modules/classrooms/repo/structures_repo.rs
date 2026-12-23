@@ -133,7 +133,7 @@ pub(crate) async fn insert(
     .await?;
     find_by_id(pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Struktur kelas tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))
 }
 
 pub(crate) async fn update(
@@ -162,11 +162,10 @@ pub(crate) async fn update(
     .bind(officers.treasurer_id)
     .fetch_optional(pool)
     .await?;
-    let updated_id =
-        updated.ok_or_else(|| AppError::not_found("Struktur kelas tidak ditemukan"))?;
+    let updated_id = updated.ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))?;
     find_by_id(pool, updated_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Struktur kelas tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))
 }
 
 pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
@@ -178,7 +177,7 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .fetch_optional(pool)
     .await?;
     if deleted.is_none() {
-        return Err(AppError::not_found("Struktur kelas tidak ditemukan"));
+        return Err(AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"));
     }
     Ok(())
 }

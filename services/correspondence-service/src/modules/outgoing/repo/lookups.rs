@@ -61,7 +61,7 @@ pub(in crate::modules::outgoing) async fn find_category_for_share(
     .bind(category_id)
     .fetch_optional(&mut **tx)
     .await?
-    .ok_or_else(|| AppError::not_found("Kategori surat tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("LETTER_CATEGORY_NOT_FOUND"))?;
     map_category(&row)
 }
 
@@ -75,7 +75,7 @@ pub(in crate::modules::outgoing) async fn ensure_template_exists_in_tx(
             .fetch_optional(&mut **tx)
             .await?;
     if found.is_none() {
-        return Err(AppError::not_found("Template surat tidak ditemukan"));
+        return Err(AppError::not_found("LETTER_TEMPLATE_NOT_FOUND"));
     }
     Ok(())
 }

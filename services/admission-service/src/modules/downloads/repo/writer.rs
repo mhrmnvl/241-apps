@@ -49,10 +49,7 @@ async fn lock_title_and_check(
     .fetch_optional(&mut *conn)
     .await?;
     if conflict.is_some() {
-        return Err(AppError::conflict(
-            "DUPLICATE_DOWNLOAD_TITLE",
-            "Judul berkas sudah ada",
-        ));
+        return Err(AppError::conflict("DUPLICATE_DOWNLOAD_TITLE"));
     }
     Ok(())
 }
@@ -98,7 +95,7 @@ pub(in crate::modules::downloads) async fn update_download(
         .bind(id)
         .fetch_optional(&mut *tx)
         .await?
-        .ok_or_else(|| AppError::not_found("Berkas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))?;
 
     let next_title = patch.title.unwrap_or(&current.title);
     let next_description = match patch.description {
@@ -170,13 +167,13 @@ pub(in crate::modules::downloads) async fn delete_download(
         .bind(id)
         .fetch_optional(pool)
         .await?;
-    let row = existing.ok_or_else(|| AppError::not_found("Berkas tidak ditemukan"))?;
+    let row = existing.ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))?;
     let done = sqlx::query("DELETE FROM admission_downloads WHERE id = $1")
         .bind(id)
         .execute(pool)
         .await?;
     if done.rows_affected() == 0 {
-        return Err(AppError::not_found("Berkas tidak ditemukan"));
+        return Err(AppError::not_found("FILE_NOT_FOUND"));
     }
     Ok(DownloadRow::from(row))
 }

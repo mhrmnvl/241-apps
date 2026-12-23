@@ -1,8 +1,8 @@
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_grading::domain::{GradingItem, by_position, to_grading_item};
 use crate::modules::exam_grading::dtos::GradeAnswerRequest;
 use crate::modules::exam_grading::repo::grade_tx::{GradeAnswerWrite, apply_grade};
@@ -17,7 +17,7 @@ async fn authorize_finished_session(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let session = find_session_by_id(&state.pool, session_id).await?;
     let schedule = match &session {
         Some(s) => find_schedule_by_id(&state.pool, s.schedule_id).await?,
@@ -25,14 +25,14 @@ async fn authorize_finished_session(
     };
     let mut scope = write_scope(state, user).await?;
     let (Some(session), Some(schedule)) = (session, schedule) else {
-        return Err(ExamError::not_found("Sesi ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SESSION_NOT_FOUND"));
     };
     let subject_id = schedule.subject_id.unwrap_or_else(Uuid::nil);
     if !scope
         .allows(subject_id, schedule.classroom_id, schedule.semester_id)
         .await?
     {
-        return Err(ExamError::not_found("Sesi ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SESSION_NOT_FOUND"));
     }
     if session.status == ExamSessionStatus::InProgress {
         return Err(session_in_progress_error());
@@ -47,7 +47,7 @@ pub(crate) async fn grade_answer(
     question_id: Uuid,
     req: GradeAnswerRequest,
     now: Timestamp,
-) -> Result<GradingItem, ExamError> {
+) -> Result<GradingItem, AppError> {
     let actor_id = user.user_uuid()?;
     let session = authorize_finished_session(state, user, session_id).await?;
     let sources = by_position(&load_paper_sources_for_schedule(state, session.schedule_id).await?);
@@ -56,7 +56,7 @@ pub(crate) async fn grade_answer(
         .enumerate()
         .find(|(_, src)| src.question_id == question_id)
     else {
-        return Err(ExamError::bad_request("Soal bukan bagian dari ujian ini"));
+        return Err(AppError::bad_request("QUESTION_NOT_IN_EXAM"));
     };
     let applied = apply_grade(
         &state.pool,
@@ -72,7 +72,7 @@ pub(crate) async fn grade_answer(
     )
     .await?;
     let Some((answer, _)) = applied else {
-        return Err(ExamError::not_found("Sesi ujian tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SESSION_NOT_FOUND"));
     };
     Ok(to_grading_item(source, idx + 1, Some(&answer)))
 }

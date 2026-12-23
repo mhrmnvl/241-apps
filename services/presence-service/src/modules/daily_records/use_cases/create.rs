@@ -58,10 +58,7 @@ pub(crate) async fn execute(
     )
     .await?
     {
-        return Err(AppError::conflict(
-            "PERIOD_CLOSED",
-            "Periode presensi bulan ini sudah ditutup",
-        ));
+        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED"));
     }
     let created = repo::commands::insert_manual_in_tx(
         &mut tx,

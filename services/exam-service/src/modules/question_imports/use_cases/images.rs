@@ -1,21 +1,15 @@
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
-use crate::modules::exam_files::upload_exam_image;
+use crate::modules::exam_files::{check_exam_image, upload_exam_image};
 use crate::modules::question_imports::docx_reader::ExtractedImage;
 use crate::modules::question_imports::use_cases::analyse::PreparedRow;
 use crate::modules::questions::QuestionContent;
-use crate::shared::upload_magic::{EXAM_IMAGE_MAX_BYTES, detect_image_type};
 use crate::state::ExamState;
 
-pub(super) fn validate_extracted_images(images: &[ExtractedImage]) -> Result<(), ExamError> {
+pub(super) fn validate_extracted_images(images: &[ExtractedImage]) -> Result<(), AppError> {
     for img in images {
-        if img.bytes.len() > EXAM_IMAGE_MAX_BYTES {
-            return Err(ExamError::payload_too_large("Ukuran gambar maksimal 2 MB"));
-        }
-        if detect_image_type(&img.bytes).is_none() {
-            return Err(ExamError::bad_request("Gambar harus JPG, PNG, atau WebP"));
-        }
+        check_exam_image(&img.bytes)?;
     }
     Ok(())
 }
@@ -33,7 +27,7 @@ pub(super) async fn upload_and_substitute_images(
     user_id: Uuid,
     images: Vec<ExtractedImage>,
     rows: &mut [PreparedRow],
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if images.is_empty() {
         return Ok(());
     }

@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -9,7 +10,6 @@ import {
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { extractLibraryError } from '@/shared/format'
 import { catalogService } from '../services/catalogService'
 import type {
   CreateTitleInput,
@@ -73,7 +73,7 @@ export function useTitles() {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal menambahkan judul buku.'))
+      toast.error(readServiceError(error, 'Gagal menambahkan judul buku.'))
     },
   })
 
@@ -85,7 +85,7 @@ export function useTitles() {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal memperbarui judul buku.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui judul buku.'))
     },
   })
 
@@ -96,7 +96,7 @@ export function useTitles() {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal menghapus judul buku.'))
+      toast.error(readServiceError(error, 'Gagal menghapus judul buku.'))
     },
   })
 

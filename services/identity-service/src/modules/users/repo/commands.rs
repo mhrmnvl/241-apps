@@ -22,10 +22,7 @@ pub async fn create_user(
     .await;
     match row {
         Ok(u) => Ok(u.into()),
-        Err(err) if is_unique_violation(&err) => Err(AppError::conflict(
-            "USER_USERNAME_EXISTS",
-            "Username sudah digunakan oleh akun lain.",
-        )),
+        Err(err) if is_unique_violation(&err) => Err(AppError::conflict("USER_USERNAME_EXISTS")),
         Err(err) => Err(err.into()),
     }
 }
@@ -54,10 +51,7 @@ pub async fn update_user(
         Ok(Some(u)) => u,
         Ok(None) => return Ok(None),
         Err(err) if is_unique_violation(&err) => {
-            return Err(AppError::conflict(
-                "USER_USERNAME_EXISTS",
-                "Username sudah digunakan oleh akun lain.",
-            ));
+            return Err(AppError::conflict("USER_USERNAME_EXISTS"));
         }
         Err(err) => return Err(err.into()),
     };

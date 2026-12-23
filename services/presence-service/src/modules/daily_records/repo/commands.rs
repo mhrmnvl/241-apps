@@ -25,10 +25,7 @@ fn map_manual_insert_error(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict(
-            "DUPLICATE_DAILY_PRESENCE",
-            "Catatan presensi harian untuk pengguna dan tanggal ini sudah ada",
-        );
+        return AppError::conflict("DUPLICATE_DAILY_PRESENCE");
     }
     AppError::from(err)
 }
@@ -160,8 +157,7 @@ pub(in crate::modules::daily_records) async fn record_scan_check_out_in_tx(
         .bind(early_leave_minutes)
         .fetch_optional(&mut **tx)
         .await?;
-    let found =
-        row.ok_or_else(|| AppError::not_found("Catatan presensi harian tidak ditemukan"))?;
+    let found = row.ok_or_else(|| AppError::not_found("DAILY_PRESENCE_NOT_FOUND"))?;
     DailyPresenceRow::try_from(found)
 }
 

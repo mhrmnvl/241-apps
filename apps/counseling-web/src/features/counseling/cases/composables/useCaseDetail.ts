@@ -1,9 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useEmployeesQuery } from '@/features/counseling/references/composables/useCounselingReferences'
-import { extractCounselingError } from '@/shared/format'
 import { casesService } from '../services/casesService'
 import type { SyncCaseIncidentsInput, UpdateCaseInput } from '../types'
 
@@ -36,9 +36,7 @@ export function useCaseDetail(caseId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal memperbarui kasus konseling.'),
-      )
+      toast.error(readServiceError(err, 'Gagal memperbarui kasus konseling.'))
     },
   })
 
@@ -50,9 +48,7 @@ export function useCaseDetail(caseId: MaybeRefOrGetter<string>) {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(
-        extractCounselingError(err, 'Gagal menyinkronkan insiden kasus.'),
-      )
+      toast.error(readServiceError(err, 'Gagal menyinkronkan insiden kasus.'))
     },
   })
 

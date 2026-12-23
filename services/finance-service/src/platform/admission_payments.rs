@@ -102,9 +102,9 @@ impl HttpAdmissionPayments {
     }
 
     fn require_base_url(&self) -> Result<&str, AppError> {
-        self.base_url.as_deref().ok_or_else(|| {
-            AppError::service_unavailable("Layanan PPDB belum dikonfigurasi pada server ini")
-        })
+        self.base_url
+            .as_deref()
+            .ok_or_else(|| AppError::service_unavailable("ADMISSION_SERVICE_NOT_CONFIGURED"))
     }
 }
 
@@ -138,7 +138,7 @@ impl AdmissionPaymentsPort for HttpAdmissionPayments {
                         payment_id = %row.payment_id,
                         "admission-service returned invalid monetary amount"
                     );
-                    AppError::service_unavailable("Nominal pembayaran PPDB tidak valid")
+                    AppError::service_unavailable("UPSTREAM_UNREADABLE")
                 })?;
                 Ok(AdmissionPaymentRef {
                     payment_id: row.payment_id,

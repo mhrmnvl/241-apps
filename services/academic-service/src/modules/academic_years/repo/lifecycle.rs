@@ -82,7 +82,7 @@ async fn find_year_in_tx(
     .bind(id)
     .fetch_optional(&mut **tx)
     .await?;
-    row.ok_or_else(|| AppError::not_found("Tahun ajaran tidak ditemukan"))
+    row.ok_or_else(|| AppError::not_found("ACADEMIC_YEAR_NOT_FOUND"))
 }
 
 pub(crate) async fn activate_tx(pool: &PgPool, id: Uuid) -> Result<AcademicYearDto, AppError> {
@@ -133,9 +133,7 @@ pub(crate) async fn deactivate_tx(pool: &PgPool, id: Uuid) -> Result<AcademicYea
     .fetch_one(&mut *tx)
     .await?;
     if !other_active {
-        return Err(AppError::bad_request(
-            "Tidak dapat menonaktifkan satu-satunya tahun ajaran yang aktif",
-        ));
+        return Err(AppError::bad_request("LAST_ACTIVE_ACADEMIC_YEAR"));
     }
     let row: AcademicYearRow = sqlx::query_as(
         "UPDATE academic_years
@@ -163,9 +161,7 @@ pub(crate) async fn soft_delete_tx(pool: &PgPool, id: Uuid) -> Result<(), AppErr
     acquire_active_period_lock(&mut tx).await?;
     let current = find_year_in_tx(&mut tx, id).await?;
     if current.is_active {
-        return Err(AppError::bad_request(
-            "Tidak dapat menghapus tahun ajaran yang sedang aktif",
-        ));
+        return Err(AppError::bad_request("ACADEMIC_YEAR_ACTIVE"));
     }
     sqlx::query(
         "UPDATE academic_years SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL",

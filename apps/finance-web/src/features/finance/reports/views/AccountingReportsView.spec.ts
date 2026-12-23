@@ -376,10 +376,20 @@ describe('AccountingReportsView', () => {
       fundId: null,
       openingCash: 1000000,
       operatingItems: [
-        { code: '4101', label: 'Pendapatan SPP', amount: 500000 },
+        {
+          code: '4101',
+          sourceType: 'BILL_PAYMENT',
+          categoryName: 'Pendapatan SPP',
+          amount: 500000,
+        },
       ],
       adjustmentItems: [
-        { code: '1201', label: 'Kenaikan Piutang SPP', amount: -50000 },
+        {
+          code: '1201',
+          sourceType: 'BILL_ISSUE',
+          categoryName: 'Kenaikan Piutang SPP',
+          amount: -50000,
+        },
       ],
       investingItems: [],
       financingItems: [],

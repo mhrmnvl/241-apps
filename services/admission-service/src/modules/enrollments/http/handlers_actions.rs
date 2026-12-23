@@ -38,7 +38,7 @@ pub(crate) async fn handle_compose_nis(
     assert_permissions(&user, &["admission-enrollments.nis"])?;
     let actor_id = user.user_uuid()?;
     let bearer = extract_bearer_token(&headers)
-        .ok_or_else(|| AppError::unauthorized("Token autentikasi wajib disertakan"))?;
+        .ok_or_else(|| AppError::unauthorized("ACCESS_TOKEN_REQUIRED"))?;
     Ok(ApiResponse::created(
         use_cases::compose_nis(&state, actor_id, &bearer, body).await?,
     ))
@@ -66,7 +66,7 @@ pub(crate) async fn handle_process_enrollments(
     assert_permissions(&user, &["admission-enrollments.process"])?;
     let actor_id = user.user_uuid()?;
     let bearer = extract_bearer_token(&headers)
-        .ok_or_else(|| AppError::unauthorized("Token autentikasi wajib disertakan"))?;
+        .ok_or_else(|| AppError::unauthorized("ACCESS_TOKEN_REQUIRED"))?;
     Ok(ApiResponse::created(
         use_cases::process_enrollments(&state, actor_id, &bearer, body).await?,
     ))

@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractFinanceError } from '../../shared/format'
 import type {
   CreateAccountPayload,
   CreateCashAccountPayload,
@@ -39,7 +39,7 @@ export function useAccountsSettings() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menambahkan akun COA.'))
+      toast.error(readServiceError(error, 'Gagal menambahkan akun COA.'))
     },
   })
 
@@ -56,7 +56,7 @@ export function useAccountsSettings() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal memperbarui akun COA.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui akun COA.'))
     },
   })
 
@@ -72,7 +72,7 @@ export function useAccountsSettings() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal mengubah status akun.'))
+      toast.error(readServiceError(error, 'Gagal mengubah status akun.'))
     },
   })
 
@@ -83,7 +83,7 @@ export function useAccountsSettings() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menghapus akun COA.'))
+      toast.error(readServiceError(error, 'Gagal menghapus akun COA.'))
     },
   })
 
@@ -95,7 +95,7 @@ export function useAccountsSettings() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal menambahkan akun kas.'))
+      toast.error(readServiceError(error, 'Gagal menambahkan akun kas.'))
     },
   })
 
@@ -112,7 +112,7 @@ export function useAccountsSettings() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal memperbarui akun kas.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui akun kas.'))
     },
   })
 
@@ -128,7 +128,7 @@ export function useAccountsSettings() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal mengubah status akun kas.'))
+      toast.error(readServiceError(error, 'Gagal mengubah status akun kas.'))
     },
   })
 

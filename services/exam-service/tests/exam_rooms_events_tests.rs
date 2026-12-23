@@ -21,7 +21,7 @@ use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::cache::TtlCache;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
@@ -49,7 +49,7 @@ impl ObjectStoragePort for NoopStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -791,7 +791,7 @@ async fn seats_generate_manual_distribute_and_allow_late(pool: PgPool) -> TestRe
     )
     .await?;
     assert_eq!(st, StatusCode::BAD_REQUEST);
-    assert_eq!(short_reason["code"], "REASON_REQUIRED");
+    assert_eq!(short_reason["code"], "REASON_TOO_SHORT");
 
     let (st, late_ok) = req_json(
         &app,
@@ -1029,12 +1029,8 @@ async fn supervisors_tokens_audit_logs_and_extend_time(pool: PgPool) -> TestResu
     )
     .await?;
     assert_eq!(st, StatusCode::CONFLICT);
-    assert!(
-        ext_too_far["message"]
-            .as_str()
-            .unwrap_or_default()
-            .contains("kursi 12")
-    );
+    assert_eq!(ext_too_far["code"], "SEAT_EXTEND_TIME_PAST_LIMIT");
+    assert_eq!(ext_too_far["data"]["seatLabel"], "12");
 
     let (st, logs) = req_json(
         &app,
@@ -1232,7 +1228,7 @@ async fn print_pack_single_bulk_lookup_and_credential_reset_hygiene(pool: PgPool
     );
     assert_eq!(
         pack["data"]["warnings"],
-        json!(["2 siswa belum bernomor peserta"])
+        json!([Refusal::new("STUDENTS_WITHOUT_NUMBER").with("count", 2)])
     );
 
     let (st, empty_pack) = req_json(

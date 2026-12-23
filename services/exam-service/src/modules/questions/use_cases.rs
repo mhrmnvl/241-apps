@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::questions::domain::{
     LabelledPair, PinnedQuestion, QuestionDetail, QuestionPin, QuestionScopeView,
 };
@@ -19,7 +19,7 @@ const MAX_AUTHOR_BATCH: usize = 200;
 pub(crate) async fn get_question_scope(
     state: &ExamState,
     user: &AuthenticatedUser,
-) -> Result<QuestionScopeView, ExamError> {
+) -> Result<QuestionScopeView, AppError> {
     let scope = TeacherScope::for_user(&*state.hr, &*state.academic, user).await?;
     let user_id = user.user_uuid()?;
     let employee_id = state.hr.find_employee_id_by_user_id(user_id).await?;
@@ -68,28 +68,25 @@ pub async fn resolve_author(
     user: &AuthenticatedUser,
     manage_all: bool,
     requested: Option<Uuid>,
-) -> Result<Uuid, ExamError> {
+) -> Result<Uuid, AppError> {
     let user_id = user.user_uuid()?;
     let own = hr.find_employee_id_by_user_id(user_id).await?;
 
     if !manage_all {
-        let own =
-            own.ok_or_else(|| ExamError::forbidden("Akun Anda belum terhubung ke data pegawai"))?;
+        let own = own.ok_or_else(|| AppError::forbidden("ACCOUNT_NOT_LINKED_TO_EMPLOYEE"))?;
         if requested.is_some_and(|req| req != own) {
-            return Err(ExamError::forbidden(
-                "Hanya pengelola yang bisa memilih penulis soal",
-            ));
+            return Err(AppError::forbidden("AUTHOR_CHOICE_FORBIDDEN"));
         }
         return Ok(own);
     }
 
     if let Some(req) = requested {
         if !hr.employee_exists(req).await? {
-            return Err(ExamError::bad_request("Penulis soal tidak ditemukan"));
+            return Err(AppError::bad_request("QUESTION_AUTHOR_NOT_FOUND"));
         }
         return Ok(req);
     }
-    own.ok_or_else(|| ExamError::bad_request("Pilih guru penulis soal"))
+    own.ok_or_else(|| AppError::bad_request("QUESTION_AUTHOR_REQUIRED"))
 }
 
 fn dedup_limited_ids(employee_ids: &[Uuid]) -> Vec<Uuid> {
@@ -155,13 +152,13 @@ pub async fn lookup_author_names(
 pub async fn find_pinned_versions(
     pool: &PgPool,
     pins: &[QuestionPin],
-) -> Result<Vec<PinnedQuestion>, ExamError> {
+) -> Result<Vec<PinnedQuestion>, AppError> {
     repo::find_pinned_versions(pool, pins).await
 }
 
 pub async fn find_question_by_id(
     pool: &PgPool,
     id: Uuid,
-) -> Result<Option<QuestionDetail>, ExamError> {
+) -> Result<Option<QuestionDetail>, AppError> {
     repo::find_by_id(pool, id).await
 }

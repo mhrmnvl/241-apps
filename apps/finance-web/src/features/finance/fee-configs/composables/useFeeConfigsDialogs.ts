@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
-import { extractFinanceError } from '../../shared/format'
 import type {
   CreateConcessionPayload,
   CreateFeePackagePayload,
@@ -74,7 +74,7 @@ export function useFeeConfigsDialogs(actions: FeeConfigDialogActions) {
       await actions.createFeeType(payload)
       feeTypeDialogOpen.value = false
     } catch (error: unknown) {
-      feeTypeFormError.value = extractFinanceError(
+      feeTypeFormError.value = readServiceError(
         error,
         'Gagal menyimpan jenis biaya.',
       )
@@ -90,7 +90,7 @@ export function useFeeConfigsDialogs(actions: FeeConfigDialogActions) {
       await actions.updateFeeType({ id: payload.id, payload: payload.data })
       feeTypeDialogOpen.value = false
     } catch (error: unknown) {
-      feeTypeFormError.value = extractFinanceError(
+      feeTypeFormError.value = readServiceError(
         error,
         'Gagal memperbarui jenis biaya.',
       )
@@ -119,7 +119,7 @@ export function useFeeConfigsDialogs(actions: FeeConfigDialogActions) {
       await actions.createFeePackage(payload)
       feePackageDialogOpen.value = false
     } catch (error: unknown) {
-      feePackageFormError.value = extractFinanceError(
+      feePackageFormError.value = readServiceError(
         error,
         'Gagal menyimpan paket biaya.',
       )
@@ -135,7 +135,7 @@ export function useFeeConfigsDialogs(actions: FeeConfigDialogActions) {
       await actions.updateFeePackage({ id: payload.id, payload: payload.data })
       feePackageDialogOpen.value = false
     } catch (error: unknown) {
-      feePackageFormError.value = extractFinanceError(
+      feePackageFormError.value = readServiceError(
         error,
         'Gagal memperbarui paket biaya.',
       )
@@ -167,7 +167,7 @@ export function useFeeConfigsDialogs(actions: FeeConfigDialogActions) {
       await actions.createConcession(payload)
       concessionDialogOpen.value = false
     } catch (error: unknown) {
-      concessionFormError.value = extractFinanceError(
+      concessionFormError.value = readServiceError(
         error,
         'Gagal menyimpan keringanan santri.',
       )
@@ -183,7 +183,7 @@ export function useFeeConfigsDialogs(actions: FeeConfigDialogActions) {
       await actions.updateConcession({ id: payload.id, payload: payload.data })
       concessionDialogOpen.value = false
     } catch (error: unknown) {
-      concessionFormError.value = extractFinanceError(
+      concessionFormError.value = readServiceError(
         error,
         'Gagal memperbarui keringanan santri.',
       )

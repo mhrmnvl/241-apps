@@ -54,10 +54,10 @@ jobs:
           git diff -z --name-only --no-renames "$BASE_SHA...HEAD" > "$changed"
           run_rust=false
           run_fe=false
-          if grep -zEq '^(crates/|services/|contracts/|Cargo\.toml|Cargo\.lock|clippy\.toml|deny\.toml|rust-toolchain\.toml|scripts/(gate\.sh|.*guardrails.*)|\.github/workflows/validate\.yml)' "$changed"; then
+          if grep -zEq '^(crates/|services/|contracts/|Cargo\.toml|Cargo\.lock|clippy\.toml|deny\.toml|rust-toolchain\.toml|scripts/(gate\.sh|.*guardrails.*|.*error.codes.*)|\.github/workflows/validate\.yml)' "$changed"; then
             run_rust=true
           fi
-          if grep -zEq '^(apps/|packages/|contracts/|package\.json|bun\.lock|bunfig\.toml|\.prettierrc|\.prettierignore|scripts/(.*\.mjs|.*clone.*|gate\.sh)|\.github/workflows/validate\.yml)' "$changed"; then
+          if grep -zEq '^(apps/|packages/|contracts/|package\.json|bun\.lock|bunfig\.toml|\.prettierrc|\.prettierignore|scripts/(.*\.mjs|.*clone.*|.*error.codes.*|gate\.sh)|\.github/workflows/validate\.yml)' "$changed"; then
             run_fe=true
           fi
           echo "run_rust=$run_rust" >> "$GITHUB_OUTPUT"

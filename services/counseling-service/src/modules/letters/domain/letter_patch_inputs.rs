@@ -95,23 +95,23 @@ impl UpdateLetterInput {
         letter_type: LetterType,
     ) -> Result<(Self, Option<i16>), AppError> {
         if let Some(raw) = self.city {
-            self.city = Some(require_text(&raw, "Kota surat", Some(80))?);
+            self.city = Some(require_text(&raw, "letterCity", Some(80))?);
         }
         if let Some(raw) = self.subject {
-            self.subject = Some(require_text(&raw, "Perihal surat", Some(300))?);
+            self.subject = Some(require_text(&raw, "letterSubject", Some(300))?);
         }
         if let Some(raw) = self.attachment_label {
-            self.attachment_label = Some(require_text(&raw, "Label lampiran", Some(100))?);
+            self.attachment_label = Some(require_text(&raw, "attachmentLabel", Some(100))?);
         }
         self.academic_year_label =
-            normalize_patch_text(self.academic_year_label, "Tahun ajaran", 30)?;
-        self.recipient_name = normalize_patch_text(self.recipient_name, "Nama penerima", 200)?;
+            normalize_patch_text(self.academic_year_label, "academicYear", 30)?;
+        self.recipient_name = normalize_patch_text(self.recipient_name, "recipientName", 200)?;
         self.recipient_address =
-            normalize_patch_text(self.recipient_address, "Alamat penerima", 255)?;
-        self.parent_name = normalize_patch_text(self.parent_name, "Nama orang tua/wali", 150)?;
+            normalize_patch_text(self.recipient_address, "recipientAddress", 255)?;
+        self.parent_name = normalize_patch_text(self.parent_name, "parentName", 150)?;
         self.birth_place_date =
-            normalize_patch_text(self.birth_place_date, "Tempat tanggal lahir", 120)?;
-        self.notes = normalize_patch_text(self.notes, "Catatan", 2000)?;
+            normalize_patch_text(self.birth_place_date, "birthPlaceAndDate", 120)?;
+        self.notes = normalize_patch_text(self.notes, "notes", 2000)?;
         if let Some(body) = self.body_text {
             self.body_text = Some(body.trim().to_owned());
         }
@@ -127,14 +127,14 @@ impl UpdateLetterInput {
 
 impl VoidLetterInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
-        self.void_reason = require_text(&self.void_reason, "Alasan pembatalan", Some(300))?;
+        self.void_reason = require_text(&self.void_reason, "cancelReason", Some(300))?;
         Ok(self)
     }
 }
 
 impl LinkEvidenceInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
-        self.label = trim_opt(self.label, "Label lampiran", 200)?;
+        self.label = trim_opt(self.label, "attachmentLabel", 200)?;
         Ok(self)
     }
 }
@@ -142,7 +142,7 @@ impl LinkEvidenceInput {
 impl UpdateLetterAttachmentInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
         if let Some(raw) = self.label {
-            self.label = Some(require_text(&raw, "Label lampiran", Some(200))?);
+            self.label = Some(require_text(&raw, "attachmentLabel", Some(200))?);
         }
         Ok(self)
     }

@@ -1,12 +1,12 @@
+use platform_core::error::AppError;
 use rust_xlsxwriter::{Format, Workbook, Worksheet, XlsxError};
 
-use crate::error::ExamError;
 use crate::modules::question_imports::templates::{
     QUESTION_HEADERS, TEMPLATE_IDENTITY, TEMPLATE_NOTES, TEMPLATE_QUESTIONS,
 };
 
-fn map_xlsx_err(err: &XlsxError) -> ExamError {
-    ExamError::internal(format!("xlsx template error: {err}"))
+fn map_xlsx_err(err: &XlsxError) -> AppError {
+    AppError::internal(format!("xlsx template error: {err}"))
 }
 
 fn write_identity_sheet(ws: &mut Worksheet) -> Result<(), XlsxError> {
@@ -63,7 +63,7 @@ fn write_notes_sheet(ws: &mut Worksheet) -> Result<(), XlsxError> {
     Ok(())
 }
 
-pub fn build_xlsx_template() -> Result<Vec<u8>, ExamError> {
+pub fn build_xlsx_template() -> Result<Vec<u8>, AppError> {
     let mut wb = Workbook::new();
     write_identity_sheet(wb.add_worksheet()).map_err(|e| map_xlsx_err(&e))?;
     write_questions_sheet(wb.add_worksheet()).map_err(|e| map_xlsx_err(&e))?;

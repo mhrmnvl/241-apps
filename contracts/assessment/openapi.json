@@ -1321,9 +1321,13 @@
           "data": {
             "properties": {
               "classSubjectWarning": {
-                "type": [
-                  "string",
-                  "null"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Refusal"
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "invalidValues": {
@@ -1448,8 +1452,15 @@
                 },
                 "type": "array"
               },
-              "message": {
-                "type": "string"
+              "refusal": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Refusal"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "status": {
                 "$ref": "#/components/schemas/RdmPushStatus"
@@ -1474,7 +1485,6 @@
             },
             "required": [
               "status",
-              "message",
               "written",
               "unsentChanges",
               "differences"
@@ -4377,12 +4387,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -7101,9 +7105,13 @@
             "type": "array"
           },
           "classSubjectWarning": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Refusal"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "itemsNotSent": {
@@ -7183,9 +7191,13 @@
       "RdmImportPreviewDto": {
         "properties": {
           "classSubjectWarning": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Refusal"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "invalidValues": {
@@ -7348,8 +7360,15 @@
             "format": "date-time",
             "type": "string"
           },
-          "message": {
-            "type": "string"
+          "refusal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Refusal"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/RdmPushStatus"
@@ -7367,7 +7386,6 @@
         },
         "required": [
           "status",
-          "message",
           "createdAt"
         ],
         "type": "object"
@@ -7415,8 +7433,15 @@
             },
             "type": "array"
           },
-          "message": {
-            "type": "string"
+          "refusal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Refusal"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/RdmPushStatus"
@@ -7441,7 +7466,6 @@
         },
         "required": [
           "status",
-          "message",
           "written",
           "unsentChanges",
           "differences"
@@ -7628,6 +7652,29 @@
           "maxScore",
           "score",
           "gradedAt"
+        ],
+        "type": "object"
+      },
+      "Refusal": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
         ],
         "type": "object"
       },
@@ -9345,15 +9392,6 @@
             }
           },
           "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "502": {
             "content": {
               "application/json": {
                 "schema": {
@@ -13377,7 +13415,7 @@
           }
         },
         "tags": [
-          "Rapor Format"
+          "Report Card Format"
         ]
       }
     },
@@ -13469,7 +13507,7 @@
           }
         },
         "tags": [
-          "Rapor Format"
+          "Report Card Format"
         ]
       }
     },
@@ -13506,7 +13544,7 @@
           }
         },
         "tags": [
-          "Rapor Format"
+          "Report Card Format"
         ]
       },
       "put": {
@@ -13560,7 +13598,7 @@
           }
         },
         "tags": [
-          "Rapor Format"
+          "Report Card Format"
         ]
       }
     },

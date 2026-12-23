@@ -15,12 +15,9 @@ pub async fn execute(
 ) -> Result<RoleWithPermissionsResponseDto, AppError> {
     let role = queries::find_role_row(pool, role_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Role tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ROLE_NOT_FOUND"))?;
     if role.code == catalog::break_glass_role_code() {
-        return Err(AppError::forbidden(format!(
-            "Role {} adalah role sistem sehingga tidak dapat diubah",
-            role.code
-        )));
+        return Err(AppError::forbidden("SYSTEM_ROLE_NOT_EDITABLE").with("role", &role.code));
     }
     let name = match dto.name.as_deref() {
         Some(raw) => Some(validate_role_name(raw)?),
@@ -36,5 +33,5 @@ pub async fn execute(
     .await?;
     queries::find_role_with_permissions(pool, role_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Role tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("ROLE_NOT_FOUND"))
 }

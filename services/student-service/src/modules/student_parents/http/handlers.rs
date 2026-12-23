@@ -123,7 +123,7 @@ pub(crate) async fn handle_update_student_parent(
     tag = "Student Parents",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Relasi siswa dan orang tua berhasil dihapus"),
+        (status = 204, description = "Student-parent link deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

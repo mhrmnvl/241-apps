@@ -93,7 +93,7 @@ pub(crate) async fn handle_update_outgoing_letter(
     tag = "Correspondence Outgoing Letters",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Draft surat keluar berhasil dihapus"),
+        (status = 204, description = "Outgoing letter draft deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)

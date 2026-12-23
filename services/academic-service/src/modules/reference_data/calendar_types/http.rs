@@ -157,7 +157,7 @@ pub(crate) async fn handle_update_calendar_type(
     tag = "Academic Calendar Types",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Tipe kalender akademik berhasil dihapus"),
+        (status = 204, description = "Calendar type deleted"),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope)
     )

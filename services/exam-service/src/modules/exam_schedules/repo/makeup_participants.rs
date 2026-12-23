@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::NewParticipant;
 
 use super::lock_schedule_family;
@@ -17,7 +17,7 @@ async fn assert_makeup_and_original_live(
     tx: &mut Transaction<'_, Postgres>,
     makeup_id: Uuid,
     original_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let makeup: Option<MakeupLivenessRow> = sqlx::query_as(
         "SELECT status, (ends_at <= NOW()) AS is_past FROM exam_schedules WHERE id = $1",
     )
@@ -25,16 +25,13 @@ async fn assert_makeup_and_original_live(
     .fetch_optional(&mut **tx)
     .await?;
     let Some(mk) = makeup else {
-        return Err(ExamError::not_found("Jadwal tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"));
     };
     if mk.status != "SCHEDULED" {
-        return Err(ExamError::conflict(
-            "SCHEDULE_CANCELLED",
-            "Jadwal ujian sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("SCHEDULE_CANCELLED"));
     }
     if mk.is_past {
-        return Err(ExamError::bad_request("Jendela ujian sudah lewat"));
+        return Err(AppError::bad_request("EXAM_WINDOW_PASSED"));
     }
     let orig_status: Option<String> =
         sqlx::query_scalar("SELECT status FROM exam_schedules WHERE id = $1")
@@ -42,12 +39,9 @@ async fn assert_makeup_and_original_live(
             .fetch_optional(&mut **tx)
             .await?;
     match orig_status.as_deref() {
-        None => Err(ExamError::not_found("Jadwal tidak ditemukan")),
+        None => Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND")),
         Some("SCHEDULED") => Ok(()),
-        Some(_) => Err(ExamError::conflict(
-            "SCHEDULE_CANCELLED",
-            "Ujian utama sudah dibatalkan",
-        )),
+        Some(_) => Err(AppError::conflict("ORIGINAL_EXAM_CANCELLED")),
     }
 }
 
@@ -56,7 +50,7 @@ pub(crate) async fn add_participants(
     schedule_id: Uuid,
     rows: &[NewParticipant],
     added_by_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let mut tx = pool.begin().await?;
     let makeup_of_id: Option<Uuid> = sqlx::query_scalar(
         "SELECT makeup_of_id FROM exam_schedules WHERE id = $1 AND kind = 'MAKEUP'",
@@ -67,9 +61,7 @@ pub(crate) async fn add_participants(
     .flatten();
     let Some(original_id) = makeup_of_id else {
         tx.rollback().await?;
-        return Err(ExamError::bad_request(
-            "Hanya jadwal susulan yang punya peserta",
-        ));
+        return Err(AppError::bad_request("ONLY_MAKEUPS_HAVE_PARTICIPANTS"));
     };
     lock_schedule_family(&mut tx, original_id).await?;
     assert_makeup_and_original_live(&mut tx, schedule_id, original_id).await?;

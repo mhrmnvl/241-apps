@@ -14,16 +14,12 @@ pub const MAX_LINE_NOTE_LEN: usize = 1000;
 pub fn normalize_plan_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request_code(
-            "INVALID_BUDGET_CONFIGURATION",
-            "Nama rencana anggaran wajib diisi",
-        ));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "budgetPlanName"));
     }
     if trimmed.chars().count() > MAX_PLAN_NAME_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_BUDGET_CONFIGURATION",
-            format!("Nama rencana anggaran maksimal {MAX_PLAN_NAME_LEN} karakter"),
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "budgetPlanName")
+            .with("max", MAX_PLAN_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -33,45 +29,32 @@ pub fn normalize_budget_note(raw: Option<&str>) -> Result<Option<String>, AppErr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_LINE_NOTE_LEN {
-        return Err(AppError::bad_request_code(
-            "INVALID_BUDGET_CONFIGURATION",
-            format!("Catatan baris anggaran maksimal {MAX_LINE_NOTE_LEN} karakter"),
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "budgetLineNote")
+            .with("max", MAX_LINE_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
 
 pub fn assert_valid_date_range(start_date: Date, end_date: Date) -> Result<(), AppError> {
     if start_date >= end_date {
-        return Err(AppError::bad_request_code(
-            "INVALID_BUDGET_CONFIGURATION",
-            "startDate harus lebih awal dari endDate",
-        ));
+        return Err(AppError::bad_request("BUDGET_START_NOT_BEFORE_END"));
     }
     Ok(())
 }
 
 pub fn assert_budget_line_inputs(lines: &[BudgetLineDraftInput]) -> Result<(), AppError> {
     if lines.is_empty() {
-        return Err(AppError::bad_request_code(
-            "BUDGET_PLAN_EMPTY",
-            "Minimal satu baris anggaran wajib diisi",
-        ));
+        return Err(AppError::bad_request("BUDGET_PLAN_EMPTY"));
     }
     let mut seen_pairs = HashSet::with_capacity(lines.len());
     for line in lines {
         if line.planned_amount <= 0 {
-            return Err(AppError::bad_request_code(
-                "INVALID_BUDGET_CONFIGURATION",
-                "plannedAmount harus lebih besar dari nol",
-            ));
+            return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "plannedAmount"));
         }
         let _ = normalize_budget_note(line.note.as_deref())?;
         if !seen_pairs.insert((line.fund_id, line.category_id)) {
-            return Err(AppError::bad_request_code(
-                "INVALID_BUDGET_CONFIGURATION",
-                "Duplikat baris anggaran (fundId, categoryId) tidak diperbolehkan",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_BUDGET_LINE"));
         }
     }
     Ok(())
@@ -86,43 +69,27 @@ pub fn validate_resolved_budget_lines<S: std::hash::BuildHasher>(
     let mut normalized = Vec::with_capacity(lines.len());
     for line in lines {
         let Some(fund) = funds_by_id.get(&line.fund_id) else {
-            return Err(AppError::not_found(format!(
-                "Dana {} tidak ditemukan",
-                line.fund_id
-            )));
+            return Err(AppError::not_found("FUND_NOT_FOUND").with("fundId", line.fund_id));
         };
         if fund.kind == FundKind::Savings {
-            return Err(AppError::conflict(
-                "SAVINGS_TRANSFER_FORBIDDEN",
-                "Baris anggaran tidak boleh menargetkan dana TABUNGAN",
-            ));
+            return Err(AppError::conflict("BUDGET_USES_SAVINGS_FUND"));
         }
         if !fund.is_active {
-            return Err(AppError::bad_request_code(
-                "INVALID_BUDGET_CONFIGURATION",
-                format!("Dana {} tidak aktif", fund.code),
-            ));
+            return Err(AppError::bad_request("NAMED_FUND_INACTIVE").with("fundCode", &fund.code));
         }
         let Some(category) = categories_by_id.get(&line.category_id) else {
-            return Err(AppError::not_found(format!(
-                "Kategori transaksi {} tidak ditemukan",
-                line.category_id
-            )));
+            return Err(
+                AppError::not_found("CATEGORY_NOT_FOUND").with("categoryId", line.category_id)
+            );
         };
         if category.fund_id != fund.id {
-            return Err(AppError::bad_request_code(
-                "INVALID_BUDGET_CONFIGURATION",
-                format!(
-                    "Kategori transaksi {} tidak termasuk dalam dana {}",
-                    category.code, fund.code
-                ),
-            ));
+            return Err(AppError::bad_request("NAMED_CATEGORY_NOT_IN_FUND")
+                .with("categoryCode", &category.code)
+                .with("fundCode", &fund.code));
         }
         if !category.is_active {
-            return Err(AppError::bad_request_code(
-                "INVALID_BUDGET_CONFIGURATION",
-                format!("Kategori transaksi {} tidak aktif", category.code),
-            ));
+            return Err(AppError::bad_request("NAMED_CATEGORY_INACTIVE")
+                .with("categoryCode", &category.code));
         }
         normalized.push(NormalizedBudgetLineInput {
             fund_id: fund.id,
@@ -136,10 +103,7 @@ pub fn validate_resolved_budget_lines<S: std::hash::BuildHasher>(
 
 pub fn assert_budget_draft_status(status: BudgetPlanStatus) -> Result<(), AppError> {
     if status != BudgetPlanStatus::Draft {
-        return Err(AppError::conflict(
-            "BUDGET_PLAN_NOT_DRAFT",
-            "Hanya rencana anggaran berstatus DRAFT yang dapat diubah atau disetujui",
-        ));
+        return Err(AppError::conflict("BUDGET_PLAN_NOT_DRAFT"));
     }
     Ok(())
 }
@@ -147,10 +111,7 @@ pub fn assert_budget_draft_status(status: BudgetPlanStatus) -> Result<(), AppErr
 pub fn assert_approvable_budget_plan(plan: &BudgetPlanRecord) -> Result<(), AppError> {
     assert_budget_draft_status(plan.status)?;
     if plan.lines.is_empty() {
-        return Err(AppError::bad_request_code(
-            "BUDGET_PLAN_EMPTY",
-            "Tidak dapat menyetujui rencana anggaran tanpa baris anggaran",
-        ));
+        return Err(AppError::bad_request("BUDGET_PLAN_EMPTY"));
     }
     assert_valid_date_range(plan.start_date, plan.end_date)?;
     Ok(())
@@ -158,10 +119,7 @@ pub fn assert_approvable_budget_plan(plan: &BudgetPlanRecord) -> Result<(), AppE
 
 pub fn assert_revisable_budget_plan(plan: &BudgetPlanRecord) -> Result<(), AppError> {
     if plan.status != BudgetPlanStatus::Approved {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Hanya rencana anggaran berstatus APPROVED yang dapat direvisi".to_owned(),
-        });
+        return Err(AppError::conflict("BUDGET_PLAN_NOT_APPROVED"));
     }
     Ok(())
 }
@@ -228,10 +186,7 @@ mod tests {
         );
         assert!(matches!(
             err,
-            Err(AppError::BadRequest {
-                code: Some(ref code),
-                ..
-            }) if code == "INVALID_BUDGET_CONFIGURATION"
+            Err(AppError::BadRequest(ref refusal)) if refusal.code == "NAMED_CATEGORY_NOT_IN_FUND"
         ));
     }
 }

@@ -49,7 +49,7 @@ pub(crate) async fn get_roster(
 ) -> Result<StudentScoreRosterDto, AppError> {
     let item = items::find_item_by_id(&state.pool, assessment_item_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Komponen penilaian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
     let assignments = state
         .academic
         .list_teaching_assignments(&[item.teaching_assignment_id])

@@ -1,16 +1,13 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::shared::policy::ExamType;
 
 use super::ExamSchedule;
 
 pub const MAX_DURATION_MINUTES: i32 = 24 * 60;
 pub const MAX_WINDOW_DAYS: i64 = 14;
-pub const CANCELLED_MESSAGE: &str = "Jadwal sudah dibatalkan";
-pub const EXTEND_ONLY_MESSAGE: &str =
-    "Jadwal sudah punya sesi: hanya waktu selesai yang bisa diperpanjang";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ScheduleWindow {
@@ -22,47 +19,50 @@ pub struct ScheduleWindow {
 const MS_PER_MINUTE: i64 = 60_000;
 const MS_PER_DAY: i64 = 86_400_000;
 
-pub fn validate_schedule_window(window: ScheduleWindow) -> Result<(), ExamError> {
+pub fn validate_schedule_window(window: ScheduleWindow) -> Result<(), AppError> {
     let span_ms = window
         .ends_at
         .as_millisecond()
         .saturating_sub(window.starts_at.as_millisecond());
     if span_ms <= 0 {
-        return Err(ExamError::bad_request(
-            "Waktu selesai harus setelah waktu mulai",
-        ));
+        return Err(AppError::bad_request("END_TIME_BEFORE_START"));
     }
     if window.duration_minutes < 1 {
-        return Err(ExamError::bad_request("Durasi minimal 1 menit"));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "durationMinutes")
+            .with("min", 1)
+            .with("max", MAX_DURATION_MINUTES));
     }
     if window.duration_minutes > MAX_DURATION_MINUTES {
-        return Err(ExamError::bad_request("Durasi maksimal 24 jam"));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "durationMinutes")
+            .with("min", 1)
+            .with("max", MAX_DURATION_MINUTES));
     }
     if span_ms > MAX_WINDOW_DAYS * MS_PER_DAY {
-        return Err(ExamError::bad_request("Jendela ujian maksimal 14 hari"));
+        return Err(AppError::bad_request("EXAM_WINDOW_TOO_LONG").with("maxDays", MAX_WINDOW_DAYS));
     }
     if i64::from(window.duration_minutes) * MS_PER_MINUTE > span_ms {
-        return Err(ExamError::bad_request(
-            "Durasi tidak boleh lebih panjang dari jendela ujian",
-        ));
+        return Err(AppError::bad_request("DURATION_EXCEEDS_WINDOW"));
     }
     Ok(())
 }
 
-pub fn assert_window_not_past(ends_at: Timestamp, now: Timestamp) -> Result<(), ExamError> {
+pub fn assert_window_not_past(ends_at: Timestamp, now: Timestamp) -> Result<(), AppError> {
     if ends_at <= now {
-        return Err(ExamError::bad_request("Jendela ujian sudah lewat"));
+        return Err(AppError::bad_request("EXAM_WINDOW_PASSED"));
     }
     Ok(())
 }
 
-pub fn validate_min_submit_minutes(min_submit_minutes: Option<i32>) -> Result<(), ExamError> {
+pub fn validate_min_submit_minutes(min_submit_minutes: Option<i32>) -> Result<(), AppError> {
     if let Some(minutes) = min_submit_minutes
         && !(0..=MAX_DURATION_MINUTES).contains(&minutes)
     {
-        return Err(ExamError::bad_request(
-            "Minimal waktu kumpul harus 0 sampai 1440 menit",
-        ));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "minSubmitMinutes")
+            .with("min", 0)
+            .with("max", MAX_DURATION_MINUTES));
     }
     Ok(())
 }
@@ -74,17 +74,14 @@ pub fn assert_post_session_patch_allowed(
     duration_minutes: i32,
     exam_type: ExamType,
     event_id: Option<Uuid>,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let unchanged = starts_at == existing.starts_at
         && duration_minutes == existing.duration_minutes
         && exam_type == existing.exam_type
         && event_id == existing.event_id
         && ends_at >= existing.ends_at;
     if !unchanged {
-        return Err(ExamError::conflict(
-            "SCHEDULE_HAS_SESSIONS",
-            EXTEND_ONLY_MESSAGE,
-        ));
+        return Err(AppError::conflict("SCHEDULE_HAS_SESSIONS"));
     }
     Ok(())
 }
@@ -155,18 +152,15 @@ mod tests {
         let end = ts(2026, 11, 2, 4, 0);
         assert!(validate_schedule_window(win(start, end, 90)).is_ok());
         let cases = [
-            (
-                win(end, start, 90),
-                "Waktu selesai harus setelah waktu mulai",
-            ),
-            (win(start, end, 0), "Durasi minimal 1 menit"),
+            (win(end, start, 90), "END_TIME_BEFORE_START"),
+            (win(start, end, 0), "FIELD_OUT_OF_RANGE"),
             (
                 win(
                     start,
                     start + SignedDuration::from_hours(48),
                     MAX_DURATION_MINUTES + 1,
                 ),
-                "Durasi maksimal 24 jam",
+                "FIELD_OUT_OF_RANGE",
             ),
             (
                 win(
@@ -176,18 +170,15 @@ mod tests {
                         + SignedDuration::from_secs(1),
                     90,
                 ),
-                "Jendela ujian maksimal 14 hari",
+                "EXAM_WINDOW_TOO_LONG",
             ),
-            (
-                win(start, end, 181),
-                "Durasi tidak boleh lebih panjang dari jendela ujian",
-            ),
+            (win(start, end, 181), "DURATION_EXCEEDS_WINDOW"),
         ];
         for (window, expected) in cases {
             assert_eq!(
                 validate_schedule_window(window)
                     .err()
-                    .map(|e| e.to_string())
+                    .map(|e| e.into_refusal().code)
                     .as_deref(),
                 Some(expected)
             );
@@ -201,9 +192,9 @@ mod tests {
         assert_eq!(
             assert_window_not_past(end, end)
                 .err()
-                .map(|e| e.to_string())
+                .map(|e| e.into_refusal().code)
                 .as_deref(),
-            Some("Jendela ujian sudah lewat")
+            Some("EXAM_WINDOW_PASSED")
         );
         assert!(assert_window_not_past(end, start).is_ok());
         assert!(validate_min_submit_minutes(None).is_ok());
@@ -249,12 +240,12 @@ mod tests {
         ] {
             let err = res.err();
             assert_eq!(
-                err.as_ref().map(ExamError::status_code),
+                err.as_ref().map(AppError::status_code),
                 Some(StatusCode::CONFLICT)
             );
             assert_eq!(
-                err.as_ref().map(ToString::to_string).as_deref(),
-                Some(EXTEND_ONLY_MESSAGE)
+                err.map(|e| e.into_refusal().code).as_deref(),
+                Some("SCHEDULE_HAS_SESSIONS")
             );
         }
     }

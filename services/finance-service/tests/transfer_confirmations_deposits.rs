@@ -153,7 +153,7 @@ impl ObjectStoragePort for MemoryStorage {
         guard
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("Objek bukti tidak ditemukan"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -216,7 +216,7 @@ impl IdentityLookupPort for FakeIdentityLookup {
         match &self.mode {
             FakeSchoolProfileMode::Some(profile) => Ok(Some(profile.clone())),
             FakeSchoolProfileMode::Failing => {
-                Err(AppError::service_unavailable("identity unavailable"))
+                Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
             }
         }
     }
@@ -241,7 +241,7 @@ impl StudentLookupPort for FakeStudentLookup {
         query: &StudentSearchQuery,
     ) -> Result<Vec<StudentLookupRef>, AppError> {
         if self.fail_reads.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("student-service unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let needle = query.search.as_deref().map(str::to_ascii_lowercase);
         Ok(self
@@ -263,7 +263,7 @@ impl StudentLookupPort for FakeStudentLookup {
 
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
         if self.fail_reads.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("student-service unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .students
@@ -274,7 +274,7 @@ impl StudentLookupPort for FakeStudentLookup {
 
     async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
         if self.fail_reads.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable("student-service unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .students
@@ -1001,7 +1001,7 @@ async fn me_transfer_confirmation_validation_413_idor_and_s3_cleanup(pool: PgPoo
     )
     .await?;
     assert_eq!(st_bad_magic, StatusCode::BAD_REQUEST);
-    assert_eq!(body_magic["code"], "INVALID_PROOF_FILE");
+    assert_eq!(body_magic["code"], "INVALID_FILE_TYPE");
 
     let disp_s = disposable_bank.to_string();
     ctx.storage
@@ -1884,7 +1884,7 @@ async fn static_routes_do_not_collide_with_payment_id_and_fail_soft_enrichment(
         .as_array()
         .and_then(|arr| arr.iter().find(|v| v["sourceType"] == "SAVINGS_DEPOSIT"))
         .ok_or("missing savings fallback")?;
-    assert_eq!(sav["counterpartyName"], "Santri");
+    assert_eq!(sav["counterpartyName"], "");
 
     let (st_trf, _) = send_json(
         &ctx.app,
@@ -1928,7 +1928,7 @@ async fn static_routes_do_not_collide_with_payment_id_and_fail_soft_enrichment(
     )
     .await?;
     let dep_id: Uuid = dep["data"]["id"].as_str().ok_or("dep id")?.parse()?;
-    assert_savings_counterparty(&dep["data"], "Santri", "")?;
+    assert_savings_counterparty(&dep["data"], "", "")?;
     let (st_det, det_body) = send_json(
         &ctx.app,
         Method::GET,
@@ -1944,7 +1944,7 @@ async fn static_routes_do_not_collide_with_payment_id_and_fail_soft_enrichment(
     );
     assert_eq!(
         det_body["data"]["deposit"]["items"][0]["counterpartyName"],
-        "Santri"
+        ""
     );
     Ok(())
 }

@@ -12,14 +12,13 @@ use super::repo::{self, SimpleListRow};
 use crate::state::AcademicState;
 
 fn not_found(kind: SimpleListKind) -> AppError {
-    AppError::not_found(format!("{} tidak ditemukan", kind.name()))
+    AppError::not_found("OPTION_NOT_FOUND").with("optionList", kind.path())
 }
 
 fn duplicate_name(kind: SimpleListKind, name: &str) -> AppError {
-    AppError::conflict(
-        "DUPLICATE_NAME",
-        format!("{} \"{name}\" sudah terdaftar", kind.name()),
-    )
+    AppError::conflict("DUPLICATE_OPTION")
+        .with("optionList", kind.path())
+        .with("name", name)
 }
 
 pub(super) async fn list_paged(
@@ -52,7 +51,7 @@ pub(super) async fn create(
     kind: SimpleListKind,
     input: CreateSimpleListRequest,
 ) -> Result<SimpleListItemDto, AppError> {
-    let validated = input.validate(kind.name())?;
+    let validated = input.validate()?;
     if repo::exists_by_name_ci(pool, kind, &validated.name, None).await? {
         return Err(duplicate_name(kind, &validated.name));
     }
@@ -66,7 +65,7 @@ pub(super) async fn update(
     id: Uuid,
     input: UpdateSimpleListRequest,
 ) -> Result<SimpleListItemDto, AppError> {
-    let validated = input.validate(kind.name())?;
+    let validated = input.validate()?;
     let _ = get_by_id(pool, kind, id).await?;
     if let Some(name) = validated.name.as_deref()
         && repo::exists_by_name_ci(pool, kind, name, Some(id)).await?
@@ -88,13 +87,9 @@ pub(super) async fn remove(
     if kind.checks_occupation_usage() {
         let in_use = state.student_lookup.count_parents_by_occupation(id).await?;
         if in_use > 0 {
-            return Err(AppError::conflict(
-                "IN_USE",
-                format!(
-                    "{} masih digunakan oleh {in_use} data dan tidak dapat dihapus",
-                    kind.name()
-                ),
-            ));
+            return Err(AppError::conflict("OPTION_IN_USE")
+                .with("optionList", kind.path())
+                .with("count", in_use));
         }
     }
     if !repo::soft_delete(&state.pool, kind, id).await? {

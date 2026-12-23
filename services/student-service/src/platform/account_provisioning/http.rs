@@ -1,8 +1,9 @@
 use std::time::Duration;
 
 use async_trait::async_trait;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use platform_core::provisioning::PROVISIONING_HEADER;
+use platform_core::service_client::read_refusal;
 use reqwest::StatusCode;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -14,23 +15,9 @@ use super::{
     UpdateAccountProfileInput,
 };
 
-const DEFAULT_CONFLICT_CODE: &str = "ACCOUNT_CONFLICT";
-const DEFAULT_CONFLICT_MSG: &str = "Akun atau profil dengan username atau NIK ini sudah terdaftar";
-const UPSTREAM_UNREACHABLE_MSG: &str = "Layanan identitas sedang tidak dapat dihubungi";
-const UPSTREAM_FAILED_MSG: &str = "Layanan identitas mengembalikan respons gagal";
-const UPSTREAM_INVALID_MSG: &str = "Respons layanan identitas tidak valid";
-
 #[derive(Deserialize)]
 struct DataEnvelope<T> {
     data: T,
-}
-
-#[derive(Deserialize)]
-struct ConflictPayload {
-    #[serde(default)]
-    code: Option<String>,
-    #[serde(default)]
-    message: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -80,10 +67,13 @@ impl HttpAccountProvisioning {
             .await
             .map_err(|err| {
                 tracing::error!(path = %path, error = %err, "identity provisioning request failed");
-                AppError::service_unavailable(UPSTREAM_UNREACHABLE_MSG)
+                AppError::service_unavailable("IDENTITY_UNAVAILABLE")
             })?;
         if forward_conflict && resp.status() == StatusCode::CONFLICT {
-            return Err(parse_conflict_error(resp).await);
+            let refusal = read_refusal(resp)
+                .await
+                .unwrap_or_else(|| Refusal::new("ACCOUNT_CONFLICT"));
+            return Err(AppError::Conflict(refusal));
         }
         if !resp.status().is_success() {
             tracing::error!(
@@ -91,7 +81,7 @@ impl HttpAccountProvisioning {
                 status = resp.status().as_u16(),
                 "identity provisioning non-2xx"
             );
-            return Err(AppError::service_unavailable(UPSTREAM_FAILED_MSG));
+            return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
         }
         Ok(resp)
     }
@@ -107,38 +97,17 @@ impl HttpAccountProvisioning {
     }
 }
 
-fn non_empty(value: Option<&str>) -> Option<&str> {
-    value.filter(|val| !val.trim().is_empty())
-}
-
-async fn parse_conflict_error(resp: reqwest::Response) -> AppError {
-    let payload = resp
-        .bytes()
-        .await
-        .ok()
-        .and_then(|bytes| serde_json::from_slice::<ConflictPayload>(&bytes).ok());
-    let code = payload
-        .as_ref()
-        .and_then(|item| non_empty(item.code.as_deref()))
-        .unwrap_or(DEFAULT_CONFLICT_CODE);
-    let message = payload
-        .as_ref()
-        .and_then(|item| non_empty(item.message.as_deref()))
-        .unwrap_or(DEFAULT_CONFLICT_MSG);
-    AppError::conflict(code, message)
-}
-
 async fn parse_data<T: DeserializeOwned>(
     resp: reqwest::Response,
     path: &str,
 ) -> Result<T, AppError> {
     let bytes = resp.bytes().await.map_err(|err| {
         tracing::error!(path = %path, error = %err, "identity provisioning read body failed");
-        AppError::service_unavailable(UPSTREAM_INVALID_MSG)
+        AppError::service_unavailable("IDENTITY_UNAVAILABLE")
     })?;
     let parsed: DataEnvelope<T> = serde_json::from_slice(&bytes).map_err(|err| {
         tracing::error!(path = %path, error = %err, "identity provisioning invalid json");
-        AppError::service_unavailable(UPSTREAM_INVALID_MSG)
+        AppError::service_unavailable("IDENTITY_UNAVAILABLE")
     })?;
     Ok(parsed.data)
 }

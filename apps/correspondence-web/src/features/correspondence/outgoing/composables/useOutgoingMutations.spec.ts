@@ -112,12 +112,13 @@ describe('useOutgoingMutations', () => {
     vi.restoreAllMocks()
   })
 
-  it('maps ServiceRequestError code on partial external archive upload failure via extractCorrespondenceError', async () => {
+  it('maps ServiceRequestError code on partial external archive upload failure', async () => {
     vi.mocked(outgoingService.uploadArchiveFile).mockRejectedValueOnce(
-      new ServiceRequestError(400, {
-        statusCode: 400,
+      new ServiceRequestError(413, {
+        statusCode: 413,
         code: 'FILE_TOO_LARGE',
-        message: 'Payload too large',
+        message: 'File too large',
+        data: { maxMb: 5 },
       }),
     )
 
@@ -136,9 +137,9 @@ describe('useOutgoingMutations', () => {
     expect(result.letter.id).toBe('letter-ext-1')
     expect(result.uploadError).toBeInstanceOf(ServiceRequestError)
     expect(toast.error).toHaveBeenCalledWith(
-      'Ukuran berkas melebihi batas maksimal 5 MB.',
+      'Ukuran berkas melebihi batas 5 MB.',
     )
-    expect(toast.error).not.toHaveBeenCalledWith('Payload too large')
+    expect(toast.error).not.toHaveBeenCalledWith('File too large')
     wrapper.unmount()
   })
 

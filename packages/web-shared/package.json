@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./env.d.ts": "./src/env.d.ts",
+    "./errors/*.json": "./src/errors/*.json",
     "./*": "./src/*.ts"
   },
   "scripts": {

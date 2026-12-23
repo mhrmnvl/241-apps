@@ -18,6 +18,7 @@ import {
   CASHIER_DEPOSIT_SOURCE_VARIANTS,
 } from '../../shared/config'
 import type { CashierDepositLineItem } from '../../shared/types'
+import { receiptDescription } from '../utils/receiptDescription'
 
 defineProps<{
   items: CashierDepositLineItem[]
@@ -68,7 +69,7 @@ defineProps<{
           </TableCell>
           <TableCell class="px-3 py-1.5">
             <div>
-              {{ item.counterpartyName || item.description || '-' }}
+              {{ item.counterpartyName || receiptDescription(item) }}
               <span
                 v-if="item.counterpartyCode"
                 class="text-xs text-muted-foreground tabular-nums"
@@ -77,10 +78,10 @@ defineProps<{
               </span>
             </div>
             <p
-              v-if="item.counterpartyName && item.description"
+              v-if="item.counterpartyName"
               class="text-xs text-muted-foreground"
             >
-              {{ item.description }}
+              {{ receiptDescription(item) }}
             </p>
           </TableCell>
           <TableCell class="px-3 py-1.5 text-right font-medium tabular-nums">

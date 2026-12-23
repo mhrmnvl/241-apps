@@ -9,7 +9,7 @@ use crate::state::FinanceState;
 
 pub(crate) async fn execute(state: &FinanceState, id: Uuid) -> Result<(), AppError> {
     let Some(existing) = fund_repo::find_fund_by_id_tx(&state.pool, id).await? else {
-        return Err(AppError::not_found("Dana tidak ditemukan"));
+        return Err(AppError::not_found("FUND_NOT_FOUND"));
     };
     assert_system_fund_deletable(&existing)?;
     let usage = fund_repo::get_usage(&state.pool, id).await?;

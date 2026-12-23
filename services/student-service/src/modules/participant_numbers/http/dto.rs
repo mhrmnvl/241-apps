@@ -1,14 +1,7 @@
-use axum::Json;
-use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
-use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::error::AppError;
 use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
-
-use crate::modules::participant_numbers::use_cases::issue::IssueParticipantNumbersError;
-
-pub(crate) const INVALID_SEMESTER_METADATA_CODE: &str = "INVALID_SEMESTER_METADATA";
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
@@ -26,24 +19,5 @@ pub(crate) fn parse_optional_uuid(
     };
     Uuid::parse_str(trimmed)
         .map(Some)
-        .map_err(|_| AppError::bad_request(format!("Parameter {label} bukan UUID yang valid")))
-}
-
-impl IntoResponse for IssueParticipantNumbersError {
-    fn into_response(self) -> Response {
-        match self {
-            Self::InvalidSemesterMetadata(message) => {
-                let status = StatusCode::UNPROCESSABLE_ENTITY;
-                let body = ErrorEnvelope {
-                    status_code: status.as_u16(),
-                    code: Some(INVALID_SEMESTER_METADATA_CODE.to_owned()),
-                    message,
-                    error: None,
-                    data: None,
-                };
-                (status, Json(body)).into_response()
-            }
-            Self::App(err) => err.into_response(),
-        }
-    }
+        .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", label))
 }

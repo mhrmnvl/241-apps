@@ -5,7 +5,7 @@ use uuid::Uuid;
 use super::package_mapper::{
     PackageWithItemJoinRow, assemble_joined_package, attach_items_to_packages,
 };
-use super::{FeePackageDbRow, map_unique_code_error};
+use super::{FeePackageDbRow, map_unique_error};
 use crate::modules::fee_configs::domain::{FeePackageRow, NormalizedPackageItem};
 
 const PKG_COLS: &str = "id, code, name, description, max_installment_semesters, is_active, \
@@ -115,7 +115,12 @@ pub(in crate::modules::fee_configs) async fn insert_package_tx(
         .bind(input.is_active)
         .fetch_one(&mut **tx)
         .await
-        .map_err(|err| map_unique_code_error(err, "paket biaya", &input.code))?;
+        .map_err(|err| {
+            map_unique_error(
+                err,
+                AppError::conflict("DUPLICATE_FEE_PACKAGE_CODE").with("code", &input.code),
+            )
+        })?;
     insert_package_items_tx(tx, pkg.id, items).await?;
     find_package_by_id(&mut **tx, pkg.id)
         .await?
@@ -151,7 +156,12 @@ pub(in crate::modules::fee_configs) async fn update_package_tx(
         .bind(input.is_active)
         .fetch_one(&mut **tx)
         .await
-        .map_err(|err| map_unique_code_error(err, "paket biaya", &input.code))?;
+        .map_err(|err| {
+            map_unique_error(
+                err,
+                AppError::conflict("DUPLICATE_FEE_PACKAGE_CODE").with("code", &input.code),
+            )
+        })?;
     find_package_by_id(&mut **tx, id)
         .await?
         .ok_or_else(|| AppError::internal("updated fee package missing"))

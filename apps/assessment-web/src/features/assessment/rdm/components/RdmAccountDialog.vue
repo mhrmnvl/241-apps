@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref, watch } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { AlertCircle, Loader2, Save } from '@lucide/vue'
@@ -17,7 +18,6 @@ import { toast } from 'vue-sonner'
 import { rdmApi } from '../api/rdmApi'
 import { rdmKeys } from '../queryKeys'
 import type { RdmAccountFormValues } from '../schemas/rdmAccountSchema'
-import { rdmErrorMessage } from '../utils/rdmDownload'
 import RdmAccountForm from './RdmAccountForm.vue'
 
 const props = defineProps<{
@@ -47,7 +47,7 @@ const saveMutation = useMutation({
     await queryClient.invalidateQueries({ queryKey: rdmKeys.account() })
   },
   onError: (err) => {
-    saveError.value = rdmErrorMessage(err, 'Gagal menyimpan akun RDM.')
+    saveError.value = readServiceError(err, 'Gagal menyimpan akun RDM.')
   },
 })
 </script>

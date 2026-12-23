@@ -54,9 +54,7 @@ fn plan_type_weighted(
     type_weights: &HashMap<AssessmentType, f64>,
 ) -> Result<Vec<PlannedRdmSheet>, AppError> {
     if eligible.is_empty() {
-        return Err(AppError::bad_request(
-            "Tidak ada penilaian yang dapat dikirim ke template Sumatif ini",
-        ));
+        return Err(AppError::bad_request("NO_ASSESSMENT_TO_SEND"));
     }
     let cloned: Vec<RdmPlanItem> = eligible.iter().map(|&i| i.clone()).collect();
     let sheets: Vec<PlannedRdmSheet> =
@@ -74,19 +72,15 @@ fn plan_type_weighted(
             })
             .collect();
     if sheets.len() > RDM_MAX_SUMATIF_SHEETS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {RDM_MAX_SUMATIF_SHEETS} penilaian per file RDM"
-        )));
+        return Err(
+            AppError::bad_request("TOO_MANY_RDM_ASSESSMENTS").with("max", RDM_MAX_SUMATIF_SHEETS)
+        );
     }
     if input.template_sheet_count != sheets.len() {
         let names: Vec<&str> = sheets.iter().map(|s| s.name.as_str()).collect();
-        return Err(AppError::bad_request(format!(
-            "Mapel ini memakai Rincian Sumatif, jadi Sumatif dikirim sebagai {} nilai ({}). \
-             Atur jumlah Sumatif di RDM menjadi {}, lalu unduh ulang templatenya.",
-            sheets.len(),
-            names.join(", "),
-            sheets.len()
-        )));
+        return Err(AppError::bad_request("SUMMATIVE_COUNT_MISMATCH")
+            .with("count", sheets.len())
+            .with("names", names));
     }
     assert_rdm_name_lengths(sheets.iter().map(|s| s.name.as_str()))?;
     Ok(sheets)

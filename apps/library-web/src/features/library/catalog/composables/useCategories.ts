@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractLibraryError } from '@/shared/format'
 import { catalogService } from '../services/catalogService'
 import type { CreateCategoryInput, UpdateCategoryInput } from '../types'
 
@@ -28,7 +28,7 @@ export function useCategories() {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal menambahkan kategori.'))
+      toast.error(readServiceError(error, 'Gagal menambahkan kategori.'))
     },
   })
 
@@ -40,7 +40,7 @@ export function useCategories() {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal memperbarui kategori.'))
+      toast.error(readServiceError(error, 'Gagal memperbarui kategori.'))
     },
   })
 
@@ -51,7 +51,7 @@ export function useCategories() {
       await invalidate()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal menghapus kategori.'))
+      toast.error(readServiceError(error, 'Gagal menghapus kategori.'))
     },
   })
 

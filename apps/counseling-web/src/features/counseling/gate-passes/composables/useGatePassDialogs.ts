@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
-import { extractCounselingError } from '@/shared/format'
 import type {
   CreateGatePassInput,
   GatePass,
@@ -60,7 +60,7 @@ export function useGatePassDialogs(mutations: GatePassDialogMutations) {
       await mutations.create(payload)
       formOpen.value = false
     } catch (err: unknown) {
-      formError.value = extractCounselingError(
+      formError.value = readServiceError(
         err,
         'Gagal mencatat izin keluar-masuk.',
       )
@@ -76,10 +76,7 @@ export function useGatePassDialogs(mutations: GatePassDialogMutations) {
       await mutations.update(payload)
       formOpen.value = false
     } catch (err: unknown) {
-      formError.value = extractCounselingError(
-        err,
-        'Gagal memperbarui catatan izin.',
-      )
+      formError.value = readServiceError(err, 'Gagal memperbarui catatan izin.')
     }
   }
 
@@ -92,7 +89,7 @@ export function useGatePassDialogs(mutations: GatePassDialogMutations) {
       await mutations.update(payload)
       returnOpen.value = false
     } catch (err: unknown) {
-      returnError.value = extractCounselingError(
+      returnError.value = readServiceError(
         err,
         'Gagal menandai santri kembali.',
       )

@@ -38,9 +38,7 @@ describe('buildResolveDecisions', () => {
   })
 
   it('drops FAILED rows', () => {
-    const rows: ImportPreviewRow<Row>[] = [
-      { row: 1, status: 'FAILED', error: 'boom' },
-    ]
+    const rows: ImportPreviewRow<Row>[] = [{ row: 1, status: 'FAILED' }]
 
     expect(buildResolveDecisions(rows, {})).toEqual([])
   })

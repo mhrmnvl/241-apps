@@ -11,11 +11,7 @@ pub fn assert_editable_status(status: CashTransactionStatus) -> Result<(), AppEr
         status,
         CashTransactionStatus::Draft | CashTransactionStatus::Rejected
     ) {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Hanya transaksi kas berstatus DRAFT atau REJECTED yang dapat diubah"
-                .to_owned(),
-        });
+        return Err(AppError::conflict("CASH_TRANSACTION_NOT_EDITABLE"));
     }
     Ok(())
 }
@@ -25,19 +21,13 @@ pub fn assert_submittable_status(
     status: CashTransactionStatus,
 ) -> Result<(), AppError> {
     if direction != CategoryDirection::Outflow {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Hanya transaksi OUTFLOW yang dapat diajukan".to_owned(),
-        });
+        return Err(AppError::conflict("ONLY_OUTFLOW_CAN_BE_SUBMITTED"));
     }
     if !matches!(
         status,
         CashTransactionStatus::Draft | CashTransactionStatus::Rejected
     ) {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Hanya transaksi berstatus DRAFT atau REJECTED yang dapat diajukan".to_owned(),
-        });
+        return Err(AppError::conflict("CASH_TRANSACTION_NOT_SUBMITTABLE"));
     }
     Ok(())
 }
@@ -47,26 +37,17 @@ pub fn assert_approvable_status(
     status: CashTransactionStatus,
 ) -> Result<(), AppError> {
     if direction != CategoryDirection::Outflow {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Hanya transaksi OUTFLOW yang dapat disetujui".to_owned(),
-        });
+        return Err(AppError::conflict("ONLY_OUTFLOW_CAN_BE_APPROVED"));
     }
     if status != CashTransactionStatus::PendingApproval {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Hanya transaksi berstatus PENDING_APPROVAL yang dapat disetujui".to_owned(),
-        });
+        return Err(AppError::conflict("CASH_TRANSACTION_NOT_PENDING"));
     }
     Ok(())
 }
 
 pub fn assert_rejectable_status(status: CashTransactionStatus) -> Result<(), AppError> {
     if status != CashTransactionStatus::PendingApproval {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Hanya transaksi berstatus PENDING_APPROVAL yang dapat ditolak".to_owned(),
-        });
+        return Err(AppError::conflict("CASH_TRANSACTION_NOT_PENDING"));
     }
     Ok(())
 }
@@ -77,10 +58,7 @@ pub fn assert_voidable_status(
 ) -> Result<Uuid, AppError> {
     match (status, journal_entry_id) {
         (CashTransactionStatus::Approved, Some(id)) => Ok(id),
-        _ => Err(AppError::Conflict {
-            code: None,
-            message: "Hanya transaksi berstatus APPROVED yang dapat dibatalkan".to_owned(),
-        }),
+        _ => Err(AppError::conflict("CASH_TRANSACTION_NOT_VOIDABLE")),
     }
 }
 
@@ -91,24 +69,16 @@ pub fn assert_not_in_locked_deposit(active: Option<&ActiveDepositRef>) -> Result
             CashierDepositStatus::Submitted | CashierDepositStatus::Received
         )
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!(
-                "Transaksi kas sudah masuk setoran {} ({}) dan tidak dapat dibatalkan",
-                deposit.deposit_number, deposit.status
-            ),
-        });
+        return Err(AppError::conflict("CASH_TRANSACTION_DEPOSITED")
+            .with("depositNumber", &deposit.deposit_number)
+            .with("status", deposit.status));
     }
     Ok(())
 }
 
 pub fn assert_proof_attachable_status(status: CashTransactionStatus) -> Result<(), AppError> {
     if status == CashTransactionStatus::Voided {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Tidak dapat melampirkan bukti pada transaksi yang sudah dibatalkan"
-                .to_owned(),
-        });
+        return Err(AppError::conflict("CASH_TRANSACTION_ALREADY_VOIDED"));
     }
     Ok(())
 }
@@ -118,16 +88,11 @@ pub fn assert_over_budget_confirmed(
     confirm_over_budget: bool,
 ) -> Result<(), AppError> {
     if check.exceeded && !confirm_over_budget {
-        return Err(AppError::conflict(
-            "OVER_BUDGET_CONFIRMATION_REQUIRED",
-            format!(
-                "Pengeluaran melebihi batas anggaran RAPBM (rencana: {}, realisasi: {}, proyeksi: {}, selisih: {}). Konfirmasi dengan confirmOverBudget: true untuk melanjutkan.",
-                check.planned_amount.unwrap_or(0),
-                check.realized_before,
-                check.projected_amount,
-                check.overage
-            ),
-        ));
+        return Err(AppError::conflict("OVER_BUDGET_CONFIRMATION_REQUIRED")
+            .with("planned", check.planned_amount.unwrap_or(0))
+            .with("realized", check.realized_before)
+            .with("projected", check.projected_amount)
+            .with("overage", check.overage));
     }
     Ok(())
 }

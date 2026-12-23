@@ -11,7 +11,6 @@ use uuid::Uuid;
 
 use super::super::use_cases;
 use super::dto::{CreateLeaveTypeInput, LeaveTypeDto, UpdateLeaveTypeInput};
-use crate::shared::error::{PresenceHttpError, PresenceUnprocessableEnvelope};
 use crate::state::PresenceState;
 
 #[derive(Debug, Default, Deserialize, IntoParams)]
@@ -57,14 +56,14 @@ pub(crate) async fn handle_list_leave_types(
         (status = 201, body = ApiResponse<LeaveTypeDto>),
         (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope), (status = 409, body = ErrorEnvelope),
-        (status = 422, body = PresenceUnprocessableEnvelope)
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_create_leave_type(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Json(input): Json<CreateLeaveTypeInput>,
-) -> Result<ApiResponse<LeaveTypeDto>, PresenceHttpError> {
+) -> Result<ApiResponse<LeaveTypeDto>, AppError> {
     assert_permissions(&user, &["leave-types.create"])?;
     Ok(ApiResponse::created(
         use_cases::types::create(&state.pool, input).await?,
@@ -78,7 +77,7 @@ pub(crate) async fn handle_create_leave_type(
         (status = 200, body = ApiResponse<LeaveTypeDto>),
         (status = 400, body = ErrorEnvelope), (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope), (status = 404, body = ErrorEnvelope),
-        (status = 422, body = PresenceUnprocessableEnvelope)
+        (status = 422, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_update_leave_type(
@@ -86,7 +85,7 @@ pub(crate) async fn handle_update_leave_type(
     State(state): State<PresenceState>,
     Path(id): Path<Uuid>,
     Json(input): Json<UpdateLeaveTypeInput>,
-) -> Result<ApiResponse<LeaveTypeDto>, PresenceHttpError> {
+) -> Result<ApiResponse<LeaveTypeDto>, AppError> {
     assert_permissions(&user, &["leave-types.update"])?;
     Ok(ApiResponse::ok(
         use_cases::types::update(&state.pool, id, input).await?,

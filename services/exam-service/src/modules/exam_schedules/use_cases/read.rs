@@ -1,7 +1,7 @@
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::ExamScheduleView;
 use crate::modules::exam_schedules::dtos::ExamScheduleQuery;
 use crate::modules::exam_schedules::repo;
@@ -24,7 +24,7 @@ pub(crate) async fn list_schedules(
     state: &ExamState,
     user: &AuthenticatedUser,
     query: ExamScheduleQuery,
-) -> Result<PaginatedScheduleViews, ExamError> {
+) -> Result<PaginatedScheduleViews, AppError> {
     let page = query.page.unwrap_or(1).max(1);
     let limit = query
         .limit
@@ -81,10 +81,10 @@ pub(crate) async fn get_schedule(
     state: &ExamState,
     user: &AuthenticatedUser,
     id: Uuid,
-) -> Result<ExamScheduleView, ExamError> {
+) -> Result<ExamScheduleView, AppError> {
     let found = repo::read::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Jadwal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     let mut scope = scope_for(state, user)?;
     scope
         .assert_can_read_schedule(&scope_target(&found))
@@ -95,7 +95,7 @@ pub(crate) async fn get_schedule(
     )?;
     let (schedule, classroom_name) = named
         .pop()
-        .ok_or_else(|| ExamError::not_found("Jadwal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     Ok(ExamScheduleView {
         schedule,
         classroom_name,

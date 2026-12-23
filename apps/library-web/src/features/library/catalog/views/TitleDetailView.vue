@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractLibraryError } from '@/shared/format'
 import { createCopyColumns } from '../components/copyColumns'
 import CreateCopyDialog from '../components/CreateCopyDialog.vue'
 import EditCopyDialog from '../components/EditCopyDialog.vue'
@@ -70,10 +70,7 @@ async function handleUpdateTitle(payload: {
     await updateTitleMutation.mutateAsync(payload.data)
     editTitleOpen.value = false
   } catch (error: unknown) {
-    editTitleError.value = extractLibraryError(
-      error,
-      'Gagal memperbarui judul.',
-    )
+    editTitleError.value = readServiceError(error, 'Gagal memperbarui judul.')
   }
 }
 
@@ -83,10 +80,7 @@ async function handleCreateCopy(payload: CreateCopyInput) {
     await createCopyMutation.mutateAsync(payload)
     createCopyOpen.value = false
   } catch (error: unknown) {
-    createCopyError.value = extractLibraryError(
-      error,
-      'Gagal menambah eksemplar.',
-    )
+    createCopyError.value = readServiceError(error, 'Gagal menambah eksemplar.')
   }
 }
 
@@ -105,7 +99,7 @@ async function handleUpdateCopy(payload: {
     await updateCopyMutation.mutateAsync(payload)
     editCopyOpen.value = false
   } catch (error: unknown) {
-    editCopyError.value = extractLibraryError(
+    editCopyError.value = readServiceError(
       error,
       'Gagal memperbarui eksemplar.',
     )

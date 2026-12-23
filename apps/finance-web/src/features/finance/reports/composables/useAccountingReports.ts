@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
@@ -5,7 +6,6 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import { extractFinanceError } from '../../shared/format'
 import type {
   ActivityQuery,
   BalanceSheetQuery,
@@ -131,7 +131,7 @@ export function useAccountingReports() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal mengekspor laporan akuntansi.'),
+        readServiceError(error, 'Gagal mengekspor laporan akuntansi.'),
       )
     },
   })

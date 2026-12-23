@@ -84,7 +84,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -378,10 +378,7 @@ async fn concurrent_cash_outflow_race_allows_one_and_blocks_second(pool: PgPool)
     assert_eq!(err.status_code(), StatusCode::CONFLICT);
     assert!(matches!(
         err,
-        AppError::Conflict {
-            code: Some(ref code),
-            ..
-        } if code == "INSUFFICIENT_BALANCE"
+        AppError::Conflict(ref refusal) if refusal.code == "CASH_ACCOUNT_BALANCE_INSUFFICIENT"
     ));
 
     let snap = read_balances_snapshot(&pool, &[s.kas_id], &[s.fund_spp]).await?;
@@ -420,10 +417,7 @@ async fn independent_fund_balance_check_rejects_fund_overdraw(pool: PgPool) -> T
     assert_eq!(err.status_code(), StatusCode::CONFLICT);
     assert!(matches!(
         err,
-        AppError::Conflict {
-            code: Some(ref code),
-            ..
-        } if code == "INSUFFICIENT_BALANCE"
+        AppError::Conflict(ref refusal) if refusal.code == "FUND_BALANCE_INSUFFICIENT"
     ));
     Ok(())
 }
@@ -454,10 +448,7 @@ async fn source_ref_blocks_duplicate_posted_and_allows_repost_after_reversal(
         .ok_or("expected duplicate source_ref error")?;
     assert!(matches!(
         dup,
-        AppError::Conflict {
-            code: Some(ref code),
-            ..
-        } if code == "DUPLICATE_SOURCE_REF"
+        AppError::Conflict(ref refusal) if refusal.code == "DUPLICATE_SOURCE_REF"
     ));
     tx2.rollback().await?;
 
@@ -565,10 +556,7 @@ async fn fiscal_period_close_blocks_pending_approval_and_closed_period_blocks_po
     .ok_or("expected PERIOD_CLOSED")?;
     assert!(matches!(
         err,
-        AppError::Conflict {
-            code: Some(ref code),
-            ..
-        } if code == "PERIOD_CLOSED"
+        AppError::Conflict(ref refusal) if refusal.code == "PERIOD_CLOSED"
     ));
     tx.rollback().await?;
 
@@ -638,10 +626,7 @@ async fn reversal_checks_both_original_and_reversal_periods(pool: PgPool) -> Tes
     .ok_or("expected PERIOD_CLOSED on reversal period")?;
     assert!(matches!(
         err_rev_closed,
-        AppError::Conflict {
-            code: Some(ref code),
-            ..
-        } if code == "PERIOD_CLOSED"
+        AppError::Conflict(ref refusal) if refusal.code == "PERIOD_CLOSED"
     ));
     tx_rev1.rollback().await?;
 
@@ -680,10 +665,7 @@ async fn reversal_checks_both_original_and_reversal_periods(pool: PgPool) -> Tes
     .ok_or("expected PERIOD_CLOSED on original period")?;
     assert!(matches!(
         err_orig_closed,
-        AppError::Conflict {
-            code: Some(ref code),
-            ..
-        } if code == "PERIOD_CLOSED"
+        AppError::Conflict(ref refusal) if refusal.code == "PERIOD_CLOSED"
     ));
     tx_rev2.rollback().await?;
     Ok(())
@@ -1121,10 +1103,7 @@ async fn reversal_guards_reject_insufficient_balance_already_reversed_and_revers
     .ok_or("expected INSUFFICIENT_BALANCE on inflow reversal")?;
     assert!(matches!(
         err_insuff,
-        AppError::Conflict {
-            code: Some(ref code),
-            ..
-        } if code == "INSUFFICIENT_BALANCE"
+        AppError::Conflict(ref refusal) if refusal.code == "CASH_ACCOUNT_BALANCE_INSUFFICIENT"
     ));
     tx_insuff.rollback().await?;
 

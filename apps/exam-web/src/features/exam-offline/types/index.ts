@@ -38,8 +38,8 @@ export const PUBLICATION_LABELS: Record<
 }
 
 export const SKIP_LABELS: Record<OfflineImportSkip['reason'], string> = {
-  KOSONG: 'Dilewati (kosong)',
-  TIDAK_HADIR: 'Dilewati (tidak hadir)',
+  EMPTY: 'Dilewati (kosong)',
+  ABSENT: 'Dilewati (tidak hadir)',
 }
 
 export const SCORE_PUBLISHED_CODE = 'OFFLINE_SCORE_PUBLISHED'

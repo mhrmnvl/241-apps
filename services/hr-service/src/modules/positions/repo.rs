@@ -50,7 +50,7 @@ fn map_unique_error(err: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict("POSITION_NAME_EXISTS", "Nama jabatan sudah digunakan");
+        return AppError::conflict("POSITION_NAME_EXISTS");
     }
     AppError::from(err)
 }
@@ -66,7 +66,7 @@ async fn lock_active_category(
     .fetch_optional(&mut **tx)
     .await?;
     if locked.is_none() {
-        return Err(AppError::not_found("Kategori jabatan tidak ditemukan"));
+        return Err(AppError::not_found("POSITION_CATEGORY_NOT_FOUND"));
     }
     Ok(())
 }
@@ -109,7 +109,7 @@ pub(super) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<PositionDto, A
     ));
     let row: Option<PositionRow> = sqlx::query_as(sql).bind(id).fetch_optional(pool).await?;
     row.map(PositionDto::from)
-        .ok_or_else(|| AppError::not_found("Jabatan tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("POSITION_NOT_FOUND"))
 }
 
 pub(super) async fn insert(
@@ -172,7 +172,7 @@ pub(super) async fn update(
     .fetch_optional(&mut *tx)
     .await
     .map_err(map_unique_error)?;
-    let row = row.ok_or_else(|| AppError::not_found("Jabatan tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("POSITION_NOT_FOUND"))?;
     tx.commit().await?;
     Ok(PositionDto::from(row))
 }
@@ -186,7 +186,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .fetch_optional(&mut *tx)
     .await?;
     if locked.is_none() {
-        return Err(AppError::not_found("Jabatan tidak ditemukan"));
+        return Err(AppError::not_found("POSITION_NOT_FOUND"));
     }
     let in_use: bool = sqlx::query_scalar(
         "SELECT EXISTS(
@@ -199,10 +199,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
     .fetch_one(&mut *tx)
     .await?;
     if in_use {
-        return Err(AppError::conflict(
-            "POSITION_IN_USE",
-            "Jabatan masih digunakan oleh penugasan pegawai aktif",
-        ));
+        return Err(AppError::conflict("POSITION_IN_USE"));
     }
     sqlx::query("UPDATE positions SET deleted_at = now() WHERE id = $1")
         .bind(id)

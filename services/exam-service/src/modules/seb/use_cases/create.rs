@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::seb::domain::builder::{build_seb_settings, seb_config_key, seb_file};
 use crate::modules::seb::domain::{
     SebConfigRecord, build_seb_storage_key, validate_config_key, validate_origin,
@@ -26,15 +26,12 @@ async fn store_new_config(
     name: &str,
     config_key: &str,
     bytes: Vec<u8>,
-) -> Result<SebConfigRecord, ExamError> {
+) -> Result<SebConfigRecord, AppError> {
     if repo::find_by_config_key(&state.pool, config_key)
         .await?
         .is_some()
     {
-        return Err(ExamError::conflict(
-            "CONFIG_KEY_EXISTS",
-            "Config Key sudah terdaftar",
-        ));
+        return Err(AppError::conflict("CONFIG_KEY_EXISTS"));
     }
 
     let id = Uuid::new_v4();
@@ -65,7 +62,7 @@ pub(crate) async fn create(
     state: &ExamState,
     actor_id: Uuid,
     input: CreateSebConfigInput,
-) -> Result<SebConfigRecord, ExamError> {
+) -> Result<SebConfigRecord, AppError> {
     let name = validate_seb_name(&input.name)?;
     let config_key = validate_config_key(&input.config_key)?;
     validate_seb_filename(&input.original_name)?;
@@ -89,7 +86,7 @@ pub(crate) async fn generate(
     origin: Option<&str>,
     name: String,
     quit_password: Option<String>,
-) -> Result<SebConfigRecord, ExamError> {
+) -> Result<SebConfigRecord, AppError> {
     let allowed_origin = validate_origin(origin, &state.allowed_origins)?;
     let validated_name = validate_seb_name(&name)?;
     let validated_password = validate_quit_password(quit_password.as_deref())?;
@@ -100,10 +97,10 @@ pub(crate) async fn generate(
         let settings = build_seb_settings(&start_url, validated_password.as_deref());
         let key = seb_config_key(&settings);
         let bytes = seb_file(&settings)?;
-        Ok::<(String, Vec<u8>), ExamError>((key, bytes))
+        Ok::<(String, Vec<u8>), AppError>((key, bytes))
     })
     .await
-    .map_err(|err| ExamError::internal(format!("seb generator join error: {err}")))??;
+    .map_err(|err| AppError::internal(format!("seb generator join error: {err}")))??;
 
     validate_seb_file_bytes(&file_bytes)?;
     let created =
@@ -179,7 +176,7 @@ mod tests {
                 .await
                 .get(key)
                 .cloned()
-                .ok_or_else(|| AppError::not_found("missing"))
+                .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
         }
 
         async fn delete(&self, key: &str) -> Result<(), AppError> {

@@ -26,11 +26,11 @@ export type ImportPreview = Schemas['ImportPreviewDto']
 export type TemplateFormat = 'xlsx' | 'docx'
 
 export interface TemplateCounts {
-  pg: number
-  pgKompleks: number
-  benarSalah: number
-  isian: number
-  uraian: number
+  multipleChoice: number
+  multipleResponse: number
+  trueFalse: number
+  shortAnswer: number
+  essay: number
 }
 
 export interface TemplateOptions {

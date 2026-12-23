@@ -20,7 +20,7 @@ pub(in crate::modules::transfers) async fn execute(
     let mut tx = state.pool.begin().await?;
     let existing = find_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Transfer kas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CASH_TRANSFER_NOT_FOUND"))?;
     let journal_entry_id =
         assert_posted_transfer_voidable(existing.status, existing.journal_entry_id)?;
 

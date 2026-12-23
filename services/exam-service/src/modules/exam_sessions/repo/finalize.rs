@@ -1,9 +1,9 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::{
     ExamAnswerRecord, ExamSession, ExamSessionStatus, SessionAuditAction, session_status_str,
 };
@@ -33,7 +33,7 @@ pub struct SessionCloseAudit {
 async fn update_scores_tx(
     tx: &mut Transaction<'_, Postgres>,
     scores: &[ScoredAnswer],
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     if scores.is_empty() {
         return Ok(());
     }
@@ -55,7 +55,7 @@ async fn update_scores_tx(
 async fn load_tx_answers(
     tx: &mut Transaction<'_, Postgres>,
     session_id: Uuid,
-) -> Result<Vec<ExamAnswerRecord>, ExamError> {
+) -> Result<Vec<ExamAnswerRecord>, AppError> {
     let ans_sql = format!(
         "SELECT {ANSWER_COLS} FROM exam_answers WHERE session_id = $1 ORDER BY created_at ASC, id ASC"
     );
@@ -71,7 +71,7 @@ async fn apply_closure_tx(
     current: &ExamSession,
     closure: &SessionClosure,
     audit: Option<&SessionCloseAudit>,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let update_sql = format!(
         "UPDATE exam_sessions
          SET status = $2, submitted_at = $3, graded_at = $4, raw_score = $5,
@@ -122,7 +122,7 @@ pub async fn close_session_atomic<F>(
     session_id: Uuid,
     build: F,
     audit: Option<&SessionCloseAudit>,
-) -> Result<Option<ExamSession>, ExamError>
+) -> Result<Option<ExamSession>, AppError>
 where
     F: FnOnce(&[ExamAnswerRecord]) -> SessionClosure,
 {

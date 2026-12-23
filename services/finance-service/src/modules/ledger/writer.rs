@@ -20,7 +20,7 @@ pub async fn post_journal_tx(
 ) -> Result<PostedJournal, AppError> {
     let description = input.description.trim().to_owned();
     if description.is_empty() {
-        return Err(AppError::bad_request("Deskripsi jurnal wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "journalDescription"));
     }
     let lines = normalize_lines(input.lines);
     let account_ids: Vec<Uuid> = lines.iter().map(|line| line.account_id).collect();
@@ -129,8 +129,8 @@ async fn insert_journal_lines_tx(
     let mut posted_lines = Vec::with_capacity(lines.len());
     for (idx, line) in lines.into_iter().enumerate() {
         let line_id = Uuid::new_v4();
-        let line_order = i32::try_from(idx + 1)
-            .map_err(|_| AppError::bad_request("Jumlah baris jurnal terlalu banyak"))?;
+        let line_order =
+            i32::try_from(idx + 1).map_err(|_| AppError::bad_request("TOO_MANY_JOURNAL_LINES"))?;
         sqlx::query(
             "INSERT INTO journal_lines \
              (id, journal_entry_id, line_order, account_id, fund_id, category_id, debit, credit, memo) \
@@ -170,10 +170,7 @@ fn map_insert_error(err: sqlx::Error, source_ref: Option<&str>) -> AppError {
                 .message()
                 .contains("journal_entries_source_ref_posted_key"))
     {
-        return AppError::conflict(
-            "DUPLICATE_SOURCE_REF",
-            format!("Jurnal dengan referensi {reference} sudah tercatat"),
-        );
+        return AppError::conflict("DUPLICATE_SOURCE_REF").with("sourceRef", reference);
     }
     AppError::from(err)
 }

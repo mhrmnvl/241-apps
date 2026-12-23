@@ -86,13 +86,10 @@ pub async fn create_title(
     mut input: CreateTitleInput,
 ) -> Result<BookTitle, AppError> {
     if !category_repo::exists_active(pool, input.category_id).await? {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Kategori buku tidak ditemukan atau sudah dihapus",
-        ));
+        return Err(AppError::bad_request("BOOK_CATEGORY_NOT_FOUND"));
     }
-    input.title = require_non_empty(&input.title, "Judul buku")?;
-    input.author = require_non_empty(&input.author, "Pengarang")?;
+    input.title = require_non_empty(&input.title, "bookTitle")?;
+    input.author = require_non_empty(&input.author, "bookAuthor")?;
     input.publisher = normalize_optional(input.publisher);
     input.isbn = normalize_optional(input.isbn);
     input.ddc_code = normalize_optional(input.ddc_code);
@@ -111,16 +108,13 @@ pub async fn update_title(
     if let Some(category_id) = input.category_id
         && !category_repo::exists_active(pool, category_id).await?
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_REFERENCE",
-            "Kategori buku tidak ditemukan atau sudah dihapus",
-        ));
+        return Err(AppError::bad_request("BOOK_CATEGORY_NOT_FOUND"));
     }
     if let Some(title) = input.title {
-        input.title = Some(require_non_empty(&title, "Judul buku")?);
+        input.title = Some(require_non_empty(&title, "bookTitle")?);
     }
     if let Some(author) = input.author {
-        input.author = Some(require_non_empty(&author, "Pengarang")?);
+        input.author = Some(require_non_empty(&author, "bookAuthor")?);
     }
     input.publisher = input.publisher.normalize();
     input.isbn = input.isbn.normalize();

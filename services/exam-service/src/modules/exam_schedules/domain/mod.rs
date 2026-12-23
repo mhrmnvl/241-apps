@@ -12,8 +12,7 @@ use crate::shared::access_code::{ActivityTokenMode, CodeScope, CodeScopeSource, 
 use crate::shared::policy::ExamType;
 
 pub use eligibility::{
-    Eligibility, Sitting, SittingOutcome, assess_makeup_eligibility, refusal_message,
-    sitting_outcome,
+    Eligibility, Sitting, SittingOutcome, assess_makeup_eligibility, refusal_code, sitting_outcome,
 };
 pub use enums::{
     ExamScheduleKind, ExamScheduleStatus, MakeupReason, MakeupRefusal, ParticipantStatus,
@@ -24,9 +23,8 @@ pub use openable::{
     lifecycle_window, schedule_lifecycle,
 };
 pub use window::{
-    CANCELLED_MESSAGE, EXTEND_ONLY_MESSAGE, MAX_DURATION_MINUTES, MAX_WINDOW_DAYS, ScheduleWindow,
-    assert_post_session_patch_allowed, assert_window_not_past, validate_min_submit_minutes,
-    validate_schedule_window,
+    MAX_DURATION_MINUTES, MAX_WINDOW_DAYS, ScheduleWindow, assert_post_session_patch_allowed,
+    assert_window_not_past, validate_min_submit_minutes, validate_schedule_window,
 };
 
 #[derive(Debug, Clone, PartialEq)]

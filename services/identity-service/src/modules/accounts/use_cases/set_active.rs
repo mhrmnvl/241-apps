@@ -12,5 +12,5 @@ pub async fn execute(
 ) -> Result<UserPublicResponseDto, AppError> {
     commands::set_account_active(pool, user_id, is_active)
         .await?
-        .ok_or_else(|| AppError::not_found("Akun tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("ACCOUNT_NOT_FOUND"))
 }

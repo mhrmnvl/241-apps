@@ -39,13 +39,11 @@ pub(crate) async fn resolve_source(
 
     let year_name = resolve_year_name(state, source_academic_year_id).await?;
     if semesters.is_empty() {
-        return Err(AppError::bad_request(format!(
-            "Tahun ajaran {year_name} belum memiliki semester asal untuk kenaikan kelas."
-        )));
+        return Err(
+            AppError::bad_request("YEAR_WITHOUT_SOURCE_SEMESTER").with("yearName", &year_name)
+        );
     }
-    Err(AppError::bad_request(format!(
-        "Tidak ada siswa yang terdaftar di kelas pada tahun ajaran {year_name}, jadi tidak ada yang dapat dinaikkan."
-    )))
+    Err(AppError::bad_request("YEAR_WITHOUT_ENROLLMENTS").with("yearName", &year_name))
 }
 
 pub(crate) async fn resolve_both(
@@ -63,9 +61,7 @@ pub(crate) async fn resolve_both(
 
     let Some(target) = target_semesters.pop() else {
         let year_name = resolve_year_name(state, target_academic_year_id).await?;
-        return Err(AppError::bad_request(format!(
-            "Tahun ajaran {year_name} belum memiliki semester. Buat semester pertamanya sebelum memproses kenaikan kelas."
-        )));
+        return Err(AppError::bad_request("YEAR_WITHOUT_SEMESTERS").with("yearName", &year_name));
     };
 
     Ok(ResolvedPromotionSemesters { source, target })

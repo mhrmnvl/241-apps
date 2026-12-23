@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { extractLibraryError } from '@/shared/format'
 import { circulationService } from '../services/circulationService'
 import type { BorrowCopyInput, BorrowerType, ReturnByCodeInput } from '../types'
 
@@ -44,7 +44,7 @@ export function useCirculationDesk() {
       await invalidateCirculation()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal mencatat peminjaman.'))
+      toast.error(readServiceError(error, 'Gagal mencatat peminjaman.'))
     },
   })
 
@@ -58,7 +58,7 @@ export function useCirculationDesk() {
       await invalidateCirculation()
     },
     onError: (error: unknown) => {
-      toast.error(extractLibraryError(error, 'Gagal mencatat pengembalian.'))
+      toast.error(readServiceError(error, 'Gagal mencatat pengembalian.'))
     },
   })
 

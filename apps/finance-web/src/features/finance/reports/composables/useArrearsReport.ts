@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
@@ -6,7 +7,6 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { fundsService } from '../../settings/services/fundsService'
-import { extractFinanceError } from '../../shared/format'
 import { referencesService } from '../../shared/services/referencesService'
 import type {
   ArrearsPayerItem,
@@ -115,7 +115,7 @@ export function useArrearsReport() {
     },
     onError: (error: unknown) => {
       toast.error(
-        extractFinanceError(error, 'Gagal mengekspor Laporan Tunggakan.'),
+        readServiceError(error, 'Gagal mengekspor Laporan Tunggakan.'),
       )
     },
   })

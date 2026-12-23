@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use platform_core::error::Refusal;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -62,7 +63,6 @@ pub(crate) struct ListEnrollmentsFilter {
 pub struct BulkCreateResultDto {
     pub created: usize,
     pub skipped: usize,
-    pub errors: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -71,7 +71,7 @@ pub struct BulkTransferItemResultDto {
     pub id: Uuid,
     pub success: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
+    pub error: Option<Refusal>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

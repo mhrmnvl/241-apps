@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, onMounted, ref, watch, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { messageOf } from '@/features/exam-shared/messageOf'
 import { examActivityApi } from '../api/examActivityApi'
 import type { ActivityScheduleRow } from '../components/activityDetailColumns'
 import type { ExamActivityDetail, ExamPolicy } from '../types'
@@ -64,7 +64,10 @@ export function useActivityDetail(activityId: Ref<string>) {
       await examActivityApi.setAutoStatus(current.id, next)
       detail.value = { ...current, autoStatus: next }
     } catch (err: unknown) {
-      autoStatusError.value = messageOf(err, 'Status otomatis gagal diubah.')
+      autoStatusError.value = readServiceError(
+        err,
+        'Status otomatis gagal diubah.',
+      )
     } finally {
       autoStatusSaving.value = false
     }
@@ -77,7 +80,7 @@ export function useActivityDetail(activityId: Ref<string>) {
     try {
       detail.value = await examActivityApi.get(activityId.value)
     } catch (err: unknown) {
-      error.value = messageOf(err, 'Gagal memuat detail kegiatan.')
+      error.value = readServiceError(err, 'Gagal memuat detail kegiatan.')
     } finally {
       loading.value = false
     }

@@ -123,14 +123,12 @@ pub(crate) struct ValidatedUpdateSubject {
 fn validate_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(
-            "Nama mata pelajaran tidak boleh kosong",
-        ));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "subjectName"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Nama mata pelajaran maksimal {MAX_NAME_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "subjectName")
+            .with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
@@ -144,9 +142,9 @@ fn validate_optional_code(raw: Option<String>) -> Result<Option<String>, AppErro
         return Ok(None);
     }
     if trimmed.chars().count() > MAX_CODE_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Kode mata pelajaran maksimal {MAX_CODE_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "subjectCode")
+            .with("max", MAX_CODE_CHARS));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -156,18 +154,16 @@ fn validate_patch_code(field: PatchField<String>) -> Result<PatchField<String>, 
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > MAX_CODE_CHARS
     {
-        return Err(AppError::bad_request(format!(
-            "Kode mata pelajaran maksimal {MAX_CODE_CHARS} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "subjectCode")
+            .with("max", MAX_CODE_CHARS));
     }
     Ok(normalized)
 }
 
 pub(crate) fn validate_ids_batch(ids: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
     if ids.len() > MAX_BY_IDS {
-        return Err(AppError::bad_request(format!(
-            "Maksimal {MAX_BY_IDS} ID mata pelajaran per permintaan"
-        )));
+        return Err(AppError::bad_request("TOO_MANY_IDS").with("max", MAX_BY_IDS));
     }
     let mut unique = Vec::with_capacity(ids.len());
     for &id in ids {

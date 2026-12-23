@@ -13,7 +13,7 @@ pub(in crate::modules::downloads) async fn execute(
     let download = repo::reader::find_by_id(&state.pool, id)
         .await?
         .filter(|row| row.is_active)
-        .ok_or_else(|| AppError::not_found("Berkas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))?;
     let object = state.storage.get(&download.file_key).await?;
     Ok((download, object))
 }

@@ -23,5 +23,5 @@ pub async fn execute(
     };
     repo::update_permission(pool, id, &normalized)
         .await?
-        .ok_or_else(|| AppError::not_found("Permission tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("PERMISSION_NOT_FOUND"))
 }

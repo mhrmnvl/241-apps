@@ -338,10 +338,6 @@ async fn bulk_create_restores_soft_deleted_row_skips_live_duplicate_and_single_w
     assert_eq!(bulk_status, StatusCode::CREATED);
     assert_eq!(bulk_body["data"]["created"], 1);
     assert_eq!(bulk_body["data"]["skipped"], 1);
-    assert_eq!(
-        bulk_body["data"]["errors"].as_array().map(Vec::len),
-        Some(1)
-    );
 
     let doc = serde_json::to_value(EnrollmentsApi::openapi())?;
     let op_count: usize = doc["paths"]

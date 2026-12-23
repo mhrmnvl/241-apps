@@ -3,7 +3,6 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::auth_scope::ensure_can_manage_assignment;
-use crate::modules::assessment::domain::ITEM_NAME_CONFLICT_MSG;
 use crate::modules::assessment::domain_exam::{choose_exam_import_type, validate_exam_title};
 use crate::modules::assessment::models_scores::{
     ExamImportRowDto, ExamItemImportPreviewDto, ExamItemImportResultDto,
@@ -37,14 +36,8 @@ async fn ensure_import_scope(
     let ta = assignments
         .into_iter()
         .next()
-        .ok_or_else(|| AppError::not_found("Penugasan mengajar tidak ditemukan"))?;
-    ensure_can_manage_assignment(
-        state,
-        user,
-        teaching_assignment_id,
-        "Anda hanya bisa mengimpor nilai ujian ke kelas yang Anda ajar",
-    )
-    .await?;
+        .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
+    ensure_can_manage_assignment(state, user, teaching_assignment_id).await?;
     Ok(ta)
 }
 
@@ -108,7 +101,7 @@ async fn find_exam_item(
         return Ok(None);
     };
     if AssessmentType::from_db(&clash.assessment_type)? != item_type {
-        return Err(AppError::bad_request(ITEM_NAME_CONFLICT_MSG));
+        return Err(AppError::bad_request("ASSESSMENT_NAME_TAKEN"));
     }
     Ok(Some(clash.id))
 }
@@ -149,9 +142,7 @@ pub(crate) async fn apply_import(
 ) -> Result<ExamItemImportResultDto, AppError> {
     let loaded = load_import(state, teaching_assignment_id, exam_title, user).await?;
     if loaded.matched.is_empty() {
-        return Err(AppError::bad_request(
-            "Tidak ada nilai ujian ini yang cocok dengan siswa di kelas",
-        ));
+        return Err(AppError::bad_request("NO_MATCHING_EXAM_SCORES"));
     }
     let existing = find_exam_item(state, loaded.ta.id, &loaded.item_name, loaded.item_type).await?;
     let rows: Vec<ScoreRow> = loaded

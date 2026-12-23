@@ -13,9 +13,7 @@ pub fn assert_different_years(
     target_academic_year_id: Uuid,
 ) -> Result<(), AppError> {
     if source_academic_year_id == target_academic_year_id {
-        return Err(AppError::bad_request(
-            "Kenaikan kelas hanya untuk pindah tahun ajaran. Gunakan pindah semester untuk tahun ajaran yang sama.",
-        ));
+        return Err(AppError::bad_request("PROMOTION_WITHIN_SAME_YEAR"));
     }
     Ok(())
 }
@@ -104,9 +102,7 @@ fn find_target_classroom<'a>(
 pub fn compute_preview(input: &PromotionInput) -> Result<PromotionPreviewDto, AppError> {
     assert_different_years(input.source_academic_year_id, input.target_academic_year_id)?;
     if input.students.is_empty() {
-        return Err(AppError::bad_request(
-            "Daftar siswa untuk kenaikan kelas tidak boleh kosong",
-        ));
+        return Err(AppError::bad_request("NO_STUDENT_SELECTED"));
     }
 
     let mut promoted_count = 0usize;
@@ -149,27 +145,23 @@ pub fn validate_student_decision(
     target_academic_year_id: Uuid,
 ) -> Result<(), AppError> {
     if source_classroom.academic_year_id != source_academic_year_id {
-        return Err(AppError::bad_request(format!(
-            "Kelas asal \"{}\" bukan kelas pada tahun ajaran asal",
-            source_classroom.code
-        )));
+        return Err(AppError::bad_request("SOURCE_CLASS_NOT_IN_SOURCE_YEAR")
+            .with("code", &source_classroom.code));
     }
     if target_classroom.academic_year_id != target_academic_year_id {
-        return Err(AppError::bad_request(format!(
-            "Kelas tujuan \"{}\" bukan kelas pada tahun ajaran tujuan",
-            target_classroom.code
-        )));
+        return Err(AppError::bad_request("TARGET_CLASS_NOT_IN_TARGET_YEAR")
+            .with("code", &target_classroom.code));
     }
 
-    let source_level = require_grade_level(source_classroom, "asal")?;
-    let target_level = require_grade_level(target_classroom, "tujuan")?;
+    let source_level = require_grade_level(source_classroom)?;
+    let target_level = require_grade_level(target_classroom)?;
 
     match student.action {
         PromotionAction::Promote => {
             if target_level <= source_level {
-                return Err(AppError::bad_request(format!(
-                    "Siswa yang naik kelas harus pindah ke tingkat di atas {source_level}, bukan tingkat {target_level}"
-                )));
+                return Err(AppError::bad_request("TARGET_GRADE_NOT_HIGHER")
+                    .with("sourceLevel", source_level)
+                    .with("targetLevel", target_level));
             }
         }
         PromotionAction::Repeat => {
@@ -179,12 +171,12 @@ pub fn validate_student_decision(
                 .map(str::trim)
                 .is_some_and(|reason| !reason.is_empty());
             if !has_reason {
-                return Err(AppError::bad_request("Alasan tidak naik kelas wajib diisi"));
+                return Err(AppError::bad_request("HOLD_REASON_REQUIRED"));
             }
             if target_level != source_level {
-                return Err(AppError::bad_request(format!(
-                    "Siswa yang tidak naik kelas harus tetap di tingkat {source_level}, bukan tingkat {target_level}"
-                )));
+                return Err(AppError::bad_request("TARGET_GRADE_NOT_SAME")
+                    .with("sourceLevel", source_level)
+                    .with("targetLevel", target_level));
             }
         }
     }
@@ -192,11 +184,8 @@ pub fn validate_student_decision(
     Ok(())
 }
 
-fn require_grade_level(classroom: &ClassroomDetail, role: &str) -> Result<i32, AppError> {
+fn require_grade_level(classroom: &ClassroomDetail) -> Result<i32, AppError> {
     classroom.grade_level.ok_or_else(|| {
-        AppError::bad_request(format!(
-            "Kelas {role} \"{}\" belum memiliki tingkat",
-            classroom.code
-        ))
+        AppError::bad_request("CLASS_WITHOUT_GRADE_LEVEL").with("code", &classroom.code)
     })
 }

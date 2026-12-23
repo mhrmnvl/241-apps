@@ -2,6 +2,7 @@ mod draft;
 
 use std::sync::OnceLock;
 
+use platform_core::error::Refusal;
 use regex::Regex;
 
 use crate::modules::question_imports::docx_reader::{BlockKind, DocBlock};
@@ -12,9 +13,6 @@ use crate::modules::question_imports::domain::vertical_lines::{
 };
 use crate::modules::question_imports::domain::{ImportRowIssue, ParseResult};
 use crate::modules::questions::QuestionType;
-
-pub const TABLE_IN_QUESTION: &str =
-    "tabel di dalam soal belum didukung, pindahkan isinya menjadi gambar atau teks";
 
 static UNKNOWN_SECTION_RE: OnceLock<Option<Regex>> = OnceLock::new();
 static NUMBERED_RE: OnceLock<Option<Regex>> = OnceLock::new();
@@ -64,18 +62,18 @@ impl VerticalParser {
         if self.draft.is_none() {
             self.open_draft(q_type, Vec::new());
         }
-        if kind == VerticalLabel::Poin {
+        if kind == VerticalLabel::Points {
             self.close_draft(Some(&value), false);
             return;
         }
         if let Some(current) = self.draft.as_mut() {
             current.answering = true;
             match kind {
-                VerticalLabel::Kunci => current.key = value,
-                VerticalLabel::AbaikanHarakat => {
+                VerticalLabel::AnswerKey => current.key = value,
+                VerticalLabel::IgnoreHarakat => {
                     current.ignore_harakat = value.eq_ignore_ascii_case("ya");
                 }
-                VerticalLabel::Poin => {}
+                VerticalLabel::Points => {}
             }
         }
     }
@@ -106,7 +104,7 @@ impl VerticalParser {
         } else if !current.answering && current.choices.is_empty() {
             current.body.push(block.html.clone());
         } else if current.error.is_none() {
-            current.error = Some("teks tidak dikenali setelah pilihan".to_owned());
+            current.error = Some(Refusal::new("TEXT_AFTER_CHOICES"));
         }
     }
 
@@ -125,7 +123,7 @@ impl VerticalParser {
             self.orphaned = false;
             self.result.errors.push(ImportRowIssue {
                 row: self.order + 1,
-                reason: format!("Bagian tidak dikenal: {text}"),
+                refusal: Refusal::new("UNKNOWN_SECTION").with("sectionTitle", text),
             });
             return;
         }
@@ -137,7 +135,7 @@ impl VerticalParser {
                 self.orphaned = true;
                 self.result.errors.push(ImportRowIssue {
                     row: 0,
-                    reason: "Bagian tidak ditemukan sebelum soal".to_owned(),
+                    refusal: Refusal::new("QUESTION_BEFORE_SECTION"),
                 });
             }
             return;
@@ -177,6 +175,10 @@ mod tests {
     const XML_HDR: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#;
     const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     const REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+    fn problem_code(issue: &ImportRowIssue) -> &serde_json::Value {
+        &issue.refusal.data["problem"]["code"]
+    }
 
     fn run(lines: &[&str]) -> String {
         let joined = lines
@@ -379,8 +381,10 @@ mod tests {
             mixed.sheet.errors,
             vec![ImportRowIssue {
                 row: 1,
-                reason: "Bagian PG, soal 1: pilihan tidak boleh mencampur ketikan dan penomoran otomatis"
-                    .to_owned(),
+                refusal: Refusal::new("SECTION_QUESTION_INVALID")
+                    .with("importSection", QuestionType::MultipleChoice)
+                    .with("questionNumber", 1)
+                    .with("problem", Refusal::new("MIXED_CHOICE_NUMBERING")),
             }]
         );
 
@@ -416,10 +420,9 @@ mod tests {
             ]
             .concat(),
         )?)?;
-        assert!(
-            cut.sheet.errors[0]
-                .reason
-                .contains("tulis pernyataan sebagai (1), (2)")
+        assert_eq!(
+            problem_code(&cut.sheet.errors[0]),
+            "NUMBERED_LINE_SPLIT_QUESTION"
         );
 
         let bad_order = parse_word_sheet_direct(&build_docx(
@@ -435,8 +438,8 @@ mod tests {
             .concat(),
         )?)?;
         assert_eq!(
-            bad_order.sheet.errors[0].reason,
-            "Bagian PG, soal 1: Pilihan harus berurutan A, B, C dan seterusnya, pilihan B kosong atau tidak berurutan"
+            bad_order.sheet.errors[0].refusal.data["problem"],
+            json!(Refusal::new("CHOICES_OUT_OF_ORDER").with("choiceKey", "B"))
         );
         Ok(())
     }
@@ -455,8 +458,8 @@ mod tests {
             .concat(),
         )?)?;
         assert_eq!(
-            multi_key_pg.sheet.errors[0].reason,
-            "Bagian PG, soal 1: PG hanya boleh satu Kunci; gunakan BAGIAN PG KOMPLEKS untuk lebih dari satu jawaban"
+            problem_code(&multi_key_pg.sheet.errors[0]),
+            "ONE_KEY_PER_MULTIPLE_CHOICE"
         );
 
         let tbl_in_q = parse_word_sheet_direct(&build_docx(
@@ -474,7 +477,7 @@ mod tests {
             tbl_in_q.sheet.errors,
             vec![ImportRowIssue {
                 row: 0,
-                reason: TABLE_IN_QUESTION.to_owned(),
+                refusal: Refusal::new("TABLE_IN_QUESTION"),
             }]
         );
         Ok(())
@@ -494,7 +497,7 @@ mod tests {
             orphan.sheet.errors,
             vec![ImportRowIssue {
                 row: 0,
-                reason: "Bagian tidak ditemukan sebelum soal".to_owned(),
+                refusal: Refusal::new("QUESTION_BEFORE_SECTION"),
             }]
         );
 
@@ -513,12 +516,12 @@ mod tests {
         )?)?;
         assert_eq!(unknown.sheet.questions.len(), 1);
         assert_eq!(
-            unknown.sheet.errors[0].reason,
-            "Bagian tidak dikenal: BAGIAN ESAI"
+            unknown.sheet.errors[0].refusal,
+            Refusal::new("UNKNOWN_SECTION").with("sectionTitle", "BAGIAN ESAI")
         );
         assert_eq!(
-            unknown.sheet.errors[1].reason,
-            "Bagian tidak ditemukan sebelum soal"
+            unknown.sheet.errors[1].refusal,
+            Refusal::new("QUESTION_BEFORE_SECTION")
         );
         Ok(())
     }
@@ -537,13 +540,8 @@ mod tests {
             ]
             .concat(),
         )?)?;
-        assert_eq!(
-            stray.sheet.errors,
-            vec![ImportRowIssue {
-                row: 1,
-                reason: "Bagian PG, soal 1: teks tidak dikenali setelah pilihan".to_owned(),
-            }]
-        );
+        assert_eq!(stray.sheet.errors.len(), 1);
+        assert_eq!(problem_code(&stray.sheet.errors[0]), "TEXT_AFTER_CHOICES");
         Ok(())
     }
 }

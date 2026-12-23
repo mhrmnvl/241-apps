@@ -7,7 +7,7 @@ use crate::state::FinanceState;
 
 pub(crate) async fn execute(state: &FinanceState, id: Uuid) -> Result<BudgetPlanDto, AppError> {
     let Some(plan) = plan_repo::find_by_id_pool(&state.pool, id).await? else {
-        return Err(AppError::not_found("Rencana anggaran tidak ditemukan"));
+        return Err(AppError::not_found("BUDGET_PLAN_NOT_FOUND"));
     };
     Ok(BudgetPlanDto::from(plan))
 }

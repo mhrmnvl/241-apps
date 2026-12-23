@@ -41,7 +41,7 @@ async fn resolve_signer_for_create(
     if let Some(signer_id) = valid.signer_id {
         let _ = repo::find_signer_in_tx(tx, signer_id)
             .await?
-            .ok_or_else(|| AppError::not_found("Penandatangan tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("SIGNER_NOT_FOUND"))?;
     }
     Ok(None)
 }

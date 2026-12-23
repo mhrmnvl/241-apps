@@ -10,20 +10,14 @@ use crate::shared::enums::{CashierDepositStatus, PaymentStatus};
 
 pub fn assert_proof_attachable_status(status: PaymentStatus) -> Result<(), AppError> {
     if status == PaymentStatus::Voided {
-        return Err(AppError::conflict(
-            "PAYMENT_ALREADY_VOIDED",
-            "Tidak dapat melampirkan bukti pada pembayaran yang sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("PAYMENT_ALREADY_VOIDED"));
     }
     Ok(())
 }
 
 pub fn assert_payment_voidable(payment: &PaymentRow) -> Result<(), AppError> {
     if payment.status == PaymentStatus::Voided {
-        return Err(AppError::conflict(
-            "PAYMENT_ALREADY_VOIDED",
-            "Pembayaran sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("PAYMENT_ALREADY_VOIDED"));
     }
     Ok(())
 }
@@ -35,13 +29,9 @@ pub fn assert_not_in_locked_deposit(active: Option<&ActiveDepositRef>) -> Result
             CashierDepositStatus::Submitted | CashierDepositStatus::Received
         )
     {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!(
-                "Pembayaran sudah masuk setoran {} ({}) dan tidak dapat dibatalkan",
-                deposit.deposit_number, deposit.status
-            ),
-        });
+        return Err(AppError::conflict("PAYMENT_DEPOSITED")
+            .with("depositNumber", &deposit.deposit_number)
+            .with("status", deposit.status));
     }
     Ok(())
 }
@@ -72,18 +62,15 @@ fn compute_item_void_paid<'a, S: BuildHasher>(
 ) -> Result<(&'a BillRow, Uuid, i64), AppError> {
     let bill = bills_by_id
         .get(&alloc.bill_id)
-        .ok_or_else(|| AppError::not_found("Tagihan terkait tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("BILL_NOT_FOUND"))?;
     let item = bill
         .items
         .iter()
         .find(|candidate| candidate.id == alloc.bill_item_id)
-        .ok_or_else(|| AppError::not_found("Item tagihan terkait tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("BILL_ITEM_NOT_FOUND"))?;
     let new_item_paid = item.paid_amount - alloc.amount;
     if new_item_paid < 0 {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Nominal terbayar item tagihan tidak boleh menjadi negatif".to_owned(),
-        });
+        return Err(AppError::conflict("PAID_AMOUNT_NEGATIVE"));
     }
     Ok((bill, item.id, new_item_paid))
 }
@@ -95,10 +82,7 @@ fn build_single_bill_void_update(
 ) -> Result<BillPaidUpdate, AppError> {
     let new_paid = bill.paid_amount - delta;
     if new_paid < 0 {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Nominal terbayar tagihan tidak boleh menjadi negatif".to_owned(),
-        });
+        return Err(AppError::conflict("PAID_AMOUNT_NEGATIVE"));
     }
     let new_status = compute_bill_status(
         bill.status,

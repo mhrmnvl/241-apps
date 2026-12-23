@@ -21,14 +21,11 @@ pub(crate) async fn execute(
     let mut tx = state.pool.begin().await?;
     let existing = repo::lock_by_id_for_update(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Surat masuk tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("INCOMING_LETTER_NOT_FOUND"))?;
     if let Some(new_received_date) = validated.received_date
         && i32::from(new_received_date.year()) != existing.agenda_year
     {
-        return Err(AppError::conflict(
-            "INCOMING_YEAR_LOCKED",
-            "Tahun tanggal terima tidak dapat diubah karena nomor agenda sudah dikunci per tahun",
-        ));
+        return Err(AppError::conflict("INCOMING_YEAR_LOCKED"));
     }
     let mut updated = repo::update_incoming_in_tx(&mut tx, id, actor_id, &validated).await?;
     updated.dispositions = repo::list_by_incoming_id_in_tx(&mut tx, id).await?;

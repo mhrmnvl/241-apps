@@ -284,14 +284,12 @@ describe('Leave & work-pattern views', () => {
       response: {
         status: 409,
         data: {
-          message: 'Incomplete',
-          incomplete: [
-            {
-              userId: 'u-1',
-              displayName: 'Budi Santoso',
-              date: '2026-03-10',
-            },
-          ],
+          code: 'INCOMPLETE_RECORDS',
+          data: {
+            incomplete: [
+              { userId: 'u-1', displayName: 'Budi', date: '2026-03-10' },
+            ],
+          },
         },
       },
     })
@@ -306,6 +304,6 @@ describe('Leave & work-pattern views', () => {
     await flushPromises()
 
     expect(adminWrapper.text()).toContain('Periode belum bisa ditutup')
-    expect(adminWrapper.text()).toContain('Budi Santoso – 2026-03-10')
+    expect(adminWrapper.text()).toContain('Budi – 2026-03-10')
   })
 })

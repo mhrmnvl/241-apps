@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { studentScoreApi } from '../api/studentScoreApi'
 import {
   isAdjusted,
@@ -49,9 +49,7 @@ export function useStudentScoreGrading(assessmentItemId: Ref<string>) {
     () => rosterQuery.error.value,
     (error) => {
       if (error) {
-        toast.error(
-          assessmentErrorMessage(error, 'Gagal memuat data penilaian.'),
-        )
+        toast.error(readServiceError(error, 'Gagal memuat data penilaian.'))
       }
     },
   )
@@ -104,10 +102,7 @@ export function useStudentScoreGrading(assessmentItemId: Ref<string>) {
       })
       return { success: true }
     } catch (error: unknown) {
-      const message = assessmentErrorMessage(
-        error,
-        'Gagal menyimpan nilai siswa.',
-      )
+      const message = readServiceError(error, 'Gagal menyimpan nilai siswa.')
       formError.value = message
       toast.error(message)
       return { success: false, error: message }

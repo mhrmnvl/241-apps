@@ -18,7 +18,7 @@ describe('import-preview logic', () => {
         existingId: 'emp-2',
         data: { name: 'Lewati' },
       },
-      { row: 5, status: 'FAILED', error: 'Invalid', data: { name: 'Gagal' } },
+      { row: 5, status: 'FAILED', data: { name: 'Gagal' } },
     ]
     const decisions = buildResolveDecisions(rows, { 3: 'update', 4: 'skip' })
     expect(decisions).toEqual([

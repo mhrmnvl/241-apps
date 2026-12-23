@@ -37,10 +37,10 @@ pub(crate) async fn create(
         subjects_queries::subject_exists(pool, validated.subject_id),
     )?;
     if !cur_ok {
-        return Err(AppError::not_found("Kurikulum tidak ditemukan"));
+        return Err(AppError::not_found("CURRICULUM_NOT_FOUND"));
     }
     if !sub_ok {
-        return Err(AppError::not_found("Mata pelajaran tidak ditemukan"));
+        return Err(AppError::not_found("SUBJECT_NOT_FOUND"));
     }
     if subjects_queries::has_active_duplicate(
         pool,
@@ -50,10 +50,7 @@ pub(crate) async fn create(
     )
     .await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Mata pelajaran sudah terdaftar pada kurikulum ini",
-        ));
+        return Err(AppError::conflict("DUPLICATE_CURRICULUM_SUBJECT"));
     }
     if let Some(soft_id) =
         subjects_queries::find_soft_deleted_id(pool, validated.curriculum_id, validated.subject_id)
@@ -92,10 +89,10 @@ pub(crate) async fn bulk_create(
         subjects_batch_repo::count_live_subjects(pool, &subject_ids),
     )?;
     if live_curricula != i64::try_from(curriculum_ids.len()).unwrap_or(i64::MAX) {
-        return Err(AppError::not_found("Kurikulum tidak ditemukan"));
+        return Err(AppError::not_found("CURRICULUM_NOT_FOUND"));
     }
     if live_subjects != i64::try_from(subject_ids.len()).unwrap_or(i64::MAX) {
-        return Err(AppError::not_found("Mata pelajaran tidak ditemukan"));
+        return Err(AppError::not_found("SUBJECT_NOT_FOUND"));
     }
     subjects_batch_repo::bulk_create_tx(pool, &validated).await
 }
@@ -111,23 +108,20 @@ pub(crate) async fn update(
         && cur_id != current.curriculum_id
         && !subjects_queries::curriculum_exists(pool, cur_id).await?
     {
-        return Err(AppError::not_found("Kurikulum tidak ditemukan"));
+        return Err(AppError::not_found("CURRICULUM_NOT_FOUND"));
     }
     if let Some(sub_id) = validated.subject_id
         && sub_id != current.subject_id
         && !subjects_queries::subject_exists(pool, sub_id).await?
     {
-        return Err(AppError::not_found("Mata pelajaran tidak ditemukan"));
+        return Err(AppError::not_found("SUBJECT_NOT_FOUND"));
     }
     let effective_cur_id = validated.curriculum_id.unwrap_or(current.curriculum_id);
     let effective_sub_id = validated.subject_id.unwrap_or(current.subject_id);
     if subjects_queries::has_active_duplicate(pool, effective_cur_id, effective_sub_id, Some(id))
         .await?
     {
-        return Err(AppError::conflict(
-            "DUPLICATE_RECORD",
-            "Mata pelajaran sudah terdaftar pada kurikulum ini",
-        ));
+        return Err(AppError::conflict("DUPLICATE_CURRICULUM_SUBJECT"));
     }
     subjects_commands::update(pool, id, validated).await
 }

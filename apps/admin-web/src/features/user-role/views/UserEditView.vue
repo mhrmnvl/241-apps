@@ -16,7 +16,7 @@ import {
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractAdminError } from '@/shared/api/errorMessage'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { userRoleApi } from '../api/userRoleApi'
 import { userAccountSchema } from '../schemas/userAccountSchema'
 import type { UpdateUserPayload } from '../types'
@@ -64,7 +64,7 @@ const updateMutation = useMutation({
     goBack()
   },
   onError: (error: unknown) => {
-    submitError.value = extractAdminError(error, 'Gagal memperbarui akun.')
+    submitError.value = readServiceError(error, 'Gagal memperbarui akun.')
   },
 })
 

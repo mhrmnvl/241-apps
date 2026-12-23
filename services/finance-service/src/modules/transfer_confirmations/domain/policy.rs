@@ -16,17 +16,13 @@ use crate::shared::money::assert_positive_rupiah;
 
 pub fn validate_create_items(items: &[TransferConfirmationItemInput]) -> Result<(), AppError> {
     if items.is_empty() {
-        return Err(AppError::bad_request(
-            "Minimal satu item tagihan wajib dipilih",
-        ));
+        return Err(AppError::bad_request("NO_BILL_ITEM_SELECTED"));
     }
     let mut seen = HashSet::with_capacity(items.len());
     for item in items {
         assert_positive_rupiah(item.amount, "amount")?;
         if !seen.insert(item.bill_item_id) {
-            return Err(AppError::bad_request(
-                "Item tagihan duplikat tidak diperbolehkan",
-            ));
+            return Err(AppError::bad_request("DUPLICATE_BILL_ITEM"));
         }
     }
     Ok(())
@@ -37,9 +33,9 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request(format!(
-            "Catatan maksimal {MAX_NOTE_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "notes")
+            .with("max", MAX_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -58,26 +54,24 @@ pub fn resolve_override_note(
 pub fn validate_rejection_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Alasan penolakan wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "rejectReason"));
     }
     if trimmed.chars().count() > MAX_REJECTION_REASON_LEN {
-        return Err(AppError::bad_request(format!(
-            "Alasan penolakan maksimal {MAX_REJECTION_REASON_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "rejectReason")
+            .with("max", MAX_REJECTION_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }
 
 pub fn validate_target_bank_account(
     account: Option<CashAccountRow>,
-    not_found_msg: &str,
-    non_bank_msg: &str,
 ) -> Result<CashAccountRow, AppError> {
     let account = account
         .filter(|a| a.is_active)
-        .ok_or_else(|| AppError::not_found(not_found_msg))?;
+        .ok_or_else(|| AppError::not_found("TARGET_BANK_ACCOUNT_NOT_FOUND"))?;
     if account.account_type != CashAccountType::Bank {
-        return Err(AppError::bad_request(non_bank_msg));
+        return Err(AppError::bad_request("TARGET_NOT_BANK_ACCOUNT"));
     }
     Ok(account)
 }
@@ -92,7 +86,7 @@ pub fn validate_create_bills<S: BuildHasher>(
         validate_single_bill_item(payer_user_id, item, bills_by_id)?;
         total = total
             .checked_add(item.amount)
-            .ok_or_else(|| AppError::bad_request("Total nominal transfer melebihi batas Rupiah"))?;
+            .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))?;
     }
     Ok(total)
 }
@@ -105,42 +99,29 @@ fn validate_single_bill_item<S: BuildHasher>(
     let bill = bills_by_id
         .get(&item.bill_id)
         .filter(|b| b.payer_user_id == payer_user_id)
-        .ok_or_else(|| AppError::not_found("Tagihan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("BILL_NOT_FOUND"))?;
     if bill.status == BillStatus::Voided {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Tagihan yang sudah dibatalkan tidak bisa dikonfirmasi".to_owned(),
-        });
+        return Err(AppError::conflict("BILL_ALREADY_VOIDED"));
     }
     let bill_item = bill
         .items
         .iter()
         .find(|candidate| candidate.id == item.bill_item_id)
-        .ok_or_else(|| AppError::not_found("Item tagihan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("BILL_ITEM_NOT_FOUND"))?;
     if bill_item.is_voided {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Item tagihan yang sudah dibatalkan tidak bisa dikonfirmasi".to_owned(),
-        });
+        return Err(AppError::conflict("BILL_ITEM_ALREADY_VOIDED"));
     }
     if item.amount > compute_bill_item_remaining(bill_item) {
-        return Err(AppError::Conflict {
-            code: None,
-            message: format!(
-                "Nominal transfer melebihi sisa tagihan pada {}",
-                bill_item.description
-            ),
-        });
+        return Err(
+            AppError::conflict("OVERPAYMENT_NOT_ALLOWED").with("billItem", &bill_item.description)
+        );
     }
     Ok(())
 }
 
 pub fn assert_pending_status(status: TransferConfirmationStatus) -> Result<(), AppError> {
     if status != TransferConfirmationStatus::Pending {
-        return Err(AppError::Conflict {
-            code: None,
-            message: "Konfirmasi transfer sudah diverifikasi sebelumnya".to_owned(),
-        });
+        return Err(AppError::conflict("TRANSFER_ALREADY_REVIEWED"));
     }
     Ok(())
 }
@@ -159,9 +140,7 @@ pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, App
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_SEARCH_LEN {
-        return Err(AppError::bad_request(format!(
-            "Kata kunci pencarian maksimal {MAX_SEARCH_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", MAX_SEARCH_LEN));
     }
     Ok(contains_pattern(Some(trimmed)))
 }

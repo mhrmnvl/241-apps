@@ -1,8 +1,9 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { errorStatus, extractAdmissionError } from '@/shared/error'
+import { errorStatus } from '@/shared/error'
 import { getGrades } from '../../shared/api/referenceApi'
 import { admissionKeys } from '../../shared/queryKeys'
 import type { AdmissionType } from '../../shared/types'
@@ -79,7 +80,7 @@ export function useEnrollmentList(params: Ref<EnrollmentQueueQuery>) {
       await invalidateRelated()
       return result
     } catch (err: unknown) {
-      toast.error(extractAdmissionError(err, 'Gagal memproses daftar ulang.'))
+      toast.error(readServiceError(err, 'Gagal memproses daftar ulang.'))
       return null
     } finally {
       acting.value = false
@@ -105,7 +106,7 @@ export function useEnrollmentList(params: Ref<EnrollmentQueueQuery>) {
       await invalidateRelated()
       return true
     } catch (err: unknown) {
-      toast.error(extractAdmissionError(err, 'Gagal menyimpan penempatan.'))
+      toast.error(readServiceError(err, 'Gagal menyimpan penempatan.'))
       return false
     } finally {
       acting.value = false
@@ -121,7 +122,7 @@ export function useEnrollmentList(params: Ref<EnrollmentQueueQuery>) {
     } catch (err: unknown) {
       return {
         preview: null,
-        error: extractAdmissionError(err, 'Gagal memuat pratinjau NIS.'),
+        error: readServiceError(err, 'Gagal memuat pratinjau NIS.'),
       }
     }
   }
@@ -150,7 +151,7 @@ export function useEnrollmentList(params: Ref<EnrollmentQueueQuery>) {
       return { result, stale: false }
     } catch (err: unknown) {
       const stale = errorStatus(err) === 409
-      toast.error(extractAdmissionError(err, 'Gagal menyusun NIS.'))
+      toast.error(readServiceError(err, 'Gagal menyusun NIS.'))
       return { result: null, stale }
     } finally {
       acting.value = false
@@ -165,7 +166,7 @@ export function useEnrollmentList(params: Ref<EnrollmentQueueQuery>) {
       await invalidateRelated()
       return true
     } catch (err: unknown) {
-      toast.error(extractAdmissionError(err, 'Gagal mengunci NIS.'))
+      toast.error(readServiceError(err, 'Gagal mengunci NIS.'))
       return false
     } finally {
       acting.value = false

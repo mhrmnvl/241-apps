@@ -4,7 +4,7 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::applicant::domain::dto_detail::ApplicationDetailDto;
-use crate::modules::applicant::domain::submit_rules::missing_submission_fields;
+use crate::modules::applicant::domain::submit_rules::submission_problems;
 use crate::modules::applicant::repo::reader::{
     find_application_detail_by_id, find_application_detail_by_user,
 };
@@ -22,19 +22,13 @@ async fn submit_detail(
     app: ApplicationDetailDto,
 ) -> Result<ApplicationDetailDto, AppError> {
     if app.status == AdmissionStatus::Rejected {
-        return Err(AppError::conflict(
-            "REJECTED_CANNOT_RESUBMIT",
-            "Pendaftaran yang ditolak tidak bisa dikirim ulang",
-        ));
+        return Err(AppError::conflict("REJECTED_CANNOT_RESUBMIT"));
     }
     assert_transition(app.status, AdmissionStatus::Submitted)?;
 
     let today = admission_today(&state.tz);
     if !is_wave_unexpired(&state.pool, app.wave_id, today).await? {
-        return Err(AppError::conflict(
-            "WAVE_CLOSED",
-            "Gelombang pendaftaran sudah ditutup",
-        ));
+        return Err(AppError::conflict("WAVE_CLOSED"));
     }
 
     let status_ids: Vec<Uuid> = app
@@ -55,12 +49,9 @@ async fn submit_detail(
         .filter(|dt| dt.requirement == AdmissionDocumentRequirement::Required)
         .collect();
 
-    let missing = missing_submission_fields(&app, &life_map, &required_docs);
-    if !missing.is_empty() {
-        return Err(AppError::bad_request(format!(
-            "Data belum lengkap: {}",
-            missing.join(", ")
-        )));
+    let problems = submission_problems(&app, &life_map, &required_docs);
+    if !problems.is_empty() {
+        return Err(AppError::bad_request("APPLICATION_INCOMPLETE").with("problems", problems));
     }
 
     submit_application_tx(&state.pool, app.id).await?;
@@ -68,7 +59,7 @@ async fn submit_detail(
 
     find_application_detail_by_id(&state.pool, state.reference_lookup.as_ref(), app.id)
         .await?
-        .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))
 }
 
 pub async fn submit_my_application(
@@ -78,7 +69,7 @@ pub async fn submit_my_application(
     let app =
         find_application_detail_by_user(&state.pool, state.reference_lookup.as_ref(), user_id)
             .await?
-            .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     submit_detail(state, app).await
 }
 
@@ -89,6 +80,6 @@ pub async fn submit_application_by_id(
     let app =
         find_application_detail_by_id(&state.pool, state.reference_lookup.as_ref(), application_id)
             .await?
-            .ok_or_else(|| AppError::not_found("Formulir pendaftaran tidak ditemukan"))?;
+            .ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     submit_detail(state, app).await
 }

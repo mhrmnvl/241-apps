@@ -15,12 +15,12 @@ pub(in crate::modules::cash_transactions) async fn execute(
     req: RejectCashTransactionRequest,
     actor_id: Uuid,
 ) -> Result<CashTransactionDto, AppError> {
-    let reason = normalize_reason(&req.rejection_reason, "Alasan penolakan")?;
+    let reason = normalize_reason(&req.rejection_reason, "rejectReason")?;
 
     let mut tx = state.pool.begin().await?;
     let existing = find_by_id_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Transaksi kas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CASH_TRANSACTION_NOT_FOUND"))?;
     assert_rejectable_status(existing.status)?;
 
     let rejected = reject_tx(&mut tx, existing.id, &reason).await?;

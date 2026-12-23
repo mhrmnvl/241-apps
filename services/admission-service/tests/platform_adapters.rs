@@ -17,6 +17,7 @@ use admission_service::platform::student_enrollment::{
 };
 use admission_service::shared::enums::{ParentRelation, UserGender};
 use http::StatusCode;
+use platform_core::error::Refusal;
 use platform_core::service_client::ServiceClient;
 use serde_json::json;
 use uuid::Uuid;
@@ -188,7 +189,7 @@ async fn account_provision_maps_409_conflict_and_missing_id_to_503() -> TestResu
         .and(path("/accounts"))
         .respond_with(ResponseTemplate::new(409).set_body_json(json!({
             "code": "DUPLICATE_USERNAME",
-            "message": "Email sudah dipakai"
+            "message": "Duplicate username"
         })))
         .up_to_n_times(1)
         .mount(&server)
@@ -201,7 +202,7 @@ async fn account_provision_maps_409_conflict_and_missing_id_to_503() -> TestResu
         .err()
         .ok_or("expected 409 conflict")?;
     assert_eq!(conflict.status_code(), StatusCode::CONFLICT);
-    assert_eq!(conflict.to_string(), "Email sudah dipakai");
+    assert_eq!(conflict.into_refusal().code, "EMAIL_ALREADY_REGISTERED");
 
     Mock::given(method("POST"))
         .and(path("/accounts"))
@@ -745,18 +746,16 @@ async fn student_enroll_propagates_400_403_404_409_and_update_nis_patches_with_b
     );
     let client = enrollment_client(Some(server.uri()))?;
 
-    for (status, expected_msg) in [
-        (400_u16, "NISN wajib 10 digit"),
-        (403_u16, "Forbidden"),
-        (404_u16, "Kelas tidak ditemukan"),
-        (409_u16, "NIS sudah terdaftar"),
+    for (status, code) in [
+        (400_u16, "FIELD_INVALID"),
+        (403_u16, "PERMISSION_REQUIRED"),
+        (404_u16, "CLASSROOM_NOT_FOUND"),
+        (409_u16, "NIS_CONFLICT"),
     ] {
+        let body = json!({ "code": code, "data": { "value": "2627" } });
         Mock::given(method("POST"))
             .and(path("/students/enroll"))
-            .respond_with(ResponseTemplate::new(status).set_body_json(json!({
-                "statusCode": status,
-                "message": expected_msg
-            })))
+            .respond_with(ResponseTemplate::new(status).set_body_json(body))
             .up_to_n_times(1)
             .mount(&server)
             .await;
@@ -766,7 +765,8 @@ async fn student_enroll_propagates_400_403_404_409_and_update_nis_patches_with_b
             .err()
             .ok_or("expected upstream error")?;
         assert_eq!(err.status_code().as_u16(), status);
-        assert_eq!(err.to_string(), expected_msg);
+        let expected = Refusal::new(code).with("value", "2627");
+        assert_eq!(err.into_refusal(), expected);
     }
 
     let student_id = Uuid::new_v4();
@@ -792,7 +792,7 @@ async fn student_update_nis_handles_missing_url_and_conflict() -> TestResult {
         .and(path(format!("/students/{student_id}")))
         .respond_with(ResponseTemplate::new(409).set_body_json(json!({
             "statusCode": 409,
-            "message": "NIS duplikat"
+            "code": "NIS_CONFLICT"
         })))
         .mount(&server)
         .await;
@@ -803,7 +803,7 @@ async fn student_update_nis_handles_missing_url_and_conflict() -> TestResult {
         .err()
         .ok_or("expected 409")?;
     assert_eq!(err.status_code(), StatusCode::CONFLICT);
-    assert_eq!(err.to_string(), "NIS duplikat");
+    assert_eq!(err.into_refusal().code, "NIS_CONFLICT");
 
     let unconfigured = enrollment_client(None)?
         .update_nis(student_id, "262707002", "tok")

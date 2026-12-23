@@ -1,3 +1,4 @@
+use platform_core::error::Refusal;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -80,7 +81,7 @@ pub(crate) struct RdmItemRefDto {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct RdmFillSummaryDto {
     pub kind: RdmKind,
-    pub class_subject_warning: Option<String>,
+    pub class_subject_warning: Option<Refusal>,
     pub sheets: Vec<RdmFillSheetSummaryDto>,
     pub unmatched_rows: Vec<u32>,
     pub ambiguous_rows: Vec<u32>,
@@ -125,7 +126,7 @@ pub(crate) struct RdmImportRowIssueDto {
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct RdmImportPreviewDto {
-    pub class_subject_warning: Option<String>,
+    pub class_subject_warning: Option<Refusal>,
     pub sheets: Vec<RdmImportSheetPreviewDto>,
     pub unmatched_rows: Vec<RdmImportRowIssueDto>,
     pub invalid_values: Vec<RdmImportRowIssueDto>,

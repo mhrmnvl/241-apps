@@ -64,23 +64,19 @@ pub(crate) fn validate_save_scores(
     members: &HashSet<Uuid>,
 ) -> Result<Vec<NormalizedScoreRow>, AppError> {
     if inputs.len() > MAX_SCORES_PER_SAVE {
-        return Err(AppError::bad_request(
-            "Maksimal 2000 data nilai ekstrakurikuler per permintaan",
-        ));
+        return Err(AppError::bad_request("TOO_MANY_ROWS").with("max", 2000));
     }
     let mut rows = Vec::with_capacity(inputs.len());
     for item in inputs {
         if !members.contains(&item.enrollment_id) {
-            return Err(AppError::bad_request(
-                "Nilai hanya bisa diisi untuk anggota ekstrakurikuler ini",
-            ));
+            return Err(AppError::bad_request("STUDENT_NOT_IN_EXTRACURRICULAR"));
         }
         let description = match item.description {
             Some(raw) => {
                 if raw.chars().count() > MAX_DESCRIPTION_LEN {
-                    return Err(AppError::bad_request(
-                        "Deskripsi ekstrakurikuler maksimal 500 karakter",
-                    ));
+                    return Err(AppError::bad_request("FIELD_TOO_LONG")
+                        .with("field", "extracurricularDescription")
+                        .with("max", 500));
                 }
                 let trimmed = raw.trim();
                 (!trimmed.is_empty()).then(|| trimmed.to_owned())

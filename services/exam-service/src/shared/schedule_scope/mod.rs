@@ -4,20 +4,15 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::platform::academic::{AcademicLookupPort, TeachingAssignmentRef};
 use crate::platform::hr::HrLookupPort;
 use crate::shared::policy::{ExamCategory, ExamType, category_of};
 use crate::shared::teacher_scope::has_permission;
 
 pub use activity::ActivityScopeTarget;
-
-const ERR_SCHEDULE_FORBIDDEN: &str = "Anda tidak berwenang pada kegiatan atau jadwal ini";
-const ERR_FINAL_SCHEDULE: &str =
-    "Asesmen Sumatif Akhir Semester (ASAS) hanya dapat dikelola oleh admin ujian.";
-const ERR_EXAM_SCHEDULE: &str = "Jadwal ujian hanya dapat dikelola oleh panitia atau admin ujian.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ScopeAccess {
@@ -58,7 +53,7 @@ impl ScheduleScope {
         hr: Arc<dyn HrLookupPort>,
         academic: Arc<dyn AcademicLookupPort>,
         user: &AuthenticatedUser,
-    ) -> Result<Self, ExamError> {
+    ) -> Result<Self, AppError> {
         let access = if has_permission(user, "exam-schedules.manage-all") {
             ScopeAccess::ManageAll
         } else if has_permission(user, "exam-events.manage") {
@@ -98,7 +93,7 @@ impl ScheduleScope {
         !self.all_manage()
     }
 
-    pub async fn pairs_for(&mut self, sem: Uuid) -> Result<Vec<TeachingAssignmentRef>, ExamError> {
+    pub async fn pairs_for(&mut self, sem: Uuid) -> Result<Vec<TeachingAssignmentRef>, AppError> {
         if let Some(cached) = self.assignments.get(&sem) {
             return Ok(cached.clone());
         }
@@ -123,7 +118,7 @@ impl ScheduleScope {
         sem: Uuid,
         subj: Uuid,
         grade: Uuid,
-    ) -> Result<bool, ExamError> {
+    ) -> Result<bool, AppError> {
         if !self.grades.contains_key(&sem) {
             let pairs = self.pairs_for(sem).await?;
             let ids: Vec<Uuid> = pairs
@@ -154,7 +149,7 @@ impl ScheduleScope {
             .is_some_and(|set| set.contains(&grade)))
     }
 
-    async fn teaches_room(&mut self, sem: Uuid, subj: Uuid, room: Uuid) -> Result<bool, ExamError> {
+    async fn teaches_room(&mut self, sem: Uuid, subj: Uuid, room: Uuid) -> Result<bool, AppError> {
         let pairs = self.pairs_for(sem).await?;
         Ok(pairs
             .iter()
@@ -164,7 +159,7 @@ impl ScheduleScope {
     pub async fn assert_can_read_schedule(
         &mut self,
         sched: &ScheduleScopeTarget,
-    ) -> Result<(), ExamError> {
+    ) -> Result<(), AppError> {
         let ok = self.all_read()
             || (category_of(sched.exam_type) == ExamCategory::NonExam
                 && sched.created_by_id == Some(self.user_id))
@@ -177,12 +172,9 @@ impl ScheduleScope {
     pub async fn assert_can_manage_schedule(
         &mut self,
         sched: &ScheduleScopeTarget,
-    ) -> Result<(), ExamError> {
+    ) -> Result<(), AppError> {
         if sched.exam_type == ExamType::Final && !sched.is_makeup && !self.has_manage_all() {
-            return Err(ExamError::forbidden_code(
-                "FINAL_ADMIN_ONLY",
-                ERR_FINAL_SCHEDULE,
-            ));
+            return Err(AppError::forbidden("FINAL_ADMIN_ONLY"));
         }
         if self.all_manage() {
             return Ok(());
@@ -194,7 +186,7 @@ impl ScheduleScope {
                     .await?;
             return ok
                 .then_some(())
-                .ok_or_else(|| ExamError::forbidden_code("EXAM_ADMIN_ONLY", ERR_EXAM_SCHEDULE));
+                .ok_or_else(|| AppError::forbidden("EXAM_ADMIN_ONLY"));
         }
         let ok = sched.created_by_id == Some(self.user_id)
             || self
@@ -204,6 +196,6 @@ impl ScheduleScope {
     }
 }
 
-pub(super) fn forbidden_schedule() -> ExamError {
-    ExamError::forbidden_code("SCHEDULE_FORBIDDEN", ERR_SCHEDULE_FORBIDDEN)
+pub(super) fn forbidden_schedule() -> AppError {
+    AppError::forbidden("SCHEDULE_FORBIDDEN")
 }

@@ -1,14 +1,14 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use platform_core::ids::dedup_uuids;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::ExamSchedule;
 
 use super::{SCHEDULE_SELECT, ScheduleRow};
 
-pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSchedule>, ExamError> {
+pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSchedule>, AppError> {
     let sql = format!("{SCHEDULE_SELECT} WHERE s.id = $1");
     let row: Option<ScheduleRow> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(id)
@@ -20,7 +20,7 @@ pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamSch
 pub(crate) async fn find_by_ids(
     pool: &PgPool,
     ids: &[Uuid],
-) -> Result<Vec<ExamSchedule>, ExamError> {
+) -> Result<Vec<ExamSchedule>, AppError> {
     let unique = dedup_uuids(ids.iter().copied());
     if unique.is_empty() {
         return Ok(Vec::new());
@@ -37,7 +37,7 @@ pub(crate) async fn find_for_classroom(
     pool: &PgPool,
     classroom_id: Uuid,
     semester_id: Uuid,
-) -> Result<Vec<ExamSchedule>, ExamError> {
+) -> Result<Vec<ExamSchedule>, AppError> {
     let sql = format!(
         "{SCHEDULE_SELECT}
          WHERE s.classroom_id = $1
@@ -57,7 +57,7 @@ pub(crate) async fn find_for_classroom(
 pub(crate) async fn find_makeups_of(
     pool: &PgPool,
     original_id: Uuid,
-) -> Result<Vec<ExamSchedule>, ExamError> {
+) -> Result<Vec<ExamSchedule>, AppError> {
     let sql = format!(
         "{SCHEDULE_SELECT}
          WHERE s.kind = 'MAKEUP' AND s.makeup_of_id = $1
@@ -74,7 +74,7 @@ pub(crate) async fn find_makeups_for_student(
     pool: &PgPool,
     student_id: Uuid,
     semester_id: Uuid,
-) -> Result<Vec<ExamSchedule>, ExamError> {
+) -> Result<Vec<ExamSchedule>, AppError> {
     let sql = format!(
         "{SCHEDULE_SELECT}
          WHERE s.kind = 'MAKEUP'
@@ -97,7 +97,7 @@ pub(crate) async fn find_makeups_for_student(
 pub(crate) async fn list_offline_by_semester(
     pool: &PgPool,
     semester_id: Uuid,
-) -> Result<Vec<ExamSchedule>, ExamError> {
+) -> Result<Vec<ExamSchedule>, AppError> {
     let sql = format!(
         "{SCHEDULE_SELECT}
          WHERE s.semester_id = $1
@@ -118,7 +118,7 @@ pub(crate) async fn list_schedules_for_event_window(
     event_id: Uuid,
     from: Timestamp,
     to: Timestamp,
-) -> Result<Vec<ExamSchedule>, ExamError> {
+) -> Result<Vec<ExamSchedule>, AppError> {
     let sql = format!(
         "{SCHEDULE_SELECT}
          WHERE s.event_id = $1
@@ -139,7 +139,7 @@ pub(crate) async fn list_schedules_for_event_window(
 pub(crate) async fn list_ids_by_package(
     pool: &PgPool,
     package_id: Uuid,
-) -> Result<Vec<Uuid>, ExamError> {
+) -> Result<Vec<Uuid>, AppError> {
     let ids: Vec<Uuid> = sqlx::query_scalar(
         "SELECT id FROM exam_schedules WHERE package_id = $1 ORDER BY starts_at ASC, id ASC",
     )

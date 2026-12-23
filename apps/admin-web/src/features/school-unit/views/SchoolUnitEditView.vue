@@ -11,7 +11,7 @@ import {
   StepperSeparator,
   StepperTrigger,
 } from '@mts241alikhlash/ui/stepper'
-import { extractAdminError } from '@/shared/api/errorMessage'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import SchoolUnitAddressForm from '../components/SchoolUnitAddressForm.vue'
 import SchoolUnitInfoForm from '../components/SchoolUnitInfoForm.vue'
 import { useSchoolUnit } from '../composables/useSchoolUnit'
@@ -36,7 +36,7 @@ async function handleSaveSchoolUnit(payload: CreateSchoolUnitPayload) {
     await saveUnitMutation.mutateAsync(payload)
     activeStep.value = 2
   } catch (error: unknown) {
-    unitFormError.value = extractAdminError(
+    unitFormError.value = readServiceError(
       error,
       'Gagal menyimpan informasi unit sekolah.',
     )
@@ -49,7 +49,7 @@ async function handleSaveAddress(payload: CreateAddressPayload) {
     await saveAddressMutation.mutateAsync(payload)
     void router.push('/school-unit')
   } catch (error: unknown) {
-    addressFormError.value = extractAdminError(
+    addressFormError.value = readServiceError(
       error,
       'Gagal menyimpan alamat unit sekolah.',
     )

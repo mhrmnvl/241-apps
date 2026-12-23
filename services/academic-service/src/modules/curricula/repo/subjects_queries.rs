@@ -159,5 +159,5 @@ pub(crate) async fn find_by_id(pool: &PgPool, id: Uuid) -> Result<CurriculumSubj
     .fetch_optional(pool)
     .await?;
     row.map(CurriculumSubjectDto::from)
-        .ok_or_else(|| AppError::not_found("Mata pelajaran kurikulum tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("CURRICULUM_SUBJECT_NOT_FOUND"))
 }

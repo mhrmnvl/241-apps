@@ -17,12 +17,9 @@ pub(crate) async fn execute(
     let reason = validate_reason(&input.reason)?;
     let existing = repo::queries::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Kartu presensi tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CREDENTIAL_NOT_FOUND"))?;
     if existing.status != CredentialStatus::Active.as_str() {
-        return Err(AppError::conflict(
-            "CREDENTIAL_INACTIVE",
-            "Hanya kartu presensi aktif yang dapat diganti",
-        ));
+        return Err(AppError::conflict("CREDENTIAL_INACTIVE"));
     }
     let holder = resolve_single_holder(state.profile_lookup.as_ref(), existing.user_id).await?;
     let new_code = generate_credential_code();

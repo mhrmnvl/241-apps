@@ -11,18 +11,12 @@ use uuid::Uuid;
 
 use crate::state::FinanceState;
 
-pub(super) fn map_duplicate_source_ref(
-    err: AppError,
-    already_imported_message: String,
-) -> AppError {
+pub(super) fn map_duplicate_source_ref(err: AppError, already_imported: AppError) -> AppError {
     if matches!(
         err,
-        AppError::Conflict {
-            code: Some(ref code),
-            ..
-        } if code == "DUPLICATE_SOURCE_REF"
+        AppError::Conflict(ref refusal) if refusal.code == "DUPLICATE_SOURCE_REF"
     ) {
-        return AppError::conflict("ALREADY_IMPORTED", already_imported_message);
+        return already_imported;
     }
     err
 }

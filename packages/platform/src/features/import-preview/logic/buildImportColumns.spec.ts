@@ -15,10 +15,15 @@ const descriptors: ImportColumnDescriptor[] = [
     key: 'gender',
     header: 'Jenis Kelamin',
     align: 'left',
-    errorAliases: ['gender', 'jenis kelamin'],
     valueMap: { MALE: 'Laki-laki', FEMALE: 'Perempuan' },
   },
 ]
+
+const GENDER_REQUIRED = {
+  code: 'FIELD_REQUIRED',
+  message: 'Field required',
+  data: { field: 'gender' },
+}
 
 function columnId(column: {
   id?: string
@@ -93,7 +98,7 @@ describe('buildImportColumns', () => {
     expect(vnode.children).toBe('Laki-laki')
   })
 
-  it('shows an error tooltip for a column matched by its aliases', () => {
+  it('shows an issue in the column of its field', () => {
     const columns = buildImportColumns<Row>({
       descriptors,
       actions: {},
@@ -103,14 +108,14 @@ describe('buildImportColumns', () => {
     const vnode = renderCell(columns, 'gender', {
       row: 1,
       status: 'FAILED',
-      error: 'Jenis kelamin harus Laki-laki atau Perempuan',
+      issues: [GENDER_REQUIRED],
       data: { name: 'Budi' },
     })
 
     expect(typeof vnode.children).not.toBe('string')
   })
 
-  it('ignores a column whose aliases do not match the error text', () => {
+  it('keeps the other columns plain', () => {
     const columns = buildImportColumns<Row>({
       descriptors,
       actions: {},
@@ -120,7 +125,7 @@ describe('buildImportColumns', () => {
     const vnode = renderCell(columns, 'name', {
       row: 1,
       status: 'FAILED',
-      error: 'Jenis kelamin harus Laki-laki atau Perempuan',
+      issues: [GENDER_REQUIRED],
       data: { name: 'Budi' },
     })
 

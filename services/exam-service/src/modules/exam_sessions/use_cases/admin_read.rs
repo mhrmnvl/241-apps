@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::{ExamSessionAuditLog, RoomAccessService};
 use crate::modules::exam_schedules::{ExamScheduleKind, find_schedule_by_id};
 use crate::modules::exam_sessions::domain::{ExamSession, SessionTimelineEntry, TimelineKind};
@@ -32,7 +32,7 @@ async fn resolve_student_meta(
         HashMap<Uuid, (Option<String>, Option<String>)>,
         HashMap<Uuid, String>,
     ),
-    ExamError,
+    AppError,
 > {
     if student_ids.is_empty() {
         return Ok((HashMap::new(), HashMap::new()));
@@ -66,10 +66,10 @@ pub async fn list_schedule_sessions(
     user: &AuthenticatedUser,
     schedule_id: Uuid,
     query: ScheduleSessionsQuery,
-) -> Result<PaginatedScheduleSessions, ExamError> {
+) -> Result<PaginatedScheduleSessions, AppError> {
     let schedule = find_schedule_by_id(&state.pool, schedule_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Jadwal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"))?;
     let mut scope = ScheduleScope::for_user(state.hr.clone(), state.academic.clone(), user)?;
     let target = ScheduleScopeTarget {
         exam_type: schedule.exam_type,
@@ -114,7 +114,7 @@ async fn authorize_session_view(
     state: &ExamState,
     user: &AuthenticatedUser,
     session: &ExamSession,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     match session.room_id {
         None => RoomAccessService::assert_can_view_without_room(user),
         Some(room_id) => {
@@ -130,10 +130,10 @@ pub async fn list_session_audit_logs(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
-) -> Result<Vec<ExamSessionAuditLog>, ExamError> {
+) -> Result<Vec<ExamSessionAuditLog>, AppError> {
     let session = repo::sessions::find_by_id(&state.pool, session_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Sesi ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SESSION_NOT_FOUND"))?;
     authorize_session_view(state, user, &session).await?;
     repo::events::list_audit_logs_by_session(&state.pool, session_id).await
 }
@@ -142,10 +142,10 @@ pub async fn get_session_timeline(
     state: &ExamState,
     user: &AuthenticatedUser,
     session_id: Uuid,
-) -> Result<Vec<SessionTimelineEntry>, ExamError> {
+) -> Result<Vec<SessionTimelineEntry>, AppError> {
     let session = repo::sessions::find_by_id(&state.pool, session_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Sesi ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_SESSION_NOT_FOUND"))?;
     authorize_session_view(state, user, &session).await?;
     let (events, audits) = tokio::try_join!(
         repo::events::list_session_events(&state.pool, session_id),

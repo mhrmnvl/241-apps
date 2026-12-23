@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref } from 'vue'
 import {
@@ -14,7 +15,6 @@ import {
   TabsList,
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
-import { extractFinanceError } from '../../shared/format'
 import type { PostOpeningBalancePayload } from '../../shared/types'
 import OpeningBalanceForm from '../components/OpeningBalanceForm.vue'
 import PeriodActionDialogs from '../components/PeriodActionDialogs.vue'
@@ -94,7 +94,7 @@ async function handleReopen(payload: {
     await reopenPeriodMutation.mutateAsync(payload)
     reopenTarget.value = null
   } catch (error: unknown) {
-    reopenError.value = extractFinanceError(
+    reopenError.value = readServiceError(
       error,
       'Gagal membuka kembali periode.',
     )
@@ -115,10 +115,7 @@ async function confirmOpeningBalance() {
     pendingOpeningPayload.value = null
   } catch (error: unknown) {
     pendingOpeningPayload.value = null
-    openingError.value = extractFinanceError(
-      error,
-      'Gagal memposting saldo awal.',
-    )
+    openingError.value = readServiceError(error, 'Gagal memposting saldo awal.')
   }
 }
 </script>

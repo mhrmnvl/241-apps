@@ -68,7 +68,7 @@ pub(crate) async fn update(
     .await?
     .rows_affected();
     if affected == 0 {
-        return Err(AppError::not_found("Judul buku tidak ditemukan"));
+        return Err(AppError::not_found("BOOK_TITLE_NOT_FOUND"));
     }
     Ok(())
 }
@@ -96,12 +96,9 @@ pub(crate) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<(), AppError>
         .fetch_one(pool)
         .await?;
         if has_copies {
-            return Err(AppError::conflict(
-                "TITLE_HAS_COPIES",
-                "Judul buku masih memiliki eksemplar aktif",
-            ));
+            return Err(AppError::conflict("TITLE_HAS_COPIES"));
         }
-        return Err(AppError::not_found("Judul buku tidak ditemukan"));
+        return Err(AppError::not_found("BOOK_TITLE_NOT_FOUND"));
     }
     Ok(())
 }

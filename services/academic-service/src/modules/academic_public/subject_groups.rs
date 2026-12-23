@@ -8,8 +8,6 @@ use super::dtos::{
     RawCurriculumSubject, RawGradeCurriculum, RawGradeSubjectLayout,
 };
 
-pub(crate) const DEFAULT_SUBJECT_GROUP_LABEL: &str = "Umum & Utama";
-
 pub(crate) fn cmp_name(left: &str, right: &str) -> Ordering {
     left.to_lowercase()
         .cmp(&right.to_lowercase())
@@ -45,7 +43,7 @@ pub(crate) fn resolve_grade_curriculum(
 
 struct GradeGroupBuilder<'a> {
     groups: Vec<AcademicPublicSubjectGroupDto>,
-    group_index: HashMap<String, usize>,
+    group_index: HashMap<Option<String>, usize>,
     seen_in_grade: HashSet<Uuid>,
     displayed_subject_ids: &'a mut HashSet<Uuid>,
 }
@@ -60,7 +58,7 @@ impl<'a> GradeGroupBuilder<'a> {
         }
     }
 
-    fn push(&mut self, label: &str, subject_id: Uuid, subject: &RawActiveSubject) {
+    fn push(&mut self, label: Option<&str>, subject_id: Uuid, subject: &RawActiveSubject) {
         if !self.seen_in_grade.insert(subject_id) {
             return;
         }
@@ -69,13 +67,14 @@ impl<'a> GradeGroupBuilder<'a> {
             code: subject.code.clone(),
             name: subject.name.clone(),
         };
-        if let Some(&idx) = self.group_index.get(label) {
+        let label = label.map(str::to_owned);
+        if let Some(&idx) = self.group_index.get(&label) {
             self.groups[idx].subjects.push(item);
         } else {
             let idx = self.groups.len();
-            self.group_index.insert(label.to_owned(), idx);
+            self.group_index.insert(label.clone(), idx);
             self.groups.push(AcademicPublicSubjectGroupDto {
-                label: label.to_owned(),
+                label,
                 subjects: vec![item],
             });
         }
@@ -106,19 +105,14 @@ pub(crate) fn build_subject_groups(
             .parent_label
             .as_deref()
             .map(str::trim)
-            .filter(|part| !part.is_empty())
-            .unwrap_or(DEFAULT_SUBJECT_GROUP_LABEL);
+            .filter(|part| !part.is_empty());
         builder.push(label, layout.subject_id, subject);
     }
 
     let mut unlaid_out: Vec<&RawCurriculumSubject> = active_curriculum_subjects.to_vec();
     unlaid_out.sort_by(|left, right| cmp_name(&left.subject.name, &right.subject.name));
     for entry in unlaid_out {
-        builder.push(
-            DEFAULT_SUBJECT_GROUP_LABEL,
-            entry.subject_id,
-            &entry.subject,
-        );
+        builder.push(None, entry.subject_id, &entry.subject);
     }
     builder.groups
 }

@@ -110,7 +110,16 @@ describe('EnrollmentListView', () => {
         created: 1,
         changed: 1,
         written: 1,
-        failed: [{ applicationId: 'app-9', reason: 'student-service timeout' }],
+        failed: [
+          {
+            applicationId: 'app-9',
+            refusal: {
+              code: 'STUDENT_NIS_NOT_UPDATED',
+              message: 'Student nis not updated',
+              data: {},
+            },
+          },
+        ],
       })
       .mockResolvedValueOnce({
         academicYearId: 'ay-1',
@@ -187,7 +196,7 @@ describe('EnrollmentListView', () => {
         {
           applicationId: 'app-1',
           outcome: 'ENROLLED',
-          reason: null,
+          refusal: null,
         },
       ],
     })

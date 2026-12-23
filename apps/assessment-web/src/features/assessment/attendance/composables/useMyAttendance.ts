@@ -1,7 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import { assessmentErrorMessage } from '@/shared/api/errorMessage'
 import { attendanceApi } from '../api/attendanceApi'
 import { ATTENDANCE_TEXT_CLASS } from '../constants/attendanceStatus'
 import { buildCalendarDays, toDateKey } from '../logic/myAttendanceCalendar'
@@ -22,9 +22,7 @@ export function useMyAttendance() {
     () => query.error.value,
     (error) => {
       if (error) {
-        toast.error(
-          assessmentErrorMessage(error, 'Gagal memuat kehadiran Anda.'),
-        )
+        toast.error(readServiceError(error, 'Gagal memuat kehadiran Anda.'))
       }
     },
   )

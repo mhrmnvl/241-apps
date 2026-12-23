@@ -1,10 +1,10 @@
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::AdjustedPackageItemKey;
 use crate::modules::exam_packages::dtos::AdjustPackageItemKeyRequest;
 use crate::modules::exam_packages::repo;
@@ -18,19 +18,17 @@ use crate::state::ExamState;
 
 fn validate_adjust_reason_and_presence(
     req: &AdjustPackageItemKeyRequest,
-) -> Result<String, ExamError> {
+) -> Result<String, AppError> {
     let reason = assert_recovery_reason(Some(&req.reason))?;
     if req.reason.trim().chars().count() > MAX_REASON_LENGTH {
-        return Err(ExamError::bad_request(
-            "Alasan tindakan maksimal 300 karakter",
-        ));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "reason")
+            .with("max", 300));
     }
     if req.resolution == ItemResolution::KeyOverride
         && req.override_content.as_ref().is_none_or(Value::is_null)
     {
-        return Err(ExamError::bad_request(
-            "Kunci jawaban pengganti wajib diisi untuk KEY_OVERRIDE",
-        ));
+        return Err(AppError::bad_request("KEY_OVERRIDE_REQUIRED"));
     }
     Ok(reason)
 }
@@ -40,21 +38,21 @@ async fn resolve_override_content(
     resolution: ItemResolution,
     pin: QuestionPin,
     override_content: Option<Value>,
-) -> Result<Option<Value>, ExamError> {
+) -> Result<Option<Value>, AppError> {
     if resolution != ItemResolution::KeyOverride {
         return Ok(None);
     }
-    let candidate = override_content.filter(|v| !v.is_null()).ok_or_else(|| {
-        ExamError::bad_request("Kunci jawaban pengganti wajib diisi untuk KEY_OVERRIDE")
-    })?;
+    let candidate = override_content
+        .filter(|v| !v.is_null())
+        .ok_or_else(|| AppError::bad_request("KEY_OVERRIDE_REQUIRED"))?;
     let pinned = find_pinned_versions(pool, &[pin])
         .await?
         .into_iter()
         .next()
-        .ok_or_else(|| ExamError::not_found("Soal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("QUESTION_NOT_FOUND"))?;
     let normalized = prepare_key_override(pinned.question_type, &pinned.content, &candidate)?;
     let stored = serde_json::to_value(&normalized)
-        .map_err(|err| ExamError::internal(format!("serialize key override: {err}")))?;
+        .map_err(|err| AppError::internal(format!("serialize key override: {err}")))?;
     Ok(Some(stored))
 }
 
@@ -62,10 +60,10 @@ async fn find_target_pin(
     pool: &PgPool,
     package_id: Uuid,
     item_id: Uuid,
-) -> Result<QuestionPin, ExamError> {
+) -> Result<QuestionPin, AppError> {
     let pkg = repo::read::find_by_id(pool, package_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Paket soal tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("EXAM_PACKAGE_NOT_FOUND"))?;
     pkg.items
         .iter()
         .find(|row| row.id == item_id || row.question_id == item_id)
@@ -73,7 +71,7 @@ async fn find_target_pin(
             question_id: row.question_id,
             number: row.question_version,
         })
-        .ok_or_else(|| ExamError::not_found("Soal tidak ada di paket ini"))
+        .ok_or_else(|| AppError::not_found("QUESTION_NOT_IN_PACKAGE"))
 }
 
 pub(crate) async fn adjust_item_key(
@@ -82,7 +80,7 @@ pub(crate) async fn adjust_item_key(
     package_id: Uuid,
     item_id: Uuid,
     req: AdjustPackageItemKeyRequest,
-) -> Result<AdjustedPackageItemKey, ExamError> {
+) -> Result<AdjustedPackageItemKey, AppError> {
     let reason = validate_adjust_reason_and_presence(&req)?;
     let pin = find_target_pin(&state.pool, package_id, item_id).await?;
     let stored_override =

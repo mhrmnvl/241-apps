@@ -28,7 +28,7 @@ pub(crate) async fn execute(
         Some(id) => Some(
             find_account_by_id_tx(&state.pool, id)
                 .await?
-                .ok_or_else(|| AppError::not_found("Akun COA tidak ditemukan"))?,
+                .ok_or_else(|| AppError::not_found("COA_ACCOUNT_NOT_FOUND"))?,
         ),
         None => None,
     };
@@ -36,7 +36,7 @@ pub(crate) async fn execute(
         Some(id) => Some(
             find_fund_by_id_tx(&state.pool, id)
                 .await?
-                .ok_or_else(|| AppError::not_found("Dana tidak ditemukan"))?,
+                .ok_or_else(|| AppError::not_found("FUND_NOT_FOUND"))?,
         ),
         None => None,
     };

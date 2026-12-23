@@ -11,7 +11,6 @@ use utoipa::IntoParams;
 
 use super::domain::{AttendancePeriodDto, PeriodClosedDto};
 use super::use_cases;
-use crate::shared::error::{PeriodIncompleteEnvelope, PresenceHttpError};
 use crate::state::PresenceState;
 
 #[derive(Debug, Default, Deserialize, IntoParams)]
@@ -67,7 +66,7 @@ pub(crate) async fn handle_list_periods(
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
-        (status = 409, body = PeriodIncompleteEnvelope),
+        (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )
 )]
@@ -75,7 +74,7 @@ pub(crate) async fn handle_close_period(
     user: AuthenticatedUser,
     State(state): State<PresenceState>,
     Path((year, month)): Path<(i32, i32)>,
-) -> Result<ApiResponse<AttendancePeriodDto>, PresenceHttpError> {
+) -> Result<ApiResponse<AttendancePeriodDto>, AppError> {
     assert_permissions(&user, &["presence-periods.close"])?;
     let actor_id = user.user_uuid()?;
     Ok(ApiResponse::ok(

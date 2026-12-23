@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
+use platform_core::error::Refusal;
 use reqwest::header::{CONTENT_TYPE, COOKIE, SET_COOKIE};
 use reqwest::{Client, Method, Response};
 use serde_json::{Map, Value, json};
@@ -43,7 +44,7 @@ pub(super) fn weight_json_value(value: f64) -> Value {
 }
 
 pub(super) fn extract_weights(bobot: &Value) -> Result<RdmClassWeights, RdmGatewayError> {
-    let err = || RdmGatewayError::new(RdmStep::Rows, "Bobot kelas di RDM belum diatur");
+    let err = || RdmGatewayError::new(RdmStep::Rows, "RDM_WEIGHTS_NOT_SET");
     let bk = bobot.get("bobotkelas").ok_or_else(err)?;
     let summative = json_number_f64(bk.get("harian")).ok_or_else(err)?;
     let final_weight = json_number_f64(bk.get("paspat")).ok_or_else(err)?;
@@ -133,12 +134,12 @@ impl HttpRdmTransport {
         let resp = req
             .send()
             .await
-            .map_err(|_| RdmGatewayError::new(step, "RDM tidak dapat dihubungi"))?;
+            .map_err(|_| RdmGatewayError::new(step, "RDM_UNREACHABLE"))?;
         self.store_cookies(&resp);
         if !resp.status().is_success() {
-            return Err(RdmGatewayError::new(
+            return Err(RdmGatewayError::from_refusal(
                 step,
-                format!("RDM membalas HTTP {}", resp.status().as_u16()),
+                Refusal::new("RDM_HTTP_ERROR").with("status", resp.status().as_u16()),
             ));
         }
         Ok(resp)
@@ -154,20 +155,20 @@ impl HttpRdmTransport {
             .and_then(|v| v.to_str().ok())
             .is_some_and(|v| v.contains("json"));
         if !is_json {
-            return Err(RdmGatewayError::new(step, "Balasan RDM tidak dikenali"));
+            return Err(RdmGatewayError::new(step, "RDM_REPLY_UNKNOWN"));
         }
         let value: Value = resp
             .json()
             .await
-            .map_err(|_| RdmGatewayError::new(step, "Balasan RDM tidak dikenali"))?;
+            .map_err(|_| RdmGatewayError::new(step, "RDM_REPLY_UNKNOWN"))?;
         if !value.is_object() {
-            return Err(RdmGatewayError::new(step, "Balasan RDM tidak dikenali"));
+            return Err(RdmGatewayError::new(step, "RDM_REPLY_UNKNOWN"));
         }
         if value.get("success").and_then(Value::as_bool) == Some(false) {
             let msg = value
                 .get("message")
                 .and_then(Value::as_str)
-                .unwrap_or("RDM menolak permintaan");
+                .unwrap_or("success=false");
             return Ok(JsonOutcome::Refused(msg.to_owned()));
         }
         Ok(JsonOutcome::Ok(value))
@@ -206,7 +207,7 @@ impl HttpRdmTransport {
             .await?
         {
             JsonOutcome::Ok(v) => Ok(v),
-            JsonOutcome::Refused(msg) => Err(RdmGatewayError::new(step, msg)),
+            JsonOutcome::Refused(msg) => Err(RdmGatewayError::refused(step, &msg)),
         }
     }
 }

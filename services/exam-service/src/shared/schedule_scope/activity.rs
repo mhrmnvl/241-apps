@@ -1,14 +1,9 @@
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::shared::policy::{ExamCategory, ExamType, category_of};
 
 use super::{ScheduleScope, forbidden_schedule};
-
-const ERR_FINAL_ACTIVITY: &str =
-    "Asesmen Sumatif Akhir Semester (ASAS) hanya dapat dibuat oleh tata usaha atau kurikulum.";
-const ERR_EXAM_ACTIVITY: &str =
-    "Kegiatan ujian hanya dapat dikelola oleh panitia atau admin ujian.";
 
 #[derive(Debug, Clone)]
 pub struct ActivityScopeTarget {
@@ -21,7 +16,7 @@ pub struct ActivityScopeTarget {
 }
 
 impl ScheduleScope {
-    async fn can_read_activity(&mut self, act: &ActivityScopeTarget) -> Result<bool, ExamError> {
+    async fn can_read_activity(&mut self, act: &ActivityScopeTarget) -> Result<bool, AppError> {
         if self.all_read() {
             return Ok(true);
         }
@@ -46,7 +41,7 @@ impl ScheduleScope {
     pub async fn assert_can_read_activity(
         &mut self,
         act: &ActivityScopeTarget,
-    ) -> Result<(), ExamError> {
+    ) -> Result<(), AppError> {
         if self.can_read_activity(act).await? {
             return Ok(());
         }
@@ -57,21 +52,15 @@ impl ScheduleScope {
         &mut self,
         act: &ActivityScopeTarget,
         classroom_ids: Option<&[Uuid]>,
-    ) -> Result<(), ExamError> {
+    ) -> Result<(), AppError> {
         if act.exam_type == ExamType::Final && !self.has_manage_all() {
-            return Err(ExamError::forbidden_code(
-                "FINAL_ADMIN_ONLY",
-                ERR_FINAL_ACTIVITY,
-            ));
+            return Err(AppError::forbidden("FINAL_ADMIN_ONLY"));
         }
         if self.all_manage() {
             return Ok(());
         }
         if category_of(act.exam_type) == ExamCategory::Exam {
-            return Err(ExamError::forbidden_code(
-                "EXAM_ADMIN_ONLY",
-                ERR_EXAM_ACTIVITY,
-            ));
+            return Err(AppError::forbidden("EXAM_ADMIN_ONLY"));
         }
         let target_rooms = classroom_ids
             .filter(|r| !r.is_empty())
@@ -99,7 +88,7 @@ impl ScheduleScope {
         &mut self,
         activities: Vec<T>,
         target: impl Fn(&T) -> ActivityScopeTarget,
-    ) -> Result<Vec<T>, ExamError> {
+    ) -> Result<Vec<T>, AppError> {
         if self.all_read() {
             return Ok(activities);
         }

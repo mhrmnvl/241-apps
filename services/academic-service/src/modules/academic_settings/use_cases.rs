@@ -7,7 +7,7 @@ use super::repo;
 pub(super) async fn get_settings(pool: &PgPool) -> Result<AcademicSettingDto, AppError> {
     repo::find_singleton(pool)
         .await?
-        .ok_or_else(|| AppError::not_found("Pengaturan akademik tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("ACADEMIC_SETTINGS_NOT_FOUND"))
 }
 
 pub(super) async fn update_settings(

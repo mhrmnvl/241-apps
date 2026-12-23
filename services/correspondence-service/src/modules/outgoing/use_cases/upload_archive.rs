@@ -1,12 +1,13 @@
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::outgoing::domain::{ArchiveFileMeta, OutgoingLetter, OutgoingLetterStatus};
 use crate::modules::outgoing::repo;
 use crate::modules::outgoing::use_cases::write_outgoing_audit;
-use crate::shared::upload::validate_archive_upload;
+use crate::shared::upload::{MAX_UPLOAD_BYTES, validate_archive_upload};
 use crate::state::CorrespondenceState;
 
 async fn delete_best_effort(state: &CorrespondenceState, key: &str, reason: &str) {
@@ -50,12 +51,9 @@ fn clamp_original_name(raw: &str) -> String {
 async fn ensure_archive_uploadable(state: &CorrespondenceState, id: Uuid) -> Result<(), AppError> {
     let existing = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Surat keluar tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("OUTGOING_LETTER_NOT_FOUND"))?;
     if existing.status == OutgoingLetterStatus::Void {
-        return Err(AppError::conflict(
-            "LETTER_STATUS_INVALID",
-            "File arsip tidak dapat diunggah untuk surat yang sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("LETTER_CANCELLED"));
     }
     Ok(())
 }
@@ -69,9 +67,8 @@ pub(crate) async fn execute(
 ) -> Result<OutgoingLetter, AppError> {
     let actor_id = user.user_uuid()?;
     let validated = validate_archive_upload(file_name, bytes)?;
-    let size_bytes = i32::try_from(validated.bytes.len()).map_err(|_| {
-        AppError::bad_request_code("FILE_TOO_LARGE", "Ukuran file melebihi batas maksimal 5 MB")
-    })?;
+    let size_bytes =
+        i32::try_from(validated.bytes.len()).map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
     ensure_archive_uploadable(state, id).await?;
     let new_key = format!(
         "correspondence/outgoing/{id}-{}.{}",

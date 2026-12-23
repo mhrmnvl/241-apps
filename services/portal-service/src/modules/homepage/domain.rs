@@ -66,9 +66,10 @@ impl UpdateHomepageSectionInput {
         if let Some(count) = self.item_count
             && !(1..=12).contains(&count)
         {
-            return Err(AppError::bad_request(
-                "itemCount harus bernilai antara 1 dan 12",
-            ));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+                .with("field", "itemCount")
+                .with("min", 1)
+                .with("max", 12));
         }
         Ok(())
     }
@@ -172,9 +173,7 @@ pub(crate) fn to_setting_dto(row: HomepageSectionRecord) -> HomepageSectionSetti
 pub(crate) fn normalize_search_query(raw: Option<&str>) -> Result<String, AppError> {
     let trimmed = raw.unwrap_or("").trim();
     if trimmed.chars().count() > MAX_SEARCH_QUERY_LEN {
-        return Err(AppError::bad_request(
-            "Kata kunci pencarian maksimal 100 karakter",
-        ));
+        return Err(AppError::bad_request("SEARCH_TOO_LONG").with("max", 100));
     }
     Ok(trimmed.to_owned())
 }

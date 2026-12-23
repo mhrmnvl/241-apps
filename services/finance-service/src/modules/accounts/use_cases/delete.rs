@@ -9,7 +9,7 @@ use crate::state::FinanceState;
 
 pub(crate) async fn execute(state: &FinanceState, id: Uuid) -> Result<(), AppError> {
     let Some(existing) = repo::find_account_by_id_tx(&state.pool, id).await? else {
-        return Err(AppError::not_found("Akun tidak ditemukan"));
+        return Err(AppError::not_found("ACCOUNT_NOT_FOUND"));
     };
     assert_system_account_deletable(&existing)?;
     let usage = repo::get_usage(&state.pool, id).await?;

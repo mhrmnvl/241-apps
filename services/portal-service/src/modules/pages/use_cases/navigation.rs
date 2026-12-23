@@ -18,10 +18,7 @@ async fn assert_page_target_tx(
     if let Some(pid) = page_id
         && !nav_repo::active_page_exists_tx(tx, pid).await?
     {
-        return Err(AppError::bad_request_code(
-            "INVALID_PAGE",
-            "Halaman tujuan navigasi tidak ditemukan atau sudah dihapus",
-        ));
+        return Err(AppError::bad_request("TARGET_PAGE_NOT_FOUND"));
     }
     Ok(())
 }
@@ -64,7 +61,7 @@ pub(crate) async fn update_nav_item(
     let mut tx = state.pool.begin().await?;
     let existing = nav_repo::lock_nav_item_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Item navigasi tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("NAVIGATION_ITEM_NOT_FOUND"))?;
     let (page_id, route_key, external_url) = match &cmd.destination {
         Some(dest) => dest.as_columns(),
         None => (
@@ -91,7 +88,7 @@ pub(crate) async fn update_nav_item(
         },
     )
     .await?
-    .ok_or_else(|| AppError::not_found("Item navigasi tidak ditemukan"))?;
+    .ok_or_else(|| AppError::not_found("NAVIGATION_ITEM_NOT_FOUND"))?;
     tx.commit().await?;
     state.public_cache.invalidate().await;
     Ok(to_nav_item_dto(updated))
@@ -113,7 +110,7 @@ pub(crate) async fn reorder_nav_items(
 pub(crate) async fn delete_nav_item(state: &PortalState, id: Uuid) -> Result<(), AppError> {
     let mut tx = state.pool.begin().await?;
     if !nav_repo::delete_nav_item_tx(&mut tx, id).await? {
-        return Err(AppError::not_found("Item navigasi tidak ditemukan"));
+        return Err(AppError::not_found("NAVIGATION_ITEM_NOT_FOUND"));
     }
     tx.commit().await?;
     state.public_cache.invalidate().await;

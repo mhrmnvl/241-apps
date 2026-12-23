@@ -1,9 +1,9 @@
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::error::ExamError;
 pub use crate::modules::exam_rooms::{ExamSessionAuditLog, ExamSessionStatus, SessionAuditAction};
 
 pub const fn session_status_str(status: ExamSessionStatus) -> &'static str {
@@ -32,13 +32,13 @@ impl ExamClient {
 }
 
 impl FromStr for ExamClient {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "ISTIQRA" => Ok(Self::Istiqra),
             "SEB" => Ok(Self::Seb),
-            _ => Err(ExamError::internal(format!("invalid exam client: {s}"))),
+            _ => Err(AppError::internal(format!("invalid exam client: {s}"))),
         }
     }
 }
@@ -85,7 +85,7 @@ impl SessionEventType {
 }
 
 impl FromStr for SessionEventType {
-    type Err = ExamError;
+    type Err = AppError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
@@ -99,7 +99,7 @@ impl FromStr for SessionEventType {
             "LEFT_APP" => Ok(Self::LeftApp),
             "VIOLATION_LOCKED" => Ok(Self::ViolationLocked),
             "CALL_SUSPENDED" => Ok(Self::CallSuspended),
-            _ => Err(ExamError::internal(format!("invalid event type: {s}"))),
+            _ => Err(AppError::internal(format!("invalid event type: {s}"))),
         }
     }
 }

@@ -7,7 +7,7 @@ use sqlx::PgPool;
 fn assert_not_set_up<T>(result: Result<T, AppError>) {
     assert!(matches!(
         result,
-        Err(AppError::NotFound { code: Some(code), .. }) if code == "SCHOOL_UNIT_NOT_SET_UP"
+        Err(AppError::NotFound(refusal)) if refusal.code == "SCHOOL_UNIT_NOT_SET_UP"
     ));
 }
 

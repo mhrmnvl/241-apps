@@ -2366,12 +2366,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -4510,7 +4504,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Unit aset berhasil dihapus"
+            "description": "Asset unit deleted"
           },
           "401": {
             "content": {
@@ -4854,7 +4848,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Aset inventaris berhasil dihapus"
+            "description": "Asset deleted"
           },
           "401": {
             "content": {
@@ -5250,7 +5244,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Kategori inventaris berhasil dihapus"
+            "description": "Category deleted"
           },
           "401": {
             "content": {
@@ -5506,7 +5500,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Kondisi inventaris berhasil dihapus"
+            "description": "Condition deleted"
           },
           "401": {
             "content": {
@@ -5836,7 +5830,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Sumber dana inventaris berhasil dihapus"
+            "description": "Funding source deleted"
           },
           "401": {
             "content": {
@@ -6460,7 +6454,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Lokasi inventaris berhasil dihapus"
+            "description": "Location deleted"
           },
           "401": {
             "content": {
@@ -6753,7 +6747,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Status inventaris berhasil dihapus"
+            "description": "Status deleted"
           },
           "400": {
             "content": {

@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { createPageColumns } from '../components/pageColumns'
 import { usePageMutations, usePagesListQuery } from '../composables/usePages'
 import type { PortalPage } from '../types'
@@ -35,7 +35,7 @@ async function handlePublish(page: PortalPage) {
       body: { version: page.version },
     })
   } catch (error: unknown) {
-    toast.error(getPortalErrorMessage(error, 'Gagal menerbitkan halaman.'))
+    toast.error(readServiceError(error, 'Gagal menerbitkan halaman.'))
   }
 }
 

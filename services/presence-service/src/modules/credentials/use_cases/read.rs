@@ -24,20 +24,15 @@ fn parse_print_user_ids(pairs: &[(String, String)]) -> Result<Vec<Uuid>, AppErro
             continue;
         }
         for part in trimmed_val.split(',') {
-            let uuid = Uuid::parse_str(part.trim()).map_err(|_| {
-                AppError::bad_request_code(
-                    "INVALID_USER_IDS",
-                    "Parameter userIds harus berisi daftar UUID yang valid",
-                )
-            })?;
+            let uuid = Uuid::parse_str(part.trim())
+                .map_err(|_| AppError::bad_request("INVALID_USER_IDS"))?;
             parsed.push(uuid);
         }
     }
     if parsed.is_empty() || parsed.len() > MAX_PRINT_USER_IDS {
-        return Err(AppError::bad_request_code(
-            "INVALID_USER_IDS",
-            format!("Parameter userIds wajib berisi 1 hingga {MAX_PRINT_USER_IDS} UUID"),
-        ));
+        return Err(
+            AppError::bad_request("USER_COUNT_OUT_OF_RANGE").with("max", MAX_PRINT_USER_IDS)
+        );
     }
     let mut seen = HashSet::with_capacity(parsed.len());
     parsed.retain(|id| seen.insert(*id));
@@ -114,7 +109,7 @@ pub(crate) async fn list(
 pub(crate) async fn get(state: &PresenceState, id: Uuid) -> Result<CredentialDto, AppError> {
     let row = repo::queries::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Kartu presensi tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CREDENTIAL_NOT_FOUND"))?;
     let holder = resolve_single_holder(state.profile_lookup.as_ref(), row.user_id).await?;
     row.into_dto(holder)
 }

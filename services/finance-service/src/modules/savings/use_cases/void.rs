@@ -50,7 +50,7 @@ async fn execute_void_tx(
     let mut tx = state.pool.begin().await?;
     let (account, tx_row) = tx_reader::find_account_and_tx_for_update_tx(&mut tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Transaksi tabungan tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("SAVINGS_TX_NOT_FOUND"))?;
     assert_savings_tx_voidable(&tx_row, &account)?;
 
     let active_deposit = tx_reader::find_active_deposit_for_savings_tx(&mut tx, tx_row.id).await?;

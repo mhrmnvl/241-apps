@@ -1,9 +1,9 @@
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::{RoomAccessService, assert_recovery_reason};
 use crate::modules::exam_schedules::find_schedule_by_id;
 use crate::modules::exam_sessions::domain::session_times::{
@@ -21,17 +21,17 @@ use super::audit_session_mirror;
 pub(crate) async fn load_session(
     state: &ExamState,
     session_id: Uuid,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     repo::sessions::find_by_id(&state.pool, session_id)
         .await?
-        .ok_or_else(|| ExamError::not_found("Sesi ujian tidak ditemukan"))
+        .ok_or_else(|| AppError::not_found("EXAM_SESSION_NOT_FOUND"))
 }
 
 pub(crate) async fn authorize_technician(
     state: &ExamState,
     user: &AuthenticatedUser,
     session: &ExamSession,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     match session.room_id {
         None => RoomAccessService::assert_can_act_without_room(user),
         Some(room_id) => {
@@ -48,7 +48,7 @@ async fn authorize_release(
     user: &AuthenticatedUser,
     session: &ExamSession,
     now: Timestamp,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     match session.room_id {
         None => RoomAccessService::assert_can_act_without_room(user),
         Some(room_id) => {
@@ -64,12 +64,9 @@ fn build_release_patch(
     cur: &ExamSession,
     actor_id: Uuid,
     now: Timestamp,
-) -> Result<RecoveryBuild, ExamError> {
+) -> Result<RecoveryBuild, AppError> {
     if cur.status != ExamSessionStatus::InProgress {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Sesi sudah selesai dan tidak bisa dilepas",
-        ));
+        return Err(AppError::conflict("SESSION_FINISHED"));
     }
     Ok(RecoveryBuild {
         patch: SessionPatch {
@@ -89,7 +86,7 @@ pub async fn release_session(
     session_id: Uuid,
     reason: &str,
     now: Timestamp,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let trimmed = assert_recovery_reason(reason)?;
     let session = load_session(state, session_id).await?;
     authorize_release(state, user, &session, now).await?;
@@ -107,7 +104,7 @@ pub async fn release_session(
         RecoveryEffects::default(),
     )
     .await?
-    .ok_or_else(|| ExamError::conflict("CONFLICT", "Sesi sudah selesai dan tidak bisa dilepas"))?;
+    .ok_or_else(|| AppError::conflict("SESSION_FINISHED"))?;
     state.my_exams_cache.invalidate(&released.user_id).await;
     audit_session_mirror(
         state,
@@ -124,12 +121,9 @@ fn build_extend_patch(
     cur: &ExamSession,
     added: i32,
     ends_at: Timestamp,
-) -> Result<RecoveryBuild, ExamError> {
+) -> Result<RecoveryBuild, AppError> {
     if cur.status != ExamSessionStatus::InProgress {
-        return Err(ExamError::conflict(
-            "CONFLICT",
-            "Hanya sesi yang sedang berjalan yang bisa ditambah waktunya",
-        ));
+        return Err(AppError::conflict("SESSION_NOT_RUNNING"));
     }
     let next_extra = cur.extra_minutes + added;
     assert_total_extra_minutes(next_extra)?;
@@ -152,14 +146,14 @@ pub async fn extend_session_time(
     session_id: Uuid,
     minutes: i32,
     reason: &str,
-) -> Result<ExamSession, ExamError> {
+) -> Result<ExamSession, AppError> {
     let added = assert_extra_minutes(minutes)?;
     let trimmed = assert_recovery_reason(reason)?;
     let session = load_session(state, session_id).await?;
     authorize_technician(state, user, &session).await?;
     let schedule = find_schedule_by_id(&state.pool, session.schedule_id)
         .await?
-        .ok_or_else(|| ExamError::conflict("CONFLICT", "Jadwal ujian tidak ditemukan"))?;
+        .ok_or_else(|| AppError::conflict("EXAM_SCHEDULE_NOT_FOUND"))?;
     let ends_at = schedule.ends_at;
     let actor_id = user.user_uuid()?;
     let audit = RecoveryAuditHeader {
@@ -175,7 +169,7 @@ pub async fn extend_session_time(
         RecoveryEffects::default(),
     )
     .await?
-    .ok_or_else(|| ExamError::conflict("CONFLICT", "Sesi ujian tidak dapat diperbarui"))?;
+    .ok_or_else(|| AppError::conflict("SESSION_NOT_UPDATED"))?;
     state.my_exams_cache.invalidate(&updated.user_id).await;
     audit_session_mirror(
         state,

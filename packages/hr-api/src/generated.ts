@@ -1132,9 +1132,9 @@ export interface components {
         };
         BulkImportEmployeeRowResultDto: {
             data?: components["schemas"]["BulkImportEmployeeRowDto"] | null;
-            error?: string | null;
             /** Format: uuid */
             existingId?: string | null;
+            issues: components["schemas"]["Refusal"][];
             row: number;
             status: components["schemas"]["BulkImportRowStatus"];
             username?: string | null;
@@ -1312,7 +1312,6 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -1445,14 +1444,6 @@ export interface components {
             /** Format: int64 */
             net: number;
         };
-        PayrollUnprocessableEnvelope: {
-            code: string;
-            data?: unknown;
-            employees?: string[] | null;
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         PayslipAttendance: {
             /** Format: int32 */
             absentDays: number;
@@ -1574,6 +1565,13 @@ export interface components {
             /** Format: int32 */
             year: number;
         };
+        Refusal: {
+            code: string;
+            data: {
+                [key: string]: unknown;
+            };
+            message: string;
+        };
         /** @enum {string} */
         ResolveBulkImportAction: "update" | "skip";
         ResolveBulkImportConflictDto: {
@@ -1586,7 +1584,7 @@ export interface components {
             conflicts: components["schemas"]["ResolveBulkImportConflictDto"][];
         };
         ResolveBulkImportErrorDto: {
-            error: string;
+            error: components["schemas"]["Refusal"];
             existingId: string;
         };
         ResolveBulkImportResponseDto: {
@@ -1818,7 +1816,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Penugasan jabatan berhasil dihapus */
+            /** @description Position assignment deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2104,7 +2102,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Pegawai berhasil dihapus */
+            /** @description Employee deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2630,7 +2628,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description File Excel daftar pegawai (.xlsx) */
+            /** @description Employee list as an Excel file (.xlsx) */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2674,7 +2672,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Template Excel impor pegawai (.xlsx) */
+            /** @description Employee import template as an Excel file (.xlsx) */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2991,7 +2989,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Jenis kepegawaian berhasil dihapus */
+            /** @description Employment type deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3221,7 +3219,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PayrollUnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             503: {
@@ -3427,7 +3425,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PayrollUnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -3553,7 +3551,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PayrollUnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -3874,7 +3872,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PayrollUnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             503: {
@@ -4134,7 +4132,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PayrollUnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             503: {
@@ -4366,7 +4364,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Kategori jabatan berhasil dihapus */
+            /** @description Position category deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -4624,7 +4622,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Jabatan berhasil dihapus */
+            /** @description Position deleted */
             204: {
                 headers: {
                     [name: string]: unknown;

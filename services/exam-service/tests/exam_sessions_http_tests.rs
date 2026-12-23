@@ -66,7 +66,7 @@ impl ObjectStoragePort for MemoryStorage {
             .await
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("missing"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -603,10 +603,7 @@ async fn student_start_me_exams_cache_invalidation_and_429_lockout(pool: PgPool)
     )
     .await?;
     assert_eq!(st_429, StatusCode::TOO_MANY_REQUESTS);
-    assert_eq!(
-        body_429["message"],
-        "Terlalu banyak percobaan. Coba lagi beberapa menit lagi"
-    );
+    assert_eq!(body_429["code"], "TOO_MANY_REQUESTS");
 
     sqlx::query("DELETE FROM exam_access_attempts WHERE schedule_id = $1 AND student_id = $2")
         .bind(seeded.schedule_id)
@@ -1435,7 +1432,7 @@ async fn telemetry_events_heartbeat_suspension_and_resume_body_device(pool: PgPo
     )
     .await?;
     assert_eq!(st_res_rebind, StatusCode::CONFLICT);
-    assert_eq!(b_res_rebind["code"], "REBIND");
+    assert_eq!(b_res_rebind["code"], "SESSION_ON_OTHER_DEVICE");
 
     let (st_res_ok, b_res_ok) = req_json(
         &app,

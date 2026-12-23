@@ -44,7 +44,7 @@ pub(super) async fn fetch_detail_in_tx(
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;
-    let row = row.ok_or_else(|| AppError::not_found("Semester tidak ditemukan"))?;
+    let row = row.ok_or_else(|| AppError::not_found("SEMESTER_NOT_FOUND"))?;
     Ok(SemesterDto::from(row))
 }
 
@@ -122,19 +122,19 @@ pub(crate) async fn find_first_local_dependent(
 ) -> Result<Option<&'static str>, AppError> {
     let checks = [
         (
-            "penugasan mengajar",
+            "TEACHING_ASSIGNMENTS",
             "SELECT EXISTS (SELECT 1 FROM teaching_assignments WHERE semester_id = $1 AND deleted_at IS NULL)",
         ),
         (
-            "wali kelas",
+            "HOMEROOM_TEACHERS",
             "SELECT EXISTS (SELECT 1 FROM classroom_supervisors WHERE semester_id = $1 AND deleted_at IS NULL)",
         ),
         (
-            "struktur kelas",
+            "CLASSROOM_STRUCTURES",
             "SELECT EXISTS (SELECT 1 FROM classroom_structures WHERE semester_id = $1 AND deleted_at IS NULL)",
         ),
         (
-            "agenda kalender akademik",
+            "CALENDAR_ENTRIES",
             "SELECT EXISTS (SELECT 1 FROM academic_calendars WHERE semester_id = $1 AND deleted_at IS NULL)",
         ),
     ];

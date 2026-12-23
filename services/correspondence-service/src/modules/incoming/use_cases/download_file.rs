@@ -11,10 +11,10 @@ pub(crate) async fn execute(
 ) -> Result<(StoredObject, String), AppError> {
     let letter = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Surat masuk tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("INCOMING_LETTER_NOT_FOUND"))?;
     let storage_key = letter
         .file_storage_key
-        .ok_or_else(|| AppError::not_found("File surat masuk belum diunggah"))?;
+        .ok_or_else(|| AppError::not_found("INCOMING_SCAN_NOT_UPLOADED"))?;
     let object = state.storage.get(&storage_key).await?;
     let original_name = letter
         .file_original_name

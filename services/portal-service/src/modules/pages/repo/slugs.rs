@@ -71,10 +71,7 @@ pub(crate) async fn assert_explicit_slug_available_tx(
     .fetch_one(&mut **tx)
     .await?;
     if taken_in_pages {
-        return Err(AppError::conflict(
-            "DUPLICATE_SLUG",
-            "Slug halaman sudah digunakan",
-        ));
+        return Err(AppError::conflict("DUPLICATE_SLUG"));
     }
     let taken_in_history: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM portal_page_slug_history WHERE slug = $1 AND page_id <> $2)",
@@ -84,10 +81,7 @@ pub(crate) async fn assert_explicit_slug_available_tx(
     .fetch_one(&mut **tx)
     .await?;
     if taken_in_history {
-        return Err(AppError::conflict(
-            "DUPLICATE_SLUG",
-            "Slug halaman sudah digunakan oleh riwayat slug halaman lain",
-        ));
+        return Err(AppError::conflict("SLUG_USED_BEFORE"));
     }
     Ok(())
 }

@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
-import { extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type { AdjustBillPayload, VoidBillPayload } from '../../shared/types'
 import { billsService } from '../services/billsService'
@@ -33,9 +33,7 @@ export function useBillDetail(billId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractFinanceError(error, 'Gagal menyimpan koreksi tagihan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menyimpan koreksi tagihan.'))
     },
   })
 
@@ -47,7 +45,7 @@ export function useBillDetail(billId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(extractFinanceError(error, 'Gagal membatalkan tagihan.'))
+      toast.error(readServiceError(error, 'Gagal membatalkan tagihan.'))
     },
   })
 

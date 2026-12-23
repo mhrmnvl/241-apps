@@ -2,7 +2,6 @@ use jiff::civil::Date;
 use platform_core::error::AppError;
 
 use super::enums::{AttendanceDriver, SalaryComponentType};
-use crate::modules::payroll::error::PayrollHttpError;
 
 pub const MAX_MONEY_AMOUNT: i64 = 9_999_999_999_999;
 
@@ -11,20 +10,11 @@ const MAX_COMPONENT_NAME_LEN: usize = 100;
 
 pub fn period_end(year: i32, month: u32) -> Result<Date, AppError> {
     if !(1..=12).contains(&month) {
-        return Err(AppError::bad_request_code(
-            "INVALID_PERIOD",
-            "Bulan penggajian tidak valid",
-        ));
+        return Err(AppError::bad_request("INVALID_PERIOD"));
     }
-    let y = i16::try_from(year).map_err(|_| {
-        AppError::bad_request_code("INVALID_PERIOD", "Tahun penggajian tidak valid")
-    })?;
-    let m = i8::try_from(month).map_err(|_| {
-        AppError::bad_request_code("INVALID_PERIOD", "Bulan penggajian tidak valid")
-    })?;
-    let first = Date::new(y, m, 1).map_err(|_| {
-        AppError::bad_request_code("INVALID_PERIOD", "Periode penggajian tidak valid")
-    })?;
+    let y = i16::try_from(year).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
+    let m = i8::try_from(month).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
+    let first = Date::new(y, m, 1).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     Ok(first.last_of_month())
 }
 
@@ -36,10 +26,7 @@ pub fn validate_component_code(raw: &str) -> Result<String, AppError> {
             .iter()
             .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || *b == b'_');
     if !valid_len || !valid_chars {
-        return Err(AppError::bad_request_code(
-            "INVALID_COMPONENT_CODE",
-            "Kode harus berupa huruf besar, angka, dan garis bawah, misalnya TUNJANGAN_MAKAN",
-        ));
+        return Err(AppError::bad_request("INVALID_COMPONENT_CODE"));
     }
     Ok(raw.to_owned())
 }
@@ -48,12 +35,10 @@ pub fn validate_component_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(MIN_COMPONENT_NAME_LEN..=MAX_COMPONENT_NAME_LEN).contains(&len) {
-        return Err(AppError::bad_request_code(
-            "INVALID_COMPONENT_NAME",
-            format!(
-                "Nama komponen gaji harus {MIN_COMPONENT_NAME_LEN} sampai {MAX_COMPONENT_NAME_LEN} karakter"
-            ),
-        ));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "salaryComponentName")
+            .with("min", MIN_COMPONENT_NAME_LEN)
+            .with("max", MAX_COMPONENT_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -61,28 +46,23 @@ pub fn validate_component_name(raw: &str) -> Result<String, AppError> {
 pub fn validate_component_driver(
     comp_type: SalaryComponentType,
     driver: Option<AttendanceDriver>,
-) -> Result<(), PayrollHttpError> {
+) -> Result<(), AppError> {
     match (comp_type, driver) {
-        (SalaryComponentType::AttendanceDriven, None) => Err(PayrollHttpError::unprocessable(
-            "DRIVER_REQUIRED",
-            "Komponen berbasis kehadiran harus memiliki dasar hitung kehadiran.",
-        )),
+        (SalaryComponentType::AttendanceDriven, None) => {
+            Err(AppError::unprocessable("DRIVER_REQUIRED"))
+        }
         (SalaryComponentType::Base | SalaryComponentType::Allowance, Some(_)) => {
-            Err(PayrollHttpError::unprocessable(
-                "DRIVER_FORBIDDEN",
-                "Dasar hitung kehadiran hanya untuk komponen berbasis kehadiran atau potongan.",
-            ))
+            Err(AppError::unprocessable("DRIVER_FORBIDDEN"))
         }
         _ => Ok(()),
     }
 }
 
-fn validate_money_bound(val: i64, code: &str, field: &str) -> Result<(), PayrollHttpError> {
+fn validate_money_bound(val: i64, field: &str) -> Result<(), AppError> {
     if !(0..=MAX_MONEY_AMOUNT).contains(&val) {
-        return Err(PayrollHttpError::unprocessable(
-            code,
-            format!("{field} harus antara 0 dan {MAX_MONEY_AMOUNT}"),
-        ));
+        return Err(AppError::unprocessable("AMOUNT_OUT_OF_RANGE")
+            .with("field", field)
+            .with("max", MAX_MONEY_AMOUNT));
     }
     Ok(())
 }
@@ -91,30 +71,17 @@ pub fn validate_assignment_value(
     has_driver: bool,
     amount: Option<i64>,
     rate: Option<i64>,
-) -> Result<(), PayrollHttpError> {
+) -> Result<(), AppError> {
     if has_driver {
         if amount.is_some() {
-            return Err(PayrollHttpError::unprocessable(
-                "AMOUNT_FORBIDDEN",
-                "Komponen berbasis kehadiran diisi tarif, bukan nominal.",
-            ));
+            return Err(AppError::unprocessable("AMOUNT_FORBIDDEN"));
         }
-        let val = rate.ok_or_else(|| {
-            PayrollHttpError::unprocessable(
-                "RATE_REQUIRED",
-                "Tarif komponen berbasis kehadiran wajib diisi.",
-            )
-        })?;
-        return validate_money_bound(val, "INVALID_RATE", "Tarif");
+        let val = rate.ok_or_else(|| AppError::unprocessable("RATE_REQUIRED"))?;
+        return validate_money_bound(val, "rate");
     }
     if rate.is_some() {
-        return Err(PayrollHttpError::unprocessable(
-            "RATE_FORBIDDEN",
-            "Komponen tetap diisi nominal, bukan tarif.",
-        ));
+        return Err(AppError::unprocessable("RATE_FORBIDDEN"));
     }
-    let val = amount.ok_or_else(|| {
-        PayrollHttpError::unprocessable("AMOUNT_REQUIRED", "Nominal komponen tetap wajib diisi.")
-    })?;
-    validate_money_bound(val, "INVALID_AMOUNT", "Nominal")
+    let val = amount.ok_or_else(|| AppError::unprocessable("AMOUNT_REQUIRED"))?;
+    validate_money_bound(val, "amount")
 }

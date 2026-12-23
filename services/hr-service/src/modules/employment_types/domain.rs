@@ -28,22 +28,22 @@ pub struct UpdateEmploymentTypeInput {
 }
 
 pub fn validate_code(raw: &str) -> Result<String, AppError> {
-    validate_text(raw, "Kode jenis kepegawaian", MAX_CODE_LEN)
+    validate_text(raw, "code", MAX_CODE_LEN)
 }
 
 pub fn validate_name(raw: &str) -> Result<String, AppError> {
-    validate_text(raw, "Nama jenis kepegawaian", MAX_NAME_LEN)
+    validate_text(raw, "name", MAX_NAME_LEN)
 }
 
 fn validate_text(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request(format!("{label} wajib diisi")));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request(format!(
-            "{label} maksimal {max_len} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }

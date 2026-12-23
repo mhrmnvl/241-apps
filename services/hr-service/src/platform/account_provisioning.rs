@@ -2,8 +2,9 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use http::StatusCode;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use platform_core::provisioning::PROVISIONING_HEADER;
+use platform_core::service_client::read_refusal;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -13,13 +14,6 @@ pub use super::account_types::{
     EMPLOYEE_ROLE_CODE, ProvisionAccountInput, ProvisionAccountProfileInput,
     UpdateAccountProfileInput,
 };
-
-const DEFAULT_CONFLICT_CODE: &str = "ACCOUNT_CONFLICT";
-const DEFAULT_CONFLICT_MESSAGE: &str =
-    "Akun atau profil dengan username atau NIK tersebut sudah terdaftar";
-const UPSTREAM_UNAVAILABLE_MESSAGE: &str = "Layanan identitas sedang tidak dapat dihubungi";
-const UPSTREAM_FAILED_MESSAGE: &str = "Layanan identitas gagal memproses permintaan akun";
-const UPSTREAM_INVALID_MESSAGE: &str = "Respons layanan identitas tidak valid";
 
 #[derive(Deserialize)]
 struct DataEnvelope<T> {
@@ -35,14 +29,6 @@ struct CreatedAccount {
 #[serde(rename_all = "camelCase")]
 struct SetActiveBody {
     is_active: bool,
-}
-
-#[derive(Deserialize)]
-struct UpstreamErrorBody {
-    #[serde(default)]
-    code: Option<String>,
-    #[serde(default)]
-    message: Option<String>,
 }
 
 pub struct HttpAccountProvisioning {
@@ -82,28 +68,9 @@ impl HttpAccountProvisioning {
             .await
             .map_err(|err| {
                 tracing::error!(url = %url, error = %err, "identity provisioning request failed");
-                AppError::service_unavailable(UPSTREAM_UNAVAILABLE_MESSAGE)
+                AppError::service_unavailable("IDENTITY_UNAVAILABLE")
             })
     }
-}
-
-async fn parse_conflict(resp: reqwest::Response) -> AppError {
-    let body = resp.json::<UpstreamErrorBody>().await.ok();
-    let code = body
-        .as_ref()
-        .and_then(|item| item.code.as_deref())
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .unwrap_or(DEFAULT_CONFLICT_CODE)
-        .to_owned();
-    let message = body
-        .as_ref()
-        .and_then(|item| item.message.as_deref())
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .unwrap_or(DEFAULT_CONFLICT_MESSAGE)
-        .to_owned();
-    AppError::conflict(code, message)
 }
 
 async fn parse_data<T: DeserializeOwned>(
@@ -112,15 +79,18 @@ async fn parse_data<T: DeserializeOwned>(
     forward_conflict: bool,
 ) -> Result<T, AppError> {
     if forward_conflict && resp.status() == StatusCode::CONFLICT {
-        return Err(parse_conflict(resp).await);
+        let refusal = read_refusal(resp)
+            .await
+            .unwrap_or_else(|| Refusal::new("ACCOUNT_CONFLICT"));
+        return Err(AppError::Conflict(refusal));
     }
     if !resp.status().is_success() {
         tracing::error!(url = %url, status = resp.status().as_u16(), "identity provisioning non-2xx");
-        return Err(AppError::service_unavailable(UPSTREAM_FAILED_MESSAGE));
+        return Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"));
     }
     let parsed: DataEnvelope<T> = resp.json().await.map_err(|err| {
         tracing::error!(url = %url, error = %err, "identity provisioning invalid json");
-        AppError::service_unavailable(UPSTREAM_INVALID_MESSAGE)
+        AppError::service_unavailable("IDENTITY_UNAVAILABLE")
     })?;
     Ok(parsed.data)
 }
@@ -147,7 +117,7 @@ impl AccountProvisioningPort for HttpAccountProvisioning {
             status = resp.status().as_u16(),
             "identity deprovision non-2xx"
         );
-        Err(AppError::service_unavailable(UPSTREAM_FAILED_MESSAGE))
+        Err(AppError::service_unavailable("IDENTITY_UNAVAILABLE"))
     }
 
     async fn set_active(&self, user_id: Uuid, is_active: bool) -> Result<AccountRecord, AppError> {

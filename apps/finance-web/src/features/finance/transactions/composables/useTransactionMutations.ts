@@ -1,9 +1,7 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
-import {
-  extractFinanceError,
-  extractFinanceErrorCode,
-} from '../../shared/format'
+import { readOverBudget } from '../../shared/overBudget'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   CashTransactionItem,
@@ -34,7 +32,7 @@ export function useTransactionMutations() {
       }
     } catch (uploadError: unknown) {
       await invalidateAll()
-      toast.error(extractFinanceError(uploadError, partialErrorMessage))
+      toast.error(readServiceError(uploadError, partialErrorMessage))
       return { transaction: tx, proofFailed: true }
     }
   }
@@ -60,12 +58,8 @@ export function useTransactionMutations() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      if (
-        extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
-      ) {
-        return
-      }
-      toast.error(extractFinanceError(error, 'Gagal menyimpan transaksi kas.'))
+      if (readOverBudget(error)) return
+      toast.error(readServiceError(error, 'Gagal menyimpan transaksi kas.'))
     },
   })
 
@@ -92,9 +86,7 @@ export function useTransactionMutations() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        extractFinanceError(error, 'Gagal memperbarui transaksi kas.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memperbarui transaksi kas.'))
     },
   })
 

@@ -1,4 +1,5 @@
-import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
+import { readFailure } from '@mts241alikhlash/web-shared/utils/error-reader'
+import { errorSentence } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { readSebProof } from '@/shared/seb'
 import { studentExamApi } from '../api/studentExamApi'
 import type {
@@ -16,23 +17,20 @@ import type {
 } from '../types'
 import { deviceId } from './deviceId'
 
-function bodyOf(error: unknown): { message?: unknown; code?: unknown } | null {
-  if (!(error instanceof ServiceRequestError)) return null
-  if (error.response.status === 0 || error.code === 'ERR_NETWORK') return null
-  const data = error.response.data
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return null
-  const message = data.message
-  if (typeof message === 'string' && /^\s*</.test(message)) return null
-  return data
-}
-
 export function examErrorMessage(error: unknown, fallback: string): string {
-  const message = bodyOf(error)?.message
-  if (typeof message === 'string' && message.trim()) return message
-  if (Array.isArray(message) && typeof message[0] === 'string') {
-    return message[0]
+  const { code, data, status, message } = readFailure(error)
+  const { roomName, participantNumber } = data as {
+    roomName?: string | null
+    participantNumber?: string | null
   }
-  return fallback
+  const refused = status >= 400 && status < 500 ? message : ''
+  return [
+    errorSentence(code, data) || refused || fallback,
+    roomName ? `Ruangan: ${roomName}.` : '',
+    participantNumber ? `Nomor peserta: ${participantNumber}.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 export class ExamApiError extends Error {
@@ -55,10 +53,7 @@ export const API_ERROR_CODES = {
   TOKEN_REENTRY_REQUIRED: 'TOKEN_REENTRY_REQUIRED',
 } as const
 
-function codeOf(error: unknown): string | null {
-  const code = bodyOf(error)?.code
-  return typeof code === 'string' && code.trim() ? code : null
-}
+const codeOf = (error: unknown) => readFailure(error).code || null
 
 export const studentExamService = {
   async listExams(): Promise<MyExam[]> {

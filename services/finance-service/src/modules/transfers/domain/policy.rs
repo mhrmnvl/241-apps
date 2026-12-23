@@ -12,22 +12,22 @@ use crate::shared::money::assert_positive_rupiah;
 pub fn validate_transfer_basics(
     left_id: Uuid,
     right_id: Uuid,
-    same_id_message: &str,
+    same_id_code: &str,
     amount: i64,
     description: &str,
 ) -> Result<String, AppError> {
     if left_id == right_id {
-        return Err(AppError::bad_request(same_id_message));
+        return Err(AppError::bad_request(same_id_code));
     }
     assert_positive_rupiah(amount, "amount")?;
     let trimmed = description.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Deskripsi transfer wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "transferDescription"));
     }
     if trimmed.chars().count() > MAX_DESCRIPTION_LEN {
-        return Err(AppError::bad_request(format!(
-            "Deskripsi transfer maksimal {MAX_DESCRIPTION_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "transferDescription")
+            .with("max", MAX_DESCRIPTION_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -35,31 +35,35 @@ pub fn validate_transfer_basics(
 pub fn normalize_void_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Alasan pembatalan wajib diisi"));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cancelReason"));
     }
     if trimmed.chars().count() > MAX_REASON_LEN {
-        return Err(AppError::bad_request(format!(
-            "Alasan pembatalan maksimal {MAX_REASON_LEN} karakter"
-        )));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "cancelReason")
+            .with("max", MAX_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }
 
 pub fn assert_active_cash_account(
     account: Option<CashAccountRow>,
-    label: &str,
+    role: &str,
 ) -> Result<CashAccountRow, AppError> {
-    let acc = account.ok_or_else(|| AppError::not_found(format!("{label} tidak ditemukan")))?;
+    let acc = account.ok_or_else(|| {
+        AppError::not_found("TRANSFER_ACCOUNT_NOT_FOUND").with("cashAccountRole", role)
+    })?;
     if !acc.is_active {
-        return Err(AppError::bad_request(format!("{label} tidak aktif")));
+        return Err(
+            AppError::bad_request("TRANSFER_ACCOUNT_INACTIVE").with("cashAccountRole", role)
+        );
     }
     Ok(acc)
 }
 
-pub fn assert_active_fund(fund: Option<FundRow>, label: &str) -> Result<FundRow, AppError> {
-    let f = fund.ok_or_else(|| AppError::not_found(format!("{label} tidak ditemukan")))?;
+pub fn assert_active_fund(fund: Option<FundRow>) -> Result<FundRow, AppError> {
+    let f = fund.ok_or_else(|| AppError::not_found("FUND_NOT_FOUND"))?;
     if !f.is_active {
-        return Err(AppError::bad_request(format!("{label} tidak aktif")));
+        return Err(AppError::bad_request("FUND_INACTIVE"));
     }
     Ok(f)
 }
@@ -68,19 +72,16 @@ pub fn assert_operational_funds_for_transfer(
     from_fund: Option<FundRow>,
     to_fund: Option<FundRow>,
 ) -> Result<(FundRow, FundRow), AppError> {
-    let from = from_fund.ok_or_else(|| AppError::not_found("Dana asal tidak ditemukan"))?;
-    let to = to_fund.ok_or_else(|| AppError::not_found("Dana tujuan tidak ditemukan"))?;
+    let from = from_fund.ok_or_else(|| AppError::not_found("SOURCE_FUND_NOT_FOUND"))?;
+    let to = to_fund.ok_or_else(|| AppError::not_found("TARGET_FUND_NOT_FOUND"))?;
     if from.kind == FundKind::Savings || to.kind == FundKind::Savings {
-        return Err(AppError::conflict(
-            "SAVINGS_TRANSFER_FORBIDDEN",
-            "Transfer antar dana tidak boleh melibatkan dana tabungan (SAVINGS)",
-        ));
+        return Err(AppError::conflict("SAVINGS_TRANSFER_FORBIDDEN"));
     }
     if !from.is_active {
-        return Err(AppError::bad_request("Dana asal tidak aktif"));
+        return Err(AppError::bad_request("SOURCE_FUND_INACTIVE"));
     }
     if !to.is_active {
-        return Err(AppError::bad_request("Dana tujuan tidak aktif"));
+        return Err(AppError::bad_request("TARGET_FUND_INACTIVE"));
     }
     Ok((from, to))
 }
@@ -91,10 +92,7 @@ pub fn assert_posted_transfer_voidable(
 ) -> Result<Uuid, AppError> {
     match (status, journal_entry_id) {
         (TransferStatus::Posted, Some(id)) => Ok(id),
-        _ => Err(AppError::Conflict {
-            code: None,
-            message: "Hanya transfer berstatus POSTED yang dapat dibatalkan".to_owned(),
-        }),
+        _ => Err(AppError::conflict("TRANSFER_NOT_VOIDABLE")),
     }
 }
 
@@ -192,11 +190,9 @@ fn assert_usable_equity_account<'a>(
     code: &str,
 ) -> Result<&'a AccountRow, AppError> {
     let acc = account
-        .ok_or_else(|| AppError::not_found(format!("Akun aset neto {code} tidak ditemukan")))?;
+        .ok_or_else(|| AppError::not_found("SYSTEM_ACCOUNT_NOT_FOUND").with("accountCode", code))?;
     if !acc.is_active || !acc.is_posting {
-        return Err(AppError::bad_request(format!(
-            "Akun aset neto {code} harus aktif dan bertipe posting"
-        )));
+        return Err(AppError::bad_request("SYSTEM_ACCOUNT_NOT_POSTABLE").with("accountCode", code));
     }
     Ok(acc)
 }

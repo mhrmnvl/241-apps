@@ -2,10 +2,9 @@ use axum::Json;
 use axum::extract::State;
 use platform_core::access_control::{assert_any_permission, assert_permissions};
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::dtos::{
     IssueSemesterNumbersRequest, IssueSemesterNumbersResponseDto, LookupParticipantNumbersRequest,
     LookupParticipantNumbersResponseDto,
@@ -39,7 +38,7 @@ pub(crate) async fn handle_issue_participant_numbers(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Json(req): Json<IssueSemesterNumbersRequest>,
-) -> Result<ApiResponse<IssueSemesterNumbersResponseDto>, ExamError> {
+) -> Result<ApiResponse<IssueSemesterNumbersResponseDto>, AppError> {
     assert_permissions(&user, &["exam-events.manage"])?;
     let actor_id = user.user_uuid()?;
     let result =
@@ -65,7 +64,7 @@ pub(crate) async fn handle_lookup_participant_numbers(
     user: AuthenticatedUser,
     State(state): State<ExamState>,
     Json(req): Json<LookupParticipantNumbersRequest>,
-) -> Result<ApiResponse<LookupParticipantNumbersResponseDto>, ExamError> {
+) -> Result<ApiResponse<LookupParticipantNumbersResponseDto>, AppError> {
     assert_any_permission(&user, LOOKUP_PERMS)?;
     let result = use_cases::participant_numbers::lookup_participant_numbers(&state, req).await?;
     Ok(ApiResponse::ok(result))

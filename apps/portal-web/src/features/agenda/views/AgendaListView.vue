@@ -20,7 +20,7 @@ import {
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { createAgendaColumns } from '../components/agendaColumns'
 import {
   useAgendaMutations,
@@ -57,7 +57,7 @@ async function handlePublish(agenda: AgendaAdmin) {
       body: { version: agenda.version },
     })
   } catch (error: unknown) {
-    toast.error(getPortalErrorMessage(error, 'Gagal menerbitkan agenda.'))
+    toast.error(readServiceError(error, 'Gagal menerbitkan agenda.'))
   }
 }
 

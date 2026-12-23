@@ -165,7 +165,7 @@ pub(crate) async fn handle_deactivate_semester(
     tag = "Semesters",
     params(("id" = Uuid, Path)),
     responses(
-        (status = 204, description = "Semester berhasil dihapus"),
+        (status = 204, description = "Semester deleted"),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
         (status = 404, body = ErrorEnvelope),

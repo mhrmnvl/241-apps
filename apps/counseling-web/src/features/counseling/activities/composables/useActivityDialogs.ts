@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
-import { extractCounselingError } from '@/shared/format'
 import { activitiesService } from '../services/activitiesService'
 import type {
   Activity,
@@ -50,7 +50,7 @@ export function useActivityDialogs(mutations: ActivityDialogMutations) {
       editing.value = detail
     } catch (err: unknown) {
       if (!formOpen.value || serial !== editSerial) return
-      editLoadError.value = extractCounselingError(
+      editLoadError.value = readServiceError(
         err,
         'Gagal memuat detail kegiatan.',
       )
@@ -67,10 +67,7 @@ export function useActivityDialogs(mutations: ActivityDialogMutations) {
       await mutations.create(payload)
       formOpen.value = false
     } catch (err: unknown) {
-      formError.value = extractCounselingError(
-        err,
-        'Gagal menyimpan kegiatan baru.',
-      )
+      formError.value = readServiceError(err, 'Gagal menyimpan kegiatan baru.')
     }
   }
 
@@ -83,7 +80,7 @@ export function useActivityDialogs(mutations: ActivityDialogMutations) {
       await mutations.update(payload)
       formOpen.value = false
     } catch (err: unknown) {
-      formError.value = extractCounselingError(
+      formError.value = readServiceError(
         err,
         'Gagal memperbarui data kegiatan.',
       )

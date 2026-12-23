@@ -325,8 +325,8 @@ async fn router_dispatches_static_internal_routes_without_uuid_shadowing(
                 "{method} {uri} did not return 404 Not Found: {payload}"
             );
             assert_eq!(payload["statusCode"], 404);
-            assert!(payload["message"].is_string());
-            assert!(payload["data"].is_null());
+            assert_eq!(payload["code"], "CALENDAR_ENTRIES_NOT_FOUND");
+            assert_eq!(payload["data"]["missing"], 1);
         }
     }
     Ok(())

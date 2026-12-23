@@ -37,7 +37,7 @@ pub(crate) async fn execute(
     let actor_id = user.user_uuid()?;
     let instruction = validate_create_disposition_instruction(&input.instruction)?;
     if !repo::exists_active(&state.pool, incoming_letter_id).await? {
-        return Err(AppError::not_found("Surat masuk tidak ditemukan"));
+        return Err(AppError::not_found("INCOMING_LETTER_NOT_FOUND"));
     }
     let assignee_ids = [input.assignee_user_id];
     let (profiles_outcome, employees_outcome) = tokio::join!(
@@ -66,7 +66,7 @@ pub(crate) async fn execute(
     };
     let mut tx = state.pool.begin().await?;
     if !repo::lock_by_id_for_share(&mut tx, incoming_letter_id).await? {
-        return Err(AppError::not_found("Surat masuk tidak ditemukan"));
+        return Err(AppError::not_found("INCOMING_LETTER_NOT_FOUND"));
     }
     let created = repo::insert_disposition_in_tx(&mut tx, &record).await?;
     tx.commit().await?;

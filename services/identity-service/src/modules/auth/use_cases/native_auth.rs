@@ -29,9 +29,7 @@ pub async fn login(
         .iter()
         .any(|code| allowed.iter().any(|ok| ok == code));
     if !is_allowed {
-        return Err(AppError::forbidden(
-            "Akun ini tidak dapat masuk lewat aplikasi ujian",
-        ));
+        return Err(AppError::forbidden("ACCOUNT_NOT_ALLOWED_IN_EXAM_APP"));
     }
 
     let session_id = Uuid::new_v4();
@@ -74,16 +72,16 @@ pub async fn refresh(
     let claims = state
         .jwt
         .verify_refresh(&dto.refresh_token, now.as_second())
-        .map_err(|_| AppError::unauthorized("Sesi tidak valid"))?;
+        .map_err(|_| AppError::unauthorized("INVALID_SESSION"))?;
     let session_id = Uuid::parse_str(&claims.session_id)
-        .map_err(|_| AppError::unauthorized("Sesi tidak valid"))?;
+        .map_err(|_| AppError::unauthorized("INVALID_SESSION"))?;
     let session = queries::find_session_with_user(&state.pool, session_id)
         .await?
-        .ok_or_else(|| AppError::unauthorized("Sesi tidak valid"))?;
+        .ok_or_else(|| AppError::unauthorized("INVALID_SESSION"))?;
 
     let expected_ua = native_user_agent(&device_id);
     if session.user_agent.as_deref() != Some(expected_ua.as_str()) {
-        return Err(AppError::unauthorized("Sesi tidak valid"));
+        return Err(AppError::unauthorized("INVALID_SESSION"));
     }
 
     let out = execute_refresh(state, &dto.refresh_token, true).await?;

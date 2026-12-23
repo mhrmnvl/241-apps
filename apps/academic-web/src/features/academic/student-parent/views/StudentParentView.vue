@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -22,7 +23,6 @@ import {
 import { watchDebounced } from '@vueuse/core'
 import { toast } from 'vue-sonner'
 import { PARENT_RELATION_OPTIONS } from '@/features/academic/parent'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { createStudentParentColumns } from '../components/studentParentColumns'
 import StudentParentFormDialog from '../components/StudentParentFormDialog.vue'
 import { useStudentParents } from '../composables/useStudentParents'
@@ -77,9 +77,7 @@ const columns = computed(() =>
         toast.success('Relasi orang tua berhasil dihapus.')
         closeAlert()
       } catch (err) {
-        toast.error(
-          extractAcademicError(err, 'Gagal menghapus relasi orang tua.'),
-        )
+        toast.error(readServiceError(err, 'Gagal menghapus relasi orang tua.'))
       } finally {
         setLoading(false)
       }
@@ -105,10 +103,7 @@ async function handleSave(payload: CreateStudentParentPayload) {
     }
     isFormOpen.value = false
   } catch (err) {
-    formError.value = extractAcademicError(
-      err,
-      'Gagal menyimpan relasi orang tua.',
-    )
+    formError.value = readServiceError(err, 'Gagal menyimpan relasi orang tua.')
   }
 }
 

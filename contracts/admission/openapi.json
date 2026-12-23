@@ -48,10 +48,14 @@
           "outcome": {
             "$ref": "#/components/schemas/AcceptManyOutcome"
           },
-          "reason": {
-            "type": [
-              "string",
-              "null"
+          "refusal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Refusal"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         },
@@ -6035,12 +6039,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -6870,13 +6868,13 @@
             "format": "uuid",
             "type": "string"
           },
-          "reason": {
-            "type": "string"
+          "refusal": {
+            "$ref": "#/components/schemas/Refusal"
           }
         },
         "required": [
           "applicationId",
-          "reason"
+          "refusal"
         ],
         "type": "object"
       },
@@ -6994,8 +6992,8 @@
             "format": "uuid",
             "type": "string"
           },
-          "reason": {
-            "type": "string"
+          "refusal": {
+            "$ref": "#/components/schemas/Refusal"
           },
           "registrationNumber": {
             "type": "string"
@@ -7005,7 +7003,7 @@
           "applicationId",
           "applicantName",
           "registrationNumber",
-          "reason"
+          "refusal"
         ],
         "type": "object"
       },
@@ -7415,10 +7413,14 @@
           "outcome": {
             "$ref": "#/components/schemas/ProcessEnrollmentOutcome"
           },
-          "reason": {
-            "type": [
-              "string",
-              "null"
+          "refusal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Refusal"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         },
@@ -8857,6 +8859,29 @@
           "message",
           "data",
           "meta"
+        ],
+        "type": "object"
+      },
+      "Refusal": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
         ],
         "type": "object"
       },

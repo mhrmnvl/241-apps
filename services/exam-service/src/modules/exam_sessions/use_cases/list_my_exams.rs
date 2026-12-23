@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::{
     ExamSchedule, ExamScheduleKind, find_makeups_for_student, find_schedules_by_ids,
     find_schedules_for_classroom,
@@ -35,7 +35,7 @@ async fn compute_my_exams(
     state: &ExamState,
     user_id: Uuid,
     now: Timestamp,
-) -> Result<Vec<MyExamDto>, ExamError> {
+) -> Result<Vec<MyExamDto>, AppError> {
     let Some(student_id) = state.student.find_student_id_by_user_id(user_id).await? else {
         return Ok(Vec::new());
     };
@@ -84,7 +84,7 @@ pub async fn list_my_exams(
     state: &ExamState,
     user_id: Uuid,
     now: Timestamp,
-) -> Result<Vec<MyExamDto>, ExamError> {
+) -> Result<Vec<MyExamDto>, AppError> {
     if let Some(cached) = state.my_exams_cache.get(&user_id).await
         && let Ok(rows) = serde_json::from_value::<Vec<MyExamDto>>(cached)
     {

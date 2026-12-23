@@ -6,34 +6,16 @@ use axum::http::header::{
 use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use platform_core::error::AppError;
-use platform_core::multipart::{MultipartFailure, read_single_file};
+use platform_core::multipart::read_single_file;
+use platform_core::storage::upload_guard::invalid_file_type;
 use platform_core::storage::{StoredObject, UploadPolicy, ValidatedUpload, validate_upload};
 
 pub const MAX_UPLOAD_BYTES: usize = 5 * 1024 * 1024;
 
-fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
-    match failure.into() {
-        MultipartFailure::TooLarge => {
-            AppError::bad_request_code("FILE_TOO_LARGE", "Ukuran file melebihi batas maksimal 5 MB")
-        }
-        MultipartFailure::Invalid(err) => AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            format!("Gagal membaca data multipart: {err}"),
-        ),
-        MultipartFailure::Missing => {
-            AppError::bad_request_code("EMPTY_FILE", "File upload wajib diisi")
-        }
-        MultipartFailure::Duplicate => AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            "Hanya satu file yang diizinkan per unggahan",
-        ),
-    }
-}
-
 pub async fn extract_single_file(multipart: Multipart) -> Result<(String, Vec<u8>), AppError> {
     let file = read_single_file(multipart, "file", "upload")
         .await
-        .map_err(upload_error)?;
+        .map_err(|failure| failure.into_error(MAX_UPLOAD_BYTES))?;
     Ok((file.name, file.bytes))
 }
 
@@ -69,10 +51,7 @@ pub fn validate_archive_upload(
     ) {
         Ok(validated)
     } else {
-        Err(AppError::bad_request_code(
-            "INVALID_FILE_TYPE",
-            "Tipe file harus PDF, PNG, JPEG, atau WebP",
-        ))
+        Err(invalid_file_type(&["PDF", "PNG", "JPG", "WebP"]))
     }
 }
 

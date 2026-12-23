@@ -48,7 +48,7 @@ pub(in crate::modules::enrollments) async fn preview_nis(
                 application_id: s.application_id,
                 applicant_name: c.full_name.clone(),
                 registration_number: c.registration_number.clone(),
-                reason: s.reason,
+                refusal: s.refusal,
             })
         })
         .collect();

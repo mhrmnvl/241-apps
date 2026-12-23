@@ -371,20 +371,19 @@ fn classroom_display_name_formats_combinations() {
 }
 
 #[test]
-fn day_round_trip_order_and_indonesian_labels() -> TestResult {
+fn day_round_trip_and_order() -> TestResult {
     let expected = [
-        (Day::Monday, "MONDAY", 1i16, "Senin"),
-        (Day::Tuesday, "TUESDAY", 2, "Selasa"),
-        (Day::Wednesday, "WEDNESDAY", 3, "Rabu"),
-        (Day::Thursday, "THURSDAY", 4, "Kamis"),
-        (Day::Friday, "FRIDAY", 5, "Jumat"),
-        (Day::Saturday, "SATURDAY", 6, "Sabtu"),
+        (Day::Monday, "MONDAY", 1i16),
+        (Day::Tuesday, "TUESDAY", 2),
+        (Day::Wednesday, "WEDNESDAY", 3),
+        (Day::Thursday, "THURSDAY", 4),
+        (Day::Friday, "FRIDAY", 5),
+        (Day::Saturday, "SATURDAY", 6),
     ];
-    for (day, raw, order, label) in expected {
+    for (day, raw, order) in expected {
         assert_eq!(day.as_str(), raw);
         assert_eq!(Day::from_db(raw)?, day);
         assert_eq!(day.day_order(), order);
-        assert_eq!(day.indonesian_label(), label);
         let serialized = serde_json::to_string(&day)?;
         assert_eq!(serialized, format!("\"{raw}\""));
         let deserialized: Day = serde_json::from_str(&serialized)?;

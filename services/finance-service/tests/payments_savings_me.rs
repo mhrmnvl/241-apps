@@ -160,7 +160,7 @@ impl ObjectStoragePort for MemoryStorage {
         guard
             .get(key)
             .cloned()
-            .ok_or_else(|| AppError::not_found("Objek bukti tidak ditemukan"))
+            .ok_or_else(|| AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, key: &str) -> Result<(), AppError> {
@@ -223,7 +223,7 @@ impl IdentityLookupPort for FakeIdentityLookup {
         match &self.mode {
             FakeSchoolProfileMode::Some(profile) => Ok(Some(profile.clone())),
             FakeSchoolProfileMode::Failing => {
-                Err(AppError::service_unavailable("identity unavailable"))
+                Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
             }
         }
     }
@@ -248,7 +248,7 @@ impl StudentLookupPort for FakeStudentLookup {
         query: &StudentSearchQuery,
     ) -> Result<Vec<StudentLookupRef>, AppError> {
         if self.fail_reads {
-            return Err(AppError::service_unavailable("student-service unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let needle = query.search.as_deref().map(str::to_ascii_lowercase);
         Ok(self
@@ -270,7 +270,7 @@ impl StudentLookupPort for FakeStudentLookup {
 
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
         if self.fail_reads {
-            return Err(AppError::service_unavailable("student-service unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .students
@@ -281,7 +281,7 @@ impl StudentLookupPort for FakeStudentLookup {
 
     async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
         if self.fail_reads {
-            return Err(AppError::service_unavailable("student-service unavailable"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .students
@@ -1121,7 +1121,7 @@ async fn payment_proof_upload_validation_and_413(pool: PgPool) -> TestResult {
     let (bad_st, bad_body) =
         send_multipart_proof(&ctx.app, &proof_uri, "staff", "bad.webp", b"RIFF1234WEBP").await?;
     assert_eq!(bad_st, StatusCode::BAD_REQUEST);
-    assert_eq!(bad_body["code"], "INVALID_PROOF_FILE");
+    assert_eq!(bad_body["code"], "INVALID_FILE_TYPE");
 
     let mut oversized = b"%PDF-1.7\n".to_vec();
     oversized.resize(MAX_PROOF_BYTES + 1, b'A');
@@ -1508,7 +1508,7 @@ async fn savings_void_recomputes_running_balances_and_blocks_negative_or_locked(
         StatusCode::CONFLICT,
         "intermediate negative: {neg_body}"
     );
-    assert_eq!(neg_body["code"], "INSUFFICIENT_SAVINGS_BALANCE");
+    assert_eq!(neg_body["code"], "SAVINGS_VOID_BREAKS_HISTORY");
     assert_eq!(sum_total_liability(&pool).await?, 120_000);
 
     insert_cashier_deposit(

@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
-import { extractFinanceError } from '../../shared/format'
 import type {
   AccountItem,
   CashAccountItem,
@@ -51,7 +51,7 @@ export function useAccountsDialogs(mutations: AccountsDialogMutations) {
       await mutations.createAccount(payload)
       accountDialogOpen.value = false
     } catch (error: unknown) {
-      accountError.value = extractFinanceError(
+      accountError.value = readServiceError(
         error,
         'Gagal menambahkan akun COA.',
       )
@@ -67,7 +67,7 @@ export function useAccountsDialogs(mutations: AccountsDialogMutations) {
       await mutations.updateAccount({ id: payload.id, payload: payload.data })
       accountDialogOpen.value = false
     } catch (error: unknown) {
-      accountError.value = extractFinanceError(
+      accountError.value = readServiceError(
         error,
         'Gagal memperbarui akun COA.',
       )
@@ -92,10 +92,7 @@ export function useAccountsDialogs(mutations: AccountsDialogMutations) {
       await mutations.createCashAccount(payload)
       cashDialogOpen.value = false
     } catch (error: unknown) {
-      cashError.value = extractFinanceError(
-        error,
-        'Gagal menambahkan akun kas.',
-      )
+      cashError.value = readServiceError(error, 'Gagal menambahkan akun kas.')
     }
   }
 
@@ -111,10 +108,7 @@ export function useAccountsDialogs(mutations: AccountsDialogMutations) {
       })
       cashDialogOpen.value = false
     } catch (error: unknown) {
-      cashError.value = extractFinanceError(
-        error,
-        'Gagal memperbarui akun kas.',
-      )
+      cashError.value = readServiceError(error, 'Gagal memperbarui akun kas.')
     }
   }
 

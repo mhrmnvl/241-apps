@@ -9,11 +9,11 @@ pub(crate) mod write;
 
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_activities::{ActivityEventRef, ExamDeliveryMode, ExamEventStatus};
 use crate::modules::exam_schedules::domain::{
     ExamSchedule, ExamScheduleKind, ExamScheduleStatus, MakeupReason, ScheduleParticipant,
@@ -102,16 +102,16 @@ struct EventRefRow {
     ends_at: jiff_sqlx::Timestamp,
 }
 
-fn parse_token_mode(raw: &str) -> Result<ActivityTokenMode, ExamError> {
+fn parse_token_mode(raw: &str) -> Result<ActivityTokenMode, AppError> {
     match raw {
         "ROTATING" => Ok(ActivityTokenMode::Rotating),
         "STATIC" => Ok(ActivityTokenMode::Static),
-        _ => Err(ExamError::internal(format!("invalid token_mode: {raw}"))),
+        _ => Err(AppError::internal(format!("invalid token_mode: {raw}"))),
     }
 }
 
 impl ScheduleRow {
-    pub(crate) fn into_entity(self) -> Result<ExamSchedule, ExamError> {
+    pub(crate) fn into_entity(self) -> Result<ExamSchedule, AppError> {
         let activity_token_mode = self
             .activity_token_mode
             .as_deref()
@@ -148,7 +148,7 @@ impl ScheduleRow {
 }
 
 impl ParticipantRowDb {
-    pub(crate) fn into_entity(self) -> Result<ScheduleParticipant, ExamError> {
+    pub(crate) fn into_entity(self) -> Result<ScheduleParticipant, AppError> {
         Ok(ScheduleParticipant {
             schedule_id: self.schedule_id,
             student_id: self.student_id,
@@ -163,7 +163,7 @@ impl ParticipantRowDb {
 pub(crate) async fn lock_schedule_family(
     tx: &mut Transaction<'_, Postgres>,
     original_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")
         .bind(original_id.to_string())
         .execute(&mut **tx)
@@ -174,7 +174,7 @@ pub(crate) async fn lock_schedule_family(
 pub(crate) async fn find_event_ref(
     pool: &PgPool,
     event_id: Uuid,
-) -> Result<Option<ActivityEventRef>, ExamError> {
+) -> Result<Option<ActivityEventRef>, AppError> {
     let row: Option<EventRefRow> = sqlx::query_as(
         "SELECT semester_id, type AS exam_type, status, starts_at, ends_at
          FROM exam_events WHERE id = $1",

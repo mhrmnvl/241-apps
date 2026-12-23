@@ -1,5 +1,5 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ref } from 'vue'
-import { extractFinanceError } from '../../shared/format'
 import type {
   DepositSavingsPayload,
   StudentSavingsTransactionItem,
@@ -55,7 +55,7 @@ export function useSavingsDetailDialogs(options: {
       await options.deposit(payload)
       depositOpen.value = false
     } catch (error: unknown) {
-      depositError.value = extractFinanceError(
+      depositError.value = readServiceError(
         error,
         'Gagal mencatat setoran tabungan.',
       )
@@ -68,7 +68,7 @@ export function useSavingsDetailDialogs(options: {
       await options.withdraw(payload)
       withdrawOpen.value = false
     } catch (error: unknown) {
-      withdrawError.value = extractFinanceError(
+      withdrawError.value = readServiceError(
         error,
         'Gagal mencatat penarikan tabungan.',
       )
@@ -82,7 +82,7 @@ export function useSavingsDetailDialogs(options: {
       await options.voidTransaction({ id: voidTarget.value.id, payload })
       voidTarget.value = null
     } catch (error: unknown) {
-      voidError.value = extractFinanceError(
+      voidError.value = readServiceError(
         error,
         'Gagal membatalkan mutasi tabungan.',
       )

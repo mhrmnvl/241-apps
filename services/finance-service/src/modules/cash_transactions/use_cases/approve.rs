@@ -48,7 +48,7 @@ async fn approve_in_tx(
 ) -> Result<(CashTransactionRecord, Option<BudgetCheckResult>), AppError> {
     let existing = find_by_id_for_update_tx(tx, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Transaksi kas tidak ditemukan"))?;
+        .ok_or_else(|| AppError::not_found("CASH_TRANSACTION_NOT_FOUND"))?;
     assert_approvable_status(existing.direction, existing.status)?;
     let refs = load_existing_refs_tx(tx, &existing).await?;
 

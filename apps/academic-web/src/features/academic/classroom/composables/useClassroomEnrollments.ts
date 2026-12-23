@@ -1,3 +1,4 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -5,7 +6,6 @@ import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { studentRosterApi } from '@/features/academic/shared/roster/rosterApi'
 import type { StudentRosterItem } from '@/features/academic/shared/roster/rosterApi'
-import { extractAcademicError } from '@/shared/api/errorMessage'
 import { studentEnrollmentApi } from '../api/studentEnrollmentApi'
 import { filterAvailableStudents } from '../logic/availableStudents'
 
@@ -79,9 +79,7 @@ export function useClassroomEnrollments(
         semesterEnrollments,
       )
     } catch (error: unknown) {
-      toast.error(
-        extractAcademicError(error, 'Gagal memuat data siswa tersedia.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memuat data siswa tersedia.'))
     } finally {
       loadingAvailable.value = false
     }
@@ -109,7 +107,7 @@ export function useClassroomEnrollments(
       await invalidateEnrollments()
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal mendaftarkan siswa.'))
+      toast.error(readServiceError(error, 'Gagal mendaftarkan siswa.'))
       return false
     } finally {
       enrolling.value = false
@@ -126,7 +124,7 @@ export function useClassroomEnrollments(
       await invalidateEnrollments()
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal mengeluarkan siswa.'))
+      toast.error(readServiceError(error, 'Gagal mengeluarkan siswa.'))
       await invalidateEnrollments()
       return false
     }
@@ -159,7 +157,7 @@ export function useClassroomEnrollments(
       await invalidateEnrollments()
       return true
     } catch (error: unknown) {
-      toast.error(extractAcademicError(error, 'Gagal memindahkan siswa.'))
+      toast.error(readServiceError(error, 'Gagal memindahkan siswa.'))
       return false
     } finally {
       transferring.value = false

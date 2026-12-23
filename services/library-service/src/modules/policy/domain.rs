@@ -31,9 +31,7 @@ impl BorrowerType {
         match raw.to_ascii_uppercase().as_str() {
             "STUDENT" => Ok(Self::Student),
             "EMPLOYEE" => Ok(Self::Employee),
-            _ => Err(AppError::bad_request(
-                "Jenis peminjam harus STUDENT atau EMPLOYEE",
-            )),
+            _ => Err(AppError::bad_request("INVALID_BORROWER_TYPE")),
         }
     }
 }
@@ -68,23 +66,19 @@ pub struct UpdatePolicyInput {
 impl UpdatePolicyInput {
     pub fn validate(&self) -> Result<(), AppError> {
         if self.max_active_loans < 1 {
-            return Err(AppError::bad_request("Maksimal pinjaman aktif minimal 1"));
+            return Err(AppError::bad_request("ACTIVE_LOAN_LIMIT_TOO_LOW"));
         }
         if self.loan_duration_days < 1 {
-            return Err(AppError::bad_request("Durasi pinjaman minimal 1 hari"));
+            return Err(AppError::bad_request("LOAN_DAYS_TOO_LOW"));
         }
         if self.max_renewals < 0 {
-            return Err(AppError::bad_request(
-                "Batas perpanjangan tidak boleh negatif",
-            ));
+            return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "renewalLimit"));
         }
         if self.renewal_duration_days < 1 {
-            return Err(AppError::bad_request("Durasi perpanjangan minimal 1 hari"));
+            return Err(AppError::bad_request("RENEWAL_DAYS_TOO_LOW"));
         }
         if self.daily_fine_rupiah < 0 {
-            return Err(AppError::bad_request(
-                "Tarif denda harian tidak boleh negatif",
-            ));
+            return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "dailyFineRate"));
         }
         Ok(())
     }

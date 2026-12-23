@@ -13,33 +13,19 @@ use crate::modules::students;
 use crate::modules::students::domain::StudentIssueRef;
 use crate::state::StudentState;
 
-pub(crate) enum IssueParticipantNumbersError {
-    InvalidSemesterMetadata(String),
-    App(AppError),
-}
-
-impl From<AppError> for IssueParticipantNumbersError {
-    fn from(err: AppError) -> Self {
-        Self::App(err)
-    }
-}
-
 pub(crate) async fn execute(
     state: &StudentState,
     semester_id: Uuid,
-) -> Result<IssueParticipantNumbersResult, IssueParticipantNumbersError> {
+) -> Result<IssueParticipantNumbersResult, AppError> {
     let Some(semester) = state
         .academic_lookup
         .find_semester_context(semester_id)
         .await?
     else {
-        return Err(AppError::not_found(format!("Semester {semester_id} tidak ditemukan")).into());
+        return Err(AppError::not_found("SEMESTER_NOT_FOUND").with("semesterId", semester_id));
     };
 
-    let prefix =
-        build_prefix(semester.academic_year_name.as_deref(), semester.sequence).map_err(|err| {
-            IssueParticipantNumbersError::InvalidSemesterMetadata(err.message(semester_id))
-        })?;
+    let prefix = build_prefix(semester.academic_year_name.as_deref(), semester.sequence)?;
 
     let enrollments = enrollments::list_active_for_semester(&state.pool, semester_id).await?;
     if enrollments.is_empty() {

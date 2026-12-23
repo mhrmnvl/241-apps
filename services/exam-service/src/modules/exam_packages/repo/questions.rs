@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_packages::domain::{ExamPackageDetail, PackageEdit};
 use crate::modules::exam_packages::repo::reorder::POSITION_SHIFT;
 use crate::modules::exam_packages::repo::{
@@ -14,7 +14,7 @@ pub(crate) async fn add_questions(
     package_id: Uuid,
     edit: PackageEdit,
     questions: &[NewQuestionInput],
-) -> Result<Option<ExamPackageDetail>, ExamError> {
+) -> Result<Option<ExamPackageDetail>, AppError> {
     let mut tx = pool.begin().await?;
     if !lock_and_claim(&mut tx, package_id, edit).await? {
         tx.rollback().await?;
@@ -33,9 +33,9 @@ async fn insert_version_and_pin(
     version: i32,
     fields: &VersionFields,
     created_by_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let content_json = serde_json::to_value(&fields.content)
-        .map_err(|err| ExamError::internal(format!("serialize question content: {err}")))?;
+        .map_err(|err| AppError::internal(format!("serialize question content: {err}")))?;
     sqlx::query(
         "INSERT INTO question_versions (question_id, number, body_html, content, points, created_by_id)
          VALUES ($1, $2, $3, $4, $5, $6)",
@@ -67,7 +67,7 @@ pub(crate) async fn change_question(
     expected_revision: i32,
     fields: &VersionFields,
     created_by_id: Uuid,
-) -> Result<Option<ExamPackageDetail>, ExamError> {
+) -> Result<Option<ExamPackageDetail>, AppError> {
     let mut tx = pool.begin().await?;
     if !lock_and_claim(&mut tx, package_id, edit).await? {
         tx.rollback().await?;
@@ -107,7 +107,7 @@ pub(crate) async fn remove_question(
     package_id: Uuid,
     edit: PackageEdit,
     question_id: Uuid,
-) -> Result<Option<ExamPackageDetail>, ExamError> {
+) -> Result<Option<ExamPackageDetail>, AppError> {
     let mut tx = pool.begin().await?;
     if !lock_and_claim(&mut tx, package_id, edit).await? {
         tx.rollback().await?;

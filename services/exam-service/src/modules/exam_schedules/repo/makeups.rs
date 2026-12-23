@@ -1,9 +1,9 @@
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use platform_core::sql::is_unique_violation;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_schedules::domain::{ExamSchedule, NewParticipant};
 use crate::shared::policy::ExamType;
 
@@ -35,7 +35,7 @@ pub(crate) async fn assert_no_live_makeup_clash(
     tx: &mut Transaction<'_, Postgres>,
     original_id: Uuid,
     student_ids: &[Uuid],
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let clash: Option<Uuid> = sqlx::query_scalar(
         "SELECT p.id
          FROM exam_schedule_participants p
@@ -51,10 +51,7 @@ pub(crate) async fn assert_no_live_makeup_clash(
     .fetch_optional(&mut **tx)
     .await?;
     if clash.is_some() {
-        return Err(ExamError::conflict(
-            "MAKEUP_CLASH",
-            "Siswa sudah terdaftar di susulan lain",
-        ));
+        return Err(AppError::conflict("MAKEUP_CLASH"));
     }
     Ok(())
 }
@@ -63,7 +60,7 @@ async fn assert_original_live_for_makeup(
     tx: &mut Transaction<'_, Postgres>,
     original_id: Uuid,
     makeup_starts_at: Timestamp,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     let row: Option<OriginalLivenessRow> = sqlx::query_as(
         "SELECT status, ends_at FROM exam_schedules WHERE id = $1 AND kind = 'REGULAR'",
     )
@@ -71,18 +68,13 @@ async fn assert_original_live_for_makeup(
     .fetch_optional(&mut **tx)
     .await?;
     let Some(orig) = row else {
-        return Err(ExamError::not_found("Jadwal tidak ditemukan"));
+        return Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND"));
     };
     if orig.status != "SCHEDULED" {
-        return Err(ExamError::conflict(
-            "SCHEDULE_CANCELLED",
-            "Jadwal ujian sudah dibatalkan",
-        ));
+        return Err(AppError::conflict("SCHEDULE_CANCELLED"));
     }
     if makeup_starts_at < orig.ends_at.to_jiff() {
-        return Err(ExamError::bad_request(
-            "Susulan harus dimulai setelah ujian utama berakhir",
-        ));
+        return Err(AppError::bad_request("MAKEUP_BEFORE_ORIGINAL_ENDS"));
     }
     Ok(())
 }
@@ -92,7 +84,7 @@ pub(crate) async fn insert_participants(
     schedule_id: Uuid,
     rows: &[NewParticipant],
     added_by_id: Uuid,
-) -> Result<(), ExamError> {
+) -> Result<(), AppError> {
     for row in rows {
         let res = sqlx::query(
             "INSERT INTO exam_schedule_participants
@@ -108,12 +100,9 @@ pub(crate) async fn insert_participants(
         .await;
         if let Err(err) = res {
             if is_unique_violation(&err) {
-                return Err(ExamError::conflict(
-                    "MAKEUP_CLASH",
-                    "Siswa sudah terdaftar di susulan ini",
-                ));
+                return Err(AppError::conflict("STUDENT_ALREADY_IN_MAKEUP"));
             }
-            return Err(ExamError::from(err));
+            return Err(AppError::from(err));
         }
     }
     Ok(())
@@ -122,7 +111,7 @@ pub(crate) async fn insert_participants(
 pub(crate) async fn create_makeup(
     pool: &PgPool,
     input: &NewMakeupSchedule<'_>,
-) -> Result<Option<ExamSchedule>, ExamError> {
+) -> Result<Option<ExamSchedule>, AppError> {
     let mut tx = pool.begin().await?;
     lock_schedule_family(&mut tx, input.makeup_of_id).await?;
     assert_original_live_for_makeup(&mut tx, input.makeup_of_id, input.starts_at).await?;
@@ -175,7 +164,7 @@ mod tests {
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-    async fn seed_original(pool: &PgPool) -> Result<(ExamSchedule, Uuid, Uuid), ExamError> {
+    async fn seed_original(pool: &PgPool) -> Result<(ExamSchedule, Uuid, Uuid), AppError> {
         let user_id = Uuid::new_v4();
         let pkg_id = Uuid::new_v4();
         sqlx::query(
@@ -205,7 +194,7 @@ mod tests {
             },
         )
         .await?
-        .ok_or_else(|| ExamError::internal("seed failed"))?;
+        .ok_or_else(|| AppError::internal("seed failed"))?;
         Ok((orig, pkg_id, user_id))
     }
 
@@ -252,7 +241,7 @@ mod tests {
         let ok_one = match (r1, r2) {
             (Ok(Some(m)), Err(err)) | (Err(err), Ok(Some(m))) => {
                 assert_eq!(err.status_code(), StatusCode::CONFLICT);
-                assert_eq!(err.to_string(), "Siswa sudah terdaftar di susulan lain");
+                assert_eq!(err.into_refusal().code, "MAKEUP_CLASH");
                 m
             }
             other => return Err(format!("expected 1 ok and 1 conflict, got {other:?}").into()),
@@ -270,7 +259,7 @@ mod tests {
         match (a1, a2) {
             (Ok(()), Err(err)) | (Err(err), Ok(())) => {
                 assert_eq!(err.status_code(), StatusCode::CONFLICT);
-                assert_eq!(err.to_string(), "Siswa sudah terdaftar di susulan lain");
+                assert_eq!(err.into_refusal().code, "MAKEUP_CLASH");
             }
             other => return Err(format!("expected 1 ok and 1 conflict, got {other:?}").into()),
         }

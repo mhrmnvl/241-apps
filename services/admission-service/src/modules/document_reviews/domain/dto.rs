@@ -41,7 +41,7 @@ impl FromStr for DocumentReviewTab {
             "waiting" => Ok(Self::Waiting),
             "revision" => Ok(Self::Revision),
             "done" => Ok(Self::Done),
-            _ => Err("Tab pemeriksaan berkas harus waiting, revision, atau done"),
+            _ => Err("tab must be waiting, revision, or done"),
         }
     }
 }

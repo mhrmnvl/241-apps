@@ -5,11 +5,10 @@ use axum::http::HeaderMap;
 use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
-use platform_core::error::ErrorEnvelope;
+use platform_core::error::{AppError, ErrorEnvelope};
 use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_sessions::domain::client_gate::parse_device_id_header;
 use crate::modules::exam_sessions::dtos::{
     SaveAnswerRequest, SaveAnswersBatchRequest, SaveAnswersBatchResponseDto, SavedAnswerAckDto,
@@ -44,7 +43,7 @@ pub(crate) async fn handle_save_answer(
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
     Json(req): Json<SaveAnswerRequest>,
-) -> Result<ApiResponse<SavedAnswerAckDto>, ExamError> {
+) -> Result<ApiResponse<SavedAnswerAckDto>, AppError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let actor = SessionActor {
         user_id: user.user_uuid()?,
@@ -80,7 +79,7 @@ pub(crate) async fn handle_save_answers_batch(
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
     Json(req): Json<SaveAnswersBatchRequest>,
-) -> Result<ApiResponse<SaveAnswersBatchResponseDto>, ExamError> {
+) -> Result<ApiResponse<SaveAnswersBatchResponseDto>, AppError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let actor = SessionActor {
         user_id: user.user_uuid()?,
@@ -123,7 +122,7 @@ pub(crate) async fn handle_submit_session(
     State(state): State<ExamState>,
     Path(session_id): Path<Uuid>,
     body: Bytes,
-) -> Result<ApiResponse<SubmitSessionResponseDto>, ExamError> {
+) -> Result<ApiResponse<SubmitSessionResponseDto>, AppError> {
     assert_permissions(&user, &["exam-sessions.take"])?;
     let actor = SessionActor {
         user_id: user.user_uuid()?,
@@ -132,8 +131,7 @@ pub(crate) async fn handle_submit_session(
     let req: SubmitSessionRequest = if body.is_empty() {
         SubmitSessionRequest::default()
     } else {
-        serde_json::from_slice(&body)
-            .map_err(|err| ExamError::bad_request(format!("Payload tidak valid: {err}")))?
+        serde_json::from_slice(&body).map_err(|_| AppError::bad_request("INVALID_BODY"))?
     };
     let result =
         use_cases::submit::submit_exam_session(&state, &actor, session_id, req, Timestamp::now())

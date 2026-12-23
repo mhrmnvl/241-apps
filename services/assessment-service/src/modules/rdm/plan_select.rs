@@ -13,16 +13,10 @@ pub(super) fn build_sas_count_error_for_names(
 ) -> AppError {
     let mut names = item_names.to_vec();
     names.sort_unstable();
-    let label = if names.is_empty() {
-        "-".to_owned()
-    } else {
-        names.join(", ")
-    };
-    AppError::bad_request(format!(
-        "Template SAS membutuhkan tepat satu penilaian jenis {}; ditemukan {}: {label}",
-        sas_type.as_str(),
-        item_names.len()
-    ))
+    AppError::bad_request("FINAL_ASSESSMENT_COUNT_MISMATCH")
+        .with("assessmentType", sas_type.as_str())
+        .with("count", names.len())
+        .with("names", names)
 }
 
 fn build_sas_count_error(sas_type: AssessmentType, items: &[&RdmPlanItem]) -> AppError {
@@ -39,10 +33,9 @@ pub(super) fn assert_rdm_name_lengths<'a>(
         .filter(|name| name.chars().count() > RDM_COMPONENT_NAME_MAX_LENGTH)
         .collect();
     if !too_long.is_empty() {
-        return Err(AppError::bad_request(format!(
-            "Nama penilaian untuk RDM maksimal {RDM_COMPONENT_NAME_MAX_LENGTH} karakter: {}",
-            too_long.join(", ")
-        )));
+        return Err(AppError::bad_request("ASSESSMENT_NAME_TOO_LONG_FOR_RDM")
+            .with("max", RDM_COMPONENT_NAME_MAX_LENGTH)
+            .with("names", too_long));
     }
     Ok(())
 }
@@ -62,10 +55,7 @@ fn assert_unique_selection_names(items: &[&RdmPlanItem]) -> Result<(), AppError>
         }
     }
     if !duplicates.is_empty() {
-        return Err(AppError::bad_request(format!(
-            "Nama penilaian ganda: {}",
-            duplicates.join(", ")
-        )));
+        return Err(AppError::bad_request("DUPLICATE_ASSESSMENT_NAMES").with("names", duplicates));
     }
     Ok(())
 }
@@ -95,10 +85,7 @@ fn pick_requested_items<'a>(
         })
         .collect();
     if !invalid.is_empty() {
-        return Err(AppError::bad_request(format!(
-            "Penilaian tidak dapat dikirim ke template ini: {}",
-            invalid.join(", ")
-        )));
+        return Err(AppError::bad_request("ASSESSMENTS_NOT_SENDABLE").with("names", invalid));
     }
     Ok(unique_ids
         .iter()
@@ -123,14 +110,11 @@ pub(super) fn select_items<'a>(
             return Err(build_sas_count_error(sas_type, &selected));
         }
         RdmKind::Sumatif if selected.is_empty() => {
-            return Err(AppError::bad_request(
-                "Tidak ada penilaian yang dapat dikirim ke template Sumatif ini",
-            ));
+            return Err(AppError::bad_request("NO_ASSESSMENT_TO_SEND"));
         }
         RdmKind::Sumatif if selected.len() > RDM_MAX_SUMATIF_SHEETS => {
-            return Err(AppError::bad_request(format!(
-                "Maksimal {RDM_MAX_SUMATIF_SHEETS} penilaian per file RDM"
-            )));
+            return Err(AppError::bad_request("TOO_MANY_RDM_ASSESSMENTS")
+                .with("max", RDM_MAX_SUMATIF_SHEETS));
         }
         _ => {}
     }

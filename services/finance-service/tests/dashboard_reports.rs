@@ -80,7 +80,7 @@ impl ObjectStoragePort for StubStorage {
     }
 
     async fn get(&self, _key: &str) -> Result<StoredObject, AppError> {
-        Err(AppError::not_found("missing"))
+        Err(AppError::not_found("FILE_NOT_FOUND"))
     }
 
     async fn delete(&self, _key: &str) -> Result<(), AppError> {
@@ -115,28 +115,28 @@ struct StubAcademicLookup {
 impl AcademicLookupPort for StubAcademicLookup {
     async fn active_academic_year(&self) -> Result<Option<AcademicYearRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("academic down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self.active_year.clone())
     }
 
     async fn list_academic_years(&self) -> Result<Vec<AcademicYearRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("academic down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self.active_year.clone().into_iter().collect())
     }
 
     async fn list_semesters(&self) -> Result<Vec<SemesterRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("academic down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self.semesters.clone())
     }
 
     async fn list_grades(&self) -> Result<Vec<GradeRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("academic down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(Vec::new())
     }
@@ -146,7 +146,7 @@ impl AcademicLookupPort for StubAcademicLookup {
         query: &ClassroomListQuery,
     ) -> Result<Vec<ClassroomRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("academic down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .classrooms
@@ -174,7 +174,7 @@ impl StudentLookupPort for StubStudentLookup {
         query: &StudentSearchQuery,
     ) -> Result<Vec<StudentLookupRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("student down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let needle = query.search.as_deref().map(str::to_ascii_lowercase);
         Ok(self
@@ -197,7 +197,7 @@ impl StudentLookupPort for StubStudentLookup {
 
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("student down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .students
@@ -208,7 +208,7 @@ impl StudentLookupPort for StubStudentLookup {
 
     async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("student down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .students
@@ -228,7 +228,7 @@ impl StudentLookupPort for StubStudentLookup {
         query: &EnrollmentSearchQuery,
     ) -> Result<Vec<StudentEnrollmentRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("student down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .enrollments
@@ -251,7 +251,7 @@ impl AdmissionLookupPort for StubAdmissionLookup {
         _query: &AdmissionSearchQuery,
     ) -> Result<Vec<AdmissionApplicationRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("admission down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self.apps.clone())
     }
@@ -261,7 +261,7 @@ impl AdmissionLookupPort for StubAdmissionLookup {
         user_ids: &[Uuid],
     ) -> Result<Vec<AdmissionApplicationRef>, AppError> {
         if self.fail {
-            return Err(AppError::service_unavailable("admission down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .apps
@@ -917,9 +917,9 @@ async fn dashboard_aggregates_balances_receipts_receivables_budget_series_and_fa
     assert_eq!(recaps.len(), 3);
     assert_eq!(recaps[0]["classLabel"], json!("VII-A"));
     assert_eq!(recaps[0]["progressPercent"], json!(50.0));
-    assert_eq!(recaps[1]["classLabel"], json!("Pendaftar PSB"));
+    assert_eq!(recaps[1]["payerGroup"], json!("APPLICANT"));
     assert_eq!(recaps[1]["progressPercent"], json!(77.78));
-    assert_eq!(recaps[2]["classLabel"], json!("Alumni"));
+    assert_eq!(recaps[2]["payerGroup"], json!("ALUMNI"));
     assert_eq!(recaps[2]["progressPercent"], json!(0.0));
 
     let (st_all, dash_all) = send_req(
@@ -2494,7 +2494,7 @@ impl StudentLookupPort for CountingStudentLookup {
     ) -> Result<Vec<StudentLookupRef>, AppError> {
         self.counters.search_calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_search {
-            return Err(AppError::service_unavailable("student search down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         let needle = query.search.as_deref().map(str::to_ascii_lowercase);
         let mut rows: Vec<StudentLookupRef> = self
@@ -2545,7 +2545,7 @@ impl StudentLookupPort for CountingStudentLookup {
             .in_flight_by_user
             .fetch_sub(1, Ordering::SeqCst);
         if self.fail_by_user {
-            return Err(AppError::service_unavailable("student by-user down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .students
@@ -2557,7 +2557,7 @@ impl StudentLookupPort for CountingStudentLookup {
     async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
         self.counters.by_ids_calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_by_ids {
-            return Err(AppError::service_unavailable("student list_by_ids down"));
+            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
         }
         Ok(self
             .students

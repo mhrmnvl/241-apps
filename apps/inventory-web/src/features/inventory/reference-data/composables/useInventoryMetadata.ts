@@ -1,8 +1,8 @@
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { extractInventoryError } from '@/shared/format'
 import { referenceDataService } from '../services/referenceDataService'
 import { EMPTY_INVENTORY_METADATA } from '../types'
 
@@ -31,7 +31,7 @@ export function useInventoryMetadata(options?: {
 
   const errorMessage = computed(() =>
     query.isError.value
-      ? extractInventoryError(
+      ? readServiceError(
           query.error.value,
           'Gagal memuat data referensi inventaris. Pastikan akun Anda memiliki izin membaca data referensi.',
         )

@@ -30,7 +30,7 @@ impl OutgoingLetterStatus {
             "ISSUED" => Ok(Self::Issued),
             "VOID" => Ok(Self::Void),
             other => Err(AppError::internal(format!(
-                "Nilai status surat keluar tidak dikenal di database: {other}"
+                "unknown outgoing letter status in the database: {other}"
             ))),
         }
     }
@@ -60,7 +60,7 @@ impl OutgoingLetterMode {
             "EXTERNAL_UPLOAD" => Ok(Self::ExternalUpload),
             "RESERVED_ONLY" => Ok(Self::ReservedOnly),
             other => Err(AppError::internal(format!(
-                "Nilai mode surat keluar tidak dikenal di database: {other}"
+                "unknown outgoing letter mode in the database: {other}"
             ))),
         }
     }
@@ -118,9 +118,7 @@ impl SnapshotAssetSlot {
             "stamp" => Ok(Self::Stamp),
             "basmalah" => Ok(Self::Basmalah),
             "signature" => Ok(Self::Signature),
-            _ => Err(AppError::bad_request(
-                "Slot aset surat tidak valid. Gunakan salah satu: logo, stamp, basmalah, signature",
-            )),
+            _ => Err(AppError::bad_request("INVALID_LETTER_ASSET")),
         }
     }
 

@@ -1,7 +1,7 @@
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::error::ExamError;
 use crate::modules::exam_rooms::domain::{
     ExamEventStatus, ExamRoom, ExamRoomEdit, NewExamRoom, NewExamSessionAuditLog, event_status_str,
     map_pg_conflict,
@@ -40,7 +40,7 @@ impl From<RoomRow> for ExamRoom {
     }
 }
 
-pub(crate) async fn create_room(pool: &PgPool, input: &NewExamRoom) -> Result<ExamRoom, ExamError> {
+pub(crate) async fn create_room(pool: &PgPool, input: &NewExamRoom) -> Result<ExamRoom, AppError> {
     let row: RoomRow = sqlx::query_as(
         "INSERT INTO exam_rooms (event_id, code, name, building, capacity, technician_user_id)
          VALUES ($1, $2, $3, $4, $5, $6)
@@ -63,7 +63,7 @@ pub(crate) async fn update_room(
     pool: &PgPool,
     id: Uuid,
     edit: &ExamRoomEdit,
-) -> Result<Option<ExamRoom>, ExamError> {
+) -> Result<Option<ExamRoom>, AppError> {
     let mut tx = pool.begin().await?;
     let current: Option<RoomRow> = sqlx::query_as(
         "SELECT id, event_id, code, name, building, capacity, technician_user_id,
@@ -99,10 +99,7 @@ pub(crate) async fn update_room(
     Ok(Some(updated.into()))
 }
 
-pub(crate) async fn find_room_by_id(
-    pool: &PgPool,
-    id: Uuid,
-) -> Result<Option<ExamRoom>, ExamError> {
+pub(crate) async fn find_room_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamRoom>, AppError> {
     let row: Option<RoomRow> = sqlx::query_as(
         "SELECT id, event_id, code, name, building, capacity, technician_user_id,
                 token_rotation, created_at, updated_at
@@ -117,7 +114,7 @@ pub(crate) async fn find_room_by_id(
 pub(crate) async fn list_rooms_by_event(
     pool: &PgPool,
     event_id: Uuid,
-) -> Result<Vec<ExamRoom>, ExamError> {
+) -> Result<Vec<ExamRoom>, AppError> {
     let rows: Vec<RoomRow> = sqlx::query_as(
         "SELECT id, event_id, code, name, building, capacity, technician_user_id,
                 token_rotation, created_at, updated_at
@@ -133,7 +130,7 @@ pub(crate) async fn list_rooms_by_event(
 pub(crate) async fn list_rooms_by_event_status(
     pool: &PgPool,
     status: ExamEventStatus,
-) -> Result<Vec<ExamRoom>, ExamError> {
+) -> Result<Vec<ExamRoom>, AppError> {
     let rows: Vec<RoomRow> = sqlx::query_as(
         "SELECT r.id, r.event_id, r.code, r.name, r.building, r.capacity, r.technician_user_id,
                 r.token_rotation, r.created_at, r.updated_at
@@ -151,7 +148,7 @@ pub(crate) async fn list_rooms_by_event_status(
 pub(crate) async fn list_rooms_by_technician(
     pool: &PgPool,
     user_id: Uuid,
-) -> Result<Vec<ExamRoom>, ExamError> {
+) -> Result<Vec<ExamRoom>, AppError> {
     let rows: Vec<RoomRow> = sqlx::query_as(
         "SELECT id, event_id, code, name, building, capacity, technician_user_id,
                 token_rotation, created_at, updated_at
@@ -167,7 +164,7 @@ pub(crate) async fn list_rooms_by_technician(
 pub(crate) async fn list_rooms_supervised_by(
     pool: &PgPool,
     user_id: Uuid,
-) -> Result<Vec<ExamRoom>, ExamError> {
+) -> Result<Vec<ExamRoom>, AppError> {
     let rows: Vec<RoomRow> = sqlx::query_as(
         "SELECT DISTINCT r.id, r.event_id, r.code, r.name, r.building, r.capacity,
                 r.technician_user_id, r.token_rotation, r.created_at, r.updated_at
@@ -186,7 +183,7 @@ pub(crate) async fn rotate_room_token(
     pool: &PgPool,
     id: Uuid,
     audit: &NewExamSessionAuditLog,
-) -> Result<Option<ExamRoom>, ExamError> {
+) -> Result<Option<ExamRoom>, AppError> {
     let mut tx = pool.begin().await?;
     let row: Option<RoomRow> = sqlx::query_as(
         "UPDATE exam_rooms

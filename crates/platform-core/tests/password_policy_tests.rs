@@ -35,7 +35,7 @@ fn checks_whole_common_passwords_and_context_case_insensitively() {
 }
 
 #[test]
-fn carries_policy_codes_and_messages_into_bad_requests() {
+fn carries_policy_codes_into_bad_requests() {
     for (rule, code) in [
         (Rule::TooShort, "PASSWORD_TOO_SHORT"),
         (Rule::TooLong, "PASSWORD_TOO_LONG"),
@@ -44,7 +44,7 @@ fn carries_policy_codes_and_messages_into_bad_requests() {
         (Rule::ContainsSchoolName, "PASSWORD_CONTAINS_SCHOOL_NAME"),
     ] {
         assert!(
-            matches!(AppError::from(rule), AppError::BadRequest { code: Some(actual), message } if actual == code && !message.is_empty())
+            matches!(AppError::from(rule), AppError::BadRequest(refusal) if refusal.code == code)
         );
     }
 }

@@ -11,7 +11,7 @@ import {
   type AcceptableValue,
 } from '@mts241alikhlash/ui/select'
 import { MediaLibraryDialog, type MediaSelection } from '@/features/media'
-import { getPortalErrorMessage } from '@/shared/api/errorParser'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { extractFirstFile, validatePortalImage } from '@/shared/api/imageUpload'
 import { useProfileMediaUrls } from '../composables/useProfileMediaUrls'
 import { useSchoolProfileMutations } from '../composables/useSchoolProfileAdmin'
@@ -94,7 +94,7 @@ async function onPick(event: Event) {
     emit('update:fileId', uploaded.id)
     emit('update:builtInSrc', null)
   } catch (error) {
-    localError.value = getPortalErrorMessage(error, 'Gagal mengunggah gambar')
+    localError.value = readServiceError(error, 'Gagal mengunggah gambar')
   }
 }
 

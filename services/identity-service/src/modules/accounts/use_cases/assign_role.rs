@@ -6,7 +6,7 @@ use crate::modules::accounts::repo::{commands, queries};
 
 pub async fn execute(pool: &PgPool, user_id: Uuid, role_code: &str) -> Result<(), AppError> {
     if !queries::user_exists(pool, user_id).await? {
-        return Err(AppError::not_found("Akun tidak ditemukan"));
+        return Err(AppError::not_found("ACCOUNT_NOT_FOUND"));
     }
     commands::assign_role_idempotent(pool, user_id, role_code.trim()).await
 }
