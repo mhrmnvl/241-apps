@@ -68,7 +68,10 @@ describe('extractAdminError and error helpers', () => {
   it('recognises a missing school profile by its code', () => {
     const missing = (code?: string) =>
       isSchoolUnitNotSetUpError(
-        new ServiceRequestError(404, { code, message: 'Profil sekolah belum diisi' }),
+        new ServiceRequestError(404, {
+          code,
+          message: 'Profil sekolah belum diisi',
+        }),
       )
     expect(missing('SCHOOL_UNIT_NOT_SET_UP')).toBe(true)
     expect(missing()).toBe(false)
