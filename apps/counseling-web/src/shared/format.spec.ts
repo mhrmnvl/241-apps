@@ -40,7 +40,7 @@ describe('counseling shared formatters and error translator', () => {
     })
     expect(extractCounselingError(tooLarge, 'fallback')).toContain('Ukuran')
 
-    const forbidden = new ServiceRequestError(403, { message: 'Forbidden' })
+    const forbidden = new ServiceRequestError(403, {})
     expect(extractCounselingError(forbidden, 'fallback')).toContain('izin')
 
     const unauthorized = new ServiceRequestError(401, {

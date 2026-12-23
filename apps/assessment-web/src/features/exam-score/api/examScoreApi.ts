@@ -1,9 +1,4 @@
-import {
-  assessmentClient,
-  unwrap,
-  unwrapPage,
-  unwrapVoid,
-} from '@/shared/api/clients'
+import { assessmentClient, unwrap, unwrapPage } from '@/shared/api/clients'
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import type {
   ExamAdjustments,
@@ -39,7 +34,7 @@ export const examScoreApi = {
     scope: ExamAdjustmentScope,
     scores: ExamScoreAdjustmentInput[],
   ): Promise<void> =>
-    unwrapVoid(
+    unwrap(
       assessmentClient.PUT('/exam-scores/adjustments', {
         body: { ...scope, scores },
       }),

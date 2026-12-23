@@ -1,13 +1,18 @@
 use std::time::Duration;
 
-use axum::Router;
 use axum::http::StatusCode;
+use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
+use axum::middleware::map_response;
+use axum::response::{IntoResponse, Response};
+use axum::{Json, Router};
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::EnvFilter;
+
+use crate::error::ErrorEnvelope;
 
 pub const DEFAULT_BODY_LIMIT_BYTES: usize = 1024 * 1024;
 pub const DEFAULT_REQUEST_TIMEOUT_SECS: u64 = 15;
@@ -31,9 +36,39 @@ pub fn body_limit_layer(max_bytes: usize) -> RequestBodyLimitLayer {
     RequestBodyLimitLayer::new(max_bytes)
 }
 
+pub async fn envelope_rejection(response: Response) -> Response {
+    let status = response.status();
+    let is_plain_text = response
+        .headers()
+        .get(CONTENT_TYPE)
+        .is_some_and(|value| value.as_bytes().starts_with(b"text/plain"));
+    if !status.is_client_error() || !is_plain_text {
+        return response;
+    }
+    let message = match status {
+        StatusCode::PAYLOAD_TOO_LARGE => "Data atau berkas yang dikirim terlalu besar.",
+        StatusCode::UNPROCESSABLE_ENTITY => {
+            "Data yang dikirim belum lengkap atau formatnya salah. Periksa kembali isian Anda."
+        }
+        _ => "Permintaan tidak valid. Muat ulang halaman lalu coba lagi.",
+    };
+    let (mut parts, _) = response.into_parts();
+    parts.headers.remove(CONTENT_LENGTH);
+    parts.headers.remove(CONTENT_TYPE);
+    let body = ErrorEnvelope {
+        status_code: status.as_u16(),
+        code: None,
+        message: message.to_owned(),
+        error: None,
+        data: None,
+    };
+    (parts, Json(body)).into_response()
+}
+
 pub fn apply_standard_layers_without_body_limit(router: Router) -> Router {
     let x_request_id = http::HeaderName::from_static("x-request-id");
     router
+        .layer(map_response(envelope_rejection))
         .layer(TraceLayer::new_for_http())
         .layer(PropagateRequestIdLayer::new(x_request_id.clone()))
         .layer(SetRequestIdLayer::new(x_request_id, MakeRequestUuid))
@@ -45,8 +80,9 @@ pub fn apply_standard_layers_without_body_limit(router: Router) -> Router {
 }
 
 pub fn apply_standard_layers(router: Router) -> Router {
-    apply_standard_layers_without_body_limit(router)
-        .layer(RequestBodyLimitLayer::new(DEFAULT_BODY_LIMIT_BYTES))
+    apply_standard_layers_without_body_limit(
+        router.layer(RequestBodyLimitLayer::new(DEFAULT_BODY_LIMIT_BYTES)),
+    )
 }
 
 pub async fn shutdown_signal() {

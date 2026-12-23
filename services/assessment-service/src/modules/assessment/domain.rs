@@ -143,10 +143,9 @@ pub(crate) fn validate_weights(entries: &[WeightEntry]) -> Result<Vec<WeightEntr
     let mut total = 0.0;
     for entry in entries {
         if !seen.insert(entry.assessment_type) {
-            return Err(AppError::bad_request(format!(
-                "Assessment type {} is listed more than once",
-                entry.assessment_type.as_str()
-            )));
+            return Err(AppError::bad_request(
+                "Jenis penilaian yang sama tercantum lebih dari sekali",
+            ));
         }
         if !entry.weight.is_finite() || !(0.0..=100.0).contains(&entry.weight) {
             return Err(AppError::bad_request(
@@ -157,7 +156,7 @@ pub(crate) fn validate_weights(entries: &[WeightEntry]) -> Result<Vec<WeightEntr
     }
     if (total - ASSESSMENT_WEIGHT_TOTAL).abs() > WEIGHT_EPSILON {
         return Err(AppError::bad_request(format!(
-            "Assessment weights must total {ASSESSMENT_WEIGHT_TOTAL}, received {total}"
+            "Jumlah bobot harus {ASSESSMENT_WEIGHT_TOTAL}, sekarang {total}"
         )));
     }
     Ok(entries.to_vec())
@@ -169,7 +168,7 @@ pub(crate) fn assert_score_in_range(score: Option<f64>, max_score: f64) -> Resul
     };
     if !val.is_finite() || val < 0.0 || val > max_score {
         return Err(AppError::bad_request(format!(
-            "Score {val} is outside the range 0-{max_score} allowed by this assessment item"
+            "Nilai {val} di luar rentang 0 sampai {max_score} untuk penilaian ini"
         )));
     }
     Ok(())

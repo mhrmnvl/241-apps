@@ -6,7 +6,9 @@ use crate::modules::permissions::repo;
 
 pub async fn execute(pool: &PgPool, role_id: Uuid, permission_id: Uuid) -> Result<(), AppError> {
     if !repo::remove_from_role(pool, role_id, permission_id).await? {
-        return Err(AppError::not_found("Role permission assignment not found"));
+        return Err(AppError::not_found(
+            "Role tidak memiliki permission tersebut",
+        ));
     }
     Ok(())
 }

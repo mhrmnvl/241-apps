@@ -8,14 +8,14 @@ This review covers the 19 December 2026 working tree based on `03c3405`, includi
 
 Paths below use `apps/assessment-web/src/features/assessment/` for web features and `services/assessment-service/src/modules/` for service modules unless qualified.
 
-| Area | Evidence in this checkout | Required check |
-|---|---|---|
-| Publication and writes | `assessment/use_cases/bulk_scores.rs:165–174` and `homeroom/use_cases/homeroom_save.rs:43–53` read lock status before the write transaction. `assessment/use_cases/scores.rs:131,171,189` checks only targeted enrollment IDs. | Force publication between validation and commit. Exercise individual, bulk and homeroom edits. Recheck under a common transaction lock and verify no forbidden change commits. |
-| Scope and authority | Homeroom lock and unlock use `homeroom-records.manage` plus homeroom scope. Direct report publication requires `report-cards.publish`. Both reach publication operations. | Verify the intended delegation with the owner before altering permissions. Test assigned and unrelated classes, a manager without publish permission, and a publisher without management permission. Apply the same classroom and semester lock through every route. |
-| Module boundaries | `report_cards/mod.rs:6` and `report_cards/use_cases/mod.rs:7` expose internal modules to homeroom. | Keep shared operations behind the owning module's narrow boundary. Require identical policy and audit behavior through both routes. |
-| Batch lifecycle | `rdm/composables/useRdmPushAll.ts:78–89,144–165,205–209` uses the returned batch ID as the busy indicator and polls a semester in the background. Empty results can end polling and unrelated rows can keep it running. | Submit twice before the first response, change semester, hide the tab, then return an old status. Require one intended dispatch and bounded polling for the correct batch. |
-| Class loading | `teaching/composables/useTeachingClass.ts:52–89` can fetch an entire directory for one ID and drops item pagination metadata at 1,000 rows. | Compare a permission-equivalent detail lookup and the current requests. Include a final item at position 1,001. Verify complete category membership, order and totals. |
-| Local pagination | `services/assessment-service/src/shared/pagination.rs` caps local results at 1,000. The shared API standard specifies 100. | Inventory the affected callers and test 100, 101, 1,000 and 1,001. Preserve compatibility until consumers handle smaller pages correctly. |
+| Area                   | Evidence in this checkout                                                                                                                                                                                               | Required check                                                                                                                                                                                                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Publication and writes | Every score goes through `assessment/score_writer::write_scores_tx`, which takes the class guard of `shared/classroom_lock.rs` inside the write transaction. Checks before the transaction only answer early.           | Force publication between validation and commit. Exercise bulk, assigned, homeroom, import and exam writes. Verify no forbidden change commits.                                                                                                                      |
+| Scope and authority    | Homeroom lock and unlock use `homeroom-records.manage` plus homeroom scope. Direct report publication requires `report-cards.publish`. Both reach publication operations.                                               | Verify the intended delegation with the owner before altering permissions. Test assigned and unrelated classes, a manager without publish permission, and a publisher without management permission. Apply the same classroom and semester lock through every route. |
+| Module boundaries      | `report_cards/mod.rs:6` and `report_cards/use_cases/mod.rs:7` expose internal modules to homeroom.                                                                                                                      | Keep shared operations behind the owning module's narrow boundary. Require identical policy and audit behavior through both routes.                                                                                                                                  |
+| Batch lifecycle        | `rdm/composables/useRdmPushAll.ts:78–89,144–165,205–209` uses the returned batch ID as the busy indicator and polls a semester in the background. Empty results can end polling and unrelated rows can keep it running. | Submit twice before the first response, change semester, hide the tab, then return an old status. Require one intended dispatch and bounded polling for the correct batch.                                                                                           |
+| Class loading          | `teaching/composables/useTeachingClass.ts:52–89` can fetch an entire directory for one ID and drops item pagination metadata at 1,000 rows.                                                                             | Compare a permission-equivalent detail lookup and the current requests. Include a final item at position 1,001. Verify complete category membership, order and totals.                                                                                               |
+| Local pagination       | `services/assessment-service/src/shared/pagination.rs` caps local results at 1,000. The shared API standard specifies 100.                                                                                              | Inventory the affected callers and test 100, 101, 1,000 and 1,001. Preserve compatibility until consumers handle smaller pages correctly.                                                                                                                            |
 
 Review repeated semester and assignment selection in `useTeachingSidebarMenu.ts` and `useTeachingClass.ts` for common ownership before extraction. This is a maintainability judgment. Matching query keys alone do not demonstrate duplicate network requests.
 
@@ -25,13 +25,13 @@ Review repeated semester and assignment selection in `useTeachingSidebarMenu.ts`
 
 **Decision A.** Keep individual publication and withdrawal, class publication and withdrawal, and homeroom lock and unlock. Preserve labels, confirmations, navigation and print layout. A single published, non-deleted card locks grading for the entire classroom and semester. Other classrooms and semesters remain independent. This is the target policy. Individual score handlers currently check only the targeted enrollment.
 
-| Transition | Expected behavior |
-|---|---|
-| No published cards | Authorized grade edits may proceed. |
-| First card published | Commit a complete snapshot and activate the class lock together. A failed publication leaves no new lock. |
-| Partially published | Reject grade changes for every pupil, including unpublished pupils, with the existing `409 CLASSROOM_LOCKED` conflict. Allow further authorized publications from the same inputs. |
-| One card withdrawn | Keep the class locked while any card remains published. Never change a sibling's published values. |
-| Last card withdrawn or authorized whole-class withdrawal | Reopen grading only after a successful commit. Recalculate before exposing current draft results or republishing. |
+| Transition                                               | Expected behavior                                                                                                                                                                  |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No published cards                                       | Authorized grade edits may proceed.                                                                                                                                                |
+| First card published                                     | Commit a complete snapshot and activate the class lock together. A failed publication leaves no new lock.                                                                          |
+| Partially published                                      | Reject grade changes for every pupil, including unpublished pupils, with the existing `409 CLASSROOM_LOCKED` conflict. Allow further authorized publications from the same inputs. |
+| One card withdrawn                                       | Keep the class locked while any card remains published. Never change a sibling's published values.                                                                                 |
+| Last card withdrawn or authorized whole-class withdrawal | Reopen grading only after a successful commit. Recalculate before exposing current draft results or republishing.                                                                  |
 
 Compute averages from the complete classroom and semester roster and latest eligible submitted scores, including pupils without generated cards. Count distinct scored subjects across that roster. A pupil with no scores has no average or rank. Round before competition ranking. Store subject values, average, rank and frozen print data from the same calculation. A published result stays immutable while published.
 
@@ -50,7 +50,7 @@ Run the 90/60 fixture with A missing a generated card and B published first. Com
 ### Score write priorities
 
 1. Reconcile the 70-path, 91-operation baseline independently of any retirement.
-2. Close the [score access gaps](#score-access-and-contract-retirement) on list, count and roster reads. This server-side work can proceed independently of contract reconciliation. Secure individual routes while supported or pending a retirement decision.
+2. Close the [score access gaps](#score-access-and-contract-retirement) on list, count and roster reads. This server-side work can proceed independently of contract reconciliation. POST, PATCH and DELETE of single scores are gone; GET `/student-scores/{id}` stays and follows the same read scope.
 3. Retire the four proposed operations only after the baseline review and caller support decision. Pending external evidence must not delay independent safeguards.
 4. Establish [effective score semantics](#effective-score-semantics), inventory existing records and verify durable history. Enforce [score ownership and deletion](#score-ownership-and-deletion) in every database writer. Then send only changed fields from all three editors as described in [concurrent grading](#preserve-corrections-during-concurrent-grading).
 5. Serialize publication and grade mutations under the same classroom and semester guard. Recheck the publication predicate inside the write transaction. Keep the read-side status projection out of every writer.
@@ -58,17 +58,11 @@ Run the 90/60 fixture with A missing a generated card and B published first. Com
 
 ### Score access and contract retirement
 
-**Decision A for individual writes.** Require assignment ownership or global score management in addition to the route permission. Supervision alone never grants individual write access. Preserve supervised corrections through `bulk_upsert_assigned`, including `verify_supervises_all`, `corrected_by_id` and `corrected_at`. A caller who also teaches the assignment follows the existing teaching branch.
+**Decision A for score writes.** Require assignment ownership or global score management in addition to the route permission. Supervision alone gives access only to supervised corrections through `bulk_upsert_assigned`, including `verify_supervises_all`, `corrected_by_id` and `corrected_at`. A caller who also teaches the assignment follows the existing teaching branch.
 
-**Proposed retirement, pending support confirmation.** No shipped runtime caller was identified in the checked workspace for POST `/student-scores` or GET, PATCH and DELETE `/student-scores/{id}`. The generated client exposes them and `assessment_http_tests.rs` exercises the contract and mutation lifecycle. Check supported external and installed callers, the support window and rollback dependencies under the [API standard](api.md) before removal. If support remains unresolved, secure retained operations immediately. Never roll back to unscoped access.
+**Retired in December 2026.** POST `/student-scores` and PATCH and DELETE `/student-scores/{id}` were removed because no app called them. Scores are written only in bulk, and every source uses `score_writer`: the bulk and assigned routes, homeroom, exam adjustments, exam and RDM imports, and scores delivered by exam-service. Do not add a second writer or bring the single writes back.
 
-**Support evidence.** A routing prefix, generated method or test does not establish deployed use. Record the supported client inventory and service owner's deployment history. If logs exist, verify environment, retention, coverage and effective logging level before comparing counts by HTTP method and normalized route. Distinguish the ID path from static siblings. Keep identifiers and query strings out of evidence. The service uses the default HTTP trace layer and the shared tracing filter falls back to `info`. Routine request events in the pinned dependency default to `debug`. Missing events alone cannot establish zero traffic.
-
-Reconcile 70 paths and 91 operations against the stale 69/90 assertions separately first. Review all five additions since `03c3405` by method, path and operation ID. Removing just the three writes would leave 70/88. Removing all four would leave 69/87 with no other changes. Keep GET `/student-scores`. Verify the exact removed set in routing, OpenAPI and generated clients. Check retired methods cannot read or mutate data. Replace obsolete HTTP setup with supported calls or fixtures and retain independent coverage of applicable validation, restoration, attribution and own-score behavior.
-
-**If retained.** Pass `&AuthenticatedUser` into the individual use cases. Use `auth_scope::ensure_can_manage_assignment` before write diagnostics or mutation. For POST use the loaded item's assignment before checking the pair, including restore. For PATCH and DELETE use `StudentScoreRow.item_teaching_assignment_id`. For GET by ID enforce the same read scope as the list before decoration. Preserve denial and missing-resource behavior.
-
-Test each action with an authorized assignment owner, an unrelated caller with the action permission, a manager with the action permission and a manager missing it. Use synthetic permission combinations for DELETE where necessary. A missing employee mapping must deny an unprivileged caller. A failed ownership lookup must never allow a write. Assert no insert, restore, mutation, soft deletion or attribution change on denial. Keep the existing supervised correction path in assigned bulk grading separate. The individual helper permits assignment ownership or global management and does not itself require `student-scores.manage-assigned`. Do not silently introduce another permission requirement.
+A denied write must leave scores and attribution unchanged. A missing employee mapping must deny an unprivileged caller, and a failed ownership lookup must never allow a write. For GET by ID enforce the same read scope as the list before decoration.
 
 **Required even after retirement.** The staff list and roster currently receive no caller in `use_cases/scores.rs::list_scores` and `use_cases/scores_roster.rs::get_roster`. Client filters select records and cannot establish authority. Intersect authorized scope with filters before counting, pagination and decoration. Check the requested item's assignment before exposing roster metadata or pupils. Fail closed on missing scope or dependency errors. Preserve the independent identity binding on `/student-scores/me`.
 
@@ -76,12 +70,12 @@ Test each action with an authorized assignment owner, an unrelated caller with t
 
 Every staff score read requires `student-scores.read`. Apply the union of the caller's verified scopes below to list rows, totals, roster and any retained individual read. The service checks permissions and resource relationships only. Role names describe default catalog grants.
 
-| Additional authority | Allowed scope |
-|---|---|
-| `student-scores.read-all` | All student scores within the school. This grants no write authority. |
-| Verified teaching assignment ownership | Scores for the caller's assignments only. Sharing a classroom with another teacher grants no access to that teacher's items. |
-| `homeroom-records.manage` and verified supervision | All assignments in the supervised classroom for that semester only. |
-| None | Deny staff reads outside verified scope. |
+| Additional authority                               | Allowed scope                                                                                                                |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `student-scores.read-all`                          | All student scores within the school. This grants no write authority.                                                        |
+| Verified teaching assignment ownership             | Scores for the caller's assignments only. Sharing a classroom with another teacher grants no access to that teacher's items. |
+| `homeroom-records.manage` and verified supervision | All assignments in the supervised classroom for that semester only.                                                          |
+| None                                               | Deny staff reads outside verified scope.                                                                                     |
 
 Keep `student-scores.read-own` on `/student-scores/me` independent. Resolve the student from the authenticated account. Never use `exam-scores.read-all`, report access or a score write permission as global score read authority.
 
@@ -99,8 +93,8 @@ Test the [web callers](../../apps/assessment-web/docs/workflows.md#score-read-ca
 
 ### Enforcement and access
 
-- Resolve the assignment, enrollment, classroom and semester from authoritative records. Require the route permission and applicable resource scope. In `assessment/http/scores.rs`, individual create, update and delete have action permission checks. The corresponding use cases lack the caller context used for assignment checks. Cover a teacher's own and unrelated assignments, supervised corrections, an authorized global manager and an action-only permission. Denied requests must leave scores and attribution unchanged.
-- Cover individual writes, restore, bulk, assigned grading, adjustments, imports, exam delivery and changes to calculation inputs. Preserve pending external deliveries for reconciliation. Never acknowledge a blocked grade as applied. Keep existing publication and withdrawal actions available under their own authorization.
+- Resolve the assignment, enrollment, classroom and semester from authoritative records. Require the route permission and applicable resource scope. Cover a teacher's own and unrelated assignments, supervised corrections, an authorized global manager and an action-only permission. Denied requests must leave scores and attribution unchanged.
+- Cover bulk, assigned grading, adjustments, imports, exam delivery and changes to calculation inputs. Preserve pending external deliveries for reconciliation. Never acknowledge a blocked grade as applied. Keep existing publication and withdrawal actions available under their own authorization.
 - Serialize first publication, subsequent publication, withdrawal and grade changes by classroom and semester. Recheck publication state under the same transaction as the write, including when no card exists yet. Test both commit orders. If the edit commits first, publish fresh inputs or abort. If publication commits first, reject the edit. Keep remote calls outside the transaction.
 - For an existing card, use a short transaction and read the non-deleted row by primary key with `SELECT ... FOR UPDATE`. Read publication state and active snapshot under the lock. A missing or deleted card returns 404. Decide whether to do nothing, repair, publish or withdraw from this locked state. Keep archive coverage and state changes in that transaction. Never interpret an unchanged row count alone as absence.
 - A card lock serializes two requests for that card. It cannot serialize an edit for another enrollment or protect an absent card. Acquire the shared classroom and semester guard first across all affected writers, then lock affected cards in stable ID order. Revalidate preloaded inputs and abort on changes. Test two different cards and a grade edit in the same class as well as duplicate requests for one card. The existing assignment-scoped locks cannot cover this invariant.
@@ -132,17 +126,15 @@ CREATE INDEX report_cards_published_scope_idx
 
 The unique enrollment key serves a different lookup. Remove the capped `list_by_classroom` request only where used exclusively for lock detection. Keep authorization, membership checks and full publication roster loading. Verify the removed call with request counts. Other writes must never infer unlock from a targeted enrollment list.
 
-**Mandatory scope parity.** While individual operations exist, POST including restore, PATCH and DELETE must enforce the identical classroom and semester publication guard as both bulk routes. A check on `&[enrollment_id]` alone is forbidden. Before local cutover, resolve the pair and apply the same whole-class check, including the transitional legacy check, to every retained writer. At cutover, each writer must acquire the common guard and recheck the local predicate inside its mutation transaction. Do not activate local-only enforcement until every live writer passes. Endpoint retirement is optional.
+**Mandatory scope parity.** Every writer passes the verified classroom and semester to `write_scores_tx`. A check on single enrollment IDs is forbidden, because one published card locks the whole class for the semester.
 
-Publish A and leave B unpublished in the same classroom and semester. With otherwise authorized requests, assert 409 `CLASSROOM_LOCKED` on B's create, restore attempt, PATCH, DELETE and both bulk routes. Verify original values, attribution, deletion state and history. Repeat after publishing via each class action. Race B's PATCH against A's publication in both commit orders. Check independent semesters and classes remain editable. If retired, verify the removed routes cannot dispatch and keep both bulk tests. Include the existing lock conflict in retained PATCH and DELETE response documentation at the next schema review.
+Publish A and leave B unpublished in the same classroom and semester. With otherwise authorized requests, assert 409 `CLASSROOM_LOCKED` on both bulk routes for B. Verify original values, attribution, deletion state and history. Repeat after publishing via each class action. Race a write for B against A's publication in both commit orders. Check independent semesters and classes remain editable.
 
-**Lookup budget by route.** The local predicate starts with a verified classroom and semester. It cannot resolve an enrollment ID by itself. Removing the remote roster check does not require retiring the individual routes.
+**Lookup budget by route.** The local predicate starts with a verified classroom and semester. It cannot resolve an enrollment ID by itself.
 
-| Operation | Resolve the pair before locking |
-|---|---|
-| Bulk and assignment writes | Reuse the verified assignment pair. Remove only the separate lock-only roster call after cutover. |
-| Retained individual POST and restore | Return the already checked pair from `verify_enrollment_classroom` instead of discarding it. |
-| Retained individual PATCH and DELETE | Budget one targeted Student Service lookup per request for the stored enrollment and cross-check the item's authoritative assignment. Budget the extra targeted calls when missing. Recheck local item and enrollment bindings under lock. |
+| Operation                  | Resolve the pair before locking                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Bulk and assignment writes | Reuse the verified assignment pair. Remove only the separate lock-only roster call after cutover.                 |
 | Enrollment-only staff list | Resolve the enrollment and applicable assignment set as described in the read policy. No write guard is involved. |
 
 Test remote call counts with retained routes and after retirement. Fail closed on missing, inactive or inconsistent evidence. Do not claim a universal reduction in HTTP calls.
@@ -193,16 +185,16 @@ For sizing, 32 pupils in 12 classes over two semesters yield 768 initial publica
 
 **Decision.** An authorized request for an already complete state succeeds with HTTP 200 and the current card. A no-op performs zero application writes. Do not regenerate a draft, update timestamps, insert archive rows, emit audit events or enqueue work. Preserve 401, 403 and 404 behavior. A missing average when publishing remains a 400 prerequisite failure. Add no 409 or new conflict code for repeated publication or withdrawal. Existing conflicts for editing or regenerating published cards remain unchanged.
 
-| Current state | Target | Result |
-|---|---|---|
-| Draft with no calculable average | true | Return 400. No publication, archive entry or new class lock. |
-| Eligible draft | true | Require `is_published = FALSE`. Publish a valid active snapshot and ensure archive coverage atomically. Audit the transition and return 200. |
-| Published with valid active snapshot and identical archive content for the enrollment and frozen classroom and semester | true | Return 200 without writes. Do not compare against today's live scores. |
-| Published with valid active snapshot but missing matching archive content | true | Archive that exact JSONB under the writer lock, retain the active values, audit the repair and return 200. |
-| Published with missing active snapshot and proven original content | true | Restore the verified publication content and ensure matching archive coverage in one transaction. Audit the repair and return 200 only after both are complete. |
-| Published with no verifiable original or an unreadable active snapshot | true | Block automatic reconstruction, retain the lock and require authorized review. No successful no-op or silent replacement. |
-| Published | false | Require `is_published = TRUE`. Verify outgoing archive coverage, clear the active snapshot, preserve history and audit the transition. Return 200. |
-| Draft with null active snapshot | false | Return 200 without writes. Leave the archive untouched. |
+| Current state                                                                                                           | Target | Result                                                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Draft with no calculable average                                                                                        | true   | Return 400. No publication, archive entry or new class lock.                                                                                                    |
+| Eligible draft                                                                                                          | true   | Require `is_published = FALSE`. Publish a valid active snapshot and ensure archive coverage atomically. Audit the transition and return 200.                    |
+| Published with valid active snapshot and identical archive content for the enrollment and frozen classroom and semester | true   | Return 200 without writes. Do not compare against today's live scores.                                                                                          |
+| Published with valid active snapshot but missing matching archive content                                               | true   | Archive that exact JSONB under the writer lock, retain the active values, audit the repair and return 200.                                                      |
+| Published with missing active snapshot and proven original content                                                      | true   | Restore the verified publication content and ensure matching archive coverage in one transaction. Audit the repair and return 200 only after both are complete. |
+| Published with no verifiable original or an unreadable active snapshot                                                  | true   | Block automatic reconstruction, retain the lock and require authorized review. No successful no-op or silent replacement.                                       |
+| Published                                                                                                               | false  | Require `is_published = TRUE`. Verify outgoing archive coverage, clear the active snapshot, preserve history and audit the transition. Return 200.              |
+| Draft with null active snapshot                                                                                         | false  | Return 200 without writes. Leave the archive untouched.                                                                                                         |
 
 Read authoritative state and check scope before choosing the branch. The ordinary `report_cards/repo/queries.rs` card read omits the active snapshot. Use a private transaction-scoped completeness check, including exact archive coverage, without widening the response DTO. An unrelated older version is insufficient. A draft with a residual snapshot or a malformed published snapshot requires reconciliation. Never discard the only copy.
 
@@ -222,12 +214,12 @@ Manual actions can arrive minutes later or after navigation. A delayed publish a
 
 **Decision A.** Block automatic reconstruction and official output when a published snapshot is missing or unreadable. Retain the published flag, original evidence and class lock. An unresolved card cannot produce a successful publication repair, a live replacement labeled official, a draft substitute or a silent omission. This is an intentional change to the failure behavior of print and detail. Valid reports retain the existing design, labels and actions.
 
-| Read state after authorization | Required behavior |
-|---|---|
-| No published, non-deleted card for this enrollment | Preserve the existing draft rules. A failed lookup cannot establish this state. |
-| Published with a valid, matching active snapshot | Use frozen academic content and the existing live biodata merge. A missing archive copy requires coverage repair on the write path. Reading alone must never repair it. |
-| Published with SQL NULL, JSON null, incompatible types, absent required fields or an enrollment mismatch | Return an explicit unavailable result through the error envelope. Do not return live grades, attendance or default empty sections as published data. |
-| Unreadable active snapshot with possible archive evidence | Keep the read blocked. An authorized reconciliation must establish the correct publication before restoring the active copy. Keep the original invalid payload as restricted evidence. |
+| Read state after authorization                                                                           | Required behavior                                                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No published, non-deleted card for this enrollment                                                       | Preserve the existing draft rules. A failed lookup cannot establish this state.                                                                                                        |
+| Published with a valid, matching active snapshot                                                         | Use frozen academic content and the existing live biodata merge. A missing archive copy requires coverage repair on the write path. Reading alone must never repair it.                |
+| Published with SQL NULL, JSON null, incompatible types, absent required fields or an enrollment mismatch | Return an explicit unavailable result through the error envelope. Do not return live grades, attendance or default empty sections as published data.                                   |
+| Unreadable active snapshot with possible archive evidence                                                | Keep the read blocked. An authorized reconciliation must establish the correct publication before restoring the active copy. Keep the original invalid payload as restricted evidence. |
 
 **Structural validation.** Require full Rust validation for inventory, publication, repair, detail and print. Document each supported snapshot shape with fixtures, including unversioned historical records. Validate the full object before projecting sections or applying defaults. Require the keys, types, nullability and nested structures defined by that shape and match `enrollmentId` to the card. Reject unknown shapes. Allow legitimate empty arrays, omitted stripped biodata and compatible extra fields. Apply historical defaults only where documented. The current `ReportCardSnapshotSections` accepts empty and unrelated objects through `#[serde(default)]`. A known field of the wrong type can fail and disappear through `.ok()`. Neither outcome establishes validity.
 
@@ -241,11 +233,11 @@ Manual actions can arrive minutes later or after navigation. A delayed publish a
 
 **SQL screening.** In `homeroom_data.rs::load_homeroom_students` replace only the scalar `is_classroom_locked` call with one projection of enrollment ID and status for non-deleted published cards in the authorized roster. Return a scalar `isLocked` for the frozen classroom and semester alongside authorized pupil statuses in the same database round trip. Include invalid publications and former pupils in the lock check even when there are zero current pupils. Other callers need only the scoped scalar check. Map results by enrollment ID after a successful query. Propagate lookup errors.
 
-| Roster status | Meaning |
-|---|---|
+| Roster status       | Meaning                                                                        |
+| ------------------- | ------------------------------------------------------------------------------ |
 | `NO_PUBLISHED_CARD` | No matching active publication, including an unpublished or soft-deleted card. |
-| `REVIEW_REQUIRED` | A published card fails the structural screen. |
-| `PUBLISHED_READY` | A published card passes the screen. Full validation remains mandatory. |
+| `REVIEW_REQUIRED`   | A published card fails the structural screen.                                  |
+| `PUBLISHED_READY`   | A published card passes the screen. Full validation remains mandatory.         |
 
 Use a positive SQL readiness check. Require a JSON object, required keys (`?&`) and expected top-level types and nullability for a supported shape, plus a matching `enrollmentId`. A missing or JSON-null ID must fail. Use a null-safe comparison against the stored enrollment identity. Reject malformed IDs without aborting the batch. Treat SQL NULL and every indeterminate check as review required for published cards.
 
@@ -277,14 +269,14 @@ For unresolved records, identify the authorized reviewer and original evidence. 
 
 Before changing writers, characterize the five readers against independent expected results. Use one shared Rust function for `assessment/use_cases/decorate_scores.rs`, `dashboards/use_cases/my_student.rs`, `homeroom/repo/scores.rs` and `shared/grading_query_live.rs`. Have `rdm/repo/mod.rs::find_scores_for_items` select both nullable values and call the same function while constructing its existing map. Preserve the batched query, deleted-row exclusion and omission of absent scores. Verify identical effective results and query count for this bounded export. Reserve dedicated comparisons for [RDM push status](#rdm-status-performance) and the shared [homeroom roster projection](#unavailable-published-reports). Revisit export profiling if row counts or resource measurements show a regression.
 
-| Source | Adjustment | Expected effective score |
-|---|---|---|
-| absent | absent | absent |
-| 0 | absent | 0 |
-| absent | 82 | 82 |
-| 78 | 0 | 0 |
-| 78 | 82 | 82 |
-| 78 | 78 | 78 with an active adjustment |
+| Source | Adjustment | Expected effective score     |
+| ------ | ---------- | ---------------------------- |
+| absent | absent     | absent                       |
+| 0      | absent     | 0                            |
+| absent | 82         | 82                           |
+| 78     | 0          | 0                            |
+| 78     | 82         | 82                           |
+| 78     | 78         | 78 with an active adjustment |
 
 **Intentional wire compatibility.** The two meanings of `score` are deliberate and specific to the DTO. Changing either meaning requires a compatibility review. Keep `StudentScoreDto.score` effective on list, own reads and retained individual responses. Keep `StudentScoreRosterItemDto.score` as the source and `adjustedScore` as the nullable override. Document both meanings in the contract and test them together. Never reconstruct the source, adjustment state or revocation from the effective value or correction actor. The list is a current result, not an edit history. Use the authorized roster for editing. Do not expose additional grade history or staff metadata to `/student-scores/me`. Defer a separate staff list projection with explicit source and adjustment fields until a supported caller requires it.
 
@@ -304,19 +296,19 @@ Append history in the score transaction. Failure rolls back the mutation and its
 
 **Storage boundary.** `adjusted_score` carries a separate value with `adjusted_by_id` and `adjusted_at`. The [intervention metadata](#effective-score-semantics) cannot recover a manual value after `score` is overwritten. For mapped exam items keep source changes in the source field and route manual score changes to the adjustment field. Never treat a note alone as a numeric override. Inventory legacy corrections before changing mappings. Where an older in-place correction cannot be distinguished from a source value, preserve it and require reconciliation before replacement. Do not infer an override solely from a non-null actor.
 
-| Writer in Assessment | Required behavior on an existing row |
-|---|---|
-| `assessment/repo/scores_bulk.rs` | Apply only permitted field changes. A missing correction actor never clears existing supervision metadata. Change both correction fields together on an actual supervised correction. Check retained individual updates and restores separately. |
+| Writer in Assessment             | Required behavior on an existing row                                                                                                                                                                              |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assessment/score_writer`        | Apply only permitted field changes. A missing correction actor never clears existing supervision metadata. Change both correction fields together on an actual supervised correction.                             |
 | `assessment/repo/adjustments.rs` | Test both upserts. Source import preserves manual corrections and notes. Adjustment saves change only the selected adjustment and its author and time. An explicit authorized clear removes that triple together. |
-| `homeroom/repo/scores_write.rs` | Target the dedicated `is_final_override` item only. Never erase a different adjustment as a side effect. Apply the [manual final policy](#manual-final-policy) to sets, replacements and clears. |
-| `rdm/repo/import_write.rs` | Preserve supervision and adjustment data. The current import clears correction metadata but leaves adjustment columns intact. Do not replace a protected manual value or take over an exam-owned source. |
-| `shared/exam_sync.rs` | Update only the winning source and its provenance. Preserve corrections, adjustments, notes and their authors and times, including on a later valid revision. |
+| `homeroom/repo/scores_write.rs`  | Target the dedicated `is_final_override` item only. Never erase a different adjustment as a side effect. Apply the [manual final policy](#manual-final-policy) to sets, replacements and clears.                  |
+| `rdm/repo/import_write.rs`       | Preserve supervision and adjustment data. The current import clears correction metadata but leaves adjustment columns intact. Do not replace a protected manual value or take over an exam-owned source.          |
+| `shared/exam_sync.rs`            | Update only the winning source and its provenance. Preserve corrections, adjustments, notes and their authors and times, including on a later valid revision.                                                     |
 
 **Database guards before client changes.** Apply conditional assignments in the mutation itself. Omission, equal values and replay preserve attribution and change times. Protect both value and attribution against writes from another source. Never present the last intervention actor as the author of a replacement value. Refuse an ambiguous replacement rather than retaining a misleading attribution. Compare stored and proposed fields under the transaction. Avoid creating empty rows when clearing an absent adjustment.
 
 **Deletion decision.** A soft-deleted score stays deleted across all six upserts in the five files above. Guard conflict updates with `student_scores.deleted_at IS NULL`. Never reset deletion in a routine save, exam delivery or import. Distinguish a blocked row from an unchanged active row. Check affected rows before reporting counts or acknowledging delivery. Roll back a blocked batch and retain external delivery evidence for authorized reconciliation. Do not acknowledge an unapplied grade as applied. Define caller-visible failure and retry handling before enforcement.
 
-Only an explicit authorized recovery may restore a deleted score. Check scope, publication state and the deleted row under lock. Audit deletion and recovery with actor, operation, record reference and outcome, excluding grades, notes and pupil details. The current individual POST silently restores an existing pair. Treat removal of that behavior as a deliberate compatibility change. If retained, ordinary creation must reject a deleted pair until authorized recovery. Do not introduce an implicit restore or a new endpoint in this step.
+Only an explicit authorized recovery may restore a deleted score. Check scope, publication state and the deleted row under lock. Audit deletion and recovery with actor, operation, record reference and outcome, excluding grades, notes and pupil details. `score_writer` refuses a new value for a deleted score from every source. Do not introduce an implicit restore or a new endpoint in this step.
 
 **Regression coverage.** Run each upsert against an active corrected row, a replay and a deleted pair. Inspect values, both attribution pairs, timestamps, note, deletion marker, returned counts and receipt outcome. Include zero, a note-only edit, an adjustment-only clear, a concurrent delete and a blocked row among valid siblings. Test the dedicated final item separately from normal exam items. Verify retained individual routes cannot bypass these invariants. Record the intentional change to the restore scenario in `assessment_http_tests.rs` and retain independent tests for authorized recovery.
 
@@ -347,13 +339,13 @@ Exercise `useStudentScoreGrading.ts`, `useScoreAdjustments.ts` and `useFinalScor
 
 ### Preserve authoritative scores and snapshots
 
-| Risk | Source trace | Regression case |
-|---|---|---|
-| Partial or stale exam delivery | `exam_scores/use_cases.rs:29–41` stores before sync. `exam_scores/repo.rs:19–36` replaces the revision unconditionally. `services/assessment-service/src/shared/exam_sync.rs:136` references a missing item timestamp. | Fail item linking and check rollback. Deliver 68, newer 74, earlier 68 and a conflicting equal revision. Assert one accepted latest score and unchanged manual attribution. |
-| Ambiguous adjustment | `exam_scores/repo.rs:166–168` selects the latest updated matching title. The web scope in `features/exam-score/composables/scoreFilterOptions.ts` omits event ID. | Use two same-title events in reverse update order. Require one explicit target and reject ambiguity. |
-| Inconsistent publication | `report_cards/repo/commands_publish.rs:15,60` freezes the snapshot separately from calculation of the stored average and rank. | Compare detail, persisted card and printed snapshot for both publication orders using the mixed-subject fixture in the web inventory. Repeat with ties, a missing enrollment, a failed snapshot and a concurrent correction. |
-| RDM destination | `rdm/gateway_http_ops.rs:33–42` uses login-page defaults. Local filtering alone cannot verify the authenticated remote semester. | With matching class names and a wrong or unreadable remote term, require zero external grade writes. Use mock sessions only. |
-| Warm account cache (deferred finding 17) | `rdm/composables/useRdmPush.ts:26–44` clears local account state on open and relies on a data change to refill it. | Open twice on one mounted instance with an unchanged response. Verify the existing authorized action remains available and neither opening sends grades. |
+| Risk                                     | Source trace                                                                                                                                                                                                           | Regression case                                                                                                                                                                                                              |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Partial or stale exam delivery           | `exam_scores/use_cases.rs:29–41` stores before sync. `exam_scores/repo.rs:19–36` replaces the revision unconditionally. `services/assessment-service/src/shared/exam_sync.rs:136` references a missing item timestamp. | Fail item linking and check rollback. Deliver 68, newer 74, earlier 68 and a conflicting equal revision. Assert one accepted latest score and unchanged manual attribution.                                                  |
+| Ambiguous adjustment                     | `exam_scores/repo.rs:166–168` selects the latest updated matching title. The web scope in `features/exam-score/composables/scoreFilterOptions.ts` omits event ID.                                                      | Use two same-title events in reverse update order. Require one explicit target and reject ambiguity.                                                                                                                         |
+| Inconsistent publication                 | `report_cards/repo/commands_publish.rs:15,60` freezes the snapshot separately from calculation of the stored average and rank.                                                                                         | Compare detail, persisted card and printed snapshot for both publication orders using the mixed-subject fixture in the web inventory. Repeat with ties, a missing enrollment, a failed snapshot and a concurrent correction. |
+| RDM destination                          | `rdm/gateway_http_ops.rs:33–42` uses login-page defaults. Local filtering alone cannot verify the authenticated remote semester.                                                                                       | With matching class names and a wrong or unreadable remote term, require zero external grade writes. Use mock sessions only.                                                                                                 |
+| Warm account cache (deferred finding 17) | `rdm/composables/useRdmPush.ts:26–44` clears local account state on open and relies on a data change to refill it.                                                                                                     | Open twice on one mounted instance with an unchanged response. Verify the existing authorized action remains available and neither opening sends grades.                                                                     |
 
 ### RDM status performance
 
@@ -361,10 +353,10 @@ Exercise `useStudentScoreGrading.ts`, `useScoreAdjustments.ts` and `useFinalScor
 
 The local SQL comparison used PostgreSQL 16 temporary tables with the submission indexes, 120 requested assignments, 100 with two submissions, 32 pupils and four items per submission. Each row included identifiers, original and effective scores, adjustment flag, note and item metadata. Both projections returned exactly the same 100 assignment IDs. Each binary COPY measurement repeated twice.
 
-| Projection | Run 1 | Run 2 |
-|---|---:|---:|
-| Latest full submission | 3,898,221 B | 3,898,221 B |
-| Distinct assignment IDs | 2,221 B | 2,221 B |
+| Projection              |       Run 1 |       Run 2 |
+| ----------------------- | ----------: | ----------: |
+| Latest full submission  | 3,898,221 B | 3,898,221 B |
+| Distinct assignment IDs |     2,221 B |     2,221 B |
 
 These are result bytes for the selected SQL statement only. They exclude enrichment, HTTP, latency and host load. Keep the earlier audit's differently populated fixture separate. Before claiming a speedup, compare the full status response, all 120 membership flags, query count, memory, failures and latency using the [performance protocol](performance.md).
 
@@ -374,32 +366,32 @@ These are result bytes for the selected SQL statement only. They exclude enrichm
 
 **Storage inventory.** These are separate dependencies. Use additive migrations and preserve earlier data. Run each inventory and recovery rehearsal before activating its guards.
 
-| Area | Required change | Activation dependency |
-|---|---|---|
-| Identity | Add `student-scores.read-all` and the four default grants together. This is catalog sync, not Assessment DDL. | Verify upgraded and fresh roles before read enforcement. |
-| Score history | Append-only score change events as defined in [effective score semantics](#effective-score-semantics). | Verify atomic history and inventory ambiguous attributions before writer guards. |
-| Publication | Append-only snapshot archive with lookup index, nullable `report_cards.classroom_id` and `semester_id`, partial `report_cards_published_scope_idx`. | Follow the [frozen scope rollout](#frozen-publication-scope). Enforce paired active scope after verified reconciliation. |
-| Exam receipt | Nullable `exam_scores.schedule_id` and `makeup_of_id`, explicit pending mapping state, winning exam session reference on `student_scores` and an index on `exam_scores (enrollment_id, semester_id, subject_id)`. | Verify lineage and query plans. Keep unknown history unresolved. Require compatible receivers before producer rollout. |
-| RDM batch | Durable batch table keyed by batch ID with owner, semester, lifecycle, progress, timestamps and sanitized failure reason. Reuse existing `rdm_pushes.batch_id` and index. | Commit the batch before 202. Keep lifecycle states on the batch. Preserve the existing per-assignment status constraint unless new assignment outcomes are explicitly required. |
+| Area          | Required change                                                                                                                                                                                                   | Activation dependency                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity      | Add `student-scores.read-all` and the four default grants together. This is catalog sync, not Assessment DDL.                                                                                                     | Verify upgraded and fresh roles before read enforcement.                                                                                                                        |
+| Score history | Append-only score change events as defined in [effective score semantics](#effective-score-semantics).                                                                                                            | Verify atomic history and inventory ambiguous attributions before writer guards.                                                                                                |
+| Publication   | Append-only snapshot archive with lookup index, nullable `report_cards.classroom_id` and `semester_id`, partial `report_cards_published_scope_idx`.                                                               | Follow the [frozen scope rollout](#frozen-publication-scope). Enforce paired active scope after verified reconciliation.                                                        |
+| Exam receipt  | Nullable `exam_scores.schedule_id` and `makeup_of_id`, explicit pending mapping state, winning exam session reference on `student_scores` and an index on `exam_scores (enrollment_id, semester_id, subject_id)`. | Verify lineage and query plans. Keep unknown history unresolved. Require compatible receivers before producer rollout.                                                          |
+| RDM batch     | Durable batch table keyed by batch ID with owner, semester, lifecycle, progress, timestamps and sanitized failure reason. Reuse existing `rdm_pushes.batch_id` and index.                                         | Commit the batch before 202. Keep lifecycle states on the batch. Preserve the existing per-assignment status constraint unless new assignment outcomes are explicitly required. |
 
 **Learning summary permission decision.** Keep `student-scores.read-own` on GET `/student-report-cards/me/learning-summary`. It serves current learning sections for the authenticated pupil's active enrollment, independent of published cards. The five learning routes in `rapor/routes.ts` use that permission. Keep `report-cards.read-own` for own report list and detail. Test the two grants separately. A report-only token cannot read the learning summary. A score-only token can read its own live summary without acquiring own report access. Permission checks live in the handler and do not change the operation count.
 
 **Baseline review.** The working OpenAPI document adds the following five operations to `03c3405`. No existing method/path pair disappeared or changed operation ID. Preserve these additions in the baseline. This review does not change the stale assertions or prove runtime authorization.
 
-| Operation ID | Permission and scope | Success payload and consumer |
-|---|---|---|
-| `handle_my_learning_summary` | `student-scores.read-own`, authenticated pupil | `MyLearningSummaryDto`, `raporApi.ts` |
-| `handle_submit_activity` | `cocurricular-scores.manage`, activity classroom and semester | `CocurricularDetailDto`, `cocurricularApi.ts` |
-| `handle_submit_classroom` | `cocurricular-scores.manage`, requested classroom and resolved semester | `CocurricularDetailDto`, `cocurricularApi.ts` |
-| `handle_lock` | `homeroom-records.manage`, authorized classroom and semester | `ClassroomLockResultDto`, `homeroomApi.ts` |
-| `handle_unlock` | `homeroom-records.manage`, authorized classroom and semester | `ClassroomUnlockResultDto`, `homeroomApi.ts` |
+| Operation ID                 | Permission and scope                                                    | Success payload and consumer                  |
+| ---------------------------- | ----------------------------------------------------------------------- | --------------------------------------------- |
+| `handle_my_learning_summary` | `student-scores.read-own`, authenticated pupil                          | `MyLearningSummaryDto`, `raporApi.ts`         |
+| `handle_submit_activity`     | `cocurricular-scores.manage`, activity classroom and semester           | `CocurricularDetailDto`, `cocurricularApi.ts` |
+| `handle_submit_classroom`    | `cocurricular-scores.manage`, requested classroom and resolved semester | `CocurricularDetailDto`, `cocurricularApi.ts` |
+| `handle_lock`                | `homeroom-records.manage`, authorized classroom and semester            | `ClassroomLockResultDto`, `homeroomApi.ts`    |
+| `handle_unlock`              | `homeroom-records.manage`, authorized classroom and semester            | `ClassroomUnlockResultDto`, `homeroomApi.ts`  |
 
 **Contract sequence.** Review exact method, path, operation ID, permission, schema and consumer differences at each checkpoint. Regenerate from Rust and validate the generated clients and contract assertions together. Do not edit generated files. Counts below assume no unrelated changes.
 
 1. Reconcile 70/91 independently of removal. Relative to `03c3405`, review the student learning summary, cocurricular activity and classroom submissions, and homeroom lock and unlock. Revisit `expectedRevision` here. It remains deferred without a separate approval.
 2. Group changes to existing operations in one regeneration at 70/91. Include individual `targetPublished`, optional `HomeroomStudentDto.reportCardStatus` and documented failure envelopes including manual-final review. Deploy the intent-aware server before the new client. Reject bodyless calls without writes. Confirm compatibility and rollback boundaries in mixed deployments. No added field or response changes the operation count.
 3. Review and regenerate optional adjustment `eventId` and compatible exam receipt lineage with their consumers when ready. Existing paths and methods keep the count unchanged. Do not block assessment-only fixes on producer changes.
-4. If support permits, retire exactly the four individual score operations in their own reviewed change. This yields 69/87 from 70/91. If support is unresolved, retain scoped operations and 70/91. This decision cannot block safeguards or later work.
+4. The three single score writes are retired; GET `/student-scores/{id}` remains.
 5. A new batch status GET on a new path adds one path and one operation. From 69/87 expect 70/88, or from 70/91 expect 71/92. If retirement comes later, subtract one path and four operations from that actual baseline. Recheck the exact diff before changing assertions.
 
 **Class print rollout.** Blocking invalid official output is independent of the optional status hint. Before planned class-wide activation verify the authorized operator can identify affected pupils through the restricted inventory, including nested failures missed by SQL. A DTO field alone does not display a row marker. Keep row presentation unchanged pending UI approval. If a status is missing or stale, fail closed on an invalid official read, show the existing error presentation and route diagnosis to authorized review. Never reinstate live substitution.

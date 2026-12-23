@@ -16,7 +16,6 @@ export interface ImportColumnDescriptor {
   header: string
   align: 'left' | 'center'
   errorAliases?: string[]
-  messageLabel?: string
   valueMap?: Record<string, string>
 }
 

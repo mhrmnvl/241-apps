@@ -92,23 +92,23 @@ async fn evaluate_row(
 ) -> Result<BulkImportEmployeeRowResultDto, AppError> {
     let validation_errors = validate_import_row(&dto);
     if !validation_errors.is_empty() {
-        let msg = format!("Validation failed: {}", validation_errors.join("; "));
+        let msg = validation_errors.join("; ");
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }
     let code = dto.employment_type_code.trim();
     if !et_map.contains_key(&code.to_lowercase()) {
-        let msg = format!("Employment type with code \"{code}\" not found");
+        let msg = format!("Status kepegawaian dengan kode \"{code}\" tidak ditemukan");
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }
     if let Some(first_row) = seen.find_username(&dto.username) {
         let msg = format!(
-            "Username \"{}\" is duplicated in this file (row {first_row})",
+            "Username \"{}\" ganda di berkas ini (baris {first_row})",
             dto.username
         );
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }
     if let Some((label, value, first_row)) = seen.find_conflict(&dto) {
-        let msg = format!("{label} \"{value}\" is duplicated in this file (row {first_row})");
+        let msg = format!("{label} \"{value}\" ganda di berkas ini (baris {first_row})");
         return Ok(BulkImportEmployeeRowResultDto::conflict(
             row_num, dto, None, msg,
         ));
@@ -132,7 +132,7 @@ async fn evaluate_against_stores(
         .lookup(Some(dto.username.trim()), Some(dto.nik.trim()))
         .await?;
     if let Some((existing_id, label)) = find_db_conflict(state, &dto, lookup.nik_owner_id).await? {
-        let msg = format!("{label} matches existing employee (ID: {existing_id})");
+        let msg = format!("{label} sudah terdaftar pada pegawai lain");
         return Ok(BulkImportEmployeeRowResultDto::conflict(
             row_num,
             dto,
@@ -142,16 +142,13 @@ async fn evaluate_against_stores(
     }
     if lookup.username_taken {
         let msg = format!(
-            "Username \"{}\" is already registered to another account",
+            "Username \"{}\" sudah terdaftar pada akun lain",
             dto.username
         );
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }
     if lookup.nik_owner_id.is_some() {
-        let msg = format!(
-            "NIK \"{}\" is already registered to another account",
-            dto.nik
-        );
+        let msg = format!("NIK \"{}\" sudah terdaftar pada akun lain", dto.nik);
         return Ok(BulkImportEmployeeRowResultDto::failed(row_num, dto, msg));
     }
     Ok(BulkImportEmployeeRowResultDto::success(row_num, dto))

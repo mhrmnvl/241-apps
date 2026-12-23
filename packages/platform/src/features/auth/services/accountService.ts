@@ -1,7 +1,7 @@
 import { accountApi } from '../api/accountApi'
 import type { ChangePasswordPayload } from '../types'
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 
 export const accountService = {
   changePassword: async (userId: string, payload: ChangePasswordPayload) => {
@@ -11,7 +11,7 @@ export const accountService = {
       return { success: true }
     } catch (error) {
       toast.error('Gagal mengganti password', {
-        description: getIndonesianErrorMessage(
+        description: readServiceError(
           error,
           'Terjadi kesalahan saat mengganti password.',
         ),

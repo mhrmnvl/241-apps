@@ -63,7 +63,7 @@ pub fn validate_role_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.len() > 100 {
         return Err(AppError::bad_request(
-            "Role name must be between 1 and 100 characters",
+            "Nama role harus 1 sampai 100 karakter",
         ));
     }
     Ok(trimmed.to_owned())
@@ -73,7 +73,7 @@ pub fn validate_role_code(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.len() > 50 {
         return Err(AppError::bad_request(
-            "Role code must be between 1 and 50 characters",
+            "Kode role harus 1 sampai 50 karakter",
         ));
     }
     Ok(trimmed.to_owned())

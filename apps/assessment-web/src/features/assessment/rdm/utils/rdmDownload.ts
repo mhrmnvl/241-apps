@@ -19,8 +19,6 @@ export const RDM_PUSH_STEP_LABELS: Record<string, string> = {
   compare: 'Cek nilai rapor',
 }
 
-export const RDM_RESEND_PREFIX = 'Nilai sudah dikirim di RDM.'
-
 export function saveBase64Xlsx(base64: string, fileName: string): void {
   const decoded = atob(base64)
   const bytes = new Uint8Array(decoded.length)

@@ -32,7 +32,7 @@ pub(crate) struct ValidatedAdjustmentScope {
 pub(crate) fn validate_exam_title(raw: &str) -> Result<(String, String), AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("Pick the exam title to import"));
+        return Err(AppError::bad_request("Pilih judul ujian yang akan diimpor"));
     }
     if trimmed.chars().count() > MAX_EXAM_TITLE_CHARS {
         return Err(AppError::bad_request("Judul ujian maksimal 200 karakter"));

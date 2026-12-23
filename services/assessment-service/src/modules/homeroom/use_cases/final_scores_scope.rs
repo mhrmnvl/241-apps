@@ -13,7 +13,7 @@ use crate::platform::academic_lookup::{PassingScoreQuery, TeachingAssignmentDeta
 use crate::state::AssessmentState;
 
 const FINAL_SCORES_REFUSED_MSG: &str =
-    "Only the homeroom teacher of this class or a teacher of its subjects can see its final scores";
+    "Hanya wali kelas atau guru mata pelajaran kelas ini yang dapat melihat nilai akhirnya";
 
 pub(super) struct EditableScope(HashSet<Uuid>);
 

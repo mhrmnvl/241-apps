@@ -70,7 +70,7 @@ pub(in crate::modules::waves) async fn execute(
     {
         return Err(AppError::conflict(
             "DUPLICATE_CODE",
-            format!("Admission wave code '{}' is already in use", input.code),
+            format!("Kode gelombang \"{}\" sudah digunakan", input.code),
         ));
     }
     let ay_map = academic_year_map(state, &[input.academic_year_id]).await?;

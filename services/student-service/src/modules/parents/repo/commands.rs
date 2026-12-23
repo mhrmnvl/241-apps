@@ -111,10 +111,7 @@ fn map_nik_conflict(err: sqlx::Error, nik: &str) -> AppError {
         && db_err.code().as_deref() == Some("23505")
         && db_err.constraint() == Some("parents_nik_active_key")
     {
-        return AppError::conflict(
-            "DUPLICATE_NIK",
-            format!("NIK \"{nik}\" is already registered"),
-        );
+        return AppError::conflict("DUPLICATE_NIK", format!("NIK \"{nik}\" sudah terdaftar"));
     }
     AppError::from(err)
 }

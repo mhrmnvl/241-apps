@@ -167,10 +167,10 @@ describe('SignUpDialog', () => {
     const registerSpy = vi
       .spyOn(publicAuthApi, 'registerApplicant')
       .mockRejectedValueOnce(
-        new ServiceRequestError(409, { message: 'Email already registered' }),
+        new ServiceRequestError(409, { message: 'Email sudah terdaftar' }),
       )
       .mockRejectedValueOnce(
-        new ServiceRequestError(429, { message: 'Too Many Requests' }),
+        new ServiceRequestError(429, { message: 'Terlalu banyak percobaan.' }),
       )
 
     const wrapper = mountDialog()
@@ -191,7 +191,7 @@ describe('SignUpDialog', () => {
     await flushPromises()
 
     expect(registerSpy).toHaveBeenCalledTimes(2)
-    expect(wrapper.text()).toContain('Terlalu banyak permintaan')
+    expect(wrapper.text()).toContain('Terlalu banyak percobaan')
     wrapper.unmount()
   })
 

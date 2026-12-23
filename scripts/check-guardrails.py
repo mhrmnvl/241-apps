@@ -32,6 +32,7 @@ ROLE_LITERAL_RE = re.compile(
     r'"(' + "|".join(FORBIDDEN_ROLE_LITERALS) + r')"'
 )
 ROLES_FIELD_RE = re.compile(r"\.roles\b")
+STANDARD_LAYERS = ("envelope_rejection", "apply_standard_layers")
 
 
 def find_comment_line(source: str) -> int | None:
@@ -190,6 +191,12 @@ def check_workspace(
                 if prod_lines > MAX_PROD_LINES:
                     errors.append(
                         f"{rel}: {prod_lines} non-empty production lines exceeds limit {MAX_PROD_LINES}"
+                    )
+                if rel.match("services/*/src/app.rs") and not any(
+                    name in source for name in STANDARD_LAYERS
+                ):
+                    errors.append(
+                        f"{rel}: router needs envelope_rejection or apply_standard_layers"
                     )
                 if rel != SUPER_ADMIN_ALLOWED:
                     match = ROLE_LITERAL_RE.search(source)

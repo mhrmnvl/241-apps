@@ -85,7 +85,7 @@ pub(in crate::modules::waves) async fn execute(
 ) -> Result<WaveDto, AppError> {
     let (existing, _) = repo::reader::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Admission wave not found"))?;
+        .ok_or_else(|| AppError::not_found("Gelombang pendaftaran tidak ditemukan"))?;
     let existing_code = existing.code.clone();
     let input = merge_update_input(existing, req)?;
     if input.code != existing_code
@@ -95,7 +95,7 @@ pub(in crate::modules::waves) async fn execute(
     {
         return Err(AppError::conflict(
             "DUPLICATE_CODE",
-            format!("Admission wave code '{}' is already in use", input.code),
+            format!("Kode gelombang \"{}\" sudah digunakan", input.code),
         ));
     }
     let ay_map = academic_year_map(state, &[input.academic_year_id]).await?;

@@ -66,9 +66,9 @@ pub(super) async fn create(
     created_by: Uuid,
 ) -> Result<SalaryAssignmentDto, PayrollHttpError> {
     let effective_from = require_date(&input.effective_from)?;
-    let day_before = effective_from
-        .yesterday()
-        .map_err(|_| AppError::bad_request_code("INVALID_DATE", "effectiveFrom out of range"))?;
+    let day_before = effective_from.yesterday().map_err(|_| {
+        AppError::bad_request_code("INVALID_DATE", "Tanggal mulai berlaku tidak valid")
+    })?;
     let record = repo::insert(
         &state.pool,
         InsertAssignmentParams {

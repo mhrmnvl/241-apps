@@ -53,7 +53,7 @@ async fn lock_active_component(
     .bind(component_id)
     .fetch_optional(&mut **tx)
     .await?
-    .ok_or_else(|| AppError::not_found("Salary component not found"))?;
+    .ok_or_else(|| AppError::not_found("Komponen gaji tidak ditemukan"))?;
     let (comp_type, driver) = parse_component_meta(&row.comp_type, row.driver.as_deref())?;
     Ok(SalaryAssignmentComponentDto {
         id: row.id,
@@ -146,6 +146,6 @@ pub(in super::super) async fn soft_delete(
     .bind(id)
     .fetch_optional(pool)
     .await?;
-    row.ok_or_else(|| AppError::not_found("Salary assignment not found"))?
+    row.ok_or_else(|| AppError::not_found("Penetapan gaji tidak ditemukan"))?
         .try_into()
 }

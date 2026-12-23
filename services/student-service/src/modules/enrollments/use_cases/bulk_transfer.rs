@@ -29,9 +29,7 @@ pub(crate) async fn execute(
     input: BulkTransferEnrollmentInput,
 ) -> Result<BulkTransferResultDto, AppError> {
     if input.enrollment_ids.is_empty() {
-        return Err(AppError::bad_request(
-            "At least one enrollmentId is required",
-        ));
+        return Err(AppError::bad_request("Pilih minimal satu siswa"));
     }
 
     let pre_rows = queries::find_raw_by_ids(&state.pool, &input.enrollment_ids).await?;
@@ -64,7 +62,7 @@ pub(crate) async fn execute(
 
     Err(AppError::conflict(
         "CONCURRENT_MODIFICATION",
-        "Enrollments changed concurrently, please retry",
+        "Data kelas siswa baru saja berubah. Muat ulang halaman lalu coba lagi.",
     ))
 }
 
@@ -135,7 +133,7 @@ fn inspect_pre_rows(
     }
     if semesters.len() > 1 {
         return Err(AppError::bad_request(
-            "Cannot transfer enrollments from more than one semester at a time",
+            "Pindahkan siswa dari satu semester saja dalam satu proses",
         ));
     }
     Ok((semesters.into_iter().next(), has_moving))
@@ -153,7 +151,7 @@ fn partition_candidates(
             results.push(BulkTransferItemResultDto {
                 id,
                 success: false,
-                error: Some(format!("Enrollment {id} not found")),
+                error: Some("Penempatan kelas tidak ditemukan".to_owned()),
             });
             continue;
         };
@@ -162,7 +160,9 @@ fn partition_candidates(
             results.push(BulkTransferItemResultDto {
                 id,
                 success: false,
-                error: Some(format!("Cannot transfer: status is {status}")),
+                error: Some(
+                    "Hanya siswa yang masih aktif di kelas yang dapat dipindahkan".to_owned(),
+                ),
             });
             continue;
         }
@@ -180,7 +180,7 @@ fn single_semester(items: &[TransferCandidate]) -> Result<Option<Uuid>, AppError
     let semesters: HashSet<Uuid> = items.iter().map(|t| t.semester_id).collect();
     if semesters.len() > 1 {
         return Err(AppError::bad_request(
-            "Cannot transfer enrollments from more than one semester at a time",
+            "Pindahkan siswa dari satu semester saja dalam satu proses",
         ));
     }
     Ok(semesters.into_iter().next())

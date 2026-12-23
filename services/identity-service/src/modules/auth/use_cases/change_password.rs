@@ -13,11 +13,11 @@ pub async fn execute(
 ) -> Result<(), AppError> {
     let user = queries::find_user_by_id(&state.pool, user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("User not found"))?;
+        .ok_or_else(|| AppError::not_found("Pengguna tidak ditemukan"))?;
     platform_core::password_policy::check_password(&dto.new_password, Some(&user.username))?;
     let Some(stored_hash) = user.password_hash.as_deref() else {
         return Err(AppError::bad_request(
-            "This account has no password to change — it signs in through Google.",
+            "Akun ini login lewat Google sehingga tidak memiliki kata sandi untuk diubah.",
         ));
     };
     let outcome = state
@@ -29,7 +29,7 @@ pub async fn execute(
     }
     if dto.current_password == dto.new_password {
         return Err(AppError::bad_request(
-            "New password must differ from the current one",
+            "Password baru harus berbeda dari password saat ini",
         ));
     }
     let new_hash = state.password.hash(&dto.new_password).await?;

@@ -118,6 +118,14 @@ class GuardrailsTest(unittest.TestCase):
     def rust_lines(count: int) -> str:
         return "".join(f"pub fn f{index}() {{}}\n" for index in range(count))
 
+    def test_requires_the_rejection_envelope_in_every_router(self):
+        self.write("services/a/src/app.rs", "pub fn build_router() {}\n")
+        self.write("services/b/src/app.rs", "fn b() { apply_standard_layers(r) }\n")
+        self.write("services/c/src/app.rs", "fn c() { map_response(envelope_rejection) }\n")
+        errors = self.mod.check_workspace(self.root)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("services/a/src/app.rs", errors[0])
+
     def test_accepts_test_file_within_limit(self):
         self.write("services/a/tests/small.rs", self.rust_lines(10))
         self.assertEqual(self.mod.check_workspace(self.root, {}), [])

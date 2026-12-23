@@ -91,7 +91,7 @@ describe('useCounselingAttachment', () => {
 
   it('exposes Indonesian error when attachment request fails', async () => {
     vi.spyOn(counselingClient, 'GET').mockResolvedValueOnce({
-      error: { message: 'Forbidden' },
+      error: {},
       response: new Response(null, { status: 403 }),
     })
 

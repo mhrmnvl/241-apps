@@ -66,7 +66,7 @@ pub async fn create_unit_type(
         Ok(r) => Ok(r.into()),
         Err(err) if is_unique(&err) => Err(AppError::conflict(
             "SCHOOL_UNIT_TYPE_EXISTS",
-            "School unit type code already exists",
+            "Kode tipe sekolah sudah terdaftar",
         )),
         Err(err) => Err(err.into()),
     }

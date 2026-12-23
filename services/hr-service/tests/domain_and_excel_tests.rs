@@ -460,7 +460,7 @@ fn parse_employees_xlsx_rejects_invalid_and_oversized_inputs() -> TestResult {
         assert_bad_request(&err);
         assert_eq!(
             err.to_string(),
-            "Excel file is empty or has no valid data rows"
+            "Berkas Excel kosong atau tidak memiliki baris data"
         );
     }
     Ok(())
@@ -966,7 +966,7 @@ fn payroll_run_status_transition_guards_enforce_lifecycle_and_maker_checker() ->
         .err()
         .ok_or("expected conflict")?;
     assert_eq!(recalc_approved.status_code(), StatusCode::CONFLICT);
-    assert!(recalc_approved.to_string().contains("adjustment"));
+    assert!(recalc_approved.to_string().contains("penyesuaian"));
 
     assert!(assert_submit_allowed(PayrollRunStatus::Draft).is_ok());
     assert_eq!(
@@ -980,7 +980,7 @@ fn payroll_run_status_transition_guards_enforce_lifecycle_and_maker_checker() ->
         .err()
         .ok_or("expected conflict")?;
     assert_eq!(submit_approved.status_code(), StatusCode::CONFLICT);
-    assert!(submit_approved.to_string().contains("adjustment"));
+    assert!(submit_approved.to_string().contains("penyesuaian"));
 
     assert_eq!(
         assert_approve_allowed(PayrollRunStatus::Draft, maker, checker)
@@ -993,7 +993,7 @@ fn payroll_run_status_transition_guards_enforce_lifecycle_and_maker_checker() ->
         .err()
         .ok_or("expected conflict")?;
     assert_eq!(approve_approved.status_code(), StatusCode::CONFLICT);
-    assert!(approve_approved.to_string().contains("adjustment"));
+    assert!(approve_approved.to_string().contains("penyesuaian"));
 
     let self_approve = assert_approve_allowed(PayrollRunStatus::Submitted, maker, maker)
         .err()

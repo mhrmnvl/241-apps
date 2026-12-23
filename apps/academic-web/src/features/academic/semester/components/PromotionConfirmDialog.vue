@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Loader2 } from '@lucide/vue'
+import { AlertTriangle, Loader2 } from '@lucide/vue'
+import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -52,6 +53,27 @@ const emit = defineEmits<{
       </DialogHeader>
 
       <DialogBody class="space-y-4">
+        <Alert
+          v-if="promotionPreview?.fullClasses.length"
+          variant="destructive"
+        >
+          <AlertTriangle class="size-4" />
+          <AlertTitle>Kapasitas kelas tidak cukup</AlertTitle>
+          <AlertDescription>
+            <ul>
+              <li
+                v-for="full in promotionPreview.fullClasses"
+                :key="full.classroomId"
+              >
+                {{ full.classroomName }}: kapasitas {{ full.capacity }}, terisi
+                {{ full.enrolled }}, masuk {{ full.incoming }}, kurang
+                {{ full.missingSeats }} kursi
+              </li>
+            </ul>
+            <p>Tambah kapasitas kelas atau pilih kelas lain.</p>
+          </AlertDescription>
+        </Alert>
+
         <div
           v-if="isPreviewing"
           class="flex items-center gap-2 text-sm text-muted-foreground"
@@ -171,7 +193,11 @@ const emit = defineEmits<{
           </Button>
           <Button
             type="button"
-            :disabled="isPromoting || isPreviewing"
+            :disabled="
+              isPromoting ||
+              isPreviewing ||
+              Boolean(promotionPreview?.fullClasses.length)
+            "
             @click="emit('execute')"
           >
             <Loader2

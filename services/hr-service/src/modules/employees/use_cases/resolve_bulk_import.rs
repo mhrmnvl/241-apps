@@ -110,7 +110,7 @@ async fn apply_update_item(
     let code = item.data.employment_type_code.trim();
     let Some(&employment_type_id) = et_map.get(&code.to_lowercase()) else {
         return Err(AppError::not_found(format!(
-            "Employment type with code \"{code}\" not found"
+            "Status kepegawaian dengan kode \"{code}\" tidak ditemukan"
         )));
     };
     if let Some(id) = item.existing_id {

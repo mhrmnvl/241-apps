@@ -36,7 +36,7 @@ pub(crate) async fn transfer_raw(
 ) -> Result<(), AppError> {
     let pre = queries::find_raw_by_id(&state.pool, enrollment_id)
         .await?
-        .ok_or_else(|| not_found(enrollment_id))?;
+        .ok_or_else(not_found)?;
     require_active(&pre.status)?;
 
     let mut lock_semester = pre.semester_id;
@@ -62,20 +62,20 @@ pub(crate) async fn transfer_raw(
 
     Err(AppError::conflict(
         "CONCURRENT_MODIFICATION",
-        "Enrollment changed concurrently, please retry",
+        "Data kelas siswa baru saja berubah. Muat ulang halaman lalu coba lagi.",
     ))
 }
 
-fn not_found(enrollment_id: Uuid) -> AppError {
-    AppError::not_found(format!("StudentEnrollment {enrollment_id} not found"))
+fn not_found() -> AppError {
+    AppError::not_found("Penempatan kelas tidak ditemukan")
 }
 
 pub(super) fn require_active(raw_status: &str) -> Result<(), AppError> {
     let status = EnrollmentStatus::parse(raw_status)?;
     if status != EnrollmentStatus::Active {
-        return Err(AppError::bad_request(format!(
-            "Cannot transfer: enrollment status is {status}"
-        )));
+        return Err(AppError::bad_request(
+            "Hanya siswa yang masih aktif di kelas yang dapat dipindahkan",
+        ));
     }
     Ok(())
 }
@@ -94,7 +94,7 @@ async fn try_transfer_in_tx(
 
     let current = tx_queries::find_by_id_for_update(&mut tx, enrollment_id)
         .await?
-        .ok_or_else(|| not_found(enrollment_id))?;
+        .ok_or_else(not_found)?;
     require_active(&current.status)?;
 
     if current.classroom_id != input.target_classroom_id {

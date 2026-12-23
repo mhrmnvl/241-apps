@@ -7,8 +7,7 @@ import {
   TooltipTrigger,
 } from '@mts241alikhlash/ui/tooltip'
 import { cn } from '@mts241alikhlash/web-shared/utils/utils'
-import type { ImportColumnDescriptor, ImportPreviewRow } from '../types'
-import { formatErrorMessage } from './formatErrorMessage'
+import type { ImportPreviewRow } from '../types'
 import { getFieldErrorDetail } from './getFieldErrorDetail'
 
 export function readFieldValue<TData extends object>(
@@ -44,12 +43,10 @@ export function renderTooltip(
 
 export function renderCellWithError<TData extends object>(
   row: ImportPreviewRow<TData>,
-  descriptors: ImportColumnDescriptor[],
   aliases: string[],
   displayText: string | null,
 ): VNode {
-  const cleanFullError = formatErrorMessage(row.error, descriptors)
-  const detail = getFieldErrorDetail(aliases, cleanFullError)
+  const detail = getFieldErrorDetail(aliases, row.error ?? '')
 
   if (!detail) {
     return h('span', { class: 'truncate' }, displayText ?? '-')

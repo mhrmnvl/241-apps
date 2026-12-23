@@ -1,4 +1,4 @@
-import { assessmentClient, unwrap, unwrapVoid } from '@/shared/api/clients'
+import { assessmentClient, unwrap } from '@/shared/api/clients'
 import type {
   ClassFinalScoresDto,
   ManualScoreInput,
@@ -51,7 +51,7 @@ export const finalScoreApi = {
     scores: ManualScoreInput[],
     semesterId?: string,
   ): Promise<void> =>
-    unwrapVoid(
+    unwrap(
       assessmentClient.PUT(
         '/final-scores/classrooms/{classroomId}/subjects/{subjectId}/manual',
         {

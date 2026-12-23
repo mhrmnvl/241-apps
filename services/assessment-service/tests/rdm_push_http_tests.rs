@@ -12,7 +12,6 @@ use assessment_service::modules::rdm::gateway::{
 use assessment_service::modules::rdm::push_lock::{
     RDM_PUSH_BUSY_MESSAGE, RdmPushLock, SingleFlightPushLock,
 };
-use assessment_service::modules::rdm::use_cases::push_rdm_helpers::RDM_RESEND_MESSAGE;
 use assessment_service::shared::grading::SubmissionWeight;
 use assessment_service::shared::types::AssessmentType;
 use axum::http::{Method, StatusCode};
@@ -369,8 +368,8 @@ async fn rdm_push_single_batch_202_busy_409_and_status_200(pool: PgPool) -> Test
     )
     .await?;
     assert_eq!(
-        (st, body["message"].as_str()),
-        (StatusCode::CONFLICT, Some(RDM_RESEND_MESSAGE))
+        (st, body["code"].as_str()),
+        (StatusCode::CONFLICT, Some("RDM_ALREADY_SENT"))
     );
 
     let held = lock.try_acquire()?;

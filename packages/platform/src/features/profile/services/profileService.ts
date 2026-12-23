@@ -3,7 +3,7 @@ import { useProfileStore } from '../stores/profileStore'
 import { profileApi } from '../api/profileApi'
 import { loadAddresses, loadSchoolIdentity } from './profileLookups'
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { useAuthStore } from '../../auth'
 import type { AuthUser, ProfileUpdatePayload } from '../types'
 
@@ -86,7 +86,7 @@ export const profileService = {
       }
     } catch (err: unknown) {
       toast.error('Gagal memuat data profil', {
-        description: getIndonesianErrorMessage(
+        description: readServiceError(
           err,
           'Terjadi kesalahan saat mengambil data.',
         ),
@@ -122,7 +122,7 @@ export const profileService = {
       return { success: true }
     } catch (err: unknown) {
       toast.error('Gagal memperbarui profil', {
-        description: getIndonesianErrorMessage(
+        description: readServiceError(
           err,
           'Terjadi kesalahan saat menyimpan data.',
         ),
@@ -159,7 +159,7 @@ export const profileService = {
       return { success: true }
     } catch (err: unknown) {
       toast.error('Gagal mengunggah foto profil', {
-        description: getIndonesianErrorMessage(
+        description: readServiceError(
           err,
           'Terjadi kesalahan saat mengunggah foto.',
         ),
@@ -191,7 +191,7 @@ export const profileService = {
       return { success: true }
     } catch (err: unknown) {
       toast.error('Gagal menghapus foto profil', {
-        description: getIndonesianErrorMessage(
+        description: readServiceError(
           err,
           'Terjadi kesalahan saat menghapus foto.',
         ),

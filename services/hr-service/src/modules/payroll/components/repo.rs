@@ -55,7 +55,7 @@ fn map_unique_code_error(err: sqlx::Error, code: &str) -> PayrollHttpError {
     {
         return AppError::conflict(
             "COMPONENT_CODE_EXISTS",
-            format!("Code \"{code}\" is already in use."),
+            format!("Kode \"{code}\" sudah digunakan."),
         )
         .into();
     }
@@ -148,7 +148,7 @@ pub(super) async fn update(
         .fetch_optional(&mut *tx)
         .await?;
     let existing: SalaryComponentDto = existing_row
-        .ok_or_else(|| AppError::not_found("Salary component not found"))?
+        .ok_or_else(|| AppError::not_found("Komponen gaji tidak ditemukan"))?
         .try_into()?;
     let merged = merge_component(&existing, params)?;
     if existing.driver.is_some() != merged.driver.is_some() {
@@ -156,7 +156,7 @@ pub(super) async fn update(
         if assigned > 0 {
             return Err(AppError::conflict(
                 "COMPONENT_MODE_LOCKED",
-                format!("{assigned} active assignment(s) prevent switching fixed/driven mode."),
+                format!("Komponen ini dipakai pada {assigned} penetapan gaji aktif sehingga tidak dapat diubah antara nominal tetap dan berbasis kehadiran."),
             )
             .into());
         }
@@ -189,15 +189,13 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<SalaryCompone
     .fetch_optional(&mut *tx)
     .await?;
     if locked.is_none() {
-        return Err(AppError::not_found("Salary component not found"));
+        return Err(AppError::not_found("Komponen gaji tidak ditemukan"));
     }
     let assigned = count_active_assignments(&mut tx, id).await?;
     if assigned > 0 {
         return Err(AppError::conflict(
             "COMPONENT_IN_USE",
-            format!(
-                "{assigned} employee assignment(s) still use this component. Deactivate it instead."
-            ),
+            format!("Komponen ini masih dipakai pada {assigned} penetapan gaji. Nonaktifkan saja."),
         ));
     }
     let del_sql = format!(

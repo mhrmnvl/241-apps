@@ -70,7 +70,9 @@ pub fn pick_target_wave(
 
 pub(super) fn validate_wave_dates(start_date: Date, end_date: Date) -> Result<(), AppError> {
     if end_date <= start_date {
-        return Err(AppError::bad_request("End date must be after start date"));
+        return Err(AppError::bad_request(
+            "Tanggal selesai harus setelah tanggal mulai",
+        ));
     }
     Ok(())
 }

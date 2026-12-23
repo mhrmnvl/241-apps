@@ -19,12 +19,12 @@ pub async fn create(
 ) -> Result<SchoolUnitSocialMediaItemResponseDto, AppError> {
     let unit_id = require_unit_id(pool).await?;
     if !social_repo::social_platform_exists(pool, dto.social_media_id).await? {
-        return Err(AppError::not_found("Social media platform not found"));
+        return Err(AppError::not_found("Platform media sosial tidak ditemukan"));
     }
     if social_repo::social_link_exists(pool, unit_id, dto.social_media_id).await? {
         return Err(AppError::conflict(
             "SOCIAL_MEDIA_ALREADY_LINKED",
-            "Platform already linked to school unit",
+            "Platform media sosial tersebut sudah ditambahkan",
         ));
     }
     let handle = dto
@@ -43,19 +43,22 @@ pub async fn update(
     let _ = require_unit_id(pool).await?;
     social_repo::update_social_link(pool, id, &dto.username)
         .await?
-        .ok_or_else(|| AppError::not_found("Social media link not found"))
+        .ok_or_else(|| AppError::not_found("Tautan media sosial tidak ditemukan"))
 }
 
 pub async fn remove(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
     let _ = require_unit_id(pool).await?;
     if !social_repo::soft_delete_social_link(pool, id).await? {
-        return Err(AppError::not_found("Social media link not found"));
+        return Err(AppError::not_found("Tautan media sosial tidak ditemukan"));
     }
     Ok(())
 }
 
 async fn require_unit_id(pool: &PgPool) -> Result<Uuid, AppError> {
-    unit_repo::find_active_unit_id(pool)
-        .await?
-        .ok_or_else(|| AppError::not_found("School unit has not been set up yet"))
+    unit_repo::find_active_unit_id(pool).await?.ok_or_else(|| {
+        AppError::not_found_code(
+            "SCHOOL_UNIT_NOT_SET_UP",
+            "Profil sekolah belum diisi. Admin dapat melengkapinya di menu Profil Sekolah.",
+        )
+    })
 }

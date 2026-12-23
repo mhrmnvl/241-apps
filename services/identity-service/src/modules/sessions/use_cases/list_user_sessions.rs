@@ -10,7 +10,7 @@ pub async fn execute(
     user_id: Uuid,
 ) -> Result<Vec<AuthSessionResponseDto>, AppError> {
     if !repo::user_exists(pool, user_id).await? {
-        return Err(AppError::not_found("User not found"));
+        return Err(AppError::not_found("Pengguna tidak ditemukan"));
     }
     repo::list_active_for_user(pool, user_id).await
 }

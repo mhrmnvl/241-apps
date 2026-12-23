@@ -11,9 +11,7 @@ pub(crate) async fn execute(
     input: BulkCreateEnrollmentInput,
 ) -> Result<BulkCreateResultDto, AppError> {
     if input.enrollments.is_empty() {
-        return Err(AppError::bad_request(
-            "At least one enrollment item is required",
-        ));
+        return Err(AppError::bad_request("Pilih minimal satu siswa"));
     }
     let rows: Vec<Placement> = input
         .enrollments
@@ -33,7 +31,7 @@ pub(crate) async fn execute(
     let errors = outcome
         .already_enrolled
         .iter()
-        .map(|student_id| format!("Student {student_id} is already enrolled in this semester"))
+        .map(|_| "Siswa sudah terdaftar di kelas pada semester ini".to_owned())
         .collect();
     Ok(BulkCreateResultDto {
         created: outcome.placed.len(),

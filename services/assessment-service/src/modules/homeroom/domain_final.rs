@@ -16,16 +16,14 @@ const MAX_MANUAL_SCORES: usize = 200;
 pub(crate) fn validate_manual_scores(scores: &[ManualScoreInput]) -> Result<(), AppError> {
     if scores.len() > MAX_MANUAL_SCORES {
         return Err(AppError::bad_request(
-            "At most 200 manual score entries per request",
+            "Maksimal 200 nilai dalam satu penyimpanan",
         ));
     }
     for entry in scores {
         if let Some(score) = entry.score.value()
             && (!score.is_finite() || !(0.0..=100.0).contains(score))
         {
-            return Err(AppError::bad_request(
-                "Manual score must be between 0 and 100",
-            ));
+            return Err(AppError::bad_request("Nilai manual harus antara 0 dan 100"));
         }
     }
     Ok(())

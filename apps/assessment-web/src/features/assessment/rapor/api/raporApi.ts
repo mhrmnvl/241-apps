@@ -1,10 +1,5 @@
 import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
-import {
-  assessmentClient,
-  unwrap,
-  unwrapPage,
-  unwrapVoid,
-} from '@/shared/api/clients'
+import { assessmentClient, unwrap, unwrapPage } from '@/shared/api/clients'
 import type {
   BulkClassroomReportCardRequest,
   BulkGenerateReportCardDto,
@@ -125,7 +120,7 @@ export const raporApi = {
     ),
 
   deleteRapor: (id: string): Promise<void> =>
-    unwrapVoid(
+    unwrap(
       assessmentClient.DELETE('/student-report-cards/{id}', {
         params: { path: { id } },
       }),

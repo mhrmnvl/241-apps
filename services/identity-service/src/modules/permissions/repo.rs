@@ -81,7 +81,7 @@ pub async fn create_permission(
         Ok(p) => Ok(p.into()),
         Err(err) if is_unique(&err) => Err(AppError::conflict(
             "PERMISSION_CODE_EXISTS",
-            "Permission code already exists",
+            "Kode permission sudah terdaftar",
         )),
         Err(err) => Err(err.into()),
     }
@@ -152,7 +152,7 @@ pub async fn assign_to_role(
         Ok(_) => Ok(()),
         Err(err) if is_unique(&err) => Err(AppError::conflict(
             "PERMISSION_ALREADY_ASSIGNED",
-            "Role already has this permission",
+            "Role sudah memiliki permission tersebut",
         )),
         Err(err) => Err(err.into()),
     }

@@ -3,7 +3,7 @@ import {
   restoreSession as mintTokenFromCookie,
   setAccessToken,
 } from '@mts241alikhlash/web-shared/utils/api'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { useReferenceList } from '../../reference-data'
@@ -35,15 +35,14 @@ export const authService = {
     } catch (error) {
       if (
         error instanceof ServiceRequestError &&
-        (error.response.status === 403 ||
-          (error.response.status === 429 && error.code === 'ACCOUNT_LOCKED'))
+        error.response.status === 401
       ) {
         const message = error.response.data.message
         if (typeof message === 'string')
           throw new Error(message, { cause: error })
       }
       throw new Error(
-        getIndonesianErrorMessage(error, 'Login gagal. Silakan coba lagi.'),
+        readServiceError(error, 'Login gagal. Silakan coba lagi.'),
         { cause: error },
       )
     }

@@ -10,13 +10,12 @@ interface Row {
 }
 
 const descriptors: ImportColumnDescriptor[] = [
-  { key: 'name', header: 'Nama', align: 'left', messageLabel: 'nama' },
+  { key: 'name', header: 'Nama', align: 'left' },
   {
     key: 'gender',
     header: 'Jenis Kelamin',
     align: 'left',
     errorAliases: ['gender', 'jenis kelamin'],
-    messageLabel: 'jenis kelamin',
     valueMap: { MALE: 'Laki-laki', FEMALE: 'Perempuan' },
   },
 ]
@@ -104,7 +103,7 @@ describe('buildImportColumns', () => {
     const vnode = renderCell(columns, 'gender', {
       row: 1,
       status: 'FAILED',
-      error: 'gender must be one of the following values: MALE, FEMALE',
+      error: 'Jenis kelamin harus Laki-laki atau Perempuan',
       data: { name: 'Budi' },
     })
 
@@ -121,7 +120,7 @@ describe('buildImportColumns', () => {
     const vnode = renderCell(columns, 'name', {
       row: 1,
       status: 'FAILED',
-      error: 'gender must be one of the following values: MALE, FEMALE',
+      error: 'Jenis kelamin harus Laki-laki atau Perempuan',
       data: { name: 'Budi' },
     })
 

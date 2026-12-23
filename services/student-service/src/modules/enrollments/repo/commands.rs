@@ -5,7 +5,7 @@ use uuid::Uuid;
 pub(crate) fn duplicate_enrollment() -> AppError {
     AppError::conflict(
         "DUPLICATE_ENROLLMENT",
-        "Student is already enrolled in this semester",
+        "Siswa sudah terdaftar di kelas pada semester ini",
     )
 }
 
@@ -16,7 +16,7 @@ pub(super) fn map_enrollment_db_err(err: sqlx::Error) -> AppError {
                 return duplicate_enrollment();
             }
             (Some("23503"), Some("student_enrollments_student_id_fkey")) => {
-                return AppError::not_found("Student not found");
+                return AppError::not_found("Siswa tidak ditemukan");
             }
             _ => {}
         }

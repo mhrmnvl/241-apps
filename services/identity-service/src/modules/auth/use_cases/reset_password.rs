@@ -12,7 +12,9 @@ pub async fn execute(state: &IdentityState, dto: &ResetPasswordDto) -> Result<()
         queries::find_active_password_reset_token(&state.pool, &token_hash, Timestamp::now())
             .await?
             .ok_or_else(|| {
-                AppError::bad_request("Password reset link is invalid or has expired")
+                AppError::bad_request(
+                    "Tautan reset password tidak valid atau sudah kedaluwarsa. Minta tautan baru.",
+                )
             })?;
 
     platform_core::password_policy::check_password(&dto.new_password, Some(&username))?;
@@ -21,7 +23,7 @@ pub async fn execute(state: &IdentityState, dto: &ResetPasswordDto) -> Result<()
         .await?
     {
         return Err(AppError::bad_request(
-            "Password reset link is invalid or has expired",
+            "Tautan reset password tidak valid atau sudah kedaluwarsa. Minta tautan baru.",
         ));
     }
     Ok(())

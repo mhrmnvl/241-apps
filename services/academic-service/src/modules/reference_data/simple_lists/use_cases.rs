@@ -12,13 +12,13 @@ use super::repo::{self, SimpleListRow};
 use crate::state::AcademicState;
 
 fn not_found(kind: SimpleListKind) -> AppError {
-    AppError::not_found(format!("{} tidak ditemukan", kind.label()))
+    AppError::not_found(format!("{} tidak ditemukan", kind.name()))
 }
 
 fn duplicate_name(kind: SimpleListKind, name: &str) -> AppError {
     AppError::conflict(
         "DUPLICATE_NAME",
-        format!("{} \"{name}\" sudah terdaftar", kind.label()),
+        format!("{} \"{name}\" sudah terdaftar", kind.name()),
     )
 }
 
@@ -52,7 +52,7 @@ pub(super) async fn create(
     kind: SimpleListKind,
     input: CreateSimpleListRequest,
 ) -> Result<SimpleListItemDto, AppError> {
-    let validated = input.validate(kind.label())?;
+    let validated = input.validate(kind.name())?;
     if repo::exists_by_name_ci(pool, kind, &validated.name, None).await? {
         return Err(duplicate_name(kind, &validated.name));
     }
@@ -66,7 +66,7 @@ pub(super) async fn update(
     id: Uuid,
     input: UpdateSimpleListRequest,
 ) -> Result<SimpleListItemDto, AppError> {
-    let validated = input.validate(kind.label())?;
+    let validated = input.validate(kind.name())?;
     let _ = get_by_id(pool, kind, id).await?;
     if let Some(name) = validated.name.as_deref()
         && repo::exists_by_name_ci(pool, kind, name, Some(id)).await?
@@ -92,7 +92,7 @@ pub(super) async fn remove(
                 "IN_USE",
                 format!(
                     "{} masih digunakan oleh {in_use} data dan tidak dapat dihapus",
-                    kind.label()
+                    kind.name()
                 ),
             ));
         }

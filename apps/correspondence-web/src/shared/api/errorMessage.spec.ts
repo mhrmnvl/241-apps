@@ -48,14 +48,7 @@ describe('extractCorrespondenceError', () => {
     )
   })
 
-  it('falls back for generic 409 conflict messages and delegates 5xx/unknown errors to Indonesian error handler', () => {
-    const genericConflict = new ServiceRequestError(409, {
-      message: 'Conflict',
-    })
-    expect(
-      extractCorrespondenceError(genericConflict, 'Nomor urut konflik.'),
-    ).toBe('Nomor urut konflik.')
-
+  it('delegates 5xx and unknown errors to the shared error reader', () => {
     const serverError = new ServiceRequestError(500, {
       message: 'Internal server error',
     })

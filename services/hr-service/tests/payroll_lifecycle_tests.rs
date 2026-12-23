@@ -27,6 +27,7 @@ use uuid::Uuid;
 use wiremock::matchers::{body_partial_json, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
+const ROSTER_EMPTY: &str = "Tidak ada pegawai aktif pada periode ini";
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 const ALL_PAYROLL_PERMS: &[&str] = &[
@@ -1151,7 +1152,7 @@ async fn runs_create_enforces_closed_period_active_roster_unconfigured_and_kind_
     )
     .await?;
     assert_eq!(st_empty, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(empty_body["message"], "No active employees for this period");
+    assert_eq!(empty_body["message"], ROSTER_EMPTY);
 
     let (st_no_orig, _) = send_json(
         &app,
@@ -1230,7 +1231,7 @@ async fn runs_create_enforces_closed_period_active_roster_unconfigured_and_kind_
     assert_eq!(st_unconf, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(
         unconf_body["message"],
-        "The following employees have no salary components"
+        "Ada pegawai yang belum memiliki komponen gaji"
     );
     assert_eq!(unconf_body["employees"], json!(["Ahmad"]));
     assert_eq!(
@@ -1277,11 +1278,8 @@ async fn runs_create_enforces_closed_period_active_roster_unconfigured_and_kind_
     )
     .await?;
     assert_eq!(st_dup, StatusCode::CONFLICT);
-    let dup_msg = dup_body["message"]
-        .as_str()
-        .ok_or("missing dup message")?
-        .to_lowercase();
-    assert!(dup_msg.contains("adjustment"), "got: {dup_msg}");
+    let dup_msg = dup_body["message"].as_str().ok_or("missing dup message")?;
+    assert!(dup_msg.contains("penyesuaian"), "got: {dup_msg}");
     Ok(())
 }
 
@@ -1582,7 +1580,7 @@ async fn runs_submit_approve_lifecycle_enforces_maker_checker_and_terminal_appro
             .as_str()
             .ok_or("missing conflict msg")?
             .to_lowercase();
-        assert!(msg.contains("adjustment"), "got: {msg}");
+        assert!(msg.contains("penyesuaian"), "got: {msg}");
     }
 
     let audits = audit_events(&mock).await?;
@@ -2311,7 +2309,7 @@ async fn runs_recalculate_rejects_empty_active_roster_and_preserves_existing_dra
     .await?;
     assert_eq!(st_recalc, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(body["code"], "EMPTY_ROSTER");
-    assert_eq!(body["message"], "No active employees for this period");
+    assert_eq!(body["message"], ROSTER_EMPTY);
 
     let (count, total_net): (i64, i64) = sqlx::query_as(
         "SELECT COUNT(*), COALESCE(SUM(net_amount), 0)::BIGINT FROM payslips WHERE payroll_run_id = $1",

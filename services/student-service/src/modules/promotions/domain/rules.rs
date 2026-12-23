@@ -14,7 +14,7 @@ pub fn assert_different_years(
 ) -> Result<(), AppError> {
     if source_academic_year_id == target_academic_year_id {
         return Err(AppError::bad_request(
-            "Promotion moves students between academic years. To move between the terms of one year, use rollover.",
+            "Kenaikan kelas hanya untuk pindah tahun ajaran. Gunakan pindah semester untuk tahun ajaran yang sama.",
         ));
     }
     Ok(())
@@ -150,25 +150,25 @@ pub fn validate_student_decision(
 ) -> Result<(), AppError> {
     if source_classroom.academic_year_id != source_academic_year_id {
         return Err(AppError::bad_request(format!(
-            "Source classroom \"{}\" does not belong to source academic year",
+            "Kelas asal \"{}\" bukan kelas pada tahun ajaran asal",
             source_classroom.code
         )));
     }
     if target_classroom.academic_year_id != target_academic_year_id {
         return Err(AppError::bad_request(format!(
-            "Target classroom \"{}\" does not belong to target academic year",
+            "Kelas tujuan \"{}\" bukan kelas pada tahun ajaran tujuan",
             target_classroom.code
         )));
     }
 
-    let source_level = require_grade_level(source_classroom, "Source")?;
-    let target_level = require_grade_level(target_classroom, "Target")?;
+    let source_level = require_grade_level(source_classroom, "asal")?;
+    let target_level = require_grade_level(target_classroom, "tujuan")?;
 
     match student.action {
         PromotionAction::Promote => {
             if target_level <= source_level {
                 return Err(AppError::bad_request(format!(
-                    "PROMOTE expects target level higher than {source_level}, but got {target_level}"
+                    "Siswa yang naik kelas harus pindah ke tingkat di atas {source_level}, bukan tingkat {target_level}"
                 )));
             }
         }
@@ -179,13 +179,11 @@ pub fn validate_student_decision(
                 .map(str::trim)
                 .is_some_and(|reason| !reason.is_empty());
             if !has_reason {
-                return Err(AppError::bad_request(
-                    "REPEAT action requires a declineReason",
-                ));
+                return Err(AppError::bad_request("Alasan tidak naik kelas wajib diisi"));
             }
             if target_level != source_level {
                 return Err(AppError::bad_request(format!(
-                    "REPEAT expects target level {source_level}, but got {target_level}"
+                    "Siswa yang tidak naik kelas harus tetap di tingkat {source_level}, bukan tingkat {target_level}"
                 )));
             }
         }
@@ -197,7 +195,7 @@ pub fn validate_student_decision(
 fn require_grade_level(classroom: &ClassroomDetail, role: &str) -> Result<i32, AppError> {
     classroom.grade_level.ok_or_else(|| {
         AppError::bad_request(format!(
-            "{role} classroom \"{}\" has no grade level",
+            "Kelas {role} \"{}\" belum memiliki tingkat",
             classroom.code
         ))
     })

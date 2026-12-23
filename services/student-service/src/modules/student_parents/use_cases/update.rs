@@ -13,6 +13,6 @@ pub(crate) async fn execute(
 ) -> Result<StudentParentDto, AppError> {
     let row = repo::update(&state.pool, id, &input)
         .await?
-        .ok_or_else(|| not_found_error(id))?;
+        .ok_or_else(not_found_error)?;
     decorate_one(state, row).await
 }

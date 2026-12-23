@@ -9,7 +9,12 @@ use crate::modules::school_units::repo::unit_repo;
 pub async fn get(pool: &PgPool) -> Result<SchoolUnitDetailResponseDto, AppError> {
     unit_repo::fetch_first_school_unit_detail(pool)
         .await?
-        .ok_or_else(|| AppError::not_found("School unit has not been set up yet"))
+        .ok_or_else(|| {
+            AppError::not_found_code(
+                "SCHOOL_UNIT_NOT_SET_UP",
+                "Profil sekolah belum diisi. Admin dapat melengkapinya di menu Profil Sekolah.",
+            )
+        })
 }
 
 pub async fn create(
@@ -19,7 +24,7 @@ pub async fn create(
     if unit_repo::find_active_unit_id(pool).await?.is_some() {
         return Err(AppError::conflict(
             "SCHOOL_UNIT_EXISTS",
-            "School unit already exists",
+            "Profil sekolah sudah terdaftar",
         ));
     }
     let status = validate_school_status(&dto.status)?;
@@ -31,9 +36,12 @@ pub async fn update(
     pool: &PgPool,
     dto: &UpdateSchoolUnitDto,
 ) -> Result<SchoolUnitDetailResponseDto, AppError> {
-    let unit_id = unit_repo::find_active_unit_id(pool)
-        .await?
-        .ok_or_else(|| AppError::not_found("School unit has not been set up yet"))?;
+    let unit_id = unit_repo::find_active_unit_id(pool).await?.ok_or_else(|| {
+        AppError::not_found_code(
+            "SCHOOL_UNIT_NOT_SET_UP",
+            "Profil sekolah belum diisi. Admin dapat melengkapinya di menu Profil Sekolah.",
+        )
+    })?;
     let status = match dto.status.as_deref() {
         Some(raw) => Some(validate_school_status(raw)?),
         None => None,

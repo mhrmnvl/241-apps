@@ -13,11 +13,11 @@ pub async fn execute(
 ) -> Result<RoleWithPermissionsResponseDto, AppError> {
     let role = queries::find_role_with_permissions(pool, role_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Role not found"))?;
+        .ok_or_else(|| AppError::not_found("Role tidak ditemukan"))?;
     if role.code == catalog::break_glass_role_code()
         && !queries::is_user_break_glass(pool, caller_id).await?
     {
-        return Err(AppError::not_found("Role not found"));
+        return Err(AppError::not_found("Role tidak ditemukan"));
     }
     Ok(role)
 }

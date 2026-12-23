@@ -26,6 +26,7 @@ const emit = defineEmits<{ confirm: [] }>()
     :confirm-label="
       action === 'publish' ? 'Terbitkan sekarang' : 'Buang sekarang'
     "
+    :destructive="action === 'discard'"
     :busy="busy"
     @confirm="emit('confirm')"
   />

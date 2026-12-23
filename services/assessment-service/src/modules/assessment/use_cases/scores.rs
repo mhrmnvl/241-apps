@@ -71,7 +71,7 @@ pub(crate) async fn get_score(
 ) -> Result<StudentScoreDto, AppError> {
     let row = scores::find_score_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found(format!("StudentScore {id} not found")))?;
+        .ok_or_else(|| AppError::not_found("Nilai siswa tidak ditemukan"))?;
     decorate_scores(state, vec![row])
         .await?
         .into_iter()

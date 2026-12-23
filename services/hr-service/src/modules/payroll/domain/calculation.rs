@@ -31,23 +31,29 @@ fn compute_driven_amount(
     summary: &MonthlyPresenceSummary,
 ) -> Result<(i64, i32, i64), PayrollHttpError> {
     let unit_rate = rate.ok_or_else(|| {
-        PayrollHttpError::unprocessable("MISSING_RATE", format!("Component {code} requires a rate"))
+        PayrollHttpError::unprocessable(
+            "MISSING_RATE",
+            format!("Komponen {code} belum memiliki tarif"),
+        )
     })?;
     if unit_rate < 0 {
         return Err(PayrollHttpError::unprocessable(
             "INVALID_RATE",
-            "Component rate cannot be negative",
+            "Tarif komponen gaji tidak boleh negatif",
         ));
     }
     let count = driver.count_from(summary);
     if count < 0 {
         return Err(PayrollHttpError::unprocessable(
             "INVALID_ATTENDANCE_COUNT",
-            "Attendance driver count cannot be negative",
+            "Jumlah kehadiran tidak boleh negatif",
         ));
     }
     let total = unit_rate.checked_mul(i64::from(count)).ok_or_else(|| {
-        PayrollHttpError::unprocessable("PAYROLL_OVERFLOW", "Monetary calculation overflowed i64")
+        PayrollHttpError::unprocessable(
+            "PAYROLL_OVERFLOW",
+            "Nilai gaji terlalu besar untuk dihitung. Periksa nominal komponen gaji.",
+        )
     })?;
     Ok((total, count, unit_rate))
 }
@@ -64,13 +70,16 @@ fn compose_line(
         let fixed = assignment.amount.ok_or_else(|| {
             PayrollHttpError::unprocessable(
                 "MISSING_AMOUNT",
-                format!("Component {} requires an amount", assignment.component_code),
+                format!(
+                    "Komponen {} belum memiliki nominal",
+                    assignment.component_code
+                ),
             )
         })?;
         if fixed < 0 {
             return Err(PayrollHttpError::unprocessable(
                 "INVALID_AMOUNT",
-                "Component amount cannot be negative",
+                "Nominal komponen gaji tidak boleh negatif",
             ));
         }
         (fixed, None, None)
@@ -101,18 +110,24 @@ pub fn compose_payslip(
             deductions = deductions.checked_add(line.amount).ok_or_else(|| {
                 PayrollHttpError::unprocessable(
                     "PAYROLL_OVERFLOW",
-                    "Deductions total overflowed i64",
+                    "Nilai gaji terlalu besar untuk dihitung. Periksa nominal komponen gaji.",
                 )
             })?;
         } else {
             gross = gross.checked_add(line.amount).ok_or_else(|| {
-                PayrollHttpError::unprocessable("PAYROLL_OVERFLOW", "Gross total overflowed i64")
+                PayrollHttpError::unprocessable(
+                    "PAYROLL_OVERFLOW",
+                    "Nilai gaji terlalu besar untuk dihitung. Periksa nominal komponen gaji.",
+                )
             })?;
         }
         lines.push(line);
     }
     let net = gross.checked_sub(deductions).ok_or_else(|| {
-        PayrollHttpError::unprocessable("PAYROLL_OVERFLOW", "Net total overflowed i64")
+        PayrollHttpError::unprocessable(
+            "PAYROLL_OVERFLOW",
+            "Nilai gaji terlalu besar untuk dihitung. Periksa nominal komponen gaji.",
+        )
     })?;
     Ok(ComposedPayslip {
         user_id,

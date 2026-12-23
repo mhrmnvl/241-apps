@@ -33,7 +33,7 @@ pub(crate) async fn fail_taken_accounts(
             continue;
         };
         result.error = Some(format!(
-            "{label} \"{value}\" is already registered to another account"
+            "{label} \"{value}\" sudah terdaftar pada akun lain"
         ));
         result.status = BulkImportRowStatus::Failed;
     }

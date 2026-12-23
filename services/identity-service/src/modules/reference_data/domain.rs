@@ -111,7 +111,7 @@ pub fn validate_name(label: &str, raw: &str, max_len: usize) -> Result<String, A
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.len() > max_len {
         return Err(AppError::bad_request(format!(
-            "{label} must be between 1 and {max_len} characters"
+            "{label} harus 1 sampai {max_len} karakter"
         )));
     }
     Ok(trimmed.to_owned())

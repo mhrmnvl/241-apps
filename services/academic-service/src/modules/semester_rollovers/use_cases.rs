@@ -15,18 +15,8 @@ pub(crate) async fn execute(
         repo::find_live_semester(&state.pool, input.source_semester_id),
         repo::find_live_semester(&state.pool, input.target_semester_id),
     )?;
-    let source = source.ok_or_else(|| {
-        AppError::not_found(format!(
-            "Source semester with ID {} not found",
-            input.source_semester_id
-        ))
-    })?;
-    let target = target.ok_or_else(|| {
-        AppError::not_found(format!(
-            "Target semester with ID {} not found",
-            input.target_semester_id
-        ))
-    })?;
+    let source = source.ok_or_else(|| AppError::not_found("Semester asal tidak ditemukan"))?;
+    let target = target.ok_or_else(|| AppError::not_found("Semester tujuan tidak ditemukan"))?;
     validate_semester_pair(&source, &target)?;
 
     let local = repo::execute_local_rollover_tx(

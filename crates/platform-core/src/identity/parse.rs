@@ -37,7 +37,7 @@ pub(super) async fn fetch_introspect(
         .map_err(|err| {
             tracing::error!(error = %err, "identity-service introspect failed");
             AppError::service_unavailable(
-                "The identity service could not be reached, so this request cannot be authorized.",
+                "Layanan akun tidak dapat dihubungi sehingga akses Anda belum dapat diperiksa. Coba lagi sebentar.",
             )
         })?;
 
@@ -47,12 +47,14 @@ pub(super) async fn fetch_introspect(
             "identity-service rejected introspect"
         );
         return Err(AppError::service_unavailable(
-            "The identity service could not answer, so this request cannot be authorized.",
+            "Layanan akun sedang bermasalah sehingga akses Anda belum dapat diperiksa. Coba lagi sebentar.",
         ));
     }
 
     let raw: RawIntrospectEnvelope = resp.json().await.map_err(|_| {
-        AppError::service_unavailable("The identity service returned an invalid response.")
+        AppError::service_unavailable(
+            "Layanan akun memberi jawaban yang tidak dikenali. Coba lagi sebentar.",
+        )
     })?;
     parse_introspect_data(&raw.data)
 }
@@ -64,8 +66,11 @@ pub(super) fn hash_token(token: &str) -> String {
 pub(super) fn parse_introspect_data(
     data: &serde_json::Value,
 ) -> Result<Option<Identity>, AppError> {
-    let invalid =
-        || AppError::service_unavailable("The identity service returned an invalid response.");
+    let invalid = || {
+        AppError::service_unavailable(
+            "Layanan akun memberi jawaban yang tidak dikenali. Coba lagi sebentar.",
+        )
+    };
     let active = data
         .get("active")
         .and_then(serde_json::Value::as_bool)

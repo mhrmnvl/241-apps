@@ -84,9 +84,8 @@ async function settle<T>(result: Result<T>): Promise<T | undefined> {
   }
   const { data, error, response } = outcome
   if (!response.ok) {
-    let body: ServiceErrorBody = {}
-    if (error && typeof error === 'object') body = error as ServiceErrorBody
-    else if (typeof error === 'string' && error) body = { message: error }
+    const body: ServiceErrorBody =
+      error && typeof error === 'object' ? error : {}
     throw new ServiceRequestError(response.status, body)
   }
   return data

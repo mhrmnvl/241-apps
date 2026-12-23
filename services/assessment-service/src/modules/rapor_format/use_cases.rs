@@ -14,7 +14,7 @@ use crate::state::AssessmentState;
 
 const PERM_HOMEROOM_READ_ALL: &str = "homeroom-records.read-all";
 const HOMEROOM_REFUSED_MSG: &str =
-    "Only the homeroom teacher of this class can access its homeroom records";
+    "Hanya wali kelas dari kelas ini yang dapat membuka data wali kelas";
 
 async fn ensure_homeroom_read_access(
     state: &AssessmentState,

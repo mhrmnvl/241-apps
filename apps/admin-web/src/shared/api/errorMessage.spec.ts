@@ -65,26 +65,17 @@ describe('extractAdminError and error helpers', () => {
     )
   })
 
-  it('detects 404 school unit not-set-up error specifically', () => {
-    expect(
+  it('recognises a missing school profile by its code', () => {
+    const missing = (code?: string) =>
       isSchoolUnitNotSetUpError(
         new ServiceRequestError(404, {
-          message: 'School unit has not been set up yet',
+          code,
+          message: 'Profil sekolah belum diisi',
         }),
-      ),
-    ).toBe(true)
-    expect(
-      isSchoolUnitNotSetUpError(
-        new ServiceRequestError(500, {
-          message: 'School unit has not been set up yet',
-        }),
-      ),
-    ).toBe(false)
-    expect(
-      isSchoolUnitNotSetUpError(
-        new ServiceRequestError(404, { message: 'Role not found' }),
-      ),
-    ).toBe(false)
+      )
+    expect(missing('SCHOOL_UNIT_NOT_SET_UP')).toBe(true)
+    expect(missing()).toBe(false)
+    expect(isSchoolUnitNotSetUpError(new Error('boom'))).toBe(false)
   })
 
   it('builds multipart FormData payload without casts in uploadFormData', () => {

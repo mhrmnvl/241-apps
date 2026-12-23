@@ -22,8 +22,8 @@ pub(crate) struct ReportCardListFilter {
     pub is_published: Option<bool>,
 }
 
-fn not_found(id: Uuid) -> AppError {
-    AppError::not_found(format!("ReportCard with ID {id} not found"))
+fn not_found() -> AppError {
+    AppError::not_found("Rapor tidak ditemukan")
 }
 
 pub(crate) async fn get_averages(
@@ -130,6 +130,6 @@ pub(crate) async fn get_by_id(
 ) -> Result<ReportCardDto, AppError> {
     let row = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| not_found(id))?;
+        .ok_or_else(not_found)?;
     decorate_one(state, row).await
 }

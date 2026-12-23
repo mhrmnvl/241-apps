@@ -71,10 +71,11 @@ describe('SchoolUnitView', () => {
     ]
   })
 
-  it('keeps Ubah Data enabled when backend returns 404 School unit has not been set up yet', async () => {
+  it('keeps Ubah Data enabled when the school profile is not set up yet', async () => {
     vi.mocked(schoolUnitApi.getSchoolUnit).mockRejectedValueOnce(
       new ServiceRequestError(404, {
-        message: 'School unit has not been set up yet',
+        code: 'SCHOOL_UNIT_NOT_SET_UP',
+        message: 'Profil sekolah belum diisi',
       }),
     )
     vi.mocked(schoolUnitApi.getSchoolUnitAddress).mockResolvedValueOnce(null)

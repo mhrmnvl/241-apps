@@ -123,7 +123,7 @@ pub async fn resolve_homeroom_semester(
             }),
     };
     let Some(semester) = semester else {
-        return Err(AppError::not_found("No active semester found"));
+        return Err(AppError::not_found("Belum ada semester aktif"));
     };
     let is_even = semester
         .type_name

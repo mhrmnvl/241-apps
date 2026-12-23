@@ -70,7 +70,7 @@ fn map_enroll_err(application_id: Uuid, err: AppError) -> ProcessEnrollmentItemD
         AppError::BadRequest { message, .. } => skipped(application_id, &message),
         AppError::Conflict { message, .. }
         | AppError::Forbidden { message, .. }
-        | AppError::NotFound { message }
+        | AppError::NotFound { message, .. }
         | AppError::ServiceUnavailable { message } => {
             failed_enroll(application_id, &message, message.clone())
         }

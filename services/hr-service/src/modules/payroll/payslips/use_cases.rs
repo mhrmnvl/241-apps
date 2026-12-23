@@ -49,7 +49,9 @@ pub(super) async fn get_mine(
 ) -> Result<PayslipDetailDto, AppError> {
     let header = repo::find_own_approved(&state.pool, user_id, query.year, query.month)
         .await?
-        .ok_or_else(|| AppError::not_found("No approved payslip exists for this period"))?;
+        .ok_or_else(|| {
+            AppError::not_found("Belum ada slip gaji yang disetujui untuk periode ini")
+        })?;
     let detail = hydrate_detail(state, header).await?;
     let user_str = user_id.to_string();
     let slip_id_str = detail.id.to_string();
@@ -82,7 +84,7 @@ pub(super) async fn get_by_id(
 ) -> Result<PayslipDetailDto, AppError> {
     let header = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Payslip not found"))?;
+        .ok_or_else(|| AppError::not_found("Slip gaji tidak ditemukan"))?;
     let detail = hydrate_detail(state, header).await?;
     let actor_str = actor_id.to_string();
     let slip_id_str = id.to_string();

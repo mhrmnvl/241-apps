@@ -14,7 +14,7 @@ pub(crate) async fn find_first_dependent(
         .await?
         > 0
     {
-        return Ok(Some("student enrollments"));
+        return Ok(Some("siswa di kelas"));
     }
     repo::find_first_local_dependent(&state.pool, semester_id).await
 }

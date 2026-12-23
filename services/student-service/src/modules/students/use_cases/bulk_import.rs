@@ -104,7 +104,7 @@ fn evaluate_row(
         let suffix = existing.map_or_else(String::new, |_| {
             format!("; {}", existing_conflict_message(&dto, dup_nis.is_some()))
         });
-        let msg = format!("Validation failed: {}{suffix}", errors.join("; "));
+        let msg = format!("{}{suffix}", errors.join("; "));
         return build_result(row, BulkImportRowStatus::Failed, Some(msg), existing, dto);
     }
     if let Some(msg) = missing_academic_ref_error(&dto, refs) {
@@ -133,7 +133,7 @@ fn track_file_duplicate(
         let key = format!("{label}:{value}");
         if let Some(&first_row) = seen.get(&key) {
             duplicate.get_or_insert_with(|| {
-                format!("{label} \"{value}\" is duplicated in this file (row {first_row})")
+                format!("{label} \"{value}\" ganda di berkas ini (baris {first_row})")
             });
         } else {
             seen.insert(key, row_number);
@@ -149,22 +149,22 @@ fn missing_academic_ref_error(
     if let Some(level) = dto.grade
         && !refs.grades.contains_key(&level)
     {
-        return Some(format!("Tingkat {level} not found"));
+        return Some(format!("Tingkat {level} tidak ditemukan"));
     }
     if let Some(code) = dto.classroom_code.as_deref().map(str::trim)
         && !code.is_empty()
         && !refs.classrooms.contains_key(code)
     {
-        return Some(format!("Classroom with code \"{code}\" not found"));
+        return Some(format!("Kelas dengan kode \"{code}\" tidak ditemukan"));
     }
     None
 }
 
 fn existing_conflict_message(dto: &BulkImportStudentRowDto, dup_nis: bool) -> String {
     if dup_nis {
-        format!("NIS \"{}\" is already registered", dto.nis)
+        format!("NIS \"{}\" sudah terdaftar", dto.nis)
     } else {
-        format!("NISN \"{}\" is already registered", dto.nisn)
+        format!("NISN \"{}\" sudah terdaftar", dto.nisn)
     }
 }
 

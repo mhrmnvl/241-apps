@@ -115,7 +115,7 @@ pub fn validate_school_status(raw: &str) -> Result<String, AppError> {
     let up = raw.trim().to_ascii_uppercase();
     if up != "PRIVATE" && up != "PUBLIC" {
         return Err(AppError::bad_request(
-            "School status must be PRIVATE or PUBLIC",
+            "Status sekolah harus Swasta atau Negeri",
         ));
     }
     Ok(up)

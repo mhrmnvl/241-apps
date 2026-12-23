@@ -149,7 +149,7 @@ pub fn assert_transition(from: AdmissionStatus, to: AdmissionStatus) -> Result<(
     } else {
         Err(AppError::conflict(
             "INVALID_STATUS_TRANSITION",
-            format!("Invalid status transition: {from} -> {to}"),
+            "Status pendaftaran sudah berubah sehingga tindakan ini tidak dapat dilakukan. Muat ulang halaman.",
         ))
     }
 }

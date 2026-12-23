@@ -42,7 +42,6 @@ export function buildImportColumns<TData extends object>(
           : resolved
       return renderCellWithError(
         row.original,
-        descriptors,
         USERNAME_ERROR_ALIASES,
         toDisplayText(value),
       )
@@ -62,7 +61,6 @@ export function buildImportColumns<TData extends object>(
             : rawValue
         return renderCellWithError(
           row.original,
-          descriptors,
           descriptor.errorAliases ?? [descriptor.key],
           toDisplayText(displayValue),
         )
@@ -80,7 +78,6 @@ export function buildImportColumns<TData extends object>(
       }
       return renderCellWithError(
         row.original,
-        descriptors,
         PASSWORD_ERROR_ALIASES,
         toDisplayText(val),
       )

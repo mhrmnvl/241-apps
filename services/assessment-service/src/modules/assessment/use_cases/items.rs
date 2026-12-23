@@ -63,7 +63,7 @@ pub(crate) async fn get_item(
 ) -> Result<AssessmentItemDto, AppError> {
     let row = items::find_item_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Assessment item not found"))?;
+        .ok_or_else(|| AppError::not_found("Komponen penilaian tidak ditemukan"))?;
     decorate_items(state, vec![row])
         .await?
         .into_iter()
@@ -80,7 +80,7 @@ pub(crate) async fn create_item(
         state,
         user,
         cmd.teaching_assignment_id,
-        "You can only add items to the classes you teach",
+        "Anda hanya bisa menambah komponen penilaian di kelas yang Anda ajar",
     )
     .await?;
     if !state
@@ -88,7 +88,7 @@ pub(crate) async fn create_item(
         .teaching_assignment_exists(cmd.teaching_assignment_id)
         .await?
     {
-        return Err(AppError::bad_request("Teaching assignment not found"));
+        return Err(AppError::bad_request("Penugasan mengajar tidak ditemukan"));
     }
     ensure_assignment_unlocked(state, cmd.teaching_assignment_id).await?;
     let validated = ValidatedCreateItem {
@@ -127,12 +127,12 @@ pub(crate) async fn update_item(
 ) -> Result<AssessmentItemDto, AppError> {
     let existing = items::find_item_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Assessment item not found"))?;
+        .ok_or_else(|| AppError::not_found("Komponen penilaian tidak ditemukan"))?;
     ensure_can_manage_assignment(
         state,
         user,
         existing.teaching_assignment_id,
-        "You can only change items of the classes you teach",
+        "Anda hanya bisa mengubah komponen penilaian di kelas yang Anda ajar",
     )
     .await?;
     ensure_assignment_unlocked(state, existing.teaching_assignment_id).await?;
@@ -159,7 +159,7 @@ pub(crate) async fn update_item(
     };
     let updated = items_commands::update_item(&state.pool, id, &validated)
         .await?
-        .ok_or_else(|| AppError::not_found("Assessment item not found"))?;
+        .ok_or_else(|| AppError::not_found("Komponen penilaian tidak ditemukan"))?;
     decorate_items(state, vec![updated])
         .await?
         .into_iter()
@@ -174,17 +174,17 @@ pub(crate) async fn delete_item(
 ) -> Result<(), AppError> {
     let existing = items::find_item_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| AppError::not_found("Assessment item not found"))?;
+        .ok_or_else(|| AppError::not_found("Komponen penilaian tidak ditemukan"))?;
     ensure_can_manage_assignment(
         state,
         user,
         existing.teaching_assignment_id,
-        "You can only delete items of the classes you teach",
+        "Anda hanya bisa menghapus komponen penilaian di kelas yang Anda ajar",
     )
     .await?;
     ensure_assignment_unlocked(state, existing.teaching_assignment_id).await?;
     if !items_commands::soft_delete_item(&state.pool, id).await? {
-        return Err(AppError::not_found("Assessment item not found"));
+        return Err(AppError::not_found("Komponen penilaian tidak ditemukan"));
     }
     Ok(())
 }

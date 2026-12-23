@@ -17,13 +17,13 @@ pub(crate) async fn search(
 ) -> Result<Vec<ActiveEnrollmentSummaryDto>, AppError> {
     if input.student_id.is_none() && input.classroom_id.is_none() && input.semester_id.is_none() {
         return Err(AppError::bad_request(
-            "At least one of studentId, classroomId or semesterId is required",
+            "Isi siswa, kelas, atau semester yang dicari",
         ));
     }
     let limit = input.limit.unwrap_or(DEFAULT_INTERNAL_LIMIT);
     if !(1..=MAX_SEARCH_LIMIT).contains(&limit) {
         return Err(AppError::bad_request(format!(
-            "limit must be between 1 and {MAX_SEARCH_LIMIT}"
+            "Jumlah data per halaman harus antara 1 dan {MAX_SEARCH_LIMIT}"
         )));
     }
     let rows = internal::search_rows(
@@ -43,7 +43,7 @@ pub(crate) async fn count_by_classrooms(
 ) -> Result<Vec<ClassroomCountDto>, AppError> {
     if input.classroom_ids.len() > MAX_CLASSROOM_COUNT_IDS {
         return Err(AppError::bad_request(format!(
-            "classroomIds must not exceed {MAX_CLASSROOM_COUNT_IDS} items"
+            "Maksimal {MAX_CLASSROOM_COUNT_IDS} kelas dalam satu permintaan"
         )));
     }
     internal_counts::count_active_by_classrooms(
@@ -60,7 +60,7 @@ pub(crate) async fn count_by_semesters(
 ) -> Result<Vec<SemesterCountDto>, AppError> {
     if input.semester_ids.len() > MAX_SEMESTER_COUNT_IDS {
         return Err(AppError::bad_request(format!(
-            "semesterIds must not exceed {MAX_SEMESTER_COUNT_IDS} items"
+            "Maksimal {MAX_SEMESTER_COUNT_IDS} semester dalam satu permintaan"
         )));
     }
     internal_counts::count_by_semesters(&state.pool, &input.semester_ids).await
@@ -112,7 +112,7 @@ pub(crate) async fn list_by_ids(
 ) -> Result<Vec<ActiveEnrollmentSummaryDto>, AppError> {
     if input.ids.len() > MAX_ENROLLMENT_IDS {
         return Err(AppError::bad_request(format!(
-            "ids must not exceed {MAX_ENROLLMENT_IDS} items"
+            "Maksimal {MAX_ENROLLMENT_IDS} data dalam satu permintaan"
         )));
     }
     let rows = internal::find_many_active_by_ids(&state.pool, &input.ids).await?;
@@ -125,7 +125,7 @@ pub(crate) async fn count_active(
 ) -> Result<EnrollmentCountDto, AppError> {
     if input.ids.len() > MAX_ENROLLMENT_IDS {
         return Err(AppError::bad_request(format!(
-            "ids must not exceed {MAX_ENROLLMENT_IDS} items"
+            "Maksimal {MAX_ENROLLMENT_IDS} data dalam satu permintaan"
         )));
     }
     let count = internal_counts::count_active_by_ids(&state.pool, &input.ids).await?;

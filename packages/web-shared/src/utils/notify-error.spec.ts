@@ -6,11 +6,11 @@ import { resetOutageNotifications } from './notify-outage'
 vi.mock('vue-sonner', () => ({ toast: { error: vi.fn() } }))
 
 const toastError = vi.mocked(toast.error)
+const refusal = 'Kelas VII-A sudah dikunci.'
 const outage = { code: 'ERR_NETWORK' }
 const badRequest = {
-  response: { status: 400, data: { message: 'invalid credentials' } },
+  response: { status: 400, data: { message: refusal } },
 }
-const mapped = 'Email atau kata sandi yang Anda masukkan salah.'
 
 describe('notifyError', () => {
   beforeEach(() => {
@@ -28,11 +28,11 @@ describe('notifyError', () => {
     )
   })
 
-  it('shows one toast with the mapped message for a 400 error', () => {
+  it('shows one toast with the sentence of the service for a 400', () => {
     notifyError(badRequest, 'Gagal memuat data.')
 
     expect(toastError).toHaveBeenCalledTimes(1)
-    expect(toastError).toHaveBeenCalledWith(mapped, { id: mapped })
+    expect(toastError).toHaveBeenCalledWith(refusal, { id: refusal })
   })
 
   it('gives identical errors the same toast id', () => {

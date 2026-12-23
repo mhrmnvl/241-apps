@@ -75,20 +75,10 @@ fn validate_all_decisions(
     for student in &input.students {
         let source = classroom_by_id
             .get(&student.source_classroom_id)
-            .ok_or_else(|| {
-                AppError::not_found(format!(
-                    "Source classroom with ID {} not found",
-                    student.source_classroom_id
-                ))
-            })?;
+            .ok_or_else(|| AppError::not_found("Kelas asal tidak ditemukan"))?;
         let target = classroom_by_id
             .get(&student.target_classroom_id)
-            .ok_or_else(|| {
-                AppError::not_found(format!(
-                    "Target classroom with ID {} not found",
-                    student.target_classroom_id
-                ))
-            })?;
+            .ok_or_else(|| AppError::not_found("Kelas tujuan tidak ditemukan"))?;
         validate_student_decision(
             student,
             source,

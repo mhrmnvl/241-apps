@@ -46,8 +46,8 @@ describe('inventory shared formatters and error translator', () => {
     }
   })
 
-  it('handles 401/403/404 status boilerplate, custom 4xx messages, and fallbacks', () => {
-    const forbidden = new ServiceRequestError(403, { message: 'Forbidden' })
+  it('handles 401 and 403 statuses, custom 4xx messages, and fallbacks', () => {
+    const forbidden = new ServiceRequestError(403, {})
     expect(extractInventoryError(forbidden, 'fallback')).toContain('izin')
 
     const unauthorized = new ServiceRequestError(401, {
@@ -56,9 +56,6 @@ describe('inventory shared formatters and error translator', () => {
     expect(extractInventoryError(unauthorized, 'fallback')).toContain(
       'login kembali',
     )
-
-    const notFound = new ServiceRequestError(404, { message: 'Not found' })
-    expect(extractInventoryError(notFound, 'fallback')).toBe('fallback')
 
     const custom = new ServiceRequestError(400, {
       message: 'Jumlah unit harus minimal 1',

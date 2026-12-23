@@ -16,28 +16,23 @@ describe('extractAdmissionError', () => {
     )
   })
 
-  it('translates 429 rate-limit errors clearly', () => {
+  it('shows how long sign-up is refused on a 429', () => {
     const err = new ServiceRequestError(429, {
-      message: 'Too Many Requests',
+      message: 'Terlalu banyak percobaan pendaftaran.',
     })
     expect(extractAdmissionError(err, 'Gagal mendaftar.')).toContain(
-      'Terlalu banyak permintaan',
+      'Terlalu banyak percobaan pendaftaran',
     )
     expect(errorStatus(err)).toBe(429)
   })
 
-  it('joins an array and falls back on a generic English status text', () => {
+  it('joins several sentences of the service', () => {
     const arrErr = new ServiceRequestError(400, {
       message: ['Nama wajib diisi', 'NIK wajib diisi'],
     })
     expect(extractAdmissionError(arrErr, 'Data tidak valid.')).toBe(
       'Nama wajib diisi, NIK wajib diisi',
     )
-
-    const genericConflict = new ServiceRequestError(409, {
-      message: 'Conflict',
-    })
-    expect(extractAdmissionError(genericConflict, 'Gagal.')).toBe('Gagal.')
   })
 
   it('extracts JSON message from Blob error bodies', async () => {

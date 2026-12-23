@@ -16,13 +16,13 @@ fn validate_create_input(input: &CreatePayrollRunInput) -> Result<(), AppError> 
     if !(2000..=2100).contains(&input.year) {
         return Err(AppError::bad_request_code(
             "INVALID_YEAR",
-            "year must be between 2000 and 2100",
+            "Tahun harus antara 2000 dan 2100",
         ));
     }
     if !(1..=12).contains(&input.month) {
         return Err(AppError::bad_request_code(
             "INVALID_MONTH",
-            "month must be between 1 and 12",
+            "Bulan harus antara 1 dan 12",
         ));
     }
     if let Some(note) = &input.note
@@ -30,7 +30,7 @@ fn validate_create_input(input: &CreatePayrollRunInput) -> Result<(), AppError> 
     {
         return Err(AppError::bad_request_code(
             "NOTE_TOO_LONG",
-            "note must be at most 500 characters",
+            "Catatan maksimal 500 karakter",
         ));
     }
     Ok(())
@@ -45,7 +45,7 @@ async fn check_period_and_kind(
     if !state.presence_lookup.is_period_closed(year, month).await? {
         return Err(AppError::conflict(
             "PERIOD_NOT_CLOSED",
-            "The attendance period has not been closed",
+            "Periode kehadiran bulan ini belum ditutup",
         ));
     }
     let has_original = repo::has_active_original(&state.pool, year, month).await?;
@@ -65,7 +65,7 @@ pub(crate) async fn execute(
     if roster.is_empty() {
         return Err(PayrollHttpError::unprocessable(
             "EMPTY_ROSTER",
-            "No active employees for this period",
+            "Tidak ada pegawai aktif pada periode ini",
         ));
     }
 

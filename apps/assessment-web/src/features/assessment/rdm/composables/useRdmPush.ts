@@ -1,10 +1,11 @@
 import { computed, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ServiceRequestError } from '@/shared/api/clients'
 import { rdmApi } from '../api/rdmApi'
 import { rdmKeys } from '../queryKeys'
 import type { RdmAccountFormValues } from '../schemas/rdmAccountSchema'
 import type { RdmAccountResponseDto, RdmPushResponseDto } from '../types'
-import { rdmErrorMessage, RDM_RESEND_PREFIX } from '../utils/rdmDownload'
+import { rdmErrorMessage } from '../utils/rdmDownload'
 
 export function useRdmPush(
   teachingAssignmentId: () => string,
@@ -78,7 +79,9 @@ export function useRdmPush(
     },
     onError: (err) => {
       const message = rdmErrorMessage(err, 'Gagal mengirim nilai ke RDM.')
-      if (message.startsWith(RDM_RESEND_PREFIX)) resendMessage.value = message
+      const isAlreadySent =
+        err instanceof ServiceRequestError && err.code === 'RDM_ALREADY_SENT'
+      if (isAlreadySent) resendMessage.value = message
       else error.value = message
     },
   })

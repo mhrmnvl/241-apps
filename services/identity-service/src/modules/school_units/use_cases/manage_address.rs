@@ -26,7 +26,7 @@ pub async fn create(
     {
         return Err(AppError::conflict(
             "SCHOOL_UNIT_ADDRESS_EXISTS",
-            "School unit primary address already exists",
+            "Alamat utama sekolah sudah terdaftar",
         ));
     }
     let fields = [
@@ -59,7 +59,7 @@ pub async fn update(
     let unit_id = require_unit_id(pool).await?;
     let current = address_repo::find_primary_address(pool, unit_id)
         .await?
-        .ok_or_else(|| AppError::not_found("School unit address not found"))?;
+        .ok_or_else(|| AppError::not_found("Alamat sekolah tidak ditemukan"))?;
     let address_id =
         Uuid::parse_str(&current.id).map_err(|_| AppError::internal("Invalid address UUID"))?;
     if let Some(codes) = extract_region_code_tuple([
@@ -86,16 +86,19 @@ pub async fn remove(pool: &PgPool) -> Result<(), AppError> {
     let unit_id = require_unit_id(pool).await?;
     let current = address_repo::find_primary_address(pool, unit_id)
         .await?
-        .ok_or_else(|| AppError::not_found("School unit address not found"))?;
+        .ok_or_else(|| AppError::not_found("Alamat sekolah tidak ditemukan"))?;
     let address_id =
         Uuid::parse_str(&current.id).map_err(|_| AppError::internal("Invalid address UUID"))?;
     address_repo::soft_delete_unit_address(pool, address_id).await
 }
 
 async fn require_unit_id(pool: &PgPool) -> Result<Uuid, AppError> {
-    unit_repo::find_active_unit_id(pool)
-        .await?
-        .ok_or_else(|| AppError::not_found("School unit has not been set up yet"))
+    unit_repo::find_active_unit_id(pool).await?.ok_or_else(|| {
+        AppError::not_found_code(
+            "SCHOOL_UNIT_NOT_SET_UP",
+            "Profil sekolah belum diisi. Admin dapat melengkapinya di menu Profil Sekolah.",
+        )
+    })
 }
 
 fn opt_to_patch(val: Option<&str>) -> PatchField<String> {

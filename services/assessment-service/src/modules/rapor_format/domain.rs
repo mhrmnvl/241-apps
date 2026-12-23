@@ -11,7 +11,7 @@ const MAX_PRINT_PLACE_LEN: usize = 100;
 const MAX_SCALE_BANDS: usize = 12;
 const MAX_BAND_LABEL_LEN: usize = 60;
 const SCALE_INVALID_MSG: &str =
-    "A scale must start at 0 and list bands from the highest minimum score down";
+    "Skala predikat harus diurutkan dari nilai minimum tertinggi dan berakhir di 0";
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -58,9 +58,7 @@ fn validate_print_date(raw: Option<String>) -> Result<Option<String>, AppError> 
         return Ok(None);
     };
     if date.len() != 10 || date.parse::<Date>().is_err() {
-        return Err(AppError::bad_request(
-            "printDate must be a valid YYYY-MM-DD date",
-        ));
+        return Err(AppError::bad_request("Tanggal cetak tidak valid"));
     }
     Ok(Some(date))
 }
@@ -71,9 +69,7 @@ pub(crate) fn validate_settings_request(
     let print_place = match req.print_place {
         Some(raw) => {
             if raw.chars().count() > MAX_PRINT_PLACE_LEN {
-                return Err(AppError::bad_request(
-                    "printPlace must be at most 100 characters",
-                ));
+                return Err(AppError::bad_request("Tempat cetak maksimal 100 karakter"));
             }
             let trimmed = raw.trim();
             (!trimmed.is_empty()).then(|| trimmed.to_owned())

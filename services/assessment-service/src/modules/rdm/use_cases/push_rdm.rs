@@ -60,7 +60,7 @@ async fn prepare_class_for_upload(
     let before = session.rows(rdm_class_id).await?;
     if before.sent && !confirm_resend {
         return Err(PushFailure::App(AppError::Conflict {
-            code: None,
+            code: Some("RDM_ALREADY_SENT".to_owned()),
             message: RDM_RESEND_MESSAGE.to_owned(),
         }));
     }

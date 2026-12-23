@@ -1,4 +1,3 @@
-use std::fmt::Display;
 use std::io::Cursor;
 
 use calamine::{Data, Reader, Xlsx};
@@ -12,7 +11,7 @@ pub const MAX_IMPORT_BYTES: usize = 5 * 1024 * 1024;
 pub const MAX_IMPORT_ROWS: usize = 1_000;
 
 const ZIP_MAGIC: &[u8; 4] = b"PK\x03\x04";
-const EMPTY_SHEET_MESSAGE: &str = "Excel file is empty or has no valid data rows";
+const EMPTY_SHEET_MESSAGE: &str = "Berkas Excel kosong atau tidak memiliki baris data";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParsedEmployeeRow {
@@ -32,11 +31,11 @@ pub struct ParsedEmployeeRow {
 
 pub fn parse_employees_xlsx(bytes: &[u8]) -> Result<Vec<ParsedEmployeeRow>, AppError> {
     validate_upload_bytes(bytes)?;
-    let mut workbook = Xlsx::new(Cursor::new(bytes)).map_err(invalid_excel)?;
+    let mut workbook = Xlsx::new(Cursor::new(bytes)).map_err(|_| invalid_excel())?;
     let range = workbook
         .worksheet_range_at(0)
         .ok_or_else(empty_sheet_err)?
-        .map_err(invalid_excel)?;
+        .map_err(|_| invalid_excel())?;
     let mut row_iter = range.rows();
     let header_row = match range.start() {
         Some((0, _)) => row_iter.next().ok_or_else(empty_sheet_err)?,
@@ -53,27 +52,30 @@ fn empty_sheet_err() -> AppError {
     AppError::bad_request(EMPTY_SHEET_MESSAGE)
 }
 
-fn invalid_excel(err: impl Display) -> AppError {
-    AppError::bad_request_code("INVALID_EXCEL_FILE", format!("Invalid Excel file: {err}"))
+fn invalid_excel() -> AppError {
+    AppError::bad_request_code(
+        "INVALID_EXCEL_FILE",
+        "Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.",
+    )
 }
 
 fn validate_upload_bytes(bytes: &[u8]) -> Result<(), AppError> {
     if bytes.is_empty() {
         return Err(AppError::bad_request_code(
             "EMPTY_FILE",
-            "Excel file is empty",
+            "Berkas Excel kosong",
         ));
     }
     if bytes.len() > MAX_IMPORT_BYTES {
         return Err(AppError::bad_request_code(
             "FILE_TOO_LARGE",
-            "Excel file exceeds maximum size of 5 MiB",
+            "Ukuran berkas Excel melebihi batas 5 MB",
         ));
     }
     if !bytes.starts_with(ZIP_MAGIC) {
         return Err(AppError::bad_request_code(
             "INVALID_EXCEL_FILE",
-            "File is not a valid .xlsx archive",
+            "Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.",
         ));
     }
     Ok(())
@@ -91,7 +93,7 @@ fn collect_rows<'a>(
         if parsed.len() >= MAX_IMPORT_ROWS {
             return Err(AppError::bad_request_code(
                 "TOO_MANY_ROWS",
-                format!("Excel file exceeds maximum of {MAX_IMPORT_ROWS} rows"),
+                format!("Berkas Excel melebihi batas {MAX_IMPORT_ROWS} baris"),
             ));
         }
         parsed.push(map_row(row, headers));

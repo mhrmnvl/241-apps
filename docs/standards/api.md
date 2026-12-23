@@ -9,6 +9,7 @@ Applies to every HTTP handler, response DTO, and emitted OpenAPI contract in `co
 - Success responses use `{ "statusCode": 200, "message": "Success", "data": ... }`.
 - Paginated responses use `{ "statusCode": 200, "message": "Success", "data": [...], "meta": { "total": 0, "page": 1, "limit": 20 } }`.
 - Error responses use `{ "statusCode": 4xx, "code": "OPTIONAL_CODE", "message": "...", "data": null }`; 5xx responses return `{ "statusCode": 500, "message": "Internal server error", "error": "Internal Server Error", "data": null }`.
+- Write `message` in US English. Give each refusal that a user can read its own stable `code`; the web owns the Indonesian sentence for it.
 
 ## Pagination and Sorting
 
