@@ -61,8 +61,9 @@ async fn resolve_assignments_by_user(
     year: i32,
     month: i32,
 ) -> Result<HashMap<Uuid, Vec<EffectiveAssignment>>, PayrollHttpError> {
-    let month_u32 = u32::try_from(month)
-        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Invalid payroll month"))?;
+    let month_u32 = u32::try_from(month).map_err(|_| {
+        AppError::bad_request_code("INVALID_PERIOD", "Bulan penggajian tidak valid")
+    })?;
     let on_date = period_end(year, month_u32)?;
     let assignments = find_effective_on(&state.pool, user_ids, on_date).await?;
     let mut by_user: HashMap<Uuid, Vec<EffectiveAssignment>> = HashMap::new();
@@ -77,7 +78,7 @@ async fn resolve_assignments_by_user(
     if !unconfigured.is_empty() {
         return Err(PayrollHttpError::unprocessable_with_employees(
             "UNCONFIGURED_EMPLOYEES",
-            "The following employees have no salary components",
+            "Ada pegawai yang belum memiliki komponen gaji",
             unconfigured,
         ));
     }

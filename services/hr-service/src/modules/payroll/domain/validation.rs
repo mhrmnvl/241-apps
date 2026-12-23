@@ -13,15 +13,18 @@ pub fn period_end(year: i32, month: u32) -> Result<Date, AppError> {
     if !(1..=12).contains(&month) {
         return Err(AppError::bad_request_code(
             "INVALID_PERIOD",
-            format!("Invalid payroll month: {month}"),
+            "Bulan penggajian tidak valid",
         ));
     }
-    let y = i16::try_from(year)
-        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Invalid payroll year"))?;
-    let m = i8::try_from(month)
-        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Invalid payroll month"))?;
-    let first = Date::new(y, m, 1)
-        .map_err(|_| AppError::bad_request_code("INVALID_PERIOD", "Invalid payroll period"))?;
+    let y = i16::try_from(year).map_err(|_| {
+        AppError::bad_request_code("INVALID_PERIOD", "Tahun penggajian tidak valid")
+    })?;
+    let m = i8::try_from(month).map_err(|_| {
+        AppError::bad_request_code("INVALID_PERIOD", "Bulan penggajian tidak valid")
+    })?;
+    let first = Date::new(y, m, 1).map_err(|_| {
+        AppError::bad_request_code("INVALID_PERIOD", "Periode penggajian tidak valid")
+    })?;
     Ok(first.last_of_month())
 }
 
@@ -35,7 +38,7 @@ pub fn validate_component_code(raw: &str) -> Result<String, AppError> {
     if !valid_len || !valid_chars {
         return Err(AppError::bad_request_code(
             "INVALID_COMPONENT_CODE",
-            "code must be UPPER_SNAKE_CASE",
+            "Kode harus berupa huruf besar, angka, dan garis bawah, misalnya TUNJANGAN_MAKAN",
         ));
     }
     Ok(raw.to_owned())
@@ -62,12 +65,12 @@ pub fn validate_component_driver(
     match (comp_type, driver) {
         (SalaryComponentType::AttendanceDriven, None) => Err(PayrollHttpError::unprocessable(
             "DRIVER_REQUIRED",
-            "An attendance-driven component needs a driver.",
+            "Komponen berbasis kehadiran harus memiliki dasar hitung kehadiran.",
         )),
         (SalaryComponentType::Base | SalaryComponentType::Allowance, Some(_)) => {
             Err(PayrollHttpError::unprocessable(
                 "DRIVER_FORBIDDEN",
-                "Only an attendance-driven component or a deduction may have a driver.",
+                "Dasar hitung kehadiran hanya untuk komponen berbasis kehadiran atau potongan.",
             ))
         }
         _ => Ok(()),
@@ -78,7 +81,7 @@ fn validate_money_bound(val: i64, code: &str, field: &str) -> Result<(), Payroll
     if !(0..=MAX_MONEY_AMOUNT).contains(&val) {
         return Err(PayrollHttpError::unprocessable(
             code,
-            format!("{field} must be between 0 and {MAX_MONEY_AMOUNT}"),
+            format!("{field} harus antara 0 dan {MAX_MONEY_AMOUNT}"),
         ));
     }
     Ok(())
@@ -93,25 +96,25 @@ pub fn validate_assignment_value(
         if amount.is_some() {
             return Err(PayrollHttpError::unprocessable(
                 "AMOUNT_FORBIDDEN",
-                "Attendance-driven component takes a rate, not an amount.",
+                "Komponen berbasis kehadiran diisi tarif, bukan nominal.",
             ));
         }
         let val = rate.ok_or_else(|| {
             PayrollHttpError::unprocessable(
                 "RATE_REQUIRED",
-                "Attendance-driven component needs a rate.",
+                "Tarif komponen berbasis kehadiran wajib diisi.",
             )
         })?;
-        return validate_money_bound(val, "INVALID_RATE", "rate");
+        return validate_money_bound(val, "INVALID_RATE", "Tarif");
     }
     if rate.is_some() {
         return Err(PayrollHttpError::unprocessable(
             "RATE_FORBIDDEN",
-            "Fixed component takes an amount, not a rate.",
+            "Komponen tetap diisi nominal, bukan tarif.",
         ));
     }
     let val = amount.ok_or_else(|| {
-        PayrollHttpError::unprocessable("AMOUNT_REQUIRED", "Fixed component needs an amount.")
+        PayrollHttpError::unprocessable("AMOUNT_REQUIRED", "Nominal komponen tetap wajib diisi.")
     })?;
-    validate_money_bound(val, "INVALID_AMOUNT", "amount")
+    validate_money_bound(val, "INVALID_AMOUNT", "Nominal")
 }

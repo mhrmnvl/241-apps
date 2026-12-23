@@ -679,7 +679,7 @@ async fn bulk_import_is_strictly_read_only_and_rejects_unknown_or_blank_employme
     assert!(
         results[0]["error"]
             .as_str()
-            .is_some_and(|e| e.contains("Employment type with code \"UNKNOWN_X\" not found"))
+            .is_some_and(|e| e.contains("kode \"UNKNOWN_X\" tidak ditemukan"))
     );
 
     assert_eq!(results[1]["row"], 3);
@@ -687,7 +687,7 @@ async fn bulk_import_is_strictly_read_only_and_rejects_unknown_or_blank_employme
     assert!(
         results[1]["error"]
             .as_str()
-            .is_some_and(|e| e.contains("Validation failed"))
+            .is_some_and(|e| e.contains("Status kepegawaian wajib diisi"))
     );
 
     assert_eq!(results[2]["row"], 4);
@@ -1742,7 +1742,7 @@ async fn bulk_import_rejects_short_username_under_3_chars(pool: PgPool) -> TestR
     assert!(
         body["data"]["results"][0]["error"]
             .as_str()
-            .is_some_and(|e| e.contains("Validation failed"))
+            .is_some_and(|e| e.contains("Username"))
     );
     Ok(())
 }
@@ -1801,7 +1801,7 @@ async fn bulk_import_fails_unknown_employment_type_even_when_nip_collides_withou
     assert!(
         body["data"]["results"][0]["error"]
             .as_str()
-            .is_some_and(|e| e.contains("Employment type with code \"UNKNOWN_X\" not found"))
+            .is_some_and(|e| e.contains("kode \"UNKNOWN_X\" tidak ditemukan"))
     );
     assert_eq!(lookup_hits.load(Ordering::SeqCst), 0);
     Ok(())

@@ -63,19 +63,18 @@ fn payload_too_large_response(message: String) -> Response {
 fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
     match failure.into() {
         MultipartFailure::TooLarge => {
-            AppError::bad_request_code("FILE_TOO_LARGE", "Excel file exceeds maximum size of 5 MiB")
+            AppError::bad_request_code("FILE_TOO_LARGE", "Ukuran berkas Excel melebihi batas 5 MB")
         }
-        MultipartFailure::Invalid(err) => AppError::bad_request_code(
+        MultipartFailure::Invalid(_) => AppError::bad_request_code(
             "INVALID_MULTIPART",
-            format!("Invalid multipart upload: {err}"),
+            "Berkas gagal diterima. Unggah ulang berkasnya.",
         ),
         MultipartFailure::Missing => {
-            AppError::bad_request_code("EMPTY_FILE", "Excel file is required")
+            AppError::bad_request_code("EMPTY_FILE", "Pilih berkas Excel yang akan diunggah")
         }
-        MultipartFailure::Duplicate => AppError::bad_request_code(
-            "INVALID_MULTIPART",
-            "Only one file field is allowed per upload",
-        ),
+        MultipartFailure::Duplicate => {
+            AppError::bad_request_code("INVALID_MULTIPART", "Unggah satu berkas saja")
+        }
     }
 }
 
@@ -155,10 +154,10 @@ pub(crate) async fn handle_bulk_import(
     multipart: Result<Multipart, MultipartRejection>,
 ) -> Result<Response, AppError> {
     assert_permissions(&user, &["employees.create"])?;
-    let multipart = multipart.map_err(|err| {
+    let multipart = multipart.map_err(|_| {
         AppError::bad_request_code(
             "INVALID_MULTIPART",
-            format!("Invalid multipart upload: {err}"),
+            "Berkas gagal diterima. Unggah ulang berkasnya.",
         )
     })?;
     let bytes = extract_xlsx_file(multipart).await?;

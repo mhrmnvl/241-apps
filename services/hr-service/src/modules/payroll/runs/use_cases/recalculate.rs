@@ -52,14 +52,14 @@ pub(crate) async fn execute(
 ) -> Result<RecalculatedPayrollRunDto, PayrollHttpError> {
     let header = repo::find_run_header(&state.pool, run_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Payroll run not found"))?;
+        .ok_or_else(|| AppError::not_found("Penggajian tidak ditemukan"))?;
     assert_recalculate_allowed(header.status)?;
 
     let roster = load_active_roster(state).await?;
     if roster.is_empty() {
         return Err(PayrollHttpError::unprocessable(
             "EMPTY_ROSTER",
-            "No active employees for this period",
+            "Tidak ada pegawai aktif pada periode ini",
         ));
     }
     let composed = compose_for_roster(state, &roster, header.year, header.month).await?;

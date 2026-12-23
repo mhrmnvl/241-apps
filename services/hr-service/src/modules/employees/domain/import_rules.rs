@@ -25,9 +25,9 @@ pub(crate) fn normalize_optional(raw: Option<&str>) -> Option<String> {
 fn check_required(raw: &str, label: &str, max_len: usize, errors: &mut Vec<String>) {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        errors.push(format!("{label} must not be empty"));
+        errors.push(format!("{label} wajib diisi"));
     } else if trimmed.chars().count() > max_len {
-        errors.push(format!("{label} must be at most {max_len} characters"));
+        errors.push(format!("{label} maksimal {max_len} karakter"));
     }
 }
 
@@ -35,7 +35,7 @@ fn check_optional_len(raw: Option<&str>, label: &str, max_len: usize, errors: &m
     if let Some(value) = normalize_optional(raw)
         && value.chars().count() > max_len
     {
-        errors.push(format!("{label} must be at most {max_len} characters"));
+        errors.push(format!("{label} maksimal {max_len} karakter"));
     }
 }
 
@@ -59,10 +59,10 @@ fn check_username(raw: &str, errors: &mut Vec<String>) {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if trimmed.is_empty() {
-        errors.push("username must not be empty".to_owned());
+        errors.push("Username wajib diisi".to_owned());
     } else if !(MIN_USERNAME_LEN..=MAX_USERNAME_LEN).contains(&len) {
         errors.push(format!(
-            "username must be between {MIN_USERNAME_LEN} and {MAX_USERNAME_LEN} characters"
+            "Username harus {MIN_USERNAME_LEN} sampai {MAX_USERNAME_LEN} karakter"
         ));
     }
 }
@@ -70,21 +70,21 @@ fn check_username(raw: &str, errors: &mut Vec<String>) {
 fn check_optional_fields(row: &BulkImportEmployeeRowDto, errors: &mut Vec<String>) {
     if let Some(email) = normalize_optional(row.email.as_deref()) {
         if email.chars().count() > MAX_EMAIL_LEN {
-            errors.push(format!("email must be at most {MAX_EMAIL_LEN} characters"));
+            errors.push(format!("Email maksimal {MAX_EMAIL_LEN} karakter"));
         } else if !is_valid_email(&email) {
-            errors.push("email must be a valid email address".to_owned());
+            errors.push("Email tidak valid".to_owned());
         }
     }
     if let Some(phone) = normalize_optional(row.phone.as_deref()) {
         if phone.chars().count() > MAX_PHONE_LEN {
-            errors.push(format!("phone must be at most {MAX_PHONE_LEN} characters"));
+            errors.push(format!("Nomor telepon maksimal {MAX_PHONE_LEN} karakter"));
         }
         if !is_valid_phone(&phone) {
-            errors.push("phone must contain only numbers or +".to_owned());
+            errors.push("Nomor telepon hanya boleh berisi angka atau +".to_owned());
         }
     }
-    check_optional_len(row.nip.as_deref(), "nip", MAX_NIP_LEN, errors);
-    check_optional_len(row.nuptk.as_deref(), "nuptk", MAX_NUPTK_LEN, errors);
+    check_optional_len(row.nip.as_deref(), "NIP", MAX_NIP_LEN, errors);
+    check_optional_len(row.nuptk.as_deref(), "NUPTK", MAX_NUPTK_LEN, errors);
 }
 
 pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<String> {
@@ -95,17 +95,17 @@ pub(crate) fn validate_import_row(row: &BulkImportEmployeeRowDto) -> Vec<String>
     {
         errors.push(rule.message().to_owned());
     }
-    check_required(&row.name, "name", MAX_NAME_LEN, &mut errors);
-    check_required(&row.nik, "nik", MAX_NIK_LEN, &mut errors);
+    check_required(&row.name, "Nama", MAX_NAME_LEN, &mut errors);
+    check_required(&row.nik, "NIK", MAX_NIK_LEN, &mut errors);
     if !matches!(row.gender.trim(), "MALE" | "FEMALE") {
-        errors.push("gender must be MALE or FEMALE".to_owned());
+        errors.push("Jenis kelamin harus Laki-laki atau Perempuan".to_owned());
     }
-    check_required(&row.birth_place, "birthPlace", MAX_PLACE_LEN, &mut errors);
+    check_required(&row.birth_place, "Tempat lahir", MAX_PLACE_LEN, &mut errors);
     if require_date(&row.birth_date).is_err() {
-        errors.push("birthDate must be a valid date".to_owned());
+        errors.push("Tanggal lahir tidak valid".to_owned());
     }
     if row.employment_type_code.trim().is_empty() {
-        errors.push("employmentTypeCode must not be empty".to_owned());
+        errors.push("Status kepegawaian wajib diisi".to_owned());
     }
     check_optional_fields(row, &mut errors);
     errors
@@ -124,7 +124,8 @@ pub(crate) fn validate_resolve_request(
         let errs = validate_import_row(&item.data);
         if !errs.is_empty() {
             return Err(AppError::bad_request(format!(
-                "Invalid conflict data at index {idx}: {}",
+                "Data ke-{} tidak valid: {}",
+                idx + 1,
                 errs.join("; ")
             )));
         }
