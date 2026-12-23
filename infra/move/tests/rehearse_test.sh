@@ -116,6 +116,10 @@ echo page >"$work/infra/host/maintenance.html"
 others=$(docker ps -q | sort)
 REHEARSAL_DIR=$here/kept refuses "inside a Git repository" samples
 [[ ! -e $here/kept ]] || fail "a folder was made in the repository"
+mkdir "$work/other"
+echo mine >"$work/other/file"
+REHEARSAL_DIR=$work/other refuses "holds other files" down <<<other
+same "$(ls -A "$work/other")" file "files in a folder that is not a rehearsal"
 
 passes samples
 same "$(stat -c %a "$REHEARSAL_DIR")" 700 "mode of the folder"

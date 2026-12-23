@@ -36,6 +36,7 @@ prepare() {
   local parent=$folder disk
   while [[ ! -d $parent ]]; do parent=$(dirname "$parent"); done
   ! git -C "$parent" rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "$folder is inside a Git repository. Choose another REHEARSAL_DIR."
+  [[ ! -d $folder || -e $folder/password || -z $(ls -A "$folder") ]] || die "$folder holds other files. Choose another REHEARSAL_DIR."
   disk=$(df --output=avail -BG "$(docker info -f '{{.DockerRootDir}}')" | tr -dc '0-9\n' | tail -1)
   ((disk >= 15)) || die "Only $disk GB is free on the disk of Docker, 15 are needed."
   install -d -m 700 "$folder"

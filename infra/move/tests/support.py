@@ -15,7 +15,7 @@ PREFIX = "movetest_"
 
 sys.path.insert(0, str(MOVE))
 
-import compare_schemas  # noqa: E402
+import compare_schemas
 
 PG = compare_schemas.Postgres(CONTAINER)
 

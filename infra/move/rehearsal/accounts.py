@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from copy_db import Server, literal  # noqa: E402
+from copy_db import Server, literal
 
 ACTIVE = """SELECT u.id, r.code FROM users u JOIN user_roles x ON x.user_id = u.id JOIN roles r ON r.id = x.role_id
   JOIN profiles p ON p.user_id = u.id WHERE u.is_active AND u.deleted_at IS NULL ORDER BY u.last_login_at DESC NULLS LAST, u.id"""

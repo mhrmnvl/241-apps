@@ -47,9 +47,13 @@ python3 infra/move/compare_answers.py --accounts $R/accounts.json --out $R/answe
 
 Then `measure` for the memory limits and `browser` for the test list below. `down` stops everything and removes the folder and the databases after you type the name of the folder.
 
+## Rehearsal 2, on the laptop
+
+`move.sh` from `check` to `open`, with `back` in between, on real rows and with the real deploy files. It is not prepared here, because it needs `infra/host/maintenance.sh`, `infra/scripts/deploy.sh` and `infra/compose/compose.yaml` on `main`. Until then the whole day is tested only with stand-ins for these files.
+
 ## Before the day
 
-1. All conditions of the design are met, and `main` holds the last migrations. Make the queries again and look at the difference: `python3 infra/move/compare_schemas.py --write-queries`.
+1. All conditions of the design are met, and `main` holds the last migrations. Make the queries again and look at the difference: `python3 infra/move/compare_schemas.py --write-queries infra/move/queries`.
 2. On the server, as root, inside `tmux`, in `/opt/241-apps`:
 
 ```bash
@@ -59,7 +63,7 @@ infra/move/move.sh check
 
 `status` says `state: ready`. `check` changes nothing. It looks at settings, images, disk space and the rows that the new system would refuse, and ends with `The check found no problem.` Otherwise it names table, reason and ids. These rows are corrected in the old apps, amounts by the treasurer. Run it as early as possible and once more after the last correction.
 
-3. In the evening, with the old system running: `infra/move/move.sh trial`. It copies one database after the other to `<name>_trial`, starts the new service on it, asks `/health` and drops the copy. The table at the end shows the seconds for each database.
+3. In the evening, with the old system running: `infra/move/move.sh trial`. It copies one database after the other to `<name>_trial`, starts the new service on it, asks `/health` and drops the copy. The table at the end shows the seconds for each database. Each new service listens on a random port of the server for some seconds, so the firewall must be closed for all other ports.
 
 ## The day
 
@@ -71,7 +75,7 @@ As root, inside `tmux`, in `/opt/241-apps`. `move.sh status` shows the state and
 | 2 | `infra/move/move.sh close` | the maintenance page is on, `closed: <n> containers stopped` |
 | 3 | `infra/move/move.sh copy` | last backup, totals, renamed databases, then a table with 12 lines `ok` and 0 differences, `copy finished` |
 | 4 | `infra/move/move.sh start` | the new system runs behind the maintenance page |
-| 5 | the test list below | with the tester link from `infra/host/maintenance.sh status` |
+| 5 | the test list below | with the tester link that `close` printed |
 | 6 | `infra/move/move.sh open`, type `buka` | the maintenance page is off, the old containers are removed |
 
 **Stop rule:** one difference, or one line that is not `ok`, means going back. Nobody corrects rows in the new database.
