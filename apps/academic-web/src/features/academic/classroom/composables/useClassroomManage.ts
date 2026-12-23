@@ -125,7 +125,7 @@ export function useClassroomManage(classroomId: Ref<string>) {
     const emp = employeesQuery.data.value?.find(
       (item) => item.id === assignment.employeeId,
     )
-    return emp?.user?.profile?.name ?? emp?.nip ?? '-'
+    return emp?.name ?? emp?.nip ?? '-'
   })
 
   const isSavingStructure = ref(false)

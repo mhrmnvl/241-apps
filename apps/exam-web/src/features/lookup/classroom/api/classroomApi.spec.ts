@@ -54,7 +54,7 @@ describe('studentEnrollmentApi', () => {
       limit: 10,
     })
     expect(result.data).toEqual([{ id: 'st' }])
-    expect(GET).toHaveBeenCalledWith('/students', {
+    expect(GET).toHaveBeenCalledWith('/students/options', {
       params: { query: { semesterId: 's', limit: 10 } },
     })
   })

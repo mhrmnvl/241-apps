@@ -86,7 +86,7 @@ const emit = defineEmits<{
             :key="e.id"
             :value="e.id"
           >
-            {{ e.user?.profile?.name ?? e.nip ?? e.id }}
+            {{ e.name ?? e.nip ?? e.id }}
           </SelectItem>
         </SelectContent>
       </Select>

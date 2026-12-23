@@ -45,7 +45,7 @@ const open = computed({
 const studentOptions = computed<ComboboxOption[]>(() =>
   props.students.map((s) => ({
     value: s.id,
-    label: `${s.user.profile?.name ?? s.nis} (${s.nisn})`,
+    label: `${s.name ?? s.nis} (${s.nisn})`,
   })),
 )
 

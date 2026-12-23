@@ -51,10 +51,7 @@ export function useExtracurriculars() {
     queryFn: async () => {
       const list = await employeeRosterApi.list()
       return [...list].sort((a, b) =>
-        (a.user?.profile?.name ?? '').localeCompare(
-          b.user?.profile?.name ?? '',
-          'id',
-        ),
+        (a.name ?? '').localeCompare(b.name ?? '', 'id'),
       )
     },
     enabled: canReadEmployees,

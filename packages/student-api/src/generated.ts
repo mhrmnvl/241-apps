@@ -772,6 +772,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/students/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_student_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/participant-numbers/issue": {
         parameters: {
             query?: never;
@@ -2057,6 +2073,28 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
+        PaginatedResponse_StudentOptionDto: {
+            data: {
+                gender?: string | null;
+                /** Format: uuid */
+                gradeId?: string | null;
+                gradeName?: string | null;
+                /** Format: uuid */
+                id: string;
+                isActive: boolean;
+                name?: string | null;
+                nis: string;
+                nisn: string;
+                status: components["schemas"]["StudentStatus"];
+                /** Format: uuid */
+                userId: string;
+                username: string;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
         PaginatedResponse_StudentParentDto: {
             data: {
                 /** Format: uuid */
@@ -2405,6 +2443,22 @@ export interface components {
             status: components["schemas"]["StudentStatus"];
             /** Format: uuid */
             userId: string;
+        };
+        StudentOptionDto: {
+            gender?: string | null;
+            /** Format: uuid */
+            gradeId?: string | null;
+            gradeName?: string | null;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            name?: string | null;
+            nis: string;
+            nisn: string;
+            status: components["schemas"]["StudentStatus"];
+            /** Format: uuid */
+            userId: string;
+            username: string;
         };
         StudentParentDto: {
             /** Format: uuid */
@@ -5011,6 +5065,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_ParticipantNumberDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_student_options: {
+        parameters: {
+            query?: {
+                classroomId?: string | null;
+                gradeId?: string | null;
+                isActive?: boolean | null;
+                limit?: number | null;
+                page?: number | null;
+                search?: string | null;
+                semesterId?: string | null;
+                status?: components["schemas"]["StudentStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_StudentOptionDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             401: {

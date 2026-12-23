@@ -56,9 +56,7 @@ function semesterLabel(s: Semester): string {
 
 function employeeName(employeeId: string | null | undefined): string {
   if (!employeeId) return '-'
-  return (
-    employees.value.find((e) => e.id === employeeId)?.user?.profile?.name ?? '-'
-  )
+  return employees.value.find((e) => e.id === employeeId)?.name ?? '-'
 }
 
 function openForm(item: Extracurricular | null) {

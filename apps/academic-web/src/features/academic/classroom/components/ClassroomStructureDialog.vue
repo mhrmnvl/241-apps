@@ -49,7 +49,7 @@ const validationError = ref<string | null>(null)
 const employeeOptions = computed<ComboboxOption[]>(() =>
   props.employees.map((emp) => ({
     value: emp.id,
-    label: formatEntityName(emp.user?.profile?.name ?? emp.nip ?? emp.id),
+    label: formatEntityName(emp.name ?? emp.nip ?? emp.id),
   })),
 )
 

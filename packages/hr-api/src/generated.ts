@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employees/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_employee_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employees/public-summary": {
         parameters: {
             query?: never;
@@ -1251,6 +1267,16 @@ export interface components {
             nip?: string | null;
             nuptk?: string | null;
         };
+        EmployeeOptionDto: {
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            name?: string | null;
+            nip?: string | null;
+            /** Format: uuid */
+            userId: string;
+            username?: string | null;
+        };
         EmployeePositionDto: {
             /** Format: date */
             hireDate: string;
@@ -1347,6 +1373,22 @@ export interface components {
                 user?: components["schemas"]["EmployeeUserDto"] | null;
                 /** Format: uuid */
                 userId: string;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
+        PaginatedResponse_EmployeeOptionDto: {
+            data: {
+                /** Format: uuid */
+                id: string;
+                isActive: boolean;
+                name?: string | null;
+                nip?: string | null;
+                /** Format: uuid */
+                userId: string;
+                username?: string | null;
             }[];
             message: string;
             meta: components["schemas"]["PaginationMeta"];
@@ -2738,6 +2780,54 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_employee_options: {
+        parameters: {
+            query?: {
+                isActive?: boolean | null;
+                limit?: number | null;
+                page?: number | null;
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_EmployeeOptionDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

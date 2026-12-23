@@ -1,0 +1,150 @@
+mod common;
+
+use std::collections::BTreeSet;
+use std::sync::Arc;
+
+use axum::Router;
+use axum::body::{Body, to_bytes};
+use axum::http::{Request, StatusCode};
+use serde_json::{Value, json};
+use sqlx::PgPool;
+use student_service::app::build_router;
+use tower::ServiceExt;
+use uuid::Uuid;
+use wiremock::matchers::{method, path};
+use wiremock::{Mock, MockServer, ResponseTemplate};
+
+use common::{
+    MockIdentityPort, PROVISIONING_TOKEN, TestResult, build_single_server_state,
+    sample_profile_summary,
+};
+
+const KEYS: [&str; 11] = [
+    "gender",
+    "gradeId",
+    "gradeName",
+    "id",
+    "isActive",
+    "name",
+    "nis",
+    "nisn",
+    "status",
+    "userId",
+    "username",
+];
+
+async fn build_app(
+    pool: PgPool,
+    server: &MockServer,
+) -> Result<Router, Box<dyn std::error::Error>> {
+    let grade = Uuid::new_v4();
+    let mut profiles = Vec::new();
+    for (number, name, active) in [(1, "Zaki", true), (2, "ahmad", true), (3, "Budi", false)] {
+        let user_id = Uuid::new_v4();
+        let mut profile = sample_profile_summary(user_id, name);
+        profile.username = format!("user-{number}");
+        profile.is_active = active;
+        profiles.push(json!(profile));
+        sqlx::query(
+            "INSERT INTO students (user_id, nis, nisn, status, grade_id) \
+             VALUES ($1, 'N' || $2, 'S' || $2, 'ACTIVE', $3)",
+        )
+        .bind(user_id)
+        .bind(number)
+        .bind(grade)
+        .execute(&pool)
+        .await?;
+    }
+    for (endpoint, data) in [
+        ("/profiles/batch", json!(profiles)),
+        (
+            "/grades/by-ids",
+            json!([{ "id": grade, "name": "VII", "level": 7 }]),
+        ),
+        ("/classrooms/by-ids", json!([])),
+    ] {
+        Mock::given(method("POST"))
+            .and(path(endpoint))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": data })))
+            .mount(server)
+            .await;
+    }
+    let identities = MockIdentityPort::new()
+        .with_user("reader", Uuid::new_v4(), &["students.read"])
+        .with_user("other", Uuid::new_v4(), &["employees.read"]);
+    let state = build_single_server_state(pool, &server.uri(), Arc::new(identities))?;
+    Ok(build_router(state))
+}
+
+async fn get(
+    app: &Router,
+    header: (&str, &str),
+    query: &str,
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    let request = Request::get(format!("/students/options{query}"))
+        .header(header.0, header.1)
+        .body(Body::empty())?;
+    let response = app.clone().oneshot(request).await?;
+    let status = response.status();
+    let bytes = to_bytes(response.into_body(), 1 << 20).await?;
+    Ok((status, serde_json::from_slice(&bytes)?))
+}
+
+fn names(body: &Value) -> Vec<&str> {
+    let rows = body["data"].as_array().map_or(&[][..], Vec::as_slice);
+    rows.iter().filter_map(|row| row["name"].as_str()).collect()
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn options_hold_only_what_a_picker_shows(pool: PgPool) -> TestResult {
+    let server = MockServer::start().await;
+    let app = build_app(pool, &server).await?;
+    let reader = ("authorization", "Bearer reader");
+
+    let (status, body) = get(&app, reader, "").await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(names(&body), ["ahmad", "Budi", "Zaki"]);
+    let row = &body["data"][0];
+    let keys: BTreeSet<&str> = row
+        .as_object()
+        .map_or_default(|fields| fields.keys().map(String::as_str).collect());
+    assert_eq!(keys, KEYS.into());
+    assert_eq!(row["gradeName"], "VII");
+    assert_eq!(row["gender"], "MALE");
+
+    for (query, expected) in [
+        ("?search=AHM", vec!["ahmad"]),
+        ("?search=user-3", vec!["Budi"]),
+        ("?search=n1", vec!["Zaki"]),
+        ("?search=s2", vec!["ahmad"]),
+        ("?isActive=true", vec!["ahmad", "Zaki"]),
+        ("?page=2&limit=2", vec!["Zaki"]),
+    ] {
+        let (_, body) = get(&app, reader, query).await?;
+        assert_eq!(names(&body), expected, "{query}");
+    }
+    let (_, body) = get(&app, reader, "?page=2&limit=2").await?;
+    assert_eq!(body["meta"]["total"], 3);
+    let elsewhere = format!("?gradeId={}", Uuid::new_v4());
+    let (_, body) = get(&app, reader, &elsewhere).await?;
+    assert_eq!(body["meta"]["total"], 0);
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn options_need_the_permission_or_the_service_token(pool: PgPool) -> TestResult {
+    let server = MockServer::start().await;
+    let app = build_app(pool, &server).await?;
+    for (name, value, expected) in [
+        ("authorization", "Bearer reader", StatusCode::OK),
+        ("authorization", "Bearer other", StatusCode::FORBIDDEN),
+        ("authorization", "Bearer nobody", StatusCode::UNAUTHORIZED),
+        ("x-other", "none", StatusCode::UNAUTHORIZED),
+        ("x-provisioning-token", PROVISIONING_TOKEN, StatusCode::OK),
+        ("x-provisioning-token", "wrong", StatusCode::UNAUTHORIZED),
+    ] {
+        let (status, _) = get(&app, (name, value), "").await?;
+        assert_eq!(status, expected, "{name}: {value}");
+    }
+    Ok(())
+}

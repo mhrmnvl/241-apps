@@ -48,7 +48,7 @@ const filteredStudents = computed(() => {
   if (!query) return props.students
   return props.students.filter(
     (s) =>
-      (s.user.profile?.name?.toLowerCase().includes(query) ?? false) ||
+      (s.name?.toLowerCase().includes(query) ?? false) ||
       s.nis.includes(query) ||
       s.nisn.includes(query),
   )

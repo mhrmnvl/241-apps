@@ -1012,7 +1012,7 @@ fn assert_students_openapi_20_ops() {
             .count()
         })
         .sum();
-    assert_eq!(op_count, 20);
+    assert_eq!(op_count, 21);
 }
 
 #[sqlx::test(migrations = "./migrations")]

@@ -81,7 +81,10 @@ fn matches_filters(item: &StudentDto, needle: Option<&str>, is_active: Option<bo
     let Some(query) = needle else {
         return true;
     };
-    if item.nis.to_lowercase().contains(query) || item.nisn.to_lowercase().contains(query) {
+    if [&item.nis, &item.nisn, &item.user.username]
+        .iter()
+        .any(|text| text.to_lowercase().contains(query))
+    {
         return true;
     }
     item.user

@@ -56,7 +56,7 @@ const isEditing = computed(() => Boolean(props.editData))
 const employeeOptions = computed<ComboboxOption[]>(() =>
   props.employees.map((emp) => ({
     value: emp.id,
-    label: emp.user?.profile?.name ?? emp.nip ?? emp.id,
+    label: emp.name ?? emp.nip ?? emp.id,
   })),
 )
 

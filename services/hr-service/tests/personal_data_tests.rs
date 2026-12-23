@@ -218,6 +218,45 @@ async fn changes_and_exports_do_not_reveal_personal_data_of_staff(pool: PgPool) 
     Ok(())
 }
 
+#[sqlx::test(migrations = "./migrations")]
+async fn options_hold_only_what_a_picker_shows(pool: PgPool) -> TestResult {
+    let server = MockServer::start().await;
+    let office = Office::new(pool, &server).await?;
+    let (status, body) = office
+        .send("staff", Method::GET, "/employees/options", None)
+        .await?;
+    assert_eq!(status, StatusCode::OK);
+    let row = body["data"][0].as_object().cloned().unwrap_or_default();
+    let keys: BTreeSet<&str> = row.keys().map(String::as_str).collect();
+    let expected = ["id", "isActive", "name", "nip", "userId", "username"];
+    assert_eq!(keys, expected.into());
+    assert_eq!(row["name"], "Budi");
+
+    for (query, total) in [
+        ("search=bud", 1),
+        ("search=EMP-1", 1),
+        ("search=nip-1", 1),
+        ("search=siti", 0),
+        ("isActive=false", 0),
+    ] {
+        let uri = format!("/employees/options?{query}");
+        let (_, body) = office.send("staff", Method::GET, &uri, None).await?;
+        assert_eq!(body["meta"]["total"], total, "{query}");
+    }
+    let (status, _) = office
+        .send("self", Method::GET, "/employees/options", None)
+        .await?;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    for (token, expected) in [(TOKEN, StatusCode::OK), ("wrong", StatusCode::UNAUTHORIZED)] {
+        let request = Request::get("/employees/options")
+            .header("x-provisioning-token", token)
+            .body(Body::empty())?;
+        let status = office.app.clone().oneshot(request).await?.status();
+        assert_eq!(status, expected, "{token}");
+    }
+    Ok(())
+}
+
 #[test]
 fn only_known_answers_of_the_contract_hold_personal_fields() -> TestResult {
     let document = serde_json::to_value(build_openapi_document())?;

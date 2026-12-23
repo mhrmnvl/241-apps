@@ -8,14 +8,15 @@ use crate::modules::employees::BulkImportEmployeesForm;
 use crate::modules::employees::domain::{
     BulkImportEmployeeRowDto, BulkImportEmployeeRowResultDto, BulkImportEmployeesResponseDto,
     BulkImportRowStatus, CreateEmployeeInput, EmployeeDirectoryDto, EmployeeDto, EmployeeExistsDto,
-    EmployeeIdByUserDto, EmployeeIdsInput, EmployeeNumbersDto, EmployeeProfileRefDto,
-    EmployeePublicLeadershipDto, EmployeePublicSummaryDto, EmployeeRefDto, EmployeeSummaryDto,
-    EmployeeUserDto, NamedTotalDto, PersonalDto, ResolveBulkImportAction,
+    EmployeeIdByUserDto, EmployeeIdsInput, EmployeeNumbersDto, EmployeeOptionDto,
+    EmployeeProfileRefDto, EmployeePublicLeadershipDto, EmployeePublicSummaryDto, EmployeeRefDto,
+    EmployeeSummaryDto, EmployeeUserDto, NamedTotalDto, PersonalDto, ResolveBulkImportAction,
     ResolveBulkImportConflictDto, ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto,
     ResolveBulkImportResponseDto, UpdateEmployeeInput, UpdateEmployeeProfileInput,
 };
 use crate::modules::employees::http::{
     crud as emp_crud, import_export as emp_io, internal as emp_internal, me as emp_me,
+    options as emp_options,
 };
 use crate::modules::employment_types::domain::{
     CreateEmploymentTypeInput, EmploymentTypeDto, UpdateEmploymentTypeInput,
@@ -52,6 +53,7 @@ use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
         ep_http::handle_update_employee_position,
         ep_http::handle_remove_employee_position,
         emp_crud::handle_list_employees,
+        emp_options::handle_employee_options,
         emp_crud::handle_get_employee,
         emp_crud::handle_create_employee,
         emp_crud::handle_update_employee,
@@ -95,6 +97,7 @@ use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
         EmployeeSummaryDto,
         EmployeePublicLeadershipDto,
         EmployeePublicSummaryDto,
+        EmployeeOptionDto,
         EmployeeDirectoryDto,
         EmployeeRefDto,
         EmployeeNumbersDto,

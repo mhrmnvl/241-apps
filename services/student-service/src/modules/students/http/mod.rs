@@ -6,6 +6,7 @@ pub(crate) mod internal_dto;
 pub(crate) mod internal_handlers;
 pub(crate) mod lifecycle_handlers;
 pub(crate) mod me_handlers;
+pub(crate) mod options;
 
 use axum::Router;
 use axum::routing::{get, patch, post};
@@ -16,9 +17,10 @@ use crate::modules::students::domain::{
     EnrollExistingAccountResultDto, EnrollParentInput, EnrollProfileInput, FamilyStatus,
     MyClassroomDto, ParentContactDto, ParentWithRelationInput, StudentByUserDto, StudentCreatedDto,
     StudentDirectoryItemDto, StudentDto, StudentEnrollmentClassroomDto, StudentEnrollmentItemDto,
-    StudentGradeDto, StudentIdsInput, StudentInternalSearchItemDto, StudentPersonalDataDto,
-    StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentRefDto, StudentSortKey,
-    StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput, UserGender,
+    StudentGradeDto, StudentIdsInput, StudentInternalSearchItemDto, StudentOptionDto,
+    StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentRefDto,
+    StudentSortKey, StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput,
+    UserGender,
 };
 use crate::modules::students::http::import_export_dto::{
     BulkImportResolveAction, BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
@@ -38,6 +40,7 @@ use crate::state::StudentState;
 #[openapi(
     paths(
         crud_handlers::handle_list_students,
+        options::handle_student_options,
         me_handlers::handle_get_my_student,
         me_handlers::handle_get_my_classroom,
         crud_handlers::handle_get_student,
@@ -70,6 +73,7 @@ use crate::state::StudentState;
         StudentEnrollmentItemDto,
         StudentDto,
         StudentCreatedDto,
+        StudentOptionDto,
         EnrollExistingAccountResultDto,
         MyClassroomDto,
         CreateStudentInput,
@@ -147,6 +151,7 @@ fn public_router() -> Router<StudentState> {
             "/students",
             get(crud_handlers::handle_list_students).post(crud_handlers::handle_create_student),
         )
+        .route("/students/options", get(options::handle_student_options))
         .route("/students/me", get(me_handlers::handle_get_my_student))
         .route(
             "/students/me/classroom",

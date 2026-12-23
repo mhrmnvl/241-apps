@@ -15,42 +15,42 @@ import type {
   PersonOption,
 } from '../types'
 
-type EmployeeDto = HrSchemas['schemas']['EmployeeDto']
-type StudentDto = StudentSchemas['schemas']['StudentDto']
+type EmployeeOption = HrSchemas['schemas']['EmployeeOptionDto']
+type StudentOption = StudentSchemas['schemas']['StudentOptionDto']
 type AcademicYearDto = AcademicSchemas['schemas']['AcademicYearDto']
 type CalendarTypeDto = AcademicSchemas['schemas']['CalendarTypeDto']
 type AcademicCalendarDto = AcademicSchemas['schemas']['AcademicCalendarDto']
 
 export const lookupApi = {
   async listEmployees(): Promise<PersonOption[]> {
-    const rows = await fetchAllPages<EmployeeDto>((page, limit) =>
-      unwrapPage<EmployeeDto>(
-        hrClient.GET('/employees', {
+    const rows = await fetchAllPages<EmployeeOption>((page, limit) =>
+      unwrapPage<EmployeeOption>(
+        hrClient.GET('/employees/options', {
           params: { query: { isActive: true, page, limit } },
         }),
       ),
     )
     return rows
-      .filter((emp) => Boolean(emp.user?.id))
+      .filter((emp) => Boolean(emp.username))
       .map((emp) => ({
-        userId: emp.user?.id ?? emp.userId,
-        name: emp.user?.profile?.name ?? emp.user?.username ?? 'Tanpa nama',
-        username: emp.nip ?? emp.user?.username ?? '-',
+        userId: emp.userId,
+        name: emp.name ?? emp.username ?? 'Tanpa nama',
+        username: emp.nip ?? emp.username ?? '-',
       }))
   },
 
   async listStudents(): Promise<PersonOption[]> {
-    const rows = await fetchAllPages<StudentDto>((page, limit) =>
-      unwrapPage<StudentDto>(
-        studentClient.GET('/students', {
+    const rows = await fetchAllPages<StudentOption>((page, limit) =>
+      unwrapPage<StudentOption>(
+        studentClient.GET('/students/options', {
           params: { query: { isActive: true, page, limit } },
         }),
       ),
     )
     return rows.map((student) => ({
-      userId: student.user.id,
-      name: student.user.profile?.name ?? student.user.username,
-      username: student.user.username,
+      userId: student.userId,
+      name: student.name ?? student.username,
+      username: student.username,
     }))
   },
 

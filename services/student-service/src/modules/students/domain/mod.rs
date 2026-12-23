@@ -3,6 +3,7 @@ pub mod create_inputs;
 pub mod enroll_inputs;
 pub mod enums;
 pub mod models;
+pub mod option;
 pub mod personal_data;
 pub mod sort;
 pub mod update_inputs;
@@ -18,6 +19,7 @@ pub use models::{
     StudentEnrollmentClassroomDto, StudentEnrollmentItemDto, StudentGradeDto, StudentUserDto,
     StudentUserProfileDto,
 };
+pub use option::StudentOptionDto;
 pub use personal_data::{
     MAX_IDS_BATCH, ParentContactDto, StudentByUserDto, StudentDirectoryItemDto, StudentIdsInput,
     StudentInternalSearchItemDto, StudentIssueRef, StudentPersonalDataDto,

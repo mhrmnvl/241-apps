@@ -6,7 +6,7 @@ export const studentApi = {
   listAll: (params?: StudentRefQuery): Promise<StudentRef[]> =>
     fetchAllPages((page, limit) =>
       unwrapPage(
-        studentClient.GET('/students', {
+        studentClient.GET('/students/options', {
           params: { query: { ...params, page, limit } },
         }),
       ),

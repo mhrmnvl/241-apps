@@ -41,12 +41,13 @@ fn matches_filter(row: &EmployeeDto, needle: Option<&str>, is_active: Option<boo
         .nuptk
         .as_deref()
         .is_some_and(|v| v.to_lowercase().contains(needle));
-    let name_match = row
-        .user
-        .as_ref()
-        .and_then(|u| u.profile.as_ref())
-        .is_some_and(|p| p.name.to_lowercase().contains(needle));
-    nip_match || nuptk_match || name_match
+    let user_match = row.user.as_ref().is_some_and(|u| {
+        u.username.to_lowercase().contains(needle)
+            || u.profile
+                .as_ref()
+                .is_some_and(|p| p.name.to_lowercase().contains(needle))
+    });
+    nip_match || nuptk_match || user_match
 }
 
 fn compare_employee_name(a: &EmployeeDto, b: &EmployeeDto) -> Ordering {

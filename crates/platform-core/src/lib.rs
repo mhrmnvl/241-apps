@@ -2,6 +2,7 @@ pub mod access_control;
 pub mod audit_log;
 pub mod auth;
 pub mod cache;
+pub mod caller;
 pub mod config;
 pub mod db;
 pub mod error;
