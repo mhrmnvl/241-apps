@@ -45,7 +45,7 @@ pub(super) async fn load_periods(
          FROM time_slots ts
          JOIN time_slot_types tst ON tst.id = ts.type_id
          WHERE ts.deleted_at IS NULL AND tst.deleted_at IS NULL
-         ORDER BY ts.\"order\" ASC, ts.id ASC",
+         ORDER BY ts.\"order\" ASC, ts.start_time ASC, ts.id ASC",
     )
     .fetch_all(&mut **tx)
     .await?;

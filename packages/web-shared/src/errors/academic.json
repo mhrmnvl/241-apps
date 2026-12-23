@@ -33,7 +33,7 @@
   "DUPLICATE_SUBJECT_CODE": "Kode mata pelajaran sudah digunakan.",
   "DUPLICATE_SUBJECT_NAME": "Nama mata pelajaran sudah digunakan.",
   "DUPLICATE_TEACHING_ASSIGNMENT": "Penugasan mengajar sudah ada.",
-  "DUPLICATE_TIME_SLOT_ORDER": "Urutan jam pelajaran sudah digunakan.",
+  "DUPLICATE_TIME_SLOT_ORDER": "Urutan jam pelajaran sudah digunakan untuk tipe jam ini.",
   "DUPLICATE_TIME_SLOT_TYPE_CODE": "Kode tipe jam pelajaran sudah digunakan.",
   "DUPLICATE_WEEKLY_HOLIDAY": "Hari libur mingguan tidak boleh duplikat.",
   "EXTRACURRICULAR_MEMBERS_COACH_ONLY": "Hanya pembina ekstrakurikuler ini yang dapat mengubah anggotanya.",

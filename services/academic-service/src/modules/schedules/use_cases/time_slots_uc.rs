@@ -74,7 +74,7 @@ pub(crate) async fn create_slot(
     if !time_slot_type_repo::exists(pool, validated.type_id).await? {
         return Err(AppError::not_found("TIME_SLOT_TYPE_NOT_FOUND"));
     }
-    if time_slot_repo::order_exists(pool, validated.order, None).await? {
+    if time_slot_repo::order_exists(pool, validated.type_id, validated.order, None).await? {
         return Err(AppError::conflict("DUPLICATE_TIME_SLOT_ORDER"));
     }
     time_slot_repo::create(pool, &validated).await
@@ -97,9 +97,9 @@ pub(crate) async fn update_slot(
     {
         return Err(AppError::not_found("TIME_SLOT_TYPE_NOT_FOUND"));
     }
-    if let Some(order) = validated.order
-        && time_slot_repo::order_exists(pool, order, Some(id)).await?
-    {
+    let effective_type = validated.type_id.unwrap_or(current.type_id);
+    let effective_order = validated.order.unwrap_or(current.slot_order);
+    if time_slot_repo::order_exists(pool, effective_type, effective_order, Some(id)).await? {
         return Err(AppError::conflict("DUPLICATE_TIME_SLOT_ORDER"));
     }
     time_slot_repo::update(pool, id, &validated).await
