@@ -164,7 +164,7 @@ function mountComposable(permissions: string[]) {
 describe('useAcademicInfo', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date(2026, 7, 17, 22, 30, 0))
+    vi.setSystemTime(new Date('2026-08-17T22:30:00+07:00'))
     vi.restoreAllMocks()
   })
 
