@@ -244,7 +244,7 @@ class Plan:
     def key(self, table, schema):
         return "({})".format(self.keys[table]).replace("{schema}", schema)
 
-    def copy_sql(self):
+    def copy_sql(self, after):
         lines = ["BEGIN;"]
         lines += ["DELETE FROM public.{};".format(ident(t)) for t in reversed(self.tables)]
         for t in self.tables:
@@ -260,7 +260,7 @@ class Plan:
         for t in self.tables:
             if t in self.start and t in self.keep:
                 lines.append("INSERT INTO public.{0} SELECT * FROM start.{1};".format(ident(t), ident("kept " + t)))
-        lines.append("COMMIT;")
+        lines += [after, "COMMIT;"]
         return "\n".join(lines)
 
     def outer_key(self, table, schema, alias):
@@ -306,6 +306,14 @@ def counts(server, target, tables):
     return {table: int(number) for table, number in rows}
 
 
+def totals(server, target, sql):
+    old, new = (dict(server.read(target, "SET search_path = {};\n{}".format(schema, sql))) for schema in ("nest", "public"))
+    wrong = sorted(label for label in set(old) | set(new) if old.get(label) != new.get(label))
+    if wrong:
+        raise Stop("the totals differ: " + ", ".join(wrong))
+    return new
+
+
 def copy(args, server, rules, report):
     print("{}: check migrations and rows".format(args.database), flush=True)
     check_migrations(server, args.source, rules["migrations"])
@@ -331,7 +339,8 @@ def copy(args, server, rules, report):
     print("{}: copy {} tables".format(args.database, len(plan.tables)), flush=True)
     server.psql(args.target, "CREATE SCHEMA start;\n" + "\n".join(
         "CREATE TABLE start.{0} AS TABLE public.{0};".format(ident(t)) for t in plan.start))
-    server.psql(args.target, plan.copy_sql())
+    after = args.files / "after" / (args.database + ".sql")
+    server.psql(args.target, plan.copy_sql(after.read_text() if after.exists() else ""))
 
     print("{}: compare".format(args.database), flush=True)
     for t, before, after, kept, missing, extra in server.read(args.target, plan.compare_sql()):
@@ -341,6 +350,7 @@ def copy(args, server, rules, report):
         t, n["missing"], n["extra"]) for t, n in sorted(report["tables"].items()) if n["missing"] or n["extra"]]
     if wrong:
         raise Stop("\n".join(wrong))
+    report["totals"] = totals(server, args.target, (args.files / "totals" / (args.database + ".sql")).read_text())
 
     migrate(args.migrate, args.target, False)
     for t, number in counts(server, args.target, plan.tables).items():
@@ -363,7 +373,7 @@ def main():
     args = ap.parse_args()
 
     begin = time.time()
-    report = {"database": args.database, "ok": False, "tables": {}, "skipped": {}, "startRows": {}, "notes": []}
+    report = {"database": args.database, "ok": False, "tables": {}, "skipped": {}, "startRows": {}, "notes": [], "totals": {}}
     try:
         rules = json.loads((args.files / "rules.json").read_text())[args.database]
         copy(args, Server(args.pg), rules, report)

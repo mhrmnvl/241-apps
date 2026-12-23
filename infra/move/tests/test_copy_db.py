@@ -59,6 +59,8 @@ class CopyDb(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.files = Path(folder.name)
         (self.files / "queries").mkdir()
+        (self.files / "totals").mkdir()
+        (self.files / "totals/student.sql").write_text("SELECT 'zones', sum(amount)::numeric(20,2) FROM zones;")
         (self.files / "new").mkdir()
         self.rules = json.loads(json.dumps(RULES))
         self.query, self.new = QUERY, NEW
@@ -112,6 +114,7 @@ class CopyDb(unittest.TestCase):
                                              "zones.unused": {"rows": 1, "reason": "never read"}})
         self.assertEqual(report["startRows"], {"zones": {"putBack": ["KEEP"], "missing": []}})
         self.assertEqual(report["notes"], ["remarkable, zones: 1 ({})".format(ID(2))])
+        self.assertEqual(report["totals"], {"zones": "1000.00"})
         self.assertGreater(report["seconds"], 0)
 
     def test_the_target_belongs_to_the_service_and_public_is_usable(self):

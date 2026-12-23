@@ -2,7 +2,7 @@ SELECT 'rejected' AS kind, 'depreciation rate from 0 to 100 percent' AS query, '
 FROM inventory_categories WHERE depreciation_rate_percent NOT BETWEEN 0 AND 100
 UNION ALL
 SELECT 'note' AS kind, 'unit number without a sequence', 'inventory_asset_units', id
-FROM inventory_asset_units WHERE unit_number !~ '-[0-9]+$'
+FROM inventory_asset_units WHERE unit_number !~ '-[0-9]{1,9}$'
 ORDER BY query, id;
 
 WITH generated AS (
