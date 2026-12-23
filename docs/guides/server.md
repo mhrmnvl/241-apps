@@ -11,6 +11,8 @@ How the server is set up and looked after. Addresses, user names and keys are in
 | Containers | Compose project `241-apps-platform`, from `infra/compose/compose.yaml` |
 | Gateway | `127.0.0.1:8082`, the only published port |
 
+The code folder belongs to `deploy`. Run Git, `image-tags.sh` and `deploy.sh` there only as `deploy` (`sudo -iu deploy`), never as root: Git refuses the folder for root, and files that root leaves in it stop the next deploy. The scripts that need root, `write-env.py` and those in `infra/host`, do not use Git.
+
 A request passes Cloudflare, the host nginx, the gateway container, and then a service or web container.
 
 ## First setup
