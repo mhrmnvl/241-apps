@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { RefreshCw } from '@lucide/vue'
+import { h } from 'vue'
+import { Download, RefreshCw } from '@lucide/vue'
+import { DataTable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -9,19 +11,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { Skeleton } from '@mts241alikhlash/ui/skeleton'
+import { createTransferConfirmationColumns } from '@/features/finance/shared/transferConfirmationColumns'
 import type {
   MeBankAccountItem,
   TransferConfirmationItem,
   TransferConfirmationStatus,
 } from '@/features/finance/shared/types'
 import MyTransferBankAccountsCard from './MyTransferBankAccountsCard.vue'
-import MyTransferConfirmationsTable from './MyTransferConfirmationsTable.vue'
 
 defineProps<{
   bankAccounts: readonly MeBankAccountItem[]
   transferConfirmations: TransferConfirmationItem[]
-  totalPages: number
+  totalItems: number
+  pageSize: number
   isLoading: boolean
   isError: boolean
 }>()
@@ -38,6 +40,22 @@ const emit = defineEmits<{
   refetch: []
   downloadProof: [item: TransferConfirmationItem]
 }>()
+
+const columns = createTransferConfirmationColumns({
+  withPayer: false,
+  actions: (item) =>
+    h(
+      Button,
+      {
+        type: 'button',
+        variant: 'outline',
+        size: 'sm',
+        'data-testid': `my-transfer-proof-button-${item.id}`,
+        onClick: () => emit('downloadProof', item),
+      },
+      () => [h(Download, { 'aria-hidden': true }), 'Unduh Bukti'],
+    ),
+})
 </script>
 
 <template>
@@ -88,27 +106,20 @@ const emit = defineEmits<{
       </AlertDescription>
     </Alert>
 
-    <div
-      v-else-if="isLoading && transferConfirmations.length === 0"
-      class="space-y-2"
-    >
-      <Skeleton class="h-12 w-full" />
-      <Skeleton class="h-12 w-full" />
-    </div>
-
-    <div
-      v-else-if="transferConfirmations.length === 0"
-      class="rounded-md border p-6 text-center text-control text-muted-foreground"
-    >
-      Belum ada konfirmasi transfer yang dikirim.
-    </div>
-
-    <MyTransferConfirmationsTable
+    <DataTable
       v-else
-      v-model:page="page"
-      :transfer-confirmations="transferConfirmations"
-      :total-pages="totalPages"
-      @download-proof="emit('downloadProof', $event)"
-    />
+      mobile="cards"
+      :columns="columns"
+      :data="transferConfirmations"
+      :is-loading="isLoading && transferConfirmations.length === 0"
+      :total-items="totalItems"
+      :page="page"
+      :page-size="pageSize"
+      hide-per-page
+      item-label="konfirmasi"
+      @update:page="page = $event"
+    >
+      <template #empty>Belum ada konfirmasi transfer yang dikirim.</template>
+    </DataTable>
   </div>
 </template>

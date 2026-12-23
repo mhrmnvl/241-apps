@@ -53,7 +53,7 @@ const billsQuery = useQuery({
 
 const studentsQuery = useQuery({
   queryKey: ['finance', 'references', 'students', 'all'],
-  queryFn: () => referencesService.searchStudents({ limit: 1000 }),
+  queryFn: () => referencesService.searchStudents(),
   enabled: computed(() => props.active && canReadBills.value),
 })
 

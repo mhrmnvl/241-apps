@@ -865,7 +865,7 @@ describe('MyFinanceView', () => {
   it('shows school bank accounts, lists transfer confirmations with computed pagination, and submits transfer confirmation with proof', async () => {
     vi.mocked(myFinanceApi.listTransferConfirmations).mockResolvedValueOnce({
       data: sampleTransferConfirmations,
-      meta: { total: 25, page: 1, limit: 10 },
+      meta: { total: 120, page: 1, limit: 50 },
     })
 
     const wrapper = mountView()
@@ -880,7 +880,7 @@ describe('MyFinanceView', () => {
     expect(wrapper.text()).toContain('TRF-202612-0002')
     expect(wrapper.text()).toContain('Ditolak')
     expect(wrapper.text()).toContain('Nominal di struk tidak terbaca')
-    expect(wrapper.text()).toContain('Halaman 1 dari 3')
+    expect(wrapper.text()).toContain('1 / 3')
 
     await wrapper
       .get('[data-testid="open-transfer-confirmation-button"]')

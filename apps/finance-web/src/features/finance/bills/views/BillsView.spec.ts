@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { feeConfigsApi } from '../../fee-configs/api/feeConfigsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
+import { pageOf } from '@/features/finance/shared/testing/pageOf'
 import { billsApi } from '../api/billsApi'
 import BillsView from './BillsView.vue'
 
@@ -324,30 +325,34 @@ describe('BillsView', () => {
         gradeName: 'Kelas VIII',
       },
     ])
-    vi.mocked(referencesApi.searchStudents).mockResolvedValue([
-      {
-        id: 'stu-1',
-        userId: 'user-stu-1',
-        nis: '241001',
-        nisn: '001',
-        status: 'ACTIVE',
-        gradeId: 'grade-7',
-        gradeName: 'Kelas VII',
-        fullName: 'Ahmad Zaki',
-      },
-    ])
-    vi.mocked(referencesApi.searchApplicants).mockResolvedValue([
-      {
-        id: 'app-1',
-        userId: 'user-app-1',
-        registrationNumber: 'PSB-2026-001',
-        fullName: 'Bilal Hakim',
-        status: 'ACCEPTED',
-        waveId: 'w-1',
-        waveName: 'Gelombang 1',
-        targetGradeId: 'grade-7',
-      },
-    ])
+    vi.mocked(referencesApi.searchStudents).mockResolvedValue(
+      pageOf([
+        {
+          id: 'stu-1',
+          userId: 'user-stu-1',
+          nis: '241001',
+          nisn: '001',
+          status: 'ACTIVE',
+          gradeId: 'grade-7',
+          gradeName: 'Kelas VII',
+          fullName: 'Ahmad Zaki',
+        },
+      ]),
+    )
+    vi.mocked(referencesApi.searchApplicants).mockResolvedValue(
+      pageOf([
+        {
+          id: 'app-1',
+          userId: 'user-app-1',
+          registrationNumber: 'PSB-2026-001',
+          fullName: 'Bilal Hakim',
+          status: 'ACCEPTED',
+          waveId: 'w-1',
+          waveName: 'Gelombang 1',
+          targetGradeId: 'grade-7',
+        },
+      ]),
+    )
   })
 
   it('lists bills, forwards filter params, resets page to 1 on filter change, and navigates to /bills/:id', async () => {

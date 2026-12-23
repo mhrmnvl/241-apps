@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { h } from 'vue'
 import { RefreshCw } from '@lucide/vue'
-import { SearchInput } from '@mts241alikhlash/ui'
+import { DataTable, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -11,14 +11,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import type { PaginationMeta } from '@mts241alikhlash/web-shared/types/api'
-import { computeTotalPages } from '../../shared/pagination'
 import type {
   CashierDepositItem,
   CashierDepositStatus,
 } from '../../shared/types'
-import DepositsHistoryTable from './DepositsHistoryTable.vue'
+import { createDepositColumns } from './depositColumns'
+import DepositRowActions from './DepositRowActions.vue'
 
 const props = defineProps<{
   deposits: CashierDepositItem[]
@@ -47,10 +46,19 @@ const statusFilter = defineModel<'ALL' | CashierDepositStatus>('statusFilter', {
 })
 const search = defineModel<string>('search', { required: true })
 
-const totalPages = computed(() =>
-  props.depositsMeta
-    ? computeTotalPages(props.depositsMeta.total, props.depositsMeta.limit)
-    : 1,
+const columns = createDepositColumns((deposit) =>
+  h(DepositRowActions, {
+    deposit,
+    canCreate: props.canCreate,
+    canApprove: props.canApprove,
+    submitPending: props.submitPending,
+    receivePending: props.receivePending,
+    onPrint: (item: CashierDepositItem) => emit('print', item),
+    onEdit: (item: CashierDepositItem) => emit('edit', item),
+    onSubmit: (item: CashierDepositItem) => emit('submit', item),
+    onReceive: (item: CashierDepositItem) => emit('receive', item),
+    onReject: (item: CashierDepositItem) => emit('reject', item),
+  }),
 )
 </script>
 
@@ -106,60 +114,20 @@ const totalPages = computed(() =>
       </AlertDescription>
     </Alert>
 
-    <div
-      v-else-if="loading && deposits.length === 0"
-      class="space-y-2"
-    >
-      <Skeleton class="h-12 w-full" />
-      <Skeleton class="h-12 w-full" />
-    </div>
-
-    <div
-      v-else-if="deposits.length === 0"
-      class="rounded-md border p-8 text-center text-control text-muted-foreground"
-    >
-      Belum ada setoran kasir yang tercatat.
-    </div>
-
-    <DepositsHistoryTable
+    <DataTable
       v-else
-      :deposits="deposits"
-      :can-create="canCreate"
-      :can-approve="canApprove"
-      :submit-pending="submitPending"
-      :receive-pending="receivePending"
-      @print="emit('print', $event)"
-      @edit="emit('edit', $event)"
-      @submit="emit('submit', $event)"
-      @receive="emit('receive', $event)"
-      @reject="emit('reject', $event)"
-    />
-
-    <div
-      v-if="depositsMeta && totalPages > 1"
-      class="flex items-center justify-between gap-2 text-control text-muted-foreground"
+      mobile="cards"
+      :columns="columns"
+      :data="deposits"
+      :is-loading="loading && deposits.length === 0"
+      :total-items="depositsMeta?.total ?? 0"
+      :page="page"
+      :page-size="depositsMeta?.limit"
+      hide-per-page
+      item-label="setoran"
+      @update:page="page = $event"
     >
-      <span> Halaman {{ depositsMeta.page }} dari {{ totalPages }} </span>
-      <div class="flex items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          :disabled="page <= 1"
-          @click="page -= 1"
-        >
-          Sebelumnya
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          :disabled="page >= totalPages"
-          @click="page += 1"
-        >
-          Berikutnya
-        </Button>
-      </div>
-    </div>
+      <template #empty>Belum ada setoran kasir yang tercatat.</template>
+    </DataTable>
   </div>
 </template>

@@ -7,6 +7,7 @@ import { ActionCell } from '@mts241alikhlash/ui'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
+import { pageOf } from '@/features/finance/shared/testing/pageOf'
 import { feeConfigsApi } from '../api/feeConfigsApi'
 import FeeConfigsView from './FeeConfigsView.vue'
 
@@ -374,30 +375,34 @@ describe('FeeConfigsView', () => {
       Promise.resolve(sampleCategories.filter((cat) => cat.fundId === fundId)),
     )
     vi.mocked(accountsApi.listAccounts).mockResolvedValue(sampleAccounts)
-    vi.mocked(referencesApi.searchStudents).mockResolvedValue([
-      {
-        id: 'stu-1',
-        userId: 'user-stu-1',
-        nis: '241001',
-        nisn: '001',
-        status: 'ACTIVE',
-        gradeId: 'g-7',
-        gradeName: 'Kelas VII',
-        fullName: 'Ahmad Zaki',
-      },
-    ])
-    vi.mocked(referencesApi.searchApplicants).mockResolvedValue([
-      {
-        id: 'app-1',
-        userId: 'user-app-1',
-        registrationNumber: 'PSB-2026-001',
-        fullName: 'Bilal Hakim',
-        status: 'ACCEPTED',
-        waveId: 'w-1',
-        waveName: 'Gelombang 1',
-        targetGradeId: 'g-7',
-      },
-    ])
+    vi.mocked(referencesApi.searchStudents).mockResolvedValue(
+      pageOf([
+        {
+          id: 'stu-1',
+          userId: 'user-stu-1',
+          nis: '241001',
+          nisn: '001',
+          status: 'ACTIVE',
+          gradeId: 'g-7',
+          gradeName: 'Kelas VII',
+          fullName: 'Ahmad Zaki',
+        },
+      ]),
+    )
+    vi.mocked(referencesApi.searchApplicants).mockResolvedValue(
+      pageOf([
+        {
+          id: 'app-1',
+          userId: 'user-app-1',
+          registrationNumber: 'PSB-2026-001',
+          fullName: 'Bilal Hakim',
+          status: 'ACCEPTED',
+          waveId: 'w-1',
+          waveName: 'Gelombang 1',
+          targetGradeId: 'g-7',
+        },
+      ]),
+    )
   })
 
   it('excludes SAVINGS funds and OUTFLOW categories and filters ASSET/REVENUE COAs when creating a fee type', async () => {

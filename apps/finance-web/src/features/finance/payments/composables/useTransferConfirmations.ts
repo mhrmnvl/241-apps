@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref, watch, type Ref } from 'vue'
@@ -9,7 +10,6 @@ import {
 } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
-import { computeTotalPages } from '../../shared/pagination'
 import type {
   ApproveTransferConfirmationPayload,
   ListTransferConfirmationsQuery,
@@ -31,7 +31,7 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
 
   const queryParams = computed<ListTransferConfirmationsQuery>(() => ({
     page: page.value,
-    limit: 20,
+    limit: PAGINATION.DEFAULT_PAGE_SIZE,
     ...(statusFilter.value !== 'ALL' && { status: statusFilter.value }),
     ...(search.value.trim() && { search: search.value.trim() }),
   }))
@@ -45,9 +45,6 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
 
   const items = computed(() => listQuery.data.value?.data ?? [])
   const meta = computed(() => listQuery.data.value?.meta ?? null)
-  const totalPages = computed(() =>
-    meta.value ? computeTotalPages(meta.value.total, meta.value.limit) : 1,
-  )
 
   const approveTarget = ref<TransferConfirmationItem | null>(null)
   const approveError = ref<string | null>(null)
@@ -155,7 +152,6 @@ export function useTransferConfirmations(canRead: Ref<boolean>) {
     listQuery,
     items,
     meta,
-    totalPages,
     approveTarget,
     approveError,
     approveMutation,

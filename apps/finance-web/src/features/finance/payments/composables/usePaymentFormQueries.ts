@@ -60,12 +60,12 @@ export function usePaymentFormQueries(selectedPayerUserId: Ref<string>) {
   })
   const studentsQuery = useQuery({
     queryKey: ['finance', 'references', 'students', 'all'],
-    queryFn: () => referencesService.searchStudents({ limit: 1000 }),
+    queryFn: () => referencesService.searchStudents(),
     enabled: canReadReferences,
   })
   const applicantsQuery = useQuery({
     queryKey: ['finance', 'references', 'applicants', 'all'],
-    queryFn: () => referencesService.searchApplicants({ limit: 1000 }),
+    queryFn: () => referencesService.searchApplicants(),
     enabled: canReadReferences,
   })
   const billsQuery = useQuery({

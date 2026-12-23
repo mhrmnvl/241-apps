@@ -435,7 +435,7 @@ describe('DepositsView', () => {
     wrapper.unmount()
   })
 
-  it('computes total pages from meta.total and meta.limit when totalPages is omitted by Rust API', async () => {
+  it('shows the number of pages from the total and the page size', async () => {
     vi.mocked(depositsApi.list).mockResolvedValue({
       data: sampleDeposits,
       meta: { total: 45, page: 1, limit: 20 },
@@ -448,7 +448,7 @@ describe('DepositsView', () => {
     await tabs[1].trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Halaman 1 dari 3')
+    expect(wrapper.text()).toContain('1 / 3')
     wrapper.unmount()
   })
 })

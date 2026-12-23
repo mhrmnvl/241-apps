@@ -8,16 +8,8 @@ import { describe, expect, it } from 'vitest'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { computeDebitCreditTotals, formatPercent } from './format'
 import { readOverBudget } from './overBudget'
-import { computeTotalPages } from './pagination'
 
 describe('finance shared formatters and over-budget reader', () => {
-  it('computes pagination totalPages safely without meta.totalPages', () => {
-    expect(computeTotalPages(0, 20)).toBe(1)
-    expect(computeTotalPages(20, 20)).toBe(1)
-    expect(computeTotalPages(21, 20)).toBe(2)
-    expect(computeTotalPages(45, 0)).toBe(45)
-  })
-
   it('formats Rupiah, percentages, months, dates, and debit/credit totals', () => {
     expect(formatRupiah(150000)).toContain('150.000')
     expect(formatRupiah(null)).toBe('-')

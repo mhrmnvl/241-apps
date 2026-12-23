@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import {
   keepPreviousData,
@@ -56,7 +57,7 @@ export function useDeposits() {
 
   const depositsParams = computed<ListCashierDepositsQuery>(() => ({
     page: depositsPage.value,
-    limit: 20,
+    limit: PAGINATION.DEFAULT_PAGE_SIZE,
     ...(depositsStatusFilter.value !== 'ALL' && {
       status: depositsStatusFilter.value,
     }),

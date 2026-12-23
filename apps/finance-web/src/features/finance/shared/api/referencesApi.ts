@@ -1,4 +1,7 @@
-import { unwrap } from '@mts241alikhlash/web-shared/utils/service-client'
+import {
+  unwrap,
+  unwrapPage,
+} from '@mts241alikhlash/web-shared/utils/service-client'
 import { financeClient } from '@/shared/api/clients'
 import type {
   ListClassroomsQuery,
@@ -23,12 +26,12 @@ export const referencesApi = {
     ),
 
   searchStudents: (query?: SearchStudentsQuery) =>
-    unwrap(
+    unwrapPage(
       financeClient.GET('/finance-references/students', { params: { query } }),
     ),
 
   searchApplicants: (query?: SearchApplicantsQuery) =>
-    unwrap(
+    unwrapPage(
       financeClient.GET('/finance-references/applicants', {
         params: { query },
       }),

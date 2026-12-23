@@ -78,7 +78,7 @@ export function useSavings() {
 
   const studentsQuery = useQuery({
     queryKey: ['finance', 'references', 'students', 'all'],
-    queryFn: () => referencesService.searchStudents({ limit: 1000 }),
+    queryFn: () => referencesService.searchStudents(),
     enabled: canReadReferences,
   })
 

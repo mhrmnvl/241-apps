@@ -8,6 +8,7 @@ import { billsApi } from '../../bills/api/billsApi'
 import { feeConfigsApi } from '../../fee-configs/api/feeConfigsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
+import { pageOf } from '@/features/finance/shared/testing/pageOf'
 import { reportsApi } from '../api/reportsApi'
 import ArrearsReportView from './ArrearsReportView.vue'
 
@@ -233,18 +234,20 @@ describe('ArrearsReportView', () => {
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
       { id: 'ay-1', name: '2026/2027', isActive: true },
     ])
-    vi.mocked(referencesApi.searchStudents).mockResolvedValue([
-      {
-        id: 'stu-1',
-        userId: 'user-1',
-        nis: '241001',
-        nisn: '001',
-        status: 'ACTIVE',
-        gradeId: 'grade-7',
-        gradeName: 'VII-A',
-        fullName: 'Ahmad Fauzan',
-      },
-    ])
+    vi.mocked(referencesApi.searchStudents).mockResolvedValue(
+      pageOf([
+        {
+          id: 'stu-1',
+          userId: 'user-1',
+          nis: '241001',
+          nisn: '001',
+          status: 'ACTIVE',
+          gradeId: 'grade-7',
+          gradeName: 'VII-A',
+          fullName: 'Ahmad Fauzan',
+        },
+      ]),
+    )
     vi.mocked(feeConfigsApi.listFeeTypes).mockResolvedValue([])
     vi.mocked(billsApi.list).mockResolvedValue({
       data: [],
