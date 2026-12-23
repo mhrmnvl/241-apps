@@ -1,0 +1,161 @@
+import { describe, expect, test } from 'bun:test'
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+
+const ROOT = path.resolve(import.meta.dirname, '../..')
+const read = (file) => readFileSync(path.join(ROOT, file), 'utf8')
+const { apps, notLive } = JSON.parse(read('infra/hosts.json'))
+
+function names(folder, suffix) {
+  return readdirSync(path.join(ROOT, folder), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name.endsWith(suffix))
+    .map((entry) => entry.name.slice(0, -suffix.length))
+    .sort()
+}
+
+const SERVICES = names('services', '-service')
+const APPS = names('apps', '-web')
+
+const TAGS = Object.fromEntries(
+  [
+    ...SERVICES.map((name) => `${name}-service`),
+    ...APPS.map((name) => `${name}-web`),
+    'gateway',
+  ].map((name) => [`${name.replaceAll('-', '_').toUpperCase()}_TAG`, name]),
+)
+
+function composeConfig(tags) {
+  const run = Bun.spawnSync(
+    [
+      'docker',
+      'compose',
+      '-f',
+      'infra/compose/compose.yaml',
+      'config',
+      '--format',
+      'json',
+      '--no-env-resolution',
+    ],
+    {
+      cwd: ROOT,
+      env: {
+        PATH: process.env.PATH,
+        HOME: process.env.HOME,
+        ...tags,
+      },
+    },
+  )
+  if (!run.success) throw new Error(run.stderr.toString())
+  return JSON.parse(run.stdout.toString())
+}
+
+const compose = composeConfig(TAGS)
+const containers = Object.entries(compose.services)
+const live = (suffix) =>
+  Object.keys(compose.services)
+    .filter((name) => name.endsWith(suffix))
+    .map((name) => name.slice(0, -suffix.length))
+    .sort()
+
+describe('names', () => {
+  test('every folder is live or listed as not live, never both', () => {
+    expect([...live('-service'), ...notLive.services].sort()).toEqual(SERVICES)
+    expect([...live('-web'), ...notLive.apps].sort()).toEqual(APPS)
+  })
+
+  test('the live apps are the ones with an address', () => {
+    expect(Object.keys(apps).sort()).toEqual(live('-web'))
+  })
+
+  test('nothing but the gateway, services and apps runs', () => {
+    expect(containers).toHaveLength(
+      1 + live('-service').length + live('-web').length,
+    )
+  })
+
+  test('every image is tagged with its own key', () => {
+    for (const [name, { image }] of containers)
+      expect(image).toBe(`ghcr.io/mts241alikhlash/${name}:${name}`)
+  })
+
+  test('a missing key stops Compose', () => {
+    expect(() => composeConfig({ ...TAGS, HR_WEB_TAG: '' })).toThrow(
+      'HR_WEB_TAG',
+    )
+  })
+})
+
+describe('ports', () => {
+  test.each(SERVICES)('%s-service has one port everywhere', (name) => {
+    const folder = `services/${name}-service`
+    const example = read(`${folder}/.env.example`).match(/^PORT=(\d+)$/m)?.[1]
+    const main = read(`${folder}/src/main.rs`).match(/dispatch\((\w+),/)?.[1]
+    const code =
+      main === 'DEFAULT_PORT'
+        ? read(`${folder}/src/config.rs`).match(
+            /DEFAULT_PORT: u16 = (\d+);/,
+          )?.[1]
+        : main
+    expect(example).toBeString()
+    expect(code).toBe(example)
+  })
+
+  test('only the gateway is published, on the loopback address', () => {
+    const published = containers.flatMap(([name, { ports = [] }]) =>
+      ports.map((port) => [name, port.host_ip, port.published, port.target]),
+    )
+    expect(published).toEqual([['gateway', '127.0.0.1', '8082', 8080]])
+  })
+})
+
+describe('containers', () => {
+  const limitOf = (name) =>
+    name === 'gateway' ? 64 : name.endsWith('-web') ? 32 : 128
+
+  test.each(containers)('%s is restricted', (name, container) => {
+    expect(container.read_only).toBe(true)
+    expect(container.cap_drop).toEqual(['ALL'])
+    expect(container.security_opt).toEqual(['no-new-privileges:true'])
+    expect(container.restart).toBe('unless-stopped')
+    expect(Number(container.mem_limit)).toBe(limitOf(name) * 1024 * 1024)
+    expect(container.logging).toEqual({
+      driver: 'json-file',
+      options: { 'max-size': '10m', 'max-file': '3' },
+    })
+    expect(container.tmpfs).toEqual(
+      name.endsWith('-service') ? undefined : ['/tmp'],
+    )
+  })
+
+  test('each service reads its own settings file', () => {
+    for (const name of live('-service'))
+      expect(
+        compose.services[`${name}-service`].env_file.map((file) => file.path),
+      ).toEqual([`/etc/241-apps/services/${name}-service.env`])
+  })
+
+  test('networks exist already, and only assessment reaches RDM', () => {
+    expect(compose.name).toBe('241-apps-platform')
+    expect(Object.values(compose.networks)).toEqual([
+      expect.objectContaining({ name: '241-apps', external: true }),
+      expect.objectContaining({ name: 'rdm41_default', external: true }),
+    ])
+    const onRdm = containers.filter(([, { networks }]) => 'rdm' in networks)
+    expect(onRdm.map(([name]) => name)).toEqual(['assessment-service'])
+    for (const [, { networks }] of containers)
+      expect(networks).toHaveProperty('platform')
+  })
+})
+
+test('Bun has one version', () => {
+  const version = JSON.parse(read('package.json')).packageManager.split('@')[1]
+  const uses = [
+    read('apps/Dockerfile').match(/oven\/bun:([\d.]+)/)[1],
+    ...readdirSync(path.join(ROOT, '.github/workflows')).flatMap((file) =>
+      [
+        ...read(`.github/workflows/${file}`).matchAll(/bun-version: (\S+)/g),
+      ].map((match) => match[1]),
+    ),
+  ]
+  expect(new Set(uses)).toEqual(new Set([version]))
+})
