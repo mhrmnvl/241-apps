@@ -24,7 +24,3 @@ Port `3900` locally; database `student` (7 tables).
 - Run `student-service --migrate` before starting on a fresh database.
 - `distroless/cc` has no shell or `curl`; container health checks run `student-service --healthcheck`.
 - Regenerate `contracts/student/openapi.json` via `cargo run -p student-service --bin student-emit-openapi -- --write contracts/student/openapi.json` after any DTO or route change.
-
-## Open work
-
-- Production VPS registration (`services.json`, `compose.yaml`, `lock.json`) is deferred until full cutover.

@@ -26,7 +26,3 @@ Port `4200` locally; database `finance` (29 tables, idempotent reference seed fo
 - `ADMISSION_SERVICE_URL` is optional: the service boots normally when blank, and only admission-dependent routes return `503 Service Unavailable`.
 - `distroless/cc` has no shell or `curl`; container health checks run `finance-service --healthcheck`.
 - Regenerate `contracts/finance/openapi.json` via `cargo run -p finance-service --bin finance-emit-openapi -- --write contracts/finance/openapi.json` after any DTO or route change.
-
-## Open work
-
-- `finance-web` migration and production VPS registration (`services.json`, `compose.yaml`, `lock.json`) are deferred until full cutover.

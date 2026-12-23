@@ -25,7 +25,3 @@ Port `3300` locally; database `inventory` (15 domain tables: `inventory_categori
 - Run `inventory-service --migrate` before starting the server on a fresh database (idempotently seeds system statuses, transaction types, and baseline reference data).
 - `distroless/cc` has no shell or `curl`; container health checks run `inventory-service --healthcheck`.
 - Regenerate `contracts/inventory/openapi.json` via `cargo run -p inventory-service --bin inventory-emit-openapi -- --write contracts/inventory/openapi.json` (followed by `bun run api:generate`) after any DTO or route change.
-
-## Open work
-
-- `inventory-web` Vue frontend and production VPS registration (`services.json`, `compose.yaml`, `lock.json`) are deferred to the next project.

@@ -1,0 +1,75 @@
+# Deploy
+
+A release is one commit on `main`. Nothing goes live by merging: somebody starts a deploy and the owner approves it.
+
+## Start a deploy
+
+1. In GitHub open **Actions**, then **Deploy**, then **Run workflow**.
+2. Leave the branch on `main`. Fill in `ref`: `main` for the newest commit, or a branch, tag or commit id that is on `main`.
+3. Read the summary of the job `plan`. It shows the commit and the images that will be built.
+4. Approve the job `deploy` when the images are ready.
+
+One deploy runs at a time. A run that waits for approval also holds back the next one, so cancel a run you will not approve.
+
+## What happens
+
+| Step | Where | What it does |
+| --- | --- | --- |
+| `plan` | GitHub | Turns `ref` into a commit, refuses one that is not on `main`, and asks the registry which images are missing |
+| `services`, `apps` | GitHub | Builds and pushes only the missing images |
+| `deploy` | GitHub | Sends the commit id to the server over SSH, nothing else |
+| `infra/scripts/deploy-entry.sh` | server | Waits for a running deploy, checks the commit, and checks it out in `/opt/241-apps` |
+| `infra/scripts/deploy.sh` | server | Checks free space and port 8082, then pulls, migrates, starts and checks. See below |
+| `tag` | GitHub | Adds the tag `deploy-<date>-<first 7 characters of the commit>` |
+
+`deploy.sh` does this in order and stops at the first error:
+
+1. Pull the missing images, 15 minutes at most.
+2. Run `--migrate` for each service, identity first. Without a new migration this changes no table.
+3. Start the containers whose image or settings changed, and wait until all are healthy.
+4. Ask `/health` of every service through the gateway.
+5. Write down the commit in `refs/deploy/current` and the one before it in `refs/deploy/previous`.
+6. Remove images that belong to neither of those two commits.
+
+The tag of an image is a key made from the files it is built from (`infra/scripts/image-tags.sh`). An image whose files did not change keeps its key, is not built again, and its container keeps running.
+
+## When a deploy fails
+
+The log ends with `failed: <step>` and the state of all containers.
+
+| Failed step | What runs now | What to do |
+| --- | --- | --- |
+| before `pull` | the old version | The message names the cause: less than 5 GB free, another program on port 8082, or changed files in `/opt/241-apps` |
+| `pull` | the old version | Start the deploy again. Layers that arrived are kept |
+| `migrate <name>` | the old version, with the migrations that passed | Read the message above the failed step. Fix the migration in a new commit |
+| `start` | a mix: healthy containers are new | Read the logs of the container that is not healthy, then deploy a fix or go back |
+| `health <address>` | the new version | Read the logs of that service, then deploy a fix or go back |
+
+The same deploy can always be started again.
+
+**A pull that hangs** stops by itself after 15 minutes. If it happens twice, pull the image that is named in the log by hand on the server with `docker pull <image>`, and look at the free space with `df -h`. Then start the deploy again.
+
+## Go back
+
+Start **Deploy** with an older tag `deploy-...` as `ref`. The images of the deploy before this one are still on the server, so this is quick. Older images come from the registry.
+
+Going back does not undo migrations. The older code then runs on the newer tables. So a migration that removes or renames something goes in a later release than the code that stops using it. If going back is not possible, close the site with the [maintenance switch](server.md#maintenance-switch) and fix it with a new commit.
+
+Commits of the old NestJS system are refused.
+
+## Read logs
+
+On the server:
+
+```bash
+docker ps -a --filter label=com.docker.compose.project=241-apps-platform
+docker logs --tail 100 241-apps-platform-identity-service-1
+```
+
+[Logging](logging.md) shows how to search the logs of all containers.
+
+## GitHub settings the workflow needs
+
+- An environment `production` with the owner as required reviewer, limited to the branch `main`.
+- The secrets `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_PORT` and `DEPLOY_KNOWN_HOSTS`.
+- For every image package that exists already: **Package settings**, **Manage Actions access**, this repository with the role Write.

@@ -27,4 +27,4 @@ Port 4300 locally; database `library` (6 tables: `book_categories`, `book_titles
 
 ## Open work
 
-- `library-web` Vue frontend and production VPS registration (`services.json`, `compose.yaml`, `lock.json`) are deferred to the next project per Opsi A.
+- Not live yet. [Add a service](../../docs/guides/add-service.md#go-live) has the steps.

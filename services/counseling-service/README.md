@@ -27,4 +27,4 @@ Port 4500 locally; database `counseling` (16 tables: `counseling_attachments`, `
 
 ## Open work
 
-- Production VPS registration (`infra/upstreams/services.json`, `compose.yaml`, `lock.json`) is deferred to the staged deployment phase.
+- Not live yet. [Add a service](../../docs/guides/add-service.md#go-live) has the steps.

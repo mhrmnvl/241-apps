@@ -4,7 +4,7 @@
 
 - Rust toolchain pinned by `rust-toolchain.toml` (`rustup` installs `rustfmt` and `clippy`).
 - Python 3 (for `scripts/check-guardrails.py`).
-- PostgreSQL 16 listening on `127.0.0.1:5433` (shared with `241-apps` local Compose `storage` profile, role `mts241:mts241`).
+- PostgreSQL 16 on `127.0.0.1:5433` with the role `mts241` and the password `mts241`: `docker run -d --name 241-apps-postgres-1 -p 127.0.0.1:5433:5432 -e POSTGRES_USER=mts241 -e POSTGRES_PASSWORD=mts241 postgres:16-alpine`.
 - Optional faster local tools: `cargo-nextest`, `cargo-deny`, `cargo-machete`, `sccache`, `lld`/`mold`.
 
 ## Dependency updates
@@ -43,10 +43,4 @@ read -r -s -p "Local provisioning token: " PROVISIONING_SERVICE_TOKEN
 export PROVISIONING_SERVICE_TOKEN
 cargo run -p library-service --bin library-service -- --migrate
 cargo run -p library-service --bin library-service
-```
-
-## Syncing OpenAPI to sibling `241-apps` checkout
-
-```bash
-bash scripts/sync-contract.sh ~/projects/241-apps
 ```
