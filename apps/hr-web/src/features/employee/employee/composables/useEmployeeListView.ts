@@ -35,6 +35,7 @@ export function useEmployeeListView() {
 
   const canCreate = computed(() => can('employees.create'))
   const canUpdate = computed(() => can('employees.update'))
+  const canReadPersonal = computed(() => can('employees.read-personal'))
   const canImport = computed(
     () => can('employees.create') && can('employees.update'),
   )
@@ -130,6 +131,7 @@ export function useEmployeeListView() {
 
   const columns = computed(() =>
     createEmployeeColumns({
+      canReadPersonal: canReadPersonal.value,
       canUpdate: can('employees.update'),
       canDelete: can('employees.delete'),
       onViewDetail: (employee) => {
@@ -156,6 +158,7 @@ export function useEmployeeListView() {
     activeFiltersCount,
     canCreate,
     canUpdate,
+    canReadPersonal,
     canImport,
     importExport,
     isEditOpen,

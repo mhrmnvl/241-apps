@@ -12,6 +12,33 @@ import {
   type ParentColumnActions,
 } from '../types'
 
+const personalColumns: DataTableColumnDef<Parent>[] = [
+  {
+    id: 'nik',
+    header: 'NIK',
+    cell: ({ row }) =>
+      h('code', { class: 'text-xs' }, row.original.personal?.nik ?? '-'),
+  },
+  {
+    id: 'birthPlaceDate',
+    header: 'Tempat, Tgl Lahir',
+    cell: ({ row }) => {
+      const personal = row.original.personal
+      return h(
+        'div',
+        personal
+          ? `${personal.birthPlace}, ${formatDate(personal.birthDate)}`
+          : '-',
+      )
+    },
+  },
+  {
+    id: 'phone',
+    header: 'Telepon',
+    cell: ({ row }) => h('div', row.original.personal?.phone ?? '-'),
+  },
+]
+
 export function createParentColumns(
   actions: ParentColumnActions,
 ): DataTableColumnDef<Parent>[] {
@@ -21,25 +48,7 @@ export function createParentColumns(
       header: 'Nama',
       cell: ({ row }) => h('div', { class: 'font-medium' }, row.original.name),
     },
-    {
-      id: 'nik',
-      header: 'NIK',
-      cell: ({ row }) => h('code', { class: 'text-xs' }, row.original.nik),
-    },
-    {
-      id: 'birthPlaceDate',
-      header: 'Tempat, Tgl Lahir',
-      cell: ({ row }) =>
-        h(
-          'div',
-          `${row.original.birthPlace}, ${formatDate(row.original.birthDate)}`,
-        ),
-    },
-    {
-      id: 'phone',
-      header: 'Telepon',
-      cell: ({ row }) => h('div', row.original.phone ?? '-'),
-    },
+    ...(actions.canReadPersonal ? personalColumns : []),
     {
       id: 'occupation',
       header: 'Pekerjaan',

@@ -88,6 +88,7 @@ const baseStudent = (
   gender: 'MALE' as const,
   extracurriculars: [],
   cocurriculars: [],
+  parentContacts: [],
   achievements: [],
   worshipConduct: null,
   moralConduct: null,

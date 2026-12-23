@@ -25,6 +25,26 @@ const filled = (value: string | number | null | undefined) =>
 const dateText = (value: string | null | undefined) =>
   value ? formatDate(value, 'long') : MISSING
 
+const RELATION_LABELS: Record<string, string> = {
+  FATHER: 'Ayah',
+  MOTHER: 'Ibu',
+  GUARDIAN: 'Wali',
+}
+
+const contactRows = computed(() => {
+  const contacts = props.student.parentContacts
+  if (contacts.length === 0)
+    return [['Telepon Orang Tua', MISSING, false]] as const
+  return contacts.map(
+    ({ relation, name, phone }) =>
+      [
+        `Telepon ${RELATION_LABELS[relation] ?? relation}`,
+        `${phone} (${name})`,
+        false,
+      ] as const,
+  )
+})
+
 const detailGroups = computed(() => {
   const bio = props.biodata
   const birth = [
@@ -62,6 +82,7 @@ const detailGroups = computed(() => {
         ['Pekerjaan Ayah', filled(bio?.fatherJob), false],
         ['Pekerjaan Ibu', filled(bio?.motherJob), false],
         ['Pekerjaan Wali', filled(bio?.guardianJob), false],
+        ...contactRows.value,
         ['Alamat Orang Tua', filled(bio?.parentAddress), true],
         ['Alamat Wali', filled(bio?.guardianAddress), true],
       ] as const,
@@ -83,8 +104,8 @@ const detailGroups = computed(() => {
     <CardContent variant="standard">
       <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
         <div
-          v-for="[label, value, wide] in group.rows"
-          :key="label"
+          v-for="([label, value, wide], index) in group.rows"
+          :key="index"
           class="flex flex-col gap-0.5"
           :class="wide && 'sm:col-span-2 lg:col-span-3'"
         >

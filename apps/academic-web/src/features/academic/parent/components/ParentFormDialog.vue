@@ -16,7 +16,7 @@ import { toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { ScrollArea } from '@mts241alikhlash/ui/scroll-area'
 import type { ReferenceListItem } from '@/features/academic/reference-list'
 import { parentFormSchema } from '../schemas/parentSchema'
-import type { CreateParentPayload, Parent } from '../types'
+import type { CreateParentPayload, Parent, UpdateParentPayload } from '../types'
 import ParentFormFields from './ParentFormFields.vue'
 
 const props = defineProps<{
@@ -30,12 +30,16 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  save: [data: CreateParentPayload]
+  create: [data: CreateParentPayload]
+  update: [data: UpdateParentPayload]
 }>()
 
 const showConfirmAlert = ref(false)
-const pendingPayload = ref<CreateParentPayload | null>(null)
+const pendingPayload = ref<UpdateParentPayload | null>(null)
 const isEditing = computed(() => Boolean(props.editData))
+const hidePersonal = computed(
+  () => isEditing.value && !props.editData?.personal,
+)
 
 const open = computed({
   get: () => props.open,
@@ -50,13 +54,9 @@ const { handleSubmit, resetForm } = useForm({
   validationSchema: toTypedSchema(parentFormSchema),
   initialValues: {
     name: '',
-    nik: '',
-    birthPlace: '',
-    birthDate: '',
     occupationId: '',
     income: '' as const,
-    phone: '',
-    email: '',
+    personal: { nik: '', birthPlace: '', birthDate: '', phone: '', email: '' },
   },
 })
 
@@ -68,13 +68,15 @@ watch(
       resetForm({
         values: {
           name: data.name,
-          nik: data.nik,
-          birthPlace: data.birthPlace,
-          birthDate: data.birthDate.slice(0, 10),
           occupationId: data.occupationId,
           income: data.income ?? '',
-          phone: data.phone ?? '',
-          email: data.email ?? '',
+          personal: data.personal
+            ? {
+                ...data.personal,
+                phone: data.personal.phone ?? '',
+                email: data.personal.email ?? '',
+              }
+            : undefined,
         },
       })
     } else {
@@ -85,28 +87,28 @@ watch(
 )
 
 const onSubmit = handleSubmit((values) => {
-  const payload: CreateParentPayload = {
+  const visible = {
     name: values.name,
-    nik: values.nik,
-    birthPlace: values.birthPlace,
-    birthDate: values.birthDate,
     occupationId: values.occupationId,
     income: values.income || null,
-    phone: values.phone || null,
-    email: values.email || null,
+  }
+  const personal = values.personal && {
+    ...values.personal,
+    phone: values.personal.phone || null,
+    email: values.personal.email || null,
   }
   if (isEditing.value) {
-    pendingPayload.value = payload
+    pendingPayload.value = { ...visible, ...personal }
     showConfirmAlert.value = true
-  } else {
-    emit('save', payload)
+  } else if (personal) {
+    emit('create', { ...visible, ...personal })
   }
 })
 
 function confirmSave() {
   showConfirmAlert.value = false
   if (pendingPayload.value) {
-    emit('save', pendingPayload.value)
+    emit('update', pendingPayload.value)
     pendingPayload.value = null
   }
 }
@@ -137,6 +139,7 @@ function confirmSave() {
           >
             <ParentFormFields
               :form-error="formError"
+              :hide-personal="hidePersonal"
               :can-read-occupations="canReadOccupations"
               :occupation-options="occupationOptions"
               :fallback-occupation-name="editData?.occupation?.name ?? '-'"

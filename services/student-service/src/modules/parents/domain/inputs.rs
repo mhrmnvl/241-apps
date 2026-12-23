@@ -132,6 +132,7 @@ impl UpdateParentInput {
 #[derive(Debug, Clone, Default)]
 pub(crate) struct ListParentsFilter {
     pub search: Option<String>,
+    pub search_personal: bool,
     pub occupation_id: Option<Uuid>,
 }
 

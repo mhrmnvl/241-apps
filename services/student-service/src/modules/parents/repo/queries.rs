@@ -20,12 +20,12 @@ const LIST_PARENTS_SQL: &str = "SELECT p.id, p.name, p.nik, p.birth_place, p.bir
       AND ($1::uuid IS NULL OR p.occupation_id = $1) \
       AND ($2::text IS NULL OR ( \
           p.name ILIKE $2 ESCAPE '\\' \
-          OR p.nik ILIKE $2 ESCAPE '\\' \
-          OR p.email ILIKE $2 ESCAPE '\\' \
-          OR p.phone ILIKE $2 ESCAPE '\\' \
+          OR ($3 AND (p.nik ILIKE $2 ESCAPE '\\' \
+            OR p.email ILIKE $2 ESCAPE '\\' \
+            OR p.phone ILIKE $2 ESCAPE '\\')) \
       )) \
     ORDER BY p.name ASC, p.id ASC \
-    LIMIT $3 OFFSET $4";
+    LIMIT $4 OFFSET $5";
 
 const COUNT_PARENTS_SQL: &str = "SELECT COUNT(*) \
     FROM parents p \
@@ -33,9 +33,9 @@ const COUNT_PARENTS_SQL: &str = "SELECT COUNT(*) \
       AND ($1::uuid IS NULL OR p.occupation_id = $1) \
       AND ($2::text IS NULL OR ( \
           p.name ILIKE $2 ESCAPE '\\' \
-          OR p.nik ILIKE $2 ESCAPE '\\' \
-          OR p.email ILIKE $2 ESCAPE '\\' \
-          OR p.phone ILIKE $2 ESCAPE '\\' \
+          OR ($3 AND (p.nik ILIKE $2 ESCAPE '\\' \
+            OR p.email ILIKE $2 ESCAPE '\\' \
+            OR p.phone ILIKE $2 ESCAPE '\\')) \
       ))";
 
 pub(crate) async fn list(
@@ -48,6 +48,7 @@ pub(crate) async fn list(
     let rows = sqlx::query_as::<_, ParentRow>(LIST_PARENTS_SQL)
         .bind(filter.occupation_id)
         .bind(&search_pattern)
+        .bind(filter.search_personal)
         .bind(page.limit)
         .bind(page.offset)
         .fetch_all(pool)
@@ -56,6 +57,7 @@ pub(crate) async fn list(
     let total: i64 = sqlx::query_scalar(COUNT_PARENTS_SQL)
         .bind(filter.occupation_id)
         .bind(&search_pattern)
+        .bind(filter.search_personal)
         .fetch_one(pool)
         .await?;
 

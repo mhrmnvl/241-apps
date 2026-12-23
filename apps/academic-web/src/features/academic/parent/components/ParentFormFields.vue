@@ -15,6 +15,7 @@ import { INCOME_RANGE_OPTIONS } from '../types'
 
 defineProps<{
   formError: string | null
+  hidePersonal: boolean
   canReadOccupations: boolean
   occupationOptions: ComboboxOption[]
   fallbackOccupationName: string
@@ -42,6 +43,17 @@ defineProps<{
     </AlertDescription>
   </Alert>
 
+  <Alert
+    v-if="hidePersonal"
+    role="status"
+  >
+    <AlertCircle class="size-4" />
+    <AlertDescription>
+      Data pribadi disembunyikan karena akun Anda tidak memiliki izin
+      melihatnya. Isinya tidak berubah saat Anda menyimpan.
+    </AlertDescription>
+  </Alert>
+
   <FloatingField
     v-slot="{ componentField }"
     name="name"
@@ -56,51 +68,53 @@ defineProps<{
     </FormControl>
   </FloatingField>
 
-  <FloatingField
-    v-slot="{ componentField }"
-    name="nik"
-    label="NIK"
-    required
-  >
-    <FormControl>
-      <Input
-        maxlength="16"
-        inputmode="numeric"
-        v-bind="componentField"
-      />
-    </FormControl>
-  </FloatingField>
-
-  <div class="grid grid-cols-2 gap-3">
+  <template v-if="!hidePersonal">
     <FloatingField
       v-slot="{ componentField }"
-      name="birthPlace"
-      label="Tempat Lahir"
+      name="personal.nik"
+      label="NIK"
       required
     >
       <FormControl>
         <Input
-          maxlength="100"
+          maxlength="16"
+          inputmode="numeric"
           v-bind="componentField"
         />
       </FormControl>
     </FloatingField>
 
-    <FloatingField
-      v-slot="{ componentField }"
-      name="birthDate"
-      label="Tanggal Lahir"
-      required
-      always-float
-    >
-      <FormControl>
-        <Input
-          type="date"
-          v-bind="componentField"
-        />
-      </FormControl>
-    </FloatingField>
-  </div>
+    <div class="grid grid-cols-2 gap-3">
+      <FloatingField
+        v-slot="{ componentField }"
+        name="personal.birthPlace"
+        label="Tempat Lahir"
+        required
+      >
+        <FormControl>
+          <Input
+            maxlength="100"
+            v-bind="componentField"
+          />
+        </FormControl>
+      </FloatingField>
+
+      <FloatingField
+        v-slot="{ componentField }"
+        name="personal.birthDate"
+        label="Tanggal Lahir"
+        required
+        always-float
+      >
+        <FormControl>
+          <Input
+            type="date"
+            v-bind="componentField"
+          />
+        </FormControl>
+      </FloatingField>
+    </div>
+  </template>
 
   <FloatingField
     v-if="canReadOccupations"
@@ -163,29 +177,31 @@ defineProps<{
     </Select>
   </FloatingField>
 
-  <FloatingField
-    v-slot="{ componentField }"
-    name="phone"
-    label="No. Telepon"
-  >
-    <FormControl>
-      <Input
-        maxlength="15"
-        v-bind="componentField"
-      />
-    </FormControl>
-  </FloatingField>
+  <template v-if="!hidePersonal">
+    <FloatingField
+      v-slot="{ componentField }"
+      name="personal.phone"
+      label="No. Telepon"
+    >
+      <FormControl>
+        <Input
+          maxlength="15"
+          v-bind="componentField"
+        />
+      </FormControl>
+    </FloatingField>
 
-  <FloatingField
-    v-slot="{ componentField }"
-    name="email"
-    label="Email"
-  >
-    <FormControl>
-      <Input
-        type="email"
-        v-bind="componentField"
-      />
-    </FormControl>
-  </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="personal.email"
+      label="Email"
+    >
+      <FormControl>
+        <Input
+          type="email"
+          v-bind="componentField"
+        />
+      </FormControl>
+    </FloatingField>
+  </template>
 </template>

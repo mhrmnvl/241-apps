@@ -7,7 +7,7 @@ use platform_core::response::ApiResponse;
 use uuid::Uuid;
 
 use super::super::domain::{
-    EmployeeAccountStatusDto, EmployeeDto, EmployeeSummaryDto, ProfileResponseDto,
+    EmployeeAccountStatusDto, EmployeeDto, EmployeeSummaryDto, ProfileResponseDto, READ_PERSONAL,
     UpdateEmployeeProfileInput,
 };
 use super::super::use_cases;
@@ -79,7 +79,7 @@ pub(crate) async fn handle_update_employee_profile(
     Path(id): Path<Uuid>,
     Json(input): Json<UpdateEmployeeProfileInput>,
 ) -> Result<ApiResponse<ProfileResponseDto>, AppError> {
-    assert_permissions(&user, &["employees.update"])?;
+    assert_permissions(&user, &["employees.update", READ_PERSONAL])?;
     Ok(ApiResponse::ok(
         use_cases::profile::execute(&state, id, input).await?,
     ))

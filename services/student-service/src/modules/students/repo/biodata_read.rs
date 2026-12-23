@@ -13,6 +13,7 @@ struct BiodataParentLinkRow {
     relation: String,
     is_primary: bool,
     name: String,
+    phone: Option<String>,
     occupation_id: Uuid,
 }
 
@@ -24,11 +25,9 @@ pub(crate) async fn list_biodata_by_ids(
         return Ok(Vec::new());
     }
     let students = sqlx::query_as::<_, BiodataStudentRow>(
-        "SELECT id, user_id, child_order, family_status, \
-                previous_school_name, admitted_at, admitted_grade_id \
-         FROM students \
-         WHERE id = ANY($1) AND deleted_at IS NULL \
-         ORDER BY id ASC",
+        "SELECT id, user_id, child_order, family_status, previous_school_name, \
+                admitted_at, admitted_grade_id \
+         FROM students WHERE id = ANY($1) AND deleted_at IS NULL ORDER BY id",
     )
     .bind(ids)
     .fetch_all(pool)
@@ -38,7 +37,7 @@ pub(crate) async fn list_biodata_by_ids(
     }
     let student_ids: Vec<Uuid> = students.iter().map(|s| s.id).collect();
     let links = sqlx::query_as::<_, BiodataParentLinkRow>(
-        "SELECT sp.student_id, sp.relation, sp.is_primary, p.name, p.occupation_id \
+        "SELECT sp.student_id, sp.relation, sp.is_primary, p.name, p.phone, p.occupation_id \
          FROM student_parents sp \
          JOIN parents p ON p.id = sp.parent_id \
          WHERE sp.student_id = ANY($1) \
@@ -59,6 +58,7 @@ pub(crate) async fn list_biodata_by_ids(
                 relation: link.relation,
                 is_primary: link.is_primary,
                 name: link.name,
+                phone: link.phone,
                 occupation_id: link.occupation_id,
             });
     }

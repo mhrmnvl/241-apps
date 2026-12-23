@@ -33,6 +33,8 @@ fn build_app(
     Ok(router().with_state(state))
 }
 
+const READER: &[&str] = &["parents.read", "students.read", "students.read-personal"];
+
 fn parent_identities() -> Arc<MockIdentityPort> {
     Arc::new(
         MockIdentityPort::new()
@@ -44,9 +46,10 @@ fn parent_identities() -> Arc<MockIdentityPort> {
                     "parents.create",
                     "parents.update",
                     "parents.delete",
+                    "students.read-personal",
                 ],
             )
-            .with_user("read-token", Uuid::new_v4(), &["parents.read"]),
+            .with_user("read-token", Uuid::new_v4(), READER),
     )
 }
 
@@ -327,8 +330,8 @@ async fn create_parent_rejects_duplicate_nik_409_missing_occupation_404_and_inac
     .await?;
     assert_eq!(created_status, StatusCode::CREATED);
     assert_eq!(created["data"]["name"], "Budi Santoso");
-    assert_eq!(created["data"]["nik"], "3204010101700001");
-    assert_eq!(created["data"]["birthDate"], "1970-01-01");
+    assert_eq!(created["data"]["personal"]["nik"], "3204010101700001");
+    assert_eq!(created["data"]["personal"]["birthDate"], "1970-01-01");
     assert_eq!(created["data"]["income"], "BETWEEN_1M_2M");
     assert_eq!(created["data"]["occupation"]["name"], "Wiraswasta");
     assert_eq!(created["data"]["education"]["name"], "S1");
@@ -490,9 +493,7 @@ async fn list_parents_searches_name_nik_email_phone_clamps_limit_100_orders_name
     )
     .await?;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["meta"]["page"], 1);
-    assert_eq!(body["meta"]["limit"], 100);
-    assert_eq!(body["meta"]["total"], 4);
+    assert_eq!(body["meta"], json!({ "page": 1, "limit": 100, "total": 4 }));
 
     let items = body["data"].as_array().ok_or("data array missing")?;
     assert_eq!(items.len(), 4);
@@ -665,8 +666,8 @@ async fn patch_parent_clears_nullable_fields_with_null_and_preserves_omitted_fie
     .await?;
     assert_eq!(preserve_status, StatusCode::OK);
     assert_eq!(preserved["data"]["name"], "Hendra Wijaya");
-    assert_eq!(preserved["data"]["email"], "hendra@example.com");
-    assert_eq!(preserved["data"]["phone"], "081234500001");
+    assert_eq!(preserved["data"]["personal"]["email"], "hendra@example.com");
+    assert_eq!(preserved["data"]["personal"]["phone"], "081234500001");
     assert_eq!(preserved["data"]["educationId"], edu_id.to_string());
     assert_eq!(preserved["data"]["income"], "ABOVE_3M");
 
@@ -720,14 +721,14 @@ async fn patch_parent_clears_nullable_fields_with_null_and_preserves_omitted_fie
     )
     .await?;
     assert_eq!(clear_status, StatusCode::OK);
-    assert!(cleared["data"]["email"].is_null());
-    assert!(cleared["data"]["phone"].is_null());
+    assert!(cleared["data"]["personal"]["email"].is_null());
+    assert!(cleared["data"]["personal"]["phone"].is_null());
     assert!(cleared["data"]["educationId"].is_null());
     assert!(cleared["data"]["education"].is_null());
     assert!(cleared["data"]["income"].is_null());
     assert_eq!(cleared["data"]["occupationId"], occ_b.to_string());
     assert_eq!(cleared["data"]["occupation"]["name"], "Pedagang");
-    assert_eq!(cleared["data"]["birthDate"], "1981-05-20");
+    assert_eq!(cleared["data"]["personal"]["birthDate"], "1981-05-20");
 
     let parsed_id = Uuid::parse_str(parent_id)?;
     let (db_email, db_phone, db_edu, db_income): (
@@ -965,7 +966,7 @@ fn student_identities() -> Arc<MockIdentityPort> {
                     "students.delete",
                 ],
             )
-            .with_user("read-token", Uuid::new_v4(), &["students.read"]),
+            .with_user("read-token", Uuid::new_v4(), READER),
     )
 }
 
@@ -1700,11 +1701,11 @@ async fn get_student_parent_by_id_returns_parent_occupation_and_student_profile_
     assert_eq!(body["data"]["isPrimary"], true);
     assert_eq!(body["data"]["parent"]["id"], parent_id.to_string());
     assert_eq!(body["data"]["parent"]["name"], "Ustadz Mahmud");
-    assert_eq!(body["data"]["parent"]["nik"], "3204010000030001");
-    assert_eq!(body["data"]["parent"]["birthPlace"], "Bandung");
-    assert_eq!(body["data"]["parent"]["birthDate"], "1978-05-14");
-    assert_eq!(body["data"]["parent"]["email"], "ortu@example.com");
-    assert_eq!(body["data"]["parent"]["phone"], "081234567890");
+    assert_eq!(
+        body["data"]["parent"]["personal"],
+        json!({ "nik": "3204010000030001", "birthPlace": "Bandung", "birthDate": "1978-05-14",
+            "email": "ortu@example.com", "phone": "081234567890" })
+    );
     assert_eq!(body["data"]["parent"]["occupationId"], occ_id.to_string());
     assert_eq!(body["data"]["parent"]["educationId"], edu_id.to_string());
     assert_eq!(

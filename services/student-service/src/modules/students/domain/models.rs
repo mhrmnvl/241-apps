@@ -1,4 +1,5 @@
 use jiff::civil::Date;
+use platform_core::auth::AuthenticatedUser;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -9,17 +10,13 @@ use crate::platform::academic_types::{
     ContextClassroomItem, ContextStructureItem, ContextSupervisorItem, ContextTeachingAssignment,
     SemesterContext,
 };
+use crate::shared::personal::{PersonalDto, may_read_personal};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct StudentUserProfileDto {
     pub name: Option<String>,
-    pub nik: Option<String>,
     pub gender: Option<String>,
-    pub birth_place: Option<String>,
-    pub birth_date: Option<String>,
-    pub email: Option<String>,
-    pub phone: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -69,8 +66,16 @@ pub struct StudentDto {
     pub admitted_at: Option<Date>,
     pub admitted_grade_id: Option<Uuid>,
     pub user: StudentUserDto,
+    pub personal: Option<PersonalDto>,
     pub grade: Option<StudentGradeDto>,
     pub enrollments: Vec<StudentEnrollmentItemDto>,
+}
+
+impl StudentDto {
+    pub(crate) fn for_reader(mut self, user: &AuthenticatedUser) -> Self {
+        self.personal = self.personal.filter(|_| may_read_personal(user));
+        self
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

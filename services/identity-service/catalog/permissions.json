@@ -1051,6 +1051,12 @@
   },
   {
     "module": "employees",
+    "action": "read-personal",
+    "code": "employees.read-personal",
+    "description": "Read NIK, birth place and date, email and phone of employees"
+  },
+  {
+    "module": "employees",
     "action": "update",
     "code": "employees.update",
     "description": "Update employee records"
@@ -2788,6 +2794,12 @@
     "action": "read-own",
     "code": "students.read-own",
     "description": "Read your own student record"
+  },
+  {
+    "module": "students",
+    "action": "read-personal",
+    "code": "students.read-personal",
+    "description": "Read NIK, birth place and date, email and phone of students and parents"
   },
   {
     "module": "students",

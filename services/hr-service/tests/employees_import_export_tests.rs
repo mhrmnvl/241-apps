@@ -116,6 +116,13 @@ fn make_app_with_bulk_timeout(
     Ok(build_router(state))
 }
 
+const OPERATOR: &[&str] = &[
+    "employees.read",
+    "employees.read-personal",
+    "employees.create",
+    "employees.update",
+];
+
 async fn mount_identity(server: &MockServer, perms: &[&str]) {
     Mock::given(method("POST"))
         .and(path("/auth/introspect"))
@@ -349,7 +356,7 @@ async fn export_returns_filtered_sorted_xlsx_with_13_columns(pool: PgPool) -> Te
     assert_eq!(forbid_status, StatusCode::FORBIDDEN);
 
     mock.reset().await;
-    mount_identity(&mock, &["employees.read"]).await;
+    mount_identity(&mock, &["employees.read", "employees.read-personal"]).await;
 
     let pns_id = seeded_et_id(&pool, "PNS").await?;
     let gty_id = seeded_et_id(&pool, "GTY").await?;
@@ -478,7 +485,7 @@ async fn export_returns_filtered_sorted_xlsx_with_13_columns(pool: PgPool) -> Te
 
     let fresh_app = make_app(pool, &mock.uri())?;
     mock.reset().await;
-    mount_identity(&mock, &["employees.read"]).await;
+    mount_identity(&mock, &["employees.read", "employees.read-personal"]).await;
     Mock::given(method("POST"))
         .and(path("/profiles/batch"))
         .respond_with(ResponseTemplate::new(500))
@@ -503,7 +510,7 @@ async fn import_template_returns_xlsx_with_visible_template_and_hidden_referensi
     assert_eq!(forbid, StatusCode::FORBIDDEN);
 
     mock.reset().await;
-    mount_identity(&mock, &["employees.read"]).await;
+    mount_identity(&mock, &["employees.read", "employees.read-personal"]).await;
 
     sqlx::query("INSERT INTO employment_types (code, name) VALUES ('HONORER', 'Honorer')")
         .execute(&pool)
@@ -564,7 +571,7 @@ async fn bulk_import_is_strictly_read_only_and_rejects_unknown_or_blank_employme
     let mock = MockServer::start().await;
     let app = make_app(pool.clone(), &mock.uri())?;
 
-    mount_identity(&mock, &["employees.read"]).await;
+    mount_identity(&mock, &["employees.read", "employees.read-personal"]).await;
     let valid_xlsx = build_xlsx(
         &TEMPLATE_HEADERS,
         &[vec![
@@ -1179,11 +1186,7 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
 ) -> TestResult {
     let mock = MockServer::start().await;
     let app = make_app(pool.clone(), &mock.uri())?;
-    mount_identity(
-        &mock,
-        &["employees.read", "employees.create", "employees.update"],
-    )
-    .await;
+    mount_identity(&mock, OPERATOR).await;
 
     let pns_id = seeded_et_id(&pool, "PNS").await?;
     let pppk_id = seeded_et_id(&pool, "PPPK").await?;
@@ -1368,7 +1371,7 @@ async fn resolve_bulk_import_handles_skip_create_unknown_et_and_update_with_cach
     drop(provisions);
 
     mock.reset().await;
-    mount_identity(&mock, &["employees.read"]).await;
+    mount_identity(&mock, &["employees.read", "employees.read-personal"]).await;
     Mock::given(method("POST"))
         .and(path("/profiles/batch"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -1628,11 +1631,7 @@ async fn bulk_router_applies_bulk_timeout_and_body_limits_independently(
 ) -> TestResult {
     let mock = MockServer::start().await;
     let app = make_app_with_bulk_timeout(pool.clone(), &mock.uri(), Duration::from_millis(100))?;
-    mount_identity(
-        &mock,
-        &["employees.read", "employees.create", "employees.update"],
-    )
-    .await;
+    mount_identity(&mock, OPERATOR).await;
 
     let pns_id = seeded_et_id(&pool, "PNS").await?;
     insert_employee_row(&pool, Uuid::new_v4(), Some("19890001"), None, pns_id).await?;

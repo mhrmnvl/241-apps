@@ -18,6 +18,7 @@ const baseStudent: HomeroomStudentDto = {
   gender: 'MALE',
   birthPlace: 'Garut',
   birthDate: '2012-03-04',
+  parentContacts: [{ relation: 'FATHER', name: 'Budi', phone: '081234567890' }],
   extracurriculars: [
     { name: 'Pramuka', score: 90, grade: 'A', description: 'Aktif' },
     { name: '   ', score: null, grade: null, description: null },
@@ -103,6 +104,13 @@ function mountForm() {
 }
 
 describe('HomeroomStudentForm', () => {
+  it('shows the phone numbers of the parents', async () => {
+    const { wrapper } = mountForm()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Telepon Ayah')
+    expect(wrapper.text()).toContain('081234567890 (Budi)')
+  })
+
   it('renders Sekolah Asal from biodata and emits filtered extracurriculars on save', async () => {
     const { wrapper, onSave } = mountForm()
     await flushPromises()

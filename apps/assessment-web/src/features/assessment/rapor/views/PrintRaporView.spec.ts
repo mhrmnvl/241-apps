@@ -114,6 +114,7 @@ describe('PrintRaporView', () => {
           birthDate: '2012-03-04',
           extracurriculars: [],
           cocurriculars: [],
+          parentContacts: [],
           achievements: [],
           sickDays: 0,
           excusedDays: 0,

@@ -164,9 +164,18 @@ fn test_identities() -> Arc<MockIdentityPort> {
             .with_user(
                 "admin-token",
                 Uuid::new_v4(),
-                &["students.read", "students.create", "students.update"],
+                &[
+                    "students.read",
+                    "students.read-personal",
+                    "students.create",
+                    "students.update",
+                ],
             )
-            .with_user("read-token", Uuid::new_v4(), &["students.read"])
+            .with_user(
+                "read-token",
+                Uuid::new_v4(),
+                &["students.read", "students.read-personal"],
+            )
             .with_user("create-token", Uuid::new_v4(), &["students.create"])
             .with_user("update-token", Uuid::new_v4(), &["students.update"])
             .with_user("empty-token", Uuid::new_v4(), &[]),

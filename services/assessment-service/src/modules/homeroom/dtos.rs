@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
+use crate::platform::student_identity::ParentContactDto;
 use crate::shared::types::{
     CocurricularLevel, PredicateLetter, PrintSchoolHeader, PromotionStatus,
 };
@@ -64,6 +65,7 @@ pub(crate) struct HomeroomStudentDto {
     pub gender: Option<String>,
     pub birth_place: Option<String>,
     pub birth_date: Option<String>,
+    pub parent_contacts: Vec<ParentContactDto>,
     pub achievements: Vec<HomeroomAchievementDto>,
     pub cocurriculars: Vec<HomeroomCocurricularDto>,
     pub extracurriculars: Vec<HomeroomExtracurricularDto>,

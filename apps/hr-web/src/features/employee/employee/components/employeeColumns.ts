@@ -9,6 +9,7 @@ import type { Employee } from '../types'
 import { getPrimaryPosition } from '../utils'
 
 export interface EmployeeColumnActions {
+  canReadPersonal: boolean
   canUpdate: boolean
   canDelete: boolean
   onViewDetail: (employee: Employee) => void
@@ -17,6 +18,14 @@ export interface EmployeeColumnActions {
     employee: Employee,
     callbacks: DeleteActionCallbacks,
   ) => Promise<void>
+}
+
+const nikColumn: DataTableColumnDef<Employee> = {
+  id: 'nik',
+  header: 'NIK',
+  meta: { align: 'center' },
+  cell: ({ row }) => row.original.personal?.nik ?? '-',
+  accessorFn: (row) => row.personal?.nik,
 }
 
 function statusBadge(isActive: boolean) {
@@ -29,13 +38,7 @@ export function createEmployeeColumns(
   actions: EmployeeColumnActions,
 ): DataTableColumnDef<Employee>[] {
   return [
-    {
-      id: 'nik',
-      header: 'NIK',
-      meta: { align: 'center' },
-      cell: ({ row }) => row.original.user?.profile?.nik ?? '-',
-      accessorFn: (row) => row.user?.profile?.nik,
-    },
+    ...(actions.canReadPersonal ? [nikColumn] : []),
     {
       id: 'name',
       header: 'Nama Lengkap',

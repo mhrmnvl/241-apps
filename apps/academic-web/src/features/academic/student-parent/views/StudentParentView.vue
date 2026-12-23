@@ -64,6 +64,7 @@ watchDebounced(
 
 const columns = computed(() =>
   createStudentParentColumns({
+    canReadPersonal: can('students.read-personal'),
     canUpdate: can('students.update'),
     canDelete: can('students.delete'),
     onEdit: (item) => {

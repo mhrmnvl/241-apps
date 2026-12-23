@@ -1323,7 +1323,7 @@ async fn verify_me_responses(app: &Router, s_enrolled: Uuid) -> TestResult {
     .await?;
     assert_eq!(me_status, StatusCode::OK);
     assert_eq!(me_body["data"]["id"], json!(s_enrolled));
-    assert_eq!(me_body["data"]["user"]["profile"]["birthPlace"], "Bandung");
+    assert_eq!(me_body["data"]["personal"]["birthPlace"], "Bandung");
 
     let (ghost_me, _) = send_json(
         app,

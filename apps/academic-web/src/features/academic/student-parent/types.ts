@@ -17,6 +17,7 @@ export interface StudentParentListParams {
 }
 
 export interface StudentParentColumnActions {
+  canReadPersonal: boolean
   onEdit: (item: StudentParent) => void
   onDelete: (
     item: StudentParent,

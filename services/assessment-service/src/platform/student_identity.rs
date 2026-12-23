@@ -20,6 +20,14 @@ pub struct StudentBiodataParty {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+pub struct ParentContactDto {
+    pub relation: String,
+    pub name: String,
+    pub phone: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct StudentBiodataSummary {
     pub id: Uuid,
     pub user_id: Uuid,
@@ -39,6 +47,8 @@ pub struct StudentBiodataSummary {
     pub mother: Option<StudentBiodataParty>,
     #[serde(default)]
     pub guardian: Option<StudentBiodataParty>,
+    #[serde(default)]
+    pub parent_contacts: Vec<ParentContactDto>,
 }
 
 #[async_trait]

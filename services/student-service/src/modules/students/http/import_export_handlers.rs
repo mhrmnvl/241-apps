@@ -22,6 +22,7 @@ use crate::modules::students::use_cases::{
     bulk_import, export_students, import_template, resolve_bulk_import,
 };
 use crate::shared::excel::MAX_IMPORT_FILE_BYTES;
+use crate::shared::personal::READ_PERSONAL;
 use crate::state::StudentState;
 
 const XLSX_CONTENT_TYPE: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -45,7 +46,7 @@ pub(crate) async fn handle_export_students(
     State(state): State<StudentState>,
     Query(query): Query<ExportStudentsQuery>,
 ) -> Result<Response, AppError> {
-    assert_permissions(&user, &["students.read"])?;
+    assert_permissions(&user, &["students.read", READ_PERSONAL])?;
     let filter = ExportStudentsFilter {
         search: query.search,
         classroom_id: parse_optional_uuid(query.classroom_id.as_deref(), "classroomId")?,

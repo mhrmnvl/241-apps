@@ -15,6 +15,7 @@ use crate::modules::parents::domain::{
 };
 use crate::modules::parents::repo::{self, ParentRow};
 use crate::platform::academic_types::{EducationSummary, OccupationSummary};
+use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
 
 pub(crate) fn duplicate_nik_error(nik: &str) -> AppError {
@@ -123,11 +124,13 @@ fn to_parent_dto(
     Ok(ParentDto {
         id: row.id,
         name: row.name,
-        nik: row.nik,
-        birth_place: row.birth_place,
-        birth_date: row.birth_date.to_jiff(),
-        email: row.email,
-        phone: row.phone,
+        personal: Some(PersonalDto {
+            nik: row.nik,
+            birth_place: row.birth_place,
+            birth_date: row.birth_date.to_jiff().to_string(),
+            email: row.email,
+            phone: row.phone,
+        }),
         occupation_id: row.occupation_id,
         education_id: row.education_id,
         income,

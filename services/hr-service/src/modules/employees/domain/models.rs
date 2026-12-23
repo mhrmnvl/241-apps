@@ -1,4 +1,6 @@
 use jiff::civil::Date;
+use platform_core::access_control::assert_permissions;
+use platform_core::auth::AuthenticatedUser;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -8,6 +10,8 @@ use crate::modules::employment_types::domain::EmploymentTypeDto;
 use crate::platform::account_provisioning::{AccountProfile, AccountRecord};
 use crate::platform::profile_lookup::ProfileSummary;
 
+pub(crate) const READ_PERSONAL: &str = "employees.read-personal";
+
 pub type ProfileResponseDto = AccountProfile;
 pub type EmployeeAccountStatusDto = AccountRecord;
 
@@ -15,8 +19,13 @@ pub type EmployeeAccountStatusDto = AccountRecord;
 #[serde(rename_all = "camelCase")]
 pub struct EmployeeProfileRefDto {
     pub name: String,
-    pub nik: String,
     pub gender: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PersonalDto {
+    pub nik: String,
     pub birth_place: String,
     pub birth_date: Date,
     pub email: Option<String>,
@@ -42,7 +51,17 @@ pub struct EmployeeDto {
     pub employment_type_id: Uuid,
     pub employment_type: EmploymentTypeDto,
     pub user: Option<EmployeeUserDto>,
+    pub personal: Option<PersonalDto>,
     pub positions: Vec<EmployeePositionDto>,
+}
+
+impl EmployeeDto {
+    pub(crate) fn for_reader(mut self, user: &AuthenticatedUser) -> Self {
+        self.personal = self
+            .personal
+            .filter(|_| assert_permissions(user, &[READ_PERSONAL]).is_ok());
+        self
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -131,24 +150,31 @@ pub(crate) struct PublicSummaryPositionRow {
     pub category_code: String,
 }
 
-pub(crate) fn user_from_profile(profile: ProfileSummary) -> EmployeeUserDto {
-    EmployeeUserDto {
-        id: profile.user_id,
-        username: profile.username,
-        is_active: profile.is_active,
-        profile: Some(EmployeeProfileRefDto {
-            name: profile.name,
-            nik: profile.nik,
-            gender: profile.gender,
-            birth_place: profile.birth_place,
-            birth_date: profile.birth_date,
-            email: profile.email,
-            phone: profile.phone,
-        }),
-    }
-}
-
-pub(crate) fn attach_user(record: EmployeeRecord, user: Option<EmployeeUserDto>) -> EmployeeDto {
+pub(crate) fn attach_profile(
+    record: EmployeeRecord,
+    profile: Option<ProfileSummary>,
+) -> EmployeeDto {
+    let (user, personal) = profile
+        .map(|profile| {
+            let user = EmployeeUserDto {
+                id: profile.user_id,
+                username: profile.username,
+                is_active: profile.is_active,
+                profile: Some(EmployeeProfileRefDto {
+                    name: profile.name,
+                    gender: profile.gender,
+                }),
+            };
+            let personal = PersonalDto {
+                nik: profile.nik,
+                birth_place: profile.birth_place,
+                birth_date: profile.birth_date,
+                email: profile.email,
+                phone: profile.phone,
+            };
+            (user, personal)
+        })
+        .unzip();
     EmployeeDto {
         id: record.id,
         user_id: record.user_id,
@@ -157,6 +183,7 @@ pub(crate) fn attach_user(record: EmployeeRecord, user: Option<EmployeeUserDto>)
         employment_type_id: record.employment_type_id,
         employment_type: record.employment_type,
         user,
+        personal,
         positions: record.positions,
     }
 }

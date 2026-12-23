@@ -23,6 +23,7 @@ import ImportDropzone from './ImportDropzone.vue'
 const props = defineProps<{
   open: boolean
   isProcessing: boolean
+  hideExport?: boolean
   labels: ImportExportLabels
 }>()
 
@@ -73,7 +74,10 @@ watch(
           v-model="activeTab"
           class="w-full space-y-4"
         >
-          <TabsList class="grid w-full grid-cols-2">
+          <TabsList
+            v-if="!hideExport"
+            class="grid w-full grid-cols-2"
+          >
             <TabsTrigger value="import">
               {{ labels.importTabLabel }}
             </TabsTrigger>
@@ -121,6 +125,7 @@ watch(
           </TabsContent>
 
           <TabsContent
+            v-if="!hideExport"
             value="export"
             class="space-y-4"
           >

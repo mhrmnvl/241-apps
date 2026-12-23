@@ -119,6 +119,7 @@ const view = useEmployeeListView()
       v-model:open="view.importExport.isImportExportOpen.value"
       :is-processing="view.importExport.isImporting.value"
       :labels="employeeImportExportLabels"
+      :hide-export="!view.canReadPersonal.value"
       @download-template="void view.importExport.downloadTemplate()"
       @export-data="void view.importExport.exportData()"
       @import-data="void view.importExport.handleFileUpload($event)"

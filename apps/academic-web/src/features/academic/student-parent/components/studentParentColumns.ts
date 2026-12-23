@@ -8,6 +8,13 @@ import { Badge } from '@mts241alikhlash/ui/badge'
 import { getParentRelationLabel } from '@/features/academic/parent'
 import type { StudentParent, StudentParentColumnActions } from '../types'
 
+const nikColumn: DataTableColumnDef<StudentParent> = {
+  id: 'parentNik',
+  header: 'NIK',
+  cell: ({ row }) =>
+    h('code', { class: 'text-xs' }, row.original.parent?.personal?.nik ?? '-'),
+}
+
 export function createStudentParentColumns(
   actions: StudentParentColumnActions,
 ): DataTableColumnDef<StudentParent>[] {
@@ -27,12 +34,7 @@ export function createStudentParentColumns(
       header: 'Nama Orang Tua',
       cell: ({ row }) => h('div', row.original.parent?.name ?? '-'),
     },
-    {
-      id: 'parentNik',
-      header: 'NIK',
-      cell: ({ row }) =>
-        h('code', { class: 'text-xs' }, row.original.parent?.nik ?? '-'),
-    },
+    ...(actions.canReadPersonal ? [nikColumn] : []),
     {
       id: 'relation',
       header: 'Hubungan',

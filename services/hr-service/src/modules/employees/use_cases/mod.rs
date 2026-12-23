@@ -15,7 +15,7 @@ pub(super) mod update;
 
 use platform_core::error::AppError;
 
-use super::domain::{EmployeeDto, EmployeeRecord, attach_user, user_from_profile};
+use super::domain::{EmployeeDto, EmployeeRecord, attach_profile};
 use crate::state::HrState;
 
 pub(super) async fn enrich_one(
@@ -26,6 +26,6 @@ pub(super) async fn enrich_one(
         .profile_lookup
         .find_by_user_ids(&[record.user_id])
         .await?;
-    let user = profiles.remove(&record.user_id).map(user_from_profile);
-    Ok(attach_user(record, user))
+    let profile = profiles.remove(&record.user_id);
+    Ok(attach_profile(record, profile))
 }

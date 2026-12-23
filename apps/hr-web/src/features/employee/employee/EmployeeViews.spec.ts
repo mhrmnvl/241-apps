@@ -97,13 +97,15 @@ const sampleEmployee: Employee = {
     isActive: true,
     profile: {
       name: 'Budi Santoso',
-      nik: '3205012345678901',
       gender: 'MALE',
-      birthPlace: 'Garut',
-      birthDate: '1980-01-01',
-      email: null,
-      phone: null,
     },
+  },
+  personal: {
+    nik: '3205012345678901',
+    birthPlace: 'Garut',
+    birthDate: '1980-01-01',
+    email: null,
+    phone: null,
   },
 }
 
@@ -134,6 +136,22 @@ async function mountView(component: object, url: string) {
 }
 
 describe('Employee views', () => {
+  it('shows the NIK only with the permission for personal data', async () => {
+    listMock.mockResolvedValue({
+      data: [sampleEmployee],
+      meta: { total: 1, page: 1, limit: 10 },
+    })
+    heldPermissions.clear()
+    const hidden = await mountView(EmployeeListView, '/staff')
+    expect(hidden.text()).toContain('Budi Santoso')
+    expect(hidden.text()).not.toContain('NIK')
+
+    heldPermissions.add('employees.read-personal')
+    const shown = await mountView(EmployeeListView, '/staff')
+    expect(shown.text()).toContain('3205012345678901')
+    heldPermissions.clear()
+  })
+
   it('renders EmployeeListView rows and gates create/import actions on permissions', async () => {
     listMock.mockResolvedValue({
       data: [sampleEmployee],

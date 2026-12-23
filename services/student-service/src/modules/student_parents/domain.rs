@@ -1,8 +1,10 @@
-use jiff::civil::Date;
+use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
+
+use crate::shared::personal::{PersonalDto, may_read_personal};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -43,11 +45,7 @@ pub struct StudentParentNamedRefDto {
 pub struct StudentParentParentDto {
     pub id: Uuid,
     pub name: String,
-    pub nik: String,
-    pub birth_place: String,
-    pub birth_date: Date,
-    pub email: Option<String>,
-    pub phone: Option<String>,
+    pub personal: Option<PersonalDto>,
     pub occupation_id: Uuid,
     pub education_id: Option<Uuid>,
     pub occupation: Option<StudentParentNamedRefDto>,
@@ -118,4 +116,16 @@ pub(crate) struct ListStudentParentsFilter {
     pub relation: Option<ParentRelation>,
     pub is_primary: Option<bool>,
     pub search: Option<String>,
+    pub search_personal: bool,
+}
+
+impl StudentParentDto {
+    pub(crate) fn for_reader(mut self, user: &AuthenticatedUser) -> Self {
+        if let Some(parent) = &mut self.parent
+            && !may_read_personal(user)
+        {
+            parent.personal = None;
+        }
+        self
+    }
 }

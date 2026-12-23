@@ -5401,6 +5401,12 @@
               }
             ]
           },
+          "parentContacts": {
+            "items": {
+              "$ref": "#/components/schemas/ParentContactDto"
+            },
+            "type": "array"
+          },
           "promotionStatus": {
             "oneOf": [
               {
@@ -5452,6 +5458,7 @@
         },
         "required": [
           "enrollmentId",
+          "parentContacts",
           "achievements",
           "cocurriculars",
           "extracurriculars",
@@ -6486,6 +6493,25 @@
           "total",
           "page",
           "limit"
+        ],
+        "type": "object"
+      },
+      "ParentContactDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "relation",
+          "name",
+          "phone"
         ],
         "type": "object"
       },

@@ -366,7 +366,7 @@ fn route_people_enrollments(
 pub struct TestCtx {
     pub app: Router,
     pub world: Arc<RwLock<HomeroomWorld>>,
-    pub _server: MockServer,
+    pub server: MockServer,
 }
 
 pub async fn setup_app(
@@ -386,7 +386,7 @@ pub async fn setup_app(
     Ok(TestCtx {
         app: build_router(state),
         world: shared,
-        _server: server,
+        server,
     })
 }
 

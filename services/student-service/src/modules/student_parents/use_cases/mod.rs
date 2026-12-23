@@ -16,6 +16,7 @@ use crate::modules::student_parents::domain::{
 use crate::modules::student_parents::repo::StudentParentRow;
 use crate::platform::academic_types::{EducationSummary, OccupationSummary};
 use crate::platform::profile_lookup::ProfileSummary;
+use crate::shared::personal::PersonalDto;
 use crate::state::StudentState;
 
 pub(crate) fn not_found_error() -> AppError {
@@ -133,11 +134,13 @@ fn to_dto(
         parent: Some(StudentParentParentDto {
             id: row.parent_id,
             name: row.parent_name,
-            nik: row.parent_nik,
-            birth_place: row.parent_birth_place,
-            birth_date: row.parent_birth_date.to_jiff(),
-            email: row.parent_email,
-            phone: row.parent_phone,
+            personal: Some(PersonalDto {
+                nik: row.parent_nik,
+                birth_place: row.parent_birth_place,
+                birth_date: row.parent_birth_date.to_jiff().to_string(),
+                email: row.parent_email,
+                phone: row.parent_phone,
+            }),
             occupation_id: row.parent_occupation_id,
             education_id: row.parent_education_id,
             occupation: occ_map.get(&row.parent_occupation_id).cloned(),
