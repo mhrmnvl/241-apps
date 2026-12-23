@@ -246,7 +246,10 @@ mod tests {
                 "expected {code} for {case:?}, got {res:?}"
             );
         }
+    }
 
+    #[test]
+    fn validate_workflow_steps_sorts_the_steps_and_normalizes_the_roles() {
         let valid = validate_workflow_steps(&[
             step(2, " approver_l2 ", false),
             step(1, "  inventory_admin ", true),
