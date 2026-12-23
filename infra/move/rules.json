@@ -167,6 +167,9 @@
         }
       }
     },
+    "newTables": {
+      "login_lockouts": "starts empty: nobody is locked out"
+    },
     "startKeys": {
       "file_categories": "code",
       "permissions": "code",
@@ -193,6 +196,10 @@
     },
     "defaults": {
       "inventory_assets.next_unit_seq": "filled by after/inventory.sql"
+    },
+    "newTables": {
+      "inventory_asset_counters": "starts empty: a number that an asset already has is passed over",
+      "inventory_loan_counters": "filled by after/inventory.sql"
     },
     "startKeys": {
       "inventory_categories": "code",

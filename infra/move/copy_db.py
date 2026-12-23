@@ -102,9 +102,9 @@ def create_target(server, source, target):
                         .format(literal(target)))
     if found and found[0] != [COMMENT]:
         raise Stop("{} exists without the comment '{}' and is not dropped".format(target, COMMENT))
-    name = ident(target)
-    server.psql("postgres", "DROP DATABASE IF EXISTS {0} WITH (FORCE);\nCREATE DATABASE {0} OWNER {1} TEMPLATE template0;\n"
-                "COMMENT ON DATABASE {0} IS {2};\n".format(name, OWNER, literal(COMMENT)))
+    server.psql("postgres", "DROP DATABASE IF EXISTS {0} WITH (FORCE);\nCREATE DATABASE {0} OWNER {2} TEMPLATE template0;\n"
+                "COMMENT ON DATABASE {0} IS {3};\nDROP DATABASE IF EXISTS {1} WITH (FORCE);\nALTER DATABASE {0} RENAME TO {1};\n"
+                .format(ident(target + "_making"), ident(target), OWNER, literal(COMMENT)))
 
 
 def restore(server, source, target):
@@ -183,7 +183,7 @@ class Plan:
         self.rules, self.old, self.new = rules, old, new
         self.values = rules.get("values", {})
         self.skip_tables, self.skip_columns = rules.get("skipTables", {}), rules.get("skipColumns", {})
-        self.defaults = rules.get("defaults", {})
+        self.defaults, self.new_tables = rules.get("defaults", {}), rules.get("newTables", {})
         self.keys, self.keep = rules.get("startKeys", {}), rules.get("keepStart", [])
         for table in old:
             if table == "_prisma_migrations":
@@ -195,6 +195,8 @@ class Plan:
             else:
                 self.tables.append(table)
                 self.table(table, enums)
+        self.problems += ["new table {} has no entry in newTables".format(t) for t in new
+                          if t not in old and t not in self.new_tables and t != "_sqlx_migrations"]
         self.unused_rules()
         self.start = [t for t in self.tables if starting.get(t)]
         self.problems += ["{} has starting rows and is not in startKeys".format(t) for t in self.start if t not in self.keys]
@@ -238,6 +240,7 @@ class Plan:
         for section, names, known in (
                 ("skipTables", self.skip_tables, set(self.old)), ("skipColumns", self.skip_columns, old),
                 ("values", self.values, new), ("defaults", self.defaults, new - old),
+                ("newTables", self.new_tables, set(self.new) - set(self.old)),
                 ("startKeys", self.keys, set(self.new)), ("keepStart", self.keep, set(self.new))):
             self.problems += ["{} names {}, which does not exist".format(section, n) for n in names if n not in known]
 
@@ -287,10 +290,9 @@ def start_rows(server, target, plan):
     found = OrderedDict()
     for t in plan.start:
         if not plan.keys[t]:
-            rows = server.read(target, "SELECT count(*) FROM start.{0} WHERE NOT EXISTS (SELECT 1 FROM nest.{0});"
-                               .format(ident(t)))
-            missing = [] if rows[0][0] == "0" else ["{} rows, the old table is empty".format(rows[0][0])]
-            found[t] = {"putBack": [], "missing": missing}
+            number, filled = server.read(target, "SELECT count(*), EXISTS (SELECT 1 FROM nest.{0}) FROM start.{0};".format(ident(t)))[0]
+            reason = "there is no key to compare them with" if filled == "t" else "the old table is empty"
+            found[t] = {"putBack": [], "missing": ["{} rows, {}".format(number, reason)]}
             continue
         rows = server.read(target, "SELECT 'putBack', {0} FROM start.{1} r UNION ALL "
                            "SELECT 'missing', {0} FROM start.{2} r WHERE NOT EXISTS (SELECT 1 FROM public.{2} p WHERE {3} = {4}) "
@@ -318,6 +320,8 @@ def copy(args, server, rules, report):
     print("{}: check migrations and rows".format(args.database), flush=True)
     check_migrations(server, args.source, rules["migrations"])
     report["notes"] = check_rows(server, args.source, (args.files / "queries" / (args.database + ".sql")).read_text())
+    for text in report["notes"]:
+        print("note: " + text, flush=True)
     if args.check:
         return
     print("{}: restore the old schema".format(args.database), flush=True)
@@ -356,6 +360,10 @@ def copy(args, server, rules, report):
     for t, number in counts(server, args.target, plan.tables).items():
         report["tables"][t]["added"] = number - report["tables"][t]["after"]
         report["tables"][t]["after"] = number
+    fewer = ["{}: {} rows less after the second migrate".format(t, -n["added"])
+             for t, n in sorted(report["tables"].items()) if n["added"] < 0]
+    if fewer:
+        raise Stop("\n".join(fewer))
     report["startRows"] = start_rows(server, args.target, plan)
     server.psql(args.target, "SET client_min_messages = warning;\nDROP SCHEMA nest CASCADE;\nDROP SCHEMA start CASCADE;\nVACUUM ANALYZE;")
 

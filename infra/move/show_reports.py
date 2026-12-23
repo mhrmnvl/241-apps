@@ -19,6 +19,14 @@ def main():
         print(ROW.format(database, len(tables), sum(t["before"] for t in tables),
                          sum(t["missing"] + t["extra"] for t in tables), report["seconds"],
                          "ok" if report["ok"] else "STOPPED"))
+        for text in report["notes"]:
+            print("  note: " + text)
+        for name, left in sorted(report["skipped"].items()):
+            if left["rows"]:
+                print("  {} stays behind: {} rows, {}".format(name, left["rows"], left["reason"]))
+        for table, rows in sorted(report["tables"].items()):
+            if rows["added"]:
+                print("  {}: {} rows added by the new system".format(table, rows["added"]))
         for table, rows in sorted(report["startRows"].items()):
             for what, text in (("putBack", "put back"), ("missing", "not in the old data")):
                 if rows[what]:

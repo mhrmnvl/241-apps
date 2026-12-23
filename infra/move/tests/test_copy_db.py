@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -112,8 +114,11 @@ class CopyDb(unittest.TestCase):
                                                      "missing": 0, "extra": 0})
         self.assertEqual(report["skipped"], {"sessions": {"rows": 1, "reason": "everybody logs in again"},
                                              "zones.unused": {"rows": 1, "reason": "never read"}})
-        self.assertEqual(report["startRows"], {"zones": {"putBack": ["KEEP"], "missing": []}})
+        self.assertEqual(report["startRows"], {
+            "zones": {"putBack": ["KEEP"], "missing": []},
+            "apples": {"putBack": [], "missing": ["1 rows, there is no key to compare them with"]}})
         self.assertEqual(report["notes"], ["remarkable, zones: 1 ({})".format(ID(2))])
+        self.assertIn("note: remarkable, zones: 1 ({})".format(ID(2)), output)
         self.assertEqual(report["totals"], {"zones": "1000.00"})
         self.assertGreater(report["seconds"], 0)
 
@@ -130,6 +135,7 @@ class CopyDb(unittest.TestCase):
         self.assertEqual(code, 0, output)
         self.assertTrue(report["ok"])
         self.assertFalse(support.exists(self.target))
+        self.assertIn("note: remarkable, zones: 1 ({})".format(ID(2)), output)
         self.change_source("UPDATE zones SET amount = 12.50 WHERE code = 'A'")
         code, output, report = self.copy("--check")
         self.assertEqual(code, 1)
@@ -166,6 +172,40 @@ class CopyDb(unittest.TestCase):
     def test_a_new_column_without_a_source_stops(self):
         self.new = NEW + "ALTER TABLE apples ADD owner uuid DEFAULT gen_random_uuid() NOT NULL;"
         self.assertStops("apples.owner", target=True)
+
+    def test_a_new_table_without_a_rule_stops(self):
+        self.new = NEW + "CREATE TABLE baskets (id int);"
+        self.assertStops("new table baskets", target=True)
+        self.rules["newTables"] = {"baskets": "starts empty"}
+        self.assertEqual(self.copy()[0], 0)
+        self.rules["newTables"]["zones"] = "is not new"
+        self.assertStops("newTables names zones", target=True)
+
+    def test_a_break_while_the_target_is_made_does_not_block_the_next_start(self):
+        broken, wrapper = self.files / "broken", self.files / "pg"
+        broken.write_text("")
+        wrapper.write_text("""#!/bin/sh
+if [ "$1" = psql ] && [ -e {0} ]; then
+  cat >{0}.sql
+  if grep -q '^COMMENT ON' {0}.sql; then
+    rm {0}
+    sed '/^COMMENT ON/,$d' {0}.sql | {1} "$@"
+    exit 1
+  fi
+  {1} "$@" <{0}.sql
+  exit
+fi
+exec {1} "$@"
+""".format(broken, "docker exec -i -e PGUSER=mts241 " + support.CONTAINER))
+        wrapper.chmod(0o755)
+        self.addCleanup(support.drop, self.target + "_making")
+        code, output, _ = self.copy("--pg", str(wrapper))
+        self.assertEqual(code, 1, output)
+        self.assertFalse(broken.exists())
+        self.assertFalse(support.exists(self.target))
+        code, output, _ = self.copy()
+        self.assertEqual(code, 0, output)
+        self.assertFalse(support.exists(self.target + "_making"))
 
     def test_an_unknown_pair_of_types_stops(self):
         self.new = NEW.replace("weight double precision", "weight integer")
@@ -223,6 +263,11 @@ class CopyDb(unittest.TestCase):
                                                      "missing": 0, "extra": 0})
         self.assertEqual(report["startRows"]["zones"], {"putBack": [], "missing": ["KEEP"]})
 
+    def test_rows_removed_by_the_second_migrate_stop(self):
+        (self.files / "new/sync").mkdir()
+        (self.files / "new/sync/1.sql").write_text("DELETE FROM apples WHERE weight IS NULL AND zone_id = '{}'".format(ID(2)))
+        self.assertStops("apples", "1 rows less", target=True)
+
     def test_starting_rows_without_a_key_are_listed_when_the_old_table_is_empty(self):
         self.change_source("DELETE FROM apples")
         code, output, report = self.copy()
@@ -246,6 +291,22 @@ class CopyDb(unittest.TestCase):
     def test_a_migrate_command_that_fails_stops(self):
         self.new = "SELECT broken"
         self.assertStops("migrate", target=True)
+
+
+class ShowReports(unittest.TestCase):
+    def test_rows_left_behind_and_added_are_shown(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "student.json").write_text(json.dumps({
+                "ok": True, "seconds": 1, "startRows": {}, "notes": ["remarkable, zones: 1 (x)"],
+                "tables": {"zones": {"before": 2, "missing": 0, "extra": 0, "added": 3},
+                           "apples": {"before": 2, "missing": 0, "extra": 0, "added": 0}},
+                "skipped": {"zones.unused": {"rows": 4, "reason": "never read"}, "sessions": {"rows": 0, "reason": "empty"}}}))
+            output = subprocess.check_output([sys.executable, str(support.MOVE / "show_reports.py"), folder, "student"]).decode()
+        self.assertIn("note: remarkable, zones: 1 (x)", output)
+        self.assertIn("zones.unused stays behind: 4 rows, never read", output)
+        self.assertIn("zones: 3 rows added by the new system", output)
+        self.assertNotIn("sessions", output)
+        self.assertNotIn("apples", output)
 
 
 if __name__ == "__main__":
