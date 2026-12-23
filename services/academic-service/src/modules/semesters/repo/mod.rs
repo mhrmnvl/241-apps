@@ -122,19 +122,19 @@ pub(crate) async fn find_first_local_dependent(
 ) -> Result<Option<&'static str>, AppError> {
     let checks = [
         (
-            "teaching assignments",
+            "penugasan mengajar",
             "SELECT EXISTS (SELECT 1 FROM teaching_assignments WHERE semester_id = $1 AND deleted_at IS NULL)",
         ),
         (
-            "homeroom teachers",
+            "wali kelas",
             "SELECT EXISTS (SELECT 1 FROM classroom_supervisors WHERE semester_id = $1 AND deleted_at IS NULL)",
         ),
         (
-            "class structures",
+            "struktur kelas",
             "SELECT EXISTS (SELECT 1 FROM classroom_structures WHERE semester_id = $1 AND deleted_at IS NULL)",
         ),
         (
-            "academic calendar entries",
+            "agenda kalender akademik",
             "SELECT EXISTS (SELECT 1 FROM academic_calendars WHERE semester_id = $1 AND deleted_at IS NULL)",
         ),
     ];

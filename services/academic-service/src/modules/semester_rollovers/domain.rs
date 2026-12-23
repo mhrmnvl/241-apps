@@ -70,7 +70,7 @@ pub(crate) fn validate_distinct_semesters(
 ) -> Result<(), AppError> {
     if source_id == target_id {
         return Err(AppError::bad_request(
-            "Source and target semester must be different",
+            "Semester asal dan semester tujuan harus berbeda",
         ));
     }
     Ok(())
@@ -82,12 +82,12 @@ pub(crate) fn validate_semester_pair(
 ) -> Result<(), AppError> {
     if source.academic_year_id != target.academic_year_id {
         return Err(AppError::bad_request(
-            "Rollover only allowed within the same academic year. Use promotion for cross-year transitions.",
+            "Pindah semester hanya untuk tahun ajaran yang sama. Gunakan kenaikan kelas untuk pindah tahun ajaran.",
         ));
     }
     if source.type_id == target.type_id {
         return Err(AppError::bad_request(
-            "Source and target semester type must be different",
+            "Semester asal dan semester tujuan harus berbeda jenis, misalnya Ganjil ke Genap",
         ));
     }
     Ok(())
@@ -111,7 +111,7 @@ mod tests {
         );
         assert_eq!(
             err.map(|e| e.to_string()).as_deref(),
-            Some("Source and target semester must be different")
+            Some("Semester asal dan semester tujuan harus berbeda")
         );
     }
 
@@ -148,7 +148,7 @@ mod tests {
         assert_eq!(
             cross_err.map(|e| e.to_string()).as_deref(),
             Some(
-                "Rollover only allowed within the same academic year. Use promotion for cross-year transitions."
+                "Pindah semester hanya untuk tahun ajaran yang sama. Gunakan kenaikan kelas untuk pindah tahun ajaran."
             )
         );
 
@@ -161,7 +161,7 @@ mod tests {
         );
         assert_eq!(
             same_type_err.map(|e| e.to_string()).as_deref(),
-            Some("Source and target semester type must be different")
+            Some("Semester asal dan semester tujuan harus berbeda jenis, misalnya Ganjil ke Genap")
         );
         assert!(validate_semester_pair(&s1, &s_valid).is_ok());
     }

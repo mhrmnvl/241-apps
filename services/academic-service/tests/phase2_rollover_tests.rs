@@ -400,7 +400,7 @@ async fn assert_auth_and_validations(app: &TestApp, fx: &RolloverFixture) -> Tes
         b_same["message"]
             .as_str()
             .unwrap_or("")
-            .contains("Source and target semester must be different")
+            .contains("Semester asal dan semester tujuan harus berbeda")
     );
 
     assert_not_found_validations(app, fx).await?;
@@ -411,7 +411,7 @@ async fn assert_auth_and_validations(app: &TestApp, fx: &RolloverFixture) -> Tes
         b_yr["message"]
             .as_str()
             .unwrap_or("")
-            .contains("Rollover only allowed within the same academic year")
+            .contains("Pindah semester hanya untuk tahun ajaran yang sama")
     );
     assert_eq!(app.student_lookup.call_count(), 0);
     Ok(())
@@ -547,7 +547,7 @@ async fn assert_same_type_rejected(
         body["message"]
             .as_str()
             .unwrap_or("")
-            .contains("Source and target semester type must be different")
+            .contains("Semester asal dan semester tujuan harus berbeda jenis")
     );
     assert_eq!(app.student_lookup.call_count(), calls_before);
     Ok(())
