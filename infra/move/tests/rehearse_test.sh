@@ -132,6 +132,16 @@ for db in $REHEARSAL_DATABASES; do
     age -r "$(sed 's/.*: //' "$work/public")" -o "$work/backup/$db.dump.age"
 done
 (cd "$work/backup" && sha256sum -- *.dump.age >SHA256SUMS)
+query postgres <<<"CREATE DATABASE leak"
+query leak <<<"CREATE TABLE people (name text CHECK (current_setting('application_name') <> 'pg_restore'));
+  INSERT INTO people VALUES ('Santri Rahasia')"
+cp -r "$work/backup" "$work/leak"
+docker exec rehearsal-postgres pg_dump -U mts241 --format=custom leak |
+  age -r "$(sed 's/.*: //' "$work/public")" >"$work/leak/hr.dump.age"
+(cd "$work/leak" && sha256sum -- *.dump.age >SHA256SUMS)
+refuses "violates check constraint" restore "$work/leak" "$work/key"
+! grep -q Rahasia "$work/out" || fail "a failed restore prints a row"
+query postgres <<<"DROP DATABASE leak"
 query identity <<<"TRUNCATE users CASCADE"
 passes restore "$work/backup" "$work/key"
 same "$(query identity <<<'SELECT count(*) FROM users')" 5 "users after restore"

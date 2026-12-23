@@ -106,10 +106,14 @@ run_samples() {
 }
 
 decrypt() {
-  local db=$3
+  local db=$3 errors
   fresh "$db"
-  age -d -i "$2" "$1/$db.dump.age" |
-    docker exec -i rehearsal-postgres pg_restore -U mts241 -d "$db" --no-owner --no-privileges --exit-on-error
+  errors=$(age -d -i "$2" "$1/$db.dump.age" |
+    docker exec -i rehearsal-postgres pg_restore -U mts241 -d "$db" --no-owner --no-privileges --exit-on-error 2>&1 >/dev/null) || {
+    echo "$db: not restored" >&2
+    PYTHONPATH=$here python3 -c 'import sys; from copy_db import safe; print(safe(sys.stdin.read()))' <<<"$errors" >&2
+    return 1
+  }
   echo "$db: restored"
 }
 
