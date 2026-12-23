@@ -39,24 +39,24 @@ impl SameOriginChecker {
             .and_then(|v| v.to_str().ok())
             .map(str::trim)
             .filter(|v| !v.is_empty())
-            .ok_or_else(|| AppError::forbidden("Cross-origin request refused"))?;
+            .ok_or_else(|| AppError::forbidden("Permintaan dari situs lain ditolak"))?;
         let host = headers
             .get(HOST)
             .and_then(|v| v.to_str().ok())
             .map(str::trim)
             .filter(|v| !v.is_empty())
-            .ok_or_else(|| AppError::forbidden("Cross-origin request refused"))?;
+            .ok_or_else(|| AppError::forbidden("Permintaan dari situs lain ditolak"))?;
 
         if self.is_prod {
             if origin == format!("https://{host}") {
                 return Ok(());
             }
-            return Err(AppError::forbidden("Cross-origin request refused"));
+            return Err(AppError::forbidden("Permintaan dari situs lain ditolak"));
         }
 
         if origin == format!("http://{host}") || self.dev_allowed_origins.contains(origin) {
             return Ok(());
         }
-        Err(AppError::forbidden("Cross-origin request refused"))
+        Err(AppError::forbidden("Permintaan dari situs lain ditolak"))
     }
 }

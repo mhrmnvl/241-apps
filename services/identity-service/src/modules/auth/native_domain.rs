@@ -49,7 +49,7 @@ pub fn validate_device_id(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.len() > 100 {
         return Err(AppError::bad_request(
-            "deviceId must be between 1 and 100 characters",
+            "ID perangkat harus 1 sampai 100 karakter",
         ));
     }
     Ok(trimmed.to_owned())

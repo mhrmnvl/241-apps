@@ -9,7 +9,7 @@ use crate::state::IdentityState;
 pub async fn execute(state: &IdentityState, user_id: Uuid) -> Result<AuthMeResponseDto, AppError> {
     let user = queries::find_user_by_id(&state.pool, user_id)
         .await?
-        .ok_or_else(|| AppError::not_found("User not found"))?;
+        .ok_or_else(|| AppError::not_found("Pengguna tidak ditemukan"))?;
     let (role_codes, permissions) = load_user_grants(&state.pool, user.id).await?;
     Ok(AuthMeResponseDto {
         id: user.id.to_string(),

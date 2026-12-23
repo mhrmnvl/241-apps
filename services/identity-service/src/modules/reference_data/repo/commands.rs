@@ -23,7 +23,7 @@ pub async fn create_religion(
         Ok(r) => Ok(r.into()),
         Err(err) if is_unique(&err) => Err(AppError::conflict(
             "RELIGION_EXISTS",
-            "Religion name already exists",
+            "Nama agama sudah terdaftar",
         )),
         Err(err) => Err(err.into()),
     }
@@ -51,7 +51,7 @@ pub async fn update_religion(
         Ok(opt) => Ok(opt.map(Into::into)),
         Err(err) if is_unique(&err) => Err(AppError::conflict(
             "RELIGION_EXISTS",
-            "Religion name already exists",
+            "Nama agama sudah terdaftar",
         )),
         Err(err) => Err(err.into()),
     }
@@ -66,7 +66,7 @@ pub async fn soft_delete_religion(pool: &PgPool, id: Uuid) -> Result<bool, AppEr
     if in_use {
         return Err(AppError::conflict(
             "RELIGION_IN_USE",
-            "Religion is referenced by existing profiles",
+            "Agama masih digunakan pada data profil sehingga tidak dapat dihapus",
         ));
     }
     let affected =
@@ -96,7 +96,7 @@ pub async fn create_blood_type(
         Ok(r) => Ok(r.into()),
         Err(err) if is_unique(&err) => Err(AppError::conflict(
             "BLOOD_TYPE_EXISTS",
-            "Blood type name already exists",
+            "Golongan darah sudah terdaftar",
         )),
         Err(err) => Err(err.into()),
     }
@@ -124,7 +124,7 @@ pub async fn update_blood_type(
         Ok(opt) => Ok(opt.map(Into::into)),
         Err(err) if is_unique(&err) => Err(AppError::conflict(
             "BLOOD_TYPE_EXISTS",
-            "Blood type name already exists",
+            "Golongan darah sudah terdaftar",
         )),
         Err(err) => Err(err.into()),
     }
@@ -139,7 +139,7 @@ pub async fn soft_delete_blood_type(pool: &PgPool, id: Uuid) -> Result<bool, App
     if in_use {
         return Err(AppError::conflict(
             "BLOOD_TYPE_IN_USE",
-            "Blood type is referenced by existing profiles",
+            "Golongan darah masih digunakan pada data profil sehingga tidak dapat dihapus",
         ));
     }
     let affected = sqlx::query(

@@ -14,9 +14,7 @@ pub async fn execute(
     if repo::is_user_break_glass(&state.pool, id).await?
         && !repo::is_user_break_glass(&state.pool, caller_id).await?
     {
-        return Err(AppError::forbidden(
-            "Break-glass account cannot be modified",
-        ));
+        return Err(AppError::forbidden("Akun darurat tidak dapat diubah"));
     }
     let username = match dto.username.as_deref() {
         Some(raw) => Some(validate_username(raw)?),
@@ -30,7 +28,7 @@ pub async fn execute(
             } else {
                 current = repo::find_by_id(&state.pool, id)
                     .await?
-                    .ok_or_else(|| AppError::not_found("User not found"))?;
+                    .ok_or_else(|| AppError::not_found("Pengguna tidak ditemukan"))?;
                 &current.username
             };
             platform_core::password_policy::check_password(raw, Some(effective))?;
@@ -45,5 +43,5 @@ pub async fn execute(
         password_hash.as_deref(),
     )
     .await?
-    .ok_or_else(|| AppError::not_found("User not found"))
+    .ok_or_else(|| AppError::not_found("Pengguna tidak ditemukan"))
 }

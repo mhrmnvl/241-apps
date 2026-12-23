@@ -68,7 +68,7 @@ pub fn validate_segment(label: &str, raw: &str) -> Result<String, AppError> {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
     {
         return Err(AppError::bad_request(format!(
-            "{label} must be 1-50 lowercase letters, digits, or hyphens"
+            "{label} harus 1 sampai 50 karakter berupa huruf kecil, angka, atau tanda hubung"
         )));
     }
     Ok(trimmed.to_owned())
@@ -76,9 +76,9 @@ pub fn validate_segment(label: &str, raw: &str) -> Result<String, AppError> {
 
 pub fn validate_description(raw: Option<&str>) -> Result<Option<String>, AppError> {
     match raw {
-        Some(v) if v.trim().len() > 255 => Err(AppError::bad_request(
-            "Description must be at most 255 characters",
-        )),
+        Some(v) if v.trim().len() > 255 => {
+            Err(AppError::bad_request("Deskripsi maksimal 255 karakter"))
+        }
         Some(v) => Ok(Some(v.trim().to_owned())),
         None => Ok(None),
     }

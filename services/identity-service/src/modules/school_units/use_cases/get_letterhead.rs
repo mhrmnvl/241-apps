@@ -12,7 +12,7 @@ pub async fn execute(pool: &PgPool) -> Result<SchoolUnitLetterheadResponseDto, A
         .ok_or_else(|| {
             AppError::not_found_code(
                 "SCHOOL_UNIT_NOT_SET_UP",
-                "School unit has not been set up yet",
+                "Profil sekolah belum diisi. Admin dapat melengkapinya di menu Profil Sekolah.",
             )
         })?;
     let primary = detail

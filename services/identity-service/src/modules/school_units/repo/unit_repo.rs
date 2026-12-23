@@ -86,7 +86,7 @@ pub async fn create_school_unit(
         Ok(id) => Ok(id),
         Err(err) if is_unique(&err) => Err(AppError::conflict(
             "SCHOOL_UNIT_NPSN_EXISTS",
-            "School unit NPSN already exists",
+            "NPSN sudah terdaftar",
         )),
         Err(err) => Err(err.into()),
     }
@@ -135,7 +135,7 @@ pub async fn update_school_unit(
         Ok(_) => Ok(()),
         Err(err) if is_unique(&err) => Err(AppError::conflict(
             "SCHOOL_UNIT_NPSN_EXISTS",
-            "School unit NPSN already exists",
+            "NPSN sudah terdaftar",
         )),
         Err(err) => Err(err.into()),
     }

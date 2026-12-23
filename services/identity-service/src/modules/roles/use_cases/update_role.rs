@@ -15,10 +15,10 @@ pub async fn execute(
 ) -> Result<RoleWithPermissionsResponseDto, AppError> {
     let role = queries::find_role_row(pool, role_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Role not found"))?;
+        .ok_or_else(|| AppError::not_found("Role tidak ditemukan"))?;
     if role.code == catalog::break_glass_role_code() {
         return Err(AppError::forbidden(format!(
-            "The {} role cannot be modified",
+            "Role {} adalah role sistem sehingga tidak dapat diubah",
             role.code
         )));
     }
@@ -36,5 +36,5 @@ pub async fn execute(
     .await?;
     queries::find_role_with_permissions(pool, role_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Role not found"))
+        .ok_or_else(|| AppError::not_found("Role tidak ditemukan"))
 }

@@ -13,14 +13,14 @@ pub async fn execute(
 ) -> Result<(), AppError> {
     let role = queries::find_role_row(pool, role_id)
         .await?
-        .ok_or_else(|| AppError::not_found("Role not found"))?;
+        .ok_or_else(|| AppError::not_found("Role tidak ditemukan"))?;
     if role.code == catalog::break_glass_role_code()
         && !queries::is_user_break_glass(pool, caller_id).await?
     {
-        return Err(AppError::not_found("Role not found"));
+        return Err(AppError::not_found("Role tidak ditemukan"));
     }
     if !commands::unassign_role(pool, role_id, target_user_id).await? {
-        return Err(AppError::not_found("Role assignment not found"));
+        return Err(AppError::not_found("Pengguna tidak memiliki role tersebut"));
     }
     Ok(())
 }

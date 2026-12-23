@@ -13,6 +13,8 @@ use crate::state::IdentityState;
 
 use super::central_session::{OpenedCentralSession, open_central_session};
 
+const DEACTIVATED_MESSAGE: &str = "Akun Anda dinonaktifkan. Hubungi administrator.";
+
 pub struct ResolvedOAuthUser {
     pub user: Option<VerifiedUser>,
     pub outcome: Option<OAuthOutcome>,
@@ -48,7 +50,7 @@ async fn find_existing_oauth_user(
     {
         let user = queries::find_user_by_id(&state.pool, uid)
             .await?
-            .ok_or_else(|| AppError::unauthorized("User account is deactivated"))?;
+            .ok_or_else(|| AppError::unauthorized(DEACTIVATED_MESSAGE))?;
         let outcome = (intent == OAuthIntent::Signup).then_some(OAuthOutcome::SignupExisting);
         return Ok(Some(ResolvedOAuthUser {
             user: Some(user),
@@ -58,7 +60,7 @@ async fn find_existing_oauth_user(
 
     if !info.email_verified {
         return Err(AppError::unauthorized(
-            "google account email is not verified",
+            "Email akun Google Anda belum terverifikasi",
         ));
     }
 
@@ -142,7 +144,7 @@ pub async fn execute_applicant_oauth(
         });
     };
     if !user.is_active || user.deleted_at.is_some() {
-        return Err(AppError::unauthorized("User account is deactivated"));
+        return Err(AppError::unauthorized(DEACTIVATED_MESSAGE));
     }
     if !user.role_codes.is_empty() && !is_applicant(&user.role_codes) {
         return Ok(ApplicantOAuthResult::RedirectOnly {

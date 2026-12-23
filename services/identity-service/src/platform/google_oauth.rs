@@ -192,7 +192,7 @@ impl HttpGoogleOAuthClient {
         let email = info
             .email
             .filter(|e| !e.trim().is_empty())
-            .ok_or_else(|| AppError::unauthorized("Google account has no email"))?;
+            .ok_or_else(|| AppError::unauthorized("Akun Google Anda tidak memiliki email"))?;
         Ok(GoogleUserInfo {
             provider_user_id: info.sub,
             email,
