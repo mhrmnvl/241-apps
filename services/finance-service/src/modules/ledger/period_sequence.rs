@@ -33,7 +33,10 @@ pub(super) async fn verify_open_period_tx(
 ) -> Result<(), AppError> {
     let (year, month, _) = period_of_date(date);
     if !(2000..=2100).contains(&year) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "transactionYear").with("min", 2000).with("max", 2100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "transactionYear")
+            .with("min", 2000)
+            .with("max", 2100));
     }
     if lock_period {
         acquire_advisory_locks_tx(tx, &[period_lock_key(year, month)]).await?;
@@ -64,7 +67,9 @@ pub(super) async fn verify_open_period_tx(
     };
 
     if status == "CLOSED" {
-        return Err(AppError::conflict("PERIOD_CLOSED").with("year", &year).with("month", &month));
+        return Err(AppError::conflict("PERIOD_CLOSED")
+            .with("year", year)
+            .with("month", month));
     }
     Ok(())
 }

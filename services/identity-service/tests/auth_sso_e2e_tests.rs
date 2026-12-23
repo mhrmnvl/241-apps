@@ -39,7 +39,7 @@ async fn auth_login_upgrades_bcrypt_and_rejects_staff(pool: PgPool) -> TestResul
     )
     .await?;
     assert_eq!(s_status, StatusCode::FORBIDDEN);
-    assert_eq!(s_body["message"], "Staf masuk lewat akun sekolah");
+    assert_eq!(s_body["code"], "STAFF_USE_SCHOOL_LOGIN");
 
     let app_hash = bcrypt::hash("ApplicantPass123!", 4)?;
     let applicant_id = seed_user(&pool, "pendaftar@test.id", Some(&app_hash), "APPLICANT").await?;

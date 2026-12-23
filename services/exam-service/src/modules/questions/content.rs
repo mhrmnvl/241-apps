@@ -3,7 +3,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
 
-
 pub use crate::modules::questions::prepare::{
     MAX_POINTS, MIN_POINTS, assert_valid_points, to_plain_summary,
 };
@@ -308,8 +307,8 @@ mod tests {
         )
         .err();
         assert_eq!(
-            err.as_ref().map(ToString::to_string).as_deref(),
-            Some("Kunci jawaban harus salah satu pilihan")
+            err.map(|e| e.into_refusal().code).as_deref(),
+            Some("ANSWER_KEY_NOT_A_CHOICE")
         );
 
         assert!(
@@ -394,8 +393,8 @@ mod tests {
             &json!({ "answer": { "value": true } }),
         );
         assert_eq!(
-            empty_body.err().map(|e| e.to_string()).as_deref(),
-            Some("Isi soal wajib diisi")
+            empty_body.err().map(|e| e.into_refusal().code).as_deref(),
+            Some("FIELD_REQUIRED")
         );
         assert!(
             prepare_question(

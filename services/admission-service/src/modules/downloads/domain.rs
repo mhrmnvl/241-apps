@@ -28,9 +28,7 @@ pub(crate) fn download_storage_key(object_id: Uuid) -> String {
 }
 
 pub(crate) fn validate_title(raw: &str) -> Result<String, AppError> {
-    require_trimmed_non_empty(
-        raw,
-        MAX_TITLE_CHARS, "downloadTitle")
+    require_trimmed_non_empty(raw, MAX_TITLE_CHARS, "downloadTitle")
 }
 
 pub(crate) fn clean_description(raw: &str) -> Result<Option<String>, AppError> {
@@ -39,7 +37,9 @@ pub(crate) fn clean_description(raw: &str) -> Result<Option<String>, AppError> {
         return Ok(None);
     }
     if trimmed.chars().count() > MAX_DESCRIPTION_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "description").with("max", 255));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "description")
+            .with("max", 255));
     }
     Ok(Some(trimmed.to_owned()))
 }

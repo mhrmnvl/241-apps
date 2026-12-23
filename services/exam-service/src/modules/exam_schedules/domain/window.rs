@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::shared::policy::ExamType;
@@ -28,10 +28,16 @@ pub fn validate_schedule_window(window: ScheduleWindow) -> Result<(), AppError> 
         return Err(AppError::bad_request("END_TIME_BEFORE_START"));
     }
     if window.duration_minutes < 1 {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "durationMinutes").with("min", 1).with("max", MAX_DURATION_MINUTES));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "durationMinutes")
+            .with("min", 1)
+            .with("max", MAX_DURATION_MINUTES));
     }
     if window.duration_minutes > MAX_DURATION_MINUTES {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "durationMinutes").with("min", 1).with("max", MAX_DURATION_MINUTES));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "durationMinutes")
+            .with("min", 1)
+            .with("max", MAX_DURATION_MINUTES));
     }
     if span_ms > MAX_WINDOW_DAYS * MS_PER_DAY {
         return Err(AppError::bad_request("EXAM_WINDOW_TOO_LONG").with("maxDays", MAX_WINDOW_DAYS));
@@ -53,7 +59,10 @@ pub fn validate_min_submit_minutes(min_submit_minutes: Option<i32>) -> Result<()
     if let Some(minutes) = min_submit_minutes
         && !(0..=MAX_DURATION_MINUTES).contains(&minutes)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "minSubmitMinutes").with("min", 0).with("max", MAX_DURATION_MINUTES));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "minSubmitMinutes")
+            .with("min", 0)
+            .with("max", MAX_DURATION_MINUTES));
     }
     Ok(())
 }
@@ -143,18 +152,15 @@ mod tests {
         let end = ts(2026, 11, 2, 4, 0);
         assert!(validate_schedule_window(win(start, end, 90)).is_ok());
         let cases = [
-            (
-                win(end, start, 90),
-                "Waktu selesai harus setelah waktu mulai",
-            ),
-            (win(start, end, 0), "Durasi minimal 1 menit"),
+            (win(end, start, 90), "END_TIME_BEFORE_START"),
+            (win(start, end, 0), "FIELD_OUT_OF_RANGE"),
             (
                 win(
                     start,
                     start + SignedDuration::from_hours(48),
                     MAX_DURATION_MINUTES + 1,
                 ),
-                "Durasi maksimal 24 jam",
+                "FIELD_OUT_OF_RANGE",
             ),
             (
                 win(
@@ -164,18 +170,15 @@ mod tests {
                         + SignedDuration::from_secs(1),
                     90,
                 ),
-                "Jendela ujian maksimal 14 hari",
+                "EXAM_WINDOW_TOO_LONG",
             ),
-            (
-                win(start, end, 181),
-                "Durasi tidak boleh lebih panjang dari jendela ujian",
-            ),
+            (win(start, end, 181), "DURATION_EXCEEDS_WINDOW"),
         ];
         for (window, expected) in cases {
             assert_eq!(
                 validate_schedule_window(window)
                     .err()
-                    .map(|e| e.to_string())
+                    .map(|e| e.into_refusal().code)
                     .as_deref(),
                 Some(expected)
             );
@@ -189,9 +192,9 @@ mod tests {
         assert_eq!(
             assert_window_not_past(end, end)
                 .err()
-                .map(|e| e.to_string())
+                .map(|e| e.into_refusal().code)
                 .as_deref(),
-            Some("Jendela ujian sudah lewat")
+            Some("EXAM_WINDOW_PASSED")
         );
         assert!(assert_window_not_past(end, start).is_ok());
         assert!(validate_min_submit_minutes(None).is_ok());

@@ -89,7 +89,9 @@ pub(crate) fn validate_name(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "extracurricularName"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "extracurricularName").with("max", MAX_NAME_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "extracurricularName")
+            .with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
@@ -107,7 +109,9 @@ pub(crate) fn validate_optional_text(
         return Ok(None);
     }
     if trimmed.chars().count() > max_chars {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_chars));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_chars));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -155,7 +159,9 @@ impl SaveExtracurricularInput {
             "extracurricularDescription",
         )?;
         if self.schedules.len() > MAX_SCHEDULES {
-            return Err(AppError::bad_request("TOO_MANY_PRACTICE_SCHEDULES").with("max", MAX_SCHEDULES));
+            return Err(
+                AppError::bad_request("TOO_MANY_PRACTICE_SCHEDULES").with("max", MAX_SCHEDULES)
+            );
         }
         let schedules = self
             .schedules

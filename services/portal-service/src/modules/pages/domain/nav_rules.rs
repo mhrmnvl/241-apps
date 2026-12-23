@@ -12,7 +12,10 @@ fn validate_label(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count == 0 || count > 60 {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "navigationLabel").with("min", 1).with("max", 60));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "navigationLabel")
+            .with("min", 1)
+            .with("max", 60));
     }
     Ok(trimmed.to_owned())
 }
@@ -42,10 +45,13 @@ fn validate_external_url(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count == 0 || count > 500 || has_control_or_backslash(trimmed) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "externalUrl").with("min", 1).with("max", 500));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "externalUrl")
+            .with("min", 1)
+            .with("max", 500));
     }
-    let parsed = reqwest::Url::parse(trimmed)
-        .map_err(|_| AppError::bad_request("INVALID_EXTERNAL_URL"))?;
+    let parsed =
+        reqwest::Url::parse(trimmed).map_err(|_| AppError::bad_request("INVALID_EXTERNAL_URL"))?;
     if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
         return Err(AppError::bad_request("INVALID_EXTERNAL_URL"));
     }

@@ -120,9 +120,7 @@ export function useBudgetDetail(budgetId: () => string) {
       downloadBlob(blob, `realisasi-rapbm-${budgetId()}.xlsx`)
     },
     onError: (error) => {
-      toast.error(
-        readServiceError(error, 'Gagal mengekspor realisasi RAPBM.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mengekspor realisasi RAPBM.'))
     },
   })
 

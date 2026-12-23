@@ -81,7 +81,9 @@ pub(crate) struct ValidatedCategoryUpdate {
 fn validate_explicit_category_slug(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.chars().count() > MAX_CATEGORY_SLUG_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "slug").with("max", MAX_CATEGORY_SLUG_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "slug")
+            .with("max", MAX_CATEGORY_SLUG_LEN));
     }
     let slug = to_slug(trimmed);
     if slug.is_empty() || slug.len() > MAX_CATEGORY_SLUG_LEN {

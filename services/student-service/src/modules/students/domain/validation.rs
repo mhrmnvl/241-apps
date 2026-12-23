@@ -42,7 +42,10 @@ pub(crate) fn validate_required_text(
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if len == 0 || len > max {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("min", 1).with("field", &label).with("max", &max));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("min", 1)
+            .with("field", label)
+            .with("max", max));
     }
     Ok(trimmed.to_owned())
 }
@@ -60,7 +63,9 @@ pub(crate) fn validate_optional_text(
         return Ok(None);
     }
     if trimmed.chars().count() > max {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -72,7 +77,9 @@ pub(crate) fn validate_code_allow_empty(
 ) -> Result<String, AppError> {
     let trimmed = raw.unwrap_or_default().trim().to_owned();
     if trimmed.chars().count() > max {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max));
     }
     Ok(trimmed)
 }
@@ -87,7 +94,9 @@ pub(crate) fn validate_patch_text(
         PatchField::Clear => Ok(PatchField::Clear),
         PatchField::Set(value) => {
             if value.chars().count() > max {
-                return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max));
+                return Err(AppError::bad_request("FIELD_TOO_LONG")
+                    .with("field", label)
+                    .with("max", max));
             }
             Ok(PatchField::Set(value))
         }
@@ -103,7 +112,10 @@ pub(crate) fn validate_optional_range(
     if let Some(num) = value
         && (num < min || num > max)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", &label).with("min", &min).with("max", &max));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", label)
+            .with("min", min)
+            .with("max", max));
     }
     Ok(value)
 }
@@ -117,7 +129,10 @@ pub(crate) fn validate_patch_range(
     if let PatchField::Set(num) = field
         && (num < min || num > max)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", &label).with("min", &min).with("max", &max));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", label)
+            .with("min", min)
+            .with("max", max));
     }
     Ok(field)
 }

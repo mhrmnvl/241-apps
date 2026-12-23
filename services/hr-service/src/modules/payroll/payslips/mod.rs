@@ -85,7 +85,7 @@ fn parse_bounded_int(
     raw: &str,
     min: i32,
     max: i32,
-    code: &str,
+    _code: &str,
     field: &str,
 ) -> Result<Option<i32>, AppError> {
     let trimmed = raw.trim();
@@ -94,9 +94,12 @@ fn parse_bounded_int(
     }
     let val: i32 = trimmed
         .parse()
-        .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", &field))?;
+        .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", field))?;
     if !(min..=max).contains(&val) {
-        return Err(AppError::bad_request("INVALID_FILTER").with("field", &field).with("min", &min).with("max", &max));
+        return Err(AppError::bad_request("INVALID_FILTER")
+            .with("field", field)
+            .with("min", min)
+            .with("max", max));
     }
     Ok(Some(val))
 }
@@ -120,7 +123,7 @@ pub(super) fn parse_my_payslip_query(raw: Option<&str>) -> Result<MyPayslipQuery
                 query.month = parse_bounded_int(val, 1, 12, "INVALID_MONTH", "month")?;
             }
             _ => {
-                return Err(AppError::bad_request("INVALID_FILTER").with("field", &key));
+                return Err(AppError::bad_request("INVALID_FILTER").with("field", key));
             }
         }
     }

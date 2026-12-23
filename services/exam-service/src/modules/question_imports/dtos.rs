@@ -71,10 +71,17 @@ fn bounded_count(raw: Option<i64>, fallback: usize) -> Result<usize, AppError> {
         return Ok(fallback);
     };
     if !(0..=MAX_TEMPLATE_COUNT).contains(&v) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "questionsPerSection").with("min", 0).with("max", 100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "questionsPerSection")
+            .with("min", 0)
+            .with("max", 100));
     }
-    usize::try_from(v)
-        .map_err(|_| AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "questionsPerSection").with("min", 0).with("max", 100))
+    usize::try_from(v).map_err(|_| {
+        AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "questionsPerSection")
+            .with("min", 0)
+            .with("max", 100)
+    })
 }
 
 impl ImportTemplateQuery {

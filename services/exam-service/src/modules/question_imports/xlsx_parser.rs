@@ -10,7 +10,7 @@ use crate::modules::question_imports::domain::inline_latex::text_to_html;
 use crate::modules::question_imports::domain::validate::identity_from_map;
 use crate::modules::question_imports::domain::{
     IMPORT_MAX_QUESTIONS, ImportRowIssue, ImportSheet, ParsedQuestion, SheetIdentity,
-    build_import_content, parse_question_type, parse_points,
+    build_import_content, parse_points, parse_question_type,
 };
 use crate::modules::question_imports::xlsx_guard::UNREADABLE_XLSX;
 use crate::modules::question_imports::xlsx_parser::sheet::read_sparse_sheet;
@@ -55,8 +55,8 @@ fn parse_question_row(
     if type_name.is_empty() && body.is_empty() {
         return Ok(None);
     }
-    let q_type = parse_question_type(type_name)
-        .ok_or_else(|| Refusal::new("UNKNOWN_QUESTION_TYPE"))?;
+    let q_type =
+        parse_question_type(type_name).ok_or_else(|| Refusal::new("UNKNOWN_QUESTION_TYPE"))?;
     let mut choices = Vec::new();
     for (key, col_name) in [
         (ChoiceKey::A, "a"),
@@ -359,7 +359,9 @@ mod tests {
     fn rejects_missing_required_headers_corrupt_file_and_over_500_rows() -> TestResult {
         let bad_headers = build_wb(Some(&DEFAULT_ID), &["No", "Pertanyaan"], &[])?;
         assert_eq!(
-            parse_excel_sheet(&bad_headers).err().map(|e| e.into_refusal().code),
+            parse_excel_sheet(&bad_headers)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some("QUESTION_COLUMNS_MISSING".to_owned())
         );
         assert_eq!(
@@ -371,7 +373,9 @@ mod tests {
         let many_rows: Vec<&[Option<&str>]> = (0..501).map(|_| PG_ROW.as_slice()).collect();
         let over = build_wb(Some(&DEFAULT_ID), &HEADERS, &many_rows)?;
         assert_eq!(
-            parse_excel_sheet(&over).err().map(|e| e.into_refusal().code),
+            parse_excel_sheet(&over)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some("TOO_MANY_QUESTIONS_IN_FILE".to_owned())
         );
         Ok(())

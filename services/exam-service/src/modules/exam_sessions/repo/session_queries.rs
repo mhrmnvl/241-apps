@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 

@@ -33,8 +33,8 @@ pub fn normalize_and_validate_package_items(
             return Err(AppError::bad_request("DUPLICATE_PACKAGE_FEE_TYPE"));
         }
         assert_positive_rupiah(item.amount, "amount")?;
-        let default_order = i32::try_from(idx)
-            .map_err(|_| AppError::bad_request("TOO_MANY_PACKAGE_ITEMS"))?;
+        let default_order =
+            i32::try_from(idx).map_err(|_| AppError::bad_request("TOO_MANY_PACKAGE_ITEMS"))?;
         let sort_order = item.sort_order.unwrap_or(default_order);
         if sort_order < 0 {
             return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "sequence"));
@@ -67,7 +67,9 @@ pub fn assert_package_fee_types_valid(
 
 pub fn assert_valid_max_installment_semesters(value: i32) -> Result<i32, AppError> {
     if value < 1 {
-        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "maxInstallmentSemesters"));
+        return Err(
+            AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "maxInstallmentSemesters")
+        );
     }
     Ok(value)
 }

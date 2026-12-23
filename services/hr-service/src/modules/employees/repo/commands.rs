@@ -21,15 +21,9 @@ fn map_unique_error(err: sqlx::Error) -> AppError {
         && db_err.code().as_deref() == Some("23505")
     {
         return match db_err.constraint() {
-            Some("employees_nip_active_key") => {
-                AppError::conflict("EMPLOYEE_NIP_EXISTS")
-            }
-            Some("employees_nuptk_active_key") => {
-                AppError::conflict("EMPLOYEE_NUPTK_EXISTS")
-            }
-            Some("employees_user_id_key") => {
-                AppError::conflict("EMPLOYEE_USER_EXISTS")
-            }
+            Some("employees_nip_active_key") => AppError::conflict("EMPLOYEE_NIP_EXISTS"),
+            Some("employees_nuptk_active_key") => AppError::conflict("EMPLOYEE_NUPTK_EXISTS"),
+            Some("employees_user_id_key") => AppError::conflict("EMPLOYEE_USER_EXISTS"),
             _ => AppError::conflict("EMPLOYEE_CONFLICT"),
         };
     }

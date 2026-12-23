@@ -79,9 +79,7 @@ const columns = computed(() =>
         toast.success('Data orang tua berhasil dihapus.')
         closeAlert()
       } catch (err) {
-        toast.error(
-          readServiceError(err, 'Gagal menghapus data orang tua.'),
-        )
+        toast.error(readServiceError(err, 'Gagal menghapus data orang tua.'))
       } finally {
         setLoading(false)
       }
@@ -101,10 +99,7 @@ async function handleSave(payload: CreateParentPayload) {
     }
     isModalOpen.value = false
   } catch (err) {
-    formError.value = readServiceError(
-      err,
-      'Gagal menyimpan data orang tua.',
-    )
+    formError.value = readServiceError(err, 'Gagal menyimpan data orang tua.')
   }
 }
 

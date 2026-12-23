@@ -14,7 +14,6 @@ use crate::modules::report_cards::repo::queries;
 use crate::shared::rapor_builder::build_frozen_snapshots;
 use crate::state::AssessmentState;
 
-
 fn not_found() -> AppError {
     AppError::not_found("REPORT_CARD_NOT_FOUND")
 }

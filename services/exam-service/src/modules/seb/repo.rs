@@ -117,9 +117,9 @@ pub(super) async fn insert(
     .await;
     match res {
         Ok(row) => Ok(row.into()),
-        Err(sqlx::Error::Database(db_err)) if db_err.code().as_deref() == Some("23505") => Err(
-            AppError::conflict("CONFIG_KEY_EXISTS"),
-        ),
+        Err(sqlx::Error::Database(db_err)) if db_err.code().as_deref() == Some("23505") => {
+            Err(AppError::conflict("CONFIG_KEY_EXISTS"))
+        }
         Err(err) => Err(AppError::from(err)),
     }
 }

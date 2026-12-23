@@ -22,8 +22,8 @@ fn serialize_editorial(editorial: &SchoolProfileEditorialDto) -> Result<Value, A
 }
 
 fn validate_stored_draft(raw: Value) -> Result<Value, AppError> {
-    let parsed: SchoolProfileEditorialDto = serde_json::from_value(raw)
-        .map_err(|_| AppError::bad_request("INVALID_DRAFT"))?;
+    let parsed: SchoolProfileEditorialDto =
+        serde_json::from_value(raw).map_err(|_| AppError::bad_request("INVALID_DRAFT"))?;
     let validated = validate_editorial(parsed)?;
     serialize_editorial(&validated)
 }

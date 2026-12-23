@@ -6,7 +6,6 @@ use super::super::domain::RosterStudent;
 use crate::platform::enrollment_lookup::EnrollmentSearchQuery;
 use crate::state::AssessmentState;
 
-
 #[derive(Debug, Clone)]
 pub(super) struct AssignmentMeta {
     pub classroom_id: Uuid,

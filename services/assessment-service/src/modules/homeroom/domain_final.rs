@@ -21,7 +21,10 @@ pub(crate) fn validate_manual_scores(scores: &[ManualScoreInput]) -> Result<(), 
         if let Some(score) = entry.score.value()
             && (!score.is_finite() || !(0.0..=100.0).contains(score))
         {
-            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "manualScore").with("min", 0).with("max", 100));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+                .with("field", "manualScore")
+                .with("min", 0)
+                .with("max", 100));
         }
     }
     Ok(())

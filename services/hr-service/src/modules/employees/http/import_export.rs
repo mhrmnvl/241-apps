@@ -124,7 +124,8 @@ pub(crate) async fn handle_bulk_import(
     multipart: Result<Multipart, MultipartRejection>,
 ) -> Result<Response, AppError> {
     assert_permissions(&user, &["employees.create"])?;
-    let multipart = multipart.map_err(|err| MultipartFailure::from(err).into_error(MAX_IMPORT_BYTES))?;
+    let multipart =
+        multipart.map_err(|err| MultipartFailure::from(err).into_error(MAX_IMPORT_BYTES))?;
     let bytes = extract_xlsx_file(multipart).await?;
     let report = use_cases::bulk_import::execute(&state, &bytes).await?;
     let mut resp = ApiResponse::created(report).into_response();

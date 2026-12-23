@@ -15,7 +15,9 @@ pub fn check_max_len(val: Option<&str>, max: usize, field: &str) -> Result<(), A
     if let Some(s) = val
         && s.chars().count() > max
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", field).with("max", max));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max));
     }
     Ok(())
 }
@@ -37,7 +39,10 @@ pub fn check_range(val: Option<i32>, min: i32, max: i32, field: &str) -> Result<
     if let Some(n) = val
         && !(min..=max).contains(&n)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", field).with("min", min).with("max", max));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", field)
+            .with("min", min)
+            .with("max", max));
     }
     Ok(())
 }
@@ -70,27 +75,11 @@ pub fn check_patch_range(
 pub fn validate_parent(row: &UpdateApplicationParentRequest) -> Result<Option<Date>, AppError> {
     check_max_len(Some(&row.name), 100, "parentName")?;
     check_opt_pred(row.nik.as_deref(), is_valid_nik, "parentNik")?;
-    check_max_len(
-        row.birth_place.as_deref(),
-        100,
-        "parentBirthPlace",
-    )?;
-    check_opt_pred(
-        row.phone.as_deref(),
-        is_valid_mobile_phone,
-        "parentPhone",
-    )?;
+    check_max_len(row.birth_place.as_deref(), 100, "parentBirthPlace")?;
+    check_opt_pred(row.phone.as_deref(), is_valid_mobile_phone, "parentPhone")?;
     check_max_len(row.street.as_deref(), 255, "parentStreet")?;
-    check_opt_pred(
-        row.rt.as_deref(),
-        is_valid_rt_rw,
-        "parentRt",
-    )?;
-    check_opt_pred(
-        row.rw.as_deref(),
-        is_valid_rt_rw,
-        "parentRw",
-    )?;
+    check_opt_pred(row.rt.as_deref(), is_valid_rt_rw, "parentRt")?;
+    check_opt_pred(row.rw.as_deref(), is_valid_rt_rw, "parentRw")?;
     check_opt_pred(
         row.postal_code.as_deref(),
         is_valid_postal_code,
@@ -102,11 +91,7 @@ pub fn validate_parent(row: &UpdateApplicationParentRequest) -> Result<Option<Da
         row.district_code.as_deref(),
         row.village_code.as_deref(),
     ] {
-        check_opt_pred(
-            code,
-            is_valid_region_code,
-            "parentRegion",
-        )?;
+        check_opt_pred(code, is_valid_region_code, "parentRegion")?;
     }
     row.birth_date.as_deref().map(require_date).transpose()
 }

@@ -35,7 +35,9 @@ pub(crate) fn validate_exam_title(raw: &str) -> Result<(String, String), AppErro
         return Err(AppError::bad_request("EXAM_TITLES_REQUIRED"));
     }
     if trimmed.chars().count() > MAX_EXAM_TITLE_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "examTitle").with("max", 200));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "examTitle")
+            .with("max", 200));
     }
     let item_name: String = trimmed.chars().take(MAX_ITEM_NAME_CHARS).collect();
     Ok((trimmed.to_owned(), item_name))
@@ -51,13 +53,18 @@ pub(crate) fn validate_adjustment_scope(
 ) -> Result<ValidatedAdjustmentScope, AppError> {
     let title = exam_title.trim();
     if title.is_empty() || title.chars().count() > MAX_EXAM_TITLE_CHARS {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "examTitle").with("min", 1).with("max", 200));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "examTitle")
+            .with("min", 1)
+            .with("max", 200));
     }
     let clean_event = event_name.map(str::trim).filter(|s| !s.is_empty());
     if let Some(ev) = clean_event
         && ev.chars().count() > MAX_EVENT_NAME_CHARS
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "examEventName").with("max", 150));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "examEventName")
+            .with("max", 150));
     }
     let item_type = match exam_type {
         None | Some("FINAL") => AssessmentType::Final,

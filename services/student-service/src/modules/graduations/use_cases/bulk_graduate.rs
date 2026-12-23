@@ -13,9 +13,7 @@ pub(crate) async fn execute(
         .academic_lookup
         .find_active_academic_year()
         .await?
-        .ok_or_else(|| {
-            AppError::bad_request("NO_ACTIVE_ACADEMIC_YEAR")
-        })?;
+        .ok_or_else(|| AppError::bad_request("NO_ACTIVE_ACADEMIC_YEAR"))?;
     let result = commands::bulk_graduate(&state.pool, active_year.id, &validated).await?;
     tracing::info!(
         graduated = result.graduated,

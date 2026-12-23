@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -73,8 +73,7 @@ pub async fn resolve_author(
     let own = hr.find_employee_id_by_user_id(user_id).await?;
 
     if !manage_all {
-        let own =
-            own.ok_or_else(|| AppError::forbidden("ACCOUNT_NOT_LINKED_TO_EMPLOYEE"))?;
+        let own = own.ok_or_else(|| AppError::forbidden("ACCOUNT_NOT_LINKED_TO_EMPLOYEE"))?;
         if requested.is_some_and(|req| req != own) {
             return Err(AppError::forbidden("AUTHOR_CHOICE_FORBIDDEN"));
         }

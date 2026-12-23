@@ -11,9 +11,7 @@ use crate::modules::applicant::{
     UploadPaymentProofForm, UploadPaymentProofInput, upload_attachment_for_application,
     upload_document_for_application, upload_payment_proof_for_application,
 };
-use crate::shared::upload::{
-    extract_multipart_file, extract_multipart_parts, upload_error,
-};
+use crate::shared::upload::{extract_multipart_file, extract_multipart_parts, upload_error};
 use crate::state::AdmissionState;
 
 #[utoipa::path(

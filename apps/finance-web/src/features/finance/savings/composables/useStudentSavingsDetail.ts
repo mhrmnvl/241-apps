@@ -112,9 +112,7 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal mencatat setoran tabungan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mencatat setoran tabungan.'))
     },
   })
 
@@ -126,9 +124,7 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal mencatat penarikan tabungan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mencatat penarikan tabungan.'))
     },
   })
 
@@ -145,9 +141,7 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal membatalkan mutasi tabungan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal membatalkan mutasi tabungan.'))
     },
   })
 

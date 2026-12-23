@@ -108,8 +108,7 @@ pub(crate) async fn apply_update_in_tx(
     .fetch_optional(&mut **tx)
     .await?;
 
-    let updated_id =
-        updated_id.ok_or_else(|| AppError::not_found("CALENDAR_ENTRY_NOT_FOUND"))?;
+    let updated_id = updated_id.ok_or_else(|| AppError::not_found("CALENDAR_ENTRY_NOT_FOUND"))?;
 
     if let Some(ref classroom_ids) = update.classroom_ids {
         sqlx::query("DELETE FROM academic_calendar_classrooms WHERE academic_calendar_id = $1")
@@ -157,7 +156,9 @@ pub(crate) async fn bulk_soft_delete_tx(
     if affected != expected {
         tx.rollback().await?;
         let missing = expected.saturating_sub(affected);
-        return Err(AppError::not_found("CALENDAR_ENTRIES_NOT_FOUND").with("missing", &missing).with("expected", &expected));
+        return Err(AppError::not_found("CALENDAR_ENTRIES_NOT_FOUND")
+            .with("missing", missing)
+            .with("expected", expected));
     }
     tx.commit().await?;
     Ok(())

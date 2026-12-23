@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_schedules::domain::{
@@ -117,7 +117,9 @@ fn validate_participant_batch(participants: &[NewParticipant]) -> Result<Vec<Uui
             .as_deref()
             .is_some_and(|n| n.chars().count() > MAX_NOTE_CHARS)
         {
-            return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", 200));
+            return Err(AppError::bad_request("FIELD_TOO_LONG")
+                .with("field", "notes")
+                .with("max", 200));
         }
         ids.push(p.student_id);
     }

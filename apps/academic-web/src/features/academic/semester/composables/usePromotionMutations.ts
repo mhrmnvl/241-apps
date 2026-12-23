@@ -74,9 +74,7 @@ export function usePromotionMutations(options: {
       })
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal memproses kenaikan kelas.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memproses kenaikan kelas.'))
     },
   })
 

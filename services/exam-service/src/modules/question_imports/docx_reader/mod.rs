@@ -244,8 +244,8 @@ mod tests {
             .collect();
         let parts = base_parts(&format!("<w:p>{drawings}</w:p>"), &img_refs);
         assert_eq!(
-            read_docx_parts(&parts).err().map(|e| e.to_string()),
-            Some("Maksimal 100 gambar per berkas".to_owned())
+            read_docx_parts(&parts).err().map(|e| e.into_refusal().code),
+            Some("TOO_MANY_IMAGES".to_owned())
         );
 
         let mut big1 = sample_png(1);
@@ -257,8 +257,10 @@ mod tests {
             &[("b1.png", big1), ("b2.png", big2)],
         );
         assert_eq!(
-            read_docx_parts(&over_20).err().map(|e| e.to_string()),
-            Some("Total ukuran gambar maksimal 20 MB".to_owned())
+            read_docx_parts(&over_20)
+                .err()
+                .map(|e| e.into_refusal().code),
+            Some("IMAGES_TOO_LARGE".to_owned())
         );
     }
 

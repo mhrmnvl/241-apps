@@ -96,10 +96,7 @@ export function useTransfersDialogs(actions: {
       }
       voidTarget.value = null
     } catch (error: unknown) {
-      voidError.value = readServiceError(
-        error,
-        'Gagal membatalkan transfer.',
-      )
+      voidError.value = readServiceError(error, 'Gagal membatalkan transfer.')
     }
   }
 

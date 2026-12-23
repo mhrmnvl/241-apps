@@ -65,9 +65,9 @@ pub(super) async fn create(
     created_by: Uuid,
 ) -> Result<SalaryAssignmentDto, AppError> {
     let effective_from = require_date(&input.effective_from)?;
-    let day_before = effective_from.yesterday().map_err(|_| {
-        AppError::bad_request("FIELD_INVALID").with("field", "effectiveDate")
-    })?;
+    let day_before = effective_from
+        .yesterday()
+        .map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "effectiveDate"))?;
     let record = repo::insert(
         &state.pool,
         InsertAssignmentParams {
@@ -81,7 +81,7 @@ pub(super) async fn create(
         },
     )
     .await?;
-    Ok(enrich_one(state, record).await?)
+    enrich_one(state, record).await
 }
 
 pub(super) async fn delete(state: &HrState, id: Uuid) -> Result<SalaryAssignmentDto, AppError> {

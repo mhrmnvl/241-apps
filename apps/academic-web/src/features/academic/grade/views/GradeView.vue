@@ -78,10 +78,7 @@ async function handleSubmit(values: GradeFormValues) {
     await saveGrade(editingItem.value, values)
     isFormOpen.value = false
   } catch (error: unknown) {
-    formError.value = readServiceError(
-      error,
-      'Gagal menyimpan tingkat kelas.',
-    )
+    formError.value = readServiceError(error, 'Gagal menyimpan tingkat kelas.')
   }
 }
 

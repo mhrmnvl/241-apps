@@ -8,7 +8,6 @@ use crate::modules::report_cards::dtos_enrollment::UpdateReportCardRequest;
 use crate::modules::report_cards::repo::{commands, commands_publish, queries};
 use crate::state::AssessmentState;
 
-
 fn not_found() -> AppError {
     AppError::not_found("REPORT_CARD_NOT_FOUND")
 }

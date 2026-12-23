@@ -134,8 +134,7 @@ pub(in crate::modules::gate_passes) async fn update_gate_pass(
     .bind(id)
     .fetch_optional(&mut *tx)
     .await?;
-    let current =
-        current.ok_or_else(|| AppError::not_found("GATE_PASS_NOT_FOUND"))?;
+    let current = current.ok_or_else(|| AppError::not_found("GATE_PASS_NOT_FOUND"))?;
     let (next_dir, next_status) = resolve_gate_pass_patch(
         GatePassDirection::from_db(&current.direction)?,
         GatePassStatus::from_db(&current.status)?,

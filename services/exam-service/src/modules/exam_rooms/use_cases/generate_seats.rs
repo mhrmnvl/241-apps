@@ -34,13 +34,19 @@ fn parse_rules(
     rules.spread_classrooms = req.spread_classrooms.unwrap_or(rules.spread_classrooms);
     if let Some(lanes) = req.lanes_per_side {
         if !(1..=10).contains(&lanes) {
-            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "lanesPerSide").with("min", 1).with("max", 10));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+                .with("field", "lanesPerSide")
+                .with("min", 1)
+                .with("max", 10));
         }
         rules.lanes_per_side = usize::try_from(lanes).unwrap_or(4);
     }
     if let Some(seed) = req.seed {
         if !(1..=100).contains(&seed.chars().count()) {
-            return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "seed").with("min", 1).with("max", 100));
+            return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+                .with("field", "seed")
+                .with("min", 1)
+                .with("max", 100));
         }
         rules.seed = seed;
     }
@@ -161,7 +167,9 @@ pub(crate) async fn generate_seats(
     req: GenerateSeatsRequest,
 ) -> Result<GenerateSeatsResponseDto, AppError> {
     if req.students.len() > MAX_GENERATE_STUDENTS {
-        return Err(AppError::bad_request("TOO_MANY_STUDENTS_TO_SEAT").with("max", MAX_GENERATE_STUDENTS));
+        return Err(
+            AppError::bad_request("TOO_MANY_STUDENTS_TO_SEAT").with("max", MAX_GENERATE_STUDENTS)
+        );
     }
     let rules = parse_rules(event_id, req.rules)?;
     let picked = load_picked_rooms(state, event_id, req.room_ids.as_deref()).await?;

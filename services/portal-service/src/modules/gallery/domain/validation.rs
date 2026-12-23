@@ -16,7 +16,10 @@ fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<Stri
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count == 0 || count > max_len {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("min", 1).with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("min", 1)
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -36,21 +39,24 @@ fn validate_optional_text(
     if let Some(limit) = max_len
         && trimmed.chars().count() > limit
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &limit));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", limit));
     }
     Ok(Some(trimmed.to_owned()))
 }
 
 fn require_date(raw: &str) -> Result<Date, AppError> {
-    parse_flexible_date(raw).ok_or_else(|| {
-        AppError::bad_request("FIELD_INVALID").with("field", "eventDate")
-    })
+    parse_flexible_date(raw)
+        .ok_or_else(|| AppError::bad_request("FIELD_INVALID").with("field", "eventDate"))
 }
 
 fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.chars().count() > MAX_ALBUM_SLUG_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "slug").with("max", MAX_ALBUM_SLUG_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "slug")
+            .with("max", MAX_ALBUM_SLUG_LEN));
     }
     let slug = to_slug(trimmed);
     if slug.is_empty() || slug.len() > MAX_ALBUM_SLUG_LEN {
@@ -122,7 +128,9 @@ impl UpdateAlbumPhotoInput {
         if let PatchField::Set(ref text) = caption
             && text.chars().count() > 300
         {
-            return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "photoCaption").with("max", 300));
+            return Err(AppError::bad_request("FIELD_TOO_LONG")
+                .with("field", "photoCaption")
+                .with("max", 300));
         }
         let alt_text = match self.alt_text {
             Some(raw) => Some(validate_required_text(&raw, 300, "photoAltText")?),

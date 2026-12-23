@@ -17,7 +17,6 @@ use crate::shared::grading_query::find_latest_submissions;
 use crate::shared::submission_rows::{ScoreSubmissionRecord, SubmittedScoreRow, to_submitted_rows};
 use crate::state::AssessmentState;
 
-
 fn merge_snapshot_rows(
     live_rows: &[ReportCardScoreRow],
     previous: Option<&ScoreSubmissionRecord>,

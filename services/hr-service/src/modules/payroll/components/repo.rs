@@ -52,8 +52,7 @@ fn map_unique_code_error(err: sqlx::Error, code: &str) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict("COMPONENT_CODE_EXISTS").with("code", &code)
-        .into();
+        return AppError::conflict("COMPONENT_CODE_EXISTS").with("code", code);
     }
     AppError::from(err)
 }
@@ -127,7 +126,7 @@ pub(super) async fn insert(
         .fetch_one(pool)
         .await
         .map_err(|err| map_unique_code_error(err, code))?;
-    Ok(SalaryComponentDto::try_from(row)?)
+    SalaryComponentDto::try_from(row)
 }
 
 pub(super) async fn update(
@@ -150,8 +149,7 @@ pub(super) async fn update(
     if existing.driver.is_some() != merged.driver.is_some() {
         let assigned = count_active_assignments(&mut tx, id).await?;
         if assigned > 0 {
-            return Err(AppError::conflict("COMPONENT_MODE_LOCKED").with("assigned", &assigned)
-            .into());
+            return Err(AppError::conflict("COMPONENT_MODE_LOCKED").with("assigned", assigned));
         }
     }
     let upd_sql = format!(
@@ -170,7 +168,7 @@ pub(super) async fn update(
         .await
         .map_err(|err| map_unique_code_error(err, &merged.code))?;
     tx.commit().await?;
-    Ok(SalaryComponentDto::try_from(updated)?)
+    SalaryComponentDto::try_from(updated)
 }
 
 pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<SalaryComponentDto, AppError> {
@@ -186,7 +184,7 @@ pub(super) async fn soft_delete(pool: &PgPool, id: Uuid) -> Result<SalaryCompone
     }
     let assigned = count_active_assignments(&mut tx, id).await?;
     if assigned > 0 {
-        return Err(AppError::conflict("COMPONENT_IN_USE").with("assigned", &assigned));
+        return Err(AppError::conflict("COMPONENT_IN_USE").with("assigned", assigned));
     }
     let del_sql = format!(
         "UPDATE salary_components SET deleted_at = now(), is_active = false, updated_at = now() \

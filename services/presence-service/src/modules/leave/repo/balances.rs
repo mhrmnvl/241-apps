@@ -17,12 +17,9 @@ struct LeaveBalanceDbRow {
 }
 
 fn year_bounds(year: i32) -> Result<(Date, Date), AppError> {
-    let y = i16::try_from(year)
-        .map_err(|_| AppError::bad_request("INVALID_YEAR"))?;
-    let first = Date::new(y, 1, 1)
-        .map_err(|_| AppError::bad_request("INVALID_YEAR"))?;
-    let last = Date::new(y, 12, 31)
-        .map_err(|_| AppError::bad_request("INVALID_YEAR"))?;
+    let y = i16::try_from(year).map_err(|_| AppError::bad_request("INVALID_YEAR"))?;
+    let first = Date::new(y, 1, 1).map_err(|_| AppError::bad_request("INVALID_YEAR"))?;
+    let last = Date::new(y, 12, 31).map_err(|_| AppError::bad_request("INVALID_YEAR"))?;
     Ok((first, last))
 }
 

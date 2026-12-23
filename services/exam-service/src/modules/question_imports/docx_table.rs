@@ -12,7 +12,7 @@ use crate::modules::question_imports::domain::inline_latex::inline_to_html;
 use crate::modules::question_imports::domain::validate::{identity_from_map, is_blank, plain};
 use crate::modules::question_imports::domain::{
     IMPORT_MAX_QUESTIONS, ImportRowIssue, ImportSheet, ParsedQuestion, SheetIdentity,
-    build_import_content, parse_question_type, parse_points,
+    build_import_content, parse_points, parse_question_type,
 };
 use crate::modules::questions::{Choice, ChoiceKey};
 use crate::shared::archive_guard::{DEFAULT_XML_BUDGET, inflate_archive};
@@ -58,8 +58,8 @@ fn parse_table_row(
     if type_name.is_empty() && plain(body).is_empty() {
         return Ok(None);
     }
-    let q_type = parse_question_type(&type_name)
-        .ok_or_else(|| Refusal::new("UNKNOWN_QUESTION_TYPE"))?;
+    let q_type =
+        parse_question_type(&type_name).ok_or_else(|| Refusal::new("UNKNOWN_QUESTION_TYPE"))?;
     let mut choices = Vec::new();
     for (key, col_name) in [
         (ChoiceKey::A, "a"),

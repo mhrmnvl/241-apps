@@ -45,9 +45,7 @@ export function useDocumentReviewDetail(applicationId: Ref<string>) {
       })
       return true
     } catch (err: unknown) {
-      toast.error(
-        readServiceError(err, 'Gagal menyimpan keputusan berkas.'),
-      )
+      toast.error(readServiceError(err, 'Gagal menyimpan keputusan berkas.'))
       return false
     } finally {
       acting.value = false
@@ -83,9 +81,7 @@ export function useDocumentReviewDetail(applicationId: Ref<string>) {
       ])
       return true
     } catch (err: unknown) {
-      toast.error(
-        readServiceError(err, 'Gagal mengirim hasil pemeriksaan.'),
-      )
+      toast.error(readServiceError(err, 'Gagal mengirim hasil pemeriksaan.'))
       await queryClient.invalidateQueries({
         queryKey: admissionKeys.documentReviews.detail(applicationId.value),
       })

@@ -42,9 +42,13 @@ pub(super) async fn login(
         .post_form_outcome(RdmStep::Login, "login/dologin", &form, None)
         .await?
     {
-        JsonOutcome::Refused(msg) => Err(RdmGatewayError::refused(RdmStep::Login, &msg).bad_login()),
+        JsonOutcome::Refused(msg) => {
+            Err(RdmGatewayError::refused(RdmStep::Login, &msg).bad_login())
+        }
         JsonOutcome::Ok(v) if v.get("success").and_then(Value::as_bool) == Some(true) => Ok(()),
-        JsonOutcome::Ok(_) => Err(RdmGatewayError::new(RdmStep::Login, "RDM_LOGIN_FAILED").bad_login()),
+        JsonOutcome::Ok(_) => {
+            Err(RdmGatewayError::new(RdmStep::Login, "RDM_LOGIN_FAILED").bad_login())
+        }
     }
 }
 

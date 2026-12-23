@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -21,7 +21,9 @@ fn validate_adjust_reason_and_presence(
 ) -> Result<String, AppError> {
     let reason = assert_recovery_reason(Some(&req.reason))?;
     if req.reason.trim().chars().count() > MAX_REASON_LENGTH {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "reason").with("max", 300));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "reason")
+            .with("max", 300));
     }
     if req.resolution == ItemResolution::KeyOverride
         && req.override_content.as_ref().is_none_or(Value::is_null)
@@ -40,9 +42,9 @@ async fn resolve_override_content(
     if resolution != ItemResolution::KeyOverride {
         return Ok(None);
     }
-    let candidate = override_content.filter(|v| !v.is_null()).ok_or_else(|| {
-        AppError::bad_request("KEY_OVERRIDE_REQUIRED")
-    })?;
+    let candidate = override_content
+        .filter(|v| !v.is_null())
+        .ok_or_else(|| AppError::bad_request("KEY_OVERRIDE_REQUIRED"))?;
     let pinned = find_pinned_versions(pool, &[pin])
         .await?
         .into_iter()

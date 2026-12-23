@@ -207,8 +207,8 @@ pub fn generate_seat_plan_with_layouts(
 mod tests {
     use std::collections::HashMap;
 
-    use platform_core::error::AppError;
     use axum::http::StatusCode;
+    use platform_core::error::AppError;
 
     use super::*;
     use crate::modules::exam_rooms::seat_layout::{SeatSide, desk_of, layout_of};
@@ -501,6 +501,5 @@ mod tests {
             err.as_ref().map(AppError::status_code),
             Some(StatusCode::CONFLICT)
         );
-        assert!(matches!(err, Some(AppError::Platform(_))));
     }
 }

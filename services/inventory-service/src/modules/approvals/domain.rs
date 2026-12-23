@@ -105,9 +105,7 @@ fn normalize_step(step: &CreateWorkflowStepInput) -> Result<NormalizedWorkflowSt
     }
     let role_code = step.approver_role_code.trim().to_uppercase();
     if role_code.is_empty() || role_code.chars().count() > 50 {
-        return Err(AppError::bad_request(
-            "INVALID_APPROVER_ROLE",
-        ));
+        return Err(AppError::bad_request("INVALID_APPROVER_ROLE"));
     }
     Ok(NormalizedWorkflowStep {
         step_sequence: step.step_sequence,
@@ -120,9 +118,7 @@ pub fn validate_workflow_steps(
     steps: &[CreateWorkflowStepInput],
 ) -> Result<Vec<NormalizedWorkflowStep>, AppError> {
     if steps.is_empty() {
-        return Err(AppError::bad_request(
-            "WORKFLOW_STEPS_REQUIRED",
-        ));
+        return Err(AppError::bad_request("WORKFLOW_STEPS_REQUIRED"));
     }
     let mut normalized = steps
         .iter()
@@ -135,9 +131,7 @@ pub fn validate_workflow_steps(
         let expected =
             i32::try_from(idx + 1).map_err(|_| AppError::bad_request("TOO_MANY_WORKFLOW_STEPS"))?;
         if step.step_sequence != expected {
-            return Err(AppError::bad_request(
-                "WORKFLOW_STEP_SEQUENCE_BROKEN",
-            ));
+            return Err(AppError::bad_request("WORKFLOW_STEP_SEQUENCE_BROKEN"));
         }
         if idx == 0 && !step.is_mandatory {
             return Err(AppError::bad_request("FIRST_WORKFLOW_STEP_OPTIONAL"));
@@ -145,9 +139,7 @@ pub fn validate_workflow_steps(
         if !step.is_mandatory {
             seen_optional = true;
         } else if seen_optional {
-            return Err(AppError::bad_request(
-                "MANDATORY_STEP_AFTER_OPTIONAL",
-            ));
+            return Err(AppError::bad_request("MANDATORY_STEP_AFTER_OPTIONAL"));
         }
     }
     Ok(normalized)

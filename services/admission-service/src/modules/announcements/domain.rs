@@ -26,9 +26,7 @@ pub(super) struct AnnouncementRow {
 }
 
 pub(super) fn validate_title(raw: &str) -> Result<String, AppError> {
-    require_trimmed_non_empty(
-        raw,
-        200, "announcementTitle")
+    require_trimmed_non_empty(raw, 200, "announcementTitle")
 }
 
 pub(super) fn validate_content(raw: &str) -> Result<String, AppError> {

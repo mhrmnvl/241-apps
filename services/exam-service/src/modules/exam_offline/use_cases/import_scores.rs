@@ -203,7 +203,9 @@ pub(crate) async fn import_offline_scores(
     }
     let lines = parse_upload(state, file).await?;
     if !roster.rows.is_empty() && roster.rows.iter().all(|r| r.participant_number.is_none()) {
-        return Err(AppError::service_unavailable("PARTICIPANT_NUMBERS_UNAVAILABLE"));
+        return Err(AppError::service_unavailable(
+            "PARTICIPANT_NUMBERS_UNAVAILABLE",
+        ));
     }
     apply_lines(
         state,

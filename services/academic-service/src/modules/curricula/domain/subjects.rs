@@ -130,14 +130,20 @@ pub(crate) struct ResolvedPassingScoreDto {
 
 fn validate_hours_per_week(value: i32) -> Result<i32, AppError> {
     if !(MIN_HOURS_PER_WEEK..=MAX_HOURS_PER_WEEK).contains(&value) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "hoursPerWeek").with("min", MIN_HOURS_PER_WEEK).with("max", MAX_HOURS_PER_WEEK));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "hoursPerWeek")
+            .with("min", MIN_HOURS_PER_WEEK)
+            .with("max", MAX_HOURS_PER_WEEK));
     }
     Ok(value)
 }
 
 fn validate_passing_score(value: i32) -> Result<i32, AppError> {
     if !(MIN_PASSING_SCORE..=MAX_PASSING_SCORE).contains(&value) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "passingScore").with("min", MIN_PASSING_SCORE).with("max", MAX_PASSING_SCORE));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "passingScore")
+            .with("min", MIN_PASSING_SCORE)
+            .with("max", MAX_PASSING_SCORE));
     }
     Ok(value)
 }

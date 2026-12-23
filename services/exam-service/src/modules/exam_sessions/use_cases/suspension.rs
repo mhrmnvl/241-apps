@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_schedules::find_schedule_by_id;
@@ -15,7 +15,10 @@ use super::session_access::{SessionActor, load_owned};
 
 fn validate_suspension(req: &SessionSuspensionRequest) -> Result<(), AppError> {
     if !(MIN_SUSPENSION_SECONDS..=MAX_SUSPENSION_SECONDS).contains(&req.seconds) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "suspensionSeconds").with("min", 1).with("max", 900));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "suspensionSeconds")
+            .with("min", 1)
+            .with("max", 900));
     }
     if req.client_id.get_version_num() != 4 {
         return Err(AppError::bad_request("INVALID_REQUEST").with("field", "clientId"));

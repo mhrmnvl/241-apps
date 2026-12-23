@@ -6,10 +6,7 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import {
-  readOverBudget,
-  type OverBudgetDetails,
-} from '../../shared/overBudget'
+import { readOverBudget, type OverBudgetDetails } from '../../shared/overBudget'
 import type {
   CreateCashTransactionPayload,
   UpdateCashTransactionPayload,

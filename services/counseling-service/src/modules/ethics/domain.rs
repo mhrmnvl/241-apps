@@ -129,7 +129,9 @@ fn check_max_chars(value: &str, label: &str, max_chars: Option<usize>) -> Result
     if let Some(limit) = max_chars
         && value.chars().count() > limit
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &limit));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", limit));
     }
     Ok(())
 }
@@ -141,7 +143,7 @@ fn require_trimmed_text(
 ) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     check_max_chars(trimmed, label, max_chars)?;
     Ok(trimmed.to_owned())
@@ -157,8 +159,7 @@ fn validate_points(points: i32) -> Result<i32, AppError> {
 impl CreateEthicsRuleInput {
     pub(crate) fn validate(mut self) -> Result<Self, AppError> {
         self.code = require_trimmed_text(&self.code, "ruleCode", Some(MAX_CODE_CHARS))?;
-        self.article =
-            require_trimmed_text(&self.article, "ruleArticle", Some(MAX_ARTICLE_CHARS))?;
+        self.article = require_trimmed_text(&self.article, "ruleArticle", Some(MAX_ARTICLE_CHARS))?;
         self.title = require_trimmed_text(&self.title, "ruleTitle", Some(MAX_TITLE_CHARS))?;
         self.description = require_trimmed_text(&self.description, "ruleDescription", None)?;
         self.points = Some(validate_points(self.points.unwrap_or(0))?);

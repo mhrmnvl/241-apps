@@ -91,7 +91,7 @@ pub(in crate::modules::letters) async fn set_counter_floor(
     let mut tx = pool.begin().await?;
     let max_issued = lock_counter_and_max_issued(&mut tx, input.letter_type, input.year).await?;
     if input.last_number < max_issued {
-        return Err(AppError::conflict("COUNTER_BELOW_ISSUED").with("maxIssued", &max_issued));
+        return Err(AppError::conflict("COUNTER_BELOW_ISSUED").with("maxIssued", max_issued));
     }
     sqlx::query(
         "UPDATE counseling_sequence_counters

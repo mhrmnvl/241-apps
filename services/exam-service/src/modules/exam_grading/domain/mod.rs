@@ -3,8 +3,8 @@ mod item;
 use std::collections::HashSet;
 use std::str::FromStr;
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -158,7 +158,9 @@ pub fn validate_grade_input(
     if let Some(raw_note) = note
         && raw_note.chars().count() > MAX_GRADE_NOTE_LEN
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", 500));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "notes")
+            .with("max", 500));
     }
     let blank = is_blank_answer(existing);
     let reason = note.map_or("", str::trim);
@@ -171,7 +173,10 @@ pub fn validate_grade_input(
         }
     }
     if !score.is_finite() || score < 0.0 || score > source.points {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "score").with("min", 0).with("max", &source.points));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "score")
+            .with("min", 0)
+            .with("max", source.points));
     }
     if !reason.is_empty() {
         Ok(Some(reason.to_owned()))
@@ -321,14 +326,14 @@ mod tests {
         assert_eq!(
             validate_grade_input(&mc_src, Some(&answered_mc), 2.0, Some("alasan"))
                 .err()
-                .map(|e| e.to_string()),
-            Some("Soal ini dinilai otomatis".to_owned())
+                .map(|e| e.into_refusal().code),
+            Some("QUESTION_GRADED_AUTOMATICALLY".to_owned())
         );
         assert_eq!(
             validate_grade_input(&mc_src, None, 2.0, None)
                 .err()
-                .map(|e| e.to_string()),
-            Some("Isi alasan koreksi untuk soal yang tidak dijawab".to_owned())
+                .map(|e| e.into_refusal().code),
+            Some("CORRECTION_REASON_REQUIRED".to_owned())
         );
         assert_eq!(
             validate_grade_input(&mc_src, None, 2.0, Some(" kendala perangkat ")).ok(),
@@ -361,8 +366,8 @@ mod tests {
             assert_eq!(
                 validate_grade_input(&es_src, Some(&answered_es), bad, None)
                     .err()
-                    .map(|e| e.to_string()),
-                Some("Nilai harus antara 0 dan 10".to_owned())
+                    .map(|e| e.into_refusal().code),
+                Some("FIELD_OUT_OF_RANGE".to_owned())
             );
         }
         let long_note = "a".repeat(501);

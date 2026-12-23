@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::{find_room_by_id, room_scope};
@@ -20,7 +20,10 @@ fn validate_resume_input(req: &ResumeSessionRequest) -> Result<(), AppError> {
     let code_len = req.access_code.chars().count();
     let dev_len = req.device_id.chars().count();
     if !(4..=12).contains(&code_len) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "examToken").with("min", 4).with("max", 12));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "examToken")
+            .with("min", 4)
+            .with("max", 12));
     }
     if req.device_id.trim().is_empty() || dev_len > 100 {
         return Err(AppError::bad_request("DEVICE_ID_REQUIRED"));
@@ -48,9 +51,7 @@ async fn code_matches(
     }
     let schedule = find_schedule_by_id(&state.pool, session.schedule_id)
         .await?
-        .ok_or_else(|| {
-            AppError::not_found("SCHEDULE_GONE")
-        })?;
+        .ok_or_else(|| AppError::not_found("SCHEDULE_GONE"))?;
     let scope = code_scope_of_schedule(&schedule, now);
     Ok(verify_access_code(
         given,

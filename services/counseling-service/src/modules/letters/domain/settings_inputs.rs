@@ -70,7 +70,8 @@ impl UpdateLetterSettingsInput {
             require_text(&self.academic_year_code, "academicYearCode", Some(20))?;
         self.number_pattern = require_text(&self.number_pattern, "numberPattern", Some(120))?;
         if !self.number_pattern.contains("{seq}") {
-            return Err(AppError::bad_request("NUMBER_PATTERN_WITHOUT_SEQUENCE").with("placeholder", "{seq}").with("seq", &seq));
+            return Err(AppError::bad_request("NUMBER_PATTERN_WITHOUT_SEQUENCE")
+                .with("placeholder", "{seq}"));
         }
         self.default_city = require_text(&self.default_city, "defaultCity", Some(80))?;
         self.arabic_institution_name = require_text(

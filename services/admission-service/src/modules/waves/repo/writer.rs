@@ -9,7 +9,7 @@ fn map_wave_write_err(err: sqlx::Error, code: &str) -> AppError {
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict("DUPLICATE_WAVE_CODE").with("waveCode", &code);
+        return AppError::conflict("DUPLICATE_WAVE_CODE").with("waveCode", code);
     }
     AppError::from(err)
 }

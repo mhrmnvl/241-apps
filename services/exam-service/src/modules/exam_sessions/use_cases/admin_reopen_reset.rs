@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -27,8 +27,8 @@ fn build_reopen(
         return Err(AppError::conflict("SESSION_STILL_RUNNING"));
     }
     if closed {
-        let ends_at = schedule_ends_at
-            .ok_or_else(|| AppError::conflict("EXAM_SCHEDULE_NOT_FOUND"))?;
+        let ends_at =
+            schedule_ends_at.ok_or_else(|| AppError::conflict("EXAM_SCHEDULE_NOT_FOUND"))?;
         let window_end =
             ends_at.max(cur.deadline + SignedDuration::from_mins(i64::from(cur.extra_minutes)));
         if now > window_end {

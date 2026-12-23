@@ -1,14 +1,13 @@
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_activities::{
     ActivityEventRef, ActivityRuleCheck, ActivityTokenMode, assert_type_allowed,
 };
 use crate::modules::exam_schedules::domain::{
-    ExamSchedule, ExamScheduleKind, ExamScheduleStatus,
-    ScheduleWindow, assert_post_session_patch_allowed, validate_min_submit_minutes,
-    validate_schedule_window,
+    ExamSchedule, ExamScheduleKind, ExamScheduleStatus, ScheduleWindow,
+    assert_post_session_patch_allowed, validate_min_submit_minutes, validate_schedule_window,
 };
 use crate::modules::exam_schedules::dtos::{EventPatch, UpdateExamScheduleRequest};
 use crate::modules::exam_schedules::repo;
@@ -18,7 +17,6 @@ use crate::shared::teacher_scope::has_permission;
 use crate::state::ExamState;
 
 use super::assert_manageable_schedule;
-
 
 async fn load_event(
     state: &ExamState,
@@ -76,12 +74,14 @@ fn map_update_outcome(outcome: UpdateWindowOutcome) -> Result<ExamSchedule, AppE
     match outcome {
         UpdateWindowOutcome::Updated(updated) => Ok(*updated),
         UpdateWindowOutcome::NotFound => Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND")),
-        UpdateWindowOutcome::Cancelled => {
-            Err(AppError::conflict("SCHEDULE_CANCELLED"))
+        UpdateWindowOutcome::Cancelled => Err(AppError::conflict("SCHEDULE_CANCELLED")),
+        UpdateWindowOutcome::HasSessionsExtendOnly => {
+            Err(AppError::conflict("SCHEDULE_HAS_SESSIONS"))
         }
-        UpdateWindowOutcome::HasSessionsExtendOnly => Err(AppError::conflict("SCHEDULE_HAS_SESSIONS")),
         UpdateWindowOutcome::MakeupTypeMismatch => Err(AppError::bad_request("MAKEUP_TYPE_FIXED")),
-        UpdateWindowOutcome::MakeupStartsBeforeOriginal => Err(AppError::bad_request("MAKEUP_BEFORE_ORIGINAL_ENDS")),
+        UpdateWindowOutcome::MakeupStartsBeforeOriginal => {
+            Err(AppError::bad_request("MAKEUP_BEFORE_ORIGINAL_ENDS"))
+        }
         UpdateWindowOutcome::OriginalOverlapsMakeup => Err(AppError::conflict("MAKEUP_OVERLAP")),
     }
 }
@@ -126,10 +126,10 @@ pub(crate) async fn cancel_schedule(
     match repo::write::cancel(&state.pool, id).await? {
         CancelOutcome::CancelledOk => Ok(()),
         CancelOutcome::NotFound => Err(AppError::not_found("EXAM_SCHEDULE_NOT_FOUND")),
-        CancelOutcome::AlreadyCancelled => {
-            Err(AppError::conflict("SCHEDULE_CANCELLED"))
+        CancelOutcome::AlreadyCancelled => Err(AppError::conflict("SCHEDULE_CANCELLED")),
+        CancelOutcome::HasSessions => {
+            Err(AppError::conflict("SCHEDULE_WITH_SESSIONS_NOT_CANCELLABLE"))
         }
-        CancelOutcome::HasSessions => Err(AppError::conflict("SCHEDULE_WITH_SESSIONS_NOT_CANCELLABLE")),
         CancelOutcome::HasLiveMakeups => Err(AppError::conflict("SCHEDULE_HAS_MAKEUPS")),
     }
 }

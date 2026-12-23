@@ -3,16 +3,13 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use super::super::cipher::RdmCredentialCipher;
-use super::super::dtos_push::{
-    RdmAccountResponseDto, RdmPushStep, SaveRdmAccountRequest,
-};
+use super::super::dtos_push::{RdmAccountResponseDto, RdmPushStep, SaveRdmAccountRequest};
 use super::super::gateway::RdmSession;
 use super::super::repo::push_repo;
 use super::push_rdm_helpers::{PushFailure, PushStop};
 use crate::config::RdmPushConfig;
 use crate::platform::academic_lookup::TeachingAssignmentDetail;
 use crate::state::AssessmentState;
-
 
 const MAX_USERNAME_LEN: usize = 100;
 const MAX_PASSWORD_LEN: usize = 200;
@@ -53,10 +50,16 @@ pub async fn save_account(
 ) -> Result<RdmAccountResponseDto, AppError> {
     let username = req.username.trim().to_owned();
     if username.is_empty() || username.chars().count() > MAX_USERNAME_LEN {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "rdmUsername").with("min", 1).with("max", MAX_USERNAME_LEN));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "rdmUsername")
+            .with("min", 1)
+            .with("max", MAX_USERNAME_LEN));
     }
     if req.password.is_empty() || req.password.chars().count() > MAX_PASSWORD_LEN {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "rdmPassword").with("min", 1).with("max", MAX_PASSWORD_LEN));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "rdmPassword")
+            .with("min", 1)
+            .with("max", MAX_PASSWORD_LEN));
     }
     let cipher = require_cipher(&state.rdm_config)?;
     if let Err(err) = state

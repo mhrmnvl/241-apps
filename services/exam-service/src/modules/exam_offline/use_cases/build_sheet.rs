@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_offline::domain::score_sheet_filename;
@@ -22,20 +22,8 @@ pub(crate) async fn build_score_sheet(
     let subject_ids: Vec<Uuid> = roster.schedule.subject_id.into_iter().collect();
     let classroom_ids = [roster.schedule.classroom_id];
     let (subjects, classrooms) = tokio::try_join!(
-        async {
-            state
-                .academic
-                .subjects_by_ids(&subject_ids)
-                .await
-                .map_err(AppError::from)
-        },
-        async {
-            state
-                .academic
-                .classrooms_by_ids(&classroom_ids)
-                .await
-                .map_err(AppError::from)
-        },
+        async { state.academic.subjects_by_ids(&subject_ids).await },
+        async { state.academic.classrooms_by_ids(&classroom_ids).await },
     )?;
     let subject_name = subjects
         .into_iter()

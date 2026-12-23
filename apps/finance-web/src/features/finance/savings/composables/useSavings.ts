@@ -94,9 +94,7 @@ export function useSavings() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal mencatat setoran tabungan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mencatat setoran tabungan.'))
     },
   })
 
@@ -108,9 +106,7 @@ export function useSavings() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal mencatat penarikan tabungan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mencatat penarikan tabungan.'))
     },
   })
 

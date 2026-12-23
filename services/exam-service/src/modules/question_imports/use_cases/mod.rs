@@ -90,7 +90,9 @@ fn assert_ready_to_save(
     confirm_duplicates: bool,
 ) -> Result<Uuid, AppError> {
     if !analysis.errors.is_empty() {
-        return Err(AppError::bad_request("IMPORT_HAS_ERRORS").with("importErrors", &analysis.errors));
+        return Err(
+            AppError::bad_request("IMPORT_HAS_ERRORS").with("importErrors", &analysis.errors)
+        );
     }
     if !analysis.duplicates.is_empty() && !confirm_duplicates {
         return Err(AppError::conflict("DUPLICATE_QUESTIONS").with("rows", &analysis.duplicates));

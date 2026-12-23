@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -78,7 +78,9 @@ pub(crate) async fn substitute_supervisor(
 ) -> Result<ExamRoomSupervisor, AppError> {
     let reason = assert_recovery_reason(&req.reason)?;
     if reason.chars().count() > MAX_SUBSTITUTE_REASON_LENGTH {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "substituteReason").with("max", MAX_SUBSTITUTE_REASON_LENGTH));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "substituteReason")
+            .with("max", MAX_SUBSTITUTE_REASON_LENGTH));
     }
     if !has_permission(user, PERM_MANAGE_ALL) {
         RoomAccessService::new(&state.pool)

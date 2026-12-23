@@ -52,7 +52,7 @@ pub async fn remove(pool: &PgPool, id: Uuid) -> Result<(), AppError> {
 }
 
 async fn require_unit_id(pool: &PgPool) -> Result<Uuid, AppError> {
-    unit_repo::find_active_unit_id(pool).await?.ok_or_else(|| {
-        AppError::not_found("SCHOOL_UNIT_NOT_SET_UP")
-    })
+    unit_repo::find_active_unit_id(pool)
+        .await?
+        .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))
 }

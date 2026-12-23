@@ -61,7 +61,9 @@ pub(crate) fn validate_resolve_request(
     for (idx, item) in input.conflicts.iter().enumerate() {
         let issues = validate_import_row(&item.data);
         if !issues.is_empty() {
-            return Err(AppError::bad_request("INVALID_IMPORT_ROW").with("row", idx + 1).with("issues", issues));
+            return Err(AppError::bad_request("INVALID_IMPORT_ROW")
+                .with("row", idx + 1)
+                .with("issues", issues));
         }
     }
     Ok(())

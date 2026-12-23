@@ -70,9 +70,7 @@ export function useSubjects(search?: Ref<string>) {
       toast.success('Mata pelajaran berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(
-        readServiceError(error, 'Gagal menghapus mata pelajaran.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus mata pelajaran.'))
       return false
     }
   }

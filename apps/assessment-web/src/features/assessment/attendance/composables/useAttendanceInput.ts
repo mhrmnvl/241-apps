@@ -129,10 +129,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
     (error) => {
       if (!error) return
       inputRows.value = []
-      formError.value = readServiceError(
-        error,
-        'Gagal memuat data kehadiran.',
-      )
+      formError.value = readServiceError(error, 'Gagal memuat data kehadiran.')
     },
   )
 
@@ -161,10 +158,7 @@ export function useAttendanceInput(activeClassroomId: Ref<string | null>) {
       })
       return { success: true }
     } catch (error: unknown) {
-      const message = readServiceError(
-        error,
-        'Gagal menyimpan kehadiran.',
-      )
+      const message = readServiceError(error, 'Gagal menyimpan kehadiran.')
       formError.value = message
       toast.error(message)
       return { success: false, error: message }

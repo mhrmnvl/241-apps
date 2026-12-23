@@ -10,7 +10,7 @@ use utoipa::ToSchema;
 
 use crate::modules::questions::QuestionType;
 
-pub use content::{build_import_content, count_warnings, parse_question_type, parse_points};
+pub use content::{build_import_content, count_warnings, parse_points, parse_question_type};
 
 pub const IMPORT_MAX_QUESTIONS: usize = 500;
 pub const IMPORT_MAX_IMAGES: usize = 100;

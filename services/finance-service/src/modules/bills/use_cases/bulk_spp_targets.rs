@@ -169,18 +169,16 @@ async fn resolve_from_explicit_user_ids(
             .student_lookup
             .find_student_id_by_user_id(user_id)
             .await?
-            .ok_or_else(|| {
-                AppError::not_found("STUDENT_NOT_FOUND").with("userId", &user_id)
-            })?;
+            .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND").with("userId", user_id))?;
         student_ids.push(student_id);
     }
     let students = state.student_lookup.list_by_ids(&student_ids).await?;
     let by_user: HashMap<Uuid, _> = students.into_iter().map(|s| (s.user_id, s)).collect();
     let mut targets = Vec::with_capacity(unique_user_ids.len());
     for user_id in unique_user_ids {
-        let student = by_user.get(&user_id).ok_or_else(|| {
-            AppError::not_found("STUDENT_NOT_FOUND").with("userId", &user_id)
-        })?;
+        let student = by_user
+            .get(&user_id)
+            .ok_or_else(|| AppError::not_found("STUDENT_NOT_FOUND").with("userId", user_id))?;
         let full_name = student
             .full_name
             .as_deref()

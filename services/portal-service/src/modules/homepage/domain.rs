@@ -66,7 +66,10 @@ impl UpdateHomepageSectionInput {
         if let Some(count) = self.item_count
             && !(1..=12).contains(&count)
         {
-            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "itemCount").with("min", 1).with("max", 12));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+                .with("field", "itemCount")
+                .with("min", 1)
+                .with("max", 12));
         }
         Ok(())
     }

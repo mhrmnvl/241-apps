@@ -156,8 +156,7 @@ pub(crate) async fn handle_grade_answer(
     body: Result<Json<GradeAnswerRequest>, JsonRejection>,
 ) -> Result<ApiResponse<GradingItemDto>, AppError> {
     assert_any_permission(&user, GRADE_PERMS)?;
-    let Json(req) =
-        body.map_err(|_| AppError::bad_request("INVALID_BODY"))?;
+    let Json(req) = body.map_err(|_| AppError::bad_request("INVALID_BODY"))?;
     let item = use_cases::grade_answer::grade_answer(
         &state,
         &user,

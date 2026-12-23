@@ -1,3 +1,4 @@
+use platform_core::error::AppError;
 use platform_core::storage::StoredObject;
 use uuid::Uuid;
 

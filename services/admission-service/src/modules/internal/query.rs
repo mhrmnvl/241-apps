@@ -10,8 +10,7 @@ use super::domain::{
 use crate::shared::enums::{AdmissionPaymentStatus, AdmissionStatus};
 
 fn hex_byte(pair: &[u8]) -> Result<u8, AppError> {
-    let hex = std::str::from_utf8(pair)
-        .map_err(|_| AppError::bad_request("INVALID_REQUEST"))?;
+    let hex = std::str::from_utf8(pair).map_err(|_| AppError::bad_request("INVALID_REQUEST"))?;
     u8::from_str_radix(hex, 16).map_err(|_| AppError::bad_request("INVALID_REQUEST"))
 }
 
@@ -48,7 +47,9 @@ fn parse_limit_value(raw: &str) -> Result<Option<i64>, AppError> {
         .parse()
         .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "limit"))?;
     if !(1..=MAX_INTERNAL_LIMIT).contains(&parsed) {
-        return Err(AppError::bad_request("INVALID_REQUEST").with("field", "limit").with("max", MAX_INTERNAL_LIMIT));
+        return Err(AppError::bad_request("INVALID_REQUEST")
+            .with("field", "limit")
+            .with("max", MAX_INTERNAL_LIMIT));
     }
     Ok(Some(parsed))
 }
@@ -134,7 +135,7 @@ fn apply_applications_param(
             }
         }
         _ => {
-            return Err(AppError::bad_request("INVALID_REQUEST").with("field", &key));
+            return Err(AppError::bad_request("INVALID_REQUEST").with("field", key));
         }
     }
     Ok(())

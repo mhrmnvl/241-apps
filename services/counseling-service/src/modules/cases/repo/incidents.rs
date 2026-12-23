@@ -122,8 +122,7 @@ pub(in crate::modules::cases) async fn sync_incidents(
     .bind(case_id)
     .fetch_optional(&mut *tx)
     .await?;
-    let student_id =
-        student_id.ok_or_else(|| AppError::not_found("COUNSELING_CASE_NOT_FOUND"))?;
+    let student_id = student_id.ok_or_else(|| AppError::not_found("COUNSELING_CASE_NOT_FOUND"))?;
     validate_and_sync_incidents_in_tx(&mut tx, case_id, student_id, incident_ids).await?;
     tx.commit().await?;
     find_by_id(pool, case_id).await

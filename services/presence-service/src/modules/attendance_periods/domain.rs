@@ -67,7 +67,9 @@ pub(super) struct IncompleteRecord {
 
 pub(super) fn validate_year(year: i32) -> Result<i32, AppError> {
     if !(MIN_YEAR..=MAX_YEAR).contains(&year) {
-        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE").with("min", MIN_YEAR).with("max", MAX_YEAR));
+        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE")
+            .with("min", MIN_YEAR)
+            .with("max", MAX_YEAR));
     }
     Ok(year)
 }

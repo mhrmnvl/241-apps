@@ -153,21 +153,20 @@ mod tests {
         assert_eq!(offline_score_problem(42.5, 50.0), None);
         assert_eq!(offline_score_problem(42.75, 50.0), None);
         assert_eq!(offline_score_problem(50.0, 50.0), None);
-        assert_eq!(
-            offline_score_problem(-0.01, 50.0),
-            Some("Nilai harus antara 0 dan 50".to_owned())
-        );
-        assert_eq!(
-            offline_score_problem(50.01, 50.0),
-            Some("Nilai harus antara 0 dan 50".to_owned())
-        );
-        assert_eq!(
-            offline_score_problem(f64::NAN, 50.0),
-            Some("Nilai harus antara 0 dan 50".to_owned())
-        );
+        for outside in [-0.01, 50.01, f64::NAN] {
+            assert_eq!(
+                offline_score_problem(outside, 50.0),
+                Some(
+                    Refusal::new("FIELD_OUT_OF_RANGE")
+                        .with("field", "score")
+                        .with("min", 0)
+                        .with("max", 50.0)
+                )
+            );
+        }
         assert_eq!(
             offline_score_problem(12.345, 50.0),
-            Some("Nilai paling banyak dua angka di belakang koma".to_owned())
+            Some(Refusal::new("SCORE_TOO_PRECISE"))
         );
     }
 

@@ -44,7 +44,9 @@ pub(crate) async fn delete_category(state: &PortalState, id: Uuid) -> Result<(),
     }
     let (count, sample_titles) = repo::count_and_sample_category_posts_tx(&mut tx, id).await?;
     if count > 0 {
-        return Err(AppError::conflict("CATEGORY_IN_USE").with("count", count).with("sampleTitles", sample_titles));
+        return Err(AppError::conflict("CATEGORY_IN_USE")
+            .with("count", count)
+            .with("sampleTitles", sample_titles));
     }
     repo::soft_delete_category_tx(&mut tx, id, Timestamp::now()).await?;
     tx.commit().await?;

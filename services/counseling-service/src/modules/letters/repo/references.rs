@@ -8,8 +8,7 @@ fn check_student_scoped_ref(
     mismatch: &str,
     target_students: Option<&[Uuid]>,
 ) -> Result<(), AppError> {
-    let sid =
-        student_id.ok_or_else(|| AppError::bad_request(missing))?;
+    let sid = student_id.ok_or_else(|| AppError::bad_request(missing))?;
     if !target_students.is_some_and(|list| list.contains(&sid)) {
         return Err(AppError::bad_request(mismatch));
     }

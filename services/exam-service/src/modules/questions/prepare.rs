@@ -37,7 +37,10 @@ pub const MAX_POINTS: f64 = 100.0;
 
 pub fn assert_valid_points(points: f64) -> Result<(), AppError> {
     if !points.is_finite() || !(MIN_POINTS..=MAX_POINTS).contains(&points) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "points").with("min", &0.25).with("max", 100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "points")
+            .with("min", 0.25)
+            .with("max", 100));
     }
     Ok(())
 }

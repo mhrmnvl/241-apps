@@ -25,7 +25,9 @@ pub fn validate_transfer_basics(
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "transferDescription"));
     }
     if trimmed.chars().count() > MAX_DESCRIPTION_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "transferDescription").with("max", MAX_DESCRIPTION_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "transferDescription")
+            .with("max", MAX_DESCRIPTION_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -36,7 +38,9 @@ pub fn normalize_void_reason(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cancelReason"));
     }
     if trimmed.chars().count() > MAX_REASON_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "cancelReason").with("max", MAX_REASON_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "cancelReason")
+            .with("max", MAX_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -49,7 +53,9 @@ pub fn assert_active_cash_account(
         AppError::not_found("TRANSFER_ACCOUNT_NOT_FOUND").with("cashAccountRole", role)
     })?;
     if !acc.is_active {
-        return Err(AppError::bad_request("TRANSFER_ACCOUNT_INACTIVE").with("cashAccountRole", role));
+        return Err(
+            AppError::bad_request("TRANSFER_ACCOUNT_INACTIVE").with("cashAccountRole", role)
+        );
     }
     Ok(acc)
 }
@@ -184,9 +190,9 @@ fn assert_usable_equity_account<'a>(
     code: &str,
 ) -> Result<&'a AccountRow, AppError> {
     let acc = account
-        .ok_or_else(|| AppError::not_found("SYSTEM_ACCOUNT_NOT_FOUND").with("accountCode", &code))?;
+        .ok_or_else(|| AppError::not_found("SYSTEM_ACCOUNT_NOT_FOUND").with("accountCode", code))?;
     if !acc.is_active || !acc.is_posting {
-        return Err(AppError::bad_request("SYSTEM_ACCOUNT_NOT_POSTABLE").with("accountCode", &code));
+        return Err(AppError::bad_request("SYSTEM_ACCOUNT_NOT_POSTABLE").with("accountCode", code));
     }
     Ok(acc)
 }

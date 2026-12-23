@@ -157,8 +157,7 @@ pub(in crate::modules::daily_records) async fn record_scan_check_out_in_tx(
         .bind(early_leave_minutes)
         .fetch_optional(&mut **tx)
         .await?;
-    let found =
-        row.ok_or_else(|| AppError::not_found("DAILY_PRESENCE_NOT_FOUND"))?;
+    let found = row.ok_or_else(|| AppError::not_found("DAILY_PRESENCE_NOT_FOUND"))?;
     DailyPresenceRow::try_from(found)
 }
 

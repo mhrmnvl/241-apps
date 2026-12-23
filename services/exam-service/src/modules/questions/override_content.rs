@@ -13,7 +13,7 @@ use crate::modules::questions::validate::{only_keys, read_answer, read_choices};
 use crate::shared::html_sanitizer::sanitize_question_html;
 
 fn mismatch_err(q_type: QuestionType) -> AppError {
-    AppError::bad_request("KEY_OVERRIDE_MISMATCH").with("questionType", &q_type.as_str())
+    AppError::bad_request("KEY_OVERRIDE_MISMATCH").with("questionType", q_type.as_str())
 }
 
 fn effective_choices(
@@ -116,9 +116,9 @@ fn override_short_answer(
         .ok_or_else(|| AppError::bad_request("NO_ACCEPTED_ANSWER"))?;
     let mut accepted = Vec::new();
     for entry in raw {
-        let text = entry.as_str().ok_or_else(|| {
-            AppError::bad_request("NO_ACCEPTED_ANSWER")
-        })?;
+        let text = entry
+            .as_str()
+            .ok_or_else(|| AppError::bad_request("NO_ACCEPTED_ANSWER"))?;
         let trimmed = text.trim();
         if !trimmed.is_empty() {
             accepted.push(trimmed.to_owned());

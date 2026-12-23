@@ -56,9 +56,7 @@ export function usePaymentQueue(queryParams: ComputedRef<PaymentQueueQuery>) {
       )
     },
     onError: (err: unknown) => {
-      toast.error(
-        readServiceError(err, 'Gagal memproses status pembayaran.'),
-      )
+      toast.error(readServiceError(err, 'Gagal memproses status pembayaran.'))
     },
   })
 

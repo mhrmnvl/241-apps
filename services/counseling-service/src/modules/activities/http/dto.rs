@@ -7,11 +7,11 @@ use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-use crate::modules::attachments::upload_error;
 use crate::modules::activities::domain::{
     ActivityCategory, ActivityDocType, ActivitySortBy, ActivityStatus,
 };
 use crate::modules::activities::use_cases::documents::UploadActivityDocumentCommand;
+use crate::modules::attachments::upload_error;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
@@ -108,8 +108,10 @@ pub(super) async fn parse_upload_activity_document_form(
         name: file_name,
         bytes,
     } = file_data.ok_or_else(|| upload_error(MultipartFailure::Missing))?;
-    let doc_type = doc_type.ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "documentType"))?;
-    let title = title.ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "documentTitle"))?;
+    let doc_type = doc_type
+        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "documentType"))?;
+    let title = title
+        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "documentTitle"))?;
     Ok(UploadActivityDocumentCommand {
         file_name,
         bytes,

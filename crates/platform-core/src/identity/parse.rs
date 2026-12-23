@@ -47,9 +47,10 @@ pub(super) async fn fetch_introspect(
         return Err(AppError::service_unavailable("ACCESS_CHECK_FAILED"));
     }
 
-    let raw: RawIntrospectEnvelope = resp.json().await.map_err(|_| {
-        AppError::service_unavailable("ACCESS_CHECK_UNREADABLE")
-    })?;
+    let raw: RawIntrospectEnvelope = resp
+        .json()
+        .await
+        .map_err(|_| AppError::service_unavailable("ACCESS_CHECK_UNREADABLE"))?;
     parse_introspect_data(&raw.data)
 }
 
@@ -60,9 +61,7 @@ pub(super) fn hash_token(token: &str) -> String {
 pub(super) fn parse_introspect_data(
     data: &serde_json::Value,
 ) -> Result<Option<Identity>, AppError> {
-    let invalid = || {
-        AppError::service_unavailable("ACCESS_CHECK_UNREADABLE")
-    };
+    let invalid = || AppError::service_unavailable("ACCESS_CHECK_UNREADABLE");
     let active = data
         .get("active")
         .and_then(serde_json::Value::as_bool)

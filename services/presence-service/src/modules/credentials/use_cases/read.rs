@@ -24,14 +24,15 @@ fn parse_print_user_ids(pairs: &[(String, String)]) -> Result<Vec<Uuid>, AppErro
             continue;
         }
         for part in trimmed_val.split(',') {
-            let uuid = Uuid::parse_str(part.trim()).map_err(|_| {
-                AppError::bad_request("INVALID_USER_IDS")
-            })?;
+            let uuid = Uuid::parse_str(part.trim())
+                .map_err(|_| AppError::bad_request("INVALID_USER_IDS"))?;
             parsed.push(uuid);
         }
     }
     if parsed.is_empty() || parsed.len() > MAX_PRINT_USER_IDS {
-        return Err(AppError::bad_request("USER_COUNT_OUT_OF_RANGE").with("max", MAX_PRINT_USER_IDS));
+        return Err(
+            AppError::bad_request("USER_COUNT_OUT_OF_RANGE").with("max", MAX_PRINT_USER_IDS)
+        );
     }
     let mut seen = HashSet::with_capacity(parsed.len());
     parsed.retain(|id| seen.insert(*id));

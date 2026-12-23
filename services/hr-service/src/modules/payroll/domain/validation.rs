@@ -12,15 +12,9 @@ pub fn period_end(year: i32, month: u32) -> Result<Date, AppError> {
     if !(1..=12).contains(&month) {
         return Err(AppError::bad_request("INVALID_PERIOD"));
     }
-    let y = i16::try_from(year).map_err(|_| {
-        AppError::bad_request("INVALID_PERIOD")
-    })?;
-    let m = i8::try_from(month).map_err(|_| {
-        AppError::bad_request("INVALID_PERIOD")
-    })?;
-    let first = Date::new(y, m, 1).map_err(|_| {
-        AppError::bad_request("INVALID_PERIOD")
-    })?;
+    let y = i16::try_from(year).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
+    let m = i8::try_from(month).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
+    let first = Date::new(y, m, 1).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     Ok(first.last_of_month())
 }
 
@@ -41,7 +35,10 @@ pub fn validate_component_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(MIN_COMPONENT_NAME_LEN..=MAX_COMPONENT_NAME_LEN).contains(&len) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "salaryComponentName").with("min", MIN_COMPONENT_NAME_LEN).with("max", MAX_COMPONENT_NAME_LEN));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "salaryComponentName")
+            .with("min", MIN_COMPONENT_NAME_LEN)
+            .with("max", MAX_COMPONENT_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -51,7 +48,9 @@ pub fn validate_component_driver(
     driver: Option<AttendanceDriver>,
 ) -> Result<(), AppError> {
     match (comp_type, driver) {
-        (SalaryComponentType::AttendanceDriven, None) => Err(AppError::unprocessable("DRIVER_REQUIRED")),
+        (SalaryComponentType::AttendanceDriven, None) => {
+            Err(AppError::unprocessable("DRIVER_REQUIRED"))
+        }
         (SalaryComponentType::Base | SalaryComponentType::Allowance, Some(_)) => {
             Err(AppError::unprocessable("DRIVER_FORBIDDEN"))
         }
@@ -59,9 +58,11 @@ pub fn validate_component_driver(
     }
 }
 
-fn validate_money_bound(val: i64, code: &str, field: &str) -> Result<(), AppError> {
+fn validate_money_bound(val: i64, _code: &str, field: &str) -> Result<(), AppError> {
     if !(0..=MAX_MONEY_AMOUNT).contains(&val) {
-        return Err(AppError::unprocessable("AMOUNT_OUT_OF_RANGE").with("field", &field).with("max", MAX_MONEY_AMOUNT));
+        return Err(AppError::unprocessable("AMOUNT_OUT_OF_RANGE")
+            .with("field", field)
+            .with("max", MAX_MONEY_AMOUNT));
     }
     Ok(())
 }
@@ -75,16 +76,12 @@ pub fn validate_assignment_value(
         if amount.is_some() {
             return Err(AppError::unprocessable("AMOUNT_FORBIDDEN"));
         }
-        let val = rate.ok_or_else(|| {
-            AppError::unprocessable("RATE_REQUIRED")
-        })?;
+        let val = rate.ok_or_else(|| AppError::unprocessable("RATE_REQUIRED"))?;
         return validate_money_bound(val, "INVALID_RATE", "rate");
     }
     if rate.is_some() {
         return Err(AppError::unprocessable("RATE_FORBIDDEN"));
     }
-    let val = amount.ok_or_else(|| {
-        AppError::unprocessable("AMOUNT_REQUIRED")
-    })?;
+    let val = amount.ok_or_else(|| AppError::unprocessable("AMOUNT_REQUIRED"))?;
     validate_money_bound(val, "INVALID_AMOUNT", "amount")
 }

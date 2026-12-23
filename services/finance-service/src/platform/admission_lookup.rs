@@ -93,9 +93,9 @@ impl HttpAdmissionLookup {
     }
 
     fn require_base_url(&self) -> Result<&str, AppError> {
-        self.base_url.as_deref().ok_or_else(|| {
-            AppError::service_unavailable("ADMISSION_SERVICE_NOT_CONFIGURED")
-        })
+        self.base_url
+            .as_deref()
+            .ok_or_else(|| AppError::service_unavailable("ADMISSION_SERVICE_NOT_CONFIGURED"))
     }
 }
 

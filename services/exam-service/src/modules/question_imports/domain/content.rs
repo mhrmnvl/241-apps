@@ -135,13 +135,19 @@ mod tests {
             multiple_choice: 18,
             ..TypeCounts::STANDARD
         };
-        assert_eq!(count_warnings(&below), vec![differs(QuestionType::MultipleChoice, 18, 20)]);
+        assert_eq!(
+            count_warnings(&below),
+            vec![differs(QuestionType::MultipleChoice, 18, 20)]
+        );
 
         let above = TypeCounts {
             multiple_choice: 25,
             ..TypeCounts::STANDARD
         };
-        assert_eq!(count_warnings(&above), vec![differs(QuestionType::MultipleChoice, 25, 20)]);
+        assert_eq!(
+            count_warnings(&above),
+            vec![differs(QuestionType::MultipleChoice, 25, 20)]
+        );
 
         let short_answers = TypeCounts {
             short_answer: 3,
@@ -162,13 +168,22 @@ mod tests {
 
     #[test]
     fn parses_question_types_and_points() {
-        assert_eq!(parse_question_type("PG"), Some(QuestionType::MultipleChoice));
+        assert_eq!(
+            parse_question_type("PG"),
+            Some(QuestionType::MultipleChoice)
+        );
         assert_eq!(
             parse_question_type("pg kompleks"),
             Some(QuestionType::MultipleResponse)
         );
-        assert_eq!(parse_question_type("Benar/Salah"), Some(QuestionType::TrueFalse));
-        assert_eq!(parse_question_type("isian"), Some(QuestionType::ShortAnswer));
+        assert_eq!(
+            parse_question_type("Benar/Salah"),
+            Some(QuestionType::TrueFalse)
+        );
+        assert_eq!(
+            parse_question_type("isian"),
+            Some(QuestionType::ShortAnswer)
+        );
         assert_eq!(parse_question_type("URAIAN"), Some(QuestionType::Essay));
         assert_eq!(parse_question_type("Pilgan"), None);
         assert_eq!(parse_points(""), Ok(1.0));

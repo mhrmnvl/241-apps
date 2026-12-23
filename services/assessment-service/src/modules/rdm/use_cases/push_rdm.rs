@@ -6,9 +6,7 @@ use super::super::dtos_push::{RdmPushResponseDto, RdmPushStatus, RdmPushStep};
 use super::super::repo::push_repo::{self, RecordRdmPushInput};
 use super::helpers::{assert_teaches_user_id, load_active_roster};
 use super::push_rdm_compare::send_and_verify;
-use super::push_rdm_helpers::{
-    PushFailure, PushStop, find_rdm_class, sync_weights_if_needed,
-};
+use super::push_rdm_helpers::{PushFailure, PushStop, find_rdm_class, sync_weights_if_needed};
 use super::push_rdm_upload::{has_unsent_for_assignment, upload_templates};
 use super::rdm_account::{login_teacher, require_cipher};
 use crate::platform::academic_lookup::TeachingAssignmentDetail;

@@ -56,7 +56,9 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", MAX_NOTE_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "notes")
+            .with("max", MAX_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -67,7 +69,9 @@ pub fn validate_rejection_reason(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "rejectReason"));
     }
     if trimmed.chars().count() > MAX_REJECTION_REASON_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "rejectReason").with("max", MAX_REJECTION_REASON_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "rejectReason")
+            .with("max", MAX_REJECTION_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }

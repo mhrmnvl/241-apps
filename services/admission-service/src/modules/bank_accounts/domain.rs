@@ -17,9 +17,7 @@ pub struct BankAccountRow {
 }
 
 pub(super) fn validate_bank_name(raw: &str) -> Result<String, AppError> {
-    require_trimmed_non_empty(
-        raw,
-        100, "bankName")
+    require_trimmed_non_empty(raw, 100, "bankName")
 }
 
 pub(super) fn validate_account_number(raw: &str) -> Result<String, AppError> {
@@ -31,9 +29,7 @@ pub(super) fn validate_account_number(raw: &str) -> Result<String, AppError> {
 }
 
 pub(super) fn validate_account_holder(raw: &str) -> Result<String, AppError> {
-    require_trimmed_non_empty(
-        raw,
-        100, "accountHolder")
+    require_trimmed_non_empty(raw, 100, "accountHolder")
 }
 
 pub(super) fn validate_sort_order(value: i32) -> Result<i32, AppError> {

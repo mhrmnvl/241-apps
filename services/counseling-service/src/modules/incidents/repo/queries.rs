@@ -67,9 +67,7 @@ pub(in crate::modules::incidents) async fn find_active_ethics_rule(
     .bind(rule_id)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| {
-        AppError::bad_request("ETHICS_RULE_NOT_FOUND")
-    })?;
+    let row = row.ok_or_else(|| AppError::bad_request("ETHICS_RULE_NOT_FOUND"))?;
     Ok(EthicsRuleDefaults {
         severity: EthicsSeverity::from_db(&row.severity)?,
         points: row.points,

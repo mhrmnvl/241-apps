@@ -56,7 +56,10 @@ export function usePresetSettings() {
       presets.value = response
       remember(presets.value)
     } catch (err: unknown) {
-      error.value = readServiceError(err, 'Gagal memuat daftar preset kebijakan.')
+      error.value = readServiceError(
+        err,
+        'Gagal memuat daftar preset kebijakan.',
+      )
     } finally {
       loading.value = false
     }

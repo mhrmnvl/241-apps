@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_packages::domain::{
@@ -25,7 +25,10 @@ use crate::state::ExamState;
 fn validate_body_len(body_html: &str) -> Result<(), AppError> {
     let len = body_html.chars().count();
     if len == 0 || len > MAX_BODY_HTML_CHARS {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "questionText").with("min", 1).with("max", 20_000));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "questionText")
+            .with("min", 1)
+            .with("max", 20_000));
     }
     Ok(())
 }

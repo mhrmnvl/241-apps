@@ -66,9 +66,9 @@ pub(crate) fn validate_dispensation_subjects(
         item.institution = trim_opt(item.institution, "originInstitution", 200)?;
         match subject_kind {
             LetterSubjectKind::Student => {
-                let sid = item.student_id.ok_or_else(|| {
-                    AppError::bad_request("STUDENT_REQUIRED")
-                })?;
+                let sid = item
+                    .student_id
+                    .ok_or_else(|| AppError::bad_request("STUDENT_REQUIRED"))?;
                 if !seen_students.insert(sid) {
                     return Err(AppError::bad_request("DUPLICATE_LETTER_SUBJECT"));
                 }

@@ -101,14 +101,19 @@ fn validate_name(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "gradeName"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "gradeName").with("max", MAX_NAME_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "gradeName")
+            .with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
 
 fn validate_level(level: i32) -> Result<i32, AppError> {
     if !(MIN_LEVEL..=MAX_LEVEL).contains(&level) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "gradeLevel").with("min", 1).with("max", 15));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "gradeLevel")
+            .with("min", 1)
+            .with("max", 15));
     }
     Ok(level)
 }

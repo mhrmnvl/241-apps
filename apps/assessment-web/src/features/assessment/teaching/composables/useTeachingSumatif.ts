@@ -102,9 +102,7 @@ export function useTeachingSumatif(
           closeAlert()
           onRefresh()
         } catch (err) {
-          toast.error(
-            readServiceError(err, 'Gagal menghapus tugas sumatif.'),
-          )
+          toast.error(readServiceError(err, 'Gagal menghapus tugas sumatif.'))
         } finally {
           setLoading(false)
         }

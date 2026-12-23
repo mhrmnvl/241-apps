@@ -40,9 +40,7 @@ export function useUpdateHomepageSectionMutation() {
       await queryClient.invalidateQueries({ queryKey: homepageKeys.all })
     },
     onError: (error) => {
-      toast.error(
-        readServiceError(error, 'Gagal menyimpan pengaturan beranda'),
-      )
+      toast.error(readServiceError(error, 'Gagal menyimpan pengaturan beranda'))
     },
   })
 }

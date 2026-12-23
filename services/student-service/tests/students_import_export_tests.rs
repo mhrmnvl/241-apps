@@ -443,7 +443,7 @@ fn assert_dry_run_results(body: &Value, existing_id: Uuid) -> TestResult {
     assert_dry_run_conflicts_and_failures(results, existing_id);
     assert_eq!(results[6]["status"], "CONFLICT");
     assert_eq!(results[6]["existingId"], json!(existing_id));
-    assert!(results[6]["error"].as_str().unwrap_or("").contains("NISN"));
+    assert_eq!(results[6]["issues"][0]["code"], "STUDENT_NISN_EXISTS");
     Ok(())
 }
 
@@ -452,14 +452,10 @@ fn assert_dry_run_conflicts_and_failures(results: &[Value], existing_id: Uuid) {
     assert_eq!(results[1]["existingId"], json!(existing_id));
     assert_eq!(results[2]["status"], "CONFLICT");
     assert!(results[2]["existingId"].is_null());
-    assert!(
-        results[2]["error"]
-            .as_str()
-            .unwrap_or("")
-            .contains("baris 2")
-    );
+    assert_eq!(results[2]["issues"][0]["code"], "DUPLICATE_IN_FILE");
+    assert_eq!(results[2]["issues"][0]["data"]["row"], 2);
     assert_eq!(results[3]["status"], "FAILED");
-    assert!(results[3]["error"].as_str().unwrap_or("").contains("Nama"));
+    assert_eq!(results[3]["issues"][0]["data"]["field"], "name");
     assert_eq!(results[4]["status"], "SUCCESS");
     assert_eq!(results[5]["status"], "FAILED");
 }

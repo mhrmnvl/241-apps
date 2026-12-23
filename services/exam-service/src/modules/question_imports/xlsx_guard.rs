@@ -301,14 +301,16 @@ mod tests {
         ] {
             let bad = edit_part(&template, SHEET2, |xml| after_sheet_data(xml, broken))?;
             assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.to_string()),
+                prepare_xlsx(&bad).err().map(|e| e.into_refusal().code),
                 Some(UNREADABLE_XLSX.to_owned())
             );
         }
 
         let truncated = edit_part(&template, BOOK, |xml| xml[..xml.len() - 20].to_owned())?;
         assert_eq!(
-            prepare_xlsx(&truncated).err().map(|e| e.to_string()),
+            prepare_xlsx(&truncated)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some(UNREADABLE_XLSX.to_owned())
         );
 
@@ -322,7 +324,7 @@ mod tests {
                 &[(weird_name, b"<worksheet><sheetData/></worksheet>".to_vec())],
             )?;
             assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.to_string()),
+                prepare_xlsx(&bad).err().map(|e| e.into_refusal().code),
                 Some(UNREADABLE_XLSX.to_owned())
             );
         }
@@ -341,7 +343,7 @@ mod tests {
             .collect();
         let too_many = with_parts(&template, &refs)?;
         assert_eq!(
-            prepare_xlsx(&too_many).err().map(|e| e.to_string()),
+            prepare_xlsx(&too_many).err().map(|e| e.into_refusal().code),
             Some(TOO_MANY_SHEETS.to_owned())
         );
         Ok(())
@@ -358,7 +360,9 @@ mod tests {
             )
         })?;
         assert_eq!(
-            prepare_xlsx(&big_sheet).err().map(|e| e.to_string()),
+            prepare_xlsx(&big_sheet)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some(TOO_BIG.to_owned())
         );
 
@@ -376,7 +380,7 @@ mod tests {
             ],
         )?;
         assert_eq!(
-            prepare_xlsx(&over_2mb).err().map(|e| e.to_string()),
+            prepare_xlsx(&over_2mb).err().map(|e| e.into_refusal().code),
             Some(TOO_BIG.to_owned())
         );
         Ok(())
@@ -390,7 +394,9 @@ mod tests {
         assert!(prepare_xlsx(&ok_shared).is_ok());
         let bad_shared = with_parts(&template, &[("other/xl/sharedStrings.xml", strings)])?;
         assert_eq!(
-            prepare_xlsx(&bad_shared).err().map(|e| e.to_string()),
+            prepare_xlsx(&bad_shared)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some(TOO_BIG.to_owned())
         );
 
@@ -407,7 +413,7 @@ mod tests {
             )],
         )?;
         assert_eq!(
-            prepare_xlsx(&bad_bin).err().map(|e| e.to_string()),
+            prepare_xlsx(&bad_bin).err().map(|e| e.into_refusal().code),
             Some(TOO_BIG.to_owned())
         );
 
@@ -421,7 +427,7 @@ mod tests {
             .collect();
         let over_8mb = with_parts(&template, &extra_refs)?;
         assert_eq!(
-            prepare_xlsx(&over_8mb).err().map(|e| e.to_string()),
+            prepare_xlsx(&over_8mb).err().map(|e| e.into_refusal().code),
             Some(TOO_BIG.to_owned())
         );
         Ok(())
@@ -459,7 +465,7 @@ mod tests {
         ] {
             let bad = edit_part(&template, SHEET2, |xml| after_sheet_data(xml, &bomb))?;
             assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.to_string()),
+                prepare_xlsx(&bad).err().map(|e| e.into_refusal().code),
                 Some(WIDE_MERGE.to_owned())
             );
         }
@@ -502,7 +508,7 @@ mod tests {
         ] {
             let bad = with_parts(&template, &[(part, xml.into_bytes())])?;
             assert_eq!(
-                prepare_xlsx(&bad).err().map(|e| e.to_string()),
+                prepare_xlsx(&bad).err().map(|e| e.into_refusal().code),
                 Some(expected.to_owned())
             );
         }
@@ -515,7 +521,9 @@ mod tests {
             )
         })?;
         assert_eq!(
-            prepare_xlsx(&too_many_styles).err().map(|e| e.to_string()),
+            prepare_xlsx(&too_many_styles)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some(TOO_MANY_STYLES.to_owned())
         );
         Ok(())
@@ -536,7 +544,9 @@ mod tests {
             xml.replacen("worksheets/sheet2.xml", "theme/theme1.xml", 1)
         })?;
         assert_eq!(
-            prepare_xlsx(&redirected).err().map(|e| e.to_string()),
+            prepare_xlsx(&redirected)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some(UNREADABLE_XLSX.to_owned())
         );
 
@@ -548,7 +558,7 @@ mod tests {
             )
         })?;
         assert_eq!(
-            prepare_xlsx(&external).err().map(|e| e.to_string()),
+            prepare_xlsx(&external).err().map(|e| e.into_refusal().code),
             Some(UNREADABLE_XLSX.to_owned())
         );
 
@@ -556,7 +566,7 @@ mod tests {
             xml.replacen("xl/workbook.xml", "docProps/core.xml", 1)
         })?;
         assert_eq!(
-            prepare_xlsx(&bad_root).err().map(|e| e.to_string()),
+            prepare_xlsx(&bad_root).err().map(|e| e.into_refusal().code),
             Some(UNREADABLE_XLSX.to_owned())
         );
 
@@ -568,7 +578,9 @@ mod tests {
             )
         })?;
         assert_eq!(
-            prepare_xlsx(&type_spoof).err().map(|e| e.to_string()),
+            prepare_xlsx(&type_spoof)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some(UNREADABLE_XLSX.to_owned())
         );
         Ok(())

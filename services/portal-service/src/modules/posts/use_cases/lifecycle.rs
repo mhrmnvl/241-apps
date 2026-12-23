@@ -77,7 +77,7 @@ pub(crate) async fn publish_post(
     )
     .await;
     state.public_cache.invalidate().await;
-    Ok(hydrate_admin_detail(state, updated).await?)
+    hydrate_admin_detail(state, updated).await
 }
 
 pub(crate) async fn unpublish_post(

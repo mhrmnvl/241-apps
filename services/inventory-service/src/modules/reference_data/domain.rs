@@ -140,10 +140,12 @@ pub fn bps_to_percent(bps: i16) -> f64 {
 pub fn require_trimmed_len(field: &str, raw: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &field));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", field));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &field).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -163,7 +165,9 @@ pub fn optional_trimmed_len(
     if let Some(limit) = max_len
         && trimmed.chars().count() > limit
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &field).with("max", &limit));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", limit));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -178,7 +182,9 @@ pub fn patch_trimmed_len(
         && let Some(limit) = max_len
         && val.chars().count() > limit
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &field).with("max", &limit));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", limit));
     }
     Ok(normalized)
 }

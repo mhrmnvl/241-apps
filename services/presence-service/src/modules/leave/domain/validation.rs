@@ -1,7 +1,6 @@
 use jiff::civil::Date;
 use platform_core::error::AppError;
 
-
 pub const MIN_LEAVE_TYPE_NAME_LEN: usize = 2;
 pub const MAX_LEAVE_TYPE_NAME_LEN: usize = 100;
 pub const MIN_ANNUAL_QUOTA: i32 = 1;
@@ -30,7 +29,10 @@ pub fn validate_leave_type_name(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(MIN_LEAVE_TYPE_NAME_LEN..=MAX_LEAVE_TYPE_NAME_LEN).contains(&len) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "leaveTypeName").with("min", MIN_LEAVE_TYPE_NAME_LEN).with("max", MAX_LEAVE_TYPE_NAME_LEN));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "leaveTypeName")
+            .with("min", MIN_LEAVE_TYPE_NAME_LEN)
+            .with("max", MAX_LEAVE_TYPE_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -65,7 +67,10 @@ fn validate_trimmed_reason(raw: &str, max_len: usize) -> Result<String, AppError
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(MIN_REASON_LEN..=max_len).contains(&len) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "reason").with("min", MIN_REASON_LEN).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "reason")
+            .with("min", MIN_REASON_LEN)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -82,7 +87,9 @@ pub fn validate_optional_year(year: Option<i32>) -> Result<Option<i32>, AppError
     if let Some(y) = year
         && !(MIN_YEAR..=MAX_YEAR).contains(&y)
     {
-        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE").with("min", MIN_YEAR).with("max", MAX_YEAR));
+        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE")
+            .with("min", MIN_YEAR)
+            .with("max", MAX_YEAR));
     }
     Ok(year)
 }

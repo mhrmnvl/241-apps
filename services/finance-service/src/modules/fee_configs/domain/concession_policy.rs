@@ -27,7 +27,10 @@ pub fn assert_valid_concession_rule(
 ) -> Result<(), AppError> {
     match discount_type {
         DiscountType::Percentage if !(1..=100).contains(&discount_value) => {
-            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "discountPercent").with("min", 1).with("max", 100));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+                .with("field", "discountPercent")
+                .with("min", 1)
+                .with("max", 100));
         }
         DiscountType::FixedAmount if discount_value <= 0 => {
             return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", "discountAmount"));

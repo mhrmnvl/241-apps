@@ -138,10 +138,12 @@ pub fn validate_required_reason(
 ) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -151,7 +153,9 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", MAX_NOTE_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "notes")
+            .with("max", MAX_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -171,10 +175,16 @@ pub fn validate_optional_period(
 
 pub fn validate_required_period(year: i32, month: i32) -> Result<(), AppError> {
     if !(2000..=2100).contains(&year) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "periodYear").with("min", 2000).with("max", 2100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "periodYear")
+            .with("min", 2000)
+            .with("max", 2100));
     }
     if !(1..=12).contains(&month) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "periodMonth").with("min", 1).with("max", 12));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "periodMonth")
+            .with("min", 1)
+            .with("max", 12));
     }
     Ok(())
 }

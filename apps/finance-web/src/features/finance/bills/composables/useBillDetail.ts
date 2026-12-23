@@ -33,9 +33,7 @@ export function useBillDetail(billId: Ref<string>) {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal menyimpan koreksi tagihan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menyimpan koreksi tagihan.'))
     },
   })
 

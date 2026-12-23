@@ -45,7 +45,9 @@ pub fn validate_name(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "name"));
     }
     if trimmed.chars().count() > MAX_NAME_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "name").with("max", MAX_NAME_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "name")
+            .with("max", MAX_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }

@@ -99,10 +99,7 @@ pub(crate) async fn update_room(
     Ok(Some(updated.into()))
 }
 
-pub(crate) async fn find_room_by_id(
-    pool: &PgPool,
-    id: Uuid,
-) -> Result<Option<ExamRoom>, AppError> {
+pub(crate) async fn find_room_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ExamRoom>, AppError> {
     let row: Option<RoomRow> = sqlx::query_as(
         "SELECT id, event_id, code, name, building, capacity, technician_user_id,
                 token_rotation, created_at, updated_at

@@ -28,7 +28,7 @@ pub(crate) async fn load_seats(
         .map(|class| (class.id, class.into()))
         .collect();
     match wanted.iter().find(|id| !seats.contains_key(id)) {
-        Some(id) => Err(AppError::not_found("CLASSROOM_NOT_FOUND").with("id", &id)),
+        Some(id) => Err(AppError::not_found("CLASSROOM_NOT_FOUND").with("id", id)),
         None => Ok(seats),
     }
 }

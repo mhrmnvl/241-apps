@@ -1,10 +1,9 @@
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_packages::domain::{
-    ExamPackageDetail, MAX_TITLE_LENGTH, assert_can_change,
-    assert_can_take_from, normalize_title,
+    ExamPackageDetail, MAX_TITLE_LENGTH, assert_can_change, assert_can_take_from, normalize_title,
 };
 use crate::modules::exam_packages::dtos::CreateExamPackageRequest;
 use crate::modules::exam_packages::repo;
@@ -15,7 +14,6 @@ use crate::modules::exam_packages::use_cases::{
 use crate::modules::questions::resolve_author;
 use crate::shared::teacher_scope::{TeacherScope, TeacherScopeResult};
 use crate::state::ExamState;
-
 
 pub(crate) async fn create_package(
     state: &ExamState,

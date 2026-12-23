@@ -51,7 +51,9 @@ pub(in crate::modules::decisions) async fn accept_many(
 ) -> Result<AcceptManyResponseDto, AppError> {
     let note = normalize_optional_note(req.note.as_deref());
     if note.as_deref().is_some_and(|n| n.chars().count() > 1000) {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "note").with("max", 1000));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "note")
+            .with("max", 1000));
     }
     let ids = dedup_batch_ids(&req.application_ids)?;
     let mut results = Vec::with_capacity(ids.len());
@@ -89,7 +91,9 @@ async fn run_cancel_acceptance_repo(
 ) -> Result<(), AppError> {
     match repo::cancel_acceptance(pool, application_id, reason).await? {
         CancelAcceptanceOutcome::NotFound => Err(AppError::not_found("APPLICANT_NOT_FOUND")),
-        CancelAcceptanceOutcome::AlreadyEnrollingOrEnrolled => Err(AppError::conflict("ENROLLMENT_ALREADY_STARTED")),
+        CancelAcceptanceOutcome::AlreadyEnrollingOrEnrolled => {
+            Err(AppError::conflict("ENROLLMENT_ALREADY_STARTED"))
+        }
         CancelAcceptanceOutcome::NotAccepted => Err(AppError::conflict("APPLICATION_NOT_ACCEPTED")),
         CancelAcceptanceOutcome::Cancelled => Ok(()),
     }
@@ -101,9 +105,7 @@ pub(in crate::modules::decisions) async fn cancel_acceptance(
     admin_id: Uuid,
     req: CancelDecisionRequest,
 ) -> Result<DecisionOutcomeDto, AppError> {
-    let reason = require_trimmed_non_empty(
-        &req.reason,
-        1000, "cancelReason")?;
+    let reason = require_trimmed_non_empty(&req.reason, 1000, "cancelReason")?;
     run_cancel_acceptance_repo(&state.pool, application_id, &reason).await?;
     let actor = admin_id.to_string();
     let res_id = application_id.to_string();
@@ -143,9 +145,7 @@ pub(in crate::modules::decisions) async fn cancel_rejection(
     admin_id: Uuid,
     req: CancelDecisionRequest,
 ) -> Result<DecisionOutcomeDto, AppError> {
-    let reason = require_trimmed_non_empty(
-        &req.reason,
-        1000, "cancelReason")?;
+    let reason = require_trimmed_non_empty(&req.reason, 1000, "cancelReason")?;
     run_cancel_rejection_repo(&state.pool, application_id, &reason).await?;
     let verified = verification::verify_when_ready(state, application_id, Some(admin_id)).await;
     let actor = admin_id.to_string();

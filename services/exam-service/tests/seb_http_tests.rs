@@ -451,7 +451,7 @@ async fn generate_validates_origin_builds_double_gzip_and_audits_without_secret(
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(body["message"], "Buat konfigurasi dari aplikasi ujian");
+    assert_eq!(body["code"], "CONFIG_ORIGIN_NOT_ALLOWED");
 
     let (status, _) = send_json(
         &app,
@@ -687,7 +687,7 @@ async fn check_rejects_malformed_proof_and_missing_file_or_unknown_public_return
     let (status, body) =
         post_seb_upload(&app, Some("tok-mgr"), &[("name", None, b"No File")]).await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(body["message"], "Berkas konfigurasi wajib dilampirkan");
+    assert_eq!(body["code"], "EMPTY_FILE");
 
     let (status, _) = send_json(
         &app,

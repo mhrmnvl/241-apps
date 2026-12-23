@@ -50,7 +50,9 @@ function show(name: string, format: string, value: unknown): string {
   }
   const text = String(value)
   return (
-    FORMATTERS[format]?.(value, name) ?? sentences.get(`${name}.${text}`) ?? text
+    FORMATTERS[format]?.(value, name) ??
+    sentences.get(`${name}.${text}`) ??
+    text
   )
 }
 

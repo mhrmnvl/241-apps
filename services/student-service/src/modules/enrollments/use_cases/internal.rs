@@ -20,7 +20,10 @@ pub(crate) async fn search(
     }
     let limit = input.limit.unwrap_or(DEFAULT_INTERNAL_LIMIT);
     if !(1..=MAX_SEARCH_LIMIT).contains(&limit) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "limit").with("min", 1).with("max", MAX_SEARCH_LIMIT));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "limit")
+            .with("min", 1)
+            .with("max", MAX_SEARCH_LIMIT));
     }
     let rows = internal::search_rows(
         &state.pool,

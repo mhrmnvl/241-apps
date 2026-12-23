@@ -82,7 +82,10 @@ const onSubmit = handleSubmit(async (form) => {
     emit('saved', response.policy)
     emit('update:open', false)
   } catch (err: unknown) {
-    saveError.value = readServiceError(err, 'Kebijakan kegiatan gagal disimpan.')
+    saveError.value = readServiceError(
+      err,
+      'Kebijakan kegiatan gagal disimpan.',
+    )
   }
 })
 </script>

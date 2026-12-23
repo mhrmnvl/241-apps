@@ -23,10 +23,10 @@ use crate::shared::multipart::extract_file_and_fields;
 use crate::shared::upload_magic::IMPORT_MAX_BYTES;
 use crate::state::ExamState;
 
-
 fn parse_package_id(fields: &HashMap<String, String>) -> Result<Uuid, AppError> {
     let raw = fields.get("packageId").map_or("", String::as_str).trim();
-    Uuid::parse_str(raw).map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "packageId"))
+    Uuid::parse_str(raw)
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", "packageId"))
 }
 
 fn parse_confirm_duplicates(fields: &HashMap<String, String>) -> Result<bool, AppError> {

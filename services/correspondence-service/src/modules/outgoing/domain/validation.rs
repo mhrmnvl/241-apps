@@ -18,10 +18,12 @@ pub(crate) fn require_valid_decree_sections(
 pub(super) fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -39,7 +41,9 @@ pub(super) fn optional_trimmed(
         return Ok(None);
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -60,7 +64,9 @@ pub(super) fn validate_patch_text(
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > max_len
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(normalized)
 }

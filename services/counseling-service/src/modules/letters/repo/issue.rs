@@ -35,8 +35,7 @@ async fn load_and_lock_settings(
     )
     .fetch_optional(&mut **tx)
     .await?;
-    let settings =
-        settings.ok_or_else(|| AppError::not_found("LETTER_SETTINGS_NOT_FOUND"))?;
+    let settings = settings.ok_or_else(|| AppError::not_found("LETTER_SETTINGS_NOT_FOUND"))?;
     if let Some(logo_id) = settings.logo_attachment_id {
         lock_active_attachment_in_tx(tx, logo_id).await?;
     }

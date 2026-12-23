@@ -3,7 +3,6 @@ use std::sync::Arc;
 use platform_core::error::AppError;
 use tokio::sync::Semaphore;
 
-
 pub trait RdmPushLock: Send + Sync {
     fn try_acquire(&self) -> Result<Box<dyn Send + Sync + 'static>, AppError>;
 }

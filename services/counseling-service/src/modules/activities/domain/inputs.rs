@@ -53,7 +53,9 @@ pub(crate) struct UpdateActivityInput {
 
 pub(crate) fn check_len(value: &str, label: &str, max_chars: usize) -> Result<(), AppError> {
     if value.chars().count() > max_chars {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_chars));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_chars));
     }
     Ok(())
 }
@@ -61,7 +63,7 @@ pub(crate) fn check_len(value: &str, label: &str, max_chars: usize) -> Result<()
 pub(crate) fn require_text(raw: &str, label: &str, max_chars: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     check_len(trimmed, label, max_chars)?;
     Ok(trimmed.to_owned())

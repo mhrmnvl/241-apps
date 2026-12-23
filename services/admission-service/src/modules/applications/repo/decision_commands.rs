@@ -3,9 +3,7 @@ use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
 use crate::modules::notifications::create_notification_in_tx;
-use crate::shared::enums::{
-    AdmissionNotificationType, AdmissionPaymentStatus, AdmissionStatus,
-};
+use crate::shared::enums::{AdmissionNotificationType, AdmissionPaymentStatus, AdmissionStatus};
 
 #[derive(Debug, FromRow)]
 struct LockedDecisionRow {

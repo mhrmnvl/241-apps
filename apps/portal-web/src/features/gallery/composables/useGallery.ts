@@ -130,9 +130,7 @@ export function useGalleryMutations() {
       await invalidateGalleryQueries(queryClient)
     },
     onError: (err: unknown) => {
-      toast.error(
-        readServiceError(err, 'Gagal menyimpan keterangan foto.'),
-      )
+      toast.error(readServiceError(err, 'Gagal menyimpan keterangan foto.'))
     },
   })
 

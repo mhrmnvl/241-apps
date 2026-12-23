@@ -13,15 +13,22 @@ const MAX_NOTE_LEN: usize = 500;
 
 fn validate_create_input(input: &CreatePayrollRunInput) -> Result<(), AppError> {
     if !(2000..=2100).contains(&input.year) {
-        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE").with("min", 2000).with("max", 2100));
+        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE")
+            .with("min", 2000)
+            .with("max", 2100));
     }
     if !(1..=12).contains(&input.month) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "month").with("min", 1).with("max", 12));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "month")
+            .with("min", 1)
+            .with("max", 12));
     }
     if let Some(note) = &input.note
         && note.chars().count() > MAX_NOTE_LEN
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", 500));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "notes")
+            .with("max", 500));
     }
     Ok(())
 }
@@ -82,5 +89,5 @@ pub(crate) async fn execute(
         }),
     )
     .await;
-    Ok(enrich_one_run(state, record).await?)
+    enrich_one_run(state, record).await
 }

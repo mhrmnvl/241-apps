@@ -92,10 +92,7 @@ export function useAccountsDialogs(mutations: AccountsDialogMutations) {
       await mutations.createCashAccount(payload)
       cashDialogOpen.value = false
     } catch (error: unknown) {
-      cashError.value = readServiceError(
-        error,
-        'Gagal menambahkan akun kas.',
-      )
+      cashError.value = readServiceError(error, 'Gagal menambahkan akun kas.')
     }
   }
 
@@ -111,10 +108,7 @@ export function useAccountsDialogs(mutations: AccountsDialogMutations) {
       })
       cashDialogOpen.value = false
     } catch (error: unknown) {
-      cashError.value = readServiceError(
-        error,
-        'Gagal memperbarui akun kas.',
-      )
+      cashError.value = readServiceError(error, 'Gagal memperbarui akun kas.')
     }
   }
 

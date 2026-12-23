@@ -9,7 +9,6 @@ use super::types::{
 };
 use crate::shared::enums::{CategoryDirection, CategoryScope, JournalSourceType, JournalStatus};
 
-
 #[derive(Debug, Clone)]
 pub struct RawCashbookLine {
     pub journal_entry_id: Uuid,

@@ -16,7 +16,6 @@ use crate::shared::multipart::extract_file_and_fields;
 use crate::shared::upload_magic::SEB_CONFIG_MAX_BYTES;
 use crate::state::ExamState;
 
-
 #[utoipa::path(
     post,
     path = "/seb-configs",

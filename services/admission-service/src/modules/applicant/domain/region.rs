@@ -75,12 +75,14 @@ fn resolve_step<'a>(
     if let Some(parent) = step.parent
         && !has_prev
     {
-        return Err(AppError::bad_request("PARENT_REGION_REQUIRED").with("parentRegion", parent.as_str()));
+        return Err(
+            AppError::bad_request("PARENT_REGION_REQUIRED").with("parentRegion", parent.as_str())
+        );
     }
     let row = by_code
         .get(code_str)
         .copied()
-        .ok_or_else(|| AppError::bad_request("UNKNOWN_REGION").with("regionCode", &code_str))?;
+        .ok_or_else(|| AppError::bad_request("UNKNOWN_REGION").with("regionCode", code_str))?;
     if row.level != step.level {
         return Err(AppError::bad_request("REGION_LEVEL_MISMATCH"));
     }

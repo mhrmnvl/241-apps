@@ -17,7 +17,6 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 use portal_service::config::{DEFAULT_PORT, PortalConfig};
-use portal_service::shared::error::{FileUsageReference, PortalHttpError};
 use portal_service::shared::html_sanitizer::sanitize_html;
 use portal_service::shared::public_cache::PublicCache;
 use portal_service::shared::slug::{to_plain_summary, to_slug, to_unique_slug};
@@ -338,7 +337,7 @@ async fn upload_validator_checks_magic_bytes_gif_pdf_size_and_traversal() -> Tes
 
     assert_eq!(
         build_storage_key(AppKey::Portal, None, "abc.jpg"),
-        "portal/files/Umum/abc.jpg"
+        "portal/files/general/abc.jpg"
     );
     let custom_key = build_storage_key(AppKey::Admin, Some("../Foto Kegiatan"), "abc.jpg");
     assert!(custom_key.starts_with("admin/files/"));
@@ -377,61 +376,6 @@ async fn upload_validator_checks_magic_bytes_gif_pdf_size_and_traversal() -> Tes
             .and_then(|v| v.to_str().ok()),
         Some("4")
     );
-    Ok(())
-}
-
-async fn response_json(
-    err: PortalHttpError,
-) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
-    let resp = err.into_response();
-    let status = resp.status();
-    let raw = to_bytes(resp.into_body(), 16_384).await?;
-    Ok((status, serde_json::from_slice(&raw)?))
-}
-
-#[tokio::test]
-async fn portal_http_error_renders_422_and_structured_409_envelopes() -> TestResult {
-    let (s422, j422) = response_json(PortalHttpError::unprocessable(
-        "INCOMPLETE_CONTENT",
-        "Konten belum lengkap",
-        vec!["coverFileId".to_owned(), "categoryId".to_owned()],
-    ))
-    .await?;
-    assert_eq!(s422, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(j422["statusCode"], 422);
-    assert_eq!(j422["code"], "INCOMPLETE_CONTENT");
-    assert_eq!(j422["missingFields"], json!(["coverFileId", "categoryId"]));
-    assert!(j422["data"].is_null());
-
-    let (s_file, j_file) = response_json(PortalHttpError::file_in_use(
-        "File masih digunakan",
-        vec![FileUsageReference {
-            label: "Konten \"Uji\"".to_owned(),
-            is_public: true,
-        }],
-    ))
-    .await?;
-    assert_eq!(s_file, StatusCode::CONFLICT);
-    assert_eq!(j_file["statusCode"], 409);
-    assert_eq!(j_file["code"], "FILE_IN_USE");
-    assert_eq!(j_file["references"][0]["isPublic"], true);
-    assert!(j_file["data"].is_null());
-
-    let (s_cat, j_cat) = response_json(PortalHttpError::category_in_use(
-        "Kategori digunakan",
-        2,
-        vec!["Berita 1".to_owned(), "Berita 2".to_owned()],
-    ))
-    .await?;
-    assert_eq!(s_cat, StatusCode::CONFLICT);
-    assert_eq!(j_cat["statusCode"], 409);
-    assert_eq!(j_cat["code"], "CATEGORY_IN_USE");
-    assert_eq!(j_cat["count"], 2);
-    assert_eq!(j_cat["sampleTitles"], json!(["Berita 1", "Berita 2"]));
-    assert!(j_cat["data"].is_null());
-
-    let (s404, _) = response_json(PortalHttpError::App(AppError::not_found_text("Tidak ada"))).await?;
-    assert_eq!(s404, StatusCode::NOT_FOUND);
     Ok(())
 }
 

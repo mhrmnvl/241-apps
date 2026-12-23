@@ -93,9 +93,7 @@ export function useAcademicCalendarMutations() {
       toast.success('Agenda kalender berhasil dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(
-        readServiceError(error, 'Gagal menghapus agenda kalender.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menghapus agenda kalender.'))
       return false
     }
   }
@@ -108,10 +106,7 @@ export function useAcademicCalendarMutations() {
       return true
     } catch (error: unknown) {
       toast.error(
-        readServiceError(
-          error,
-          'Terjadi kesalahan saat penghapusan massal.',
-        ),
+        readServiceError(error, 'Terjadi kesalahan saat penghapusan massal.'),
       )
       return false
     }

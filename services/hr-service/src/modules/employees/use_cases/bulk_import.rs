@@ -60,8 +60,8 @@ impl SeenKeys {
     }
 }
 
-fn registered_to_other(owner: &str, field: &str, value: &str) -> Refusal {
-    Refusal::new(format!("REGISTERED_TO_OTHER_{owner}"))
+fn registered_to_other_employee(field: &str, value: &str) -> Refusal {
+    Refusal::new("REGISTERED_TO_OTHER_EMPLOYEE")
         .with("field", field)
         .with("value", value.trim())
 }
@@ -81,17 +81,17 @@ async fn find_db_conflict(
     if let Some(nip) = normalize_optional(dto.nip.as_deref())
         && let Some(id) = repo::import_queries::find_id_by_nip(&state.pool, &nip).await?
     {
-        return Ok(Some((id, registered_to_other("EMPLOYEE", "nip", &nip))));
+        return Ok(Some((id, registered_to_other_employee("nip", &nip))));
     }
     if let Some(nuptk) = normalize_optional(dto.nuptk.as_deref())
         && let Some(id) = repo::import_queries::find_id_by_nuptk(&state.pool, &nuptk).await?
     {
-        return Ok(Some((id, registered_to_other("EMPLOYEE", "nuptk", &nuptk))));
+        return Ok(Some((id, registered_to_other_employee("nuptk", &nuptk))));
     }
     if let Some(owner_id) = nik_owner_id
         && let Some(id) = repo::import_queries::find_id_by_user_id(&state.pool, owner_id).await?
     {
-        return Ok(Some((id, registered_to_other("EMPLOYEE", "nik", &dto.nik))));
+        return Ok(Some((id, registered_to_other_employee("nik", &dto.nik))));
     }
     Ok(None)
 }
@@ -164,7 +164,9 @@ async fn evaluate_against_stores(
         lookup.nik_owner_id.map(|_| ("nik", &dto.nik))
     };
     if let Some((field, value)) = taken {
-        let issue = registered_to_other("ACCOUNT", field, value);
+        let issue = Refusal::new("REGISTERED_TO_OTHER_ACCOUNT")
+            .with("field", field)
+            .with("value", value.trim());
         return Ok(BulkImportEmployeeRowResultDto::failed(
             row_num,
             dto,

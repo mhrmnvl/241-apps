@@ -36,12 +36,12 @@ pub fn validate_journal_lines<S: BuildHasher>(
 
     for (idx, line) in lines.iter().enumerate() {
         validate_single_line(idx + 1, line, accounts_by_id, allow_inactive_or_deleted)?;
-        total_debit = total_debit.checked_add(line.debit).ok_or_else(|| {
-            AppError::bad_request("AMOUNT_TOO_LARGE")
-        })?;
-        total_credit = total_credit.checked_add(line.credit).ok_or_else(|| {
-            AppError::bad_request("AMOUNT_TOO_LARGE")
-        })?;
+        total_debit = total_debit
+            .checked_add(line.debit)
+            .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))?;
+        total_credit = total_credit
+            .checked_add(line.credit)
+            .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))?;
     }
 
     if total_debit != total_credit {
@@ -58,25 +58,27 @@ fn validate_single_line<S: BuildHasher>(
     allow_inactive_or_deleted: bool,
 ) -> Result<(), AppError> {
     if line.debit < 0 || line.credit < 0 {
-        return Err(AppError::bad_request("JOURNAL_LINE_NEGATIVE").with("line", &line_num));
+        return Err(AppError::bad_request("JOURNAL_LINE_NEGATIVE").with("line", line_num));
     }
     if line.debit > 0 && line.credit > 0 {
-        return Err(AppError::bad_request("JOURNAL_LINE_BOTH_SIDES").with("line", &line_num));
+        return Err(AppError::bad_request("JOURNAL_LINE_BOTH_SIDES").with("line", line_num));
     }
     if line.debit == 0 && line.credit == 0 {
-        return Err(AppError::bad_request("JOURNAL_LINE_EMPTY").with("line", &line_num));
+        return Err(AppError::bad_request("JOURNAL_LINE_EMPTY").with("line", line_num));
     }
     let account = accounts_by_id.get(&line.account_id).ok_or_else(|| {
-        AppError::bad_request("JOURNAL_LINE_ACCOUNT_NOT_FOUND").with("line", &line_num)
+        AppError::bad_request("JOURNAL_LINE_ACCOUNT_NOT_FOUND").with("line", line_num)
     })?;
     if !allow_inactive_or_deleted && !account.is_active {
-        return Err(AppError::bad_request("JOURNAL_LINE_ACCOUNT_INACTIVE").with("line", &line_num));
+        return Err(AppError::bad_request("JOURNAL_LINE_ACCOUNT_INACTIVE").with("line", line_num));
     }
     if !allow_inactive_or_deleted && !account.is_posting {
-        return Err(AppError::bad_request("JOURNAL_LINE_ACCOUNT_NOT_POSTING").with("line", &line_num));
+        return Err(
+            AppError::bad_request("JOURNAL_LINE_ACCOUNT_NOT_POSTING").with("line", line_num)
+        );
     }
     if account.is_cash_account_coa && line.fund_id.is_none() {
-        return Err(AppError::bad_request("JOURNAL_LINE_NEEDS_FUND").with("line", &line_num));
+        return Err(AppError::bad_request("JOURNAL_LINE_NEEDS_FUND").with("line", line_num));
     }
     Ok(())
 }

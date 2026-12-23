@@ -41,7 +41,7 @@ pub fn build_bill_issue_journal_lines(
         let fund = input
             .funds_by_id
             .get(&item.fund_id)
-            .ok_or_else(|| AppError::not_found("FUND_NOT_FOUND").with("fundId", &item.fund_id))?;
+            .ok_or_else(|| AppError::not_found("FUND_NOT_FOUND").with("fundId", item.fund_id))?;
         if fund.kind == FundKind::Savings {
             return Err(AppError::bad_request("BILL_USES_SAVINGS_FUND"));
         }
@@ -79,7 +79,8 @@ fn build_issue_credit_line(
             FundRestriction::Unrestricted => net_asset_ids.unrestricted_id,
         }
         .ok_or_else(|| {
-            AppError::not_found("NET_ASSET_ACCOUNT_NOT_FOUND").with("restriction", &restriction.as_str())
+            AppError::not_found("NET_ASSET_ACCOUNT_NOT_FOUND")
+                .with("restriction", restriction.as_str())
         })?;
         return Ok(PostJournalLineInput {
             account_id: net_asset_id,

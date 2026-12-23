@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::monitor::ExamRoomActivityRef;
@@ -107,13 +107,7 @@ async fn load_slot_rows(
     let class_ids: Vec<Uuid> = all_seats.iter().map(|s| s.classroom_id).collect();
     let (reports_by_slot, class_rows) = tokio::try_join!(
         repo::reports::list_reports_by_slots(&state.pool, &slot_ids),
-        async {
-            state
-                .academic
-                .classrooms_by_ids(&class_ids)
-                .await
-                .map_err(AppError::from)
-        },
+        async { state.academic.classrooms_by_ids(&class_ids).await },
     )?;
     let slots_by_room = group_by(all_slots, |s| s.room_id);
     let seats_by_room = group_by(all_seats, |s| s.room_id);

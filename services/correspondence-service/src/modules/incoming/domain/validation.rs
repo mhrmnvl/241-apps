@@ -18,10 +18,12 @@ const MAX_ASSIGNEE_SNAPSHOT_CHARS: usize = 150;
 fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -29,7 +31,7 @@ fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<String, App
 fn require_non_blank(raw: &str, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     Ok(trimmed.to_owned())
 }
@@ -135,9 +137,7 @@ pub(crate) fn resolve_assignee_snapshot(
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .or_else(|| fallback_name.map(str::trim).filter(|s| !s.is_empty()))
-        .ok_or_else(|| {
-            AppError::bad_request("ASSIGNEE_NAME_REQUIRED")
-        })?;
+        .ok_or_else(|| AppError::bad_request("ASSIGNEE_NAME_REQUIRED"))?;
     let name: String = chosen_name
         .chars()
         .take(MAX_ASSIGNEE_SNAPSHOT_CHARS)

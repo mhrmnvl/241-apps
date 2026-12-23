@@ -40,9 +40,7 @@ pub(crate) async fn resolve(
         .academic_lookup
         .find_active_semester()
         .await?
-        .ok_or_else(|| {
-            AppError::conflict("NO_ACTIVE_SEMESTER")
-        })?;
+        .ok_or_else(|| AppError::conflict("NO_ACTIVE_SEMESTER"))?;
     Ok(Some(ClassTarget {
         classroom_id,
         semester_id: semester.id,

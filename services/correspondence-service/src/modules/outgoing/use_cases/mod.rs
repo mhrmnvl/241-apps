@@ -41,14 +41,10 @@ pub(super) async fn resolve_signer_for_issuance(
     signer_id: Option<Uuid>,
 ) -> Result<Option<CorrespondenceSigner>, AppError> {
     if mode == OutgoingLetterMode::Composed {
-        let id = signer_id.ok_or_else(|| {
-            AppError::bad_request("SIGNER_REQUIRED")
-        })?;
+        let id = signer_id.ok_or_else(|| AppError::bad_request("SIGNER_REQUIRED"))?;
         let signer = repo::find_active_signer_in_tx(tx, id)
             .await?
-            .ok_or_else(|| {
-                AppError::bad_request("SIGNER_REQUIRED")
-            })?;
+            .ok_or_else(|| AppError::bad_request("SIGNER_REQUIRED"))?;
         return Ok(Some(signer));
     }
     match signer_id {

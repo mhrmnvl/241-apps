@@ -63,9 +63,7 @@ export function useDocumentTypeList() {
       await invalidate()
     },
     onError: (err: unknown) => {
-      toast.error(
-        readServiceError(err, 'Gagal mengubah urutan jenis berkas.'),
-      )
+      toast.error(readServiceError(err, 'Gagal mengubah urutan jenis berkas.'))
     },
   })
 

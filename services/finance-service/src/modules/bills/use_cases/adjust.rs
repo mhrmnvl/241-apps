@@ -121,7 +121,7 @@ async fn post_adjustment_journal_tx(
     let adj_coa = find_account_by_code_tx(&mut **tx, coa_code)
         .await?
         .ok_or_else(|| {
-            AppError::not_found("SYSTEM_ACCOUNT_NOT_FOUND").with("accountCode", &coa_code)
+            AppError::not_found("SYSTEM_ACCOUNT_NOT_FOUND").with("accountCode", coa_code)
         })?;
     let lines = build_bill_adjustment_journal_lines(&BillAdjustmentJournalInput {
         bill_number: &bill.bill_number,

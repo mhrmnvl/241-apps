@@ -9,9 +9,7 @@ use crate::modules::school_units::repo::unit_repo;
 pub async fn get(pool: &PgPool) -> Result<SchoolUnitDetailResponseDto, AppError> {
     unit_repo::fetch_first_school_unit_detail(pool)
         .await?
-        .ok_or_else(|| {
-            AppError::not_found("SCHOOL_UNIT_NOT_SET_UP")
-        })
+        .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))
 }
 
 pub async fn create(
@@ -30,9 +28,9 @@ pub async fn update(
     pool: &PgPool,
     dto: &UpdateSchoolUnitDto,
 ) -> Result<SchoolUnitDetailResponseDto, AppError> {
-    let unit_id = unit_repo::find_active_unit_id(pool).await?.ok_or_else(|| {
-        AppError::not_found("SCHOOL_UNIT_NOT_SET_UP")
-    })?;
+    let unit_id = unit_repo::find_active_unit_id(pool)
+        .await?
+        .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))?;
     let status = match dto.status.as_deref() {
         Some(raw) => Some(validate_school_status(raw)?),
         None => None,

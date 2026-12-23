@@ -37,7 +37,7 @@ fn parse_optional_uuid(
         return Ok(None);
     }
     let id = Uuid::parse_str(trimmed)
-        .map_err(|_| AppError::bad_request("INVALID_FILTER").with("filter", &key))?;
+        .map_err(|_| AppError::bad_request("INVALID_FILTER").with("filter", key))?;
     Ok(Some(id))
 }
 
@@ -66,9 +66,9 @@ pub(crate) async fn handle_upload_attendance_file(
     assert_permissions(&user, &["exam-events.manage"])?;
     let actor_id = user.user_uuid()?;
     let (file, fields) = extract_file_and_fields(multipart, REPORT_FILE_MAX_BYTES).await?;
-    let kind_raw = fields
-        .get("kind")
-        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "attendanceFileKind"))?;
+    let kind_raw = fields.get("kind").ok_or_else(|| {
+        AppError::bad_request("FIELD_REQUIRED").with("field", "attendanceFileKind")
+    })?;
     let kind = AttendanceKind::from_str(kind_raw.trim())?;
     let day = fields
         .get("day")

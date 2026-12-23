@@ -102,10 +102,7 @@ const columns = computed<TableColumn<DocumentTypeDto>[]>(() => [
 
 const loadError = computed(() =>
   typesQuery.isError.value
-    ? readServiceError(
-        typesQuery.error.value,
-        'Gagal memuat jenis berkas.',
-      )
+    ? readServiceError(typesQuery.error.value, 'Gagal memuat jenis berkas.')
     : null,
 )
 

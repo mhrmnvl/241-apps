@@ -353,7 +353,10 @@ mod tests {
             vec!["VII-A", "VII-B (Tahfidz)", "VIII-A"]
         );
         assert_eq!(result.subject_count, 4);
-        assert_eq!(result.grades[0].subject_groups[0].label.as_deref(), Some("Diniyah"));
+        assert_eq!(
+            result.grades[0].subject_groups[0].label.as_deref(),
+            Some("Diniyah")
+        );
         assert_eq!(result.grades[0].subject_groups[1].label, None);
         assert_eq!(
             result.grades[0].subject_groups[1].subjects[0].name,
@@ -364,7 +367,10 @@ mod tests {
             "Bahasa Indonesia"
         );
         assert_eq!(result.grades[1].subject_groups[0].label, None);
-        assert_eq!(result.grades[1].subject_groups[1].label.as_deref(), Some("Diniyah"));
+        assert_eq!(
+            result.grades[1].subject_groups[1].label.as_deref(),
+            Some("Diniyah")
+        );
     }
 
     #[test]

@@ -7,9 +7,9 @@ use uuid::Uuid;
 use super::auth_scope::ensure_can_manage_assignment;
 use super::decorate::decorate_items;
 use crate::modules::assessment::domain::{
-    ValidatedCreateItem, ValidatedUpdateItem, parse_optional_date,
-    parse_patch_date, validate_item_max_score, validate_item_name, validate_item_weight,
-    validate_kktp, validate_material, validate_patch_kktp, validate_patch_material,
+    ValidatedCreateItem, ValidatedUpdateItem, parse_optional_date, parse_patch_date,
+    validate_item_max_score, validate_item_name, validate_item_weight, validate_kktp,
+    validate_material, validate_patch_kktp, validate_patch_material,
 };
 use crate::modules::assessment::models_items::AssessmentItemDto;
 use crate::modules::assessment::repo::{items, items_commands};
@@ -76,11 +76,7 @@ pub(crate) async fn create_item(
     user: &AuthenticatedUser,
     cmd: CreateItemCmd,
 ) -> Result<AssessmentItemDto, AppError> {
-    ensure_can_manage_assignment(
-        state,
-        user,
-        cmd.teaching_assignment_id)
-    .await?;
+    ensure_can_manage_assignment(state, user, cmd.teaching_assignment_id).await?;
     if !state
         .academic
         .teaching_assignment_exists(cmd.teaching_assignment_id)
@@ -126,11 +122,7 @@ pub(crate) async fn update_item(
     let existing = items::find_item_by_id(&state.pool, id)
         .await?
         .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
-    ensure_can_manage_assignment(
-        state,
-        user,
-        existing.teaching_assignment_id)
-    .await?;
+    ensure_can_manage_assignment(state, user, existing.teaching_assignment_id).await?;
     ensure_assignment_unlocked(state, existing.teaching_assignment_id).await?;
     let name = cmd.name.as_deref().map(validate_item_name).transpose()?;
     if let Some(ref candidate) = name
@@ -171,11 +163,7 @@ pub(crate) async fn delete_item(
     let existing = items::find_item_by_id(&state.pool, id)
         .await?
         .ok_or_else(|| AppError::not_found("ASSESSMENT_NOT_FOUND"))?;
-    ensure_can_manage_assignment(
-        state,
-        user,
-        existing.teaching_assignment_id)
-    .await?;
+    ensure_can_manage_assignment(state, user, existing.teaching_assignment_id).await?;
     ensure_assignment_unlocked(state, existing.teaching_assignment_id).await?;
     if !items_commands::soft_delete_item(&state.pool, id).await? {
         return Err(AppError::not_found("ASSESSMENT_NOT_FOUND"));

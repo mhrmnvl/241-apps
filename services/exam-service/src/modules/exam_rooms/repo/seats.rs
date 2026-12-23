@@ -125,7 +125,9 @@ pub(crate) async fn assign_seats_atomic(
         .await?;
     let added = i64::try_from(inputs.len()).unwrap_or(i64::MAX);
     if taken.saturating_add(added) > i64::from(capacity) {
-        return Err(AppError::conflict("ROOM_CAPACITY_EXCEEDED").with("roomName", &room_name).with("capacity", &capacity));
+        return Err(AppError::conflict("ROOM_CAPACITY_EXCEEDED")
+            .with("roomName", &room_name)
+            .with("capacity", capacity));
     }
     let mut created = Vec::with_capacity(inputs.len());
     for input in inputs {

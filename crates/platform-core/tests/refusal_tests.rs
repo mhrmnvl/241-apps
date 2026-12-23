@@ -78,8 +78,18 @@ async fn an_upload_failure_becomes_a_refusal() -> TestResult {
     let limit = 5 * 1024 * 1024;
     let cases = [
         (MultipartFailure::Missing, 400, "EMPTY_FILE", Value::Null),
-        (MultipartFailure::Duplicate, 400, "MULTIPLE_FILES", Value::Null),
-        (MultipartFailure::TooLarge, 413, "FILE_TOO_LARGE", json!({ "maxMb": 5 })),
+        (
+            MultipartFailure::Duplicate,
+            400,
+            "MULTIPLE_FILES",
+            Value::Null,
+        ),
+        (
+            MultipartFailure::TooLarge,
+            413,
+            "FILE_TOO_LARGE",
+            json!({ "maxMb": 5 }),
+        ),
         (
             MultipartFailure::Invalid("secret boundary".to_owned()),
             400,

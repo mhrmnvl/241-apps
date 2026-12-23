@@ -111,7 +111,6 @@ define_admission_enum!(ParentRelation {
     Guardian => "GUARDIAN",
 });
 
-
 pub const fn is_editable(status: AdmissionStatus) -> bool {
     matches!(
         status,

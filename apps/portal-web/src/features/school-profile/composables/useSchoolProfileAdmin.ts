@@ -55,9 +55,7 @@ export function useSchoolProfileMutations() {
       })
     },
     onError: async (error) => {
-      toast.error(
-        readServiceError(error, 'Gagal menerbitkan profil madrasah'),
-      )
+      toast.error(readServiceError(error, 'Gagal menerbitkan profil madrasah'))
       if (isConflictError(error)) {
         await queryClient.invalidateQueries({
           queryKey: schoolProfileKeys.admin(),

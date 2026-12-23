@@ -16,15 +16,11 @@ fn merge_update_input(
     req: UpdateWaveRequest,
 ) -> Result<WaveRepoInput, AppError> {
     let name = match req.name {
-        Some(raw) => require_trimmed_non_empty(
-            &raw,
-            100, "waveName")?,
+        Some(raw) => require_trimmed_non_empty(&raw, 100, "waveName")?,
         None => existing.name,
     };
     let code = match req.code {
-        Some(raw) => require_trimmed_non_empty(
-            &raw,
-            30, "waveCode")?,
+        Some(raw) => require_trimmed_non_empty(&raw, 30, "waveCode")?,
         None => existing.code,
     };
     let start_date = match req.start_date.as_deref() {

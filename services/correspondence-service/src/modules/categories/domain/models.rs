@@ -111,7 +111,9 @@ pub struct CategorySequenceResponse {
 
 pub fn validate_year(year: i32) -> Result<i32, AppError> {
     if !(MIN_SEQUENCE_YEAR..=MAX_SEQUENCE_YEAR).contains(&year) {
-        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE").with("min", MIN_SEQUENCE_YEAR).with("max", MAX_SEQUENCE_YEAR));
+        return Err(AppError::bad_request("YEAR_OUT_OF_RANGE")
+            .with("min", MIN_SEQUENCE_YEAR)
+            .with("max", MAX_SEQUENCE_YEAR));
     }
     Ok(year)
 }

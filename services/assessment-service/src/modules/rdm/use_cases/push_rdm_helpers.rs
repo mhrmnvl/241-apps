@@ -13,7 +13,6 @@ use crate::shared::grading::{final_weights_of, round_half_up};
 use crate::shared::submission_rows::ScoreSubmissionRecord;
 use crate::state::AssessmentState;
 
-
 pub(super) struct PushStop {
     pub status: RdmPushStatus,
     pub step: RdmPushStep,

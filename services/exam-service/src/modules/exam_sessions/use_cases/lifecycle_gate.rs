@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -17,10 +17,7 @@ pub struct ScheduleSource {
     pub event_id: Option<Uuid>,
 }
 
-pub async fn source_of(
-    pool: &PgPool,
-    schedule: &ExamSchedule,
-) -> Result<ScheduleSource, AppError> {
+pub async fn source_of(pool: &PgPool, schedule: &ExamSchedule) -> Result<ScheduleSource, AppError> {
     let original = if schedule.kind == ExamScheduleKind::Makeup {
         match schedule.makeup_of_id {
             Some(orig_id) => find_schedule_by_id(pool, orig_id).await?,

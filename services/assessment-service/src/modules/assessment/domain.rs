@@ -12,7 +12,6 @@ const WEIGHT_EPSILON: f64 = 1e-6;
 const MAX_ITEM_NAME_CHARS: usize = 100;
 const MAX_MATERIAL_CHARS: usize = 500;
 
-
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct WeightEntry {
     pub assessment_type: AssessmentType,
@@ -48,7 +47,9 @@ pub(crate) fn validate_item_name(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("ASSESSMENT_NAME_REQUIRED"));
     }
     if trimmed.chars().count() > MAX_ITEM_NAME_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "assessmentName").with("max", 100));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "assessmentName")
+            .with("max", 100));
     }
     Ok(trimmed.to_owned())
 }
@@ -62,7 +63,10 @@ pub(crate) fn validate_item_weight(weight: f64) -> Result<f64, AppError> {
 
 pub(crate) fn validate_item_max_score(max_score: f64) -> Result<f64, AppError> {
     if !max_score.is_finite() || !(1.0..=100.0).contains(&max_score) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "maxScore").with("min", 1).with("max", 100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "maxScore")
+            .with("min", 1)
+            .with("max", 100));
     }
     Ok(max_score)
 }
@@ -71,7 +75,9 @@ pub(crate) fn validate_material(raw: Option<String>) -> Result<Option<String>, A
     if let Some(ref val) = raw
         && val.chars().count() > MAX_MATERIAL_CHARS
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "assessmentMaterial").with("max", 500));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "assessmentMaterial")
+            .with("max", 500));
     }
     Ok(raw)
 }
@@ -82,7 +88,9 @@ pub(crate) fn validate_patch_material(
     if let PatchField::Set(ref val) = field
         && val.chars().count() > MAX_MATERIAL_CHARS
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "assessmentMaterial").with("max", 500));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "assessmentMaterial")
+            .with("max", 500));
     }
     Ok(field)
 }
@@ -91,7 +99,10 @@ pub(crate) fn validate_kktp(kktp: Option<i32>) -> Result<Option<i32>, AppError> 
     if let Some(val) = kktp
         && !(0..=100).contains(&val)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "kktp").with("min", 0).with("max", 100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "kktp")
+            .with("min", 0)
+            .with("max", 100));
     }
     Ok(kktp)
 }
@@ -100,7 +111,10 @@ pub(crate) fn validate_patch_kktp(field: PatchField<i32>) -> Result<PatchField<i
     if let PatchField::Set(val) = field
         && !(0..=100).contains(&val)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "kktp").with("min", 0).with("max", 100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "kktp")
+            .with("min", 0)
+            .with("max", 100));
     }
     Ok(field)
 }
@@ -118,8 +132,7 @@ pub(crate) fn parse_patch_date(field: PatchField<String>) -> Result<PatchField<D
 }
 
 fn parse_date(raw: &str) -> Result<Date, AppError> {
-    Date::strptime("%Y-%m-%d", raw.trim())
-        .map_err(|_| AppError::bad_request("INVALID_DATE"))
+    Date::strptime("%Y-%m-%d", raw.trim()).map_err(|_| AppError::bad_request("INVALID_DATE"))
 }
 
 pub(crate) fn validate_weights(entries: &[WeightEntry]) -> Result<Vec<WeightEntry>, AppError> {
@@ -133,12 +146,17 @@ pub(crate) fn validate_weights(entries: &[WeightEntry]) -> Result<Vec<WeightEntr
             return Err(AppError::bad_request("DUPLICATE_ASSESSMENT_TYPE"));
         }
         if !entry.weight.is_finite() || !(0.0..=100.0).contains(&entry.weight) {
-            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "typeWeight").with("min", 0).with("max", 100));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+                .with("field", "typeWeight")
+                .with("min", 0)
+                .with("max", 100));
         }
         total += entry.weight;
     }
     if (total - ASSESSMENT_WEIGHT_TOTAL).abs() > WEIGHT_EPSILON {
-        return Err(AppError::bad_request("WEIGHT_TOTAL_MISMATCH").with("expected", ASSESSMENT_WEIGHT_TOTAL).with("total", &total));
+        return Err(AppError::bad_request("WEIGHT_TOTAL_MISMATCH")
+            .with("expected", ASSESSMENT_WEIGHT_TOTAL)
+            .with("total", total));
     }
     Ok(entries.to_vec())
 }
@@ -148,7 +166,9 @@ pub(crate) fn assert_score_in_range(score: Option<f64>, max_score: f64) -> Resul
         return Ok(());
     };
     if !val.is_finite() || val < 0.0 || val > max_score {
-        return Err(AppError::bad_request("SCORE_OUT_OF_RANGE").with("score", &val).with("max", &max_score));
+        return Err(AppError::bad_request("SCORE_OUT_OF_RANGE")
+            .with("score", val)
+            .with("max", max_score));
     }
     Ok(())
 }

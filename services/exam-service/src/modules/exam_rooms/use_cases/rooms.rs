@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::{
@@ -26,17 +26,25 @@ fn validate_room_fields(
     if let Some(c) = code
         && !(1..=30).contains(&c.chars().count())
     {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "roomCode").with("min", 1).with("max", 30));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "roomCode")
+            .with("min", 1)
+            .with("max", 30));
     }
     if let Some(n) = name
         && !(1..=100).contains(&n.chars().count())
     {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "roomName").with("min", 1).with("max", 100));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "roomName")
+            .with("min", 1)
+            .with("max", 100));
     }
     if let Some(b) = building
         && b.chars().count() > 100
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "buildingName").with("max", 100));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "buildingName")
+            .with("max", 100));
     }
     if let Some(cap) = capacity
         && cap < 1

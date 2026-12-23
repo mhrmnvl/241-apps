@@ -73,11 +73,8 @@ pub fn settle_guardian<T: GuardianCandidate>(parents: Vec<T>) -> Vec<T> {
         .collect()
 }
 
-fn check_primary_guardian<'a, F>(
-    guardian: &ParentFacts<'_>,
-    status_name: &F,
-    gaps: &mut ParentGaps,
-) where
+fn check_primary_guardian<'a, F>(guardian: &ParentFacts<'_>, status_name: &F, gaps: &mut ParentGaps)
+where
     F: Fn(Option<Uuid>) -> Option<&'a str>,
 {
     let required = [
@@ -235,8 +232,8 @@ mod tests {
             _ => None,
         };
         assert_eq!(
-            parent_gaps(&[], Some("3201000000000001"), status),
-            vec!["Wali santri"]
+            parent_gaps(&[], Some("3201000000000001"), status).missing,
+            ["guardian"]
         );
 
         let gaps = parent_gaps(
@@ -267,10 +264,10 @@ mod tests {
             Some("3201000000000001"),
             status,
         );
-        assert!(gaps.contains(&"Nama wali".to_owned()));
-        assert!(gaps.contains(&"NIK wali".to_owned()));
-        assert!(gaps.contains(&"Wali harus ayah/ibu yang masih hidup atau orang lain".to_owned()));
-        assert!(gaps.contains(&"NIK ibu".to_owned()));
+        for field in ["guardianName", "guardianNik", "motherNik"] {
+            assert!(gaps.missing.contains(&field), "{field}");
+        }
+        assert_eq!(gaps.problems, [Refusal::new("GUARDIAN_NOT_ALIVE")]);
     }
 
     #[test]
@@ -298,8 +295,15 @@ mod tests {
             Some("3201000000000001"),
             status,
         );
-        assert!(dup_nik.contains(&"NIK santri sama dengan NIK ayah".to_owned()));
-        assert!(dup_nik.contains(&"NIK santri sama dengan NIK ibu".to_owned()));
-        assert!(dup_nik.contains(&"NIK ayah sama dengan NIK ibu".to_owned()));
+        let same_nik =
+            |who: &str, other: &str| Refusal::new("SAME_NIK").with("person", [who, other]);
+        assert_eq!(
+            dup_nik.problems,
+            [
+                same_nik("STUDENT", "FATHER"),
+                same_nik("STUDENT", "MOTHER"),
+                same_nik("FATHER", "MOTHER"),
+            ]
+        );
     }
 }

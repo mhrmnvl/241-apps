@@ -55,10 +55,7 @@ const rankText = computed(() => {
 })
 const errorMessage = computed(() =>
   detailQuery.error.value
-    ? readServiceError(
-        detailQuery.error.value,
-        'Gagal memuat rincian rapor.',
-      )
+    ? readServiceError(detailQuery.error.value, 'Gagal memuat rincian rapor.')
     : null,
 )
 </script>

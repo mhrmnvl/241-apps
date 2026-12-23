@@ -145,10 +145,12 @@ pub fn validate_student_decision(
     target_academic_year_id: Uuid,
 ) -> Result<(), AppError> {
     if source_classroom.academic_year_id != source_academic_year_id {
-        return Err(AppError::bad_request("SOURCE_CLASS_NOT_IN_SOURCE_YEAR").with("code", &source_classroom.code));
+        return Err(AppError::bad_request("SOURCE_CLASS_NOT_IN_SOURCE_YEAR")
+            .with("code", &source_classroom.code));
     }
     if target_classroom.academic_year_id != target_academic_year_id {
-        return Err(AppError::bad_request("TARGET_CLASS_NOT_IN_TARGET_YEAR").with("code", &target_classroom.code));
+        return Err(AppError::bad_request("TARGET_CLASS_NOT_IN_TARGET_YEAR")
+            .with("code", &target_classroom.code));
     }
 
     let source_level = require_grade_level(source_classroom)?;
@@ -157,7 +159,9 @@ pub fn validate_student_decision(
     match student.action {
         PromotionAction::Promote => {
             if target_level <= source_level {
-                return Err(AppError::bad_request("TARGET_GRADE_NOT_HIGHER").with("sourceLevel", &source_level).with("targetLevel", &target_level));
+                return Err(AppError::bad_request("TARGET_GRADE_NOT_HIGHER")
+                    .with("sourceLevel", source_level)
+                    .with("targetLevel", target_level));
             }
         }
         PromotionAction::Repeat => {
@@ -170,7 +174,9 @@ pub fn validate_student_decision(
                 return Err(AppError::bad_request("HOLD_REASON_REQUIRED"));
             }
             if target_level != source_level {
-                return Err(AppError::bad_request("TARGET_GRADE_NOT_SAME").with("sourceLevel", &source_level).with("targetLevel", &target_level));
+                return Err(AppError::bad_request("TARGET_GRADE_NOT_SAME")
+                    .with("sourceLevel", source_level)
+                    .with("targetLevel", target_level));
             }
         }
     }

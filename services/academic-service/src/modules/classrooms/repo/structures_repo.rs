@@ -162,8 +162,7 @@ pub(crate) async fn update(
     .bind(officers.treasurer_id)
     .fetch_optional(pool)
     .await?;
-    let updated_id =
-        updated.ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))?;
+    let updated_id = updated.ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))?;
     find_by_id(pool, updated_id)
         .await?
         .ok_or_else(|| AppError::not_found("CLASSROOM_STRUCTURE_NOT_FOUND"))

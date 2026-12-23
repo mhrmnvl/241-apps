@@ -86,9 +86,7 @@ export function useTimeSlotManager() {
       rows.value = [...slots].sort((a, b) => a.order - b.order).map(toRow)
       types.value = typeList
     } catch (error: unknown) {
-      toast.error(
-        readServiceError(error, 'Gagal memuat data jam pelajaran.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memuat data jam pelajaran.'))
     } finally {
       loading.value = false
     }

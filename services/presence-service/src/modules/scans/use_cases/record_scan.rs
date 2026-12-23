@@ -116,9 +116,7 @@ async fn commit_in_tx(
     }
     let Some(ready) = judgement else {
         tx.rollback().await?;
-        return Err(AppError::internal(
-            "arrival or departure judgement missing",
-        ));
+        return Err(AppError::internal("arrival or departure judgement missing"));
     };
     if insert_tx_scan(&mut tx, &ctx, ScanOutcome::Accepted).await? {
         return rollback_and_replay(tx, &state.pool, &ctx).await;

@@ -30,9 +30,8 @@ fn compute_driven_amount(
     rate: Option<i64>,
     summary: &MonthlyPresenceSummary,
 ) -> Result<(i64, i32, i64), AppError> {
-    let unit_rate = rate.ok_or_else(|| {
-        AppError::unprocessable("MISSING_RATE").with("code", &code)
-    })?;
+    let unit_rate =
+        rate.ok_or_else(|| AppError::unprocessable("MISSING_RATE").with("code", code))?;
     if unit_rate < 0 {
         return Err(AppError::unprocessable("INVALID_RATE"));
     }
@@ -40,9 +39,9 @@ fn compute_driven_amount(
     if count < 0 {
         return Err(AppError::unprocessable("INVALID_ATTENDANCE_COUNT"));
     }
-    let total = unit_rate.checked_mul(i64::from(count)).ok_or_else(|| {
-        AppError::unprocessable("PAYROLL_OVERFLOW")
-    })?;
+    let total = unit_rate
+        .checked_mul(i64::from(count))
+        .ok_or_else(|| AppError::unprocessable("PAYROLL_OVERFLOW"))?;
     Ok((total, count, unit_rate))
 }
 
@@ -86,19 +85,19 @@ pub fn compose_payslip(
     for assignment in assignments {
         let line = compose_line(assignment, summary)?;
         if line.component_type == SalaryComponentType::Deduction {
-            deductions = deductions.checked_add(line.amount).ok_or_else(|| {
-                AppError::unprocessable("PAYROLL_OVERFLOW")
-            })?;
+            deductions = deductions
+                .checked_add(line.amount)
+                .ok_or_else(|| AppError::unprocessable("PAYROLL_OVERFLOW"))?;
         } else {
-            gross = gross.checked_add(line.amount).ok_or_else(|| {
-                AppError::unprocessable("PAYROLL_OVERFLOW")
-            })?;
+            gross = gross
+                .checked_add(line.amount)
+                .ok_or_else(|| AppError::unprocessable("PAYROLL_OVERFLOW"))?;
         }
         lines.push(line);
     }
-    let net = gross.checked_sub(deductions).ok_or_else(|| {
-        AppError::unprocessable("PAYROLL_OVERFLOW")
-    })?;
+    let net = gross
+        .checked_sub(deductions)
+        .ok_or_else(|| AppError::unprocessable("PAYROLL_OVERFLOW"))?;
     Ok(ComposedPayslip {
         user_id,
         gross,

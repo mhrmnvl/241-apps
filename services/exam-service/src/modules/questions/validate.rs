@@ -31,7 +31,9 @@ pub(crate) fn read_choices(obj: &Map<String, Value>) -> Result<Vec<Choice>, AppE
         .and_then(Value::as_array)
         .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "choices"))?;
     if arr.len() < MIN_CHOICES || arr.len() > MAX_CHOICES {
-        return Err(AppError::bad_request("CHOICE_COUNT_OUT_OF_RANGE").with("min", MIN_CHOICES).with("max", MAX_CHOICES));
+        return Err(AppError::bad_request("CHOICE_COUNT_OUT_OF_RANGE")
+            .with("min", MIN_CHOICES)
+            .with("max", MAX_CHOICES));
     }
     let mut seen = HashSet::new();
     let mut out = Vec::with_capacity(arr.len());
@@ -110,9 +112,9 @@ fn validate_short_answer(obj: &Map<String, Value>) -> Result<QuestionContent, Ap
         .ok_or_else(|| AppError::bad_request("NO_ACCEPTED_ANSWER"))?;
     let mut accepted = Vec::new();
     for entry in raw {
-        let text = entry.as_str().ok_or_else(|| {
-            AppError::bad_request("NO_ACCEPTED_ANSWER")
-        })?;
+        let text = entry
+            .as_str()
+            .ok_or_else(|| AppError::bad_request("NO_ACCEPTED_ANSWER"))?;
         let trimmed = text.trim();
         if !trimmed.is_empty() {
             accepted.push(trimmed.to_owned());
@@ -159,7 +161,9 @@ pub fn validate_question_content(
                 None | Some(Value::Null) => None,
                 Some(Value::String(s)) => Some(s.clone()),
                 Some(_) => {
-                    return Err(AppError::bad_request("FIELD_INVALID").with("field", "gradingGuide"));
+                    return Err(
+                        AppError::bad_request("FIELD_INVALID").with("field", "gradingGuide")
+                    );
                 }
             };
             Ok(QuestionContent::Essay(EssayContent { guide_html }))

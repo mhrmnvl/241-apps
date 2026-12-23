@@ -84,9 +84,7 @@ pub(super) fn parse_content_status(raw: &str) -> Result<ContentStatus, AppError>
         "SCHEDULED" => Ok(ContentStatus::Scheduled),
         "PUBLISHED" => Ok(ContentStatus::Published),
         "ARCHIVED" => Ok(ContentStatus::Archived),
-        other => Err(AppError::internal(format!(
-            "unknown album status: {other}"
-        ))),
+        other => Err(AppError::internal(format!("unknown album status: {other}"))),
     }
 }
 

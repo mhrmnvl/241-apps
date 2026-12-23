@@ -49,9 +49,7 @@ export function useFundCashbookReport() {
       toast.success('Berkas Excel Buku Kas per Pos berhasil diunduh.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal mengekspor Buku Kas per Pos.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mengekspor Buku Kas per Pos.'))
     },
   })
 

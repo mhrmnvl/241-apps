@@ -241,7 +241,9 @@ impl StudentLookupPort for FakeStudentLookup {
         query: &StudentSearchQuery,
     ) -> Result<Vec<StudentLookupRef>, AppError> {
         if self.fail_reads.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable_text("student-service unavailable"));
+            return Err(AppError::service_unavailable_text(
+                "student-service unavailable",
+            ));
         }
         let needle = query.search.as_deref().map(str::to_ascii_lowercase);
         Ok(self
@@ -263,7 +265,9 @@ impl StudentLookupPort for FakeStudentLookup {
 
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
         if self.fail_reads.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable_text("student-service unavailable"));
+            return Err(AppError::service_unavailable_text(
+                "student-service unavailable",
+            ));
         }
         Ok(self
             .students
@@ -274,7 +278,9 @@ impl StudentLookupPort for FakeStudentLookup {
 
     async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
         if self.fail_reads.load(Ordering::SeqCst) {
-            return Err(AppError::service_unavailable_text("student-service unavailable"));
+            return Err(AppError::service_unavailable_text(
+                "student-service unavailable",
+            ));
         }
         Ok(self
             .students

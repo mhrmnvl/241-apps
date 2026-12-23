@@ -1,9 +1,8 @@
 use std::collections::{HashMap, VecDeque};
 
-use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
+use platform_core::error::AppError;
 use uuid::Uuid;
-
 
 use super::NewExamRoomSeat;
 
@@ -21,24 +20,31 @@ pub fn room_scope(room_id: Uuid) -> String {
 pub fn assert_recovery_reason(reason: &str) -> Result<String, AppError> {
     let trimmed = reason.trim();
     if trimmed.chars().count() < MIN_RECOVERY_REASON_LENGTH {
-        return Err(AppError::bad_request("REASON_TOO_SHORT").with("min", MIN_RECOVERY_REASON_LENGTH));
+        return Err(
+            AppError::bad_request("REASON_TOO_SHORT").with("min", MIN_RECOVERY_REASON_LENGTH)
+        );
     }
     if trimmed.chars().count() > MAX_REASON_LENGTH {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "reason").with("max", MAX_REASON_LENGTH));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "reason")
+            .with("max", MAX_REASON_LENGTH));
     }
     Ok(trimmed.to_owned())
 }
 
 pub fn assert_extra_minutes(minutes: i32) -> Result<i32, AppError> {
     if !(MIN_EXTRA_MINUTES..=MAX_EXTRA_MINUTES).contains(&minutes) {
-        return Err(AppError::bad_request("EXTRA_MINUTES_OUT_OF_RANGE").with("min", MIN_EXTRA_MINUTES).with("max", MAX_EXTRA_MINUTES));
+        return Err(AppError::bad_request("EXTRA_MINUTES_OUT_OF_RANGE")
+            .with("min", MIN_EXTRA_MINUTES)
+            .with("max", MAX_EXTRA_MINUTES));
     }
     Ok(minutes)
 }
 
 pub fn assert_total_extra_minutes(total: i32) -> Result<i32, AppError> {
     if total > MAX_TOTAL_EXTRA_MINUTES {
-        return Err(AppError::bad_request("TOTAL_EXTRA_MINUTES_EXCEEDED").with("max", MAX_TOTAL_EXTRA_MINUTES));
+        return Err(AppError::bad_request("TOTAL_EXTRA_MINUTES_EXCEEDED")
+            .with("max", MAX_TOTAL_EXTRA_MINUTES));
     }
     Ok(total)
 }

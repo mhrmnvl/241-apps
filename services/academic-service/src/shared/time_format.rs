@@ -17,28 +17,13 @@ pub fn parse_hh_mm(raw: &str) -> Result<Time, AppError> {
         .map_err(|_| AppError::bad_request("INVALID_TIME"))?;
     let minute = i8::try_from((bytes[3] - b'0') * 10 + (bytes[4] - b'0'))
         .map_err(|_| AppError::bad_request("INVALID_TIME"))?;
-    Time::new(hour, minute, 0, 0)
-        .map_err(|_| AppError::bad_request("INVALID_TIME"))
+    Time::new(hour, minute, 0, 0).map_err(|_| AppError::bad_request("INVALID_TIME"))
 }
 
 pub fn format_hh_mm(time: Time) -> String {
     time.strftime("%H:%M").to_string()
 }
 
-fn is_strict_iso_date(raw: &str) -> bool {
-    raw.len() == 10
-        && raw.bytes().enumerate().all(|(idx, byte)| match idx {
-            4 | 7 => byte == b'-',
-            _ => byte.is_ascii_digit(),
-        })
-}
-
 pub fn require_date(raw: &str) -> Result<Date, AppError> {
-    parse_flexible_date(raw).ok_or_else(|| {
-        if is_strict_iso_date(raw.trim()) {
-            AppError::bad_request("INVALID_DATE")
-        } else {
-            AppError::bad_request("INVALID_DATE")
-        }
-    })
+    parse_flexible_date(raw).ok_or_else(|| AppError::bad_request("INVALID_DATE"))
 }

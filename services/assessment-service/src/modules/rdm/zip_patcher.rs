@@ -5,7 +5,7 @@ use platform_core::error::AppError;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-use super::domain::{StudentMatchRow};
+use super::domain::StudentMatchRow;
 use super::xml_patch::{RdmSheetPatch, patch_sheet_xml};
 use super::xml_sheet::{find_rows, parse_cells};
 use super::xml_values::{read_cell_student_id, read_cell_text};
@@ -88,7 +88,8 @@ pub(super) fn patch_rdm_template(
     let mut patched_xml: HashMap<String, String> = HashMap::new();
     for patch in patches {
         let Some(&part_path) = part_by_name.get(patch.sheet_name.as_str()) else {
-            return Err(AppError::bad_request("RDM_TEMPLATE_SHEET_MISSING").with("sheet", &patch.sheet_name));
+            return Err(AppError::bad_request("RDM_TEMPLATE_SHEET_MISSING")
+                .with("sheet", &patch.sheet_name));
         };
         let sheet_xml = read_zip_text(&mut archive, part_path, &mut budget)?;
         let updated = patch_sheet_xml(&sheet_xml, patch)?;

@@ -99,7 +99,9 @@ fn validate_update_subject(
     }
     let trimmed = value.trim();
     if trimmed.chars().count() > 300 {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "letterSubject").with("max", 300));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "letterSubject")
+            .with("max", 300));
     }
     Ok(Some(trimmed.to_owned()))
 }

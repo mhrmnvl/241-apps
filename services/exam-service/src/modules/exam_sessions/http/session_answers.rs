@@ -131,8 +131,7 @@ pub(crate) async fn handle_submit_session(
     let req: SubmitSessionRequest = if body.is_empty() {
         SubmitSessionRequest::default()
     } else {
-        serde_json::from_slice(&body)
-            .map_err(|_| AppError::bad_request("INVALID_BODY"))?
+        serde_json::from_slice(&body).map_err(|_| AppError::bad_request("INVALID_BODY"))?
     };
     let result =
         use_cases::submit::submit_exam_session(&state, &actor, session_id, req, Timestamp::now())

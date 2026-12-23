@@ -423,7 +423,13 @@ describe('PackageImportView', () => {
 
     expect(downloadTemplate).toHaveBeenCalledWith('docx', {
       layout: 'vertical',
-      counts: { multipleChoice: 18, multipleResponse: 10, trueFalse: 10, shortAnswer: 0, essay: 5 },
+      counts: {
+        multipleChoice: 18,
+        multipleResponse: 10,
+        trueFalse: 10,
+        shortAnswer: 0,
+        essay: 5,
+      },
     })
     wrapper.unmount()
   })

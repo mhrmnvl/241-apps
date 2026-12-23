@@ -52,7 +52,9 @@ pub(crate) fn validate_dimension(dimension: &str) -> Result<(), AppError> {
 
 pub(crate) fn validate_description(raw: &str) -> Result<String, AppError> {
     if raw.chars().count() > MAX_DESCRIPTION_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "activityDescription").with("max", 255));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "activityDescription")
+            .with("max", 255));
     }
     let trimmed = raw.trim();
     if trimmed.is_empty() {

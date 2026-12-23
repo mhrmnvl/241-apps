@@ -65,44 +65,59 @@ fn validate_single_candidate(
     if let Some(active_id) = candidate.active_deposit_id
         && Some(active_id) != allowed_deposit_id
     {
-        return Err(AppError::conflict("RECEIPT_ALREADY_DEPOSITED").with("documentNumber", &candidate.document_number));
+        return Err(AppError::conflict("RECEIPT_ALREADY_DEPOSITED")
+            .with("documentNumber", &candidate.document_number));
     }
     Ok(())
 }
 
 fn validate_bill_payment_candidate(c: &DepositCandidateSourceRow) -> Result<(), AppError> {
     if c.source_status != "POSTED" {
-        return Err(AppError::conflict("RECEIPT_NOT_DEPOSITABLE").with("documentNumber", &c.document_number).with("status", &c.source_status));
+        return Err(AppError::conflict("RECEIPT_NOT_DEPOSITABLE")
+            .with("documentNumber", &c.document_number)
+            .with("status", &c.source_status));
     }
     if c.payment_method != Some(PaymentMethod::Cash) || c.cash_account_type != CashAccountType::Cash
     {
-        return Err(AppError::conflict("RECEIPT_NOT_CASH").with("documentNumber", &c.document_number));
+        return Err(
+            AppError::conflict("RECEIPT_NOT_CASH").with("documentNumber", &c.document_number)
+        );
     }
     Ok(())
 }
 
 fn validate_savings_candidate(c: &DepositCandidateSourceRow) -> Result<(), AppError> {
     if c.source_status != "POSTED" {
-        return Err(AppError::conflict("RECEIPT_NOT_DEPOSITABLE").with("documentNumber", &c.document_number).with("status", &c.source_status));
+        return Err(AppError::conflict("RECEIPT_NOT_DEPOSITABLE")
+            .with("documentNumber", &c.document_number)
+            .with("status", &c.source_status));
     }
     if c.savings_type != Some(SavingsTxType::Deposit) {
-        return Err(AppError::conflict("SAVINGS_TX_NOT_A_DEPOSIT").with("documentNumber", &c.document_number));
+        return Err(AppError::conflict("SAVINGS_TX_NOT_A_DEPOSIT")
+            .with("documentNumber", &c.document_number));
     }
     if c.cash_account_type != CashAccountType::Cash {
-        return Err(AppError::conflict("RECEIPT_NOT_CASH").with("documentNumber", &c.document_number));
+        return Err(
+            AppError::conflict("RECEIPT_NOT_CASH").with("documentNumber", &c.document_number)
+        );
     }
     Ok(())
 }
 
 fn validate_cash_inflow_candidate(c: &DepositCandidateSourceRow) -> Result<(), AppError> {
     if c.source_status != "APPROVED" {
-        return Err(AppError::conflict("RECEIPT_NOT_DEPOSITABLE").with("documentNumber", &c.document_number).with("status", &c.source_status));
+        return Err(AppError::conflict("RECEIPT_NOT_DEPOSITABLE")
+            .with("documentNumber", &c.document_number)
+            .with("status", &c.source_status));
     }
     if c.cash_direction != Some(CategoryDirection::Inflow) {
-        return Err(AppError::conflict("CASH_TRANSACTION_NOT_INFLOW").with("documentNumber", &c.document_number));
+        return Err(AppError::conflict("CASH_TRANSACTION_NOT_INFLOW")
+            .with("documentNumber", &c.document_number));
     }
     if c.cash_account_type != CashAccountType::Cash {
-        return Err(AppError::conflict("RECEIPT_NOT_CASH").with("documentNumber", &c.document_number));
+        return Err(
+            AppError::conflict("RECEIPT_NOT_CASH").with("documentNumber", &c.document_number)
+        );
     }
     Ok(())
 }

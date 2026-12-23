@@ -1,5 +1,5 @@
-use platform_core::storage::upload_guard::file_too_large;
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use uuid::Uuid;
 
 use super::best_effort_delete_s3;
@@ -21,11 +21,10 @@ async fn upload_for_ref(
     type_code: &str,
     file: Option<(String, Vec<u8>)>,
 ) -> Result<AdmissionDocumentDto, AppError> {
-    let (raw_name, raw_bytes) = file
-        .ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
+    let (raw_name, raw_bytes) = file.ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
     let uploaded = validate_admission_document(&raw_name, raw_bytes)?;
-    let size_bytes = i32::try_from(uploaded.size_bytes)
-        .map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
+    let size_bytes =
+        i32::try_from(uploaded.size_bytes).map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
 
     if !is_editable(app.status) {
         return Err(AppError::conflict("APPLICATION_NOT_EDITABLE"));
@@ -33,7 +32,9 @@ async fn upload_for_ref(
 
     let doc_type = find_active_by_code(&state.pool, type_code)
         .await?
-        .ok_or_else(|| AppError::not_found("UNKNOWN_DOCUMENT_TYPE").with("documentType", &type_code))?;
+        .ok_or_else(|| {
+            AppError::not_found("UNKNOWN_DOCUMENT_TYPE").with("documentType", type_code)
+        })?;
 
     let filename = format!("{}.{}", Uuid::new_v4(), uploaded.extension);
     let storage_key = format!("admission/documents/{}/{filename}", doc_type.code);

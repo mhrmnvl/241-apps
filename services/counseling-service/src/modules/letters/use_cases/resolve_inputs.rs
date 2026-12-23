@@ -57,9 +57,7 @@ pub(super) async fn resolve_single_student(
     let student = students
         .into_iter()
         .find(|s| s.id == student_id)
-        .ok_or_else(|| {
-            AppError::bad_request("STUDENT_NOT_FOUND")
-        })?;
+        .ok_or_else(|| AppError::bad_request("STUDENT_NOT_FOUND"))?;
     let dir_map = directory_classroom_map(state).await?;
     let cls_map = classroom_name_map(state).await?;
     let classroom_name = dir_map
@@ -113,9 +111,7 @@ pub(super) async fn validate_explicit_signer(
     if let Some(sid) = signer_id {
         repo::signers::find_active_signer_by_id(pool, sid)
             .await
-            .map_err(|_| {
-                AppError::bad_request("SIGNER_NOT_FOUND")
-            })?;
+            .map_err(|_| AppError::bad_request("SIGNER_NOT_FOUND"))?;
     }
     Ok(())
 }

@@ -27,8 +27,7 @@ async fn lock_application_status(
     .bind(application_id)
     .fetch_optional(&mut **tx)
     .await?;
-    let status_str =
-        raw.ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
+    let status_str = raw.ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     status_str
         .parse::<AdmissionStatus>()
         .map_err(|e| AppError::internal(e.to_string()))

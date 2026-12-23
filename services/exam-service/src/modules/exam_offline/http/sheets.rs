@@ -21,7 +21,6 @@ use crate::state::ExamState;
 
 use super::{GRADE_PERMS, READ_PERMS};
 
-
 #[utoipa::path(
     post,
     path = "/exam-offline/schedules/{id}/import",

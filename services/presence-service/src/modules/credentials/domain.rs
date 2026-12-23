@@ -186,7 +186,10 @@ pub fn validate_reason(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(MIN_REASON_LEN..=MAX_REASON_LEN).contains(&len) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "reason").with("min", MIN_REASON_LEN).with("max", MAX_REASON_LEN));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "reason")
+            .with("min", MIN_REASON_LEN)
+            .with("max", MAX_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }

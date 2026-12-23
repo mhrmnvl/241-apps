@@ -53,7 +53,9 @@ pub(crate) struct UpdateGatePassInput {
 
 fn check_len(value: &str, label: &str, max_chars: usize) -> Result<(), AppError> {
     if value.chars().count() > max_chars {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_chars));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_chars));
     }
     Ok(())
 }
@@ -61,7 +63,7 @@ fn check_len(value: &str, label: &str, max_chars: usize) -> Result<(), AppError>
 fn require_text(raw: &str, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     Ok(trimmed.to_owned())
 }
@@ -133,8 +135,7 @@ impl UpdateGatePassInput {
         }
         self.expected_return_time = normalize_opt_hh_mm(self.expected_return_time)?;
         self.actual_return_time = normalize_opt_hh_mm(self.actual_return_time)?;
-        self.pickup_person_name =
-            normalize_opt_len(self.pickup_person_name, "pickupName", 150)?;
+        self.pickup_person_name = normalize_opt_len(self.pickup_person_name, "pickupName", 150)?;
         self.pickup_person_relation =
             normalize_opt_len(self.pickup_person_relation, "pickupRelation", 60)?;
         self.notes = self.notes.normalize();

@@ -1,6 +1,6 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -19,7 +19,6 @@ use crate::state::ExamState;
 use super::report_context::{load_editable_context, load_report_context, report_audit_reason};
 use super::report_view::get_room_report;
 use super::{PERM_MANAGE_ALL, audit_mirror};
-
 
 pub(crate) struct DownloadedReportFile {
     pub(crate) bytes: Vec<u8>,

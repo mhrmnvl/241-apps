@@ -15,7 +15,10 @@ fn validate_required_text(raw: &str, max_len: usize, label: &str) -> Result<Stri
     let trimmed = raw.trim();
     let count = trimmed.chars().count();
     if count == 0 || count > max_len {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("min", 1).with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("min", 1)
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -33,7 +36,9 @@ fn validate_optional_text(
         return Ok(None);
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -47,7 +52,9 @@ fn validate_patch_text(
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > max_len
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(normalized)
 }
@@ -63,7 +70,9 @@ fn validate_body_html(raw: &str) -> Result<String, AppError> {
 fn validate_explicit_slug(raw: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.chars().count() > MAX_POST_SLUG_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "slug").with("max", 220));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "slug")
+            .with("max", 220));
     }
     let slug = to_slug(trimmed);
     if slug.is_empty() || slug.len() > MAX_POST_SLUG_LEN {
@@ -111,8 +120,7 @@ impl CreatePostInput {
         let base_slug = derive_base_slug(&title)?;
         let summary = validate_required_text(&self.summary, 500, "excerpt")?;
         let body = validate_body_html(&self.body)?;
-        let cover_alt_text =
-            validate_optional_text(self.cover_alt_text, 300, "coverAltText")?;
+        let cover_alt_text = validate_optional_text(self.cover_alt_text, 300, "coverAltText")?;
         let meta_title = validate_optional_text(self.meta_title, 200, "metaTitle")?;
         let meta_description =
             validate_optional_text(self.meta_description, 300, "metaDescription")?;
@@ -160,11 +168,7 @@ impl UpdatePostInput {
             summary,
             body,
             cover_file_id: self.cover_file_id,
-            cover_alt_text: validate_patch_text(
-                self.cover_alt_text,
-                300,
-                "coverAltText",
-            )?,
+            cover_alt_text: validate_patch_text(self.cover_alt_text, 300, "coverAltText")?,
             category_id: self.category_id,
             expires_at: self.expires_at,
             attachment_file_id: self.attachment_file_id,

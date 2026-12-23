@@ -70,9 +70,7 @@ export function useDecisionController(
           .filter((item) => item.outcome !== 'ACCEPTED')
           .map((item) => ({
             name: names.get(item.applicationId) ?? item.applicationId,
-            reason: item.refusal
-              ? refusalSentence(item.refusal)
-              : 'Dilewati',
+            reason: item.refusal ? refusalSentence(item.refusal) : 'Dilewati',
           })),
       }
       actionKind.value = null

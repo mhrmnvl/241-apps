@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::monitor::{MonitorStatus, clamp_monitor_limit};
@@ -61,20 +61,8 @@ async fn load_monitor_context(
     let pkg_ids: Vec<Uuid> = schedules.iter().filter_map(|s| s.package_id).collect();
     let (students, class_rows, subj_rows, q_counts) = tokio::try_join!(
         resolve_student_directory(state, &student_ids),
-        async {
-            state
-                .academic
-                .classrooms_by_ids(&classroom_ids)
-                .await
-                .map_err(AppError::from)
-        },
-        async {
-            state
-                .academic
-                .subjects_by_ids(&subject_ids)
-                .await
-                .map_err(AppError::from)
-        },
+        async { state.academic.classrooms_by_ids(&classroom_ids).await },
+        async { state.academic.subjects_by_ids(&subject_ids).await },
         repo::monitor_queries::count_questions_by_packages(&state.pool, &pkg_ids),
     )?;
     let classrooms = class_rows.into_iter().map(|c| (c.id, c.name)).collect();

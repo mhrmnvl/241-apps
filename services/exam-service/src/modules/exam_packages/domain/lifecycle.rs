@@ -11,7 +11,9 @@ pub const MAX_TITLE_LENGTH: usize = 200;
 use crate::modules::questions::ChoiceKey;
 
 fn refuse_status(action: &str, status: ExamPackageStatus) -> AppError {
-    AppError::conflict("INVALID_PACKAGE_STATUS").with("packageStatus", &status.as_str()).with("packageAction", &action)
+    AppError::conflict("INVALID_PACKAGE_STATUS")
+        .with("packageStatus", status.as_str())
+        .with("packageAction", action)
 }
 
 pub fn normalize_title(title: &str) -> Result<String, AppError> {
@@ -20,7 +22,9 @@ pub fn normalize_title(title: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "packageTitle"));
     }
     if trimmed.chars().count() > MAX_TITLE_LENGTH {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "packageTitle").with("max", 200));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "packageTitle")
+            .with("max", 200));
     }
     Ok(trimmed.to_owned())
 }
@@ -139,9 +143,8 @@ pub fn assert_override_matches_type(
     q_type: QuestionType,
     override_content: &Value,
 ) -> Result<(), AppError> {
-    let err = || {
-        AppError::bad_request("KEY_OVERRIDE_MISMATCH").with("questionType", &q_type.as_str())
-    };
+    let err =
+        || AppError::bad_request("KEY_OVERRIDE_MISMATCH").with("questionType", q_type.as_str());
     let obj = override_content.as_object().ok_or_else(err)?;
     let ans = obj.get("answer").and_then(Value::as_object);
     let ok = match q_type {
@@ -218,9 +221,9 @@ mod tests {
         assert_eq!(
             assert_can_submit(ExamPackageStatus::Draft, 0)
                 .err()
-                .map(|e| e.to_string())
+                .map(|e| e.into_refusal().code)
                 .as_deref(),
-            Some("Paket belum berisi soal")
+            Some("EMPTY_PACKAGE")
         );
         assert!(assert_can_submit(ExamPackageStatus::Draft, 1).is_ok());
         assert!(assert_can_submit(ExamPackageStatus::Returned, 1).is_ok());

@@ -90,7 +90,8 @@ async fn build_checks(
     checks.push(ReadinessCheck {
         key: ReadinessKey::LateTolerance,
         ok: true,
-        detail: Refusal::new("LATE_TOLERANCE").with("minutes", activity.policy.late_tolerance_minutes),
+        detail: Refusal::new("LATE_TOLERANCE")
+            .with("minutes", activity.policy.late_tolerance_minutes),
     });
     Ok(checks)
 }

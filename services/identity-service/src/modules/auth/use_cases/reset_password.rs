@@ -11,9 +11,7 @@ pub async fn execute(state: &IdentityState, dto: &ResetPasswordDto) -> Result<()
     let (token_id, user_id, username) =
         queries::find_active_password_reset_token(&state.pool, &token_hash, Timestamp::now())
             .await?
-            .ok_or_else(|| {
-                AppError::bad_request("INVALID_RESET_TOKEN")
-            })?;
+            .ok_or_else(|| AppError::bad_request("INVALID_RESET_TOKEN"))?;
 
     platform_core::password_policy::check_password(&dto.new_password, Some(&username))?;
     let new_hash = state.password.hash(&dto.new_password).await?;

@@ -51,7 +51,7 @@ pub(super) fn validate_image_ref(img: &ImageRef, field: &str) -> Result<(), AppE
     if let ImageRef::BuiltIn(BuiltInSrcRef { src }) = img
         && !is_valid_builtin_src(src)
     {
-        return Err(AppError::bad_request("INVALID_CONTENT_IMAGE").with("path", &field));
+        return Err(AppError::bad_request("INVALID_CONTENT_IMAGE").with("path", field));
     }
     Ok(())
 }
@@ -59,10 +59,12 @@ pub(super) fn validate_image_ref(img: &ImageRef, field: &str) -> Result<(), AppE
 pub(super) fn trim_text(raw: &str, max_chars: usize, field: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("CONTENT_REQUIRED").with("path", &field));
+        return Err(AppError::bad_request("CONTENT_REQUIRED").with("path", field));
     }
     if trimmed.chars().count() > max_chars {
-        return Err(AppError::bad_request("CONTENT_TOO_LONG").with("path", &field).with("max", &max_chars));
+        return Err(AppError::bad_request("CONTENT_TOO_LONG")
+            .with("path", field)
+            .with("max", max_chars));
     }
     Ok(trimmed.to_owned())
 }
@@ -80,7 +82,9 @@ pub(super) fn trim_nullable(
         return Ok(None);
     }
     if trimmed.chars().count() > max_chars {
-        return Err(AppError::bad_request("CONTENT_TOO_LONG").with("path", &field).with("max", &max_chars));
+        return Err(AppError::bad_request("CONTENT_TOO_LONG")
+            .with("path", field)
+            .with("max", max_chars));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -92,7 +96,10 @@ pub(super) fn validate_len_bounds(
     field: &str,
 ) -> Result<(), AppError> {
     if len < min || len > max {
-        return Err(AppError::bad_request("CONTENT_COUNT_OUT_OF_RANGE").with("path", &field).with("min", &min).with("max", &max));
+        return Err(AppError::bad_request("CONTENT_COUNT_OUT_OF_RANGE")
+            .with("path", field)
+            .with("min", min)
+            .with("max", max));
     }
     Ok(())
 }
@@ -116,7 +123,7 @@ fn parse_and_serialize<T: DeserializeOwned + Serialize>(
     normalize: impl FnOnce(T) -> Result<T, AppError>,
 ) -> Result<Value, AppError> {
     let parsed: T = serde_json::from_value(content)
-        .map_err(|err| AppError::bad_request("INVALID_CONTENT").with("detail", &err))?;
+        .map_err(|err| AppError::bad_request("INVALID_CONTENT").with("detail", err.to_string()))?;
     let normalized = normalize(parsed)?;
     serde_json::to_value(normalized)
         .map_err(|err| AppError::internal(format!("landing section serialize error: {err}")))

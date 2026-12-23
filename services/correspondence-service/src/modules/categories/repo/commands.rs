@@ -15,7 +15,7 @@ fn map_unique_code_err(err: sqlx::Error, code: &str) -> AppError {
         && db_err.code().as_deref() == Some("23505")
         && db_err.constraint() == Some(CODE_ACTIVE_CONSTRAINT)
     {
-        return AppError::conflict("CATEGORY_CODE_EXISTS").with("code", &code);
+        return AppError::conflict("CATEGORY_CODE_EXISTS").with("code", code);
     }
     AppError::from(err)
 }
@@ -41,7 +41,9 @@ async fn max_used_sequence(
 
 fn ensure_sequence_not_below_used(last_number: i32, max_used: i32) -> Result<(), AppError> {
     if last_number < max_used {
-        return Err(AppError::conflict("SEQUENCE_BELOW_USED").with("lastNumber", &last_number).with("maxUsed", &max_used));
+        return Err(AppError::conflict("SEQUENCE_BELOW_USED")
+            .with("lastNumber", last_number)
+            .with("maxUsed", max_used));
     }
     Ok(())
 }

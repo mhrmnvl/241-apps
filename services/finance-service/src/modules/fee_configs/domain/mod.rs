@@ -83,10 +83,12 @@ pub struct ConcessionRow {
 pub fn validate_required_text(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -100,7 +102,9 @@ pub fn validate_optional_text(
         return Ok(None);
     };
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -116,7 +120,9 @@ pub fn apply_optional_text_patch(
         PatchField::Clear => Ok(None),
         PatchField::Set(value) => {
             if value.chars().count() > max_len {
-                return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+                return Err(AppError::bad_request("FIELD_TOO_LONG")
+                    .with("field", label)
+                    .with("max", max_len));
             }
             Ok(Some(value))
         }
@@ -135,7 +141,7 @@ pub fn normalize_search_pattern(raw: Option<&str>) -> Result<Option<String>, App
 
 pub fn assert_non_negative_rupiah(amount: i64, field: &str) -> Result<i64, AppError> {
     if amount < 0 {
-        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", &field));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", field));
     }
     Ok(amount)
 }

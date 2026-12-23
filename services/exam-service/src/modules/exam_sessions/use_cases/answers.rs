@@ -1,12 +1,12 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_sessions::domain::ExamSessionStatus;
 use crate::modules::exam_sessions::domain::answer_shape::assert_answer_shape;
-use crate::modules::exam_sessions::domain::session_times::{is_working_time_over};
+use crate::modules::exam_sessions::domain::session_times::is_working_time_over;
 use crate::modules::exam_sessions::dtos::{
     ConfirmedAnswerDto, SaveAnswerItemRequest, SaveAnswerRequest, SaveAnswersBatchRequest,
     SaveAnswersBatchResponseDto, SavedAnswerAckDto, SkippedAnswerItemDto,
@@ -111,9 +111,7 @@ pub async fn save_answer(
     };
     let saved = repo::answers::upsert_answer(&state.pool, session.id, &item)
         .await?
-        .ok_or_else(|| {
-            AppError::conflict("WINDOW_CLOSED").with("windowState", "ANSWERS_CLOSED")
-        })?;
+        .ok_or_else(|| AppError::conflict("WINDOW_CLOSED").with("windowState", "ANSWERS_CLOSED"))?;
     Ok(ack_from(saved))
 }
 

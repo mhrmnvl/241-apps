@@ -804,7 +804,7 @@ async fn grading_endpoints_enforce_permissions_scope_makeup_superseding_and_essa
     )
     .await?;
     assert_eq!(st, StatusCode::BAD_REQUEST);
-    assert_eq!(err_mc["message"], "Soal ini dinilai otomatis");
+    assert_eq!(err_mc["code"], "QUESTION_GRADED_AUTOMATICALLY");
 
     let (st, item1) = req_json(
         &app,
@@ -1335,7 +1335,7 @@ async fn grade_answer_rejects_objective_answer_inserted_before_session_lock(
 
     let (st, body) = task_b.await?.map_err(std::io::Error::other)?;
     assert_eq!(st, StatusCode::BAD_REQUEST);
-    assert_eq!(body["message"], "Soal ini dinilai otomatis");
+    assert_eq!(body["code"], "QUESTION_GRADED_AUTOMATICALLY");
 
     let stored_score: Option<f64> = sqlx::query_scalar(
         "SELECT score FROM exam_answers WHERE session_id = $1 AND question_id = $2",

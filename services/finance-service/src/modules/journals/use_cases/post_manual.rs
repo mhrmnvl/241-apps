@@ -129,7 +129,9 @@ async fn validate_categories_tx(
             .get(&cat_id)
             .ok_or_else(|| AppError::not_found("CATEGORY_NOT_FOUND"))?;
         if !cat.is_active {
-            return Err(AppError::bad_request("NAMED_CATEGORY_INACTIVE").with("categoryCode", &cat.code));
+            return Err(
+                AppError::bad_request("NAMED_CATEGORY_INACTIVE").with("categoryCode", &cat.code)
+            );
         }
         if line.fund_id != Some(cat.fund_id) {
             return Err(AppError::bad_request("CATEGORY_NOT_IN_FUND"));

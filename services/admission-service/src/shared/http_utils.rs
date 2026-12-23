@@ -9,7 +9,6 @@ use serde::Deserialize;
 use serde::de::Deserializer;
 use uuid::Uuid;
 
-
 pub fn extract_bearer_token(headers: &HeaderMap) -> Option<String> {
     let raw = headers.get(AUTHORIZATION)?.to_str().ok()?.trim();
     let (scheme, token) = raw.split_once(char::is_whitespace)?;
@@ -72,7 +71,7 @@ pub fn parse_optional_uuid(raw: Option<&str>, field_label: &str) -> Result<Optio
     };
     Uuid::parse_str(trimmed)
         .map(Some)
-        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", &field_label))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", field_label))
 }
 
 pub fn format_rupiah_id(amount: i64) -> String {
@@ -102,7 +101,9 @@ pub fn require_trimmed_non_empty(
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", field));
     }
     if trimmed.chars().count() > max_chars {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", field).with("max", max_chars));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max_chars));
     }
     Ok(trimmed.to_owned())
 }

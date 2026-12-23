@@ -55,7 +55,9 @@ async fn check_required_docs_approved(
             .filter(|t| missing.contains(&t.id))
             .map(|t| t.name.as_str())
             .collect();
-        return Err(AppError::conflict("DOCUMENTS_NOT_APPROVED").with("documents", names.join(", ")));
+        return Err(
+            AppError::conflict("DOCUMENTS_NOT_APPROVED").with("documents", names.join(", "))
+        );
     }
     Ok(())
 }
@@ -93,8 +95,7 @@ pub(in crate::modules::applications) async fn set_verified_tx(
     .bind(application_id)
     .fetch_optional(&mut *tx)
     .await?;
-    let status_str =
-        raw.ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
+    let status_str = raw.ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     let status = status_str
         .parse::<AdmissionStatus>()
         .map_err(|e| AppError::internal(e.to_string()))?;

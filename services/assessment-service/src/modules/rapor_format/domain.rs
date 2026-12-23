@@ -67,7 +67,9 @@ pub(crate) fn validate_settings_request(
     let print_place = match req.print_place {
         Some(raw) => {
             if raw.chars().count() > MAX_PRINT_PLACE_LEN {
-                return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "printPlace").with("max", 100));
+                return Err(AppError::bad_request("FIELD_TOO_LONG")
+                    .with("field", "printPlace")
+                    .with("max", 100));
             }
             let trimmed = raw.trim();
             (!trimmed.is_empty()).then(|| trimmed.to_owned())

@@ -402,7 +402,7 @@ async fn assert_gallery_publish_422_and_photo_add(
     .await?;
     assert_eq!(st_422, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(body_422["code"], "INCOMPLETE_CONTENT");
-    assert_eq!(body_422["missingFields"], json!(["photos"]));
+    assert_eq!(body_422["data"]["missingFields"], json!(["photos"]));
 
     let (st_blank_alt, _, _) = send_json(
         app,

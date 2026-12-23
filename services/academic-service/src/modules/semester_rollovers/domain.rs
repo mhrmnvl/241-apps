@@ -104,8 +104,8 @@ mod tests {
             Some(StatusCode::BAD_REQUEST)
         );
         assert_eq!(
-            err.map(|e| e.to_string()).as_deref(),
-            Some("Semester asal dan semester tujuan harus berbeda")
+            err.map(|e| e.into_refusal().code).as_deref(),
+            Some("SAME_SOURCE_AND_TARGET_SEMESTER")
         );
     }
 
@@ -140,10 +140,8 @@ mod tests {
             Some(StatusCode::BAD_REQUEST)
         );
         assert_eq!(
-            cross_err.map(|e| e.to_string()).as_deref(),
-            Some(
-                "Pindah semester hanya untuk tahun ajaran yang sama. Gunakan kenaikan kelas untuk pindah tahun ajaran."
-            )
+            cross_err.map(|e| e.into_refusal().code).as_deref(),
+            Some("SEMESTER_ROLLOVER_SAME_YEAR_ONLY")
         );
 
         let same_type_err = validate_semester_pair(&s1, &s_same_type).err();
@@ -154,8 +152,8 @@ mod tests {
             Some(StatusCode::BAD_REQUEST)
         );
         assert_eq!(
-            same_type_err.map(|e| e.to_string()).as_deref(),
-            Some("Semester asal dan semester tujuan harus berbeda jenis, misalnya Ganjil ke Genap")
+            same_type_err.map(|e| e.into_refusal().code).as_deref(),
+            Some("SEMESTER_ROLLOVER_SAME_TYPE")
         );
         assert!(validate_semester_pair(&s1, &s_valid).is_ok());
     }

@@ -104,8 +104,7 @@ pub(in crate::modules::activities) async fn update_activity(
     .bind(id)
     .fetch_optional(&mut *tx)
     .await?;
-    let (cur_start, cur_end) =
-        current.ok_or_else(|| AppError::not_found("ACTIVITY_NOT_FOUND"))?;
+    let (cur_start, cur_end) = current.ok_or_else(|| AppError::not_found("ACTIVITY_NOT_FOUND"))?;
     let (start_date, end_date) = resolve_activity_dates(
         cur_start.to_jiff(),
         cur_end.to_jiff(),

@@ -28,10 +28,7 @@ fn allowed_choice_keys(content: &QuestionContent) -> HashSet<ChoiceKey> {
     }
 }
 
-fn parse_multi_keys(
-    raw: &Value,
-    allowed: &HashSet<ChoiceKey>,
-) -> Result<Vec<ChoiceKey>, AppError> {
+fn parse_multi_keys(raw: &Value, allowed: &HashSet<ChoiceKey>) -> Result<Vec<ChoiceKey>, AppError> {
     let arr = raw.as_array().ok_or_else(bad_shape)?;
     let mut keys = Vec::with_capacity(arr.len());
     let mut seen = HashSet::with_capacity(arr.len());
@@ -228,8 +225,8 @@ mod tests {
                 Some(StatusCode::BAD_REQUEST)
             );
             assert_eq!(
-                err.as_ref().map(ToString::to_string).as_deref(),
-                Some("Bentuk jawaban tidak sesuai dengan jenis soal")
+                err.map(|e| e.into_refusal().code).as_deref(),
+                Some("ANSWER_SHAPE_MISMATCH")
             );
         }
     }

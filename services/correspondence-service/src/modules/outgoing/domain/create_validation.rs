@@ -127,7 +127,9 @@ impl ReserveOutgoingLetterInput {
         let city = resolve_city(self.city, default_city)?;
         let subject = self.subject.map_or_default(|raw| raw.trim().to_owned());
         if subject.chars().count() > 300 {
-            return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "letterSubject").with("max", 300));
+            return Err(AppError::bad_request("FIELD_TOO_LONG")
+                .with("field", "letterSubject")
+                .with("max", 300));
         }
         Ok(ValidatedReserveOutgoing {
             category_id: self.category_id,

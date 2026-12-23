@@ -27,8 +27,7 @@ async fn persist_student_absence_tx(
     let months = distinct_year_months(days);
     let mut tx = state.pool.begin().await?;
     if attendance_periods::lock_periods_shared_and_check_closed_in_tx(&mut tx, &months).await? {
-        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED")
-        .into());
+        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED"));
     }
     let created = insert_request_with_days_in_tx(&mut tx, params, days).await?;
     let target_status = PresenceDayStatus::from(leave_type.treatment);
@@ -82,8 +81,7 @@ async fn load_validated_context(
     }
     let months = distinct_year_months(&days);
     if attendance_periods::any_period_closed(&state.pool, &months).await? {
-        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED")
-        .into());
+        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED"));
     }
     Ok((start_date, end_date, reason, leave_type, days))
 }

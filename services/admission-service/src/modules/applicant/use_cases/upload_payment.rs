@@ -1,5 +1,5 @@
-use platform_core::storage::upload_guard::file_too_large;
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use uuid::Uuid;
 
 use super::best_effort_delete_s3;
@@ -54,8 +54,8 @@ async fn upload_for_payment(
         .take()
         .ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
     let uploaded = validate_admission_document(&raw_name, raw_bytes)?;
-    let size_bytes = i32::try_from(uploaded.size_bytes)
-        .map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
+    let size_bytes =
+        i32::try_from(uploaded.size_bytes).map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
     let (bank_name, sender_account_name, transfer_date) =
         validate_payment_fields(&input, admission_today(&state.tz))?;
 

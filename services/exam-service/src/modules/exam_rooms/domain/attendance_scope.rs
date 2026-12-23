@@ -1,10 +1,10 @@
 use std::str::FromStr;
 
-use platform_core::error::AppError;
-use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
+use platform_core::error::AppError;
+use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
 use platform_core::time::jakarta_tz;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -332,8 +332,7 @@ mod tests {
             Some(StatusCode::BAD_REQUEST)
         );
 
-        let webp_err =
-            validate_report_upload(b"RIFF\x24\x00\x00\x00WEBPVP8 ").err();
+        let webp_err = validate_report_upload(b"RIFF\x24\x00\x00\x00WEBPVP8 ").err();
         assert_eq!(
             webp_err.map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)

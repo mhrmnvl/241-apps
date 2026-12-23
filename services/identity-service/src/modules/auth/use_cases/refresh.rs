@@ -32,9 +32,7 @@ pub async fn execute_refresh(
     let session = queries::find_session_with_user(&state.pool, session_id)
         .await?
         .filter(|s| is_usable(s, now))
-        .ok_or_else(|| {
-            AppError::unauthorized("SESSION_EXPIRED")
-        })?;
+        .ok_or_else(|| AppError::unauthorized("SESSION_EXPIRED"))?;
     if !session.user_is_active || session.user_deleted_at.is_some() {
         return Err(AppError::unauthorized("ACCOUNT_DISABLED"));
     }

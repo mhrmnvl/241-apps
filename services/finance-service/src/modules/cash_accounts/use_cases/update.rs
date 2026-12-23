@@ -27,7 +27,8 @@ pub(crate) async fn execute(
             .await?
             .is_some()
     {
-        return Err(AppError::conflict("DUPLICATE_CASH_ACCOUNT_CODE").with("cashAccountCode", &repo_input.code));
+        return Err(AppError::conflict("DUPLICATE_CASH_ACCOUNT_CODE")
+            .with("cashAccountCode", &repo_input.code));
     }
 
     let mut tx = state.pool.begin().await?;

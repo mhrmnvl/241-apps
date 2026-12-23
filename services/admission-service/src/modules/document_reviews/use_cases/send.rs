@@ -107,7 +107,9 @@ pub(in crate::modules::document_reviews) async fn send_review(
         .as_deref()
         .is_some_and(|n| n.chars().count() > 2000)
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "dataNote").with("max", 2000));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "dataNote")
+            .with("max", 2000));
     }
     let context = get_detail(state, application_id).await?;
     if context.status != AdmissionStatus::Submitted {

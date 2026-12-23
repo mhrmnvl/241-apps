@@ -109,7 +109,13 @@ fn evaluate_row(
         return build_result(row, BulkImportRowStatus::Failed, vec![issue], None, dto);
     }
     if let Some(issue) = registered.or(duplicate) {
-        return build_result(row, BulkImportRowStatus::Conflict, vec![issue], existing, dto);
+        return build_result(
+            row,
+            BulkImportRowStatus::Conflict,
+            vec![issue],
+            existing,
+            dto,
+        );
     }
     build_result(row, BulkImportRowStatus::Success, Vec::new(), None, dto)
 }

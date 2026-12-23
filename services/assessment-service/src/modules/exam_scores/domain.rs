@@ -88,7 +88,9 @@ fn check_optional_len(value: Option<&str>, max: usize, field: &str) -> Result<()
     if let Some(text) = value
         && text.chars().count() > max
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", field).with("max", max));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max));
     }
     Ok(())
 }
@@ -101,7 +103,10 @@ fn validate_numbers(raw_score: f64, max_score: f64, score: f64) -> Result<(), Ap
         return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", "maxScore"));
     }
     if !score.is_finite() || !(0.0..=100.0).contains(&score) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "examScore").with("min", 0).with("max", 100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "examScore")
+            .with("min", 0)
+            .with("max", 100));
     }
     Ok(())
 }
@@ -112,7 +117,10 @@ pub(crate) fn validate_receive_exam_score(
     validate_numbers(input.raw_score, input.max_score, input.score)?;
     if input.exam_title.trim().is_empty() || input.exam_title.chars().count() > MAX_EXAM_TITLE_CHARS
     {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "examTitle").with("min", 1).with("max", 200));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "examTitle")
+            .with("min", 1)
+            .with("max", 200));
     }
     check_optional_len(
         input.student_name.as_deref(),
@@ -129,11 +137,7 @@ pub(crate) fn validate_receive_exam_score(
         MAX_EVENT_NAME_CHARS,
         "examEventName",
     )?;
-    check_optional_len(
-        input.exam_type.as_deref(),
-        MAX_EXAM_TYPE_CHARS,
-        "examType",
-    )?;
+    check_optional_len(input.exam_type.as_deref(), MAX_EXAM_TYPE_CHARS, "examType")?;
     Ok(ValidatedExamScore {
         exam_session_id: input.exam_session_id,
         enrollment_id: input.enrollment_id,

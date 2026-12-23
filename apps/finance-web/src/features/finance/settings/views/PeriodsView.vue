@@ -115,10 +115,7 @@ async function confirmOpeningBalance() {
     pendingOpeningPayload.value = null
   } catch (error: unknown) {
     pendingOpeningPayload.value = null
-    openingError.value = readServiceError(
-      error,
-      'Gagal memposting saldo awal.',
-    )
+    openingError.value = readServiceError(error, 'Gagal memposting saldo awal.')
   }
 }
 </script>

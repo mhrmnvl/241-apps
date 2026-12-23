@@ -107,19 +107,18 @@ async fn apply_item(
         .data
         .grade
         .and_then(|level| refs.grades.get(&level).copied());
-    let classroom_id = item
-        .data
-        .classroom_code
-        .as_deref()
-        .map(str::trim)
-        .filter(|code| !code.is_empty())
-        .map(|code| {
-            refs.classrooms
-                .get(code)
-                .copied()
-                .ok_or_else(|| AppError::not_found("CLASSROOM_CODE_NOT_FOUND").with("code", &code))
-        })
-        .transpose()?;
+    let classroom_id =
+        item.data
+            .classroom_code
+            .as_deref()
+            .map(str::trim)
+            .filter(|code| !code.is_empty())
+            .map(|code| {
+                refs.classrooms.get(code).copied().ok_or_else(|| {
+                    AppError::not_found("CLASSROOM_CODE_NOT_FOUND").with("code", code)
+                })
+            })
+            .transpose()?;
 
     if let Some(existing_id) = resolve_target_id(state, item).await? {
         update_existing_student(state, existing_id, &item.data, grade_id, classroom_id).await

@@ -21,7 +21,6 @@ use hr_service::modules::payroll::domain::{
     period_end, validate_assignment_value, validate_component_code, validate_component_driver,
     validate_component_name,
 };
-use hr_service::modules::payroll::error::PayrollHttpError;
 use hr_service::platform::presence_lookup::MonthlyPresenceSummary;
 use hr_service::shared::date::require_date;
 use hr_service::shared::excel::parser::{
@@ -997,45 +996,6 @@ fn payroll_run_status_transition_guards_enforce_lifecycle_and_maker_checker() ->
         .ok_or("expected 403")?;
     assert_eq!(self_approve.status_code(), StatusCode::FORBIDDEN);
     assert!(assert_approve_allowed(PayrollRunStatus::Submitted, maker, checker).is_ok());
-    Ok(())
-}
-
-#[tokio::test]
-async fn payroll_http_error_renders_422_envelope_and_transparent_app_errors() -> TestResult {
-    let plain = PayrollHttpError::unprocessable("DRIVER_REQUIRED", "Need driver").into_response();
-    assert_eq!(plain.status(), StatusCode::UNPROCESSABLE_ENTITY);
-    let plain_body: Value = serde_json::from_slice(&to_bytes(plain.into_body(), 1024).await?)?;
-    assert_eq!(
-        plain_body,
-        json!({
-            "statusCode": 422,
-            "code": "DRIVER_REQUIRED",
-            "message": "Need driver",
-            "data": null
-        })
-    );
-
-    let with_emps = PayrollHttpError::unprocessable_with_employees(
-        "UNCONFIGURED_EMPLOYEES",
-        "The following employees have no salary components",
-        vec!["Budi".to_owned(), "Siti".to_owned()],
-    )
-    .into_response();
-    assert_eq!(with_emps.status(), StatusCode::UNPROCESSABLE_ENTITY);
-    let emps_body: Value = serde_json::from_slice(&to_bytes(with_emps.into_body(), 1024).await?)?;
-    assert_eq!(
-        emps_body,
-        json!({
-            "statusCode": 422,
-            "code": "UNCONFIGURED_EMPLOYEES",
-            "message": "The following employees have no salary components",
-            "employees": ["Budi", "Siti"],
-            "data": null
-        })
-    );
-
-    let conflict = PayrollHttpError::from(AppError::conflict_text("DUP", "Conflict")).into_response();
-    assert_eq!(conflict.status(), StatusCode::CONFLICT);
     Ok(())
 }
 

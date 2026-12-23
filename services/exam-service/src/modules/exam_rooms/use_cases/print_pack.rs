@@ -134,19 +134,12 @@ async fn load_pack_lookups(
     } else {
         let (st_map, class_rows, num_map) = tokio::try_join!(
             resolve_student_directory(state, &rel.student_ids),
-            async {
-                state
-                    .academic
-                    .classrooms_by_ids(&rel.classroom_ids)
-                    .await
-                    .map_err(AppError::from)
-            },
+            async { state.academic.classrooms_by_ids(&rel.classroom_ids).await },
             async {
                 state
                     .student
                     .lookup_participant_numbers(&rel.student_ids, semester_id)
                     .await
-                    .map_err(AppError::from)
             }
         )?;
         let cls_map = class_rows.into_iter().map(|c| (c.id, c.name)).collect();

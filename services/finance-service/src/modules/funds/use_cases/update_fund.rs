@@ -82,7 +82,7 @@ async fn assert_fund_update_rules(
         && code != existing.code
         && fund_repo::find_fund_by_code_tx(pool, code).await?.is_some()
     {
-        return Err(AppError::conflict("DUPLICATE_FUND_CODE").with("code", &code));
+        return Err(AppError::conflict("DUPLICATE_FUND_CODE").with("code", code));
     }
     assert_restriction_change_allowed(pool, existing, input.restriction).await
 }

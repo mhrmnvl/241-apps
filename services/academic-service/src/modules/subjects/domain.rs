@@ -126,7 +126,9 @@ fn validate_name(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "subjectName"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "subjectName").with("max", MAX_NAME_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "subjectName")
+            .with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
@@ -140,7 +142,9 @@ fn validate_optional_code(raw: Option<String>) -> Result<Option<String>, AppErro
         return Ok(None);
     }
     if trimmed.chars().count() > MAX_CODE_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "subjectCode").with("max", MAX_CODE_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "subjectCode")
+            .with("max", MAX_CODE_CHARS));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -150,7 +154,9 @@ fn validate_patch_code(field: PatchField<String>) -> Result<PatchField<String>, 
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > MAX_CODE_CHARS
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "subjectCode").with("max", MAX_CODE_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "subjectCode")
+            .with("max", MAX_CODE_CHARS));
     }
     Ok(normalized)
 }

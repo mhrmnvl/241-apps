@@ -19,7 +19,6 @@ use crate::shared::multipart::extract_single_file;
 use crate::shared::upload_magic::EXAM_IMAGE_MAX_BYTES;
 use crate::state::ExamState;
 
-
 #[derive(OpenApi)]
 #[openapi(
     paths(handle_upload_exam_file, handle_download_exam_file),

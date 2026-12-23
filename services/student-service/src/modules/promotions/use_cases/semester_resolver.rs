@@ -39,7 +39,9 @@ pub(crate) async fn resolve_source(
 
     let year_name = resolve_year_name(state, source_academic_year_id).await?;
     if semesters.is_empty() {
-        return Err(AppError::bad_request("YEAR_WITHOUT_SOURCE_SEMESTER").with("yearName", &year_name));
+        return Err(
+            AppError::bad_request("YEAR_WITHOUT_SOURCE_SEMESTER").with("yearName", &year_name)
+        );
     }
     Err(AppError::bad_request("YEAR_WITHOUT_ENROLLMENTS").with("yearName", &year_name))
 }

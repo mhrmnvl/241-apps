@@ -18,7 +18,7 @@ use crate::platform::academic_types::{EducationSummary, OccupationSummary};
 use crate::state::StudentState;
 
 pub(crate) fn duplicate_nik_error(nik: &str) -> AppError {
-    AppError::conflict("DUPLICATE_NIK").with("nik", &nik)
+    AppError::conflict("DUPLICATE_NIK").with("nik", nik)
 }
 
 pub(crate) fn not_found_error() -> AppError {

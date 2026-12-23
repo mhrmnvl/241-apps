@@ -207,9 +207,9 @@ async fn account_provision_maps_409_to_conflict() -> TestResult {
                 "code": "USERNAME_EXISTS",
                 "message": "Username sudah terdaftar"
             })),
-            Some("USERNAME_EXISTS"),
+            "USERNAME_EXISTS",
         ),
-        (ResponseTemplate::new(409), Some("ACCOUNT_CONFLICT")),
+        (ResponseTemplate::new(409), "ACCOUNT_CONFLICT"),
     ];
 
     for (resp, expected_code) in cases {

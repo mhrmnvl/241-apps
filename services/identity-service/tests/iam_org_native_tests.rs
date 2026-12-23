@@ -518,10 +518,7 @@ async fn native_exam_auth_roles_device_binding_recovery_and_logout(pool: PgPool)
     )
     .await?;
     assert_eq!(forb_st, StatusCode::FORBIDDEN);
-    assert_eq!(
-        forb_body["message"],
-        "Akun ini tidak dapat masuk lewat aplikasi ujian"
-    );
+    assert_eq!(forb_body["code"], "ACCOUNT_NOT_ALLOWED_IN_EXAM_APP");
 
     let (ok_st, has_cookie, body) = send_anon(
         &app,

@@ -120,9 +120,7 @@ pub(crate) async fn mark_paid(
     .bind(handled_by)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| {
-        AppError::conflict("FINE_NOT_UNPAID")
-    })?;
+    let row = row.ok_or_else(|| AppError::conflict("FINE_NOT_UNPAID"))?;
     LoanFine::try_from(row)
 }
 
@@ -145,8 +143,6 @@ pub(crate) async fn mark_waived(
     .bind(reason)
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| {
-        AppError::conflict("FINE_NOT_UNPAID")
-    })?;
+    let row = row.ok_or_else(|| AppError::conflict("FINE_NOT_UNPAID"))?;
     LoanFine::try_from(row)
 }

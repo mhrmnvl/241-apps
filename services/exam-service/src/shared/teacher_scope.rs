@@ -1,5 +1,6 @@
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::platform::academic::{AcademicLookupPort, TeachingPair};
@@ -241,10 +242,7 @@ mod tests {
         };
         assert!(matches!(
             scope.assert_can_manage_activity(&base, None).await,
-            Err(AppError::ForbiddenCode {
-                code: "FINAL_ADMIN_ONLY",
-                ..
-            })
+            Err(AppError::Forbidden(refusal)) if refusal.code == "FINAL_ADMIN_ONLY"
         ));
         let midterm = ActivityScopeTarget {
             exam_type: ExamType::Midterm,
@@ -252,10 +250,7 @@ mod tests {
         };
         assert!(matches!(
             scope.assert_can_manage_activity(&midterm, None).await,
-            Err(AppError::ForbiddenCode {
-                code: "EXAM_ADMIN_ONLY",
-                ..
-            })
+            Err(AppError::Forbidden(refusal)) if refusal.code == "EXAM_ADMIN_ONLY"
         ));
         let daily = ActivityScopeTarget {
             exam_type: ExamType::Daily,

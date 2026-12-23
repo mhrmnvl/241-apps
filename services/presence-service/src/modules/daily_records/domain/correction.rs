@@ -17,7 +17,9 @@ pub struct CorrectionChange {
 
 fn ensure_note_len(val: String) -> Result<String, AppError> {
     if val.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", MAX_NOTE_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "notes")
+            .with("max", MAX_NOTE_LEN));
     }
     Ok(val)
 }

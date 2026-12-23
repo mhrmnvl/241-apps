@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
+use platform_core::error::AppError;
 use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
@@ -79,7 +79,10 @@ fn validate_running_extensions(
             let seat_label = session
                 .seat_number
                 .map_or_else(|| "-".to_owned(), |n| n.to_string());
-            return Err(AppError::conflict("SEAT_EXTEND_TIME_PAST_LIMIT").with("maxMinutes", MAX_PAST_END_MINUTES).with("seatLabel", &seat_label).with("minutesLeft", &left));
+            return Err(AppError::conflict("SEAT_EXTEND_TIME_PAST_LIMIT")
+                .with("maxMinutes", MAX_PAST_END_MINUTES)
+                .with("seatLabel", &seat_label)
+                .with("minutesLeft", left));
         }
     }
     Ok(())

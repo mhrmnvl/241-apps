@@ -67,7 +67,10 @@ fn validate_weekly_holidays(days: &[i32]) -> Result<(), AppError> {
 
 fn validate_passing_score(score: i32) -> Result<i32, AppError> {
     if !(MIN_PASSING_SCORE..=MAX_PASSING_SCORE).contains(&score) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "defaultPassingScore").with("min", MIN_PASSING_SCORE).with("max", MAX_PASSING_SCORE));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "defaultPassingScore")
+            .with("min", MIN_PASSING_SCORE)
+            .with("max", MAX_PASSING_SCORE));
     }
     Ok(score)
 }
@@ -81,7 +84,9 @@ fn validate_patch_max_chars(
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > max_chars
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_chars));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_chars));
     }
     Ok(normalized)
 }

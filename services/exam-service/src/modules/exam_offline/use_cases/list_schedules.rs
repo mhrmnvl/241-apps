@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_activities::{
@@ -178,8 +178,8 @@ pub(crate) async fn list_offline_schedules(
         .into_iter()
         .collect();
     let (subjects, classrooms, results, seats_by_event) = tokio::try_join!(
-        async { Ok::<_, AppError>(state.academic.subjects_by_ids(&subject_ids).await?) },
-        async { Ok::<_, AppError>(state.academic.classrooms_by_ids(&classroom_ids).await?) },
+        async { state.academic.subjects_by_ids(&subject_ids).await },
+        async { state.academic.classrooms_by_ids(&classroom_ids).await },
         list_by_schedules(&state.pool, &schedule_ids),
         list_seats_by_events(&state.pool, &event_ids),
     )?;

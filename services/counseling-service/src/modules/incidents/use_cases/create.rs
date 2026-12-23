@@ -59,9 +59,7 @@ async fn resolve_student_snapshot(
     let student = students
         .into_iter()
         .find(|s| s.id == student_id)
-        .ok_or_else(|| {
-            AppError::bad_request("STUDENT_NOT_FOUND")
-        })?;
+        .ok_or_else(|| AppError::bad_request("STUDENT_NOT_FOUND"))?;
     let directory = state.student_lookup.list_active_directory().await?;
     let classroom_id = directory
         .into_iter()

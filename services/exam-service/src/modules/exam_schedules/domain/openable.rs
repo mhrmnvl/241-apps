@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -131,6 +131,7 @@ pub fn assert_uses_token(
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
+    use serde_json::{Value, json};
 
     use super::*;
 
@@ -180,10 +181,7 @@ mod tests {
         };
         assert!(matches!(
             assert_openable(&cancelled, Some(ActivityStatus::Active), inside),
-            Err(AppError::ForbiddenCode {
-                code: "SCHEDULE_CANCELLED",
-                ..
-            })
+            Err(AppError::Forbidden(refusal)) if refusal.code == "SCHEDULE_CANCELLED"
         ));
 
         let offline = OpenableSchedule {
@@ -197,8 +195,8 @@ mod tests {
             Some(StatusCode::CONFLICT)
         );
         assert_eq!(
-            err_offline.as_ref().map(ToString::to_string).as_deref(),
-            Some("Ujian offline tidak dikerjakan di aplikasi")
+            err_offline.map(|e| e.into_refusal().code).as_deref(),
+            Some("OFFLINE_NOT_STARTABLE")
         );
 
         let no_pkg = OpenableSchedule {
@@ -211,9 +209,15 @@ mod tests {
             Some(StatusCode::CONFLICT)
         );
         assert_eq!(
-            err_pkg.as_ref().map(ToString::to_string).as_deref(),
-            Some("Paket soal belum dipasang")
+            err_pkg.map(|e| e.into_refusal().code).as_deref(),
+            Some("PACKAGE_MISSING")
         );
+    }
+
+    fn window_state(err: Option<AppError>) -> Option<Value> {
+        let mut refusal = err?.into_refusal();
+        assert_eq!(refusal.code, "WINDOW_CLOSED");
+        refusal.data.remove("windowState")
     }
 
     #[test]
@@ -224,29 +228,17 @@ mod tests {
 
         for status in [ActivityStatus::Draft, ActivityStatus::Scheduled] {
             let err = assert_openable(&base_openable(), Some(status), inside).err();
-            assert_eq!(
-                err.as_ref().map(ToString::to_string).as_deref(),
-                Some("Ujian belum dibuka")
-            );
+            assert_eq!(window_state(err), Some(json!("NOT_OPEN")));
         }
         let err_closed =
             assert_openable(&base_openable(), Some(ActivityStatus::Closed), inside).err();
-        assert_eq!(
-            err_closed.as_ref().map(ToString::to_string).as_deref(),
-            Some("Waktu ujian sudah berakhir")
-        );
+        assert_eq!(window_state(err_closed), Some(json!("ENDED")));
         let err_before =
             assert_openable(&base_openable(), Some(ActivityStatus::Active), before).err();
-        assert_eq!(
-            err_before.as_ref().map(ToString::to_string).as_deref(),
-            Some("Ujian belum dibuka")
-        );
+        assert_eq!(window_state(err_before), Some(json!("NOT_OPEN")));
         let err_after =
             assert_openable(&base_openable(), Some(ActivityStatus::Active), after).err();
-        assert_eq!(
-            err_after.as_ref().map(ToString::to_string).as_deref(),
-            Some("Waktu ujian sudah berakhir")
-        );
+        assert_eq!(window_state(err_after), Some(json!("ENDED")));
     }
 
     #[test]
@@ -259,8 +251,8 @@ mod tests {
             Some(StatusCode::CONFLICT)
         );
         assert_eq!(
-            err_offline.as_ref().map(ToString::to_string).as_deref(),
-            Some("Ujian ini tidak memakai token")
+            err_offline.map(|e| e.into_refusal().code).as_deref(),
+            Some("OFFLINE_NO_TOKEN")
         );
 
         let err_pkg = assert_uses_token(ExamDeliveryMode::Online, None).err();
@@ -269,8 +261,8 @@ mod tests {
             Some(StatusCode::CONFLICT)
         );
         assert_eq!(
-            err_pkg.as_ref().map(ToString::to_string).as_deref(),
-            Some("Paket soal belum dipasang")
+            err_pkg.map(|e| e.into_refusal().code).as_deref(),
+            Some("PACKAGE_MISSING")
         );
     }
 }

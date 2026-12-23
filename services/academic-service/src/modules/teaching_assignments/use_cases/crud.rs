@@ -14,8 +14,6 @@ use crate::shared::active_period::resolve_active_semester_id;
 use crate::shared::person_refs::resolve_employee_refs;
 use crate::state::AcademicState;
 
-const NOT_FOUND_ERR: &str = "TEACHING_ASSIGNMENT_NOT_FOUND";
-
 async fn enrich_many(
     state: &AcademicState,
     rows: Vec<TeachingAssignmentRow>,

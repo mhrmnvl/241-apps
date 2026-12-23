@@ -1,12 +1,11 @@
 use std::str::FromStr;
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
 use uuid::Uuid;
-
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]

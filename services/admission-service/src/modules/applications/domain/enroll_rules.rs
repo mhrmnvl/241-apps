@@ -81,18 +81,15 @@ pub fn build_enroll_payload(
     grade_id: Uuid,
     classroom_id: Option<Uuid>,
 ) -> Result<EnrollStudentPayload, AppError> {
-    let gender = app.gender.ok_or_else(|| {
-        AppError::bad_request("APPLICANT_PROFILE_INCOMPLETE")
-    })?;
-    let birth_place = non_empty_trimmed(app.birth_place.as_deref()).ok_or_else(|| {
-        AppError::bad_request("APPLICANT_PROFILE_INCOMPLETE")
-    })?;
+    let gender = app
+        .gender
+        .ok_or_else(|| AppError::bad_request("APPLICANT_PROFILE_INCOMPLETE"))?;
+    let birth_place = non_empty_trimmed(app.birth_place.as_deref())
+        .ok_or_else(|| AppError::bad_request("APPLICANT_PROFILE_INCOMPLETE"))?;
     let birth_date = app
         .birth_date
         .map(|dt| dt.to_zoned_datetime(jiff::tz::TimeZone::UTC).date())
-        .ok_or_else(|| {
-            AppError::bad_request("APPLICANT_PROFILE_INCOMPLETE")
-        })?;
+        .ok_or_else(|| AppError::bad_request("APPLICANT_PROFILE_INCOMPLETE"))?;
     let nik = non_empty_trimmed(app.nik.as_deref())
         .ok_or_else(|| AppError::bad_request("NIK_REQUIRED"))?;
 

@@ -116,7 +116,7 @@ pub(super) async fn assert_no_active_source_ref_tx(
     .fetch_one(&mut **tx)
     .await?;
     if exists {
-        return Err(AppError::conflict("DUPLICATE_SOURCE_REF").with("sourceRef", &source_ref));
+        return Err(AppError::conflict("DUPLICATE_SOURCE_REF").with("sourceRef", source_ref));
     }
     Ok(())
 }

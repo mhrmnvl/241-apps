@@ -7,7 +7,9 @@ use crate::state::AcademicState;
 
 async fn ensure_no_year_usage(state: &AcademicState, year_id: Uuid) -> Result<(), AppError> {
     if queries::has_active_teaching_assignments(&state.pool, year_id).await? {
-        return Err(AppError::bad_request("ACADEMIC_YEAR_HAS_TEACHING_ASSIGNMENTS"));
+        return Err(AppError::bad_request(
+            "ACADEMIC_YEAR_HAS_TEACHING_ASSIGNMENTS",
+        ));
     }
     let semester_ids = queries::list_semester_ids(&state.pool, year_id).await?;
     if !semester_ids.is_empty() {

@@ -114,6 +114,7 @@ impl RdmGatewayError {
         Self::from_refusal(step, Refusal::new("RDM_REFUSED").with("detail", detail))
     }
 
+    #[must_use]
     pub fn bad_login(self) -> Self {
         Self { auth: true, ..self }
     }
@@ -176,9 +177,6 @@ impl RdmGateway for UnconfiguredRdmGateway {
         _username: &str,
         _password: &str,
     ) -> Result<Box<dyn RdmSession>, RdmGatewayError> {
-        Err(RdmGatewayError::new(
-            RdmStep::Login,
-            "RDM_NOT_CONFIGURED",
-        ))
+        Err(RdmGatewayError::new(RdmStep::Login, "RDM_NOT_CONFIGURED"))
     }
 }

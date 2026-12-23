@@ -22,17 +22,17 @@ struct ParsedImageUpload {
 
 fn parse_image_upload(input: UploadLandingImageInput) -> Result<ParsedImageUpload, AppError> {
     let _purpose = LandingImagePurpose::parse(&input.purpose)?;
-    let (raw_name, raw_bytes) = input.file.ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
+    let (raw_name, raw_bytes) = input
+        .file
+        .ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
     let file = validate_landing_image(&raw_name, raw_bytes)?;
     let dims = file
         .dimensions
         .ok_or_else(|| AppError::bad_request("INVALID_IMAGE"))?;
-    let width = i32::try_from(dims.width)
-        .map_err(|_| AppError::bad_request("INVALID_IMAGE"))?;
-    let height = i32::try_from(dims.height)
-        .map_err(|_| AppError::bad_request("INVALID_IMAGE"))?;
-    let size_bytes = i32::try_from(file.size_bytes)
-        .map_err(|_| AppError::bad_request("INVALID_IMAGE"))?;
+    let width = i32::try_from(dims.width).map_err(|_| AppError::bad_request("INVALID_IMAGE"))?;
+    let height = i32::try_from(dims.height).map_err(|_| AppError::bad_request("INVALID_IMAGE"))?;
+    let size_bytes =
+        i32::try_from(file.size_bytes).map_err(|_| AppError::bad_request("INVALID_IMAGE"))?;
     Ok(ParsedImageUpload {
         file,
         width,

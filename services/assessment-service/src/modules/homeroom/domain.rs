@@ -55,19 +55,27 @@ pub(crate) fn format_achievement_note(
 
 fn validate_extracurricular(item: &HomeroomExtracurricularDto) -> Result<(), AppError> {
     if item.name.is_empty() || item.name.chars().count() > MAX_NAME_LEN {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "extracurricularName").with("min", 1).with("max", 100));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "extracurricularName")
+            .with("min", 1)
+            .with("max", 100));
     }
     if let Some(score) = item.score
         && (!score.is_finite() || !(0.0..=100.0).contains(&score))
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "extracurricularScore").with("min", 0).with("max", 100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "extracurricularScore")
+            .with("min", 0)
+            .with("max", 100));
     }
     if item
         .description
         .as_deref()
         .is_some_and(|d| d.chars().count() > MAX_NOTE_LEN)
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "extracurricularDescription").with("max", 500));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "extracurricularDescription")
+            .with("max", 500));
     }
     Ok(())
 }
@@ -78,21 +86,27 @@ fn validate_student_notes(student: &HomeroomStudentInput) -> Result<(), AppError
         .as_deref()
         .is_some_and(|n| n.chars().count() > MAX_NOTE_LEN)
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "homeroomNote").with("max", 500));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "homeroomNote")
+            .with("max", 500));
     }
     if student
         .cocurricular_note
         .as_deref()
         .is_some_and(|n| n.chars().count() > MAX_COCURRICULAR_NOTE_LEN)
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "cocurricularNote").with("max", 1000));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "cocurricularNote")
+            .with("max", 1000));
     }
     if student
         .promotion_target
         .as_deref()
         .is_some_and(|t| t.chars().count() > MAX_PROMOTION_TARGET_LEN)
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "promotionTarget").with("max", 50));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "promotionTarget")
+            .with("max", 50));
     }
     Ok(())
 }

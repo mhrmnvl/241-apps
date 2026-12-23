@@ -3,7 +3,7 @@ use serde_json::Value;
 
 pub fn assert_positive_rupiah(amount: i64, field: &str) -> Result<i64, AppError> {
     if amount <= 0 {
-        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", &field));
+        return Err(AppError::bad_request("FIELD_NOT_POSITIVE").with("field", field));
     }
     Ok(amount)
 }

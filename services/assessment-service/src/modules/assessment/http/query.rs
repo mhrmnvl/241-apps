@@ -73,7 +73,7 @@ fn apply_query_pair(
 
 fn parse_uuid(raw: &str, field: &str) -> Result<Uuid, AppError> {
     raw.parse::<Uuid>()
-        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", &field))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", field))
 }
 
 fn parse_assessment_type(raw: &str) -> Result<AssessmentType, AppError> {

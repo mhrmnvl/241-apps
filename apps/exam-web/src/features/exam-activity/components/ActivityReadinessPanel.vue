@@ -173,7 +173,9 @@ onMounted(load)
                 <span :class="check.ok ? '' : 'text-destructive'">
                   {{ check.ok ? 'Siap' : 'Belum siap' }}
                 </span>
-                <span class="text-muted-foreground">{{ refusalSentence(check.detail) }}</span>
+                <span class="text-muted-foreground">{{
+                  refusalSentence(check.detail)
+                }}</span>
               </span>
             </li>
           </ul>

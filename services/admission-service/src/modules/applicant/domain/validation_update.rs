@@ -29,11 +29,7 @@ fn validate_student_identity(
     check_patch_max_len(&req.birth_place, 100, "birthPlace")?;
     check_patch_pred(&req.nik, is_valid_nik, "nik")?;
     check_patch_pred(&req.nisn, is_valid_nisn, "nisn")?;
-    check_patch_pred(
-        &req.phone,
-        is_valid_mobile_phone,
-        "phone",
-    )?;
+    check_patch_pred(&req.phone, is_valid_mobile_phone, "phone")?;
     check_patch_range(&req.child_order, 1, 30, "childOrder")?;
     check_patch_range(&req.sibling_count, 0, 30, "siblingCount")?;
     check_patch_max_len(&req.hobby, 100, "hobby")?;
@@ -49,11 +45,7 @@ fn validate_student_address_and_school(req: &UpdateMyApplicationRequest) -> Resu
     check_patch_max_len(&req.street, 255, "street")?;
     check_patch_pred(&req.rt, is_valid_rt_rw, "rt")?;
     check_patch_pred(&req.rw, is_valid_rt_rw, "rw")?;
-    check_patch_pred(
-        &req.postal_code,
-        is_valid_postal_code,
-        "postalCode",
-    )?;
+    check_patch_pred(&req.postal_code, is_valid_postal_code, "postalCode")?;
     for (code, field) in [
         (&req.province_code, "provinceCode"),
         (&req.regency_code, "regencyCode"),

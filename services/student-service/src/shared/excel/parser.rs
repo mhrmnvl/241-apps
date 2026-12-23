@@ -14,17 +14,16 @@ const ZIP_MAGIC: &[u8] = b"PK\x03\x04";
 
 pub fn parse_students_xlsx(bytes: &[u8]) -> Result<Vec<ParsedStudentRow>, AppError> {
     validate_xlsx_bytes(bytes)?;
-    let mut workbook: Xlsx<_> = Xlsx::new(Cursor::new(bytes)).map_err(|_| {
-        AppError::bad_request("INVALID_EXCEL_FILE")
-    })?;
+    let mut workbook: Xlsx<_> =
+        Xlsx::new(Cursor::new(bytes)).map_err(|_| AppError::bad_request("INVALID_EXCEL_FILE"))?;
     let first_sheet = workbook
         .sheet_names()
         .into_iter()
         .next()
         .ok_or_else(|| AppError::bad_request("EMPTY_SPREADSHEET"))?;
-    let range = workbook.worksheet_range(&first_sheet).map_err(|_| {
-        AppError::bad_request("INVALID_EXCEL_FILE")
-    })?;
+    let range = workbook
+        .worksheet_range(&first_sheet)
+        .map_err(|_| AppError::bad_request("INVALID_EXCEL_FILE"))?;
     extract_rows(&range)
 }
 

@@ -57,10 +57,12 @@ pub struct SetCategorySequenceInput {
 fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -78,7 +80,9 @@ fn optional_trimmed(
         return Ok(None);
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -92,14 +96,19 @@ fn validate_patch_text(
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > max_len
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(normalized)
 }
 
 fn validate_range(value: i32, min: i32, max: i32, label: &str) -> Result<i32, AppError> {
     if !(min..=max).contains(&value) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", &label).with("min", &min).with("max", &max));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", label)
+            .with("min", min)
+            .with("max", max));
     }
     Ok(value)
 }

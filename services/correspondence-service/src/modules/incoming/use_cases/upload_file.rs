@@ -33,7 +33,8 @@ pub(crate) async fn execute(
 ) -> Result<IncomingLetter, AppError> {
     let actor_id = user.user_uuid()?;
     let validated = validate_archive_upload(file_name, bytes)?;
-    let size_bytes = i32::try_from(validated.bytes.len()).map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
+    let size_bytes =
+        i32::try_from(validated.bytes.len()).map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
     if !repo::exists_active(&state.pool, id).await? {
         return Err(AppError::not_found("INCOMING_LETTER_NOT_FOUND"));
     }

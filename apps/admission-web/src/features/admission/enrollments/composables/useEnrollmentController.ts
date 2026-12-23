@@ -107,9 +107,7 @@ export function useEnrollmentController(
         .filter((item) => item.outcome !== 'ENROLLED')
         .map((item) => ({
           name: names.get(item.applicationId) ?? item.applicationId,
-          reason: item.refusal
-              ? refusalSentence(item.refusal)
-              : 'Bermasalah',
+          reason: item.refusal ? refusalSentence(item.refusal) : 'Bermasalah',
         })),
     }
   }

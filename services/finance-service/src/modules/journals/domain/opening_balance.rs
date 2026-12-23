@@ -51,13 +51,13 @@ pub fn validate_opening_line_amounts(lines: &[OpeningLineCandidate]) -> Result<(
     for (idx, line) in lines.iter().enumerate() {
         let num = idx + 1;
         if line.debit < 0 || line.credit < 0 {
-            return Err(AppError::bad_request("JOURNAL_LINE_NEGATIVE").with("line", &num));
+            return Err(AppError::bad_request("JOURNAL_LINE_NEGATIVE").with("line", num));
         }
         if line.debit > 0 && line.credit > 0 {
-            return Err(AppError::bad_request("JOURNAL_LINE_BOTH_SIDES").with("line", &num));
+            return Err(AppError::bad_request("JOURNAL_LINE_BOTH_SIDES").with("line", num));
         }
         if line.debit == 0 && line.credit == 0 {
-            return Err(AppError::bad_request("JOURNAL_LINE_EMPTY").with("line", &num));
+            return Err(AppError::bad_request("JOURNAL_LINE_EMPTY").with("line", num));
         }
     }
     Ok(())
@@ -71,13 +71,13 @@ pub fn validate_opening_references<S1: BuildHasher, S2: BuildHasher>(
     for (idx, line) in lines.iter().enumerate() {
         let num = idx + 1;
         let account = accounts.get(&line.account_id).ok_or_else(|| {
-            AppError::not_found("JOURNAL_LINE_ACCOUNT_NOT_FOUND").with("line", &num)
+            AppError::not_found("JOURNAL_LINE_ACCOUNT_NOT_FOUND").with("line", num)
         })?;
         if !account.is_active {
-            return Err(AppError::bad_request("JOURNAL_LINE_ACCOUNT_INACTIVE").with("line", &num));
+            return Err(AppError::bad_request("JOURNAL_LINE_ACCOUNT_INACTIVE").with("line", num));
         }
         if !account.is_posting {
-            return Err(AppError::bad_request("JOURNAL_LINE_ACCOUNT_NOT_POSTING").with("line", &num));
+            return Err(AppError::bad_request("JOURNAL_LINE_ACCOUNT_NOT_POSTING").with("line", num));
         }
         if account.code == NET_ASSET_UNRESTRICTED_CODE || account.code == NET_ASSET_RESTRICTED_CODE
         {
@@ -95,14 +95,14 @@ fn validate_opening_fund<S: BuildHasher>(
     fund_id: Uuid,
     funds: &HashMap<Uuid, OpeningFundRef, S>,
 ) -> Result<(), AppError> {
-    let fund = funds.get(&fund_id).ok_or_else(|| {
-        AppError::not_found("JOURNAL_LINE_FUND_NOT_FOUND").with("line", &line_num)
-    })?;
+    let fund = funds
+        .get(&fund_id)
+        .ok_or_else(|| AppError::not_found("JOURNAL_LINE_FUND_NOT_FOUND").with("line", line_num))?;
     if fund.kind == FundKind::Savings {
         return Err(AppError::conflict("SAVINGS_OPENING_USE_SUBLEDGER"));
     }
     if !fund.is_active {
-        return Err(AppError::bad_request("JOURNAL_LINE_FUND_INACTIVE").with("line", &line_num));
+        return Err(AppError::bad_request("JOURNAL_LINE_FUND_INACTIVE").with("line", line_num));
     }
     Ok(())
 }
@@ -146,7 +146,8 @@ pub fn build_opening_offset_lines(
             FundRestriction::Unrestricted => unrestricted_account_id,
         }
         .ok_or_else(|| {
-            AppError::not_found("NET_ASSET_ACCOUNT_NOT_FOUND").with("restriction", &bucket.restriction.as_str())
+            AppError::not_found("NET_ASSET_ACCOUNT_NOT_FOUND")
+                .with("restriction", bucket.restriction.as_str())
         })?;
         let amount = i64::try_from(bucket.net.abs())
             .map_err(|_| AppError::bad_request("AMOUNT_TOO_LARGE"))?;

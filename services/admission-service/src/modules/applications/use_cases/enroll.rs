@@ -27,7 +27,9 @@ fn resolve_enroll_fields(
 ) -> Result<ResolvedEnrollFields, AppError> {
     let req_nis = req.nis.as_deref().map(str::trim).filter(|s| !s.is_empty());
     if req_nis.is_some_and(|s| s.chars().count() > 20) {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "nis").with("max", 20));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "nis")
+            .with("max", 20));
     }
     let fallback_nis = app.nis.as_deref().map(str::trim).filter(|s| !s.is_empty());
     let nis = req_nis
@@ -37,7 +39,9 @@ fn resolve_enroll_fields(
 
     let req_nisn = req.nisn.as_deref().map(str::trim).filter(|s| !s.is_empty());
     if req_nisn.is_some_and(|s| s.chars().count() > 20) {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "nisn").with("max", 20));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "nisn")
+            .with("max", 20));
     }
     let fallback_nisn = app.nisn.as_deref().map(str::trim).filter(|s| !s.is_empty());
     let nisn = req_nisn

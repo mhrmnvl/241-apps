@@ -593,7 +593,7 @@ async fn review_focus_single_entry_zip_bomb_rejected(pool: PgPool) -> TestResult
         )
         .await?;
         assert_eq!(status, StatusCode::BAD_REQUEST);
-        assert_eq!(body["message"], "File terlalu besar setelah diekstrak");
+        assert_eq!(body["code"], "UNCOMPRESSED_FILE_TOO_LARGE");
     }
     Ok(())
 }
@@ -612,8 +612,8 @@ async fn review_focus_upload_limits_and_utf8_filename_rejected(pool: PgPool) -> 
         Some(("file", "too-big.xlsx", XLSX_MIME, &over_2mib)),
     )
     .await?;
-    assert_eq!(status_2mib, StatusCode::BAD_REQUEST);
-    assert_eq!(body_2mib["message"], "Ukuran file maksimal 2 MB");
+    assert_eq!(status_2mib, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(body_2mib["code"], "FILE_TOO_LARGE");
 
     let over_3mib = vec![0_u8; 3 * 1024 * 1024 + 1];
     let (status_3mib, _) = send_multipart(
@@ -701,10 +701,7 @@ async fn review_focus_cumulative_zip_bomb_and_import_endpoint_rejected(pool: PgP
     )
     .await?;
     assert_eq!(status_import, StatusCode::BAD_REQUEST);
-    assert_eq!(
-        body_import["message"],
-        "File terlalu besar setelah diekstrak"
-    );
+    assert_eq!(body_import["code"], "UNCOMPRESSED_FILE_TOO_LARGE");
     Ok(())
 }
 
@@ -899,7 +896,7 @@ async fn fill_warns_on_e2_mismatch_and_rejects_overlong_or_invalid_sas(pool: PgP
     .await?;
     assert_eq!(ok_sas, StatusCode::OK);
     assert_eq!(sas_body["data"]["summary"]["kind"], "sas");
-    assert!(sas_body["data"]["summary"]["classSubjectWarning"].is_string());
+    assert!(sas_body["data"]["summary"]["classSubjectWarning"].is_object());
     Ok(())
 }
 

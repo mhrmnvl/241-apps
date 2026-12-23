@@ -1,5 +1,5 @@
-use platform_core::storage::upload_guard::file_too_large;
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -27,8 +27,8 @@ async fn validate_late_upload_target(
     file: (String, Vec<u8>),
 ) -> Result<(UploadedFile, i32, String), AppError> {
     let uploaded = validate_admission_document(&file.0, file.1)?;
-    let size_bytes = i32::try_from(uploaded.size_bytes)
-        .map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
+    let size_bytes =
+        i32::try_from(uploaded.size_bytes).map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
     let pair = repo::find_pair(&state.pool, application_id, document_type_id)
         .await?
         .ok_or_else(|| AppError::not_found("LATE_DOCUMENT_NOT_FOUND"))?;
@@ -101,7 +101,9 @@ pub(in crate::modules::late_documents) async fn decide_late_document(
     let note = match req.status {
         DecideLateDocumentStatus::Rejected => Some(require_trimmed_non_empty(
             req.note.as_deref().unwrap_or_default(),
-            500, "rejectReason")?),
+            500,
+            "rejectReason",
+        )?),
         DecideLateDocumentStatus::Approved => None,
     };
     let db_status = match req.status {

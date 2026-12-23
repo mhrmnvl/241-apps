@@ -68,10 +68,7 @@ async function handleUpdate(payload: {
     await updateMutation.mutateAsync(payload)
     dialogOpen.value = false
   } catch (error: unknown) {
-    formError.value = readServiceError(
-      error,
-      'Gagal memperbarui kategori.',
-    )
+    formError.value = readServiceError(error, 'Gagal memperbarui kategori.')
   }
 }
 

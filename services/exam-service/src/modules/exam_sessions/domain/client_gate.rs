@@ -1,7 +1,6 @@
-use platform_core::error::AppError;
 use axum::http::HeaderMap;
 use jiff::{SignedDuration, Timestamp};
-
+use platform_core::error::AppError;
 
 pub const WEB_CLIENT_HEADER: &str = "x-client-platform";
 pub const WEB_CLIENT_VALUE: &str = "web";
@@ -112,19 +111,13 @@ mod tests {
         let web_denied = assert_client_verified(ClientPlatform::Web, true, false).err();
         assert!(matches!(
             web_denied,
-            Some(AppError::ForbiddenCode {
-                code: "WEB_NOT_ALLOWED",
-                ..
-            })
+            Some(AppError::Forbidden(refusal)) if refusal.code == "WEB_NOT_ALLOWED"
         ));
 
         let seb_missing = assert_client_verified(ClientPlatform::Web, false, true).err();
         assert!(matches!(
             seb_missing,
-            Some(AppError::ForbiddenCode {
-                code: "SEB_REQUIRED",
-                ..
-            })
+            Some(AppError::Forbidden(refusal)) if refusal.code == "SEB_REQUIRED"
         ));
     }
 
@@ -152,10 +145,7 @@ mod tests {
         .err();
         assert!(matches!(
             err,
-            Some(AppError::ForbiddenCode {
-                code: "LATE_ENTRY_FORBIDDEN",
-                ..
-            })
+            Some(AppError::Forbidden(refusal)) if refusal.code == "LATE_ENTRY_FORBIDDEN"
         ));
 
         assert!(

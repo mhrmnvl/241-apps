@@ -82,9 +82,7 @@ export function useIntegrations() {
       ])
     },
     onError: (error) => {
-      toast.error(
-        readServiceError(error, 'Gagal memposting pembayaran PPDB.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memposting pembayaran PPDB.'))
     },
   })
 

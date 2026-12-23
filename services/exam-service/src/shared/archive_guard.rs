@@ -7,7 +7,6 @@ use regex::Regex;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-
 pub const MAX_ENTRIES: usize = 1_000;
 pub const MAX_EXPANDED_BYTES: u64 = 60 * 1024 * 1024;
 pub const MAX_XML_BYTES: u64 = 20 * 1024 * 1024;
@@ -277,19 +276,23 @@ mod tests {
         let bomb = zip_of(&[("big.xml", &big)])?;
         assert!(bomb.len() < 1024 * 1024);
         assert_eq!(
-            assert_safe_archive(&bomb).err().map(|e| e.to_string()),
+            assert_safe_archive(&bomb)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some(TOO_BIG.to_owned())
         );
 
         let forged = forge_uncompressed_sizes(&bomb);
         assert_eq!(
-            assert_safe_archive(&forged).err().map(|e| e.to_string()),
+            assert_safe_archive(&forged)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some(TOO_BIG.to_owned())
         );
         assert_eq!(
             normalize_archive(&forged, None)
                 .err()
-                .map(|e| e.to_string()),
+                .map(|e| e.into_refusal().code),
             Some(TOO_BIG.to_owned())
         );
         Ok(())
@@ -302,7 +305,7 @@ mod tests {
         assert_eq!(
             assert_safe_archive(&xml_archive)
                 .err()
-                .map(|e| e.to_string()),
+                .map(|e| e.into_refusal().code),
             Some(TOO_BIG.to_owned())
         );
 
@@ -323,14 +326,16 @@ mod tests {
             .collect();
         let crowded = zip_of(&pairs)?;
         assert_eq!(
-            assert_safe_archive(&crowded).err().map(|e| e.to_string()),
+            assert_safe_archive(&crowded)
+                .err()
+                .map(|e| e.into_refusal().code),
             Some(TOO_MANY_ENTRIES.to_owned())
         );
 
         assert_eq!(
             assert_safe_archive(b"PK\x03\x04junk")
                 .err()
-                .map(|e| e.to_string()),
+                .map(|e| e.into_refusal().code),
             Some(INVALID_ARCHIVE.to_owned())
         );
 
@@ -343,13 +348,13 @@ mod tests {
             part_bytes: 1024,
             total_bytes: 4096,
             max_sheets: 2,
-            message: "Terlalu banyak lembar",
+            code: "TOO_MANY_WORKSHEETS",
         };
         assert_eq!(
             normalize_archive(&multi, Some(&limits))
                 .err()
-                .map(|e| e.to_string()),
-            Some("Terlalu banyak lembar".to_owned())
+                .map(|e| e.into_refusal().code),
+            Some("TOO_MANY_WORKSHEETS".to_owned())
         );
         Ok(())
     }

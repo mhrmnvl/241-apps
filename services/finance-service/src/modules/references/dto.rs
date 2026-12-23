@@ -77,7 +77,10 @@ pub(super) fn validate_optional_limit(limit: Option<i64>) -> Result<Option<i64>,
     if let Some(val) = limit
         && !(MIN_REFERENCE_LIMIT..=MAX_REFERENCE_LIMIT).contains(&val)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "limit").with("min", MIN_REFERENCE_LIMIT).with("max", MAX_REFERENCE_LIMIT));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "limit")
+            .with("min", MIN_REFERENCE_LIMIT)
+            .with("max", MAX_REFERENCE_LIMIT));
     }
     Ok(limit)
 }

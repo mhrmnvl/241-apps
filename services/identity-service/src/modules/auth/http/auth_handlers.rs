@@ -87,8 +87,7 @@ pub async fn refresh(
     }
     let is_prod = state.config.is_production();
     let Some(raw_token) = read_cookie(&headers, app_cookie_name(is_prod)) else {
-        return AppError::unauthorized("SESSION_EXPIRED")
-            .into_response();
+        return AppError::unauthorized("SESSION_EXPIRED").into_response();
     };
     let subj = auth_secret_subject(&raw_token);
     if let Err(resp) = state

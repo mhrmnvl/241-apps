@@ -89,7 +89,9 @@ pub(in crate::modules::document_reviews) async fn save_decision(
     let note = match req.status {
         SaveDocumentDecisionStatus::Rejected => Some(require_trimmed_non_empty(
             req.note.as_deref().unwrap_or_default(),
-            1000, "rejectReason")?),
+            1000,
+            "rejectReason",
+        )?),
         SaveDocumentDecisionStatus::Approved => None,
     };
     let doc = map_save_outcome(

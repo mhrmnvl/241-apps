@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_offline::domain::{OfflinePublicationCounts, OfflineStudentState};
@@ -25,7 +25,9 @@ pub(crate) async fn request_offline_publication(
             .iter()
             .filter_map(|r| r.name.as_deref().or(r.participant_number.as_deref()))
             .collect();
-        return Err(AppError::conflict("OFFLINE_SCORES_MISSING").with("count", missing.len()).with("students", names));
+        return Err(AppError::conflict("OFFLINE_SCORES_MISSING")
+            .with("count", missing.len())
+            .with("students", names));
     }
     let scored_ids: Vec<Uuid> = roster
         .rows

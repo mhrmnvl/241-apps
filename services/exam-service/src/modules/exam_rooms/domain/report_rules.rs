@@ -1,4 +1,3 @@
-
 use platform_core::error::AppError;
 
 use super::reports::RoomReportStatus;
@@ -34,14 +33,18 @@ pub fn assert_verifiable_status(status: RoomReportStatus) -> Result<(), AppError
 
 pub fn validate_incident_notes(notes: &str) -> Result<(), AppError> {
     if notes.chars().count() > MAX_INCIDENT_NOTES_LENGTH {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "incidentNote").with("max", 2000));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "incidentNote")
+            .with("max", 2000));
     }
     Ok(())
 }
 
 pub fn validate_absence_note(note: &str) -> Result<(), AppError> {
     if note.chars().count() > MAX_ABSENCE_NOTE_LENGTH {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "absenceNote").with("max", 200));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "absenceNote")
+            .with("max", 200));
     }
     Ok(())
 }
@@ -49,11 +52,17 @@ pub fn validate_absence_note(note: &str) -> Result<(), AppError> {
 pub fn validate_field_note(category: &str, note: &str) -> Result<(), AppError> {
     let cat_len = category.chars().count();
     if !(1..=MAX_FIELD_NOTE_CATEGORY_LENGTH).contains(&cat_len) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "fieldNoteCategory").with("min", 1).with("max", 50));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "fieldNoteCategory")
+            .with("min", 1)
+            .with("max", 50));
     }
     let note_len = note.chars().count();
     if !(1..=MAX_FIELD_NOTE_LENGTH).contains(&note_len) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "fieldNote").with("min", 1).with("max", 300));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "fieldNote")
+            .with("min", 1)
+            .with("max", 300));
     }
     Ok(())
 }

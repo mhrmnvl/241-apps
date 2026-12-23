@@ -9,7 +9,7 @@ use crate::modules::audit_logs::use_cases::ingest::record_audit_log;
 
 fn locked(until: Timestamp, now: Timestamp) -> AppError {
     let minutes = (until.duration_since(now).as_millis().max(1) + 59_999) / 60_000;
-    AppError::too_many_requests("ACCOUNT_LOCKED").with("minutes", &minutes)
+    AppError::too_many_requests("ACCOUNT_LOCKED").with("minutes", minutes)
 }
 
 pub async fn ensure_not_locked(pool: &PgPool, id: Uuid, now: Timestamp) -> Result<(), AppError> {

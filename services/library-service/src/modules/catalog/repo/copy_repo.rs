@@ -133,9 +133,7 @@ pub(crate) async fn update(
     .bind(input.notes.value())
     .fetch_optional(pool)
     .await?;
-    let row = row.ok_or_else(|| {
-        AppError::conflict("COPY_BORROWED_OR_MISSING")
-    })?;
+    let row = row.ok_or_else(|| AppError::conflict("COPY_BORROWED_OR_MISSING"))?;
     BookCopy::try_from(row)
 }
 

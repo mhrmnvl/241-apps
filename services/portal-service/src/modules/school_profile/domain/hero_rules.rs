@@ -17,9 +17,8 @@ fn validate_primary_cta_url(raw: &str) -> Result<String, AppError> {
         }
         return Ok(trimmed);
     }
-    let parsed = reqwest::Url::parse(&trimmed).map_err(|_| {
-        AppError::bad_request("INVALID_BUTTON_LINK")
-    })?;
+    let parsed =
+        reqwest::Url::parse(&trimmed).map_err(|_| AppError::bad_request("INVALID_BUTTON_LINK"))?;
     if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
         return Err(AppError::bad_request("INVALID_BUTTON_LINK"));
     }

@@ -80,10 +80,7 @@ async function downloadFile(): Promise<void> {
     const blob = await getFileBlob(current.id, true)
     downloadBlob(blob, current.originalName)
   } catch (err: unknown) {
-    error.value = readServiceError(
-      err,
-      'Gagal mengunduh berkas.',
-    )
+    error.value = readServiceError(err, 'Gagal mengunduh berkas.')
   }
 }
 

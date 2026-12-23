@@ -73,7 +73,13 @@ describe('examBankApi', () => {
     GET.mockResolvedValue(okBlob(new Blob(['x'])))
     await examBankApi.downloadTemplate('docx', {
       layout: 'vertical',
-      counts: { multipleChoice: 20, multipleResponse: 10, trueFalse: 10, shortAnswer: 0, essay: 5 },
+      counts: {
+        multipleChoice: 20,
+        multipleResponse: 10,
+        trueFalse: 10,
+        shortAnswer: 0,
+        essay: 5,
+      },
     })
     expect(GET).toHaveBeenCalledWith('/exam-imports/template', {
       params: {

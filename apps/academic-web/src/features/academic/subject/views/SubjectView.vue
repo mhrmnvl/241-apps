@@ -78,10 +78,7 @@ async function handleSubmit(values: SubjectFormValues) {
     await saveSubject(editingItem.value, values)
     isFormOpen.value = false
   } catch (error: unknown) {
-    formError.value = readServiceError(
-      error,
-      'Gagal menyimpan mata pelajaran.',
-    )
+    formError.value = readServiceError(error, 'Gagal menyimpan mata pelajaran.')
   }
 }
 

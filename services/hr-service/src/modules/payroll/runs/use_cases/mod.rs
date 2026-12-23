@@ -60,9 +60,7 @@ async fn resolve_assignments_by_user(
     year: i32,
     month: i32,
 ) -> Result<HashMap<Uuid, Vec<EffectiveAssignment>>, AppError> {
-    let month_u32 = u32::try_from(month).map_err(|_| {
-        AppError::bad_request("INVALID_PERIOD")
-    })?;
+    let month_u32 = u32::try_from(month).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     let on_date = period_end(year, month_u32)?;
     let assignments = find_effective_on(&state.pool, user_ids, on_date).await?;
     let mut by_user: HashMap<Uuid, Vec<EffectiveAssignment>> = HashMap::new();
@@ -75,7 +73,9 @@ async fn resolve_assignments_by_user(
         .map(|m| m.display_name.clone())
         .collect();
     if !unconfigured.is_empty() {
-        return Err(AppError::unprocessable("UNCONFIGURED_EMPLOYEES").with("employees", unconfigured));
+        return Err(
+            AppError::unprocessable("UNCONFIGURED_EMPLOYEES").with("employees", unconfigured)
+        );
     }
     Ok(by_user)
 }

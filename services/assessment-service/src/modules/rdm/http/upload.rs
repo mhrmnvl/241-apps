@@ -94,10 +94,10 @@ pub(super) async fn extract_rdm_upload(
         }
     }
 
-    let (file_name, file_bytes) =
-        file.ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
-    let teaching_assignment_id =
-        ta_id.ok_or_else(|| AppError::bad_request("INVALID_REQUEST").with("field", "teachingAssignmentId"))?;
+    let (file_name, file_bytes) = file.ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
+    let teaching_assignment_id = ta_id.ok_or_else(|| {
+        AppError::bad_request("INVALID_REQUEST").with("field", "teachingAssignmentId")
+    })?;
     Ok(ParsedRdmUpload {
         file_name,
         file_bytes,

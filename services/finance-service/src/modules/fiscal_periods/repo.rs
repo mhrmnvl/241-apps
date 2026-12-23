@@ -82,7 +82,9 @@ pub(super) async fn close(
             .await?;
 
     if matches!(existing, Some((_, ref status)) if status == "CLOSED") {
-        return Err(AppError::conflict("PERIOD_CLOSED").with("year", &year).with("month", &month));
+        return Err(AppError::conflict("PERIOD_CLOSED")
+            .with("year", year)
+            .with("month", month));
     }
 
     let pending_count: i64 = sqlx::query_scalar(

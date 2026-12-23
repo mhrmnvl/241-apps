@@ -22,7 +22,6 @@ use crate::shared::teacher_scope::has_permission;
 use crate::shared::upload_magic::{REPORT_FILE_MAX_BYTES, extension_of_mime};
 use crate::state::ExamState;
 
-
 const ROOM_VIEW_PERMS: &[&str] = &[
     "exam-rooms.supervise",
     "exam-rooms.technician",

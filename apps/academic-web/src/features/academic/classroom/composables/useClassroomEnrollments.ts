@@ -79,9 +79,7 @@ export function useClassroomEnrollments(
         semesterEnrollments,
       )
     } catch (error: unknown) {
-      toast.error(
-        readServiceError(error, 'Gagal memuat data siswa tersedia.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memuat data siswa tersedia.'))
     } finally {
       loadingAvailable.value = false
     }

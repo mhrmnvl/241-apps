@@ -36,9 +36,7 @@ async fn verify_borrower(
             let student = students
                 .find_by_user_id(borrower_user_id)
                 .await?
-                .ok_or_else(|| {
-                    AppError::bad_request("BORROWER_NOT_FOUND")
-                })?;
+                .ok_or_else(|| AppError::bad_request("BORROWER_NOT_FOUND"))?;
             if student.status != "ACTIVE" {
                 return Err(AppError::conflict("BORROWER_NOT_ACTIVE"));
             }
@@ -48,9 +46,7 @@ async fn verify_borrower(
             employees
                 .find_by_user_id(borrower_user_id)
                 .await?
-                .ok_or_else(|| {
-                    AppError::bad_request("BORROWER_NOT_FOUND")
-                })?;
+                .ok_or_else(|| AppError::bad_request("BORROWER_NOT_FOUND"))?;
             Ok(())
         }
     }

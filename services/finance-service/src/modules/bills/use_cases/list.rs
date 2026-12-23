@@ -15,7 +15,10 @@ pub(crate) async fn execute(
     if let Some(y) = query.period_year
         && !(2000..=2100).contains(&y)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "periodYear").with("min", 2000).with("max", 2100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "periodYear")
+            .with("min", 2000)
+            .with("max", 2100));
     }
     if let Some(m) = query.period_month {
         validate_required_period(query.period_year.unwrap_or(2026), m)?;

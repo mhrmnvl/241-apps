@@ -12,7 +12,9 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", MAX_NOTE_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "notes")
+            .with("max", MAX_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -23,7 +25,9 @@ pub fn validate_void_reason(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cancelReason"));
     }
     if trimmed.chars().count() > MAX_VOID_REASON_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "cancelReason").with("max", MAX_VOID_REASON_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "cancelReason")
+            .with("max", MAX_VOID_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -58,11 +62,13 @@ fn validate_common_refs(input: SavingsContextInput) -> Result<ValidatedSavingsRe
     if savings_fund.kind != FundKind::Savings || !savings_fund.is_active {
         return Err(AppError::bad_request("SAVINGS_FUND_NOT_USABLE"));
     }
-    let savings_liability_account = input
-        .savings_liability_account
-        .ok_or_else(|| AppError::not_found("SYSTEM_ACCOUNT_NOT_FOUND").with("accountCode", "2101"))?;
+    let savings_liability_account = input.savings_liability_account.ok_or_else(|| {
+        AppError::not_found("SYSTEM_ACCOUNT_NOT_FOUND").with("accountCode", "2101")
+    })?;
     if !savings_liability_account.is_active || !savings_liability_account.is_posting {
-        return Err(AppError::bad_request("SYSTEM_ACCOUNT_NOT_POSTABLE").with("accountCode", "2101"));
+        return Err(
+            AppError::bad_request("SYSTEM_ACCOUNT_NOT_POSTABLE").with("accountCode", "2101")
+        );
     }
     Ok(ValidatedSavingsRefs {
         account,
@@ -115,7 +121,9 @@ pub fn assert_not_in_locked_deposit(
             CashierDepositStatus::Submitted | CashierDepositStatus::Received
         )
     {
-        return Err(AppError::conflict("SAVINGS_TX_DEPOSITED").with("depositNumber", &deposit.deposit_number).with("status", &deposit.status));
+        return Err(AppError::conflict("SAVINGS_TX_DEPOSITED")
+            .with("depositNumber", &deposit.deposit_number)
+            .with("status", deposit.status));
     }
     Ok(())
 }

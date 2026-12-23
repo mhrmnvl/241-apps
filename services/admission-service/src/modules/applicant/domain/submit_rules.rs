@@ -91,6 +91,19 @@ pub fn submission_problems(
     });
     missing.extend(gaps.missing);
 
+    let mut problems = Vec::new();
+    if !missing.is_empty() {
+        problems.push(Refusal::new("FIELDS_MISSING").with("field", missing));
+    }
+    problems.extend(gaps.problems);
+    problems.extend(document_problems(app, required_doc_types));
+    problems
+}
+
+fn document_problems(
+    app: &ApplicationDetailDto,
+    required_doc_types: &[DocumentTypeRow],
+) -> Vec<Refusal> {
     let mut not_uploaded = Vec::new();
     let mut rejected = Vec::new();
 
@@ -109,10 +122,6 @@ pub fn submission_problems(
     }
 
     let mut problems = Vec::new();
-    if !missing.is_empty() {
-        problems.push(Refusal::new("FIELDS_MISSING").with("field", missing));
-    }
-    problems.extend(gaps.problems);
     if !not_uploaded.is_empty() {
         problems.push(Refusal::new("DOCUMENTS_MISSING").with("documents", not_uploaded));
     }
@@ -292,15 +301,30 @@ mod tests {
         let (req_doc, rejected_doc) = rejected_doc_fixture(app.id);
         app.documents.push(rejected_doc);
 
-        let gaps = missing_submission_fields(&app, &HashMap::new(), &[req_doc]);
-        assert!(gaps.contains(&"NIK".to_owned()));
-        assert!(gaps.iter().any(|g| g.contains("Wilayah alamat")));
-        assert!(gaps.contains(&"Data ayah".to_owned()));
-        assert!(gaps.contains(&"Data ibu".to_owned()));
-        assert!(gaps.contains(&"Berkas Pas Foto (ditolak, unggah ulang)".to_owned()));
+        let missing = |fields: &[&str]| Refusal::new("FIELDS_MISSING").with("field", fields);
+        assert_eq!(
+            submission_problems(&app, &HashMap::new(), &[req_doc]),
+            [
+                missing(&["nik", "region", "father", "mother", "guardian"]),
+                Refusal::new("DOCUMENTS_REJECTED").with("documents", ["Pas Foto"]),
+            ]
+        );
 
         app.parents.push(father_stub(app.id));
-        let gaps2 = missing_submission_fields(&app, &HashMap::new(), &[]);
-        assert!(gaps2.contains(&"Status ayah".to_owned()));
+        let with_father = submission_problems(&app, &HashMap::new(), &[]);
+        assert_eq!(
+            with_father[0],
+            missing(&[
+                "nik",
+                "region",
+                "fatherStatus",
+                "mother",
+                "guardianNik",
+                "guardianBirthPlace",
+                "guardianBirthDate",
+                "guardianOccupation",
+                "guardianPhone",
+            ])
+        );
     }
 }

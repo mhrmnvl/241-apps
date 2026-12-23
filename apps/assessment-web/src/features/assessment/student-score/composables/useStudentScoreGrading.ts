@@ -49,9 +49,7 @@ export function useStudentScoreGrading(assessmentItemId: Ref<string>) {
     () => rosterQuery.error.value,
     (error) => {
       if (error) {
-        toast.error(
-          readServiceError(error, 'Gagal memuat data penilaian.'),
-        )
+        toast.error(readServiceError(error, 'Gagal memuat data penilaian.'))
       }
     },
   )
@@ -104,10 +102,7 @@ export function useStudentScoreGrading(assessmentItemId: Ref<string>) {
       })
       return { success: true }
     } catch (error: unknown) {
-      const message = readServiceError(
-        error,
-        'Gagal menyimpan nilai siswa.',
-      )
+      const message = readServiceError(error, 'Gagal menyimpan nilai siswa.')
       formError.value = message
       toast.error(message)
       return { success: false, error: message }

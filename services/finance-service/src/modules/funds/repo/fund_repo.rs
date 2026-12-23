@@ -109,7 +109,10 @@ pub(in crate::modules::funds) async fn create(
         .fetch_one(pool)
         .await
         .map_err(|err| {
-            map_unique_error(err, AppError::conflict("DUPLICATE_FUND_CODE").with("code", &input.code))
+            map_unique_error(
+                err,
+                AppError::conflict("DUPLICATE_FUND_CODE").with("code", &input.code),
+            )
         })?;
     FundRow::try_from(row)
 }
@@ -138,7 +141,10 @@ pub(in crate::modules::funds) async fn update(
         .fetch_one(pool)
         .await
         .map_err(|err| {
-            map_unique_error(err, AppError::conflict("DUPLICATE_FUND_CODE").with("code", &input.code))
+            map_unique_error(
+                err,
+                AppError::conflict("DUPLICATE_FUND_CODE").with("code", &input.code),
+            )
         })?;
     FundRow::try_from(row)
 }

@@ -109,10 +109,10 @@ pub(crate) fn map_student_conflict(err: sqlx::Error, nis: &str, nisn: &str) -> A
     {
         match db_err.constraint() {
             Some("students_nis_active_key") => {
-                return AppError::conflict("STUDENT_NIS_EXISTS").with("nis", &nis);
+                return AppError::conflict("STUDENT_NIS_EXISTS").with("nis", nis);
             }
             Some("students_nisn_active_key") => {
-                return AppError::conflict("STUDENT_NISN_EXISTS").with("nisn", &nisn);
+                return AppError::conflict("STUDENT_NISN_EXISTS").with("nisn", nisn);
             }
             Some("students_user_id_key") => {
                 return AppError::conflict("STUDENT_USER_EXISTS");
@@ -128,7 +128,7 @@ fn map_parent_conflict(err: sqlx::Error, nik: &str) -> AppError {
         && db_err.code().as_deref() == Some("23505")
         && db_err.constraint() == Some("parents_nik_active_key")
     {
-        return AppError::conflict("DUPLICATE_NIK").with("nik", &nik);
+        return AppError::conflict("DUPLICATE_NIK").with("nik", nik);
     }
     AppError::from(err)
 }

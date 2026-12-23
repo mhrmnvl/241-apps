@@ -2,11 +2,10 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::io::Write;
 
-use platform_core::error::AppError;
 use flate2::Compression;
 use flate2::write::GzEncoder;
+use platform_core::error::AppError;
 use sha2::{Digest, Sha256};
-
 
 pub(crate) type SebSettings = BTreeMap<String, SebValue>;
 

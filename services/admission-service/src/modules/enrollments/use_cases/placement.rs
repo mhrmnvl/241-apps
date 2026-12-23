@@ -12,7 +12,9 @@ fn map_placement_outcome(outcome: SetPlacementOutcome) -> Result<bool, AppError>
     match outcome {
         SetPlacementOutcome::Updated { nis_cleared } => Ok(nis_cleared),
         SetPlacementOutcome::NotFound => Err(AppError::not_found("APPLICANT_NOT_FOUND")),
-        SetPlacementOutcome::AlreadyEnrollingOrEnrolled => Err(AppError::conflict("ALREADY_ENROLLED")),
+        SetPlacementOutcome::AlreadyEnrollingOrEnrolled => {
+            Err(AppError::conflict("ALREADY_ENROLLED"))
+        }
         SetPlacementOutcome::NisLocked => Err(AppError::conflict("GRADE_FIXED_BY_NIS")),
     }
 }

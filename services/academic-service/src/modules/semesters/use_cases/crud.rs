@@ -73,7 +73,7 @@ async fn validate_update_references(
     if (moving_year || moving_type)
         && let Some(dep) = dependents::find_first_dependent(state, current.id).await?
     {
-        return Err(AppError::conflict("SEMESTER_HAS_DEPENDENTS").with("dependent", &dep));
+        return Err(AppError::conflict("SEMESTER_HAS_DEPENDENTS").with("dependent", dep));
     }
     if moving_year && let Some(year_id) = validated.academic_year_id {
         let year_active = queries::find_academic_year_is_active(&state.pool, year_id)

@@ -109,20 +109,25 @@ pub(super) fn validate_trimmed_len(
     raw: &str,
     min_len: usize,
     max_len: usize,
-    code: &str,
+    _code: &str,
     label: &str,
 ) -> Result<String, AppError> {
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if !(min_len..=max_len).contains(&len) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", &label).with("min", &min_len).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", label)
+            .with("min", min_len)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
 
 pub(super) fn validate_grace_minutes(minutes: i32) -> Result<i32, AppError> {
     if !(MIN_GRACE_MINUTES..=MAX_GRACE_MINUTES).contains(&minutes) {
-        return Err(AppError::bad_request("GRACE_MINUTES_OUT_OF_RANGE").with("min", MIN_GRACE_MINUTES).with("max", MAX_GRACE_MINUTES));
+        return Err(AppError::bad_request("GRACE_MINUTES_OUT_OF_RANGE")
+            .with("min", MIN_GRACE_MINUTES)
+            .with("max", MAX_GRACE_MINUTES));
     }
     Ok(minutes)
 }
@@ -134,7 +139,7 @@ fn validate_single_day(day: &ValidatedDayInput, seen: &mut HashSet<i32>) -> Resu
     let start_min = parse_hhmm(&day.start_time)?;
     let end_min = parse_hhmm(&day.end_time)?;
     if day.is_working_day && end_min <= start_min {
-        return Err(AppError::conflict("WORKDAY_ENDS_BEFORE_START").with("weekday", &day.weekday));
+        return Err(AppError::conflict("WORKDAY_ENDS_BEFORE_START").with("weekday", day.weekday));
     }
     Ok(())
 }

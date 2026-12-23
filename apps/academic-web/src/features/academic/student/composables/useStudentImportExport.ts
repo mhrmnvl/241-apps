@@ -67,10 +67,7 @@ export function useStudentImportExport(options: {
       isConflictDialogOpen.value = true
     } catch (err) {
       toast.error(
-        readServiceError(
-          err,
-          'Terjadi kesalahan saat mengunggah file import.',
-        ),
+        readServiceError(err, 'Terjadi kesalahan saat mengunggah file import.'),
       )
     } finally {
       isImporting.value = false

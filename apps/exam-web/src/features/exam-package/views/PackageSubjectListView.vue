@@ -83,7 +83,10 @@ const filteredRows = computed(() => {
 
 const loadError = computed(() =>
   summaryQuery.error.value
-    ? readServiceError(summaryQuery.error.value, 'Gagal memuat daftar paket soal.')
+    ? readServiceError(
+        summaryQuery.error.value,
+        'Gagal memuat daftar paket soal.',
+      )
     : null,
 )
 

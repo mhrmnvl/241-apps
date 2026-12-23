@@ -1,10 +1,9 @@
 use std::collections::BTreeSet;
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
-
 
 use super::acquire_xact_lock;
 

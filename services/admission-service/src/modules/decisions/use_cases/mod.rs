@@ -71,7 +71,9 @@ pub(in crate::modules::decisions) async fn accept_one(
 ) -> Result<DecisionOutcomeDto, AppError> {
     let note = normalize_optional_note(req.note.as_deref());
     if note.as_deref().is_some_and(|n| n.chars().count() > 1000) {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "note").with("max", 1000));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "note")
+            .with("max", 1000));
     }
     let detail = accept_application(state, application_id, note.as_deref(), admin_id).await?;
     Ok(DecisionOutcomeDto::from(detail))
@@ -83,9 +85,7 @@ pub(in crate::modules::decisions) async fn reject_one(
     admin_id: Uuid,
     req: RejectDecisionRequest,
 ) -> Result<DecisionOutcomeDto, AppError> {
-    let reason = require_trimmed_non_empty(
-        &req.reason,
-        1000, "rejectReason")?;
+    let reason = require_trimmed_non_empty(&req.reason, 1000, "rejectReason")?;
     let detail = reject_application(state, application_id, &reason, admin_id, true).await?;
     Ok(DecisionOutcomeDto::from(detail))
 }

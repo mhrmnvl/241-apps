@@ -57,7 +57,9 @@ fn validate_name(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "name"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "name").with("max", MAX_NAME_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "name")
+            .with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
@@ -116,7 +118,7 @@ mod tests {
             sort_order: None,
             is_active: None,
         }
-        .validate("Occupation")?;
+        .validate()?;
         assert_eq!(created.name, "PNS");
         assert_eq!(created.sort_order, Some(0));
         assert_eq!(created.is_active, Some(true));
@@ -127,7 +129,7 @@ mod tests {
             is_active: Some(true),
         };
         assert_eq!(
-            blank.validate("Occupation").err().map(|e| e.status_code()),
+            blank.validate().err().map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
         );
 
@@ -137,7 +139,7 @@ mod tests {
             is_active: None,
         };
         assert_eq!(
-            neg.validate("Occupation").err().map(|e| e.status_code()),
+            neg.validate().err().map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
         );
 
@@ -147,10 +149,7 @@ mod tests {
             is_active: None,
         };
         assert_eq!(
-            too_long
-                .validate("Occupation")
-                .err()
-                .map(|e| e.status_code()),
+            too_long.validate().err().map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
         );
 

@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_schedules::domain::ExamScheduleView;

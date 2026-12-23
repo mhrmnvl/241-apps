@@ -87,7 +87,9 @@ async fn assert_code_available(
         .await?
         .is_some()
     {
-        return Err(AppError::conflict("DUPLICATE_CATEGORY_CODE").with("code", &code).with("fundCode", &fund_code));
+        return Err(AppError::conflict("DUPLICATE_CATEGORY_CODE")
+            .with("code", code)
+            .with("fundCode", fund_code));
     }
     Ok(())
 }

@@ -63,7 +63,9 @@ pub(crate) fn validate_name(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "achievementName"));
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "achievementName").with("max", MAX_NAME_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "achievementName")
+            .with("max", MAX_NAME_CHARS));
     }
     Ok(trimmed.to_owned())
 }
@@ -77,7 +79,9 @@ pub(crate) fn validate_rank(raw: Option<String>) -> Result<Option<String>, AppEr
         return Ok(None);
     }
     if trimmed.chars().count() > MAX_RANK_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "achievementRank").with("max", MAX_RANK_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "achievementRank")
+            .with("max", MAX_RANK_CHARS));
     }
     Ok(Some(trimmed.to_owned()))
 }

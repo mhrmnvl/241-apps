@@ -86,9 +86,7 @@ export function useTransactionMutations() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal memperbarui transaksi kas.'),
-      )
+      toast.error(readServiceError(error, 'Gagal memperbarui transaksi kas.'))
     },
   })
 

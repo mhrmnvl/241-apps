@@ -50,12 +50,10 @@ async fn lock_and_check_approve_tx(
         .await?
         .ok_or_else(|| AppError::not_found("LEAVE_REQUEST_NOT_FOUND"))?;
     if locked.status != LeaveRequestStatus::Pending {
-        return Err(AppError::conflict("REQUEST_ALREADY_DECIDED")
-        .into());
+        return Err(AppError::conflict("REQUEST_ALREADY_DECIDED"));
     }
     if locked.requester_id == approver_id {
-        return Err(AppError::forbidden("OWN_LEAVE_APPROVAL")
-        .into());
+        return Err(AppError::forbidden("OWN_LEAVE_APPROVAL"));
     }
     let leave_type = find_leave_type(&mut **tx, locked.leave_type_id, false)
         .await?
@@ -63,8 +61,7 @@ async fn lock_and_check_approve_tx(
     let days = find_days_for_request(&mut **tx, locked.id).await?;
     let months = distinct_year_months(&days);
     if attendance_periods::lock_periods_shared_and_check_closed_in_tx(tx, &months).await? {
-        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED")
-        .into());
+        return Err(AppError::conflict("ATTENDANCE_PERIOD_CLOSED"));
     }
     enforce_quota_in_tx(tx, &locked, &leave_type).await?;
     Ok((locked, leave_type, days))

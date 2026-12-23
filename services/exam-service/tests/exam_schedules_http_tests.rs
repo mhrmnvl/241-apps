@@ -906,10 +906,7 @@ async fn patch_schedule_enforces_post_session_extend_only_and_tristate_event(
         )
         .await?;
         assert_eq!(st_bad, StatusCode::CONFLICT);
-        assert_eq!(
-            body_bad["message"],
-            "Jadwal sudah punya sesi: hanya waktu selesai yang bisa diperpanjang"
-        );
+        assert_eq!(body_bad["code"], "SCHEDULE_HAS_SESSIONS");
     }
 
     let (st_cancel_sess, _) = req_json(
@@ -1342,7 +1339,8 @@ async fn absentees_makeups_and_participants_full_lifecycle(pool: PgPool) -> Test
     )
     .await?;
     assert_eq!(st_dupe, StatusCode::BAD_REQUEST);
-    assert_eq!(body_dupe["message"], "Ani sudah terdaftar di susulan ini");
+    assert_eq!(body_dupe["code"], "NAMED_STUDENT_ALREADY_IN_MAKEUP");
+    assert_eq!(body_dupe["data"]["studentName"], "Ani");
 
     seed_session(&pool, makeup_id, dewi, "IN_PROGRESS", None).await?;
 

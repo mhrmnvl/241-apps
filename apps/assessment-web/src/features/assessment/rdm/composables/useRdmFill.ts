@@ -71,7 +71,10 @@ export function useRdmFill(
     () => candidatesQuery.error.value,
     (err) => {
       if (err) {
-        error.value = readServiceError(err, 'Gagal memuat daftar penilaian RDM.')
+        error.value = readServiceError(
+          err,
+          'Gagal memuat daftar penilaian RDM.',
+        )
       }
     },
   )

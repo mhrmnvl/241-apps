@@ -3,7 +3,6 @@ use uuid::Uuid;
 
 use super::enums::PayrollRunStatus;
 
-
 pub fn assert_recalculate_allowed(status: PayrollRunStatus) -> Result<(), AppError> {
     match status {
         PayrollRunStatus::Draft => Ok(()),

@@ -59,7 +59,9 @@ pub(crate) fn validate_title(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "calendarTitle"));
     }
     if trimmed.chars().count() > MAX_TITLE_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "calendarTitle").with("max", MAX_TITLE_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "calendarTitle")
+            .with("max", MAX_TITLE_CHARS));
     }
     Ok(trimmed.to_owned())
 }

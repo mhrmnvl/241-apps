@@ -79,10 +79,7 @@ export function useAcademicSetting() {
   const isSaving = computed(() => mutation.isPending.value)
   const loadError = computed(() =>
     query.isError.value
-      ? readServiceError(
-          query.error.value,
-          'Gagal memuat pengaturan akademik.',
-        )
+      ? readServiceError(query.error.value, 'Gagal memuat pengaturan akademik.')
       : null,
   )
 

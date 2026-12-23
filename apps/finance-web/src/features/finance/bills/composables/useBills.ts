@@ -121,9 +121,7 @@ export function useBills() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal membuat tagihan SPP massal.'),
-      )
+      toast.error(readServiceError(error, 'Gagal membuat tagihan SPP massal.'))
     },
   })
 

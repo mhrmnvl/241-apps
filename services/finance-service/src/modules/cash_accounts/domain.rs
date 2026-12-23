@@ -35,7 +35,9 @@ pub fn validate_code(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cashAccountCode"));
     }
     if trimmed.chars().count() > MAX_CODE_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "cashAccountCode").with("max", MAX_CODE_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "cashAccountCode")
+            .with("max", MAX_CODE_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -46,7 +48,9 @@ pub fn validate_name(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cashAccountName"));
     }
     if trimmed.chars().count() > MAX_NAME_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "cashAccountName").with("max", MAX_NAME_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "cashAccountName")
+            .with("max", MAX_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -60,7 +64,9 @@ pub fn validate_optional_text(
         return Ok(None);
     };
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -76,7 +82,9 @@ pub fn apply_optional_text_patch(
         PatchField::Clear => Ok(None),
         PatchField::Set(value) => {
             if value.chars().count() > max_len {
-                return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+                return Err(AppError::bad_request("FIELD_TOO_LONG")
+                    .with("field", label)
+                    .with("max", max_len));
             }
             Ok(Some(value))
         }

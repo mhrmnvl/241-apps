@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use platform_core::sql::is_unique_violation;
 use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use uuid::Uuid;
@@ -241,7 +241,7 @@ mod tests {
         let ok_one = match (r1, r2) {
             (Ok(Some(m)), Err(err)) | (Err(err), Ok(Some(m))) => {
                 assert_eq!(err.status_code(), StatusCode::CONFLICT);
-                assert_eq!(err.to_string(), "Siswa sudah terdaftar di susulan lain");
+                assert_eq!(err.into_refusal().code, "MAKEUP_CLASH");
                 m
             }
             other => return Err(format!("expected 1 ok and 1 conflict, got {other:?}").into()),
@@ -259,7 +259,7 @@ mod tests {
         match (a1, a2) {
             (Ok(()), Err(err)) | (Err(err), Ok(())) => {
                 assert_eq!(err.status_code(), StatusCode::CONFLICT);
-                assert_eq!(err.to_string(), "Siswa sudah terdaftar di susulan lain");
+                assert_eq!(err.into_refusal().code, "MAKEUP_CLASH");
             }
             other => return Err(format!("expected 1 ok and 1 conflict, got {other:?}").into()),
         }

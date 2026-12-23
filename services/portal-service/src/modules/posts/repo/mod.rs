@@ -81,9 +81,7 @@ pub(super) fn parse_post_type(raw: &str) -> Result<PostType, AppError> {
         "BERITA" => Ok(PostType::Berita),
         "ARTIKEL" => Ok(PostType::Artikel),
         "PENGUMUMAN" => Ok(PostType::Pengumuman),
-        other => Err(AppError::internal(format!(
-            "unknown post type: {other}"
-        ))),
+        other => Err(AppError::internal(format!("unknown post type: {other}"))),
     }
 }
 
@@ -93,9 +91,7 @@ pub(super) fn parse_content_status(raw: &str) -> Result<ContentStatus, AppError>
         "SCHEDULED" => Ok(ContentStatus::Scheduled),
         "PUBLISHED" => Ok(ContentStatus::Published),
         "ARCHIVED" => Ok(ContentStatus::Archived),
-        other => Err(AppError::internal(format!(
-            "unknown post status: {other}"
-        ))),
+        other => Err(AppError::internal(format!("unknown post status: {other}"))),
     }
 }
 

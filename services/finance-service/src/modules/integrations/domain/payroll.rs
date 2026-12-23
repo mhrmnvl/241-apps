@@ -67,7 +67,7 @@ pub fn validate_payroll_post_target(
         .iter()
         .find(|run| run.id == payroll_run_id)
         .ok_or_else(|| {
-            AppError::not_found("PAYROLL_RUN_NOT_FOUND").with("payrollRunId", &payroll_run_id)
+            AppError::not_found("PAYROLL_RUN_NOT_FOUND").with("payrollRunId", payroll_run_id)
         })?;
     if target.status != PayrollRunStatus::Approved {
         return Err(AppError::conflict("PAYROLL_RUN_NOT_APPROVED"));
@@ -82,7 +82,9 @@ pub fn validate_payroll_post_target(
                 .is_gt()
     });
     if is_superseded {
-        return Err(AppError::conflict("SUPERSEDED_PAYROLL_RUN").with("payrollRunId", &payroll_run_id));
+        return Err(
+            AppError::conflict("SUPERSEDED_PAYROLL_RUN").with("payrollRunId", payroll_run_id)
+        );
     }
     Ok((target, same_period))
 }
@@ -100,20 +102,21 @@ pub fn validate_payroll_delta_and_funds<S: BuildHasher>(
         .iter()
         .any(|entry| entry.source_ref == target_ref)
     {
-        return Err(AppError::conflict("PAYROLL_RUN_ALREADY_IMPORTED").with("payrollRunId", &target_run.id));
+        return Err(
+            AppError::conflict("PAYROLL_RUN_ALREADY_IMPORTED").with("payrollRunId", target_run.id)
+        );
     }
     let posted_net_before =
         sum_i64_checked(posted_entries.iter().map(|entry| entry.cash_net_outflow))?;
     let delta_net = compute_non_zero_delta(target_run.totals.net, posted_net_before)?;
-    let abs_delta = delta_net.checked_abs().ok_or_else(|| {
-        AppError::bad_request("INVALID_PAYROLL_DIFFERENCE")
-    })?;
+    let abs_delta = delta_net
+        .checked_abs()
+        .ok_or_else(|| AppError::bad_request("INVALID_PAYROLL_DIFFERENCE"))?;
     let allocated_sum = sum_i64_checked(allocations.iter().map(|alloc| alloc.amount))?;
     if allocated_sum != abs_delta {
         return Err(AppError::bad_request("PAYROLL_ALLOCATION_TOTAL_MISMATCH"));
     }
-    let cash_account =
-        cash_account.ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
+    let cash_account = cash_account.ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
     if !cash_account.is_active {
         return Err(AppError::bad_request("CASH_ACCOUNT_INACTIVE"));
     }
@@ -127,9 +130,9 @@ pub fn validate_payroll_delta_and_funds<S: BuildHasher>(
 }
 
 fn compute_non_zero_delta(run_net: i64, posted_net_before: i64) -> Result<i64, AppError> {
-    let delta_net = run_net.checked_sub(posted_net_before).ok_or_else(|| {
-        AppError::bad_request("AMOUNT_TOO_LARGE")
-    })?;
+    let delta_net = run_net
+        .checked_sub(posted_net_before)
+        .ok_or_else(|| AppError::bad_request("AMOUNT_TOO_LARGE"))?;
     if delta_net == 0 {
         return Err(AppError::bad_request("PAYROLL_HAS_NO_DIFFERENCE"));
     }
@@ -142,9 +145,9 @@ fn resolve_payroll_funds<S: BuildHasher>(
 ) -> Result<Vec<ResolvedPayrollFundAllocation>, AppError> {
     let mut resolved = Vec::with_capacity(allocations.len());
     for alloc in allocations {
-        let fund = funds_by_id.get(&alloc.fund_id).ok_or_else(|| {
-            AppError::not_found("FUND_NOT_FOUND").with("fundId", &alloc.fund_id)
-        })?;
+        let fund = funds_by_id
+            .get(&alloc.fund_id)
+            .ok_or_else(|| AppError::not_found("FUND_NOT_FOUND").with("fundId", alloc.fund_id))?;
         if fund.kind == FundKind::Savings {
             return Err(AppError::conflict("PAYROLL_USES_SAVINGS_FUND"));
         }

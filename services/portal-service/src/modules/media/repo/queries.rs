@@ -47,9 +47,7 @@ fn resolve_owner_ref(row: &UsageDbRow) -> Result<(MediaUsageOwnerType, Uuid), Ap
     if let Some(id) = row.profile_id {
         return Ok((MediaUsageOwnerType::Profile, id));
     }
-    Err(AppError::internal(
-        "media usage row has no owner",
-    ))
+    Err(AppError::internal("media usage row has no owner"))
 }
 
 pub(crate) async fn list_portal_media_files(
@@ -144,7 +142,7 @@ where
              ag.title,
              al.title,
              pg.title,
-             CASE WHEN sp.id IS NOT NULL THEN 'Profil Madrasah' ELSE '' END
+             ''
            ) AS owner_title,
            (
              COALESCE(p.id IS NOT NULL AND p.deleted_at IS NULL AND p.status IN ('SCHEDULED', 'PUBLISHED') AND p.published_at IS NOT NULL AND p.published_at <= $2, FALSE)

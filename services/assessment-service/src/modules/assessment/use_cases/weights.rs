@@ -51,11 +51,7 @@ pub(crate) async fn replace_weights(
     teaching_assignment_id: Uuid,
     entries: &[WeightEntry],
 ) -> Result<Vec<AssessmentWeightDto>, AppError> {
-    ensure_can_manage_assignment(
-        state,
-        user,
-        teaching_assignment_id)
-    .await?;
+    ensure_can_manage_assignment(state, user, teaching_assignment_id).await?;
     if !state
         .academic
         .teaching_assignment_exists(teaching_assignment_id)

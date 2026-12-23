@@ -147,8 +147,7 @@ pub(crate) async fn update(
     .bind(input.passing_score.value().copied())
     .fetch_optional(pool)
     .await?;
-    let updated_id =
-        updated.ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
+    let updated_id = updated.ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
     queries::find_by_id(pool, updated_id)
         .await?
         .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))

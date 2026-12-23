@@ -69,7 +69,9 @@ pub fn assert_not_in_locked_deposit(active: Option<&ActiveDepositRef>) -> Result
             CashierDepositStatus::Submitted | CashierDepositStatus::Received
         )
     {
-        return Err(AppError::conflict("CASH_TRANSACTION_DEPOSITED").with("depositNumber", &deposit.deposit_number).with("status", &deposit.status));
+        return Err(AppError::conflict("CASH_TRANSACTION_DEPOSITED")
+            .with("depositNumber", &deposit.deposit_number)
+            .with("status", deposit.status));
     }
     Ok(())
 }
@@ -86,7 +88,11 @@ pub fn assert_over_budget_confirmed(
     confirm_over_budget: bool,
 ) -> Result<(), AppError> {
     if check.exceeded && !confirm_over_budget {
-        return Err(AppError::conflict("OVER_BUDGET_CONFIRMATION_REQUIRED").with("planned", &check.planned_amount.unwrap_or(0)).with("realized", &check.realized_before).with("projected", &check.projected_amount).with("overage", &check.overage));
+        return Err(AppError::conflict("OVER_BUDGET_CONFIRMATION_REQUIRED")
+            .with("planned", check.planned_amount.unwrap_or(0))
+            .with("realized", check.realized_before)
+            .with("projected", check.projected_amount)
+            .with("overage", check.overage));
     }
     Ok(())
 }

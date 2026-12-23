@@ -11,6 +11,7 @@ use uuid::Uuid;
 
 use super::domain::{PortalFileResponseDto, UploadFileForm, UploadFileQuery};
 use super::use_cases;
+use crate::shared::error::FileUsageReference;
 use crate::shared::upload::extract_single_file;
 use crate::shared::visibility::AppKey;
 use crate::state::PortalState;
@@ -62,9 +63,7 @@ pub(crate) async fn handle_upload_file(
     let actor_id = user.user_uuid()?;
     let multipart = Multipart::from_request(request, &state)
         .await
-        .map_err(|err| {
-            AppError::bad_request("INVALID_MULTIPART").with("err", &err)
-        })?;
+        .map_err(|_| AppError::bad_request("INVALID_MULTIPART"))?;
     let (file_name, bytes) = extract_single_file(multipart).await?;
     let created = use_cases::upload_portal_file(
         &state,

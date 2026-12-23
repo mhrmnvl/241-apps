@@ -89,8 +89,7 @@ pub(crate) async fn handle_save_score(
     body: Result<Json<SaveOfflineScoreRequest>, JsonRejection>,
 ) -> Result<ApiResponse<OfflineRosterRowDto>, AppError> {
     assert_any_permission(&user, GRADE_PERMS)?;
-    let Json(req) =
-        body.map_err(|_| AppError::bad_request("INVALID_BODY"))?;
+    let Json(req) = body.map_err(|_| AppError::bad_request("INVALID_BODY"))?;
     let saved = use_cases::save_score::save_offline_score(
         &state,
         &user,
@@ -129,8 +128,7 @@ pub(crate) async fn handle_request_publication(
     let req: RequestOfflinePublicationRequest = if body.is_empty() {
         RequestOfflinePublicationRequest::default()
     } else {
-        serde_json::from_slice(&body)
-            .map_err(|_| AppError::bad_request("INVALID_BODY"))?
+        serde_json::from_slice(&body).map_err(|_| AppError::bad_request("INVALID_BODY"))?
     };
     let counts = use_cases::request_publish::request_offline_publication(
         &state,

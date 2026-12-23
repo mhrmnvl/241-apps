@@ -6,7 +6,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use utoipa::ToSchema;
 
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ExamType {
@@ -129,12 +128,17 @@ fn read_int(
         return Ok(fb);
     };
     let Some(num) = raw.as_i64() else {
-        return Err(AppError::bad_request("FIELD_INVALID").with("field", &k));
+        return Err(AppError::bad_request("FIELD_INVALID").with("field", k));
     };
     i32::try_from(num)
         .ok()
         .filter(|&v| v >= min && v <= max)
-        .ok_or_else(|| AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", &k).with("min", &min).with("max", &max))
+        .ok_or_else(|| {
+            AppError::bad_request("FIELD_OUT_OF_RANGE")
+                .with("field", k)
+                .with("min", min)
+                .with("max", max)
+        })
 }
 
 fn read_bool(src: &Map<String, Value>, k: &str, fb: bool) -> Result<bool, AppError> {
@@ -142,7 +146,7 @@ fn read_bool(src: &Map<String, Value>, k: &str, fb: bool) -> Result<bool, AppErr
         return Ok(fb);
     };
     raw.as_bool()
-        .ok_or_else(|| AppError::bad_request("FIELD_INVALID").with("field", &k))
+        .ok_or_else(|| AppError::bad_request("FIELD_INVALID").with("field", k))
 }
 
 pub fn parse_policy(value: &Value, b: ExamPolicy) -> Result<ExamPolicy, AppError> {
@@ -200,6 +204,7 @@ pub fn try_parse_policy(value: &Value, base: ExamPolicy) -> Option<ExamPolicy> {
 
 #[cfg(test)]
 mod tests {
+    use platform_core::error::Refusal;
     use serde_json::json;
 
     use super::*;
@@ -225,29 +230,31 @@ mod tests {
     fn enforces_numeric_bounds_integer_check_booleans_and_gap_order() {
         let base = default_policy(ExamType::Midterm);
 
-        let err_low = parse_policy(&json!({"violationLimit": 0}), base).err();
-        assert_eq!(
-            err_low.map(|e| e.to_string()).as_deref(),
-            Some("violationLimit harus 1 sampai 10")
-        );
-
-        let err_late = parse_policy(&json!({"lateToleranceMinutes": 121}), base).err();
-        assert_eq!(
-            err_late.map(|e| e.to_string()).as_deref(),
-            Some("lateToleranceMinutes harus 0 sampai 120")
-        );
-
-        let err_float = parse_policy(&json!({"focusThresholdMs": 1500.5}), base).err();
-        assert_eq!(
-            err_float.map(|e| e.to_string()).as_deref(),
-            Some("focusThresholdMs harus bilangan bulat")
-        );
-
-        let err_bool = parse_policy(&json!({"shuffleChoices": "no"}), base).err();
-        assert_eq!(
-            err_bool.map(|e| e.to_string()).as_deref(),
-            Some("shuffleChoices harus true atau false")
-        );
+        let out_of_range = |field: &str, min: i32, max: i32| {
+            Refusal::new("FIELD_OUT_OF_RANGE")
+                .with("field", field)
+                .with("min", min)
+                .with("max", max)
+        };
+        let invalid = |field: &str| Refusal::new("FIELD_INVALID").with("field", field);
+        for (input, expected) in [
+            (
+                json!({"violationLimit": 0}),
+                out_of_range("violationLimit", 1, 10),
+            ),
+            (
+                json!({"lateToleranceMinutes": 121}),
+                out_of_range("lateToleranceMinutes", 0, 120),
+            ),
+            (
+                json!({"focusThresholdMs": 1500.5}),
+                invalid("focusThresholdMs"),
+            ),
+            (json!({"shuffleChoices": "no"}), invalid("shuffleChoices")),
+        ] {
+            let refused = parse_policy(&input, base).err().map(AppError::into_refusal);
+            assert_eq!(refused, Some(expected));
+        }
 
         let err_gap = parse_policy(
             &json!({"gapRecordedMs": 600_000, "gapTokenMs": 300_000}),
@@ -255,8 +262,8 @@ mod tests {
         )
         .err();
         assert_eq!(
-            err_gap.map(|e| e.to_string()).as_deref(),
-            Some("gapTokenMs tidak boleh lebih kecil dari gapRecordedMs")
+            err_gap.map(|e| e.into_refusal().code).as_deref(),
+            Some("ABSENCE_GAPS_OUT_OF_ORDER")
         );
 
         assert!(try_parse_policy(&json!({"violationLimit": 0}), base).is_none());

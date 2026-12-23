@@ -45,7 +45,7 @@ pub async fn regions_by_codes(
     for raw in codes {
         let code = raw.trim();
         if !is_valid_region_code(code) {
-            return Err(AppError::bad_request("INVALID_REGION_CODE").with("code", &code));
+            return Err(AppError::bad_request("INVALID_REGION_CODE").with("code", code));
         }
         clean.push(code.to_owned());
     }

@@ -19,7 +19,9 @@ fn resolve_note_patch(patch: NotePatch) -> Result<Option<String>, AppError> {
         NotePatch::Set(val) => {
             let trimmed = val.as_deref().unwrap_or("").trim().to_owned();
             if trimmed.chars().count() > OFFLINE_NOTE_MAX {
-                return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", 300));
+                return Err(AppError::bad_request("FIELD_TOO_LONG")
+                    .with("field", "notes")
+                    .with("max", 300));
             }
             Ok(Some(trimmed))
         }

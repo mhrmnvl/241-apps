@@ -1,11 +1,10 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_schedules::domain::{
-    AccessCodeResult, ExamSchedule, ExamScheduleStatus, assert_uses_token,
-    code_scope_of_schedule,
+    AccessCodeResult, ExamSchedule, ExamScheduleStatus, assert_uses_token, code_scope_of_schedule,
 };
 use crate::modules::exam_schedules::repo;
 use crate::shared::access_code::derive_access_code;

@@ -1459,7 +1459,7 @@ async fn school_profile_image_upload_and_admin_media_stream(pool: PgPool) -> Tes
             res["data"]["storageKey"]
                 .as_str()
                 .unwrap_or("")
-                .starts_with("portal/files/Umum/")
+                .starts_with("portal/files/general/")
         );
     }
 

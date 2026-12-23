@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
+use platform_core::error::AppError;
 
 use crate::shared::policy::ExamPolicy;
 
@@ -56,14 +56,17 @@ pub fn earliest_submit_at(
 
 pub fn assert_extra_minutes(minutes: i32) -> Result<i32, AppError> {
     if !(MIN_EXTRA_MINUTES..=MAX_EXTRA_MINUTES).contains(&minutes) {
-        return Err(AppError::bad_request("EXTRA_MINUTES_OUT_OF_RANGE").with("min", MIN_EXTRA_MINUTES).with("max", MAX_EXTRA_MINUTES));
+        return Err(AppError::bad_request("EXTRA_MINUTES_OUT_OF_RANGE")
+            .with("min", MIN_EXTRA_MINUTES)
+            .with("max", MAX_EXTRA_MINUTES));
     }
     Ok(minutes)
 }
 
 pub fn assert_total_extra_minutes(total: i32) -> Result<i32, AppError> {
     if total > MAX_TOTAL_EXTRA_MINUTES {
-        return Err(AppError::bad_request("TOTAL_EXTRA_MINUTES_EXCEEDED").with("max", MAX_TOTAL_EXTRA_MINUTES));
+        return Err(AppError::bad_request("TOTAL_EXTRA_MINUTES_EXCEEDED")
+            .with("max", MAX_TOTAL_EXTRA_MINUTES));
     }
     Ok(total)
 }
@@ -74,7 +77,9 @@ pub fn past_end_limit(ends_at: Timestamp) -> Timestamp {
 
 pub fn assert_within_past_end(deadline: Timestamp, ends_at: Timestamp) -> Result<(), AppError> {
     if deadline > past_end_limit(ends_at) {
-        return Err(AppError::conflict("EXTEND_TIME_PAST_LIMIT").with("maxMinutes", MAX_PAST_END_MINUTES));
+        return Err(
+            AppError::conflict("EXTEND_TIME_PAST_LIMIT").with("maxMinutes", MAX_PAST_END_MINUTES)
+        );
     }
     Ok(())
 }

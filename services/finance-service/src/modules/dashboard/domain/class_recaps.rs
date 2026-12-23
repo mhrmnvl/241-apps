@@ -42,6 +42,26 @@ struct ClassBucket {
     sort_order: i32,
 }
 
+impl ClassBucket {
+    const fn group(payer_group: PayerGroup, sort_order: i32) -> Self {
+        Self {
+            payer_group,
+            class_label: None,
+            grade_level: None,
+            sort_order,
+        }
+    }
+
+    fn class(label: String, grade_level: Option<i32>) -> Self {
+        Self {
+            payer_group: PayerGroup::Class,
+            class_label: Some(label),
+            grade_level,
+            sort_order: grade_level.unwrap_or(500),
+        }
+    }
+}
+
 fn resolve_class_bucket<S1: BuildHasher, S2: BuildHasher>(
     payer_user_id: Uuid,
     payer_kind: PayerKind,
@@ -50,12 +70,7 @@ fn resolve_class_bucket<S1: BuildHasher, S2: BuildHasher>(
 ) -> ClassBucket {
     let student = students_by_user_id.get(&payer_user_id);
     if student.is_some_and(|s| s.status == StudentStatusFilter::Graduated) {
-        return ClassBucket {
-            payer_group: PayerGroup::Alumni,
-            class_label: None,
-            grade_level: None,
-            sort_order: 999,
-        };
+        return ClassBucket::group(PayerGroup::Alumni, 999);
     }
     if let Some(classroom) = classroom_by_user_id.get(&payer_user_id) {
         let label = classroom
@@ -68,12 +83,7 @@ fn resolve_class_bucket<S1: BuildHasher, S2: BuildHasher>(
         let grade_level = classroom
             .grade_level
             .or_else(|| parse_grade_level_from_name(&label));
-        return ClassBucket {
-            payer_group: PayerGroup::Class,
-            class_label: Some(label),
-            grade_level,
-            sort_order: grade_level.unwrap_or(500),
-        };
+        return ClassBucket::class(label, grade_level);
     }
     if let Some(grade_name) = student
         .and_then(|s| s.grade_name.as_deref())
@@ -81,27 +91,12 @@ fn resolve_class_bucket<S1: BuildHasher, S2: BuildHasher>(
         .filter(|s| !s.is_empty())
     {
         let grade_level = parse_grade_level_from_name(grade_name);
-        return ClassBucket {
-            payer_group: PayerGroup::Class,
-            class_label: Some(grade_name.to_owned()),
-            grade_level,
-            sort_order: grade_level.unwrap_or(500),
-        };
+        return ClassBucket::class(grade_name.to_owned(), grade_level);
     }
     if payer_kind == PayerKind::Applicant {
-        return ClassBucket {
-            payer_group: PayerGroup::Applicant,
-            class_label: None,
-            grade_level: None,
-            sort_order: 900,
-        };
+        return ClassBucket::group(PayerGroup::Applicant, 900);
     }
-    ClassBucket {
-        payer_group: PayerGroup::Other,
-        class_label: None,
-        grade_level: None,
-        sort_order: 950,
-    }
+    ClassBucket::group(PayerGroup::Other, 950)
 }
 
 struct MutableGroup {

@@ -20,7 +20,6 @@ pub(crate) mod supervisors;
 use platform_core::error::AppError;
 use sqlx::PgConnection;
 
-
 pub(crate) async fn acquire_xact_lock(conn: &mut PgConnection, key: &str) -> Result<(), AppError> {
     sqlx::query("SELECT pg_advisory_xact_lock(hashtext($1))")
         .bind(key)

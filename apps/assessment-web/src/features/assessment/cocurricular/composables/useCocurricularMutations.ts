@@ -45,9 +45,7 @@ export function useCocurricularMutations(options: {
       toast.success('Nilai kokurikuler disimpan.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal menyimpan nilai kokurikuler.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menyimpan nilai kokurikuler.'))
     },
   })
 
@@ -94,9 +92,7 @@ export function useCocurricularMutations(options: {
       await queryClient.invalidateQueries({ queryKey: homeroomKeys.all })
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal mengirim nilai kokurikuler.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mengirim nilai kokurikuler.'))
     },
   })
 

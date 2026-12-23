@@ -19,8 +19,11 @@ pub(in crate::modules::fee_configs) async fn execute(
 ) -> Result<FeePackageDto, AppError> {
     let code = validate_required_text(&req.code, "feePackageCode", MAX_CODE_LEN)?;
     let name = validate_required_text(&req.name, "feePackageName", MAX_NAME_LEN)?;
-    let description =
-        validate_optional_text(req.description.as_deref(), "description", MAX_DESCRIPTION_LEN)?;
+    let description = validate_optional_text(
+        req.description.as_deref(),
+        "description",
+        MAX_DESCRIPTION_LEN,
+    )?;
     let max_installment_semesters =
         assert_valid_max_installment_semesters(req.max_installment_semesters.unwrap_or(1))?;
     let drafts: Vec<PackageItemDraft> = req

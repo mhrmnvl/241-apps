@@ -19,9 +19,7 @@ fn resolve_update_fields(
     req: UpdateDocumentTypeRequest,
 ) -> Result<(String, AdmissionDocumentRequirement, Option<i32>, bool), AppError> {
     let name = match req.name {
-        Some(raw) => require_trimmed_non_empty(
-            &raw,
-            100, "documentTypeName")?,
+        Some(raw) => require_trimmed_non_empty(&raw, 100, "documentTypeName")?,
         None => existing.name.clone(),
     };
     let effective_req =

@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_grading::domain::GradingSchedule;
@@ -22,13 +22,7 @@ async fn hydrate_schedules(
     let classroom_ids: Vec<Uuid> = schedules.iter().map(|s| s.classroom_id).collect();
     let schedule_ids: Vec<Uuid> = schedules.iter().map(|s| s.id).collect();
     let (classrooms, counts) = tokio::try_join!(
-        async {
-            state
-                .academic
-                .classrooms_by_ids(&classroom_ids)
-                .await
-                .map_err(AppError::from)
-        },
+        async { state.academic.classrooms_by_ids(&classroom_ids).await },
         counts_by_schedule(&state.pool, &schedule_ids),
     )?;
     let room_names: HashMap<Uuid, Option<String>> =

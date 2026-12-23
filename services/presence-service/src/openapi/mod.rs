@@ -12,7 +12,6 @@ use utoipa::openapi::response::{ResponseBuilder, ResponsesBuilder};
 use utoipa::openapi::schema::Ref;
 use utoipa::openapi::{OpenApi as OpenApiDoc, RefOr};
 
-
 #[derive(OpenApi)]
 #[openapi(
     info(title = "241 Presence Service API"),

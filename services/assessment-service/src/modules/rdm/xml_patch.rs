@@ -125,7 +125,9 @@ pub(super) fn patch_sheet_xml(sheet_xml: &str, patch: &RdmSheetPatch) -> Result<
 
     for row_num in row_targets.keys() {
         if !existing_rows.contains(row_num) {
-            return Err(AppError::bad_request("RDM_TEMPLATE_ROW_MISSING").with("row", &row_num).with("sheet", &patch.sheet_name));
+            return Err(AppError::bad_request("RDM_TEMPLATE_ROW_MISSING")
+                .with("row", row_num)
+                .with("sheet", &patch.sheet_name));
         }
     }
 

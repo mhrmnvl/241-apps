@@ -45,7 +45,7 @@ pub(crate) fn parse_optional_uuid(
     };
     Uuid::parse_str(trimmed)
         .map(Some)
-        .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", &label))
+        .map_err(|_| AppError::bad_request("INVALID_FILTER").with("field", label))
 }
 
 pub(crate) fn parse_optional_clamped_limit(

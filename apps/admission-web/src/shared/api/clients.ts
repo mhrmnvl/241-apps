@@ -15,9 +15,15 @@ import {
   unwrapPage,
 } from '@mts241alikhlash/web-shared/utils/service-client'
 
-export const admissionClient = createServiceClient<AdmissionPaths>(createAdmissionApiClient, { ...studentErrors, ...admissionErrors })
+export const admissionClient = createServiceClient<AdmissionPaths>(
+  createAdmissionApiClient,
+  { ...studentErrors, ...admissionErrors },
+)
 
-export const academicClient = createServiceClient<AcademicPaths>(createAcademicApiClient, academicErrors)
+export const academicClient = createServiceClient<AcademicPaths>(
+  createAcademicApiClient,
+  academicErrors,
+)
 
 export const identityClient = createServiceClient<IdentityPaths>(
   createIdentityApiClient,

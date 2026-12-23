@@ -37,11 +37,7 @@ async fn ensure_import_scope(
         .into_iter()
         .next()
         .ok_or_else(|| AppError::not_found("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
-    ensure_can_manage_assignment(
-        state,
-        user,
-        teaching_assignment_id)
-    .await?;
+    ensure_can_manage_assignment(state, user, teaching_assignment_id).await?;
     Ok(ta)
 }
 

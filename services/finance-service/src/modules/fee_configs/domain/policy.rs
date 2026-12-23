@@ -105,12 +105,15 @@ fn validate_coa_ref(
     check_active: ActiveCheck,
     role: &str,
 ) -> Result<(), AppError> {
-    let acc = account.ok_or_else(|| AppError::not_found("FEE_ACCOUNT_NOT_FOUND").with("accountRole", role))?;
+    let acc = account
+        .ok_or_else(|| AppError::not_found("FEE_ACCOUNT_NOT_FOUND").with("accountRole", role))?;
     if acc.account_type != expected_type
         || !acc.is_posting
         || (check_active.is_enforced() && !acc.is_active)
     {
-        return Err(AppError::bad_request("FEE_ACCOUNT_NOT_POSTABLE").with("accountRole", role).with("accountType", expected_type.as_str()));
+        return Err(AppError::bad_request("FEE_ACCOUNT_NOT_POSTABLE")
+            .with("accountRole", role)
+            .with("accountType", expected_type.as_str()));
     }
     Ok(())
 }

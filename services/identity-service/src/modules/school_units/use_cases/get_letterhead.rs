@@ -9,9 +9,7 @@ use crate::modules::school_units::repo::unit_repo;
 pub async fn execute(pool: &PgPool) -> Result<SchoolUnitLetterheadResponseDto, AppError> {
     let detail = unit_repo::fetch_first_school_unit_detail(pool)
         .await?
-        .ok_or_else(|| {
-            AppError::not_found("SCHOOL_UNIT_NOT_SET_UP")
-        })?;
+        .ok_or_else(|| AppError::not_found("SCHOOL_UNIT_NOT_SET_UP"))?;
     let primary = detail
         .addresses
         .iter()

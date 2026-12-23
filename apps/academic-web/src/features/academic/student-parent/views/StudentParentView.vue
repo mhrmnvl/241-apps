@@ -77,9 +77,7 @@ const columns = computed(() =>
         toast.success('Relasi orang tua berhasil dihapus.')
         closeAlert()
       } catch (err) {
-        toast.error(
-          readServiceError(err, 'Gagal menghapus relasi orang tua.'),
-        )
+        toast.error(readServiceError(err, 'Gagal menghapus relasi orang tua.'))
       } finally {
         setLoading(false)
       }
@@ -105,10 +103,7 @@ async function handleSave(payload: CreateStudentParentPayload) {
     }
     isFormOpen.value = false
   } catch (err) {
-    formError.value = readServiceError(
-      err,
-      'Gagal menyimpan relasi orang tua.',
-    )
+    formError.value = readServiceError(err, 'Gagal menyimpan relasi orang tua.')
   }
 }
 

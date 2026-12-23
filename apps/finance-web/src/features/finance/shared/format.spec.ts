@@ -47,15 +47,15 @@ describe('finance shared formatters and over-budget reader', () => {
         },
       })
 
-    expect(readOverBudget(refusal('OVER_BUDGET_CONFIRMATION_REQUIRED'))).toEqual(
-      {
-        planned: 5000000,
-        realized: 4800000,
-        requested: 500000,
-        projected: 5300000,
-        overage: 300000,
-      },
-    )
+    expect(
+      readOverBudget(refusal('OVER_BUDGET_CONFIRMATION_REQUIRED')),
+    ).toEqual({
+      planned: 5000000,
+      realized: 4800000,
+      requested: 500000,
+      projected: 5300000,
+      overage: 300000,
+    })
     expect(readOverBudget(refusal('FUND_BALANCE_INSUFFICIENT'))).toBeNull()
   })
 })

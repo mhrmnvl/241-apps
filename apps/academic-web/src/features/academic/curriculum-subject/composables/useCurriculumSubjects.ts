@@ -116,10 +116,7 @@ export function useCurriculumSubjects(
       return true
     } catch (error: unknown) {
       toast.error(
-        readServiceError(
-          error,
-          'Gagal menambahkan mata pelajaran kurikulum.',
-        ),
+        readServiceError(error, 'Gagal menambahkan mata pelajaran kurikulum.'),
       )
       return false
     }
@@ -132,10 +129,7 @@ export function useCurriculumSubjects(
       return true
     } catch (error: unknown) {
       toast.error(
-        readServiceError(
-          error,
-          'Gagal menghapus mata pelajaran kurikulum.',
-        ),
+        readServiceError(error, 'Gagal menghapus mata pelajaran kurikulum.'),
       )
       return false
     }

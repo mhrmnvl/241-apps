@@ -15,7 +15,9 @@ pub fn normalize_description(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "transactionDescription"));
     }
     if trimmed.chars().count() > MAX_DESCRIPTION_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "transactionDescription").with("max", MAX_DESCRIPTION_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "transactionDescription")
+            .with("max", MAX_DESCRIPTION_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -25,7 +27,9 @@ pub fn normalize_counterparty(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_COUNTERPARTY_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "counterparty").with("max", MAX_COUNTERPARTY_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "counterparty")
+            .with("max", MAX_COUNTERPARTY_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -44,10 +48,12 @@ pub fn apply_counterparty_patch(
 pub fn normalize_reason(raw: &str, label: &str) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > MAX_REASON_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", MAX_REASON_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", MAX_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }

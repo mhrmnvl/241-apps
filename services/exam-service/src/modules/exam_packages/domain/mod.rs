@@ -5,17 +5,15 @@ use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-
 pub use entities::{
     AdjustedPackageItemKey, ExamPackage, ExamPackageDetail, ExamPackagePrintView,
     ExamPackageSummary, ExamPackageView, PackageEdit, PackageItem, PackageItemView,
     PackagePrintItem, PackageQuestionNote, PackageReview,
 };
 pub use lifecycle::{
-    MAX_PACKAGE_QUESTIONS, MAX_TITLE_LENGTH, assert_can_change,
-    assert_can_review, assert_can_schedule, assert_can_submit, assert_can_take_from,
-    assert_editable, assert_not_own_review, assert_override_matches_type, normalize_title,
-    question_marker,
+    MAX_PACKAGE_QUESTIONS, MAX_TITLE_LENGTH, assert_can_change, assert_can_review,
+    assert_can_schedule, assert_can_submit, assert_can_take_from, assert_editable,
+    assert_not_own_review, assert_override_matches_type, normalize_title, question_marker,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]

@@ -128,9 +128,7 @@ pub(crate) async fn handle_upload_profile_image(
     let actor_id = user.user_uuid()?;
     let multipart = Multipart::from_request(request, &state)
         .await
-        .map_err(|err| {
-            AppError::bad_request("INVALID_MULTIPART").with("err", &err)
-        })?;
+        .map_err(|_| AppError::bad_request("INVALID_MULTIPART"))?;
     let (file_name, bytes) = extract_single_file(multipart).await?;
     Ok(ApiResponse::created(
         media::upload_profile_image(&state, actor_id, &file_name, bytes).await?,

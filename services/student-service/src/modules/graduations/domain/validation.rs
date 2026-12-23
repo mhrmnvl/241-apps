@@ -47,7 +47,9 @@ impl UpdateStudentGraduationInput {
             PatchField::Clear => PatchField::Clear,
             PatchField::Set(val) => {
                 if val.chars().count() > MAX_CERTIFICATE_NO_LEN {
-                    return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "certificateNo").with("max", MAX_CERTIFICATE_NO_LEN));
+                    return Err(AppError::bad_request("FIELD_TOO_LONG")
+                        .with("field", "certificateNo")
+                        .with("max", MAX_CERTIFICATE_NO_LEN));
                 }
                 PatchField::Set(val)
             }
@@ -64,7 +66,9 @@ impl UpdateStudentGraduationInput {
 impl BulkGraduateInput {
     pub(crate) fn validate(self) -> Result<ValidatedBulkGraduate, AppError> {
         if self.students.is_empty() || self.students.len() > MAX_BULK_STUDENTS {
-            return Err(AppError::bad_request("STUDENT_COUNT_OUT_OF_RANGE").with("max", MAX_BULK_STUDENTS));
+            return Err(
+                AppError::bad_request("STUDENT_COUNT_OUT_OF_RANGE").with("max", MAX_BULK_STUDENTS)
+            );
         }
         if self.held.len() > MAX_BULK_HELD {
             return Err(AppError::bad_request("TOO_MANY_HELD_STUDENTS").with("max", MAX_BULK_HELD));
@@ -123,7 +127,10 @@ fn validate_bulk_holds(
         let reason = item.reason.trim();
         let len = reason.chars().count();
         if len == 0 || len > MAX_HOLD_REASON_LEN {
-            return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "reason").with("min", 1).with("max", MAX_HOLD_REASON_LEN));
+            return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+                .with("field", "reason")
+                .with("min", 1)
+                .with("max", MAX_HOLD_REASON_LEN));
         }
         out.push(ValidatedBulkHold {
             student_id: item.student_id,
@@ -153,7 +160,9 @@ fn normalize_optional_limited(
         return Ok(None);
     };
     if value.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &field).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max_len));
     }
     Ok(Some(value))
 }

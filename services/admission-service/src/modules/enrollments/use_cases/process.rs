@@ -35,9 +35,7 @@ fn parse_batch_ids(raw: &[Uuid]) -> Result<Vec<Uuid>, AppError> {
 fn parse_nisn_map(entries: Option<&[ProcessNisnInput]>) -> Result<HashMap<Uuid, String>, AppError> {
     let mut map = HashMap::new();
     for entry in entries.unwrap_or(&[]) {
-        let clean = require_trimmed_non_empty(
-            &entry.nisn,
-            20, "nisn")?;
+        let clean = require_trimmed_non_empty(&entry.nisn, 20, "nisn")?;
         map.insert(entry.application_id, clean);
     }
     Ok(map)

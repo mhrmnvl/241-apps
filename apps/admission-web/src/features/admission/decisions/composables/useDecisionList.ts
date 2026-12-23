@@ -110,9 +110,7 @@ export function useDecisionList(params: Ref<DecisionQueueQuery>) {
       await invalidateRelated()
       return response
     } catch (err: unknown) {
-      toast.error(
-        readServiceError(err, 'Gagal menerima pendaftar terpilih.'),
-      )
+      toast.error(readServiceError(err, 'Gagal menerima pendaftar terpilih.'))
       return null
     } finally {
       acting.value = false

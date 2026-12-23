@@ -165,10 +165,12 @@ fn validate_required_opt(
     };
     let trimmed = value.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -182,14 +184,17 @@ fn validate_patch_opt(
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > max_len
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(normalized)
 }
 
 impl UpdateSettingInput {
     pub fn validate(mut self) -> Result<Self, AppError> {
-        self.institution_code = validate_required_opt(self.institution_code, "institutionCode", 40)?;
+        self.institution_code =
+            validate_required_opt(self.institution_code, "institutionCode", 40)?;
         self.default_city = validate_required_opt(self.default_city, "defaultCity", 80)?;
         self.arabic_institution_name =
             validate_required_opt(self.arabic_institution_name, "arabicInstitutionName", 200)?;

@@ -22,9 +22,7 @@ export function useMyAttendance() {
     () => query.error.value,
     (error) => {
       if (error) {
-        toast.error(
-          readServiceError(error, 'Gagal memuat kehadiran Anda.'),
-        )
+        toast.error(readServiceError(error, 'Gagal memuat kehadiran Anda.'))
       }
     },
   )

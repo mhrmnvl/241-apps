@@ -42,7 +42,9 @@ pub(in crate::modules::fee_configs) async fn execute(
             .await?
             .is_some()
     {
-        return Err(AppError::conflict("DUPLICATE_FEE_PACKAGE_CODE").with("code", &write_input.code));
+        return Err(
+            AppError::conflict("DUPLICATE_FEE_PACKAGE_CODE").with("code", &write_input.code)
+        );
     }
 
     let updated =

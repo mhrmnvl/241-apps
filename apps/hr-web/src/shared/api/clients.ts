@@ -27,7 +27,10 @@ export const presenceClient = createServiceClient<PresencePaths>(
   presenceErrors,
 )
 
-export const academicClient = createServiceClient<AcademicPaths>(createAcademicApiClient, academicErrors)
+export const academicClient = createServiceClient<AcademicPaths>(
+  createAcademicApiClient,
+  academicErrors,
+)
 
 export const studentClient = createServiceClient<StudentPaths>(
   createStudentApiClient,

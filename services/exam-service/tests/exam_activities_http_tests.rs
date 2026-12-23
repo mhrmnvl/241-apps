@@ -23,7 +23,7 @@ use jiff::{SignedDuration, Timestamp};
 use platform_core::audit_log::HttpAuditLogClient;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::cache::TtlCache;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
 use platform_core::identity::{HttpIdentityClient, IdentityCacheConfig};
 use platform_core::service_client::ServiceClient;
 use platform_core::storage::{ObjectStoragePort, StoredObject};
@@ -463,7 +463,7 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(bad_preset["message"], "Jenis kegiatan tidak dikenal");
+    assert_eq!(bad_preset["code"], "UNKNOWN_EXAM_TYPE");
 
     let (status, updated_preset) = send_json(
         &app,
@@ -497,10 +497,7 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
     )
     .await?;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(
-        unapproved_err["message"],
-        "Paket soal belum disetujui. Ajukan dan minta persetujuan dulu"
-    );
+    assert_eq!(unapproved_err["code"], "PACKAGE_NOT_APPROVED");
 
     let (status, created) = send_json(
         &app,
@@ -535,7 +532,7 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
     )
     .await?;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(activate_err["message"], "Pasang paket soal dulu");
+    assert_eq!(activate_err["code"], "PACKAGE_REQUIRED");
 
     let (status, bad_room) = send_json(
         &app,
@@ -546,10 +543,7 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(
-        bad_room["message"],
-        "Kelas tidak ditemukan atau bukan tingkat kegiatan ini"
-    );
+    assert_eq!(bad_room["code"], "CLASSROOM_NOT_IN_ACTIVITY_GRADE");
 
     let (status, assigned) = send_json(
         &app,
@@ -675,10 +669,7 @@ async fn full_activity_crud_package_classrooms_policy_token_and_presets_flow(
     )
     .await?;
     assert_eq!(status, StatusCode::CONFLICT);
-    assert_eq!(
-        policy_conflict["message"],
-        "Kebijakan kegiatan yang sedang berjalan tidak boleh diubah"
-    );
+    assert_eq!(policy_conflict["code"], "ACTIVITY_ACTIVE");
 
     let (status, _) = send_json(
         &app,
@@ -1224,7 +1215,7 @@ async fn readiness_reports_all_seven_checks_on_jakarta_day(pool: PgPool) -> Test
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(bad_date["message"], "Tanggal tidak valid");
+    assert_eq!(bad_date["code"], "INVALID_DATE");
 
     let (status, resp) = send_json(
         &app,
@@ -1249,24 +1240,30 @@ async fn readiness_reports_all_seven_checks_on_jakarta_day(pool: PgPool) -> Test
     assert_eq!(checks.len(), 7);
     assert_eq!(checks["PACKAGE"].0, &json!(true));
     assert_eq!(checks["SCHEDULES"].0, &json!(false));
-    assert_eq!(checks["SCHEDULES"].1, &json!("1 kelas belum punya jadwal"));
+    assert_eq!(
+        checks["SCHEDULES"].1,
+        &json!(Refusal::new("CLASSROOMS_UNSCHEDULED").with("count", 1))
+    );
     assert_eq!(checks["SEATS"].0, &json!(false));
-    assert_eq!(checks["SEATS"].1, &json!("1 siswa belum punya kursi"));
+    assert_eq!(
+        checks["SEATS"].1,
+        &json!(Refusal::new("STUDENTS_WITHOUT_SEAT").with("count", 1))
+    );
     assert_eq!(checks["NUMBERS"].0, &json!(true));
     assert_eq!(checks["SUPERVISORS"].0, &json!(false));
     assert_eq!(
         checks["SUPERVISORS"].1,
-        &json!("Ruang tanpa pengawas: Ruang 2")
+        &json!(Refusal::new("ROOMS_WITHOUT_SUPERVISOR").with("rooms", ["Ruang 2"]))
     );
     assert_eq!(checks["TECHNICIANS"].0, &json!(false));
     assert_eq!(
         checks["TECHNICIANS"].1,
-        &json!("Ruang tanpa teknisi: Ruang 2")
+        &json!(Refusal::new("ROOMS_WITHOUT_TECHNICIAN").with("rooms", ["Ruang 2"]))
     );
     assert_eq!(checks["LATE_TOLERANCE"].0, &json!(true));
     assert_eq!(
         checks["LATE_TOLERANCE"].1,
-        &json!("Toleransi terlambat 25 menit")
+        &json!(Refusal::new("LATE_TOLERANCE").with("minutes", 25))
     );
 
     let offline_keys: Vec<&str> = rows[1]["checks"]
@@ -1805,11 +1802,11 @@ async fn readiness_handles_numbers_outage_event_filter_and_package_states(
         .filter_map(|c| Some((c["key"].as_str()?, (&c["ok"], &c["detail"]))))
         .collect();
     assert_eq!(checks["PACKAGE"].0, &json!(false));
-    assert_eq!(checks["PACKAGE"].1, &json!("Paket soal belum dipasang"));
+    assert_eq!(checks["PACKAGE"].1, &json!(Refusal::new("PACKAGE_MISSING")));
     assert_eq!(checks["NUMBERS"].0, &json!(false));
     assert_eq!(
         checks["NUMBERS"].1,
-        &json!("Nomor peserta tidak dapat dimuat")
+        &json!(Refusal::new("PARTICIPANT_NUMBERS_UNAVAILABLE"))
     );
 
     let (status, all) = send_json(
@@ -1823,7 +1820,10 @@ async fn readiness_handles_numbers_outage_event_filter_and_package_states(
     assert_eq!(status, StatusCode::OK);
     let all_rows = all["data"].as_array().ok_or("not array")?;
     assert_eq!(all_rows.len(), 2);
-    assert_eq!(all_rows[1]["checks"][0]["detail"], "Paket belum disetujui");
+    assert_eq!(
+        all_rows[1]["checks"][0]["detail"]["code"],
+        "PACKAGE_NOT_APPROVED"
+    );
     Ok(())
 }
 

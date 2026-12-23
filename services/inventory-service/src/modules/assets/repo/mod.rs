@@ -19,9 +19,7 @@ pub(super) async fn fetch_category_code(
             .bind(category_id)
             .fetch_optional(conn)
             .await?;
-    code.ok_or_else(|| {
-        AppError::bad_request("ASSET_CATEGORY_NOT_FOUND")
-    })
+    code.ok_or_else(|| AppError::bad_request("ASSET_CATEGORY_NOT_FOUND"))
 }
 
 pub(super) async fn ensure_condition_exists(

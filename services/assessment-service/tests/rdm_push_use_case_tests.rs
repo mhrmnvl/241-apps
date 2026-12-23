@@ -12,7 +12,6 @@ use assessment_service::modules::rdm::gateway::{
     RdmClassEntry, RdmClassWeights, RdmGatewayError, RdmImportResult, RdmReportRow, RdmRows,
     RdmStep, RdmTemplateKind,
 };
-use assessment_service::modules::rdm::push_lock::RDM_PUSH_BUSY_MESSAGE;
 use assessment_service::modules::rdm::repo::push_repo::{
     RecordRdmPushInput, candidate_teaching_assignment_ids, find_account_by_user,
     find_accounts_by_users, latest_pushes_for, mark_account_unverified, record_push,
@@ -21,10 +20,7 @@ use assessment_service::modules::rdm::repo::push_repo::{
 use assessment_service::modules::rdm::use_cases::list_rdm_push_status::list_status;
 use assessment_service::modules::rdm::use_cases::push_rdm::{ActingAs, PushRdmInput, push_rdm};
 use assessment_service::modules::rdm::use_cases::push_rdm_all::{run_push_all, start_push_all};
-use assessment_service::modules::rdm::use_cases::push_rdm_helpers::RDM_RESEND_MESSAGE;
-use assessment_service::modules::rdm::use_cases::rdm_account::{
-    SaveAccountError, get_account, save_account,
-};
+use assessment_service::modules::rdm::use_cases::rdm_account::{get_account, save_account};
 use assessment_service::shared::grading::SubmissionWeight;
 use assessment_service::shared::types::AssessmentType;
 use fake_gateway::{
@@ -32,7 +28,8 @@ use fake_gateway::{
     mount_basic_peers, seed_submission, sub_row,
 };
 use jiff::Timestamp;
-use platform_core::error::AppError;
+use platform_core::error::{AppError, Refusal};
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Notify;
 use uuid::Uuid;
@@ -92,7 +89,7 @@ async fn push_repo_crud_latest_ordering_and_candidates(pool: PgPool) -> TestResu
             batch_id: None,
             status: RdmPushStatus::Failed,
             step: Some(RdmPushStep::Login),
-            message: "old".to_owned(),
+            refusal: Some(Refusal::new("RDM_UNREACHABLE")),
             written: 0,
         },
     )
@@ -106,11 +103,19 @@ async fn push_repo_crud_latest_ordering_and_candidates(pool: PgPool) -> TestResu
             batch_id: None,
             status: RdmPushStatus::Success,
             step: None,
-            message: "new".to_owned(),
+            refusal: None,
             written: 25,
         },
     )
     .await?;
+    let stored: Option<Value> =
+        sqlx::query_scalar("SELECT refusal FROM rdm_pushes WHERE status = 'FAILED'")
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(
+        stored.map(|refusal| refusal["code"].clone()),
+        Some(json!("RDM_UNREACHABLE"))
+    );
     let latest = latest_pushes_for(&pool, &[ta1, ta2]).await?;
     assert_eq!(
         latest.get(&ta1).map(|r| r.status),
@@ -147,14 +152,11 @@ async fn account_get_and_save_cover_unconfigured_auth_gateway_and_cipher(
     .await
     .err()
     .ok_or("expected 503")?;
-    assert!(matches!(
-        err_503,
-        SaveAccountError::App(AppError::ServiceUnavailable { .. })
-    ));
+    assert!(matches!(err_503, AppError::ServiceUnavailable { .. }));
 
     let state = build_state_with_fake(pool.clone(), &server, gw.clone(), true)?;
     gw.inner.lock().map_err(|_| "lock")?.open_error =
-        Some(RdmGatewayError::auth(RdmStep::Login, "Password salah"));
+        Some(RdmGatewayError::refused(RdmStep::Login, "Password salah").bad_login());
     let err_400 = save_account(
         &state,
         user_id,
@@ -166,14 +168,11 @@ async fn account_get_and_save_cover_unconfigured_auth_gateway_and_cipher(
     .await
     .err()
     .ok_or("expected 400")?;
-    assert!(matches!(
-        err_400,
-        SaveAccountError::App(AppError::BadRequest { .. })
-    ));
+    assert!(matches!(err_400, AppError::BadRequest { .. }));
 
     gw.inner.lock().map_err(|_| "lock")?.open_error =
-        Some(RdmGatewayError::new(RdmStep::Login, "RDM down"));
-    let err_502 = save_account(
+        Some(RdmGatewayError::new(RdmStep::Login, "RDM_UNREACHABLE"));
+    let unreachable = save_account(
         &state,
         user_id,
         SaveRdmAccountRequest {
@@ -184,7 +183,7 @@ async fn account_get_and_save_cover_unconfigured_auth_gateway_and_cipher(
     .await
     .err()
     .ok_or("expected 502")?;
-    assert!(matches!(err_502, SaveAccountError::BadGateway(_)));
+    assert!(matches!(unreachable, AppError::ServiceUnavailable { .. }));
 
     gw.inner.lock().map_err(|_| "lock")?.open_error = None;
     let saved = save_account(
@@ -391,7 +390,7 @@ async fn push_rdm_resend_409_confirm_weight_sync_and_auth_unverify(pool: PgPool)
     .await
     .err()
     .ok_or("expected 409")?;
-    assert_eq!(conflict.to_string(), RDM_RESEND_MESSAGE);
+    assert_eq!(conflict.into_refusal().code, "RDM_ALREADY_SENT");
     assert!(latest_pushes_for(&pool, &[ta]).await?.is_empty());
 
     let ok = push_rdm(
@@ -412,7 +411,7 @@ async fn push_rdm_resend_409_confirm_weight_sync_and_auth_unverify(pool: PgPool)
         assert_eq!(st.canceled, vec!["cls-1".to_owned()]);
     }
     gw.inner.lock().map_err(|_| "lock")?.open_error =
-        Some(RdmGatewayError::auth(RdmStep::Login, "expired"));
+        Some(RdmGatewayError::refused(RdmStep::Login, "expired").bad_login());
     let fail = push_rdm(
         &state,
         PushRdmInput {
@@ -562,7 +561,10 @@ async fn push_rdm_nisn_only_and_manual_override_readback_verification(pool: PgPo
         (res.status, res.step),
         (RdmPushStatus::Failed, Some(RdmPushStep::Send))
     );
-    assert!(res.message.contains("Budi NISN"));
+    assert_eq!(
+        res.refusal,
+        Some(Refusal::new("RDM_MANUAL_SCORES_LOST").with("students", ["Budi NISN"]))
+    );
     let sent = gw.inner.lock().map_err(|_| "lock")?.sent_rows.clone();
     assert_eq!(sent[0][0].score, "88");
     Ok(())
@@ -792,7 +794,7 @@ async fn push_all_holds_single_flight_permit_and_list_status_joins_all_fields(
     let busy = start_push_all(&state, op, sem, false)
         .err()
         .ok_or("expected 409 busy")?;
-    assert_eq!(busy.to_string(), RDM_PUSH_BUSY_MESSAGE);
+    assert_eq!(busy.into_refusal().code, "RDM_PUSH_RUNNING");
     release.notify_one();
     let mut status_rows = list_status(&state, sem).await?;
     for _ in 0..200 {
@@ -913,7 +915,7 @@ async fn push_rdm_match_compare_busy_and_forbidden_guards(pool: PgPool) -> TestR
     .await
     .err()
     .ok_or("expected 409")?;
-    assert_eq!(busy.to_string(), RDM_PUSH_BUSY_MESSAGE);
+    assert_eq!(busy.into_refusal().code, "RDM_PUSH_RUNNING");
     drop(held);
     {
         let mut st = gw.inner.lock().map_err(|_| "lock")?;

@@ -17,7 +17,9 @@ pub fn normalize_plan_name(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "budgetPlanName"));
     }
     if trimmed.chars().count() > MAX_PLAN_NAME_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "budgetPlanName").with("max", MAX_PLAN_NAME_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "budgetPlanName")
+            .with("max", MAX_PLAN_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -27,7 +29,9 @@ pub fn normalize_budget_note(raw: Option<&str>) -> Result<Option<String>, AppErr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_LINE_NOTE_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "budgetLineNote").with("max", MAX_LINE_NOTE_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "budgetLineNote")
+            .with("max", MAX_LINE_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -65,7 +69,7 @@ pub fn validate_resolved_budget_lines<S: std::hash::BuildHasher>(
     let mut normalized = Vec::with_capacity(lines.len());
     for line in lines {
         let Some(fund) = funds_by_id.get(&line.fund_id) else {
-            return Err(AppError::not_found("FUND_NOT_FOUND").with("fundId", &line.fund_id));
+            return Err(AppError::not_found("FUND_NOT_FOUND").with("fundId", line.fund_id));
         };
         if fund.kind == FundKind::Savings {
             return Err(AppError::conflict("BUDGET_USES_SAVINGS_FUND"));
@@ -74,13 +78,18 @@ pub fn validate_resolved_budget_lines<S: std::hash::BuildHasher>(
             return Err(AppError::bad_request("NAMED_FUND_INACTIVE").with("fundCode", &fund.code));
         }
         let Some(category) = categories_by_id.get(&line.category_id) else {
-            return Err(AppError::not_found("CATEGORY_NOT_FOUND").with("categoryId", &line.category_id));
+            return Err(
+                AppError::not_found("CATEGORY_NOT_FOUND").with("categoryId", line.category_id)
+            );
         };
         if category.fund_id != fund.id {
-            return Err(AppError::bad_request("NAMED_CATEGORY_NOT_IN_FUND").with("categoryCode", &category.code).with("fundCode", &fund.code));
+            return Err(AppError::bad_request("NAMED_CATEGORY_NOT_IN_FUND")
+                .with("categoryCode", &category.code)
+                .with("fundCode", &fund.code));
         }
         if !category.is_active {
-            return Err(AppError::bad_request("NAMED_CATEGORY_INACTIVE").with("categoryCode", &category.code));
+            return Err(AppError::bad_request("NAMED_CATEGORY_INACTIVE")
+                .with("categoryCode", &category.code));
         }
         normalized.push(NormalizedBudgetLineInput {
             fund_id: fund.id,

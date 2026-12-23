@@ -2,7 +2,6 @@ use platform_core::error::AppError;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-const DECREE_INVALID_CODE: &str = "DECREE_SECTIONS_INVALID";
 const MAX_HEADER_TITLE_CHARS: usize = 255;
 const MAX_ABOUT_TITLE_CHARS: usize = 500;
 const MAX_CLAUSE_CHARS: usize = 2_000;
@@ -37,10 +36,12 @@ fn validate_trimmed_text(raw: &str, field: &str, max_chars: usize) -> Result<Str
     let trimmed = raw.trim();
     let len = trimmed.chars().count();
     if len == 0 {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &field));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", field));
     }
     if len > max_chars {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &field).with("max", &max_chars));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max_chars));
     }
     Ok(trimmed.to_owned())
 }
@@ -59,16 +60,17 @@ fn validate_text_list(
 fn validate_decision(item: &DecreeDecision) -> Result<DecreeDecision, AppError> {
     Ok(DecreeDecision {
         ordinal: validate_trimmed_text(&item.ordinal, "decreeOrdinal", MAX_ORDINAL_CHARS)?,
-        content: validate_trimmed_text(&item.content, "decreeDecision", MAX_DECISION_CONTENT_CHARS)?,
+        content: validate_trimmed_text(
+            &item.content,
+            "decreeDecision",
+            MAX_DECISION_CONTENT_CHARS,
+        )?,
     })
 }
 
 pub fn validate_decree_sections(input: &DecreeSections) -> Result<DecreeSections, AppError> {
-    let header_title = validate_trimmed_text(
-        &input.header_title,
-        "decreeHeader",
-        MAX_HEADER_TITLE_CHARS,
-    )?;
+    let header_title =
+        validate_trimmed_text(&input.header_title, "decreeHeader", MAX_HEADER_TITLE_CHARS)?;
     let about_title =
         validate_trimmed_text(&input.about_title, "decreeAbout", MAX_ABOUT_TITLE_CHARS)?;
     let considering = validate_text_list(&input.considering, "considering", MAX_CLAUSE_CHARS)?;
@@ -99,8 +101,8 @@ pub fn parse_optional_decree_sections(
 ) -> Result<Option<DecreeSections>, AppError> {
     match val {
         None | Some(serde_json::Value::Null) => Ok(None),
-        Some(other) => serde_json::from_value(other)
-            .map(Some)
-            .map_err(|err| AppError::internal(format!("stored decree structure is invalid: {err}"))),
+        Some(other) => serde_json::from_value(other).map(Some).map_err(|err| {
+            AppError::internal(format!("stored decree structure is invalid: {err}"))
+        }),
     }
 }

@@ -12,7 +12,6 @@ use crate::modules::homeroom::dtos_final::FinalScoreSubjectDto;
 use crate::platform::academic_lookup::{PassingScoreQuery, TeachingAssignmentDetail};
 use crate::state::AssessmentState;
 
-
 pub(super) struct EditableScope(HashSet<Uuid>);
 
 impl EditableScope {

@@ -18,10 +18,10 @@ pub mod submit;
 pub mod suspension;
 pub mod telemetry;
 
-use platform_core::error::AppError;
 use async_trait::async_trait;
 use jiff::Timestamp;
 use platform_core::audit_log::{AuditLogEntry, safe_write_audit};
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;

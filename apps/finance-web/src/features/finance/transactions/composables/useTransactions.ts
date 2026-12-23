@@ -136,9 +136,7 @@ export function useTransactions() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal membatalkan transaksi kas.'),
-      )
+      toast.error(readServiceError(error, 'Gagal membatalkan transaksi kas.'))
     },
   })
 

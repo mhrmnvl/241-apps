@@ -73,10 +73,7 @@ export function useBillsDialogs(actions: {
       await actions.issueBill(payload)
       issueDialogOpen.value = false
     } catch (error: unknown) {
-      issueError.value = readServiceError(
-        error,
-        'Gagal menerbitkan tagihan.',
-      )
+      issueError.value = readServiceError(error, 'Gagal menerbitkan tagihan.')
     }
   }
 

@@ -23,8 +23,7 @@ pub struct AuthenticatedUser {
 
 impl AuthenticatedUser {
     pub fn user_uuid(&self) -> Result<Uuid, AppError> {
-        Uuid::parse_str(&self.user_id)
-            .map_err(|_| AppError::unauthorized("INVALID_SESSION_USER"))
+        Uuid::parse_str(&self.user_id).map_err(|_| AppError::unauthorized("INVALID_SESSION_USER"))
     }
 }
 

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use jiff::{SignedDuration, Timestamp};
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{FromRow, Postgres, Transaction};
 use uuid::Uuid;
@@ -48,9 +48,8 @@ async fn load_session_answers(
     .await?;
     raw.into_iter()
         .map(|row| {
-            let payload: AnswerPayload = serde_json::from_value(row.answer).map_err(|err| {
-                AppError::internal(format!("corrupt exam answer payload: {err}"))
-            })?;
+            let payload: AnswerPayload = serde_json::from_value(row.answer)
+                .map_err(|err| AppError::internal(format!("corrupt exam answer payload: {err}")))?;
             Ok(ExamAnswerForScoring {
                 id: row.id,
                 question_id: row.question_id,

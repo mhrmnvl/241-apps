@@ -77,7 +77,7 @@ async fn assert_code_available(
         return Ok(());
     };
     if repo::find_account_by_code_tx(pool, code).await?.is_some() {
-        return Err(AppError::conflict("DUPLICATE_ACCOUNT_CODE").with("accountCode", &code));
+        return Err(AppError::conflict("DUPLICATE_ACCOUNT_CODE").with("accountCode", code));
     }
     Ok(())
 }

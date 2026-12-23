@@ -89,10 +89,12 @@ pub fn resolve_signer_flags(
 fn require_trimmed(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -106,7 +108,9 @@ fn trim_optional_nip(raw: Option<String>) -> Result<Option<String>, AppError> {
         return Ok(None);
     }
     if trimmed.chars().count() > 50 {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "nip").with("max", 50));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "nip")
+            .with("max", 50));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -143,7 +147,9 @@ impl UpdateSignerInput {
         if let PatchField::Set(ref value) = self.nip
             && value.chars().count() > 50
         {
-            return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "nip").with("max", 50));
+            return Err(AppError::bad_request("FIELD_TOO_LONG")
+                .with("field", "nip")
+                .with("max", 50));
         }
         if self.is_active == Some(false) && self.is_default == Some(true) {
             assert_default_requires_active(true, false)?;

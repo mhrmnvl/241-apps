@@ -21,13 +21,19 @@ pub(super) const MAX_NIP_LEN: usize = 20;
 pub(super) const MAX_NUPTK_LEN: usize = 20;
 const MAX_BY_IDS_COUNT: usize = 500;
 
-pub(super) fn validate_required(raw: &str, field: &str, max_len: usize) -> Result<String, AppError> {
+pub(super) fn validate_required(
+    raw: &str,
+    field: &str,
+    max_len: usize,
+) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &field));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", field));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &field).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -45,7 +51,9 @@ pub(super) fn validate_optional(
         return Ok(None);
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &field).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max_len));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -80,7 +88,10 @@ pub(super) fn validate_gender(raw: &str) -> Result<String, AppError> {
 pub(super) fn validate_username(raw: String) -> Result<String, AppError> {
     let len = raw.chars().count();
     if !(MIN_USERNAME_LEN..=MAX_USERNAME_LEN).contains(&len) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "username").with("min", MIN_USERNAME_LEN).with("max", MAX_USERNAME_LEN));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "username")
+            .with("min", MIN_USERNAME_LEN)
+            .with("max", MAX_USERNAME_LEN));
     }
     Ok(raw)
 }
@@ -113,7 +124,9 @@ fn validate_patch_code(
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > max_len
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &field).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", field)
+            .with("max", max_len));
     }
     Ok(normalized)
 }

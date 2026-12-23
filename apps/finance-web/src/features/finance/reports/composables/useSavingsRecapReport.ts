@@ -42,9 +42,7 @@ export function useSavingsRecapReport() {
       toast.success('Berkas Excel Rekap Tabungan berhasil diunduh.')
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal mengekspor Rekap Tabungan.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mengekspor Rekap Tabungan.'))
     },
   })
 

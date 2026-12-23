@@ -76,10 +76,7 @@ pub struct NewParticipantNumber {
     pub number: String,
 }
 
-pub fn build_prefix(
-    academic_year_name: Option<&str>,
-    sequence: i32,
-) -> Result<String, AppError> {
+pub fn build_prefix(academic_year_name: Option<&str>, sequence: i32) -> Result<String, AppError> {
     let year_head = academic_year_name
         .and_then(|name| name.get(..4))
         .filter(|head| head.bytes().all(|byte| byte.is_ascii_digit()))

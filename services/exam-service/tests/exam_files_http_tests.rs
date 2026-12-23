@@ -298,7 +298,7 @@ async fn upload_and_download_reject_bad_inputs_oversize_missing_and_unauthorized
 
     let (status, body) = post_upload(&app, Some("tok-create"), &[("other", None, b"hi")]).await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(body["message"], "Gambar wajib dilampirkan");
+    assert_eq!(body["code"], "EMPTY_FILE");
 
     let (status, body) = post_upload(
         &app,
@@ -307,7 +307,7 @@ async fn upload_and_download_reject_bad_inputs_oversize_missing_and_unauthorized
     )
     .await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(body["message"], "Gambar harus JPG, PNG, atau WebP");
+    assert_eq!(body["code"], "INVALID_FILE_TYPE");
 
     let mut oversized = png_sample();
     oversized.resize(EXAM_IMAGE_MAX_BYTES + 1, 0);

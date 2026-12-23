@@ -1,7 +1,7 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_packages::ExamPackageStatus;
@@ -23,7 +23,10 @@ pub struct CreateValidationInput<'a> {
 
 pub fn validate_create_activity(input: &CreateValidationInput<'_>) -> Result<f64, AppError> {
     if !(1..=MAX_DURATION_MINUTES).contains(&input.duration_minutes) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "durationMinutes").with("min", 1).with("max", MAX_DURATION_MINUTES));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "durationMinutes")
+            .with("min", 1)
+            .with("max", MAX_DURATION_MINUTES));
     }
     if input.ends_at <= input.starts_at {
         return Err(AppError::bad_request("END_TIME_BEFORE_START"));
@@ -40,7 +43,10 @@ pub fn validate_create_activity(input: &CreateValidationInput<'_>) -> Result<f64
             || max_score.fract() != 0.0
             || !(1.0..=1000.0).contains(&max_score)
         {
-            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "maxScore").with("min", 1).with("max", 1000));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+                .with("field", "maxScore")
+                .with("min", 1)
+                .with("max", 1000));
         }
         return Ok(max_score);
     }

@@ -8,7 +8,6 @@ use crate::modules::schedules::domain::time_slots::{
 };
 use crate::modules::schedules::repo::{time_slot_repo, time_slot_type_repo};
 
-
 pub(crate) async fn list_types(pool: &PgPool) -> Result<Vec<TimeSlotTypeDto>, AppError> {
     time_slot_type_repo::list_all(pool).await
 }

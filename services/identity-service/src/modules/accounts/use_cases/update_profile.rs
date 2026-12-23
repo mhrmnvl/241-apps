@@ -71,9 +71,7 @@ fn merge_existing(
 }
 
 fn require_new_profile(dto: &UpdateAccountProfileDto) -> Result<MergedProfile, AppError> {
-    let missing = || {
-        AppError::bad_request("PROFILE_REQUIRED")
-    };
+    let missing = || AppError::bad_request("PROFILE_REQUIRED");
     let name = dto
         .name
         .as_deref()

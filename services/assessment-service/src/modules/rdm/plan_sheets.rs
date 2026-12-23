@@ -72,11 +72,15 @@ fn plan_type_weighted(
             })
             .collect();
     if sheets.len() > RDM_MAX_SUMATIF_SHEETS {
-        return Err(AppError::bad_request("TOO_MANY_RDM_ASSESSMENTS").with("max", RDM_MAX_SUMATIF_SHEETS));
+        return Err(
+            AppError::bad_request("TOO_MANY_RDM_ASSESSMENTS").with("max", RDM_MAX_SUMATIF_SHEETS)
+        );
     }
     if input.template_sheet_count != sheets.len() {
         let names: Vec<&str> = sheets.iter().map(|s| s.name.as_str()).collect();
-        return Err(AppError::bad_request("SUMMATIVE_COUNT_MISMATCH").with("count", sheets.len()).with("names", names));
+        return Err(AppError::bad_request("SUMMATIVE_COUNT_MISMATCH")
+            .with("count", sheets.len())
+            .with("names", names));
     }
     assert_rdm_name_lengths(sheets.iter().map(|s| s.name.as_str()))?;
     Ok(sheets)

@@ -85,10 +85,7 @@ async function handleSubmit(values: AcademicYearFormValues) {
     await saveAcademicYear(editingItem.value, values)
     isFormOpen.value = false
   } catch (error: unknown) {
-    formError.value = readServiceError(
-      error,
-      'Gagal menyimpan tahun ajaran.',
-    )
+    formError.value = readServiceError(error, 'Gagal menyimpan tahun ajaran.')
   }
 }
 

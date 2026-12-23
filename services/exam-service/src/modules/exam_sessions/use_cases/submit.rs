@@ -1,5 +1,5 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_schedules::find_schedule_by_id;
@@ -103,20 +103,20 @@ async fn submit_inner(
     }
     let schedule = find_schedule_by_id(&state.pool, session.schedule_id)
         .await?
-        .ok_or_else(|| {
-            AppError::not_found("SCHEDULE_GONE")
-        })?;
+        .ok_or_else(|| AppError::not_found("SCHEDULE_GONE"))?;
     let min_submit = effective_min_submit(session.policy.as_ref(), schedule.min_submit_minutes);
     if min_submit > 0 && now < earliest_submit_at(session.started_at, min_submit, session.deadline)
     {
-        return Err(AppError::conflict("MIN_SUBMIT").with("minutes", &min_submit));
+        return Err(AppError::conflict("MIN_SUBMIT").with("minutes", min_submit));
     }
     let actual_count =
         flush_pending_and_count(state, actor, session.id, req.pending_answers, now).await?;
     if let Some(expected) = req.expected_answer_count
         && actual_count < expected
     {
-        return Err(AppError::conflict("SHORTFALL").with("received", &actual_count).with("expected", &expected));
+        return Err(AppError::conflict("SHORTFALL")
+            .with("received", actual_count)
+            .with("expected", expected));
     }
     if let Some(violations) = req.violations.filter(|&v| v > 0) {
         repo::sessions::record_violations(&state.pool, session.id, violations).await?;

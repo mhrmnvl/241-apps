@@ -2557,7 +2557,9 @@ impl StudentLookupPort for CountingStudentLookup {
     async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError> {
         self.counters.by_ids_calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_by_ids {
-            return Err(AppError::service_unavailable_text("student list_by_ids down"));
+            return Err(AppError::service_unavailable_text(
+                "student list_by_ids down",
+            ));
         }
         Ok(self
             .students

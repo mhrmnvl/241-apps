@@ -87,7 +87,11 @@ describe('errorSentence', () => {
     const refusal = { code: 'UNKNOWN', message: 'Unknown', data: {} }
     expect(refusalSentence(refusal)).toBe('Unknown')
     expect(
-      refusalSentence({ ...refusal, code: 'CLASS_FULL', data: { name: 'VII-A', capacity: 32 } }),
+      refusalSentence({
+        ...refusal,
+        code: 'CLASS_FULL',
+        data: { name: 'VII-A', capacity: 32 },
+      }),
     ).toBe('Kelas VII-A sudah penuh (32 siswa).')
   })
 

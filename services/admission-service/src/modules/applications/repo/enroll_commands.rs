@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::shared::enums::{AdmissionStatus};
+use crate::shared::enums::AdmissionStatus;
 
 const MAX_YEAR_RETRY: usize = 5;
 
@@ -64,9 +64,9 @@ async fn transition_accepted_to_enrolling(
     match res {
         Ok(done) if done.rows_affected() == 1 => Ok(()),
         Ok(_) => Err(app_changed_err()),
-        Err(sqlx::Error::Database(ref db_err)) if db_err.code().as_deref() == Some("23505") => Err(
-            AppError::conflict("NIS_CONFLICT"),
-        ),
+        Err(sqlx::Error::Database(ref db_err)) if db_err.code().as_deref() == Some("23505") => {
+            Err(AppError::conflict("NIS_CONFLICT"))
+        }
         Err(err) => Err(AppError::from(err)),
     }
 }

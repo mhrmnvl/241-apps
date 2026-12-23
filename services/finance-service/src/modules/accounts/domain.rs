@@ -65,7 +65,9 @@ pub fn validate_code(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "accountCode"));
     }
     if trimmed.chars().count() > MAX_CODE_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "accountCode").with("max", MAX_CODE_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "accountCode")
+            .with("max", MAX_CODE_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -76,7 +78,9 @@ pub fn validate_name(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "accountName"));
     }
     if trimmed.chars().count() > MAX_NAME_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "accountName").with("max", MAX_NAME_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "accountName")
+            .with("max", MAX_NAME_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -121,14 +125,18 @@ pub fn assert_account_mutable_on_system(
         || patch.is_active == Some(false);
 
     if structural_changed {
-        return Err(AppError::conflict("SYSTEM_ACCOUNT_IMMUTABLE").with("accountCode", &account.code));
+        return Err(
+            AppError::conflict("SYSTEM_ACCOUNT_IMMUTABLE").with("accountCode", &account.code)
+        );
     }
     Ok(())
 }
 
 pub fn assert_system_account_deletable(account: &AccountRow) -> Result<(), AppError> {
     if account.is_system {
-        return Err(AppError::conflict("SYSTEM_ACCOUNT_NOT_DELETABLE").with("accountCode", &account.code));
+        return Err(
+            AppError::conflict("SYSTEM_ACCOUNT_NOT_DELETABLE").with("accountCode", &account.code)
+        );
     }
     Ok(())
 }

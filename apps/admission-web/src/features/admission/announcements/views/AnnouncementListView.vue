@@ -90,10 +90,7 @@ const columns = computed(() =>
 
 const loadError = computed(() =>
   listQuery.isError.value
-    ? readServiceError(
-        listQuery.error.value,
-        'Gagal memuat daftar pengumuman.',
-      )
+    ? readServiceError(listQuery.error.value, 'Gagal memuat daftar pengumuman.')
     : null,
 )
 

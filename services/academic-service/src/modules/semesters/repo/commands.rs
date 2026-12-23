@@ -56,12 +56,7 @@ pub(crate) async fn insert_active_tx(
 ) -> Result<SemesterDto, AppError> {
     let mut tx = pool.begin().await?;
     acquire_active_period_lock(&mut tx).await?;
-    ensure_year_active_in_tx(
-        &mut tx,
-        input.academic_year_id,
-        "SEMESTER_YEAR_NOT_ACTIVE",
-    )
-    .await?;
+    ensure_year_active_in_tx(&mut tx, input.academic_year_id, "SEMESTER_YEAR_NOT_ACTIVE").await?;
     sqlx::query(
         "UPDATE semesters SET is_active = false WHERE is_active = true AND deleted_at IS NULL",
     )
@@ -98,12 +93,7 @@ pub(crate) async fn update_tx(
         .fetch_optional(&mut *tx)
         .await?;
         if is_active.ok_or_else(|| AppError::not_found("SEMESTER_NOT_FOUND"))? {
-            ensure_year_active_in_tx(
-                &mut tx,
-                year_id,
-                "ACTIVE_SEMESTER_NEEDS_ACTIVE_YEAR",
-            )
-            .await?;
+            ensure_year_active_in_tx(&mut tx, year_id, "ACTIVE_SEMESTER_NEEDS_ACTIVE_YEAR").await?;
         }
     }
     let updated_id: Option<Uuid> = sqlx::query_scalar(

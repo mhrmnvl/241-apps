@@ -1,5 +1,5 @@
-use platform_core::storage::upload_guard::file_too_large;
 use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -43,8 +43,7 @@ fn parse_create_input(input: CreateDownloadInput) -> Result<ParsedCreate, AppErr
         .file
         .ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
     let pdf = validate_pdf_upload(&raw_name, raw_bytes)?;
-    let size_bytes = i32::try_from(pdf.size_bytes)
-        .map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
+    let size_bytes = i32::try_from(pdf.size_bytes).map_err(|_| file_too_large(MAX_UPLOAD_BYTES))?;
     Ok(ParsedCreate {
         title,
         description,

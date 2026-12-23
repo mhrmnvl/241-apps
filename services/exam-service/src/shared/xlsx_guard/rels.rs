@@ -4,7 +4,6 @@ use platform_core::error::AppError;
 use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
 
-
 use super::{UNREADABLE_XLSX, is_worksheet, strip_leading_slash};
 
 struct RelEntry {

@@ -36,7 +36,9 @@ pub fn validate_optional_note(raw: Option<&str>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_NOTE_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", MAX_NOTE_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "notes")
+            .with("max", MAX_NOTE_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -47,7 +49,9 @@ pub fn validate_void_reason(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "cancelReason"));
     }
     if trimmed.chars().count() > MAX_VOID_REASON_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "cancelReason").with("max", MAX_VOID_REASON_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "cancelReason")
+            .with("max", MAX_VOID_REASON_LEN));
     }
     Ok(trimmed.to_owned())
 }
@@ -59,8 +63,7 @@ pub fn validate_create_payment<S: BuildHasher>(
     bills_by_id: &HashMap<Uuid, BillRow, S>,
 ) -> Result<ValidatedPaymentCreation, AppError> {
     validate_allocation_inputs(allocations)?;
-    let cash_account =
-        cash_account.ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
+    let cash_account = cash_account.ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
     if !cash_account.is_active {
         return Err(AppError::bad_request("CASH_ACCOUNT_INACTIVE"));
     }
@@ -128,7 +131,9 @@ fn resolve_target_bill_item<'a, S: BuildHasher>(
         return Err(AppError::conflict("BILL_ITEM_ALREADY_VOIDED"));
     }
     if alloc.amount > compute_bill_item_remaining(item) {
-        return Err(AppError::conflict("OVERPAYMENT_NOT_ALLOWED").with("billItem", &item.description));
+        return Err(
+            AppError::conflict("OVERPAYMENT_NOT_ALLOWED").with("billItem", &item.description)
+        );
     }
     Ok((bill, item))
 }

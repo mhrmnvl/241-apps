@@ -55,9 +55,7 @@ export function usePaymentsMutations() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
-      toast.error(
-        readServiceError(error, 'Gagal mencatat pembayaran loket.'),
-      )
+      toast.error(readServiceError(error, 'Gagal mencatat pembayaran loket.'))
     },
   })
 

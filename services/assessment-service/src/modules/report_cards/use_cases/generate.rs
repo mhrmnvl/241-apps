@@ -23,7 +23,6 @@ use crate::shared::rapor_builder::find_submitted_scores_batch;
 use crate::shared::signers::resolve_default_passing_score;
 use crate::state::AssessmentState;
 
-
 pub(crate) async fn calculate_and_apply_classroom_ranks(
     state: &AssessmentState,
     classroom_id: Uuid,

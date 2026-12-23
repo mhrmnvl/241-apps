@@ -35,7 +35,9 @@ pub(crate) async fn execute(
         .await?
         .is_some()
     {
-        return Err(AppError::conflict("DUPLICATE_CASH_ACCOUNT_CODE").with("cashAccountCode", &valid.code));
+        return Err(
+            AppError::conflict("DUPLICATE_CASH_ACCOUNT_CODE").with("cashAccountCode", &valid.code)
+        );
     }
     let coa_account_id = resolve_coa_account_tx(&mut tx, input.coa_account_id, &valid.name).await?;
     if valid.is_default {

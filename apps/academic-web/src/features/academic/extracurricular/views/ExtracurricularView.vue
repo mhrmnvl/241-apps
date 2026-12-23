@@ -85,9 +85,7 @@ const columns = computed(() =>
         toast.success('Ekstrakurikuler dihapus.')
         closeAlert()
       } catch (err) {
-        toast.error(
-          readServiceError(err, 'Gagal menghapus ekstrakurikuler.'),
-        )
+        toast.error(readServiceError(err, 'Gagal menghapus ekstrakurikuler.'))
       } finally {
         setLoading(false)
       }

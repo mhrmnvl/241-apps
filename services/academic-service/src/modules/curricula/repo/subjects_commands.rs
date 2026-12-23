@@ -65,8 +65,7 @@ pub(crate) async fn update(
     .bind(input.passing_score)
     .fetch_optional(pool)
     .await?;
-    let updated_id =
-        updated.ok_or_else(|| AppError::not_found("CURRICULUM_SUBJECT_NOT_FOUND"))?;
+    let updated_id = updated.ok_or_else(|| AppError::not_found("CURRICULUM_SUBJECT_NOT_FOUND"))?;
     subjects_queries::find_by_id(pool, updated_id).await
 }
 

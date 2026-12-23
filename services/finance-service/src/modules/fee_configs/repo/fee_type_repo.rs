@@ -141,7 +141,12 @@ pub(in crate::modules::fee_configs) async fn insert_fee_type(
         .bind(input.is_active)
         .fetch_one(pool)
         .await
-        .map_err(|err| map_unique_error(err, AppError::conflict("DUPLICATE_FEE_TYPE_CODE").with("code", &input.code)))?;
+        .map_err(|err| {
+            map_unique_error(
+                err,
+                AppError::conflict("DUPLICATE_FEE_TYPE_CODE").with("code", &input.code),
+            )
+        })?;
     FeeTypeRow::try_from(row)
 }
 
@@ -171,6 +176,11 @@ pub(in crate::modules::fee_configs) async fn update_fee_type_tx(
         .bind(input.is_active)
         .fetch_one(&mut **tx)
         .await
-        .map_err(|err| map_unique_error(err, AppError::conflict("DUPLICATE_FEE_TYPE_CODE").with("code", &input.code)))?;
+        .map_err(|err| {
+            map_unique_error(
+                err,
+                AppError::conflict("DUPLICATE_FEE_TYPE_CODE").with("code", &input.code),
+            )
+        })?;
     FeeTypeRow::try_from(row)
 }

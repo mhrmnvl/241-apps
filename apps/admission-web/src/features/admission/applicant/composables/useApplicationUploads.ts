@@ -119,9 +119,7 @@ export function useApplicationUploads(options: UseApplicationUploadsOptions) {
       paymentFile.value = null
       toast.success('Bukti pembayaran berhasil diunggah.')
     } catch (err: unknown) {
-      toast.error(
-        readServiceError(err, 'Gagal mengunggah bukti pembayaran.'),
-      )
+      toast.error(readServiceError(err, 'Gagal mengunggah bukti pembayaran.'))
     } finally {
       uploadingPayment.value = false
     }

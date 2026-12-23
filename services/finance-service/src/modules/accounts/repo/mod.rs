@@ -103,7 +103,7 @@ pub(super) fn map_account_write_error(err: sqlx::Error, code: &str) -> AppError 
     if let sqlx::Error::Database(ref db_err) = err
         && db_err.code().as_deref() == Some("23505")
     {
-        return AppError::conflict("DUPLICATE_ACCOUNT_CODE").with("accountCode", &code);
+        return AppError::conflict("DUPLICATE_ACCOUNT_CODE").with("accountCode", code);
     }
     AppError::from(err)
 }

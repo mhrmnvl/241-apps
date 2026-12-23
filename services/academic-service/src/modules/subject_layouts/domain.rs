@@ -46,7 +46,9 @@ fn validate_parent_label(raw: Option<String>) -> Result<Option<String>, AppError
         return Ok(None);
     }
     if trimmed.chars().count() > MAX_PARENT_LABEL_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "subjectGroupLabel").with("max", MAX_PARENT_LABEL_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "subjectGroupLabel")
+            .with("max", MAX_PARENT_LABEL_CHARS));
     }
     Ok(Some(trimmed.to_owned()))
 }

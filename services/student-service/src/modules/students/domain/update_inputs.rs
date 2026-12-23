@@ -116,7 +116,9 @@ fn validate_optional_code(
     };
     let trimmed = value.trim();
     if trimmed.chars().count() > max {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max));
     }
     Ok(Some(trimmed.to_owned()))
 }

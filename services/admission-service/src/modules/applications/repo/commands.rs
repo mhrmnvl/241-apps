@@ -122,8 +122,7 @@ pub(in crate::modules::applications) async fn set_revision_needed_tx(
     .bind(application_id)
     .fetch_optional(&mut *tx)
     .await?;
-    let status_str =
-        raw.ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
+    let status_str = raw.ok_or_else(|| AppError::not_found("APPLICATION_NOT_FOUND"))?;
     let status = status_str
         .parse::<AdmissionStatus>()
         .map_err(|e| AppError::internal(e.to_string()))?;

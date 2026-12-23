@@ -53,7 +53,10 @@ export const examScheduleService = {
     } catch (err: unknown) {
       return {
         success: false,
-        error: readServiceError(err, 'Gagal memuat siswa yang belum mengerjakan.'),
+        error: readServiceError(
+          err,
+          'Gagal memuat siswa yang belum mengerjakan.',
+        ),
       }
     }
   },

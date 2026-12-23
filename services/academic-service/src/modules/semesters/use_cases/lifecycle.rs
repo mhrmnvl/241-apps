@@ -20,7 +20,7 @@ pub(crate) async fn delete(state: &AcademicState, id: Uuid) -> Result<(), AppErr
         return Err(AppError::bad_request("SEMESTER_ACTIVE"));
     }
     if let Some(dep) = dependents::find_first_dependent(state, id).await? {
-        return Err(AppError::bad_request("SEMESTER_NOT_DELETABLE").with("dependent", &dep));
+        return Err(AppError::bad_request("SEMESTER_NOT_DELETABLE").with("dependent", dep));
     }
     commands::soft_delete_tx(&state.pool, id).await
 }

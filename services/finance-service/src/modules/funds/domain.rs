@@ -66,10 +66,12 @@ pub struct FundSystemPatch<'a> {
 pub fn validate_required_text(raw: &str, label: &str, max_len: usize) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_len {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_len));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_len));
     }
     Ok(trimmed.to_owned())
 }
@@ -79,7 +81,9 @@ pub fn validate_description(raw: Option<&str>) -> Result<Option<String>, AppErro
         return Ok(None);
     };
     if trimmed.chars().count() > MAX_DESCRIPTION_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "description").with("max", MAX_DESCRIPTION_LEN));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "description")
+            .with("max", MAX_DESCRIPTION_LEN));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -93,7 +97,9 @@ pub fn apply_description_patch(
         PatchField::Clear => Ok(None),
         PatchField::Set(value) => {
             if value.chars().count() > MAX_DESCRIPTION_LEN {
-                return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "description").with("max", MAX_DESCRIPTION_LEN));
+                return Err(AppError::bad_request("FIELD_TOO_LONG")
+                    .with("field", "description")
+                    .with("max", MAX_DESCRIPTION_LEN));
             }
             Ok(Some(value))
         }

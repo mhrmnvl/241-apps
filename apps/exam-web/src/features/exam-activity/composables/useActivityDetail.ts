@@ -64,7 +64,10 @@ export function useActivityDetail(activityId: Ref<string>) {
       await examActivityApi.setAutoStatus(current.id, next)
       detail.value = { ...current, autoStatus: next }
     } catch (err: unknown) {
-      autoStatusError.value = readServiceError(err, 'Status otomatis gagal diubah.')
+      autoStatusError.value = readServiceError(
+        err,
+        'Status otomatis gagal diubah.',
+      )
     } finally {
       autoStatusSaving.value = false
     }

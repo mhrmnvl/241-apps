@@ -16,11 +16,10 @@ pub(in crate::modules::document_types) async fn execute(
     actor_id: Uuid,
     req: CreateDocumentTypeRequest,
 ) -> Result<DocumentTypeDto, AppError> {
-    let name = require_trimmed_non_empty(
-        &req.name,
-        100, "documentTypeName")?;
-    let requirement = resolve_requirement(req.requirement, req.is_required)
-        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "documentRequirement"))?;
+    let name = require_trimmed_non_empty(&req.name, 100, "documentTypeName")?;
+    let requirement = resolve_requirement(req.requirement, req.is_required).ok_or_else(|| {
+        AppError::bad_request("FIELD_REQUIRED").with("field", "documentRequirement")
+    })?;
     let late_due_months = resolve_late_due_months(requirement, req.late_due_months)?;
 
     if repo::reader::name_taken(&state.pool, &name, None).await? {

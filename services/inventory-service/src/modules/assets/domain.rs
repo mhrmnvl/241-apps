@@ -122,14 +122,14 @@ pub fn validate_quantity(qty: Option<i32>) -> Result<i32, AppError> {
 
 pub fn validate_non_negative_i64(field: &str, value: i64) -> Result<i64, AppError> {
     if value < 0 {
-        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", &field));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", field));
     }
     Ok(value)
 }
 
 pub fn validate_non_negative_i32(field: &str, value: i32) -> Result<i32, AppError> {
     if value < 0 {
-        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", &field));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", field));
     }
     Ok(value)
 }

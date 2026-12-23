@@ -98,9 +98,7 @@ pub fn settle_kip(
 }
 
 pub fn validate_register_input(input: &RegisterApplicantInput) -> Result<(), AppError> {
-    let _ = require_trimmed_non_empty(
-        &input.full_name,
-        100, "fullName")?;
+    let _ = require_trimmed_non_empty(&input.full_name, 100, "fullName")?;
     if !is_valid_email(&input.email) {
         return Err(AppError::bad_request("FIELD_INVALID").with("field", "email"));
     }
@@ -111,7 +109,9 @@ pub fn validate_register_input(input: &RegisterApplicantInput) -> Result<(), App
         .filter(|s| !s.is_empty())
         && phone.chars().count() > 15
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "phone").with("max", 15));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "phone")
+            .with("max", 15));
     }
     platform_core::password_policy::check_password(&input.password, Some(input.email.trim()))?;
     if input.password_confirm.is_empty() || input.password != input.password_confirm {
@@ -127,12 +127,8 @@ pub fn validate_payment_fields(
     input: &UploadPaymentProofInput,
     today: Date,
 ) -> Result<(String, String, Date), AppError> {
-    let bank_name = require_trimmed_non_empty(
-        &input.bank_name,
-        100, "bankName")?;
-    let sender = require_trimmed_non_empty(
-        &input.sender_account_name,
-        100, "senderName")?;
+    let bank_name = require_trimmed_non_empty(&input.bank_name, 100, "bankName")?;
+    let sender = require_trimmed_non_empty(&input.sender_account_name, 100, "senderName")?;
     let date = require_date(&input.transfer_date)?;
     if date > today {
         return Err(AppError::bad_request("TRANSFER_DATE_IN_FUTURE"));

@@ -30,7 +30,10 @@ pub fn admission_source_ref(payment_id: Uuid) -> String {
 pub fn validate_admission_queue_limit(limit: Option<i64>) -> Result<i64, AppError> {
     let resolved = limit.unwrap_or(DEFAULT_ADMISSION_QUEUE_LIMIT);
     if !(1..=ADMISSION_FETCH_LIMIT).contains(&resolved) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "limit").with("min", 1).with("max", ADMISSION_FETCH_LIMIT));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "limit")
+            .with("min", 1)
+            .with("max", ADMISSION_FETCH_LIMIT));
     }
     Ok(resolved)
 }
@@ -89,13 +92,15 @@ pub fn validate_admission_payment_selection<'a, S: BuildHasher>(
     let mut resolved = Vec::with_capacity(payment_ids.len());
     for &payment_id in payment_ids {
         let payment = payments_by_id.get(&payment_id).ok_or_else(|| {
-            AppError::not_found("ADMISSION_PAYMENT_NOT_FOUND").with("paymentId", &payment_id)
+            AppError::not_found("ADMISSION_PAYMENT_NOT_FOUND").with("paymentId", payment_id)
         })?;
         if payment.amount <= 0 {
-            return Err(AppError::bad_request("ADMISSION_PAYMENT_NOT_POSITIVE").with("paymentId", &payment_id));
+            return Err(AppError::bad_request("ADMISSION_PAYMENT_NOT_POSITIVE")
+                .with("paymentId", payment_id));
         }
         if payment.status != AdmissionPaymentStatus::Verified {
-            return Err(AppError::bad_request("ADMISSION_PAYMENT_NOT_VERIFIED").with("paymentId", &payment_id));
+            return Err(AppError::bad_request("ADMISSION_PAYMENT_NOT_VERIFIED")
+                .with("paymentId", payment_id));
         }
         resolved.push(payment);
     }
@@ -106,8 +111,7 @@ pub fn validate_admission_posting_targets(
     cash_account: Option<CashAccountRow>,
     ppdb_fund: Option<FundRow>,
 ) -> Result<(CashAccountRow, FundRow), AppError> {
-    let cash_account =
-        cash_account.ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
+    let cash_account = cash_account.ok_or_else(|| AppError::not_found("CASH_ACCOUNT_NOT_FOUND"))?;
     if !cash_account.is_active {
         return Err(AppError::bad_request("CASH_ACCOUNT_INACTIVE"));
     }

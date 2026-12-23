@@ -129,8 +129,8 @@ async fn insert_journal_lines_tx(
     let mut posted_lines = Vec::with_capacity(lines.len());
     for (idx, line) in lines.into_iter().enumerate() {
         let line_id = Uuid::new_v4();
-        let line_order = i32::try_from(idx + 1)
-            .map_err(|_| AppError::bad_request("TOO_MANY_JOURNAL_LINES"))?;
+        let line_order =
+            i32::try_from(idx + 1).map_err(|_| AppError::bad_request("TOO_MANY_JOURNAL_LINES"))?;
         sqlx::query(
             "INSERT INTO journal_lines \
              (id, journal_entry_id, line_order, account_id, fund_id, category_id, debit, credit, memo) \
@@ -170,7 +170,7 @@ fn map_insert_error(err: sqlx::Error, source_ref: Option<&str>) -> AppError {
                 .message()
                 .contains("journal_entries_source_ref_posted_key"))
     {
-        return AppError::conflict("DUPLICATE_SOURCE_REF").with("sourceRef", &reference);
+        return AppError::conflict("DUPLICATE_SOURCE_REF").with("sourceRef", reference);
     }
     AppError::from(err)
 }

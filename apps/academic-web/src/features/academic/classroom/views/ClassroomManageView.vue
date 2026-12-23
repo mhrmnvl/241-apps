@@ -63,10 +63,7 @@ async function handleSaveInfo(values: ClassroomFormValues) {
     await state.updateClassroomInfo(values)
     isEditInfoOpen.value = false
   } catch (error: unknown) {
-    infoFormError.value = readServiceError(
-      error,
-      'Gagal memperbarui kelas.',
-    )
+    infoFormError.value = readServiceError(error, 'Gagal memperbarui kelas.')
   }
 }
 

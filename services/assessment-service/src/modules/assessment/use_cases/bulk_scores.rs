@@ -11,7 +11,6 @@ use crate::platform::enrollment_lookup::EnrollmentSummary;
 use crate::shared::classroom_lock::load_class_scope;
 use crate::state::AssessmentState;
 
-
 pub(crate) async fn bulk_upsert(
     state: &AssessmentState,
     user: &AuthenticatedUser,
@@ -126,9 +125,9 @@ async fn execute_bulk_upsert(
         .academic
         .list_teaching_assignments(&[item.teaching_assignment_id])
         .await?;
-    let ta = assignments.first().ok_or_else(|| {
-        AppError::bad_request("TEACHING_ASSIGNMENT_NOT_FOUND")
-    })?;
+    let ta = assignments
+        .first()
+        .ok_or_else(|| AppError::bad_request("TEACHING_ASSIGNMENT_NOT_FOUND"))?;
     let class =
         load_class_scope(state.enrollments.as_ref(), ta.classroom_id, ta.semester_id).await?;
     let mut tx = state.pool.begin().await?;

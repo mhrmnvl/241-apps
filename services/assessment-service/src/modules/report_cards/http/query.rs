@@ -84,12 +84,12 @@ fn apply_pair(
 
 fn parse_i64(raw: &str, field: &str) -> Result<i64, AppError> {
     raw.parse::<i64>()
-        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", &field))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", field))
 }
 
 fn parse_uuid(raw: &str, field: &str) -> Result<Uuid, AppError> {
     raw.parse::<Uuid>()
-        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", &field))
+        .map_err(|_| AppError::bad_request("INVALID_REQUEST").with("field", field))
 }
 
 fn parse_bool(raw: &str) -> Result<bool, AppError> {

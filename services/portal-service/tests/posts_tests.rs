@@ -686,7 +686,7 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
     assert_eq!(st_422_a, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(body_422_a["code"], "INCOMPLETE_CONTENT");
     assert_eq!(
-        body_422_a["missingFields"],
+        body_422_a["data"]["missingFields"],
         json!(["categoryId", "coverFileId"])
     );
 
@@ -713,7 +713,10 @@ async fn post_publish_validation_422_schedule_audit_unpublish_archive_pin_delete
     )
     .await?;
     assert_eq!(st_422_alt, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(body_422_alt["missingFields"], json!(["coverAltText"]));
+    assert_eq!(
+        body_422_alt["data"]["missingFields"],
+        json!(["coverAltText"])
+    );
 
     let (st_add_alt, _, _) = send_json(
         &h.app,
@@ -1378,7 +1381,7 @@ async fn restored_post_with_soft_deleted_category_fails_publish_422(pool: PgPool
     .await?;
     assert_eq!(st_pub, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(pub_body["code"], "INCOMPLETE_CONTENT");
-    assert_eq!(pub_body["missingFields"], json!(["categoryId"]));
+    assert_eq!(pub_body["data"]["missingFields"], json!(["categoryId"]));
     Ok(())
 }
 

@@ -1,9 +1,9 @@
 pub(super) mod builder;
 pub(super) mod verifier;
 
+use jiff::Timestamp;
 use platform_core::error::AppError;
 use platform_core::storage::upload_guard::{file_too_large, invalid_file_type};
-use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -127,7 +127,9 @@ pub(super) fn validate_seb_name(name: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "configName"));
     }
     if name.chars().count() > MAX_SEB_NAME_LEN {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "configName").with("max", 100));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "configName")
+            .with("max", 100));
     }
     Ok(name.to_owned())
 }
@@ -164,7 +166,10 @@ pub(super) fn validate_quit_password(password: Option<&str>) -> Result<Option<St
     };
     let len = pw.chars().count();
     if !(MIN_QUIT_PASSWORD_LEN..=MAX_QUIT_PASSWORD_LEN).contains(&len) {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "quitPassword").with("min", 6).with("max", 100));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "quitPassword")
+            .with("min", 6)
+            .with("max", 100));
     }
     Ok(Some(pw.to_owned()))
 }
@@ -206,13 +211,10 @@ mod tests {
         for bad in ["xyz", &"a".repeat(63), &"a".repeat(65), &"g".repeat(64)] {
             let err = validate_config_key(bad)
                 .err()
-                .map(|e| (e.status_code(), e.to_string()));
+                .map(|e| (e.status_code(), e.into_refusal().code));
             assert_eq!(
                 err,
-                Some((
-                    StatusCode::BAD_REQUEST,
-                    "Config Key harus 64 karakter heksadesimal".to_owned()
-                ))
+                Some((StatusCode::BAD_REQUEST, "INVALID_CONFIG_KEY".to_owned()))
             );
         }
         Ok(())

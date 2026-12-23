@@ -49,9 +49,7 @@ pub(super) async fn get_mine(
 ) -> Result<PayslipDetailDto, AppError> {
     let header = repo::find_own_approved(&state.pool, user_id, query.year, query.month)
         .await?
-        .ok_or_else(|| {
-            AppError::not_found("PAYSLIP_NOT_APPROVED")
-        })?;
+        .ok_or_else(|| AppError::not_found("PAYSLIP_NOT_APPROVED"))?;
     let detail = hydrate_detail(state, header).await?;
     let user_str = user_id.to_string();
     let slip_id_str = detail.id.to_string();

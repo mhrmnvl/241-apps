@@ -396,23 +396,13 @@ async fn assert_auth_and_validations(app: &TestApp, fx: &RolloverFixture) -> Tes
 
     let (st_same, b_same) = post_rollover(app, Some("admin"), fx.sem_odd, fx.sem_odd).await?;
     assert_eq!(st_same, StatusCode::BAD_REQUEST);
-    assert!(
-        b_same["message"]
-            .as_str()
-            .unwrap_or("")
-            .contains("Semester asal dan semester tujuan harus berbeda")
-    );
+    assert_eq!(b_same["code"], "SAME_SOURCE_AND_TARGET_SEMESTER");
 
     assert_not_found_validations(app, fx).await?;
 
     let (st_yr, b_yr) = post_rollover(app, Some("admin"), fx.sem_odd, fx.sem_other_year).await?;
     assert_eq!(st_yr, StatusCode::BAD_REQUEST);
-    assert!(
-        b_yr["message"]
-            .as_str()
-            .unwrap_or("")
-            .contains("Pindah semester hanya untuk tahun ajaran yang sama")
-    );
+    assert_eq!(b_yr["code"], "SEMESTER_ROLLOVER_SAME_YEAR_ONLY");
     assert_eq!(app.student_lookup.call_count(), 0);
     Ok(())
 }
@@ -543,12 +533,7 @@ async fn assert_same_type_rejected(
     let calls_before = app.student_lookup.call_count();
     let (st, body) = post_rollover(app, Some("admin"), fx.sem_odd, sem_dup_type).await?;
     assert_eq!(st, StatusCode::BAD_REQUEST);
-    assert!(
-        body["message"]
-            .as_str()
-            .unwrap_or("")
-            .contains("Semester asal dan semester tujuan harus berbeda jenis")
-    );
+    assert_eq!(body["code"], "SEMESTER_ROLLOVER_SAME_TYPE");
     assert_eq!(app.student_lookup.call_count(), calls_before);
     Ok(())
 }

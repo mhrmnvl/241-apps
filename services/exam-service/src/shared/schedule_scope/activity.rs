@@ -5,7 +5,6 @@ use crate::shared::policy::{ExamCategory, ExamType, category_of};
 
 use super::{ScheduleScope, forbidden_schedule};
 
-
 #[derive(Debug, Clone)]
 pub struct ActivityScopeTarget {
     pub exam_type: ExamType,

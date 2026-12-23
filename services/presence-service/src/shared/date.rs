@@ -24,9 +24,7 @@ fn local_to_utc(ndt: DateTime, tz: &TimeZone) -> Timestamp {
 }
 
 pub fn require_date(raw: &str) -> Result<Date, AppError> {
-    parse_flexible_date(raw).ok_or_else(|| {
-        AppError::bad_request("INVALID_DATE").with("value", &raw)
-    })
+    parse_flexible_date(raw).ok_or_else(|| AppError::bad_request("INVALID_DATE").with("value", raw))
 }
 
 pub fn parse_flexible_timestamp_bound(
@@ -36,28 +34,26 @@ pub fn parse_flexible_timestamp_bound(
 ) -> Result<Timestamp, AppError> {
     let trimmed = raw.trim();
     if is_iso_date(trimmed) {
-        let date = trimmed.parse::<Date>().map_err(|_| {
-            AppError::bad_request("INVALID_DATE").with("value", &raw)
-        })?;
+        let date = trimmed
+            .parse::<Date>()
+            .map_err(|_| AppError::bad_request("INVALID_DATE").with("value", raw))?;
         let (start, end) = jakarta_day_range(date, tz);
         return Ok(if is_end { end } else { start });
     }
     if let Ok(ts) = trimmed.parse::<Timestamp>() {
         return Ok(ts);
     }
-    Err(AppError::bad_request("INVALID_DATE").with("value", &raw))
+    Err(AppError::bad_request("INVALID_DATE").with("value", raw))
 }
 
 pub fn month_bounds(year: i32, month: u32) -> Result<(Date, Date), AppError> {
     if !(2000..=2100).contains(&year) || !(1..=12).contains(&month) {
         return Err(AppError::bad_request("INVALID_PERIOD"));
     }
-    let year_i16 = i16::try_from(year)
-        .map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
-    let month_i8 = i8::try_from(month)
-        .map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
-    let first = Date::new(year_i16, month_i8, 1)
-        .map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
+    let year_i16 = i16::try_from(year).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
+    let month_i8 = i8::try_from(month).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
+    let first =
+        Date::new(year_i16, month_i8, 1).map_err(|_| AppError::bad_request("INVALID_PERIOD"))?;
     let last = first.last_of_month();
     Ok((first, last))
 }

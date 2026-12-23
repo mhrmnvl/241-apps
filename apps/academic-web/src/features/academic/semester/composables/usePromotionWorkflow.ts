@@ -94,10 +94,7 @@ export function usePromotionWorkflow() {
     (error) => {
       if (error) {
         toast.error(
-          readServiceError(
-            error,
-            'Gagal memuat rekomendasi kenaikan kelas.',
-          ),
+          readServiceError(error, 'Gagal memuat rekomendasi kenaikan kelas.'),
         )
       }
     },

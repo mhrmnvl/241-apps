@@ -208,8 +208,8 @@ mod tests {
         assert_eq!(
             parse_score_sheet(over.as_bytes(), "nilai.csv")
                 .err()
-                .map(|e| e.to_string()),
-            Some("Maksimal 500 baris per berkas".to_owned())
+                .map(|e| e.into_refusal().code),
+            Some("TOO_MANY_ROWS".to_owned())
         );
     }
 
@@ -278,8 +278,8 @@ mod tests {
         assert_eq!(
             parse_score_sheet(&malformed, "bad.xlsx")
                 .err()
-                .map(|e| e.to_string()),
-            Some("Berkas Excel tidak bisa dibaca".to_owned())
+                .map(|e| e.into_refusal().code),
+            Some("INVALID_EXCEL_FILE".to_owned())
         );
 
         let external_rel = zip_replace(&built, "xl/_rels/workbook.xml.rels", |xml| {
@@ -292,8 +292,8 @@ mod tests {
         assert_eq!(
             parse_score_sheet(&external_rel, "ext.xlsx")
                 .err()
-                .map(|e| e.to_string()),
-            Some("Berkas Excel tidak bisa dibaca".to_owned())
+                .map(|e| e.into_refusal().code),
+            Some("INVALID_EXCEL_FILE".to_owned())
         );
 
         let mut bomb_cursor = Cursor::new(Vec::new());
@@ -309,8 +309,8 @@ mod tests {
         assert_eq!(
             parse_score_sheet(&bomb_cursor.into_inner(), "many.xlsx")
                 .err()
-                .map(|e| e.to_string()),
-            Some("Berkas berisi terlalu banyak bagian".to_owned())
+                .map(|e| e.into_refusal().code),
+            Some("TOO_MANY_FILE_PARTS".to_owned())
         );
         Ok(())
     }

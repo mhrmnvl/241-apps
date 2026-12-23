@@ -150,10 +150,7 @@ export function useAssessmentItemForm(options: {
         }
         form.resetForm()
       } catch (err) {
-        formError.value = readServiceError(
-          err,
-          'Gagal menyimpan data tugas.',
-        )
+        formError.value = readServiceError(err, 'Gagal menyimpan data tugas.')
       } finally {
         isSaving.value = false
       }

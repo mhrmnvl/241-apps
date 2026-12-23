@@ -1,5 +1,6 @@
-use platform_core::error::AppError;
 use jiff::Timestamp;
+use platform_core::error::AppError;
+use platform_core::storage::upload_guard::file_too_large;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -9,11 +10,11 @@ use crate::modules::exam_rooms::domain::attendance_scope::{
 };
 use crate::modules::exam_rooms::repo;
 use crate::shared::multipart::UploadedFilePart;
+use crate::shared::upload_magic::REPORT_FILE_MAX_BYTES;
 use crate::state::ExamState;
 
 use super::audit_mirror;
 use super::report_files::discard_object;
-
 
 pub(crate) struct AttendanceUploadInput {
     pub(crate) kind: AttendanceKind,
@@ -122,8 +123,8 @@ pub(crate) async fn upload_attendance_file(
     assert_event_exists(state, event_id).await?;
     let (room_id, slot_id) = validate_scope(state, event_id, &input).await?;
     let detected = validate_report_upload(&input.file.bytes)?;
-    let size_bytes = i32::try_from(input.file.bytes.len())
-        .map_err(|_| AppError::payload_too_large("Ukuran berkas maksimal 10 MB"))?;
+    let size_bytes =
+        i32::try_from(input.file.bytes.len()).map_err(|_| file_too_large(REPORT_FILE_MAX_BYTES))?;
     let storage_key = format!("exam/attendance/{}", Uuid::new_v4());
     state
         .storage

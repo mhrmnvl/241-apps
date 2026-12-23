@@ -16,7 +16,9 @@ fn not_found(kind: SimpleListKind) -> AppError {
 }
 
 fn duplicate_name(kind: SimpleListKind, name: &str) -> AppError {
-    AppError::conflict("DUPLICATE_OPTION").with("optionList", kind.path()).with("name", name)
+    AppError::conflict("DUPLICATE_OPTION")
+        .with("optionList", kind.path())
+        .with("name", name)
 }
 
 pub(super) async fn list_paged(
@@ -85,7 +87,9 @@ pub(super) async fn remove(
     if kind.checks_occupation_usage() {
         let in_use = state.student_lookup.count_parents_by_occupation(id).await?;
         if in_use > 0 {
-            return Err(AppError::conflict("OPTION_IN_USE").with("optionList", kind.path()).with("count", in_use));
+            return Err(AppError::conflict("OPTION_IN_USE")
+                .with("optionList", kind.path())
+                .with("count", in_use));
         }
     }
     if !repo::soft_delete(&state.pool, kind, id).await? {

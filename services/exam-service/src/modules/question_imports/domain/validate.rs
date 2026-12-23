@@ -162,10 +162,7 @@ mod tests {
 
         let mut ci = sample_identity();
         ci.subject_name = "matematika ".to_owned();
-        assert_eq!(
-            validate_identity(&ci, "Matematika", 8),
-            []
-        );
+        assert_eq!(validate_identity(&ci, "Matematika", 8), []);
 
         assert_eq!(
             validate_identity(&sample_identity(), "IPA", 7),

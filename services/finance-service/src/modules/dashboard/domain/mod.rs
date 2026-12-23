@@ -43,12 +43,18 @@ pub fn validate_dashboard_input(
     if let Some(y) = year
         && !(2000..=2100).contains(&y)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "year").with("min", 2000).with("max", 2100));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "year")
+            .with("min", 2000)
+            .with("max", 2100));
     }
     if let Some(m) = months
         && !(1..=24).contains(&m)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "monthCount").with("min", 1).with("max", 24));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "monthCount")
+            .with("min", 1)
+            .with("max", 24));
     }
     let academic_year_scope = parse_academic_year_scope(academic_year_id)?;
     Ok(ValidatedDashboardInput {
@@ -66,9 +72,7 @@ fn parse_academic_year_scope(raw: Option<&str>) -> Result<AcademicYearScope, App
     if value.eq_ignore_ascii_case("ALL") {
         return Ok(AcademicYearScope::All);
     }
-    let id = Uuid::parse_str(value).map_err(|_| {
-        AppError::bad_request("INVALID_FILTER")
-    })?;
+    let id = Uuid::parse_str(value).map_err(|_| AppError::bad_request("INVALID_FILTER"))?;
     Ok(AcademicYearScope::Specific(id))
 }
 

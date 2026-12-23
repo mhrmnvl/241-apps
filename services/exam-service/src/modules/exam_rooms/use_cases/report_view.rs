@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_rooms::domain::monitor::{ExamRoomActivityRef, MonitorSessionRecord};
@@ -77,11 +77,7 @@ async fn load_report_lookups(
         .collect();
     let (students, class_rows) =
         tokio::try_join!(resolve_student_directory(state, &student_ids), async {
-            state
-                .academic
-                .classrooms_by_ids(&class_ids)
-                .await
-                .map_err(AppError::from)
+            state.academic.classrooms_by_ids(&class_ids).await
         },)?;
     let class_names = class_rows.iter().map(|c| (c.id, c.name.clone())).collect();
     let class_grades: HashMap<Uuid, Uuid> = class_rows.iter().map(|c| (c.id, c.grade_id)).collect();

@@ -11,9 +11,7 @@ use crate::modules::applicant::domain::dto::{
 };
 use crate::modules::applicant::domain::dto_parts::{AdmissionDocumentDto, AdmissionPaymentDto};
 use crate::modules::applicant::use_cases::{upload_attachment, upload_doc, upload_payment};
-use crate::shared::upload::{
-    extract_multipart_file, extract_multipart_parts, upload_error,
-};
+use crate::shared::upload::{extract_multipart_file, extract_multipart_parts, upload_error};
 use crate::state::AdmissionState;
 
 #[utoipa::path(

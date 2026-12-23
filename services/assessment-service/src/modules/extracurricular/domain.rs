@@ -74,7 +74,9 @@ pub(crate) fn validate_save_scores(
         let description = match item.description {
             Some(raw) => {
                 if raw.chars().count() > MAX_DESCRIPTION_LEN {
-                    return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "extracurricularDescription").with("max", 500));
+                    return Err(AppError::bad_request("FIELD_TOO_LONG")
+                        .with("field", "extracurricularDescription")
+                        .with("max", 500));
                 }
                 let trimmed = raw.trim();
                 (!trimmed.is_empty()).then(|| trimmed.to_owned())

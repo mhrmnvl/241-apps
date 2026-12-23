@@ -69,10 +69,12 @@ pub(super) fn validate_non_empty(
 ) -> Result<String, AppError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", &label));
+        return Err(AppError::bad_request("FIELD_REQUIRED").with("field", label));
     }
     if trimmed.chars().count() > max_chars {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", &label).with("max", &max_chars));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", label)
+            .with("max", max_chars));
     }
     Ok(trimmed.to_owned())
 }
@@ -89,7 +91,10 @@ fn validate_unique_days(days: Vec<Day>) -> Result<Vec<Day>, AppError> {
 
 fn validate_duration(minutes: i32) -> Result<i32, AppError> {
     if !(MIN_DURATION_MINUTES..=MAX_DURATION_MINUTES).contains(&minutes) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "defaultDuration").with("min", MIN_DURATION_MINUTES).with("max", MAX_DURATION_MINUTES));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "defaultDuration")
+            .with("min", MIN_DURATION_MINUTES)
+            .with("max", MAX_DURATION_MINUTES));
     }
     Ok(minutes)
 }

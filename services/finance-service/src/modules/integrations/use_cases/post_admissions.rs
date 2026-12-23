@@ -112,7 +112,8 @@ async fn post_selected_tx(
         .map_err(|err| {
             map_duplicate_source_ref(
                 err,
-                AppError::conflict("ADMISSION_PAYMENT_ALREADY_IMPORTED").with("paymentId", payment.payment_id),
+                AppError::conflict("ADMISSION_PAYMENT_ALREADY_IMPORTED")
+                    .with("paymentId", payment.payment_id),
             )
         })?;
         entries.push(entry);

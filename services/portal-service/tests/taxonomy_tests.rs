@@ -426,8 +426,8 @@ async fn categories_crud_permissions_partial_unique_slug_and_delete_guard(
     .await?;
     assert_eq!(st_in_use, StatusCode::CONFLICT);
     assert_eq!(in_use_body["code"], "CATEGORY_IN_USE");
-    assert_eq!(in_use_body["count"], 6);
-    let titles: Vec<&str> = in_use_body["sampleTitles"]
+    assert_eq!(in_use_body["data"]["count"], 6);
+    let titles: Vec<&str> = in_use_body["data"]["sampleTitles"]
         .as_array()
         .ok_or("missing sampleTitles")?
         .iter()

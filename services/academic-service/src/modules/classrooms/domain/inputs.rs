@@ -78,7 +78,9 @@ fn validate_code(raw: &str) -> Result<String, AppError> {
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "classroomCode"));
     }
     if trimmed.chars().count() > MAX_CODE_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "classroomCode").with("max", MAX_CODE_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "classroomCode")
+            .with("max", MAX_CODE_CHARS));
     }
     Ok(trimmed.to_owned())
 }
@@ -92,7 +94,9 @@ fn validate_optional_name(raw: Option<String>) -> Result<Option<String>, AppErro
         return Ok(None);
     }
     if trimmed.chars().count() > MAX_NAME_CHARS {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "classroomName").with("max", MAX_NAME_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "classroomName")
+            .with("max", MAX_NAME_CHARS));
     }
     Ok(Some(trimmed.to_owned()))
 }
@@ -102,14 +106,19 @@ fn validate_patch_name(field: PatchField<String>) -> Result<PatchField<String>, 
     if let PatchField::Set(ref value) = normalized
         && value.chars().count() > MAX_NAME_CHARS
     {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "classroomName").with("max", MAX_NAME_CHARS));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "classroomName")
+            .with("max", MAX_NAME_CHARS));
     }
     Ok(normalized)
 }
 
 fn validate_capacity(capacity: i32) -> Result<i32, AppError> {
     if !(MIN_CAPACITY..=MAX_CAPACITY).contains(&capacity) {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "classroomCapacity").with("min", MIN_CAPACITY).with("max", MAX_CAPACITY));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "classroomCapacity")
+            .with("min", MIN_CAPACITY)
+            .with("max", MAX_CAPACITY));
     }
     Ok(capacity)
 }

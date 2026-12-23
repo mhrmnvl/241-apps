@@ -42,7 +42,7 @@ async fn a_full_class_rejects_every_entry_and_saves_nothing(pool: PgPool) -> Tes
     let world = World::start(pool, true).await?;
     let full = &world.rooms[FULL];
     let problems = refusals(&world, (full.id, &full.code), ENTRIES, |status, text| {
-        matches!(status, 0 | 400) && text.contains("8-R0") && text.contains("kurang 1 kursi")
+        matches!(status, 0 | 400) && text.contains("8-R0") && text.contains("\"missing\":1")
     })
     .await?;
     assert_eq!(problems, [] as [String; 0]);
@@ -59,7 +59,7 @@ async fn a_class_without_a_capacity_is_full_not_unlimited(pool: PgPool) -> TestR
     let world = World::start(pool, true).await?;
     let room = &world.rooms[NO_SEATS];
     let problems = refusals(&world, (room.id, &room.code), ENTRIES, |status, text| {
-        matches!(status, 0 | 400) && text.contains("kurang 1 kursi")
+        matches!(status, 0 | 400) && text.contains("\"missing\":1")
     })
     .await?;
     assert_eq!(problems, [] as [String; 0]);
@@ -108,8 +108,7 @@ async fn a_class_without_an_active_semester_is_refused_before_anything_is_create
         .into_iter()
         .filter(|entry| entry.needs_active_semester());
     let problems = refusals(&world, (open.id, &open.code), entries, |status, text| {
-        text.contains("Tidak ada semester aktif")
-            && (status == 0 || (status == 409 && text.contains("NO_ACTIVE_SEMESTER")))
+        matches!(status, 0 | 409) && text.contains("NO_ACTIVE_SEMESTER")
     })
     .await?;
     assert_eq!(problems, [] as [String; 0]);
@@ -226,11 +225,14 @@ async fn promotion_and_its_preview_name_every_full_class(pool: PgPool) -> TestRe
 
     let (status, body) = world.post("/student-promotions", &input).await?;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    let message = body["message"].as_str().unwrap_or_default();
-    for part in ["8-R0", "8-R3", "kurang 2 kursi"] {
-        assert!(message.contains(part), "{message}");
-    }
-    assert!(!message.contains("8-R1:"), "{message}");
+    assert_eq!(body["code"], "CLASS_FULL");
+    let refused: Vec<_> = body["data"]["classes"]
+        .as_array()
+        .ok_or("no classes")?
+        .iter()
+        .map(|class| json!([class["code"], class["missing"]]))
+        .collect();
+    assert_eq!(refused, [json!(["8-R0", 2]), json!(["8-R3", 2])]);
     assert_eq!(world.snapshot().await?, before);
     Ok(())
 }
@@ -377,8 +379,10 @@ async fn import_preview_fails_rows_whose_username_or_nik_is_taken(pool: PgPool) 
     let results = body["data"]["results"].as_array().ok_or("no results")?;
     let statuses: Vec<&Value> = results.iter().map(|row| &row["status"]).collect();
     assert_eq!(statuses, ["FAILED", "FAILED", "SUCCESS"]);
-    let error = |row: usize| results[row]["error"].as_str().unwrap_or_default();
-    assert!(error(0).contains("sudah.ada"), "{}", error(0));
-    assert!(error(1).contains("3204010101100002"), "{}", error(1));
+    for (row, value) in ["sudah.ada", "3204010101100002"].into_iter().enumerate() {
+        let issue = &results[row]["issues"][0];
+        assert_eq!(issue["code"], "REGISTERED_TO_OTHER_ACCOUNT");
+        assert_eq!(issue["data"]["value"], value);
+    }
     Ok(())
 }

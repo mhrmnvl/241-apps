@@ -82,9 +82,9 @@ impl RdmSession for HttpRdmSession {
             .transpose()
             .map_err(|_| RdmGatewayError::new(RdmStep::Rows, "RDM_REPLY_UNKNOWN"))?
             .unwrap_or_default();
-        let bobot = weights_val.get("bobot").ok_or_else(|| {
-            RdmGatewayError::new(RdmStep::Rows, "RDM_WEIGHTS_NOT_SET")
-        })?;
+        let bobot = weights_val
+            .get("bobot")
+            .ok_or_else(|| RdmGatewayError::new(RdmStep::Rows, "RDM_WEIGHTS_NOT_SET"))?;
         let weights = extract_weights(bobot)?;
         let grades: RdmGradesReply = serde_json::from_value(grades_val)
             .map_err(|_| RdmGatewayError::new(RdmStep::Rows, "RDM_REPLY_UNKNOWN"))?;

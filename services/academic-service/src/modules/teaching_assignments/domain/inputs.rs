@@ -78,7 +78,9 @@ impl CreateTeachingAssignmentInput {
             return Err(AppError::bad_request("NO_CLASSROOM_SELECTED"));
         }
         if self.classroom_ids.len() > MAX_CREATE_CLASSROOMS {
-            return Err(AppError::bad_request("TOO_MANY_CLASSROOMS").with("max", MAX_CREATE_CLASSROOMS));
+            return Err(
+                AppError::bad_request("TOO_MANY_CLASSROOMS").with("max", MAX_CREATE_CLASSROOMS)
+            );
         }
         Ok(ValidatedCreateTeachingAssignment {
             employee_id: self.employee_id,
@@ -94,7 +96,10 @@ impl UpdateTeachingAssignmentInput {
         if let PatchField::Set(score) = self.passing_score
             && !(MIN_PASSING_SCORE..=MAX_PASSING_SCORE).contains(&score)
         {
-            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "passingScore").with("min", MIN_PASSING_SCORE).with("max", MAX_PASSING_SCORE));
+            return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+                .with("field", "passingScore")
+                .with("min", MIN_PASSING_SCORE)
+                .with("max", MAX_PASSING_SCORE));
         }
         Ok(ValidatedUpdateTeachingAssignment {
             employee_id: self.employee_id,

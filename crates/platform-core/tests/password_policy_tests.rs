@@ -43,6 +43,8 @@ fn carries_policy_codes_into_bad_requests() {
         (Rule::ContainsUsername, "PASSWORD_CONTAINS_USERNAME"),
         (Rule::ContainsSchoolName, "PASSWORD_CONTAINS_SCHOOL_NAME"),
     ] {
-        assert!(matches!(AppError::from(rule), AppError::BadRequest(refusal) if refusal.code == code));
+        assert!(
+            matches!(AppError::from(rule), AppError::BadRequest(refusal) if refusal.code == code)
+        );
     }
 }

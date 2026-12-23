@@ -1,13 +1,14 @@
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use serde_json::json;
 use uuid::Uuid;
 
 use crate::modules::exam_packages::domain::{
-    ExamPackageDetail, ExamPackageStatus, MAX_PACKAGE_QUESTIONS, PackageQuestionNote, PackageReviewAction, assert_can_change, assert_can_review,
-    assert_can_submit, assert_not_own_review,
+    ExamPackageDetail, ExamPackageStatus, MAX_PACKAGE_QUESTIONS, PackageQuestionNote,
+    PackageReviewAction, assert_can_change, assert_can_review, assert_can_submit,
+    assert_not_own_review,
 };
 use crate::modules::exam_packages::dtos::{
     ApproveExamPackageRequest, PackageQuestionNoteRequest, ReturnExamPackageRequest,
@@ -25,7 +26,9 @@ fn normalize_optional_note(note: Option<String>) -> Result<Option<String>, AppEr
         return Ok(None);
     };
     if raw.chars().count() > MAX_NOTE_LENGTH {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", 1000));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "notes")
+            .with("max", 1000));
     }
     let trimmed = raw.trim();
     Ok((!trimmed.is_empty()).then(|| trimmed.to_owned()))
@@ -46,7 +49,10 @@ fn validate_question_notes(
         }
         let q_note = entry.note.trim();
         if q_note.is_empty() || q_note.chars().count() > MAX_NOTE_LENGTH {
-            return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "questionNote").with("min", 1).with("max", 1000));
+            return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+                .with("field", "questionNote")
+                .with("min", 1)
+                .with("max", 1000));
         }
         notes.push(PackageQuestionNote {
             question_id: entry.question_id,
@@ -151,7 +157,9 @@ pub(crate) async fn return_package(
         return Err(AppError::bad_request("FIELD_REQUIRED").with("field", "returnNote"));
     }
     if text.chars().count() > MAX_NOTE_LENGTH {
-        return Err(AppError::bad_request("FIELD_TOO_LONG").with("field", "notes").with("max", 1000));
+        return Err(AppError::bad_request("FIELD_TOO_LONG")
+            .with("field", "notes")
+            .with("max", 1000));
     }
     let pkg = repo::read::find_by_id(&state.pool, id)
         .await?

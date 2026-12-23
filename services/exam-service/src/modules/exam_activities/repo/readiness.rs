@@ -4,7 +4,6 @@ use platform_core::error::AppError;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
 
-
 #[derive(Debug, Clone, FromRow)]
 pub(crate) struct EventRoomRow {
     pub(crate) id: Uuid,

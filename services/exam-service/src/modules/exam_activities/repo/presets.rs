@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
+use platform_core::error::AppError;
 use serde_json::Value;
 use sqlx::{FromRow, PgPool};
 use uuid::Uuid;
@@ -136,20 +137,14 @@ mod tests {
             .await
             .err()
             .ok_or("expected 500 on corrupt preset list")?;
-        assert!(matches!(
-            list_err,
-            AppError::Internal { .. }
-        ));
+        assert!(matches!(list_err, AppError::Internal { .. }));
         assert_eq!(list_err.status_code(), StatusCode::INTERNAL_SERVER_ERROR);
 
         let upd_err = update_preset(&pool, ExamType::Daily, &json!({ "allowWeb": false }))
             .await
             .err()
             .ok_or("expected 500 on corrupt stored preset")?;
-        assert!(matches!(
-            upd_err,
-            AppError::Internal { .. }
-        ));
+        assert!(matches!(upd_err, AppError::Internal { .. }));
         assert_eq!(upd_err.status_code(), StatusCode::INTERNAL_SERVER_ERROR);
 
         let act_id = Uuid::new_v4();
@@ -176,10 +171,7 @@ mod tests {
             .await
             .err()
             .ok_or("expected 500 on corrupt activity policy")?;
-        assert!(matches!(
-            act_err,
-            AppError::Internal { .. }
-        ));
+        assert!(matches!(act_err, AppError::Internal { .. }));
         assert_eq!(act_err.status_code(), StatusCode::INTERNAL_SERVER_ERROR);
 
         let bogus_row = ActivityRow {
@@ -208,10 +200,7 @@ mod tests {
             .into_entity()
             .err()
             .ok_or("expected 500 on corrupt exam_type")?;
-        assert!(matches!(
-            row_err,
-            AppError::Internal { .. }
-        ));
+        assert!(matches!(row_err, AppError::Internal { .. }));
         Ok(())
     }
 }

@@ -11,12 +11,8 @@ use crate::shared::http_utils::{require_date, require_trimmed_non_empty};
 use crate::state::AdmissionState;
 
 fn build_create_input(req: CreateWaveRequest) -> Result<WaveRepoInput, AppError> {
-    let name = require_trimmed_non_empty(
-        &req.name,
-        100, "waveName")?;
-    let code = require_trimmed_non_empty(
-        &req.code,
-        30, "waveCode")?;
+    let name = require_trimmed_non_empty(&req.name, 100, "waveName")?;
+    let code = require_trimmed_non_empty(&req.code, 30, "waveCode")?;
     let start_date = require_date(&req.start_date)?;
     let end_date = require_date(&req.end_date)?;
     validate_wave_dates(start_date, end_date)?;

@@ -4,7 +4,6 @@ use platform_core::error::AppError;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub(crate) struct SeatedStudent {
     #[sqlx(rename = "event_id")]

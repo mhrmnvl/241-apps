@@ -2,6 +2,7 @@ use std::process::Command;
 
 use academic_service::shared::time_format::require_date;
 use jiff::civil::date;
+use platform_core::error::Refusal;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -19,20 +20,12 @@ fn parse_flexible_date_accepts_date_and_rfc3339_and_rejects_invalid() -> TestRes
         "2026-07-15Tgarbage",
         "",
     ] {
-        assert!(
-            require_date(invalid).is_err(),
+        assert_eq!(
+            require_date(invalid).err().map(|err| err.into_refusal()),
+            Some(Refusal::new("INVALID_DATE")),
             "expected error for {invalid}"
         );
     }
-    let message = |raw: &str| require_date(raw).err().map(|err| err.to_string());
-    assert_eq!(
-        message("2026-02-30").as_deref(),
-        Some("Tanggal tidak valid")
-    );
-    assert_eq!(
-        message("2026-7-5").as_deref(),
-        Some("Format tanggal tidak valid, gunakan YYYY-MM-DD")
-    );
     Ok(())
 }
 

@@ -113,8 +113,10 @@ fn sanitize_segment(raw: &str, fallback: &str) -> String {
 }
 
 pub fn build_storage_key(app_key: AppKey, category_name: Option<&str>, filename: &str) -> String {
-    let folder =
-        category_name.map_or_else(|| "general".to_owned(), |name| sanitize_segment(name, "general"));
+    let folder = category_name.map_or_else(
+        || "general".to_owned(),
+        |name| sanitize_segment(name, "general"),
+    );
     let leaf = filename
         .split(['/', '\\'])
         .next_back()

@@ -96,10 +96,7 @@ const columns = computed(() =>
 
 const loadError = computed(() =>
   wavesQuery.isError.value
-    ? readServiceError(
-        wavesQuery.error.value,
-        'Gagal memuat daftar gelombang.',
-      )
+    ? readServiceError(wavesQuery.error.value, 'Gagal memuat daftar gelombang.')
     : null,
 )
 

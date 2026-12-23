@@ -2,10 +2,7 @@ import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader
 import { computed, ref, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { fundsService } from '../../settings/services/fundsService'
-import {
-  readOverBudget,
-  type OverBudgetDetails,
-} from '../../shared/overBudget'
+import { readOverBudget, type OverBudgetDetails } from '../../shared/overBudget'
 import type { CashTransactionItem, FundItem } from '../../shared/types'
 
 export function useApprovalsDialogs(options: {

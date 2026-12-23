@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_schedules::domain::{
@@ -159,9 +159,7 @@ pub(crate) async fn remove_participant(
     assert_can_write_makeup(state, user, &makeup).await?;
     match repo::participants::remove_participant(&state.pool, schedule_id, student_id).await? {
         RemoveParticipantOutcome::Removed => Ok(()),
-        RemoveParticipantOutcome::NotMakeup => {
-            Err(AppError::not_found("MAKEUP_NOT_FOUND"))
-        }
+        RemoveParticipantOutcome::NotMakeup => Err(AppError::not_found("MAKEUP_NOT_FOUND")),
         RemoveParticipantOutcome::NotParticipant => {
             Err(AppError::not_found("STUDENT_NOT_IN_MAKEUP"))
         }

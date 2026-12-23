@@ -187,7 +187,8 @@ async fn post_payroll_journal_tx(
     .map_err(|err| {
         map_duplicate_source_ref(
             err,
-            AppError::conflict("PAYROLL_RUN_ALREADY_IMPORTED").with("payrollRunId", params.target_run.id),
+            AppError::conflict("PAYROLL_RUN_ALREADY_IMPORTED")
+                .with("payrollRunId", params.target_run.id),
         )
     })
 }

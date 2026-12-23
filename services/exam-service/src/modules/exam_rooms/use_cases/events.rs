@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
-use platform_core::error::AppError;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::exam_activities::assert_exam_event_type;
@@ -26,14 +26,17 @@ pub(crate) struct PaginatedEvents {
 fn validate_name(name: &str) -> Result<(), AppError> {
     let len = name.chars().count();
     if len == 0 || len > 150 {
-        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE").with("field", "examPeriodName").with("min", 1).with("max", 150));
+        return Err(AppError::bad_request("FIELD_LENGTH_OUT_OF_RANGE")
+            .with("field", "examPeriodName")
+            .with("min", 1)
+            .with("max", 150));
     }
     Ok(())
 }
 
 fn validate_non_negative(value: i32, field: &str) -> Result<i32, AppError> {
     if value < 0 {
-        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", &field));
+        return Err(AppError::bad_request("FIELD_NEGATIVE").with("field", field));
     }
     Ok(value)
 }

@@ -125,7 +125,9 @@ async fn issue_all_targets(
         }
         match issue_single_spp(state, ctx, target).await {
             Ok(bill) => created_bills.push(bill),
-            Err(AppError::Conflict(refusal)) if refusal.code == "DUPLICATE_BILL" => skipped_count += 1,
+            Err(AppError::Conflict(refusal)) if refusal.code == "DUPLICATE_BILL" => {
+                skipped_count += 1;
+            }
             Err(err) => return Err(err),
         }
     }

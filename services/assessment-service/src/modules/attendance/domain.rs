@@ -24,7 +24,10 @@ pub(crate) fn validate_recap_range(
     if let Some(m) = month
         && !(1..=12).contains(&m)
     {
-        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE").with("field", "month").with("min", 1).with("max", 12));
+        return Err(AppError::bad_request("FIELD_OUT_OF_RANGE")
+            .with("field", "month")
+            .with("min", 1)
+            .with("max", 12));
     }
     if let Some(y) = year
         && !(1900..=9999).contains(&y)
@@ -35,9 +38,10 @@ pub(crate) fn validate_recap_range(
         return Ok(None);
     };
     let year_i16 = i16::try_from(y).map_err(|_| AppError::bad_request("INVALID_YEAR"))?;
-    let month_i8 = i8::try_from(m).map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "month"))?;
-    let start = Date::new(year_i16, month_i8, 1)
-        .map_err(|_| AppError::bad_request("INVALID_DATE"))?;
+    let month_i8 = i8::try_from(m)
+        .map_err(|_| AppError::bad_request("FIELD_INVALID").with("field", "month"))?;
+    let start =
+        Date::new(year_i16, month_i8, 1).map_err(|_| AppError::bad_request("INVALID_DATE"))?;
     let end = start.last_of_month();
     Ok(Some((start, end)))
 }

@@ -22,7 +22,7 @@ pub(crate) async fn execute(
         .find_semester_context(semester_id)
         .await?
     else {
-        return Err(AppError::not_found("SEMESTER_NOT_FOUND").with("semesterId", &semester_id));
+        return Err(AppError::not_found("SEMESTER_NOT_FOUND").with("semesterId", semester_id));
     };
 
     let prefix = build_prefix(semester.academic_year_name.as_deref(), semester.sequence)?;

@@ -523,7 +523,7 @@ async fn downloads_crud_validation_order_stream_and_cleanup(pool: PgPool) -> Tes
     )
     .await?;
     assert_eq!(dup_s, StatusCode::CONFLICT);
-    assert_eq!(dup_j["message"], json!("Judul berkas sudah ada"));
+    assert_eq!(dup_j["code"], json!("DUPLICATE_DOWNLOAD_TITLE"));
 
     let (c2_s, c2) = send_multipart(
         &h.router,

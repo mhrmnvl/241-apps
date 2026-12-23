@@ -7,5 +7,7 @@ export function isConflictError(err: unknown): boolean {
 export function parseMissingFields(err: unknown): string[] {
   const { missingFields } = readFailure(err).data
   if (!Array.isArray(missingFields)) return []
-  return missingFields.filter((item): item is string => typeof item === 'string')
+  return missingFields.filter(
+    (item): item is string => typeof item === 'string',
+  )
 }

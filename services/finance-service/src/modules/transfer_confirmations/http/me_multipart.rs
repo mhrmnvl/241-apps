@@ -30,10 +30,7 @@ pub(super) async fn extract_confirmation_multipart(
     build_input(payer_user_id, parts)
 }
 
-async fn consume_field(
-    parts: &mut RawConfirmationParts,
-    field: Field<'_>,
-) -> Result<(), AppError> {
+async fn consume_field(parts: &mut RawConfirmationParts, field: Field<'_>) -> Result<(), AppError> {
     let Some(name) = field.name().map(str::to_owned) else {
         return Ok(());
     };
@@ -69,9 +66,9 @@ fn build_input(
     payer_user_id: Uuid,
     parts: RawConfirmationParts,
 ) -> Result<CreateMeConfirmationInput, AppError> {
-    let raw_account = parts
-        .target_cash_account_id
-        .ok_or_else(|| AppError::bad_request("FIELD_REQUIRED").with("field", "targetCashAccount"))?;
+    let raw_account = parts.target_cash_account_id.ok_or_else(|| {
+        AppError::bad_request("FIELD_REQUIRED").with("field", "targetCashAccount")
+    })?;
     let target_cash_account_id: Uuid = raw_account
         .trim()
         .parse()
@@ -85,8 +82,8 @@ fn build_input(
     let raw_items = parts
         .items_json
         .ok_or_else(|| AppError::bad_request("NO_BILL_ITEM_SELECTED"))?;
-    let parsed_items: Vec<TransferConfirmationItemInputDto> = serde_json::from_str(&raw_items)
-        .map_err(|_| AppError::bad_request("INVALID_BODY"))?;
+    let parsed_items: Vec<TransferConfirmationItemInputDto> =
+        serde_json::from_str(&raw_items).map_err(|_| AppError::bad_request("INVALID_BODY"))?;
     let items = parsed_items
         .into_iter()
         .map(|item| TransferConfirmationItemInput {
@@ -99,7 +96,9 @@ fn build_input(
     let UploadedFile {
         name: file_name,
         bytes: file_bytes,
-    } = parts.file.ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
+    } = parts
+        .file
+        .ok_or_else(|| AppError::bad_request("EMPTY_FILE"))?;
 
     Ok(CreateMeConfirmationInput {
         payer_user_id,

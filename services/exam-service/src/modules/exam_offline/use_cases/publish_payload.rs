@@ -52,9 +52,7 @@ async fn load_publish_context(
         activity.as_ref(),
         activity.as_ref().and_then(|a| a.offline_kind),
     ) else {
-        return Err(PrepareError::Permanent(
-            "offline exam activity not found",
-        ));
+        return Err(PrepareError::Permanent("offline exam activity not found"));
     };
     let absences = list_absences_by_schedule_student(&state.pool, schedule.id, result.student_id)
         .await

@@ -3,8 +3,8 @@ mod activity;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use platform_core::error::AppError;
 use platform_core::auth::AuthenticatedUser;
+use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::platform::academic::{AcademicLookupPort, TeachingAssignmentRef};
@@ -13,7 +13,6 @@ use crate::shared::policy::{ExamCategory, ExamType, category_of};
 use crate::shared::teacher_scope::has_permission;
 
 pub use activity::ActivityScopeTarget;
-
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ScopeAccess {

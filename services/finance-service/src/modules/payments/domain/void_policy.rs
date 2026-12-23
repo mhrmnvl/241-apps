@@ -29,7 +29,9 @@ pub fn assert_not_in_locked_deposit(active: Option<&ActiveDepositRef>) -> Result
             CashierDepositStatus::Submitted | CashierDepositStatus::Received
         )
     {
-        return Err(AppError::conflict("PAYMENT_DEPOSITED").with("depositNumber", &deposit.deposit_number).with("status", &deposit.status));
+        return Err(AppError::conflict("PAYMENT_DEPOSITED")
+            .with("depositNumber", &deposit.deposit_number)
+            .with("status", deposit.status));
     }
     Ok(())
 }

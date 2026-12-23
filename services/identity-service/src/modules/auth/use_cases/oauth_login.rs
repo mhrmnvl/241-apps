@@ -13,7 +13,6 @@ use crate::state::IdentityState;
 
 use super::central_session::{OpenedCentralSession, open_central_session};
 
-
 pub struct ResolvedOAuthUser {
     pub user: Option<VerifiedUser>,
     pub outcome: Option<OAuthOutcome>,

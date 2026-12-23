@@ -179,9 +179,7 @@ export function useClassroomManage(classroomId: Ref<string>) {
       ])
       return true
     } catch (error: unknown) {
-      toast.error(
-        readServiceError(error, 'Gagal menyimpan struktur kelas.'),
-      )
+      toast.error(readServiceError(error, 'Gagal menyimpan struktur kelas.'))
       return false
     } finally {
       isSavingStructure.value = false
