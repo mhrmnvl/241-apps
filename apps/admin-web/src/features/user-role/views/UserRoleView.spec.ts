@@ -5,10 +5,14 @@ import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@mts241alikhlash/ui/tooltip'
+import identityErrors from '@mts241alikhlash/web-shared/errors/identity.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { userRoleApi } from '../api/userRoleApi'
 import ManageUserRoleDialog from '../components/ManageUserRoleDialog.vue'
 import UserRoleView from './UserRoleView.vue'
+
+addErrorSentences(identityErrors)
 
 const held = vi.hoisted(() => ({
   perms: [] as string[],
