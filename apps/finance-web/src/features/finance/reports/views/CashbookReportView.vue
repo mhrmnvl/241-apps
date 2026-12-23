@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { Filter, RefreshCw } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty, FilterDialog } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -11,8 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
-import { formatAccountingDate } from '../../shared/format'
 import CashbookFilterFields from '../components/CashbookFilterFields.vue'
 import CashbookPrintTable from '../components/CashbookPrintTable.vue'
 import CashbookSummaryStrip from '../components/CashbookSummaryStrip.vue'
@@ -48,7 +47,7 @@ const columns = computed(() => createCashbookColumns({ showFundColumn: true }))
 
 const printSubtitle = computed(() => {
   if (!report.value) return undefined
-  return `Periode ${formatAccountingDate(report.value.fromDate)} s.d. ${formatAccountingDate(report.value.toDate)}`
+  return `Periode ${formatDate(report.value.fromDate)} s.d. ${formatDate(report.value.toDate)}`
 })
 
 const selectedAccountLabel = computed(() => {
@@ -209,7 +208,7 @@ const selectedAccountLabel = computed(() => {
       />
     </Card>
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Buku Kas Umum"
       description="Saring mutasi buku kas umum berdasarkan akun kas, pos dana, dan rentang tanggal."
@@ -223,6 +222,6 @@ const selectedAccountLabel = computed(() => {
         :funds="funds"
         :semester-presets="semesterPresets"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
   </div>
 </template>

@@ -1,14 +1,13 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { type RowDeleteContext, runRowDelete } from '@/shared/api/rowDelete'
-import type { TableColumn } from '@/shared/table'
 import {
   OUTGOING_STATUS_LABELS,
   OUTGOING_STATUS_VARIANTS,
 } from '../schemas/outgoingSchemas'
 import type { OutgoingLetter } from '../types'
-import { formatGregorianDate } from '../utils/hijriDate'
 import {
   type OutgoingRowActionHandlers,
   buildOutgoingRowActions,
@@ -46,9 +45,9 @@ export function createOutgoingColumns(
       meta: {
         sortable: true,
         mobileLabel: 'Tanggal',
-        mobileValue: (row) => formatGregorianDate(row.letterDate),
+        mobileValue: (row) => formatDate(row.letterDate),
       },
-      cell: ({ row }) => formatGregorianDate(row.original.letterDate),
+      cell: ({ row }) => formatDate(row.original.letterDate),
     },
     {
       accessorKey: 'subject',
@@ -124,8 +123,7 @@ export function createOutgoingColumns(
           items: buildOutgoingRowActions(row.original, handlers),
           onView: () => handlers.onOpen(row.original),
           onEdit: () => handlers.onOpen(row.original),
-          onDelete: (ctx: RowDeleteContext) =>
-            runRowDelete(() => handlers.onDelete(row.original), ctx),
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         })
       },
     },

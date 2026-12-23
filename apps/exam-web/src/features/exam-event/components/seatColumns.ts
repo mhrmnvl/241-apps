@@ -1,3 +1,4 @@
+import { formatDateTimeRange } from '@mts241alikhlash/web-shared/utils/format'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -14,13 +15,6 @@ export const supervisorDisplayName = (
   if (userId === null) return 'Belum ditentukan'
   return people.find((person) => person.id === userId)?.username ?? userId
 }
-
-const windowFormat = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-})
 
 export interface SeatColumnOptions {
   canFlag: (seat: SeatedStudent) => boolean
@@ -120,15 +114,16 @@ export interface SupervisorColumnOptions {
 export function buildSupervisorColumns(
   options: SupervisorColumnOptions,
 ): DataTableColumnDef<SupervisorSlot>[] {
-  const windowText = (slot: SupervisorSlot) =>
-    `${windowFormat.format(new Date(slot.startsAt))}–${windowFormat.format(new Date(slot.endsAt))}`
-
   return [
     {
       id: 'window',
       header: 'Jam',
       meta: { align: 'left', strong: true },
-      cell: ({ row }) => h('span', windowText(row.original)),
+      cell: ({ row }) =>
+        h(
+          'span',
+          formatDateTimeRange(row.original.startsAt, row.original.endsAt),
+        ),
     },
     {
       id: 'scheduled',

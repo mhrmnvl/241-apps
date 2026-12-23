@@ -5,21 +5,12 @@ import { Plus, Users } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   AppCombobox,
+  ConfirmDialog,
   DataTable,
   DataTableEmpty,
   type ComboboxOption,
 } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
-import { Button, buttonVariants } from '@mts241alikhlash/ui/button'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
@@ -191,28 +182,15 @@ const supersededColumns = computed(() =>
           @submit="handleCreate"
         />
 
-        <AlertDialog v-model:open="deleteDialogOpen">
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Hapus Penetapan Gaji?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Apakah Anda yakin ingin menghapus penetapan komponen "<span
-                  class="font-medium text-foreground"
-                  >{{ deletingAssignment?.component.name }}</span
-                >"? Riwayat penetapan sebelumnya akan tetap tersimpan.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Batal</AlertDialogCancel>
-              <AlertDialogAction
-                :class="buttonVariants({ variant: 'destructive' })"
-                @click="confirmDelete"
-              >
-                Hapus
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmDialog
+          v-model:open="deleteDialogOpen"
+          title="Hapus Penetapan Gaji?"
+          :description="`Apakah Anda yakin ingin menghapus penetapan komponen “${deletingAssignment?.component.name ?? ''}”? Riwayat penetapan sebelumnya akan tetap tersimpan.`"
+          confirm-label="Hapus"
+          :busy="deleteMutation.isPending.value"
+          destructive
+          @confirm="confirmDelete"
+        />
       </CardContent>
     </Card>
   </div>

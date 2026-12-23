@@ -1,9 +1,10 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import { toast } from 'vue-sonner'
 import {
   assessmentClient,
   ServiceRequestError,
   unwrap,
-  uploadFormDataWithFields,
 } from '@/shared/api/clients'
 import type {
   RdmAccountResponseDto,
@@ -20,11 +21,7 @@ import type {
   ReplaceRdmSettingRequest,
   SaveRdmAccountRequest,
 } from '../types'
-import {
-  parseAttachmentFilename,
-  rdmErrorMessage,
-  triggerBrowserDownload,
-} from '../utils/rdmDownload'
+import { parseAttachmentFilename, rdmErrorMessage } from '../utils/rdmDownload'
 
 export const rdmApi = {
   getCandidates: (
@@ -70,7 +67,7 @@ export const rdmApi = {
       const itemsNotIncluded =
         Number.isFinite(parsedCount) && parsedCount > 0 ? parsedCount : 0
 
-      triggerBrowserDownload(data, fileName)
+      downloadBlob(data, fileName)
       toast.success('File berhasil diunduh.', { id: toastId })
       if (itemsNotIncluded > 0) {
         toast.warning(
@@ -94,7 +91,7 @@ export const rdmApi = {
     unwrap(
       assessmentClient.POST(
         '/assessment-items/rdm/fill',
-        uploadFormDataWithFields(payload.file, {
+        uploadFormData(payload.file, {
           teachingAssignmentId: payload.teachingAssignmentId,
           itemIds: payload.itemIds,
         }),
@@ -108,7 +105,7 @@ export const rdmApi = {
     unwrap(
       assessmentClient.POST(
         '/assessment-items/rdm/import/preview',
-        uploadFormDataWithFields(payload.file, {
+        uploadFormData(payload.file, {
           teachingAssignmentId: payload.teachingAssignmentId,
         }),
       ),
@@ -121,7 +118,7 @@ export const rdmApi = {
     unwrap(
       assessmentClient.POST(
         '/assessment-items/rdm/import',
-        uploadFormDataWithFields(payload.file, {
+        uploadFormData(payload.file, {
           teachingAssignmentId: payload.teachingAssignmentId,
         }),
       ),

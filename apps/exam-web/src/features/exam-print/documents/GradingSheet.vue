@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import { useCardHeader } from '@/features/exam-room/components/cardHeader'
 import QuestionHtml from '@/features/exam-bank/components/QuestionHtml.vue'
-import { answerText, formatScore } from '@/features/exam-grading/types'
+import { answerText } from '@/features/exam-grading/types'
 import type { GradingItem } from '@/features/exam-grading/types'
 import type { GradingSheetStudent } from './gradingSheet'
 
@@ -133,7 +134,7 @@ const shownAnswer = (item: GradingItem): string =>
                 <td class="col-score">
                   <span class="score-line">………</span>
                   <span class="score-max">
-                    / {{ formatScore(item.points) }}
+                    / {{ formatNumber(item.points) }}
                   </span>
                 </td>
               </tr>
@@ -156,7 +157,7 @@ const shownAnswer = (item: GradingItem): string =>
               <td class="col-score">
                 <span class="score-line">………</span>
                 <span class="score-max">
-                  / {{ formatScore(maxOf(student.items)) }}
+                  / {{ formatNumber(maxOf(student.items)) }}
                 </span>
               </td>
             </tr>

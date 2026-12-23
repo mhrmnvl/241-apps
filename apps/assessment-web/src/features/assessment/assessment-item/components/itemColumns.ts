@@ -1,19 +1,13 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
+import {
+  ActionCell,
+  type DataTableColumnDef,
+  type DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
 import { ASSESSMENT_TYPE_LABELS } from '../constants/category'
 import type { AssessmentItem, AssessmentItemColumnActions } from '../types'
-
-function formatItemDate(value?: string | null): string {
-  if (!value) return '-'
-  const [year, month, day] = value.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('id-ID', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
 
 function filledText(item: AssessmentItem): string {
   if (item.studentCount === undefined || item.studentCount === null) return '-'
@@ -78,9 +72,9 @@ export function createAssessmentItemColumns(
             align: 'center',
             mobileLabel: 'Tanggal',
             mobileValue: (row: AssessmentItem) =>
-              formatItemDate(row.assessmentDate),
+              formatDate(row.assessmentDate),
           },
-          cell: ({ row }) => formatItemDate(row.original.assessmentDate),
+          cell: ({ row }) => formatDate(row.original.assessmentDate),
         },
       ]
     : []
@@ -143,10 +137,8 @@ export function createAssessmentItemColumns(
           'Tugas ini beserta nilai siswa yang terkait akan dihapus secara permanen.',
         onEdit: () => actions.onEdit?.(item),
         onManage: () => actions.onGrade?.(item),
-        onDelete: (callbacks: {
-          closeAlert: () => void
-          setLoading: (v: boolean) => void
-        }) => actions.onDelete?.(item, callbacks),
+        onDelete: (callbacks: DeleteActionCallbacks) =>
+          actions.onDelete?.(item, callbacks),
       })
     },
   }

@@ -51,7 +51,7 @@ async function renderDashboard(perms: string[]) {
         path: '/attendance/leave-approvals',
         component: { template: '<div/>' },
       },
-      { path: '/payroll/my-payslip', component: { template: '<div/>' } },
+      { path: '/salary/my-payslip', component: { template: '<div/>' } },
     ],
   })
   await router.push('/')

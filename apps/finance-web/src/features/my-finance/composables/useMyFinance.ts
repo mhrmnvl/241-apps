@@ -1,3 +1,5 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { computed, ref, type InjectionKey } from 'vue'
 import {
   keepPreviousData,
@@ -7,10 +9,7 @@ import {
 } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import {
-  downloadBlobFile,
-  extractFinanceError,
-} from '@/features/finance/shared/format'
+import { extractFinanceError } from '@/features/finance/shared/format'
 import { computeTotalPages } from '@/features/finance/shared/pagination'
 import type { TransferConfirmationItem } from '@/features/finance/shared/types'
 import type { CreateMeTransferConfirmationPayload } from '../api/myFinanceApi'
@@ -75,7 +74,10 @@ export function useMyFinance() {
 
   const transferableBillsQuery = useQuery({
     queryKey: ['finance', 'my-finance', 'transferable-bills'],
-    queryFn: () => myFinanceService.listBills({ page: 1, limit: 100 }),
+    queryFn: () =>
+      fetchAllPages((page, limit) =>
+        myFinanceService.listBills({ page, limit }),
+      ),
     enabled: computed(() => canReadBills.value && transferDialogOpen.value),
   })
 
@@ -118,7 +120,7 @@ export function useMyFinance() {
       const blob = await myFinanceService.downloadTransferConfirmationProof(
         item.id,
       )
-      downloadBlobFile(blob, item.proofFile.originalName)
+      downloadBlob(blob, item.proofFile.originalName)
     } catch (error: unknown) {
       toast.error(
         extractFinanceError(error, 'Gagal mengunduh berkas bukti transfer.'),
@@ -176,9 +178,7 @@ export function useMyFinance() {
     transferDialogOpen,
     transferableBills: computed(
       () =>
-        transferableBillsQuery.data.value?.data ??
-        billsQuery.data.value?.data ??
-        [],
+        transferableBillsQuery.data.value ?? billsQuery.data.value?.data ?? [],
     ),
     transferConfirmations: computed(
       () => transferConfirmationsQuery.data.value?.data ?? [],

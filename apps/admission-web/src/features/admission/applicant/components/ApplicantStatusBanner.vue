@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { ArrowRight, Check } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -20,7 +21,6 @@ import {
 } from '@mts241alikhlash/ui/stepper'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { formatIDR } from '@/shared/format'
 import StatusBadge from '../../shared/components/StatusBadge.vue'
 import { PAYMENT_STATUS_LABELS } from '../../shared/constants'
 import type { AdmissionStatus } from '../../shared/types'
@@ -183,7 +183,7 @@ const docProgress = computed(() =>
                 : 'Belum Bayar'
             }}
             <span v-if="application.wave">
-              · {{ formatIDR(application.wave.registrationFee) }}
+              · {{ formatRupiah(application.wave.registrationFee) }}
             </span>
           </p>
         </div>

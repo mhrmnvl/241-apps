@@ -1,17 +1,8 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
 import { AlertTriangle } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { voidLetterSchema } from '../schemas/outgoingSchemas'
@@ -55,85 +46,45 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Batalkan Surat Keluar (Void)"
+    description="Surat yang dibatalkan akan menandai nomor sebagai tidak terpakai dan tidak dapat diubah kembali."
+    data-testid="void-letter-dialog"
+    submit-label="Batalkan Surat"
+    submitting-label="Membatalkan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
+    destructive
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      data-testid="void-letter-dialog"
+    <Alert class="border-warning/30 bg-warning/10 text-warning">
+      <AlertTriangle class="size-4" />
+      <AlertTitle>Nomor tidak digunakan ulang</AlertTitle>
+      <AlertDescription>
+        Nomor surat
+        <span class="font-semibold tabular-nums">
+          {{ letter?.letterNumber || '-' }}
+        </span>
+        tetap tercatat pada log penomoran sebagai dibatalkan.
+      </AlertDescription>
+    </Alert>
+
+    <FloatingField
+      v-slot="{ componentField }"
+      name="voidReason"
+      label="Alasan Pembatalan"
+      required
+      always-float
     >
-      <DialogHeader standard>
-        <DialogTitle>Batalkan Surat Keluar (Void)</DialogTitle>
-        <DialogDescription>
-          Surat yang dibatalkan akan menandai nomor sebagai tidak terpakai dan
-          tidak dapat diubah kembali.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <Alert class="border-warning/30 bg-warning/10 text-warning">
-            <AlertTriangle class="size-4" />
-            <AlertTitle>Nomor tidak digunakan ulang</AlertTitle>
-            <AlertDescription>
-              Nomor surat
-              <span class="font-semibold tabular-nums">
-                {{ letter?.letterNumber || '-' }}
-              </span>
-              tetap tercatat pada log penomoran sebagai dibatalkan.
-            </AlertDescription>
-          </Alert>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="voidReason"
-            label="Alasan Pembatalan"
-            required
-            always-float
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            variant="destructive"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Membatalkan...' : 'Batalkan Surat' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

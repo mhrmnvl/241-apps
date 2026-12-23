@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
-import { extractHHMM } from '@/shared/time'
 import { appliesOn, buildSlotOverlay } from '../logic/scheduleSheet'
 import type {
   ScheduleClassroom,
@@ -47,7 +47,7 @@ function lessonSubtitle(lesson: ScheduleLesson): string | null {
 }
 
 function formatPukul(start: string, end: string): string {
-  return `${extractHHMM(start) || '-'} - ${extractHHMM(end) || '-'}`
+  return `${formatTime(start)} - ${formatTime(end)}`
 }
 </script>
 

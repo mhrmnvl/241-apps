@@ -17,7 +17,6 @@ import PrintPreviewDialog from '../components/PrintPreviewDialog.vue'
 import { buildStaffDayColumns } from '../components/staffAttendanceColumns'
 import { useStaffAttendanceView } from '../composables/useStaffAttendanceView'
 import StaffAttendanceSheet from '../documents/StaffAttendanceSheet.vue'
-import { formatEventDate } from '../utils/printViewHelpers'
 
 const {
   activeEvent,
@@ -44,7 +43,6 @@ const {
 } = useStaffAttendanceView()
 
 const eventColumns = buildPrintEventColumns({
-  formatDate: formatEventDate,
   onView: (event) => goTo(event.id),
   onPrint: (event) => void printEvent(event),
 })

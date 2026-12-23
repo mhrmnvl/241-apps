@@ -132,7 +132,6 @@ const state = useActivityDetail(activityId)
                 hide-per-page
                 :columns="activityScheduleColumns"
                 :data="state.sortedSchedules.value"
-                :page-size="1000"
                 :total-items="state.sortedSchedules.value.length"
                 item-label="kelas"
               >

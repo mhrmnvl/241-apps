@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -18,7 +23,6 @@ import {
   PAYMENT_STATUS_LABELS,
   PAYMENT_STATUS_VARIANTS,
 } from '../config'
-import { formatAccountingDate, formatRupiah, todayIsoDate } from '../format'
 import type { PaymentReceiptItem } from '../types'
 
 const props = defineProps<{
@@ -35,7 +39,7 @@ const schoolCodesLine = computed(() => {
   return parts.join(' | ')
 })
 
-const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
+const printedDate = computed(() => formatDate(todayWib()))
 </script>
 
 <template>
@@ -108,7 +112,7 @@ const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
       <div>
         <dt class="text-control text-muted-foreground">Tanggal Pembayaran</dt>
         <dd class="font-medium tabular-nums">
-          {{ formatAccountingDate(receipt.paymentDate) }}
+          {{ formatDate(receipt.paymentDate) }}
         </dd>
       </div>
       <div>

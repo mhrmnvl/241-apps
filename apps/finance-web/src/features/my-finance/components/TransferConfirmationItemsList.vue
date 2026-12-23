@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
 import { Label } from '@mts241alikhlash/ui/label'
-import { formatRupiah } from '@/features/finance/shared/format'
 import type { PayableTransferLine } from '../composables/useTransferConfirmationForm'
 
 defineProps<{

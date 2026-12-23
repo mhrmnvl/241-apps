@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -17,7 +18,6 @@ import type {
   EmployeeRef,
   SemesterRef,
 } from '@/features/counseling/references/types'
-import { todayJakartaIso } from '@/shared/format'
 import {
   activityFormSchema,
   toCreateActivityInput,
@@ -62,8 +62,8 @@ const { handleSubmit, resetForm, values, setFieldValue } = useForm({
     category: 'LDKS' as ActivityCategory,
     semesterId: '',
     academicYearLabel: '',
-    startDate: todayJakartaIso(),
-    endDate: todayJakartaIso(),
+    startDate: todayWib(),
+    endDate: todayWib(),
     location: '',
     picUserId: '',
     participantCount: '',
@@ -91,8 +91,8 @@ watch(
         semesterId: nextSemester,
         academicYearLabel:
           editing?.academicYearLabel ?? defaultAcademicYear(nextSemester),
-        startDate: editing?.startDate ?? todayJakartaIso(),
-        endDate: editing?.endDate ?? todayJakartaIso(),
+        startDate: editing?.startDate ?? todayWib(),
+        endDate: editing?.endDate ?? todayWib(),
         location: editing?.location ?? '',
         picUserId: editing?.picUserId ?? '',
         participantCount:

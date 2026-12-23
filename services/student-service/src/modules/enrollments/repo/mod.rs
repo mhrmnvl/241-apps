@@ -1,6 +1,7 @@
 pub(crate) mod commands;
 pub(crate) mod internal;
 pub(crate) mod internal_counts;
+pub(crate) mod placements;
 pub(crate) mod queries;
 pub(crate) mod tx_queries;
 

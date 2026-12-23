@@ -118,7 +118,6 @@ const columns: DataTableColumnDef<CompletenessRow>[] = [
         :is-loading="loading"
         item-label="kelas"
         hide-pagination
-        :page-size="500"
       >
         <template #empty>
           <DataTableEmpty message="Belum ada penilaian semester ini." />

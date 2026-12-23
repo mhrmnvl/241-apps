@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { examRoomService } from '../services/examRoomService'
 import type { RoomReport, RoomReportSummary } from '../types'
 import type { DayGroup } from './useReportHierarchy'
@@ -15,9 +16,7 @@ export interface PrintableReportDoc {
 export type ReportPrintScope = 'all' | 'day' | 'subject' | 'room'
 
 export const formatReportDayLabel = (day: DayGroup): string =>
-  new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(
-    new Date(day.startsAt),
-  )
+  formatDate(day.startsAt, 'long')
 
 export async function waitForReportImages(): Promise<void> {
   const images = [

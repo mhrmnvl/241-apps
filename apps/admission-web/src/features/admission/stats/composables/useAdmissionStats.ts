@@ -1,9 +1,9 @@
+import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import type { Ref } from 'vue'
 import { useAcademicYears } from '../../shared/composables/useAcademicYears'
 import { admissionKeys } from '../../shared/queryKeys'
-import { listWaves } from '../../waves/api/waveApi'
 import { getAdmissionStats } from '../api/statsApi'
 
 export function useAdmissionStats(
@@ -11,13 +11,8 @@ export function useAdmissionStats(
   waveFilter: Ref<string>,
 ) {
   const academicYearsQuery = useAcademicYears()
-  const wavesQuery = useQuery({
-    queryKey: admissionKeys.waves.list({ limit: 100 }),
-    queryFn: () => listWaves({ limit: 100 }),
-    staleTime: 60_000,
-  })
+  const waves = useWaveOptions()
 
-  const waves = computed(() => wavesQuery.data.value?.data ?? [])
   const academicYears = computed(() => academicYearsQuery.data.value ?? [])
   const waveOptions = computed(() =>
     yearFilter.value === 'ALL'

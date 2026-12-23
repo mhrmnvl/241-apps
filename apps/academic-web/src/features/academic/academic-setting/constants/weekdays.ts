@@ -1,12 +1,9 @@
-export const WEEKDAYS = [
-  { value: 0, short: 'Min', label: 'Minggu' },
-  { value: 1, short: 'Sen', label: 'Senin' },
-  { value: 2, short: 'Sel', label: 'Selasa' },
-  { value: 3, short: 'Rab', label: 'Rabu' },
-  { value: 4, short: 'Kam', label: 'Kamis' },
-  { value: 5, short: 'Jum', label: "Jum'at" },
-  { value: 6, short: 'Sab', label: 'Sabtu' },
-] as const
+import { WEEKDAY_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
+export const WEEKDAYS = WEEKDAY_NAMES.map((label, value) => ({
+  value,
+  short: label.slice(0, 3),
+  label,
+}))
 
 export const DEFAULT_WEEKLY_HOLIDAY = 0
 

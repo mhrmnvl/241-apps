@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -5,7 +9,6 @@ import { Badge } from '@mts241alikhlash/ui/badge'
 import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import type { ExamSchedule } from '../types'
 import { examTypeLabel, phaseLabel, phaseTone } from '../types'
-import { formatDay, formatTime } from '../utils/formatWindow'
 import { schedulePhase } from '../utils/schedulePhase'
 import {
   scheduleActions,
@@ -92,10 +95,10 @@ export function buildScheduleColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal',
-        mobileValue: (row: ExamSchedule) => formatDay(row.startsAt),
+        mobileValue: (row: ExamSchedule) => formatDate(row.startsAt),
         sortValue: (row: ExamSchedule) => row.startsAt,
       },
-      cell: ({ row }) => formatDay(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'start',

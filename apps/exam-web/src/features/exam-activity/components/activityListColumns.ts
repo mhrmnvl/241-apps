@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -23,19 +27,6 @@ const STATUS_VARIANT = {
   ACTIVE: 'success',
   CLOSED: 'secondary',
 } as const satisfies Record<ActivityStatus, string>
-
-const dateOnly = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
-const timeOnly = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
-const dateOf = (iso: string): string => dateOnly.format(new Date(iso))
-const timeOf = (iso: string): string => timeOnly.format(new Date(iso))
 
 export function buildActivityColumns(
   options: ActivityColumnOptions,
@@ -96,10 +87,10 @@ export function buildActivityColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal Mulai',
-        mobileValue: (row: ExamActivityRecord) => dateOf(row.startsAt),
+        mobileValue: (row: ExamActivityRecord) => formatDate(row.startsAt),
         sortValue: (row: ExamActivityRecord) => row.startsAt,
       },
-      cell: ({ row }) => dateOf(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'endDate',
@@ -107,10 +98,10 @@ export function buildActivityColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal Selesai',
-        mobileValue: (row: ExamActivityRecord) => dateOf(row.endsAt),
+        mobileValue: (row: ExamActivityRecord) => formatDate(row.endsAt),
         sortValue: (row: ExamActivityRecord) => row.endsAt,
       },
-      cell: ({ row }) => dateOf(row.original.endsAt),
+      cell: ({ row }) => formatDate(row.original.endsAt),
     },
     {
       id: 'time',
@@ -119,10 +110,10 @@ export function buildActivityColumns(
         align: 'center',
         mobileLabel: 'Jam',
         mobileValue: (row: ExamActivityRecord) =>
-          `${timeOf(row.startsAt)} - ${timeOf(row.endsAt)}`,
+          `${formatTime(row.startsAt)} - ${formatTime(row.endsAt)}`,
       },
       cell: ({ row }) =>
-        `${timeOf(row.original.startsAt)} - ${timeOf(row.original.endsAt)}`,
+        `${formatTime(row.original.startsAt)} - ${formatTime(row.original.endsAt)}`,
     },
     {
       id: 'duration',

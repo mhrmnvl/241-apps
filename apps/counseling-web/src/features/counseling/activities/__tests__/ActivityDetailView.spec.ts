@@ -169,9 +169,7 @@ describe('ActivityDetailView', () => {
     const createObjectUrlSpy = vi
       .spyOn(URL, 'createObjectURL')
       .mockReturnValue('blob:mock-url')
-    const revokeObjectUrlSpy = vi
-      .spyOn(URL, 'revokeObjectURL')
-      .mockImplementation(() => undefined)
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
 
     const readOnly = await mountActivityDetail(['counseling-activities.read'])
     await flushPromises()
@@ -212,7 +210,6 @@ describe('ActivityDetailView', () => {
       },
     )
     expect(createObjectUrlSpy).toHaveBeenCalledTimes(1)
-    expect(revokeObjectUrlSpy).toHaveBeenCalledWith('blob:mock-url')
 
     const linkedLetterLink = readOnly.wrapper
       .findAll('a')

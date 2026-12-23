@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { clampPageLimit } from '@/shared/format'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import { createHistoryColumns } from '../components/historyColumns'
 import { useHistories } from '../composables/useHistories'
@@ -20,7 +19,7 @@ const { page, pageSize, histories, totalItems, isPending, loadError, refetch } =
 
 const columns = computed(() =>
   createHistoryColumns({
-    rowOffset: (page.value - 1) * clampPageLimit(pageSize.value),
+    rowOffset: (page.value - 1) * pageSize.value,
     metadata: metadata.value,
   }),
 )
@@ -63,11 +62,11 @@ const columns = computed(() =>
             :data="histories"
             :total-items="totalItems"
             :page="page"
-            :page-size="clampPageLimit(pageSize)"
+            :page-size="pageSize"
             :is-loading="isPending"
             item-label="riwayat"
             @update:page="page = $event"
-            @update:page-size="pageSize = clampPageLimit($event)"
+            @update:page-size="pageSize = $event"
           />
         </div>
       </CardContent>

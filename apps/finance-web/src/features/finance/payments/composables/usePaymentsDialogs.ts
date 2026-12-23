@@ -1,10 +1,11 @@
+import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
 } from '../../shared/config'
-import { downloadCsvExcel } from '../../shared/exportCsv'
-import { extractFinanceError, formatAccountingDate } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import type {
   CashAccountItem,
   StudentPaymentItem,
@@ -17,7 +18,7 @@ export function exportPaymentsToCsv(
   payerDirectory: ReadonlyMap<string, PayerDirectoryEntry>,
   cashAccountsById: ReadonlyMap<string, CashAccountItem>,
 ) {
-  downloadCsvExcel(
+  downloadCsv(
     'pembayaran-loket.csv',
     [
       'No. Kuitansi',
@@ -35,7 +36,7 @@ export function exportPaymentsToCsv(
       const payer = payerDirectory.get(row.payerUserId)
       return [
         row.receiptNumber,
-        formatAccountingDate(row.paymentDate),
+        formatDate(row.paymentDate),
         payer?.name ?? row.payerUserId,
         payer?.code ?? '-',
         payer?.gradeName ?? '-',

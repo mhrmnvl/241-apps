@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import {
   Download,
@@ -8,17 +10,7 @@ import {
   ImageIcon,
   Trash2,
 } from '@lucide/vue'
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatBytes } from '@/shared/format'
 import type { FileItem } from '../types'
 
 defineProps<{
@@ -140,29 +132,15 @@ function confirmDelete() {
       </div>
     </div>
 
-    <AlertDialog v-model:open="confirmOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus Berkas</AlertDialogTitle>
-          <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus berkas "{{
-              pendingDelete?.originalName
-            }}" secara permanen?
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="isDeleting">Batal</AlertDialogCancel>
-          <Button
-            type="button"
-            variant="destructive"
-            data-testid="confirm-delete-file-button"
-            :disabled="isDeleting"
-            @click="confirmDelete"
-          >
-            Hapus
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="confirmOpen"
+      title="Hapus Berkas"
+      :description="`Apakah Anda yakin ingin menghapus berkas “${pendingDelete?.originalName ?? ''}” secara permanen?`"
+      confirm-label="Hapus"
+      :busy="isDeleting"
+      destructive
+      data-testid="confirm-delete-file-button"
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

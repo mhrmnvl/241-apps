@@ -114,7 +114,6 @@ const {
             hide-per-page
             :columns="columns"
             :data="shown"
-            :page-size="1000"
             :total-items="shown.length"
             item-label="soal"
             @row-click="(item) => (openId = item.questionId)"

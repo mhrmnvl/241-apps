@@ -18,7 +18,6 @@ name = "hr-emit-openapi"
 path = "src/bin/emit_openapi.rs"
 
 [dependencies]
-argon2.workspace = true
 async-trait.workspace = true
 axum.workspace = true
 calamine.workspace = true
@@ -39,5 +38,6 @@ utoipa.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+argon2.workspace = true
 tower.workspace = true
 wiremock.workspace = true

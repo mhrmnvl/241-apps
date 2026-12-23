@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -9,7 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { formatRupiah } from '@/shared/money'
 import type { PreviousDraftComparison } from '../types'
 
 const props = defineProps<{ comparison: PreviousDraftComparison }>()

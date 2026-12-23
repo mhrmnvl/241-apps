@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   DISPOSITION_STATUS_LABELS,
@@ -7,7 +8,6 @@ import {
   INCOMING_URGENCY_LABELS,
   INCOMING_URGENCY_VARIANTS,
 } from '@/features/correspondence/incoming/schemas/incomingSchemas'
-import { formatGregorianDate } from '@/features/correspondence/outgoing/utils/hijriDate'
 import type { MyDisposition } from '../types'
 
 defineProps<{
@@ -46,7 +46,7 @@ defineProps<{
       <div class="flex flex-col gap-0.5">
         <dt class="text-control text-muted-foreground">Tanggal Terima</dt>
         <dd class="text-control font-medium text-foreground">
-          {{ formatGregorianDate(disposition.incomingLetter.receivedDate) }}
+          {{ formatDate(disposition.incomingLetter.receivedDate, 'long') }}
         </dd>
       </div>
       <div class="flex flex-col gap-0.5">
@@ -72,9 +72,7 @@ defineProps<{
       <div class="flex flex-col gap-0.5">
         <dt class="text-control text-muted-foreground">Tenggat</dt>
         <dd class="text-control font-medium text-foreground">
-          {{
-            disposition.dueDate ? formatGregorianDate(disposition.dueDate) : '-'
-          }}
+          {{ formatDate(disposition.dueDate, 'long') }}
         </dd>
       </div>
       <div
@@ -83,7 +81,7 @@ defineProps<{
       >
         <dt class="text-control text-muted-foreground">Selesai</dt>
         <dd class="text-control font-medium text-foreground">
-          {{ formatGregorianDate(disposition.completedAt) }}
+          {{ formatDate(disposition.completedAt, 'long') }}
         </dd>
       </div>
     </dl>

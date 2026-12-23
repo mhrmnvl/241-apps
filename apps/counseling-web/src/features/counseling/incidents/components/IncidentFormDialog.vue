@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toTimeInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -14,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import type { EthicsRule } from '@/features/counseling/ethics/types'
-import { formatTimeHm, todayJakartaIso } from '@/shared/format'
 import {
   toCreateViolationInput,
   toUpdateViolationInput,
@@ -70,7 +70,7 @@ const { handleSubmit, resetForm, values, setFieldValue } = useForm({
   initialValues: {
     studentId: '',
     ethicsRuleId: '',
-    occurredOn: todayJakartaIso(),
+    occurredOn: todayWib(),
     occurredTime: '',
     severity: 'LIGHT' as EthicsSeverity,
     points: 0,
@@ -86,15 +86,13 @@ watch(
   () => [props.open, props.editing, props.defaultStudentId] as const,
   ([isOpen, editing, defaultStudentId]) => {
     if (!isOpen) return
-    const formattedTime = editing?.occurredTime
-      ? formatTimeHm(editing.occurredTime)
-      : ''
+    const formattedTime = toTimeInput(editing?.occurredTime)
     resetForm({
       values: {
         studentId: editing?.studentId ?? defaultStudentId ?? '',
         ethicsRuleId: editing?.ethicsRuleId ?? '',
-        occurredOn: editing?.occurredOn ?? todayJakartaIso(),
-        occurredTime: formattedTime === '-' ? '' : formattedTime,
+        occurredOn: editing?.occurredOn ?? todayWib(),
+        occurredTime: formattedTime,
         severity: editing?.severity ?? 'LIGHT',
         points: editing?.points ?? 0,
         summary: editing?.summary ?? '',

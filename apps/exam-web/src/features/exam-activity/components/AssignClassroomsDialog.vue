@@ -13,7 +13,7 @@ import {
 import { Button } from '@mts241alikhlash/ui/button'
 import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { classroomApi } from '@/features/lookup/classroom'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examActivityApi } from '../api/examActivityApi'
 import type { ClassroomOption, ExamActivityRecord } from '../types'
 

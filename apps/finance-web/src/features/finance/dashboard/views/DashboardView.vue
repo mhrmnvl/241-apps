@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { RefreshCw } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -9,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { formatRupiah } from '../../shared/format'
 import DashboardActivityRecapCard from '../components/DashboardActivityRecapCard.vue'
 import DashboardBudgetCard from '../components/DashboardBudgetCard.vue'
 import DashboardCashSummaryCard from '../components/DashboardCashSummaryCard.vue'

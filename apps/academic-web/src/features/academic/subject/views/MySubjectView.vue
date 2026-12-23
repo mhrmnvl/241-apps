@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { BookOpen } from '@lucide/vue'
@@ -22,7 +23,6 @@ import {
 } from '@mts241alikhlash/ui/empty'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
-import type { DataTableColumnDef } from '@/shared/table'
 import { subjectApi } from '../api/subjectApi'
 import type { MySubjectAssignment } from '../types'
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vDigits } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
@@ -9,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { vDigits } from '@/shared/vDigits'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import AdmissionPlacementFields from '../../shared/components/AdmissionPlacementFields.vue'
 import type { AdmissionGradeDto } from '../../shared/types'

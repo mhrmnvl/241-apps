@@ -123,7 +123,7 @@ describe('calendarFormSchema', () => {
       startDate: '2026-08-17',
       endDate: '2026-08-18',
       startTime: '08:00',
-      endTime: '1970-01-01T10:30:00.000Z',
+      endTime: '10:30',
       description: 'Agenda semester ganjil',
       academicYear: { id: 'ay-existing', name: '2026/2027', isActive: true },
       semester: null,

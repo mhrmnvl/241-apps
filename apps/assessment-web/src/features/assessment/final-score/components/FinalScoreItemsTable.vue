@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, h } from 'vue'
 import { DataTable, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { TableCell, TableRow } from '@mts241alikhlash/ui/table'
@@ -13,11 +14,6 @@ const props = defineProps<{
   items: FinalScoreItemDto[]
 }>()
 
-const fmt = (value: number | null | undefined) =>
-  value === null || value === undefined
-    ? '-'
-    : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value)
-
 const rows = computed<ItemRow[]>(() =>
   props.items.map((item, index) => ({ ...item, no: index + 1 })),
 )
@@ -30,8 +26,8 @@ const scoreText = (row: ItemRow) =>
   row.score === null || row.score === undefined
     ? 'Kosong'
     : row.maxScore === 100
-      ? fmt(row.score)
-      : `${fmt(row.score)} / ${fmt(row.maxScore)}`
+      ? formatNumber(row.score)
+      : `${formatNumber(row.score)} / ${formatNumber(row.maxScore)}`
 
 const columns: DataTableColumnDef<ItemRow>[] = [
   { id: 'no', header: 'No', cell: ({ row }) => row.original.no },
@@ -55,7 +51,7 @@ const columns: DataTableColumnDef<ItemRow>[] = [
       row.original.adjusted
         ? h(ManualScoreMark, {
             score: scoreText(row.original),
-            original: fmt(row.original.originalScore ?? null),
+            original: formatNumber(row.original.originalScore ?? null),
           })
         : scoreText(row.original),
   },
@@ -95,7 +91,7 @@ const columns: DataTableColumnDef<ItemRow>[] = [
             Jumlah
           </TableCell>
           <TableCell class="px-4 py-1 text-center font-medium">
-            {{ fmt(totalValue) }}
+            {{ formatNumber(totalValue) }}
           </TableCell>
         </TableRow>
       </template>

@@ -3,21 +3,22 @@ use axum::extract::State;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::patch::PatchField;
 use platform_core::response::ApiResponse;
 
 use super::dtos::BulkUpsertStudentScoreRequest;
 use crate::modules::assessment::models_scores::StudentScoreBulkResultDto;
-use crate::modules::assessment::repo::scores_bulk::BulkUpsertRecord;
+use crate::modules::assessment::score_writer::ScoreRow;
 use crate::modules::assessment::use_cases::bulk_scores;
 use crate::state::AssessmentState;
 
-fn map_records(body: BulkUpsertStudentScoreRequest) -> (uuid::Uuid, Vec<BulkUpsertRecord>) {
+fn map_records(body: BulkUpsertStudentScoreRequest) -> (uuid::Uuid, Vec<ScoreRow>) {
     let records = body
         .records
         .into_iter()
-        .map(|row| BulkUpsertRecord {
+        .map(|row| ScoreRow {
             enrollment_id: row.enrollment_id,
-            score: row.score,
+            score: row.score.map_or(PatchField::Unchanged, PatchField::Set),
             adjusted_score: row.adjusted_score,
             note: row.note,
         })
@@ -35,7 +36,8 @@ fn map_records(body: BulkUpsertStudentScoreRequest) -> (uuid::Uuid, Vec<BulkUpse
         (status = 201, body = ApiResponse<StudentScoreBulkResultDto>),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 403, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_bulk_upsert(
@@ -59,7 +61,8 @@ pub(crate) async fn handle_bulk_upsert(
         (status = 201, body = ApiResponse<StudentScoreBulkResultDto>),
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 403, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_bulk_upsert_assigned(

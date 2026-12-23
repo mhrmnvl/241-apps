@@ -1,7 +1,7 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { todayIsoDate } from '../../shared/format'
 import { referencesService } from '../../shared/services/referencesService'
 import type { DashboardQuery } from '../../shared/types'
 import { dashboardService } from '../services/dashboardService'
@@ -18,7 +18,7 @@ export function useFinanceDashboard() {
     () => canViewReports.value || hasPermission('finance-budgets.read'),
   )
 
-  const dailyDate = ref(todayIsoDate())
+  const dailyDate = ref(todayWib())
   const academicYearId = ref<string>('')
 
   const queryParams = computed<DashboardQuery>(() => ({

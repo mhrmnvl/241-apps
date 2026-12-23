@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { ref, useId } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { Button, TooltipButton } from '@mts241alikhlash/ui'
@@ -20,10 +21,7 @@ import {
 import AttendanceDetailDialog from '../components/AttendanceDetailDialog.vue'
 import MyAttendanceCalendarGrid from '../components/MyAttendanceCalendarGrid.vue'
 import { useMyAttendance } from '../composables/useMyAttendance'
-import {
-  INDONESIAN_MONTHS,
-  type CalendarDayCell,
-} from '../logic/myAttendanceCalendar'
+import { type CalendarDayCell } from '../logic/myAttendanceCalendar'
 import type { Attendance } from '../types'
 
 const filterId = useId()
@@ -129,7 +127,7 @@ function handleDayClick(day: CalendarDayCell) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem
-                    v-for="(month, idx) in INDONESIAN_MONTHS"
+                    v-for="(month, idx) in MONTH_NAMES"
                     :key="month"
                     :value="idx.toString()"
                   >

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import ExamCard from '@/features/exam-room/components/ExamCard.vue'
@@ -29,7 +30,7 @@ defineOptions({ inheritAttrs: false })
 const PER_PAGE = 8
 const search = ref('')
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 const preview = ref<PrintParticipantRow | null>(null)
 const previewOpen = ref(false)
 
@@ -123,7 +124,6 @@ watch(filtered, () => {
       :data="filtered"
       :page="page"
       :page-size="pageSize"
-      :hide-pagination="filtered.length <= 50"
       :item-label="unit"
       @update:page="page = $event"
       @update:page-size="changePageSize"

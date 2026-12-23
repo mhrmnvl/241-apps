@@ -119,7 +119,6 @@ function resetFilters() {
               :data="state.filteredRows.value"
               :page="state.page.value"
               :page-size="state.pageSize.value"
-              :hide-pagination="state.filteredRows.value.length <= 50"
               :is-loading="state.loading.value"
               item-label="siswa"
               @update:page="state.page.value = $event"

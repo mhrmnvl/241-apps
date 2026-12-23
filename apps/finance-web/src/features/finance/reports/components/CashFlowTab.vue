@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { useId } from 'vue'
 import {
   AlertTriangle,
@@ -26,7 +27,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { formatRupiah } from '../../shared/format'
 import type {
   CashFlowReport,
   DateRangeValue,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -22,11 +23,11 @@ import {
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import TeachingAssignmentFormDialog from '../components/TeachingAssignmentFormDialog.vue'
 import { createTeachingAssignmentColumns } from '../components/teachingAssignmentColumns'
 import { useTeachingAssignments } from '../composables/useTeachingAssignments'
@@ -36,7 +37,7 @@ import type { TeachingAssignment } from '../types'
 
 const { can } = useRoleGuard()
 const page = useQueryState('page', queryInt(1, 1))
-const pageSize = useQueryState('limit', queryInt(10, 1))
+const pageSize = useQueryState('limit', queryPageSize())
 const selectedClassroomId = useQueryState(
   'classroomId',
   queryString(EVERY_CLASSROOM),

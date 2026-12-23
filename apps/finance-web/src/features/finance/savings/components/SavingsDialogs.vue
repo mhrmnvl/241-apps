@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
+import { FilterDialog } from '@mts241alikhlash/ui'
 import type {
   CashAccountItem,
   DepositSavingsPayload,
@@ -38,14 +38,14 @@ const withdrawOpen = defineModel<boolean>('withdrawOpen', { required: true })
 </script>
 
 <template>
-  <FinanceFilterDialog
+  <FilterDialog
     v-model:open="filterOpen"
     title="Filter Tabungan Santri"
     description="Saring daftar rekening tabungan berdasarkan status aktif rekening."
     @reset="emit('resetFilters')"
   >
     <SavingsAccountFilterFields v-model:active-status="activeStatus" />
-  </FinanceFilterDialog>
+  </FilterDialog>
 
   <DepositDialog
     v-model:open="depositOpen"

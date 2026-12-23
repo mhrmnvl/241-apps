@@ -944,48 +944,35 @@ async fn promotion_preview_counts_actions_and_rejects_same_academic_year_400(
             .with_user("admin", Uuid::new_v4(), &["semesters.create"])
             .with_user("no-perm", Uuid::new_v4(), &["students.read"]),
     );
-    let app = build_app(pool, &mock.uri(), identity)?;
+    let app = build_app(pool.clone(), &mock.uri(), identity)?;
 
     let ay_1 = Uuid::new_v4();
     let ay_2 = Uuid::new_v4();
 
-    let (forbidden, _) = send_json(
-        &app,
-        Method::POST,
-        "/student-promotions/preview",
-        Some("no-perm"),
-        Some(json!({
+    let source_room = Uuid::new_v4();
+    let target_room = Uuid::new_v4();
+    let row = |action: &str| {
+        json!({
+            "studentId": Uuid::new_v4(),
+            "sourceClassroomId": source_room,
+            "targetClassroomId": target_room,
+            "action": action,
+            "declineReason": "Kehadiran kurang"
+        })
+    };
+    for (token, target_year, expected) in [
+        ("no-perm", ay_2, StatusCode::FORBIDDEN),
+        ("admin", ay_1, StatusCode::BAD_REQUEST),
+    ] {
+        let body = json!({
             "sourceAcademicYearId": ay_1,
-            "targetAcademicYearId": ay_2,
-            "students": [{
-                "studentId": Uuid::new_v4(),
-                "sourceClassroomId": Uuid::new_v4(),
-                "targetClassroomId": Uuid::new_v4(),
-                "action": "PROMOTE"
-            }]
-        })),
-    )
-    .await?;
-    assert_eq!(forbidden, StatusCode::FORBIDDEN);
-
-    let (same_year, _) = send_json(
-        &app,
-        Method::POST,
-        "/student-promotions/preview",
-        Some("admin"),
-        Some(json!({
-            "sourceAcademicYearId": ay_1,
-            "targetAcademicYearId": ay_1,
-            "students": [{
-                "studentId": Uuid::new_v4(),
-                "sourceClassroomId": Uuid::new_v4(),
-                "targetClassroomId": Uuid::new_v4(),
-                "action": "PROMOTE"
-            }]
-        })),
-    )
-    .await?;
-    assert_eq!(same_year, StatusCode::BAD_REQUEST);
+            "targetAcademicYearId": target_year,
+            "students": [row("PROMOTE")]
+        });
+        let uri = "/student-promotions/preview";
+        let (status, _) = send_json(&app, Method::POST, uri, Some(token), Some(body)).await?;
+        assert_eq!(status, expected);
+    }
 
     let (empty_list, _) = send_json(
         &app,
@@ -1001,6 +988,21 @@ async fn promotion_preview_counts_actions_and_rejects_same_academic_year_400(
     .await?;
     assert_eq!(empty_list, StatusCode::BAD_REQUEST);
 
+    let source_semester = Uuid::new_v4();
+    let (student, _) = insert_student(&pool, "241040", "100040", "ACTIVE", None).await?;
+    insert_enrollment(&pool, student, source_room, source_semester, "ACTIVE").await?;
+    for (year, semester) in [(ay_1, source_semester), (ay_2, Uuid::new_v4())] {
+        let data = json!({ "data": [semester_json(semester, year, "2026/2027", 1)] });
+        Mock::given(path(format!("/semesters/by-academic-year/{year}")))
+            .respond_with(ResponseTemplate::new(200).set_body_json(data))
+            .mount(&mock)
+            .await;
+    }
+    let room = classroom_detail_json(target_room, "VIII-A", Uuid::new_v4(), ay_2, 8, "VIII");
+    Mock::given(path("/classrooms/by-ids"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [room] })))
+        .mount(&mock)
+        .await;
     let (ok_status, ok_body) = send_json(
         &app,
         Method::POST,
@@ -1009,27 +1011,7 @@ async fn promotion_preview_counts_actions_and_rejects_same_academic_year_400(
         Some(json!({
             "sourceAcademicYearId": ay_1,
             "targetAcademicYearId": ay_2,
-            "students": [
-                {
-                    "studentId": Uuid::new_v4(),
-                    "sourceClassroomId": Uuid::new_v4(),
-                    "targetClassroomId": Uuid::new_v4(),
-                    "action": "PROMOTE"
-                },
-                {
-                    "studentId": Uuid::new_v4(),
-                    "sourceClassroomId": Uuid::new_v4(),
-                    "targetClassroomId": Uuid::new_v4(),
-                    "action": "PROMOTE"
-                },
-                {
-                    "studentId": Uuid::new_v4(),
-                    "sourceClassroomId": Uuid::new_v4(),
-                    "targetClassroomId": Uuid::new_v4(),
-                    "action": "REPEAT",
-                    "declineReason": "Kehadiran kurang"
-                }
-            ]
+            "students": [row("PROMOTE"), row("PROMOTE"), row("REPEAT")]
         })),
     )
     .await?;

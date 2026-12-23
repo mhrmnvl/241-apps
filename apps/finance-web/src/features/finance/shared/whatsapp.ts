@@ -1,4 +1,4 @@
-import { formatRupiah } from './format'
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 
 export interface ArrearsWhatsAppLine {
   label: string

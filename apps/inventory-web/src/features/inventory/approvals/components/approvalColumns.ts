@@ -1,7 +1,7 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatInventoryDate } from '@/shared/format'
 import type { PendingApproval } from '../types'
 
 export interface ApprovalColumnOptions {
@@ -46,8 +46,7 @@ export function createApprovalColumns(
     {
       id: 'expectedReturnDate',
       header: 'Batas Kembali',
-      cell: ({ row }) =>
-        formatInventoryDate(row.original.details?.expectedReturnDate),
+      cell: ({ row }) => formatDate(row.original.details?.expectedReturnDate),
     },
     {
       id: 'step',

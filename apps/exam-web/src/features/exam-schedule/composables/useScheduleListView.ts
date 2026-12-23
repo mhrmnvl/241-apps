@@ -1,9 +1,13 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
+import {
+  formatDate,
+  toDateInput,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
-import { compareClassroom } from '@/features/exam-shared/classroomName'
 import { usePackageSubjects } from '@/features/exam-shared/usePackageSubjects'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
 import {
@@ -13,7 +17,6 @@ import {
 import type { ExamSchedule } from '../types'
 import {
   NO_PERIOD,
-  dayKeyOf,
   groupDays,
   groupPeriods,
   periodKeyOf,
@@ -21,13 +24,8 @@ import {
 import { useScheduleList } from './useScheduleList'
 import { useScheduleListActions } from './useScheduleListActions'
 
-const dateText = new Intl.DateTimeFormat('id-ID', {
-  timeZone: 'Asia/Jakarta',
-  dateStyle: 'long',
-})
-
 const byClassroom = (left: ExamSchedule, right: ExamSchedule): number =>
-  compareClassroom(left.classroomName ?? null, right.classroomName ?? null) ||
+  compareGrades(left.classroomName ?? null, right.classroomName ?? null) ||
   left.startsAt.localeCompare(right.startsAt) ||
   (left.packageTitle ?? '').localeCompare(right.packageTitle ?? '', 'id')
 
@@ -45,11 +43,9 @@ export function useScheduleListView() {
     )
 
   const status = ref('ALL')
-  const page = ref(1)
-  const pageSize = ref(1000)
 
   const { schedules, loading, listError, filtersPending, refresh } =
-    useScheduleList({ status, category }, page, pageSize)
+    useScheduleList({ status, category })
 
   const periodNames = ref(new Map<string, string>())
   const periodEvents = ref(new Map<string, ExamEvent>())
@@ -91,9 +87,9 @@ export function useScheduleListView() {
         : 'Jadwal Ujian'
     }
     const day = inPeriod.value.find(
-      (item) => dayKeyOf(item.startsAt) === dayId.value,
+      (item) => toDateInput(item.startsAt) === dayId.value,
     )
-    return day ? dateText.format(new Date(day.startsAt)) : 'Jadwal Ujian'
+    return day ? formatDate(day.startsAt, 'long') : 'Jadwal Ujian'
   })
 
   const backLabel = computed(() =>
@@ -144,7 +140,7 @@ export function useScheduleListView() {
   const dayRows = computed(() => groupDays(inPeriod.value))
   const scheduleRows = computed(() =>
     inPeriod.value
-      .filter((item) => dayKeyOf(item.startsAt) === dayId.value)
+      .filter((item) => toDateInput(item.startsAt) === dayId.value)
       .sort(byClassroom),
   )
 

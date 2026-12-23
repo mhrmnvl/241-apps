@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import { useCardHeader } from '@/features/exam-room/components/cardHeader'
-import { formatPrintTime } from '../format'
 import {
   paginateAttendanceStudents,
   pairAttendanceRows,
@@ -79,7 +79,7 @@ const sheets = computed(() =>
               <tr>
                 <td class="sheet-label">Mulai</td>
                 <td class="sheet-colon">:</td>
-                <td class="sheet-value">{{ formatPrintTime(startsAt) }}</td>
+                <td class="sheet-value">{{ formatTime(startsAt) }}</td>
                 <td class="sheet-label">Ruangan</td>
                 <td class="sheet-colon">:</td>
                 <td class="sheet-value">{{ roomName }}</td>
@@ -87,7 +87,7 @@ const sheets = computed(() =>
               <tr>
                 <td class="sheet-label">Selesai</td>
                 <td class="sheet-colon">:</td>
-                <td class="sheet-value">{{ formatPrintTime(endsAt) }}</td>
+                <td class="sheet-value">{{ formatTime(endsAt) }}</td>
               </tr>
             </tbody>
           </table>

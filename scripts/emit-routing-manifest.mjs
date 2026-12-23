@@ -3,7 +3,10 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
+import {
+  APP_SERVICES,
+  SERVICE_ROUTES,
+} from '../packages/vite-config/service-routes.js'
 
 const root = process.cwd()
 const prefixRe = /^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/
@@ -11,16 +14,20 @@ const versionRe = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/
 const packageJson = JSON.parse(
   await readFile(path.join(root, 'package.json'), 'utf8'),
 )
-const routes = await import(
-  pathToFileURL(path.join(root, 'api-routes.config.ts')).href
-)
+const app = packageJson.name.replace(/-web$/, '')
+const { services } = APP_SERVICES[app]
 const manifest = {
   schemaVersion: 1,
-  app: packageJson.name.replace(/-web$/, ''),
+  app,
   webVersion: packageJson.version,
-  servicePrefixes: routes.SERVICE_PREFIXES,
-  unroutedPrefixes: routes.UNROUTED_PREFIXES,
-  healthRoutes: routes.HEALTH_ROUTES,
+  servicePrefixes: Object.fromEntries(
+    services.map((service) => [service, SERVICE_ROUTES[service].prefixes]),
+  ),
+  unroutedPrefixes: [],
+  healthRoutes: services.map((service) => ({
+    path: `/health/${service}`,
+    service,
+  })),
 }
 const fail = (message) => {
   throw new Error(message)

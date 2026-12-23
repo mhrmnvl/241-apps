@@ -1,17 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { categoryFormSchema } from '../schemas/catalogSchemas'
@@ -64,82 +54,43 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Kategori Buku' : 'Tambah Kategori Buku'"
+    description="Isi kode klasifikasi dan nama kategori buku perpustakaan."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Kategori Buku' : 'Tambah Kategori Buku' }}
-        </DialogTitle>
-        <DialogDescription>
-          Isi kode klasifikasi dan nama kategori buku perpustakaan.
-        </DialogDescription>
-      </DialogHeader>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="code"
+      label="Kode Kategori"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="code"
-            label="Kode Kategori"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            label="Nama Kategori"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama Kategori"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

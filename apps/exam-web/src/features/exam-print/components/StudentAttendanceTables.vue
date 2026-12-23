@@ -5,7 +5,6 @@ import type {
   AttendanceRoom,
   AttendanceSubject,
 } from '../utils/attendanceUnits'
-import { formatEventDate } from '../utils/printViewHelpers'
 import PrintDataTable from './PrintDataTable.vue'
 import { buildPrintEventColumns } from './printEventColumns'
 import PrintEventFilters from './PrintEventFilters.vue'
@@ -48,7 +47,6 @@ const emit = defineEmits<{
 }>()
 
 const eventColumns = buildPrintEventColumns({
-  formatDate: formatEventDate,
   onView: (event) => emit('navigate', event.id),
   onPrint: (event) => emit('printEvent', event),
 })

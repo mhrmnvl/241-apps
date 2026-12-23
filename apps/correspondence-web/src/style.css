@@ -1,10 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '@mts241alikhlash/ui/theme.css';
-
-@source '../node_modules/@mts241alikhlash/ui/src';
-@source '../node_modules/@mts241alikhlash/platform/src';
-@source '../node_modules/@mts241alikhlash/web-shared/src';
+@import '@mts241alikhlash/ui/app-base.css';
 
 @font-face {
   font-family: 'Amiri';
@@ -20,18 +16,6 @@
   font-weight: 700;
   font-display: swap;
   src: url('/fonts/Amiri-Bold.woff2') format('woff2');
-}
-
-@layer base {
-  :root {
-    --sidebar: var(--background);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
 }
 
 .font-arabic {

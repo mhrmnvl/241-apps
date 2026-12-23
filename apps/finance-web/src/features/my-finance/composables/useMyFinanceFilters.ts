@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import type {
   DateRangeValue,
@@ -16,7 +17,7 @@ export type MySortState = { id: string; desc: boolean } | null
 
 export function useMyFinanceFilters() {
   const billsPage = ref(1)
-  const billsPageSize = ref(10)
+  const billsPageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const billsSort: Ref<MySortState> = ref({ id: 'issueDate', desc: true })
   const billStatusFilter = ref<'ALL' | StudentBillItem['status']>('ALL')
   const billScheduleFilter = ref<'ALL' | 'OVERDUE'>('ALL')
@@ -50,7 +51,7 @@ export function useMyFinanceFilters() {
   })
 
   const paymentsPage = ref(1)
-  const paymentsPageSize = ref(10)
+  const paymentsPageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const paymentsSort: Ref<MySortState> = ref({ id: 'paymentDate', desc: true })
   const paymentStatusFilter = ref<'ALL' | StudentPaymentItem['status']>('ALL')
   const paymentDateRange = ref<DateRangeValue>({ start: '', end: '' })
@@ -90,7 +91,7 @@ export function useMyFinanceFilters() {
   })
 
   const savingsPage = ref(1)
-  const savingsPageSize = ref(10)
+  const savingsPageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const savingsSort: Ref<MySortState> = ref({
     id: 'transactionDate',
     desc: true,
@@ -142,7 +143,7 @@ export function useMyFinanceFilters() {
   })
 
   const transferPage = ref(1)
-  const transferPageSize = ref(10)
+  const transferPageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const transferStatusFilter = ref<'ALL' | TransferConfirmationStatus>('ALL')
 
   watch([transferStatusFilter, transferPageSize], () => {

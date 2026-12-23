@@ -1,10 +1,10 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { watch, type Ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import type { ExamEvent } from '@/features/exam-event/types'
 import type { GradingSchedule } from '@/features/exam-grading/types'
 import { provideCardHeader } from '@/features/exam-room/components/cardHeader'
-import { formatPrintDate } from '../format'
 import {
   GRADING_ALL,
   type GradingDayNode,
@@ -196,7 +196,7 @@ export function useGradingSheetNav(options: {
     ...(options.activeDay.value
       ? [
           {
-            title: formatPrintDate(options.activeDay.value.startsAt),
+            title: formatDate(options.activeDay.value.startsAt, 'weekdayLong'),
             href: '#',
           },
         ]

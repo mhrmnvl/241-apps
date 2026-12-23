@@ -12,7 +12,7 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "check:comments": "bun ../../scripts/check-no-comments.mjs",
     "check": "bun run check:comments && bun run typecheck",
-    "test": "vitest run --passWithNoTests"
+    "test": "TZ=UTC vitest run && TZ=America/New_York vitest run src/utils/format.spec.ts && TZ=Asia/Jayapura vitest run src/utils/format.spec.ts"
   },
   "dependencies": {
     "@lucide/vue": "catalog:",

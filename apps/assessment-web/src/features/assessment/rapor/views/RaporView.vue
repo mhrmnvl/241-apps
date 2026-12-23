@@ -2,17 +2,7 @@
 import { computed, ref } from 'vue'
 import { Filter, Send, Undo2 } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -140,39 +130,24 @@ async function runConfirm() {
       without-all
     />
 
-    <AlertDialog
+    <ConfirmDialog
       :open="confirmOpen"
+      :title="
+        confirmMode === 'unpublish'
+          ? 'Batalkan Penerbitan Rapor?'
+          : 'Terbitkan Rapor?'
+      "
+      :description="
+        confirmMode === 'unpublish'
+          ? 'Semua rapor yang sudah terbit di kelas ini dikembalikan ke draf dan tidak lagi terlihat oleh siswa dan orang tua. Lanjutkan?'
+          : 'Rapor yang sudah punya nilai di kelas ini akan diterbitkan dan langsung terlihat oleh siswa dan orang tua. Lanjutkan?'
+      "
+      :confirm-label="
+        state.isPublishing.value ? 'Memproses...' : 'Ya, Lanjutkan'
+      "
+      :busy="state.isPublishing.value"
       @update:open="confirmOpen = $event"
-    >
-      <AlertDialogContent class="border bg-card ring-0">
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{
-              confirmMode === 'unpublish'
-                ? 'Batalkan Penerbitan Rapor?'
-                : 'Terbitkan Rapor?'
-            }}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {{
-              confirmMode === 'unpublish'
-                ? 'Semua rapor yang sudah terbit di kelas ini dikembalikan ke draf dan tidak lagi terlihat oleh siswa dan orang tua. Lanjutkan?'
-                : 'Rapor yang sudah punya nilai di kelas ini akan diterbitkan dan langsung terlihat oleh siswa dan orang tua. Lanjutkan?'
-            }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="state.isPublishing.value">
-            Batal
-          </AlertDialogCancel>
-          <AlertDialogAction
-            :disabled="state.isPublishing.value"
-            @click="runConfirm"
-          >
-            {{ state.isPublishing.value ? 'Memproses...' : 'Ya, Lanjutkan' }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      @confirm="runConfirm"
+    />
   </div>
 </template>

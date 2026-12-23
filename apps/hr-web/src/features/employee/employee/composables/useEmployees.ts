@@ -4,10 +4,10 @@ import { refDebounced } from '@vueuse/core'
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { clampPageLimit } from '@/shared/table'
 import { employeeApi } from '../api/employeeApi'
 import type { EmployeeStatusFilter } from '../types'
 
@@ -27,7 +27,7 @@ export const employeeKeys = {
 
 export function useEmployees() {
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const keyword = useQueryState('search', queryString(''))
   const positionCategoryId = useQueryState(
     'positionCategoryId',
@@ -38,7 +38,7 @@ export function useEmployees() {
 
   const queryParams = computed(() => ({
     page: page.value,
-    limit: clampPageLimit(pageSize.value),
+    limit: pageSize.value,
     search: debouncedKeyword.value.trim() || undefined,
     positionCategoryId: positionCategoryId.value || undefined,
     isActive:

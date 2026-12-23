@@ -87,6 +87,7 @@ pub(super) async fn handle_import_preview(
         (status = 400, body = ErrorEnvelope),
         (status = 401, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope),
         (status = 413, body = ErrorEnvelope)
     )
 )]

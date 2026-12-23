@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import {
   keepPreviousData,
@@ -31,7 +32,7 @@ export function useSavings() {
   )
 
   const page = ref(1)
-  const pageSize = ref(10)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const sort: Ref<SavingsAccountSortState> = ref({
     id: 'updatedAt',
     desc: true,

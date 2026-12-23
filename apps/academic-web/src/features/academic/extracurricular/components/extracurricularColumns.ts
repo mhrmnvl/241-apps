@@ -1,9 +1,12 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
+import { WEEKDAY_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { h } from 'vue'
 import { Users } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
-import type { DataTableColumnDef } from '@/shared/table'
 import {
-  DAY_LABELS,
   type Extracurricular,
   type ExtracurricularColumnActions,
 } from '../types'
@@ -11,7 +14,10 @@ import {
 function scheduleText(item: Extracurricular): string {
   if (item.schedules.length === 0) return '-'
   return item.schedules
-    .map((s) => `${DAY_LABELS[s.dayOfWeek] ?? ''} ${s.startTime}–${s.endTime}`)
+    .map(
+      (s) =>
+        `${WEEKDAY_NAMES[s.dayOfWeek % 7] ?? ''} ${s.startTime}–${s.endTime}`,
+    )
     .join(', ')
 }
 
@@ -83,10 +89,8 @@ export function createExtracurricularColumns(
               ]
             : [],
           onEdit: () => actions.onEdit(row.original),
-          onDelete: (callbacks: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => actions.onDelete(row.original, callbacks),
+          onDelete: (callbacks: DeleteActionCallbacks) =>
+            actions.onDelete(row.original, callbacks),
         }),
     })
   }

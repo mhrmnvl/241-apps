@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { Download, FileText, RefreshCw } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -14,7 +16,6 @@ import {
 import { Spinner } from '@mts241alikhlash/ui/spinner'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { extractAdmissionBlobError } from '@/shared/error'
-import { formatFileSize } from '@/shared/format'
 import { getFileBlob } from '../api/referenceApi'
 import type { PreviewableFile } from '../types'
 
@@ -77,12 +78,7 @@ async function downloadFile(): Promise<void> {
   if (!current) return
   try {
     const blob = await getFileBlob(current.id, true)
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = current.originalName
-    anchor.click()
-    setTimeout(() => URL.revokeObjectURL(url), 0)
+    downloadBlob(blob, current.originalName)
   } catch (err: unknown) {
     error.value = await extractAdmissionBlobError(
       err,
@@ -126,7 +122,7 @@ onBeforeUnmount(() => {
           {{ file?.originalName ?? 'Pratinjau Berkas' }}
         </DialogTitle>
         <DialogDescription v-if="file?.sizeBytes">
-          Ukuran berkas: {{ formatFileSize(file.sizeBytes) }}
+          Ukuran berkas: {{ formatBytes(file.sizeBytes) }}
         </DialogDescription>
       </DialogHeader>
 

@@ -1,8 +1,11 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Pencil, Printer } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
-import type { DataTableColumnDef, DeleteActionCallbacks } from '@/shared/table'
 import type { InventoryStatus } from '../../reference-data/types'
 import { isUnitLocked } from '../logic/unitHelpers'
 import type { InventoryAssetUnit } from '../types'

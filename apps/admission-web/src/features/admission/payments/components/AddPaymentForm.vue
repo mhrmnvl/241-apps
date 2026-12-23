@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatRupiah,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { SearchInput } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
@@ -10,7 +14,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { computed, ref, watch } from 'vue'
-import { formatIDR, jakartaToday } from '@/shared/format'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
 import { useAddPayment } from '../composables/useAddPayment'
@@ -36,7 +39,7 @@ const { eligibleQuery, isSaving, submitPayment } = useAddPayment(
 const formOptions = useFormOptions()
 const accounts = computed(() => formOptions.data.value?.bankAccounts ?? [])
 const applicants = computed(() => eligibleQuery.data.value ?? [])
-const today = jakartaToday()
+const today = todayWib()
 const pickedFile = ref<File | null>(null)
 const fileError = ref<string | null>(null)
 
@@ -150,7 +153,7 @@ const onSubmit = handleSubmit(async (parsed) => {
             :value="item.applicationId"
           >
             {{ item.applicantName }} ({{ item.registrationNumber }}) —
-            {{ formatIDR(item.amount) }}
+            {{ formatRupiah(item.amount) }}
           </SelectItem>
         </SelectContent>
       </Select>
@@ -161,7 +164,7 @@ const onSubmit = handleSubmit(async (parsed) => {
       class="rounded-md border bg-muted/20 p-3 text-control"
     >
       {{ selectedApplicant.applicantName }} · {{ selectedApplicant.waveName }} ·
-      Tagihan {{ formatIDR(selectedApplicant.amount) }}
+      Tagihan {{ formatRupiah(selectedApplicant.amount) }}
     </p>
 
     <AddPaymentTransferFields

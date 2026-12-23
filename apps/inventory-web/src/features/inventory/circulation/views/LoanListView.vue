@@ -12,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { clampPageLimit } from '@/shared/format'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import { createLoanColumns } from '../components/loanColumns'
 import ReturnLoanDialog from '../components/ReturnLoanDialog.vue'
@@ -59,7 +58,7 @@ async function handleReturnSubmit(payload: {
 
 const columns = computed(() =>
   createLoanColumns({
-    rowOffset: (page.value - 1) * clampPageLimit(pageSize.value),
+    rowOffset: (page.value - 1) * pageSize.value,
     statuses: metadata.value.statuses,
     canUpdate: can('inventory-loans.update'),
     onReturn: openReturnDialog,
@@ -115,11 +114,11 @@ const columns = computed(() =>
             :data="loans"
             :total-items="totalItems"
             :page="page"
-            :page-size="clampPageLimit(pageSize)"
+            :page-size="pageSize"
             :is-loading="isPending"
             item-label="peminjaman"
             @update:page="page = $event"
-            @update:page-size="pageSize = clampPageLimit($event)"
+            @update:page-size="pageSize = $event"
           />
         </div>
       </CardContent>

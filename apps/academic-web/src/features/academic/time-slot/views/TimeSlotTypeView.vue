@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Plus } from '@lucide/vue'
@@ -15,7 +16,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import TimeSlotTypeFormDialog from '../components/TimeSlotTypeFormDialog.vue'
 import { createTimeSlotTypeColumns } from '../components/timeSlotTypeColumns'
 import { timeSlotApi } from '../api/timeSlotApi'

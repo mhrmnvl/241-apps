@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Card,
@@ -10,11 +14,7 @@ import {
   BUDGET_PLAN_STATUS_LABELS,
   BUDGET_PLAN_STATUS_VARIANTS,
 } from '../../shared/config'
-import {
-  formatAccountingDate,
-  formatPercent,
-  formatRupiah,
-} from '../../shared/format'
+import { formatPercent } from '../../shared/format'
 import type {
   BudgetPlanItem,
   BudgetRealizationResponse,
@@ -52,8 +52,8 @@ defineProps<{
     <div class="flex flex-col gap-0.5">
       <dt class="text-control text-muted-foreground">Periode</dt>
       <dd class="font-medium tabular-nums">
-        {{ formatAccountingDate(plan.startDate) }} -
-        {{ formatAccountingDate(plan.endDate) }}
+        {{ formatDate(plan.startDate) }} -
+        {{ formatDate(plan.endDate) }}
       </dd>
     </div>
   </dl>

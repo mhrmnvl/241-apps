@@ -1,17 +1,13 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { ref } from 'vue'
 import { Pencil, Trash2 } from '@lucide/vue'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatCounselingDate, formatTimeHm } from '@/shared/format'
 import { SESSION_METHOD_LABELS } from '@/shared/labels'
 import type { CounselingSession } from '../types'
 
@@ -40,10 +36,10 @@ function confirmDelete() {
       <div class="space-y-1">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-sm font-semibold tabular-nums">
-            {{ formatCounselingDate(session.sessionDate) }}
+            {{ formatDate(session.sessionDate) }}
             {{
               session.sessionTime
-                ? `· ${formatTimeHm(session.sessionTime)} WIB`
+                ? `· ${formatTime(session.sessionTime)} WIB`
                 : ''
             }}
           </span>
@@ -109,37 +105,17 @@ function confirmDelete() {
         class="text-xs text-muted-foreground tabular-nums"
       >
         Jadwal tindak lanjut:
-        {{ formatCounselingDate(session.nextFollowUpDate) }}
+        {{ formatDate(session.nextFollowUpDate) }}
       </p>
     </div>
 
-    <AlertDialog v-model:open="confirmOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus catatan sesi BK?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Catatan sesi tanggal
-            {{ formatCounselingDate(session.sessionDate) }} akan dihapus
-            permanen dari kasus ini.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            @click="confirmOpen = false"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            @click="confirmDelete"
-          >
-            Hapus
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="confirmOpen"
+      title="Hapus catatan sesi BK?"
+      :description="`Catatan sesi tanggal ${formatDate(session.sessionDate)} akan dihapus permanen dari kasus ini.`"
+      confirm-label="Hapus"
+      destructive
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

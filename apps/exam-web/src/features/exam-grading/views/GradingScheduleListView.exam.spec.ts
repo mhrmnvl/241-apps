@@ -83,8 +83,6 @@ vi.mock('../composables/useGradingLists', () => ({
     refresh: vi.fn(),
     schedulesOf: (id: string) => (id === 'e1' ? all : []),
   }),
-  compareClassroom: (left: string | null, right: string | null) =>
-    (left ?? '').localeCompare(right ?? '', 'id', { numeric: true }),
 }))
 
 const passthrough = defineComponent({ template: '<div><slot /></div>' })
@@ -224,14 +222,7 @@ describe('GradingScheduleListView for Ujian', () => {
     all.pop()
     expect(rows).toHaveLength(2)
     expect(rows[0]).toContain('Fiqih')
-    const clock = (iso: string) => {
-      const date = new Date(iso)
-      const pad = (value: number) => String(value).padStart(2, '0')
-      return `${pad(date.getHours())}:${pad(date.getMinutes())}`
-    }
-    expect(rows[0]).toContain(
-      `${clock('2026-11-23T01:30:00.000Z')} - ${clock('2026-11-23T03:05:00.000Z')}`,
-    )
+    expect(rows[0]).toContain('08.30 - 10.05')
     wrapper.unmount()
   })
 

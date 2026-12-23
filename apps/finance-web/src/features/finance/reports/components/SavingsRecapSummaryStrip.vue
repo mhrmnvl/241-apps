@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatRupiah } from '../../shared/format'
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import type { SavingsRecapReport } from '../../shared/types'
 
 defineProps<{

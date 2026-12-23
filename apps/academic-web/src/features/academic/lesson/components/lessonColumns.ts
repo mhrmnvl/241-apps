@@ -1,8 +1,8 @@
+import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { CalendarDays } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
-import type { DataTableColumnDef } from '@/shared/table'
 import type { LessonClassItem, LessonColumnActions } from '../types'
 
 export function createLessonColumns(

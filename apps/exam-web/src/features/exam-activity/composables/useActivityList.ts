@@ -1,3 +1,5 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -10,7 +12,6 @@ import type { ActivityStatus, ExamActivityRecord } from '../types'
 import {
   filterAndSortActivities,
   ORPHAN_PERIOD,
-  todayInJakarta,
 } from '../utils/activityListHelpers'
 
 export function useActivityList() {
@@ -45,12 +46,12 @@ export function useActivityList() {
   const attachTarget = ref<ExamActivityRecord | null>(null)
   const statusTarget = ref<ExamActivityRecord | null>(null)
   const statusPreset = ref<ActivityStatus | undefined>(undefined)
-  const readinessDate = ref(todayInJakarta())
+  const readinessDate = ref(todayWib())
   const search = ref('')
   const statusFilter = ref<'ALL' | ActivityStatus>('ALL')
   const filterOpen = ref(false)
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
   const periodKey = (item: ExamActivityRecord): string =>
     item.eventId !== null &&

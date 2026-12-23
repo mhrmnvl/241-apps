@@ -1,7 +1,9 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
-import type { DataTableColumnDef } from '@mts241alikhlash/ui'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import type { ReferenceRecord } from '../types'
 
 export interface ReferenceColumnsOptions {

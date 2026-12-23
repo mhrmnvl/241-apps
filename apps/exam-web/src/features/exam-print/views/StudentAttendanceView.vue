@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Printer } from '@lucide/vue'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -14,7 +15,6 @@ import PrintPreviewDialog from '../components/PrintPreviewDialog.vue'
 import StudentAttendanceTables from '../components/StudentAttendanceTables.vue'
 import { useStudentAttendanceView } from '../composables/useStudentAttendanceView'
 import AttendanceSheet from '../documents/AttendanceSheet.vue'
-import { formatPrintDate } from '../format'
 
 const {
   activeEvent,
@@ -156,7 +156,7 @@ const {
           :key="room.key"
           stacked
           :room-name="room.roomName"
-          :date="formatPrintDate(room.startsAt)"
+          :date="formatDate(room.startsAt, 'weekdayLong')"
           :packages="room.subject"
           :starts-at="room.startsAt"
           :ends-at="room.endsAt"

@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { CheckCircle2 } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import { DialogBody, DialogFooter } from '@mts241alikhlash/ui/dialog'
-import { formatRupiah } from '../../shared/format'
 import type { BulkSppResult } from '../../shared/types'
 
 defineProps<{

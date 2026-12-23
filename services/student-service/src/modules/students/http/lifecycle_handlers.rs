@@ -24,6 +24,7 @@ use crate::state::StudentState;
         (status = 201, body = ApiResponse<StudentDto>),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope)
     )
 )]
@@ -47,6 +48,7 @@ pub(crate) async fn handle_create_with_relations(
         (status = 201, body = ApiResponse<EnrollExistingAccountResultDto>),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope),
         (status = 409, body = ErrorEnvelope),
         (status = 503, body = ErrorEnvelope)
     )

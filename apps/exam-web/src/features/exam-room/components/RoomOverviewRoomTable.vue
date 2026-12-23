@@ -68,7 +68,6 @@ function changePageSize(size: number) {
     :data="rooms"
     :page="page"
     :page-size="pageSize"
-    :hide-pagination="rooms.length <= 50"
     :is-loading="loading"
     item-label="ruangan"
     @row-click="emit('openRoom', $event)"

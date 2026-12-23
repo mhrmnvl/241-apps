@@ -1,9 +1,10 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import {
   markFailedRows,
   type ImportResolveDecision,
-} from '@/features/academic/shared/import-preview'
+} from '@mts241alikhlash/platform/import-preview'
 import { extractAcademicError } from '@/shared/api/errorMessage'
 import { studentApi } from '../api/studentApi'
 import type {
@@ -13,17 +14,6 @@ import type {
 } from '../types'
 
 const BATCH_SIZE = 25
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = window.URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.setAttribute('download', filename)
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  window.URL.revokeObjectURL(url)
-}
 
 export function useStudentImportExport(options: {
   search: Ref<string>

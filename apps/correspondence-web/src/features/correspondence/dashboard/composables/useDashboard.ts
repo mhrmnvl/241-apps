@@ -5,7 +5,7 @@ import {
   queryInt,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { useAuthenticatedAsset } from '@/shared/api/useAuthenticatedAsset'
+import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { dashboardService } from '../services/dashboardService'
 
 export function useDashboard() {

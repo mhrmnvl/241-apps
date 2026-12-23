@@ -2,7 +2,7 @@ use platform_core::error::AppError;
 use platform_core::patch::PatchField;
 use uuid::Uuid;
 
-use crate::modules::enrollments;
+use crate::modules::enrollments::ensure;
 use crate::modules::students::domain::UpdateStudentInput;
 use crate::modules::students::domain::bulk_import_validation::{
     build_create_input, parse_gender, validate_optional_email, validate_optional_phone,
@@ -15,7 +15,7 @@ use crate::modules::students::http::import_export_dto::{
     ResolveBulkImportConflictsDto, ResolveBulkImportErrorDto, ResolveBulkImportResponseDto,
 };
 use crate::modules::students::repo::queries;
-use crate::modules::students::use_cases::bulk_import::{
+use crate::modules::students::use_cases::academic_refs::{
     ResolvedAcademicRefs, resolve_academic_refs,
 };
 use crate::modules::students::use_cases::{create, ensure_unique_nis_nisn, update};
@@ -115,7 +115,13 @@ async fn apply_item(
         .as_deref()
         .map(str::trim)
         .filter(|code| !code.is_empty())
-        .and_then(|code| refs.classrooms.get(code).copied());
+        .map(|code| {
+            refs.classrooms
+                .get(code)
+                .copied()
+                .ok_or_else(|| AppError::not_found(format!("Kelas {code} tidak ditemukan")))
+        })
+        .transpose()?;
 
     if let Some(existing_id) = resolve_target_id(state, item).await? {
         update_existing_student(state, existing_id, &item.data, grade_id, classroom_id).await
@@ -152,6 +158,10 @@ async fn update_existing_student(
         .await?
         .ok_or_else(|| AppError::not_found("Data siswa tidak ditemukan"))?;
     ensure_unique_nis_nisn(&state.pool, Some(&nis), Some(&nisn), Some(existing_id)).await?;
+    let class = ensure::resolve(state, classroom_id).await?;
+    if let Some(class) = &class {
+        ensure::precheck(&state.pool, class, Some(existing_id)).await?;
+    }
     state
         .account_provisioning
         .update_profile(user_id, &profile)
@@ -163,10 +173,7 @@ async fn update_existing_student(
         grade_id: grade_id.map_or(PatchField::Unchanged, PatchField::Set),
         ..Default::default()
     };
-    update::update_raw(state, existing_id, update_input).await?;
-    if let Some(cid) = classroom_id {
-        enrollments::ensure_enrollment(state, existing_id, cid).await?;
-    }
+    update::update_raw(state, existing_id, update_input, class.as_ref()).await?;
     Ok(())
 }
 

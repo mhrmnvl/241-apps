@@ -67,7 +67,7 @@ vi.mock('../../fee-configs/api/feeConfigsApi', () => ({
 }))
 
 vi.mock('vue-sonner', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }))
 
 const passthrough = defineComponent({ template: '<div><slot /></div>' })
@@ -109,7 +109,7 @@ const stubs = {
   DatePicker: datePickerStub,
 }
 
-const sampleArrearsItems = Array.from({ length: 12 }, (_, idx) => ({
+const sampleArrearsItems = Array.from({ length: 60 }, (_, idx) => ({
   payerUserId: `user-${idx + 1}`,
   payerKind: idx === 11 ? ('APPLICANT' as const) : ('STUDENT' as const),
   payerName: idx === 0 ? 'Ahmad Fauzan' : `Santri Ke-${idx + 1}`,
@@ -535,7 +535,7 @@ describe('ArrearsReportView', () => {
     wrapper.unmount()
   })
 
-  it('shows non-blocking Indonesian truncation notice in Rekap Progres when total bills exceed 1000', async () => {
+  it('shows non-blocking Indonesian truncation notice in Rekap Progres when total bills exceed 5000', async () => {
     held.codes = ['finance-reports.read', 'finance-bills.read']
     vi.mocked(billsApi.list).mockImplementation((query) => {
       const page = query?.page ?? 1
@@ -543,7 +543,7 @@ describe('ArrearsReportView', () => {
         data: Array.from({ length: 100 }, (_, i) =>
           sampleBill(`bill-${page}-${i}`),
         ),
-        meta: { total: 1200, page, limit: 100 },
+        meta: { total: 5200, page, limit: 100 },
       })
     })
 
@@ -558,11 +558,11 @@ describe('ArrearsReportView', () => {
     await progressTab.trigger('click')
     await flushPromises()
 
-    const alert = wrapper.get(
-      '[data-testid="arrears-progress-truncated-alert"]',
+    const alert = await vi.waitFor(() =>
+      wrapper.get('[data-testid="arrears-progress-truncated-alert"]'),
     )
-    expect(alert.text()).toContain('1.000')
-    expect(alert.text()).toContain('1.200')
+    expect(alert.text()).toContain('5.000')
+    expect(alert.text()).toContain('5.200')
     wrapper.unmount()
   })
 

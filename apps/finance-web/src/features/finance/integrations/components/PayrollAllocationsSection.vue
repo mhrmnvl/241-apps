@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Plus, Trash2 } from '@lucide/vue'
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -10,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { formatRupiah } from '../../shared/format'
 import type { FundItem } from '../../shared/types'
 import type { PayrollAllocationRowState } from '../schemas/payrollSchema'
 

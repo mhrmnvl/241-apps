@@ -16,11 +16,11 @@ import {
 } from '@mts241alikhlash/ui/card'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { getPortalErrorMessage } from '@/shared/api/errorParser'
-import PagePagination from '@/shared/components/PagePagination.vue'
 import { createAlbumColumns } from '../components/albumColumns'
 import {
   useAlbumsListQuery,
@@ -32,12 +32,13 @@ const router = useRouter()
 const { can } = useRoleGuard()
 
 const page = useQueryState('page', queryInt(1))
+const pageSize = useQueryState('limit', queryPageSize())
 const search = useQueryState('search', queryString(''))
 
 const albumsQuery = useAlbumsListQuery(
   computed(() => ({
     page: page.value,
-    limit: 10,
+    limit: pageSize.value,
     search: search.value.trim() || undefined,
   })),
 )
@@ -47,7 +48,6 @@ const { publishMutation, unpublishMutation, deleteMutation } =
 
 const items = computed(() => albumsQuery.data.value?.data ?? [])
 const total = computed(() => albumsQuery.data.value?.meta.total ?? 0)
-const limit = computed(() => albumsQuery.data.value?.meta.limit ?? 10)
 const canCreate = computed(() => can('portal-albums.create'))
 
 async function handlePublish(album: GalleryAlbumListItem) {
@@ -140,21 +140,22 @@ const columns = computed(() =>
           :columns="columns"
           :data="items"
           :is-loading="albumsQuery.isPending.value"
-          hide-pagination
-          hide-per-page
+          :total-items="total"
+          :page="page"
+          :page-size="pageSize"
           item-label="album"
+          @update:page="page = $event"
+          @update:page-size="
+            (size) => {
+              page = 1
+              pageSize = size
+            }
+          "
         >
           <template #empty>
             <DataTableEmpty message="Belum ada album galeri." />
           </template>
         </DataTable>
-
-        <PagePagination
-          :page="page"
-          :total="total"
-          :limit="limit"
-          @update:page="page = $event"
-        />
       </CardContent>
       <CardFooter plain />
     </Card>

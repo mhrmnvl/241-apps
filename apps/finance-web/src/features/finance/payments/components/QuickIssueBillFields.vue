@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { useId } from 'vue'
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
 import { Input } from '@mts241alikhlash/ui/input'
@@ -10,8 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { MONTH_NAMES } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type {
   FeePackageItem,
   FeeTypeItem,

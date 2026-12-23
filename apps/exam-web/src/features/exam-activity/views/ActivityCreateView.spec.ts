@@ -41,19 +41,26 @@ vi.mock('../api/examActivityApi', () => ({
 }))
 vi.mock('@/features/lookup/semester', () => ({
   semesterApi: {
-    getSemesters: vi
-      .fn()
-      .mockResolvedValue({ data: [{ id: 'sem-1', isActive: true }] }),
+    getSemesters: vi.fn().mockResolvedValue({
+      data: [{ id: 'sem-1', isActive: true }],
+      meta: { total: 1 },
+    }),
   },
 }))
 vi.mock('@/features/lookup/classroom', () => ({
-  classroomApi: { getClassrooms: vi.fn().mockResolvedValue({ data: [] }) },
+  classroomApi: {
+    getClassrooms: vi.fn().mockResolvedValue({ data: [], meta: { total: 0 } }),
+  },
 }))
 vi.mock('@/features/lookup/subject', () => ({
-  subjectApi: { getSubjects: vi.fn().mockResolvedValue({ data: [] }) },
+  subjectApi: {
+    getSubjects: vi.fn().mockResolvedValue({ data: [], meta: { total: 0 } }),
+  },
 }))
 vi.mock('@/features/exam-package/api/examPackageApi', () => ({
-  examPackageApi: { getPackages: vi.fn().mockResolvedValue({ data: [] }) },
+  examPackageApi: {
+    getPackages: vi.fn().mockResolvedValue({ data: [], meta: { total: 0 } }),
+  },
 }))
 vi.mock('@/features/exam-event/services/examEventService', () => ({
   examEventService: {

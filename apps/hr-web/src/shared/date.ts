@@ -1,59 +1,5 @@
-const JAKARTA_TZ = 'Asia/Jakarta'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 const STALE_MINUTES = 15
-
-export function todayJakartaDate(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: JAKARTA_TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
-}
-
-export function formatJakartaTime(iso: string | null | undefined): string {
-  if (!iso) return '-'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return '-'
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: JAKARTA_TZ,
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).formatToParts(date)
-  const hour = parts.find((p) => p.type === 'hour')?.value ?? '00'
-  const minute = parts.find((p) => p.type === 'minute')?.value ?? '00'
-  return `${hour}:${minute}`
-}
-
-export function extractJakartaTime(iso: string | null | undefined): string {
-  const formatted = formatJakartaTime(iso)
-  return formatted === '-' ? '' : formatted
-}
-
-export function toJakartaIso(date: string, hhmm: string): string {
-  return `${date}T${hhmm}:00+07:00`
-}
-
-export function formatIndonesianDate(iso: string | null | undefined): string {
-  if (!iso) return '-'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return iso
-  return date.toLocaleDateString('id-ID', {
-    timeZone: JAKARTA_TZ,
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  })
-}
-
-export function formatIndonesianDateTime(
-  iso: string | null | undefined,
-): string {
-  if (!iso) return '-'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return iso
-  return date.toLocaleString('id-ID', { timeZone: JAKARTA_TZ })
-}
 
 export function isDeviceStale(
   lastSeenAt: string | null | undefined,
@@ -77,5 +23,5 @@ export function formatRelativeSeenAt(
   if (diffMin < 60) return `${diffMin} menit lalu`
   const diffHours = Math.floor(diffMin / 60)
   if (diffHours < 24) return `${diffHours} jam lalu`
-  return new Date(seenMs).toLocaleDateString('id-ID', { timeZone: JAKARTA_TZ })
+  return formatDate(lastSeenAt)
 }

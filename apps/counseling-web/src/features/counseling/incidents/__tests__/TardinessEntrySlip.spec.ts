@@ -45,7 +45,7 @@ describe('TardinessEntrySlip', () => {
     expect(text).toContain('241101')
     expect(text).toContain('VIII-A')
     expect(text).toContain('8 Desember 2026')
-    expect(text).toContain('07:20')
+    expect(text).toContain('07.20')
     expect(text).toContain('Ban sepeda bocor di perjalanan')
     expect(text).toContain('Ustadz Ahmad')
     expect(text).toContain('Petugas Piket')

@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { RotateCcw } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -7,11 +11,7 @@ import {
   JOURNAL_STATUS_LABELS,
   SUBLEDGER_REVERSAL_BLOCKED_SOURCES,
 } from '../../shared/config'
-import {
-  computeDebitCreditTotals,
-  formatAccountingDate,
-  formatRupiah,
-} from '../../shared/format'
+import { computeDebitCreditTotals } from '../../shared/format'
 import type { JournalEntryItem, TableColumn } from '../../shared/types'
 
 export function isJournalReversalBlocked(entry: JournalEntryItem): boolean {
@@ -43,14 +43,13 @@ export function createJournalColumns(options: {
       meta: {
         sortable: true,
         mobileLabel: 'Tanggal',
-        mobileValue: (row: JournalEntryItem) =>
-          formatAccountingDate(row.entryDate),
+        mobileValue: (row: JournalEntryItem) => formatDate(row.entryDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.entryDate),
+          formatDate(row.original.entryDate),
         ),
     },
     {

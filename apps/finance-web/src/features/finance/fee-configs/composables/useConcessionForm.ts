@@ -1,7 +1,7 @@
+import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { PAYER_KINDS } from '../../shared/config'
-import { toAccountingDateInput, todayIsoDate } from '../../shared/format'
 import type {
   ApplicantRefItem,
   CreateConcessionPayload,
@@ -47,7 +47,7 @@ export function useConcessionForm(
       feeTypeId: '',
       discountType: 'PERCENTAGE' as StudentFeeConcessionItem['discountType'],
       discountValue: 0,
-      effectiveFrom: todayIsoDate(),
+      effectiveFrom: todayWib(),
       effectiveTo: '',
       reason: '',
       isActive: true,
@@ -83,10 +83,10 @@ export function useConcessionForm(
           discountType: editing?.discountType ?? 'PERCENTAGE',
           discountValue: editing?.discountValue ?? 0,
           effectiveFrom: editing
-            ? toAccountingDateInput(editing.effectiveFrom)
-            : todayIsoDate(),
+            ? toDateInput(editing.effectiveFrom)
+            : todayWib(),
           effectiveTo: editing?.effectiveTo
-            ? toAccountingDateInput(editing.effectiveTo)
+            ? toDateInput(editing.effectiveTo)
             : '',
           reason: editing?.reason ?? '',
           isActive: editing?.isActive ?? true,

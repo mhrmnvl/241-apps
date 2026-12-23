@@ -179,7 +179,6 @@ onMounted(async () => {
                 :columns="columns"
                 :data="pkg.items"
                 :page="1"
-                :page-size="Math.max(pkg.items.length, 1)"
                 :total-items="pkg.items.length"
                 item-label="soal"
               >

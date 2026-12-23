@@ -148,7 +148,7 @@ describe('IncomingListView', () => {
     vi.clearAllMocks()
     vi.mocked(incomingService.list).mockResolvedValue({
       data: [sampleLetter],
-      meta: { total: 1, page: 1, limit: 10 },
+      meta: { total: 1, page: 1, limit: 50 },
     })
   })
 
@@ -349,9 +349,9 @@ describe('IncomingListView', () => {
     await flushPromises()
     expect(router.currentRoute.value.query.page).toBe('2')
 
-    dataTable.vm.$emit('update:page-size', 50)
+    dataTable.vm.$emit('update:page-size', 25)
     await flushPromises()
-    expect(router.currentRoute.value.query.limit).toBe('50')
+    expect(router.currentRoute.value.query.limit).toBe('25')
     expect(router.currentRoute.value.query.page).toBeUndefined()
     wrapper.unmount()
   })

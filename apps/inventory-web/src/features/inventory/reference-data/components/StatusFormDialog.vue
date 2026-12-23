@@ -1,15 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, watch } from 'vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   FloatingField,
   FormControl,
@@ -89,108 +80,78 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="isEdit ? 'Ubah Status Aset' : 'Tambah Status Aset'"
+    description="Isi nama status aset."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="isSaving"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEdit ? 'Ubah Status Aset' : 'Tambah Status Aset' }}
-        </DialogTitle>
-        <DialogDescription>Isi nama status aset.</DialogDescription>
-      </DialogHeader>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="code"
+      label="Kode Status"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isSaving || isEdit"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+    <FloatingField
+      v-slot="{ componentField }"
+      name="name"
+      label="Nama Status"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </FloatingField>
+
+    <StatusSystemKeyField
+      :existing-statuses="existingStatuses"
+      :current-id="item?.id"
+      :disabled="isSaving"
+      :locked="protection.systemKeyLocked"
+    />
+
+    <FormField
+      v-slot="{ value, handleChange }"
+      name="allowTransactions"
+    >
+      <FormItem
+        class="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm"
       >
-        <DialogBody class="space-y-4">
-          <FloatingField
-            v-slot="{ componentField }"
-            name="code"
-            label="Kode Status"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isSaving || isEdit"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="name"
-            label="Nama Status"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <StatusSystemKeyField
-            :existing-statuses="existingStatuses"
-            :current-id="item?.id"
-            :disabled="isSaving"
-            :locked="protection.systemKeyLocked"
+        <div class="space-y-0.5">
+          <FormLabel class="text-sm font-medium">
+            Bisa Ditransaksikan / Dipinjam
+          </FormLabel>
+          <p class="text-xs text-muted-foreground">
+            {{
+              protection.allowTransactionsLocked
+                ? 'Status peminjaman sistem tidak boleh mengizinkan transaksi baru.'
+                : 'Aktifkan jika aset dengan status ini diperbolehkan untuk dipinjam.'
+            }}
+          </p>
+        </div>
+        <FormControl>
+          <Switch
+            :model-value="Boolean(value)"
+            :disabled="isSaving || protection.allowTransactionsLocked"
+            @update:model-value="handleChange"
           />
-
-          <FormField
-            v-slot="{ value, handleChange }"
-            name="allowTransactions"
-          >
-            <FormItem
-              class="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm"
-            >
-              <div class="space-y-0.5">
-                <FormLabel class="text-sm font-medium">
-                  Bisa Ditransaksikan / Dipinjam
-                </FormLabel>
-                <p class="text-xs text-muted-foreground">
-                  {{
-                    protection.allowTransactionsLocked
-                      ? 'Status peminjaman sistem tidak boleh mengizinkan transaksi baru.'
-                      : 'Aktifkan jika aset dengan status ini diperbolehkan untuk dipinjam.'
-                  }}
-                </p>
-              </div>
-              <FormControl>
-                <Switch
-                  :model-value="Boolean(value)"
-                  :disabled="isSaving || protection.allowTransactionsLocked"
-                  @update:model-value="handleChange"
-                />
-              </FormControl>
-            </FormItem>
-          </FormField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isSaving"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="isSaving"
-          >
-            {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+        </FormControl>
+      </FormItem>
+    </FormField>
+  </FormDialog>
 </template>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { NotFoundView } from '@mts241alikhlash/platform/auth'
 import { Button } from '@mts241alikhlash/ui/button'
 import { ServiceRequestError } from '@/shared/api/clients'
-import { formatDateOnlyId } from '@/shared/format'
 import AlbumLightboxModal from '../components/AlbumLightboxModal.vue'
 import { usePublicAlbumInfiniteQuery } from '../composables/useGallery'
 
@@ -50,7 +50,7 @@ const lightboxIndex = ref<number | null>(null)
         {{ album.title }}
       </h1>
       <p class="text-sm text-muted-foreground">
-        {{ formatDateOnlyId(album.eventDate) }} · {{ album.photoCount }} foto
+        {{ formatDate(album.eventDate, 'long') }} · {{ album.photoCount }} foto
       </p>
       <p
         v-if="album.description"

@@ -128,12 +128,15 @@ impl IdentityLookupPort for HttpIdentityLookup {
             tracing::warn!("IDENTITY_SERVICE_URL is empty; degrading profiles batch lookup");
             return LookupOutcome::degraded(cached);
         }
-        match self.profiles.find_by_user_ids(user_ids).await {
-            Ok(found) => LookupOutcome::ok(found),
-            Err(err) => {
-                tracing::warn!(error = %err, "identity profiles batch lookup failed; degrading");
-                LookupOutcome::degraded(self.profiles.cached_by_user_ids(user_ids).await)
-            }
-        }
+        let (found, failure) = self.profiles.find_available(user_ids).await;
+        let Some(failure) = failure else {
+            return LookupOutcome::ok(found);
+        };
+        tracing::warn!(
+            error = %failure.error,
+            chunk_len = failure.chunk_len,
+            "identity profiles batch lookup failed; degrading"
+        );
+        LookupOutcome::degraded(found)
     }
 }

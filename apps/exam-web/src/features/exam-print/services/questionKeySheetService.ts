@@ -1,3 +1,4 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import { examActivityApi } from '@/features/exam-activity/api/examActivityApi'
 import { loadExamImage } from '@/features/exam-bank/composables/useExamImage'
 import type {
@@ -7,7 +8,6 @@ import type {
 } from '@/features/exam-bank/types'
 import { examPackageApi } from '@/features/exam-package/api/examPackageApi'
 import type { ExamPackagePrint } from '@/features/exam-package/types'
-import { compareGrade } from '@/features/exam-shared/classroomName'
 
 export interface QuestionKeyTarget {
   activityId: string
@@ -65,7 +65,7 @@ export const questionKeySheetService = {
     return [...byKey.values()].sort(
       (left, right) =>
         left.subjectName.localeCompare(right.subjectName, 'id') ||
-        compareGrade(left.gradeName, right.gradeName),
+        compareGrades(left.gradeName, right.gradeName),
     )
   },
 

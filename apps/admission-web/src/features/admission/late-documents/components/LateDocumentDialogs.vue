@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { FilterDialog } from '@mts241alikhlash/ui'
 import type { DocumentTypeDto } from '../../document-types/types'
-import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
 import FilePreviewDialog from '../../shared/components/FilePreviewDialog.vue'
 import type { PreviewableFile } from '../../shared/types'
 import type { WaveDto } from '../../waves/types'
@@ -41,11 +41,10 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <AdmissionFilterDialog
+  <FilterDialog
     :open="filterOpen"
     title="Filter Berkas Susulan"
     description="Saring berkas susulan berdasarkan status, jenis berkas, dan gelombang."
-    :active-count="activeFilterCount"
     @update:open="emit('update:filterOpen', $event)"
     @reset="emit('resetFilters')"
   >
@@ -57,7 +56,7 @@ const emit = defineEmits<{
       :waves="waves"
       full-width
     />
-  </AdmissionFilterDialog>
+  </FilterDialog>
 
   <LateDocumentUploadDialog
     :row="uploadRow"

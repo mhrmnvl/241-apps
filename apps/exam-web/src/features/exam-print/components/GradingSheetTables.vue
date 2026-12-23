@@ -2,7 +2,6 @@
 import type { ExamEvent } from '@/features/exam-event/types'
 import type { GradingSchedule } from '@/features/exam-grading/types'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
-import { formatPrintDate } from '../format'
 import type { SessionPerson } from '../services/gradingSheetService'
 import type {
   GradingDayNode,
@@ -59,7 +58,6 @@ const emit = defineEmits<{
 }>()
 
 const eventColumns = buildPrintEventColumns({
-  formatDate: formatPrintDate,
   onView: (event) => emit('navigate', event.id),
   onPrint: (event) => emit('printEvent', event),
 })

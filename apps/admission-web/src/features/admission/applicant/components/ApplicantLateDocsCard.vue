@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { FileWarning } from '@lucide/vue'
 import {
   Card,
@@ -6,7 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { formatJakartaDate } from '@/shared/format'
 import type { LateDocumentReminder } from '../domain/lateDocumentReminders'
 
 defineProps<{
@@ -41,7 +41,7 @@ defineProps<{
             v-if="item.dueDate"
             class="text-xs text-muted-foreground"
           >
-            Batas penyerahan: {{ formatJakartaDate(item.dueDate) }}
+            Batas penyerahan: {{ formatDate(item.dueDate, 'long') }}
           </p>
           <p
             v-if="item.note"

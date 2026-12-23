@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FilterDialog } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { Plus } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -10,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import JournalDetailDialog from '../components/JournalDetailDialog.vue'
 import JournalFilterFields from '../components/JournalFilterFields.vue'
 import JournalsTable from '../components/JournalsTable.vue'
@@ -133,7 +133,7 @@ const columns = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="dialogs.filterOpen.value"
       title="Filter Jurnal"
       description="Saring daftar jurnal berdasarkan sumber, status, pos dana, akun COA, dan tanggal."
@@ -148,7 +148,7 @@ const columns = computed(() =>
         :funds="funds"
         :accounts="accounts"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
 
     <ManualJournalDialog
       v-model:open="dialogs.manualOpen.value"

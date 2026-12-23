@@ -1,0 +1,91 @@
+{
+  "/outgoing/new": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "correspondence-letters.create": "correspondence-outgoing-new /outgoing/new",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated correspondence-categories.read": "profile-edit /profile/edit"
+  },
+  "/outgoing/1/print": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "correspondence-letters.read": "correspondence-outgoing-print /outgoing/1/print",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/outgoing/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "correspondence-letters.read": "correspondence-outgoing-detail /outgoing/1",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/incoming/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "correspondence-incoming.read": "correspondence-incoming-detail /incoming/1",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "correspondence-letters.read": "correspondence-dashboard /",
+    "correspondence-incoming.read": "correspondence-dashboard /",
+    "correspondence-dispositions.read": "correspondence-dashboard /",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/outgoing": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "correspondence-letters.read": "correspondence-outgoing-list /outgoing",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/incoming": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "correspondence-incoming.read": "correspondence-incoming /incoming",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/my-dispositions": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "correspondence-dispositions.read-own": "correspondence-my-dispositions /my-dispositions",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/templates": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "correspondence-categories.read": "correspondence-templates /templates",
+    "unrelated correspondence-dispositions.read": "correspondence-dashboard /"
+  },
+  "/settings": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "correspondence-settings.read": "correspondence-settings /settings",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated correspondence-categories.read": "profile-view /profile"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated correspondence-categories.read": "correspondence-templates /templates"
+  }
+}

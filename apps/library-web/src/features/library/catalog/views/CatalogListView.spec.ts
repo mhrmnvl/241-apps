@@ -43,10 +43,10 @@ describe('catalog title columns RBAC gating', () => {
     expect(actionColReader?.cell).toBeDefined()
 
     const managerNode = actionColManager?.cell?.({
-      row: { original: SAMPLE_TITLE },
+      row: { original: SAMPLE_TITLE, index: 0 },
     })
     const readerNode = actionColReader?.cell?.({
-      row: { original: SAMPLE_TITLE },
+      row: { original: SAMPLE_TITLE, index: 0 },
     })
 
     expect(managerNode).toBeTruthy()

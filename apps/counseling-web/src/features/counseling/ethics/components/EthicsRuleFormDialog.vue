@@ -1,17 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import {
   ethicsRuleFormSchema,
   toCreateEthicsRuleInput,
@@ -87,61 +77,22 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Aturan Kode Etik' : 'Tambah Aturan Kode Etik'"
+    description="Kelola daftar aturan tata tertib santri, poin pelanggaran, dan sanksi bawaan."
+    size="xl"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Aturan Kode Etik' : 'Tambah Aturan Kode Etik' }}
-        </DialogTitle>
-        <DialogDescription>
-          Kelola daftar aturan tata tertib santri, poin pelanggaran, dan sanksi
-          bawaan.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <EthicsRuleFormFields
-            :is-active="values.isActive"
-            :disabled="submitting"
-            @update:is-active="setFieldValue('isActive', $event)"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <EthicsRuleFormFields
+      :is-active="values.isActive"
+      :disabled="submitting"
+      @update:is-active="setFieldValue('isActive', $event)"
+    />
+  </FormDialog>
 </template>

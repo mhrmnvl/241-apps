@@ -582,7 +582,7 @@ struct CrudFixture {
     s1: Uuid,
     c1: Uuid,
     c2: Uuid,
-    ta_c1_mtk: Uuid,
+    mtk: Uuid,
     ta_c1_ipa: Uuid,
     ta_c2_emp1: Uuid,
     ta_hist: Uuid,
@@ -611,7 +611,7 @@ async fn seed_crud_fixture(app: &TestApp, pool: &PgPool) -> Result<CrudFixture, 
     let ipa = insert_subject(pool, Some("IPA"), "IPA").await?;
     let (emp1, emp1_user) = seed_employee(app, "198101", "guru.ali", "Ustadz Ali").await;
     let (emp2, _) = seed_employee(app, "198102", "guru.siti", "Ustadzah Siti").await;
-    let ta_c1_mtk = insert_ta(pool, None, emp1, c1, mtk, s2).await?;
+    insert_ta(pool, None, emp1, c1, mtk, s2).await?;
     let ta_c1_ipa = insert_ta(pool, None, emp2, c1, ipa, s2).await?;
     let ta_c2_emp1 = insert_ta(pool, None, emp1, c2, mtk, s2).await?;
     let ta_hist = insert_ta(pool, None, emp1, c_old, mtk, s1).await?;
@@ -622,7 +622,7 @@ async fn seed_crud_fixture(app: &TestApp, pool: &PgPool) -> Result<CrudFixture, 
         s1,
         c1,
         c2,
-        ta_c1_mtk,
+        mtk,
         ta_c1_ipa,
         ta_c2_emp1,
         ta_hist,
@@ -632,149 +632,86 @@ async fn seed_crud_fixture(app: &TestApp, pool: &PgPool) -> Result<CrudFixture, 
     })
 }
 
-async fn assert_schedule_create_and_validation(
+async fn put_tuesday_lesson(
     app: &TestApp,
     fx: &CrudFixture,
-) -> Result<Uuid, Box<dyn std::error::Error>> {
-    for bad in [
-        json!({ "teachingAssignmentId": Uuid::new_v4(), "timeSlotId": fx.slot1, "day": "MONDAY" }),
-        json!({ "teachingAssignmentId": fx.ta_c1_mtk, "timeSlotId": Uuid::new_v4(), "day": "MONDAY" }),
-        json!({ "teachingAssignmentId": fx.ta_c1_mtk, "timeSlotId": fx.slot1, "day": "MONDAY", "room": "R".repeat(51) }),
-    ] {
-        let (st, _) = app
-            .bearer(Method::POST, "/schedules", "admin", Some(bad))
-            .await?;
-        assert_eq!(st, StatusCode::BAD_REQUEST);
-    }
-    let (st_ok, body_ok) = app
+    classroom_id: Uuid,
+) -> Result<(StatusCode, Value), Box<dyn std::error::Error>> {
+    let lessons = json!([{ "timeSlotId": fx.slot1, "subjectId": fx.mtk }]);
+    app.bearer(
+        Method::PUT,
+        &format!("/schedules/classroom/{classroom_id}/batch"),
+        "admin",
+        Some(json!({ "day": "TUESDAY", "lessons": lessons })),
+    )
+    .await
+}
+
+async fn assert_single_schedule_writes_are_gone(
+    app: &TestApp,
+    pool: &PgPool,
+    fx: &CrudFixture,
+) -> TestResult {
+    let single =
+        json!({ "teachingAssignmentId": fx.ta_c1_ipa, "timeSlotId": fx.slot1, "day": "TUESDAY" });
+    let (st_post, _) = app
+        .bearer(Method::POST, "/schedules", "admin", Some(single))
+        .await?;
+    let stored: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM schedules")
+        .fetch_one(pool)
+        .await?;
+    assert_eq!((st_post, stored), (StatusCode::METHOD_NOT_ALLOWED, 0));
+
+    let (st_put, _) = put_tuesday_lesson(app, fx, fx.c1).await?;
+    assert_eq!(st_put, StatusCode::OK);
+    let id: Uuid = sqlx::query_scalar("SELECT id FROM schedules")
+        .fetch_one(pool)
+        .await?;
+    let uri = format!("/schedules/{id}");
+    let (st_patch, _) = app
         .bearer(
-            Method::POST,
-            "/schedules",
+            Method::PATCH,
+            &uri,
             "admin",
-            Some(json!({
-                "teachingAssignmentId": fx.ta_c1_mtk,
-                "timeSlotId": fx.slot1,
-                "day": "TUESDAY",
-                "room": "  R-101  "
-            })),
+            Some(json!({ "day": "FRIDAY" })),
         )
         .await?;
-    assert_eq!(st_ok, StatusCode::CREATED);
+    let (st_del, _) = app.bearer(Method::DELETE, &uri, "admin", None).await?;
+    let (st_get, body) = app.bearer(Method::GET, &uri, "admin", None).await?;
+    assert_eq!(
+        (st_patch, st_del, st_get),
+        (
+            StatusCode::METHOD_NOT_ALLOWED,
+            StatusCode::METHOD_NOT_ALLOWED,
+            StatusCode::OK
+        )
+    );
     assert_eq!(
         (
-            &body_ok["data"]["room"],
-            &body_ok["data"]["timeSlot"]["startTime"],
-            &body_ok["data"]["timeSlot"]["endTime"],
-            &body_ok["data"]["teachingAssignment"]["employee"]["user"]["profile"]["name"],
+            &body["data"]["day"],
+            &body["data"]["timeSlot"]["startTime"],
+            &body["data"]["timeSlot"]["endTime"],
+            &body["data"]["teachingAssignment"]["employee"]["user"]["profile"]["name"],
         ),
         (
-            &json!("R-101"),
+            &json!("TUESDAY"),
             &json!("07:00"),
             &json!("07:40"),
             &json!("Ustadz Ali"),
         )
     );
-    parse_uuid(&body_ok["data"]["id"])
-}
-
-async fn assert_schedule_conflicts(app: &TestApp, fx: &CrudFixture) -> TestResult {
-    let cls_body = json!({
-        "teachingAssignmentId": fx.ta_c1_ipa, "timeSlotId": fx.slot1, "day": "TUESDAY"
-    });
-    let (st_cls, body_cls) = app
-        .bearer(Method::POST, "/schedules", "admin", Some(cls_body))
-        .await?;
-    assert_eq!(st_cls, StatusCode::CONFLICT);
-    assert!(
-        body_cls["message"]
-            .as_str()
-            .unwrap_or_default()
-            .contains("Matematika")
-    );
-    let emp_body = json!({
-        "teachingAssignmentId": fx.ta_c2_emp1, "timeSlotId": fx.slot1, "day": "TUESDAY"
-    });
-    let (st_emp, body_emp) = app
-        .bearer(Method::POST, "/schedules", "admin", Some(emp_body))
-        .await?;
-    assert_eq!(st_emp, StatusCode::CONFLICT);
-    assert!(
-        body_emp["message"]
-            .as_str()
-            .unwrap_or_default()
-            .contains("Ustadz Ali")
-    );
     Ok(())
 }
 
-async fn assert_schedule_delete_and_restore(
-    app: &TestApp,
-    fx: &CrudFixture,
-    sch_id: Uuid,
-) -> TestResult {
-    let (st_del, _) = app
-        .bearer(
-            Method::DELETE,
-            &format!("/schedules/{sch_id}"),
-            "admin",
-            None,
-        )
-        .await?;
-    let re_body = json!({
-        "teachingAssignmentId": fx.ta_c1_mtk, "timeSlotId": fx.slot1, "day": "TUESDAY", "room": "   "
-    });
-    let (st_re, body_re) = app
-        .bearer(Method::POST, "/schedules", "admin", Some(re_body))
-        .await?;
-    assert_eq!(
-        (st_del, st_re),
-        (StatusCode::NO_CONTENT, StatusCode::CREATED)
-    );
-    assert_eq!(
-        (&body_re["data"]["id"], &body_re["data"]["room"]),
-        (&json!(sch_id), &Value::Null)
-    );
-    Ok(())
-}
-
-async fn assert_schedule_patch_room(app: &TestApp, sch_id: Uuid) -> TestResult {
-    let uri = format!("/schedules/{sch_id}");
-    let (st_p1, b_p1) = app
-        .bearer(
-            Method::PATCH,
-            &uri,
-            "admin",
-            Some(json!({ "room": "Lab IPA" })),
-        )
-        .await?;
-    let (st_p2, b_p2) = app
-        .bearer(Method::PATCH, &uri, "admin", Some(json!({ "room": null })))
-        .await?;
-    assert_eq!((st_p1, st_p2), (StatusCode::OK, StatusCode::OK));
-    assert_eq!(
-        (&b_p1["data"]["room"], &b_p2["data"]["room"]),
-        (&json!("Lab IPA"), &Value::Null)
-    );
-    Ok(())
-}
-
-async fn assert_schedule_patch_conflict_and_ordering(
+async fn assert_teacher_conflict_and_ordering(
     app: &TestApp,
     pool: &PgPool,
     fx: &CrudFixture,
 ) -> Result<Uuid, Box<dyn std::error::Error>> {
     insert_schedule(pool, fx.ta_c1_ipa, fx.slot2, "MONDAY", None).await?;
-    let c2_fri = insert_schedule(pool, fx.ta_c2_emp1, fx.slot2, "FRIDAY", None).await?;
+    insert_schedule(pool, fx.ta_c2_emp1, fx.slot2, "FRIDAY", None).await?;
     let hist_sch = insert_schedule(pool, fx.ta_hist, fx.slot1, "MONDAY", None).await?;
-    let clash_body = json!({ "day": "TUESDAY", "timeSlotId": fx.slot1 });
-    let (st_clash, b_clash) = app
-        .bearer(
-            Method::PATCH,
-            &format!("/schedules/{c2_fri}"),
-            "admin",
-            Some(clash_body),
-        )
-        .await?;
+    let (st_clash, b_clash) = put_tuesday_lesson(app, fx, fx.c2).await?;
     assert_eq!(st_clash, StatusCode::CONFLICT);
     assert!(
         b_clash["message"]
@@ -922,15 +859,12 @@ async fn assert_schedule_me_empty_and_no_active_semester(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn schedules_crud_conflicts_historical_filter_and_me(pool: PgPool) -> TestResult {
+async fn single_schedule_writes_are_gone_and_reads_keep_history_and_me(pool: PgPool) -> TestResult {
     let app = TestApp::new(pool.clone());
     grant_all_perms(&app).await;
     let fx = seed_crud_fixture(&app, &pool).await?;
-    let sch_id = assert_schedule_create_and_validation(&app, &fx).await?;
-    assert_schedule_conflicts(&app, &fx).await?;
-    assert_schedule_delete_and_restore(&app, &fx, sch_id).await?;
-    assert_schedule_patch_room(&app, sch_id).await?;
-    let hist_sch = assert_schedule_patch_conflict_and_ordering(&app, &pool, &fx).await?;
+    assert_single_schedule_writes_are_gone(&app, &pool, &fx).await?;
+    let hist_sch = assert_teacher_conflict_and_ordering(&app, &pool, &fx).await?;
     assert_schedule_historical_and_classroom(&app, &fx, hist_sch).await?;
     assert_schedule_me_dual_role(&app, &fx).await?;
     assert_schedule_me_empty_and_no_active_semester(&app, &pool, fx.c1).await

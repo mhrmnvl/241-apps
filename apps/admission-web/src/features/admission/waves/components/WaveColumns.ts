@@ -1,8 +1,11 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { h } from 'vue'
-import { formatDate, formatIDR } from '@/shared/format'
-import type { TableColumn } from '@/shared/table'
 import type { WaveSummaryDto } from '../types'
 
 interface WaveColumnCallbacks {
@@ -60,7 +63,7 @@ export function buildWaveColumns(
       id: 'fee',
       header: 'Biaya',
       meta: { align: 'center' },
-      cell: ({ row }) => formatIDR(row.original.registrationFee),
+      cell: ({ row }) => formatRupiah(row.original.registrationFee),
     },
     {
       id: 'isActive',

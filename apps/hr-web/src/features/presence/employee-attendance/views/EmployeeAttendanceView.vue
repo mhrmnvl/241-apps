@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { AlertTriangle, Plus } from '@lucide/vue'
@@ -12,7 +13,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { notifyHrError } from '@/shared/api/errorMessage'
-import { todayJakartaDate } from '@/shared/date'
 import { createAttendanceColumns } from '../components/attendanceColumns'
 import CorrectionDialog from '../components/CorrectionDialog.vue'
 import ManualEntryDialog from '../components/ManualEntryDialog.vue'
@@ -28,7 +28,7 @@ import type {
 } from '../types'
 
 const { can } = useRoleGuard()
-const selectedDate = ref(todayJakartaDate())
+const selectedDate = ref(todayWib())
 const correctionOpen = ref(false)
 const manualOpen = ref(false)
 const selected = ref<DailyPresenceItem | null>(null)

@@ -1,9 +1,5 @@
-import {
-  portalClient,
-  unwrap,
-  unwrapBlob,
-  uploadFormData,
-} from '@/shared/api/clients'
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
+import { portalClient, unwrap, unwrapBlob } from '@/shared/api/clients'
 import type {
   AdminSchoolProfile,
   PortalFileResponse,

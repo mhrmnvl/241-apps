@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { Input } from '@mts241alikhlash/ui/input'
 import { examGradingService } from '../services/examGradingService'
 import type { GradingItem } from '../types'
-import { formatScore, isAnswered } from '../types'
+import { isAnswered } from '../types'
 
 const props = defineProps<{
   sessionId: string
@@ -91,7 +92,7 @@ async function save() {
     {{
       item.manual && item.score == null && answered
         ? '-'
-        : formatScore(item.score ?? 0)
+        : formatNumber(item.score ?? 0)
     }}
     / {{ item.points }}
   </span>

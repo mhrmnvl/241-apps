@@ -1,8 +1,11 @@
+import {
+  formatRupiah,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { PAYER_KINDS } from '../../shared/config'
-import { formatRupiah, todayIsoDate } from '../../shared/format'
 import type {
   AcademicYearRefItem,
   ApplicantRefItem,
@@ -23,6 +26,26 @@ interface IssueBillFormProps {
   semesters: SemesterRefItem[]
   students: StudentRefItem[]
   applicants: ApplicantRefItem[]
+}
+
+function blankBillValues(academicYearId = '') {
+  const today = todayWib()
+  return {
+    payerKind: PAYER_KINDS.STUDENT,
+    payerUserId: '',
+    mode: 'FEE_TYPE' as 'FEE_TYPE' | 'FEE_PACKAGE',
+    feeTypeId: '',
+    feePackageId: '',
+    academicYearId,
+    semesterId: '',
+    periodMonth: 'NONE',
+    periodYear: Number(today.slice(0, 4)),
+    issueDate: today,
+    dueDate: '',
+    isOpeningBalance: false,
+    amount: 0,
+    note: '',
+  }
 }
 
 export function useIssueBillForm(
@@ -59,22 +82,7 @@ export function useIssueBillForm(
 
   const { handleSubmit, resetForm, values, setFieldValue } = useForm({
     validationSchema: issueBillFormSchema,
-    initialValues: {
-      payerKind: PAYER_KINDS.STUDENT,
-      payerUserId: '',
-      mode: 'FEE_TYPE' as 'FEE_TYPE' | 'FEE_PACKAGE',
-      feeTypeId: '',
-      feePackageId: '',
-      academicYearId: '',
-      semesterId: '',
-      periodMonth: 'NONE',
-      periodYear: Number(todayIsoDate().slice(0, 4)),
-      issueDate: todayIsoDate(),
-      dueDate: '',
-      isOpeningBalance: false,
-      amount: 0,
-      note: '',
-    },
+    initialValues: blankBillValues(),
   })
 
   const payerOptions = computed(() => {
@@ -115,25 +123,7 @@ export function useIssueBillForm(
     () => props.open,
     (isOpen) => {
       if (!isOpen) return
-      const today = todayIsoDate()
-      resetForm({
-        values: {
-          payerKind: PAYER_KINDS.STUDENT,
-          payerUserId: '',
-          mode: 'FEE_TYPE',
-          feeTypeId: '',
-          feePackageId: '',
-          academicYearId: props.academicYears[0]?.id ?? '',
-          semesterId: '',
-          periodMonth: 'NONE',
-          periodYear: Number(today.slice(0, 4)),
-          issueDate: today,
-          dueDate: '',
-          isOpeningBalance: false,
-          amount: 0,
-          note: '',
-        },
-      })
+      resetForm({ values: blankBillValues(props.academicYears[0]?.id) })
     },
     { immediate: true },
   )
@@ -147,7 +137,7 @@ export function useIssueBillForm(
     setFieldValue('amount', ft.defaultAmount)
     if (ft.billingCycle === 'MONTHLY') {
       if (values.periodMonth === 'NONE') {
-        const today = todayIsoDate()
+        const today = todayWib()
         setFieldValue('periodMonth', String(Number(today.slice(5, 7))))
         setFieldValue('periodYear', Number(today.slice(0, 4)))
       }

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type * as ClientsModule from '@/shared/api/clients'
 
 const { GET, POST, academicGet } = vi.hoisted(() => ({
   GET: vi.fn(),
@@ -7,15 +6,10 @@ const { GET, POST, academicGet } = vi.hoisted(() => ({
   academicGet: vi.fn(),
 }))
 
-vi.mock('@/shared/api/clients', async (importOriginal) => {
-  const actual = await importOriginal<typeof ClientsModule>()
-  return {
-    uploadFormData: actual.uploadFormData,
-    uploadFormDataWithFields: actual.uploadFormDataWithFields,
-    examClient: { GET, POST },
-    academicClient: { GET: academicGet },
-  }
-})
+vi.mock('@/shared/api/clients', () => ({
+  examClient: { GET, POST },
+  academicClient: { GET: academicGet },
+}))
 
 import { examBankApi } from './examBankApi'
 

@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { DashboardCard } from '@mts241alikhlash/ui'
+import { formatMonthYear } from '@mts241alikhlash/web-shared/utils/format'
 import { useQuery } from '@tanstack/vue-query'
 import { RouterLink } from 'vue-router'
-import { formatPeriod } from '@/shared/money'
 import { dashboardApi } from '../api/dashboardApi'
-import DashboardCard from './DashboardCard.vue'
 
 const query = useQuery({
   queryKey: ['dashboard', 'latest-payslip-period'],
@@ -22,12 +22,12 @@ const query = useQuery({
     <p class="text-lg font-medium">
       {{
         query.data.value
-          ? formatPeriod(query.data.value.year, query.data.value.month)
+          ? formatMonthYear(query.data.value.year, query.data.value.month)
           : '-'
       }}
     </p>
     <RouterLink
-      to="/payroll/my-payslip"
+      to="/salary/my-payslip"
       class="text-primary underline"
     >
       Lihat slip gaji

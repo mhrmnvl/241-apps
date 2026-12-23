@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { KeyRound } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -10,8 +14,6 @@ import { progressRank, withSortValues } from '../utils/sortRows'
 import { buildGradingScheduleColumns } from './gradingColumns'
 import {
   buildPeriodColumns,
-  clock,
-  dateText,
   progressOfRows,
   sumOf,
   withProgress,
@@ -50,10 +52,10 @@ export function buildSubjectColumns(
       header: 'Tanggal',
       meta: {
         align: 'center',
-        mobileValue: (row: SubjectNode) => dateText(row.startsAt),
+        mobileValue: (row: SubjectNode) => formatDate(row.startsAt),
         sortValue: (row: SubjectNode) => row.startsAt,
       },
-      cell: ({ row }) => dateText(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'time',
@@ -61,10 +63,10 @@ export function buildSubjectColumns(
       meta: {
         align: 'center',
         mobileValue: (row: SubjectNode) =>
-          `${clock(row.startsAt)} - ${clock(row.endsAt)}`,
+          `${formatTime(row.startsAt)} - ${formatTime(row.endsAt)}`,
       },
       cell: ({ row }) =>
-        `${clock(row.original.startsAt)} - ${clock(row.original.endsAt)}`,
+        `${formatTime(row.original.startsAt)} - ${formatTime(row.original.endsAt)}`,
     },
     {
       id: 'classes',

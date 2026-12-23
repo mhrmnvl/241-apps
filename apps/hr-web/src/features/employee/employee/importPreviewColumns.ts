@@ -1,4 +1,5 @@
-import type { ImportColumnDescriptor } from '@/features/shared/import-preview'
+import { GENDER_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
+import type { ImportColumnDescriptor } from '@mts241alikhlash/platform/import-preview'
 
 export const employeeImportColumns: ImportColumnDescriptor[] = [
   { key: 'nik', header: 'NIK', align: 'center', messageLabel: 'NIK' },
@@ -17,7 +18,7 @@ export const employeeImportColumns: ImportColumnDescriptor[] = [
     align: 'left',
     errorAliases: ['gender', 'jenis kelamin'],
     messageLabel: 'jenis kelamin',
-    valueMap: { MALE: 'Laki-laki', FEMALE: 'Perempuan' },
+    valueMap: GENDER_LABELS,
   },
   {
     key: 'birthPlace',

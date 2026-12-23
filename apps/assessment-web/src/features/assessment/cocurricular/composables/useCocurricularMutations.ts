@@ -101,9 +101,13 @@ export function useCocurricularMutations(options: {
   })
 
   async function deleteActivity(activity: CocurricularActivity) {
-    const next = await cocurricularApi.deleteActivity(activity.id)
-    setDetailCache(next)
-    toast.success('Kegiatan dihapus.')
+    try {
+      setDetailCache(await cocurricularApi.deleteActivity(activity.id))
+      toast.success('Kegiatan dihapus.')
+    } catch (error: unknown) {
+      toast.error(assessmentErrorMessage(error, 'Gagal menghapus kegiatan.'))
+      throw error
+    }
   }
 
   return {

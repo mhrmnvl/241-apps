@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref, watch } from 'vue'
 import { CalendarDays } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -17,7 +18,6 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { extractErrorMessage, isHttpStatus } from '@/shared/api/errorMessage'
-import { MONTH_NAMES } from '@/shared/money'
 import PayslipCard from '../components/PayslipCard.vue'
 import { useMyPayslip } from '../composables/usePayslips'
 

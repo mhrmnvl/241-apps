@@ -3,8 +3,8 @@ import { examActivityApi } from '@/features/exam-activity/api/examActivityApi'
 import type { ExamActivityRecord } from '@/features/exam-activity/types'
 import { messageOf } from '@/features/exam-shared/messageOf'
 import { classroomApi } from '@/features/lookup/classroom'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
-import { SCHEDULE_PAGE_LIMIT, examPrintApi } from '../api/examPrintApi'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
+import { examPrintApi } from '../api/examPrintApi'
 import type { PrintPack, PrintSchedule, ResetCredentials } from '../types'
 
 export type PrintOutcome<T> =
@@ -111,23 +111,13 @@ export const examPrintService = {
     event: PrintPack['event'],
   ): Promise<PrintOutcome<PrintSchedule[]>> {
     try {
-      const collected: PrintSchedule[] = []
-      let page = 1
-      for (;;) {
-        const result = await examPrintApi.getSchedules(event, page)
-        collected.push(
-          ...result.data.filter((schedule) => schedule.eventId === event.id),
-        )
-        const seen = (page - 1) * SCHEDULE_PAGE_LIMIT + result.data.length
-        if (
-          result.data.length < SCHEDULE_PAGE_LIMIT ||
-          seen >= result.meta.total
-        ) {
-          break
-        }
-        page += 1
+      const schedules = await fetchAllPages((page, limit) =>
+        examPrintApi.getSchedules(event, page, limit),
+      )
+      return {
+        success: true,
+        data: schedules.filter((schedule) => schedule.eventId === event.id),
       }
-      return { success: true, data: collected }
     } catch (err: unknown) {
       return failure(err, 'Jadwal ujian tidak dapat dimuat.')
     }

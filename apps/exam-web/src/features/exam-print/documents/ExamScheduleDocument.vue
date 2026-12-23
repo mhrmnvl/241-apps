@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
+import {
+  formatDate,
+  formatTime,
+  toDateInput,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import { useCardHeader } from '@/features/exam-room/components/cardHeader'
-import {
-  compareGrade,
-  gradeOfClassroom,
-} from '@/features/exam-shared/classroomName'
+import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import { usePackageSubjects } from '@/features/exam-shared/usePackageSubjects'
-import { formatPrintDate, formatPrintTime } from '../format'
 import type { PrintPack, PrintSchedule } from '../types'
 
 const header = useCardHeader()
@@ -37,14 +39,6 @@ interface Day {
   slots: Slot[]
 }
 
-const dayKey = (iso: string): string =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(iso))
-
 const { subjectOf: subjectOfPackage } = usePackageSubjects()
 
 const subjectOf = (item: PrintSchedule): string =>
@@ -64,7 +58,7 @@ const grades = computed(() =>
     ),
   ]
     .filter((grade) => grade !== '-')
-    .sort(compareGrade),
+    .sort(compareGrades),
 )
 
 const classesOfGrade = computed(() => {
@@ -82,7 +76,7 @@ const classesOfGrade = computed(() => {
 const days = computed<Day[]>(() => {
   const byDay = new Map<string, PrintSchedule[]>()
   for (const item of rows.value) {
-    const key = dayKey(item.startsAt)
+    const key = toDateInput(item.startsAt)
     byDay.set(key, [...(byDay.get(key) ?? []), item])
   }
   return [...byDay]
@@ -126,7 +120,7 @@ const days = computed<Day[]>(() => {
         }))
       return {
         key,
-        label: formatPrintDate(items[0].startsAt),
+        label: formatDate(items[0].startsAt, 'weekdayLong'),
         slots,
       }
     })
@@ -173,10 +167,10 @@ const days = computed<Day[]>(() => {
               </td>
               <td class="col-time">
                 <span class="time-line">
-                  Mulai {{ formatPrintTime(slot.startsAt) }}
+                  Mulai {{ formatTime(slot.startsAt) }}
                 </span>
                 <span class="time-line">
-                  Selesai {{ formatPrintTime(slot.endsAt) }}
+                  Selesai {{ formatTime(slot.endsAt) }}
                 </span>
               </td>
               <td

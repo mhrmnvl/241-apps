@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { toast } from 'vue-sonner'
 import { messageOf } from '@/features/exam-shared/messageOf'
 import { examRoomApi } from '../api/examRoomApi'
@@ -23,8 +24,6 @@ export interface RosterPage {
   meta: RoomMonitorMeta | null
   total: number
 }
-
-const ROSTER_PAGE_LIMIT = 100
 
 const failure = <T>(err: unknown, fallback: string): Outcome<T> => ({
   success: false,
@@ -59,30 +58,19 @@ export const examRoomMonitorService = {
   },
 
   async loadRoster(roomId: string, slotId: string): Promise<RosterPage> {
-    const collected: RoomMonitorParticipant[] = []
-    const seen = new Set<string>()
-    let page = 1
-    for (;;) {
+    const metas: (RoomMonitorMeta | null)[] = []
+    const rows = await fetchAllPages(async (page, limit) => {
       const result = await examRoomMonitorService.loadMonitor(roomId, {
         page,
-        limit: ROSTER_PAGE_LIMIT,
+        limit,
         ...(slotId === '' ? {} : { slotId }),
       })
-      const added = result.data.filter((row) => !seen.has(row.studentId))
-      for (const row of added) {
-        seen.add(row.studentId)
-        collected.push(row)
-      }
-      const total = result.meta?.total ?? collected.length
-      if (
-        result.data.length === 0 ||
-        added.length === 0 ||
-        collected.length >= total
-      ) {
-        return { data: collected, meta: result.meta, total }
-      }
-      page += 1
-    }
+      metas.push(result.meta)
+      return { data: result.data, meta: { total: result.meta?.total ?? 0 } }
+    })
+    const data = [...new Map(rows.map((row) => [row.studentId, row])).values()]
+    const meta = metas[0] ?? null
+    return { data, meta, total: meta?.total ?? data.length }
   },
 
   async loadSupervisors(roomId: string): Promise<SupervisorSlotRow[]> {

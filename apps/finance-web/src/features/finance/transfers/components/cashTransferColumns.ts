@@ -1,8 +1,11 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { XCircle } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { TRANSFER_STATUS_LABELS } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type {
   CashAccountItem,
   CashTransferItem,
@@ -33,14 +36,13 @@ export function createCashTransferColumns(options: {
       meta: {
         sortable: true,
         mobileLabel: 'Tanggal',
-        mobileValue: (row: CashTransferItem) =>
-          formatAccountingDate(row.transferDate),
+        mobileValue: (row: CashTransferItem) => formatDate(row.transferDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.transferDate),
+          formatDate(row.original.transferDate),
         ),
     },
     {

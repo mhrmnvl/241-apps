@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { useId } from 'vue'
 import { DatePicker } from '@mts241alikhlash/ui'
 import {
@@ -7,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { DashboardDailyReceipts } from '../../shared/types'
 
 defineProps<{
@@ -27,7 +30,7 @@ const dateInputId = useId()
       <div>
         <CardTitle size="md">Penerimaan Harian</CardTitle>
         <p class="text-xs text-muted-foreground tabular-nums">
-          Rekap pemasukan per {{ formatAccountingDate(dailyReceipts.date) }}
+          Rekap pemasukan per {{ formatDate(dailyReceipts.date) }}
         </p>
       </div>
       <div class="w-44 shrink-0">

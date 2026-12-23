@@ -1,6 +1,6 @@
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type { LetterSummary } from '../types'
 
@@ -45,22 +45,7 @@ export function renderLetterActions(
     deleteDescription: `Draf "${row.subject}" akan dihapus permanen.`,
     onView: () => handlers.onView(row),
     onEdit: () => handlers.onEdit(row),
-    onDelete: async ({
-      closeAlert,
-      setLoading,
-    }: {
-      closeAlert: () => void
-      setLoading: (state: boolean) => void
-    }) => {
-      setLoading(true)
-      try {
-        await handlers.onDelete(row)
-        setLoading(false)
-        closeAlert()
-      } catch {
-        setLoading(false)
-      }
-    },
+    onDelete: confirmedDelete(() => handlers.onDelete(row)),
   })
 
   return h('div', { class: 'flex items-center justify-center gap-2' }, [

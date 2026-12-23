@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -145,27 +135,14 @@ watch(
     </DialogContent>
   </Dialog>
 
-  <AlertDialog
+  <ConfirmDialog
     :open="removeTarget !== null"
+    title="Hapus peserta?"
+    :description="`${removeTarget?.name ?? 'Siswa ini'} tidak lagi bisa mengikuti ujian susulan ini.`"
+    confirm-label="Hapus"
+    :busy="removing"
+    destructive
     @update:open="removeTarget = $event ? removeTarget : null"
-  >
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Hapus peserta?</AlertDialogTitle>
-        <AlertDialogDescription>
-          {{ removeTarget?.name ?? 'Siswa ini' }} tidak lagi bisa mengikuti
-          ujian susulan ini.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel :disabled="removing">Batal</AlertDialogCancel>
-        <AlertDialogAction
-          :disabled="removing"
-          @click.prevent="confirmRemove"
-        >
-          Hapus
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    @confirm="confirmRemove"
+  />
 </template>

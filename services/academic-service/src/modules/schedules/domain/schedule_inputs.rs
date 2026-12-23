@@ -1,14 +1,11 @@
 use std::collections::HashSet;
 
 use platform_core::error::AppError;
-use platform_core::patch::PatchField;
 use serde::Deserialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::shared::day::Day;
-
-pub(crate) const MAX_ROOM_CHARS: usize = 50;
 
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct ScheduleListFilter {
@@ -39,42 +36,6 @@ impl LessonsScope {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct CreateScheduleInput {
-    pub teaching_assignment_id: Uuid,
-    pub time_slot_id: Uuid,
-    pub day: Day,
-    pub room: Option<String>,
-}
-
-#[derive(Debug, Clone)]
-pub(crate) struct ValidatedCreateSchedule {
-    pub teaching_assignment_id: Uuid,
-    pub time_slot_id: Uuid,
-    pub day: Day,
-    pub room: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct UpdateScheduleInput {
-    pub teaching_assignment_id: Option<Uuid>,
-    pub time_slot_id: Option<Uuid>,
-    pub day: Option<Day>,
-    #[serde(default)]
-    #[schema(value_type = Option<String>)]
-    pub room: PatchField<String>,
-}
-
-#[derive(Debug, Clone)]
-pub(crate) struct ValidatedUpdateSchedule {
-    pub teaching_assignment_id: Option<Uuid>,
-    pub time_slot_id: Option<Uuid>,
-    pub day: Option<Day>,
-    pub room: PatchField<String>,
-}
-
 #[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct BatchScheduleLessonInput {
@@ -93,56 +54,6 @@ pub(crate) struct BatchUpsertScheduleInput {
 pub(crate) struct ValidatedBatchUpsertSchedule {
     pub day: Day,
     pub lessons: Vec<BatchScheduleLessonInput>,
-}
-
-fn validate_optional_room(raw: Option<String>) -> Result<Option<String>, AppError> {
-    let Some(value) = raw else {
-        return Ok(None);
-    };
-    let trimmed = value.trim();
-    if trimmed.is_empty() {
-        return Ok(None);
-    }
-    if trimmed.chars().count() > MAX_ROOM_CHARS {
-        return Err(AppError::bad_request(format!(
-            "Nama ruangan maksimal {MAX_ROOM_CHARS} karakter"
-        )));
-    }
-    Ok(Some(trimmed.to_owned()))
-}
-
-fn validate_patch_room(field: PatchField<String>) -> Result<PatchField<String>, AppError> {
-    let normalized = field.normalize();
-    if let PatchField::Set(ref value) = normalized
-        && value.chars().count() > MAX_ROOM_CHARS
-    {
-        return Err(AppError::bad_request(format!(
-            "Nama ruangan maksimal {MAX_ROOM_CHARS} karakter"
-        )));
-    }
-    Ok(normalized)
-}
-
-impl CreateScheduleInput {
-    pub(crate) fn validate(self) -> Result<ValidatedCreateSchedule, AppError> {
-        Ok(ValidatedCreateSchedule {
-            teaching_assignment_id: self.teaching_assignment_id,
-            time_slot_id: self.time_slot_id,
-            day: self.day,
-            room: validate_optional_room(self.room)?,
-        })
-    }
-}
-
-impl UpdateScheduleInput {
-    pub(crate) fn validate(self) -> Result<ValidatedUpdateSchedule, AppError> {
-        Ok(ValidatedUpdateSchedule {
-            teaching_assignment_id: self.teaching_assignment_id,
-            time_slot_id: self.time_slot_id,
-            day: self.day,
-            room: validate_patch_room(self.room)?,
-        })
-    }
 }
 
 impl BatchUpsertScheduleInput {
@@ -208,9 +119,6 @@ mod tests {
             dup.err().map(|e| e.status_code()),
             Some(StatusCode::BAD_REQUEST)
         );
-
-        let cleared: UpdateScheduleInput = serde_json::from_str(r#"{"room":"  "}"#)?;
-        assert_eq!(cleared.validate()?.room, PatchField::Clear);
         Ok(())
     }
 }

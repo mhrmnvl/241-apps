@@ -1,19 +1,26 @@
+import { WEEKDAY_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
+import {
+  formatDate,
+  formatTime,
+  formatWeekday,
+  toTimeInput,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import { extractHHMM, formatIndonesianDate } from '@/shared/time'
 import { academicInfoApi } from '../api/academicInfoApi'
 import type { ScheduleItem } from '../api/academicInfoApi'
 
-const DAY_ENTRIES = [
-  { api: 'SUNDAY', label: 'Minggu' },
-  { api: 'MONDAY', label: 'Senin' },
-  { api: 'TUESDAY', label: 'Selasa' },
-  { api: 'WEDNESDAY', label: 'Rabu' },
-  { api: 'THURSDAY', label: 'Kamis' },
-  { api: 'FRIDAY', label: "Jum'at" },
-  { api: 'SATURDAY', label: 'Sabtu' },
+const API_WEEKDAYS = [
+  'SUNDAY',
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+  'FRIDAY',
+  'SATURDAY',
 ] as const
 
 export interface TodayLessonItem {
@@ -35,13 +42,6 @@ export interface UpcomingCalendarEvent {
   endTime: string
   dateLabel: string
   endDateLabel: string
-}
-
-function toLocalYYYYMMDD(date: Date): string {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
 }
 
 function buildLessonSubtitle(
@@ -66,9 +66,10 @@ export function useAcademicInfo() {
     () => canReadOwnSchedules.value && can('time-slots.read'),
   )
 
-  const now = new Date()
-  const todayEntry = DAY_ENTRIES[now.getDay()] ?? DAY_ENTRIES[0]
-  const todayIso = toLocalYYYYMMDD(now)
+  const todayIso = todayWib()
+  const todayLabel = formatWeekday(todayIso)
+  const todayApi =
+    API_WEEKDAYS[WEEKDAY_NAMES.findIndex((name) => name === todayLabel)]
 
   const schedulesQuery = useQuery({
     queryKey: ['academic', 'info', 'my-schedules'],
@@ -86,8 +87,6 @@ export function useAcademicInfo() {
     queryKey: ['academic', 'info', 'calendars'],
     queryFn: () => academicInfoApi.getCalendars(),
   })
-
-  const todayLabel = computed(() => todayEntry.label)
 
   const todayLessons = computed<TodayLessonItem[]>(() => {
     const data = schedulesQuery.data.value
@@ -116,7 +115,7 @@ export function useAcademicInfo() {
     const seen = new Set<string>()
     return combined
       .filter(({ schedule }) => {
-        if (schedule.day !== todayEntry.api) return false
+        if (schedule.day !== todayApi) return false
         if (nonLessonSlotIds.has(schedule.timeSlotId)) return false
         if (seen.has(schedule.id)) return false
         seen.add(schedule.id)
@@ -125,18 +124,15 @@ export function useAcademicInfo() {
       .sort((a, b) => {
         const orderDiff = a.schedule.timeSlot.order - b.schedule.timeSlot.order
         if (orderDiff !== 0) return orderDiff
-        return extractHHMM(a.schedule.timeSlot.startTime).localeCompare(
-          extractHHMM(b.schedule.timeSlot.startTime),
+        return toTimeInput(a.schedule.timeSlot.startTime).localeCompare(
+          toTimeInput(b.schedule.timeSlot.startTime),
         )
       })
       .map(({ schedule, source }) => ({
         id: schedule.id,
         timeSlotId: schedule.timeSlotId,
-        startTime:
-          extractHHMM(schedule.timeSlot.startTime) ||
-          schedule.timeSlot.startTime,
-        endTime:
-          extractHHMM(schedule.timeSlot.endTime) || schedule.timeSlot.endTime,
+        startTime: formatTime(schedule.timeSlot.startTime),
+        endTime: formatTime(schedule.timeSlot.endTime),
         subjectName: schedule.teachingAssignment.subject.name,
         subtitle: buildLessonSubtitle(schedule, source),
       }))
@@ -151,7 +147,7 @@ export function useAcademicInfo() {
           .slice(0, 10)
           .localeCompare(b.startDate.slice(0, 10))
         if (dateDiff !== 0) return dateDiff
-        return extractHHMM(a.startTime).localeCompare(extractHHMM(b.startTime))
+        return toTimeInput(a.startTime).localeCompare(toTimeInput(b.startTime))
       })
       .slice(0, 5)
       .map((event) => ({
@@ -160,10 +156,10 @@ export function useAcademicInfo() {
         description: event.description ?? null,
         startDate: event.startDate.slice(0, 10),
         endDate: event.endDate.slice(0, 10),
-        startTime: extractHHMM(event.startTime),
-        endTime: extractHHMM(event.endTime),
-        dateLabel: formatIndonesianDate(event.startDate, 'weekday'),
-        endDateLabel: formatIndonesianDate(event.endDate, 'weekday'),
+        startTime: event.startTime ? formatTime(event.startTime) : '',
+        endTime: event.endTime ? formatTime(event.endTime) : '',
+        dateLabel: formatDate(event.startDate, 'weekdayLong'),
+        endDateLabel: formatDate(event.endDate, 'weekdayLong'),
       }))
   })
 

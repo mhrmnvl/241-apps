@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -25,7 +26,7 @@ export function useJournals() {
   )
 
   const page = ref(1)
-  const pageSize = ref(10)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const sort: Ref<JournalSortState> = ref({ id: 'entryDate', desc: true })
   const sourceTypeFilter = ref<'ALL' | JournalEntryItem['sourceType']>('ALL')
   const statusFilter = ref<'ALL' | JournalEntryItem['status']>('ALL')

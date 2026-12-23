@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BackButton } from '@mts241alikhlash/ui'
@@ -14,7 +15,7 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { extractCounselingError, todayJakartaIso } from '@/shared/format'
+import { extractCounselingError } from '@/shared/format'
 import LetterFormBody from '../components/LetterFormBody.vue'
 import { useLetterForm } from '../composables/useLetterForm'
 import { useLetterFormSync } from '../composables/useLetterFormSync'
@@ -30,7 +31,7 @@ import { letterFormSchema } from '../schemas/letterSchema'
 
 const route = useRoute()
 const router = useRouter()
-const today = todayJakartaIso()
+const today = todayWib()
 const letterId = computed(() => String(route.params.id ?? ''))
 
 function queryParam(key: string): string {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { AlertTriangle } from '@lucide/vue'
@@ -22,7 +23,6 @@ import {
   notifyHrError,
   type IncompleteRecord,
 } from '@/shared/api/errorMessage'
-import { MONTH_NAMES } from '@/shared/money'
 import { createAttendancePeriodColumns } from '../components/attendancePeriodColumns'
 import {
   useAttendancePeriods,
@@ -136,7 +136,6 @@ const tableColumns = computed(() =>
           :columns="tableColumns"
           :data="rows"
           :is-loading="periodsQuery.isPending.value"
-          :page-size="12"
           hide-pagination
           hide-per-page
           item-label="periode kehadiran"

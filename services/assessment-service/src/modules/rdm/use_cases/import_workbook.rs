@@ -7,19 +7,20 @@ use uuid::Uuid;
 use super::super::domain::RDM_MAX_UNCOMPRESSED_BYTES;
 use super::super::domain_naming::build_class_subject_warning;
 use super::super::dtos::{RdmImportPreviewDto, RdmImportResponseDto};
-use super::super::repo::{self, RdmImportPlan};
+use super::super::repo::{self, RdmImportPlan, RdmImportResult};
 use super::super::workbook_reader::read_rdm_workbook;
 use super::helpers::{assert_teaches, load_active_roster, resolve_assignment_meta};
 use super::import_match::{collect_active_sheets, match_existing_items, validate_active_sheets};
 use super::import_plan::build_sheet_plans;
+use crate::shared::classroom_lock::ClassScope;
 use crate::state::AssessmentState;
 
 struct PreparedImport {
     preview: RdmImportPreviewDto,
-    plan: RdmImportPlan,
+    plan: Option<RdmImportPlan>,
 }
 
-fn empty_prepared_import(teaching_assignment_id: Uuid) -> PreparedImport {
+fn empty_prepared_import() -> PreparedImport {
     PreparedImport {
         preview: RdmImportPreviewDto {
             class_subject_warning: None,
@@ -27,11 +28,7 @@ fn empty_prepared_import(teaching_assignment_id: Uuid) -> PreparedImport {
             unmatched_rows: Vec::new(),
             invalid_values: Vec::new(),
         },
-        plan: RdmImportPlan {
-            teaching_assignment_id,
-            creates: Vec::new(),
-            updates: Vec::new(),
-        },
+        plan: None,
     }
 }
 
@@ -45,7 +42,7 @@ async fn prepare_plan(
     let workbook = read_rdm_workbook(file_bytes, RDM_MAX_UNCOMPRESSED_BYTES)?;
     let active_sheets = collect_active_sheets(workbook.sheets);
     if active_sheets.is_empty() {
-        return Ok(empty_prepared_import(teaching_assignment_id));
+        return Ok(empty_prepared_import());
     }
     validate_active_sheets(&active_sheets)?;
 
@@ -56,14 +53,14 @@ async fn prepare_plan(
     let meta = resolve_assignment_meta(state, teaching_assignment_id).await?;
     let roster = load_active_roster(state, meta.classroom_id, meta.semester_id).await?;
 
-    let matched_ids: Vec<Uuid> = matched_by_sheet
-        .values()
-        .filter_map(|opt| opt.map(|i| i.id))
-        .collect::<HashSet<_>>()
-        .into_iter()
-        .collect();
-    let enrollment_ids: Vec<Uuid> = roster.iter().map(|s| s.enrollment_id).collect();
-    let score_map = repo::find_scores_for_items(&state.pool, &matched_ids, &enrollment_ids).await?;
+    let matched_ids: HashSet<Uuid> = matched_by_sheet.values().flatten().map(|i| i.id).collect();
+    let matched_ids: Vec<Uuid> = matched_ids.into_iter().collect();
+    let class = ClassScope {
+        classroom_id: meta.classroom_id,
+        semester_id: meta.semester_id,
+        roster: roster.iter().map(|s| s.enrollment_id).collect(),
+    };
+    let score_map = repo::find_scores_for_items(&state.pool, &matched_ids, &class.roster).await?;
     let outputs = build_sheet_plans(
         &active_sheets,
         &matched_by_sheet,
@@ -84,11 +81,12 @@ async fn prepare_plan(
             unmatched_rows: outputs.unmatched_rows,
             invalid_values: outputs.invalid_values,
         },
-        plan: RdmImportPlan {
+        plan: Some(RdmImportPlan {
             teaching_assignment_id,
+            class,
             creates: outputs.creates,
             updates: outputs.updates,
-        },
+        }),
     })
 }
 
@@ -112,7 +110,10 @@ pub(crate) async fn confirm(
     file_bytes: &[u8],
 ) -> Result<RdmImportResponseDto, AppError> {
     let prepared = prepare_plan(state, user, teaching_assignment_id, file_bytes).await?;
-    let result = repo::apply_import_plan(&state.pool, &prepared.plan).await?;
+    let result = match &prepared.plan {
+        Some(plan) => repo::apply_import_plan(&state.pool, plan).await?,
+        None => RdmImportResult::default(),
+    };
     Ok(RdmImportResponseDto {
         items_created: result.items_created,
         items_updated: result.items_updated,

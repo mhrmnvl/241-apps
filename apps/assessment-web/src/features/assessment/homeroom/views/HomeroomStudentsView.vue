@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, h, ref, watch } from 'vue'
 import { Filter } from '@lucide/vue'
 import {
@@ -56,14 +57,7 @@ const filteredRows = computed(() => {
 function formatBirth(row: HomeroomStudentRow): string {
   const bio = hr.biodataMap.value.get(row.enrollmentId)
   const rawDate = row.birthDate ?? bio?.birthDate
-  const date = rawDate
-    ? new Date(rawDate).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
-      })
-    : null
+  const date = rawDate ? formatDate(rawDate, 'long') : null
   const place = (row.birthPlace ?? bio?.birthPlace)?.trim()
   const text = [place, date].filter(Boolean).join(', ')
   return text || '-'
@@ -152,7 +146,6 @@ useBreadcrumbs(() => [
           :is-loading="hr.loading.value"
           item-label="siswa"
           hide-pagination
-          :page-size="500"
           :row-clickable="() => true"
           @row-click="
             (row: HomeroomStudentRow) => (selectedStudentId = row.enrollmentId)

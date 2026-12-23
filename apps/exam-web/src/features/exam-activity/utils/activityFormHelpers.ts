@@ -1,3 +1,4 @@
+import { toInstant } from '@/features/exam-shared/instant'
 import {
   categoryOf,
   typesFor,
@@ -90,8 +91,8 @@ export function buildActivityCreatePayload(
       : exam
         ? 'ROTATING'
         : form.tokenMode) as ActivityTokenMode,
-    startsAt: new Date(`${form.startDate}T${form.startTime}`).toISOString(),
-    endsAt: new Date(`${form.endDate}T${form.endTime}`).toISOString(),
+    startsAt: toInstant(form.startDate, form.startTime),
+    endsAt: toInstant(form.endDate, form.endTime),
     durationMinutes: form.durationMinutes,
   }
 }

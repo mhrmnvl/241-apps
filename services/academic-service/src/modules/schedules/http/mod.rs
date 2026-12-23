@@ -15,7 +15,7 @@ use crate::modules::schedules::domain::schedule_dtos::{
     ScheduleTimeSlotRefDto, TimetableLessonDto,
 };
 use crate::modules::schedules::domain::schedule_inputs::{
-    BatchScheduleLessonInput, BatchUpsertScheduleInput, CreateScheduleInput, UpdateScheduleInput,
+    BatchScheduleLessonInput, BatchUpsertScheduleInput,
 };
 use crate::modules::schedules::domain::time_slots::{
     CreateTimeSlotInput, CreateTimeSlotTypeInput, TimeSlotDto, TimeSlotTypeDto,
@@ -42,9 +42,6 @@ use crate::state::AcademicState;
         schedules::handle_get_my_schedules,
         schedules::handle_list_classroom_schedules,
         schedules::handle_get_schedule,
-        schedules::handle_create_schedule,
-        schedules::handle_update_schedule,
-        schedules::handle_delete_schedule,
         batch::handle_batch_upsert_schedules,
         internal::handle_list_by_ids,
         internal::handle_list_lessons,
@@ -70,8 +67,6 @@ use crate::state::AcademicState;
         BatchScheduleResultDto,
         ScheduleRefDto,
         TimetableLessonDto,
-        CreateScheduleInput,
-        UpdateScheduleInput,
         BatchScheduleLessonInput,
         BatchUpsertScheduleInput,
         ScheduleIdsRequest,
@@ -101,10 +96,7 @@ pub(crate) fn router() -> Router<AcademicState> {
                 .patch(time_slots::handle_update_time_slot)
                 .delete(time_slots::handle_delete_time_slot),
         )
-        .route(
-            "/schedules",
-            get(schedules::handle_list_schedules).post(schedules::handle_create_schedule),
-        )
+        .route("/schedules", get(schedules::handle_list_schedules))
         .route("/schedules/me", get(schedules::handle_get_my_schedules))
         .route("/schedules/by-ids", post(internal::handle_list_by_ids))
         .route("/schedules/lessons", get(internal::handle_list_lessons))
@@ -112,12 +104,7 @@ pub(crate) fn router() -> Router<AcademicState> {
             "/schedules/classroom/{classroomId}",
             get(schedules::handle_list_classroom_schedules),
         )
-        .route(
-            "/schedules/{id}",
-            get(schedules::handle_get_schedule)
-                .patch(schedules::handle_update_schedule)
-                .delete(schedules::handle_delete_schedule),
-        )
+        .route("/schedules/{id}", get(schedules::handle_get_schedule))
 }
 
 pub(crate) fn batch_router() -> Router<AcademicState> {

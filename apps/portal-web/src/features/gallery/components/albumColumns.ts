@@ -1,9 +1,9 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ArrowDownToLine, Send } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatDateOnlyId } from '@/shared/format'
-import type { TableColumn } from '@/shared/table'
 import { ALBUM_STATUS_LABELS, type GalleryAlbumListItem } from '../types'
 
 export interface AlbumColumnHandlers {
@@ -29,7 +29,7 @@ export function createAlbumColumns(
       accessorKey: 'eventDate',
       header: 'Tanggal Kegiatan',
       meta: { mobileLabel: 'Tanggal' },
-      cell: ({ row }) => formatDateOnlyId(row.original.eventDate),
+      cell: ({ row }) => formatDate(row.original.eventDate),
     },
     {
       accessorKey: 'photoCount',
@@ -85,22 +85,7 @@ export function createAlbumColumns(
           deleteDescription: 'Semua foto di dalam album ini juga akan dilepas.',
           items,
           onEdit: () => handlers.onEdit(album),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(album)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(album)),
         })
       },
     },

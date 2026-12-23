@@ -1,9 +1,7 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
 import type { ExamEvent } from '@/features/exam-event/types'
 import type { GradingSchedule } from '@/features/exam-grading/types'
-import {
-  compareClassroom,
-  gradeOfClassroom,
-} from '@/features/exam-shared/classroomName'
+import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import type { RecapSubjectNode } from '../components/studentRecapColumns'
 
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-')
@@ -24,10 +22,7 @@ export function buildRecapSubjects(
     .map((group) => ({
       ...group,
       classes: [...group.classes].sort((left, right) =>
-        compareClassroom(
-          left.classroomName ?? null,
-          right.classroomName ?? null,
-        ),
+        compareGrades(left.classroomName ?? null, right.classroomName ?? null),
       ),
     }))
     .sort((left, right) => left.subject.localeCompare(right.subject, 'id'))

@@ -1,4 +1,5 @@
-import { escapeHtml, formatPrintDate } from '../escapeHtml'
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import {
   kopBlock,
   numberLine,
@@ -68,7 +69,7 @@ export function rekapPage(
   const { settings } = data
   const place = escapeHtml(settings.printPlace ?? '……………')
   const date = settings.printDate
-    ? formatPrintDate(settings.printDate)
+    ? formatDate(settings.printDate, 'long')
     : '……………………'
   const principal = data.signers.principal
   const levelHeads = REKAP_LEVELS.map(

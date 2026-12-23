@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Download } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -14,10 +18,6 @@ import {
   TRANSFER_CONFIRMATION_STATUS_LABELS,
   TRANSFER_CONFIRMATION_STATUS_VARIANTS,
 } from '@/features/finance/shared/config'
-import {
-  formatAccountingDate,
-  formatRupiah,
-} from '@/features/finance/shared/format'
 import type { TransferConfirmationItem } from '@/features/finance/shared/types'
 
 defineProps<{
@@ -58,7 +58,7 @@ const emit = defineEmits<{
               {{ item.confirmationNumber }}
             </TableCell>
             <TableCell class="px-3 py-2 tabular-nums whitespace-nowrap">
-              {{ formatAccountingDate(item.transferDate) }}
+              {{ formatDate(item.transferDate) }}
             </TableCell>
             <TableCell class="px-3 py-2">
               <div>{{ item.targetBankName || item.targetCashAccountName }}</div>

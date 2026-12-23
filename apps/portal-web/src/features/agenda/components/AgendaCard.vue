@@ -1,13 +1,17 @@
 <script setup lang="ts">
+import { formatDateTimeRange } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { CalendarDays, MapPin } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
-import { formatAgendaRangeWib } from '@/shared/format'
 import type { AgendaSummary } from '../types'
 
 const props = defineProps<{ entry: AgendaSummary }>()
 const when = computed(() =>
-  formatAgendaRangeWib(props.entry.startTime, props.entry.endTime),
+  formatDateTimeRange(
+    props.entry.startTime,
+    props.entry.endTime,
+    'weekdayLong',
+  ),
 )
 </script>
 

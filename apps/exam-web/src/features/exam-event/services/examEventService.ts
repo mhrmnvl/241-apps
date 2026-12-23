@@ -1,5 +1,5 @@
 import { messageOf } from '@/features/exam-shared/messageOf'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examEventApi } from '../api/examEventApi'
 import { examRoomOpsService } from './examRoomOpsService'
 import {

@@ -119,7 +119,6 @@ const columns = computed<DataTableColumnDef<MyDashboardUngradedAssessment>[]>(
         :is-loading="loading"
         item-label="penilaian"
         hide-pagination
-        :page-size="500"
       >
         <template #empty>
           <DataTableEmpty message="Semua penilaian sudah lengkap." />

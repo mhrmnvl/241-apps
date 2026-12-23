@@ -40,15 +40,17 @@ pub(crate) async fn handle_recommend_promotions(
     responses(
         (status = 200, body = ApiResponse<PromotionPreviewDto>),
         (status = 400, body = ErrorEnvelope),
-        (status = 403, body = ErrorEnvelope)
+        (status = 403, body = ErrorEnvelope),
+        (status = 404, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_preview_promotions(
     user: AuthenticatedUser,
+    State(state): State<StudentState>,
     Json(input): Json<PromotionInput>,
 ) -> Result<ApiResponse<PromotionPreviewDto>, AppError> {
     assert_permissions(&user, &["semesters.create"])?;
-    Ok(ApiResponse::ok(preview::execute(&input)?))
+    Ok(ApiResponse::ok(preview::execute(&state, &input).await?))
 }
 
 #[utoipa::path(
@@ -60,7 +62,8 @@ pub(crate) async fn handle_preview_promotions(
         (status = 200, body = ApiResponse<PromotionResultDto>),
         (status = 400, body = ErrorEnvelope),
         (status = 403, body = ErrorEnvelope),
-        (status = 404, body = ErrorEnvelope)
+        (status = 404, body = ErrorEnvelope),
+        (status = 409, body = ErrorEnvelope)
     )
 )]
 pub(crate) async fn handle_execute_promotions(

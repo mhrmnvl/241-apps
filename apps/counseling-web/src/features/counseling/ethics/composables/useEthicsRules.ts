@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   querySort,
   queryString,
   useQueryState,
@@ -28,7 +29,7 @@ const SORT_COLUMN_MAP: Record<string, EthicsSortBy> = {
 export function useEthicsRules() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const search = useQueryState('search', queryString(''))
   const severity = useQueryState(
     'severity',

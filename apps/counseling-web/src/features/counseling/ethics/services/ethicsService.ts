@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { ethicsApi } from '../api/ethicsApi'
 import type {
   CreateEthicsRuleInput,
@@ -7,6 +8,10 @@ import type {
 
 export const ethicsService = {
   list: (query?: ListEthicsRulesQuery) => ethicsApi.list(query),
+  listActive: () =>
+    fetchAllPages((page, limit) =>
+      ethicsApi.list({ isActive: true, page, limit }),
+    ),
   getById: (id: string) => ethicsApi.getById(id),
   create: (body: CreateEthicsRuleInput) => ethicsApi.create(body),
   update: (id: string, body: UpdateEthicsRuleInput) =>

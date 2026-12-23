@@ -23,6 +23,7 @@ Exercise the smallest boundary that can reproduce the failure. Cross a real boun
 | Check | Automated coverage | Separate evidence |
 |---|---|---|
 | [Rust guardrails](../../scripts/check-guardrails.py) and Clippy | Source comments, production and test file budgets, selected role patterns and configured lints | Domain isolation, business authorization, lock scope and SQL behavior |
+| [Clone check](../../scripts/check-clones.py) | Equal blocks of eight or more lines shared by different apps, packages or services, against a saved total | Copies with renamed variables, copies inside one app, and whether an allowed pair still differs for its stated reason |
 | Contract emitters and `bun run api:check` | Reproducible emitted documents and generated client files | Intended operations, compatibility, actual permissions, semantic response and error changes |
 | `bun run fe:validate` | Generated clients, configured formatting, shared checks, shared tests and app validation scripts | Inspect each app's script and exclusions. Review uncovered test file budgets, visual behavior, lifecycle and performance. |
 | [Validation workflow](../../.github/workflows/validate.yml) | Path-selected Rust and frontend jobs on PRs, both on main pushes | Check which jobs ran. Root documentation alone may select neither job. |

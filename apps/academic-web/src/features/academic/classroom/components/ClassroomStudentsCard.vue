@@ -9,18 +9,8 @@ import {
   Users,
   X,
 } from '@lucide/vue'
-import { DataTable } from '@mts241alikhlash/ui'
+import { ConfirmDialog, DataTable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -197,7 +187,6 @@ defineExpose({
         :data="classroomEnrollments"
         :is-loading="manageLoading"
         :total-items="classroomEnrollments.length"
-        :page-size="100"
         filter-column="name"
         filter-placeholder="Cari nama siswa..."
         item-label="siswa"
@@ -208,26 +197,12 @@ defineExpose({
     </CardContent>
   </Card>
 
-  <AlertDialog v-model:open="confirmUnenrollOpen">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Keluarkan Siswa dari Kelas?</AlertDialogTitle>
-        <AlertDialogDescription>
-          {{ selectedEnrollments.length }} siswa terpilih akan dikeluarkan dari
-          kelas ini.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel @click="confirmUnenrollOpen = false">
-          Batal
-        </AlertDialogCancel>
-        <AlertDialogAction
-          class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          @click="confirmBulkUnenroll"
-        >
-          Keluarkan
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog
+    v-model:open="confirmUnenrollOpen"
+    title="Keluarkan Siswa dari Kelas?"
+    :description="`${selectedEnrollments.length} siswa terpilih akan dikeluarkan dari kelas ini.`"
+    confirm-label="Keluarkan"
+    destructive
+    @confirm="confirmBulkUnenroll"
+  />
 </template>

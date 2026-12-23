@@ -1,9 +1,9 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { RotateCcw } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatInventoryDate } from '@/shared/format'
 import type { InventoryStatus } from '../../reference-data/types'
 import { resolveLoanStatusBadge } from '../schemas/circulationSchemas'
 import type { InventoryLoan } from '../types'
@@ -49,12 +49,12 @@ export function createLoanColumns(
     {
       id: 'expectedReturnDate',
       header: 'Batas Kembali',
-      cell: ({ row }) => formatInventoryDate(row.original.expectedReturnDate),
+      cell: ({ row }) => formatDate(row.original.expectedReturnDate),
     },
     {
       id: 'actualReturnDate',
       header: 'Tgl Kembali',
-      cell: ({ row }) => formatInventoryDate(row.original.actualReturnDate),
+      cell: ({ row }) => formatDate(row.original.actualReturnDate),
     },
     {
       id: 'status',

@@ -83,7 +83,7 @@ fn collect_schema_refs(value: &Value, refs: &mut Vec<String>) {
 }
 
 #[test]
-fn openapi_document_contains_all_68_operations_across_53_paths_and_matches_crate_version()
+fn openapi_document_contains_all_66_operations_across_53_paths_and_matches_crate_version()
 -> TestResult {
     let doc = build_openapi_document();
     assert_eq!(doc.info.title, "241 Student Service API");
@@ -95,7 +95,7 @@ fn openapi_document_contains_all_68_operations_across_53_paths_and_matches_crate
         .and_then(Value::as_object)
         .ok_or("missing paths in OpenAPI document")?;
     assert_eq!(paths.len(), 53);
-    assert_eq!(count_operations(paths), 68);
+    assert_eq!(count_operations(paths), 66);
 
     for (route_path, verb) in MANDATORY_OPERATIONS {
         let item = paths

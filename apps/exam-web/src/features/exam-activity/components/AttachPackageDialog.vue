@@ -14,7 +14,7 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { examPackageApi } from '@/features/exam-package/api/examPackageApi'
 import { classroomApi } from '@/features/lookup/classroom'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examActivityApi } from '../api/examActivityApi'
 import type {
   ClassroomOption,

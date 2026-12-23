@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Table,
@@ -13,7 +17,6 @@ import {
   CASHIER_DEPOSIT_SOURCE_SHORT_LABELS,
   CASHIER_DEPOSIT_SOURCE_VARIANTS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { CashierDepositLineItem } from '../../shared/types'
 
 defineProps<{
@@ -61,7 +64,7 @@ defineProps<{
             </Badge>
           </TableCell>
           <TableCell class="px-3 py-1.5 tabular-nums whitespace-nowrap">
-            {{ formatAccountingDate(item.transactionDate) }}
+            {{ formatDate(item.transactionDate) }}
           </TableCell>
           <TableCell class="px-3 py-1.5">
             <div>

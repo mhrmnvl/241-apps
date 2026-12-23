@@ -1,10 +1,6 @@
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { LeggerRow, LeggerSubjectDto } from '../types'
-
-const decimal = (value: number | null | undefined) =>
-  value === null || value === undefined
-    ? '-'
-    : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value)
 
 const numberCol = (
   id: string,
@@ -38,11 +34,11 @@ export function buildLeggerColumns(
     },
     ...subjects.map((subject) =>
       numberCol(`subject-${subject.subjectId}`, subject.name, (row) =>
-        decimal(row.scores[subject.subjectId]),
+        formatNumber(row.scores[subject.subjectId]),
       ),
     ),
-    numberCol('total', 'Jumlah', (row) => decimal(row.total)),
-    numberCol('average', 'Rata-rata', (row) => decimal(row.average)),
+    numberCol('total', 'Jumlah', (row) => formatNumber(row.total)),
+    numberCol('average', 'Rata-rata', (row) => formatNumber(row.average)),
     numberCol('rank', 'Peringkat', (row) => row.rank ?? '-'),
     numberCol('sick', 'S', (row) => row.absence.sickDays),
     numberCol('excused', 'I', (row) => row.absence.excusedDays),

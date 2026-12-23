@@ -1,9 +1,5 @@
-import {
-  correspondenceClient,
-  unwrap,
-  unwrapBlob,
-  uploadFormData,
-} from '@/shared/api/clients'
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
+import { correspondenceClient, unwrap, unwrapBlob } from '@/shared/api/clients'
 import type {
   CreateSignerPayload,
   SettingAssetSlot,

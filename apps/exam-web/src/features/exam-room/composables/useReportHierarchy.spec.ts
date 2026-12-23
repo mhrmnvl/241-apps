@@ -26,35 +26,27 @@ const row = (
   ...overrides,
 })
 
-const WIB = 'Asia/Jakarta'
-
 describe('groupReports', () => {
   it('splits days by the local date, not the UTC date', () => {
-    const days = groupReports(
-      [
-        row({ slotId: 'a', startsAt: '2026-11-02T17:30:00.000Z' }),
-        row({ slotId: 'b', startsAt: '2026-11-02T01:00:00.000Z' }),
-      ],
-      WIB,
-    )
+    const days = groupReports([
+      row({ slotId: 'a', startsAt: '2026-11-02T17:30:00.000Z' }),
+      row({ slotId: 'b', startsAt: '2026-11-02T01:00:00.000Z' }),
+    ])
 
     expect(days.map((day) => day.id)).toEqual(['2026-11-02', '2026-11-03'])
   })
 
   it('orders subjects of a day by time and counts rooms and participants', () => {
-    const [day] = groupReports(
-      [
-        row({
-          slotId: 'late',
-          startsAt: '2026-11-02T03:00:00.000Z',
-          endsAt: '2026-11-02T04:00:00.000Z',
-          subjectNames: ['IPA'],
-        }),
-        row({ slotId: 'a1', roomId: 'r1' }),
-        row({ slotId: 'a2', roomId: 'r2', roomName: 'Ruang 02' }),
-      ],
-      WIB,
-    )
+    const [day] = groupReports([
+      row({
+        slotId: 'late',
+        startsAt: '2026-11-02T03:00:00.000Z',
+        endsAt: '2026-11-02T04:00:00.000Z',
+        subjectNames: ['IPA'],
+      }),
+      row({ slotId: 'a1', roomId: 'r1' }),
+      row({ slotId: 'a2', roomId: 'r2', roomName: 'Ruang 02' }),
+    ])
 
     expect(day.subjects.map((s) => s.subjectName)).toEqual([
       'Matematika',
@@ -68,24 +60,20 @@ describe('groupReports', () => {
   })
 
   it('summarizes how many reports were handed in', () => {
-    const [day] = groupReports(
-      [
-        row({ slotId: 'a1', roomId: 'r1', status: 'SUBMITTED' }),
-        row({ slotId: 'a2', roomId: 'r2', status: 'VERIFIED' }),
-        row({ slotId: 'a3', roomId: 'r3', status: 'DRAFT' }),
-      ],
-      WIB,
-    )
+    const [day] = groupReports([
+      row({ slotId: 'a1', roomId: 'r1', status: 'SUBMITTED' }),
+      row({ slotId: 'a2', roomId: 'r2', status: 'VERIFIED' }),
+      row({ slotId: 'a3', roomId: 'r3', status: 'DRAFT' }),
+    ])
 
     expect(day.summary).toBe('2 dari 3 diserahkan')
     expect(day.subjects[0].summary).toBe('2 dari 3 diserahkan')
   })
 
   it('puts a slot with two subjects under both but counts it once for the day', () => {
-    const [day] = groupReports(
-      [row({ subjectNames: ['Matematika', 'IPA'], status: 'SUBMITTED' })],
-      WIB,
-    )
+    const [day] = groupReports([
+      row({ subjectNames: ['Matematika', 'IPA'], status: 'SUBMITTED' }),
+    ])
 
     expect(day.subjects.map((s) => s.subjectName).sort()).toEqual([
       'IPA',
@@ -96,23 +84,20 @@ describe('groupReports', () => {
   })
 
   it('files a slot without subject under Tanpa mapel', () => {
-    const [day] = groupReports([row({ subjectNames: [] })], WIB)
+    const [day] = groupReports([row({ subjectNames: [] })])
 
     expect(day.subjects[0].subjectName).toBe(NO_SUBJECT)
   })
 
   it('keeps the same subject at different times as separate groups', () => {
-    const [day] = groupReports(
-      [
-        row({ slotId: 'a' }),
-        row({
-          slotId: 'b',
-          startsAt: '2026-11-02T05:00:00.000Z',
-          endsAt: '2026-11-02T06:00:00.000Z',
-        }),
-      ],
-      WIB,
-    )
+    const [day] = groupReports([
+      row({ slotId: 'a' }),
+      row({
+        slotId: 'b',
+        startsAt: '2026-11-02T05:00:00.000Z',
+        endsAt: '2026-11-02T06:00:00.000Z',
+      }),
+    ])
 
     expect(day.subjects).toHaveLength(2)
   })
@@ -120,24 +105,21 @@ describe('groupReports', () => {
 
 describe('newestFirst', () => {
   it('puts the latest day first and the latest subject of a day first', () => {
-    const days = groupReports(
-      [
-        row({ slotId: 'a', subjectNames: ['Matematika'] }),
-        row({
-          slotId: 'b',
-          startsAt: '2026-11-02T03:00:00.000Z',
-          endsAt: '2026-11-02T04:00:00.000Z',
-          subjectNames: ['IPA'],
-        }),
-        row({
-          slotId: 'c',
-          startsAt: '2026-11-03T01:00:00.000Z',
-          endsAt: '2026-11-03T02:00:00.000Z',
-          subjectNames: ['Fikih'],
-        }),
-      ],
-      WIB,
-    )
+    const days = groupReports([
+      row({ slotId: 'a', subjectNames: ['Matematika'] }),
+      row({
+        slotId: 'b',
+        startsAt: '2026-11-02T03:00:00.000Z',
+        endsAt: '2026-11-02T04:00:00.000Z',
+        subjectNames: ['IPA'],
+      }),
+      row({
+        slotId: 'c',
+        startsAt: '2026-11-03T01:00:00.000Z',
+        endsAt: '2026-11-03T02:00:00.000Z',
+        subjectNames: ['Fikih'],
+      }),
+    ])
 
     const sorted = newestFirst(days)
 
@@ -151,37 +133,34 @@ describe('newestFirst', () => {
 })
 
 describe('startedDays', () => {
-  const days = groupReports(
-    [
-      row({ slotId: 'a' }),
-      row({
-        slotId: 'b',
-        startsAt: '2026-11-03T01:00:00.000Z',
-        endsAt: '2026-11-03T02:00:00.000Z',
-      }),
-      row({
-        slotId: 'c',
-        startsAt: '2026-11-04T01:00:00.000Z',
-        endsAt: '2026-11-04T02:00:00.000Z',
-      }),
-    ],
-    WIB,
-  )
+  const days = groupReports([
+    row({ slotId: 'a' }),
+    row({
+      slotId: 'b',
+      startsAt: '2026-11-03T01:00:00.000Z',
+      endsAt: '2026-11-03T02:00:00.000Z',
+    }),
+    row({
+      slotId: 'c',
+      startsAt: '2026-11-04T01:00:00.000Z',
+      endsAt: '2026-11-04T02:00:00.000Z',
+    }),
+  ])
 
   it('hides days after today', () => {
-    const visible = startedDays(days, new Date('2026-11-03T02:00:00.000Z'), WIB)
+    const visible = startedDays(days, new Date('2026-11-03T02:00:00.000Z'))
 
     expect(visible.map((day) => day.id)).toEqual(['2026-11-02', '2026-11-03'])
   })
 
   it('keeps today even when its slots start later', () => {
-    const visible = startedDays(days, new Date('2026-11-03T00:00:00.000Z'), WIB)
+    const visible = startedDays(days, new Date('2026-11-03T00:00:00.000Z'))
 
     expect(visible.map((day) => day.id)).toEqual(['2026-11-02', '2026-11-03'])
   })
 
   it('judges today by the local date, not the UTC date', () => {
-    const visible = startedDays(days, new Date('2026-11-03T17:30:00.000Z'), WIB)
+    const visible = startedDays(days, new Date('2026-11-03T17:30:00.000Z'))
 
     expect(visible.map((day) => day.id)).toEqual([
       '2026-11-02',

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { Filter } from '@lucide/vue'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
@@ -27,7 +28,7 @@ const roomFilter = ref('ALL')
 const statusFilter = ref<'ALL' | RoomSlotPhase>('ALL')
 const dayInitialized = ref(false)
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 const filterOpen = ref(false)
 
 const dayOptions = computed(() => {
@@ -121,7 +122,6 @@ function changePageSize(size: number) {
     :data="filtered"
     :page="page"
     :page-size="pageSize"
-    :hide-pagination="filtered.length <= 50"
     :is-loading="loading"
     item-label="ruangan"
     @row-click="emit('openRoom', $event)"

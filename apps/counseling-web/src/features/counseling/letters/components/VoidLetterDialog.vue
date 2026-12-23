@@ -1,17 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { voidLetterSchema } from '../schemas/letterSchema'
 
@@ -44,71 +34,34 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Batalkan Surat (Void)"
+    description="Surat yang dibatalkan tetap tersimpan dengan nomor aslinya sebagai riwayat audit dan tidak dapat diterbitkan ulang."
+    submit-label="Batalkan Surat"
+    submitting-label="Membatalkan..."
+    cancel-label="Tutup"
+    :submitting="submitting"
+    :error-message="errorMessage"
+    destructive
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Batalkan Surat (Void)</DialogTitle>
-        <DialogDescription>
-          Surat yang dibatalkan tetap tersimpan dengan nomor aslinya sebagai
-          riwayat audit dan tidak dapat diterbitkan ulang.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="voidReason"
-            label="Alasan Pembatalan"
-            required
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                maxlength="300"
-                placeholder="Contoh: Jadwal pertemuan orang tua dijadwalkan ulang"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Tutup
-          </Button>
-          <Button
-            type="submit"
-            variant="destructive"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Membatalkan...' : 'Batalkan Surat' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="voidReason"
+      label="Alasan Pembatalan"
+      required
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          maxlength="300"
+          placeholder="Contoh: Jadwal pertemuan orang tua dijadwalkan ulang"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

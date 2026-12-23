@@ -4,16 +4,17 @@ use platform_core::error::AppError;
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::{
-    BulkTransferEnrollmentInput, BulkTransferItemResultDto, BulkTransferResultDto, EnrollmentStatus,
+    BulkTransferEnrollmentInput, BulkTransferItemResultDto, BulkTransferResultDto, ClassSeats,
+    EnrollmentStatus, Placement,
 };
 use crate::modules::enrollments::repo::{self, RawEnrollmentRow, commands, queries, tx_queries};
-use crate::modules::enrollments::use_cases::{
-    CapacityRetry, capacity_retry_needed, check_capacity_in_tx, fetch_classroom_capacity,
-};
+use crate::modules::enrollments::use_cases::place::{check_seats_in_tx, load_seats};
+use crate::modules::enrollments::use_cases::{CapacityRetry, capacity_retry_needed};
 use crate::state::StudentState;
 
 struct TransferCandidate {
     id: Uuid,
+    student_id: Uuid,
     semester_id: Uuid,
     moving: bool,
 }
@@ -35,14 +36,14 @@ pub(crate) async fn execute(
 
     let pre_rows = queries::find_raw_by_ids(&state.pool, &input.enrollment_ids).await?;
     let (mut lock_semester, has_moving) = inspect_pre_rows(&pre_rows, input.target_classroom_id)?;
-    let mut capacity = if has_moving {
-        Some(fetch_classroom_capacity(state, input.target_classroom_id).await?)
+    let mut seats = if has_moving {
+        Some(load_seats(state, [input.target_classroom_id]).await?)
     } else {
         None
     };
 
     for _ in 0..2 {
-        match try_bulk_transfer_in_tx(state, lock_semester, capacity, &input).await? {
+        match try_bulk_transfer_in_tx(state, lock_semester, seats.as_ref(), &input).await? {
             BulkTransferAttempt::Done(results) => {
                 let success_count = results.iter().filter(|r| r.success).count();
                 let fail_count = results.len() - success_count;
@@ -55,8 +56,7 @@ pub(crate) async fn execute(
             BulkTransferAttempt::Retry(retry) => {
                 lock_semester = Some(retry.semester_id);
                 if retry.need_capacity {
-                    capacity =
-                        Some(fetch_classroom_capacity(state, input.target_classroom_id).await?);
+                    seats = Some(load_seats(state, [input.target_classroom_id]).await?);
                 }
             }
         }
@@ -71,12 +71,12 @@ pub(crate) async fn execute(
 async fn try_bulk_transfer_in_tx(
     state: &StudentState,
     lock_semester: Option<Uuid>,
-    capacity: Option<i32>,
+    seats: Option<&HashMap<Uuid, ClassSeats>>,
     input: &BulkTransferEnrollmentInput,
 ) -> Result<BulkTransferAttempt, AppError> {
     let mut tx = state.pool.begin().await?;
     if let Some(sem_id) = lock_semester
-        && capacity.unwrap_or(0) > 0
+        && seats.is_some()
     {
         repo::acquire_capacity_lock(&mut tx, input.target_classroom_id, sem_id).await?;
     }
@@ -88,20 +88,16 @@ async fn try_bulk_transfer_in_tx(
         partition_candidates(&input.enrollment_ids, &by_id, input.target_classroom_id)?;
 
     if let Some(semester_id) = single_semester(&transferable)? {
-        let moving_count = unique_moving_count(&transferable);
-        if moving_count > 0 {
-            if let Some(retry) = capacity_retry_needed(capacity, lock_semester, semester_id) {
+        let arriving = moving_students(&transferable, input.target_classroom_id);
+        if !arriving.is_empty() {
+            if let Some(retry) = capacity_retry_needed(seats.is_some(), lock_semester, semester_id)
+            {
                 tx.rollback().await?;
                 return Ok(BulkTransferAttempt::Retry(retry));
             }
-            check_capacity_in_tx(
-                &mut tx,
-                input.target_classroom_id,
-                semester_id,
-                capacity.unwrap_or(0),
-                moving_count,
-            )
-            .await?;
+            if let Some(seats) = seats {
+                check_seats_in_tx(&mut tx, &arriving, seats).await?;
+            }
         }
     }
 
@@ -172,6 +168,7 @@ fn partition_candidates(
         }
         transferable.push(TransferCandidate {
             id,
+            student_id: row.student_id,
             semester_id: row.semester_id,
             moving: row.classroom_id != target_classroom_id,
         });
@@ -189,11 +186,15 @@ fn single_semester(items: &[TransferCandidate]) -> Result<Option<Uuid>, AppError
     Ok(semesters.into_iter().next())
 }
 
-fn unique_moving_count(items: &[TransferCandidate]) -> i64 {
-    let moving_ids: HashSet<Uuid> = items
+fn moving_students(items: &[TransferCandidate], classroom_id: Uuid) -> Vec<Placement> {
+    let moving: HashSet<Placement> = items
         .iter()
         .filter(|item| item.moving)
-        .map(|item| item.id)
+        .map(|item| Placement {
+            student_id: item.student_id,
+            classroom_id,
+            semester_id: item.semester_id,
+        })
         .collect();
-    i64::try_from(moving_ids.len()).unwrap_or(i64::MAX)
+    moving.into_iter().collect()
 }

@@ -1,0 +1,169 @@
+{
+  "/admin/landing/preview": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-landing.read": "admin-landing-preview /admin/landing/preview",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/payments/new": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-payments.create": "admin-payment-new /admin/payments/new",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/applicants/1/form": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admissions.create": "admin-application-form /admin/applicants/1/form",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/applicants/1": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admissions.read": "admin-application-detail /admin/applicants/1",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/document-reviews/1": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-documents.read": "admin-document-review /admin/document-reviews/1",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/registration/form": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admissions.apply": "applicant-form /registration/form",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/applicants": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admissions.read": "admin-applications /admin/applicants",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/payments": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-payments.read": "admin-payments /admin/payments",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/document-reviews": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-documents.read": "admin-document-reviews /admin/document-reviews",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/late-documents": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-late-documents.read": "admin-late-documents /admin/late-documents",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/decisions": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-decisions.read": "admin-decisions /admin/decisions",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/enrollments": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-enrollments.read": "admin-enrollments /admin/enrollments",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/waves": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-waves.read": "admin-waves /admin/waves",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/bank-accounts": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-bank-accounts.read": "admin-bank-accounts /admin/bank-accounts",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/document-types": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-document-types.read": "admin-document-types /admin/document-types",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/downloads": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-downloads.read": "admin-downloads /admin/downloads",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin/announcements": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-announcements.read": "admin-announcements /admin/announcements",
+    "unrelated admission-bank-accounts.read": "not-found /"
+  },
+  "/admin/landing": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admission-landing.read": "admin-landing /admin/landing",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated admission-announcements.read": "profile-edit /profile/edit"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/register": {
+    "no session": "login /login?signup=1",
+    "no permission": "not-found /",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/forgot-password": {
+    "no session": "forgot-password /forgot-password",
+    "no permission": "not-found /",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/reset-password": {
+    "no session": "reset-password /reset-password",
+    "no permission": "not-found /",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/dashboard": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/registration": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admissions.apply": "applicant-dashboard /registration",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/admin": {
+    "no session": "login /login",
+    "no permission": "not-found /",
+    "admissions.read": "admin-stats /admin",
+    "unrelated admission-announcements.read": "not-found /"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated admission-announcements.read": "profile-view /profile"
+  }
+}

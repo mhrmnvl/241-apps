@@ -4,6 +4,7 @@ mod http;
 mod models_items;
 mod models_scores;
 mod repo;
+pub mod score_writer;
 mod use_cases;
 
 use axum::Router;

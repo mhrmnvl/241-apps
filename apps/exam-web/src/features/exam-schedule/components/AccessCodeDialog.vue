@@ -1,16 +1,7 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -141,25 +132,13 @@ watch(
       </DialogFooter>
     </DialogContent>
 
-    <AlertDialog v-model:open="confirmOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Ganti token?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Token lama berhenti berlaku. Siswa yang belum masuk harus memakai
-            token yang baru.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Batal</AlertDialogCancel>
-          <AlertDialogAction
-            :disabled="busy"
-            @click="rotate"
-          >
-            Ya, ganti
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="confirmOpen"
+      title="Ganti token?"
+      description="Token lama berhenti berlaku. Siswa yang belum masuk harus memakai token yang baru."
+      confirm-label="Ya, ganti"
+      :busy="busy"
+      @confirm="rotate"
+    />
   </Dialog>
 </template>

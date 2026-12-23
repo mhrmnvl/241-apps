@@ -84,8 +84,8 @@ describe('RoomReportDocument', () => {
     const line = wrapper.find('tr[data-row]')
 
     expect(line.text()).toContain('Fiqih')
-    expect(line.find('[data-cell="startsAt"]').text()).toMatch(/^\d{2}:\d{2}$/)
-    expect(line.find('[data-cell="endsAt"]').text()).toMatch(/^\d{2}:\d{2}$/)
+    expect(line.find('[data-cell="startsAt"]').text()).toMatch(/^\d{2}\.\d{2}$/)
+    expect(line.find('[data-cell="endsAt"]').text()).toMatch(/^\d{2}\.\d{2}$/)
     expect(line.find('[data-cell="started"]').text()).toBe('0')
     expect(line.find('[data-cell="submitted"]').text()).toBe('4')
     expect(line.text()).not.toContain('Offline')
@@ -106,7 +106,7 @@ describe('RoomReportDocument', () => {
 
     expect(line.text()).toContain('Offline')
     expect(line.text()).toContain('Practical')
-    expect(line.find('[data-cell="startsAt"]').text()).toMatch(/^\d{2}:\d{2}$/)
+    expect(line.find('[data-cell="startsAt"]').text()).toMatch(/^\d{2}\.\d{2}$/)
     expect(line.find('[data-cell="registered"]').text()).toBe('10')
     expect(line.find('[data-cell="present"]').text()).toBe('7')
     expect(line.find('[data-cell="absent"]').text()).toBe('3')

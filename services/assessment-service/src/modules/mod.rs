@@ -1,4 +1,4 @@
-pub(crate) mod assessment;
+pub mod assessment;
 pub(crate) mod attendance;
 pub(crate) mod cocurricular;
 pub(crate) mod dashboards;

@@ -1,7 +1,7 @@
 import { onMounted, ref } from 'vue'
 import { unwrapPage } from '@mts241alikhlash/web-shared/utils/service-client'
 import { examClient } from '@/shared/api/clients'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { subjectApi } from '@/features/lookup/subject'
 
 interface SubjectNames {

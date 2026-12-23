@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
-import { formatLongDate, formatTimeWib } from '@/shared/format'
+import { formatTimeWib } from '@/shared/format'
 import type { LetterDetail } from '../types'
 
 const props = defineProps<{
@@ -13,8 +14,8 @@ const details = computed(() =>
 
 const dateRange = computed(() => {
   if (!details.value) return ''
-  const start = formatLongDate(details.value.startDate)
-  const end = formatLongDate(details.value.endDate)
+  const start = formatDate(details.value.startDate, 'long')
+  const end = formatDate(details.value.endDate, 'long')
   return details.value.startDate === details.value.endDate
     ? start
     : `${start} s.d. ${end}`

@@ -1,10 +1,10 @@
-use platform_core::service::{dispatch, serve_until};
+use platform_core::service::{dispatch, serve_with_jobs};
 use sqlx::migrate::Migrator;
 use std::time::Duration;
 
 use jiff::Timestamp;
 use platform_core::error::AppError;
-use platform_core::middleware::{build_runtime, shutdown_signal};
+use platform_core::middleware::build_runtime;
 use portal_service::app::build_router;
 use portal_service::config::{DEFAULT_PORT, PortalConfig};
 use portal_service::modules::{agenda, gallery, posts};
@@ -26,20 +26,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 async fn run_server(cfg: PortalConfig) -> Result<(), Box<dyn std::error::Error>> {
     let port = cfg.platform.port;
     let state = PortalState::from_config(cfg).await?;
-    let (shutdown_tx, shutdown_rx) = watch::channel(false);
-    let scheduler_handle = tokio::spawn(run_scheduled_normalizer(
-        state.pool.clone(),
-        state.public_cache.clone(),
-        shutdown_rx,
-    ));
-    let serve_result = serve_until(build_router(state), port, "portal-service", async move {
-        shutdown_signal().await;
-        let _ = shutdown_tx.send(true);
-    })
-    .await;
-    let _ = scheduler_handle.await;
-    serve_result?;
-    Ok(())
+    let pool = state.pool.clone();
+    let public_cache = state.public_cache.clone();
+    serve_with_jobs(
+        build_router(state),
+        port,
+        "portal-service",
+        move |shutdown_rx| {
+            vec![tokio::spawn(run_scheduled_normalizer(
+                pool,
+                public_cache,
+                shutdown_rx,
+            ))]
+        },
+    )
+    .await
 }
 
 async fn run_scheduled_normalizer(

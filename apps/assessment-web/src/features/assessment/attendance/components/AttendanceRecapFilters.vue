@@ -14,7 +14,7 @@ import {
   EVERY_CLASSROOM,
   EVERY_GRADE,
 } from '@/features/lookup/teaching-assignment'
-import { INDONESIAN_MONTHS } from '../logic/myAttendanceCalendar'
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 
 defineProps<{
   semesters: Semester[]
@@ -29,7 +29,7 @@ const selectedMonth = defineModel<number>('selectedMonth', { required: true })
 const selectedYear = defineModel<number>('selectedYear', { required: true })
 
 const filterId = useId()
-const monthOptions: FilterOption[] = INDONESIAN_MONTHS.map((label, i) => ({
+const monthOptions: FilterOption[] = MONTH_NAMES.map((label, i) => ({
   value: String(i + 1),
   label,
 }))

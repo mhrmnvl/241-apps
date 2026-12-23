@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { RouterLink } from 'vue-router'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate, formatTimeHm } from '@/shared/format'
 import {
   ETHICS_SEVERITY_LABELS,
   ETHICS_SEVERITY_VARIANTS,
@@ -52,10 +55,10 @@ defineProps<{
       <div>
         <dt class="text-xs text-muted-foreground">Tanggal &amp; Jam</dt>
         <dd class="text-sm font-medium tabular-nums">
-          {{ formatCounselingDate(incident.occurredOn) }}
+          {{ formatDate(incident.occurredOn) }}
           {{
             incident.occurredTime
-              ? `· ${formatTimeHm(incident.occurredTime)} WIB`
+              ? `· ${formatTime(incident.occurredTime)} WIB`
               : ''
           }}
         </dd>

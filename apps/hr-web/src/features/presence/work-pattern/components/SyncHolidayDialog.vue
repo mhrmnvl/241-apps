@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { CalendarPlus, Check } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -25,7 +26,6 @@ import {
   useCalendarTypeLookup,
 } from '@/features/lookup/composables/useLookups'
 import { notifyHrError } from '@/shared/api/errorMessage'
-import { formatIndonesianDate } from '@/shared/date'
 import { expandCalendarEntriesToDays } from '../schemas/workPatternSchemas'
 import type { BulkNonWorkingDayItem } from '../types'
 
@@ -166,7 +166,7 @@ function handleConfirmImport() {
               :key="entry.date + entry.name"
               class="px-3 py-2"
             >
-              {{ formatIndonesianDate(entry.date) }} – {{ entry.name }}
+              {{ formatDate(entry.date, 'weekday') }} – {{ entry.name }}
             </p>
           </div>
         </div>

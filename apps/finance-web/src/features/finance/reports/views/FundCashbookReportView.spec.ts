@@ -169,7 +169,7 @@ describe('FundCashbookReportView', () => {
         },
       ],
       entries: [
-        ...Array.from({ length: 10 }, (_, idx) => ({
+        ...Array.from({ length: 60 }, (_, idx) => ({
           journalEntryId: `je-${idx + 1}`,
           entryNumber: `KM-202612-${String(idx + 1).padStart(4, '0')}`,
           entryDate: '2026-12-02',

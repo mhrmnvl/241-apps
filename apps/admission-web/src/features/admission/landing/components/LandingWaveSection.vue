@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import {
+  formatDateRange,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { CalendarDays } from '@lucide/vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { formatDateRange, formatIDR } from '@/shared/format'
 import { useInView } from '../composables/useInView'
 import type { ActiveWaveDto } from '../types'
 
@@ -24,8 +27,8 @@ const waveCards = computed(() => {
     const daysLeft = Math.ceil((end - now) / DAY)
     return {
       ...wave,
-      dateRange: formatDateRange(wave.startDate, wave.endDate),
-      registrationFeeLabel: formatIDR(wave.registrationFee),
+      dateRange: formatDateRange(wave.startDate, wave.endDate, 'long'),
+      registrationFeeLabel: formatRupiah(wave.registrationFee),
       daysLeftLabel:
         daysLeft > 1 ? `Tersisa ${daysLeft} hari` : 'Hari terakhir pendaftaran',
       quotaPercent:

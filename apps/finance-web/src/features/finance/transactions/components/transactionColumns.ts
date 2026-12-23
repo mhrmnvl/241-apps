@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -11,7 +15,6 @@ import {
   CASH_TRANSACTION_STATUS_VARIANTS,
   CATEGORY_DIRECTION_LABELS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type {
   CashAccountItem,
   CashTransactionItem,
@@ -66,13 +69,13 @@ export function createTransactionColumns(
         sortable: true,
         mobileLabel: 'Tanggal',
         mobileValue: (row: CashTransactionItem) =>
-          formatAccountingDate(row.transactionDate),
+          formatDate(row.transactionDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.transactionDate),
+          formatDate(row.original.transactionDate),
         ),
     },
     {

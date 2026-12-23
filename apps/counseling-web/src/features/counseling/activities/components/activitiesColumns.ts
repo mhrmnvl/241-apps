@@ -1,14 +1,14 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate } from '@/shared/format'
 import {
   ACTIVITY_CATEGORY_LABELS,
   ACTIVITY_STATUS_LABELS,
   ACTIVITY_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { Activity } from '../types'
 
 export interface ActivityColumnHandlers {
@@ -19,8 +19,8 @@ export interface ActivityColumnHandlers {
 }
 
 function formatDateRange(start: string, end: string): string {
-  const startText = formatCounselingDate(start)
-  const endText = formatCounselingDate(end)
+  const startText = formatDate(start)
+  const endText = formatDate(end)
   return start === end ? startText : `${startText} – ${endText}`
 }
 
@@ -139,22 +139,7 @@ export function createActivitiesColumns(
             'Arsip kegiatan beserta daftar dokumennya tidak lagi tampil di daftar aktif.',
           onView: () => handlers.onView(row.original),
           onEdit: () => handlers.onEdit(row.original),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(row.original)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         }),
     })
   }

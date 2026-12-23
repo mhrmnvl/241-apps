@@ -1,14 +1,14 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatLibraryDate } from '@/shared/format'
 import {
   ACQUISITION_SOURCE_LABELS,
   COPY_CONDITION_LABELS,
   COPY_STATUS_LABELS,
   COPY_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { BookCopy } from '../types'
 
 export interface CopyColumnHandlers {
@@ -68,9 +68,9 @@ export function createCopyColumns(
       header: 'Tanggal Masuk',
       meta: {
         mobileLabel: 'Tanggal Masuk',
-        mobileValue: (row) => formatLibraryDate(row.acquiredAt),
+        mobileValue: (row) => formatDate(row.acquiredAt),
       },
-      cell: ({ row }) => formatLibraryDate(row.original.acquiredAt),
+      cell: ({ row }) => formatDate(row.original.acquiredAt),
     },
     {
       accessorKey: 'notes',
@@ -99,22 +99,7 @@ export function createCopyColumns(
           hideEdit: row.original.status === 'BORROWED',
           hideDelete: row.original.status === 'BORROWED',
           onEdit: () => handlers.onEdit(row.original),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(row.original)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         }),
     })
   }

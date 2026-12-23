@@ -1,8 +1,8 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { addressApi } from '@mts241alikhlash/platform/address'
 import { lookupKeys } from '@/features/lookup/composables/useLookups'
 import { extractErrorMessage } from '@/shared/api/errorMessage'
-import { todayJakartaDate } from '@/shared/date'
 import { employeeApi } from '../api/employeeApi'
 import type {
   CreateEmployeeWithRelationsInput,
@@ -39,7 +39,7 @@ export function useEmployeeMutations() {
       }
       return employeeApi.createPosition(input.employeeId, {
         positionId: input.positionId,
-        hireDate: todayJakartaDate(),
+        hireDate: todayWib(),
         isPrimary: true,
       })
     },

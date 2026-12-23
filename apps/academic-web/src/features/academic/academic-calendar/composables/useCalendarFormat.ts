@@ -1,4 +1,8 @@
-import { extractHHMM, formatIndonesianDate } from '@/shared/time'
+import {
+  formatDate,
+  formatTime,
+  toTimeInput,
+} from '@mts241alikhlash/web-shared/utils/format'
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   SEMESTER_START: 'Awal Semester',
@@ -14,8 +18,7 @@ const EVENT_TYPE_LABELS: Record<string, string> = {
 
 export function useCalendarFormat() {
   function formatClock(value?: string | null): string | null {
-    const hhmm = extractHHMM(value)
-    return hhmm || null
+    return toTimeInput(value) ? formatTime(value) : null
   }
 
   function formatHourRange(
@@ -29,23 +32,11 @@ export function useCalendarFormat() {
   }
 
   function formatShortDate(dateStr?: string | null): string {
-    return formatIndonesianDate(dateStr, 'short')
+    return formatDate(dateStr)
   }
 
   function formatLongDate(dateStr?: string | null): string {
-    return formatIndonesianDate(dateStr, 'long')
-  }
-
-  function formatDateRange(
-    startDate?: string | null,
-    endDate?: string | null,
-  ): string {
-    const start = startDate ? formatLongDate(startDate) : ''
-    const end = endDate ? formatLongDate(endDate) : ''
-    if ((!start || start === '-') && (!end || end === '-')) return '-'
-    if (!end || end === '-' || start === end) return start
-    if (!start || start === '-') return end
-    return `${start} – ${end}`
+    return formatDate(dateStr, 'long')
   }
 
   function formatEventType(type?: string | null): string {
@@ -59,7 +50,6 @@ export function useCalendarFormat() {
     formatShortDate,
     formatDateStr: formatShortDate,
     formatLongDate,
-    formatDateRange,
     formatEventType,
   }
 }

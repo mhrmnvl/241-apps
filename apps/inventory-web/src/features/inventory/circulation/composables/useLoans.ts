@@ -2,11 +2,12 @@ import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { toast } from 'vue-sonner'
-import { clampPageLimit, extractInventoryError } from '@/shared/format'
+import { extractInventoryError } from '@/shared/format'
 import {
   ASSETS_QUERY_KEY,
   ASSET_UNITS_QUERY_KEY,
@@ -20,7 +21,7 @@ export const HISTORIES_QUERY_KEY = ['inventory', 'histories'] as const
 export function useLoans() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const keyword = useQueryState('keyword', queryString(''))
 
   const debouncedKeyword = ref(keyword.value)
@@ -41,7 +42,7 @@ export function useLoans() {
 
   const queryParams = computed<LoanListQuery>(() => ({
     page: page.value,
-    limit: clampPageLimit(pageSize.value),
+    limit: pageSize.value,
     keyword: debouncedKeyword.value.trim() || undefined,
   }))
 

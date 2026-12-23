@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatWeekday,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -21,23 +25,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
-const dayName = computed(() => {
-  if (!props.date) return '-'
-  const d = new Date(props.date)
-  if (Number.isNaN(d.getTime())) return '-'
-  return d.toLocaleDateString('id-ID', { weekday: 'long' })
-})
-
-const formattedDate = computed(() => {
-  if (!props.date) return '-'
-  const d = new Date(props.date)
-  if (Number.isNaN(d.getTime())) return '-'
-  return d.toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-})
+const dayName = computed(() => formatWeekday(props.date))
+const formattedDate = computed(() => formatDate(props.date, 'long'))
 </script>
 
 <template>

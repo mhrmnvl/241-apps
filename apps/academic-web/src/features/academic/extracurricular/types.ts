@@ -1,3 +1,4 @@
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import type { components } from '@mts241alikhlash/academic-api'
 
 export type Extracurricular = components['schemas']['ExtracurricularDto']
@@ -7,17 +8,6 @@ export type SaveExtracurricularPayload =
   components['schemas']['SaveExtracurricularInput']
 export type SaveExtracurricularSchedulePayload =
   components['schemas']['SaveExtracurricularScheduleInput']
-
-export const DAY_LABELS = [
-  '',
-  'Senin',
-  'Selasa',
-  'Rabu',
-  'Kamis',
-  'Jumat',
-  'Sabtu',
-  'Ahad',
-] as const
 
 export interface ScheduleDraft {
   dayOfWeek: number
@@ -34,6 +24,6 @@ export interface ExtracurricularColumnActions {
   onEdit: (item: Extracurricular) => void
   onDelete: (
     item: Extracurricular,
-    callbacks: { closeAlert: () => void; setLoading: (state: boolean) => void },
+    callbacks: DeleteActionCallbacks,
   ) => Promise<void>
 }

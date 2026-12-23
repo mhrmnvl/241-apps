@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import AuthenticatedAssetImage from '@/shared/components/AuthenticatedAssetImage.vue'
-import { formatBytes } from '@/shared/format'
 import type { LetterAttachment } from '../types'
 
 const props = defineProps<{

@@ -1,4 +1,5 @@
-import { downloadBlobFile, todayIsoDate } from '../../shared/format'
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import type {
   AcademicYearRefItem,
   ActivityQuery,
@@ -44,7 +45,7 @@ const EXPORT_PREFIX: Record<ReportType, string> = {
 }
 
 export function defaultMonthDateRange(): DateRangeValue {
-  const end = todayIsoDate()
+  const end = todayWib()
   return {
     start: `${end.slice(0, 7)}-01`,
     end,
@@ -62,11 +63,11 @@ export function buildExportFilename(
     reportType === 'arrears' ||
     reportType === 'savings-recap'
   ) {
-    const asOf = query?.asOfDate ?? query?.toDate ?? todayIsoDate()
+    const asOf = query?.asOfDate ?? query?.toDate ?? todayWib()
     return `${prefix}-${asOf}.xlsx`
   }
   const from = query?.fromDate ?? defaultMonthDateRange().start
-  const to = query?.toDate ?? todayIsoDate()
+  const to = query?.toDate ?? todayWib()
   return `${prefix}-${from}-${to}.xlsx`
 }
 
@@ -142,6 +143,6 @@ export const reportsService = {
     query?: ExportReportQuery,
   ): Promise<void> {
     const blob = await reportsApi.exportReport(reportType, query)
-    downloadBlobFile(blob, buildExportFilename(reportType, query))
+    downloadBlob(blob, buildExportFilename(reportType, query))
   },
 }

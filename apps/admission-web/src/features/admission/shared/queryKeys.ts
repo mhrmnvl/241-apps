@@ -36,6 +36,7 @@ export const admissionKeys = {
   },
   waves: {
     all: ['admission', 'waves'] as const,
+    options: () => ['admission', 'waves', 'options'] as const,
     list: (params: Record<string, string | number | boolean | undefined>) =>
       ['admission', 'waves', 'list', params] as const,
   },

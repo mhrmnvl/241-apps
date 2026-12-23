@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import type { AttendanceRecapItem, AttendanceTrendPoint } from '../types'
@@ -17,7 +18,7 @@ const props = defineProps<{
 const recapColumns = createRecapColumns()
 const search = ref('')
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
 const filteredItems = computed(() => {
   const keyword = search.value.trim().toLocaleLowerCase('id')

@@ -1,19 +1,10 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -23,7 +14,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import AcademicYearFormDialog from '../components/AcademicYearFormDialog.vue'
 import { createAcademicYearColumns } from '../components/academicYearColumns'
 import { useAcademicYears } from '../composables/useAcademicYears'
@@ -185,38 +175,21 @@ watch(isFormOpen, (open) => {
     </Card>
   </div>
 
-  <AlertDialog :open="Boolean(confirmAction)">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>
-          {{
-            confirmAction?.type === 'activate'
-              ? 'Aktifkan Tahun Ajaran?'
-              : 'Nonaktifkan Tahun Ajaran?'
-          }}
-        </AlertDialogTitle>
-        <AlertDialogDescription>
-          {{
-            confirmAction?.type === 'activate'
-              ? 'Mengaktifkan tahun ajaran ini akan menonaktifkan semua tahun ajaran lainnya. Lanjutkan?'
-              : 'Apakah Anda yakin ingin menonaktifkan tahun ajaran ini?'
-          }}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel
-          :disabled="isToggling"
-          @click="confirmAction = null"
-        >
-          Batal
-        </AlertDialogCancel>
-        <AlertDialogAction
-          :disabled="isToggling"
-          @click="handleConfirmAction"
-        >
-          {{ isToggling ? 'Memproses...' : 'Ya, Lanjutkan' }}
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog
+    :open="Boolean(confirmAction)"
+    :title="
+      confirmAction?.type === 'activate'
+        ? 'Aktifkan Tahun Ajaran?'
+        : 'Nonaktifkan Tahun Ajaran?'
+    "
+    :description="
+      confirmAction?.type === 'activate'
+        ? 'Mengaktifkan tahun ajaran ini akan menonaktifkan semua tahun ajaran lainnya. Lanjutkan?'
+        : 'Apakah Anda yakin ingin menonaktifkan tahun ajaran ini?'
+    "
+    :confirm-label="isToggling ? 'Memproses...' : 'Ya, Lanjutkan'"
+    :busy="isToggling"
+    @update:open="confirmAction = null"
+    @confirm="handleConfirmAction"
+  />
 </template>

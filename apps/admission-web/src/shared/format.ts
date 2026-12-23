@@ -1,39 +1,5 @@
+import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { formatAttachmentName } from '@mts241alikhlash/web-shared/utils/attachment-name'
-
-const IDR_FORMATTER = new Intl.NumberFormat('id-ID', {
-  style: 'currency',
-  currency: 'IDR',
-  maximumFractionDigits: 0,
-})
-
-const DATE_FORMATTER = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-})
-
-const JAKARTA_DATE_FORMATTER = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'Asia/Jakarta',
-})
-
-const DATETIME_FORMATTER = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Asia/Jakarta',
-})
-
-const JAKARTA_ISO_FORMATTER = new Intl.DateTimeFormat('en-CA', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  timeZone: 'Asia/Jakarta',
-})
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
@@ -47,49 +13,12 @@ export interface DocumentSummaryCounts {
   total: number
 }
 
-export function formatIDR(amount: number): string {
-  return IDR_FORMATTER.format(amount)
-}
-
-export function formatDate(iso?: string | null): string {
-  if (!iso) return '-'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return iso
-  return DATE_FORMATTER.format(date)
-}
-
-export function formatJakartaDate(iso?: string | null): string {
-  if (!iso) return '-'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return iso
-  return JAKARTA_DATE_FORMATTER.format(date)
-}
-
-export function formatDateTime(iso?: string | null): string {
-  if (!iso) return '-'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return iso
-  return DATETIME_FORMATTER.format(date)
-}
-
-export function formatDateRange(
-  start?: string | null,
-  end?: string | null,
-): string {
-  if (!start && !end) return '-'
-  return `${formatDate(start)} – ${formatDate(end)}`
-}
-
-export function jakartaToday(now: Date = new Date()): string {
-  return JAKARTA_ISO_FORMATTER.format(now)
-}
-
 export function jakartaDaysUntil(
   targetIso: string,
   now: Date = new Date(),
 ): number {
-  const targetDay = jakartaToday(new Date(targetIso))
-  const currentDay = jakartaToday(now)
+  const targetDay = toDateInput(targetIso)
+  const currentDay = todayWib(now)
   const targetMs = Date.parse(`${targetDay}T00:00:00Z`)
   const currentMs = Date.parse(`${currentDay}T00:00:00Z`)
   return Math.round((targetMs - currentMs) / 86_400_000)
@@ -101,19 +30,7 @@ export function isWaveClosed(
 ): boolean {
   if (!endDate) return false
   const dateOnly = endDate.slice(0, 10)
-  return dateOnly < jakartaToday(now)
-}
-
-export function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) {
-    const kb = Math.round(bytes / 1024)
-    return `${kb} KB`
-  }
-  const mb = (bytes / (1024 * 1024)).toLocaleString('id-ID', {
-    maximumFractionDigits: 1,
-  })
-  return `${mb} MB`
+  return dateOnly < todayWib(now)
 }
 
 export function normalizePhone(value: string): string {

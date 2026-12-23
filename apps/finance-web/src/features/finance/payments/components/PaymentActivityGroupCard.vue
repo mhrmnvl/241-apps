@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { PayableActivityGroup } from '../utils/activityGroup'
 
 defineProps<{
@@ -64,7 +67,7 @@ const emit = defineEmits<{
             </Badge>
           </div>
           <p class="text-control text-muted-foreground tabular-nums">
-            Terbit {{ formatAccountingDate(entry.bill.issueDate) }} · Sisa:
+            Terbit {{ formatDate(entry.bill.issueDate) }} · Sisa:
             {{ formatRupiah(entry.item.remainingAmount) }}
           </p>
           <p

@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import {
   academicClient,
   admissionClient,
@@ -24,12 +25,13 @@ export async function getGrades(): Promise<AdmissionGradeDto[]> {
 
 export async function getAcademicYears(): Promise<AcademicYearDto[]> {
   try {
-    const page = await unwrapPage(
-      academicClient.GET('/academic-years', {
-        params: { query: { limit: 100 } },
-      }),
+    return await fetchAllPages((page, limit) =>
+      unwrapPage(
+        academicClient.GET('/academic-years', {
+          params: { query: { page, limit } },
+        }),
+      ),
     )
-    return page.data
   } catch (err: unknown) {
     const status = errorStatus(err)
     if (status === 403 || status === 502 || status === 503 || status === 0) {

@@ -104,7 +104,7 @@ export const menuSections: MenuSection[] = [
       {
         key: 'files-list',
         title: 'Berkas & Dokumen',
-        url: '/files',
+        url: '/documents',
         icon: FolderOpen,
         requiredPermission: 'files.read',
       },

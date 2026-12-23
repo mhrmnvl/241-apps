@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import {
   Table,
   TableBody,
@@ -9,7 +10,6 @@ import {
   TableRow,
 } from '@mts241alikhlash/ui/table'
 import { PAYER_KIND_LABELS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type { ArrearsPayerItem, ArrearsReport } from '../../shared/types'
 
 defineProps<{

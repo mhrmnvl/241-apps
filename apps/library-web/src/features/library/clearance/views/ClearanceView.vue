@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty, FilterDialog } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -19,7 +19,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
-import LibraryFilterDialog from '@/shared/components/LibraryFilterDialog.vue'
 import { createClearanceColumns } from '../components/clearanceColumns'
 import { useClearance } from '../composables/useClearance'
 
@@ -187,7 +186,7 @@ function resetFilters() {
       <CardFooter plain />
     </Card>
 
-    <LibraryFilterDialog
+    <FilterDialog
       v-if="!isError"
       v-model:open="filterOpen"
       title="Pilih Semester & Kelas"
@@ -228,6 +227,6 @@ function resetFilters() {
           </SelectItem>
         </SelectContent>
       </Select>
-    </LibraryFilterDialog>
+    </FilterDialog>
   </div>
 </template>

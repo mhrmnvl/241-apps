@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vDigits } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -19,7 +20,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { computed, watch } from 'vue'
-import { vDigits } from '@/shared/vDigits'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import { bankAccountSchema } from '../schemas/bankAccountSchema'
 import type { BankAccountDto, BankAccountFormPayload } from '../types'

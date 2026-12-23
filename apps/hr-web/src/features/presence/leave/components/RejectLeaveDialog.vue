@@ -1,15 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { rejectLeaveTypedSchema } from '../schemas/leaveSchemas'
@@ -44,58 +35,30 @@ const onSubmit = handleSubmit((values) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Tolak Pengajuan Izin / Cuti"
+    description="Tuliskan alasan penolakan yang jelas untuk pemohon."
+    submit-label="Tolak Pengajuan"
+    :submitting="isSaving"
+    destructive
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>Tolak Pengajuan Izin / Cuti</DialogTitle>
-        <DialogDescription>
-          Tuliskan alasan penolakan yang jelas untuk pemohon.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <FloatingField
-            v-slot="{ componentField }"
-            name="reason"
-            label="Alasan Penolakan"
-            required
-          >
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="3"
-                placeholder="Tuliskan alasan penolakan pengajuan..."
-                :disabled="isSaving"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter standard>
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isSaving"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            variant="destructive"
-            :disabled="isSaving"
-          >
-            Tolak Pengajuan
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="reason"
+      label="Alasan Penolakan"
+      required
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          rows="3"
+          placeholder="Tuliskan alasan penolakan pengajuan..."
+          :disabled="isSaving"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

@@ -1,3 +1,4 @@
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { toast } from 'vue-sonner'
 import {
   buildFinalScoreHtml,
@@ -9,15 +10,6 @@ import { parseOptionalDecimalScore } from '@/shared/utils/scoreInput'
 import { finalScoreApi } from '../api/finalScoreApi'
 import type { FinalScoreSubjectDto, ManualScoreInput } from '../types'
 
-const sentAtFormatter = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Asia/Jakarta',
-})
-
 export function formatFinalScoreSendStatus(
   submission: FinalScoreSubjectDto['submission'],
   canEditManual: boolean,
@@ -27,7 +19,7 @@ export function formatFinalScoreSendStatus(
   const by = submission.submittedByName
     ? ` oleh ${submission.submittedByName}`
     : ''
-  const sent = `Dikirim ${sentAtFormatter.format(new Date(submission.submittedAt))}${by}`
+  const sent = `Dikirim ${formatDateTime(submission.submittedAt)}${by}`
   return canEditManual && hasUnsentChanges
     ? `${sent} · Ada perubahan yang belum dikirim`
     : sent

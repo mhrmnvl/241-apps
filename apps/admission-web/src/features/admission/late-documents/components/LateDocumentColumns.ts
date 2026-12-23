@@ -1,10 +1,11 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { gradeText as formatGrade } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
-import { formatJakartaDate, jakartaDaysUntil } from '@/shared/format'
-import type { TableColumn } from '@/shared/table'
+import { jakartaDaysUntil } from '@/shared/format'
 import type {
   LateDocumentRowDto,
   LateDocumentState,
@@ -106,7 +107,7 @@ export function buildLateDocumentColumns(
       cell: ({ row }) =>
         row.original.limitDate
           ? h('div', { class: URGENCY_TEXT_CLASS[row.original.urgency] }, [
-              h('p', formatJakartaDate(row.original.limitDate)),
+              h('p', formatDate(row.original.limitDate)),
               h('p', { class: 'text-xs' }, limitNote(row.original) ?? ''),
             ])
           : h(

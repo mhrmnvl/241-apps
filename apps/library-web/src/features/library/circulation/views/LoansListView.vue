@@ -2,7 +2,12 @@
 import { computed, ref } from 'vue'
 import { Filter } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -12,7 +17,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import LibraryFilterDialog from '@/shared/components/LibraryFilterDialog.vue'
 import { extractLibraryError } from '@/shared/format'
 import { createLoanColumns } from '../components/loanColumns'
 import LoanFilterBar from '../components/LoanFilterBar.vue'
@@ -193,7 +197,7 @@ const columns = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <LibraryFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Pinjaman"
       description="Saring pinjaman berdasarkan status, tipe peminjam, dan keterlambatan."
@@ -205,7 +209,7 @@ const columns = computed(() =>
         v-model:overdue-only="overdueOnly"
         full-width
       />
-    </LibraryFilterDialog>
+    </FilterDialog>
 
     <ReturnLoanDialog
       v-if="canManage"

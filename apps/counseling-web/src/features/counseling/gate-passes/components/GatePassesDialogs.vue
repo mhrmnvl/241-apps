@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
-import { Button } from '@mts241alikhlash/ui/button'
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import type { SchoolProfileRef } from '@/features/counseling/references/types'
 import type {
   CreateGatePassInput,
@@ -80,38 +72,16 @@ const emit = defineEmits<{
     @update:open="emit('update:slipOpen', $event)"
   />
 
-  <AlertDialog
+  <ConfirmDialog
     v-if="canManage"
     :open="cancelOpen"
+    title="Batalkan izin keluar-masuk?"
+    :description="`Izin ${cancellingPass?.passNumber ?? ''} untuk ${cancellingPass?.studentNameSnapshot ?? ''} akan ditandai berstatus Dibatalkan.`"
+    :confirm-label="cancelling ? 'Membatalkan...' : 'Batalkan Izin'"
+    cancel-label="Tutup"
+    :busy="cancelling"
+    destructive
     @update:open="emit('update:cancelOpen', $event)"
-  >
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Batalkan izin keluar-masuk?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Izin {{ cancellingPass?.passNumber }} untuk
-          {{ cancellingPass?.studentNameSnapshot }} akan ditandai berstatus
-          Dibatalkan.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="cancelling"
-          @click="emit('update:cancelOpen', false)"
-        >
-          Tutup
-        </Button>
-        <Button
-          type="button"
-          variant="destructive"
-          :disabled="cancelling"
-          @click="emit('confirmCancel')"
-        >
-          {{ cancelling ? 'Membatalkan...' : 'Batalkan Izin' }}
-        </Button>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    @confirm="emit('confirmCancel')"
+  />
 </template>

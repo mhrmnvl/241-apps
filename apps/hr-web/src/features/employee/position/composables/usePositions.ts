@@ -3,10 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { refDebounced } from '@vueuse/core'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { clampPageLimit } from '@/shared/table'
 import { positionApi } from '../api/positionApi'
 import type { CreatePositionInput, UpdatePositionInput } from '../types'
 
@@ -28,13 +28,13 @@ export function useActivePositions() {
 export function usePositions() {
   const queryClient = useQueryClient()
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const search = useQueryState('search', queryString(''))
   const debouncedSearch = refDebounced(search, 300)
 
   const queryParams = computed(() => ({
     page: page.value,
-    limit: clampPageLimit(pageSize.value),
+    limit: pageSize.value,
     search: debouncedSearch.value.trim(),
   }))
 

@@ -1,10 +1,12 @@
 use std::error::Error;
-use std::future::Future;
 use std::net::SocketAddr;
 use std::time::Duration;
 
 use axum::Router;
 use sqlx::migrate::Migrator;
+use tokio::net::TcpListener;
+use tokio::sync::watch;
+use tokio::task::JoinHandle;
 
 use crate::config::{DbConfig, EnvReader};
 use crate::db::create_pool;
@@ -62,23 +64,37 @@ pub async fn migrate(db: &DbConfig, migrator: &Migrator) -> ServiceResult {
 }
 
 pub async fn serve(router: Router, port: u16, name: &'static str) -> ServiceResult {
-    serve_until(router, port, name, shutdown_signal()).await
+    serve_with_jobs(router, port, name, |_shutdown| Vec::new()).await
 }
 
-pub async fn serve_until(
+pub async fn serve_with_jobs(
     router: Router,
     port: u16,
     name: &'static str,
-    shutdown: impl Future<Output = ()> + Send + 'static,
+    start_jobs: impl FnOnce(watch::Receiver<bool>) -> Vec<JoinHandle<()>>,
 ) -> ServiceResult {
-    let addr = SocketAddr::from(([0, 0, 0, 0], port));
-    let listener = tokio::net::TcpListener::bind(addr).await?;
+    let listener = TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], port))).await?;
     tracing::info!(port, "{name} listening");
-    axum::serve(
+    let (shutdown_tx, shutdown_rx) = watch::channel(false);
+    let jobs = start_jobs(shutdown_rx);
+    let served = axum::serve(
         listener,
         router.into_make_service_with_connect_info::<SocketAddr>(),
     )
-    .with_graceful_shutdown(shutdown)
-    .await?;
+    .with_graceful_shutdown(async move {
+        shutdown_signal().await;
+        let _ = shutdown_tx.send(true);
+    })
+    .await;
+    join_jobs(jobs).await;
+    served?;
     Ok(())
+}
+
+async fn join_jobs(jobs: Vec<JoinHandle<()>>) {
+    for job in jobs {
+        if let Err(err) = job.await {
+            tracing::error!(error = %err, "background job task terminated abnormally");
+        }
+    }
 }

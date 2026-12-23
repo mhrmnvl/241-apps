@@ -1,8 +1,6 @@
 pub(crate) mod batch_repo;
 mod batch_ta_repo;
 pub(crate) mod internal_queries;
-pub(crate) mod schedule_commands;
-pub(crate) mod schedule_conflicts;
 pub(crate) mod schedule_queries;
 pub(crate) mod time_slot_repo;
 pub(crate) mod time_slot_type_repo;
@@ -174,15 +172,4 @@ impl ScheduleConflictRow {
             time_slot_name: self.time_slot_name,
         })
     }
-}
-
-#[expect(
-    clippy::struct_field_names,
-    reason = "fields map to SQL foreign keys employee_id, classroom_id, and semester_id"
-)]
-#[derive(FromRow)]
-pub(crate) struct TeachingAssignmentBrief {
-    pub employee_id: Uuid,
-    pub classroom_id: Uuid,
-    pub semester_id: Uuid,
 }

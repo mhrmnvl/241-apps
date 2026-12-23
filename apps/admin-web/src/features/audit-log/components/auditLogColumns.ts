@@ -1,8 +1,8 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatDateTimeWib } from '@/shared/format'
-import type { TableColumn } from '@/shared/table'
 import type { AuditLog } from '../types'
 
 export type ActionBadgeVariant =
@@ -60,7 +60,7 @@ export function createAuditLogColumns(
     {
       accessorKey: 'createdAt',
       header: 'Waktu',
-      cell: ({ row }) => formatDateTimeWib(row.original.createdAt),
+      cell: ({ row }) => formatDateTime(row.original.createdAt, { zone: true }),
     },
     {
       id: 'userId',

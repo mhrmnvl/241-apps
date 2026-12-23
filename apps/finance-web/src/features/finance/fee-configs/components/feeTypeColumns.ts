@@ -1,9 +1,9 @@
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Power } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { BILLING_CYCLE_LABELS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type {
   AccountItem,
   FeeTypeItem,

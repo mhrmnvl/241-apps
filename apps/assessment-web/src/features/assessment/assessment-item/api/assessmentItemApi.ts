@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import {
   assessmentClient,
   unwrap,
@@ -56,11 +57,13 @@ export async function fetchItemsForAssignments(
 ): Promise<AssessmentItem[]> {
   if (teachingAssignmentIds.length === 0) return []
   if (teachingAssignmentIds.length === 1) {
-    const page = await assessmentItemApi.list({
-      teachingAssignmentId: teachingAssignmentIds[0],
-      limit: 1000,
-    })
-    return page.data
+    return fetchAllPages((page, limit) =>
+      assessmentItemApi.list({
+        teachingAssignmentId: teachingAssignmentIds[0],
+        page,
+        limit,
+      }),
+    )
   }
   const chunks: string[][] = []
   for (
@@ -72,11 +75,10 @@ export async function fetchItemsForAssignments(
   }
   const pages = await Promise.all(
     chunks.map((chunk) =>
-      assessmentItemApi.list({
-        teachingAssignmentIds: chunk,
-        limit: 1000,
-      }),
+      fetchAllPages((page, limit) =>
+        assessmentItemApi.list({ teachingAssignmentIds: chunk, page, limit }),
+      ),
     ),
   )
-  return pages.flatMap((page) => page.data)
+  return pages.flat()
 }

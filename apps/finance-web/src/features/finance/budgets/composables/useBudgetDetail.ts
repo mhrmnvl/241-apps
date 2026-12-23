@@ -1,13 +1,10 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { fundsService } from '../../settings/services/fundsService'
-import {
-  downloadBlobFile,
-  extractFinanceError,
-  isOperationalFund,
-} from '../../shared/format'
+import { extractFinanceError, isOperationalFund } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import { referencesService } from '../../shared/services/referencesService'
 import type { UpdateBudgetPlanPayload } from '../../shared/types'
@@ -119,7 +116,7 @@ export function useBudgetDetail(budgetId: () => string) {
   const exportMutation = useMutation({
     mutationFn: async () => {
       const blob = await budgetsService.exportRealization(budgetId())
-      downloadBlobFile(blob, `realisasi-rapbm-${budgetId()}.xlsx`)
+      downloadBlob(blob, `realisasi-rapbm-${budgetId()}.xlsx`)
     },
     onError: (error) => {
       toast.error(

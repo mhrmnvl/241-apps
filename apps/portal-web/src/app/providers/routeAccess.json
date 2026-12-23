@@ -1,0 +1,149 @@
+{
+  "/admin/content/new/1": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-posts.create": "admin-post-new /admin/content/new/1",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/profile/preview": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-settings.read": "admin-school-profile-preview /admin/profile/preview",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/pages/new": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-pages.create": "admin-page-new /admin/pages/new",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/agenda/new": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-agendas.create": "admin-agenda-new /admin/agenda/new",
+    "unrelated portal-agendas.read": "portal-home /"
+  },
+  "/admin/gallery/new": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-albums.create": "admin-album-new /admin/gallery/new",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/content/1": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-posts.update": "admin-post-edit /admin/content/1",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/pages/1": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-pages.update": "admin-page-edit /admin/pages/1",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/agenda/1": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-agendas.update": "admin-agenda-edit /admin/agenda/1",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/gallery/1": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-albums.update": "admin-album-edit /admin/gallery/1",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/news": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-posts.read": "admin-news /admin/news",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/articles": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-posts.read": "admin-articles /admin/articles",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/announcements": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-posts.read": "admin-announcements /admin/announcements",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/categories": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-categories.read": "admin-categories /admin/categories",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/tags": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-tags.read": "admin-tags /admin/tags",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/pages": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-pages.read": "admin-pages /admin/pages",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/menu": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-pages.read": "admin-menu /admin/menu",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/home": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-settings.read": "admin-homepage-settings /admin/home",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/profile": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-settings.read": "admin-school-profile /admin/profile",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/agenda": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-agendas.read": "admin-agenda /admin/agenda",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/admin/gallery": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "portal-albums.read": "admin-gallery /admin/gallery",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated portal-agendas.create": "profile-edit /profile/edit"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "portal-home /",
+    "unrelated portal-agendas.create": "portal-home /"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated portal-agendas.create": "profile-view /profile"
+  }
+}

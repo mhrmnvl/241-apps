@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import type { CashbookReport } from '../../shared/types'
 
 defineProps<{
@@ -14,8 +17,8 @@ defineProps<{
     <div class="flex flex-col gap-0.5">
       <dt class="text-control text-muted-foreground">Periode</dt>
       <dd class="font-medium tabular-nums">
-        {{ formatAccountingDate(report.fromDate) }} s.d.
-        {{ formatAccountingDate(report.toDate) }}
+        {{ formatDate(report.fromDate) }} s.d.
+        {{ formatDate(report.toDate) }}
       </dd>
     </div>
     <div class="flex flex-col gap-0.5">

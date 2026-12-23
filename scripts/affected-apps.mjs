@@ -13,12 +13,12 @@ export function discoverApps(root = process.cwd()) {
 }
 
 export function affectedApps(changedPaths, allApps) {
-  const paths = changedPaths.map((file) => file.replace(/^"/, ''))
-  const everything = paths.some((file) => GLOBAL.test(file))
+  const everything = changedPaths.some((file) => GLOBAL.test(file))
   return allApps
     .filter(
       (app) =>
-        everything || paths.some((file) => file.startsWith(`apps/${app}/`)),
+        everything ||
+        changedPaths.some((file) => file.startsWith(`apps/${app}/`)),
     )
     .sort()
 }
@@ -27,6 +27,6 @@ if (import.meta.main) {
   const apps = discoverApps()
   const result = process.argv.includes('--all')
     ? apps
-    : affectedApps((await Bun.stdin.text()).split('\n'), apps)
+    : affectedApps((await Bun.stdin.text()).split('\0'), apps)
   console.log(JSON.stringify(result))
 }

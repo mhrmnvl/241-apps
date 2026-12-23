@@ -1,8 +1,11 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { DataTableColumnDef, DeleteActionCallbacks } from '@/shared/table'
-import { formatIndonesianDate } from '@/shared/time'
 import type { Semester, SemesterColumnActions } from '../types'
 
 export function formatSemesterTypeLabel(name?: string | null): string {
@@ -32,14 +35,14 @@ export function createSemesterColumns(
       id: 'startDate',
       header: 'Tanggal Mulai',
       accessorKey: 'startDate',
-      cell: ({ row }) => formatIndonesianDate(row.original.startDate, 'short'),
+      cell: ({ row }) => formatDate(row.original.startDate),
       meta: { align: 'center', mobileLabel: 'Tanggal Mulai' },
     },
     {
       id: 'endDate',
       header: 'Tanggal Selesai',
       accessorKey: 'endDate',
-      cell: ({ row }) => formatIndonesianDate(row.original.endDate, 'short'),
+      cell: ({ row }) => formatDate(row.original.endDate),
       meta: { align: 'center', mobileLabel: 'Tanggal Selesai' },
     },
     {

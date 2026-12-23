@@ -1,18 +1,8 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
+import { toTimeInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { formatTimeHm, nowJakartaHm, todayJakartaIso } from '@/shared/format'
 import {
   tardinessFormSchema,
   toCreateTardinessInput,
@@ -59,8 +49,8 @@ const { handleSubmit, resetForm } = useForm({
   validationSchema: tardinessFormSchema,
   initialValues: {
     studentId: '',
-    occurredOn: todayJakartaIso(),
-    occurredTime: nowJakartaHm(),
+    occurredOn: todayWib(),
+    occurredTime: toTimeInput(new Date()),
     summary: '',
     actionTaken: '',
     status: 'RESOLVED' as IncidentStatus,
@@ -71,17 +61,15 @@ watch(
   () => [props.open, props.editing, props.defaultStudentId] as const,
   ([isOpen, editing, defaultStudentId]) => {
     if (!isOpen) return
-    const formattedTime = editing?.occurredTime
-      ? formatTimeHm(editing.occurredTime)
-      : ''
+    const formattedTime = toTimeInput(editing?.occurredTime)
     resetForm({
       values: {
         studentId: editing?.studentId ?? defaultStudentId ?? '',
-        occurredOn: editing?.occurredOn ?? todayJakartaIso(),
+        occurredOn: editing?.occurredOn ?? todayWib(),
         occurredTime:
           formattedTime && formattedTime !== '-'
             ? formattedTime
-            : nowJakartaHm(),
+            : toTimeInput(new Date()),
         summary: editing?.summary ?? '',
         actionTaken: editing?.actionTaken ?? '',
         status: editing?.status ?? 'RESOLVED',
@@ -104,61 +92,22 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Catatan Kesiangan' : 'Catat Kesiangan Pagi'"
+    description="Pencatatan cepat keterlambatan hadir santri untuk diterbitkan Slip Izin Masuk Kelas."
+    size="xl"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Catatan Kesiangan' : 'Catat Kesiangan Pagi' }}
-        </DialogTitle>
-        <DialogDescription>
-          Pencatatan cepat keterlambatan hadir santri untuk diterbitkan Slip
-          Izin Masuk Kelas.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <TardinessQuickFields
-            :is-editing="Boolean(editing)"
-            :student-label="studentLabel"
-            :disabled="submitting"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <TardinessQuickFields
+      :is-editing="Boolean(editing)"
+      :student-label="studentLabel"
+      :disabled="submitting"
+    />
+  </FormDialog>
 </template>

@@ -1,17 +1,10 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { RotateCcw } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { STATUS_LABEL, STATUS_VARIANT, type LeaveRequest } from '../types'
-
-function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-}
 
 export function createMyLeaveColumns(
   canWithdraw: boolean,

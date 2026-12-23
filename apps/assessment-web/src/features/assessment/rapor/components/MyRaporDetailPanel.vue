@@ -177,7 +177,6 @@ const errorMessage = computed(() =>
                 :data="detail.subjects"
                 item-label="mata pelajaran"
                 hide-pagination
-                :page-size="500"
               >
                 <template #empty>
                   <DataTableEmpty message="Belum ada nilai mata pelajaran." />
@@ -195,7 +194,6 @@ const errorMessage = computed(() =>
                 :data="detail.personality ?? []"
                 item-label="sikap"
                 hide-pagination
-                :page-size="500"
               >
                 <template #empty>
                   <DataTableEmpty message="Belum ada data sikap." />

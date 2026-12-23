@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatMonthYear,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -11,7 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { formatMonthLabel, formatRupiah } from '../../shared/format'
 import type {
   AccountItem,
   CashAccountItem,
@@ -86,7 +89,7 @@ const {
           }}
         </DialogTitle>
         <DialogDescription v-if="run">
-          Periode {{ formatMonthLabel(run.year, run.month) }} (#{{
+          Periode {{ formatMonthYear(run.year, run.month) }} (#{{
             run.sequence
           }}) dengan selisih bersih {{ formatRupiah(run.deltaNet) }}.
         </DialogDescription>

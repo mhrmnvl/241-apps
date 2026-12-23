@@ -1,3 +1,4 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { extractAdmissionError } from '@/shared/error'
@@ -57,16 +58,12 @@ export function useInlineFilePreview(
     if (!file || !activeSlot.value) return
     try {
       const blob = await getFileBlob(file.id, true)
-      const href = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = href
-      link.download = standardDocumentFileName(
+      const name = standardDocumentFileName(
         activeSlot.value.name,
         applicantName.value,
         file.originalName,
       )
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(href), 0)
+      downloadBlob(blob, name)
     } catch (err: unknown) {
       toast.error(extractAdmissionError(err, 'Gagal mengunduh berkas.'))
     }

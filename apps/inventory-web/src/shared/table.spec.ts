@@ -4,7 +4,7 @@ import { defineComponent, ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { usePersistentSelection } from './selection'
-import { createExternalSelectColumn } from './table'
+import { createExternalSelectColumn } from '@mts241alikhlash/ui'
 
 interface TestRow {
   id: string

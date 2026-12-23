@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import type { GradingSchedule } from '@/features/exam-grading/types'
 import type { RecapPrintConfirmPayload } from '../documents/studentScoreRecap'
 import StudentRecapSheet from '../documents/StudentRecapSheet.vue'
 import StudentScoreRecapSheet from '../documents/StudentScoreRecapSheet.vue'
-import { formatPrintDate, formatPrintRange } from '../format'
+import { formatPrintRange } from '../format'
 import type {
   LoadedSheet,
   SessionPerson,
@@ -54,7 +55,7 @@ const emit = defineEmits<{
       v-if="preview"
       :subject="preview.subject"
       :classroom="preview.schedule.classroomName ?? '-'"
-      :date="formatPrintDate(preview.schedule.startsAt)"
+      :date="formatDate(preview.schedule.startsAt, 'weekdayLong')"
       :time-range="
         formatPrintRange(preview.schedule.startsAt, preview.schedule.endsAt)
       "
@@ -75,7 +76,7 @@ const emit = defineEmits<{
       v-if="scorePreview"
       :subject="scorePreview.subject"
       :classroom="scorePreview.schedule.classroomName ?? '-'"
-      :date="formatPrintDate(scorePreview.schedule.startsAt)"
+      :date="formatDate(scorePreview.schedule.startsAt, 'weekdayLong')"
       :time-range="
         formatPrintRange(
           scorePreview.schedule.startsAt,
@@ -109,7 +110,7 @@ const emit = defineEmits<{
         :key="sheet.schedule.id"
         :subject="sheet.subject"
         :classroom="sheet.schedule.classroomName ?? '-'"
-        :date="formatPrintDate(sheet.schedule.startsAt)"
+        :date="formatDate(sheet.schedule.startsAt, 'weekdayLong')"
         :time-range="
           formatPrintRange(sheet.schedule.startsAt, sheet.schedule.endsAt)
         "
@@ -130,7 +131,7 @@ const emit = defineEmits<{
         :key="sheet.schedule.id"
         :subject="sheet.subject"
         :classroom="sheet.schedule.classroomName ?? '-'"
-        :date="formatPrintDate(sheet.schedule.startsAt)"
+        :date="formatDate(sheet.schedule.startsAt, 'weekdayLong')"
         :time-range="
           formatPrintRange(sheet.schedule.startsAt, sheet.schedule.endsAt)
         "

@@ -1,14 +1,16 @@
 <script setup lang="ts">
+import { GENDER_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { formatDate, presentValue } from '@/shared/format'
+import { presentValue } from '@/shared/format'
 import DetailItem from '../../shared/components/DetailItem.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
-import { GENDER_LABELS, RELATION_LABELS } from '../../shared/constants'
+import { RELATION_LABELS } from '../../shared/constants'
 import type { ParentForm, PersonalForm } from '../types'
 
 defineProps<{
@@ -55,7 +57,7 @@ function optionName(
         label="Tempat, Tanggal Lahir"
         :value="
           personal.birthPlace && personal.birthDate
-            ? `${personal.birthPlace}, ${formatDate(personal.birthDate)}`
+            ? `${personal.birthPlace}, ${formatDate(personal.birthDate, 'long')}`
             : 'Belum diisi'
         "
       />

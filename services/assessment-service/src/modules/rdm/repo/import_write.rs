@@ -3,13 +3,9 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::super::domain::RDM_DEFAULT_MAX_SCORE;
+use crate::modules::assessment::score_writer::{ScoreRow, ScoreSource, write_scores_tx};
+use crate::shared::classroom_lock::{ClassScope, ensure_class_unlocked_tx};
 use crate::shared::types::AssessmentType;
-
-#[derive(Debug, Clone)]
-pub(in super::super) struct RdmImportScoreRecord {
-    pub enrollment_id: Uuid,
-    pub score: f64,
-}
 
 #[derive(Debug, Clone)]
 pub(in super::super) struct RdmImportCreatePlan {
@@ -17,7 +13,7 @@ pub(in super::super) struct RdmImportCreatePlan {
     pub assessment_type: AssessmentType,
     pub material: Option<String>,
     pub kktp: Option<i32>,
-    pub scores: Vec<RdmImportScoreRecord>,
+    pub scores: Vec<ScoreRow>,
 }
 
 #[derive(Debug, Clone)]
@@ -25,12 +21,13 @@ pub(in super::super) struct RdmImportUpdatePlan {
     pub item_id: Uuid,
     pub material: Option<String>,
     pub kktp: Option<i32>,
-    pub scores: Vec<RdmImportScoreRecord>,
+    pub scores: Vec<ScoreRow>,
 }
 
 #[derive(Debug, Clone)]
 pub(in super::super) struct RdmImportPlan {
     pub teaching_assignment_id: Uuid,
+    pub class: ClassScope,
     pub creates: Vec<RdmImportCreatePlan>,
     pub updates: Vec<RdmImportUpdatePlan>,
 }
@@ -42,30 +39,48 @@ pub(in super::super) struct RdmImportResult {
     pub scores_written: usize,
 }
 
-async fn upsert_scores_tx(
+async fn create_item_tx(
     tx: &mut Transaction<'_, Postgres>,
-    item_id: Uuid,
-    scores: &[RdmImportScoreRecord],
+    teaching_assignment_id: Uuid,
+    create: &RdmImportCreatePlan,
+) -> Result<Uuid, AppError> {
+    Ok(sqlx::query_scalar(
+        "INSERT INTO assessment_items \
+         (teaching_assignment_id, name, type, weight, max_score, material, kktp) \
+         VALUES ($1, $2, $3, 1, $4, $5, $6) RETURNING id",
+    )
+    .bind(teaching_assignment_id)
+    .bind(&create.name)
+    .bind(create.assessment_type.as_str())
+    .bind(RDM_DEFAULT_MAX_SCORE)
+    .bind(&create.material)
+    .bind(create.kktp)
+    .fetch_one(&mut **tx)
+    .await?)
+}
+
+async fn update_item_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    update: &RdmImportUpdatePlan,
 ) -> Result<usize, AppError> {
-    for record in scores {
-        sqlx::query(
-            "INSERT INTO student_scores \
-             (enrollment_id, assessment_item_id, score, corrected_by_id, corrected_at, updated_at) \
-             VALUES ($1, $2, $3, NULL, NULL, NOW()) \
-             ON CONFLICT (enrollment_id, assessment_item_id) DO UPDATE SET \
-                 score = EXCLUDED.score, \
-                 corrected_by_id = NULL, \
-                 corrected_at = NULL, \
-                 deleted_at = NULL, \
-                 updated_at = NOW()",
-        )
-        .bind(record.enrollment_id)
-        .bind(item_id)
-        .bind(record.score)
-        .execute(&mut **tx)
-        .await?;
+    if update.material.is_none() && update.kktp.is_none() {
+        return Ok(0);
     }
-    Ok(scores.len())
+    let affected = sqlx::query(
+        "UPDATE assessment_items \
+         SET material = COALESCE($2, material), \
+             kktp = COALESCE($3, kktp) \
+         WHERE id = $1 AND deleted_at IS NULL",
+    )
+    .bind(update.item_id)
+    .bind(&update.material)
+    .bind(update.kktp)
+    .execute(&mut **tx)
+    .await?;
+    if affected.rows_affected() == 0 {
+        return Err(AppError::not_found("Komponen penilaian tidak ditemukan"));
+    }
+    Ok(1)
 }
 
 pub(in super::super) async fn apply_import_plan(
@@ -76,47 +91,21 @@ pub(in super::super) async fn apply_import_plan(
         return Ok(RdmImportResult::default());
     }
     let mut tx = pool.begin().await?;
+    ensure_class_unlocked_tx(&mut tx, &plan.class).await?;
+    let source = ScoreSource::RdmImport;
     let mut result = RdmImportResult::default();
-
     for create in &plan.creates {
-        let item_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO assessment_items \
-             (teaching_assignment_id, name, type, weight, max_score, material, kktp) \
-             VALUES ($1, $2, $3, 1, $4, $5, $6) RETURNING id",
-        )
-        .bind(plan.teaching_assignment_id)
-        .bind(&create.name)
-        .bind(create.assessment_type.as_str())
-        .bind(RDM_DEFAULT_MAX_SCORE)
-        .bind(&create.material)
-        .bind(create.kktp)
-        .fetch_one(&mut *tx)
-        .await?;
+        let item_id = create_item_tx(&mut tx, plan.teaching_assignment_id, create).await?;
         result.items_created += 1;
-        result.scores_written += upsert_scores_tx(&mut tx, item_id, &create.scores).await?;
+        result.scores_written +=
+            write_scores_tx(&mut tx, &plan.class, item_id, source, None, &create.scores).await?;
     }
-
     for update in &plan.updates {
-        if update.material.is_some() || update.kktp.is_some() {
-            let affected = sqlx::query(
-                "UPDATE assessment_items \
-                 SET material = COALESCE($2, material), \
-                     kktp = COALESCE($3, kktp) \
-                 WHERE id = $1 AND deleted_at IS NULL",
-            )
-            .bind(update.item_id)
-            .bind(&update.material)
-            .bind(update.kktp)
-            .execute(&mut *tx)
-            .await?;
-            if affected.rows_affected() == 0 {
-                return Err(AppError::not_found("Komponen penilaian tidak ditemukan"));
-            }
-            result.items_updated += 1;
-        }
-        result.scores_written += upsert_scores_tx(&mut tx, update.item_id, &update.scores).await?;
+        let item_id = update.item_id;
+        result.items_updated += update_item_tx(&mut tx, update).await?;
+        result.scores_written +=
+            write_scores_tx(&mut tx, &plan.class, item_id, source, None, &update.scores).await?;
     }
-
     tx.commit().await?;
     Ok(result)
 }

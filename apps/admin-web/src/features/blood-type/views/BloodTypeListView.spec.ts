@@ -69,7 +69,7 @@ describe('BloodTypeListView', () => {
     ]
     vi.mocked(bloodTypeApi.list).mockResolvedValue({
       data: [{ id: 'bt-1', name: 'O', isActive: true }],
-      meta: { total: 1, page: 1, limit: 10 },
+      meta: { total: 1, page: 1, limit: 50 },
     })
   })
 
@@ -78,7 +78,7 @@ describe('BloodTypeListView', () => {
 
     expect(bloodTypeApi.list).toHaveBeenCalledWith({
       page: 1,
-      limit: 10,
+      limit: 50,
       search: 'O',
       isActive: undefined,
     })

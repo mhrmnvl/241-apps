@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FilterDialog } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { Download, Plus } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -10,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import VoidReasonDialog from '../../shared/components/VoidReasonDialog.vue'
 import TransactionDetailDialog from '../components/TransactionDetailDialog.vue'
 import TransactionFilterFields from '../components/TransactionFilterFields.vue'
@@ -147,7 +147,7 @@ const columns = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="dialogs.filterOpen.value"
       title="Filter Transaksi Kas"
       description="Saring daftar transaksi berdasarkan arah, status, pos dana, dan tanggal."
@@ -160,7 +160,7 @@ const columns = computed(() =>
         v-model:date-range="state.dateRange.value"
         :funds="state.funds.value"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
 
     <TransactionDetailDialog
       v-model:open="dialogs.detailOpen.value"

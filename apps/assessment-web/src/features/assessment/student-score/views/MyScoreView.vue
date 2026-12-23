@@ -101,7 +101,6 @@ useBreadcrumbs(() => [
           :is-loading="loading"
           item-label="mata pelajaran"
           hide-pagination
-          :page-size="500"
           :row-clickable="() => true"
           @row-click="openSubject"
         >

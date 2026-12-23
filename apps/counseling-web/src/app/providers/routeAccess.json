@@ -1,0 +1,131 @@
+{
+  "/letters/create": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-letters.create": "counseling-letter-create /letters/create",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated counseling-activities.read": "profile-edit /profile/edit"
+  },
+  "/letters/1/edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-letters.update": "counseling-letter-edit /letters/1/edit",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/letters/1/print": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-letters.read": "counseling-letter-print /letters/1/print",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/students/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-dashboard.read": "counseling-student-detail /students/1",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/incidents/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-incidents.read": "counseling-incident-detail /incidents/1",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/cases/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-cases.read": "counseling-case-detail /cases/1",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/letters/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-letters.read": "counseling-letter-detail /letters/1",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/activities/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-activities.read": "counseling-activity-detail /activities/1",
+    "unrelated counseling-cases.read": "counseling-cases /cases"
+  },
+  "/": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-dashboard.read": "counseling-dashboard /",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/students": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-dashboard.read": "counseling-students /students",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/incidents": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-incidents.read": "counseling-incidents /incidents",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/cases": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-cases.read": "counseling-cases /cases",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/gate-passes": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-gate-passes.read": "counseling-gate-passes /gate-passes",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/letters": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-letters.read": "counseling-letters /letters",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/activities": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-activities.read": "counseling-activities /activities",
+    "unrelated counseling-cases.read": "counseling-cases /cases"
+  },
+  "/ethics": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-ethics.read": "counseling-ethics /ethics",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/letter-settings": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "counseling-letters.settings": "counseling-letter-settings /letter-settings",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated counseling-activities.read": "profile-view /profile"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated counseling-activities.read": "counseling-activities /activities"
+  }
+}

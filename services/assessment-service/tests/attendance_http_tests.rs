@@ -27,9 +27,8 @@ const ALL_ATTENDANCE_PERMS: &[&str] = &[
     "attendances.delete",
 ];
 
-const EXPECTED_OPENAPI_OPS: [(&str, &str); 10] = [
+const EXPECTED_OPENAPI_OPS: [(&str, &str); 7] = [
     ("/paths/~1attendances/get", "GET /attendances"),
-    ("/paths/~1attendances/post", "POST /attendances"),
     ("/paths/~1attendances~1me/get", "GET /attendances/me"),
     ("/paths/~1attendances~1recap/get", "GET /attendances/recap"),
     (
@@ -41,19 +40,11 @@ const EXPECTED_OPENAPI_OPS: [(&str, &str); 10] = [
         "GET /attendances/suggestions",
     ),
     ("/paths/~1attendances~1{id}/get", "GET /attendances/{id}"),
-    (
-        "/paths/~1attendances~1{id}/patch",
-        "PATCH /attendances/{id}",
-    ),
-    (
-        "/paths/~1attendances~1{id}/delete",
-        "DELETE /attendances/{id}",
-    ),
     ("/paths/~1attendances~1bulk/post", "POST /attendances/bulk"),
 ];
 
 #[test]
-fn openapi_registers_all_10_attendance_operations() -> TestResult {
+fn openapi_registers_all_7_attendance_operations() -> TestResult {
     let doc = build_openapi_document();
     let json = serde_json::to_value(&doc)?;
     for (pointer, label) in EXPECTED_OPENAPI_OPS {
@@ -135,76 +126,89 @@ async fn setup_crud_fixture(
     ))
 }
 
-async fn verify_crud_auth_and_validation(ctx: &TestCtx, fx: &CrudFixture) -> TestResult {
-    let payload = json!({
-        "enrollmentId": fx.enr_active,
-        "date": "2026-08-10",
-        "status": "PRESENT"
-    });
+async fn verify_bulk_auth_and_validation(ctx: &TestCtx, fx: &CrudFixture) -> TestResult {
+    let body = |enrollment: Uuid, date: &str| json!({ "date": date, "records": [{ "enrollmentId": enrollment, "status": "PRESENT" }] });
+    let uri = "/attendances/bulk";
     assert_eq!(
-        post(ctx, "/attendances", None, payload.clone()).await?.0,
+        post(ctx, uri, None, body(fx.enr_active, "2026-08-10"))
+            .await?
+            .0,
         StatusCode::UNAUTHORIZED
     );
-    assert_eq!(
-        post(ctx, "/attendances", Some("no-perm"), payload).await?.0,
-        StatusCode::FORBIDDEN
-    );
+    for (token, enrollment, date, expected) in [
+        (
+            "no-perm",
+            fx.enr_active,
+            "2026-08-10",
+            StatusCode::FORBIDDEN,
+        ),
+        (
+            "staff",
+            fx.enr_inactive,
+            "2026-08-10",
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            "staff",
+            fx.enr_active,
+            "not-a-date",
+            StatusCode::BAD_REQUEST,
+        ),
+    ] {
+        assert_eq!(
+            post(ctx, uri, Some(token), body(enrollment, date)).await?.0,
+            expected
+        );
+    }
     assert_eq!(
         get(ctx, "/attendances", Some("no-perm")).await?.0,
         StatusCode::FORBIDDEN
     );
-    assert_eq!(
-        post(
-            ctx,
-            "/attendances",
-            Some("staff"),
-            json!({ "enrollmentId": fx.enr_inactive, "date": "2026-08-10", "status": "PRESENT" })
-        )
-        .await?
-        .0,
-        StatusCode::BAD_REQUEST
-    );
-    assert_eq!(
-        post(
-            ctx,
-            "/attendances",
-            Some("staff"),
-            json!({ "enrollmentId": fx.enr_active, "date": "not-a-date", "status": "PRESENT" })
-        )
-        .await?
-        .0,
-        StatusCode::BAD_REQUEST
-    );
     Ok(())
 }
 
-async fn verify_scheduled_create_and_detail(
-    ctx: &TestCtx,
-    fx: &CrudFixture,
-) -> Result<String, Box<dyn std::error::Error>> {
-    let payload = json!({
-        "enrollmentId": fx.enr_active,
-        "scheduleId": fx.sched_id,
-        "date": "2026-08-10",
-        "status": "PRESENT",
-        "note": "Hadir tepat waktu"
-    });
-    let (st1, created) = post(ctx, "/attendances", Some("staff"), payload.clone()).await?;
-    assert_eq!(st1, StatusCode::CREATED);
-    assert_eq!(created["statusCode"], 201);
-    let id = created["data"]["id"]
-        .as_str()
-        .ok_or("missing id")?
-        .to_owned();
-    assert_eq!(created["data"]["scheduleId"], fx.sched_id.to_string());
-    assert_eq!(created["data"]["status"], "PRESENT");
-    assert_eq!(created["data"]["note"], "Hadir tepat waktu");
+async fn verify_single_writes_are_gone(ctx: &TestCtx, fx: &CrudFixture) -> TestResult {
+    let single =
+        json!({ "enrollmentId": fx.enr_active, "date": "2026-08-10", "status": "PRESENT" });
     assert_eq!(
-        post(ctx, "/attendances", Some("staff"), payload).await?.0,
-        StatusCode::CONFLICT
+        post(ctx, "/attendances", Some("staff"), single).await?.0,
+        StatusCode::METHOD_NOT_ALLOWED
     );
-    let (st_get, detail) = get(ctx, &format!("/attendances/{id}"), Some("staff")).await?;
-    assert_eq!(st_get, StatusCode::OK);
+    let stored: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM attendances")
+        .fetch_one(&ctx.pool)
+        .await?;
+    assert_eq!(stored, 0);
+    let bulk = json!({
+        "date": "2026-08-10",
+        "scheduleId": fx.sched_id,
+        "records": [{ "enrollmentId": fx.enr_active, "status": "PRESENT", "note": "Hadir tepat waktu" }]
+    });
+    assert_eq!(
+        post(ctx, "/attendances/bulk", Some("staff"), bulk).await?.0,
+        StatusCode::CREATED
+    );
+    let id: Uuid = sqlx::query_scalar("SELECT id FROM attendances")
+        .fetch_one(&ctx.pool)
+        .await?;
+    let uri = format!("/attendances/{id}");
+    assert_eq!(
+        patch(ctx, &uri, Some("staff"), json!({ "status": "LATE" }))
+            .await?
+            .0,
+        StatusCode::METHOD_NOT_ALLOWED
+    );
+    assert_eq!(
+        del(ctx, &uri, Some("staff")).await?.0,
+        StatusCode::METHOD_NOT_ALLOWED
+    );
+    verify_detail_is_unchanged(ctx, &uri).await
+}
+
+async fn verify_detail_is_unchanged(ctx: &TestCtx, uri: &str) -> TestResult {
+    let (status, detail) = get(ctx, uri, Some("staff")).await?;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(detail["data"]["status"], "PRESENT");
+    assert_eq!(detail["data"]["note"], "Hadir tepat waktu");
     assert_eq!(
         detail["data"]["enrollment"]["student"]["user"]["profile"]["name"],
         "Ahmad Fauzi"
@@ -213,117 +217,14 @@ async fn verify_scheduled_create_and_detail(
         detail["data"]["schedule"]["teachingAssignment"]["subject"]["name"],
         "Matematika"
     );
-    Ok(id)
-}
-
-async fn verify_scheduled_patch(ctx: &TestCtx, id: &str) -> TestResult {
-    let path = format!("/attendances/{id}");
-    let (st_p1, p1) = patch(ctx, &path, Some("staff"), json!({ "status": "LATE" })).await?;
-    assert_eq!(st_p1, StatusCode::OK);
-    assert_eq!(p1["data"]["status"], "LATE");
-    assert_eq!(p1["data"]["note"], "Hadir tepat waktu");
-
-    let (st_p2, p2) = patch(ctx, &path, Some("staff"), json!({ "note": null })).await?;
-    assert_eq!(st_p2, StatusCode::OK);
-    assert!(p2["data"]["note"].is_null());
-    Ok(())
-}
-
-async fn verify_scheduled_delete(ctx: &TestCtx, id: &str) -> TestResult {
-    let path = format!("/attendances/{id}");
-    assert_eq!(
-        del(ctx, &path, Some("staff")).await?.0,
-        StatusCode::NO_CONTENT
-    );
-    assert_eq!(
-        get(ctx, &path, Some("staff")).await?.0,
-        StatusCode::NOT_FOUND
-    );
-    assert_eq!(
-        patch(ctx, &path, Some("staff"), json!({ "status": "PRESENT" }))
-            .await?
-            .0,
-        StatusCode::NOT_FOUND
-    );
-    assert_eq!(
-        del(ctx, &path, Some("staff")).await?.0,
-        StatusCode::NOT_FOUND
-    );
-    Ok(())
-}
-
-async fn verify_scheduled_restore(ctx: &TestCtx, fx: &CrudFixture, id: &str) -> TestResult {
-    let (st_r, restored) = post(
-        ctx,
-        "/attendances",
-        Some("staff"),
-        json!({
-            "enrollmentId": fx.enr_active,
-            "scheduleId": fx.sched_id,
-            "date": "2026-08-10",
-            "status": "SICK",
-            "note": "Surat dokter"
-        }),
-    )
-    .await?;
-    assert_eq!(st_r, StatusCode::CREATED);
-    assert_eq!(restored["data"]["id"], id);
-    assert_eq!(restored["data"]["status"], "SICK");
-    assert_eq!(restored["data"]["note"], "Surat dokter");
-    Ok(())
-}
-
-async fn verify_null_schedule_duplicate_and_restore(ctx: &TestCtx, fx: &CrudFixture) -> TestResult {
-    let payload = json!({
-        "enrollmentId": fx.enr_active,
-        "date": "2026-08-11",
-        "status": "PRESENT",
-        "note": "Harian"
-    });
-    let (st1, created) = post(ctx, "/attendances", Some("staff"), payload.clone()).await?;
-    assert_eq!(st1, StatusCode::CREATED);
-    let id = created["data"]["id"].as_str().ok_or("missing id")?;
-    assert!(created["data"]["scheduleId"].is_null());
-    assert_eq!(
-        post(ctx, "/attendances", Some("staff"), payload).await?.0,
-        StatusCode::CONFLICT
-    );
-    assert_eq!(
-        del(ctx, &format!("/attendances/{id}"), Some("staff"))
-            .await?
-            .0,
-        StatusCode::NO_CONTENT
-    );
-    let (st2, restored) = post(
-        ctx,
-        "/attendances",
-        Some("staff"),
-        json!({
-            "enrollmentId": fx.enr_active,
-            "date": "2026-08-11",
-            "status": "EXCUSED",
-            "note": "Izin keluarga"
-        }),
-    )
-    .await?;
-    assert_eq!(st2, StatusCode::CREATED);
-    assert_eq!(restored["data"]["id"], id);
-    assert_eq!(restored["data"]["status"], "EXCUSED");
-    assert_eq!(restored["data"]["note"], "Izin keluarga");
     Ok(())
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn attendance_crud_duplicate_and_soft_delete_restore_for_both_schedule_variants(
-    pool: PgPool,
-) -> TestResult {
+async fn single_attendance_writes_are_gone_and_bulk_keeps_the_rules(pool: PgPool) -> TestResult {
     let (ctx, fx) = setup_crud_fixture(pool).await?;
-    verify_crud_auth_and_validation(&ctx, &fx).await?;
-    let scheduled_id = verify_scheduled_create_and_detail(&ctx, &fx).await?;
-    verify_scheduled_patch(&ctx, &scheduled_id).await?;
-    verify_scheduled_delete(&ctx, &scheduled_id).await?;
-    verify_scheduled_restore(&ctx, &fx, &scheduled_id).await?;
-    verify_null_schedule_duplicate_and_restore(&ctx, &fx).await
+    verify_bulk_auth_and_validation(&ctx, &fx).await?;
+    verify_single_writes_are_gone(&ctx, &fx).await
 }
 
 struct ListFixture {

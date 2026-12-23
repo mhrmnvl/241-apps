@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { WEEKDAY_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { ref, watch } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -17,7 +18,7 @@ import {
   defaultWeek,
   mergeWorkPatternDays,
 } from '../schemas/workPatternSchemas'
-import { WEEKDAY_LABEL, type WorkPattern, type WorkPatternDay } from '../types'
+import type { WorkPattern, WorkPatternDay } from '../types'
 
 const props = defineProps<{
   open: boolean
@@ -146,7 +147,7 @@ function handleSave() {
                   @update:model-value="day.isWorkingDay = $event"
                 />
                 <span class="w-16 text-sm font-medium">
-                  {{ WEEKDAY_LABEL[day.weekday] }}
+                  {{ WEEKDAY_NAMES[day.weekday] }}
                 </span>
               </div>
               <div

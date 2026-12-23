@@ -67,6 +67,13 @@ const ERROR_MAPPINGS: ErrorMapping[] = [
   ],
 ]
 
+export function translateKnownError(message: string): string | null {
+  const lower = message.toLowerCase()
+  const translation = ERROR_MAPPINGS.find(([test]) => test(lower))?.[1]
+  if (translation === undefined) return null
+  return translation === '__PASSTHROUGH__' ? message : translation
+}
+
 export function getIndonesianErrorMessage(
   err: unknown,
   fallback: string,
@@ -100,13 +107,8 @@ export function getIndonesianErrorMessage(
   }
 
   if (typeof msg === 'string') {
-    const lowerMsg = msg.toLowerCase()
-
-    for (const [test, translation] of ERROR_MAPPINGS) {
-      if (test(lowerMsg)) {
-        return translation === '__PASSTHROUGH__' ? msg : translation
-      }
-    }
+    const translated = translateKnownError(msg)
+    if (translated !== null) return translated
   }
 
   if (

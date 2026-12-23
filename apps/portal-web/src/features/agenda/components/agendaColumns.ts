@@ -1,9 +1,9 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatDateTimeRange } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ArrowDownToLine, Send } from '@lucide/vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatAgendaRangeWib } from '@/shared/format'
-import type { TableColumn } from '@/shared/table'
 import { AGENDA_STATUS_LABELS, type AgendaAdmin } from '../types'
 
 export interface AgendaColumnHandlers {
@@ -30,7 +30,11 @@ export function createAgendaColumns(
       header: 'Waktu (WIB)',
       meta: { mobileLabel: 'Waktu' },
       cell: ({ row }) =>
-        formatAgendaRangeWib(row.original.startTime, row.original.endTime),
+        formatDateTimeRange(
+          row.original.startTime,
+          row.original.endTime,
+          'weekdayLong',
+        ),
     },
     {
       accessorKey: 'location',
@@ -83,22 +87,7 @@ export function createAgendaColumns(
           deleteDescription: 'Agenda yang dihapus tidak akan tampil di portal.',
           items,
           onEdit: () => handlers.onEdit(agenda),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(agenda)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(agenda)),
         })
       },
     },

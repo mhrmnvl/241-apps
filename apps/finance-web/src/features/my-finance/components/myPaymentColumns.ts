@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -13,10 +17,6 @@ import {
   PAYMENT_STATUS_LABELS,
   PAYMENT_STATUS_VARIANTS,
 } from '@/features/finance/shared/config'
-import {
-  formatAccountingDate,
-  formatRupiah,
-} from '@/features/finance/shared/format'
 import type {
   StudentPaymentItem,
   TableColumn,
@@ -58,14 +58,13 @@ export function createMyPaymentColumns(options: {
       meta: {
         sortable: true,
         mobileLabel: 'Tanggal Bayar',
-        mobileValue: (row: StudentPaymentItem) =>
-          formatAccountingDate(row.paymentDate),
+        mobileValue: (row: StudentPaymentItem) => formatDate(row.paymentDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.paymentDate),
+          formatDate(row.original.paymentDate),
         ),
     },
     {

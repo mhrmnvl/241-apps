@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { FilterDialog } from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
@@ -14,9 +16,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import { usePrintReport } from '../../shared/composables/usePrintReport'
-import { formatAccountingDate } from '../../shared/format'
 import type {
   ArrearsPayerItem,
   StudentBillsReportQuery,
@@ -104,7 +104,7 @@ const studentDetailFilters = computed<StudentBillsReportQuery>(() => ({
 
 const printSubtitle = computed(() => {
   if (!report.value) return undefined
-  return `Per tanggal ${formatAccountingDate(report.value.asOfDate)}`
+  return `Per tanggal ${formatDate(report.value.asOfDate)}`
 })
 
 const selectedFundLabel = computed(() => {
@@ -203,7 +203,7 @@ const selectedFundLabel = computed(() => {
       />
     </Card>
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Tunggakan & Piutang"
       description="Saring laporan piutang berdasarkan kategori pembayar, pos dana, tahun ajaran, jatuh tempo, dan tanggal."
@@ -221,7 +221,7 @@ const selectedFundLabel = computed(() => {
         :academic-years="academicYears"
         :grade-options="gradeOptions"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
 
     <StudentBillsDetailDialog
       v-model:open="detailOpen"
