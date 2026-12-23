@@ -70,7 +70,8 @@ check_app() {
   asset="$(grep -oE '/_app/[^"]+' "$tmp/index" | head -1)"
   [[ -n "$asset" ]] || fail "$name: index.html names no file below /_app/"
   curl -fsS -o /dev/null -D - "$address$asset" | grep -qi '^cache-control:.*immutable' || fail "$name: $asset is not immutable"
-  [[ "$(curl -s -o /dev/null -w '%{http_code}' "$address/_app/missing.js")" == 404 ]] || fail "$name: a missing file below /_app/ is not 404"
+  [[ "$(curl -s -D "$tmp/missing" -o /dev/null -w '%{http_code}' "$address/_app/missing.js")" == 404 ]] || fail "$name: a missing file below /_app/ is not 404"
+  if grep -qi immutable "$tmp/missing"; then fail "$name: browsers keep a missing file for a year"; fi
   docker rm -f "$id" >/dev/null
 }
 
