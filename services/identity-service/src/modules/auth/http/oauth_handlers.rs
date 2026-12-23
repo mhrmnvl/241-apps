@@ -35,7 +35,10 @@ pub async fn google_start(
     headers: HeaderMap,
     Query(query): Query<OAuthStartQuery>,
 ) -> Response {
-    if let Err(resp) = state.rate_limiter.check_auth(&headers, peer_ip, None) {
+    if let Err(resp) = state
+        .rate_limiter
+        .check_auth(&headers, peer_ip, Some("google"))
+    {
         return resp;
     }
     let (Some(client), Some(g_cfg)) = (&state.google_oauth, &state.config.google_oauth) else {
@@ -75,7 +78,10 @@ pub async fn google_callback(
     headers: HeaderMap,
     Query(query): Query<OAuthCallbackQuery>,
 ) -> Response {
-    if let Err(resp) = state.rate_limiter.check_auth(&headers, peer_ip, None) {
+    if let Err(resp) = state
+        .rate_limiter
+        .check_auth(&headers, peer_ip, Some("google/callback"))
+    {
         return resp;
     }
     let (Some(client), Some(g_cfg)) = (&state.google_oauth, &state.config.google_oauth) else {

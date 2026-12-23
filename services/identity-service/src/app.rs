@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
-use axum::extract::{ConnectInfo, Request, State};
+use axum::extract::{ConnectInfo, MatchedPath, Request, State};
 use axum::http::header::{
     ACCESS_CONTROL_ALLOW_CREDENTIALS, ACCESS_CONTROL_ALLOW_HEADERS, ACCESS_CONTROL_ALLOW_METHODS,
     ACCESS_CONTROL_ALLOW_ORIGIN, ORIGIN, VARY,
@@ -157,7 +157,15 @@ async fn default_rate_limit_mw(
         .extensions()
         .get::<ConnectInfo<SocketAddr>>()
         .map(|ci| ci.0.ip());
-    if let Err(resp) = state.rate_limiter.check_default(req.headers(), peer_ip) {
+    let path = req
+        .extensions()
+        .get::<MatchedPath>()
+        .map_or(req.uri().path(), MatchedPath::as_str);
+    let endpoint = format!("{} {path}", req.method());
+    if let Err(resp) = state
+        .rate_limiter
+        .check_default(req.headers(), peer_ip, &endpoint)
+    {
         return resp;
     }
     next.run(req).await
