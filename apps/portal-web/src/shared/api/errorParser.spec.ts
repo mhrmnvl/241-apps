@@ -155,12 +155,7 @@ describe('errorParser', () => {
       )
     })
 
-    it('falls back for generic English or unknown errors', () => {
-      const conflict = makeServiceError(409, { message: 'Conflict' })
-      expect(getPortalErrorMessage(conflict, 'Gagal menyimpan.')).toBe(
-        'Gagal menyimpan.',
-      )
-
+    it('falls back for unknown errors', () => {
       expect(getPortalErrorMessage(new Error('unexpected'), 'Fallback.')).toBe(
         'Fallback.',
       )

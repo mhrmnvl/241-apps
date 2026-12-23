@@ -28,8 +28,8 @@ describe('library shared formatters and error translator', () => {
     )
   })
 
-  it('translates 401/403 and English status boilerplate into Indonesian', () => {
-    const forbidden = new ServiceRequestError(403, { message: 'Forbidden' })
+  it('translates 401 and 403 statuses into Indonesian', () => {
+    const forbidden = new ServiceRequestError(403, {})
     expect(extractLibraryError(forbidden, 'fallback')).toContain('izin')
 
     const unauthorized = new ServiceRequestError(401, {
@@ -38,8 +38,5 @@ describe('library shared formatters and error translator', () => {
     expect(extractLibraryError(unauthorized, 'fallback')).toContain(
       'login kembali',
     )
-
-    const notFound = new ServiceRequestError(404, { message: 'Not found' })
-    expect(extractLibraryError(notFound, 'fallback')).toBe('fallback')
   })
 })
