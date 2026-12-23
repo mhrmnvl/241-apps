@@ -6,6 +6,7 @@
     {
       "endpoint": "portal /portal/posts/{id}/preview",
       "path": "data.publishedAt",
+      "class": "value",
       "reason": "a post that is not published yet gets the time of the question"
     }
   ]

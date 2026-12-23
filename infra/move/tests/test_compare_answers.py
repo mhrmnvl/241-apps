@@ -31,7 +31,7 @@ def answer(body, status=200, kind="application/json"):
 class Judge(unittest.TestCase):
     def setUp(self):
         self.accepted = Accepted({"renamed": {"identifier": "username"}, "differences": [
-            {"endpoint": "hr /a", "path": "data[].at", "reason": "time of the answer"}]})
+            {"endpoint": "hr /a", "path": "data[].at", "class": "value", "reason": "time of the answer"}]})
 
     def verdict(self, old, new):
         return judge("hr /a", old if isinstance(old, tuple) else answer({"data": old}),
@@ -60,7 +60,6 @@ class Judge(unittest.TestCase):
 
     def test_status_and_files(self):
         self.assertEqual(self.verdict(answer({}, 200), answer({}, 403)), "status")
-        self.assertEqual(self.verdict(answer({}, 403), answer({}, 403)), "same")
         for broken in (0, 401, 429, 500, 502):
             self.assertEqual(self.verdict(answer({}, broken), answer({}, broken)), "failed", broken)
         self.assertEqual(self.verdict(answer({}, 500), answer({}, 503)), "status")
@@ -68,13 +67,32 @@ class Judge(unittest.TestCase):
         self.assertEqual(self.verdict(answer(b"%PDF 1", kind=pdf), answer(b"%PDF 2", kind=pdf)), "same")
         self.assertEqual(self.verdict(answer(b"%PDF 1", kind=pdf), answer({})), "shape")
 
+    def test_an_equal_refusal_compares_nothing(self):
+        for status in (400, 403, 404, 409, 422):
+            self.assertEqual(self.verdict(answer({"message": "a"}, status), answer({"message": "b", "code": "C"}, status)),
+                             "refused", status)
+        self.assertEqual(self.verdict(answer({}, 403), answer({}, 404)), "status")
+
+    def test_an_empty_answer_against_one_with_content(self):
+        rows, head = answer(b"name\r\na\r\n", kind="text/csv"), answer(b"name\r\n", kind="text/csv")
+        file, nothing = answer(b"%PDF 1", kind="application/pdf"), answer(b"", kind="application/pdf")
+        for full, empty in ((answer({"data": [1]}), answer(b"")), (rows, head), (file, nothing)):
+            self.assertEqual(self.verdict(full, empty), "shape", full)
+            self.assertEqual(self.verdict(empty, full), "shape", full)
+            self.assertEqual(self.verdict(empty, empty), "same", empty)
+
     def test_accepted_only_covers_its_own_path(self):
         self.assertEqual(self.verdict([{"at": 1, "n": 1}], [{"at": 2, "n": 1}]), "accepted")
         self.assertEqual(self.verdict([{"at": 1, "n": 1}], [{"at": 2, "n": 2}]), "value")
 
+    def test_an_accepted_value_does_not_cover_a_missing_field(self):
+        self.assertEqual(self.verdict([{"at": 1, "n": 1}], [{"n": 1}]), "shape")
+
     def test_an_accepted_difference_needs_a_reason(self):
         with self.assertRaises(SystemExit):
-            Accepted({"renamed": {}, "differences": [{"endpoint": "hr /a", "path": "x", "reason": ""}]})
+            Accepted({"renamed": {}, "differences": [{"endpoint": "hr /a", "path": "x", "class": "value", "reason": ""}]})
+        with self.assertRaises(SystemExit):
+            Accepted({"renamed": {}, "differences": [{"endpoint": "hr /a", "path": "x", "reason": "known"}]})
 
 
 class Server(ThreadingMixIn, HTTPServer):
@@ -226,8 +244,8 @@ class Run(unittest.TestCase):
 
     def test_accepted_entries_are_counted_and_unused_ones_reported(self):
         self.file("accepted.json", {"renamed": {}, "differences": [
-            {"endpoint": "hr /things", "path": "data", "reason": "known"},
-            {"endpoint": "hr /things", "path": "data.gone", "reason": "old"}]})
+            {"endpoint": "hr /things", "path": "data", "class": "value", "reason": "known"},
+            {"endpoint": "hr /things", "path": "data.gone", "class": "value", "reason": "old"}]})
         code, output, found = self.compare(["/things"], {"/things": answer({"data": 1})}, {"/things": answer({"data": 2})})
         self.assertEqual(code, 0, output)
         self.assertEqual(found["results"][0]["class"], "accepted")
@@ -238,6 +256,17 @@ class Run(unittest.TestCase):
         code, output, found = self.compare(["/things"], {"/things": answer({}, 500)}, {"/things": answer({}, 500)})
         self.assertEqual((code, found["results"][0]["class"]), (0, "failed"), output)
         self.assertIn("failed on both sides, nothing was compared: hr /things", output)
+
+    def test_an_endpoint_that_showed_nothing_is_named(self):
+        ids = answer({"data": [{"id": "a"}, {"id": "b"}]})
+        routes = {"/things": ids, "/things/b": answer({"data": 1}), "/none": answer({"data": {"items": [], "total": 0}})}
+        code, output, found = self.compare(["/things", "/things/{id}", "/closed", "/none"], routes, routes)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(found["nothingShown"], ["hr /closed"])
+        self.assertEqual(found["emptyOnBothSides"], ["hr /none"])
+        self.assertIn("nobody got an answer with content: hr /closed", output)
+        self.assertIn("empty on both sides: hr /none", output)
+        self.assertIn("refused 2", output)
 
     def test_an_endpoint_between_services_gets_the_service_token(self):
         code, output, found = self.compare(["/internal"], {}, {})
@@ -259,6 +288,56 @@ class Run(unittest.TestCase):
         code, output, found = self.compare(["/things"], {}, {})
         self.assertEqual((code, found), (1, {}))
         self.assertIn("old: login as SUPER_ADMIN failed with 401", output)
+
+
+class Rapors(unittest.TestCase):
+    def open(self, routes, cards="e1 e2 e3 gone"):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        folder = Path(folder.name)
+        (folder / "accounts.json").write_text(json.dumps({"SUPER_ADMIN": {"login": "root", "password": "secret", "userId": USER}}))
+        (folder / "pg").write_text("""#!/bin/sh
+case "$*" in
+  *" assessment") printf '%s\\n' {} ;;
+  *" student") printf 'e1,7a,s1\\ne2,7a,s1\\ne3,9c,s2\\n' ;;
+esac
+""".format(cards))
+        (folder / "pg").chmod(0o755)
+        server = Server("login", routes)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        done = subprocess.run(
+            [sys.executable, str(support.MOVE / "open_rapors.py"), "--accounts", str(folder / "accounts.json"),
+             "--pg", str(folder / "pg"), "--new", "http://127.0.0.1:{}".format(server.server_port)],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        return done.returncode, done.stdout.decode()
+
+    @staticmethod
+    def card(name, draft=False):
+        return {"enrollmentId": name, "isDraft": draft, "studentName": "Santri Rahasia"}
+
+    def test_every_class_with_a_published_rapor_is_opened(self):
+        first = "/report-card-formats/classrooms/7a/data?semesterId=s1"
+        second = "/report-card-formats/classrooms/9c/data?semesterId=s2"
+        routes = {first: answer({"data": {"students": [self.card("e1"), self.card("e2"), self.card("new", True)]}}),
+                  second: answer({"data": {"students": [self.card("e3")]}})}
+        code, output = self.open(routes)
+        self.assertEqual(code, 0, output)
+        self.assertIn("3 of 3 published rapors opened, 2 classes asked, 0 answers are not 200", output)
+        self.assertIn("1 published rapors have no active enrollment", output)
+        code, output = self.open(dict(routes, **{second: answer({"message": "Santri Rahasia"}, 500)}))
+        self.assertEqual(code, 1, output)
+        self.assertIn("2 of 3 published rapors opened, 2 classes asked, 1 answers are not 200", output)
+        self.assertIn("class 9c, semester s2: status 500", output)
+        self.assertNotIn("Rahasia", output)
+        code, output = self.open(dict(routes, **{first: answer({"data": {"students": [self.card("e1"), self.card("e2", True)]}})}))
+        self.assertEqual(code, 1, output)
+        self.assertIn("class 7a, semester s1: 1 published rapors are not in the answer", output)
+
+    def test_no_published_rapor_is_no_success(self):
+        code, output = self.open({}, cards="")
+        self.assertEqual(code, 1, output)
+        self.assertIn("no published rapor was found", output)
 
 
 class Samples(unittest.TestCase):

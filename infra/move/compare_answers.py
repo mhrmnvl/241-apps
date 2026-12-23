@@ -29,8 +29,9 @@ SERVICES = OrderedDict([
     ("presence", (3400, 3400)), ("inventory", (3300, 3300)), ("portal", (3600, 3600)), ("admission", (3700, 3700)),
     ("assessment", (4000, 4000)), ("exam", (4100, 4100)), ("finance", (4200, 4200)), ("correspondence", (4300, 4400)),
 ])
-CLASSES = ("status", "shape", "value", "order", "failed", "accepted", "same")
+CLASSES = ("status", "shape", "value", "order", "failed", "refused", "accepted", "same")
 NUMBER = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?$")
+LISTS = ("items", "data", "rows")
 MOMENT = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$")
 
 
@@ -117,11 +118,13 @@ class Accepted:
         self.entries = data["differences"]
         self.used = set()
         for entry in self.entries:
-            if not entry.get("reason"):
-                sys.exit("accepted.json: {} {} has no reason".format(entry.get("endpoint"), entry.get("path")))
+            for field in ("class", "reason"):
+                if not entry.get(field):
+                    sys.exit("accepted.json: {} {} has no {}".format(entry.get("endpoint"), entry.get("path"), field))
 
-    def takes(self, endpoint, path):
-        hits = [n for n, entry in enumerate(self.entries) if entry["endpoint"] == endpoint and entry["path"] == path]
+    def takes(self, endpoint, kind, path):
+        hits = [n for n, entry in enumerate(self.entries)
+                if (entry["endpoint"], entry["class"], entry["path"]) == (endpoint, kind, path)]
         self.used.update(hits)
         return bool(hits)
 
@@ -129,19 +132,37 @@ class Accepted:
         return [entry for n, entry in enumerate(self.entries) if n not in self.used and entry["endpoint"] in asked]
 
 
+def empty(answer):
+    _, kind, body = answer[:3]
+    if kind == "text/csv":
+        return len(body.strip().splitlines()) < 2
+    if kind != "application/json" or not body:
+        return not body
+    value = json.loads(body.decode())
+    if isinstance(value, dict) and "data" in value:
+        value = value["data"]
+    if isinstance(value, dict):
+        value = next((value[key] for key in LISTS if isinstance(value.get(key), list)), value)
+    return value in (None, "", [], {})
+
+
 def judge(endpoint, old, new, accepted):
     if old[0] == new[0] and (old[0] in (0, 401, 429) or old[0] >= 500):
         return "failed", []
+    if old[0] == new[0] and old[0] >= 400:
+        return "refused", []
     if old[0] != new[0]:
         found = [("status", "status", old[0], new[0])]
     elif old[1] != new[1]:
         found = [("shape", "content type", old[1], new[1])]
-    elif old[1] == "application/json" and old[2]:
+    elif old[1] == "application/json" and old[2] and new[2]:
         found = differences(renamed(json.loads(old[2].decode(), parse_float=Decimal), accepted.renamed),
-                            renamed(json.loads(new[2].decode(), parse_float=Decimal), accepted.renamed) if new[2] else None)
+                            renamed(json.loads(new[2].decode(), parse_float=Decimal), accepted.renamed))
+    elif empty(old) != empty(new):
+        found = [("shape", "content", *("empty" if empty(side) else "filled" for side in (old, new)))]
     else:
         found = []
-    left = [item for item in found if not accepted.takes(endpoint, item[1])]
+    left = [item for item in found if not accepted.takes(endpoint, item[0], item[1])]
     if left:
         return min((item[0] for item in left), key=CLASSES.index), left
     return ("accepted" if found else "same"), found
@@ -320,7 +341,7 @@ def rows_of(body):
         if isinstance(candidate, list):
             return [row for row in candidate if isinstance(row, dict)]
         if isinstance(candidate, dict):
-            for key in ("items", "data", "rows"):
+            for key in LISTS:
                 if isinstance(candidate.get(key), list):
                     return [row for row in candidate[key] if isinstance(row, dict)]
     return []
@@ -363,24 +384,29 @@ def main():
         requests, reason = values.requests(service, path, role, first)
         found = []
         for request in requests:
-            verdict, items = judge(name, old.get(service, request, role), new.get(service, request, role), accepted)
-            found.append((verdict, request, items))
+            answers = [system.get(service, request, role) for system in (old, new)]
+            verdict, items = judge(name, *answers, accepted)
+            shown = [not empty(answer) for answer in answers if answer[0] == 200]
+            found.append((verdict, request, items, shown))
         return job, found, reason
 
     jobs = [(service, path, role) for service, path in chosen for role in accounts]
-    counts, not_asked = Counter(), OrderedDict()
+    counts, not_asked, content = Counter(), OrderedDict(), {}
     with ThreadPoolExecutor(max_workers=4) as pool:
         for (service, path, role), found, reason in pool.map(ask, jobs):
             if reason:
                 not_asked.setdefault((service, path, reason), []).append(role)
-            for verdict, request, items in found:
+            for verdict, request, items, shown in found:
                 counts[(service, path, role, verdict)] += 1
-                if args.show and verdict not in ("same", "accepted", "failed"):
+                content.setdefault(service + " " + path, []).extend(shown)
+                if args.show and verdict not in ("same", "accepted", "failed", "refused"):
                     kind, where, before, after = items[0]
                     print("{} as {}\n{} at {}\nold: {}\nnew: {}".format(request, role, kind, where, before, after))
                     return
 
-    asked = {service + " " + path for service, path, _, _ in counts}
+    asked = set(content)
+    nothing_shown = sorted(name for name in asked if not content[name])
+    both_empty = sorted(name for name in asked if content[name] and not any(content[name]))
     unused = accepted.unused(asked)
     totals = Counter()
     for (_, _, _, verdict), count in counts.items():
@@ -393,11 +419,15 @@ def main():
                     for (s, p, r, c), n in sorted(counts.items())],
         "notAsked": [{"service": s, "endpoint": p, "roles": roles, "reason": reason}
                      for (s, p, reason), roles in not_asked.items()],
-        "unusedAccepted": unused}, indent=1) + "\n")
+        "nothingShown": nothing_shown, "emptyOnBothSides": both_empty, "unusedAccepted": unused}, indent=1) + "\n")
     print("{} of {} endpoints asked".format(len(asked), len(chosen)))
     print(", ".join("{} {}".format(verdict, totals[verdict]) for verdict in CLASSES if totals[verdict]))
     for name in sorted({service + " " + path for service, path, _, verdict in counts if verdict == "failed"}):
         print("failed on both sides, nothing was compared: " + name)
+    for name in nothing_shown:
+        print("nobody got an answer with content: " + name)
+    for name in both_empty:
+        print("empty on both sides: " + name)
     for entry in unused:
         print("accepted.json matches nothing: {} {}".format(entry["endpoint"], entry["path"]))
     if any(totals[verdict] for verdict in ("status", "shape", "value", "order")):
