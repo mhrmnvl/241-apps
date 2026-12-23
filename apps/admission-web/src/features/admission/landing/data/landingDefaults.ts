@@ -29,7 +29,7 @@ export const LANDING_DEFAULTS: LandingContent = {
       {
         question: 'Berkas apa yang harus disiapkan?',
         answer:
-          'Daftar lengkapnya ada di bagian Persyaratan di atas. Siapkan dalam bentuk JPG, PNG, atau PDF dengan ukuran di bawah 5 MB per berkas.',
+          'Daftar lengkapnya ada di bagian Persyaratan di atas. Siapkan dalam bentuk JPG, PNG, atau PDF dengan ukuran di bawah 10 MB per berkas.',
       },
       {
         question: 'Bagaimana cara membayar biaya pendaftaran?',

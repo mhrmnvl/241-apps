@@ -22,6 +22,8 @@ Apply to changed behavior in web apps and shared packages. The [root rules](../.
 
 Look here before writing a helper, dialog or table part. Move code here in the same change that gives it a second app.
 
+Pass a picture through `compressImage` (`web-shared/utils/compress-image`) before its size check and upload. `FileDropzone` already does this.
+
 | Location               | Holds                                                                                                                                                            |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/web-shared`  | Rules without a screen: dates, times, money and file sizes (`utils/format`), grades (`utils/grade`), labels, error messages, list reading, uploads and downloads |

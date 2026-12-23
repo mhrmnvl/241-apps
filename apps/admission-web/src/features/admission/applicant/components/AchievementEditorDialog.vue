@@ -151,7 +151,7 @@ function toStr(val: string | number | null | undefined): string {
             clearable
             :disabled="uploading"
             aria-label="Pilih lampiran prestasi"
-            hint="JPG, PNG, atau PDF, maks. 5 MB"
+            hint="JPG, PNG, atau PDF, maks. 10 MB"
             @change="emit('attach', $event)"
             @clear="emit('clearAttachment')"
           />

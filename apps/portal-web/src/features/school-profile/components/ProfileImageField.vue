@@ -11,6 +11,7 @@ import {
   type AcceptableValue,
 } from '@mts241alikhlash/ui/select'
 import { MediaLibraryDialog, type MediaSelection } from '@/features/media'
+import { compressImage } from '@mts241alikhlash/web-shared/utils/compress-image'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { extractFirstFile, validatePortalImage } from '@/shared/api/imageUpload'
 import { useProfileMediaUrls } from '../composables/useProfileMediaUrls'
@@ -79,7 +80,8 @@ const uploading = computed(() => uploadImageMutation.isPending.value)
 const shownError = computed(() => localError.value ?? props.errorMessage)
 
 async function onPick(event: Event) {
-  const file = extractFirstFile(event)
+  const picked = extractFirstFile(event)
+  const file = picked && (await compressImage(picked))
   if (!file) return
   const validation = validatePortalImage(file)
   if (validation) {

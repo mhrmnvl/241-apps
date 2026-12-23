@@ -159,7 +159,7 @@ async function submitUpload(): Promise<void> {
             :disabled="uploadingPayment"
             :invalid="!!fileError"
             aria-label="Pilih bukti transfer"
-            hint="JPG, PNG, atau PDF, maks. 5 MB"
+            hint="JPG, PNG, atau PDF, maks. 10 MB"
             @change="pickFile"
           />
           <p

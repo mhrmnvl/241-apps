@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { Upload } from '@lucide/vue'
 import { toast } from 'vue-sonner'
+import { compressImage } from '@mts241alikhlash/web-shared/utils/compress-image'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Card, CardContent } from '@mts241alikhlash/ui/card'
 
@@ -22,7 +23,8 @@ function openPicker() {
   fileInput.value?.click()
 }
 
-function submitFile(file: File | undefined) {
+async function submitFile(picked: File | undefined) {
+  const file = picked && (await compressImage(picked))
   if (!file) return
   if (file.size > MAX_FILE_BYTES) {
     toast.error('Ukuran berkas melebihi batas maksimal 5 MB.')
@@ -35,7 +37,7 @@ function handleFileChange(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
-  submitFile(file)
+  void submitFile(file)
 }
 
 function handleDragOver(event: DragEvent) {
@@ -50,7 +52,7 @@ function handleDragLeave() {
 function handleDrop(event: DragEvent) {
   event.preventDefault()
   isDragging.value = false
-  submitFile(event.dataTransfer?.files?.[0])
+  void submitFile(event.dataTransfer?.files?.[0])
 }
 </script>
 

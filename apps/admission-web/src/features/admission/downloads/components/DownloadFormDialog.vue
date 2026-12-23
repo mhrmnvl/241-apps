@@ -182,7 +182,7 @@ const onSubmit = handleSubmit((parsed) => {
               :disabled="isSaving"
               :invalid="!!fileError"
               aria-label="Pilih berkas PDF"
-              hint="Format PDF, maks. 5 MB"
+              hint="Format PDF, maks. 10 MB"
               @change="pickFile"
               @clear="pickedFile = null"
             />

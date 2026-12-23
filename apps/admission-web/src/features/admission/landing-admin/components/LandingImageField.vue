@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { compressImage } from '@mts241alikhlash/web-shared/utils/compress-image'
 import { readServiceError } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { RotateCcw, Trash2, Upload } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -32,8 +33,9 @@ const previewSrc = computed(() =>
 
 async function onFileSelected(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
+  const picked = input.files?.[0]
   input.value = ''
+  const file = picked && (await compressImage(picked))
   if (!file) return
 
   const validationError = imageFileError(file)
