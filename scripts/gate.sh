@@ -11,6 +11,8 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 python3 scripts/test_check_guardrails.py
 python3 scripts/check-guardrails.py
+python3 scripts/test_check_error_codes.py
+python3 scripts/check-error-codes.py
 python3 scripts/test_check_clones.py
 python3 scripts/check-clones.py
 
