@@ -184,6 +184,15 @@ jobs:
           bun-version: 1.4.4
       - name: Test the infra files
         run: bash infra/tests/run.sh
+      - name: Install the backup tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age rclone
+      - name: Test the backup scripts
+        env:
+          PG_CONTAINER: backup-postgres
+        run: |
+          docker run -d --name "$PG_CONTAINER" -e POSTGRES_USER=mts241 -e POSTGRES_PASSWORD=mts241 postgres:16-alpine
+          until docker exec "$PG_CONTAINER" pg_isready -h 127.0.0.1 -U mts241 -d postgres; do sleep 1; done
+          for test in infra/backup/tests/*_test.sh; do bash "$test"; done
 
   ci-ok:
     if: always()
