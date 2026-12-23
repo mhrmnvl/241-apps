@@ -4,14 +4,11 @@ import { ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import {
   markFailedRows,
+  type ImportPreviewRow,
   type ImportResolveDecision,
 } from '@mts241alikhlash/platform/import-preview'
 import { studentApi } from '../api/studentApi'
-import type {
-  BulkImportRowResult,
-  BulkImportStudentRow,
-  ResolveBulkImportError,
-} from '../types'
+import type { BulkImportStudentRow, ResolveBulkImportError } from '../types'
 
 const BATCH_SIZE = 25
 
@@ -24,7 +21,7 @@ export function useStudentImportExport(options: {
   const isImporting = ref(false)
   const isConflictDialogOpen = ref(false)
   const isResolvingConflicts = ref(false)
-  const conflictRows = ref<BulkImportRowResult[]>([])
+  const conflictRows = ref<ImportPreviewRow<BulkImportStudentRow>[]>([])
   const resolveProgress = ref(0)
 
   async function downloadTemplate() {

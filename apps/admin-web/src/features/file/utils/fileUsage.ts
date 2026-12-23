@@ -18,6 +18,6 @@ export function usageLabel(usage: FileUsageReference): string {
 export function fileUsageReferences(error: unknown): FileUsageReference[] {
   const { code, data } = readFailure(error)
   return code === 'FILE_IN_USE' && Array.isArray(data.references)
-    ? data.references
+    ? (data.references as FileUsageReference[])
     : []
 }

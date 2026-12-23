@@ -1,7 +1,11 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import examErrors from '@mts241alikhlash/web-shared/errors/exam.json'
+import { addErrorSentences } from '@mts241alikhlash/web-shared/utils/error-sentences'
 import ScoreImportDialog from './ScoreImportDialog.vue'
+
+addErrorSentences(examErrors)
 
 const { service } = vi.hoisted(() => ({
   service: { importScores: vi.fn() },
@@ -68,12 +72,16 @@ describe('ScoreImportDialog', () => {
           {
             row: 7,
             participantNumber: '25-099',
-            reason: 'No. Peserta tidak terdaftar di kelas ini',
+            refusal: {
+              code: 'PARTICIPANT_NOT_IN_CLASSROOM',
+              message: 'Participant not in classroom',
+              data: {},
+            },
           },
         ],
         skipped: [
-          { row: 5, participantNumber: '25-004', reason: 'KOSONG' },
-          { row: 9, participantNumber: '25-008', reason: 'TIDAK_HADIR' },
+          { row: 5, participantNumber: '25-004', reason: 'EMPTY' },
+          { row: 9, participantNumber: '25-008', reason: 'ABSENT' },
         ],
       },
     })
@@ -96,7 +104,7 @@ describe('ScoreImportDialog', () => {
     expect(cells).toEqual([
       '7',
       '25-099',
-      'No. Peserta tidak terdaftar di kelas ini',
+      'No. Peserta tidak terdaftar di kelas ini.',
     ])
 
     const skipped = document.body.querySelector('[data-test="skipped"]')!

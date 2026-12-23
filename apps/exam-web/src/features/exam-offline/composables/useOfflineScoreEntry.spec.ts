@@ -177,7 +177,7 @@ describe('useOfflineScoreEntry', () => {
   it('shows the server message and restores the stored value when a sent score is cleared', async () => {
     service.save.mockResolvedValueOnce({
       success: false,
-      error: 'Nilai sudah terkirim; ganti dengan nilai baru',
+      error: 'Nilai sudah terkirim; ganti dengan nilai baru.',
       code: 'OFFLINE_SCORE_PUBLISHED',
     })
     const entry = await setup()
@@ -187,11 +187,11 @@ describe('useOfflineScoreEntry', () => {
     expect(service.save).toHaveBeenCalledWith('s1', 'a', { rawScore: null })
     expect(entry.rowStates.a).toEqual({
       status: 'error',
-      message: 'Nilai sudah terkirim; ganti dengan nilai baru',
+      message: 'Nilai sudah terkirim; ganti dengan nilai baru.',
     })
     expect(entry.drafts.a.score).toBe('40')
     expect(entry.lastError.value).toContain(
-      'Nilai sudah terkirim; ganti dengan nilai baru',
+      'Nilai sudah terkirim; ganti dengan nilai baru.',
     )
   })
 
@@ -404,7 +404,7 @@ describe('useOfflineScoreEntry', () => {
   it('restores only the score, not the note, when a sent score is cleared', async () => {
     service.save.mockResolvedValueOnce({
       success: false,
-      error: 'Nilai sudah terkirim; ganti dengan nilai baru',
+      error: 'Nilai sudah terkirim; ganti dengan nilai baru.',
       code: 'OFFLINE_SCORE_PUBLISHED',
     })
     const entry = await setup()

@@ -19,13 +19,15 @@ import { deviceId } from './deviceId'
 
 export function examErrorMessage(error: unknown, fallback: string): string {
   const { code, data, status, message } = readFailure(error)
+  const { roomName, participantNumber } = data as {
+    roomName?: string | null
+    participantNumber?: string | null
+  }
   const refused = status >= 400 && status < 500 ? message : ''
   return [
     errorSentence(code, data) || refused || fallback,
-    data.roomName ? `Ruangan: ${String(data.roomName)}.` : '',
-    data.participantNumber
-      ? `Nomor peserta: ${String(data.participantNumber)}.`
-      : '',
+    roomName ? `Ruangan: ${roomName}.` : '',
+    participantNumber ? `Nomor peserta: ${participantNumber}.` : '',
   ]
     .filter(Boolean)
     .join(' ')

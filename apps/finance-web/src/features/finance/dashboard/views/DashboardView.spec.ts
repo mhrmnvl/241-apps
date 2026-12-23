@@ -68,7 +68,7 @@ const sampleDashboard = {
   },
   activityRecapsByClass: [
     {
-      payerGroup: 'CLASS',
+      payerGroup: 'CLASS' as const,
       classLabel: 'VII-A',
       gradeLevel: 7,
       feeTypeId: 'ft-spp',
@@ -82,7 +82,7 @@ const sampleDashboard = {
       payerCount: 30,
     },
     {
-      payerGroup: 'CLASS',
+      payerGroup: 'CLASS' as const,
       classLabel: 'VIII-B',
       gradeLevel: 8,
       feeTypeId: 'ft-ldks',
