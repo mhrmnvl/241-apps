@@ -52,5 +52,12 @@ describe('admission format utilities', () => {
 
     const validWebp = new File(['img'], 'photo.webp', { type: 'image/webp' })
     expect(imageFileError(validWebp)).toBeNull()
+
+    const pdfOf = (megabytes: number) =>
+      new File([new Uint8Array(megabytes * 1024 * 1024)], 'scan.pdf', {
+        type: 'application/pdf',
+      })
+    expect(pdfFileError(pdfOf(9))).toBeNull()
+    expect(pdfFileError(pdfOf(11))).toBe('Ukuran berkas maksimal 10 MB.')
   })
 })

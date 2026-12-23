@@ -465,31 +465,31 @@ async fn downloads_crud_validation_order_stream_and_cleanup(pool: PgPool) -> Tes
     .await?;
     assert_eq!(bad_magic, StatusCode::BAD_REQUEST);
 
-    let mut over_5mib = b"%PDF-1.7\n".to_vec();
-    over_5mib.resize(5 * 1024 * 1024 + 1, b'0');
-    let (too_big_5m, _) = send_multipart(
+    let mut over_10mib = b"%PDF-1.7\n".to_vec();
+    over_10mib.resize(10 * 1024 * 1024 + 1, b'0');
+    let (too_big_10m, _) = send_multipart(
         &h.router,
         Method::POST,
         "/admissions/downloads",
         Some("admin-token"),
-        &[("title", "Too Big 5M")],
-        Some(("big.pdf", "application/pdf", &over_5mib)),
+        &[("title", "Too Big 10M")],
+        Some(("big.pdf", "application/pdf", &over_10mib)),
     )
     .await?;
-    assert_eq!(too_big_5m, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(too_big_10m, StatusCode::PAYLOAD_TOO_LARGE);
 
-    let mut over_6mib = b"%PDF-1.7\n".to_vec();
-    over_6mib.resize(6 * 1024 * 1024 + 1024, b'0');
-    let (too_big_6m, _) = send_multipart_raw(
+    let mut over_11mib = b"%PDF-1.7\n".to_vec();
+    over_11mib.resize(11 * 1024 * 1024 + 1024, b'0');
+    let (too_big_11m, _) = send_multipart_raw(
         &h.router,
         Method::POST,
         "/admissions/downloads",
         Some("admin-token"),
-        &[("title", "Too Big 6M")],
-        Some(("huge.pdf", "application/pdf", &over_6mib)),
+        &[("title", "Too Big 11M")],
+        Some(("huge.pdf", "application/pdf", &over_11mib)),
     )
     .await?;
-    assert_eq!(too_big_6m, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(too_big_11m, StatusCode::PAYLOAD_TOO_LARGE);
 
     let mut mid_pdf = b"%PDF-1.7\n".to_vec();
     mid_pdf.resize(1_500_000, b'a');

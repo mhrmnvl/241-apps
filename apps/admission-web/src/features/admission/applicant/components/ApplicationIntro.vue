@@ -77,7 +77,7 @@ const requiredDocuments = computed(() =>
               <template v-if="requiredDocuments.length">
                 ({{ requiredDocuments.join(', ') }})
               </template>
-              dalam format JPG, PNG, atau PDF, maksimal 5 MB per berkas.
+              dalam format JPG, PNG, atau PDF, maksimal 10 MB per berkas.
             </li>
             <li v-if="application.wave">
               Biaya pendaftaran
