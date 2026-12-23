@@ -19,16 +19,10 @@ pub(crate) async fn create(
     let mut tx = pool.begin().await?;
 
     if !live_student_exists_in_tx(&mut tx, input.student_id, is_primary).await? {
-        return Err(AppError::not_found(format!(
-            "Student with ID {} not found",
-            input.student_id
-        )));
+        return Err(AppError::not_found("Siswa tidak ditemukan"));
     }
     if !live_parent_exists_in_tx(&mut tx, input.parent_id).await? {
-        return Err(AppError::not_found(format!(
-            "Parent with ID {} not found",
-            input.parent_id
-        )));
+        return Err(AppError::not_found("Orang tua/wali tidak ditemukan"));
     }
     if pair_exists_in_tx(&mut tx, input.student_id, input.parent_id).await? {
         return Err(duplicate_pair_error());
@@ -141,7 +135,7 @@ async fn clear_other_primaries(
 fn duplicate_pair_error() -> AppError {
     AppError::conflict(
         "STUDENT_PARENT_ALREADY_LINKED",
-        "Student and parent are already linked",
+        "Orang tua/wali ini sudah terhubung dengan siswa",
     )
 }
 

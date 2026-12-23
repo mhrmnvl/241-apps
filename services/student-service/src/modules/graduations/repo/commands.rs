@@ -22,7 +22,7 @@ pub(crate) async fn create_graduation(
     if has_live_graduation_in_tx(&mut tx, input.student_id).await? {
         return Err(AppError::conflict(
             "DUPLICATE_GRADUATION",
-            "Student already has a graduation record",
+            "Siswa sudah memiliki data kelulusan",
         ));
     }
     let id = graduate_student_in_tx(

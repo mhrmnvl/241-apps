@@ -40,11 +40,11 @@ pub(crate) async fn resolve_source(
     let year_name = resolve_year_name(state, source_academic_year_id).await?;
     if semesters.is_empty() {
         return Err(AppError::bad_request(format!(
-            "Academic year {year_name} has no semester to promote students from."
+            "Tahun ajaran {year_name} belum memiliki semester asal untuk kenaikan kelas."
         )));
     }
     Err(AppError::bad_request(format!(
-        "Academic year {year_name} has no students enrolled in any of its semesters, so there is nobody to promote."
+        "Tidak ada siswa yang terdaftar di kelas pada tahun ajaran {year_name}, jadi tidak ada yang dapat dinaikkan."
     )))
 }
 
@@ -64,7 +64,7 @@ pub(crate) async fn resolve_both(
     let Some(target) = target_semesters.pop() else {
         let year_name = resolve_year_name(state, target_academic_year_id).await?;
         return Err(AppError::bad_request(format!(
-            "Academic year {year_name} has no semester to enroll students into. Create its first term before running the promotion."
+            "Tahun ajaran {year_name} belum memiliki semester. Buat semester pertamanya sebelum memproses kenaikan kelas."
         )));
     };
 

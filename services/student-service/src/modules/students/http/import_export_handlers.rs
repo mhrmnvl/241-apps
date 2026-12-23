@@ -135,7 +135,7 @@ fn xlsx_response(bytes: Vec<u8>, disposition: &'static str) -> Response {
 fn upload_error(failure: impl Into<MultipartFailure>) -> AppError {
     match failure.into() {
         MultipartFailure::TooLarge => {
-            AppError::bad_request_code("FILE_TOO_LARGE", "Excel file exceeds maximum size of 5 MiB")
+            AppError::bad_request_code("FILE_TOO_LARGE", "Ukuran berkas Excel melebihi batas 5 MB")
         }
         MultipartFailure::Invalid(err) => AppError::bad_request_code(
             "INVALID_MULTIPART",

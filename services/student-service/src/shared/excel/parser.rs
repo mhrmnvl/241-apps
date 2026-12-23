@@ -10,20 +10,21 @@ use crate::shared::date::require_date;
 use platform_core::password::random_password;
 
 const ZIP_MAGIC: &[u8] = b"PK\x03\x04";
-const EMPTY_EXCEL_MESSAGE: &str = "Excel file is empty or has no valid data rows";
+const EMPTY_EXCEL_MESSAGE: &str = "Berkas Excel kosong atau tidak memiliki baris data";
 
 pub fn parse_students_xlsx(bytes: &[u8]) -> Result<Vec<ParsedStudentRow>, AppError> {
     validate_xlsx_bytes(bytes)?;
-    let mut workbook: Xlsx<_> =
-        Xlsx::new(Cursor::new(bytes)).map_err(|_| AppError::bad_request("Invalid Excel file"))?;
+    let mut workbook: Xlsx<_> = Xlsx::new(Cursor::new(bytes)).map_err(|_| {
+        AppError::bad_request("Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.")
+    })?;
     let first_sheet = workbook
         .sheet_names()
         .into_iter()
         .next()
         .ok_or_else(|| AppError::bad_request(EMPTY_EXCEL_MESSAGE))?;
-    let range = workbook
-        .worksheet_range(&first_sheet)
-        .map_err(|_| AppError::bad_request("Failed to read Excel worksheet"))?;
+    let range = workbook.worksheet_range(&first_sheet).map_err(|_| {
+        AppError::bad_request("Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.")
+    })?;
     extract_rows(&range)
 }
 
@@ -33,11 +34,13 @@ fn validate_xlsx_bytes(bytes: &[u8]) -> Result<(), AppError> {
     }
     if bytes.len() > MAX_IMPORT_FILE_BYTES {
         return Err(AppError::bad_request(
-            "Excel file exceeds maximum size of 5 MiB",
+            "Ukuran berkas Excel melebihi batas 5 MB",
         ));
     }
     if !bytes.starts_with(ZIP_MAGIC) {
-        return Err(AppError::bad_request("Invalid Excel file format"));
+        return Err(AppError::bad_request(
+            "Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.",
+        ));
     }
     Ok(())
 }

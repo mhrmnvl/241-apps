@@ -9,7 +9,7 @@ use crate::state::StudentState;
 pub(crate) async fn execute(state: &StudentState, id: Uuid) -> Result<ParentDto, AppError> {
     let row = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| not_found_error(id))?;
+        .ok_or_else(not_found_error)?;
     let links = repo::list_student_links(&state.pool, id)
         .await?
         .into_iter()

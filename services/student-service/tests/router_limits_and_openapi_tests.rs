@@ -236,7 +236,11 @@ async fn assert_upload_body_limits(app: &Router) -> TestResult {
     assert_eq!(resp_mid.status(), StatusCode::BAD_REQUEST);
     let body = to_bytes(resp_mid.into_body(), 64 * 1024).await?;
     let json: Value = serde_json::from_slice(&body)?;
-    assert_eq!(json["message"], "Invalid Excel file format");
+    assert!(
+        json["message"]
+            .as_str()
+            .is_some_and(|m| m.starts_with("Berkas Excel"))
+    );
     Ok(())
 }
 

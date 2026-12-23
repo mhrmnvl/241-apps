@@ -13,29 +13,29 @@ const MAX_CLASSROOM_CODE_LEN: usize = 50;
 
 pub(crate) fn validate_import_row(dto: &BulkImportStudentRowDto) -> Vec<String> {
     let mut errors = Vec::new();
-    check_text_len(&dto.username, 1, MAX_USERNAME_LEN, "username", &mut errors);
+    check_text_len(&dto.username, 1, MAX_USERNAME_LEN, "Username", &mut errors);
     if let Err(rule) =
         platform_core::password_policy::check_password(&dto.password, Some(dto.username.trim()))
     {
         errors.push(rule.message().to_owned());
     }
-    check_text_len(&dto.name, 1, MAX_NAME_LEN, "name", &mut errors);
-    check_text_len(&dto.nik, 1, MAX_NIK_LEN, "nik", &mut errors);
+    check_text_len(&dto.name, 1, MAX_NAME_LEN, "Nama", &mut errors);
+    check_text_len(&dto.nik, 1, MAX_NIK_LEN, "NIK", &mut errors);
     if !matches!(dto.gender.as_deref(), Some("MALE" | "FEMALE")) {
-        errors.push("gender must be MALE or FEMALE".to_owned());
+        errors.push("Jenis kelamin harus Laki-laki atau Perempuan".to_owned());
     }
     check_text_len(
         &dto.birth_place,
         1,
         MAX_BIRTH_PLACE_LEN,
-        "birthPlace",
+        "Tempat lahir",
         &mut errors,
     );
     if require_date(&dto.birth_date).is_err() {
-        errors.push("birthDate must be a valid date".to_owned());
+        errors.push("Tanggal lahir tidak valid".to_owned());
     }
-    check_text_len(&dto.nis, 1, MAX_NIS_LEN, "nis", &mut errors);
-    check_text_len(&dto.nisn, 1, MAX_NIS_LEN, "nisn", &mut errors);
+    check_text_len(&dto.nis, 1, MAX_NIS_LEN, "NIS", &mut errors);
+    check_text_len(&dto.nisn, 1, MAX_NIS_LEN, "NISN", &mut errors);
     validate_optional_fields(dto, &mut errors);
     errors
 }
@@ -74,7 +74,7 @@ fn validate_optional_fields(dto: &BulkImportStudentRowDto, errors: &mut Vec<Stri
         .filter(|v| !v.is_empty())
         && (email.chars().count() > MAX_EMAIL_LEN || !is_valid_email(email))
     {
-        errors.push("email must be a valid email address".to_owned());
+        errors.push("Email tidak valid".to_owned());
     }
     if let Some(phone) = dto
         .phone
@@ -83,13 +83,15 @@ fn validate_optional_fields(dto: &BulkImportStudentRowDto, errors: &mut Vec<Stri
         .filter(|v| !v.is_empty())
         && (phone.chars().count() > MAX_PHONE_LEN || !is_valid_phone(phone))
     {
-        errors.push("phone must contain only numbers or + and be at most 15 chars".to_owned());
+        errors.push(
+            "Nomor telepon hanya boleh berisi angka atau + dan maksimal 15 karakter".to_owned(),
+        );
     }
     if let Some(code) = dto.classroom_code.as_deref().map(str::trim)
         && code.chars().count() > MAX_CLASSROOM_CODE_LEN
     {
         errors.push(format!(
-            "classroomCode must be at most {MAX_CLASSROOM_CODE_LEN} chars"
+            "Kode kelas maksimal {MAX_CLASSROOM_CODE_LEN} karakter"
         ));
     }
 }
@@ -97,7 +99,7 @@ fn validate_optional_fields(dto: &BulkImportStudentRowDto, errors: &mut Vec<Stri
 fn check_text_len(value: &str, min: usize, max: usize, field: &str, errors: &mut Vec<String>) {
     let len = value.trim().chars().count();
     if len < min || len > max {
-        errors.push(format!("{field} must be between {min} and {max} chars"));
+        errors.push(format!("{field} harus {min} sampai {max} karakter"));
     }
 }
 

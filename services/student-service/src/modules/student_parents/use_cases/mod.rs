@@ -18,8 +18,8 @@ use crate::platform::academic_types::{EducationSummary, OccupationSummary};
 use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 
-pub(crate) fn not_found_error(id: Uuid) -> AppError {
-    AppError::not_found(format!("Student-parent link with ID {id} not found"))
+pub(crate) fn not_found_error() -> AppError {
+    AppError::not_found("Hubungan siswa dan orang tua/wali tidak ditemukan")
 }
 
 pub(crate) async fn decorate_rows(

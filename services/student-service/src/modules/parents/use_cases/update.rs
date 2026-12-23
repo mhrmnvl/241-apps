@@ -16,7 +16,7 @@ pub(crate) async fn execute(
     let validated = input.validate()?;
     let existing = repo::find_by_id(&state.pool, id)
         .await?
-        .ok_or_else(|| not_found_error(id))?;
+        .ok_or_else(not_found_error)?;
     if let Some(ref nik) = validated.nik
         && nik != &existing.nik
         && repo::exists_by_nik(&state.pool, nik, Some(id)).await?
@@ -30,6 +30,6 @@ pub(crate) async fn execute(
     };
     let row = repo::update(&state.pool, id, &validated)
         .await?
-        .ok_or_else(|| not_found_error(id))?;
+        .ok_or_else(not_found_error)?;
     decorate_one(state, row, validated_occupation, None).await
 }

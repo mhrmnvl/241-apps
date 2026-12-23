@@ -22,7 +22,7 @@ use crate::platform::profile_lookup::ProfileSummary;
 use crate::state::StudentState;
 
 pub(crate) fn not_found_error() -> AppError {
-    AppError::not_found("Graduation record not found")
+    AppError::not_found("Data kelulusan tidak ditemukan")
 }
 
 pub(crate) fn unique_ids(iter: impl Iterator<Item = Uuid>) -> Vec<Uuid> {

@@ -20,7 +20,7 @@ pub(crate) fn map_graduation_db_err(err: sqlx::Error) -> AppError {
     {
         return AppError::conflict(
             "DUPLICATE_GRADUATION",
-            "Student already has a graduation record",
+            "Siswa sudah memiliki data kelulusan",
         );
     }
     AppError::from(err)
@@ -37,9 +37,7 @@ pub(crate) async fn ensure_student_exists_in_tx(
     .fetch_one(&mut **tx)
     .await?;
     if !exists {
-        return Err(AppError::not_found(format!(
-            "Student {student_id} not found"
-        )));
+        return Err(AppError::not_found("Siswa tidak ditemukan"));
     }
     Ok(())
 }

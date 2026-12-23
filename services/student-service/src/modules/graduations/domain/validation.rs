@@ -97,7 +97,9 @@ fn validate_bulk_students(
     let mut out = Vec::with_capacity(items.len());
     for item in items {
         if !seen.insert(item.student_id) {
-            return Err(AppError::bad_request("Duplicate students in the request"));
+            return Err(AppError::bad_request(
+                "Ada siswa yang dipilih lebih dari sekali",
+            ));
         }
         let certificate_no = normalize_optional_limited(
             item.certificate_no,
@@ -121,13 +123,14 @@ fn validate_bulk_holds(
     let mut out = Vec::with_capacity(items.len());
     for item in items {
         if !seen.insert(item.student_id) {
-            return Err(AppError::bad_request("Duplicate students in the held list"));
+            return Err(AppError::bad_request(
+                "Ada siswa yang tercantum lebih dari sekali di daftar tidak lulus",
+            ));
         }
         if student_ids.contains(&item.student_id) {
-            return Err(AppError::bad_request(format!(
-                "A student cannot be graduated and held at once: {}",
-                item.student_id
-            )));
+            return Err(AppError::bad_request(
+                "Ada siswa yang tercantum sebagai lulus dan tidak lulus sekaligus",
+            ));
         }
         let reason = item.reason.trim();
         let len = reason.chars().count();

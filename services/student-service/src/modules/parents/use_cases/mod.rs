@@ -18,14 +18,11 @@ use crate::platform::academic_types::{EducationSummary, OccupationSummary};
 use crate::state::StudentState;
 
 pub(crate) fn duplicate_nik_error(nik: &str) -> AppError {
-    AppError::conflict(
-        "DUPLICATE_NIK",
-        format!("NIK \"{nik}\" is already registered"),
-    )
+    AppError::conflict("DUPLICATE_NIK", format!("NIK \"{nik}\" sudah terdaftar"))
 }
 
-pub(crate) fn not_found_error(id: Uuid) -> AppError {
-    AppError::not_found(format!("Parent with ID {id} not found"))
+pub(crate) fn not_found_error() -> AppError {
+    AppError::not_found("Orang tua/wali tidak ditemukan")
 }
 
 pub(crate) async fn require_active_occupation(
@@ -36,14 +33,12 @@ pub(crate) async fn require_active_occupation(
         .academic_lookup
         .find_occupation(occupation_id)
         .await?
-        .ok_or_else(|| {
-            AppError::not_found(format!("Occupation with ID {occupation_id} not found"))
-        })?;
+        .ok_or_else(|| AppError::not_found("Pekerjaan tidak ditemukan"))?;
     if !occupation.is_active {
         return Err(AppError::conflict(
             "INACTIVE_OCCUPATION",
             format!(
-                "Occupation \"{}\" is inactive and cannot be assigned",
+                "Pekerjaan \"{}\" sudah tidak aktif. Pilih pekerjaan lain.",
                 occupation.name
             ),
         ));
