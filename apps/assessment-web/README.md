@@ -2,7 +2,7 @@
 
 ## Purpose
 
-241 Assessment SPA for MTs Persis 241 Al-Ikhlash: teacher/student dashboards, daily assessment items and grading, score weights, exam score adjustments, class attendance input/recap/trend, extracurricular and cocurricular scores, homeroom report data and legger, final scores, report card format settings, student report cards, client-side report card/legger/final-score printing, and RDM score exchange / push workflows.
+241 Assessment SPA for MTs Persis 241 Al-Ikhlash: teacher/student dashboards, daily assessment items and grading, score weights, exam score adjustments, class attendance input/recap/trend, extracurricular and cocurricular scores, homeroom report data and legger, final scores, report card format settings, student report cards, client-side report card/legger/final-score printing, RDM score exchange / push workflows, and Rapor Digital PERSIS packages (class roster, package upload, filled Excel files, subject mapping).
 
 Dev port `5179`.
 

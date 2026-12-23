@@ -1,0 +1,1 @@
+export { persisReportRoutes } from './routes'

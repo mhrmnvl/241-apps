@@ -191,6 +191,18 @@
     "assessment-items.rdm-push-all": "rdm-push-all /assessment/rdm-push",
     "unrelated assessment-items.rdm": "dashboard /dashboard"
   },
+  "/assessment/persis-report": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "persis-reports.manage": "persis-report /assessment/persis-report",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
+  "/settings/persis-report": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "persis-reports.manage": "persis-report-settings /settings/persis-report",
+    "unrelated assessment-items.rdm": "dashboard /dashboard"
+  },
   "/profile/edit": {
     "no session": "login /login",
     "no permission": "profile-edit /profile/edit",
