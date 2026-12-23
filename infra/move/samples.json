@@ -1,0 +1,458 @@
+{
+  "parameters": {
+    "classroomId,semesterId,subjectId": {
+      "database": "academic",
+      "sql": "SELECT t.classroom_id AS \"classroomId\", t.semester_id AS \"semesterId\", t.subject_id AS \"subjectId\" FROM teaching_assignments t JOIN semesters s ON s.id = t.semester_id WHERE t.deleted_at IS NULL ORDER BY s.is_active DESC, s.start_date DESC, t.id LIMIT 3"
+    },
+    "classroomId,employeeId,semesterId": {
+      "database": "academic",
+      "sql": "SELECT v.classroom_id AS \"classroomId\", v.employee_id AS \"employeeId\", v.semester_id AS \"semesterId\" FROM classroom_supervisors v JOIN semesters s ON s.id = v.semester_id WHERE v.deleted_at IS NULL ORDER BY s.is_active DESC, s.start_date DESC, v.id LIMIT 3"
+    },
+    "employeeId,semesterId": {
+      "database": "academic",
+      "sql": "SELECT t.employee_id AS \"employeeId\", t.semester_id AS \"semesterId\" FROM teaching_assignments t JOIN semesters s ON s.id = t.semester_id WHERE t.deleted_at IS NULL ORDER BY s.is_active DESC, s.start_date DESC, t.id LIMIT 3"
+    },
+    "classroomId,semesterId": {
+      "database": "academic",
+      "sql": "SELECT c.id AS \"classroomId\", s.id AS \"semesterId\" FROM classrooms c JOIN semesters s ON s.academic_year_id = c.academic_year_id AND s.deleted_at IS NULL WHERE c.deleted_at IS NULL ORDER BY s.is_active DESC, s.start_date DESC, c.code, c.id LIMIT 3"
+    },
+    "month,year": {
+      "database": "presence",
+      "sql": "SELECT DISTINCT extract(month FROM date)::integer AS month, extract(year FROM date)::integer AS year FROM daily_presences ORDER BY 2 DESC, 1 DESC LIMIT 3"
+    },
+    "classroomId": {
+      "database": "academic",
+      "sql": "SELECT c.id AS \"classroomId\" FROM classrooms c JOIN semesters s ON s.academic_year_id = c.academic_year_id AND s.deleted_at IS NULL WHERE c.deleted_at IS NULL ORDER BY s.is_active DESC, s.start_date DESC, c.code, c.id LIMIT 3"
+    },
+    "semesterId": {
+      "database": "academic",
+      "sql": "SELECT id AS \"semesterId\" FROM semesters WHERE deleted_at IS NULL ORDER BY is_active DESC, start_date DESC, id LIMIT 3"
+    },
+    "academicYearId": {
+      "database": "academic",
+      "sql": "SELECT id AS \"academicYearId\" FROM academic_years WHERE deleted_at IS NULL ORDER BY is_active DESC, start_year DESC, id LIMIT 3"
+    },
+    "employeeId": {
+      "database": "hr",
+      "sql": "SELECT id AS \"employeeId\" FROM employees WHERE deleted_at IS NULL ORDER BY id LIMIT 3"
+    },
+    "teachingAssignmentId": {
+      "database": "academic",
+      "sql": "SELECT t.id AS \"teachingAssignmentId\" FROM teaching_assignments t JOIN semesters s ON s.id = t.semester_id WHERE t.deleted_at IS NULL ORDER BY s.is_active DESC, s.start_date DESC, t.id LIMIT 3"
+    },
+    "assessmentItemId": {
+      "database": "assessment",
+      "sql": "SELECT id AS \"assessmentItemId\" FROM assessment_items WHERE deleted_at IS NULL ORDER BY assessment_date DESC NULLS LAST, id LIMIT 3"
+    },
+    "date": {
+      "database": "presence",
+      "sql": "SELECT DISTINCT date FROM daily_presences ORDER BY date DESC LIMIT 3"
+    },
+    "day": {
+      "database": "academic",
+      "sql": "SELECT unnest(ARRAY['MONDAY', 'WEDNESDAY', 'SATURDAY']) AS day"
+    },
+    "gradeId": {
+      "database": "academic",
+      "sql": "SELECT id AS \"gradeId\" FROM grades WHERE deleted_at IS NULL ORDER BY level, id LIMIT 3"
+    },
+    "userId": {
+      "database": "identity",
+      "sql": "SELECT id AS \"userId\" FROM users WHERE deleted_at IS NULL ORDER BY (id = :user) DESC, id LIMIT 3"
+    },
+    "studentId": {
+      "database": "student",
+      "sql": "SELECT student_id AS \"studentId\" FROM student_enrollments WHERE deleted_at IS NULL ORDER BY (status::text = 'ACTIVE') DESC, id LIMIT 3"
+    },
+    "roomId": {
+      "database": "exam",
+      "sql": "SELECT r.id AS \"roomId\" FROM exam_rooms r JOIN exam_events e ON e.id = r.event_id ORDER BY e.starts_at DESC NULLS LAST, r.code, r.id LIMIT 3"
+    },
+    "roomId,slotId": {
+      "database": "exam",
+      "sql": "SELECT room_id AS \"roomId\", id AS \"slotId\" FROM exam_room_supervisors ORDER BY id LIMIT 3"
+    },
+    "sessionId": {
+      "database": "exam",
+      "sql": "SELECT id AS \"sessionId\" FROM exam_sessions ORDER BY (user_id = :user) DESC, started_at DESC, id LIMIT 3"
+    },
+    "type": {
+      "database": "portal",
+      "sql": "SELECT unnest(ARRAY['BERITA', 'ARTIKEL', 'PENGUMUMAN']) AS type"
+    },
+    "type,slug": {
+      "database": "portal",
+      "sql": "SELECT type::text AS type, slug FROM portal_posts WHERE status::text = 'PUBLISHED' AND deleted_at IS NULL ORDER BY published_at DESC, id LIMIT 3"
+    }
+  },
+  "endpoints": {
+    "academic /classrooms/by-code/{code}": {
+      "names": [
+        "code"
+      ],
+      "database": "academic",
+      "sql": "SELECT DISTINCT code FROM classrooms WHERE deleted_at IS NULL ORDER BY code LIMIT 3"
+    },
+    "academic /grades/by-level/{level}": {
+      "names": [
+        "level"
+      ],
+      "database": "academic",
+      "sql": "SELECT DISTINCT level FROM grades WHERE deleted_at IS NULL ORDER BY level LIMIT 3"
+    },
+    "admission /admissions/landing/images/{id}": {
+      "names": [
+        "id"
+      ],
+      "database": "admission",
+      "sql": "SELECT id FROM admission_landing_images ORDER BY id LIMIT 3"
+    },
+    "admission /admissions/files/{fileId}": {
+      "names": [
+        "fileId"
+      ],
+      "database": "admission",
+      "sql": "SELECT id AS \"fileId\" FROM files WHERE deleted_at IS NULL ORDER BY (uploaded_by = :user) DESC, id LIMIT 3"
+    },
+    "admission /admissions/document-reviews/{applicationId}": {
+      "names": [
+        "applicationId"
+      ],
+      "database": "admission",
+      "sql": "SELECT id AS \"applicationId\" FROM admission_applications WHERE deleted_at IS NULL ORDER BY updated_at DESC, id LIMIT 3"
+    },
+    "assessment /exam-scores/adjustments": {
+      "names": [
+        "classroomId",
+        "examTitle",
+        "semesterId",
+        "subjectId"
+      ],
+      "database": "assessment",
+      "sql": "SELECT DISTINCT classroom_id AS \"classroomId\", exam_title AS \"examTitle\", semester_id AS \"semesterId\", subject_id AS \"subjectId\" FROM exam_scores ORDER BY 1, 2, 3, 4 LIMIT 3"
+    },
+    "assessment /assessment-items/rdm/workbook": {
+      "names": [
+        "kind"
+      ],
+      "database": "academic",
+      "sql": "SELECT unnest(ARRAY['sumatif', 'sas']) AS kind"
+    },
+    "correspondence /correspondence/settings/assets/{slot}": {
+      "names": [
+        "slot"
+      ],
+      "database": "correspondence",
+      "sql": "SELECT unnest(ARRAY['logo', 'stamp', 'basmalah']) AS slot"
+    },
+    "correspondence /correspondence/outgoing-letters/{id}/snapshot-asset/{slot}": {
+      "names": [
+        "id",
+        "slot"
+      ],
+      "database": "correspondence",
+      "sql": "SELECT id, slot FROM (SELECT id FROM outgoing_letters WHERE deleted_at IS NULL ORDER BY (issued_at IS NULL), issued_at DESC, id LIMIT 1) l, unnest(ARRAY['logo', 'stamp', 'signature']) AS slot"
+    },
+    "exam /exam-packages/{id}/questions/{questionId}": {
+      "names": [
+        "id",
+        "questionId"
+      ],
+      "database": "exam",
+      "sql": "SELECT package_id AS id, question_id AS \"questionId\" FROM exam_package_items ORDER BY package_id, position LIMIT 3"
+    },
+    "exam /exam-events/{id}/attendance-files/{fileId}": {
+      "names": [
+        "id",
+        "fileId"
+      ],
+      "database": "exam",
+      "sql": "SELECT event_id AS id, id AS \"fileId\" FROM exam_attendance_files ORDER BY uploaded_at DESC, id LIMIT 3"
+    },
+    "exam /student-exams/{sessionId}/files/{fileId}": {
+      "names": [
+        "sessionId",
+        "fileId"
+      ],
+      "database": "exam",
+      "sql": "SELECT s.id AS \"sessionId\", f.id AS \"fileId\" FROM (SELECT id FROM exam_sessions ORDER BY (user_id = :user) DESC, started_at DESC, id LIMIT 1) s, (SELECT id FROM exam_files ORDER BY id LIMIT 3) f"
+    },
+    "exam /exam-sessions/{id}/audit-logs": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_sessions ORDER BY started_at DESC, id LIMIT 3"
+    },
+    "exam /exam-sessions/{id}/timeline": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_sessions ORDER BY started_at DESC, id LIMIT 3"
+    },
+    "exam /exam-files/{id}": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_files ORDER BY id LIMIT 3"
+    },
+    "exam /public/seb-configs/{id}/file": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM seb_configs ORDER BY id LIMIT 3"
+    },
+    "exam /exam-activities/readiness": {
+      "names": [
+        "date"
+      ],
+      "database": "exam",
+      "sql": "SELECT DISTINCT (starts_at + interval '7 hours')::date AS date FROM exam_schedules ORDER BY 1 DESC LIMIT 3"
+    },
+    "exam /exam-imports/template": {
+      "names": [
+        "format"
+      ],
+      "database": "exam",
+      "sql": "SELECT unnest(ARRAY['xlsx', 'docx']) AS format"
+    },
+    "exam /exam-grading/schedules/{scheduleId}/sessions": {
+      "names": [
+        "scheduleId"
+      ],
+      "database": "exam",
+      "sql": "SELECT schedule_id AS \"scheduleId\" FROM exam_sessions GROUP BY schedule_id ORDER BY max(started_at) DESC, 1 LIMIT 3"
+    },
+    "exam /exam-grading/schedules/{scheduleId}/sessions/details": {
+      "names": [
+        "scheduleId"
+      ],
+      "database": "exam",
+      "sql": "SELECT schedule_id AS \"scheduleId\" FROM exam_sessions GROUP BY schedule_id ORDER BY max(started_at) DESC, 1 LIMIT 3"
+    },
+    "finance /finance-reports/student-bills/{userId}": {
+      "names": [
+        "userId"
+      ],
+      "database": "finance",
+      "sql": "SELECT payer_user_id AS \"userId\" FROM student_bills GROUP BY 1 ORDER BY max(issue_date) DESC, 1 LIMIT 3"
+    },
+    "finance /finance-reports/savings-card/{userId}": {
+      "names": [
+        "userId"
+      ],
+      "database": "finance",
+      "sql": "SELECT user_id AS \"userId\" FROM student_savings_accounts ORDER BY updated_at DESC, 1 LIMIT 3"
+    },
+    "finance /finance-savings/{userId}/transactions": {
+      "names": [
+        "userId"
+      ],
+      "database": "finance",
+      "sql": "SELECT user_id AS \"userId\" FROM student_savings_accounts ORDER BY updated_at DESC, 1 LIMIT 3"
+    },
+    "finance /finance-reports/{reportType}/export": {
+      "names": [
+        "reportType"
+      ],
+      "database": "finance",
+      "sql": "SELECT unnest(ARRAY['cashbook', 'trial-balance', 'balance-sheet']) AS \"reportType\""
+    },
+    "finance /finance-funds/{fundId}/categories": {
+      "names": [
+        "fundId"
+      ],
+      "database": "finance",
+      "sql": "SELECT id AS \"fundId\" FROM funds ORDER BY sort_order, id LIMIT 3"
+    },
+    "hr /employees/by-user/{userId}/numbers": {
+      "names": [
+        "userId"
+      ],
+      "database": "hr",
+      "sql": "SELECT user_id AS \"userId\" FROM employees WHERE deleted_at IS NULL ORDER BY (user_id = :user) DESC, id LIMIT 3"
+    },
+    "hr /employees/by-user/{userId}": {
+      "names": [
+        "userId"
+      ],
+      "database": "hr",
+      "sql": "SELECT user_id AS \"userId\" FROM employees WHERE deleted_at IS NULL ORDER BY (user_id = :user) DESC, id LIMIT 3"
+    },
+    "hr /payroll/assignments/user/{userId}": {
+      "names": [
+        "userId"
+      ],
+      "database": "hr",
+      "sql": "SELECT user_id AS \"userId\" FROM salary_assignments GROUP BY 1 ORDER BY 1 LIMIT 3"
+    },
+    "hr /payroll/payslips/{id}": {
+      "names": [
+        "id"
+      ],
+      "database": "hr",
+      "sql": "SELECT id FROM payslips WHERE deleted_at IS NULL ORDER BY (user_id = :user) DESC, created_at DESC, id LIMIT 3"
+    },
+    "identity /profiles/by-role/{roleCode}": {
+      "names": [
+        "roleCode"
+      ],
+      "database": "identity",
+      "sql": "SELECT unnest(ARRAY['TEACHER', 'STUDENT', 'OPERATOR']) AS \"roleCode\""
+    },
+    "identity /regions/{code}/children": {
+      "names": [
+        "code"
+      ],
+      "database": "identity",
+      "sql": "SELECT code FROM regions WHERE level::text <> 'VILLAGE' ORDER BY length(code), code LIMIT 3"
+    },
+    "identity /sso/authorize": {
+      "names": [
+        "app",
+        "code_challenge",
+        "code_challenge_method",
+        "redirect_uri",
+        "state"
+      ],
+      "database": "identity",
+      "sql": "SELECT 'hr' AS app, repeat('a', 43) AS code_challenge, 'S256' AS code_challenge_method, 'https://hr.mts241alikhlash.sch.id/oauth/callback' AS redirect_uri, 'rehearsal-of-the-move' AS state"
+    },
+    "portal /portal/public/media/{fileId}": {
+      "names": [
+        "fileId"
+      ],
+      "database": "portal",
+      "sql": "SELECT file_id AS \"fileId\" FROM portal_media_usages GROUP BY 1 ORDER BY 1 LIMIT 3"
+    },
+    "portal /portal/school-profile/media/{fileId}": {
+      "names": [
+        "fileId"
+      ],
+      "database": "portal",
+      "sql": "SELECT file_id AS \"fileId\" FROM portal_media_usages GROUP BY 1 ORDER BY max((profile_id IS NOT NULL)::integer) DESC, 1 LIMIT 3"
+    },
+    "portal /portal/media/{fileId}/usage": {
+      "names": [
+        "fileId"
+      ],
+      "database": "portal",
+      "sql": "SELECT id AS \"fileId\" FROM files WHERE deleted_at IS NULL ORDER BY id LIMIT 3"
+    },
+    "portal /portal/public/pages/{slug}": {
+      "names": [
+        "slug"
+      ],
+      "database": "portal",
+      "sql": "SELECT slug FROM portal_pages WHERE status::text = 'PUBLISHED' AND deleted_at IS NULL ORDER BY slug LIMIT 3"
+    },
+    "portal /portal/public/agenda/{slug}": {
+      "names": [
+        "slug"
+      ],
+      "database": "portal",
+      "sql": "SELECT slug FROM portal_agenda_entries WHERE status::text = 'PUBLISHED' AND deleted_at IS NULL ORDER BY start_time DESC, id LIMIT 3"
+    },
+    "portal /portal/public/albums/{slug}": {
+      "names": [
+        "slug"
+      ],
+      "database": "portal",
+      "sql": "SELECT slug FROM portal_gallery_albums WHERE status::text = 'PUBLISHED' AND deleted_at IS NULL ORDER BY slug LIMIT 3"
+    },
+    "portal /portal/public/meta": {
+      "names": [
+        "path"
+      ],
+      "database": "portal",
+      "sql": "SELECT '/berita/' || slug AS path FROM portal_posts WHERE status::text = 'PUBLISHED' AND deleted_at IS NULL ORDER BY published_at DESC, id LIMIT 3"
+    },
+    "presence /presence/leave-balances/{userId}": {
+      "names": [
+        "userId"
+      ],
+      "database": "presence",
+      "sql": "SELECT user_id AS \"userId\" FROM leave_balances GROUP BY 1 ORDER BY (user_id = :user) DESC, 1 LIMIT 3"
+    },
+    "presence /presence/credentials/print": {
+      "names": [
+        "userIds"
+      ],
+      "database": "presence",
+      "sql": "SELECT string_agg(user_id::text, ',') AS \"userIds\" FROM (SELECT user_id FROM presence_credentials ORDER BY user_id LIMIT 3) x HAVING count(*) > 0"
+    },
+    "student /student-enrollments/summary/{id}": {
+      "names": [
+        "id"
+      ],
+      "database": "student",
+      "sql": "SELECT id FROM student_enrollments WHERE deleted_at IS NULL ORDER BY (status::text = 'ACTIVE') DESC, id LIMIT 3"
+    },
+    "student /students/by-user/{userId}": {
+      "names": [
+        "userId"
+      ],
+      "database": "student",
+      "sql": "SELECT user_id AS \"userId\" FROM students WHERE deleted_at IS NULL ORDER BY (user_id = :user) DESC, id LIMIT 3"
+    },
+    "student /parents/count-by-occupation/{occupationId}": {
+      "names": [
+        "occupationId"
+      ],
+      "database": "academic",
+      "sql": "SELECT id AS \"occupationId\" FROM occupations ORDER BY sort_order, id LIMIT 3"
+    },
+    "exam /exam-events/{id}": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_events ORDER BY starts_at DESC NULLS LAST, id LIMIT 3"
+    },
+    "exam /exam-events/{id}/attendance-files": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_events ORDER BY starts_at DESC NULLS LAST, id LIMIT 3"
+    },
+    "exam /exam-events/{id}/print-pack": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_events ORDER BY starts_at DESC NULLS LAST, id LIMIT 3"
+    },
+    "exam /exam-events/{id}/rooms": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_events ORDER BY starts_at DESC NULLS LAST, id LIMIT 3"
+    },
+    "exam /exam-offline/schedules/{id}/roster": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_schedules WHERE delivery_mode::text = 'OFFLINE' ORDER BY starts_at DESC, id LIMIT 3"
+    },
+    "exam /exam-offline/schedules/{id}/sheet": {
+      "names": [
+        "id"
+      ],
+      "database": "exam",
+      "sql": "SELECT id FROM exam_schedules WHERE delivery_mode::text = 'OFFLINE' ORDER BY starts_at DESC, id LIMIT 3"
+    },
+    "student /student-parents/{id}": {
+      "names": [
+        "id"
+      ],
+      "database": "student",
+      "sql": "SELECT id FROM student_parents ORDER BY id LIMIT 3"
+    }
+  }
+}

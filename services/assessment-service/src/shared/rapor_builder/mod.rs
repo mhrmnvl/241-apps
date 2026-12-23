@@ -13,7 +13,7 @@ pub use queries::{
     load_rapor_format_settings,
 };
 pub use queries_scores::{find_submitted_scores_batch, load_attendance_counts, load_cocurriculars};
-pub use snapshots::{apply_published_snapshots, build_frozen_snapshots};
+pub use snapshots::{apply_published_snapshots, build_frozen_snapshots, read_stored_rapor};
 
 use crate::platform::academic_lookup::{ClassroomSummary, SemesterSummary};
 use crate::platform::enrollment_lookup::EnrollmentSummary;

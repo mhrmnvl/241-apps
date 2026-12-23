@@ -44,6 +44,7 @@ pub(crate) async fn handle_get_dashboard(
             "correspondence-letters.read",
             "correspondence-incoming.read",
             "correspondence-dispositions.read",
+            "correspondence-dispositions.read-own",
         ],
     )?;
     let summary = use_cases::execute(&state, query.year).await?;
