@@ -8,8 +8,7 @@ use std::io::Cursor;
 
 use assessment_service::modules::rdm::domain::{
     RdmKind, RosterStudent, StudentMatchRow, build_filled_file_name, detect_rdm_kind,
-    from_rdm_value, has_xlsx_extension, is_rdm_no_op, match_students, normalize_student_id_f64,
-    same_name, to_rdm_value,
+    from_rdm_value, has_xlsx_extension, is_rdm_no_op, match_students, same_name, to_rdm_value,
 };
 use assessment_service::modules::rdm::plan_sheets::{
     PlanRdmSheetsInput, RdmPlanItem, plan_rdm_sheets, snapshot_to_rdm_input,
@@ -47,7 +46,7 @@ fn domain_to_rdm_value_rounds_half_up_and_clamps() {
 }
 
 #[test]
-fn domain_from_rdm_value_no_op_and_normalize() {
+fn domain_from_rdm_value_and_no_op() {
     assert!((from_rdm_value(88, 20.0) - 17.6).abs() < 1e-6);
     assert!((from_rdm_value(14, 100.0) - 14.0).abs() < 1e-6);
     assert!((from_rdm_value(0, 20.0) - 0.0).abs() < 1e-6);
@@ -55,8 +54,6 @@ fn domain_from_rdm_value_no_op_and_normalize() {
     assert!(!is_rdm_no_op(None, 88, 20.0));
     assert!(!is_rdm_no_op(Some(17.4), 88, 20.0));
     assert!(same_name("  UH 1 ", "uh 1"));
-    assert_eq!(normalize_student_id_f64(260_002.0), "260002");
-    assert_eq!(normalize_student_id_f64(1e21), "1000000000000000000000");
 }
 
 #[test]

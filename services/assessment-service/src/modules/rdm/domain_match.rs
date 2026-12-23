@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use uuid::Uuid;
 
-use super::domain::normalize_student_id_str;
+use crate::shared::xlsx::xml_values::normalize_student_id_str;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RosterStudent {

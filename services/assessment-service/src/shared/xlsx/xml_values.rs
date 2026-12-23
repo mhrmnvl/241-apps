@@ -1,19 +1,40 @@
-use super::domain::{
-    normalize_student_id_digits, normalize_student_id_f64, normalize_student_id_str,
-};
 use super::xml_text::{
     extract_tag_content, extract_text_runs, find_tag_start, read_attr, strip_tag_all, unescape_xml,
 };
 
 #[derive(Debug, Clone, PartialEq)]
-pub(super) enum CellRawValue {
+pub(crate) enum CellRawValue {
     Text(String),
     Integer(String),
     Float(f64),
     Bool(bool),
 }
 
-pub(super) fn parse_shared_strings(xml: &str) -> Vec<String> {
+pub(crate) fn normalize_student_id_str(raw: &str) -> String {
+    raw.trim().to_owned()
+}
+
+fn normalize_student_id_digits(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
+        return String::new();
+    }
+    let stripped = trimmed.trim_start_matches('0');
+    if stripped.is_empty() {
+        "0".to_owned()
+    } else {
+        stripped.to_owned()
+    }
+}
+
+fn normalize_student_id_f64(raw: f64) -> String {
+    if !raw.is_finite() || raw < 0.0 || raw.fract() != 0.0 {
+        return String::new();
+    }
+    format!("{raw:.0}")
+}
+
+pub(crate) fn parse_shared_strings(xml: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut cursor = 0;
     while let Some(start) = find_tag_start(xml, "si", cursor) {
@@ -55,7 +76,7 @@ fn parse_numeric_cell(inner_xml: &str) -> CellRawValue {
     }
 }
 
-pub(super) fn read_cell_raw_value(
+pub(crate) fn read_cell_raw_value(
     attrs: &str,
     inner_xml: &str,
     shared_strings: &[String],
@@ -91,7 +112,7 @@ pub(super) fn read_cell_raw_value(
     }
 }
 
-pub(super) fn read_cell_text(
+pub(crate) fn read_cell_text(
     attrs: &str,
     inner_xml: &str,
     shared_strings: &[String],
@@ -111,7 +132,7 @@ pub(super) fn read_cell_text(
     }
 }
 
-pub(super) fn read_cell_student_id(
+pub(crate) fn read_cell_student_id(
     attrs: &str,
     inner_xml: &str,
     shared_strings: &[String],
@@ -149,5 +170,11 @@ mod tests {
             &[],
         );
         assert_eq!(text_id, "0143909888");
+    }
+
+    #[test]
+    fn large_numbers_keep_every_digit_of_an_id() {
+        assert_eq!(normalize_student_id_f64(260_002.0), "260002");
+        assert_eq!(normalize_student_id_f64(1e21), "1000000000000000000000");
     }
 }

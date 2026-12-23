@@ -1,4 +1,4 @@
-pub(super) fn escape_xml(text: &str) -> String {
+pub(crate) fn escape_xml(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for ch in text.chars() {
         match ch {
@@ -31,7 +31,7 @@ fn decode_entity(body: &str) -> Option<char> {
     }
 }
 
-pub(super) fn unescape_xml(text: &str) -> String {
+pub(crate) fn unescape_xml(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(amp) = rest.find('&') {
@@ -75,7 +75,7 @@ fn find_attr_by(attrs: &str, matches: impl Fn(&str) -> bool) -> Option<&str> {
     None
 }
 
-pub(super) fn read_attr<'a>(attrs: &'a str, name: &str) -> Option<&'a str> {
+pub(crate) fn read_attr<'a>(attrs: &'a str, name: &str) -> Option<&'a str> {
     find_attr_by(attrs, |key| key == name)
 }
 
@@ -88,13 +88,13 @@ fn is_valid_xml_prefix(prefix: &str) -> bool {
         && bytes.all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
 }
 
-pub(super) fn read_prefixed_attr<'a>(attrs: &'a str, suffix: &str) -> Option<&'a str> {
+pub(crate) fn read_prefixed_attr<'a>(attrs: &'a str, suffix: &str) -> Option<&'a str> {
     find_attr_by(attrs, |key| {
         key.strip_suffix(suffix).is_some_and(is_valid_xml_prefix)
     })
 }
 
-pub(super) fn find_tag_start(xml: &str, tag_name: &str, from: usize) -> Option<usize> {
+pub(crate) fn find_tag_start(xml: &str, tag_name: &str, from: usize) -> Option<usize> {
     let pattern = format!("<{tag_name}");
     let mut offset = from;
     while let Some(rel) = xml[offset..].find(&pattern) {
@@ -112,7 +112,7 @@ pub(super) fn find_tag_start(xml: &str, tag_name: &str, from: usize) -> Option<u
     None
 }
 
-pub(super) fn extract_tag_content<'a>(xml: &'a str, tag_name: &str) -> Option<&'a str> {
+pub(crate) fn extract_tag_content<'a>(xml: &'a str, tag_name: &str) -> Option<&'a str> {
     let start = find_tag_start(xml, tag_name, 0)?;
     let gt = start + xml[start..].find('>')?;
     if gt > start && xml.as_bytes()[gt - 1] == b'/' {
@@ -123,7 +123,7 @@ pub(super) fn extract_tag_content<'a>(xml: &'a str, tag_name: &str) -> Option<&'
     Some(&xml[gt + 1..close])
 }
 
-pub(super) fn extract_text_runs(xml: &str) -> String {
+pub(crate) fn extract_text_runs(xml: &str) -> String {
     let mut out = String::new();
     let mut cursor = 0;
     while let Some(start) = find_tag_start(xml, "t", cursor) {
@@ -145,7 +145,7 @@ pub(super) fn extract_text_runs(xml: &str) -> String {
     out
 }
 
-pub(super) fn strip_tag_all(xml: &str, tag_name: &str) -> String {
+pub(crate) fn strip_tag_all(xml: &str, tag_name: &str) -> String {
     let close_tag = format!("</{tag_name}>");
     let mut out = String::with_capacity(xml.len());
     let mut cursor = 0;

@@ -1,45 +1,50 @@
 use std::collections::HashMap;
-use std::io::{Cursor, Read};
+use std::io::{Cursor, Read, Write};
 
-use platform_core::error::AppError;
-use zip::ZipArchive;
+use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 use super::xml_text::{find_tag_start, read_attr, read_prefixed_attr, unescape_xml};
 use super::xml_values::parse_shared_strings;
 
-pub(super) struct DecompressionBudget {
+#[derive(Debug)]
+pub(crate) enum XlsxError {
+    Invalid,
+    TooLarge,
+    Write(String),
+}
+
+pub(crate) struct DecompressionBudget {
     remaining: usize,
 }
 
 impl DecompressionBudget {
-    pub(super) const fn new(max_bytes: usize) -> Self {
+    pub(crate) const fn new(max_bytes: usize) -> Self {
         Self {
             remaining: max_bytes,
         }
     }
 
-    pub(super) fn read_entry_text<R: Read>(&mut self, reader: &mut R) -> Result<String, AppError> {
+    pub(crate) fn read_entry_text<R: Read>(&mut self, reader: &mut R) -> Result<String, XlsxError> {
         let mut out = Vec::new();
         let mut chunk = [0_u8; 8192];
         loop {
-            let read_len = reader
-                .read(&mut chunk)
-                .map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))?;
+            let read_len = reader.read(&mut chunk).map_err(|_| XlsxError::Invalid)?;
             if read_len == 0 {
                 break;
             }
             if read_len > self.remaining {
-                return Err(AppError::bad_request("UNCOMPRESSED_FILE_TOO_LARGE"));
+                return Err(XlsxError::TooLarge);
             }
             self.remaining -= read_len;
             out.extend_from_slice(&chunk[..read_len]);
         }
-        String::from_utf8(out).map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))
+        String::from_utf8(out).map_err(|_| XlsxError::Invalid)
     }
 }
 
 #[derive(Debug, Clone)]
-pub(super) struct SheetPart {
+pub(crate) struct SheetPart {
     pub name: String,
     pub part_path: String,
 }
@@ -54,18 +59,16 @@ fn normalize_target_path(target: &str) -> String {
     }
 }
 
-pub(super) fn open_workbook_zip(bytes: &[u8]) -> Result<ZipArchive<Cursor<&[u8]>>, AppError> {
-    ZipArchive::new(Cursor::new(bytes)).map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))
+pub(crate) fn open_workbook_zip(bytes: &[u8]) -> Result<ZipArchive<Cursor<&[u8]>>, XlsxError> {
+    ZipArchive::new(Cursor::new(bytes)).map_err(|_| XlsxError::Invalid)
 }
 
-pub(super) fn read_zip_text(
+pub(crate) fn read_zip_text(
     archive: &mut ZipArchive<Cursor<&[u8]>>,
     name: &str,
     budget: &mut DecompressionBudget,
-) -> Result<String, AppError> {
-    let mut entry = archive
-        .by_name(name)
-        .map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))?;
+) -> Result<String, XlsxError> {
+    let mut entry = archive.by_name(name).map_err(|_| XlsxError::Invalid)?;
     budget.read_entry_text(&mut entry)
 }
 
@@ -89,10 +92,10 @@ fn scan_tag_attrs<'a>(xml: &'a str, tag_name: &str) -> Vec<&'a str> {
     out
 }
 
-pub(super) fn resolve_workbook_sheets(
+pub(crate) fn resolve_workbook_sheets(
     archive: &mut ZipArchive<Cursor<&[u8]>>,
     budget: &mut DecompressionBudget,
-) -> Result<Vec<SheetPart>, AppError> {
+) -> Result<Vec<SheetPart>, XlsxError> {
     let workbook_xml = read_zip_text(archive, "xl/workbook.xml", budget)?;
     let rels_xml = read_zip_text(archive, "xl/_rels/workbook.xml.rels", budget)?;
 
@@ -111,10 +114,10 @@ pub(super) fn resolve_workbook_sheets(
             continue;
         };
         let Some(part_path) = target_by_rel.get(rel_id) else {
-            return Err(AppError::bad_request("NOT_RDM_TEMPLATE"));
+            return Err(XlsxError::Invalid);
         };
         if archive.index_for_name(part_path).is_none() {
-            return Err(AppError::bad_request("NOT_RDM_TEMPLATE"));
+            return Err(XlsxError::Invalid);
         }
         sheets.push(SheetPart {
             name: unescape_xml(raw_name),
@@ -122,18 +125,53 @@ pub(super) fn resolve_workbook_sheets(
         });
     }
     if sheets.is_empty() {
-        return Err(AppError::bad_request("NOT_RDM_TEMPLATE"));
+        return Err(XlsxError::Invalid);
     }
     Ok(sheets)
 }
 
-pub(super) fn load_shared_strings(
+pub(crate) fn load_shared_strings(
     archive: &mut ZipArchive<Cursor<&[u8]>>,
     budget: &mut DecompressionBudget,
-) -> Result<Vec<String>, AppError> {
+) -> Result<Vec<String>, XlsxError> {
     if archive.index_for_name("xl/sharedStrings.xml").is_none() {
         return Ok(Vec::new());
     }
     let xml = read_zip_text(archive, "xl/sharedStrings.xml", budget)?;
     Ok(parse_shared_strings(&xml))
+}
+
+pub(crate) fn rewrite_zip_archive(
+    archive: &mut ZipArchive<Cursor<&[u8]>>,
+    patched_xml: &HashMap<String, String>,
+) -> Result<Vec<u8>, XlsxError> {
+    let mut out = Cursor::new(Vec::new());
+    {
+        let mut writer = ZipWriter::new(&mut out);
+        let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        for idx in 0..archive.len() {
+            let raw_entry = archive.by_index_raw(idx).map_err(|_| XlsxError::Invalid)?;
+            let entry_name = raw_entry
+                .name()
+                .map_err(|_| XlsxError::Invalid)?
+                .into_owned();
+            if let Some(xml) = patched_xml.get(&entry_name) {
+                drop(raw_entry);
+                writer
+                    .start_file(&entry_name, opts)
+                    .map_err(|e| XlsxError::Write(format!("zip write error: {e}")))?;
+                writer
+                    .write_all(xml.as_bytes())
+                    .map_err(|e| XlsxError::Write(format!("zip write error: {e}")))?;
+            } else {
+                writer
+                    .raw_copy_file(raw_entry)
+                    .map_err(|e| XlsxError::Write(format!("zip copy error: {e}")))?;
+            }
+        }
+        writer
+            .finish()
+            .map_err(|e| XlsxError::Write(format!("zip finish error: {e}")))?;
+    }
+    Ok(out.into_inner())
 }

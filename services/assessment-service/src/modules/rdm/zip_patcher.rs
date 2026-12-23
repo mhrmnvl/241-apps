@@ -1,17 +1,14 @@
 use std::collections::HashMap;
-use std::io::{Cursor, Write};
 
 use platform_core::error::AppError;
-use zip::write::SimpleFileOptions;
-use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-use super::domain::StudentMatchRow;
+use super::domain::{StudentMatchRow, workbook_error};
 use super::xml_patch::{RdmSheetPatch, patch_sheet_xml};
-use super::xml_sheet::{find_rows, parse_cells};
-use super::xml_values::{read_cell_student_id, read_cell_text};
-use super::zip_archive::{
+use crate::shared::xlsx::xml_sheet::{find_rows, parse_cells};
+use crate::shared::xlsx::xml_values::{read_cell_student_id, read_cell_text};
+use crate::shared::xlsx::zip_archive::{
     DecompressionBudget, load_shared_strings, open_workbook_zip, read_zip_text,
-    resolve_workbook_sheets,
+    resolve_workbook_sheets, rewrite_zip_archive,
 };
 
 #[derive(Debug, Clone)]
@@ -26,13 +23,14 @@ pub(super) fn read_rdm_template_rows(
     max_uncompressed: usize,
 ) -> Result<RdmTemplateReadResult, AppError> {
     let mut budget = DecompressionBudget::new(max_uncompressed);
-    let mut archive = open_workbook_zip(bytes)?;
-    let sheets = resolve_workbook_sheets(&mut archive, &mut budget)?;
+    let mut archive = open_workbook_zip(bytes).map_err(workbook_error)?;
+    let sheets = resolve_workbook_sheets(&mut archive, &mut budget).map_err(workbook_error)?;
     let first = sheets
         .first()
         .ok_or_else(|| AppError::bad_request("NOT_RDM_TEMPLATE"))?;
-    let shared_strings = load_shared_strings(&mut archive, &mut budget)?;
-    let first_xml = read_zip_text(&mut archive, &first.part_path, &mut budget)?;
+    let shared_strings = load_shared_strings(&mut archive, &mut budget).map_err(workbook_error)?;
+    let first_xml =
+        read_zip_text(&mut archive, &first.part_path, &mut budget).map_err(workbook_error)?;
 
     let mut e2 = None;
     let mut rows = Vec::new();
@@ -78,8 +76,8 @@ pub(super) fn patch_rdm_template(
     max_uncompressed: usize,
 ) -> Result<Vec<u8>, AppError> {
     let mut budget = DecompressionBudget::new(max_uncompressed);
-    let mut archive = open_workbook_zip(bytes)?;
-    let sheets = resolve_workbook_sheets(&mut archive, &mut budget)?;
+    let mut archive = open_workbook_zip(bytes).map_err(workbook_error)?;
+    let sheets = resolve_workbook_sheets(&mut archive, &mut budget).map_err(workbook_error)?;
     let part_by_name: HashMap<&str, &str> = sheets
         .iter()
         .map(|s| (s.name.as_str(), s.part_path.as_str()))
@@ -91,47 +89,11 @@ pub(super) fn patch_rdm_template(
             return Err(AppError::bad_request("RDM_TEMPLATE_SHEET_MISSING")
                 .with("sheet", &patch.sheet_name));
         };
-        let sheet_xml = read_zip_text(&mut archive, part_path, &mut budget)?;
+        let sheet_xml =
+            read_zip_text(&mut archive, part_path, &mut budget).map_err(workbook_error)?;
         let updated = patch_sheet_xml(&sheet_xml, patch)?;
         patched_xml.insert(part_path.to_owned(), updated);
     }
 
-    rewrite_zip_archive(&mut archive, &patched_xml)
-}
-
-fn rewrite_zip_archive(
-    archive: &mut ZipArchive<Cursor<&[u8]>>,
-    patched_xml: &HashMap<String, String>,
-) -> Result<Vec<u8>, AppError> {
-    let mut out = Cursor::new(Vec::new());
-    {
-        let mut writer = ZipWriter::new(&mut out);
-        let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
-        for idx in 0..archive.len() {
-            let raw_entry = archive
-                .by_index_raw(idx)
-                .map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))?;
-            let entry_name = raw_entry
-                .name()
-                .map_err(|_| AppError::bad_request("NOT_RDM_TEMPLATE"))?
-                .into_owned();
-            if let Some(xml) = patched_xml.get(&entry_name) {
-                drop(raw_entry);
-                writer
-                    .start_file(&entry_name, opts)
-                    .map_err(|e| AppError::internal(format!("zip write error: {e}")))?;
-                writer
-                    .write_all(xml.as_bytes())
-                    .map_err(|e| AppError::internal(format!("zip write error: {e}")))?;
-            } else {
-                writer
-                    .raw_copy_file(raw_entry)
-                    .map_err(|e| AppError::internal(format!("zip copy error: {e}")))?;
-            }
-        }
-        writer
-            .finish()
-            .map_err(|e| AppError::internal(format!("zip finish error: {e}")))?;
-    }
-    Ok(out.into_inner())
+    rewrite_zip_archive(&mut archive, &patched_xml).map_err(workbook_error)
 }

@@ -18,3 +18,4 @@ pub mod signers;
 pub mod submission_rows;
 pub mod types;
 pub mod unsent_scores;
+pub(crate) mod xlsx;

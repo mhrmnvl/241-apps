@@ -1,7 +1,7 @@
 use super::xml_text::{find_tag_start, read_attr};
 
 #[derive(Debug, Clone)]
-pub(super) struct XmlElementSpan<'a> {
+pub(crate) struct XmlElementSpan<'a> {
     pub start: usize,
     pub end: usize,
     pub attrs: &'a str,
@@ -11,13 +11,13 @@ pub(super) struct XmlElementSpan<'a> {
 }
 
 #[derive(Debug, Clone)]
-pub(super) struct ParsedRow<'a> {
+pub(crate) struct ParsedRow<'a> {
     pub span: XmlElementSpan<'a>,
     pub row_number: u32,
 }
 
 #[derive(Debug, Clone)]
-pub(super) struct ParsedCell<'a> {
+pub(crate) struct ParsedCell<'a> {
     pub span: XmlElementSpan<'a>,
     pub cell_ref: &'a str,
     pub col_num: u32,
@@ -93,7 +93,7 @@ fn scan_elements<'a>(xml: &'a str, tag_name: &str) -> Vec<XmlElementSpan<'a>> {
     spans
 }
 
-pub(super) fn find_rows(sheet_xml: &str) -> Vec<ParsedRow<'_>> {
+pub(crate) fn find_rows(sheet_xml: &str) -> Vec<ParsedRow<'_>> {
     scan_elements(sheet_xml, "row")
         .into_iter()
         .filter_map(|span| {
@@ -103,7 +103,7 @@ pub(super) fn find_rows(sheet_xml: &str) -> Vec<ParsedRow<'_>> {
         .collect()
 }
 
-pub(super) fn parse_cells(row_body: &str) -> Vec<ParsedCell<'_>> {
+pub(crate) fn parse_cells(row_body: &str) -> Vec<ParsedCell<'_>> {
     scan_elements(row_body, "c")
         .into_iter()
         .filter_map(|span| {
