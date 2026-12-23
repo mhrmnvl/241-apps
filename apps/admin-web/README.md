@@ -14,7 +14,7 @@
 ## Architecture & Scripts
 
 - Feature modules under `src/features/`: `dashboard`, `user-role`, `role`, `permission`, `school-unit`, `reference-data` (shared internal CRUD), `school-unit-type`, `religion`, `blood-type`, `file`, and `audit-log`.
-- Primary Bun scripts (`bun run --filter admin-web <script>`): `dev` (port `5178`), `build`, `lint`, `typecheck`, `test`, `check:comments`, `check:ui`, `routes:emit`, `routes:check`, and `validate`.
+- Primary Bun scripts (`bun run --filter admin-web <script>`): `dev` (port `5178`), `build`, `lint`, `typecheck`, `test`, `check:comments`, `check:ui`, and `validate`.
 
 ## Rules specific to this package
 

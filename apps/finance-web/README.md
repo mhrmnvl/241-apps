@@ -25,6 +25,6 @@ Dev port 5182.
 ## Gotchas
 
 - A utility class used only inside `@mts241alikhlash/ui`, `@mts241alikhlash/platform`, or `@mts241alikhlash/web-shared` needs its `@source` directive in `packages/ui/src/app-base.css`; verified by `scripts/tailwind-sources.spec.ts`.
-- `packages/vite-config/service-routes.js` drives both the Vite dev proxy and the emitted gateway routing manifest; run `bun run --filter finance-web routes:check` after prefix edits.
+- `packages/vite-config/service-routes.js` drives both the Vite dev proxy and the gateway; run `bun infra/gateway/generate.js` after prefix edits.
 - Identity's `/school-units/letterhead` endpoint only requires authenticated JWT (no extra permission needed).
 - Rust `finance-service` clamps paginated list endpoints to `limit <= 100` and omits `meta.totalPages`; use `computeTotalPages` and `billsService.listAllForRecap` for multi-page recaps.

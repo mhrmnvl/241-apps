@@ -13,7 +13,7 @@ Aplikasi 241 Akun MTs Persis 241 Al-Ikhlash: gerbang login SSO terpusat, peluncu
 ## Architecture & Scripts
 
 - Modul fitur (`src/features/account/`): katalog 12 aplikasi (`catalog/launcherCatalog.ts`), komponen peluncur (`LauncherHeroPanel`, `LauncherAppGrid`, `LauncherAppTile`, `LauncherAgendaList`), composables (`useLauncherApps`, `useLauncherClock`), layanan login/agenda, serta tampilan `LauncherView` dan `AccountLoginView`.
-- Perintah Bun utama (`bun run --filter account-web <script>`): `dev` (port `5180`), `build`, `lint`, `typecheck`, `test`, `check:comments`, `check:ui`, `routes:emit`, `routes:check`, dan `validate`.
+- Perintah Bun utama (`bun run --filter account-web <script>`): `dev` (port `5180`), `build`, `lint`, `typecheck`, `test`, `check:comments`, `check:ui`, dan `validate`.
 
 ## Rules specific to this package
 
