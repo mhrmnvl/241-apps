@@ -1718,7 +1718,6 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -1741,13 +1740,6 @@ export interface components {
         };
         HealthStatusDetail: {
             status: string;
-        };
-        IncompleteRecordDto: {
-            /** Format: date */
-            date: string;
-            displayName?: string | null;
-            /** Format: uuid */
-            userId: string;
         };
         IssueCredentialInput: {
             subjectType: components["schemas"]["PresenceSubjectType"];
@@ -2021,16 +2013,6 @@ export interface components {
         PeriodClosedDto: {
             closed: boolean;
         };
-        PeriodIncompleteEnvelope: {
-            code: string;
-            data?: unknown;
-            incomplete: components["schemas"]["IncompleteRecordDto"][];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-            /** Format: int64 */
-            total: number;
-        };
         PresenceActorDto: {
             displayName?: string | null;
             /** Format: uuid */
@@ -2099,13 +2081,6 @@ export interface components {
         };
         /** @enum {string} */
         PresenceSubjectType: "STUDENT" | "EMPLOYEE";
-        PresenceUnprocessableEnvelope: {
-            code: string;
-            data?: unknown;
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         /** @enum {string} */
         PresenceValueSource: "SCAN" | "MANUAL";
         RecapPeriodDto: {
@@ -2708,7 +2683,7 @@ export interface operations {
     handle_print_credentials: {
         parameters: {
             query: {
-                /** @description Daftar UUID pengguna dipisah koma atau parameter berulang (1..=200) */
+                /** @description Comma separated user UUIDs or a repeated parameter (1..=200) */
                 userIds: string;
             };
             header?: never;
@@ -3692,7 +3667,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PresenceUnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             503: {
@@ -3761,7 +3736,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PresenceUnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             503: {
@@ -4057,7 +4032,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PresenceUnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -4175,7 +4150,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PresenceUnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -4469,7 +4444,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PeriodIncompleteEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             503: {
@@ -4701,7 +4676,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Kiosk dipasangkan dengan cookie perangkat */
+            /** @description Kiosk paired with a device cookie */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -4727,7 +4702,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Cookie perangkat kiosk dihapus */
+            /** @description Kiosk device cookie removed */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -4802,7 +4777,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PresenceUnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             503: {

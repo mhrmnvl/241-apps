@@ -2386,12 +2386,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -5124,7 +5118,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Kategori surat berhasil dihapus"
+            "description": "Letter category deleted"
           },
           "403": {
             "content": {
@@ -5367,7 +5361,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Disposisi berhasil dihapus"
+            "description": "Disposition deleted"
           },
           "403": {
             "content": {
@@ -5665,7 +5659,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Surat masuk berhasil dihapus"
+            "description": "Incoming letter deleted"
           },
           "403": {
             "content": {
@@ -6674,7 +6668,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Draft surat keluar berhasil dihapus"
+            "description": "Outgoing letter draft deleted"
           },
           "403": {
             "content": {
@@ -7483,7 +7477,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Penandatangan berhasil dihapus"
+            "description": "Signer deleted"
           },
           "403": {
             "content": {
@@ -7842,7 +7836,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Template surat berhasil dihapus"
+            "description": "Letter template deleted"
           },
           "403": {
             "content": {

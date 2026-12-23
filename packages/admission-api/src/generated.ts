@@ -1287,7 +1287,7 @@ export interface components {
             /** Format: uuid */
             applicationId: string;
             outcome: components["schemas"]["AcceptManyOutcome"];
-            reason?: string | null;
+            refusal?: components["schemas"]["Refusal"] | null;
         };
         /** @enum {string} */
         AcceptManyOutcome: "ACCEPTED" | "SKIPPED";
@@ -2847,7 +2847,6 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -3061,7 +3060,7 @@ export interface components {
         NisFailureDto: {
             /** Format: uuid */
             applicationId: string;
-            reason: string;
+            refusal: components["schemas"]["Refusal"];
         };
         NisLockDto: {
             /** Format: uuid */
@@ -3098,7 +3097,7 @@ export interface components {
             applicantName: string;
             /** Format: uuid */
             applicationId: string;
-            reason: string;
+            refusal: components["schemas"]["Refusal"];
             registrationNumber: string;
         };
         NotificationDto: {
@@ -3226,7 +3225,7 @@ export interface components {
             /** Format: uuid */
             applicationId: string;
             outcome: components["schemas"]["ProcessEnrollmentOutcome"];
-            reason?: string | null;
+            refusal?: components["schemas"]["Refusal"] | null;
         };
         /** @enum {string} */
         ProcessEnrollmentOutcome: "ENROLLED" | "SKIPPED" | "FAILED";
@@ -3608,6 +3607,13 @@ export interface components {
             };
             /** Format: int32 */
             statusCode: number;
+        };
+        Refusal: {
+            code: string;
+            data: {
+                [key: string]: unknown;
+            };
+            message: string;
         };
         RegisteredApplicantDto: {
             /** Format: uuid */

@@ -3434,12 +3434,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -3517,29 +3511,6 @@
         },
         "required": [
           "status"
-        ],
-        "type": "object"
-      },
-      "IncompleteRecordDto": {
-        "properties": {
-          "date": {
-            "format": "date",
-            "type": "string"
-          },
-          "displayName": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "userId": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "userId",
-          "date"
         ],
         "type": "object"
       },
@@ -4465,40 +4436,6 @@
         ],
         "type": "object"
       },
-      "PeriodIncompleteEnvelope": {
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "data": {},
-          "incomplete": {
-            "items": {
-              "$ref": "#/components/schemas/IncompleteRecordDto"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          },
-          "total": {
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "code",
-          "message",
-          "incomplete",
-          "total"
-        ],
-        "type": "object"
-      },
       "PresenceActorDto": {
         "properties": {
           "displayName": {
@@ -4712,28 +4649,6 @@
           "EMPLOYEE"
         ],
         "type": "string"
-      },
-      "PresenceUnprocessableEnvelope": {
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "data": {},
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "code",
-          "message"
-        ],
-        "type": "object"
       },
       "PresenceValueSource": {
         "enum": [
@@ -5702,7 +5617,7 @@
         "operationId": "handle_print_credentials",
         "parameters": [
           {
-            "description": "Daftar UUID pengguna dipisah koma atau parameter berulang (1..=200)",
+            "description": "Comma separated user UUIDs or a repeated parameter (1..=200)",
             "in": "query",
             "name": "userIds",
             "required": true,
@@ -7271,7 +7186,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PresenceUnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -7429,7 +7344,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PresenceUnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -7726,7 +7641,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PresenceUnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -7875,7 +7790,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PresenceUnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -8258,7 +8173,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PeriodIncompleteEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -8586,7 +8501,7 @@
         "operationId": "handle_pair_device",
         "responses": {
           "204": {
-            "description": "Kiosk dipasangkan dengan cookie perangkat"
+            "description": "Kiosk paired with a device cookie"
           },
           "401": {
             "content": {
@@ -8608,7 +8523,7 @@
         "operationId": "handle_unpair_device",
         "responses": {
           "204": {
-            "description": "Cookie perangkat kiosk dihapus"
+            "description": "Kiosk device cookie removed"
           }
         },
         "tags": [
@@ -8688,7 +8603,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PresenceUnprocessableEnvelope"
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }

@@ -1123,7 +1123,6 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -1858,7 +1857,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Kategori surat berhasil dihapus */
+            /** @description Letter category deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2045,7 +2044,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Disposisi berhasil dihapus */
+            /** @description Disposition deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2250,7 +2249,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Surat masuk berhasil dihapus */
+            /** @description Incoming letter deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2882,7 +2881,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Draft surat keluar berhasil dihapus */
+            /** @description Outgoing letter draft deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3548,7 +3547,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Penandatangan berhasil dihapus */
+            /** @description Signer deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3844,7 +3843,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Template surat berhasil dihapus */
+            /** @description Letter template deleted */
             204: {
                 headers: {
                     [name: string]: unknown;

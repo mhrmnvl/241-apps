@@ -1710,16 +1710,6 @@ export interface components {
         };
         /** @enum {string} */
         AppKey: "ACADEMIC" | "ADMIN" | "ADMISSION" | "INVENTORY" | "PORTAL" | "PRESENCE";
-        CategoryInUseConflictEnvelope: {
-            code: string;
-            /** Format: int64 */
-            count: number;
-            data?: unknown;
-            message: string;
-            sampleTitles: string[];
-            /** Format: int32 */
-            statusCode: number;
-        };
         /** @enum {string} */
         ContentStatus: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
         CreateAgendaInput: {
@@ -1789,22 +1779,14 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        FileInUseConflictEnvelope: {
-            code: string;
-            data?: unknown;
-            message: string;
-            references: components["schemas"]["FileUsageReference"][];
             /** Format: int32 */
             statusCode: number;
         };
         FileUsageReference: {
             isPublic: boolean;
-            label: string;
+            ownerType: components["schemas"]["MediaUsageOwnerType"];
+            title: string;
         };
         GalleryAlbumDetailDto: {
             /** Format: uuid */
@@ -2462,7 +2444,7 @@ export interface components {
             subjectCount: number;
         };
         SchoolAcademicSubjectGroupSnapshot: {
-            label: string;
+            label?: string | null;
             subjects: components["schemas"]["SchoolAcademicSubjectSnapshot"][];
         };
         SchoolAcademicSubjectSnapshot: {
@@ -2583,14 +2565,6 @@ export interface components {
         };
         /** @enum {string} */
         SortOrder: "asc" | "desc";
-        UnprocessableEnvelope: {
-            code: string;
-            data?: unknown;
-            message: string;
-            missingFields: string[];
-            /** Format: int32 */
-            statusCode: number;
-        };
         UpdateAgendaInput: {
             /** Format: uuid */
             coverFileId?: string | null;
@@ -2740,7 +2714,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description File berhasil dihapus */
+            /** @description File deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2776,7 +2750,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FileInUseConflictEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -3012,7 +2986,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Agenda berhasil dihapus */
+            /** @description Agenda deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3501,7 +3475,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Album berhasil dihapus */
+            /** @description Album deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3668,7 +3642,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Foto album dihapus */
+            /** @description Album photo deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3774,7 +3748,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Urutan foto diperbarui */
+            /** @description Photo order updated */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3883,7 +3857,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -4054,7 +4028,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Kategori berhasil dihapus */
+            /** @description Category deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -4090,7 +4064,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CategoryInUseConflictEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -4425,7 +4399,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Item navigasi dihapus */
+            /** @description Navigation item deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -4528,7 +4502,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Urutan navigasi diperbarui */
+            /** @description Navigation order updated */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -4701,7 +4675,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Halaman berhasil dihapus */
+            /** @description Page deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -5075,7 +5049,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Konten berhasil dihapus */
+            /** @description Post deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -5416,7 +5390,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UnprocessableEnvelope"];
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
         };
@@ -5780,7 +5754,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_PublicPageDto"];
                 };
             };
-            /** @description Redirect permanen ke slug halaman terbaru */
+            /** @description Permanent redirect to the latest page slug */
             301: {
                 headers: {
                     [name: string]: unknown;
@@ -5852,7 +5826,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_PostDetailDto"];
                 };
             };
-            /** @description Redirect permanen ke slug konten terbaru */
+            /** @description Permanent redirect to the latest post slug */
             301: {
                 headers: {
                     [name: string]: unknown;
@@ -6170,7 +6144,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Stream gambar profil madrasah */
+            /** @description School profile image stream */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6357,7 +6331,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Tag berhasil dihapus */
+            /** @description Tag deleted */
             204: {
                 headers: {
                     [name: string]: unknown;

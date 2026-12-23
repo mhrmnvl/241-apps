@@ -3074,7 +3074,7 @@ export interface components {
                 counterpartyName: string;
                 /** Format: date-time */
                 createdAt: string;
-                description: string;
+                description?: string | null;
                 documentNumber: string;
                 note?: string | null;
                 /** Format: uuid */
@@ -3442,8 +3442,9 @@ export interface components {
         CashFlowItemDto: {
             /** Format: int64 */
             amount: number;
+            categoryName?: string | null;
             code: string;
-            label: string;
+            sourceType: components["schemas"]["JournalSourceType"];
         };
         CashFlowReportResponseDto: {
             adjustmentItems: components["schemas"]["CashFlowItemDto"][];
@@ -3506,7 +3507,7 @@ export interface components {
             amount: number;
             counterpartyCode: string;
             counterpartyName: string;
-            description: string;
+            description?: string | null;
             documentNumber: string;
             /** Format: uuid */
             id: string;
@@ -3792,7 +3793,7 @@ export interface components {
         DashboardClassActivityRecapDto: {
             /** Format: int64 */
             billedAmount: number;
-            classLabel: string;
+            classLabel?: string | null;
             feeTypeCode: string;
             /** Format: uuid */
             feeTypeId: string;
@@ -3803,6 +3804,7 @@ export interface components {
             /** Format: int64 */
             paidAmount: number;
             payerCount: number;
+            payerGroup: components["schemas"]["PayerGroup"];
             /** Format: double */
             progressPercent: number;
             /** Format: int64 */
@@ -3895,7 +3897,6 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -4004,7 +4005,7 @@ export interface components {
             categoryCode?: string | null;
             /** Format: uuid */
             categoryId?: string | null;
-            categoryName: string;
+            categoryName?: string | null;
             /** Format: int64 */
             credit: number;
             /** Format: int64 */
@@ -4642,6 +4643,8 @@ export interface components {
             userId: string;
             waveName?: string | null;
         };
+        /** @enum {string} */
+        PayerGroup: "CLASS" | "ALUMNI" | "APPLICANT" | "OTHER";
         /** @enum {string} */
         PayerKind: "APPLICANT" | "STUDENT";
         PaymentAllocationRequest: {
@@ -5404,7 +5407,7 @@ export interface components {
             counterpartyName: string;
             /** Format: date-time */
             createdAt: string;
-            description: string;
+            description?: string | null;
             documentNumber: string;
             note?: string | null;
             /** Format: uuid */
@@ -5692,7 +5695,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Akun berhasil dihapus */
+            /** @description Account deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -8164,7 +8167,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Dana berhasil dihapus */
+            /** @description Fund deleted */
             204: {
                 headers: {
                     [name: string]: unknown;

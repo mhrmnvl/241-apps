@@ -163,7 +163,10 @@
       "AcademicPublicSubjectGroupDto": {
         "properties": {
           "label": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "subjects": {
             "items": {
@@ -173,7 +176,6 @@
           }
         },
         "required": [
-          "label",
           "subjects"
         ],
         "type": "object"
@@ -5451,12 +5453,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -9400,7 +9396,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Tipe kalender akademik berhasil dihapus"
+            "description": "Calendar type deleted"
           },
           "403": {
             "content": {
@@ -9714,7 +9710,7 @@
         },
         "responses": {
           "204": {
-            "description": "Entri kalender akademik berhasil dihapus"
+            "description": "Calendar entry deleted"
           },
           "400": {
             "content": {
@@ -9765,7 +9761,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Entri kalender akademik berhasil dihapus"
+            "description": "Calendar entry deleted"
           },
           "403": {
             "content": {
@@ -10287,7 +10283,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Tahun ajaran berhasil dihapus"
+            "description": "Academic year deleted"
           },
           "400": {
             "content": {
@@ -10665,7 +10661,7 @@
         },
         "responses": {
           "204": {
-            "description": "Prestasi siswa berhasil disimpan"
+            "description": "Achievement saved"
           },
           "400": {
             "content": {
@@ -10754,7 +10750,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Prestasi siswa berhasil dihapus"
+            "description": "Achievement deleted"
           },
           "403": {
             "content": {
@@ -10804,7 +10800,7 @@
         },
         "responses": {
           "204": {
-            "description": "Prestasi siswa berhasil diperbarui"
+            "description": "Achievement updated"
           },
           "400": {
             "content": {
@@ -11023,7 +11019,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Struktur kelas berhasil dihapus"
+            "description": "Classroom structure deleted"
           },
           "403": {
             "content": {
@@ -11328,7 +11324,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Wali kelas berhasil dihapus"
+            "description": "Homeroom teacher removed"
           },
           "403": {
             "content": {
@@ -12125,7 +12121,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Kelas berhasil dihapus"
+            "description": "Classroom deleted"
           },
           "403": {
             "content": {
@@ -13626,7 +13622,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Kurikulum berhasil dihapus"
+            "description": "Curriculum deleted"
           },
           "403": {
             "content": {
@@ -14041,7 +14037,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Mata pelajaran kurikulum berhasil dihapus"
+            "description": "Curriculum subject deleted"
           },
           "403": {
             "content": {
@@ -15751,7 +15747,7 @@
         },
         "responses": {
           "204": {
-            "description": "Ekstrakurikuler berhasil dibuat"
+            "description": "Extracurricular created"
           },
           "400": {
             "content": {
@@ -15841,7 +15837,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Ekstrakurikuler berhasil dihapus"
+            "description": "Extracurricular deleted"
           },
           "403": {
             "content": {
@@ -15891,7 +15887,7 @@
         },
         "responses": {
           "204": {
-            "description": "Ekstrakurikuler berhasil diperbarui"
+            "description": "Extracurricular updated"
           },
           "400": {
             "content": {
@@ -16697,7 +16693,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Pemetaan kurikulum tingkat berhasil dihapus"
+            "description": "Grade curriculum mapping deleted"
           },
           "403": {
             "content": {
@@ -17020,7 +17016,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Tingkat berhasil dihapus"
+            "description": "Grade deleted"
           },
           "403": {
             "content": {
@@ -20926,7 +20922,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Tipe semester berhasil dihapus"
+            "description": "Semester type deleted"
           },
           "400": {
             "content": {
@@ -21408,7 +21404,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Semester berhasil dihapus"
+            "description": "Semester deleted"
           },
           "400": {
             "content": {
@@ -23109,7 +23105,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Mata pelajaran berhasil dihapus"
+            "description": "Subject deleted"
           },
           "403": {
             "content": {
@@ -23930,7 +23926,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Penugasan mengajar berhasil dihapus"
+            "description": "Teaching assignment deleted"
           },
           "403": {
             "content": {
@@ -24343,7 +24339,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Tipe jam pelajaran berhasil dihapus"
+            "description": "Time slot type deleted"
           },
           "403": {
             "content": {
@@ -24468,7 +24464,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Jam pelajaran berhasil dihapus"
+            "description": "Time slot deleted"
           },
           "403": {
             "content": {

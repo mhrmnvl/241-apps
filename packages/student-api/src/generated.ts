@@ -907,7 +907,6 @@ export interface components {
         ApiResponse_BulkCreateResultDto: {
             data: {
                 created: number;
-                errors: string[];
                 skipped: number;
             };
             message: string;
@@ -1397,7 +1396,6 @@ export interface components {
         };
         BulkCreateResultDto: {
             created: number;
-            errors: string[];
             skipped: number;
         };
         BulkGraduateInput: {
@@ -1425,9 +1423,9 @@ export interface components {
         BulkImportResolveAction: "update" | "skip";
         BulkImportRowResultDto: {
             data?: components["schemas"]["BulkImportStudentRowDto"] | null;
-            error?: string | null;
             /** Format: uuid */
             existingId?: string | null;
+            issues: components["schemas"]["Refusal"][];
             row: number;
             status: components["schemas"]["BulkImportRowStatus"];
             username?: string | null;
@@ -1468,7 +1466,7 @@ export interface components {
             targetClassroomId: string;
         };
         BulkTransferItemResultDto: {
-            error?: string | null;
+            error?: components["schemas"]["Refusal"] | null;
             /** Format: uuid */
             id: string;
             success: boolean;
@@ -1854,7 +1852,6 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -2237,6 +2234,13 @@ export interface components {
             /** Format: uuid */
             targetClassroomId: string;
         };
+        Refusal: {
+            code: string;
+            data: {
+                [key: string]: unknown;
+            };
+            message: string;
+        };
         ResolveBulkImportConflictDto: {
             action: components["schemas"]["BulkImportResolveAction"];
             data: components["schemas"]["BulkImportStudentRowDto"];
@@ -2247,7 +2251,7 @@ export interface components {
             conflicts: components["schemas"]["ResolveBulkImportConflictDto"][];
         };
         ResolveBulkImportErrorDto: {
-            error: string;
+            error: components["schemas"]["Refusal"];
             existingId: string;
             index: number;
         };
@@ -2727,7 +2731,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Parent berhasil dihapus */
+            /** @description Parent deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2921,7 +2925,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Enrollment berhasil dihapus */
+            /** @description Enrollment deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3650,7 +3654,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Kelulusan berhasil dihapus */
+            /** @description Graduation deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -3973,7 +3977,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Relasi siswa dan orang tua berhasil dihapus */
+            /** @description Student-parent link deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -4336,7 +4340,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Data siswa berhasil dihapus */
+            /** @description Student deleted */
             204: {
                 headers: {
                     [name: string]: unknown;

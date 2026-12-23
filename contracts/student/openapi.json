@@ -181,12 +181,6 @@
                 "minimum": 0,
                 "type": "integer"
               },
-              "errors": {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
               "skipped": {
                 "minimum": 0,
                 "type": "integer"
@@ -194,8 +188,7 @@
             },
             "required": [
               "created",
-              "skipped",
-              "errors"
+              "skipped"
             ],
             "type": "object"
           },
@@ -2171,12 +2164,6 @@
             "minimum": 0,
             "type": "integer"
           },
-          "errors": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
           "skipped": {
             "minimum": 0,
             "type": "integer"
@@ -2184,8 +2171,7 @@
         },
         "required": [
           "created",
-          "skipped",
-          "errors"
+          "skipped"
         ],
         "type": "object"
       },
@@ -2296,18 +2282,18 @@
               }
             ]
           },
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "existingId": {
             "format": "uuid",
             "type": [
               "string",
               "null"
             ]
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Refusal"
+            },
+            "type": "array"
           },
           "row": {
             "minimum": 0,
@@ -2325,7 +2311,8 @@
         },
         "required": [
           "row",
-          "status"
+          "status",
+          "issues"
         ],
         "type": "object"
       },
@@ -2480,9 +2467,13 @@
       "BulkTransferItemResultDto": {
         "properties": {
           "error": {
-            "type": [
-              "string",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Refusal"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "id": {
@@ -4062,12 +4053,6 @@
             ]
           },
           "data": {},
-          "error": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "message": {
             "type": "string"
           },
@@ -5613,6 +5598,29 @@
         ],
         "type": "object"
       },
+      "Refusal": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ResolveBulkImportConflictDto": {
         "properties": {
           "action": {
@@ -5652,7 +5660,7 @@
       "ResolveBulkImportErrorDto": {
         "properties": {
           "error": {
-            "type": "string"
+            "$ref": "#/components/schemas/Refusal"
           },
           "existingId": {
             "type": "string"
@@ -7137,7 +7145,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Parent berhasil dihapus"
+            "description": "Parent deleted"
           },
           "403": {
             "content": {
@@ -8043,7 +8051,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Enrollment berhasil dihapus"
+            "description": "Enrollment deleted"
           },
           "403": {
             "content": {
@@ -8531,7 +8539,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Kelulusan berhasil dihapus"
+            "description": "Graduation deleted"
           },
           "403": {
             "content": {
@@ -8871,7 +8879,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Relasi siswa dan orang tua berhasil dihapus"
+            "description": "Student-parent link deleted"
           },
           "403": {
             "content": {
@@ -10363,7 +10371,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Data siswa berhasil dihapus"
+            "description": "Student deleted"
           },
           "403": {
             "content": {

@@ -2947,7 +2947,7 @@ export interface components {
             name: string;
         };
         AcademicPublicSubjectGroupDto: {
-            label: string;
+            label?: string | null;
             subjects: components["schemas"]["AcademicPublicSubjectDto"][];
         };
         AcademicPublicSummaryDto: {
@@ -4397,7 +4397,6 @@ export interface components {
         ErrorEnvelope: {
             code?: string | null;
             data?: unknown;
-            error?: string | null;
             message: string;
             /** Format: int32 */
             statusCode: number;
@@ -5590,7 +5589,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Tipe kalender akademik berhasil dihapus */
+            /** @description Calendar type deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -5808,7 +5807,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Entri kalender akademik berhasil dihapus */
+            /** @description Calendar entry deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -5895,7 +5894,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Entri kalender akademik berhasil dihapus */
+            /** @description Calendar entry deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -6190,7 +6189,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Tahun ajaran berhasil dihapus */
+            /** @description Academic year deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -6550,7 +6549,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Prestasi siswa berhasil disimpan */
+            /** @description Achievement saved */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -6586,7 +6585,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Prestasi siswa berhasil dihapus */
+            /** @description Achievement deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -6626,7 +6625,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Prestasi siswa berhasil diperbarui */
+            /** @description Achievement updated */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -6820,7 +6819,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Struktur kelas berhasil dihapus */
+            /** @description Classroom structure deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -7078,7 +7077,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Wali kelas berhasil dihapus */
+            /** @description Homeroom teacher removed */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -7329,7 +7328,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Kelas berhasil dihapus */
+            /** @description Classroom deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -8688,7 +8687,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Kurikulum berhasil dihapus */
+            /** @description Curriculum deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -8913,7 +8912,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Mata pelajaran kurikulum berhasil dihapus */
+            /** @description Curriculum subject deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -10187,7 +10186,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ekstrakurikuler berhasil dibuat */
+            /** @description Extracurricular created */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -10223,7 +10222,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ekstrakurikuler berhasil dihapus */
+            /** @description Extracurricular deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -10263,7 +10262,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ekstrakurikuler berhasil diperbarui */
+            /** @description Extracurricular updated */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -10886,7 +10885,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Pemetaan kurikulum tingkat berhasil dihapus */
+            /** @description Grade curriculum mapping deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -11046,7 +11045,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Tingkat berhasil dihapus */
+            /** @description Grade deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -13923,7 +13922,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Tipe semester berhasil dihapus */
+            /** @description Semester type deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -14165,7 +14164,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Semester berhasil dihapus */
+            /** @description Semester deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -15494,7 +15493,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Mata pelajaran berhasil dihapus */
+            /** @description Subject deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -15776,7 +15775,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Penugasan mengajar berhasil dihapus */
+            /** @description Teaching assignment deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -16337,7 +16336,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Jam pelajaran berhasil dihapus */
+            /** @description Time slot deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -16512,7 +16511,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Tipe jam pelajaran berhasil dihapus */
+            /** @description Time slot type deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
