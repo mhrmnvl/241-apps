@@ -80,8 +80,8 @@ describe('RdmPushDialog', () => {
       .spyOn(rdmApi, 'push')
       .mockRejectedValueOnce(
         new ServiceRequestError(409, {
-          message:
-            'Nilai sudah dikirim di RDM. Kirim ulang akan mengembalikan capaian.',
+          code: 'RDM_ALREADY_SENT',
+          message: 'Capaian yang diedit di RDM akan kembali otomatis.',
         }),
       )
       .mockResolvedValueOnce({
@@ -101,7 +101,7 @@ describe('RdmPushDialog', () => {
     await sendBtn?.trigger('click')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Nilai sudah dikirim di RDM.')
+    expect(wrapper.text()).toContain('Capaian yang diedit di RDM')
 
     const resendBtn = wrapper
       .findAll('button')

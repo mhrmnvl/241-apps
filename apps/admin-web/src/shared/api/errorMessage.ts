@@ -55,11 +55,10 @@ export function extractFileInUseReferences(
 }
 
 export function isSchoolUnitNotSetUpError(error: unknown): boolean {
-  if (!(error instanceof ServiceRequestError)) return false
-  if (error.response.status !== 404) return false
-  const raw = error.response.data.message
-  const text = Array.isArray(raw) ? raw.join(' ') : (raw ?? '')
-  return /school unit has not been set up yet/i.test(text)
+  return (
+    error instanceof ServiceRequestError &&
+    error.code === 'SCHOOL_UNIT_NOT_SET_UP'
+  )
 }
 
 const readAdminError = createErrorReader(ADMIN_ERROR_CODES)

@@ -93,9 +93,12 @@ pub async fn remove(pool: &PgPool) -> Result<(), AppError> {
 }
 
 async fn require_unit_id(pool: &PgPool) -> Result<Uuid, AppError> {
-    unit_repo::find_active_unit_id(pool)
-        .await?
-        .ok_or_else(|| AppError::not_found("School unit has not been set up yet"))
+    unit_repo::find_active_unit_id(pool).await?.ok_or_else(|| {
+        AppError::not_found_code(
+            "SCHOOL_UNIT_NOT_SET_UP",
+            "School unit has not been set up yet",
+        )
+    })
 }
 
 fn opt_to_patch(val: Option<&str>) -> PatchField<String> {

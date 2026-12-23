@@ -70,7 +70,8 @@ describe('SchoolUnitEditView', () => {
   it('uses POST /school-units when not set up and POST /school-unit-addresses when address is null', async () => {
     vi.mocked(schoolUnitApi.getSchoolUnit).mockRejectedValue(
       new ServiceRequestError(404, {
-        message: 'School unit has not been set up yet',
+        code: 'SCHOOL_UNIT_NOT_SET_UP',
+        message: 'Profil sekolah belum diisi',
       }),
     )
     vi.mocked(schoolUnitApi.getSchoolUnitAddress).mockResolvedValue(null)
