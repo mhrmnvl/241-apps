@@ -27,4 +27,4 @@ A service that is not live has no image, no container and no route in production
 
    `<folder>` holds one file `<name>-service.env` that you type yourself, with `DATABASE_URL` and the other names that `--check` calls `MISSING`. Delete it afterwards. The script runs for all services, because identity must know the address of a new app.
 6. If there is a new address, run `infra/host/install-site.sh` on the server.
-7. [Deploy](deploy.md).
+7. Start a [deploy](deploy.md), but do not approve it yet. GitHub makes a new image package private, and the server has no login for the registry. When the images are built, open the settings of each new package and set it to public. Then approve.

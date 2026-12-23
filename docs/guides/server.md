@@ -46,6 +46,8 @@ The server needs Docker with Compose, git, Python 3.8 or newer, nginx with a sit
    sudo infra/host/install-site.sh
    ```
 
+   The firewall should let only Cloudflare reach ports 80 and 443. The login limit trusts the visitor address that Cloudflare sends.
+
    The previous site is kept in `/var/backups/241-apps/nginx-previous/`. If nginx refuses the new site, the old one is put back.
 
 6. **Images.** Pull them before the day, because this takes the longest:
@@ -83,7 +85,8 @@ The containers keep running, and scheduled jobs too. The switch only closes the 
 ## Change a setting
 
 1. Edit the file in `/etc/241-apps/services`. Put a value with a space, `#`, `$` or a backslash between single quotes.
-2. Start **Deploy** for the commit that runs now. Only containers whose settings changed start again.
+2. [Check the settings](#check-the-settings).
+3. Start **Deploy** for the commit that runs now. Only containers whose settings changed start again.
 
 After a change in a `.env.example`, `infra/hosts.json` or the port of a service, run `write-env.py` again without `--old`. It keeps secrets and values set by hand:
 
@@ -93,6 +96,20 @@ sudo /opt/241-apps/infra/scripts/write-env.py --new /etc/241-apps/services
 ```
 
 A name that no service reads any more is shown as `dropped` and removed.
+
+### Check the settings
+
+A deploy stops when a settings file has a mistake, such as a missing quote. It does not show the message of Compose, because that message can hold a part of a secret. Read it on the server:
+
+```bash
+sudo -iu deploy
+cd /opt/241-apps
+infra/scripts/image-tags.sh > /tmp/image-tags
+docker compose --env-file /tmp/image-tags -f infra/compose/compose.yaml config --quiet
+exit
+```
+
+No output means that all files can be read.
 
 ## Change a secret
 

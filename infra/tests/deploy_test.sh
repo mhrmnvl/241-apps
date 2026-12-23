@@ -48,6 +48,10 @@ if [[ "$1" == compose ]]; then
 else
   echo "$*" >>"$STATE/calls"
 fi
+if [[ -n "${BROKEN_SETTINGS:-}" && "$1" == compose && "$*" != *" pull "* ]]; then
+  echo "unterminated quoted value 'made-up-secret" >&2
+  exit 1
+fi
 if [[ -n "${FAIL_ON:-}" && "$*" == *"$FAIL_ON"* ]]; then exit 1; fi
 case "$1 ${2:-}" in
   "info "*) echo / ;;
@@ -92,6 +96,9 @@ expect "calls with a full disk" "$(steps)" ""
 fails "holder, which is not part of 241-apps-platform" HOLDER=241-apps
 expect "calls with a foreign container" "$(steps)" ""
 fails "8082 is used by another program" LISTENS="LISTEN 0 511 127.0.0.1:8082"
+fails "settings files cannot be read" BROKEN_SETTINGS=1
+expect "calls with broken settings" "$(steps)" ""
+if grep -q made-up "$tmp/out"; then fail "a value of a settings file is in the log"; fi
 passes HOLDER=241-apps-platform LISTENS="LISTEN 0 511 127.0.0.1:8082"
 
 passes

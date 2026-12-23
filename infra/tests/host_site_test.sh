@@ -33,7 +33,6 @@ mkdir -p "$tmp/bin" "$tmp/nginx"/{sites-available,sites-enabled,snippets} "$tmp/
 chmod 700 "$tmp/241-apps"
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=$domain" -keyout "$tmp/nginx/origin.key" -out "$tmp/nginx/origin.pem" 2>/dev/null
 chmod 644 "$tmp/nginx/origin.key"
-echo "allow all;" >"$tmp/nginx/snippets/cloudflare-only.conf"
 cat >"$tmp/nginx/nginx.conf" <<'CONF'
 events {}
 stream {
@@ -74,6 +73,7 @@ chmod +x "$tmp/bin"/*
 
 start_upstreams
 start_gateway
+printf 'allow %s;\ndeny all;\n' "$(docker network inspect -f '{{(index .IPAM.Config 0).Gateway}}' "$id")" >"$tmp/nginx/snippets/cloudflare-only.conf"
 started+=("$id-host")
 docker run -d --name "$id-host" --network "$id" -p 127.0.0.1::443 -v "$tmp/nginx:/etc/nginx:z" -v "$tmp/241-apps:/etc/241-apps:z" "$host_image" >/dev/null
 port="$(docker port "$id-host" 443 | head -1 | sed 's/.*://')"
@@ -93,6 +93,9 @@ expect "site after a broken template" "$(sha256sum <"$tmp/nginx/sites-available/
 ask "$domain" / >/dev/null
 expect "answer after a broken template" "$(<"$tmp/body")" "old site"
 expect "reloads" "$(wc -l <"$tmp/reloads")" 0
+
+if maintenance on >"$tmp/out" 2>&1; then fail "the switch claims to work without the new site"; fi
+[[ ! -e "$tmp/241-apps/maintenance.on" ]] || fail "a refused switch is on"
 
 install_site infra/host || fail "installing failed: $(<"$tmp/out")"
 expect "folder mode" "$(stat -c %a "$tmp/241-apps" "$tmp/241-apps/nginx" | paste -sd' ')" "755 755"
@@ -128,6 +131,14 @@ login() {
   curl -sk --parallel --parallel-immediate --parallel-max "$count" -X POST -H "CF-Connecting-IP: $address" \
     --resolve "$exam:$port:127.0.0.1" -w '%{http_code}\n' -K "$tmp/urls" | sort | uniq -c | awk '{ print $2 "=" $1 }' | paste -sd' '
 }
+for _ in $(seq 160); do
+  printf 'url = "https://%s/auth/login"\noutput = "/dev/null"\n' "$exam"
+done | docker exec -i "$id-echo" \
+  curl -sk --parallel --parallel-immediate --parallel-max 160 -X POST -H 'CF-Connecting-IP: 203.0.113.20' \
+  --resolve "$exam:443:$(docker inspect -f "{{(index .NetworkSettings.Networks \"$id\").IPAddress}}" "$id-host")" -w '%{http_code}\n' -K - >"$tmp/outside"
+expect "requests from outside Cloudflare" "$(grep -cE '^(403|429)$' "$tmp/outside")" 160
+expect "the visitor whose address they used" "$(login 90 203.0.113.20 /auth/login)" 200=90
+
 many="$(login 160 203.0.113.7 /auth/login)"
 [[ "$many" =~ ^200=([0-9]+)\ 429=([0-9]+)$ && "${BASH_REMATCH[1]}" -ge 100 ]] || fail "160 logins at once gave $many"
 login 160 203.0.113.9 /auth/reset-password >/dev/null

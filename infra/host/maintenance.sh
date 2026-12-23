@@ -34,6 +34,10 @@ PY
 
 case "${1:-}" in
   on)
+    if ! "$nginx" -T 2>/dev/null | grep 'maintenance\.on' >/dev/null; then
+      echo "nginx does not use the new site, so the switch does nothing; run install-site.sh first" >&2
+      exit 1
+    fi
     write_page "${2:-}"
     key="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
     echo "$key 1;" | install -m 600 /dev/stdin "$keys"

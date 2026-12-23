@@ -39,13 +39,15 @@ The log ends with `failed: <step>` and the state of all containers.
 
 | Failed step | What runs now | What to do |
 | --- | --- | --- |
-| before `pull` | the old version | The message names the cause: less than 5 GB free, another program on port 8082, or changed files in `/opt/241-apps` |
+| before `pull` | the old version | The message names the cause: less than 5 GB free, another program on port 8082, changed files in `/opt/241-apps`, or [settings files that cannot be read](server.md#check-the-settings) |
 | `pull` | the old version | Start the deploy again. Layers that arrived are kept |
 | `migrate <name>` | the old version, with the migrations that passed | Read the message above the failed step. Fix the migration in a new commit |
 | `start` | a mix: healthy containers are new | Read the logs of the container that is not healthy, then deploy a fix or go back |
 | `health <address>` | the new version | Read the logs of that service, then deploy a fix or go back |
 
 The same deploy can always be started again.
+
+**A lost connection** or a cancelled run does not stop a deploy that has reached the server. It goes on there, but the run shows no result and adds no tag. Read `/opt/241-apps/.git/deploy.log` on the server; it holds the output of the last deploy. Then start the same deploy again. It waits up to 15 minutes for the one that is still running. If the server itself stopped in the middle of `start`, a second try may be needed.
 
 **A pull that hangs** stops by itself after 15 minutes. If it happens twice, pull the image that is named in the log by hand on the server with `docker pull <image>`, and look at the free space with `df -h`. Then start the deploy again.
 

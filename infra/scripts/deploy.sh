@@ -59,6 +59,11 @@ while read -r tag; do
   export "${tag?}"
 done <"$tmp/tags"
 
+if ! compose config --quiet >/dev/null 2>&1; then
+  echo "the Compose file or the settings files cannot be read; see \"Check the settings\" in docs/guides/server.md" >&2
+  exit 1
+fi
+
 begin "pull"
 timeout --kill-after=30 900 docker compose -f infra/compose/compose.yaml pull --policy missing </dev/null
 

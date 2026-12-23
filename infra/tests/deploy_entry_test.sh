@@ -26,8 +26,12 @@ mkdir -p "$origin/infra/scripts"
 cat >"$origin/infra/scripts/deploy.sh" <<'STUB'
 #!/usr/bin/env bash
 echo "start $(git rev-parse HEAD)" >>"$DEPLOY_ROOT/../calls"
+echo "first line"
 sleep 0.5
+echo "second line"
+echo "third line"
 echo "end $(git rev-parse HEAD)" >>"$DEPLOY_ROOT/../calls"
+[[ ! -e "$DEPLOY_ROOT/../broken" ]] || exit 3
 STUB
 chmod +x "$origin/infra/scripts/deploy.sh"
 old_system="$(commit "old system")"
@@ -54,6 +58,18 @@ git -C "$DEPLOY_ROOT" checkout -q -- .
 
 deploy "$two" || fail "a good commit was refused: $(<"$tmp/out")"
 expect "deployed commit" "$(<"$tmp/calls")" "start $two"$'\n'"end $two"
+
+grep -q "third line" "$tmp/out" || fail "the output of the deploy is missing"
+
+touch "$tmp/broken"
+code=0
+deploy "$two" || code=$?
+expect "code of a failing deploy" "$code" 3
+rm "$tmp/broken" "$tmp/calls"
+
+SSH_ORIGINAL_COMMAND="$two" bash infra/scripts/deploy-entry.sh 2>&1 | head -1 >"$tmp/out" || true
+expect "what a lost reader saw" "$(<"$tmp/out")" "first line"
+wait_for grep -q "^end" "$tmp/calls" || fail "a lost connection stopped the deploy"
 
 rm "$tmp/calls"
 SSH_ORIGINAL_COMMAND="$one" bash infra/scripts/deploy-entry.sh &

@@ -35,4 +35,14 @@ if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   exit 1
 fi
 git checkout --quiet --detach "$commit"
-exec infra/scripts/deploy.sh
+
+log="$root/.git/deploy.log"
+: >"$log"
+setsid infra/scripts/deploy.sh >"$log" 2>&1 </dev/null &
+deploy=$!
+tail -n +1 -f --pid="$deploy" "$log" 9>&- &
+follow=$!
+code=0
+wait "$deploy" || code=$?
+wait "$follow" || true
+exit "$code"
