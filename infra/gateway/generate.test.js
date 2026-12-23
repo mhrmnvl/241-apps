@@ -19,9 +19,12 @@ const scratch = mkdtempSync(path.join(tmpdir(), 'gateway-'))
 afterAll(() => rmSync(scratch, { recursive: true }))
 
 function serverBlock(text, host) {
-  return text
-    .split(/^server \{$/m)
-    .find((block) => block.includes(`server_name ${host};`))
+  return text.split(/^server \{$/m).find((block) =>
+    block
+      .match(/server_name (.+);/)?.[1]
+      .split(' ')
+      .includes(host),
+  )
 }
 
 function serviceFor(block, url) {
@@ -56,8 +59,9 @@ describe('route map', () => {
 describe('gateway', () => {
   test.each(Object.entries(hosts.apps))(
     '%s sends every prefix of its services to them',
-    (app, { host }) => {
+    (app, { host, dev }) => {
       const block = serverBlock(config, host)
+      expect(serverBlock(config, dev) === block).toBe(true)
       expect(block).toContain(`proxy_pass http://${app}_web;`)
       for (const [service, { prefixes }] of Object.entries(SERVICE_ROUTES))
         for (const prefix of prefixes) {

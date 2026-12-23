@@ -1,18 +1,49 @@
 {
   "domain": "mts241alikhlash.sch.id",
   "apps": {
-    "academic": { "host": "academic.mts241alikhlash.sch.id" },
-    "account": { "host": "accounts.mts241alikhlash.sch.id" },
-    "admin": { "host": "admin.mts241alikhlash.sch.id" },
-    "admission": { "host": "admission.mts241alikhlash.sch.id" },
-    "assessment": { "host": "assessment.mts241alikhlash.sch.id" },
-    "correspondence": { "host": "correspondence.mts241alikhlash.sch.id" },
-    "exam": { "host": "exam.mts241alikhlash.sch.id" },
-    "finance": { "host": "finance.mts241alikhlash.sch.id" },
-    "hr": { "host": "hr.mts241alikhlash.sch.id" },
-    "inventory": { "host": "inventory.mts241alikhlash.sch.id" },
+    "academic": {
+      "host": "academic.mts241alikhlash.sch.id",
+      "dev": "dev-academic.mts241alikhlash.sch.id"
+    },
+    "account": {
+      "host": "accounts.mts241alikhlash.sch.id",
+      "dev": "dev-accounts.mts241alikhlash.sch.id"
+    },
+    "admin": {
+      "host": "admin.mts241alikhlash.sch.id",
+      "dev": "dev-admin.mts241alikhlash.sch.id"
+    },
+    "admission": {
+      "host": "admission.mts241alikhlash.sch.id",
+      "dev": "dev-admission.mts241alikhlash.sch.id"
+    },
+    "assessment": {
+      "host": "assessment.mts241alikhlash.sch.id",
+      "dev": "dev-assessment.mts241alikhlash.sch.id"
+    },
+    "correspondence": {
+      "host": "correspondence.mts241alikhlash.sch.id",
+      "dev": "dev-correspondence.mts241alikhlash.sch.id"
+    },
+    "exam": {
+      "host": "exam.mts241alikhlash.sch.id",
+      "dev": "dev-exam.mts241alikhlash.sch.id"
+    },
+    "finance": {
+      "host": "finance.mts241alikhlash.sch.id",
+      "dev": "dev-finance.mts241alikhlash.sch.id"
+    },
+    "hr": {
+      "host": "hr.mts241alikhlash.sch.id",
+      "dev": "dev-hr.mts241alikhlash.sch.id"
+    },
+    "inventory": {
+      "host": "inventory.mts241alikhlash.sch.id",
+      "dev": "dev-inventory.mts241alikhlash.sch.id"
+    },
     "portal": {
       "host": "mts241alikhlash.sch.id",
+      "dev": "dev-portal.mts241alikhlash.sch.id",
       "redirects": [
         "portal.mts241alikhlash.sch.id",
         "www.mts241alikhlash.sch.id"

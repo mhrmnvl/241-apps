@@ -125,6 +125,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.images != '[]'
     strategy:
+      fail-fast: false
       matrix:
         image: ${{ fromJSON(needs.plan.outputs.images) }}
     runs-on: ubuntu-24.04
@@ -149,13 +150,12 @@ jobs:
   deploy:
     needs: [plan, services, apps]
     if: >-
-      !cancelled() && github.repository == 'mts241alikhlash/241-apps' &&
-      needs.plan.result == 'success' &&
+      !cancelled() && needs.plan.result == 'success' &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions: {}
-    environment: production
+    environment: ${{ github.repository == 'mts241alikhlash/241-apps' && 'production' || 'dev' }}
     steps:
       - name: Deploy over SSH
         env:
@@ -165,6 +165,10 @@ jobs:
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           COMMIT: ${{ needs.plan.outputs.commit }}
         run: |
+          if [[ -z "$DEPLOY_HOST" ]]; then
+            echo "the images are ready, but this repository has no server to deploy to: DEPLOY_HOST is empty" >&2
+            exit 1
+          fi
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
@@ -175,7 +179,7 @@ jobs:
   tag:
     needs: [plan, deploy]
     if: >-
-      !cancelled() && needs.deploy.result == 'success'
+      !cancelled() && github.repository == 'mts241alikhlash/241-apps' && needs.deploy.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

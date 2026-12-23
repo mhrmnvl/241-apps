@@ -6,6 +6,7 @@ x-container: &container
   cap_drop: [ALL]
   security_opt: ['no-new-privileges:true']
   networks: [platform]
+  cgroup_parent: ${CGROUP_PARENT:-}
   logging:
     driver: json-file
     options:
@@ -32,7 +33,7 @@ services:
     <<: *app
     image: ${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}/gateway:${GATEWAY_TAG:?}
     mem_limit: 64m
-    ports: ['127.0.0.1:8082:8080']
+    ports: ['127.0.0.1:${GATEWAY_PORT:-8082}:8080']
     healthcheck:
       test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/gateway-health']
       interval: 15s
@@ -147,8 +148,8 @@ services:
 
 networks:
   platform:
-    name: 241-apps
+    name: ${NETWORK:-241-apps}
     external: true
   rdm:
-    name: rdm41_default
+    name: ${RDM_NETWORK:-rdm41_default}
     external: true

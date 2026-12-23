@@ -19,6 +19,20 @@ if $push && [[ -n "$(git status --porcelain)" ]]; then
 fi
 tags="$(infra/scripts/image-tags.sh)"
 
+push_image() {
+  local attempt
+  for attempt in 1 2 3; do
+    if docker push "$1"; then
+      return
+    fi
+    echo "push $attempt of 3 failed: $1" >&2
+    if ((attempt < 3)); then
+      sleep $((attempt * 15))
+    fi
+  done
+  return 1
+}
+
 packages=()
 for name in "$@"; do
   if [[ "$name" == *-service ]]; then
@@ -38,6 +52,6 @@ for name in "$@"; do
   echo "==> build $image"
   docker build "${options[@]}" -t "$image" .
   if $push; then
-    docker push "$image"
+    push_image "$image"
   fi
 done

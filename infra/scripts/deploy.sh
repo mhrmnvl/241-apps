@@ -2,9 +2,10 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+source infra/environment.sh "$PWD"
 export IMAGE_PREFIX="${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}"
-project=241-apps-platform
-port=8082
+project="${COMPOSE_PROJECT_NAME:-241-apps-platform}"
+port="${GATEWAY_PORT:-8082}"
 step=""
 tmp="$(mktemp -d)"
 
@@ -62,6 +63,16 @@ done <"$tmp/tags"
 if ! compose config --quiet >/dev/null 2>&1; then
   echo "the Compose file or the settings files cannot be read; see \"Check the settings\" in docs/guides/server.md" >&2
   exit 1
+fi
+
+if [[ "${RELEASE_BRANCH:-main}" == dev ]]; then
+  for rule in DATABASE_URL=_dev S3_BUCKET=-dev; do
+    wrong="$(grep -hE "^${rule%%=*}=" "$SETTINGS_DIR"/*-service.env | grep -vcE -- "${rule#*=}'?$" || true)"
+    if [[ "$wrong" != 0 ]]; then
+      echo "$wrong settings files have a ${rule%%=*} that does not end with ${rule#*=}; the dev site must not touch production" >&2
+      exit 1
+    fi
+  done
 fi
 
 begin "pull"

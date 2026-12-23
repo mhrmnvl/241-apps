@@ -44,7 +44,7 @@ mkdir -p "$tmp/bin" "$STATE" "$code"/{crates,services/identity-service,apps/exam
 cat >"$tmp/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 if [[ "$1" == compose ]]; then
-  echo "$* [${IDENTITY_SERVICE_TAG:-}]" >>"$STATE/calls"
+  echo "$* [${IDENTITY_SERVICE_TAG:-}] <${COMPOSE_PROJECT_NAME:-}>" >>"$STATE/calls"
 else
   echo "$*" >>"$STATE/calls"
 fi
@@ -55,7 +55,7 @@ fi
 if [[ -n "${FAIL_ON:-}" && "$*" == *"$FAIL_ON"* ]]; then exit 1; fi
 case "$1 ${2:-}" in
   "info "*) echo / ;;
-  "ps "*) if [[ -n "${HOLDER:-}" ]]; then printf 'holder\t127.0.0.1:8082->8080/tcp\n'; fi ;;
+  "ps "*) if [[ -n "${HOLDER:-}" ]]; then printf 'holder\t127.0.0.1:%s->8080/tcp\n' "${GATEWAY_PORT:-8082}"; fi ;;
   "inspect "*) echo "$HOLDER" ;;
   "image ls") cat "$STATE/images" ;;
   "image rm")
@@ -80,6 +80,7 @@ STUB
 chmod +x "$tmp/bin"/*
 
 cp infra/scripts/{deploy,image-tags}.sh "$code/infra/scripts/"
+cp infra/environment.sh infra/dev-site.conf "$code/infra/"
 cp infra/compose/compose.yaml "$code/infra/compose/"
 cp infra/gateway/health-checks.txt "$code/infra/gateway/"
 for file in Cargo.toml Cargo.lock rust-toolchain.toml crates/x services/Dockerfile services/identity-service/x .dockerignore \
@@ -150,5 +151,31 @@ expect "images after a failing removal" "$(<"$STATE/images")" "$before"
 passes
 expect "previous" "$(ref previous)" "$second"
 expect "images that stay" "$(sort "$STATE/images")" "$(sort -u "$tmp/second" "$tmp/third" "$tmp/others")"
+
+sed -i "s|=/etc/241-apps-dev|=$tmp/etc-dev|" "$code/infra/dev-site.conf"
+commit "settings folder of the test" >/dev/null
+git clone -q "$code" "$tmp/241-apps-dev"
+code="$tmp/241-apps-dev"
+mkdir -p "$tmp/etc-dev/services"
+settings() {
+  printf 'DATABASE_URL=postgresql://user:made-up@db:5432/%s\nS3_BUCKET=%s\n' "$1" "$2" >"$tmp/etc-dev/services/hr-service.env"
+}
+settings academic_dev files-dev
+cp "$tmp/etc-dev/services/hr-service.env" "$tmp/etc-dev/services/academic-service.env"
+settings hr files-dev
+fails "1 settings files have a DATABASE_URL that does not end with _dev"
+expect "calls with a production database" "$(steps)" ""
+if grep -q made-up "$tmp/out"; then fail "a value of a settings file is in the log"; fi
+settings hr_dev files
+fails "1 settings files have a S3_BUCKET that does not end with -dev"
+settings hr_dev "'files-dev'"
+fails "8083 is used by another program" LISTENS="LISTEN 0 511 127.0.0.1:8083"
+fails "holder, which is not part of 241-apps-dev" HOLDER=241-apps-platform
+cp "$STATE/images" "$tmp/before"
+passes HOLDER=241-apps-dev
+expect "order of a dev deploy" "$(steps)" "pull --migrate up curl"
+expect "projects of a dev deploy" "$(sed -n 's/^compose .*<\(.*\)>$/\1/p' "$STATE/calls" | sort -u)" 241-apps-dev
+expect "ports of a dev deploy" "$(sed -n 's|^curl .*http://127.0.0.1:\([0-9]*\)/.*|\1|p' "$STATE/calls" | sort -u)" 8083
+expect "images of production after a dev deploy" "$(<"$STATE/images")" "$(<"$tmp/before")"
 
 echo PASS

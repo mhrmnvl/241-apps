@@ -1,0 +1,6 @@
+[Unit]
+Description=All containers of the dev site
+
+[Slice]
+MemoryMax=1G
+CPUWeight=20

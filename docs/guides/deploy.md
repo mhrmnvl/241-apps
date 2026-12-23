@@ -6,7 +6,7 @@ A release is one commit on `main` of `mts241alikhlash/241-apps`. Nothing goes li
 
 | Repository | Branch | Holds |
 | --- | --- | --- |
-| `mhrmnvl/241-apps` | `dev` | All work: branches, pull requests, Dependabot and the [full gate](../standards/testing.md#full-gate) |
+| `mhrmnvl/241-apps` | `dev` | All work: branches, pull requests, Dependabot and the [full gate](../standards/testing.md#full-gate). Its Deploy goes to the [dev site](dev-site.md) |
 | `mts241alikhlash/241-apps` | `main` | Only commits that are released. Its Actions page shows only Deploy |
 
 On the computer the first one is the remote `origin`, the second one `production`:

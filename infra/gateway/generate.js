@@ -49,7 +49,7 @@ function redirectBlock({ host, redirects = [] }) {
   ]
 }
 
-function appBlock(app, { host }, routes, services) {
+function appBlock(app, { host, dev }, routes, services) {
   const prefixes = services
     .flatMap((service) =>
       routes[service].prefixes.map((prefix) => [prefix, service]),
@@ -69,7 +69,7 @@ function appBlock(app, { host }, routes, services) {
     .join('\n')
   return `server {
     listen 8080;
-    server_name ${host};
+    server_name ${[host, dev].filter(Boolean).join(' ')};
 
 ${securityHeaders('    ')}
 
