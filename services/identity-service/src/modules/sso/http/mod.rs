@@ -40,7 +40,10 @@ pub async fn google(
     OptionalPeerIp(peer_ip): OptionalPeerIp,
     headers: HeaderMap,
 ) -> Response {
-    if let Err(resp) = state.rate_limiter.check_auth(&headers, peer_ip, None) {
+    if let Err(resp) = state
+        .rate_limiter
+        .check_auth(&headers, peer_ip, Some("sso/google"))
+    {
         return resp;
     }
     let Some(client) = &state.google_oauth else {
