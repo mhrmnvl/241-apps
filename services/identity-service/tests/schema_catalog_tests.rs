@@ -35,7 +35,7 @@ async fn migration_seeds_lightweight_reference_rows_and_enforces_enum_checks(
 #[test]
 fn catalog_merges_501_unique_permissions_34_roles_and_13_sso_apps() {
     let perms = catalog::system_permissions();
-    assert_eq!(perms.len(), 501);
+    assert_eq!(perms.len(), 502);
     assert_eq!(catalog::break_glass_role_code(), "SUPER_ADMIN");
     assert_eq!(catalog::applicant_role_code(), "APPLICANT");
     assert_eq!(catalog::native_exam_role_codes(), &["STUDENT", "TEACHER"]);
@@ -62,27 +62,20 @@ fn catalog_merges_501_unique_permissions_34_roles_and_13_sso_apps() {
 }
 
 #[test]
-fn catalog_grants_rdm_push_all_only_to_operator_and_academic_admin() {
-    let perms = catalog::system_permissions();
-    assert!(
-        perms
+fn only_operator_and_academic_admin_act_for_every_class() {
+    for permission in ["assessment-items.rdm-push-all", "persis-reports.manage"] {
+        assert!(
+            catalog::system_permissions()
+                .iter()
+                .any(|known| known.code == permission)
+        );
+        let holders: Vec<_> = catalog::default_roles()
             .iter()
-            .any(|p| p.code == "assessment-items.rdm-push-all")
-    );
-    let has_rdm_push_all = |role_code: &str| {
-        catalog::default_roles()
-            .iter()
-            .find(|r| r.code == role_code)
-            .is_some_and(|r| {
-                r.grants
-                    .iter()
-                    .any(|g| g == "assessment-items.rdm-push-all")
-            })
-    };
-    assert!(has_rdm_push_all("OPERATOR"));
-    assert!(has_rdm_push_all("ACADEMIC_ADMIN"));
-    assert!(!has_rdm_push_all("TEACHER"));
-    assert!(!has_rdm_push_all("PRINCIPAL"));
+            .filter(|role| role.grants.iter().any(|grant| grant == permission))
+            .map(|role| role.code.as_str())
+            .collect();
+        assert_eq!(holders, ["ACADEMIC_ADMIN", "OPERATOR"], "{permission}");
+    }
 }
 
 #[test]
@@ -194,7 +187,7 @@ async fn a_new_permission_reaches_existing_default_roles_once(pool: PgPool) -> T
 async fn sync_catalog_seed_admin_and_seed_regions_are_idempotent(pool: PgPool) -> TestResult {
     let first = catalog::sync::sync_catalog(&pool).await?;
     let second = catalog::sync::sync_catalog(&pool).await?;
-    assert_eq!(first.total_permissions, 501);
+    assert_eq!(first.total_permissions, 502);
     assert_eq!(first.newly_created_roles, 34);
     assert_eq!(second.newly_created_roles, 0);
 

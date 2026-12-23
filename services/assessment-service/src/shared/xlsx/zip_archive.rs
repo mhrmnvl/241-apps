@@ -25,7 +25,7 @@ impl DecompressionBudget {
         }
     }
 
-    pub(crate) fn read_entry_text<R: Read>(&mut self, reader: &mut R) -> Result<String, XlsxError> {
+    fn read_entry_bytes<R: Read>(&mut self, reader: &mut R) -> Result<Vec<u8>, XlsxError> {
         let mut out = Vec::new();
         let mut chunk = [0_u8; 8192];
         loop {
@@ -39,7 +39,7 @@ impl DecompressionBudget {
             self.remaining -= read_len;
             out.extend_from_slice(&chunk[..read_len]);
         }
-        String::from_utf8(out).map_err(|_| XlsxError::Invalid)
+        Ok(out)
     }
 }
 
@@ -68,8 +68,17 @@ pub(crate) fn read_zip_text(
     name: &str,
     budget: &mut DecompressionBudget,
 ) -> Result<String, XlsxError> {
+    let bytes = read_zip_bytes(archive, name, budget)?;
+    String::from_utf8(bytes).map_err(|_| XlsxError::Invalid)
+}
+
+pub(crate) fn read_zip_bytes(
+    archive: &mut ZipArchive<Cursor<&[u8]>>,
+    name: &str,
+    budget: &mut DecompressionBudget,
+) -> Result<Vec<u8>, XlsxError> {
     let mut entry = archive.by_name(name).map_err(|_| XlsxError::Invalid)?;
-    budget.read_entry_text(&mut entry)
+    budget.read_entry_bytes(&mut entry)
 }
 
 fn scan_tag_attrs<'a>(xml: &'a str, tag_name: &str) -> Vec<&'a str> {

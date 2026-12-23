@@ -29,7 +29,7 @@ use crate::common::{
 };
 
 #[derive(Default, Clone)]
-pub struct RaporWorld {
+pub struct ReportWorld {
     pub setting: Option<AcademicSettingSummary>,
     pub active_semester: Option<ActiveSemester>,
     pub semesters: HashMap<Uuid, SemesterSummary>,
@@ -61,7 +61,7 @@ pub struct RaporWorld {
 }
 
 struct WorldResponder {
-    world: Arc<RwLock<RaporWorld>>,
+    world: Arc<RwLock<ReportWorld>>,
 }
 
 impl Respond for WorldResponder {
@@ -104,8 +104,14 @@ fn extract_ids(body: &Value, key: &str) -> Vec<Uuid> {
         })
 }
 
+fn by_ids<T: serde::Serialize>(known: &HashMap<Uuid, T>, body: &Value) -> ResponseTemplate {
+    let ids = extract_ids(body, "ids");
+    let found: Vec<_> = ids.iter().filter_map(|id| known.get(id)).collect();
+    ok_json(&json!(found))
+}
+
 fn route_academic(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     query: &HashMap<String, String>,
@@ -116,7 +122,7 @@ fn route_academic(
 }
 
 fn route_academic_core(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     query: &HashMap<String, String>,
@@ -137,18 +143,10 @@ fn route_academic_core(
         return Some(ok_json(&json!(world.semesters.get(&id))));
     }
     if verb == "POST" && path == "/semesters/by-ids" {
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.semesters.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(by_ids(&world.semesters, body));
     }
     if verb == "POST" && path == "/classrooms/by-ids" {
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.classrooms.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(by_ids(&world.classrooms, body));
     }
     if verb == "GET" && path == "/classrooms/supervises" {
         let key = (
@@ -163,7 +161,7 @@ fn route_academic_core(
 }
 
 fn route_academic_extra(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     query: &HashMap<String, String>,
@@ -187,10 +185,12 @@ fn route_academic_extra(
         ));
     }
     if verb == "POST" && path == "/teaching-assignments/by-ids" {
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.teaching_assignments.get(id).cloned())
-            .collect();
+        return Some(by_ids(&world.teaching_assignments, body));
+    }
+    if verb == "GET" && path == "/teaching-assignments/by-classroom" {
+        let classroom = parse_q(query, "classroomId")?;
+        let all = world.teaching_assignments.values();
+        let list: Vec<_> = all.filter(|a| a.classroom_id == classroom).collect();
         return Some(ok_json(&json!(list)));
     }
     if verb == "POST" && path == "/curriculum-subjects/passing-scores" {
@@ -209,7 +209,7 @@ fn route_academic_extra(
 }
 
 fn route_academic_curriculum(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     body: &Value,
@@ -243,17 +243,13 @@ fn route_academic_curriculum(
         return Some(ok_json(&json!(list)));
     }
     if verb == "POST" && path == "/subjects/by-ids" {
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.subjects.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(by_ids(&world.subjects, body));
     }
     None
 }
 
 fn route_enrollments_students(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     query: &HashMap<String, String>,
@@ -271,11 +267,7 @@ fn route_enrollments_students(
     }
     if verb == "POST" && path == "/student-enrollments/by-ids" {
         world.enrollment_by_ids_calls.fetch_add(1, Ordering::SeqCst);
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.enrollments.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(by_ids(&world.enrollments, body));
     }
     if verb == "GET" && path.starts_with("/student-enrollments/active/") {
         let stu = path
@@ -310,7 +302,7 @@ fn route_enrollments_students(
     route_enrollments_search_and_students(world, verb, path, body)
 }
 
-fn route_enrollment_search(world: &RaporWorld, body: &Value) -> ResponseTemplate {
+fn route_enrollment_search(world: &ReportWorld, body: &Value) -> ResponseTemplate {
     world.enrollment_search_calls.fetch_add(1, Ordering::SeqCst);
     let student_id = body
         .get("studentId")
@@ -347,7 +339,7 @@ fn route_enrollment_search(world: &RaporWorld, body: &Value) -> ResponseTemplate
 }
 
 fn route_enrollments_search_and_students(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     body: &Value,
@@ -365,17 +357,13 @@ fn route_enrollments_search_and_students(
         ));
     }
     if verb == "POST" && path == "/students/personal-data/by-ids" {
-        let list: Vec<_> = extract_ids(body, "ids")
-            .iter()
-            .filter_map(|id| world.biodata.get(id).cloned())
-            .collect();
-        return Some(ok_json(&json!(list)));
+        return Some(by_ids(&world.biodata, body));
     }
     None
 }
 
 fn route_hr_profiles(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     body: &Value,
@@ -406,7 +394,7 @@ fn route_hr_profiles(
 }
 
 fn route_profiles_and_addresses(
-    world: &RaporWorld,
+    world: &ReportWorld,
     verb: &str,
     path: &str,
     body: &Value,
@@ -441,14 +429,14 @@ fn route_profiles_and_addresses(
 
 pub struct TestCtx {
     pub app: Router,
-    pub world: Arc<RwLock<RaporWorld>>,
+    pub world: Arc<RwLock<ReportWorld>>,
     pub audit: Arc<MockAuditLogClient>,
     pub _server: MockServer,
 }
 
 pub async fn setup_app(
     pool: PgPool,
-    world: RaporWorld,
+    world: ReportWorld,
     identity: MockIdentityPort,
     principal_role_code: Option<&str>,
 ) -> Result<TestCtx, Box<dyn std::error::Error>> {
@@ -473,7 +461,7 @@ pub async fn setup_app(
 }
 
 pub fn register_semester(
-    world: &mut RaporWorld,
+    world: &mut ReportWorld,
     sem_id: Uuid,
     ay_id: Uuid,
     type_name: &str,

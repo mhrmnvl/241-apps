@@ -788,6 +788,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/persis-reports/classrooms/{classroomId}/filled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_persis_filled"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-reports/classrooms/{classroomId}/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["handle_persis_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-reports/classrooms/{classroomId}/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_persis_roster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-reports/classrooms/{classroomId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_persis_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-reports/setting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handle_get_persis_setting"];
+        put: operations["handle_replace_persis_setting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/report-card-formats/classrooms/{classroomId}/data": {
         parameters: {
             query?: never;
@@ -1388,6 +1468,29 @@ export interface components {
                 /** Format: uuid */
                 semesterId?: string | null;
                 semesterName?: string | null;
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_PersisClassStatusDto: {
+            data: {
+                package?: components["schemas"]["PersisPackageInfoDto"] | null;
+                programs: components["schemas"]["PersisProgramStatusDto"][];
+                subjects: components["schemas"]["PersisSubjectStatusDto"][];
+            };
+            message: string;
+            /** Format: int32 */
+            statusCode: number;
+        };
+        ApiResponse_PersisReportSettingDto: {
+            data: {
+                /** Format: int32 */
+                aboveTargetMin: number;
+                bandDescriptions: components["schemas"]["PersisBandDescriptionsDto"][];
+                /** Format: int32 */
+                onTargetMin: number;
+                subjectMapping: components["schemas"]["PersisSubjectMappingDto"][];
             };
             message: string;
             /** Format: int32 */
@@ -2803,6 +2906,52 @@ export interface components {
             name: string;
             phone: string;
             relation: string;
+        };
+        PersisBandDescriptionsDto: {
+            descriptions: string[];
+            persisName: string;
+        };
+        PersisClassStatusDto: {
+            package?: components["schemas"]["PersisPackageInfoDto"] | null;
+            programs: components["schemas"]["PersisProgramStatusDto"][];
+            subjects: components["schemas"]["PersisSubjectStatusDto"][];
+        };
+        PersisPackageInfoDto: {
+            packageCode: string;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        PersisPackageUploadForm: {
+            /** Format: binary */
+            file: string;
+        };
+        PersisProgramStatusDto: {
+            counts: {
+                [key: string]: number;
+            };
+            name: string;
+        };
+        PersisReportSettingDto: {
+            /** Format: int32 */
+            aboveTargetMin: number;
+            bandDescriptions: components["schemas"]["PersisBandDescriptionsDto"][];
+            /** Format: int32 */
+            onTargetMin: number;
+            subjectMapping: components["schemas"]["PersisSubjectMappingDto"][];
+        };
+        PersisSubjectMappingDto: {
+            appSubject?: string | null;
+            persisName: string;
+        };
+        /** @enum {string} */
+        PersisSubjectState: "ready" | "incomplete" | "unmapped";
+        PersisSubjectStatusDto: {
+            persisName: string;
+            scored: number;
+            sourceSubject?: string | null;
+            state: components["schemas"]["PersisSubjectState"];
+            teacher?: string | null;
+            total: number;
         };
         /** @enum {string} */
         PredicateLetter: "A" | "B" | "C" | "D";
@@ -6525,6 +6674,314 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_persis_filled: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The package filled from the app */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_persis_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PersisPackageUploadForm"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PersisClassStatusDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_persis_roster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Class list in the PERSIS layout */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_persis_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PersisClassStatusDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_get_persis_setting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PersisReportSettingDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    handle_replace_persis_setting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersisReportSettingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PersisReportSettingDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

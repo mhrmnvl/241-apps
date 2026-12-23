@@ -1,3 +1,4 @@
+pub(crate) mod attachment;
 pub mod classroom_lock;
 pub mod exam_sync;
 pub mod grading;

@@ -100,6 +100,7 @@ export const SERVICE_ROUTES = {
       '/extracurricular-scores',
       '/final-scores',
       '/homeroom',
+      '/persis-reports',
       '/report-card-formats',
       '/student-report-cards',
       '/student-scores',

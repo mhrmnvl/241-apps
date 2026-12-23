@@ -16,7 +16,7 @@ use assessment_service::platform::student_identity::{
 use axum::http::{Method, StatusCode};
 use common::{MockIdentityPort, PROVISIONING_TOKEN, TestResult, send_json};
 use report_cards_and_rapor_tests::helpers::{
-    RaporWorld, delete, get, make_address_wire, make_assignment, make_classroom, make_enrollment,
+    ReportWorld, delete, get, make_address_wire, make_assignment, make_classroom, make_enrollment,
     make_profile, patch, post, put, register_semester, seed_attendance, seed_submission, setup_app,
 };
 use serde_json::{Value, json};
@@ -37,7 +37,7 @@ fn all_perms() -> &'static [&'static str] {
 }
 
 struct ClassFixture {
-    world: RaporWorld,
+    world: ReportWorld,
     ay_id: Uuid,
     sem_id: Uuid,
     grade_id: Uuid,
@@ -52,7 +52,7 @@ struct ClassFixture {
 }
 
 fn seed_world_subjects(
-    world: &mut RaporWorld,
+    world: &mut ReportWorld,
     grade_id: Uuid,
     sub_fiqh: Uuid,
     sub_math: Uuid,
@@ -105,7 +105,7 @@ fn seed_world_subjects(
 }
 
 fn seed_world_students(
-    world: &mut RaporWorld,
+    world: &mut ReportWorld,
     cls_id: Uuid,
     sem_id: Uuid,
 ) -> (Uuid, Uuid, Uuid, Uuid) {
@@ -135,7 +135,7 @@ fn seed_world_students(
 }
 
 fn seed_world_assignments(
-    world: &mut RaporWorld,
+    world: &mut ReportWorld,
     cls_id: Uuid,
     sem_id: Uuid,
     grade_and_ay: (Uuid, Uuid),
@@ -172,7 +172,7 @@ fn seed_world_assignments(
 }
 
 fn build_class_fixture(semester_type: &str) -> ClassFixture {
-    let mut world = RaporWorld::default();
+    let mut world = ReportWorld::default();
     let (ay_id, sem_id, grade_id, cls_id) = (
         Uuid::new_v4(),
         Uuid::new_v4(),
@@ -222,7 +222,7 @@ async fn rapor_settings_defaults_and_validation(pool: PgPool) -> TestResult {
     let identity = MockIdentityPort::new()
         .with_user("admin", Uuid::new_v4(), all_perms())
         .with_user("reader", Uuid::new_v4(), &["report-cards.read"]);
-    let ctx = setup_app(pool, RaporWorld::default(), identity, None).await?;
+    let ctx = setup_app(pool, ReportWorld::default(), identity, None).await?;
 
     let (st, body) = get(&ctx.app, "/report-card-formats/settings", Some("reader")).await?;
     assert_eq!(st, StatusCode::OK);
@@ -717,7 +717,7 @@ async fn internal_averages_auth_schema_and_soft_delete_filter(pool: PgPool) -> T
     sqlx::query("INSERT INTO report_cards (enrollment_id, total_average, deleted_at) VALUES ($1, 91.0, NOW())")
         .bind(enr_del).execute(&pool).await?;
 
-    let ctx = setup_app(pool, RaporWorld::default(), MockIdentityPort::new(), None).await?;
+    let ctx = setup_app(pool, ReportWorld::default(), MockIdentityPort::new(), None).await?;
     let (st, _) = send_json(
         &ctx.app,
         Method::POST,

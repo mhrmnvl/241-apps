@@ -26,7 +26,7 @@ use sqlx::PgPool;
 use sqlx::postgres::PgQueryResult;
 use tower::ServiceExt as _;
 
-const EXPECTED_TABLES: [&str; 17] = [
+const EXPECTED_TABLES: [&str; 19] = [
     "assessment_weights",
     "assessment_items",
     "student_scores",
@@ -44,6 +44,8 @@ const EXPECTED_TABLES: [&str; 17] = [
     "cocurricular_scores",
     "rdm_accounts",
     "rdm_pushes",
+    "persis_report_settings",
+    "persis_report_packages",
 ];
 
 fn base_env() -> HashMap<&'static str, String> {
@@ -296,7 +298,7 @@ async fn assert_tables_columns_and_rdm_seed(pool: &PgPool) -> TestResult {
     )
     .fetch_all(pool)
     .await?;
-    assert_eq!(tables.len(), 17);
+    assert_eq!(tables.len(), 19);
     let table_set: HashSet<&str> = tables.iter().map(String::as_str).collect();
     for expected in EXPECTED_TABLES {
         assert!(table_set.contains(expected), "missing table {expected}");
@@ -483,7 +485,7 @@ async fn assert_attendances_nulls_not_distinct_and_gin_index(pool: &PgPool) -> T
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn schema_creates_all_17_tables_seeds_rdm_and_enforces_checks_and_nulls_not_distinct(
+async fn schema_creates_all_19_tables_seeds_rdm_and_enforces_checks_and_nulls_not_distinct(
     pool: PgPool,
 ) -> TestResult {
     assert_tables_columns_and_rdm_seed(&pool).await?;

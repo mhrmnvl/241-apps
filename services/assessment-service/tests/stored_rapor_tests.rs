@@ -8,7 +8,7 @@ use assessment_service::platform::academic_lookup::SubjectNameRef;
 use axum::http::StatusCode;
 use common::{MockIdentityPort, TestResult};
 use helpers::{
-    RaporWorld, TestCtx, get, make_assignment, make_classroom, make_enrollment, make_profile,
+    ReportWorld, TestCtx, get, make_assignment, make_classroom, make_enrollment, make_profile,
     register_semester, seed_submission, setup_app,
 };
 use serde_json::{Value, json};
@@ -50,7 +50,7 @@ impl std::io::Write for LogLines {
 }
 
 struct OneStudent {
-    world: RaporWorld,
+    world: ReportWorld,
     semester: Uuid,
     classroom: Uuid,
     assignment: Uuid,
@@ -59,7 +59,7 @@ struct OneStudent {
 }
 
 fn one_student() -> OneStudent {
-    let mut world = RaporWorld::default();
+    let mut world = ReportWorld::default();
     let [year, semester, grade, classroom, subject, assignment] = [(); 6].map(|()| Uuid::new_v4());
     let [student, user, enrollment] = [(); 3].map(|()| Uuid::new_v4());
     register_semester(&mut world, semester, year, "Ganjil", "2026/2027", true);

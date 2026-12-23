@@ -16,6 +16,7 @@ use crate::modules;
 use crate::state::AssessmentState;
 
 const MAX_UPLOAD_BODY_BYTES: usize = 3 * 1024 * 1024;
+const MAX_PACKAGE_BODY_BYTES: usize = 6 * 1024 * 1024;
 
 pub fn build_router(state: AssessmentState) -> Router {
     let standard_timeout = Duration::from_secs(DEFAULT_REQUEST_TIMEOUT_SECS);
@@ -33,25 +34,20 @@ pub fn build_router(state: AssessmentState) -> Router {
             standard_timeout,
         ));
 
-    let bulk_routes = modules::bulk_router()
-        .layer(DefaultBodyLimit::max(DEFAULT_BODY_LIMIT_BYTES))
-        .layer(body_limit_layer(DEFAULT_BODY_LIMIT_BYTES))
-        .layer(TimeoutLayer::with_status_code(
-            StatusCode::REQUEST_TIMEOUT,
-            bulk_timeout,
-        ));
-
-    let upload_routes = modules::upload_router()
-        .layer(DefaultBodyLimit::max(MAX_UPLOAD_BODY_BYTES))
-        .layer(body_limit_layer(MAX_UPLOAD_BODY_BYTES))
-        .layer(TimeoutLayer::with_status_code(
-            StatusCode::REQUEST_TIMEOUT,
-            bulk_timeout,
-        ));
+    let limited = |routes: Router<AssessmentState>, max_bytes| {
+        routes
+            .layer(DefaultBodyLimit::max(max_bytes))
+            .layer(body_limit_layer(max_bytes))
+            .layer(TimeoutLayer::with_status_code(
+                StatusCode::REQUEST_TIMEOUT,
+                bulk_timeout,
+            ))
+    };
 
     let router = standard_routes
-        .merge(bulk_routes)
-        .merge(upload_routes)
+        .merge(limited(modules::bulk_router(), DEFAULT_BODY_LIMIT_BYTES))
+        .merge(limited(modules::upload_router(), MAX_UPLOAD_BODY_BYTES))
+        .merge(limited(modules::package_router(), MAX_PACKAGE_BODY_BYTES))
         .with_state(state)
         .merge(health);
 

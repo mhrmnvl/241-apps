@@ -2088,6 +2088,12 @@
     "description": "Manage permissions"
   },
   {
+    "module": "persis-reports",
+    "action": "manage",
+    "code": "persis-reports.manage",
+    "description": "Prepare Rapor Digital PERSIS packages filled from report-card scores"
+  },
+  {
     "module": "portal-agendas",
     "action": "create",
     "code": "portal-agendas.create",

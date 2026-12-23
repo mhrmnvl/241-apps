@@ -1051,6 +1051,108 @@
         ],
         "type": "object"
       },
+      "ApiResponse_PersisClassStatusDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "package": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PersisPackageInfoDto"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "programs": {
+                "items": {
+                  "$ref": "#/components/schemas/PersisProgramStatusDto"
+                },
+                "type": "array"
+              },
+              "subjects": {
+                "items": {
+                  "$ref": "#/components/schemas/PersisSubjectStatusDto"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "subjects",
+              "programs"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ApiResponse_PersisReportSettingDto": {
+        "properties": {
+          "data": {
+            "properties": {
+              "aboveTargetMin": {
+                "format": "int32",
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "bandDescriptions": {
+                "items": {
+                  "$ref": "#/components/schemas/PersisBandDescriptionsDto"
+                },
+                "type": "array"
+              },
+              "onTargetMin": {
+                "format": "int32",
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "subjectMapping": {
+                "items": {
+                  "$ref": "#/components/schemas/PersisSubjectMappingDto"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "subjectMapping",
+              "bandDescriptions",
+              "aboveTargetMin",
+              "onTargetMin"
+            ],
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
       "ApiResponse_PublishClassReportCardDto": {
         "properties": {
           "data": {
@@ -6512,6 +6614,204 @@
           "relation",
           "name",
           "phone"
+        ],
+        "type": "object"
+      },
+      "PersisBandDescriptionsDto": {
+        "properties": {
+          "descriptions": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 5,
+            "type": "array"
+          },
+          "persisName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "persisName",
+          "descriptions"
+        ],
+        "type": "object"
+      },
+      "PersisClassStatusDto": {
+        "properties": {
+          "package": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersisPackageInfoDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "programs": {
+            "items": {
+              "$ref": "#/components/schemas/PersisProgramStatusDto"
+            },
+            "type": "array"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/PersisSubjectStatusDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "subjects",
+          "programs"
+        ],
+        "type": "object"
+      },
+      "PersisPackageInfoDto": {
+        "properties": {
+          "packageCode": {
+            "type": "string"
+          },
+          "uploadedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "packageCode",
+          "uploadedAt"
+        ],
+        "type": "object"
+      },
+      "PersisPackageUploadForm": {
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "PersisProgramStatusDto": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "counts"
+        ],
+        "type": "object"
+      },
+      "PersisReportSettingDto": {
+        "properties": {
+          "aboveTargetMin": {
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "bandDescriptions": {
+            "items": {
+              "$ref": "#/components/schemas/PersisBandDescriptionsDto"
+            },
+            "type": "array"
+          },
+          "onTargetMin": {
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "subjectMapping": {
+            "items": {
+              "$ref": "#/components/schemas/PersisSubjectMappingDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "subjectMapping",
+          "bandDescriptions",
+          "aboveTargetMin",
+          "onTargetMin"
+        ],
+        "type": "object"
+      },
+      "PersisSubjectMappingDto": {
+        "properties": {
+          "appSubject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "persisName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "persisName"
+        ],
+        "type": "object"
+      },
+      "PersisSubjectState": {
+        "enum": [
+          "ready",
+          "incomplete",
+          "unmapped"
+        ],
+        "type": "string"
+      },
+      "PersisSubjectStatusDto": {
+        "properties": {
+          "persisName": {
+            "type": "string"
+          },
+          "scored": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sourceSubject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/PersisSubjectState"
+          },
+          "teacher": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "persisName",
+          "scored",
+          "total",
+          "state"
         ],
         "type": "object"
       },
@@ -13359,6 +13659,374 @@
         },
         "tags": [
           "Homeroom"
+        ]
+      }
+    },
+    "/persis-reports/classrooms/{classroomId}/filled": {
+      "get": {
+        "operationId": "handle_persis_filled",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classroomId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {}
+            },
+            "description": "The package filled from the app"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "PERSIS Report"
+        ]
+      }
+    },
+    "/persis-reports/classrooms/{classroomId}/package": {
+      "post": {
+        "operationId": "handle_persis_upload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classroomId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PersisPackageUploadForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PersisClassStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "PERSIS Report"
+        ]
+      }
+    },
+    "/persis-reports/classrooms/{classroomId}/roster": {
+      "get": {
+        "operationId": "handle_persis_roster",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classroomId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            },
+            "description": "Class list in the PERSIS layout"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "PERSIS Report"
+        ]
+      }
+    },
+    "/persis-reports/classrooms/{classroomId}/status": {
+      "get": {
+        "operationId": "handle_persis_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "classroomId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PersisClassStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "PERSIS Report"
+        ]
+      }
+    },
+    "/persis-reports/setting": {
+      "get": {
+        "operationId": "handle_get_persis_setting",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PersisReportSettingDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "PERSIS Report"
+        ]
+      },
+      "put": {
+        "operationId": "handle_replace_persis_setting",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersisReportSettingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PersisReportSettingDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "PERSIS Report"
         ]
       }
     },

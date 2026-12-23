@@ -175,14 +175,14 @@ fn publish_world(
     semester: Uuid,
     assignment: Uuid,
     enrollment: Uuid,
-) -> cards::RaporWorld {
+) -> cards::ReportWorld {
     let (year, grade, subject, user) = (
         Uuid::new_v4(),
         Uuid::new_v4(),
         Uuid::new_v4(),
         Uuid::new_v4(),
     );
-    let mut world = cards::RaporWorld::default();
+    let mut world = cards::ReportWorld::default();
     cards::register_semester(&mut world, semester, year, "Ganjil", "2026/2027", true);
     world.classrooms.insert(
         classroom,
