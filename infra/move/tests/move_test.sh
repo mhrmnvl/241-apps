@@ -3,7 +3,7 @@ set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 all="identity academic student hr presence inventory portal admission assessment exam finance correspondence"
-scenarios=(whole_way check_stops trial_leaves_nothing killed_in_the_seventh back_from_every_state)
+scenarios=(whole_way check_stops trial_leaves_nothing killed_in_the_seventh back_from_every_state second_move)
 REAL_DOCKER=$(command -v docker)
 export REAL_DOCKER MOVE_TEST_CONTAINER="${MOVE_TEST_CONTAINER:-241-apps-postgres-1}"
 
@@ -39,13 +39,27 @@ prepare() {
   mkdir -p "$FAKE"/{bin,containers,www,settings,files/queries,files/totals,infra/host,infra/scripts,infra/compose}
   ln -s "$here/fake_docker.sh" "$FAKE/bin/docker"
   export PATH="$FAKE/bin:$PATH"
-  touch "$FAKE/calls" "$FAKE/out" "$FAKE/www/health" "$FAKE/infra/compose/compose.yaml"
+  touch "$FAKE/calls" "$FAKE/out" "$FAKE/www/health" "$FAKE/www/gateway" "$FAKE/infra/compose/compose.yaml"
   export MOVE_PG="$REAL_DOCKER exec -i -e PGUSER=mts241 $MOVE_TEST_CONTAINER"
   export MOVE_BACKUP="bash $FAKE/backup.sh" MOVE_STATE="$FAKE/state" MOVE_INFRA="$FAKE/infra" MOVE_FILES="$FAKE/files"
   export SETTINGS_DIR="$FAKE/settings" OLD_SETTINGS_DIR="$FAKE/old" IMAGE_PREFIX=registry MOVE_WAIT=5
+  export BACKUP_ROOT="$FAKE/backups" OLD_GATEWAY="file://$FAKE/www/gateway"
+  printf '#!/bin/sh\necho "ExecStart={ path=/opt/backup.sh }"\n' >"$FAKE/bin/systemctl"
+  chmod +x "$FAKE/bin/systemctl"
   cat >"$FAKE/backup.sh" <<'SCRIPT'
 echo backup >>"$FAKE/calls"
-[[ ! -e $FAKE/broken_backup ]]
+[[ ! -e $FAKE/broken_backup ]] || exit 1
+[[ ! -e $FAKE/other_backup ]] || exit 0
+day=$BACKUP_ROOT/$(TZ=Asia/Jakarta date +%F)
+mkdir -p "$day"
+for db in $MOVE_DATABASES; do
+  echo dump >"$day/$MOVE_DB_PREFIX$db.dump.age"
+done
+[[ ! -e $FAKE/empty_backup ]] || : >"$day/$MOVE_DB_PREFIX$(cat "$FAKE/empty_backup").dump.age"
+[[ ! -e $FAKE/late ]] || "$REAL_DOCKER" exec "$MOVE_TEST_CONTAINER" psql -U mts241 -d "${MOVE_DB_PREFIX}exam" \
+  -c "SET application_name = 'late'" -c 'SELECT pg_sleep(600)' >/dev/null 2>&1 </dev/null 9>&- &
+until [[ ! -e $FAKE/late ]] || "$REAL_DOCKER" exec "$MOVE_TEST_CONTAINER" psql -U mts241 -d postgres -At \
+  -c "SELECT 1 FROM pg_stat_activity WHERE application_name = 'late' AND datname = '${MOVE_DB_PREFIX}exam'" | grep -q 1; do sleep 0.2; done
 SCRIPT
   cat >"$FAKE/infra/host/maintenance.sh" <<'SCRIPT'
 case $1 in
@@ -151,6 +165,7 @@ whole_way() {
   refuses "Next: check, trial or close" open
   refuses "Next: check, trial or close" back
   passes check
+  has "last backup: ExecStart={ path=/opt/backup.sh }"
   same "$(cat "$FAKE/calls")" "" "calls after check"
   passes close
   refuses "Next: copy, or back" close
@@ -159,12 +174,28 @@ whole_way() {
   refuses "The last backup failed" copy
   same "$(names | grep -c _nest || true)" 0 "renamed after a broken backup"
   rm "$FAKE/broken_backup"
+  touch "$FAKE/other_backup"
+  refuses "identity.dump.age is not from this backup" copy
+  rm "$FAKE/other_backup"
+  echo exam >"$FAKE/empty_backup"
+  refuses "exam.dump.age is not from this backup" copy
+  rm "$FAKE/empty_backup"
+  touch "$FAKE/other_backup"
+  refuses "identity.dump.age is not from this backup" copy
+  rm "$FAKE/other_backup"
+  same "$(names | grep -c _nest || true)" 0 "renamed without a good backup"
   sql "${MOVE_DB_PREFIX}exam" <<<"SET application_name = 'forgotten'; SELECT pg_sleep(600)" >/dev/null 2>&1 &
   until [[ -n $(sql postgres <<<"$sleeping") ]]; do sleep 0.2; done
   refuses "forgotten" copy
   same "$(names | grep -c _nest || true)" 0 "renamed with a connection"
+  same "$(grep -c backup "$FAKE/calls")" 4 "backups before the connection was closed"
   sql postgres <<<"SELECT pg_terminate_backend(pid) FROM ($sleeping) x" >/dev/null
   wait || true
+  touch "$FAKE/late"
+  refuses "|late|" copy
+  same "$(names | grep -c _nest || true)" 0 "renamed with a connection from during the backup"
+  rm "$FAKE/late"
+  sql postgres <<<"SELECT pg_terminate_backend(pid) FROM (${sleeping/forgotten/late}) x" >/dev/null
   passes copy
   has "identity"
   same "$(grep -c ' ok$' "$FAKE/out")" 3 "databases that are ok"
@@ -182,12 +213,14 @@ whole_way() {
   [[ -e $FAKE/maintenance ]] || fail "a wrong word opened the site"
   passes open <<<"buka"
   same "$(tr '\n' ',' <"$FAKE/calls")" \
-    "maintenance on,stop old-gateway old-identity,backup,backup,deploy,deploy,maintenance off,rm old-gateway,rm old-identity," "order"
+    "maintenance on,stop old-gateway old-identity,backup,backup,backup,backup,backup,backup,deploy,deploy,maintenance off,rm old-gateway,rm old-identity," "order"
   same "$(running)" "new-hr-web new-identity-service rdm " "running containers"
   [[ -e $FAKE/containers/old-by-hand ]] || fail "a container that was stopped before is gone"
   same "$(content | cut -d'|' -f2 | sort -u)" bigint "type of the amounts"
   refuses "infra/move/README.md" back <<<"kembali"
   refuses "infra/move/README.md" copy
+  ! MOVE_PG=false move back <<<"kembali" || fail "back without an answer of the databases"
+  same "$(running)" "new-hr-web new-identity-service rdm " "running when the databases did not answer"
   rm -r "$FAKE/state"
   touch "$FAKE/maintenance"
   refuses "infra/move/README.md" copy
@@ -277,6 +310,7 @@ back_from_every_state() {
   refuses "The copy is not complete" copy
   has "STOPPED"
   refuses "Next: copy again, or back" start
+  sql postgres <<<"CREATE DATABASE \"${MOVE_DB_PREFIX}assessment_making\""
   passes back <<<"kembali"
   sql "${MOVE_DB_PREFIX}assessment" <<<'UPDATE items SET amount = 1000 WHERE amount = 1000.40'
   same "$(content)" "$before" "content after a broken copy"
@@ -295,6 +329,23 @@ back_from_every_state() {
   ! grep -q running "$FAKE/containers/new-hr-web" || fail "the new system still runs"
   passes status
   has "state: ready"
+}
+
+second_move() {
+  prepare second "identity exam"
+  passes close
+  passes copy
+  echo old-identity >"$FAKE/unhealthy"
+  MOVE_WAIT=1 refuses "The old system is not healthy yet" back <<<"kembali"
+  [[ -e $FAKE/maintenance ]] || fail "an unhealthy old system was opened"
+  rm "$FAKE/unhealthy" "$FAKE/www/gateway"
+  MOVE_WAIT=1 refuses "The old system does not answer" back <<<"kembali"
+  [[ -e $FAKE/maintenance ]] || fail "an old system that does not answer was opened"
+  touch "$FAKE/www/gateway"
+  bash "$FAKE/infra/host/maintenance.sh" off
+  passes close
+  passes copy
+  same "$(grep -c backup "$FAKE/calls")" 2 "backups of two moves"
 }
 
 one() {
@@ -316,6 +367,7 @@ case ${1:-} in
   trial_leaves_nothing) trial_leaves_nothing ;;
   killed_in_the_seventh) killed_in_the_seventh ;;
   back_from_every_state) back_from_every_state ;;
+  second_move) second_move ;;
   *)
     failed=$(mktemp -u)
     for scenario in "${scenarios[@]}"; do

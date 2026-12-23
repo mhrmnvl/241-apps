@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+shopt -s inherit_errexit
 umask 077
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -10,12 +11,15 @@ prefix=${MOVE_DB_PREFIX:-}
 old_project=${OLD_PROJECT:-241-apps}
 new_project=${NEW_PROJECT:-241-apps-platform}
 settings=${SETTINGS_DIR:-/etc/241-apps/services}
+old_gateway=${OLD_GATEWAY:-http://127.0.0.1:8082/health/identity}
+backup_root=${BACKUP_ROOT:-/var/backups/241-apps}
 old_settings=${OLD_SETTINGS_DIR:-/srv/241-apps/infra/compose/env}
 wait_seconds=${MOVE_WAIT:-300}
 pg=${MOVE_PG:-sudo -n -u postgres}
 export IMAGE_PREFIX=${IMAGE_PREFIX:-ghcr.io/mts241alikhlash}
+backup_unit=241-apps-backup.service
 read -ra pg_words <<<"$pg"
-read -ra backup <<<"${MOVE_BACKUP:-systemctl start 241-apps-backup.service}"
+read -ra backup <<<"${MOVE_BACKUP:-systemctl start $backup_unit}"
 read -ra databases <<<"${MOVE_DATABASES:-identity academic student hr presence inventory portal admission assessment exam finance correspondence}"
 guide=infra/move/README.md
 copied_comment='241-apps move'
@@ -57,7 +61,7 @@ copied() {
 }
 
 state() {
-  local found nest=0 db
+  local found running nest=0 db
   found=$(existing)
   for db in "${databases[@]}"; do
     if grep -qx "$prefix$db|$open_comment" <<<"$found"; then
@@ -67,7 +71,8 @@ state() {
     grep -q "^$prefix${db}_nest|" <<<"$found" && nest=$((nest + 1))
   done
   if ((nest == 0)); then
-    if [[ -n $(containers "$old_project" --no-trunc) ]]; then echo ready; else echo closed; fi
+    running=$(containers "$old_project" --no-trunc)
+    if [[ -n $running ]]; then echo ready; else echo closed; fi
     return
   fi
   for db in "${databases[@]}"; do
@@ -76,7 +81,8 @@ state() {
       return
     fi
   done
-  if [[ -e $folder/started && -n $(containers "$new_project" --no-trunc) ]]; then echo started; else echo copied; fi
+  running=$(containers "$new_project" --no-trunc)
+  if [[ -e $folder/started && -n $running ]]; then echo started; else echo copied; fi
 }
 
 next_step() {
@@ -140,6 +146,25 @@ connected() {
     GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, 4"
 }
 
+nobody_connected() {
+  local who
+  who=$(connected '')
+  [[ -z $who ]] || die "Still connected (database|user|program|address|connections):"$'\n'"$who"
+}
+
+last_backup() {
+  local db file day
+  note "last backup"
+  day=$(TZ=Asia/Jakarta date +%F)
+  : >"$folder/backup_start"
+  "${backup[@]}" || die "The last backup failed. Nothing was renamed. Run copy again, or back."
+  for db in "${databases[@]}"; do
+    file="$backup_root/$day/$prefix$db.dump.age"
+    [[ -s $file && $file -nt $folder/backup_start ]] ||
+      die "$file is not from this backup: missing, empty or older. Nothing was renamed. Look at the ExecStart of $backup_unit, see $guide."
+  done
+}
+
 check_images() {
   local name names failed=0
   names=$(docker compose -p "$new_project" -f "$infra/compose/compose.yaml" config --images) && [[ -n $names ]] || {
@@ -192,6 +217,7 @@ run_check() {
   for db in "${databases[@]}"; do
     copy_db "$db" "$prefix$db" "$prefix${db}_new" --check || problems=1
   done
+  echo "last backup: $(systemctl show --property=ExecStart "$backup_unit" || true)"
   who=$(connected '')
   echo "connected now: ${who:-nobody}"
   ((problems == 0)) || die "The check found problems. Nothing was changed."
@@ -206,8 +232,8 @@ drop_trial() {
 }
 
 answers() {
-  local port=$1 end=$((SECONDS + wait_seconds))
-  until curl -fsS -m 5 -o /dev/null "http://127.0.0.1:$port/health" 2>/dev/null; do
+  local url=$1 end=$((SECONDS + wait_seconds))
+  until curl -fsS -m 5 -o /dev/null "$url" 2>/dev/null; do
     ((SECONDS < end)) || return 1
     sleep 1
   done
@@ -224,7 +250,7 @@ try_service() {
     return 1
   }
   rm "$env"
-  answers "$port"
+  answers "http://127.0.0.1:$port/health"
 }
 
 run_trial() {
@@ -260,6 +286,7 @@ seconds() {
 run_close() {
   local running
   needs ready
+  rm -f "$folder/backup"
   bash "$infra/host/maintenance.sh" on
   running=$(containers "$old_project" --no-trunc)
   { cat "$folder/containers" 2>/dev/null || true; echo "$running"; } | sort -u >"$folder/containers.new"
@@ -271,14 +298,15 @@ run_close() {
 }
 
 run_copy() {
-  local db found who problems=0
+  local db found problems=0
   needs closed copying
   load_tags
   found=$(existing)
+  nobody_connected
   if ! grep -q '_nest|' <<<"$found"; then
     if [[ ! -e $folder/backup ]]; then
-      note "last backup"
-      "${backup[@]}" || die "The last backup failed. Nothing was renamed. Run copy again, or back."
+      last_backup
+      nobody_connected
       touch "$folder/backup"
     fi
     mkdir -p "$folder/totals"
@@ -287,8 +315,6 @@ run_copy() {
     done
     echo "totals written to $folder/totals"
   fi
-  who=$(connected '')
-  [[ -z $who ]] || die "Still connected (database|user|program|address|connections):"$'\n'"$who"
   for db in "${databases[@]}"; do
     grep -q "^$prefix${db}_nest|" <<<"$found" ||
       sql postgres <<<"ALTER DATABASE \"$prefix$db\" RENAME TO \"$prefix${db}_nest\""
@@ -371,10 +397,11 @@ run_back() {
   fi
   ((${#names[@]} > 0)) || die "No container of $old_project was found. The maintenance page stays on."
   docker start "${names[@]}" >/dev/null || die "The old system did not start. The maintenance page stays on. Next: back again."
-  healthy "${names[@]}" || die "The old system is not healthy yet. The maintenance page stays on. Look at the logs, then run: bash $infra/host/maintenance.sh off"
+  healthy "${names[@]}" || die "The old system is not healthy yet. The maintenance page stays on. Look at the logs. Next: back again."
+  answers "$old_gateway" || die "The old system does not answer at $old_gateway. The maintenance page stays on. Look at the logs. Next: back again."
   bash "$infra/host/maintenance.sh" off
   mkdir "$folder/back_$stamp"
-  for name in containers backup totals reports started; do
+  for name in containers backup backup_start totals reports started; do
     [[ ! -e $folder/$name ]] || mv "$folder/$name" "$folder/back_$stamp/"
   done
   note "back: the old system runs"

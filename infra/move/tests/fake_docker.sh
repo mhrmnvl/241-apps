@@ -46,7 +46,7 @@ case $1 in
       esac
     done
     ;;
-  inspect) echo healthy ;;
+  inspect) if grep -qsx "$4" "$FAKE/unhealthy"; then echo starting; else echo healthy; fi ;;
   image) [[ ! -e $FAKE/missing ]] || [[ $3 != "$(cat "$FAKE/missing")" ]] ;;
   compose) printf '%s\n' "registry/identity-service:0123456789abcdef" "registry/hr-web:0123456789abcdef" ;;
   run)
