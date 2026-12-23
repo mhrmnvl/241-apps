@@ -1,11 +1,5 @@
 import platform from '../errors/platform.json'
-import {
-  formatDate,
-  formatNumber,
-  formatRupiah,
-  formatTime,
-  type DateValue,
-} from './format'
+import { formatDate, formatRupiah, formatTime, type DateValue } from './format'
 
 export type ErrorSentences = Record<string, string>
 
@@ -27,7 +21,7 @@ const FORMATTERS: Record<
   (value: unknown, name: string) => string | undefined
 > = {
   money: (value) => formatRupiah(Number(value)),
-  number: (value) => formatNumber(Number(value)),
+  number: (value) => String(value).replace('.', ','),
   date: (value) => formatDate(value as DateValue),
   time: (value) => formatTime(value as DateValue),
   item: (value, name) =>

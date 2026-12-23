@@ -47,6 +47,23 @@ describe('errorSentence', () => {
     )
   })
 
+  it('writes limits with a decimal comma and years without a separator', () => {
+    expect(
+      errorSentence('FIELD_OUT_OF_RANGE', {
+        field: 'points',
+        min: 0.25,
+        max: 100,
+      }),
+    ).toBe('points harus antara 0,25 hingga 100.')
+    expect(
+      errorSentence('FIELD_OUT_OF_RANGE', {
+        field: 'year',
+        min: 2000,
+        max: 2100,
+      }),
+    ).toBe('Tahun harus antara 2000 hingga 2100.')
+  })
+
   it('names a field or a status by its label', () => {
     expect(errorSentence('FIELD_REQUIRED', { field: 'categoryName' })).toBe(
       'Nama kategori wajib diisi.',

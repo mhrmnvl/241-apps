@@ -1,8 +1,8 @@
 export interface ServiceErrorBody {
   statusCode?: number
   message?: string | string[]
-  code?: string
-  data?: Record<string, unknown> | null
+  code?: string | null
+  data?: unknown
 }
 
 export class ServiceRequestError extends Error {
@@ -15,7 +15,7 @@ export class ServiceRequestError extends Error {
       : (data.message ?? `Request failed with status ${status}`)
     super(message)
     this.name = 'ServiceRequestError'
-    this.code = code ?? data.code
+    this.code = code ?? data.code ?? undefined
     this.response = { status, data }
   }
 }
