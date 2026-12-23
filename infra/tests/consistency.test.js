@@ -1,5 +1,12 @@
-import { describe, expect, test } from 'bun:test'
-import { readdirSync, readFileSync } from 'node:fs'
+import { afterAll, describe, expect, test } from 'bun:test'
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
@@ -24,6 +31,11 @@ const TAGS = Object.fromEntries(
   ].map((name) => [`${name.replaceAll('-', '_').toUpperCase()}_TAG`, name]),
 )
 
+const settings = mkdtempSync(path.join(tmpdir(), 'settings-'))
+for (const name of SERVICES)
+  writeFileSync(path.join(settings, `${name}-service.env`), `OWNER=${name}\n`)
+afterAll(() => rmSync(settings, { recursive: true }))
+
 function composeConfig(tags) {
   const run = Bun.spawnSync(
     [
@@ -34,13 +46,13 @@ function composeConfig(tags) {
       'config',
       '--format',
       'json',
-      '--no-env-resolution',
     ],
     {
       cwd: ROOT,
       env: {
         PATH: process.env.PATH,
         HOME: process.env.HOME,
+        SETTINGS_DIR: settings,
         ...tags,
       },
     },
@@ -128,10 +140,14 @@ describe('containers', () => {
   })
 
   test('each service reads its own settings file', () => {
+    const folders = read('infra/compose/compose.yaml').matchAll(
+      /\$\{SETTINGS_DIR:-([^}]+)\}/g,
+    )
+    expect([...new Set([...folders].map((match) => match[1]))]).toEqual([
+      '/etc/241-apps/services',
+    ])
     for (const name of live('-service'))
-      expect(
-        compose.services[`${name}-service`].env_file.map((file) => file.path),
-      ).toEqual([`/etc/241-apps/services/${name}-service.env`])
+      expect(compose.services[`${name}-service`].environment.OWNER).toBe(name)
   })
 
   test('networks exist already, and only assessment reaches RDM', () => {
