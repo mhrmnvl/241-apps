@@ -62,8 +62,9 @@ check "route map" pull_request true "$all" true packages/vite-config/service-rou
 check "image files" pull_request false '[]' true services/Dockerfile
 check "web server settings" pull_request true '[]' true apps/nginx.conf
 check "settings example" pull_request false '[]' true services/hr-service/.env.example
+check "database change" pull_request false '[]' true services/hr-service/migrations/0002_x.sql
 check "deploy workflow" pull_request false '[]' true .github/workflows/deploy.yml
-check "push to main" push true "$all" true services/hr-service/src/a.rs
+check "push to dev" push true "$all" true services/hr-service/src/a.rs
 
 git checkout -q -B case "$base"
 git mv apps/hr-web/x apps/library-web/moved
