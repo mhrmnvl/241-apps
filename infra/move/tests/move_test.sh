@@ -310,7 +310,7 @@ back_from_every_state() {
   sql "${MOVE_DB_PREFIX}assessment" <<<'UPDATE items SET amount = 1000.40 WHERE amount = 1000'
   passes close
   refuses "The copy is not complete" copy
-  has "STOPPED"
+  has "  stopped: "
   refuses "Next: copy again, or back" start
   sql postgres <<<"CREATE DATABASE \"${MOVE_DB_PREFIX}assessment_making\""
   passes back <<<"kembali"

@@ -119,6 +119,7 @@ As root, inside `tmux`, in `/opt/241-apps`. `move.sh status` shows the state and
 
 - `copy` first looks for open connections, then takes the backup with `systemctl start 241-apps-backup.service`. It goes on only when the folder of the day holds a new `<name>.dump.age` for each of the 12 databases. The same backup copies the bucket offsite when `BACKUP_S3_SOURCE` is set in `/etc/241-apps/backup.env`; look at that before the day. On a Sunday this also runs the restore test and takes longer.
 - When the connection breaks, open `tmux` again and run `copy` again. It continues after the last database that is `ok`.
+- `STOPPED` has the reason in the lines below it. Write it down before going back.
 - `Still connected` names the program that holds a connection. Stop that program and run `copy` again. Nothing was renamed.
 - The totals from before the copy are in `/var/backups/241-apps/move/totals/`, the reports in `/var/backups/241-apps/move/reports/`.
 
