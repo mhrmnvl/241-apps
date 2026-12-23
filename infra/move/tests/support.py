@@ -1,6 +1,8 @@
+import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 MOVE = Path(__file__).resolve().parents[1]
@@ -45,3 +47,25 @@ def dump(db):
         stdout=subprocess.PIPE, check=True)
     lines = done.stdout.decode().splitlines()
     return [line for line in lines if not line.startswith(("\\restrict", "\\unrestrict"))]
+
+
+def copy(database, source, target, files, migrate, *more, zone="Asia/Jakarta"):
+    with tempfile.TemporaryDirectory() as folder:
+        report = Path(folder) / "report.json"
+        done = subprocess.run(
+            [sys.executable, str(MOVE / "copy_db.py"), "--database", database, "--source", source,
+             "--target", target, "--files", str(files), "--report", str(report), "--migrate", migrate,
+             "--pg", "docker exec -i -e PGUSER={} -e PGTZ={} {}".format(compare_schemas.PG_USER, zone, CONTAINER),
+             *more],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            env=dict(os.environ, MIGRATE_URL="postgres://mts241:move-secret@127.0.0.1:5432/other?sslmode=disable"))
+        text = report.read_text() if report.exists() else "{}"
+    return done.returncode, done.stdout.decode(), json.loads(text)
+
+
+def fake_migrate(folder):
+    return "{} {} {} {}".format(sys.executable, MOVE / "tests/fake_migrate.py", CONTAINER, folder)
+
+
+def exists(db):
+    return psql("postgres", "SELECT count(*) FROM pg_database WHERE datname = '{}'".format(db)).strip() == "1"
