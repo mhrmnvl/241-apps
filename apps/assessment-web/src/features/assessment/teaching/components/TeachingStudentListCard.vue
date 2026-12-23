@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
   DataTable,
@@ -31,27 +33,11 @@ const rows = computed<TeachingStudentRow[]>(() =>
   })),
 )
 
-function formatGender(value: string | null | undefined): string {
-  if (value === 'MALE') return 'L'
-  if (value === 'FEMALE') return 'P'
-  return '-'
-}
-
-function formatBirthDate(value: string | null | undefined): string {
-  if (!value) return ''
-  const [year, month, day] = value.slice(0, 10).split('-').map(Number)
-  if (!year || !month || !day) return ''
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('id-ID', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
-
 function formatBirthPlaceDate(student: FinalScoreStudentDto): string {
   const place = student.studentBirthPlace?.trim() ?? ''
-  const date = formatBirthDate(student.studentBirthDate)
+  const date = student.studentBirthDate
+    ? formatDate(student.studentBirthDate, 'long')
+    : ''
   if (place && date) return `${place}, ${date}`
   return place || date || '-'
 }
@@ -90,7 +76,7 @@ const columns: DataTableColumnDef<TeachingStudentRow>[] = [
     header: 'L/P',
     size: 56,
     meta: { align: 'center', mobileLabel: 'L/P' },
-    cell: ({ row }) => formatGender(row.original.studentGender),
+    cell: ({ row }) => genderInitial(row.original.studentGender),
   },
   {
     id: 'birthPlaceDate',
@@ -115,7 +101,6 @@ const columns: DataTableColumnDef<TeachingStudentRow>[] = [
         :is-loading="loading"
         item-label="siswa"
         hide-pagination
-        :page-size="500"
       >
         <template #empty>
           <DataTableEmpty message="Belum ada siswa terdaftar." />

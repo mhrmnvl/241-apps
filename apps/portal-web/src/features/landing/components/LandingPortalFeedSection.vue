@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
@@ -8,7 +9,6 @@ import {
   type HomepageItem,
   type HomepageSection,
 } from '@/features/homepage'
-import { formatDateOnlyId, formatDateWib } from '@/shared/format'
 import { postPublicPath } from '../utils/publicLinks'
 
 const props = defineProps<{
@@ -60,13 +60,13 @@ function itemCover(item: HomepageItem): string | null {
 
 function itemMetaText(item: HomepageItem): string {
   if (isAgendaSummary(item)) {
-    return `${formatDateWib(item.startTime)} · ${item.location}`
+    return `${formatDate(item.startTime, 'long')} · ${item.location}`
   }
   if (isAlbumSummary(item)) {
-    return `${formatDateOnlyId(item.eventDate)} · ${item.photoCount} foto`
+    return `${formatDate(item.eventDate, 'long')} · ${item.photoCount} foto`
   }
   if (isPostSummary(item)) {
-    return formatDateWib(item.publishedAt)
+    return formatDate(item.publishedAt, 'long')
   }
   return ''
 }

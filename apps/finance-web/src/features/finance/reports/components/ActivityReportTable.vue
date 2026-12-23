@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
   Card,
@@ -15,7 +19,6 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { ActivityReport, TriColumnAmount } from '../../shared/types'
 import Isak35SectionRows from './Isak35SectionRows.vue'
 
@@ -69,8 +72,8 @@ const summaryRows = computed<
     <CardHeader standard>
       <CardTitle size="md">
         Laporan Aktivitas (ISAK 35):
-        {{ formatAccountingDate(report.fromDate) }} s.d.
-        {{ formatAccountingDate(report.toDate) }}
+        {{ formatDate(report.fromDate) }} s.d.
+        {{ formatDate(report.toDate) }}
       </CardTitle>
     </CardHeader>
     <CardContent variant="flush">

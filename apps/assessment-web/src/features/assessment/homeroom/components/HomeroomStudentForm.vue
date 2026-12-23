@@ -1,17 +1,8 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { computed, toRef, useId } from 'vue'
 import { Loader2, Save } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
 import { CardContent, CardFooter } from '@mts241alikhlash/ui/card'
 import { useHomeroomStudentDraft } from '../composables/useHomeroomStudentDraft'
@@ -128,18 +119,13 @@ function submit() {
     plain
   />
 
-  <AlertDialog :open="pendingTarget !== null">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Buang perubahan?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Perubahan siswa ini belum disimpan.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel @click="cancelSwitch">Batal</AlertDialogCancel>
-        <AlertDialogAction @click="discard">Buang</AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog
+    :open="pendingTarget !== null"
+    title="Buang perubahan?"
+    description="Perubahan siswa ini belum disimpan."
+    confirm-label="Buang"
+    destructive
+    @update:open="cancelSwitch"
+    @confirm="discard"
+  />
 </template>

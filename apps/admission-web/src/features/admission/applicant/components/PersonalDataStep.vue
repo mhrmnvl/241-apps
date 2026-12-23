@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { DatePicker } from '@mts241alikhlash/ui'
+import { GENDER_LABELS } from '@mts241alikhlash/web-shared/constants/labels'
+import { DatePicker, vDigits } from '@mts241alikhlash/ui'
 import { FormControl, toTypedSchema, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
@@ -10,7 +11,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { watch } from 'vue'
-import { vDigits } from '@/shared/vDigits'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import OptionSelect from '../../shared/components/OptionSelect.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
@@ -155,8 +155,8 @@ defineExpose({ validate })
           </SelectTrigger>
         </FormControl>
         <SelectContent>
-          <SelectItem value="MALE">Laki-laki</SelectItem>
-          <SelectItem value="FEMALE">Perempuan</SelectItem>
+          <SelectItem value="MALE">{{ GENDER_LABELS.MALE }}</SelectItem>
+          <SelectItem value="FEMALE">{{ GENDER_LABELS.FEMALE }}</SelectItem>
         </SelectContent>
       </Select>
     </AdmissionField>

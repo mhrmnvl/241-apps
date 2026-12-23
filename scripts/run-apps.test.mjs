@@ -108,6 +108,18 @@ describe('run-apps CLI', () => {
     expect(await peak(root)).toBe(3)
   })
 
+  test.each(['0', '-1', '1.5', '2x', 'many'])(
+    'refuses FE_APPS_CONCURRENCY=%s without running anything',
+    async (value) => {
+      const root = await repo({ 'a-web': 'echo ran' })
+      const result = await run(root, [], { FE_APPS_CONCURRENCY: value })
+      expect(result.code).toBe(1)
+      expect(result.stderr).toContain('FE_APPS_CONCURRENCY')
+      expect(result.stderr).toContain(value)
+      expect(result.stdout).not.toContain('ran')
+    },
+  )
+
   test('exits 1 after every app has finished when one fails', async () => {
     const root = await repo({
       'a-web': 'echo broken >&2; exit 3',
@@ -158,6 +170,15 @@ describe('run-apps CLI', () => {
     for (const app of ['a-web', 'b-web', 'c-web'])
       expect(stdout).toMatch(new RegExp(`PASS\\s+${app}`))
   })
+
+  test.each(['say "hi".ts', 'back\\slash.ts', 'é.ts', ' lead.ts'])(
+    '--changed finds a changed file named %s',
+    async (name) => {
+      const root = await repo({ 'a-web': 'echo A', 'hr-web': 'echo HR' })
+      await put(root, `apps/hr-web/${name}`, 'n')
+      expect((await run(root, ['--changed'])).stdout).toContain('[hr-web] HR')
+    },
+  )
 
   test('--changed runs every app when a shared package changed', async () => {
     const root = await repo({ 'a-web': 'echo A', 'b-web': 'echo B' })

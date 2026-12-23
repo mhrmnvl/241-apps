@@ -1,6 +1,6 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
-import type { TableColumn } from '@/shared/table'
 import type { TopBorrowedTitle } from '../types'
 
 export function createTopTitlesColumns(

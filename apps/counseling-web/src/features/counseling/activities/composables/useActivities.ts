@@ -4,6 +4,7 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   querySort,
   queryString,
   useQueryState,
@@ -40,7 +41,7 @@ export function useActivities() {
   )
 
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const search = useQueryState('search', queryString(''))
   const category = useQueryState(
     'category',

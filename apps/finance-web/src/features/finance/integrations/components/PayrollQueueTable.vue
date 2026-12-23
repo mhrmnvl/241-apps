@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatMonthYear,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Send } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -17,7 +21,6 @@ import {
   TableRow,
 } from '@mts241alikhlash/ui/table'
 import { PAYROLL_RUN_KIND_LABELS } from '../../shared/config'
-import { formatMonthLabel, formatRupiah } from '../../shared/format'
 import type { PayrollRunIntegrationItem } from '../../shared/types'
 
 const props = defineProps<{
@@ -78,7 +81,7 @@ function isPostDisabled(run: PayrollRunIntegrationItem): boolean {
             >
               <TableCell>
                 <div class="font-medium text-foreground">
-                  {{ formatMonthLabel(run.year, run.month) }}
+                  {{ formatMonthYear(run.year, run.month) }}
                 </div>
                 <div class="text-xs text-muted-foreground">
                   {{ PAYROLL_RUN_KIND_LABELS[run.kind] }} #{{ run.sequence }}

@@ -1,5 +1,5 @@
 import { presenceClient, unwrap, unwrapPage } from '@/shared/api/clients'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import type { CreateDeviceInput, DeviceWithToken, GateDevice } from '../types'
 
 export const deviceApi = {

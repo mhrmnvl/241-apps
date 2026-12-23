@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import {
+  formatNumber,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
+import {
   Table,
   TableBody,
   TableCell,
@@ -8,7 +12,6 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { formatRupiah } from '../../shared/format'
 import type { DashboardClassActivityRecap } from '../../shared/types'
 
 defineProps<{
@@ -22,10 +25,7 @@ defineProps<{
 }>()
 
 function formatRecapPercent(value: number): string {
-  return `${value.toLocaleString('id-ID', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 1,
-  })}%`
+  return `${formatNumber(value, 1)}%`
 }
 </script>
 

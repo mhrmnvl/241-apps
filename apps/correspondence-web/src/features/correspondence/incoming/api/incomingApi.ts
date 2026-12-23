@@ -1,9 +1,9 @@
+import { uploadFormData } from '@mts241alikhlash/web-shared/utils/upload-form-data'
 import {
   correspondenceClient,
   unwrap,
   unwrapBlob,
   unwrapPage,
-  uploadFormData,
 } from '@/shared/api/clients'
 import type {
   CreateDispositionPayload,

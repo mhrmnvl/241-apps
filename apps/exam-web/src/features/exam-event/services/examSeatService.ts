@@ -3,7 +3,7 @@ import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 import { messageOf } from '@/features/exam-shared/messageOf'
 import { studentEnrollmentApi } from '@/features/lookup/classroom'
 import type { StudentEnrollment } from '@/features/lookup/classroom'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examEventApi } from '../api/examEventApi'
 import type {
   RoomSeat,

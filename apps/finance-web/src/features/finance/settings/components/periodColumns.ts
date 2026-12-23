@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Lock, LockOpen } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -13,14 +14,8 @@ export interface PeriodMonthRow {
   reopenReason: string | null
 }
 
-const DATE_FORMATTER = new Intl.DateTimeFormat('id-ID', {
-  dateStyle: 'medium',
-  timeZone: 'Asia/Jakarta',
-})
-
 function formatTimestamp(iso: string | null): string {
-  if (!iso) return '-'
-  return DATE_FORMATTER.format(new Date(iso))
+  return formatDate(iso)
 }
 
 export interface PeriodColumnOptions {

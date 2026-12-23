@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { FileDropzone, FormattedNumberInput } from '@mts241alikhlash/ui'
+import {
+  FileDropzone,
+  FormattedNumberInput,
+  vDigits,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -13,7 +17,6 @@ import {
 import { FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { computed } from 'vue'
-import { vDigits } from '@/shared/vDigits'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import OptionSelect from '../../shared/components/OptionSelect.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'
@@ -42,10 +45,6 @@ const showKip = computed(() =>
     props.categoryId,
   ),
 )
-
-function toStr(val: string | number | null | undefined): string {
-  return val == null ? '' : String(val)
-}
 </script>
 
 <template>
@@ -87,7 +86,7 @@ function toStr(val: string | number | null | undefined): string {
           >
             <OptionSelect
               label="Kategori"
-              :model-value="toStr(value)"
+              :model-value="String(value ?? '')"
               :options="formOptions.data.value?.scholarshipCategories ?? []"
               :invalid="!!errorMessage"
               :disabled="!editable"
@@ -147,7 +146,7 @@ function toStr(val: string | number | null | undefined): string {
           >
             <OptionSelect
               label="Jenis Instansi"
-              :model-value="toStr(value)"
+              :model-value="String(value ?? '')"
               :options="formOptions.data.value?.scholarshipProviderTypes ?? []"
               :invalid="!!errorMessage"
               :disabled="!editable"
@@ -176,7 +175,7 @@ function toStr(val: string | number | null | undefined): string {
             <FormControl>
               <FormattedNumberInput
                 :name="`scholarships[${index}].amount`"
-                :model-value="toStr(value)"
+                :model-value="String(value ?? '')"
                 prefix="Rp. "
                 suffix=",-"
                 thousands

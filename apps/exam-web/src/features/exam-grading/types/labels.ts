@@ -53,6 +53,3 @@ export function isAnswered(answer: GradingItem['answer']): boolean {
 
 export const isCorrectable = (item: GradingItem): boolean =>
   !item.manual && !isAnswered(item.answer)
-
-export const formatScore = (value: number): string =>
-  value.toLocaleString('id-ID', { maximumFractionDigits: 2 })

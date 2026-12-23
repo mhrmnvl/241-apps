@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -25,7 +26,7 @@ export function usePackageListScope() {
   const gradeId = ref('ALL')
   const status = ref('ALL')
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
   watch(routeSubjectId, (next) => {
     subjectId.value = next || 'ALL'

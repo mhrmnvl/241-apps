@@ -11,21 +11,6 @@ import type {
   TransactionCategoryItem,
 } from '../types'
 
-export const MONTH_NAMES = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-] as const
-
 export const ACCOUNT_TYPE_LABELS: Record<AccountItem['type'], string> = {
   ASSET: 'Aset',
   LIABILITY: 'Kewajiban',

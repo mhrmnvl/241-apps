@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { useAuthenticatedAsset } from '@/shared/api/useAuthenticatedAsset'
+import { useCounselingAttachment } from '@/shared/api/useCounselingAttachment'
 
 const props = withDefaults(
   defineProps<{
@@ -17,7 +17,9 @@ const props = withDefaults(
   },
 )
 
-const { url, loading, error } = useAuthenticatedAsset(() => props.attachmentId)
+const { url, loading, error } = useCounselingAttachment(
+  () => props.attachmentId,
+)
 </script>
 
 <template>

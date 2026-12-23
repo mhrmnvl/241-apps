@@ -1,3 +1,7 @@
+import {
+  formatNumber,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h, type Component } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -20,23 +24,13 @@ export interface SessionColumnOptions {
   onHistory?: (session: ScheduleSession) => void
 }
 
-const timeFormat = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
-const startedText = (session: ScheduleSession) =>
-  timeFormat.format(new Date(session.startedAt)).replace('.', ':')
+const startedText = (session: ScheduleSession) => formatTime(session.startedAt)
 const finishedText = (session: ScheduleSession) =>
-  session.submittedAt == null
-    ? '-'
-    : timeFormat.format(new Date(session.submittedAt)).replace('.', ':')
-const number = (value: number) =>
-  value.toLocaleString('id-ID', { maximumFractionDigits: 2 })
+  formatTime(session.submittedAt)
 const scoreText = (session: ScheduleSession) =>
   session.rawScore == null || session.maxScore == null
     ? '-'
-    : `${number(session.rawScore)} / ${number(session.maxScore)}`
+    : `${formatNumber(session.rawScore)} / ${formatNumber(session.maxScore)}`
 const exitText = (session: ScheduleSession) =>
   session.violationCount > 0 ? `${session.violationCount}×` : '-'
 const deviceText = (session: ScheduleSession) =>

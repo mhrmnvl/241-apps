@@ -10,7 +10,7 @@ import {
 } from 'vue'
 import { EXAM_TYPE_LABEL, type ExamType } from '@/features/exam-shared/examType'
 import { semesterApi, type Semester } from '@/features/lookup/semester'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 
 export const SCHOOL_NAME = 'MTs Persis 241 Al-Ikhlash'
 

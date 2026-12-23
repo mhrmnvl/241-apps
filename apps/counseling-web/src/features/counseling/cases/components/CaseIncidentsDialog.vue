@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
@@ -16,7 +18,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { incidentsService } from '@/features/counseling/incidents/services/incidentsService'
-import { formatCounselingDate } from '@/shared/format'
 import {
   ETHICS_SEVERITY_LABELS,
   ETHICS_SEVERITY_VARIANTS,
@@ -51,14 +52,13 @@ watch(
 const incidentsQuery = useQuery({
   queryKey: ['counseling', 'student-incidents-for-case', () => props.studentId],
   queryFn: () =>
-    incidentsService.list({
-      studentId: props.studentId,
-      limit: 100,
-    }),
+    fetchAllPages((page, limit) =>
+      incidentsService.list({ studentId: props.studentId, page, limit }),
+    ),
   enabled: computed(() => props.open && props.studentId.trim().length > 0),
 })
 
-const availableIncidents = computed(() => incidentsQuery.data.value?.data ?? [])
+const availableIncidents = computed(() => incidentsQuery.data.value ?? [])
 
 function toggleIncident(id: string, checked: boolean) {
   if (checked) {
@@ -156,7 +156,7 @@ function submitSelection() {
                 </Badge>
               </div>
               <p class="text-xs text-muted-foreground tabular-nums">
-                {{ formatCounselingDate(item.occurredOn) }} · {{ item.points }}
+                {{ formatDate(item.occurredOn) }} · {{ item.points }}
                 poin
                 {{ item.ethicsRuleCode ? `· ${item.ethicsRuleCode}` : '' }}
               </p>

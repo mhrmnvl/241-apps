@@ -1,3 +1,5 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
+import { toDateInput } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -5,7 +7,6 @@ import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBread
 import { examEventService } from '@/features/exam-event/services/examEventService'
 import type { ExamEvent } from '@/features/exam-event/types'
 import { provideCardHeader } from '@/features/exam-room/components/cardHeader'
-import { dayKeyOf } from '@/features/exam-schedule/utils/groupSchedules'
 import { usePackageSubjects } from '@/features/exam-shared/usePackageSubjects'
 import type { ScheduleDayEntry } from '../components/examScheduleColumns'
 import { closePrintTab, openPrintTab, printStack } from '../printDocument'
@@ -27,7 +28,7 @@ export function useExamScheduleView() {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const previewOpen = ref(false)
   const previewDay = ref<ScheduleDayEntry | null>(null)
   const printList = ref<PrintSchedule[]>([])
@@ -44,7 +45,7 @@ export function useExamScheduleView() {
     const byDay = new Map<string, PrintSchedule[]>()
     for (const item of schedules.value) {
       if (item.status === 'CANCELLED' || item.kind === 'MAKEUP') continue
-      const key = dayKeyOf(item.startsAt)
+      const key = toDateInput(item.startsAt)
       byDay.set(key, [...(byDay.get(key) ?? []), item])
     }
     return [...byDay]

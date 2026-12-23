@@ -9,6 +9,10 @@ Applies to `crates/platform-core` and every service under `services/`.
 - **Dependencies point one way:** `http -> use_cases -> (domain + repo)`. `domain.rs` is pure Rust with zero `axum` or `sqlx` imports.
 - **One business operation per file** inside `use_cases/`.
 
+## Where Shared Code Lives
+
+Code that two services need belongs in `crates/platform-core`, one module per concern. Look there before writing a helper. `scripts/check-clones.py` compares blocks of eight or more equal lines between services and fails when the Rust total in `scripts/clone-baseline.json` grows. Share the new copy, or add the files to `allow` with the reason they must differ. After removing copies run `python3 scripts/check-clones.py --update`.
+
 ## Boundaries and Inter-Service Calls
 
 - Each service owns one PostgreSQL database named after its domain and migrates it via forward-only SQL in `migrations/` (`sqlx::migrate!`).

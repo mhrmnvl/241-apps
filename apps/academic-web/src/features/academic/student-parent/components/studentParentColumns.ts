@@ -1,8 +1,11 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { getParentRelationLabel } from '@/features/academic/parent'
-import type { DataTableColumnDef } from '@/shared/table'
 import type { StudentParent, StudentParentColumnActions } from '../types'
 
 export function createStudentParentColumns(
@@ -66,10 +69,8 @@ export function createStudentParentColumns(
           deleteDescription:
             'Tindakan ini tidak dapat dibatalkan. Data relasi orang tua akan dihapus secara permanen.',
           onEdit: () => actions.onEdit(item),
-          onDelete: (payload: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => actions.onDelete(item, payload),
+          onDelete: (payload: DeleteActionCallbacks) =>
+            actions.onDelete(item, payload),
         })
       },
     })

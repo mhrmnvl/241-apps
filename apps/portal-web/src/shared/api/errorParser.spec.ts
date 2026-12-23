@@ -155,10 +155,10 @@ describe('errorParser', () => {
       )
     })
 
-    it('falls back to Indonesian status or default fallback for generic English or unknown errors', () => {
+    it('falls back for generic English or unknown errors', () => {
       const conflict = makeServiceError(409, { message: 'Conflict' })
       expect(getPortalErrorMessage(conflict, 'Gagal menyimpan.')).toBe(
-        'Data tersebut sudah ada atau konflik dengan data lain.',
+        'Gagal menyimpan.',
       )
 
       expect(getPortalErrorMessage(new Error('unexpected'), 'Fallback.')).toBe(

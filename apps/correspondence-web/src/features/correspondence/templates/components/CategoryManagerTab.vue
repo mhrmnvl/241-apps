@@ -93,7 +93,6 @@ const columns = computed(() =>
       :columns="columns"
       :data="filteredCategories"
       :is-loading="isLoading"
-      :page-size="25"
       item-label="kategori"
     >
       <template #filters>

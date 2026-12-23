@@ -83,11 +83,6 @@ export const RELATION_LABELS: Record<string, string> = {
   GUARDIAN: 'Wali',
 }
 
-export const GENDER_LABELS: Record<string, string> = {
-  MALE: 'Laki-laki',
-  FEMALE: 'Perempuan',
-}
-
 export const LIFE_STATUS = {
   alive: 'Masih hidup',
   dead: 'Meninggal',

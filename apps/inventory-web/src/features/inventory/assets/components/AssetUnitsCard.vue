@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, nextTick, ref } from 'vue'
 import { Plus, Printer } from '@lucide/vue'
 import { DataTable } from '@mts241alikhlash/ui'
@@ -16,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import type { InventoryMetadata } from '../../reference-data/types'
 import {
   DEFAULT_PAPER_ID,

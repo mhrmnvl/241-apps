@@ -9,22 +9,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import {
-  religionRefApi as religionApi,
-  bloodTypeRefApi as bloodTypeApi,
-} from '../api/profileReferenceApi'
+import { profileReferenceApi } from '../api/profileReferenceApi'
 
 const religions = ref<{ id: string; name: string }[]>([])
 const bloodTypes = ref<{ id: string; name: string }[]>([])
 
 onMounted(async () => {
   try {
-    const [religionRes, bloodTypeRes] = await Promise.all([
-      religionApi.getReligions({ limit: 100, isActive: true }),
-      bloodTypeApi.getBloodTypes({ limit: 100, isActive: true }),
+    const [religionRows, bloodTypeRows] = await Promise.all([
+      profileReferenceApi.getReligions(),
+      profileReferenceApi.getBloodTypes(),
     ])
-    religions.value = religionRes.data?.data ?? []
-    bloodTypes.value = bloodTypeRes.data?.data ?? []
+    religions.value = religionRows
+    bloodTypes.value = bloodTypeRows
   } catch (error) {
     console.error('Gagal memuat data master untuk profil:', error)
   }

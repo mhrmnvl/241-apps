@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { AlertCircle, Loader2, Pencil, Save } from '@lucide/vue'
 import { DatePicker } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -34,14 +35,7 @@ const IDENTITY_FIELDS: {
 const printedValue = (key: SettingsTextField) => {
   const value = state.settings.value?.[key]
   if (!value) return '-'
-  return key === 'printDate'
-    ? new Intl.DateTimeFormat('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
-      }).format(new Date(value))
-    : value
+  return key === 'printDate' ? formatDate(value, 'long') : value
 }
 </script>
 

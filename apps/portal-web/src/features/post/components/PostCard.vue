@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatDateWib } from '@/shared/format'
 import { POST_TYPE_ROUTE_PATHS, type PostSummary } from '../types'
 
 const props = defineProps<{ post: PostSummary }>()
@@ -11,7 +11,9 @@ const to = computed(
   () => `${POST_TYPE_ROUTE_PATHS[props.post.type]}/${props.post.slug}`,
 )
 
-const publishedLabel = computed(() => formatDateWib(props.post.publishedAt))
+const publishedLabel = computed(() =>
+  formatDate(props.post.publishedAt, 'long'),
+)
 </script>
 
 <template>

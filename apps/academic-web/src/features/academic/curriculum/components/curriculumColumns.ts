@@ -1,8 +1,11 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
-import type { DataTableColumnDef, DeleteActionCallbacks } from '@/shared/table'
 import type { Curriculum, CurriculumColumnActions } from '../types'
 
 export function createCurriculumColumns(

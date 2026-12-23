@@ -1,7 +1,10 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { DataTableColumnDef, DeleteActionCallbacks } from '@/shared/table'
 import { dayShortLabel } from '../constants'
 import type { TimeSlotType, TimeSlotTypeColumnActions } from '../types'
 

@@ -1,4 +1,5 @@
-import { escapeHtml, formatPrintDate } from '../escapeHtml'
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import {
   kopBlock,
   numberLine,
@@ -16,7 +17,7 @@ export function nilaiPage(
   const { settings } = data
   const place = escapeHtml(settings.printPlace ?? '……………')
   const date = settings.printDate
-    ? formatPrintDate(settings.printDate)
+    ? formatDate(settings.printDate, 'long')
     : '……………………'
   const rows = scoreUnits(student).reduce(
     (sum, unit) => sum + unit.children.length + (unit.label === null ? 0 : 1),

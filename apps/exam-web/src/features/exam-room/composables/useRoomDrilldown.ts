@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, ref, watch, type ComputedRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
@@ -53,14 +54,13 @@ export function useRoomDrilldown<TLeaf extends string>(options: {
   )
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
   const paramValue = (
     name: 'eventId' | 'dayId' | 'subjectId',
   ): string | null => {
-    const value = route.params[name]
-    const raw = Array.isArray(value) ? value[0] : value
-    return typeof raw === 'string' && raw !== '' ? raw : null
+    const raw = [route.params[name]].flat()[0]
+    return raw || null
   }
 
   const eventId = computed(() => paramValue('eventId'))

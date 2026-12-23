@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import { useCardHeaderFor } from '@/features/exam-room/components/cardHeader'
 import type { ExamType } from '@/features/exam-shared/examType'
-import { formatPrintTime } from '../format'
 import type { ScoreSheetStudent } from './scoreSheet'
 
 const props = withDefaults(
@@ -63,7 +63,7 @@ const header = useCardHeaderFor(() => ({
                 <td>{{ classroom }}</td>
                 <td>Mulai</td>
                 <td>:</td>
-                <td>{{ formatPrintTime(startsAt) }}</td>
+                <td>{{ formatTime(startsAt) }}</td>
               </tr>
               <tr>
                 <td>Jenis</td>
@@ -71,7 +71,7 @@ const header = useCardHeaderFor(() => ({
                 <td>Offline · {{ kind }}</td>
                 <td>Selesai</td>
                 <td>:</td>
-                <td>{{ formatPrintTime(endsAt) }}</td>
+                <td>{{ formatTime(endsAt) }}</td>
               </tr>
               <tr>
                 <td>Nilai Maksimal</td>

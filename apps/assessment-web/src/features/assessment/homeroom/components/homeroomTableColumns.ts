@@ -1,3 +1,4 @@
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
 import { h } from 'vue'
 import { MessageSquarePlus, Pencil } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -6,12 +7,6 @@ import { Input } from '@mts241alikhlash/ui/input'
 import type { HomeroomStudentRow } from '../types'
 
 export type HomeroomAttendanceField = 'sickDays' | 'excusedDays' | 'absentDays'
-
-export function formatHomeroomGender(value: string | null | undefined): string {
-  if (value === 'MALE') return 'L'
-  if (value === 'FEMALE') return 'P'
-  return '-'
-}
 
 export function homeroomIdentityColumns(
   nameHeader = 'Nama',
@@ -50,7 +45,7 @@ export function homeroomIdentityColumns(
       header: 'L/P',
       size: 56,
       meta: { align: 'center', mobileLabel: 'L/P' },
-      cell: ({ row }) => formatHomeroomGender(row.original.gender),
+      cell: ({ row }) => genderInitial(row.original.gender),
     },
   ]
 }

@@ -1,6 +1,9 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
-import type { DataTableColumnDef, DeleteActionCallbacks } from '@/shared/table'
 import type { Subject, SubjectColumnActions } from '../types'
 
 export function createSubjectColumns(

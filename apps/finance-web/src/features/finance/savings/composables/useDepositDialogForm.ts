@@ -1,6 +1,6 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { todayIsoDate } from '../../shared/format'
 import type {
   CashAccountItem,
   DepositSavingsPayload,
@@ -44,7 +44,7 @@ export function useDepositDialogForm(
     validationSchema: depositSavingsSchema,
     initialValues: {
       userId: props.fixedUserId ?? '',
-      transactionDate: todayIsoDate(),
+      transactionDate: todayWib(),
       cashAccountId: defaultCashAccountId.value,
       amount: 0,
       isOpeningBalance: false,
@@ -65,7 +65,7 @@ export function useDepositDialogForm(
       resetForm({
         values: {
           userId: props.fixedUserId ?? '',
-          transactionDate: todayIsoDate(),
+          transactionDate: todayWib(),
           cashAccountId: defaultCashAccountId.value,
           amount: 0,
           isOpeningBalance: false,

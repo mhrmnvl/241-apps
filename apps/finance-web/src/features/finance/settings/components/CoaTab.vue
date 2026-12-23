@@ -85,7 +85,6 @@ const columns = computed(() =>
       :columns="columns"
       :data="filteredAccounts"
       :is-loading="isLoading"
-      :page-size="25"
       item-label="akun COA"
     >
       <template #filters>

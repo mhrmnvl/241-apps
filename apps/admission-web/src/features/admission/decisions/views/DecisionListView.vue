@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
+import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
 import {
   Card,
   CardContent,
@@ -11,13 +11,13 @@ import {
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { extractAdmissionError } from '@/shared/error'
-import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import WaveFilterSelect from '../../shared/components/WaveFilterSelect.vue'
@@ -40,7 +40,7 @@ const tab = useQueryState<DecisionTab>(
 const search = useQueryState('search', queryString(''))
 const waveFilter = useQueryState('waveId', queryString('ALL'))
 const page = useQueryState('page', queryInt(1, 1))
-const limit = useQueryState('limit', queryInt(50, 1))
+const limit = useQueryState('limit', queryPageSize())
 const filterOpen = ref(false)
 const activeFilterCount = computed(() => (waveFilter.value !== 'ALL' ? 1 : 0))
 
@@ -168,11 +168,10 @@ const loadError = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <AdmissionFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Keputusan"
       description="Saring antrean keputusan berdasarkan gelombang."
-      :active-count="activeFilterCount"
       @reset="waveFilter = 'ALL'"
     >
       <WaveFilterSelect
@@ -180,7 +179,7 @@ const loadError = computed(() =>
         :waves="service.waves.value"
         full-width
       />
-    </AdmissionFilterDialog>
+    </FilterDialog>
 
     <DecisionActionDialog
       :kind="ctrl.actionKind.value"

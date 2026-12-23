@@ -9,7 +9,7 @@ import type {
   OutgoingLetterMode,
   UpdateOutgoingLetterPayload,
 } from '../types'
-import { tryFormatHijriDate } from '../utils/hijriDate'
+import { letterHijriDate } from '../utils/hijriDate'
 
 export type EditorValidationResult =
   { ok: true; decree: DecreeSections | null } | { ok: false; error: string }
@@ -108,7 +108,7 @@ export function buildUpdateOutgoingPayload(
     mode: resolvedMode,
     hijriDateText: form.hijriCustomized
       ? form.hijriDateText.trim() || null
-      : tryFormatHijriDate(form.letterDate) || null,
+      : letterHijriDate(form.letterDate) || null,
     ...(canSignDigital
       ? {
           useDigitalSignature: form.useDigitalSignature,

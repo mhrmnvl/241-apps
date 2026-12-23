@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { DatePicker } from '@mts241alikhlash/ui'
@@ -7,7 +8,7 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { DialogBody, DialogFooter } from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { computeDebitCreditTotals, todayIsoDate } from '../../shared/format'
+import { computeDebitCreditTotals } from '../../shared/format'
 import type {
   AccountItem,
   CashAccountItem,
@@ -60,7 +61,7 @@ const lineKeys = ref<string[]>([createLineKey(), createLineKey()])
 const { handleSubmit, values, errors, setFieldValue } = useForm({
   validationSchema,
   initialValues: {
-    entryDate: todayIsoDate(),
+    entryDate: todayWib(),
     description: '',
     lines: [createEmptyManualJournalLine(), createEmptyManualJournalLine()],
   },

@@ -22,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { MONITOR_ALL } from '../composables/useRoomMonitorDetail'
 import {
   MONITOR_STATUSES,
   monitorStatusLabel,
@@ -34,6 +33,8 @@ defineProps<{
   columns: DataTableColumnDef<RoomMonitorParticipant>[]
   participants: RoomMonitorParticipant[]
   totalItems: number
+  page: number
+  pageSize: number
   loading: boolean
   noSlotAssigned: boolean
   status: MonitorStatus
@@ -43,6 +44,8 @@ defineProps<{
 const emit = defineEmits<{
   'update:status': [value: MonitorStatus]
   'update:search': [value: string]
+  'update:page': [value: number]
+  'update:pageSize': [value: number]
   openFilter: []
 }>()
 
@@ -65,12 +68,13 @@ const statusFieldId = useId()
         mobile="cards"
         :columns="columns"
         :data="participants"
-        :page-size="MONITOR_ALL"
+        :page="page"
+        :page-size="pageSize"
         :total-items="totalItems"
-        hide-pagination
-        hide-per-page
         :is-loading="loading && participants.length === 0"
         item-label="peserta"
+        @update:page="emit('update:page', $event)"
+        @update:page-size="emit('update:pageSize', $event)"
       >
         <template #filters>
           <FloatingLabelField

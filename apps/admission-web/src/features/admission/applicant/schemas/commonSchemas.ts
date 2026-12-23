@@ -1,5 +1,6 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import * as z from 'zod'
-import { jakartaToday, normalizePhone } from '@/shared/format'
+import { normalizePhone } from '@/shared/format'
 import { LIFE_STATUS } from '../../shared/constants'
 
 export interface NamedOption {
@@ -76,7 +77,7 @@ export function currentYear(): number {
 }
 
 export function todayJakarta(): string {
-  return jakartaToday()
+  return todayWib()
 }
 
 export const yearSchema = z

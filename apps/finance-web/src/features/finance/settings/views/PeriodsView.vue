@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { computed, ref } from 'vue'
 import {
   Card,
@@ -13,7 +14,6 @@ import {
   TabsList,
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
-import { MONTH_NAMES } from '../../shared/config'
 import { extractFinanceError } from '../../shared/format'
 import type { PostOpeningBalancePayload } from '../../shared/types'
 import OpeningBalanceForm from '../components/OpeningBalanceForm.vue'

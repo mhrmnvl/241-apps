@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -37,11 +38,6 @@ const visibleEntries = computed(() =>
 const hiddenCount = computed(
   () => entries.value.length - violations.value.length,
 )
-
-const dateTime = new Intl.DateTimeFormat('id-ID', {
-  dateStyle: 'medium',
-  timeStyle: 'medium',
-})
 
 const title = computed(() => props.studentName ?? 'Siswa')
 
@@ -117,7 +113,7 @@ watch(
               {{ labelOf(entry) }}
             </Badge>
             <span class="text-muted-foreground">
-              {{ dateTime.format(new Date(entry.occurredAt)) }}
+              {{ formatDateTime(entry.occurredAt, { seconds: true }) }}
             </span>
             <span v-if="entry.detail">{{ entry.detail }}</span>
             <span

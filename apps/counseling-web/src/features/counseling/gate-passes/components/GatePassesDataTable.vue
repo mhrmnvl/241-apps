@@ -1,14 +1,18 @@
 <script setup lang="ts">
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { ref } from 'vue'
 import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import type {
   ClassroomRef,
   SemesterRef,
 } from '@/features/counseling/references/types'
-import CounselingFilterDialog from '@/shared/components/CounselingFilterDialog.vue'
-import type { TableColumn } from '@/shared/table'
 import type { GatePass, GatePassDirection, GatePassStatus } from '../types'
 import GatePassesFilterControls from './GatePassesFilterControls.vue'
 
@@ -113,7 +117,7 @@ const filterOpen = ref(false)
     </template>
   </DataTable>
 
-  <CounselingFilterDialog
+  <FilterDialog
     v-model:open="filterOpen"
     title="Filter Izin Keluar-Masuk"
     description="Saring catatan izin berdasarkan jenis, status, kelas, semester, dan tanggal."
@@ -134,5 +138,5 @@ const filterOpen = ref(false)
       @update:semester-id="emit('update:semesterId', $event)"
       @update:pass-date="emit('update:passDate', $event)"
     />
-  </CounselingFilterDialog>
+  </FilterDialog>
 </template>

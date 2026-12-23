@@ -1,3 +1,9 @@
+import {
+  formatDate,
+  formatTime,
+  toDateInput,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import type { RoomOverview, RoomReportSummary } from '../types'
 import type { RoomSlotPhase } from './roomOverviewColumns'
 
@@ -23,44 +29,12 @@ const PHASE_RANK: Record<RoomSlotPhase, number> = {
   FINISHED: 2,
 }
 
-const weekdayFormat = new Intl.DateTimeFormat('id-ID', { weekday: 'long' })
-const dateFormat = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
-const fullDay = new Intl.DateTimeFormat('id-ID', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
-const clock = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
-export function localDayKey(date: Date): string {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
-
-export function formatAssignedDay(startsAt: string | null): string {
-  return startsAt ? weekdayFormat.format(new Date(startsAt)) : '-'
-}
-
-export function formatAssignedDate(startsAt: string | null): string {
-  return startsAt ? dateFormat.format(new Date(startsAt)) : '-'
-}
-
 export function formatAssignedTime(
   startsAt: string | null,
   endsAt: string | null,
 ): string {
   if (!startsAt || !endsAt) return '-'
-  return `${clock.format(new Date(startsAt))}–${clock.format(new Date(endsAt))}`
+  return `${formatTime(startsAt)}–${formatTime(endsAt)}`
 }
 
 function phaseOf(
@@ -83,7 +57,6 @@ export function buildMyAssignedRoomRows(
     reports.length > 0
       ? reports.map((item) => {
           const base = byRoom.get(item.roomId)
-          const startDate = new Date(item.startsAt)
           return {
             key: `${item.roomId}:${item.slotId}`,
             roomId: item.roomId,
@@ -93,8 +66,8 @@ export function buildMyAssignedRoomRows(
             subject: item.subjectNames.join(', ') || '-',
             startsAt: item.startsAt,
             endsAt: item.endsAt,
-            dayKey: localDayKey(startDate),
-            dayLabel: fullDay.format(startDate),
+            dayKey: toDateInput(item.startsAt),
+            dayLabel: formatDate(item.startsAt, 'weekday'),
             registeredCount: base?.registeredCount ?? item.registeredCount,
             capacity: base?.capacity ?? item.registeredCount,
             phase: phaseOf(item.startsAt, item.endsAt, nowMs),
@@ -132,7 +105,7 @@ export function pickDefaultAssignedDay(
   rows: MyAssignedRoomRow[],
   nowMs = Date.now(),
 ): string {
-  const todayKey = localDayKey(new Date(nowMs))
+  const todayKey = todayWib(new Date(nowMs))
   if (rows.some((row) => row.dayKey === todayKey)) return todayKey
   const upcoming = rows.find(
     (row) =>

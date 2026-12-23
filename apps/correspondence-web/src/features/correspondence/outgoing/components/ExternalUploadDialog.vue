@@ -1,17 +1,9 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type { LetterCategoryWithSequence } from '@/features/correspondence/templates/types'
 import { extractFirstFile } from '@/shared/api/imageUpload'
@@ -20,7 +12,6 @@ import {
   validateArchiveUpload,
 } from '../schemas/outgoingSchemas'
 import type { CreateOutgoingLetterPayload } from '../types'
-import { todayIsoDate } from '../utils/hijriDate'
 import ExternalUploadFields from './ExternalUploadFields.vue'
 
 const props = defineProps<{
@@ -50,7 +41,7 @@ const { handleSubmit, resetForm, values, setFieldValue } = useForm({
   validationSchema: externalUploadSchema,
   initialValues: {
     categoryId: '',
-    letterDate: todayIsoDate(),
+    letterDate: todayWib(),
     city: props.defaultCity || 'Bandung',
     subject: '',
     recipientSummary: '',
@@ -67,7 +58,7 @@ watch(
     resetForm({
       values: {
         categoryId: activeCategories.value[0]?.id ?? '',
-        letterDate: todayIsoDate(),
+        letterDate: todayWib(),
         city: props.defaultCity || 'Bandung',
         subject: '',
         recipientSummary: '',
@@ -117,72 +108,39 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Arsip Surat Keluar Eksternal"
+    description="Catat surat keluar yang dibuat di luar aplikasi beserta berkas scan PDF atau gambar arsipnya."
+    size="xl"
+    two-columns
+    data-testid="external-upload-dialog"
+    submit-label="Simpan Arsip"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="xl"
-      data-testid="external-upload-dialog"
+    <Alert
+      v-if="errorMessage"
+      variant="destructive"
+      role="alert"
+      class="sm:col-span-2"
     >
-      <DialogHeader standard>
-        <DialogTitle>Arsip Surat Keluar Eksternal</DialogTitle>
-        <DialogDescription>
-          Catat surat keluar yang dibuat di luar aplikasi beserta berkas scan
-          PDF atau gambar arsipnya.
-        </DialogDescription>
-      </DialogHeader>
+      <AlertDescription>{{ errorMessage }}</AlertDescription>
+    </Alert>
 
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="grid gap-4 sm:grid-cols-2">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-            class="sm:col-span-2"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <ExternalUploadFields
-            :active-categories="activeCategories"
-            :letter-date="values.letterDate"
-            :issue-immediately="values.issueImmediately"
-            :selected-file-name="selectedFile?.name ?? null"
-            :disabled="submitting"
-            @update:category-id="setFieldValue('categoryId', $event)"
-            @update:letter-date="setFieldValue('letterDate', $event)"
-            @update:issue-immediately="
-              setFieldValue('issueImmediately', $event)
-            "
-            @file-select="handleFileSelect"
-            @file-clear="selectedFile = null"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan Arsip' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <ExternalUploadFields
+      :active-categories="activeCategories"
+      :letter-date="values.letterDate"
+      :issue-immediately="values.issueImmediately"
+      :selected-file-name="selectedFile?.name ?? null"
+      :disabled="submitting"
+      @update:category-id="setFieldValue('categoryId', $event)"
+      @update:letter-date="setFieldValue('letterDate', $event)"
+      @update:issue-immediately="setFieldValue('issueImmediately', $event)"
+      @file-select="handleFileSelect"
+      @file-clear="selectedFile = null"
+    />
+  </FormDialog>
 </template>

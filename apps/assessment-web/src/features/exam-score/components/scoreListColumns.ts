@@ -1,15 +1,11 @@
+import { genderInitial } from '@mts241alikhlash/web-shared/constants/labels'
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Input } from '@mts241alikhlash/ui/input'
 import ManualScoreMark from '@/shared/components/ManualScoreMark.vue'
 import { sanitizeDecimalScoreInput } from '@/shared/utils/scoreInput'
 import type { ExamScore } from '../types'
-
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(
-    value,
-  )
-}
 
 function isAdjusted(row: ExamScore): boolean {
   return row.adjustedScore !== null && row.adjustedScore !== undefined
@@ -32,12 +28,6 @@ function shownText(row: ExamScore): string {
 function statusText(row: ExamScore): string {
   if (isAdjusted(row)) return 'Nilai diubah'
   return row.absent ? 'Belum ada nilai' : 'Terkirim'
-}
-
-function genderText(row: ExamScore): string {
-  if (row.studentGender === 'MALE') return 'L'
-  if (row.studentGender === 'FEMALE') return 'P'
-  return '-'
 }
 
 export interface ScoreEdit {
@@ -95,13 +85,13 @@ export function buildScoreColumns(
       id: 'gender',
       header: 'L/P',
       size: 56,
-      accessorFn: genderText,
+      accessorFn: (row) => genderInitial(row.studentGender),
       meta: {
         align: 'center',
         mobileLabel: 'L/P',
-        mobileValue: genderText,
+        mobileValue: (row: ExamScore) => genderInitial(row.studentGender),
       },
-      cell: ({ row }) => genderText(row.original),
+      cell: ({ row }) => genderInitial(row.original.studentGender),
     },
     {
       id: 'raw',

@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { formatDateTimeRange } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { CalendarDays, MapPin } from '@lucide/vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { NotFoundView } from '@mts241alikhlash/platform/auth'
 import { ServiceRequestError } from '@/shared/api/clients'
 import SafePortalHtml from '@/shared/components/SafePortalHtml.vue'
-import { formatAgendaRangeWib } from '@/shared/format'
 import { usePublicAgendaDetailQuery } from '../composables/useAgenda'
 
 const route = useRoute()
@@ -51,7 +51,9 @@ const isNotFound = computed(() => {
       <div class="space-y-1 text-sm text-muted-foreground">
         <p class="flex items-center gap-2">
           <CalendarDays class="size-4 shrink-0" />
-          {{ formatAgendaRangeWib(entry.startTime, entry.endTime) }}
+          {{
+            formatDateTimeRange(entry.startTime, entry.endTime, 'weekdayLong')
+          }}
         </p>
         <p class="flex items-center gap-2">
           <MapPin class="size-4 shrink-0" />

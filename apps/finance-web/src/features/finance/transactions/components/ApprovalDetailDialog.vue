@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { CheckCircle2, Download, XCircle } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -11,7 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type {
   CashAccountItem,
   CashTransactionItem,
@@ -67,7 +70,7 @@ const emit = defineEmits<{
           <div class="flex flex-col gap-0.5">
             <dt class="text-control text-muted-foreground">Tanggal</dt>
             <dd class="font-medium tabular-nums">
-              {{ formatAccountingDate(transaction.transactionDate) }}
+              {{ formatDate(transaction.transactionDate) }}
             </dd>
           </div>
           <div class="flex flex-col gap-0.5">

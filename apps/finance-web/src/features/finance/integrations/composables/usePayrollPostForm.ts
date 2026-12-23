@@ -1,5 +1,6 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch, type ComputedRef } from 'vue'
-import { isOperationalFund, todayIsoDate } from '../../shared/format'
+import { isOperationalFund } from '../../shared/format'
 import type {
   AccountItem,
   CashAccountItem,
@@ -27,7 +28,7 @@ export function usePayrollPostForm(params: {
   onSubmit: (payload: PostPayrollRunPayload) => void
 }) {
   const cashAccountId = ref('')
-  const transactionDate = ref(todayIsoDate())
+  const transactionDate = ref(todayWib())
   const recoveryAccountCode = ref('5101')
   const allocations = ref<PayrollAllocationRowState[]>([])
   const validationError = ref<string | null>(null)
@@ -92,7 +93,7 @@ export function usePayrollPostForm(params: {
       activeCashAccounts.value.find((item) => item.isDefault) ??
       activeCashAccounts.value[0]
     cashAccountId.value = preferredCash?.id ?? ''
-    transactionDate.value = todayIsoDate()
+    transactionDate.value = todayWib()
     const preferredRecovery =
       recoveryAccounts.value.find((item) => item.code === '5101')?.code ??
       recoveryAccounts.value[0]?.code ??

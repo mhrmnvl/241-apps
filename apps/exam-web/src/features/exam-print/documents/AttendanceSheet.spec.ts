@@ -43,8 +43,8 @@ describe('AttendanceSheet', () => {
   it('labels the start and the end of the exam', () => {
     const text = mountSheet().text()
 
-    expect(text).toMatch(/Mulai\s*:\s*\d{2}:\d{2}/)
-    expect(text).toMatch(/Selesai\s*:\s*\d{2}:\d{2}/)
+    expect(text).toMatch(/Mulai\s*:\s*\d{2}\.\d{2}/)
+    expect(text).toMatch(/Selesai\s*:\s*\d{2}\.\d{2}/)
   })
 
   it('leaves the name lines empty when nobody is assigned', () => {

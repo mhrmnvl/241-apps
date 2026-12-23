@@ -1,0 +1,463 @@
+{
+  "/exam/grading/period/1/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ExamGradingPeriod /exam/grading/period/1/1/1",
+    "exam-grading.read-all": "ExamGradingPeriod /exam/grading/period/1/1/1",
+    "exam-grading.manage-all": "ExamGradingPeriod /exam/grading/period/1/1/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/rooms/period/1/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-rooms.supervise": "ExamRoomOverviewPeriod /exam/rooms/period/1/1/1",
+    "exam-rooms.technician": "ExamRoomOverviewPeriod /exam/rooms/period/1/1/1",
+    "exam-rooms.manage-all": "ExamRoomOverviewPeriod /exam/rooms/period/1/1/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/packages/subjects/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-packages.read": "ExamPackagesBySubject /exam/packages/subjects/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/print/grading-sheet/1/1/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ExamPrintGradingSheet /exam/print/grading-sheet/1/1/1/1",
+    "exam-grading.read-all": "ExamPrintGradingSheet /exam/print/grading-sheet/1/1/1/1",
+    "exam-grading.manage-all": "ExamPrintGradingSheet /exam/print/grading-sheet/1/1/1/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/print/student-attendance/1/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.manage": "ExamPrintStudentAttendance /exam/print/student-attendance/1/1/1",
+    "exam-events.read": "ExamPrintStudentAttendance /exam/print/student-attendance/1/1/1",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/classwork/print/grading-sheet/1/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ClassworkPrintGradingSheet /classwork/print/grading-sheet/1/1/1",
+    "exam-grading.read-all": "ClassworkPrintGradingSheet /classwork/print/grading-sheet/1/1/1",
+    "exam-grading.manage-all": "ClassworkPrintGradingSheet /classwork/print/grading-sheet/1/1/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/print/student-recap/1/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ExamPrintStudentRecap /exam/print/student-recap/1/1/1",
+    "exam-grading.read-all": "ExamPrintStudentRecap /exam/print/student-recap/1/1/1",
+    "exam-grading.manage-all": "ExamPrintStudentRecap /exam/print/student-recap/1/1/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/print/question-keys/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.manage": "ExamPrintQuestionKeys /exam/print/question-keys/1/1",
+    "exam-events.read": "ExamPrintQuestionKeys /exam/print/question-keys/1/1",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/print/cards/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.manage": "ExamPrint-cards /exam/print/cards/1/1",
+    "exam-events.read": "ExamPrint-cards /exam/print/cards/1/1",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/print/desks/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.manage": "ExamPrint-desks /exam/print/desks/1/1",
+    "exam-events.read": "ExamPrint-desks /exam/print/desks/1/1",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/print/staff-attendance/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.manage": "ExamPrintStaffAttendance /exam/print/staff-attendance/1",
+    "exam-events.read": "ExamPrintStaffAttendance /exam/print/staff-attendance/1",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/print/schedule/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.manage": "ExamPrint-schedule /exam/print/schedule/1",
+    "exam-events.read": "ExamPrint-schedule /exam/print/schedule/1",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/activities/new": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-schedules.manage-all": "ExamActivityCreate /exam/activities/new",
+    "exam-events.manage": "ExamActivityCreate /exam/activities/new",
+    "unrelated exam-events.read": "ExamEvents /exam/events"
+  },
+  "/classwork/activities/new": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-schedules.manage": "ClassworkActivityCreate /classwork/activities/new",
+    "exam-schedules.manage-all": "ClassworkActivityCreate /classwork/activities/new",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/print/score-sheet": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ExamPrintScoreSheet /exam/print/score-sheet",
+    "exam-grading.read-all": "ExamPrintScoreSheet /exam/print/score-sheet",
+    "exam-grading.manage-all": "ExamPrintScoreSheet /exam/print/score-sheet",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/prints/cards": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-rooms.supervise": "ExamCardsPrintAll /exam/prints/cards",
+    "exam-rooms.technician": "ExamCardsPrintAll /exam/prints/cards",
+    "exam-rooms.read-all": "ExamCardsPrintAll /exam/prints/cards",
+    "exam-rooms.manage-all": "ExamCardsPrintAll /exam/prints/cards",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/prints/seats": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-rooms.supervise": "ExamSeatLabelsPrintAll /exam/prints/seats",
+    "exam-rooms.technician": "ExamSeatLabelsPrintAll /exam/prints/seats",
+    "exam-rooms.read-all": "ExamSeatLabelsPrintAll /exam/prints/seats",
+    "exam-rooms.manage-all": "ExamSeatLabelsPrintAll /exam/prints/seats",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/packages/1/questions/bulk-edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-packages.update": "ExamPackageQuestionBulkEdit /exam/packages/1/questions/bulk-edit",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/packages/1/questions/new": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-packages.update": "ExamPackageQuestionCreate /exam/packages/1/questions/new",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/rooms/1/reports/1/print": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-rooms.supervise": "ExamRoomReportPrint /exam/rooms/1/reports/1/print",
+    "exam-rooms.technician": "ExamRoomReportPrint /exam/rooms/1/reports/1/print",
+    "exam-rooms.read-all": "ExamRoomReportPrint /exam/rooms/1/reports/1/print",
+    "exam-rooms.manage-all": "ExamRoomReportPrint /exam/rooms/1/reports/1/print",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/packages/1/questions/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-packages.read": "ExamPackageQuestion /exam/packages/1/questions/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/packages/1/import": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-questions.create": "ExamPackageImport /exam/packages/1/import",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/schedules/1/sessions": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-sessions.read": "ExamScheduleSessions /exam/schedules/1/sessions",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/classwork/schedules/1/sessions": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-sessions.read": "ClassworkScheduleSessions /classwork/schedules/1/sessions",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/grading/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ExamGradingDetail /exam/grading/1/1",
+    "exam-grading.read-all": "ExamGradingDetail /exam/grading/1/1",
+    "exam-grading.manage-all": "ExamGradingDetail /exam/grading/1/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/classwork/grading/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ClassworkGradingDetail /classwork/grading/1/1",
+    "exam-grading.read-all": "ClassworkGradingDetail /classwork/grading/1/1",
+    "exam-grading.manage-all": "ClassworkGradingDetail /classwork/grading/1/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/supervisor-schedule/1/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.read": "ExamSupervisorScheduleDetail /exam/supervisor-schedule/1/1/1",
+    "exam-events.manage": "ExamSupervisorScheduleDetail /exam/supervisor-schedule/1/1/1",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/activities/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-schedules.manage-all": "ExamActivityDetail /exam/activities/1",
+    "exam-events.read": "ExamActivityDetail /exam/activities/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/classwork/activities/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-schedules.manage": "ClassworkActivityDetail /classwork/activities/1",
+    "exam-schedules.read": "ClassworkActivityDetail /classwork/activities/1",
+    "exam-schedules.manage-all": "ClassworkActivityDetail /classwork/activities/1",
+    "exam-events.read": "ClassworkActivityDetail /classwork/activities/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/events/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated exam-events.manage": "ExamRoomSetupDetail /exam/room-setup/1"
+  },
+  "/exam/room-setup/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.read": "ExamRoomSetupDetail /exam/room-setup/1",
+    "exam-events.manage": "ExamRoomSetupDetail /exam/room-setup/1",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/seat-assignment/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.read": "ExamSeatAssignmentDetail /exam/seat-assignment/1",
+    "exam-events.manage": "ExamSeatAssignmentDetail /exam/seat-assignment/1",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/grading/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ExamGradingSessions /exam/grading/1",
+    "exam-grading.read-all": "ExamGradingSessions /exam/grading/1",
+    "exam-grading.manage-all": "ExamGradingSessions /exam/grading/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/classwork/grading/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ClassworkGradingSessions /classwork/grading/1",
+    "exam-grading.read-all": "ClassworkGradingSessions /classwork/grading/1",
+    "exam-grading.manage-all": "ClassworkGradingSessions /classwork/grading/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/offline-scores/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ExamOfflineScoreEntry /exam/offline-scores/1",
+    "exam-grading.read-all": "ExamOfflineScoreEntry /exam/offline-scores/1",
+    "exam-grading.manage-all": "ExamOfflineScoreEntry /exam/offline-scores/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/packages/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-packages.read": "ExamPackageDetail /exam/packages/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/package-approvals/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-questions.approve": "ExamPackageReview /exam/package-approvals/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/rooms/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-rooms.supervise": "ExamRoomMonitor /exam/rooms/1",
+    "exam-rooms.technician": "ExamRoomMonitor /exam/rooms/1",
+    "exam-rooms.read-all": "ExamRoomMonitor /exam/rooms/1",
+    "exam-rooms.manage-all": "ExamRoomMonitor /exam/rooms/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/my-exams/sessions/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-sessions.take": "student-exam-sheet /my-exams/sessions/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/monitoring/1/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-rooms.technician": "ExamRoomsLive /exam/monitoring/1/1/1",
+    "exam-rooms.read-all": "ExamRoomsLive /exam/monitoring/1/1/1",
+    "exam-rooms.manage-all": "ExamRoomsLive /exam/monitoring/1/1/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/reports/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-rooms.supervise": "ExamRoomReports /exam/reports/1/1",
+    "exam-rooms.technician": "ExamRoomReports /exam/reports/1/1",
+    "exam-rooms.read-all": "ExamRoomReports /exam/reports/1/1",
+    "exam-rooms.manage-all": "ExamRoomReports /exam/reports/1/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/activities": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-schedules.manage-all": "ExamActivities /exam/activities",
+    "exam-events.read": "ExamActivities /exam/activities",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/classwork/activities": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-schedules.manage": "ClassworkActivities /classwork/activities",
+    "exam-schedules.read": "ClassworkActivities /classwork/activities",
+    "exam-schedules.manage-all": "ClassworkActivities /classwork/activities",
+    "exam-events.read": "ClassworkActivities /classwork/activities",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/events": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.read": "ExamEvents /exam/events",
+    "exam-events.manage": "ExamEvents /exam/events",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/room-setup": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.read": "ExamRoomSetup /exam/room-setup",
+    "exam-events.manage": "ExamRoomSetup /exam/room-setup",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/seat-assignment": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.read": "ExamSeatAssignment /exam/seat-assignment",
+    "exam-events.manage": "ExamSeatAssignment /exam/seat-assignment",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/supervisor-schedule": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.read": "ExamSupervisorSchedule /exam/supervisor-schedule",
+    "exam-events.manage": "ExamSupervisorSchedule /exam/supervisor-schedule",
+    "unrelated exam-grading.manage-all": "profile-view /profile"
+  },
+  "/exam/grading": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ExamGrading /exam/grading",
+    "exam-grading.read-all": "ExamGrading /exam/grading",
+    "exam-grading.manage-all": "ExamGrading /exam/grading",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/classwork/grading": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ClassworkGrading /classwork/grading",
+    "exam-grading.read-all": "ClassworkGrading /classwork/grading",
+    "exam-grading.manage-all": "ClassworkGrading /classwork/grading",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/offline-scores": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-grading.read": "ExamOfflineScores /exam/offline-scores",
+    "exam-grading.read-all": "ExamOfflineScores /exam/offline-scores",
+    "exam-grading.manage-all": "ExamOfflineScores /exam/offline-scores",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/packages": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-packages.read": "ExamPackages /exam/packages",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/package-approvals": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-questions.approve": "ExamPackageReviewList /exam/package-approvals",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/participant-numbers": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-events.manage": "ExamParticipantNumbers /exam/participant-numbers",
+    "unrelated exam-events.read": "ExamEvents /exam/events"
+  },
+  "/settings/presets": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-settings.manage": "ExamPresets /settings/presets",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/rooms": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-rooms.supervise": "ExamRoomOverview /exam/rooms",
+    "exam-rooms.technician": "ExamRoomOverview /exam/rooms",
+    "exam-rooms.read-all": "ExamRoomOverview /exam/rooms",
+    "exam-rooms.manage-all": "ExamRoomOverview /exam/rooms",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/exam/schedules": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-schedules.manage-all": "ExamSchedules /exam/schedules",
+    "exam-events.read": "ExamSchedules /exam/schedules",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/classwork/schedules": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-schedules.read": "ClassworkSchedules /classwork/schedules",
+    "exam-schedules.manage": "ClassworkSchedules /classwork/schedules",
+    "exam-schedules.manage-all": "ClassworkSchedules /classwork/schedules",
+    "exam-events.read": "ClassworkSchedules /classwork/schedules",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/settings/seb": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-settings.manage": "ExamSeb /settings/seb",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated exam-events.manage": "profile-edit /profile/edit"
+  },
+  "/my-exams/1/token": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-sessions.take": "student-exam-token /my-exams/1/token",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated exam-events.manage": "profile-view /profile"
+  },
+  "/my-exams": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "exam-sessions.take": "student-exam-list /my-exams",
+    "unrelated exam-events.manage": "profile-view /profile"
+  }
+}

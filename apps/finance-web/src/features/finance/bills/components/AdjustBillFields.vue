@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { DatePicker, FormattedNumberInput } from '@mts241alikhlash/ui'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import {
@@ -10,7 +11,6 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { BILL_ADJUSTMENT_KIND_LABELS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type { BillLineItem } from '../../shared/types'
 
 defineProps<{

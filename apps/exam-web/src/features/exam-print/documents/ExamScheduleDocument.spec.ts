@@ -54,7 +54,7 @@ describe('ExamScheduleDocument', () => {
       })
 
       expect(wrapper.find('td.col-time').text()).toMatch(
-        /Mulai \d{2}:\d{2}\s*Selesai \d{2}:\d{2}/,
+        /Mulai \d{2}\.\d{2}\s*Selesai \d{2}\.\d{2}/,
       )
     },
   )

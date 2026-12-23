@@ -25,9 +25,9 @@ describe('hr-web menuConfig', () => {
     expect(urls).toContain('/dashboard')
     expect(urls).toContain('/attendance/my-attendance')
     expect(urls).toContain('/attendance/my-leave')
-    expect(urls).toContain('/payroll/my-payslip')
+    expect(urls).toContain('/salary/my-payslip')
     expect(urls).not.toContain('/attendance/cards')
-    expect(urls).not.toContain('/payroll/runs')
+    expect(urls).not.toContain('/salary/runs')
   })
 
   it('gates contract-types on employment-types.read and hides empty sections', () => {

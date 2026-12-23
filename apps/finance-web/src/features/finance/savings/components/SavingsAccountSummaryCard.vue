@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatRupiah } from '../../shared/format'
 import type { StudentSavingsTransactionsMeta } from '../../shared/types'
 
 defineProps<{

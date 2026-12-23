@@ -1,8 +1,8 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatLibraryDate } from '@/shared/format'
 import { LOAN_STATUS_LABELS, LOAN_STATUS_VARIANTS } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { MyBookLoan } from '../types'
 
 export function createMyLoanColumns(): TableColumn<MyBookLoan>[] {
@@ -24,18 +24,18 @@ export function createMyLoanColumns(): TableColumn<MyBookLoan>[] {
       header: 'Tgl Pinjam',
       meta: {
         mobileLabel: 'Tgl Pinjam',
-        mobileValue: (row) => formatLibraryDate(row.borrowedAt),
+        mobileValue: (row) => formatDate(row.borrowedAt),
       },
-      cell: ({ row }) => formatLibraryDate(row.original.borrowedAt),
+      cell: ({ row }) => formatDate(row.original.borrowedAt),
     },
     {
       accessorKey: 'dueDate',
       header: 'Jatuh Tempo',
       meta: {
         mobileLabel: 'Jatuh Tempo',
-        mobileValue: (row) => formatLibraryDate(row.dueDate),
+        mobileValue: (row) => formatDate(row.dueDate),
       },
-      cell: ({ row }) => formatLibraryDate(row.original.dueDate),
+      cell: ({ row }) => formatDate(row.original.dueDate),
     },
     {
       accessorKey: 'status',

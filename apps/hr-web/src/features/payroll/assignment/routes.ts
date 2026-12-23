@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const salaryAssignmentRoutes: RouteRecordRaw[] = [
   {
-    path: '/payroll/employee-salaries',
+    path: '/salary/employee-salaries',
     name: 'SalaryAssignments',
     component: () => import('./views/SalaryAssignmentView.vue'),
     meta: {

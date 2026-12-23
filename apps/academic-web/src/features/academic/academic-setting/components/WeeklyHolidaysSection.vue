@@ -28,15 +28,7 @@ const emit = defineEmits<{
 
 const showDialog = ref(false)
 
-const DISPLAY_WEEKDAYS = [
-  WEEKDAYS[1],
-  WEEKDAYS[2],
-  WEEKDAYS[3],
-  WEEKDAYS[4],
-  WEEKDAYS[5],
-  WEEKDAYS[6],
-  WEEKDAYS[0],
-] as const
+const DISPLAY_WEEKDAYS = [...WEEKDAYS.slice(1), ...WEEKDAYS.slice(0, 1)]
 
 function openDialog() {
   showDialog.value = true

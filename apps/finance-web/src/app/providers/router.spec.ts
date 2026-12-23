@@ -8,7 +8,7 @@ import {
 import { menuSections } from '@/config/menuConfig'
 import router, { financeRouteGuard, landingPath } from './router'
 
-const appLayout = router.resolve('/profile').matched[0]?.components?.default
+const appLayout = router.resolve('/').matched[0]?.components?.default
 
 const EXPECTED_DOMAIN_ROUTE_NAMES = [
   'finance-dashboard',
@@ -100,6 +100,7 @@ describe('finance router landingPath, 27 domain routes, and guards', () => {
 
   it('resolves profile inside appLayout and redirects unauthenticated navigation to login', () => {
     const resolvedProfile = router.resolve('/profile')
+    expect(resolvedProfile.name).toBe('profile-view')
     expect(resolvedProfile.matched[0]?.components?.default).toBe(appLayout)
     expect(financeRouteGuard(resolvedProfile)).toEqual({ name: 'login' })
   })

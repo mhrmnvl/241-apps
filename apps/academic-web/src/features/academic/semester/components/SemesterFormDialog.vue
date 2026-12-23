@@ -1,17 +1,8 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, watch } from 'vue'
-import { AlertCircle, Loader2 } from '@lucide/vue'
+import { AlertCircle } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import {
   Select,
@@ -100,133 +91,97 @@ const onSubmit = handleSubmit((submitted) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="isEditing ? 'Ubah Semester' : 'Tambah Semester'"
+    description="Lengkapi informasi periode semester di bawah ini."
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="md">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ isEditing ? 'Ubah Semester' : 'Tambah Semester' }}
-        </DialogTitle>
-        <DialogDescription>
-          Lengkapi informasi periode semester di bawah ini.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="academicYearId"
+      label="Tahun Ajaran"
+      required
+    >
+      <Select
+        :model-value="typeof value === 'string' ? value : ''"
+        :disabled="submitting || isEditing"
+        @update:model-value="handleChange"
       >
-        <DialogBody class="space-y-4">
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="academicYearId"
-            label="Tahun Ajaran"
-            required
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Pilih tahun ajaran" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem
+            v-for="ay in academicYears"
+            :key="ay.id"
+            :value="ay.id"
           >
-            <Select
-              :model-value="typeof value === 'string' ? value : ''"
-              :disabled="submitting || isEditing"
-              @update:model-value="handleChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue placeholder="Pilih tahun ajaran" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem
-                  v-for="ay in academicYears"
-                  :key="ay.id"
-                  :value="ay.id"
-                >
-                  {{ ay.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingField>
+            {{ ay.name }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FloatingField>
 
-          <Alert
-            v-if="!canReadSemesterTypes"
-            role="status"
-            data-testid="semester-type-permission-notice"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>
-              Daftar tipe semester tidak dapat dimuat karena akun Anda tidak
-              memiliki izin membaca tipe kalender/semester. Hubungi
-              administrator untuk mengakses pilihan tipe semester.
-            </AlertDescription>
-          </Alert>
+    <Alert
+      v-if="!canReadSemesterTypes"
+      role="status"
+      data-testid="semester-type-permission-notice"
+    >
+      <AlertCircle class="size-4" />
+      <AlertDescription>
+        Daftar tipe semester tidak dapat dimuat karena akun Anda tidak memiliki
+        izin membaca tipe kalender/semester. Hubungi administrator untuk
+        mengakses pilihan tipe semester.
+      </AlertDescription>
+    </Alert>
 
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="typeId"
-            label="Tipe Semester"
-            required
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="typeId"
+      label="Tipe Semester"
+      required
+    >
+      <Select
+        :model-value="typeof value === 'string' ? value : ''"
+        :disabled="submitting || selectableTypes.length === 0"
+        @update:model-value="handleChange"
+      >
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Pilih tipe semester" />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem
+            v-for="type in selectableTypes"
+            :key="type.id"
+            :value="type.id"
           >
-            <Select
-              :model-value="typeof value === 'string' ? value : ''"
-              :disabled="submitting || selectableTypes.length === 0"
-              @update:model-value="handleChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue placeholder="Pilih tipe semester" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem
-                  v-for="type in selectableTypes"
-                  :key="type.id"
-                  :value="type.id"
-                >
-                  {{ formatSemesterTypeLabel(type.name) }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingField>
+            {{ formatSemesterTypeLabel(type.name) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FloatingField>
 
-          <SemesterDateFields
-            :start-date="values.startDate"
-            :submitting="submitting"
-          />
+    <SemesterDateFields
+      :start-date="values.startDate"
+      :submitting="submitting"
+    />
 
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertCircle class="size-4" />
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            <Loader2
-              v-if="submitting"
-              class="size-4 animate-spin"
-            />
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <Alert
+      v-if="errorMessage"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertCircle class="size-4" />
+      <AlertDescription>{{ errorMessage }}</AlertDescription>
+    </Alert>
+  </FormDialog>
 </template>

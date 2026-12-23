@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { toast } from 'vue-sonner'
@@ -12,7 +13,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { extractErrorMessage } from '@/shared/api/errorMessage'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import type {
   ReferenceCreatePayload,
   ReferenceRecord,

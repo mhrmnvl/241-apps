@@ -29,7 +29,6 @@ defineProps<{
         :data="extracurriculars"
         item-label="ekstrakurikuler"
         hide-pagination
-        :page-size="500"
       >
         <template #empty>
           <DataTableEmpty message="Belum ada data ekstrakurikuler." />
@@ -51,7 +50,6 @@ defineProps<{
         :data="cocurriculars"
         item-label="kokurikuler"
         hide-pagination
-        :page-size="500"
       >
         <template #empty>
           <DataTableEmpty message="Belum ada data kokurikuler." />
@@ -67,7 +65,6 @@ defineProps<{
         :data="achievements"
         item-label="prestasi"
         hide-pagination
-        :page-size="500"
       >
         <template #empty>
           <DataTableEmpty message="Belum ada data prestasi." />

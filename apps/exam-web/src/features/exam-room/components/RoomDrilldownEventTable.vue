@@ -59,7 +59,6 @@ function changePageSize(size: number) {
     :data="events"
     :page="page"
     :page-size="pageSize"
-    :hide-pagination="events.length <= 50"
     :is-loading="loading"
     item-label="periode"
     @row-click="emit('openEvent', $event)"

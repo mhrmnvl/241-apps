@@ -1,12 +1,15 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatLibraryDate, formatRupiah } from '@/shared/format'
 import {
   FINE_REASON_LABELS,
   FINE_STATUS_LABELS,
   FINE_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { MyLoanFine } from '../types'
 
 export function createMyFineColumns(): TableColumn<MyLoanFine>[] {
@@ -16,9 +19,9 @@ export function createMyFineColumns(): TableColumn<MyLoanFine>[] {
       header: 'Tanggal',
       meta: {
         mobileLabel: 'Tanggal',
-        mobileValue: (row) => formatLibraryDate(row.createdAt),
+        mobileValue: (row) => formatDate(row.createdAt),
       },
-      cell: ({ row }) => formatLibraryDate(row.original.createdAt),
+      cell: ({ row }) => formatDate(row.original.createdAt),
     },
     {
       accessorKey: 'reason',

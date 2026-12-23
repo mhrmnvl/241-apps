@@ -1,17 +1,9 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { Trash2 } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import type { CalendarEventData } from '../types'
 import { createCalendarColumns } from './calendarColumns'
 
@@ -140,35 +132,15 @@ function confirmBulkDelete() {
       </template>
     </DataTable>
 
-    <AlertDialog v-model:open="isBulkAlertOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus agenda terpilih?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Tindakan ini tidak dapat dibatalkan. {{ selectedCount }} agenda
-            kalender yang dipilih akan dihapus secara permanen.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isDeletingBulk"
-            @click="isBulkAlertOpen = false"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            :disabled="isDeletingBulk"
-            data-testid="bulk-delete-confirm"
-            @click="confirmBulkDelete"
-          >
-            {{ isDeletingBulk ? 'Menghapus...' : 'Hapus' }}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="isBulkAlertOpen"
+      title="Hapus agenda terpilih?"
+      :description="`Tindakan ini tidak dapat dibatalkan. ${selectedCount} agenda kalender yang dipilih akan dihapus secara permanen.`"
+      :confirm-label="isDeletingBulk ? 'Menghapus...' : 'Hapus'"
+      :busy="isDeletingBulk"
+      destructive
+      data-testid="bulk-delete-confirm"
+      @confirm="confirmBulkDelete"
+    />
   </div>
 </template>

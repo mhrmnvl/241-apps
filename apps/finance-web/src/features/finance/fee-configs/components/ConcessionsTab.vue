@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import type { FeeTypeItem, StudentFeeConcessionItem } from '../../shared/types'
 import type { PayerLookupDisplay } from '../composables/useFeeConfigs'
 import { createConcessionColumns } from './concessionColumns'
@@ -188,7 +192,7 @@ const columns = computed(() =>
       </template>
     </DataTable>
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Keringanan Santri"
       description="Saring daftar keringanan berdasarkan jenis biaya dan status aktif."
@@ -199,6 +203,6 @@ const columns = computed(() =>
         v-model:status-filter="statusFilter"
         :fee-types="feeTypes"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
   </div>
 </template>

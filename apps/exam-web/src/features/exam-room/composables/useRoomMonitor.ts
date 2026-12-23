@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
 import { examRoomService } from '../services/examRoomService'
 import type {
@@ -9,7 +10,6 @@ import type {
 export const POLL_INTERVAL_MS = 10_000
 export const STALE_WARNING_SECONDS = 15
 export const STALE_DANGER_SECONDS = 45
-export const MONITOR_DEFAULT_LIMIT = 50
 
 export type StalenessTone = 'fresh' | 'warning' | 'danger'
 
@@ -20,7 +20,7 @@ export interface RoomMonitorOptions {
 
 export function useRoomMonitor(options: RoomMonitorOptions) {
   const page = ref(1)
-  const pageSize = ref(MONITOR_DEFAULT_LIMIT)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const search = ref('')
   const status = ref<MonitorStatus>('ALL')
   const classroomId = ref('')

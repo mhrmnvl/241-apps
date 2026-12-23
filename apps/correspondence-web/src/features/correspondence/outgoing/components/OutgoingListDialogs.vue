@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CorrespondenceFilterDialog from '@/shared/components/CorrespondenceFilterDialog.vue'
+import { FilterDialog } from '@mts241alikhlash/ui'
 import type { useOutgoingLetters } from '../composables/useOutgoingLetters'
 import type { useOutgoingListDialogs } from '../composables/useOutgoingListDialogs'
 import ExternalUploadDialog from './ExternalUploadDialog.vue'
@@ -15,7 +15,7 @@ defineProps<{
 </script>
 
 <template>
-  <CorrespondenceFilterDialog
+  <FilterDialog
     :open="dialogs.filterOpen.value"
     title="Filter Surat Keluar"
     description="Saring daftar surat keluar berdasarkan tahun, kategori, dan status."
@@ -32,7 +32,7 @@ defineProps<{
       @update:category-filter="list.setCategoryFilter"
       @update:status-filter="list.setStatusFilter"
     />
-  </CorrespondenceFilterDialog>
+  </FilterDialog>
 
   <ReserveNumberDialog
     :open="dialogs.reserveDialogOpen.value"

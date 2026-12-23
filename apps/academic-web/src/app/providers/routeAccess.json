@@ -1,0 +1,360 @@
+{
+  "/academic/education-calendar/manage/create": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-calendars.create": "academic-calendar-create /academic/education-calendar/manage/create",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/education-calendar/manage/1/edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-calendars.update": "academic-calendar-edit /academic/education-calendar/manage/1/edit",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/semester/promotion": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "semesters.create": "promotion /academic/semester/promotion",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/education-calendar/manage": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-calendars.create": "academic-calendar-manage /academic/education-calendar/manage",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/my/classroom": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "classrooms.read-own": "my-classroom /academic/my/classroom",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/my/schedule": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "schedules.read-own": "my-schedule /academic/my/schedule",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/classroom/1/manage": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "classrooms.read": "classroom-manage /academic/classroom/1/manage",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/curriculum/1/subject": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "curriculum-subjects.read": "curriculum-subject /academic/curriculum/1/subject",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/learning/lesson/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "schedules.read": "classroom-schedule-editor /learning/lesson/1",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/info": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-calendars.read": "academic-info /academic/info",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/academic-year": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-years.update": "academic-year /academic/academic-year",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/semester": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "semesters.update": "semester /academic/semester",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/education-calendar": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-calendars.read": "academic-calendar /academic/education-calendar",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/grade": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "classrooms.update": "grade /academic/grade",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/classroom": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "classrooms.read": "classroom /academic/classroom",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/curriculum": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "curricula.read": "curricula /academic/curriculum",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/learning/subject": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "subjects.read": "subject /learning/subject",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/learning/my-subject": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "classrooms.read-own": "my-subject /learning/my-subject",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/learning/subject-order": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "subjects.read": "subject-order /learning/subject-order",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/learning/teaching-assignment": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "teaching-assignments.read": "teaching-assignment /learning/teaching-assignment",
+    "teaching-assignments.read-own": "teaching-assignment /learning/teaching-assignment",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/learning/time-slot": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "time-slots.update": "time-slot /learning/time-slot",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/time-slot-type": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "time-slots.read": "time-slot-type /setting/time-slot-type",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/learning/lesson": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "schedules.read": "lesson /learning/lesson",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/student/create": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "students.create": "student-create /student/create",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/student/account": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "students.read": "student-accounts /student/account",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/data/parent": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "parents.read": "parent /data/parent",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/data/parent-relation": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "students.update": "student-parent /data/parent-relation",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/academic/graduation": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "graduations.read": "graduation /academic/graduation",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/student/alumni": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "graduations.read": "student-graduation /student/alumni",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/student/extracurricular": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "extracurriculars.read": "extracurriculars /student/extracurricular",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/student/achievement": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "achievements.read": "achievements /student/achievement",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/weekly-holiday": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-settings.read": "weekly-holiday /setting/weekly-holiday",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/passing-score": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-settings.read": "passing-score /setting/passing-score",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/school-identity": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-settings.read": "school-identity /setting/school-identity",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/academic-calendar-type": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-calendar-types.read": "AcademicCalendarTypeList /setting/academic-calendar-type",
+    "unrelated academic-calendars.create": "profile-view /profile"
+  },
+  "/setting/semester-type": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "academic-calendar-types.read": "SemesterTypeList /setting/semester-type",
+    "unrelated academic-calendars.create": "profile-view /profile"
+  },
+  "/setting/occupations": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "occupations.read": "ReferenceList:occupations /setting/occupations",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/educations": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "educations.read": "ReferenceList:educations /setting/educations",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/income-ranges": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "income-ranges.read": "ReferenceList:income-ranges /setting/income-ranges",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/financing-sources": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "financing-sources.read": "ReferenceList:financing-sources /setting/financing-sources",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/disability-types": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "disability-types.read": "ReferenceList:disability-types /setting/disability-types",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/special-needs": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "special-needs.read": "ReferenceList:special-needs /setting/special-needs",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/student-residences": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "student-residences.read": "ReferenceList:student-residences /setting/student-residences",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/parent-residences": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "parent-residences.read": "ReferenceList:parent-residences /setting/parent-residences",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/transportations": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "transportations.read": "ReferenceList:transportations /setting/transportations",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/travel-distances": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "travel-distances.read": "ReferenceList:travel-distances /setting/travel-distances",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/travel-times": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "travel-times.read": "ReferenceList:travel-times /setting/travel-times",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/parent-life-statuses": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "parent-life-statuses.read": "ReferenceList:parent-life-statuses /setting/parent-life-statuses",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/domiciles": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "domiciles.read": "ReferenceList:domiciles /setting/domiciles",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/scholarship-categories": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "scholarship-categories.read": "ReferenceList:scholarship-categories /setting/scholarship-categories",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/scholarship-provider-types": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "scholarship-provider-types.read": "ReferenceList:scholarship-provider-types /setting/scholarship-provider-types",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/competition-fields": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "competition-fields.read": "ReferenceList:competition-fields /setting/competition-fields",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/setting/competition-levels": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "competition-levels.read": "ReferenceList:competition-levels /setting/competition-levels",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated academic-calendar-types.read": "profile-edit /profile/edit"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/schedule": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "schedules.read": "schedule-view /schedule",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/student": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "students.read": "students /student",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated academic-calendar-types.read": "profile-view /profile"
+  }
+}

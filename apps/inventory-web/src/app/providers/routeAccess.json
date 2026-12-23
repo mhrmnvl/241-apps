@@ -1,0 +1,118 @@
+{
+  "/assets/create": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-assets.create": "inventory-assets-create /assets/create",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/assets/label-printing": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-assets.read": "inventory-assets-label-printing /assets/label-printing",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/loans/create": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-loans.create": "inventory-loans-create /loans/create",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/profile/edit": {
+    "no session": "login /login",
+    "no permission": "profile-edit /profile/edit",
+    "unrelated inventory-approvals.read": "profile-edit /profile/edit"
+  },
+  "/assets/1/edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-assets.update": "inventory-assets-edit /assets/1/edit",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/profile/1/1/edit": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.update": "profile-other-edit /profile/1/1/edit",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/profile/1/1": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "profiles.read": "profile-other-view /profile/1/1",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/dashboard": {
+    "no session": "login /login",
+    "no permission": "dashboard /dashboard",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/assets": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-assets.read": "inventory-assets /assets",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/loans": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-loans.read": "inventory-loans /loans",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/history": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-loans.read": "inventory-history /history",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/workflows": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-approvals.read": "inventory-workflows /workflows",
+    "unrelated inventory-assets.create": "profile-view /profile"
+  },
+  "/approvals": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-approvals.read": "inventory-approvals /approvals",
+    "unrelated inventory-assets.create": "profile-view /profile"
+  },
+  "/categories": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-reference-data.read": "inventory-categories /categories",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/funding-sources": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-reference-data.read": "inventory-funding-sources /funding-sources",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/locations": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-reference-data.read": "inventory-locations /locations",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/conditions": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-reference-data.read": "inventory-conditions /conditions",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/statuses": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "inventory-reference-data.read": "inventory-statuses /statuses",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  },
+  "/profile": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated inventory-approvals.read": "profile-view /profile"
+  },
+  "/login": {
+    "no session": "login /login",
+    "no permission": "profile-view /profile",
+    "unrelated inventory-approvals.read": "dashboard /dashboard"
+  }
+}

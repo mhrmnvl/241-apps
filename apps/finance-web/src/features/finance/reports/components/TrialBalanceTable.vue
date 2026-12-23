@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { AlertTriangle, CheckCircle2 } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -17,7 +21,6 @@ import {
   TableRow,
 } from '@mts241alikhlash/ui/table'
 import { ACCOUNT_TYPE_LABELS } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { TrialBalanceReport } from '../../shared/types'
 
 defineProps<{
@@ -29,7 +32,7 @@ defineProps<{
   <Card gap="none">
     <CardHeader standard>
       <CardTitle size="md">
-        Neraca Saldo per {{ formatAccountingDate(report.asOfDate) }}
+        Neraca Saldo per {{ formatDate(report.asOfDate) }}
       </CardTitle>
       <Badge
         :variant="report.isBalanced ? 'success' : 'destructive'"

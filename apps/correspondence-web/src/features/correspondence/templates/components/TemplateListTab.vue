@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Filter, Plus } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  DataTable,
+  DataTableEmpty,
+  FilterDialog,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import CorrespondenceFilterDialog from '@/shared/components/CorrespondenceFilterDialog.vue'
 import type {
   LetterCategoryWithSequence,
   LetterLayoutType,
@@ -116,7 +120,6 @@ const columns = computed(() =>
       :columns="columns"
       :data="filteredTemplates"
       :is-loading="isLoading"
-      :page-size="25"
       item-label="template"
     >
       <template #filters>
@@ -196,7 +199,7 @@ const columns = computed(() =>
       </template>
     </DataTable>
 
-    <CorrespondenceFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Template Surat"
       description="Saring template berdasarkan kategori dan tata letak surat."
@@ -207,6 +210,6 @@ const columns = computed(() =>
         v-model:layout-filter="layoutFilter"
         :categories="categories"
       />
-    </CorrespondenceFilterDialog>
+    </FilterDialog>
   </div>
 </template>

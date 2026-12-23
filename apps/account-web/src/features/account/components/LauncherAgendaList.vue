@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+  formatWeekday,
+} from '@mts241alikhlash/web-shared/utils/format'
 import type { UpcomingAgenda } from '../types'
 
 defineProps<{
@@ -6,13 +11,7 @@ defineProps<{
   loaded: boolean
 }>()
 
-const agendaDay = new Intl.DateTimeFormat('id-ID', { day: '2-digit' })
-const agendaMonth = new Intl.DateTimeFormat('id-ID', { month: 'short' })
-const agendaWhen = new Intl.DateTimeFormat('id-ID', {
-  weekday: 'long',
-  hour: '2-digit',
-  minute: '2-digit',
-})
+const dayAndMonth = (iso: string) => formatDate(iso).split(' ')
 </script>
 
 <template>
@@ -43,10 +42,10 @@ const agendaWhen = new Intl.DateTimeFormat('id-ID', {
           class="flex w-11 shrink-0 flex-col items-center rounded-lg bg-card py-1 text-primary"
         >
           <span class="text-base leading-tight font-semibold tabular-nums">
-            {{ agendaDay.format(new Date(item.startTime)) }}
+            {{ dayAndMonth(item.startTime)[0] }}
           </span>
           <span class="text-xs leading-tight font-medium">
-            {{ agendaMonth.format(new Date(item.startTime)) }}
+            {{ dayAndMonth(item.startTime)[1] }}
           </span>
         </time>
         <span class="min-w-0 flex-1">
@@ -54,7 +53,7 @@ const agendaWhen = new Intl.DateTimeFormat('id-ID', {
             {{ item.title }}
           </span>
           <span class="block truncate text-xs text-primary-foreground/70">
-            {{ agendaWhen.format(new Date(item.startTime))
+            {{ formatWeekday(item.startTime) }} {{ formatTime(item.startTime)
             }}<template v-if="item.location"> · {{ item.location }}</template>
           </span>
         </span>

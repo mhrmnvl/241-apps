@@ -1,11 +1,11 @@
+import { compareGrades } from '@mts241alikhlash/web-shared/utils/grade'
+import {
+  formatDate,
+  toDateInput,
+} from '@mts241alikhlash/web-shared/utils/format'
 import type { ExamEvent } from '@/features/exam-event/types'
 import type { GradingSchedule } from '@/features/exam-grading/types'
-import { dayKeyOf } from '@/features/exam-schedule/utils/groupSchedules'
-import {
-  compareClassroom,
-  compareGrade,
-} from '@/features/exam-shared/classroomName'
-import { formatPrintDate, gradeOf } from '../format'
+import { gradeOf } from '../format'
 import { matchesKeyword } from './printViewHelpers'
 
 export const GRADING_ALL = 'ALL'
@@ -47,7 +47,7 @@ export function buildGradingDays(
     const key = `${schedule.startsAt}-${schedule.endsAt}-${slug(subject)}`
     const node = groups.get(key) ?? {
       id: key,
-      dayKey: dayKeyOf(schedule.startsAt),
+      dayKey: toDateInput(schedule.startsAt),
       subject,
       startsAt: schedule.startsAt,
       endsAt: schedule.endsAt,
@@ -82,7 +82,7 @@ export function buildGradingGradeOptions(classes: GradingSchedule[]): string[] {
         .map((item) => gradeOf(item.classroomName ?? null))
         .filter((grade): grade is string => grade !== null),
     ),
-  ].sort(compareGrade)
+  ].sort(compareGrades)
 }
 
 export function filterGradingClasses(
@@ -98,7 +98,7 @@ export function filterGradingClasses(
     )
     .filter((item) => matchesKeyword(item.classroomName ?? '', search))
     .sort((left, right) =>
-      compareClassroom(left.classroomName ?? null, right.classroomName ?? null),
+      compareGrades(left.classroomName ?? null, right.classroomName ?? null),
     )
 }
 
@@ -112,7 +112,8 @@ export function resolveGradingTitle(options: {
     return `${options.activeSubject?.subject ?? ''} · Kelas ${options.activeClass.classroomName ?? ''}`
   }
   if (options.activeSubject) return options.activeSubject.subject
-  if (options.activeDay) return formatPrintDate(options.activeDay.startsAt)
+  if (options.activeDay)
+    return formatDate(options.activeDay.startsAt, 'weekdayLong')
   if (options.activeEvent) return options.activeEvent.name
   return 'Lembar Pemeriksaan Uraian'
 }

@@ -1,5 +1,6 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, reactive, ref, watch, type Ref } from 'vue'
-import { extractFinanceError, todayIsoDate } from '../../shared/format'
+import { extractFinanceError } from '../../shared/format'
 import type {
   CashierDepositItem,
   CashierDepositSourceItemPayload,
@@ -25,7 +26,7 @@ export function useUnremittedSelection(options: {
   ) => Promise<CashierDepositItem>
 }) {
   const selectedKeys = reactive<Record<string, boolean>>({})
-  const depositDate = ref(todayIsoDate())
+  const depositDate = ref(todayWib())
   const depositNote = ref('')
   const createError = ref<string | null>(null)
 
@@ -94,7 +95,7 @@ export function useUnremittedSelection(options: {
     }
     try {
       await options.createDeposit({
-        depositDate: depositDate.value || todayIsoDate(),
+        depositDate: depositDate.value || todayWib(),
         items,
         note: depositNote.value.trim() || null,
       })

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -15,7 +16,6 @@ import { useForm } from '@mts241alikhlash/ui/form'
 import type { LetterCategoryWithSequence } from '@/features/correspondence/templates/types'
 import { reserveNumberSchema } from '../schemas/outgoingSchemas'
 import type { OutgoingLetter, ReserveOutgoingLetterPayload } from '../types'
-import { todayIsoDate } from '../utils/hijriDate'
 import ReservedNumberSuccessBody from './ReservedNumberSuccessBody.vue'
 import ReserveNumberFields from './ReserveNumberFields.vue'
 
@@ -42,7 +42,7 @@ const { handleSubmit, resetForm, values, setFieldValue } = useForm({
   validationSchema: reserveNumberSchema,
   initialValues: {
     categoryId: '',
-    letterDate: todayIsoDate(),
+    letterDate: todayWib(),
     city: props.defaultCity || 'Bandung',
     subject: '',
     recipientSummary: '',
@@ -57,7 +57,7 @@ watch(
     resetForm({
       values: {
         categoryId: activeCategories.value[0]?.id ?? '',
-        letterDate: todayIsoDate(),
+        letterDate: todayWib(),
         city: props.defaultCity || 'Bandung',
         subject: '',
         recipientSummary: '',

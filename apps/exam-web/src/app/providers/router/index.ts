@@ -1,9 +1,8 @@
 import '@mts241alikhlash/web-shared/types/router'
 import { createRouter, createWebHistory } from 'vue-router'
-import type { RouteLocationNormalized } from 'vue-router'
 import {
-  authSessionService,
-  useAuthStore,
+  createRouteGuard,
+  installRouteTitle,
 } from '@mts241alikhlash/platform/auth'
 import { landingPath, routes } from './routes'
 
@@ -12,59 +11,14 @@ const router = createRouter({
   routes,
 })
 
-export function examRouteGuard(
-  to: Pick<RouteLocationNormalized, 'path' | 'meta'>,
-) {
-  const store = useAuthStore()
-  if (!store.user) {
-    const user = authSessionService.hydrateUser()
-    if (user) {
-      store.setUser(user)
-    }
-  }
-
-  const hasSession = Boolean(store.user)
-
-  if (to.path === '/') {
-    const target = landingPath(store.user?.permissions ?? [])
-    return target === to.path ? { path: '/profile' } : { path: target }
-  }
-
-  if (to.meta.requiresAuth && !hasSession) {
-    return { name: 'login' }
-  }
-
-  if (to.meta.guestOnly && hasSession) {
-    return { path: landingPath(store.user?.permissions ?? []) }
-  }
-
-  const requiredPermission = to.meta.requiredPermission
-  const requiredAnyPermission = to.meta.requiredAnyPermission
-  if (requiredPermission || requiredAnyPermission?.length) {
-    const user = store.user
-    if (!user) return { name: 'login' }
-    const userPermissions = user.permissions ?? []
-
-    const allowed = requiredPermission
-      ? userPermissions.includes(requiredPermission)
-      : (requiredAnyPermission ?? []).some((code) =>
-          userPermissions.includes(code),
-        )
-
-    if (!allowed) {
-      const target = landingPath(userPermissions)
-      return target === to.path ? { path: '/profile' } : { path: target }
-    }
-  }
-
-  return true
-}
+export const examRouteGuard = createRouteGuard({
+  home: (permissions) => ({ path: landingPath(permissions) }),
+  before: (to, permissions) =>
+    to.path === '/' ? { path: landingPath(permissions) } : undefined,
+})
 
 router.beforeEach(examRouteGuard)
 
-router.afterEach((to) => {
-  const title = to.meta.title
-  if (typeof title === 'string') document.title = title
-})
+installRouteTitle(router)
 
 export default router

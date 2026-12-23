@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
@@ -12,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import AcademicCalendarTableView from '../components/AcademicCalendarTableView.vue'
 import { useAcademicCalendars } from '../composables/useAcademicCalendars'
 import type { CalendarEventData } from '../types'

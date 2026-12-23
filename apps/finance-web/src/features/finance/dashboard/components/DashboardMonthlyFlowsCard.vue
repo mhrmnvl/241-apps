@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatMonthYear,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { BarChart3 } from '@lucide/vue'
 import {
@@ -22,7 +26,6 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { formatMonthLabel, formatRupiah } from '../../shared/format'
 import type { DashboardMonthlyPoint } from '../../shared/types'
 import DashboardMonthlyFlowsChart from './DashboardMonthlyFlowsChart.vue'
 
@@ -113,7 +116,7 @@ function barWidth(amount: number): string {
                 "
               >
                 <TableCell class="px-4 py-2 font-medium text-foreground">
-                  {{ formatMonthLabel(point.year, point.monthNumber) }}
+                  {{ formatMonthYear(point.year, point.monthNumber) }}
                 </TableCell>
                 <TableCell
                   class="px-4 py-2 text-right font-medium text-success tabular-nums"

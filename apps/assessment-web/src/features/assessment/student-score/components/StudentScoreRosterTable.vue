@@ -132,9 +132,8 @@ const emptyMessage = computed(() =>
     :data="tableData"
     :is-loading="loading"
     item-label="siswa"
-    :hide-per-page="true"
-    :hide-pagination="true"
-    :page-size="500"
+    hide-per-page
+    hide-pagination
   >
     <template #header-right>
       <div class="flex items-center gap-2">

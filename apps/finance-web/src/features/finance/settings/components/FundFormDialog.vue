@@ -1,16 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type {
   CreateFundPayload,
@@ -95,70 +86,28 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Pos Dana' : 'Tambah Pos Dana'"
+    description="Kelola identitas, sifat pembatasan, dan urutan tampilan pos dana."
+    data-testid="fund-form-dialog"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      data-testid="fund-form-dialog"
-    >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Pos Dana' : 'Tambah Pos Dana' }}
-        </DialogTitle>
-        <DialogDescription>
-          Kelola identitas, sifat pembatasan, dan urutan tampilan pos dana.
-        </DialogDescription>
-      </DialogHeader>
+    <Alert v-if="isSystem">
+      <AlertDescription>
+        Pos sistem seperti TABUNGAN hanya dapat diubah nama, deskripsi, dan
+        urutannya.
+      </AlertDescription>
+    </Alert>
 
-      <form
-        id="fund-form"
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <Alert v-if="isSystem">
-            <AlertDescription>
-              Pos sistem seperti TABUNGAN hanya dapat diubah nama, deskripsi,
-              dan urutannya.
-            </AlertDescription>
-          </Alert>
-
-          <FundFormFields
-            :is-system="isSystem"
-            :submitting="submitting"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FundFormFields
+      :is-system="isSystem"
+      :submitting="submitting"
+    />
+  </FormDialog>
 </template>

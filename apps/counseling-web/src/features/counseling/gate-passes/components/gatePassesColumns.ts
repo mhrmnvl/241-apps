@@ -1,14 +1,17 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatCounselingDate, formatTimeHm } from '@/shared/format'
 import {
   GATE_PASS_DIRECTION_LABELS,
   GATE_PASS_REASON_LABELS,
   GATE_PASS_STATUS_LABELS,
   GATE_PASS_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { GatePass } from '../types'
 import {
   renderGatePassActions,
@@ -16,12 +19,12 @@ import {
 } from './gatePassActionCell'
 
 function formatTimeRange(row: GatePass): string {
-  const out = formatTimeHm(row.departureTime)
+  const out = formatTime(row.departureTime)
   if (row.actualReturnTime) {
-    return `${out} → ${formatTimeHm(row.actualReturnTime)} WIB`
+    return `${out} → ${formatTime(row.actualReturnTime)} WIB`
   }
   if (row.expectedReturnTime) {
-    return `${out} (est. ${formatTimeHm(row.expectedReturnTime)} WIB)`
+    return `${out} (est. ${formatTime(row.expectedReturnTime)} WIB)`
   }
   return `${out} WIB`
 }
@@ -49,11 +52,11 @@ export function createGatePassesColumns(
         sortable: true,
         mobileLabel: 'Tanggal & Jam',
         mobileValue: (row) =>
-          `${formatCounselingDate(row.passDate)} · ${formatTimeRange(row)}`,
+          `${formatDate(row.passDate)} · ${formatTimeRange(row)}`,
       },
       cell: ({ row }) =>
         h('div', { class: 'flex flex-col gap-0.5 tabular-nums' }, [
-          h('span', formatCounselingDate(row.original.passDate)),
+          h('span', formatDate(row.original.passDate)),
           h(
             'span',
             { class: 'text-xs text-muted-foreground' },

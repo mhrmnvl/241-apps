@@ -1,4 +1,4 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import { createErrorReader } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 
 export interface CategoryInUseError {
@@ -6,17 +6,6 @@ export interface CategoryInUseError {
   sampleTitles: string[]
 }
 
-const GENERIC_ENGLISH_MESSAGES = new Set([
-  'conflict',
-  'bad request',
-  'unauthorized',
-  'forbidden',
-  'not found',
-  'unprocessable entity',
-  'internal server error',
-])
-
-const STATUS_FALLBACK_RE = /^request failed with status \d+$/i
 const DEFAULT_FALLBACK = 'Terjadi kesalahan. Silakan coba lagi.'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -78,6 +67,8 @@ export function parseCategoryInUseError(
   }
 }
 
+const readPortalError = createErrorReader()
+
 export function getPortalErrorMessage(
   err: unknown,
   fallback = DEFAULT_FALLBACK,
@@ -90,28 +81,5 @@ export function getPortalErrorMessage(
     return `Kategori masih dipakai oleh ${inUse.count} konten.${sample} Nonaktifkan kategori ini jika tidak ingin dipakai lagi.`
   }
 
-  const { status, data } = readResponseEnvelope(err)
-  if (status !== undefined && status >= 400 && status < 500 && data) {
-    const rawMessage = data.message
-    if (Array.isArray(rawMessage)) {
-      const joined = readStringArray(rawMessage)
-        .map((item) => item.trim())
-        .filter((item) => item.length > 0)
-        .join(', ')
-      if (joined.length > 0) return joined
-    }
-    if (typeof rawMessage === 'string') {
-      const trimmed = rawMessage.trim()
-      const lower = trimmed.toLowerCase()
-      if (
-        trimmed.length > 0 &&
-        !GENERIC_ENGLISH_MESSAGES.has(lower) &&
-        !STATUS_FALLBACK_RE.test(trimmed)
-      ) {
-        return trimmed
-      }
-    }
-  }
-
-  return getIndonesianErrorMessage(err, fallback)
+  return readPortalError(err, fallback)
 }

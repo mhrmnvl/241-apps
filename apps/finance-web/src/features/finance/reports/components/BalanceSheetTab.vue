@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { useId } from 'vue'
 import { AlertTriangle, CheckCircle2, Landmark, RefreshCw } from '@lucide/vue'
 import { DatePicker } from '@mts241alikhlash/ui'
@@ -14,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/empty'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
-import { formatRupiah } from '../../shared/format'
 import type { BalanceSheetReport } from '../../shared/types'
 import type { SemesterPresetOption } from '../composables/useSemesterPresets'
 import BalanceSheetTable from './BalanceSheetTable.vue'

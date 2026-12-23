@@ -1,11 +1,11 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   ETHICS_SEVERITY_LABELS,
   ETHICS_SEVERITY_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { EthicsRule } from '../types'
 
 export interface EthicsColumnHandlers {
@@ -115,22 +115,7 @@ export function createEthicsColumns(
           deleteDescription:
             'Aturan kode etik yang dihapus tidak lagi tersedia untuk pencatatan pelanggaran baru.',
           onEdit: () => handlers.onEdit(row.original),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await handlers.onDelete(row.original)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => handlers.onDelete(row.original)),
         }),
     })
   }

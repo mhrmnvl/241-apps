@@ -1,14 +1,14 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
-import { formatPrintDate, formatPrintRange } from '../format'
 import type {
   GradingDayNode,
   GradingSubjectNode,
 } from '../utils/gradingSheetTree'
-
-const clock = (iso: string): string =>
-  formatPrintRange(iso, iso).split(' - ')[0]
 
 const printItem = (onClick: () => void) => ({
   label: 'Cetak',
@@ -26,10 +26,11 @@ export function buildGradingDayColumns(options: {
       header: 'Tanggal',
       meta: {
         mobile: 'title',
-        mobileValue: (row: GradingDayNode) => formatPrintDate(row.startsAt),
+        mobileValue: (row: GradingDayNode) =>
+          formatDate(row.startsAt, 'weekdayLong'),
         sortValue: (row: GradingDayNode) => row.startsAt,
       },
-      cell: ({ row }) => formatPrintDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt, 'weekdayLong'),
     },
     {
       id: 'subjects',
@@ -92,20 +93,20 @@ export function buildGradingSubjectColumns(options: {
       header: 'Jam Mulai',
       meta: {
         align: 'center',
-        mobileValue: (row: GradingSubjectNode) => clock(row.startsAt),
+        mobileValue: (row: GradingSubjectNode) => formatTime(row.startsAt),
         sortValue: (row: GradingSubjectNode) => row.startsAt,
       },
-      cell: ({ row }) => clock(row.original.startsAt),
+      cell: ({ row }) => formatTime(row.original.startsAt),
     },
     {
       id: 'end',
       header: 'Jam Selesai',
       meta: {
         align: 'center',
-        mobileValue: (row: GradingSubjectNode) => clock(row.endsAt),
+        mobileValue: (row: GradingSubjectNode) => formatTime(row.endsAt),
         sortValue: (row: GradingSubjectNode) => row.endsAt,
       },
-      cell: ({ row }) => clock(row.original.endsAt),
+      cell: ({ row }) => formatTime(row.original.endsAt),
     },
     {
       id: 'classes',

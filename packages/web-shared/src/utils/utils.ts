@@ -28,8 +28,3 @@ export function formatEntityName(
 
   return cleanName
 }
-
-export function toDateInputValue(date: Date = new Date()): string {
-  const offsetMs = date.getTimezoneOffset() * 60 * 1000
-  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 10)
-}

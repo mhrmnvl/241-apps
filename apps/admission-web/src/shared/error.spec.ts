@@ -26,20 +26,18 @@ describe('extractAdmissionError', () => {
     expect(errorStatus(err)).toBe(429)
   })
 
-  it('falls back when 400 returns an array or generic English status text', () => {
+  it('joins an array and falls back on a generic English status text', () => {
     const arrErr = new ServiceRequestError(400, {
-      message: ['invalid'],
+      message: ['Nama wajib diisi', 'NIK wajib diisi'],
     })
     expect(extractAdmissionError(arrErr, 'Data tidak valid.')).toBe(
-      'Data tidak valid.',
+      'Nama wajib diisi, NIK wajib diisi',
     )
 
     const genericConflict = new ServiceRequestError(409, {
       message: 'Conflict',
     })
-    expect(extractAdmissionError(genericConflict, 'Gagal.')).toContain(
-      'konflik',
-    )
+    expect(extractAdmissionError(genericConflict, 'Gagal.')).toBe('Gagal.')
   })
 
   it('extracts JSON message from Blob error bodies', async () => {

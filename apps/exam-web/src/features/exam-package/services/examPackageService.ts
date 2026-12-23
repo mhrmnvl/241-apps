@@ -1,5 +1,5 @@
 import { toast } from 'vue-sonner'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { messageOf, statusOf } from '../utils/messageOf'
 import { examBankApi } from '@/features/exam-bank/api/examBankApi'
 import { subjectApi } from '@/features/lookup/subject'

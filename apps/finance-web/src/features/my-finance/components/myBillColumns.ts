@@ -1,11 +1,11 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Eye } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { BILL_STATUS_LABELS } from '@/features/finance/shared/config'
-import {
-  formatAccountingDate,
-  formatRupiah,
-} from '@/features/finance/shared/format'
 import type {
   StudentBillItem,
   TableColumn,
@@ -62,14 +62,13 @@ export function createMyBillColumns(options: {
       meta: {
         sortable: true,
         mobileLabel: 'Jatuh Tempo',
-        mobileValue: (row: StudentBillItem) =>
-          formatAccountingDate(row.dueDate),
+        mobileValue: (row: StudentBillItem) => formatDate(row.dueDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.dueDate),
+          formatDate(row.original.dueDate),
         ),
     },
     {

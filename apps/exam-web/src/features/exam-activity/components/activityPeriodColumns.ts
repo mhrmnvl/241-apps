@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -11,12 +12,7 @@ import { examTypeLabel } from '@/features/exam-shared/examType'
 export const NO_PERIOD = 'none'
 
 const longDate = (event: ExamEvent, iso: string): string =>
-  event.id === NO_PERIOD
-    ? '-'
-    : new Intl.DateTimeFormat('id-ID', {
-        timeZone: 'Asia/Jakarta',
-        dateStyle: 'long',
-      }).format(new Date(iso))
+  event.id === NO_PERIOD ? '-' : formatDate(iso)
 
 export function buildActivityPeriodColumns(options: {
   countOf: (id: string) => number

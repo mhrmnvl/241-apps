@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FilterDialog } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -9,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import ApprovalDetailDialog from '../components/ApprovalDetailDialog.vue'
 import ApprovalFilterFields from '../components/ApprovalFilterFields.vue'
 import ApprovalsTable from '../components/ApprovalsTable.vue'
@@ -124,7 +124,7 @@ const columns = computed(() =>
       @download-proof="(tx) => void state.downloadProof(tx)"
     />
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="dialogs.filterOpen.value"
       title="Filter Persetujuan"
       description="Saring antrean persetujuan pengeluaran berdasarkan pos dana dan tanggal."
@@ -135,7 +135,7 @@ const columns = computed(() =>
         v-model:date-range="state.dateRange.value"
         :funds="state.funds.value"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
 
     <RejectTransactionDialog
       :open="dialogs.rejectTarget.value !== null"

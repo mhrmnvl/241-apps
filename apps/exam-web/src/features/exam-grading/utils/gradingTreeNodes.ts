@@ -1,7 +1,5 @@
-import {
-  gradeNumberOf,
-  gradeOfClassroom,
-} from '@/features/exam-shared/classroomName'
+import { gradeLevel } from '@mts241alikhlash/web-shared/utils/grade'
+import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
 import type { GradingSchedule } from '../types'
 
 export interface SubjectNode {
@@ -53,7 +51,7 @@ export function buildSubjectNodes(
 export function buildGradeNodes(classes: GradingSchedule[]): GradeNode[] {
   const groups = new Map<string, GradeNode>()
   for (const schedule of classes) {
-    const key = String(gradeNumberOf(schedule.classroomName ?? null) ?? 0)
+    const key = String(gradeLevel(schedule.classroomName ?? null) ?? 0)
     const node = groups.get(key) ?? {
       id: key,
       grade: gradeOfClassroom(schedule.classroomName ?? null),

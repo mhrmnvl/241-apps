@@ -20,6 +20,6 @@
 
 ## Gotchas
 
-- Backend paginated list endpoints clamp `limit` to `1..=100`; full-list fetches (dropdowns, rosters, enrollments, calendars, schedules, reference data) must use `fetchAllPages()` from `@/shared/api/pagination`.
+- Backend paginated list endpoints clamp `limit` to `1..=100`; full-list fetches (dropdowns, rosters, enrollments, calendars, schedules, reference data) must use `fetchAllPages()` from `@mts241alikhlash/web-shared/utils/fetch-all-pages`.
 - `AcademicCalendarDto.startTime` and `endTime` are serialized as `"HH:MM"`; always normalize display and form values via `extractHHMM()` from `@/shared/time`.
 - Secondary lookup queries (such as `/employees`, `/semesters`, `/academic-calendar-types`, `/occupations`, `/competition-fields`, `/competition-levels`) must be gated on their respective permission codes so roles lacking secondary permissions never trigger unhandled 403 errors.

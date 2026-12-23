@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Card, CardContent } from '@mts241alikhlash/ui/card'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
 import { computed, ref } from 'vue'
-import { formatDate, formatIDR } from '@/shared/format'
 import type { FormApplicationRecord } from '../types'
 
 const props = defineProps<{
@@ -43,9 +46,9 @@ const requiredDocuments = computed(() =>
             </span>
           </p>
           <p v-if="application.wave">
-            Periode {{ formatDate(application.wave.startDate) }} –
-            {{ formatDate(application.wave.endDate) }} · Biaya
-            {{ formatIDR(application.wave.registrationFee) }}
+            Periode {{ formatDate(application.wave.startDate, 'long') }} –
+            {{ formatDate(application.wave.endDate, 'long') }} · Biaya
+            {{ formatRupiah(application.wave.registrationFee) }}
           </p>
           <p class="text-muted-foreground">
             No. Pendaftaran {{ application.registrationNumber }}
@@ -78,13 +81,13 @@ const requiredDocuments = computed(() =>
             </li>
             <li v-if="application.wave">
               Biaya pendaftaran
-              {{ formatIDR(application.wave.registrationFee) }} ditransfer ke
+              {{ formatRupiah(application.wave.registrationFee) }} ditransfer ke
               rekening yang tertera di langkah Pembayaran. Bukti transfer boleh
               diunggah setelah formulir dikirim.
             </li>
             <li v-if="application.wave">
               Formulir dikirim paling lambat
-              {{ formatDate(application.wave.endDate) }}.
+              {{ formatDate(application.wave.endDate, 'long') }}.
             </li>
             <li>
               Setelah dikirim, formulir tidak dapat diubah kecuali panitia

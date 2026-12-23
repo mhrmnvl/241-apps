@@ -1,3 +1,7 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -5,7 +9,6 @@ import {
   BUDGET_PLAN_STATUS_LABELS,
   BUDGET_PLAN_STATUS_VARIANTS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { BudgetPlanItem, TableColumn } from '../../shared/types'
 
 export function createBudgetColumns(options: {
@@ -45,11 +48,11 @@ export function createBudgetColumns(options: {
       meta: {
         mobileLabel: 'Periode',
         mobileValue: (row: BudgetPlanItem) =>
-          `${formatAccountingDate(row.startDate)} - ${formatAccountingDate(row.endDate)}`,
+          `${formatDate(row.startDate)} - ${formatDate(row.endDate)}`,
       },
       cell: ({ row }) => {
         const plan = row.original
-        return `${formatAccountingDate(plan.startDate)} - ${formatAccountingDate(plan.endDate)}`
+        return `${formatDate(plan.startDate)} - ${formatDate(plan.endDate)}`
       },
     },
     {

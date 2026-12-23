@@ -1,16 +1,7 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { sequenceOffsetSchema } from '../schemas/templatesSchemas'
@@ -62,116 +53,80 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    title="Atur Nomor Urut Kategori"
+    description="Sesuaikan nomor urut terakhir untuk kategori surat pada tahun berjalan."
+    data-testid="sequence-offset-dialog"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      data-testid="sequence-offset-dialog"
+    <Alert
+      v-if="errorMessage"
+      variant="destructive"
+      role="alert"
+      data-testid="sequence-offset-error"
     >
-      <DialogHeader standard>
-        <DialogTitle>Atur Nomor Urut Kategori</DialogTitle>
-        <DialogDescription>
-          Sesuaikan nomor urut terakhir untuk kategori surat pada tahun
-          berjalan.
-        </DialogDescription>
-      </DialogHeader>
+      <AlertDescription>{{ errorMessage }}</AlertDescription>
+    </Alert>
 
-      <form
-        data-testid="sequence-offset-form"
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-            data-testid="sequence-offset-error"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
+    <dl
+      v-if="category"
+      class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
+    >
+      <div class="flex flex-col gap-0.5">
+        <dt class="text-control text-muted-foreground">Kategori</dt>
+        <dd class="text-control font-medium text-foreground">
+          {{ category.code }} — {{ category.name }}
+        </dd>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <dt class="text-control text-muted-foreground">Urutan Saat Ini</dt>
+        <dd class="text-control font-medium text-foreground tabular-nums">
+          {{ category.lastNumber }}
+        </dd>
+      </div>
+    </dl>
 
-          <dl
-            v-if="category"
-            class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
-          >
-            <div class="flex flex-col gap-0.5">
-              <dt class="text-control text-muted-foreground">Kategori</dt>
-              <dd class="text-control font-medium text-foreground">
-                {{ category.code }} — {{ category.name }}
-              </dd>
-            </div>
-            <div class="flex flex-col gap-0.5">
-              <dt class="text-control text-muted-foreground">
-                Urutan Saat Ini
-              </dt>
-              <dd class="text-control font-medium text-foreground tabular-nums">
-                {{ category.lastNumber }}
-              </dd>
-            </div>
-          </dl>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="year"
+      label="Tahun"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          type="number"
+          min="2000"
+          max="2100"
+          class="tabular-nums"
+          data-testid="sequence-year-input"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
 
-          <FloatingField
-            v-slot="{ componentField }"
-            name="year"
-            label="Tahun"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                type="number"
-                min="2000"
-                max="2100"
-                class="tabular-nums"
-                data-testid="sequence-year-input"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="lastNumber"
-            label="Nomor Urut Terakhir"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                type="number"
-                min="0"
-                max="999999"
-                class="tabular-nums"
-                data-testid="sequence-last-number-input"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="lastNumber"
+      label="Nomor Urut Terakhir"
+      required
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          type="number"
+          min="0"
+          max="999999"
+          class="tabular-nums"
+          data-testid="sequence-last-number-input"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
+  </FormDialog>
 </template>

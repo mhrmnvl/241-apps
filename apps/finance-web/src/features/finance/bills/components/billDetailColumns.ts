@@ -1,7 +1,10 @@
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { BILL_ADJUSTMENT_KIND_LABELS } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type {
   BillAdjustmentItem,
   BillLineItem,
@@ -128,14 +131,13 @@ export function createBillAdjustmentColumns(
       header: 'Tanggal',
       meta: {
         mobileLabel: 'Tanggal',
-        mobileValue: (row: BillAdjustmentItem) =>
-          formatAccountingDate(row.createdAt),
+        mobileValue: (row: BillAdjustmentItem) => formatDate(row.createdAt),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.createdAt),
+          formatDate(row.original.createdAt),
         ),
     },
     {

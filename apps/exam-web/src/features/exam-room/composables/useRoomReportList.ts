@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
@@ -33,7 +34,7 @@ export function useRoomReportList() {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 
   const filteredReports = computed(() => {
     const keyword = search.value.trim().toLocaleLowerCase('id')

@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
 import { Label } from '@mts241alikhlash/ui/label'
-import { formatRupiah } from '../../shared/format'
 import type { TransferConfirmationLineItem } from '../../shared/types'
 
 defineProps<{

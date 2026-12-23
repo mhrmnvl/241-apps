@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { computed, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -70,7 +71,13 @@ export function usePaymentFormQueries(selectedPayerUserId: Ref<string>) {
   const billsQuery = useQuery({
     queryKey: ['finance', 'bills', 'payable', selectedPayerUserId],
     queryFn: () =>
-      billsService.list({ payerUserId: selectedPayerUserId.value, limit: 100 }),
+      fetchAllPages((page, limit) =>
+        billsService.list({
+          payerUserId: selectedPayerUserId.value,
+          page,
+          limit,
+        }),
+      ),
     enabled: computed(
       () => canReadBills.value && Boolean(selectedPayerUserId.value),
     ),
@@ -109,7 +116,7 @@ export function usePaymentFormQueries(selectedPayerUserId: Ref<string>) {
       })),
   )
   const payableBills = computed<StudentBillItem[]>(() =>
-    (billsQuery.data.value?.data ?? []).filter(
+    (billsQuery.data.value ?? []).filter(
       (bill) =>
         (bill.status === 'OPEN' || bill.status === 'PARTIAL') &&
         bill.remainingAmount > 0 &&

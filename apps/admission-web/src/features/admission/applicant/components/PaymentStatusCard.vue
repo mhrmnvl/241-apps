@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -7,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { formatDate, formatIDR } from '@/shared/format'
 import {
   PAYMENT_STATUS_LABELS,
   PAYMENT_STATUS_VARIANTS,
@@ -39,9 +42,9 @@ defineProps<{
       variant="standard"
       class="space-y-2 text-control"
     >
-      <p>Nominal: {{ formatIDR(payment.amount) }}</p>
+      <p>Nominal: {{ formatRupiah(payment.amount) }}</p>
       <p v-if="payment.transferDate">
-        Tanggal transfer: {{ formatDate(payment.transferDate) }}
+        Tanggal transfer: {{ formatDate(payment.transferDate, 'long') }}
       </p>
       <p
         v-if="payment.note"

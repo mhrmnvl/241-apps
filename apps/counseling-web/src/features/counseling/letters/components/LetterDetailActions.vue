@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
@@ -58,14 +59,7 @@ async function downloadSignedArchive() {
         parseAs: 'blob',
       }),
     )
-    const objectUrl = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = objectUrl
-    link.download = props.letter.signedArchive.originalName
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(objectUrl)
+    downloadBlob(blob, props.letter.signedArchive.originalName)
   } catch (err: unknown) {
     toast.error(extractCounselingError(err, 'Gagal mengunduh arsip scan.'))
   } finally {

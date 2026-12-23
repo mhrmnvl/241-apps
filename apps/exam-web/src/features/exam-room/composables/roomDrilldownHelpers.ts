@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { eventStatusLabel, type ExamEvent } from '@/features/exam-event/types'
 import { examTypeLabel } from '@/features/exam-schedule/types'
 import type {
@@ -8,9 +9,7 @@ import type {
 export const DRILL_ALL = 'ALL'
 
 export const formatDayLabel = (day: DayGroup): string =>
-  new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(
-    new Date(day.startsAt),
-  )
+  formatDate(day.startsAt, 'long')
 
 export function filterDrillEvents(
   events: ExamEvent[],

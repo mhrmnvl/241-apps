@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  deniedRedirect,
-  effectivePermissions,
-  resolveHomeRoute,
-} from './homeRoute'
+import { effectivePermissions, resolveHomeRoute } from './homeRoute'
 
 describe('admission homeRoute', () => {
   it('sends staff holding admissions.read to /admin', () => {
@@ -21,7 +17,7 @@ describe('admission homeRoute', () => {
       'profiles.read',
     ])
     expect(staff).toEqual(['admissions.read', 'profiles.read'])
-    expect(deniedRedirect('/registration', staff)).toBe('/admin')
+    expect(resolveHomeRoute(staff)).toBe('/admin')
   })
 
   it('preserves admissions.apply for pure applicants', () => {
@@ -30,11 +26,7 @@ describe('admission homeRoute', () => {
     ])
   })
 
-  it('returns not-found when denied on own home route to prevent redirect loops', () => {
-    expect(deniedRedirect('/registration', [])).toEqual({ name: 'not-found' })
-    expect(deniedRedirect('/admin', ['admissions.read'])).toEqual({
-      name: 'not-found',
-    })
-    expect(deniedRedirect('/admin', [])).toBe('/registration')
+  it('sends users who can neither apply nor read to not-found', () => {
+    expect(resolveHomeRoute([])).toEqual({ name: 'not-found' })
   })
 })

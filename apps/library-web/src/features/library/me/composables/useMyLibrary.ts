@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -14,11 +15,11 @@ export function useMyLibrary() {
   const canReadOwn = computed(() => can('library-loans.read-own'))
 
   const loanPage = ref(1)
-  const loanPageSize = ref(10)
+  const loanPageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const loanStatus = ref<MyLoanStatus | 'ALL'>('ALL')
 
   const finePage = ref(1)
-  const finePageSize = ref(10)
+  const finePageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const fineStatus = ref<MyFineStatus | 'ALL'>('ALL')
 
   watch([loanStatus, loanPageSize], () => {

@@ -8,7 +8,7 @@ import { settingsService } from '@/features/correspondence/settings/services/set
 import { templatesService } from '@/features/correspondence/templates/services/templatesService'
 import { outgoingService } from '../services/outgoingService'
 import type { OutgoingLetter } from '../types'
-import { tryFormatHijriDate } from '../utils/hijriDate'
+import { letterHijriDate } from '../utils/hijriDate'
 import OutgoingEditorView from './OutgoingEditorView.vue'
 
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
@@ -546,8 +546,8 @@ describe('OutgoingEditorView', () => {
     ]
     const initialDate = '2026-12-07'
     const nextDate = '2026-12-10'
-    const syncedInitialHijri = tryFormatHijriDate(initialDate)
-    const syncedNextHijri = tryFormatHijriDate(nextDate)
+    const syncedInitialHijri = letterHijriDate(initialDate)
+    const syncedNextHijri = letterHijriDate(nextDate)
 
     const existingDraft = makeDraft({
       id: 'draft-hijri-1',

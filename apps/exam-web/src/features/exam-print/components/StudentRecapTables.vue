@@ -12,7 +12,6 @@ import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { ExamEvent } from '@/features/exam-event/types'
 import type { GradingSchedule } from '@/features/exam-grading/types'
 import type { SessionPerson } from '../services/gradingSheetService'
-import { formatEventDate } from '../utils/printViewHelpers'
 import PrintDataTable from './PrintDataTable.vue'
 import { buildPrintEventColumns } from './printEventColumns'
 import PrintEventFilters from './PrintEventFilters.vue'
@@ -62,7 +61,6 @@ const emit = defineEmits<{
 
 const gradeFieldId = useId()
 const eventColumns = buildPrintEventColumns({
-  formatDate: formatEventDate,
   onView: (event) => emit('navigate', event.id),
   onPrint: (event) => emit('printEvent', event),
 })

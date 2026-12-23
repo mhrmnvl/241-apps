@@ -13,6 +13,7 @@ import {
 } from '@mts241alikhlash/ui/card'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
@@ -33,7 +34,7 @@ import type {
 
 const { can } = useRoleGuard()
 const page = useQueryState('page', queryInt(1))
-const pageSize = useQueryState('limit', queryInt(10))
+const pageSize = useQueryState('limit', queryPageSize())
 const search = useQueryState('search', queryString(''))
 const debouncedSearch = refDebounced(search, 300)
 

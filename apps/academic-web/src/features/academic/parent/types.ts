@@ -1,3 +1,4 @@
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import type { components } from '@mts241alikhlash/student-api'
 
 export type Parent = components['schemas']['ParentDto']
@@ -17,7 +18,7 @@ export interface ParentColumnActions {
   onEdit?: (parent: Parent) => void
   onDelete?: (
     parent: Parent,
-    callbacks: { closeAlert: () => void; setLoading: (v: boolean) => void },
+    callbacks: DeleteActionCallbacks,
   ) => void | Promise<void>
   showActions?: boolean
   canUpdate?: boolean

@@ -150,9 +150,8 @@ const tableData = computed(() => {
       :data="tableData"
       :is-loading="loading"
       item-label="siswa"
-      :hide-per-page="true"
-      :hide-pagination="true"
-      :page-size="500"
+      hide-per-page
+      hide-pagination
       @selection-change="(rows: AttendanceInputRow[]) => (selectedRows = rows)"
     >
       <template

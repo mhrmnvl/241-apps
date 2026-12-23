@@ -1,8 +1,8 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { extractErrorMessage, notifyHrError } from '@/shared/api/errorMessage'
-import { todayJakartaDate } from '@/shared/date'
-import { downloadBlob } from '@/shared/download'
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { employeeApi } from '../api/employeeApi'
 import type {
   BulkImportEmployeeRow,
@@ -32,7 +32,7 @@ export function useEmployeeImportExport(options: {
   async function exportData() {
     try {
       const blob = await employeeApi.exportExcel(options.exportParams.value)
-      downloadBlob(blob, `Data_Pegawai_${todayJakartaDate()}.xlsx`)
+      downloadBlob(blob, `Data_Pegawai_${todayWib()}.xlsx`)
     } catch (error: unknown) {
       notifyHrError(error, 'Gagal mengekspor data guru')
     }

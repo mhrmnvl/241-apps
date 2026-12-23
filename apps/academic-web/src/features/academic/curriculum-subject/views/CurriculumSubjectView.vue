@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Plus } from '@lucide/vue'
@@ -16,7 +17,6 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import AddCurriculumSubjectDialog from '../components/AddCurriculumSubjectDialog.vue'
 import CurriculumSubjectFormDialog from '../components/CurriculumSubjectFormDialog.vue'
 import { createCurriculumSubjectColumns } from '../components/curriculumSubjectColumns'

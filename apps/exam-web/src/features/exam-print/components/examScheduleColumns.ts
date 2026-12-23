@@ -1,10 +1,13 @@
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Printer } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { ExamEvent } from '@/features/exam-event/types'
 import { examTypeLabel } from '@/features/exam-schedule/types'
 import type { PrintSchedule } from '../types'
-import { formatEventDate } from '../utils/printViewHelpers'
 
 export interface ScheduleDayEntry {
   id: string
@@ -14,20 +17,6 @@ export interface ScheduleDayEntry {
   subjectCount: number
   classCount: number
 }
-
-const fullDateOf = (iso: string): string =>
-  new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    dateStyle: 'full',
-  }).format(new Date(iso))
-
-const clockOf = (iso: string): string =>
-  new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(new Date(iso))
 
 export function buildScheduleEventColumns(options: {
   onOpen: (event: ExamEvent) => void
@@ -55,10 +44,10 @@ export function buildScheduleEventColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal Mulai',
-        mobileValue: (row: ExamEvent) => formatEventDate(row.startsAt),
+        mobileValue: (row: ExamEvent) => formatDate(row.startsAt),
         sortValue: (row: ExamEvent) => row.startsAt,
       },
-      cell: ({ row }) => formatEventDate(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'endDate',
@@ -66,10 +55,10 @@ export function buildScheduleEventColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Tanggal Selesai',
-        mobileValue: (row: ExamEvent) => formatEventDate(row.endsAt),
+        mobileValue: (row: ExamEvent) => formatDate(row.endsAt),
         sortValue: (row: ExamEvent) => row.endsAt,
       },
-      cell: ({ row }) => formatEventDate(row.original.endsAt),
+      cell: ({ row }) => formatDate(row.original.endsAt),
     },
     {
       id: 'actions',
@@ -104,30 +93,31 @@ export function buildScheduleDayColumns(options: {
       header: 'Hari, Tanggal',
       meta: {
         mobile: 'title',
-        mobileValue: (row: ScheduleDayEntry) => fullDateOf(row.startsAt),
+        mobileValue: (row: ScheduleDayEntry) =>
+          formatDate(row.startsAt, 'weekdayLong'),
         sortValue: (row: ScheduleDayEntry) => row.startsAt,
       },
-      cell: ({ row }) => fullDateOf(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt, 'weekdayLong'),
     },
     {
       id: 'start',
       header: 'Jam Mulai',
       meta: {
         align: 'center',
-        mobileValue: (row: ScheduleDayEntry) => clockOf(row.startsAt),
+        mobileValue: (row: ScheduleDayEntry) => formatTime(row.startsAt),
         sortValue: (row: ScheduleDayEntry) => row.startsAt,
       },
-      cell: ({ row }) => clockOf(row.original.startsAt),
+      cell: ({ row }) => formatTime(row.original.startsAt),
     },
     {
       id: 'end',
       header: 'Jam Selesai',
       meta: {
         align: 'center',
-        mobileValue: (row: ScheduleDayEntry) => clockOf(row.endsAt),
+        mobileValue: (row: ScheduleDayEntry) => formatTime(row.endsAt),
         sortValue: (row: ScheduleDayEntry) => row.endsAt,
       },
-      cell: ({ row }) => clockOf(row.original.endsAt),
+      cell: ({ row }) => formatTime(row.original.endsAt),
     },
     {
       id: 'subjects',

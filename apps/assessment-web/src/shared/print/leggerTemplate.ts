@@ -1,5 +1,5 @@
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
 import type { components } from '@mts241alikhlash/assessment-api'
-import { escapeHtml } from './escapeHtml'
 import {
   PRINT_SERIF_FONT_FACE_CSS,
   PRINT_SERIF_FONT_FAMILY,

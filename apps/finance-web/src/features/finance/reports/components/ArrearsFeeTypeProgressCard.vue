@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Download } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -16,7 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { formatRupiah } from '../../shared/format'
 import type { FeeTypeBillingProgressRow } from '../utils/billingRecap'
 
 defineProps<{

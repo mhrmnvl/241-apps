@@ -1,8 +1,8 @@
 import {
-  formatMonthLabel,
-  toAccountingDateInput,
-  todayIsoDate,
-} from '@/features/finance/shared/format'
+  formatMonthYear,
+  toDateInput,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import type {
   ListMeTransferConfirmationsQuery,
   MeBankAccountItem,
@@ -27,7 +27,7 @@ export type InstallmentScheduleStatus = 'OVERDUE' | 'RUNNING' | 'SETTLED'
 
 export function classifyInstallmentSchedule(
   bill: StudentBillItem,
-  referenceDate = todayIsoDate(),
+  referenceDate = todayWib(),
 ): InstallmentScheduleStatus {
   if (
     bill.remainingAmount <= 0 ||
@@ -38,7 +38,7 @@ export function classifyInstallmentSchedule(
   ) {
     return 'SETTLED'
   }
-  const dueDate = toAccountingDateInput(bill.dueDate)
+  const dueDate = toDateInput(bill.dueDate)
   if (dueDate && dueDate < referenceDate) {
     return 'OVERDUE'
   }
@@ -47,7 +47,7 @@ export function classifyInstallmentSchedule(
 
 export function formatMyBillPeriod(bill: StudentBillItem): string {
   if (bill.periodYear && bill.periodMonth) {
-    return formatMonthLabel(bill.periodYear, bill.periodMonth)
+    return formatMonthYear(bill.periodYear, bill.periodMonth)
   }
   if (bill.isOpeningBalance) return 'Saldo Awal'
   if (bill.feePackageId) return 'Paket PPDB'

@@ -1,12 +1,11 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatDateTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { RouterLink } from 'vue-router'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import {
-  formatCounselingDate,
-  formatCounselingDateTime,
-  formatLongDate,
-} from '@/shared/format'
 import {
   LETTER_STATUS_LABELS,
   LETTER_STATUS_VARIANTS,
@@ -32,7 +31,7 @@ defineProps<{
         Alasan: {{ letter.voidReason || '-' }}
         <span v-if="letter.voidedByName || letter.voidedAt">
           · Oleh {{ letter.voidedByName || '-' }} ({{
-            formatCounselingDateTime(letter.voidedAt)
+            formatDateTime(letter.voidedAt, { zone: true })
           }})
         </span>
       </AlertDescription>
@@ -59,7 +58,7 @@ defineProps<{
         <h2 class="text-base font-semibold">{{ letter.subject }}</h2>
         <p class="text-sm text-muted-foreground tabular-nums">
           Nomor: {{ letter.letterNumber ?? 'Draf (Belum Bernomor)' }} ·
-          {{ letter.city }}, {{ formatLongDate(letter.letterDate) }}
+          {{ letter.city }}, {{ formatDate(letter.letterDate, 'long') }}
         </p>
       </div>
 
@@ -74,7 +73,7 @@ defineProps<{
           :to="`/incidents/${letter.linkedIncident.id}`"
           class="rounded border bg-card px-2 py-1 text-primary hover:underline"
         >
-          Insiden: {{ formatCounselingDate(letter.linkedIncident.occurredOn) }}
+          Insiden: {{ formatDate(letter.linkedIncident.occurredOn) }}
         </RouterLink>
         <RouterLink
           v-if="letter.linkedCase"
@@ -120,7 +119,7 @@ defineProps<{
         <dt class="text-xs text-muted-foreground">Dibuat Oleh</dt>
         <dd class="text-xs">
           {{ letter.createdByName || '-' }} ·
-          {{ formatCounselingDateTime(letter.createdAt) }}
+          {{ formatDateTime(letter.createdAt, { zone: true }) }}
         </dd>
       </div>
       <div>
@@ -128,7 +127,7 @@ defineProps<{
         <dd class="text-xs">
           {{
             letter.issuedAt
-              ? `${letter.issuedByName || '-'} · ${formatCounselingDateTime(letter.issuedAt)}`
+              ? `${letter.issuedByName || '-'} · ${formatDateTime(letter.issuedAt, { zone: true })}`
               : 'Belum terbit'
           }}
           {{

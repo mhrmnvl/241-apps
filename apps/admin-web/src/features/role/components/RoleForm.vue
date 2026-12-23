@@ -1,15 +1,8 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { AlertCircle, Loader2 } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { roleFormSchema } from '../schemas/roleSchema'
@@ -143,32 +136,13 @@ function confirmSave() {
     </div>
   </form>
 
-  <AlertDialog v-model:open="showConfirmAlert">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Simpan Perubahan?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Apakah Anda yakin ingin menyimpan perubahan pada hak akses role ini?
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isSaving"
-          @click="showConfirmAlert = false"
-        >
-          Batal
-        </Button>
-        <Button
-          type="button"
-          data-testid="confirm-save-role"
-          :disabled="isSaving"
-          @click="confirmSave"
-        >
-          {{ isSaving ? 'Menyimpan...' : 'Ya, Simpan' }}
-        </Button>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog
+    v-model:open="showConfirmAlert"
+    title="Simpan Perubahan?"
+    description="Apakah Anda yakin ingin menyimpan perubahan pada hak akses role ini?"
+    :confirm-label="isSaving ? 'Menyimpan...' : 'Ya, Simpan'"
+    :busy="isSaving"
+    data-testid="confirm-save-role"
+    @confirm="confirmSave"
+  />
 </template>

@@ -7,12 +7,9 @@ import type { ExamPackageSummary } from '@/features/exam-package/types'
 import { messageOf } from '@/features/exam-shared/messageOf'
 import { classroomApi, type Classroom } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examScheduleApi } from '../api/examScheduleApi'
 import type { ScheduleSession, SessionAuditEntry } from '../types'
-
-const SESSION_PAGE_SIZE = 100
-const SESSION_MAX_PAGES = 50
 
 export const examScheduleLookupService = {
   async loadPackages(): Promise<ExamPackageSummary[]> {
@@ -75,31 +72,13 @@ export const examScheduleLookupService = {
     | { success: false; error: string }
   > {
     try {
-      const first = await examScheduleApi.getSessions(id, {
-        page: 1,
-        limit: SESSION_PAGE_SIZE,
+      let total = 0
+      const data = await fetchAllPages(async (page, limit) => {
+        const result = await examScheduleApi.getSessions(id, { page, limit })
+        total = result.meta.total
+        return result
       })
-      const total = first.meta.total || first.data.length
-      if (first.data.length < SESSION_PAGE_SIZE || first.data.length >= total) {
-        return { success: true, data: first.data, total }
-      }
-      const totalPages = Math.min(
-        Math.ceil(total / SESSION_PAGE_SIZE),
-        SESSION_MAX_PAGES,
-      )
-      const rest = await Promise.all(
-        Array.from({ length: totalPages - 1 }, (_, index) =>
-          examScheduleApi.getSessions(id, {
-            page: index + 2,
-            limit: SESSION_PAGE_SIZE,
-          }),
-        ),
-      )
-      return {
-        success: true,
-        data: [first.data, ...rest.map((page) => page.data)].flat(),
-        total,
-      }
+      return { success: true, data, total }
     } catch (err: unknown) {
       return {
         success: false,

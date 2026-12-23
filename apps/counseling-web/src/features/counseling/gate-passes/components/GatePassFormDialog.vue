@@ -1,18 +1,8 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
+import { toTimeInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
-import { formatTimeHm, nowJakartaHm, todayJakartaIso } from '@/shared/format'
 import {
   gatePassFormSchema,
   toCreateGatePassInput,
@@ -66,22 +56,17 @@ const { handleSubmit, resetForm, values } = useForm({
   validationSchema: gatePassFormSchema,
   initialValues: {
     studentId: '',
-    passDate: todayJakartaIso(),
+    passDate: todayWib(),
     direction: 'EXIT_RETURN' as GatePassDirection,
     reasonCategory: 'FAMILY' as GatePassReasonCategory,
     reason: '',
-    departureTime: nowJakartaHm(),
+    departureTime: toTimeInput(new Date()),
     expectedReturnTime: '',
     pickupPersonName: '',
     pickupPersonRelation: '',
     notes: '',
   },
 })
-
-function hmOrEmpty(raw: string | null | undefined): string {
-  const formatted = formatTimeHm(raw)
-  return formatted === '-' ? '' : formatted
-}
 
 watch(
   () => [props.open, props.editing, props.defaultStudentId] as const,
@@ -90,12 +75,13 @@ watch(
     resetForm({
       values: {
         studentId: editing?.studentId ?? defaultStudentId ?? '',
-        passDate: editing?.passDate ?? todayJakartaIso(),
+        passDate: editing?.passDate ?? todayWib(),
         direction: editing?.direction ?? 'EXIT_RETURN',
         reasonCategory: editing?.reasonCategory ?? 'FAMILY',
         reason: editing?.reason ?? '',
-        departureTime: hmOrEmpty(editing?.departureTime) || nowJakartaHm(),
-        expectedReturnTime: hmOrEmpty(editing?.expectedReturnTime),
+        departureTime:
+          toTimeInput(editing?.departureTime) || toTimeInput(new Date()),
+        expectedReturnTime: toTimeInput(editing?.expectedReturnTime),
         pickupPersonName: editing?.pickupPersonName ?? '',
         pickupPersonRelation: editing?.pickupPersonRelation ?? '',
         notes: editing?.notes ?? '',
@@ -122,63 +108,24 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Catatan Izin Keluar' : 'Catat Izin Keluar-Masuk'"
+    description="Catat izin keluar sementara atau pulang awal santri beserta jam keluar dan data penjemput."
+    size="xl"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent size="xl">
-      <DialogHeader standard>
-        <DialogTitle>
-          {{ editing ? 'Ubah Catatan Izin Keluar' : 'Catat Izin Keluar-Masuk' }}
-        </DialogTitle>
-        <DialogDescription>
-          Catat izin keluar sementara atau pulang awal santri beserta jam keluar
-          dan data penjemput.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-4">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <GatePassFormFields
-            :is-editing="Boolean(editing)"
-            :can-change-direction="canChangeDirection"
-            :direction="values.direction"
-            :student-label="studentLabel"
-            :disabled="submitting"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <GatePassFormFields
+      :is-editing="Boolean(editing)"
+      :can-change-direction="canChangeDirection"
+      :direction="values.direction"
+      :student-label="studentLabel"
+      :disabled="submitting"
+    />
+  </FormDialog>
 </template>

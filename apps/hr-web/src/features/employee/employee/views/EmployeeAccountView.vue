@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
@@ -12,7 +13,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { extractErrorMessage, notifyHrError } from '@/shared/api/errorMessage'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import { useActivePositions } from '../../position/composables/usePositions'
 import { useAllPositionCategories } from '../../position-category/composables/usePositionCategories'
 import { createAccountColumns } from '../components/accountColumns'

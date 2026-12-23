@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { TableCell, TableRow } from '@mts241alikhlash/ui/table'
-import { formatRupiah } from '../../shared/format'
 import type { Isak35AccountRow, TriColumnAmount } from '../../shared/types'
 
 withDefaults(

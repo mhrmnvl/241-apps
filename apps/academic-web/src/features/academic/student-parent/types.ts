@@ -1,3 +1,4 @@
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import type { components } from '@mts241alikhlash/student-api'
 import type { ParentRelation } from '@/features/academic/parent'
 
@@ -19,7 +20,7 @@ export interface StudentParentColumnActions {
   onEdit: (item: StudentParent) => void
   onDelete: (
     item: StudentParent,
-    callbacks: { closeAlert: () => void; setLoading: (v: boolean) => void },
+    callbacks: DeleteActionCallbacks,
   ) => void | Promise<void>
   canUpdate: boolean
   canDelete: boolean

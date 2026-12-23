@@ -1,16 +1,6 @@
 <script setup lang="ts">
+import { FormDialog } from '@mts241alikhlash/ui'
 import { computed, nextTick, watch } from 'vue'
-import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { useForm } from '@mts241alikhlash/ui/form'
 import type {
   AccountItem,
@@ -141,65 +131,21 @@ const onSubmit = handleSubmit((form) => {
 </script>
 
 <template>
-  <Dialog
+  <FormDialog
     :open="open"
+    :title="editing ? 'Ubah Kategori Transaksi' : 'Tambah Kategori Transaksi'"
+    description="Petakan kategori transaksi ke akun pendapatan atau beban pada COA."
+    data-testid="category-form-dialog"
+    submit-label="Simpan"
+    submitting-label="Menyimpan..."
+    :submitting="submitting"
+    :error-message="errorMessage"
     @update:open="emit('update:open', $event)"
+    @submit="onSubmit"
   >
-    <DialogContent
-      size="md"
-      data-testid="category-form-dialog"
-    >
-      <DialogHeader standard>
-        <DialogTitle>
-          {{
-            editing ? 'Ubah Kategori Transaksi' : 'Tambah Kategori Transaksi'
-          }}
-        </DialogTitle>
-        <DialogDescription>
-          Petakan kategori transaksi ke akun pendapatan atau beban pada COA.
-        </DialogDescription>
-      </DialogHeader>
-
-      <form
-        id="category-form"
-        class="flex min-h-0 flex-1 flex-col"
-        @submit.prevent="onSubmit"
-      >
-        <DialogBody class="space-y-3">
-          <Alert
-            v-if="errorMessage"
-            variant="destructive"
-            role="alert"
-          >
-            <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <CategoryFormFields
-            :filtered-account-options="filteredAccountOptions"
-            :submitting="submitting"
-          />
-        </DialogBody>
-
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="submitting"
-            @click="emit('update:open', false)"
-          >
-            Batal
-          </Button>
-          <Button
-            type="submit"
-            :disabled="submitting"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-          </Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>
+    <CategoryFormFields
+      :filtered-account-options="filteredAccountOptions"
+      :submitting="submitting"
+    />
+  </FormDialog>
 </template>

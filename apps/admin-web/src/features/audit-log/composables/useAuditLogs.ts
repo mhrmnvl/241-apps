@@ -1,8 +1,10 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch } from 'vue'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { watchDebounced } from '@vueuse/core'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
@@ -11,7 +13,7 @@ import type { AuditLogQueryParams } from '../types'
 
 export function useAuditLogs() {
   const page = useQueryState('page', queryInt(1))
-  const limit = useQueryState('limit', queryInt(10))
+  const limit = useQueryState('limit', queryPageSize())
   const search = useQueryState('search', queryString(''))
   const resource = useQueryState('resource', queryString(''))
   const action = useQueryState('action', queryString(''))
@@ -80,7 +82,7 @@ export function useAuditLogs() {
     resource.value = ''
     action.value = ''
     page.value = 1
-    limit.value = 10
+    limit.value = PAGINATION.DEFAULT_PAGE_SIZE
   }
 
   return {

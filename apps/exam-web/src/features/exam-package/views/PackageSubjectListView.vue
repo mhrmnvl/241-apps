@@ -16,7 +16,7 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { examBankService } from '@/features/exam-bank/services/examBankService'
 import { useExamBankStore } from '@/features/exam-bank/stores/examBankStore'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examPackageApi } from '../api/examPackageApi'
 import PackageCreateDialog from '../components/PackageCreateDialog.vue'
 import {
@@ -141,7 +141,6 @@ const columns = createPackageSubjectColumns(openSubject)
           :is-loading="summaryQuery.isPending.value"
           item-label="mata pelajaran"
           hide-pagination
-          :page-size="500"
           :row-clickable="() => true"
           @row-click="openSubject"
         >

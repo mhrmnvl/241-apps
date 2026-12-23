@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { DataTable } from '@mts241alikhlash/ui'
 import {
@@ -14,7 +15,6 @@ import type { FinalScoreStudentDto } from '../types'
 import FinalScoreItemsTable from './FinalScoreItemsTable.vue'
 import {
   buildFinalScoreDetailColumns,
-  fmtDetailScore,
   type FinalScoreDetailSection,
 } from './finalScoreDetailColumns'
 
@@ -59,13 +59,13 @@ const contributionFormula = (section: FinalScoreDetailSection) => {
   const value = contribution(section)
   return value === null
     ? 'Tidak dihitung'
-    : `${fmtDetailScore(section.average)} × ${fmtDetailScore(section.typeWeight)} ÷ ${fmtDetailScore(totalWeight.value)} = ${fmtDetailScore(value)}`
+    : `${formatNumber(section.average)} × ${formatNumber(section.typeWeight)} ÷ ${formatNumber(totalWeight.value)} = ${formatNumber(value)}`
 }
 
 const averageWorking = (section: FinalScoreDetailSection) => {
   if (section.average === null) return '-'
   const sum = section.items.reduce((acc, item) => acc + item.value, 0)
-  return `${fmtDetailScore(sum)} ÷ ${section.items.length} = ${fmtDetailScore(section.average)}`
+  return `${formatNumber(sum)} ÷ ${section.items.length} = ${formatNumber(section.average)}`
 }
 
 const summaryRows = computed<FinalScoreDetailSection[]>(() =>
@@ -77,7 +77,7 @@ const footerRows = computed(() => {
   return [
     {
       label: 'Nilai Akhir',
-      value: fmtDetailScore(props.student?.score ?? null),
+      value: formatNumber(props.student?.score ?? null),
     },
     { label: 'Predikat', value: props.student?.predicate ?? '-' },
     {

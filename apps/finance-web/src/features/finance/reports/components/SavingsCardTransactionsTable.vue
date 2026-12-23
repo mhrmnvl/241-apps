@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Table,
@@ -14,7 +18,6 @@ import {
   SAVINGS_TX_TYPE_LABELS,
   SAVINGS_TX_TYPE_VARIANTS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { SavingsCardReport } from '../../shared/types'
 
 defineProps<{
@@ -50,7 +53,7 @@ defineProps<{
             {{ tx.slipNumber }}
           </TableCell>
           <TableCell class="px-3 py-2 tabular-nums whitespace-nowrap">
-            {{ formatAccountingDate(tx.transactionDate) }}
+            {{ formatDate(tx.transactionDate) }}
           </TableCell>
           <TableCell class="px-3 py-2 text-center">
             <Badge :variant="SAVINGS_TX_TYPE_VARIANTS[tx.type]">

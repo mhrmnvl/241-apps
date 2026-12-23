@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import type { SchoolLiveSnapshot } from '../types'
 import SnapshotSummaryCard from './SnapshotSummaryCard.vue'
@@ -7,14 +8,7 @@ const props = defineProps<{
   snapshot: SchoolLiveSnapshot
 }>()
 
-const syncedAtLabel = computed(() => {
-  const date = new Date(props.snapshot.syncedAt)
-  if (Number.isNaN(date.getTime())) return props.snapshot.syncedAt
-  return new Intl.DateTimeFormat('id-ID', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date)
-})
+const syncedAtLabel = computed(() => formatDateTime(props.snapshot.syncedAt))
 
 const identityRows = computed(() => {
   const id = props.snapshot.identity

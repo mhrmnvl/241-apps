@@ -1,4 +1,4 @@
-import { formatWeekdayId, normalizeTimeHm } from '@/shared/format'
+import { normalizeTimeHm, weekdayOrEmpty } from '@/shared/format'
 import type {
   CreateLetterInput,
   DispensationSubjectDraft,
@@ -22,7 +22,7 @@ function buildLetterDetails(form: LetterFormValues): LetterDetails {
       type,
       meetingDate,
       meetingDay:
-        emptyToNull(formatWeekdayId(meetingDate)) ??
+        emptyToNull(weekdayOrEmpty(meetingDate)) ??
         emptyToNull(form.meetingDay),
       meetingTime: form.meetingTime.trim(),
       meetingPlace: form.meetingPlace.trim(),
@@ -177,8 +177,8 @@ export function fromLetterDetailToFormValues(
     meetingDate: d.type === 'PARENT_SUMMONS' ? d.meetingDate : todayIso,
     meetingDay:
       d.type === 'PARENT_SUMMONS'
-        ? formatWeekdayId(d.meetingDate) || (d.meetingDay ?? '')
-        : formatWeekdayId(todayIso),
+        ? weekdayOrEmpty(d.meetingDate) || (d.meetingDay ?? '')
+        : weekdayOrEmpty(todayIso),
     meetingTime:
       d.type === 'PARENT_SUMMONS'
         ? normalizeTimeHm(d.meetingTime) || d.meetingTime

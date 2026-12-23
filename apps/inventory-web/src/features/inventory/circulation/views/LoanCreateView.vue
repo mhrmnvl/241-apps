@@ -18,7 +18,6 @@ import {
 import { FloatingField, FormControl, useForm } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { toast } from 'vue-sonner'
-import { clampPageLimit } from '@/shared/format'
 import { useInventoryMetadata } from '../../reference-data/composables/useInventoryMetadata'
 import { createLendableUnitColumns } from '../components/lendableUnitColumns'
 import { useLoanCreate } from '../composables/useLoanCreate'
@@ -192,11 +191,11 @@ function handleCancel() {
               :data="units"
               :total-items="totalItems"
               :page="page"
-              :page-size="clampPageLimit(pageSize)"
+              :page-size="pageSize"
               :is-loading="isPending"
               item-label="unit"
               @update:page="page = $event"
-              @update:page-size="pageSize = clampPageLimit($event)"
+              @update:page-size="pageSize = $event"
             />
           </div>
 

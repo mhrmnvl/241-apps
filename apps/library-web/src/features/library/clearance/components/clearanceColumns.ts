@@ -1,11 +1,11 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatRupiah } from '@/shared/format'
 import {
   CLEARANCE_STATUS_LABELS,
   CLEARANCE_STATUS_VARIANTS,
 } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type { ClassroomStudentClearance } from '../types'
 
 export function createClearanceColumns(): TableColumn<ClassroomStudentClearance>[] {

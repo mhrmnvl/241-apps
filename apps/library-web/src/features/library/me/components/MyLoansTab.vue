@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Filter } from '@lucide/vue'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty, FilterDialog } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -12,7 +12,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
-import LibraryFilterDialog from '@/shared/components/LibraryFilterDialog.vue'
 import { LOAN_STATUS_LABELS } from '@/shared/labels'
 import type { MyBookLoan, MyLoanStatus } from '../types'
 import { createMyLoanColumns } from './myLoanColumns'
@@ -121,7 +120,7 @@ function onStatusChange(val: AcceptableValue) {
     </template>
   </DataTable>
 
-  <LibraryFilterDialog
+  <FilterDialog
     v-model:open="filterOpen"
     title="Filter Pinjaman Saya"
     description="Saring riwayat pinjaman menurut status."
@@ -143,5 +142,5 @@ function onStatusChange(val: AcceptableValue) {
         </SelectItem>
       </SelectContent>
     </Select>
-  </LibraryFilterDialog>
+  </FilterDialog>
 </template>

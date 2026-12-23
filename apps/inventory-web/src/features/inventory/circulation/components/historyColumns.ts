@@ -1,7 +1,7 @@
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { formatInventoryDateTime } from '@/shared/format'
 import type { InventoryMetadata } from '../../reference-data/types'
 import type { InventoryHistory } from '../types'
 
@@ -86,7 +86,7 @@ export function createHistoryColumns(
     {
       id: 'changedAt',
       header: 'Tanggal Log',
-      cell: ({ row }) => formatInventoryDateTime(row.original.changedAt),
+      cell: ({ row }) => formatDateTime(row.original.changedAt, { zone: true }),
     },
   ]
 }

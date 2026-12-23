@@ -52,7 +52,6 @@ const columns = computed(() =>
     mobile="cards"
     :columns="columns"
     :data="rows"
-    :page-size="500"
     hide-pagination
     :is-loading="loading"
     item-label="nilai"

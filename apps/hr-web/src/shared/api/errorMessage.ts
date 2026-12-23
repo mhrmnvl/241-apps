@@ -1,4 +1,4 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import { createErrorReader } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/request-error'
 
@@ -8,9 +8,7 @@ export interface IncompleteRecord {
   date: string
 }
 
-export function extractErrorMessage(error: unknown, fallback: string): string {
-  return getIndonesianErrorMessage(error, fallback)
-}
+export const extractErrorMessage = createErrorReader()
 
 export function notifyHrError(error: unknown, fallback: string): void {
   notifyError(error, fallback)

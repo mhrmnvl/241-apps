@@ -2,15 +2,7 @@
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { Loader2 } from '@lucide/vue'
-import { BackButton } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { BackButton, ConfirmDialog } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Card, CardHeader, CardTitle } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
@@ -132,34 +124,14 @@ async function confirmDelete() {
       </form>
     </Card>
 
-    <AlertDialog v-model:open="isDeleteAlertOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Apakah Anda yakin?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Tindakan ini tidak dapat dibatalkan. Agenda kalender ini akan
-            dihapus secara permanen.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="isDeleting"
-            @click="isDeleteAlertOpen = false"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            :disabled="isDeleting"
-            @click="confirmDelete"
-          >
-            {{ isDeleting ? 'Menghapus...' : 'Hapus' }}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="isDeleteAlertOpen"
+      title="Apakah Anda yakin?"
+      description="Tindakan ini tidak dapat dibatalkan. Agenda kalender ini akan dihapus secara permanen."
+      :confirm-label="isDeleting ? 'Menghapus...' : 'Hapus'"
+      :busy="isDeleting"
+      destructive
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

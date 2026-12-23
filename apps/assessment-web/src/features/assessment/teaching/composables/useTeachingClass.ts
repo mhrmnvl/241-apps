@@ -1,7 +1,7 @@
 import { computed, type Ref } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
-import { assessmentItemApi } from '@/features/assessment/assessment-item'
+import { fetchItemsForAssignments } from '@/features/assessment/assessment-item'
 import { useSemestersQuery } from '@/features/lookup/semester'
 import {
   teachingAssignmentApi,
@@ -74,13 +74,7 @@ export function useTeachingClass(teachingAssignmentId: Ref<string>) {
     queryKey: computed(() =>
       teachingQueryKeys.items(teachingAssignmentId.value),
     ),
-    queryFn: async () => {
-      const page = await assessmentItemApi.list({
-        teachingAssignmentId: teachingAssignmentId.value,
-        limit: 1000,
-      })
-      return page.data
-    },
+    queryFn: () => fetchItemsForAssignments([teachingAssignmentId.value]),
     enabled: computed(() => teachingAssignmentId.value.length > 0),
   })
 

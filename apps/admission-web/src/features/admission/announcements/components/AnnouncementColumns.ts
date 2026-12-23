@@ -1,10 +1,10 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { Send } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { h } from 'vue'
-import { formatDateTime } from '@/shared/format'
-import type { TableColumn } from '@/shared/table'
 import type { AnnouncementDto } from '../types'
 
 interface AnnouncementColumnCallbacks {

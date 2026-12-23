@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import { Lock, Plus, Save } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -11,7 +12,6 @@ import {
   TableRow,
 } from '@mts241alikhlash/ui/table'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
-import { extractHHMM } from '@/shared/time'
 import { slotTypeBadgeVariant, slotTypeLabel } from '../types'
 import type {
   BatchScheduleLesson,
@@ -76,8 +76,8 @@ const emit = defineEmits<{
               </TableCell>
               <TableCell class="px-2 py-3 text-sm text-muted-foreground">
                 {{ formatEntityName(item.slot.name) }} ({{
-                  extractHHMM(item.slot.startTime)
-                }}–{{ extractHHMM(item.slot.endTime) }})
+                  formatTime(item.slot.startTime)
+                }}–{{ formatTime(item.slot.endTime) }})
               </TableCell>
               <TableCell class="px-2 py-3">
                 <Badge :variant="slotTypeBadgeVariant(item.slot.typeCode)">

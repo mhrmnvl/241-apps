@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DeleteActionCallbacks } from '@mts241alikhlash/ui'
 import { computed, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { Plus } from '@lucide/vue'
@@ -14,7 +15,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { extractAcademicError } from '@/shared/api/errorMessage'
-import type { DeleteActionCallbacks } from '@/shared/table'
 import SubjectFormDialog from '../components/SubjectFormDialog.vue'
 import { createSubjectColumns } from '../components/subjectColumns'
 import { useSubjects } from '../composables/useSubjects'

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, it } from 'vitest'
 import { build } from 'vite'
@@ -26,17 +25,6 @@ async function buildCss(): Promise<string> {
     .map((asset) => (asset.type === 'asset' ? String(asset.source) : ''))
     .join('\n')
 }
-
-it('declares @source directives for ui, platform, and web-shared', () => {
-  const raw = readFileSync(stylePath, 'utf8')
-  expect(raw).toContain("@source '../node_modules/@mts241alikhlash/ui/src'")
-  expect(raw).toContain(
-    "@source '../node_modules/@mts241alikhlash/platform/src'",
-  )
-  expect(raw).toContain(
-    "@source '../node_modules/@mts241alikhlash/web-shared/src'",
-  )
-})
 
 it('generates shared sidebar width utilities for expanded and collapsed states', async () => {
   const css = await buildCss()

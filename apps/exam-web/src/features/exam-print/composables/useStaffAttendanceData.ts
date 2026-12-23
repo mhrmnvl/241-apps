@@ -1,3 +1,5 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { examEventService } from '@/features/exam-event/services/examEventService'
@@ -10,11 +12,7 @@ import {
 } from '../components/staffAttendanceColumns'
 import { examPrintService } from '../services/examPrintService'
 import type { PrintPack } from '../types'
-import {
-  filterPrintEvents,
-  formatEventDate,
-  readRouteParam,
-} from '../utils/printViewHelpers'
+import { filterPrintEvents, readRouteParam } from '../utils/printViewHelpers'
 
 export function useStaffAttendanceData() {
   const route = useRoute()
@@ -29,7 +27,7 @@ export function useStaffAttendanceData() {
   const status = ref('ALL')
   const search = ref('')
   const page = ref(1)
-  const pageSize = ref(50)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const reports = ref<RoomReportSummary[]>([])
 
   const loading = computed(() => loadingEvents.value || loadingData.value)
@@ -58,7 +56,7 @@ export function useStaffAttendanceData() {
     if (keyword === '') return days.value
     return days.value.filter((day) =>
       [
-        formatEventDate(day.startsAt),
+        formatDate(day.startsAt, 'long'),
         ...day.rooms.map((room) => room.name),
         ...day.rooms.flatMap((room) =>
           room.supervisors.map((slot) => slot.name ?? ''),

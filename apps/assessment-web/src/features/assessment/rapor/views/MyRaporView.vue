@@ -66,7 +66,6 @@ useBreadcrumbs(() => [
           :is-loading="loading"
           item-label="rapor"
           hide-pagination
-          :page-size="500"
           :row-clickable="() => true"
           @row-click="openDetail"
         >

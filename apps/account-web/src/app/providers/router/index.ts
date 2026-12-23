@@ -2,7 +2,7 @@ import '@mts241alikhlash/web-shared/types/router'
 import { createRouter, createWebHistory } from 'vue-router'
 import {
   authRoutes,
-  authSessionService,
+  createRouteGuard,
   ssoAuthRoutes,
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
@@ -43,16 +43,15 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to) => {
-  const store = useAuthStore()
-  if (!store.user) {
-    const user = authSessionService.hydrateUser()
-    if (user) store.setUser(user)
-  }
-  if (to.matched.some((record) => record.meta.requiresAuth) && !store.user) {
-    return { name: 'login', query: { redirect: to.fullPath } }
-  }
-  return true
-})
+router.beforeEach(
+  createRouteGuard({
+    home: () => ({ name: 'launcher' }),
+    before: () => (useAuthStore().user ? true : undefined),
+    onUnauthenticated: (to) => ({
+      name: 'login',
+      query: { redirect: to.fullPath },
+    }),
+  }),
+)
 
 export default router

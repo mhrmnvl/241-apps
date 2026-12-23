@@ -27,13 +27,4 @@ export const studentClient = createServiceClient<StudentPaths>(
   createStudentApiClient,
 )
 
-export function uploadFormData(file: File): {
-  body: { file: string }
-  bodySerializer: () => FormData
-} {
-  const form = new FormData()
-  form.append('file', file)
-  return { body: { file: file.name }, bodySerializer: () => form }
-}
-
 export { unwrap, unwrapBlob, unwrapPage }

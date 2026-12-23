@@ -1,12 +1,7 @@
+import { formatTime } from '@mts241alikhlash/web-shared/utils/format'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { LiveNote } from '../composables/useAllRoomsMonitor'
 import type { RoomMonitorParticipant } from '../types'
-
-const shortClock = new Intl.DateTimeFormat('id-ID', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
 
 export function buildLiveNoteColumns(
   participants: RoomMonitorParticipant[],
@@ -14,8 +9,7 @@ export function buildLiveNoteColumns(
   const numberOf = new Map(
     participants.map((row) => [row.studentId, row.participantNumber]),
   )
-  const time = (item: LiveNote) =>
-    shortClock.format(new Date(item.note.recordedAt))
+  const time = (item: LiveNote) => formatTime(item.note.recordedAt)
   const number = (item: LiveNote) => numberOf.get(item.note.studentId) ?? '-'
 
   return [

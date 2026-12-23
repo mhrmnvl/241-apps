@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Check, Pencil, Printer, Send, X } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -14,7 +18,6 @@ import {
   CASHIER_DEPOSIT_STATUS_LABELS,
   CASHIER_DEPOSIT_STATUS_VARIANTS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { CashierDepositItem } from '../../shared/types'
 
 defineProps<{
@@ -59,7 +62,7 @@ const emit = defineEmits<{
             {{ deposit.depositNumber }}
           </TableCell>
           <TableCell class="px-3 py-2 tabular-nums whitespace-nowrap">
-            {{ formatAccountingDate(deposit.depositDate) }}
+            {{ formatDate(deposit.depositDate) }}
           </TableCell>
           <TableCell class="px-3 py-2 text-right tabular-nums">
             {{ deposit.items.length }}

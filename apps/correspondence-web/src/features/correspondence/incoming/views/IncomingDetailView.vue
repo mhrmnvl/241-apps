@@ -1,15 +1,7 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
-import { Button } from '@mts241alikhlash/ui/button'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import DispositionFormDialog from '../components/DispositionFormDialog.vue'
 import DispositionPanel from '../components/DispositionPanel.vue'
@@ -116,40 +108,18 @@ function goBack(): void {
         @submit="dialogs.handleUpdateStatus"
       />
 
-      <AlertDialog v-model:open="dialogs.deleteConfirmOpen.value">
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Hapus Surat Masuk?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Surat masuk {{ detail.letter.value.subject }} beserta disposisinya
-              akan dihapus dan tidak dapat dipulihkan.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              :disabled="detail.deleteLetterMutation.isPending.value"
-              @click="dialogs.deleteConfirmOpen.value = false"
-            >
-              Batal
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              :disabled="detail.deleteLetterMutation.isPending.value"
-              data-testid="confirm-delete-incoming"
-              @click="dialogs.confirmDeleteLetter"
-            >
-              {{
-                detail.deleteLetterMutation.isPending.value
-                  ? 'Menghapus...'
-                  : 'Hapus'
-              }}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        v-model:open="dialogs.deleteConfirmOpen.value"
+        title="Hapus Surat Masuk?"
+        :description="`Surat masuk ${detail.letter.value.subject} beserta disposisinya akan dihapus dan tidak dapat dipulihkan.`"
+        :confirm-label="
+          detail.deleteLetterMutation.isPending.value ? 'Menghapus...' : 'Hapus'
+        "
+        :busy="detail.deleteLetterMutation.isPending.value"
+        destructive
+        data-testid="confirm-delete-incoming"
+        @confirm="dialogs.confirmDeleteLetter"
+      />
     </template>
   </div>
 </template>

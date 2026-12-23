@@ -1,8 +1,9 @@
 import '@mts241alikhlash/web-shared/types/router'
 import { createRouter, createWebHistory } from 'vue-router'
-import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router'
 import {
-  authSessionService,
+  createRouteGuard,
+  installRouteTitle,
   ssoAuthRoutes,
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
@@ -87,49 +88,12 @@ const router = createRouter({
   routes,
 })
 
-export function portalRouteGuard(
-  to: Pick<RouteLocationNormalized, 'path' | 'meta'>,
-) {
-  const store = useAuthStore()
-  if (!store.user) {
-    const user = authSessionService.hydrateUser()
-    if (user) store.setUser(user)
-  }
-
-  const hasSession = Boolean(store.user)
-
-  if (to.meta.requiresAuth && !hasSession) {
-    return { name: 'login' }
-  }
-
-  if (to.meta.guestOnly && hasSession) {
-    return { name: 'portal-home' }
-  }
-
-  const requiredPermission = to.meta.requiredPermission
-  const requiredAnyPermission = to.meta.requiredAnyPermission
-  if (requiredPermission || requiredAnyPermission?.length) {
-    const user = store.user
-    if (!user) return { name: 'login' }
-    const userPermissions = user.permissions ?? []
-    const allowed = requiredPermission
-      ? userPermissions.includes(requiredPermission)
-      : (requiredAnyPermission ?? []).some((code) =>
-          userPermissions.includes(code),
-        )
-    if (!allowed) {
-      return { name: 'portal-home' }
-    }
-  }
-
-  return true
-}
+export const portalRouteGuard = createRouteGuard({
+  home: () => ({ name: 'portal-home' }),
+})
 
 router.beforeEach(portalRouteGuard)
 
-router.afterEach((to) => {
-  const title = to.meta.title
-  if (typeof title === 'string') document.title = title
-})
+installRouteTitle(router)
 
 export default router

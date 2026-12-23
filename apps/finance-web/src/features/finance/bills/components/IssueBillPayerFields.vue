@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import {
   AppCombobox,
   FormattedNumberInput,
@@ -7,7 +8,6 @@ import {
 import { Button } from '@mts241alikhlash/ui/button'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { PAYER_KINDS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type { FeePackageItem, StudentBillItem } from '../../shared/types'
 
 defineProps<{

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Card,
@@ -14,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { formatPercent, formatRupiah } from '../../shared/format'
+import { formatPercent } from '../../shared/format'
 import type { BudgetRealizationResponse } from '../../shared/types'
 
 type RealizationLine = BudgetRealizationResponse['lines'][number]

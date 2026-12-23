@@ -1,3 +1,4 @@
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -10,7 +11,6 @@ import {
   BILL_STATUS_LABELS,
   BILL_STATUS_VARIANTS,
 } from '@/features/finance/shared/config'
-import { formatRupiah } from '@/features/finance/shared/format'
 import type { StudentBillItem } from '@/features/finance/shared/types'
 import {
   classifyInstallmentSchedule,

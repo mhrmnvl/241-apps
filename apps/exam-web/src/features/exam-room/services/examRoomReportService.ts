@@ -1,3 +1,4 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { toast } from 'vue-sonner'
 import { messageOf } from '@/features/exam-shared/messageOf'
 import { examRoomApi } from '../api/examRoomApi'
@@ -135,12 +136,7 @@ export const examRoomReportService = {
   ): Promise<void> {
     try {
       const blob = await examRoomApi.downloadReportFile(roomId, slotId)
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = fileName ?? 'berita-acara'
-      link.click()
-      URL.revokeObjectURL(url)
+      downloadBlob(blob, fileName ?? 'berita-acara')
     } catch (err: unknown) {
       toast.error(messageOf(err, 'Gagal mengunduh berkas berita acara.'))
     }

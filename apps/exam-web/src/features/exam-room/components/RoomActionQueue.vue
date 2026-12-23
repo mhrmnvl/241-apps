@@ -146,7 +146,6 @@ const columns = computed<DataTableColumnDef<AttentionEntry>[]>(() => [
         mobile="cards"
         :columns="columns"
         :data="entries"
-        :page-size="100"
         :total-items="entries.length"
         hide-pagination
         hide-per-page

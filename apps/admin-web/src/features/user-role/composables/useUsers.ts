@@ -4,6 +4,7 @@ import { watchDebounced } from '@vueuse/core'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
@@ -15,7 +16,7 @@ export function useUsers() {
   const queryClient = useQueryClient()
 
   const page = useQueryState('page', queryInt(1))
-  const limit = useQueryState('limit', queryInt(10))
+  const limit = useQueryState('limit', queryPageSize())
   const roleCode = useQueryState('roleCode', queryString(''))
   const search = useQueryState('search', queryString(''))
 

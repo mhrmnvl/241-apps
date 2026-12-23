@@ -3,17 +3,7 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { AlertTriangle, Check, Copy, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -170,24 +160,13 @@ const tableColumns = computed(() =>
       @submit="void handleRegister($event)"
     />
 
-    <AlertDialog v-model:open="rotateDialogOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Terbitkan Token Baru?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Terbitkan token baru untuk gerbang "<span
-              class="font-medium text-foreground"
-              >{{ rotatingDevice?.name }}</span
-            >"? Token lama akan langsung tidak berlaku.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Batal</AlertDialogCancel>
-          <AlertDialogAction @click="void confirmRotate()">
-            Terbitkan Token
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="rotateDialogOpen"
+      title="Terbitkan Token Baru?"
+      :description="`Terbitkan token baru untuk gerbang “${rotatingDevice?.name ?? ''}”? Token lama akan langsung tidak berlaku.`"
+      confirm-label="Terbitkan Token"
+      :busy="rotateTokenMutation.isPending.value"
+      @confirm="void confirmRotate()"
+    />
   </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { computed, h, reactive, watch } from 'vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -17,7 +18,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { LETTER_TYPE_LABELS } from '@/shared/labels'
-import type { TableColumn } from '@/shared/table'
 import type {
   LetterCounter,
   LetterType,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { AlertCircle } from '@lucide/vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -30,11 +31,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 
-const dateTimeFormat = new Intl.DateTimeFormat('id-ID', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
-
 const detail = ref<ExamPackageView | null>(null)
 const loading = ref(true)
 const loadFailed = ref(false)
@@ -42,9 +38,7 @@ let active = true
 
 const status = computed(() => detail.value?.status ?? props.pkg.status)
 const updatedLabel = computed(() =>
-  dateTimeFormat.format(
-    new Date(detail.value?.updatedAt ?? props.pkg.updatedAt),
-  ),
+  formatDateTime(detail.value?.updatedAt ?? props.pkg.updatedAt),
 )
 const reviews = computed(() => detail.value?.reviews ?? [])
 
@@ -175,7 +169,7 @@ onBeforeUnmount(() => {
                   {{ reviewLabel(review.action) }}
                 </Badge>
                 <span class="text-muted-foreground normal-nums">
-                  {{ dateTimeFormat.format(new Date(review.createdAt)) }}
+                  {{ formatDateTime(review.createdAt) }}
                 </span>
               </div>
               <p

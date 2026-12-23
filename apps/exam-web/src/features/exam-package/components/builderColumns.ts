@@ -1,5 +1,9 @@
 import { h } from 'vue'
-import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
+import {
+  ActionCell,
+  type DataTableColumnDef,
+  type DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Tooltip,
@@ -19,7 +23,7 @@ export interface BuilderColumnOptions {
   onMove: (item: ExamPackageItemView, direction: 'up' | 'down') => void
   onRemove: (
     item: ExamPackageItemView,
-    controls: { closeAlert: () => void; setLoading: (state: boolean) => void },
+    controls: DeleteActionCallbacks,
   ) => void | Promise<void>
 }
 
@@ -151,10 +155,7 @@ export function buildBuilderColumns(
               : []),
           ],
           onView: () => options.onOpen(row.original),
-          onDelete: (controls: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
+          onDelete: (controls: DeleteActionCallbacks) => {
             void options.onRemove(row.original, controls)
           },
         }),

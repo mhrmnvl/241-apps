@@ -1,3 +1,4 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { computed, ref, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
@@ -5,12 +6,12 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { downloadArchiveBlob } from '@/features/correspondence/outgoing/composables/downloadArchive'
 import { extractCorrespondenceError } from '@/shared/api/errorMessage'
-import { useAuthenticatedAsset } from '@/shared/api/useAuthenticatedAsset'
+import { useAuthenticatedAsset } from '@mts241alikhlash/web-shared/composables/useAuthenticatedAsset'
 import { myDispositionsService } from '../services/myDispositionsService'
 import type {
   ListMyDispositionsQuery,
@@ -32,7 +33,7 @@ export async function triggerMyDispositionFileDownload(
 ): Promise<void> {
   const blob = await myDispositionsService.downloadIncomingFile(id)
   const filename = fallbackName?.trim() || `lampiran-disposisi-${id}`
-  downloadArchiveBlob(blob, filename)
+  downloadBlob(blob, filename)
 }
 
 export async function downloadMyDispositionFileWithToast(
@@ -55,7 +56,7 @@ export function useMyDispositions() {
   const queryClient = useQueryClient()
 
   const page = useQueryState('page', queryInt(1))
-  const pageSize = useQueryState('limit', queryInt(10))
+  const pageSize = useQueryState('limit', queryPageSize())
   const statusFilter = useQueryState(
     'status',
     queryEnum(STATUS_FILTER_VALUES, 'ALL'),

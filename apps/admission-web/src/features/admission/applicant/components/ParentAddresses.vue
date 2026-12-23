@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vDigits } from '@mts241alikhlash/ui'
 import {
   Card,
   CardContent,
@@ -14,7 +15,6 @@ import {
 } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { computed, ref, useId, watch } from 'vue'
-import { vDigits } from '@/shared/vDigits'
 import AdmissionField from '../../shared/components/AdmissionField.vue'
 import RegionSelect from '../../shared/components/RegionSelect.vue'
 import { useFormOptions } from '../../shared/composables/useFormOptions'

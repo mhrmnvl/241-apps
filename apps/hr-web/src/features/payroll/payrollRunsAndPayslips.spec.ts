@@ -220,20 +220,20 @@ describe('Payroll run workflow and detail', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        { path: '/payroll/runs', component: { template: '<div/>' } },
+        { path: '/salary/runs', component: { template: '<div/>' } },
         {
-          path: '/payroll/runs/:id',
+          path: '/salary/runs/:id',
           name: 'PayrollRunDetail',
           component: PayrollRunDetailView,
         },
         {
-          path: '/payroll/payslips/:id',
+          path: '/salary/payslips/:id',
           name: 'PayslipDetail',
           component: { template: '<div/>' },
         },
       ],
     })
-    await router.push('/payroll/runs/run-1')
+    await router.push('/salary/runs/run-1')
     await router.isReady()
 
     const wrapper = mount(PayrollRunDetailView, {
@@ -273,15 +273,15 @@ describe('Payroll run workflow and detail', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        { path: '/payroll/runs', component: PayrollRunListView },
+        { path: '/salary/runs', component: PayrollRunListView },
         {
-          path: '/payroll/runs/:id',
+          path: '/salary/runs/:id',
           name: 'PayrollRunDetail',
           component: { template: '<div/>' },
         },
       ],
     })
-    await router.push('/payroll/runs')
+    await router.push('/salary/runs')
     await router.isReady()
 
     const wrapper = mount(PayrollRunListView, {

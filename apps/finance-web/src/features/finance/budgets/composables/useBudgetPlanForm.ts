@@ -1,9 +1,6 @@
+import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
-import {
-  isOperationalFund,
-  toAccountingDateInput,
-  todayIsoDate,
-} from '../../shared/format'
+import { isOperationalFund } from '../../shared/format'
 import type {
   AcademicYearRefItem,
   BudgetPlanItem,
@@ -49,8 +46,8 @@ export function useBudgetPlanForm(
 
   const academicYearId = ref('')
   const name = ref('')
-  const startDate = ref(todayIsoDate())
-  const endDate = ref(todayIsoDate())
+  const startDate = ref(todayWib())
+  const endDate = ref(todayWib())
   const lines = ref<BudgetLineRowState[]>([createEmptyLine()])
   const validationError = ref<string | null>(null)
 
@@ -93,8 +90,8 @@ export function useBudgetPlanForm(
     if (props.editing) {
       academicYearId.value = props.editing.academicYearId
       name.value = props.editing.name
-      startDate.value = toAccountingDateInput(props.editing.startDate)
-      endDate.value = toAccountingDateInput(props.editing.endDate)
+      startDate.value = toDateInput(props.editing.startDate)
+      endDate.value = toDateInput(props.editing.endDate)
       lines.value = props.editing.lines.length
         ? props.editing.lines.map((line) => ({
             _key: `budget-line-${nextLineSeq++}`,
@@ -108,8 +105,8 @@ export function useBudgetPlanForm(
     }
     academicYearId.value = props.academicYears[0]?.id ?? ''
     name.value = ''
-    startDate.value = todayIsoDate()
-    endDate.value = todayIsoDate()
+    startDate.value = todayWib()
+    endDate.value = todayWib()
     lines.value = [createEmptyLine()]
   }
 

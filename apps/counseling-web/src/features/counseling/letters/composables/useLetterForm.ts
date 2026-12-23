@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -126,7 +127,10 @@ export function useLetterForm(
 
   const activitiesQuery = useQuery({
     queryKey: ['counseling', 'activities', 'options'],
-    queryFn: () => lettersService.listActivities({ limit: 100 }),
+    queryFn: () =>
+      fetchAllPages((page, limit) =>
+        lettersService.listActivities({ page, limit }),
+      ),
     enabled: canReadActivities,
     staleTime: 5 * 60_000,
   })
@@ -197,7 +201,7 @@ export function useLetterForm(
     prefillIncident: computed(() => prefillIncidentQuery.data.value ?? null),
     prefillCase: computed(() => prefillCaseQuery.data.value ?? null),
     prefillActivity: computed(() => prefillActivityQuery.data.value ?? null),
-    activities: computed(() => activitiesQuery.data.value?.data ?? []),
+    activities: computed(() => activitiesQuery.data.value ?? []),
     canReadActivities,
     secondaryError,
     refetchSecondary,

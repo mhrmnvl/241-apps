@@ -61,12 +61,14 @@ describe('AttachPackageDialog', () => {
         { id: 'p2', title: 'Naskah Draf', status: 'DRAFT' },
         { id: 'p3', title: 'Naskah Terkunci', status: 'LOCKED' },
       ],
+      meta: { total: 1 },
     })
     getClassrooms.mockResolvedValue({
       data: [
         { id: 'c7', gradeId: 'grade-7', displayName: 'VII A' },
         { id: 'c9', gradeId: 'grade-9', displayName: 'IX A' },
       ],
+      meta: { total: 1 },
     })
   })
 

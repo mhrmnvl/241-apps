@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatTime,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, onMounted, ref, watch } from 'vue'
 import { CircleCheck, RefreshCw, TriangleAlert } from '@lucide/vue'
@@ -40,23 +44,9 @@ const visibleRows = computed(() =>
     : rows.value.filter((row) => props.activityIds?.includes(row.activityId)),
 )
 
-const title = computed(
-  () =>
-    `Kesiapan ${new Intl.DateTimeFormat('id-ID', {
-      timeZone: 'UTC',
-      dateStyle: 'long',
-    }).format(new Date(`${props.date}T00:00:00Z`))}`,
-)
+const title = computed(() => `Kesiapan ${formatDate(props.date, 'long')}`)
 const error = ref<string | null>(null)
 let requestId = 0
-
-const clock = (iso: string): string =>
-  new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(new Date(iso))
 
 const failing = (row: ActivityReadiness): number =>
   row.checks.filter((check) => !check.ok).length
@@ -144,7 +134,7 @@ onMounted(load)
               {{ row.gradeName ? `Tingkat ${gradeText(row.gradeName)}` : '' }}
             </span>
             <span class="text-control text-muted-foreground">
-              {{ clock(row.startsAt) }}
+              {{ formatTime(row.startsAt) }}
             </span>
             <DeliveryBadge
               :delivery-mode="row.deliveryMode"

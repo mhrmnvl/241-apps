@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -17,10 +21,6 @@ import {
   BILL_STATUS_LABELS,
   BILL_STATUS_VARIANTS,
 } from '@/features/finance/shared/config'
-import {
-  formatAccountingDate,
-  formatRupiah,
-} from '@/features/finance/shared/format'
 import type { StudentBillItem } from '@/features/finance/shared/types'
 import {
   classifyInstallmentSchedule,
@@ -88,8 +88,8 @@ const itemsById = computed(
               Terbit / Jatuh Tempo
             </dt>
             <dd class="font-medium tabular-nums">
-              {{ formatAccountingDate(bill.issueDate) }} /
-              {{ formatAccountingDate(bill.dueDate) }}
+              {{ formatDate(bill.issueDate) }} /
+              {{ formatDate(bill.dueDate) }}
             </dd>
           </div>
           <div class="flex flex-col gap-0.5">

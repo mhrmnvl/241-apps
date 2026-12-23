@@ -1,12 +1,9 @@
+import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useForm } from '@mts241alikhlash/ui/form'
 import { fundsService } from '../../settings/services/fundsService'
-import {
-  isOperationalFund,
-  toAccountingDateInput,
-  todayIsoDate,
-} from '../../shared/format'
+import { isOperationalFund } from '../../shared/format'
 import type {
   CashAccountItem,
   CashTransactionItem,
@@ -73,8 +70,8 @@ export function useTransactionForm(
     initialValues: {
       direction: initialDirection,
       transactionDate: props.editing
-        ? toAccountingDateInput(props.editing.transactionDate)
-        : todayIsoDate(),
+        ? toDateInput(props.editing.transactionDate)
+        : todayWib(),
       cashAccountId: props.editing?.cashAccountId ?? defaultCashAccountId.value,
       fundId: props.editing?.fundId ?? '',
       categoryId: props.editing?.categoryId ?? '',

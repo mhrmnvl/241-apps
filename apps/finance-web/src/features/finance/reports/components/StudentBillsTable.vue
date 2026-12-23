@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   Table,
@@ -9,7 +13,6 @@ import {
   TableRow,
 } from '@mts241alikhlash/ui/table'
 import { BILL_STATUS_LABELS, BILL_STATUS_VARIANTS } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { StudentBillsReport } from '../../shared/types'
 
 defineProps<{
@@ -45,10 +48,10 @@ defineProps<{
             {{ entry.bill.billNumber }}
           </TableCell>
           <TableCell class="px-3 py-2 tabular-nums whitespace-nowrap">
-            {{ formatAccountingDate(entry.bill.issueDate) }}
+            {{ formatDate(entry.bill.issueDate) }}
           </TableCell>
           <TableCell class="px-3 py-2 tabular-nums whitespace-nowrap">
-            {{ formatAccountingDate(entry.bill.dueDate) }}
+            {{ formatDate(entry.bill.dueDate) }}
           </TableCell>
           <TableCell class="px-3 py-2 text-right tabular-nums">
             {{ formatRupiah(entry.bill.totalAmount) }}

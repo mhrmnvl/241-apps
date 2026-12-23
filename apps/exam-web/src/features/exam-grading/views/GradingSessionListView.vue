@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BackButton, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -55,7 +56,7 @@ const examTitle = computed(() =>
 )
 const status = ref('ALL')
 const page = ref(1)
-const pageSize = ref(50)
+const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
 const statusFieldId = useId()
 
 useBreadcrumbs(() => [
@@ -131,7 +132,6 @@ function changePageSize(size: number) {
           :data="sessions"
           :page="page"
           :page-size="pageSize"
-          :hide-pagination="sessions.length <= 50"
           :is-loading="loading"
           item-label="siswa"
           @row-click="openSession"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toDateInput, todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, reactive, ref, watch } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -13,7 +14,6 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { Label } from '@mts241alikhlash/ui/label'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { toAccountingDateInput, todayIsoDate } from '../../shared/format'
 import type {
   ApproveTransferConfirmationPayload,
   CashAccountItem,
@@ -36,7 +36,7 @@ const emit = defineEmits<{
 }>()
 
 const cashAccountId = ref('')
-const paymentDate = ref(todayIsoDate())
+const paymentDate = ref(todayWib())
 const note = ref('')
 const localError = ref<string | null>(null)
 const amountMap = reactive<Record<string, number>>({})
@@ -52,8 +52,7 @@ watch(
   ([isOpen, item]) => {
     if (!isOpen || !item) return
     cashAccountId.value = item.targetCashAccountId
-    paymentDate.value =
-      toAccountingDateInput(item.transferDate) || todayIsoDate()
+    paymentDate.value = toDateInput(item.transferDate) || todayWib()
     note.value = item.note ?? ''
     localError.value = null
     for (const key of Object.keys(amountMap)) delete amountMap[key]

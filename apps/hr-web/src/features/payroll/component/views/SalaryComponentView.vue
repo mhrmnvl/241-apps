@@ -3,18 +3,8 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
-import { Button, buttonVariants } from '@mts241alikhlash/ui/button'
+import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
@@ -138,28 +128,14 @@ const tableColumns = computed(() =>
       @submit="handleSubmit"
     />
 
-    <AlertDialog v-model:open="deleteDialogOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus Komponen Gaji?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus komponen "<span
-              class="font-medium text-foreground"
-              >{{ deletingComponent?.name }}</span
-            >"? Jika sudah dipakai penetapan gaji, pertimbangkan untuk
-            menonaktifkannya saja.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Batal</AlertDialogCancel>
-          <AlertDialogAction
-            :class="buttonVariants({ variant: 'destructive' })"
-            @click="confirmDelete"
-          >
-            Hapus
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="deleteDialogOpen"
+      title="Hapus Komponen Gaji?"
+      :description="`Apakah Anda yakin ingin menghapus komponen “${deletingComponent?.name ?? ''}”? Jika sudah dipakai penetapan gaji, pertimbangkan untuk menonaktifkannya saja.`"
+      confirm-label="Hapus"
+      :busy="deleteMutation.isPending.value"
+      destructive
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

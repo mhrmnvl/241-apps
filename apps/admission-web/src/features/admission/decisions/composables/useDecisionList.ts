@@ -1,9 +1,9 @@
+import { useWaveOptions } from '../../waves/composables/useWaveOptions'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { extractAdmissionError } from '@/shared/error'
 import { admissionKeys } from '../../shared/queryKeys'
-import { listWaves } from '../../waves/api/waveApi'
 import {
   acceptDecision,
   acceptManyDecisions,
@@ -31,13 +31,7 @@ export function useDecisionList(params: Ref<DecisionQueueQuery>) {
     queryFn: () => getDecisionsQueue(params.value),
   })
 
-  const wavesQuery = useQuery({
-    queryKey: admissionKeys.waves.list({ limit: 100 }),
-    queryFn: () => listWaves({ limit: 100 }),
-    staleTime: 60_000,
-  })
-
-  const waves = computed(() => wavesQuery.data.value?.data ?? [])
+  const waves = useWaveOptions()
 
   async function invalidateRelated(): Promise<void> {
     await Promise.all([

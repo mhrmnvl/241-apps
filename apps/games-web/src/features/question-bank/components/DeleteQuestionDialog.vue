@@ -1,14 +1,5 @@
 <script setup lang="ts">
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
+import { ConfirmDialog } from '@mts241alikhlash/ui'
 
 defineProps<{
   open: boolean
@@ -22,27 +13,14 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <AlertDialog
+  <ConfirmDialog
     :open="open"
+    title="Hapus Soal Ini?"
+    :description="`Soal “${promptPreview}” beserta gambarnya akan dihapus dari paket ini.`"
+    confirm-label="Hapus Soal"
+    destructive
+    data-testid="confirm-delete-question-btn"
     @update:open="emit('update:open', $event)"
-  >
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Hapus Soal Ini?</AlertDialogTitle>
-        <AlertDialogDescription>
-          Soal "{{ promptPreview }}" beserta gambarnya akan dihapus dari paket
-          ini.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Batal</AlertDialogCancel>
-        <AlertDialogAction
-          data-testid="confirm-delete-question-btn"
-          @click="emit('confirm')"
-        >
-          Hapus Soal
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    @confirm="emit('confirm')"
+  />
 </template>

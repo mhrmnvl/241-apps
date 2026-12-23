@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { TableColumn } from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { ActionCell, DataTable, FileDropzone } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -23,8 +25,6 @@ import {
   TooltipTrigger,
 } from '@mts241alikhlash/ui/tooltip'
 import { computed, h, ref } from 'vue'
-import { formatJakartaDate } from '@/shared/format'
-import type { TableColumn } from '@/shared/table'
 import {
   DOCUMENT_STATUS_LABELS,
   DOCUMENT_STATUS_VARIANTS,
@@ -61,7 +61,7 @@ const sortedTypes = computed(() =>
 function laterNote(type: FormDocumentType): string | null {
   if (type.requirement !== 'LATER') return null
   return type.dueDate
-    ? `Boleh dikirim belakangan. Serahkan ke TU paling lambat ${formatJakartaDate(type.dueDate)}.`
+    ? `Boleh dikirim belakangan. Serahkan ke TU paling lambat ${formatDate(type.dueDate, 'long')}.`
     : 'Boleh dikirim belakangan. Serahkan ke TU sesuai pemberitahuan sekolah.'
 }
 

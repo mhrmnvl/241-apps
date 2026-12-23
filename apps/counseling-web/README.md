@@ -13,7 +13,7 @@ Aplikasi BK & Kesantrian MTs Persis 241 Al-Ikhlash: dasbor ringkas pembinaan, pr
 ## Rules specific to this package
 
 - Seluruh panggilan HTTP di `src/` memakai `createServiceClient` dari `@mts241alikhlash/web-shared/utils/service-client` — nol `axios`, nol `vue-i18n` (label Bahasa Indonesia langsung di `src/shared/labels.ts` dan `.vue`).
-- Lampiran terautentikasi (`GET /counseling-attachments/{id}/content`) wajib diambil melalui `useAuthenticatedAsset` dengan `parseAs: 'blob'` dan `unwrapBlob`, serta dibersihkan dengan `URL.revokeObjectURL`.
+- Lampiran terautentikasi (`GET /counseling-attachments/{id}/content`) wajib diambil melalui `useCounselingAttachment` dengan `parseAs: 'blob'` dan `unwrapBlob`, serta dibersihkan dengan `URL.revokeObjectURL`.
 - Strict typing via `@mts241alikhlash/eslint-config`: larang `any`, `as unknown`, `as never`, `Promise<unknown>`, dan parameter `unknown` non-error/parser/type-guard di `.ts` maupun `.vue`.
 - Setiap file sumber di `src/**/*.{ts,vue}` maksimal 220 baris non-kosong (`src/__tests__/file-size-budget.spec.ts`), nol komentar kode (`bun run check:comments`), dan nol cabang nama role (`src/__tests__/no-role-name-branching.spec.ts`).
 - Validasi lengkap sebelum selesai: `bun run --filter counseling-web validate`.

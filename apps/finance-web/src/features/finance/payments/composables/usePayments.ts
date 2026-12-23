@@ -1,3 +1,4 @@
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -36,7 +37,7 @@ export function usePayments() {
   )
 
   const page = ref(1)
-  const pageSize = ref(10)
+  const pageSize = ref(PAGINATION.DEFAULT_PAGE_SIZE)
   const sort: Ref<PaymentSortState> = ref({ id: 'paymentDate', desc: true })
   const payerFilter = ref('ALL')
   const gradeFilter = ref('ALL')

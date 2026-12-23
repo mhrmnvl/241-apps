@@ -1,3 +1,4 @@
+import { escapeHtml } from '@mts241alikhlash/web-shared/utils/escape-html'
 import DOMPurify from 'dompurify'
 
 const ALLOWED_TAGS = [
@@ -62,18 +63,6 @@ const TAG_ALLOWED_ATTRS: Record<string, ReadonlySet<string>> = {
   img: new Set(['src', 'alt', 'title', 'width', 'height']),
   th: new Set(['colspan', 'rowspan']),
   td: new Set(['colspan', 'rowspan']),
-}
-
-const HTML_ESCAPE_MAP: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => HTML_ESCAPE_MAP[char] ?? char)
 }
 
 function hasForbiddenUrlChars(value: string): boolean {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { DataTable, SearchInput } from '@mts241alikhlash/ui'
+import { useWaveOptions } from '../../waves/composables/useWaveOptions'
+import { DataTable, FilterDialog, SearchInput } from '@mts241alikhlash/ui'
 import {
   Card,
   CardContent,
@@ -10,19 +11,16 @@ import {
 import {
   queryEnum,
   queryInt,
+  queryPageSize,
   queryString,
   useQueryState,
 } from '@mts241alikhlash/web-shared/composables/useQueryState'
-import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { extractAdmissionError } from '@/shared/error'
-import AdmissionFilterDialog from '../../shared/components/AdmissionFilterDialog.vue'
 import AdmissionLoadError from '../../shared/components/AdmissionLoadError.vue'
 import AdmissionMobileFilterButton from '../../shared/components/AdmissionMobileFilterButton.vue'
 import WaveFilterSelect from '../../shared/components/WaveFilterSelect.vue'
-import { admissionKeys } from '../../shared/queryKeys'
-import { listWaves } from '../../waves/api/waveApi'
 import { buildDocumentReviewColumns } from '../components/DocumentReviewColumns'
 import DocumentReviewTabsBar from '../components/DocumentReviewTabsBar.vue'
 import { useDocumentReviewList } from '../composables/useDocumentReviewList'
@@ -37,7 +35,7 @@ const tab = useQueryState<DocumentReviewTab>(
 const search = useQueryState('search', queryString(''))
 const waveFilter = useQueryState('waveId', queryString('ALL'))
 const page = useQueryState('page', queryInt(1, 1))
-const limit = useQueryState('limit', queryInt(50, 1))
+const limit = useQueryState('limit', queryPageSize())
 const filterOpen = ref(false)
 const activeFilterCount = computed(() => (waveFilter.value !== 'ALL' ? 1 : 0))
 
@@ -55,11 +53,7 @@ const queryParams = computed(() => ({
 
 const queueQuery = useDocumentReviewList(queryParams)
 
-const wavesQuery = useQuery({
-  queryKey: admissionKeys.waves.list({ limit: 100 }),
-  queryFn: () => listWaves({ limit: 100 }),
-  staleTime: 60_000,
-})
+const waves = useWaveOptions()
 
 const counts = computed(
   () =>
@@ -127,7 +121,7 @@ const loadError = computed(() =>
           <template #filters>
             <WaveFilterSelect
               v-model="waveFilter"
-              :waves="wavesQuery.data.value?.data ?? []"
+              :waves="waves"
             />
           </template>
           <template #header-right>
@@ -157,18 +151,17 @@ const loadError = computed(() =>
       <CardFooter plain />
     </Card>
 
-    <AdmissionFilterDialog
+    <FilterDialog
       v-model:open="filterOpen"
       title="Filter Verifikasi Berkas"
       description="Saring antrean verifikasi berkas berdasarkan gelombang."
-      :active-count="activeFilterCount"
       @reset="waveFilter = 'ALL'"
     >
       <WaveFilterSelect
         v-model="waveFilter"
-        :waves="wavesQuery.data.value?.data ?? []"
+        :waves="waves"
         full-width
       />
-    </AdmissionFilterDialog>
+    </FilterDialog>
   </div>
 </template>

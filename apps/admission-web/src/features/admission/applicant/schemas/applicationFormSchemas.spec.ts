@@ -1,5 +1,5 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { describe, expect, it } from 'vitest'
-import { jakartaToday } from '@/shared/format'
 import {
   achievementsSchemaFor,
   paymentSchema,
@@ -216,7 +216,7 @@ describe('applicationFormSchemas (Option 1A 8-field address & business rules)', 
       bankAccountId: 'ba-1',
       bankName: 'BSI',
       senderAccountName: 'Ahmad',
-      transferDate: jakartaToday(),
+      transferDate: todayWib(),
     })
     expect(validPayment.success).toBe(true)
 

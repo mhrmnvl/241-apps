@@ -1,5 +1,8 @@
+import {
+  formatRupiah,
+  todayWib,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed, reactive, ref, watch, type ComputedRef } from 'vue'
-import { formatRupiah, todayIsoDate } from '@/features/finance/shared/format'
 import { validateProofFileSelection } from '@/features/finance/shared/schemas/proofSchema'
 import type {
   MeBankAccountItem,
@@ -22,7 +25,7 @@ export function useTransferConfirmationForm(params: {
   onSubmit: (payload: CreateMeTransferConfirmationPayload) => void
 }) {
   const targetCashAccountId = ref('')
-  const transferDate = ref(todayIsoDate())
+  const transferDate = ref(todayWib())
   const note = ref('')
   const proofFile = ref<File | null>(null)
   const formError = ref<string | null>(null)
@@ -54,7 +57,7 @@ export function useTransferConfirmationForm(params: {
       params.bankAccounts.value.find((acc) => acc.isDefault) ??
       params.bankAccounts.value[0]
     targetCashAccountId.value = defaultAccount?.id ?? ''
-    transferDate.value = todayIsoDate()
+    transferDate.value = todayWib()
     note.value = ''
     proofFile.value = null
     formError.value = null

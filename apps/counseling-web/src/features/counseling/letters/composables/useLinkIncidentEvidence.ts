@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { computed, ref, watch } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { toValue } from 'vue'
@@ -38,14 +39,16 @@ export function useLinkIncidentEvidence(
       () => toValue(letter).id,
       allowedStudentIds,
     ],
-    queryFn: () =>
-      incidentsService.list({
-        studentId:
-          allowedStudentIds.value.length === 1
-            ? allowedStudentIds.value[0]
-            : undefined,
-        limit: 100,
-      }),
+    queryFn: async () => {
+      const lists = await Promise.all(
+        allowedStudentIds.value.map((studentId) =>
+          fetchAllPages((page, limit) =>
+            incidentsService.list({ studentId, page, limit }),
+          ),
+        ),
+      )
+      return lists.flat()
+    },
     enabled: computed(
       () =>
         Boolean(toValue(open)) &&
@@ -55,7 +58,7 @@ export function useLinkIncidentEvidence(
   })
 
   const scopedIncidents = computed(() =>
-    (incidentsQuery.data.value?.data ?? []).filter((item) =>
+    (incidentsQuery.data.value ?? []).filter((item) =>
       allowedStudentIds.value.includes(item.studentId),
     ),
   )

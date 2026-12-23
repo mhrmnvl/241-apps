@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { DatePicker } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -18,7 +19,6 @@ import {
   CASHIER_DEPOSIT_SOURCE_SHORT_LABELS,
   CASHIER_DEPOSIT_SOURCE_VARIANTS,
 } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type { CashierDepositItem } from '../../shared/types'
 import type { EditDepositCandidate } from '../composables/useDepositWorkflow'
 

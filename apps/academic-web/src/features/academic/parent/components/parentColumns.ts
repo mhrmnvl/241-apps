@@ -1,8 +1,11 @@
+import type {
+  DataTableColumnDef,
+  DeleteActionCallbacks,
+} from '@mts241alikhlash/ui'
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { DataTableColumnDef } from '@/shared/table'
-import { formatIndonesianDate } from '@/shared/time'
 import {
   getIncomeRangeLabel,
   type Parent,
@@ -29,7 +32,7 @@ export function createParentColumns(
       cell: ({ row }) =>
         h(
           'div',
-          `${row.original.birthPlace}, ${formatIndonesianDate(row.original.birthDate, 'short')}`,
+          `${row.original.birthPlace}, ${formatDate(row.original.birthDate)}`,
         ),
     },
     {
@@ -72,10 +75,8 @@ export function createParentColumns(
           deleteDescription:
             'Data orang tua ini akan dihapus secara permanen dari sistem.',
           onEdit: () => actions.onEdit?.(item),
-          onDelete: (callbacks: {
-            closeAlert: () => void
-            setLoading: (v: boolean) => void
-          }) => actions.onDelete?.(item, callbacks),
+          onDelete: (callbacks: DeleteActionCallbacks) =>
+            actions.onDelete?.(item, callbacks),
         })
       },
     })

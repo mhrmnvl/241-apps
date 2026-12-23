@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { Printer } from '@lucide/vue'
 import { BackButton } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -13,7 +14,7 @@ import GradingSheetTables from '../components/GradingSheetTables.vue'
 import PrintPreviewDialog from '../components/PrintPreviewDialog.vue'
 import { useGradingSheetView } from '../composables/useGradingSheetView'
 import GradingSheet from '../documents/GradingSheet.vue'
-import { formatPrintDate, formatPrintRange } from '../format'
+import { formatPrintRange } from '../format'
 
 const {
   isExam,
@@ -130,7 +131,7 @@ const {
         v-if="preview"
         :subject="preview.subject"
         :classroom="preview.schedule.classroomName ?? '-'"
-        :date="formatPrintDate(preview.schedule.startsAt)"
+        :date="formatDate(preview.schedule.startsAt, 'weekdayLong')"
         :time-range="
           formatPrintRange(preview.schedule.startsAt, preview.schedule.endsAt)
         "
@@ -150,7 +151,7 @@ const {
           :key="sheet.schedule.id"
           :subject="sheet.subject"
           :classroom="sheet.schedule.classroomName ?? '-'"
-          :date="formatPrintDate(sheet.schedule.startsAt)"
+          :date="formatDate(sheet.schedule.startsAt, 'weekdayLong')"
           :time-range="
             formatPrintRange(sheet.schedule.startsAt, sheet.schedule.endsAt)
           "

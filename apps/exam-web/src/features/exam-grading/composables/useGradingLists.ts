@@ -3,7 +3,7 @@ import { examEventService } from '@/features/exam-event/services/examEventServic
 import { usePagedList } from '@/features/exam-bank/composables/usePagedList'
 import type { ExamSessionStatus } from '@/features/exam-schedule/types'
 import type { ExamCategory } from '@/features/exam-shared/examType'
-import { fetchAllPages } from '@/shared/api/fetchAllPages'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import { examGradingApi } from '../api/examGradingApi'
 import type { GradingSchedule, GradingSessionRow } from '../types'
 
@@ -139,8 +139,6 @@ export function useEventGradingSchedules() {
     refresh,
   }
 }
-
-export { compareClassroom } from '@/features/exam-shared/classroomName'
 
 export function useSortedGradingSessions(
   scheduleId: Ref<string>,

@@ -96,8 +96,11 @@ export function useSchoolProfileForm() {
   }
 
   async function runConfirm(action: 'publish' | 'discard') {
-    if (!canUpdate.value) return
-    if (action === 'publish' && form.meta.value.dirty) return
+    const blocked = action === 'publish' && form.meta.value.dirty
+    if (!canUpdate.value || blocked) {
+      confirmOpen.value = false
+      return
+    }
     const updated = await (
       action === 'publish'
         ? publishMutation.mutateAsync()

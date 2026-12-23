@@ -2,6 +2,20 @@ import type { ErrorMapping } from './error-handler'
 
 export const academicErrors: ErrorMapping[] = [
   [
+    (m) =>
+      m.startsWith('invalid excel file') ||
+      m === 'failed to read excel worksheet',
+    'Berkas Excel tidak dapat dibaca. Unggah berkas .xlsx yang valid.',
+  ],
+  [
+    (m) => m.startsWith('no active academic year'),
+    'Belum ada tahun ajaran aktif. Aktifkan tahun ajaran dahulu.',
+  ],
+  [
+    (m) => m.includes('duplicate students in the'),
+    'Ada siswa yang dipilih lebih dari sekali.',
+  ],
+  [
     (m) => m.includes('semester') && m.includes('already exists'),
     'Semester tersebut sudah terdaftar pada tahun ajaran yang dipilih.',
   ],

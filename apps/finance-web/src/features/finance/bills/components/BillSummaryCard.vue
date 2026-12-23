@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  formatDate,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -7,7 +11,6 @@ import {
   BILL_STATUS_VARIANTS,
   PAYER_KIND_LABELS,
 } from '../../shared/config'
-import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { StudentBillItem } from '../../shared/types'
 
 const props = defineProps<{
@@ -49,8 +52,8 @@ const billTypeLabel = computed(() => {
     <div class="flex flex-col gap-0.5">
       <dt class="text-control text-muted-foreground">Terbit / Jatuh Tempo</dt>
       <dd class="font-medium tabular-nums">
-        {{ formatAccountingDate(bill.issueDate) }} /
-        {{ formatAccountingDate(bill.dueDate) }}
+        {{ formatDate(bill.issueDate) }} /
+        {{ formatDate(bill.dueDate) }}
       </dd>
     </div>
     <div class="flex flex-col gap-0.5">

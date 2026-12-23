@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import {
   Calendar,
@@ -21,7 +22,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@mts241alikhlash/ui/sheet'
-import { formatDateTimeWib } from '@/shared/format'
 import type { AuditLog } from '../types'
 import { getActionBadgeVariant } from './auditLogColumns'
 
@@ -82,7 +82,7 @@ async function copyMetadata() {
             </Badge>
             <div class="flex items-center gap-1 text-xs text-muted-foreground">
               <Calendar class="size-3.5" />
-              {{ formatDateTimeWib(log.createdAt) }}
+              {{ formatDateTime(log.createdAt, { zone: true }) }}
             </div>
           </div>
 

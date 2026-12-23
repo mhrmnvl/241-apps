@@ -1,20 +1,15 @@
 <script setup lang="ts">
+import { ConfirmDialog } from '@mts241alikhlash/ui'
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
+import { formatBytes } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, ref } from 'vue'
 import { Download, FileText, Trash2 } from '@lucide/vue'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { toast } from 'vue-sonner'
 import { counselingClient, unwrapBlob } from '@/shared/api/clients'
 import AuthenticatedAssetImage from '@/shared/components/AuthenticatedAssetImage.vue'
-import { extractCounselingError, formatBytes } from '@/shared/format'
+import { extractCounselingError } from '@/shared/format'
 import { ACTIVITY_DOC_TYPE_LABELS } from '@/shared/labels'
 import type { ActivityDocument } from '../types'
 
@@ -47,14 +42,7 @@ async function handleDownload() {
         parseAs: 'blob',
       }),
     )
-    const objectUrl = URL.createObjectURL(blob)
-    const link = window.document.createElement('a')
-    link.href = objectUrl
-    link.download = props.document.attachment.originalName
-    window.document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(objectUrl)
+    downloadBlob(blob, props.document.attachment.originalName)
   } catch (err: unknown) {
     toast.error(extractCounselingError(err, 'Gagal mengunduh dokumen.'))
   } finally {
@@ -143,31 +131,13 @@ function confirmDelete() {
       </Button>
     </div>
 
-    <AlertDialog v-model:open="confirmOpen">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus dokumen kegiatan?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Dokumen "{{ document.title }}" akan dihapus dari arsip kegiatan ini.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            @click="confirmOpen = false"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            @click="confirmDelete"
-          >
-            Hapus
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      v-model:open="confirmOpen"
+      title="Hapus dokumen kegiatan?"
+      :description="`Dokumen “${document.title}” akan dihapus dari arsip kegiatan ini.`"
+      confirm-label="Hapus"
+      destructive
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

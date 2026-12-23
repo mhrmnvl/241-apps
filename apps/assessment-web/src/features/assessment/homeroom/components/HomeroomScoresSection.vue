@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed, h, ref } from 'vue'
 import { ChevronDown, ChevronUp } from '@lucide/vue'
 import {
@@ -96,9 +97,6 @@ const visibleRows = computed<ScoreRow[]>(() =>
   ]),
 )
 
-const fmt = (value: number | null) =>
-  value === null ? '-' : value.toLocaleString('id-ID')
-
 const completeText = (value: boolean | null) =>
   value === null ? '-' : value ? 'Tuntas' : 'Belum'
 
@@ -163,14 +161,14 @@ const scoreColumns: DataTableColumnDef<ScoreRow>[] = [
           ])
         : row.original.name,
   },
-  scoreCell('score', 'Nilai', (row) => fmt(row.score)),
+  scoreCell('score', 'Nilai', (row) => formatNumber(row.score)),
   scoreCell('predicate', 'Predikat', (row) => row.predicate ?? '-'),
   scoreCell('complete', 'Ketuntasan', (row) => completeText(row.isComplete)),
 ]
 
 const footerRows = computed(() => [
-  ['Jumlah', fmt(props.summary.total)],
-  ['Rata-rata', fmt(props.summary.average)],
+  ['Jumlah', formatNumber(props.summary.total)],
+  ['Rata-rata', formatNumber(props.summary.average)],
   [
     'Peringkat',
     props.summary.rank === null

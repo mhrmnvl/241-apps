@@ -1,9 +1,9 @@
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Trash2 } from '@lucide/vue'
 import type { DataTableColumnDef } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import { formatRupiah } from '@/shared/money'
 import { DRIVER_LABEL } from '../../shared/labels'
 import type { SalaryAssignment } from '../types'
 

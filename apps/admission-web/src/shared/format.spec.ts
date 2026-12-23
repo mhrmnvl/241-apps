@@ -1,16 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   documentSummaryText,
-  formatDate,
-  formatDateRange,
-  formatDateTime,
-  formatFileSize,
-  formatIDR,
-  formatJakartaDate,
   imageFileError,
   isWaveClosed,
   jakartaDaysUntil,
-  jakartaToday,
   normalizePhone,
   pdfFileError,
   presentValue,
@@ -18,34 +11,12 @@ import {
 } from './format'
 
 describe('admission format utilities', () => {
-  it('formats IDR integers with Indonesian currency format', () => {
-    expect(formatIDR(0)).toMatch(/^Rp\s?0$/)
-    expect(formatIDR(150000)).toMatch(/^Rp\s?150\.000$/)
-  })
-
-  it('formats dates and datetimes in Indonesian locale', () => {
-    expect(formatDate(null)).toBe('-')
-    expect(formatDate(undefined)).toBe('-')
-    expect(formatDate('2026-10-15T00:00:00Z')).toContain('2026')
-    expect(formatJakartaDate('2026-10-15T18:00:00Z')).toContain('16')
-    expect(formatDateTime(null)).toBe('-')
-    expect(formatDateTime('2026-10-15T03:30:00Z')).toContain('2026')
-    expect(formatDateRange('2026-10-01', '2026-10-15')).toContain('–')
-  })
-
-  it('computes Jakarta today, days until, and closed wave checks', () => {
+  it('computes days until and closed wave checks', () => {
     const now = new Date('2026-10-15T18:00:00Z')
-    expect(jakartaToday(now)).toBe('2026-10-16')
     expect(jakartaDaysUntil('2026-10-18T00:00:00Z', now)).toBe(2)
     expect(isWaveClosed('2026-10-15', now)).toBe(true)
     expect(isWaveClosed('2026-10-16', now)).toBe(false)
     expect(isWaveClosed(null, now)).toBe(false)
-  })
-
-  it('formats file sizes cleanly', () => {
-    expect(formatFileSize(512)).toBe('512 B')
-    expect(formatFileSize(2048)).toBe('2 KB')
-    expect(formatFileSize(1.5 * 1024 * 1024)).toBe('1,5 MB')
   })
 
   it('normalizes phone strings by stripping spaces and hyphens', () => {

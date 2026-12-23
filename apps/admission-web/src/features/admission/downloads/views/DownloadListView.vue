@@ -1,18 +1,8 @@
 <script setup lang="ts">
 import { AlertCircle, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable } from '@mts241alikhlash/ui'
+import { ConfirmDialog, DataTable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -153,28 +143,15 @@ async function confirmDelete(): Promise<void> {
       @save="handleSave"
     />
 
-    <AlertDialog
+    <ConfirmDialog
       :open="pendingDelete !== null"
+      title="Hapus berkas?"
+      :description="`Berkas “${pendingDelete?.title ?? ''}” akan dihapus permanen dan tidak bisa diunduh lagi dari halaman depan.`"
+      confirm-label="Hapus"
+      :busy="isDeleting"
+      destructive
       @update:open="!$event && (pendingDelete = null)"
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Hapus berkas?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Berkas "{{ pendingDelete?.title }}" akan dihapus permanen dan tidak
-            bisa diunduh lagi dari halaman depan.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="isDeleting">Batal</AlertDialogCancel>
-          <AlertDialogAction
-            :disabled="isDeleting"
-            @click="confirmDelete"
-          >
-            Hapus
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { downloadCsv } from '@mts241alikhlash/web-shared/utils/download'
+import { formatNumber } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { AlertTriangle, RefreshCw } from '@lucide/vue'
@@ -14,7 +16,6 @@ import {
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { billsService } from '../../bills/services/billsService'
 import { feeConfigsService } from '../../fee-configs/services/feeConfigsService'
-import { downloadCsvExcel } from '../../shared/exportCsv'
 import { referencesService } from '../../shared/services/referencesService'
 import {
   buildFeeTypeBillingProgress,
@@ -93,7 +94,7 @@ const feeTypeProgress = computed(() =>
 )
 
 function exportGradeRecap() {
-  downloadCsvExcel(
+  downloadCsv(
     'rekap-progres-per-kelas.csv',
     [
       'Tingkat / Kelas',
@@ -117,7 +118,7 @@ function exportGradeRecap() {
 }
 
 function exportFeeTypeRecap() {
-  downloadCsvExcel(
+  downloadCsv(
     'rekap-progres-per-jenis-biaya.csv',
     [
       'Jenis Biaya',
@@ -204,10 +205,10 @@ function exportFeeTypeRecap() {
         <AlertTitle>Batas Pengambilan Data Tercapai</AlertTitle>
         <AlertDescription>
           Rekap progres menghitung
-          {{ bills.length.toLocaleString('id-ID') }} dari total
-          {{ totalBillsCount.toLocaleString('id-ID') }} tagihan (maksimal 1.000
-          tagihan pertama). Persempit filter pos dana atau tahun ajaran untuk
-          melihat seluruh data.
+          {{ formatNumber(bills.length) }} dari total
+          {{ formatNumber(totalBillsCount) }} tagihan (maksimal 1.000 tagihan
+          pertama). Persempit filter pos dana atau tahun ajaran untuk melihat
+          seluruh data.
         </AlertDescription>
       </Alert>
 

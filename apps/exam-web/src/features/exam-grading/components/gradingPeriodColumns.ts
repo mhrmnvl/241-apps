@@ -1,3 +1,4 @@
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
 import type { GradingSchedule } from '../types'
@@ -16,18 +17,6 @@ export const sumOf = (
 
 export const progressOfRows = (rows: GradingSchedule[]) =>
   gradingProgress(sumOf(rows, 'sessions'), sumOf(rows, 'awaitingGrading'))
-
-export const dateText = (iso: string) =>
-  new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date(iso))
-
-export const clock = (iso: string) =>
-  new Intl.DateTimeFormat('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  })
-    .format(new Date(iso))
-    .replace('.', ':')
 
 export function withProgress<T extends object>(
   columns: DataTableColumnDef<T>[],
@@ -62,20 +51,20 @@ export function buildPeriodColumns(options: {
       header: 'Tanggal Mulai',
       meta: {
         align: 'center',
-        mobileValue: (row: GradingEventOption) => dateText(row.startsAt),
+        mobileValue: (row: GradingEventOption) => formatDate(row.startsAt),
         sortValue: (row: GradingEventOption) => row.startsAt,
       },
-      cell: ({ row }) => dateText(row.original.startsAt),
+      cell: ({ row }) => formatDate(row.original.startsAt),
     },
     {
       id: 'end',
       header: 'Tanggal Selesai',
       meta: {
         align: 'center',
-        mobileValue: (row: GradingEventOption) => dateText(row.endsAt),
+        mobileValue: (row: GradingEventOption) => formatDate(row.endsAt),
         sortValue: (row: GradingEventOption) => row.endsAt,
       },
-      cell: ({ row }) => dateText(row.original.endsAt),
+      cell: ({ row }) => formatDate(row.original.endsAt),
     },
     {
       id: 'awaiting',

@@ -3,18 +3,8 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
-import { Button, buttonVariants } from '@mts241alikhlash/ui/button'
+import { ConfirmDialog, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
@@ -136,28 +126,15 @@ const tableColumns = computed(() =>
           @submit="void handleSubmit($event)"
         />
 
-        <AlertDialog v-model:open="deleteDialogOpen">
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Hapus Jenis Izin / Cuti?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Hapus "<span class="font-medium text-foreground">{{
-                  deletingTarget?.name
-                }}</span
-                >"? Jika sudah dipakai pengajuan, nonaktifkan saja.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Batal</AlertDialogCancel>
-              <AlertDialogAction
-                :class="buttonVariants({ variant: 'destructive' })"
-                @click="void confirmDelete()"
-              >
-                Hapus
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmDialog
+          v-model:open="deleteDialogOpen"
+          title="Hapus Jenis Izin / Cuti?"
+          :description="`Hapus “${deletingTarget?.name ?? ''}”? Jika sudah dipakai pengajuan, nonaktifkan saja.`"
+          confirm-label="Hapus"
+          :busy="deleteMutation.isPending.value"
+          destructive
+          @confirm="void confirmDelete()"
+        />
       </CardContent>
     </Card>
   </div>

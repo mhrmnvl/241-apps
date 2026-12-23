@@ -1,3 +1,4 @@
+import { downloadBlob } from '@mts241alikhlash/web-shared/utils/download'
 import { toast } from 'vue-sonner'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { messageOf } from '@/features/exam-shared/messageOf'
@@ -92,12 +93,7 @@ export const examOfflineService = {
   async downloadSheet(scheduleId: string): Promise<boolean> {
     try {
       const { blob, fileName } = await examOfflineApi.sheet(scheduleId)
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = fileName
-      link.click()
-      URL.revokeObjectURL(url)
+      downloadBlob(blob, fileName)
       return true
     } catch (err: unknown) {
       toast.error(messageOf(err, 'Gagal mengunduh lembar nilai.'))

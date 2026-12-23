@@ -238,7 +238,9 @@ describe('TemplatesView', () => {
     await wrapper
       .get('[data-testid="sequence-last-number-input"]')
       .setValue('5')
-    await wrapper.get('[data-testid="sequence-offset-form"]').trigger('submit')
+    await wrapper
+      .get('[data-testid="sequence-offset-dialog"] form')
+      .trigger('submit')
     await flushPromises()
 
     const dialog = wrapper.get('[data-testid="sequence-offset-dialog"]')

@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import { WEEKDAY_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
   ATTENDANCE_BADGE_VARIANT,
   ATTENDANCE_STATUS_LABEL,
 } from '../constants/attendanceStatus'
-import {
-  INDONESIAN_DAY_NAMES,
-  type CalendarDayCell,
-} from '../logic/myAttendanceCalendar'
+import type { CalendarDayCell } from '../logic/myAttendanceCalendar'
+
+const MONDAY_FIRST = [...WEEKDAY_NAMES.slice(1), WEEKDAY_NAMES[0]]
 
 defineProps<{
   days: CalendarDayCell[]
@@ -22,7 +22,7 @@ const emit = defineEmits<{ select: [day: CalendarDayCell] }>()
       class="grid grid-cols-7 border-b bg-table-header text-center text-control font-medium"
     >
       <div
-        v-for="(day, idx) in INDONESIAN_DAY_NAMES"
+        v-for="(day, idx) in MONDAY_FIRST"
         :key="day"
         class="border-r py-2 last:border-r-0"
         :class="idx === 6 ? 'text-destructive' : 'text-muted-foreground'"

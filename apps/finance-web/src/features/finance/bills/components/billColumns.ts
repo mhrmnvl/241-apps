@@ -1,3 +1,8 @@
+import {
+  formatDate,
+  formatMonthYear,
+  formatRupiah,
+} from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import {
@@ -11,11 +16,6 @@ import {
   BILL_STATUS_VARIANTS,
   PAYER_KIND_LABELS,
 } from '../../shared/config'
-import {
-  formatAccountingDate,
-  formatMonthLabel,
-  formatRupiah,
-} from '../../shared/format'
 import type { StudentBillItem, TableColumn } from '../../shared/types'
 import { createBillActionColumn } from './billActionColumn'
 
@@ -38,7 +38,7 @@ function renderStatusBadge(row: StudentBillItem) {
 
 function formatBillPeriod(row: StudentBillItem): string {
   if (row.periodYear && row.periodMonth) {
-    return formatMonthLabel(row.periodYear, row.periodMonth)
+    return formatMonthYear(row.periodYear, row.periodMonth)
   }
   if (row.isOpeningBalance) return 'Saldo Awal'
   if (row.feePackageId) return 'Paket PPDB'
@@ -99,14 +99,13 @@ export function createBillColumns(options: {
       meta: {
         sortable: true,
         mobileLabel: 'Tgl Terbit',
-        mobileValue: (row: StudentBillItem) =>
-          formatAccountingDate(row.issueDate),
+        mobileValue: (row: StudentBillItem) => formatDate(row.issueDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.issueDate),
+          formatDate(row.original.issueDate),
         ),
     },
     {
@@ -116,14 +115,13 @@ export function createBillColumns(options: {
       meta: {
         sortable: true,
         mobileLabel: 'Jatuh Tempo',
-        mobileValue: (row: StudentBillItem) =>
-          formatAccountingDate(row.dueDate),
+        mobileValue: (row: StudentBillItem) => formatDate(row.dueDate),
       },
       cell: ({ row }) =>
         h(
           'span',
           { class: 'tabular-nums whitespace-nowrap' },
-          formatAccountingDate(row.original.dueDate),
+          formatDate(row.original.dueDate),
         ),
     },
     {

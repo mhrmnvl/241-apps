@@ -1,4 +1,4 @@
-import { MONTH_NAMES } from '../../shared/config'
+import { MONTH_NAMES } from '@mts241alikhlash/web-shared/constants/labels'
 import type { StudentBillItem } from '../../shared/types'
 
 const ACADEMIC_MONTH_ORDER = [7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6] as const

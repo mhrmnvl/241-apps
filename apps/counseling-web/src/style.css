@@ -1,22 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '@mts241alikhlash/ui/theme.css';
-
-@source '../node_modules/@mts241alikhlash/ui/src';
-@source '../node_modules/@mts241alikhlash/platform/src';
-@source '../node_modules/@mts241alikhlash/web-shared/src';
-
-@layer base {
-  :root {
-    --sidebar: var(--background);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-}
+@import '@mts241alikhlash/ui/app-base.css';
 
 @media print {
   html:has([data-tardiness-slip-dialog]),

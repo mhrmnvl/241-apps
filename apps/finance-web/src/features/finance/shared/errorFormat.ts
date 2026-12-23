@@ -1,4 +1,4 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import { createErrorReader } from '@mts241alikhlash/web-shared/utils/error-reader'
 import { FINANCE_ERROR_MESSAGES } from './config'
 
 interface ErrorDataShape {
@@ -110,19 +110,4 @@ export function extractOverBudgetDetails(
   }
 }
 
-export function extractFinanceError(error: unknown, fallback: string): string {
-  const shape = asErrorShape(error)
-  const code = shape?.response?.data?.code ?? shape?.code
-  if (code && FINANCE_ERROR_MESSAGES[code]) {
-    return FINANCE_ERROR_MESSAGES[code]
-  }
-  const rawMessage = shape?.response?.data?.message
-  if (typeof rawMessage === 'string' && rawMessage.trim().length > 0) {
-    const translated = getIndonesianErrorMessage(error, '')
-    return translated || rawMessage
-  }
-  if (Array.isArray(rawMessage) && rawMessage.length > 0) {
-    return rawMessage.join(', ')
-  }
-  return getIndonesianErrorMessage(error, fallback)
-}
+export const extractFinanceError = createErrorReader(FINANCE_ERROR_MESSAGES)

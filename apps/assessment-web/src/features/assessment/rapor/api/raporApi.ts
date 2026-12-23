@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import {
   assessmentClient,
   unwrap,
@@ -21,16 +22,14 @@ import type {
 
 async function fetchAllRapors(
   fetchPage: (page: number, limit: number) => Promise<RaporListResult>,
-): Promise<RaporListResult> {
-  const limit = 100
-  const first = await fetchPage(1, limit)
-  const items = [...first.data]
-  const totalPages = Math.min(50, Math.ceil(first.meta.total / limit))
-  for (let page = 2; page <= totalPages; page += 1) {
-    const next = await fetchPage(page, limit)
-    items.push(...next.data)
-  }
-  return { data: items, meta: first.meta }
+) {
+  const metas: ReportCardListMeta[] = []
+  const data = await fetchAllPages(async (page, limit) => {
+    const result = await fetchPage(page, limit)
+    metas.push(result.meta)
+    return result
+  })
+  return { data, meta: metas[0] }
 }
 
 export const raporApi = {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import {
   AlertTriangle,
   CheckCircle2,
@@ -13,7 +14,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { computed } from 'vue'
-import { formatDateTime } from '@/shared/format'
 import { buildTimelineEvents } from '../timeline'
 import type { TimelineApplication, TimelineState } from '../timeline'
 

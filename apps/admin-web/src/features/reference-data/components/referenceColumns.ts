@@ -1,7 +1,7 @@
+import type { TableColumn } from '@mts241alikhlash/ui'
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
+import { ActionCell, confirmedDelete } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import type { TableColumn } from '@/shared/table'
 import type { ReferenceRecord } from '../types'
 
 export interface ReferenceColumnOptions {
@@ -68,22 +68,7 @@ export function createReferenceColumns(
           deleteTitle: `Hapus ${options.singularLabel}?`,
           deleteDescription: `Apakah Anda yakin ingin menghapus ${row.original.name}? Tindakan ini tidak dapat dibatalkan.`,
           onEdit: () => options.onEdit(row.original),
-          onDelete: async ({
-            closeAlert,
-            setLoading,
-          }: {
-            closeAlert: () => void
-            setLoading: (state: boolean) => void
-          }) => {
-            setLoading(true)
-            try {
-              await options.onDelete(row.original)
-              setLoading(false)
-              closeAlert()
-            } catch {
-              setLoading(false)
-            }
-          },
+          onDelete: confirmedDelete(() => options.onDelete(row.original)),
         }),
     })
   }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { History } from '@lucide/vue'
@@ -48,17 +49,6 @@ function semesterLabel(name?: string) {
   if (name === 'ODD') return 'Ganjil'
   if (name === 'EVEN') return 'Genap'
   return name ?? ''
-}
-
-function formatDate(value?: string | null) {
-  if (!value) return '-'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date)
 }
 </script>
 

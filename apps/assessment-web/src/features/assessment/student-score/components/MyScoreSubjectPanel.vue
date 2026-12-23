@@ -122,7 +122,6 @@ watch(
               :data="subject.sumatif"
               item-label="penilaian"
               hide-pagination
-              :page-size="500"
             >
               <template #empty>
                 <DataTableEmpty message="Belum ada penilaian sumatif." />
@@ -140,7 +139,6 @@ watch(
               :data="subject.asas"
               item-label="penilaian"
               hide-pagination
-              :page-size="500"
             >
               <template #empty>
                 <DataTableEmpty message="Belum ada penilaian ASAS." />

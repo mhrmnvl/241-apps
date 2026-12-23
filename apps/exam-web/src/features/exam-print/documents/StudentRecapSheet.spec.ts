@@ -40,7 +40,7 @@ const mountSheet = (extra: Record<string, unknown> = {}) =>
       subject: 'Ilmu Pengetahuan Alam',
       classroom: 'Kelas 7-A',
       date: 'Selasa, 24 November 2026',
-      timeRange: '07:00 - 08:15',
+      timeRange: '07.00 - 08.15',
       students: [sampleStudent],
       ...extra,
     },

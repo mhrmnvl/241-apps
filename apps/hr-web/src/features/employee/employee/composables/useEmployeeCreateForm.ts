@@ -1,3 +1,4 @@
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -6,9 +7,8 @@ import {
   useAddressSubform,
   useDynamicEntryList,
   useMultiStepForm,
-} from '@/features/shared/multi-step-form'
+} from '@mts241alikhlash/platform/multi-step-form'
 import { extractErrorMessage } from '@/shared/api/errorMessage'
-import { todayJakartaDate } from '@/shared/date'
 import { useAllEmploymentTypes } from '../../employment-type/composables/useEmploymentTypes'
 import { useActivePositions } from '../../position/composables/usePositions'
 import { employeeCreateTypedSchema } from '../schemas/employeeSchemas'
@@ -77,7 +77,7 @@ export function useEmployeeCreateForm() {
     removeItem: removePosition,
   } = useDynamicEntryList<EmployeePositionInput>(() => ({
     positionId: '',
-    hireDate: todayJakartaDate(),
+    hireDate: todayWib(),
     isPrimary: false,
   }))
 
@@ -95,7 +95,9 @@ export function useEmployeeCreateForm() {
     if (!(await wizard.validateAllGates())) return
     if (!validateAddress()) {
       wizard.activeStep.value = 3
-      toast.error('Lengkapi alamat (desa, kecamatan, kota, provinsi, negara).')
+      toast.error(
+        'Lengkapi seluruh kolom alamat wajib (jalan, RT, RW, wilayah, kode pos).',
+      )
       return
     }
     const invalidPosition = extraPositions.value.find(

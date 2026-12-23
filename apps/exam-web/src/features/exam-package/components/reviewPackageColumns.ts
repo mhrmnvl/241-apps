@@ -1,3 +1,4 @@
+import { formatDateTime } from '@mts241alikhlash/web-shared/utils/format'
 import { h } from 'vue'
 import { History } from '@lucide/vue'
 import { ActionCell, type DataTableColumnDef } from '@mts241alikhlash/ui'
@@ -12,11 +13,7 @@ export interface ReviewColumnOptions {
 
 const itemsLabel = (pkg: ExamPackageSummary) => `${pkg.itemCount} soal`
 
-const updatedLabel = (pkg: ExamPackageSummary) =>
-  new Date(pkg.updatedAt).toLocaleString('id-ID', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })
+const updatedLabel = (pkg: ExamPackageSummary) => formatDateTime(pkg.updatedAt)
 
 export function buildReviewColumns(
   options: ReviewColumnOptions,

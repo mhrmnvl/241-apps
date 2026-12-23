@@ -1,5 +1,4 @@
 import { presenceClient, unwrap, unwrapPage } from '@/shared/api/clients'
-import { clampPageLimit } from '@/shared/table'
 import type {
   Credential,
   CredentialStatusResult,
@@ -15,7 +14,7 @@ export const credentialApi = {
         params: {
           query: {
             page: params.page ?? 1,
-            limit: clampPageLimit(params.limit ?? 10),
+            limit: params.limit,
             search: params.search?.trim() || undefined,
           },
         },

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowDownCircle, ArrowUpCircle } from '@lucide/vue'
-import { BackButton } from '@mts241alikhlash/ui'
+import { BackButton, FilterDialog } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -12,7 +12,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import SavingsAccountSummaryCard from '../components/SavingsAccountSummaryCard.vue'
 import SavingsDetailStatusAlerts from '../components/SavingsDetailStatusAlerts.vue'
 import { createSavingsLedgerColumns } from '../components/savingsLedgerColumns'
@@ -195,7 +194,7 @@ const columns = computed(() =>
       @close-void="dialogs.voidTarget.value = null"
     />
 
-    <FinanceFilterDialog
+    <FilterDialog
       v-model:open="dialogs.filterOpen.value"
       title="Filter Mutasi Tabungan"
       description="Saring mutasi tabungan berdasarkan jenis, status, dan rentang tanggal."
@@ -206,6 +205,6 @@ const columns = computed(() =>
         v-model:status="statusFilter"
         v-model:date-range="dateRange"
       />
-    </FinanceFilterDialog>
+    </FilterDialog>
   </div>
 </template>

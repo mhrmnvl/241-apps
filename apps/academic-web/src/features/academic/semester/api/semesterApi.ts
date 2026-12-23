@@ -4,7 +4,7 @@ import {
   unwrap,
   unwrapPage,
 } from '@/shared/api/clients'
-import { fetchAllPages } from '@/shared/api/pagination'
+import { fetchAllPages } from '@mts241alikhlash/web-shared/utils/fetch-all-pages'
 import type {
   CopyClassroomsPayload,
   CopyClassroomsResult,

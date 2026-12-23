@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatRupiah } from '@/shared/money'
+import { formatRupiah } from '@mts241alikhlash/web-shared/utils/format'
 import type { PayrollRun } from '../types'
 
 defineProps<{ totals: PayrollRun['totals'] }>()

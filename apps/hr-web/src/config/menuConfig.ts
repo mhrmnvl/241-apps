@@ -171,25 +171,25 @@ export const menuSections: MenuSection[] = [
     items: [
       {
         title: 'Slip Gaji Saya',
-        url: '/payroll/my-payslip',
+        url: '/salary/my-payslip',
         icon: Receipt,
         requiredPermission: 'payroll-payslips.read-own',
       },
       {
         title: 'Perhitungan',
-        url: '/payroll/runs',
+        url: '/salary/runs',
         icon: Calculator,
         requiredPermission: 'payroll-runs.read',
       },
       {
         title: 'Gaji Pegawai',
-        url: '/payroll/employee-salaries',
+        url: '/salary/employee-salaries',
         icon: Wallet,
         requiredPermission: 'payroll-salaries.read',
       },
       {
         title: 'Komponen Gaji',
-        url: '/payroll/components',
+        url: '/salary/components',
         icon: Coins,
         requiredPermission: 'payroll-components.read',
       },

@@ -1,15 +1,15 @@
 <script setup lang="ts">
+import { todayWib } from '@mts241alikhlash/web-shared/utils/format'
 import { DatePicker, TimePicker } from '@mts241alikhlash/ui'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { todayJakartaIso } from '@/shared/format'
 
 defineProps<{
   disabled?: boolean
 }>()
 
-const today = todayJakartaIso()
+const today = todayWib()
 </script>
 
 <template>
