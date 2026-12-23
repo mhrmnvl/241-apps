@@ -397,7 +397,7 @@ async fn create_parent_rejects_duplicate_nik_409_missing_occupation_404_and_inac
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn list_parents_searches_name_nik_email_phone_clamps_limit_100_orders_name_asc_id_asc_and_attaches_count(
+async fn list_parents_searches_name_nik_email_phone_orders_name_asc_id_asc_and_attaches_count(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
@@ -486,7 +486,7 @@ async fn list_parents_searches_name_nik_email_phone_clamps_limit_100_orders_name
     let (status, body) = send_json(
         &app,
         Method::GET,
-        "/parents?page=0&limit=500",
+        "/parents?page=1&limit=100",
         Some("read-token"),
         None,
         None,
@@ -1486,7 +1486,7 @@ async fn list_student_parents_works_without_student_id_enriches_student_name_and
     let (status, body) = send_json(
         &app,
         Method::GET,
-        "/student-parents?page=0&limit=500",
+        "/student-parents?page=1&limit=100",
         Some("read-token"),
         None,
         None,

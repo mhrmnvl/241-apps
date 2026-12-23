@@ -1,12 +1,13 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use platform_core::response::PaginatedResponse;
 use platform_core::sql::contains_pattern;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
 use super::super::domain::{
-    AgendaMetaRecord, AgendaSummaryDto, PublicAgendaListQuery, normalize_pagination, to_summary_dto,
+    AgendaMetaRecord, AgendaSummaryDto, PublicAgendaListQuery, to_summary_dto,
 };
 use super::super::repo::public as public_repo;
 use crate::state::PortalState;
@@ -22,7 +23,15 @@ pub(crate) async fn list_public_agendas(
     query: PublicAgendaListQuery,
 ) -> Result<PaginatedResponse<AgendaSummaryDto>, AppError> {
     let scope = query.scope.unwrap_or_default();
-    let (page, limit, offset) = normalize_pagination(query.page, query.limit, 10, 50);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit.or(Some(10)),
+    }
+    .validated()?;
     let cache_key = format!("public:agenda:list:{}:{page}:{limit}", scope.as_str());
     let page_data = state
         .public_cache

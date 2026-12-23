@@ -22,7 +22,7 @@ pub(in crate::modules::cashier_deposits) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
 
     let filter = ListDepositsFilter {
         limit: pagination.limit,

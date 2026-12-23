@@ -36,7 +36,7 @@ pub async fn list(
     Query(query): Query<ListAuditLogsQuery>,
 ) -> Result<PaginatedResponse<AuditLogEntryResponseDto>, AppError> {
     assert_permissions(&user, &["audit-logs.read"])?;
-    let paging = query.pagination().normalize();
+    let paging = query.pagination().validated()?;
     let (items, total) = list_audit_logs::execute(&state.pool, &query).await?;
     Ok(PaginatedResponse::new(
         items,

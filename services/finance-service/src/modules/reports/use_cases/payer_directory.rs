@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
 use super::payer_mapper::to_payer_directory_entry;
-pub(super) use super::student_directory::{CATALOG_SEARCH_LIMIT, resolve_students_by_user_ids};
+pub(super) use super::student_directory::resolve_students_by_user_ids;
 use crate::modules::bills::BillRow;
 use crate::modules::reports::domain::PayerDirectoryEntry;
 use crate::platform::admission_lookup::AdmissionApplicationRef;

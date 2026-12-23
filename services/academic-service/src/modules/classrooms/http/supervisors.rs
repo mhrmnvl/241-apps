@@ -39,7 +39,7 @@ pub(crate) async fn handle_list_classroom_supervisors(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ClassroomSupervisorListFilter {
         classroom_id: query.classroom_id,
         employee_id: query.employee_id,

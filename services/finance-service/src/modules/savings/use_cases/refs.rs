@@ -12,7 +12,6 @@ use crate::state::FinanceState;
 
 const SAVINGS_FUND_CODE: &str = "TABUNGAN";
 const SAVINGS_LIABILITY_COA_CODE: &str = "2101";
-const STUDENT_SEARCH_LIMIT: i64 = 1000;
 
 pub(super) struct SavingsSystemRefs {
     pub cash_account: Option<CashAccountRow>,
@@ -65,7 +64,6 @@ pub(super) async fn search_students_by_query(
         .student_lookup
         .search_students(&StudentSearchQuery {
             search: Some(search.to_owned()),
-            limit: Some(STUDENT_SEARCH_LIMIT),
             ..StudentSearchQuery::default()
         })
         .await?;
@@ -102,7 +100,6 @@ pub(super) async fn resolve_students_fail_soft(
     let catalog = match state
         .student_lookup
         .search_students(&StudentSearchQuery {
-            limit: Some(STUDENT_SEARCH_LIMIT),
             ..StudentSearchQuery::default()
         })
         .await

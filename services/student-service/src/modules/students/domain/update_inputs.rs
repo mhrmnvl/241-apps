@@ -134,12 +134,3 @@ pub(crate) struct ListStudentsFilter {
     pub sort_by: Option<StudentSortKey>,
     pub sort_order: SortOrder,
 }
-
-#[derive(Debug, Clone, Default)]
-pub(crate) struct InternalSearchFilter {
-    pub search: Option<String>,
-    pub status: Option<StudentStatus>,
-    pub grade_id: Option<Uuid>,
-    pub classroom_id: Option<Uuid>,
-    pub limit: usize,
-}

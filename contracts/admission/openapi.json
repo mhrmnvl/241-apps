@@ -7103,6 +7103,78 @@
         ],
         "type": "object"
       },
+      "PaginatedResponse_InternalApplicationDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "fullName": {
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "registrationNumber": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/AdmissionStatus"
+                },
+                "targetGradeId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "waveId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "waveName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "registrationNumber",
+                "fullName",
+                "status",
+                "waveId"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginationMeta": {
         "properties": {
           "limit": {
@@ -13956,6 +14028,15 @@
           },
           {
             "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
@@ -13969,7 +14050,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_InternalApplicationDto"
+                  "$ref": "#/components/schemas/PaginatedResponse_InternalApplicationDto"
                 }
               }
             }

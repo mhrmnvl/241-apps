@@ -163,7 +163,7 @@ async fn mount_tokens(server: &MockServer, ids: &RefTestIds) {
 
 async fn mount_student_mocks(server: &MockServer, ids: &RefTestIds) {
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
+        .and(path("/students/options"))
         .and(query_param("search", "Ahmad"))
         .and(query_param("limit", "50"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({

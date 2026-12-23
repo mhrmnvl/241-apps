@@ -479,7 +479,7 @@ async fn assert_public_list_and_get(app: &TestApp, c_7a: Uuid, c_8a: Uuid) -> Te
     let (st_list, body_list) = app
         .bearer(
             Method::GET,
-            "/classrooms?isActive=true&limit=250",
+            "/classrooms?isActive=true&limit=100",
             "read",
             None,
         )

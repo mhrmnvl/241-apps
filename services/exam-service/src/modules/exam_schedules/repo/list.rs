@@ -183,9 +183,8 @@ pub(crate) async fn find_for_grading(
     if query.pairs.as_ref().is_some_and(Vec::is_empty) {
         return Ok((Vec::new(), 0));
     }
-    let page = query.page.max(1);
-    let limit = query.limit.clamp(1, 1000);
-    let offset = (page - 1).saturating_mul(limit);
+    let limit = query.limit;
+    let offset = (query.page - 1).saturating_mul(limit);
     let types = category_types(query.category);
     let pair_args = split_pairs(query.pairs.as_deref());
     let total = count_for_grading(pool, query, types.as_deref(), &pair_args).await?;

@@ -29,7 +29,7 @@ async fn student_lookup_search_directory_and_by_ids() -> TestResult {
     let (student_id, user_id, classroom_id) = (Uuid::new_v4(), Uuid::new_v4(), Uuid::new_v4());
 
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
+        .and(path("/students/options"))
         .and(query_param("search", "Ahmad Fauzi"))
         .and(query_param("limit", "10"))
         .and(header("x-provisioning-token", "prov-token"))

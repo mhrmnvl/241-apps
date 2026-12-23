@@ -13,7 +13,7 @@ pub(in crate::modules::circulation) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let mut conn = pool.acquire().await?;
     let (items, total) =
         repo::history_queries::list_histories(&mut conn, query.unit_id, page).await?;

@@ -35,7 +35,7 @@ pub(crate) async fn handle_list_academic_calendars(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = CalendarListFilter {
         academic_year: query.academic_year_id,
         semester: query.semester_id,

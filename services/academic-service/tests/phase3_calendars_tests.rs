@@ -398,7 +398,7 @@ async fn assert_pagination_and_soft_deleted_classroom(
     assert_eq!(b_p2["data"][0]["id"], json!(cal_exam));
 
     let (st_cap, b_cap) = app
-        .bearer(Method::GET, "/academic-calendars?limit=500", "read", None)
+        .bearer(Method::GET, "/academic-calendars?limit=100", "read", None)
         .await?;
     assert_eq!(st_cap, StatusCode::OK);
     assert_eq!(b_cap["meta"]["limit"], json!(100));

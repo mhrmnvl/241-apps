@@ -3132,6 +3132,26 @@ export interface components {
             /** Format: int64 */
             totalPages: number;
         };
+        PaginatedResponse_InternalApplicationDto: {
+            data: {
+                fullName: string;
+                /** Format: uuid */
+                id: string;
+                registrationNumber: string;
+                status: components["schemas"]["AdmissionStatus"];
+                /** Format: uuid */
+                targetGradeId?: string | null;
+                /** Format: uuid */
+                userId: string;
+                /** Format: uuid */
+                waveId: string;
+                waveName?: string | null;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
         PaginationMeta: {
             /** Format: int64 */
             limit: number;
@@ -6698,6 +6718,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                page?: number;
                 search?: string;
                 status?: components["schemas"]["AdmissionStatus"];
                 waveId?: string;
@@ -6713,7 +6734,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_InternalApplicationDto"];
+                    "application/json": components["schemas"]["PaginatedResponse_InternalApplicationDto"];
                 };
             };
             400: {

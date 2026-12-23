@@ -2,16 +2,16 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
 use super::dtos::AttendanceDto;
 use super::http_dtos::AttendanceQuery;
 use super::use_cases::{self, AttendanceListFilter};
-use crate::shared::pagination::LocalPaginationParams;
 use crate::state::AssessmentState;
 
-fn query_to_filter(query: AttendanceQuery) -> (AttendanceListFilter, LocalPaginationParams) {
+fn query_to_filter(query: AttendanceQuery) -> (AttendanceListFilter, PaginationParams) {
     let filter = AttendanceListFilter {
         enrollment: query.enrollment_id,
         schedule: query.schedule_id,
@@ -21,7 +21,7 @@ fn query_to_filter(query: AttendanceQuery) -> (AttendanceListFilter, LocalPagina
         status: query.status,
         date: query.date,
     };
-    let page = LocalPaginationParams {
+    let page = PaginationParams {
         page: query.page,
         limit: query.limit,
     };
@@ -47,7 +47,7 @@ pub(crate) async fn handle_list_attendances(
 ) -> Result<PaginatedResponse<AttendanceDto>, AppError> {
     assert_permissions(&user, &["attendances.read"])?;
     let (filter, params) = query_to_filter(query);
-    let page = params.normalize();
+    let page = params.validated()?;
     let (data, total) = use_cases::list_attendances(&state, &filter, page).await?;
     Ok(PaginatedResponse::new(data, total, page.page, page.limit))
 }
@@ -71,7 +71,7 @@ pub(crate) async fn handle_list_my_attendances(
 ) -> Result<PaginatedResponse<AttendanceDto>, AppError> {
     assert_permissions(&user, &["attendances.read-own"])?;
     let (filter, params) = query_to_filter(query);
-    let page = params.normalize();
+    let page = params.validated()?;
     let (data, total) = use_cases::list_my_attendances(&state, &user, filter, page).await?;
     Ok(PaginatedResponse::new(data, total, page.page, page.limit))
 }

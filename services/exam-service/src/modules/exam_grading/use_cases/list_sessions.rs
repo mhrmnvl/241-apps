@@ -2,6 +2,7 @@ use std::collections::HashSet;
 
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::exam_grading::domain::{GradingSessionRow, without_superseded_sessions};
@@ -132,8 +133,11 @@ pub(crate) async fn list_grading_sessions(
     query: GradingSessionQuery,
 ) -> Result<PaginatedResult<GradingSessionRow>, AppError> {
     let schedule = authorize_read_schedule(state, user, schedule_id).await?;
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query.limit.unwrap_or(10).clamp(1, 1000);
+    let NormalizedPagination { page, limit, .. } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let makeups = if schedule.kind == ExamScheduleKind::Regular {
         find_makeups_of(&state.pool, schedule_id).await?
     } else {

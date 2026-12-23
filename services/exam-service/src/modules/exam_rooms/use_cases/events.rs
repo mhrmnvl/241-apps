@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::exam_activities::assert_exam_event_type;
@@ -76,8 +77,11 @@ pub(crate) async fn list_events(
     user: &AuthenticatedUser,
     query: ExamEventQuery,
 ) -> Result<PaginatedEvents, AppError> {
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query.limit.unwrap_or(10).clamp(1, 100);
+    let NormalizedPagination { page, limit, .. } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let allowed: Option<Vec<Uuid>> = if reads_all_events_list(user) {
         None
     } else {

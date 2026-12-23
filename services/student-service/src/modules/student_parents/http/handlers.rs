@@ -36,7 +36,7 @@ pub(crate) async fn handle_list_student_parents(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListStudentParentsFilter {
         student_id: query.student_id,
         parent_id: query.parent_id,

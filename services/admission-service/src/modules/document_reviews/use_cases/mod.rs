@@ -1,6 +1,7 @@
 mod send;
 
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -22,9 +23,15 @@ pub(in crate::modules::document_reviews) async fn get_queue(
     state: &AdmissionState,
     query: DocumentReviewQuery,
 ) -> Result<QueueResponse<DocumentReviewRowDto, DocumentReviewMetaDto>, AppError> {
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query.limit.unwrap_or(20).clamp(1, 100);
-    let offset = (page - 1).saturating_mul(limit);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let tab = query.tab.unwrap_or(DocumentReviewTab::Waiting);
     let (records, total, counts, required_ids) = repo::find_queue(
         &state.pool,

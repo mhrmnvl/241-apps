@@ -1416,14 +1416,14 @@ async fn pagination_sort_tie_breaker_is_deterministic_by_id_asc(pool: PgPool) ->
     .await?;
     assert_eq!(def_st, StatusCode::OK);
     assert_eq!(def_body["meta"]["page"], 1);
-    assert_eq!(def_body["meta"]["limit"], 10);
+    assert_eq!(def_body["meta"]["limit"], 20);
     assert_eq!(def_body["meta"]["total"], 12);
-    assert_eq!(array_field(&def_body, "data")?.len(), 10);
+    assert_eq!(array_field(&def_body, "data")?.len(), 12);
 
     let (clamp_st, clamp_body) = send_json(
         &h.app,
         Method::GET,
-        "/correspondence/outgoing-letters?page=0&limit=500",
+        "/correspondence/outgoing-letters?page=1&limit=100",
         "read-only",
         None,
     )

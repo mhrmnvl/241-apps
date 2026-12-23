@@ -27,7 +27,7 @@ pub(super) fn build_list_filter(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListTransfersFilter {
         limit: pagination.limit,
         offset: pagination.offset,

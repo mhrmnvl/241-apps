@@ -10,13 +10,11 @@ use crate::modules::reports::domain::ResolvedStudent;
 use crate::platform::student_lookup::{StudentLookupPort, StudentSearchQuery, StudentStatusFilter};
 use crate::state::FinanceState;
 
-pub(super) const CATALOG_SEARCH_LIMIT: i64 = 1000;
 const STUDENT_LOOKUP_CONCURRENCY: usize = 20;
 
 fn catalog_query(status: Option<StudentStatusFilter>) -> StudentSearchQuery {
     StudentSearchQuery {
         status,
-        limit: Some(CATALOG_SEARCH_LIMIT),
         ..StudentSearchQuery::default()
     }
 }

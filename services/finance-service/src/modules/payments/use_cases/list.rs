@@ -14,7 +14,7 @@ pub(crate) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
 
     let filter = ListPaymentsFilter {
         limit: pagination.limit,

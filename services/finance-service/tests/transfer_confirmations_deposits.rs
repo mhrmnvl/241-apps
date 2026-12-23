@@ -25,7 +25,8 @@ use finance_service::state::FinanceState;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
-use platform_core::service_client::ServiceClient;
+use platform_core::pagination::NormalizedPagination;
+use platform_core::service_client::{Page, ServiceClient};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
@@ -259,6 +260,14 @@ impl StudentLookupPort for FakeStudentLookup {
             })
             .cloned()
             .collect())
+    }
+
+    async fn list_students(
+        &self,
+        _query: &StudentSearchQuery,
+        _page: NormalizedPagination,
+    ) -> Result<Page<StudentLookupRef>, AppError> {
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {

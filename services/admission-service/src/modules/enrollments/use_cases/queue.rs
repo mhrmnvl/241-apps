@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::enrollments::domain::dto::{
@@ -14,8 +15,11 @@ pub(in crate::modules::enrollments) async fn get_queue(
     state: &AdmissionState,
     query: EnrollmentQueueQuery,
 ) -> Result<QueueResponse<EnrollmentRowDto, EnrollmentMetaDto>, AppError> {
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query.limit.unwrap_or(20).clamp(1, 1000);
+    let NormalizedPagination { page, limit, .. } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let tab = query.tab.unwrap_or(EnrollmentTab::Ready);
     let (records, total, counts, year_locks) = repo::find_queue(
         &state.pool,

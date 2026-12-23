@@ -753,7 +753,7 @@ async fn references_allow_module_permissions_and_forbid_zero_permissions(
     .await;
     mount_identity(&server, "tok-zero", Uuid::new_v4(), &[]).await;
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
+        .and(path("/students/options"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "id": ids.stu_a,

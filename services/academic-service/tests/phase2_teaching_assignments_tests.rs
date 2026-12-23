@@ -302,7 +302,7 @@ async fn assert_list_ordering_and_filters(
     assert_eq!(body_one["data"]["id"], json!(ta1));
 
     let (st_list, body_list) = app
-        .bearer(Method::GET, "/teaching-assignments?limit=500", "read", None)
+        .bearer(Method::GET, "/teaching-assignments?limit=100", "read", None)
         .await?;
     assert_eq!(st_list, StatusCode::OK);
     assert_eq!(

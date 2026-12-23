@@ -19,8 +19,6 @@ use crate::platform::student_lookup::{StudentLookupRef, StudentSearchQuery};
 use crate::shared::enums::CashierDepositSourceType;
 use crate::state::FinanceState;
 
-const STUDENT_LOOKUP_LIMIT: i64 = 1000;
-
 pub(super) async fn write_deposit_audit(
     state: &FinanceState,
     actor_id: Uuid,
@@ -46,10 +44,7 @@ pub(super) async fn write_deposit_audit(
 async fn load_students_by_user_id_fail_soft(
     state: &FinanceState,
 ) -> HashMap<Uuid, StudentLookupRef> {
-    let query = StudentSearchQuery {
-        limit: Some(STUDENT_LOOKUP_LIMIT),
-        ..StudentSearchQuery::default()
-    };
+    let query = StudentSearchQuery::default();
     match state.student_lookup.search_students(&query).await {
         Ok(rows) => rows.into_iter().map(|row| (row.user_id, row)).collect(),
         Err(err) => {

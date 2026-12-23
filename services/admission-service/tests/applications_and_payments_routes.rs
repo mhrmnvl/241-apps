@@ -1617,15 +1617,15 @@ async fn internal_query_helpers_match_finance_contract(pool: PgPool) -> TestResu
     .execute(&pool)
     .await?;
 
-    let apps = admission_service::modules::applications::find_internal_applications(
+    let (apps, total) = admission_service::modules::applications::find_internal_applications(
         &pool,
         Some("Zahara"),
         None,
         Some(w1),
-        50,
+        platform_core::pagination::PaginationParams::default().validated()?,
     )
     .await?;
-    assert_eq!(apps.len(), 1);
+    assert_eq!((apps.len(), total), (1, 1));
     let app_json = serde_json::to_value(&apps[0])?;
     assert_eq!(app_json["registrationNumber"], "FIN1-0001");
     assert_eq!(app_json["waveName"], "Gelombang FIN1");

@@ -40,7 +40,7 @@ pub async fn list_users(
     Query(query): Query<ListUsersQuery>,
 ) -> Result<PaginatedResponse<UserPublicResponseDto>, AppError> {
     assert_permissions(&user, &["users.read"])?;
-    let paging = query.pagination().normalize();
+    let paging = query.pagination().validated()?;
     let (items, total) = use_cases::list_users::execute(&state.pool, &query).await?;
     Ok(PaginatedResponse::new(
         items,

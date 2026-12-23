@@ -3,7 +3,8 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use platform_core::error::AppError;
-use platform_core::service_client::ServiceClient;
+use platform_core::pagination::NormalizedPagination;
+use platform_core::service_client::{Page, ServiceClient};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -34,6 +35,11 @@ pub trait StudentLookupPort: Send + Sync {
         &self,
         query: &StudentSearchQuery,
     ) -> Result<Vec<StudentLookupRef>, AppError>;
+    async fn list_students(
+        &self,
+        query: &StudentSearchQuery,
+        page: NormalizedPagination,
+    ) -> Result<Page<StudentLookupRef>, AppError>;
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError>;
     async fn list_by_ids(&self, ids: &[Uuid]) -> Result<Vec<StudentRef>, AppError>;
     async fn search_enrollments(
@@ -60,6 +66,39 @@ impl HttpStudentLookup {
             identity_lookup,
         }
     }
+
+    async fn fill_names(&self, rows: &mut [StudentLookupRef]) -> Result<(), AppError> {
+        let missing: Vec<Uuid> = rows
+            .iter()
+            .filter(|row| row.full_name.is_none())
+            .map(|row| row.user_id)
+            .collect();
+        if missing.is_empty() {
+            return Ok(());
+        }
+        let names = self.identity_lookup.resolve_profiles(&missing).await?;
+        for row in rows.iter_mut().filter(|row| row.full_name.is_none()) {
+            row.full_name = names.get(&row.user_id).map(|p| p.name.clone());
+        }
+        Ok(())
+    }
+}
+
+fn options_path(query: &StudentSearchQuery) -> String {
+    let mut params = Vec::new();
+    if let Some(search) = query.search.as_deref().filter(|s| !s.is_empty()) {
+        params.push(("search", search.to_owned()));
+    }
+    if let Some(status) = query.status {
+        params.push(("status", status.as_str().to_owned()));
+    }
+    if let Some(grade_id) = query.grade_id {
+        params.push(("gradeId", grade_id.to_string()));
+    }
+    if let Some(classroom_id) = query.classroom_id {
+        params.push(("classroomId", classroom_id.to_string()));
+    }
+    build_path_with_query("/students/options", &params)
 }
 
 #[async_trait]
@@ -68,38 +107,23 @@ impl StudentLookupPort for HttpStudentLookup {
         &self,
         query: &StudentSearchQuery,
     ) -> Result<Vec<StudentLookupRef>, AppError> {
-        let mut params = Vec::new();
-        if let Some(search) = query.search.as_deref().filter(|s| !s.is_empty()) {
-            params.push(("search", search.to_owned()));
-        }
-        if let Some(status) = query.status {
-            params.push(("status", status.as_str().to_owned()));
-        }
-        if let Some(grade_id) = query.grade_id {
-            params.push(("gradeId", grade_id.to_string()));
-        }
-        if let Some(classroom_id) = query.classroom_id {
-            params.push(("classroomId", classroom_id.to_string()));
-        }
-        if let Some(limit) = query.limit {
-            params.push(("limit", limit.to_string()));
-        }
-        let path = build_path_with_query("/students/internal/search", &params);
-        let mut rows: Vec<StudentLookupRef> = self.client.get_data(&self.base_url, &path).await?;
-        let missing: Vec<Uuid> = rows
-            .iter()
-            .filter(|r| r.full_name.is_none())
-            .map(|r| r.user_id)
-            .collect();
-        if !missing.is_empty() {
-            let names = self.identity_lookup.resolve_profiles(&missing).await?;
-            for row in &mut rows {
-                if row.full_name.is_none() {
-                    row.full_name = names.get(&row.user_id).map(|p| p.name.clone());
-                }
-            }
-        }
+        let path = options_path(query);
+        let mut rows = self.client.get_all(&self.base_url, &path).await?;
+        self.fill_names(&mut rows).await?;
         Ok(rows)
+    }
+
+    async fn list_students(
+        &self,
+        query: &StudentSearchQuery,
+        page: NormalizedPagination,
+    ) -> Result<Page<StudentLookupRef>, AppError> {
+        let mut found = self
+            .client
+            .get_page(&self.base_url, &options_path(query), page.page, page.limit)
+            .await?;
+        self.fill_names(&mut found.data).await?;
+        Ok(found)
     }
 
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {

@@ -2,6 +2,7 @@ use axum::extract::{Path, Query, State};
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::pagination::PaginationParams;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use uuid::Uuid;
 
@@ -9,10 +10,9 @@ use super::dtos::{StudentScoreQuery, StudentScoreRosterQuery};
 use crate::modules::assessment::models_scores::{StudentScoreDto, StudentScoreRosterDto};
 use crate::modules::assessment::use_cases::scores::{self, StudentScoreListFilter};
 use crate::modules::assessment::use_cases::scores_roster;
-use crate::shared::pagination::LocalPaginationParams;
 use crate::state::AssessmentState;
 
-fn query_to_filter(query: StudentScoreQuery) -> (StudentScoreListFilter, LocalPaginationParams) {
+fn query_to_filter(query: StudentScoreQuery) -> (StudentScoreListFilter, PaginationParams) {
     let filter = StudentScoreListFilter {
         enrollment: query.enrollment_id,
         assessment_item: query.assessment_item_id,
@@ -20,7 +20,7 @@ fn query_to_filter(query: StudentScoreQuery) -> (StudentScoreListFilter, LocalPa
         semester: query.semester_id,
         student: query.student_id,
     };
-    let params = LocalPaginationParams {
+    let params = PaginationParams {
         page: query.page,
         limit: query.limit,
     };
@@ -45,7 +45,7 @@ pub(crate) async fn handle_list_scores(
 ) -> Result<PaginatedResponse<StudentScoreDto>, AppError> {
     assert_permissions(&user, &["student-scores.read"])?;
     let (filter, params) = query_to_filter(query);
-    let page = params.normalize();
+    let page = params.validated()?;
     let (data, total) = scores::list_scores(&state, &filter, page).await?;
     Ok(PaginatedResponse::new(data, total, page.page, page.limit))
 }
@@ -68,7 +68,7 @@ pub(crate) async fn handle_list_my_scores(
 ) -> Result<PaginatedResponse<StudentScoreDto>, AppError> {
     assert_permissions(&user, &["student-scores.read-own"])?;
     let (filter, params) = query_to_filter(query);
-    let page = params.normalize();
+    let page = params.validated()?;
     let (data, total) = scores::list_my_scores(&state, &user, filter, page).await?;
     Ok(PaginatedResponse::new(data, total, page.page, page.limit))
 }

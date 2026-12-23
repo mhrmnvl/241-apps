@@ -37,7 +37,7 @@ pub(crate) async fn handle_list_curriculum_subjects(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let res =
         subjects_uc::list_paged(&state.pool, query.curriculum_id, query.subject_id, page).await?;
     Ok(PaginatedResponse::new(

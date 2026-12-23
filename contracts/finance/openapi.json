@@ -3828,74 +3828,6 @@
         ],
         "type": "object"
       },
-      "ApiResponse_Vec_AdmissionApplicationRef": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "fullName": {
-                  "type": "string"
-                },
-                "id": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "registrationNumber": {
-                  "type": "string"
-                },
-                "status": {
-                  "$ref": "#/components/schemas/AdmissionStatusFilter"
-                },
-                "targetGradeId": {
-                  "format": "uuid",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "userId": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "waveId": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "waveName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              },
-              "required": [
-                "id",
-                "userId",
-                "registrationNumber",
-                "fullName",
-                "status",
-                "waveId"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
       "ApiResponse_Vec_AdmissionPaymentIntegrationItemDto": {
         "properties": {
           "data": {
@@ -4950,75 +4882,6 @@
                 "approvedBy",
                 "createdAt",
                 "updatedAt"
-              ],
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "message": {
-            "type": "string"
-          },
-          "statusCode": {
-            "format": "int32",
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "data"
-        ],
-        "type": "object"
-      },
-      "ApiResponse_Vec_StudentLookupRef": {
-        "properties": {
-          "data": {
-            "items": {
-              "properties": {
-                "fullName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "gradeId": {
-                  "format": "uuid",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "gradeName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "id": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "nis": {
-                  "type": "string"
-                },
-                "nisn": {
-                  "type": "string"
-                },
-                "status": {
-                  "$ref": "#/components/schemas/StudentStatusFilter"
-                },
-                "userId": {
-                  "format": "uuid",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "userId",
-                "nis",
-                "nisn",
-                "status"
               ],
               "type": "object"
             },
@@ -9356,6 +9219,78 @@
         ],
         "type": "object"
       },
+      "PaginatedResponse_AdmissionApplicationRef": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "fullName": {
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "registrationNumber": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/AdmissionStatusFilter"
+                },
+                "targetGradeId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "waveId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "waveName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "registrationNumber",
+                "fullName",
+                "status",
+                "waveId"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "PaginatedResponse_CashTransactionDto": {
         "properties": {
           "data": {
@@ -10112,6 +10047,79 @@
                 "updatedAt",
                 "items",
                 "adjustments"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "message": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          },
+          "statusCode": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "PaginatedResponse_StudentLookupRef": {
+        "properties": {
+          "data": {
+            "items": {
+              "properties": {
+                "fullName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gradeId": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gradeName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "nis": {
+                  "type": "string"
+                },
+                "nisn": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/StudentStatusFilter"
+                },
+                "userId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "nis",
+                "nisn",
+                "status"
               ],
               "type": "object"
             },
@@ -20112,6 +20120,15 @@
           },
           {
             "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
@@ -20125,7 +20142,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_AdmissionApplicationRef"
+                  "$ref": "#/components/schemas/PaginatedResponse_AdmissionApplicationRef"
                 }
               }
             }
@@ -20379,6 +20396,15 @@
           },
           {
             "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
@@ -20392,7 +20418,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_Vec_StudentLookupRef"
+                  "$ref": "#/components/schemas/PaginatedResponse_StudentLookupRef"
                 }
               }
             }

@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -12,9 +13,6 @@ use crate::modules::exam_sessions::dtos::{ScheduleSessionDto, ScheduleSessionsQu
 use crate::modules::exam_sessions::repo;
 use crate::shared::schedule_scope::{ScheduleScope, ScheduleScopeTarget};
 use crate::state::ExamState;
-
-const DEFAULT_PAGE_LIMIT: i64 = 10;
-const MAX_PAGE_LIMIT: i64 = 1_000;
 
 pub struct PaginatedScheduleSessions {
     pub data: Vec<ScheduleSessionDto>,
@@ -81,12 +79,15 @@ pub async fn list_schedule_sessions(
     };
     scope.assert_can_read_schedule(&target).await?;
 
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query
-        .limit
-        .unwrap_or(DEFAULT_PAGE_LIMIT)
-        .clamp(1, MAX_PAGE_LIMIT);
-    let offset = (page - 1).saturating_mul(limit);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let (sessions, total) =
         repo::sessions::find_page_by_schedule(&state.pool, schedule_id, limit, offset).await?;
     let student_ids: Vec<Uuid> = sessions.iter().map(|s| s.student_id).collect();

@@ -23,7 +23,7 @@ pub(in crate::modules::transfer_confirmations) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
 
     let filter = ListConfirmationsFilter {
         limit: pagination.limit,

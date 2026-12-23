@@ -60,7 +60,7 @@ pub(crate) async fn handle_list_titles(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListTitlesFilter {
         search: query.search,
         category_id: query.category_id,

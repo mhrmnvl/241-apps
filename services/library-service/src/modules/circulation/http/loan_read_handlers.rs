@@ -52,7 +52,7 @@ pub(crate) async fn handle_list_loans(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListLoansFilter {
         status: query.status,
         overdue_only: query.overdue_only.unwrap_or(false),

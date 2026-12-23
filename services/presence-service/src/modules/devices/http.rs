@@ -63,7 +63,7 @@ pub(crate) async fn handle_list_devices(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListDevicesFilter {
         is_active: query.is_active,
         search: query.search,

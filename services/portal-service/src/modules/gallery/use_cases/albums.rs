@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use platform_core::patch::PatchField;
 use platform_core::response::PaginatedResponse;
 use platform_core::sql::contains_pattern;
@@ -8,8 +9,8 @@ use uuid::Uuid;
 
 use super::super::domain::{
     AdminAlbumListQuery, AlbumRecord, CreateAlbumInput, GalleryAlbumDetailDto, GalleryAlbumDto,
-    GalleryAlbumListItemDto, UpdateAlbumInput, ValidatedAlbumUpdate, apply_patch,
-    normalize_pagination, to_album_dto, to_photo_admin_dto,
+    GalleryAlbumListItemDto, UpdateAlbumInput, ValidatedAlbumUpdate, apply_patch, to_album_dto,
+    to_photo_admin_dto,
 };
 use super::super::repo::albums::UpdateAlbumParams;
 use super::super::repo::{album_slugs, albums as album_repo, photos as photo_repo};
@@ -40,7 +41,15 @@ pub(crate) async fn list_admin_albums(
     state: &PortalState,
     query: AdminAlbumListQuery,
 ) -> Result<PaginatedResponse<GalleryAlbumListItemDto>, AppError> {
-    let (page, limit, offset) = normalize_pagination(query.page, query.limit, 10, 50);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit.or(Some(10)),
+    }
+    .validated()?;
     let search_pattern = contains_pattern(query.search.as_deref());
     let include_deleted = query.include_deleted.unwrap_or(false);
     let (items, total) = album_repo::find_admin_albums(

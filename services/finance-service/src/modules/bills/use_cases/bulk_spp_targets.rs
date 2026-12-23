@@ -125,7 +125,6 @@ async fn resolve_from_student_search(
             status: Some(StudentStatusFilter::Active),
             grade_id,
             classroom_id,
-            limit: Some(1000),
         })
         .await?;
     let mut seen = HashSet::new();

@@ -24,7 +24,7 @@ pub(super) async fn handle_list(
     Query(query): Query<SimpleListQuery>,
 ) -> Result<PaginatedResponse<SimpleListItemDto>, AppError> {
     assert_permissions(&user, &[kind.read_permission()])?;
-    let page = query.normalized_pagination();
+    let page = query.normalized_pagination()?;
     let res = use_cases::list_paged(
         &state.pool,
         kind,

@@ -708,22 +708,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/students/internal/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["handle_internal_search"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/students/me": {
         parameters: {
             query?: never;
@@ -1345,24 +1329,6 @@ export interface components {
                 id: string;
                 nis: string;
                 nisn: string;
-                /** Format: uuid */
-                userId: string;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_Vec_StudentInternalSearchItemDto: {
-            data: {
-                fullName?: string | null;
-                /** Format: uuid */
-                gradeId?: string | null;
-                gradeName?: string | null;
-                /** Format: uuid */
-                id: string;
-                nis: string;
-                nisn: string;
-                status: components["schemas"]["StudentStatus"];
                 /** Format: uuid */
                 userId: string;
             }[];
@@ -2430,19 +2396,6 @@ export interface components {
         };
         StudentIdsInput: {
             ids: string[];
-        };
-        StudentInternalSearchItemDto: {
-            fullName?: string | null;
-            /** Format: uuid */
-            gradeId?: string | null;
-            gradeName?: string | null;
-            /** Format: uuid */
-            id: string;
-            nis: string;
-            nisn: string;
-            status: components["schemas"]["StudentStatus"];
-            /** Format: uuid */
-            userId: string;
         };
         StudentOptionDto: {
             gender?: string | null;
@@ -4938,47 +4891,6 @@ export interface operations {
                 };
             };
             503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    handle_internal_search: {
-        parameters: {
-            query?: {
-                classroomId?: string | null;
-                gradeId?: string | null;
-                limit?: number | null;
-                search?: string | null;
-                status?: components["schemas"]["StudentStatus"] | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_StudentInternalSearchItemDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            401: {
                 headers: {
                     [name: string]: unknown;
                 };

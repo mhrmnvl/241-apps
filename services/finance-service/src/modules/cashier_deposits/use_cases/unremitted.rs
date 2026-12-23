@@ -53,7 +53,6 @@ async fn resolve_savings_search_users(
     }
     let query = StudentSearchQuery {
         search: Some(trimmed.to_owned()),
-        limit: Some(200),
         ..StudentSearchQuery::default()
     };
     match state.student_lookup.search_students(&query).await {

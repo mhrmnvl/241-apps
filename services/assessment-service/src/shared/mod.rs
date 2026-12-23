@@ -8,7 +8,6 @@ mod grading_query_live;
 pub mod grading_rdm;
 mod grading_sumatif;
 mod grading_summary;
-pub mod pagination;
 pub mod rapor_assemble;
 pub mod rapor_biodata;
 pub mod rapor_builder;

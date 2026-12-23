@@ -50,7 +50,7 @@ pub(crate) async fn handle_list_fines(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let res = list_fines(&state.pool, query.status, query.borrower_user_id, page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,

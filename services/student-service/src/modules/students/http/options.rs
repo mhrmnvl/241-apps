@@ -51,7 +51,7 @@ pub(crate) async fn handle_student_options(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListStudentsFilter {
         search: query.search,
         semester_id: parse_optional_uuid(query.semester_id.as_deref(), "semesterId")?,

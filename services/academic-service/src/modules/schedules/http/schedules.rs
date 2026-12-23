@@ -34,7 +34,7 @@ pub(crate) async fn handle_list_schedules(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ScheduleListFilter {
         teaching_assignment_id: query.teaching_assignment_id,
         day: query.day,

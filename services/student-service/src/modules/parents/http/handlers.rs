@@ -36,7 +36,7 @@ pub(crate) async fn handle_list_parents(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListParentsFilter {
         search: query.search,
         occupation_id: query.occupation_id,

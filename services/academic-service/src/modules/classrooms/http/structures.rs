@@ -39,7 +39,7 @@ pub(crate) async fn handle_list_classroom_structures(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ClassroomStructureListFilter {
         classroom_id: query.classroom_id,
         semester_id: query.semester_id,

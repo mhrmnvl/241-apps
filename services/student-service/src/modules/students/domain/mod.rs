@@ -22,8 +22,8 @@ pub use models::{
 pub use option::StudentOptionDto;
 pub use personal_data::{
     MAX_IDS_BATCH, ParentContactDto, StudentByUserDto, StudentDirectoryItemDto, StudentIdsInput,
-    StudentInternalSearchItemDto, StudentIssueRef, StudentPersonalDataDto,
-    StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentRefDto,
+    StudentIssueRef, StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto,
+    StudentRefDto,
 };
 pub use sort::StudentSortKey;
 pub use update_inputs::UpdateStudentInput;

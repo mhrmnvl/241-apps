@@ -3520,8 +3520,8 @@ export interface operations {
         parameters: {
             query?: {
                 isActive?: boolean | null;
-                limit?: number;
-                page?: number;
+                limit?: number | null;
+                page?: number | null;
                 search?: string | null;
             };
             header?: never;
@@ -4756,8 +4756,8 @@ export interface operations {
         parameters: {
             query?: {
                 isActive?: boolean | null;
-                limit?: number;
-                page?: number;
+                limit?: number | null;
+                page?: number | null;
                 search?: string | null;
             };
             header?: never;

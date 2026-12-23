@@ -95,13 +95,11 @@ pub async fn find_schedules_for_grading(
     pool: &PgPool,
     query: &ExamScheduleGradingQuery,
 ) -> Result<PaginatedSchedules, AppError> {
-    let page = query.page.max(1);
-    let limit = query.limit.clamp(1, 1000);
     let (data, total) = repo::list::find_for_grading(pool, query).await?;
     Ok(PaginatedSchedules {
         data,
         total,
-        page,
-        limit,
+        page: query.page,
+        limit: query.limit,
     })
 }

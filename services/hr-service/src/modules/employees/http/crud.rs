@@ -39,7 +39,7 @@ pub(crate) async fn handle_list_employees(
         page: query.page,
         limit: Some(query.limit.unwrap_or(DEFAULT_LIMIT)),
     }
-    .normalize();
+    .validated()?;
     let filter = ListEmployeesFilter::from(query);
     let res = use_cases::list::execute(&state, &filter, page).await?;
     Ok(PaginatedResponse::new(

@@ -35,7 +35,7 @@ pub(crate) async fn handle_list_enrollments(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListEnrollmentsFilter {
         student_id: query.student_id,
         classroom_id: query.classroom_id,

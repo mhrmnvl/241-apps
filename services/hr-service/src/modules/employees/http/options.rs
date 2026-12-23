@@ -41,7 +41,7 @@ pub(crate) async fn handle_employee_options(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListEmployeesFilter {
         search: query.search,
         employment_type_id: None,

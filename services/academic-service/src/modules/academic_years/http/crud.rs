@@ -35,7 +35,7 @@ pub(crate) async fn handle_list_academic_years(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let res = crud::list_paged(&state.pool, query.search.as_deref(), page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,

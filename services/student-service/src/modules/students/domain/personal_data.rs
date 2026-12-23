@@ -62,19 +62,6 @@ pub struct StudentByUserDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct StudentInternalSearchItemDto {
-    pub id: Uuid,
-    pub user_id: Uuid,
-    pub nis: String,
-    pub nisn: String,
-    pub status: StudentStatus,
-    pub grade_id: Option<Uuid>,
-    pub grade_name: Option<String>,
-    pub full_name: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
 pub struct StudentPublicSummaryDto {
     pub active_student_count: i64,
     pub graduated_student_count: i64,

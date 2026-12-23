@@ -17,7 +17,7 @@ pub(in crate::modules::circulation) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = LoanFilter {
         keyword_pattern: contains_pattern(query.keyword.as_deref()),
         status_id: parse_optional_status_id(query.status_id.as_deref())?,

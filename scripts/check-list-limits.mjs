@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url'
 import { matchProblems, runSourceCheck } from './source-files.mjs'
 
 const LARGE = '(?:2[1-9]|[3-9]\\d|\\d{3,}|\\d+_\\d+)\\b'
-const FINANCE_PICKER = /search(?:Students|Applicants)\(\{ limit: 1000 \}\)/g
 
 const RULES = [
   [
@@ -29,10 +28,7 @@ const RULES = [
 ]
 
 export function listLimitProblems(file, source) {
-  const checked = file.startsWith('apps/finance-web/')
-    ? source.replace(FINANCE_PICKER, '')
-    : source
-  return matchProblems(file, checked, RULES)
+  return matchProblems(file, source, RULES)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

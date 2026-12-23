@@ -9,7 +9,6 @@ use assessment_service::config::{
     AssessmentConfig, DEFAULT_BULK_REQUEST_TIMEOUT_SECS, DEFAULT_PORT,
 };
 use assessment_service::openapi::build_openapi_document;
-use assessment_service::shared::pagination::LocalPaginationParams;
 use assessment_service::shared::types::{
     AssessmentType, AttendanceStatus, CocurricularLevel, PredicateLetter, PrintSchoolHeader,
     PromotionStatus, ScaleBand, SignerDto, SignersDto,
@@ -200,45 +199,6 @@ fn assert_config_missing_and_invalid_vars() {
         err,
         Err(ConfigError::Invalid("BULK_REQUEST_TIMEOUT_SECS", _))
     ));
-}
-
-#[test]
-fn pagination_clamps_limit_between_1_and_1000() {
-    let default_page = LocalPaginationParams {
-        page: None,
-        limit: None,
-    }
-    .normalize_default(10);
-    assert_eq!(default_page.page, 1);
-    assert_eq!(default_page.limit, 10);
-    assert_eq!(default_page.offset, 0);
-
-    let zero_clamped = LocalPaginationParams {
-        page: Some(0),
-        limit: Some(0),
-    }
-    .normalize_default(20);
-    assert_eq!(zero_clamped.page, 1);
-    assert_eq!(zero_clamped.limit, 1);
-    assert_eq!(zero_clamped.offset, 0);
-
-    let max_clamped = LocalPaginationParams {
-        page: Some(3),
-        limit: Some(5000),
-    }
-    .normalize_default(20);
-    assert_eq!(max_clamped.page, 3);
-    assert_eq!(max_clamped.limit, 1000);
-    assert_eq!(max_clamped.offset, 2000);
-
-    let custom_default = LocalPaginationParams {
-        page: Some(2),
-        limit: None,
-    }
-    .normalize_default(25);
-    assert_eq!(custom_default.page, 2);
-    assert_eq!(custom_default.limit, 25);
-    assert_eq!(custom_default.offset, 25);
 }
 
 #[test]

@@ -38,7 +38,7 @@ pub(crate) async fn handle_list_incidents(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListIncidentsFilter {
         kind: query.kind,
         student_id: query.student_id,

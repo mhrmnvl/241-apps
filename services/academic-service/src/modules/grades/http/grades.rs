@@ -34,7 +34,7 @@ pub(crate) async fn handle_list_grades(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let res =
         grades_uc::list_paged(&state.pool, query.search.as_deref(), query.is_active, page).await?;
     Ok(PaginatedResponse::new(

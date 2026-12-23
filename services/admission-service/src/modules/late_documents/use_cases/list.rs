@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use super::list_rows::{build_row, compute_counts, filter_and_sort_rows, missing_dates};
@@ -52,8 +53,11 @@ pub(in crate::modules::late_documents) async fn list_late_documents(
     state: &AdmissionState,
     query: LateDocumentQuery,
 ) -> Result<QueueResponse<LateDocumentRowDto, LateDocumentMetaDto>, AppError> {
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query.limit.unwrap_or(10).clamp(1, 1000);
+    let NormalizedPagination { page, limit, .. } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let Some(year_id) = repo::resolve_ppdb_year_id(&state.pool).await? else {
         return Ok(empty_queue(page, limit));
     };

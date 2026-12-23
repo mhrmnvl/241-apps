@@ -1,5 +1,6 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use platform_core::patch::PatchField;
 use platform_core::response::PaginatedResponse;
 use platform_core::sql::contains_pattern;
@@ -8,7 +9,7 @@ use uuid::Uuid;
 
 use super::super::domain::{
     AdminAgendaListQuery, AgendaAdminDto, AgendaRecord, CreateAgendaInput, UpdateAgendaInput,
-    ValidatedAgendaUpdate, apply_patch, normalize_pagination, to_admin_dto, validate_time_range,
+    ValidatedAgendaUpdate, apply_patch, to_admin_dto, validate_time_range,
 };
 use super::super::repo::commands::{InsertAgendaParams, UpdateAgendaParams};
 use super::super::repo::queries::AdminAgendaFilter;
@@ -41,7 +42,15 @@ pub(crate) async fn list_admin_agendas(
     state: &PortalState,
     query: AdminAgendaListQuery,
 ) -> Result<PaginatedResponse<AgendaAdminDto>, AppError> {
-    let (page, limit, offset) = normalize_pagination(query.page, query.limit, 10, 50);
+    let NormalizedPagination {
+        page,
+        limit,
+        offset,
+    } = PaginationParams {
+        page: query.page,
+        limit: query.limit.or(Some(10)),
+    }
+    .validated()?;
     let search_pattern = contains_pattern(query.search.as_deref());
     let filter = AdminAgendaFilter {
         status: query.status,

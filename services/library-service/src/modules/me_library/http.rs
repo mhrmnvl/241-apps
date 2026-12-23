@@ -53,7 +53,7 @@ pub(crate) async fn handle_my_loans(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListLoansFilter {
         status: query.status,
         overdue_only: false,
@@ -87,7 +87,7 @@ pub(crate) async fn handle_my_fines(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let res = list_fines(&state.pool, query.status, Some(caller_id), page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,

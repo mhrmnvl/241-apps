@@ -28,7 +28,6 @@ pub struct StudentSearchQuery {
     pub status: Option<StudentStatusFilter>,
     pub grade_id: Option<Uuid>,
     pub classroom_id: Option<Uuid>,
-    pub limit: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -43,7 +42,7 @@ pub struct StudentLookupRef {
     pub grade_id: Option<Uuid>,
     #[serde(default)]
     pub grade_name: Option<String>,
-    #[serde(default)]
+    #[serde(default, alias = "name")]
     pub full_name: Option<String>,
 }
 

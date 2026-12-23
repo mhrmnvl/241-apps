@@ -3,15 +3,13 @@ use std::collections::HashMap;
 use platform_core::error::AppError;
 use uuid::Uuid;
 
-use super::payer_directory::{CATALOG_SEARCH_LIMIT, fetch_admissions_fail_soft};
+use super::payer_directory::fetch_admissions_fail_soft;
 use super::payer_mapper::{from_lookup_ref, from_student_ref, to_payer_directory_entry};
 use crate::modules::bills::BillRow;
 use crate::modules::reports::domain::{PayerDirectoryEntry, ResolvedStudent};
 use crate::platform::student_lookup::{StudentRef, StudentSearchQuery};
 use crate::shared::enums::PayerKind;
 use crate::state::FinanceState;
-
-const TARGETED_SEARCH_LIMIT: i64 = 10;
 
 pub(super) async fn find_student_by_user_id(
     state: &FinanceState,
@@ -139,7 +137,6 @@ pub(super) async fn search_students_by_query(
         .student_lookup
         .search_students(&StudentSearchQuery {
             search: Some(search.to_owned()),
-            limit: Some(CATALOG_SEARCH_LIMIT),
             ..StudentSearchQuery::default()
         })
         .await?;
@@ -157,7 +154,6 @@ async fn enrich_student_ref(state: &FinanceState, ref_item: &StudentRef) -> Reso
             .student_lookup
             .search_students(&StudentSearchQuery {
                 search: Some(ref_item.nis.clone()),
-                limit: Some(TARGETED_SEARCH_LIMIT),
                 ..StudentSearchQuery::default()
             })
             .await

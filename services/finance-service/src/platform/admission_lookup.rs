@@ -1,7 +1,8 @@
 use async_trait::async_trait;
 use platform_core::error::AppError;
 use platform_core::ids::dedup_uuids;
-use platform_core::service_client::ServiceClient;
+use platform_core::pagination::NormalizedPagination;
+use platform_core::service_client::{Page, ServiceClient};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -43,7 +44,6 @@ pub struct AdmissionSearchQuery {
     pub search: Option<String>,
     pub status: Option<AdmissionStatusFilter>,
     pub wave_id: Option<Uuid>,
-    pub limit: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -72,7 +72,8 @@ pub trait AdmissionLookupPort: Send + Sync {
     async fn list_applications(
         &self,
         query: &AdmissionSearchQuery,
-    ) -> Result<Vec<AdmissionApplicationRef>, AppError>;
+        page: NormalizedPagination,
+    ) -> Result<Page<AdmissionApplicationRef>, AppError>;
     async fn find_by_user_ids(
         &self,
         user_ids: &[Uuid],
@@ -104,7 +105,8 @@ impl AdmissionLookupPort for HttpAdmissionLookup {
     async fn list_applications(
         &self,
         query: &AdmissionSearchQuery,
-    ) -> Result<Vec<AdmissionApplicationRef>, AppError> {
+        page: NormalizedPagination,
+    ) -> Result<Page<AdmissionApplicationRef>, AppError> {
         let base_url = self.require_base_url()?;
         let mut params = Vec::new();
         if let Some(search) = query.search.as_deref().filter(|s| !s.is_empty()) {
@@ -116,11 +118,10 @@ impl AdmissionLookupPort for HttpAdmissionLookup {
         if let Some(wave_id) = query.wave_id {
             params.push(("waveId", wave_id.to_string()));
         }
-        if let Some(limit) = query.limit {
-            params.push(("limit", limit.to_string()));
-        }
         let path = build_path_with_query("/admissions/internal/applications", &params);
-        self.client.get_data(base_url, &path).await
+        self.client
+            .get_page(base_url, &path, page.page, page.limit)
+            .await
     }
 
     async fn find_by_user_ids(

@@ -23,7 +23,7 @@ pub(in crate::modules::savings) async fn execute(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
 
     let Some((user_ids_filter, search_map)) =
         resolve_search_filter(state, search.as_deref()).await?

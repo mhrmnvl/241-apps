@@ -60,7 +60,7 @@ pub(crate) async fn handle_list_ethics_rules(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListEthicsFilter {
         severity: query.severity,
         is_active: query.is_active,

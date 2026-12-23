@@ -39,6 +39,7 @@
   "INVALID_FILE_TYPE": "Berkas harus berformat {allowed:or}.",
   "INVALID_FILTER": "Saringan data tidak valid. Muat ulang halaman lalu coba lagi.",
   "INVALID_MULTIPART": "Berkas gagal diterima. Unggah ulang berkasnya.",
+  "INVALID_PAGINATION": "Nomor halaman atau jumlah baris per halaman tidak valid.",
   "INVALID_PERIOD": "Periode tidak valid.",
   "INVALID_REFERENCE": "Data yang dirujuk tidak ditemukan atau sudah dihapus.",
   "INVALID_REQUEST": "Permintaan tidak valid. Muat ulang halaman lalu coba lagi.",

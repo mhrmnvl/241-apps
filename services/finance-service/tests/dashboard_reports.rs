@@ -33,7 +33,8 @@ use jiff::civil::Date;
 use platform_core::audit_log::{AuditLogClient, AuditLogEntry};
 use platform_core::error::AppError;
 use platform_core::identity::{Identity, IdentityPort};
-use platform_core::service_client::ServiceClient;
+use platform_core::pagination::NormalizedPagination;
+use platform_core::service_client::{Page, ServiceClient};
 use platform_core::storage::{ObjectStoragePort, StoredObject};
 use platform_core::time::jakarta_tz;
 use serde_json::{Value, json};
@@ -195,6 +196,14 @@ impl StudentLookupPort for StubStudentLookup {
             .collect())
     }
 
+    async fn list_students(
+        &self,
+        _query: &StudentSearchQuery,
+        _page: NormalizedPagination,
+    ) -> Result<Page<StudentLookupRef>, AppError> {
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
+    }
+
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {
         if self.fail {
             return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
@@ -249,11 +258,9 @@ impl AdmissionLookupPort for StubAdmissionLookup {
     async fn list_applications(
         &self,
         _query: &AdmissionSearchQuery,
-    ) -> Result<Vec<AdmissionApplicationRef>, AppError> {
-        if self.fail {
-            return Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"));
-        }
-        Ok(self.apps.clone())
+        _page: NormalizedPagination,
+    ) -> Result<Page<AdmissionApplicationRef>, AppError> {
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
     async fn find_by_user_ids(
@@ -2517,6 +2524,14 @@ impl StudentLookupPort for CountingStudentLookup {
             rows.truncate(cap);
         }
         Ok(rows)
+    }
+
+    async fn list_students(
+        &self,
+        _query: &StudentSearchQuery,
+        _page: NormalizedPagination,
+    ) -> Result<Page<StudentLookupRef>, AppError> {
+        Err(AppError::service_unavailable("UPSTREAM_UNREACHABLE"))
     }
 
     async fn find_student_id_by_user_id(&self, user_id: Uuid) -> Result<Option<Uuid>, AppError> {

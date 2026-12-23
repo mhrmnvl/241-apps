@@ -35,7 +35,7 @@ pub(crate) async fn handle_list_letters(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListLettersFilter {
         letter_type: query.letter_type,
         status: query.status,

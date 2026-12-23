@@ -1025,7 +1025,7 @@ async fn seed_sort_students(
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn list_students_clamps_limit_100_sorts_all_8_keys_with_id_tie_breaker_and_get_by_id_uses_permission_only(
+async fn list_students_sorts_all_8_keys_with_id_tie_breaker_and_get_by_id_uses_permission_only(
     pool: PgPool,
 ) -> TestResult {
     let server = MockServer::start().await;
@@ -1047,7 +1047,7 @@ async fn list_students_clamps_limit_100_sorts_all_8_keys_with_id_tie_breaker_and
     let (status, body) = send_json(
         &app,
         Method::GET,
-        "/students?limit=500",
+        "/students?limit=100",
         Some("student-role-reader"),
         None,
         None,
@@ -1663,7 +1663,7 @@ async fn verify_internal_search_and_by_ids(app: &Router, seeded: &InternalSeed) 
         app,
         Method::GET,
         &format!(
-            "/students/internal/search?search=fauzan&gradeId={}&limit=999",
+            "/students/options?search=fauzan&gradeId={}&limit=99",
             seeded.grade_id
         ),
         None,
@@ -1674,7 +1674,7 @@ async fn verify_internal_search_and_by_ids(app: &Router, seeded: &InternalSeed) 
     assert_eq!(st_search, StatusCode::OK);
     assert_eq!(found["data"][0]["id"], json!(seeded.s_active));
     assert_eq!(found["data"][0]["gradeName"], "Kelas 7");
-    assert_eq!(found["data"][0]["fullName"], "Fauzan Hakim");
+    assert_eq!(found["data"][0]["name"], "Fauzan Hakim");
 
     let (st_ids, refs) = send_json(
         app,
@@ -1771,7 +1771,7 @@ fn assert_personal_data_entries(rows: &[Value], seeded: &InternalSeed) -> TestRe
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn cross_module_helpers_and_openapi_register_all_21_operations(pool: PgPool) -> TestResult {
+async fn cross_module_helpers_and_openapi_register_all_20_operations(pool: PgPool) -> TestResult {
     let user_id = Uuid::new_v4();
     let grade_id = Uuid::new_v4();
     let student_id =
@@ -1809,7 +1809,6 @@ async fn cross_module_helpers_and_openapi_register_all_21_operations(pool: PgPoo
         "/students/bulk-import/resolve",
         "/students/{id}",
         "/students/{id}/toggle-active",
-        "/students/internal/search",
         "/students/public-summary",
         "/students/directory",
         "/students/by-ids",
@@ -1835,7 +1834,7 @@ async fn cross_module_helpers_and_openapi_register_all_21_operations(pool: PgPoo
             .count()
         })
         .sum();
-    assert_eq!(op_count, 21);
+    assert_eq!(op_count, 20);
     Ok(())
 }
 

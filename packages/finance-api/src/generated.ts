@@ -2697,25 +2697,6 @@ export interface components {
             /** Format: int32 */
             statusCode: number;
         };
-        ApiResponse_Vec_AdmissionApplicationRef: {
-            data: {
-                fullName: string;
-                /** Format: uuid */
-                id: string;
-                registrationNumber: string;
-                status: components["schemas"]["AdmissionStatusFilter"];
-                /** Format: uuid */
-                targetGradeId?: string | null;
-                /** Format: uuid */
-                userId: string;
-                /** Format: uuid */
-                waveId: string;
-                waveName?: string | null;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
         ApiResponse_Vec_AdmissionPaymentIntegrationItemDto: {
             data: {
                 /** Format: int64 */
@@ -3014,24 +2995,6 @@ export interface components {
                 reason: string;
                 /** Format: date-time */
                 updatedAt: string;
-                /** Format: uuid */
-                userId: string;
-            }[];
-            message: string;
-            /** Format: int32 */
-            statusCode: number;
-        };
-        ApiResponse_Vec_StudentLookupRef: {
-            data: {
-                fullName?: string | null;
-                /** Format: uuid */
-                gradeId?: string | null;
-                gradeName?: string | null;
-                /** Format: uuid */
-                id: string;
-                nis: string;
-                nisn: string;
-                status: components["schemas"]["StudentStatusFilter"];
                 /** Format: uuid */
                 userId: string;
             }[];
@@ -4314,6 +4277,26 @@ export interface components {
             fundId?: string | null;
             memo?: string | null;
         };
+        PaginatedResponse_AdmissionApplicationRef: {
+            data: {
+                fullName: string;
+                /** Format: uuid */
+                id: string;
+                registrationNumber: string;
+                status: components["schemas"]["AdmissionStatusFilter"];
+                /** Format: uuid */
+                targetGradeId?: string | null;
+                /** Format: uuid */
+                userId: string;
+                /** Format: uuid */
+                waveId: string;
+                waveName?: string | null;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
         PaginatedResponse_CashierDepositDto: {
             data: {
                 /** Format: date-time */
@@ -4536,6 +4519,25 @@ export interface components {
                 waivedAmount: number;
                 /** Format: int64 */
                 writtenOffAmount: number;
+            }[];
+            message: string;
+            meta: components["schemas"]["PaginationMeta"];
+            /** Format: int32 */
+            statusCode: number;
+        };
+        PaginatedResponse_StudentLookupRef: {
+            data: {
+                fullName?: string | null;
+                /** Format: uuid */
+                gradeId?: string | null;
+                gradeName?: string | null;
+                /** Format: uuid */
+                id: string;
+                nis: string;
+                nisn: string;
+                status: components["schemas"]["StudentStatusFilter"];
+                /** Format: uuid */
+                userId: string;
             }[];
             message: string;
             meta: components["schemas"]["PaginationMeta"];
@@ -10144,6 +10146,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                page?: number;
                 search?: string;
                 status?: components["schemas"]["AdmissionStatusFilter"];
                 waveId?: string;
@@ -10159,7 +10162,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_AdmissionApplicationRef"];
+                    "application/json": components["schemas"]["PaginatedResponse_AdmissionApplicationRef"];
                 };
             };
             400: {
@@ -10342,6 +10345,7 @@ export interface operations {
                 classroomId?: string;
                 gradeId?: string;
                 limit?: number;
+                page?: number;
                 search?: string;
                 status?: components["schemas"]["StudentStatusFilter"];
             };
@@ -10356,7 +10360,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_Vec_StudentLookupRef"];
+                    "application/json": components["schemas"]["PaginatedResponse_StudentLookupRef"];
                 };
             };
             400: {

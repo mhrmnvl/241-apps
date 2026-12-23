@@ -35,7 +35,7 @@ pub(crate) async fn handle_list_cases(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListCasesFilter {
         student_id: query.student_id,
         category: query.category,

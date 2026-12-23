@@ -552,7 +552,7 @@ async fn bulk_graduate_rejects_duplicates_or_student_in_both_lists_400_and_atomi
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn graduation_crud_enforces_unique_student_409_clamps_limit_100_uses_patch_field_and_emits_certificate_no_and_note(
+async fn graduation_crud_enforces_unique_student_409_uses_patch_field_and_emits_certificate_no_and_note(
     pool: PgPool,
 ) -> TestResult {
     let mock = MockServer::start().await;
@@ -673,7 +673,7 @@ async fn graduation_crud_enforces_unique_student_409_clamps_limit_100_uses_patch
     let (list_status, list_body) = send_json(
         &app,
         Method::GET,
-        "/student-graduations?page=1&limit=500",
+        "/student-graduations?page=1&limit=100",
         Some("admin"),
         None,
     )

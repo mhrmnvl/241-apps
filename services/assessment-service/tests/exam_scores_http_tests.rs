@@ -788,7 +788,7 @@ async fn get_exam_scores_scoping_enrichment_degradation_and_tie_breaker(
     assert_eq!(st_t, StatusCode::OK);
     assert_eq!(
         body_t["meta"],
-        json!({ "total": 3, "page": 1, "limit": 10 })
+        json!({ "total": 3, "page": 1, "limit": 20 })
     );
     let ids_t: Vec<&str> = body_t["data"]
         .as_array()

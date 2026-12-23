@@ -19,6 +19,8 @@ use finance_service::platform::student_lookup::{
     EnrollmentSearchQuery, HttpStudentLookup, StudentLookupPort, StudentSearchQuery,
     StudentStatusFilter,
 };
+use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use platform_core::service_client::ServiceClient;
 use serde_json::json;
 use uuid::Uuid;
@@ -166,6 +168,14 @@ async fn academic_lookup_fetches_all_endpoints_and_fails_closed_on_500() -> Test
     Ok(())
 }
 
+fn first_page() -> Result<NormalizedPagination, AppError> {
+    PaginationParams {
+        page: None,
+        limit: None,
+    }
+    .validated()
+}
+
 async fn mount_student_mocks(
     student_srv: &MockServer,
     identity_srv: &MockServer,
@@ -175,13 +185,14 @@ async fn mount_student_mocks(
     sem_id: Uuid,
 ) {
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
+        .and(path("/students/options"))
         .and(query_param("status", "ACTIVE"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{
                 "id": student_id, "userId": user_id, "nis": "241001",
-                "nisn": "0099001122", "status": "ACTIVE", "fullName": null
-            }]
+                "nisn": "0099001122", "status": "ACTIVE", "name": null
+            }],
+            "meta": { "total": 1, "page": 1, "limit": 100 }
         })))
         .mount(student_srv)
         .await;
@@ -328,7 +339,7 @@ async fn payroll_runs_rejects_malformed_json_with_503() -> TestResult {
 async fn admission_adapters_return_503_when_optional_url_unset() -> TestResult {
     let client = make_client()?;
     let lookup_err = HttpAdmissionLookup::new(client.clone(), None)
-        .list_applications(&AdmissionSearchQuery::default())
+        .list_applications(&AdmissionSearchQuery::default(), first_page()?)
         .await
         .err()
         .ok_or("expected 503")?;
@@ -354,7 +365,9 @@ async fn admission_lookup_fetches_applications_and_batch_by_users() -> TestResul
     Mock::given(method("GET"))
         .and(path("/admissions/internal/applications"))
         .and(query_param("status", "VERIFIED"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [row] })))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": [row], "meta": { "total": 1, "page": 1, "limit": 20 }
+        })))
         .mount(&server)
         .await;
     Mock::given(method("POST"))
@@ -365,12 +378,15 @@ async fn admission_lookup_fetches_applications_and_batch_by_users() -> TestResul
 
     let lookup = HttpAdmissionLookup::new(make_client()?, Some(server.uri()));
     let apps = lookup
-        .list_applications(&AdmissionSearchQuery {
-            status: Some(AdmissionStatusFilter::Verified),
-            ..AdmissionSearchQuery::default()
-        })
+        .list_applications(
+            &AdmissionSearchQuery {
+                status: Some(AdmissionStatusFilter::Verified),
+                ..AdmissionSearchQuery::default()
+            },
+            first_page()?,
+        )
         .await?;
-    assert_eq!(apps[0].registration_number, "PPDB-2026-001");
+    assert_eq!(apps.data[0].registration_number, "PPDB-2026-001");
     assert_eq!(lookup.find_by_user_ids(&[user_id]).await?.len(), 1);
     Ok(())
 }

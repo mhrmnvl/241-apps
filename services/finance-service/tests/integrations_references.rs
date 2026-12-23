@@ -1354,9 +1354,10 @@ async fn mount_academic_ref_mocks(academic: &MockServer, ids: &RefMockIds) {
 async fn mount_student_admission_ref_mocks(servers: &TestServers, ids: &RefMockIds) -> TestResult {
     let adm = servers.admission.as_ref().ok_or("missing admission")?;
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
+        .and(path("/students/options"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.student1, "userId": ids.user1, "nis": "241001", "nisn": "0011223344", "status": "ACTIVE", "fullName": null }]
+            "data": [{ "id": ids.student1, "userId": ids.user1, "nis": "241001", "nisn": "0011223344", "status": "ACTIVE", "name": null }],
+            "meta": { "total": 1, "page": 1, "limit": 20 }
         })))
         .mount(&servers.student)
         .await;
@@ -1371,7 +1372,8 @@ async fn mount_student_admission_ref_mocks(servers: &TestServers, ids: &RefMockI
         .and(path("/admissions/internal/applications"))
         .and(query_param("waveId", ids.wave1.to_string()))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "data": [{ "id": ids.app1, "userId": ids.user1, "registrationNumber": "PPDB-2026-001", "fullName": "Budi", "status": "ACCEPTED", "waveId": ids.wave1 }]
+            "data": [{ "id": ids.app1, "userId": ids.user1, "registrationNumber": "PPDB-2026-001", "fullName": "Budi", "status": "ACCEPTED", "waveId": ids.wave1 }],
+            "meta": { "total": 1, "page": 1, "limit": 20 }
         })))
         .mount(adm)
         .await;
@@ -1516,14 +1518,15 @@ async fn references_blank_queries_fail_soft_active_year_and_503_guards(pool: PgP
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [] })))
         .mount(&h.servers.academic)
         .await;
+    let nothing = json!({ "data": [], "meta": { "total": 0, "page": 1, "limit": 20 } });
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [] })))
+        .and(path("/students/options"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(&nothing))
         .mount(&h.servers.student)
         .await;
     Mock::given(method("GET"))
         .and(path("/admissions/internal/applications"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({ "data": [] })))
+        .respond_with(ResponseTemplate::new(200).set_body_json(&nothing))
         .mount(adm)
         .await;
 

@@ -38,7 +38,7 @@ async fn student_lookup_resolves_by_user_and_search() -> TestResult {
         .await;
 
     Mock::given(method("GET"))
-        .and(path("/students/internal/search"))
+        .and(path("/students/options"))
         .and(query_param("search", "Ahmad"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "data": [{ "id": student_id, "userId": user_id, "nis": "241001", "status": "ACTIVE", "fullName": "Ahmad" }]

@@ -36,7 +36,7 @@ pub(crate) async fn handle_list_graduations(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListGraduationsFilter {
         academic_year_id: query.academic_year_id,
         search: query.search,

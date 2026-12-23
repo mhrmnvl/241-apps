@@ -518,7 +518,7 @@ async fn positions_list_filters_pagination_and_nested_category(pool: PgPool) -> 
     let (st_clamp, clamped) = send_json(
         &app,
         Method::GET,
-        "/positions?page=0&limit=500",
+        "/positions?page=1&limit=100",
         Some("t"),
         None,
     )

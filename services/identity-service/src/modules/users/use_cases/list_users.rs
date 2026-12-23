@@ -8,7 +8,7 @@ pub async fn execute(
     pool: &PgPool,
     query: &ListUsersQuery,
 ) -> Result<(Vec<UserPublicResponseDto>, i64), AppError> {
-    let paging = query.pagination().normalize();
+    let paging = query.pagination().validated()?;
     repo::list_users(
         pool,
         query.role_code.as_deref(),

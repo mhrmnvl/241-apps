@@ -731,7 +731,7 @@ async fn semester_delete_blocks_for_supervisor_structure_and_calendar_dependents
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn semester_public_list_enriches_counts_and_clamps_pagination(pool: PgPool) -> TestResult {
+async fn semester_public_list_enriches_counts(pool: PgPool) -> TestResult {
     let app = TestApp::new(pool.clone());
     grant_semester_perms(&app).await;
     let y2025 = insert_year(&pool, "2025/2026", 2025, true).await?;
@@ -759,7 +759,7 @@ async fn semester_public_list_enriches_counts_and_clamps_pagination(pool: PgPool
     assert_eq!(bad_bool, StatusCode::BAD_REQUEST);
 
     let (st, body) = app
-        .bearer(Method::GET, "/semesters?limit=500", "sem", None)
+        .bearer(Method::GET, "/semesters?limit=100", "sem", None)
         .await?;
     assert_eq!(st, StatusCode::OK);
     assert_eq!(body["meta"]["limit"], json!(100));
@@ -849,7 +849,7 @@ async fn assert_grades_crud(app: &TestApp) -> Result<(Uuid, Uuid), Box<dyn std::
         StatusCode::BAD_REQUEST
     );
     let (list_st, list_body) = app
-        .bearer(Method::GET, "/grades?limit=500&search=VI", "grade", None)
+        .bearer(Method::GET, "/grades?limit=100&search=VI", "grade", None)
         .await?;
     assert_eq!(list_st, StatusCode::OK);
     assert_eq!(list_body["meta"]["limit"], json!(100));

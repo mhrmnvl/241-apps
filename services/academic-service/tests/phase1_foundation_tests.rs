@@ -732,7 +732,7 @@ async fn assert_internal_active_and_lists(app: &TestApp, y2025: Uuid) -> TestRes
     let (pub_st, pub_body) = app
         .bearer(
             Method::GET,
-            "/academic-years?search=2024&limit=500",
+            "/academic-years?search=2024&limit=100",
             "ay",
             None,
         )

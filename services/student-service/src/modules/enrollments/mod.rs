@@ -54,7 +54,7 @@ pub async fn list_classmates_for_classroom(
         page: Some(1),
         limit: Some(limit),
     }
-    .normalize();
+    .validated()?;
     let result = use_cases::list::execute(state, &filter, page).await?;
     Ok(result.items)
 }

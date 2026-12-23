@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use jiff::Timestamp;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::pagination::{NormalizedPagination, PaginationParams};
 use uuid::Uuid;
 
 use crate::modules::exam_grading::domain::GradingSchedule;
@@ -47,8 +48,11 @@ pub(crate) async fn list_grading_schedules(
     query: GradingScheduleQuery,
     now: Timestamp,
 ) -> Result<PaginatedResult<GradingSchedule>, AppError> {
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query.limit.unwrap_or(10).clamp(1, 1000);
+    let NormalizedPagination { page, limit, .. } = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
     let semester_id = match query.semester_id {
         Some(id) => Some(id),
         None => state.academic.active_semester().await?.map(|s| s.id),

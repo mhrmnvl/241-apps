@@ -274,7 +274,7 @@ async fn assert_supervisor_list(
     let (st_def, body_def) = app
         .bearer(
             Method::GET,
-            "/classroom-supervisors?limit=250",
+            "/classroom-supervisors?limit=100",
             "read",
             None,
         )
@@ -769,7 +769,7 @@ async fn assert_structure_no_active_semester_and_soft_deleted_joins(
         .execute(pool)
         .await?;
     let (st_all, body_all) = app
-        .bearer(Method::GET, "/classroom-structures?limit=500", "read", None)
+        .bearer(Method::GET, "/classroom-structures?limit=100", "read", None)
         .await?;
     assert_eq!(st_all, StatusCode::OK);
     assert_eq!(body_all["meta"]["total"], json!(2));

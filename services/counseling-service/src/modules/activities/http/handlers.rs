@@ -36,7 +36,7 @@ pub(crate) async fn handle_list_activities(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListActivitiesFilter {
         category: query.category,
         semester_id: query.semester_id,

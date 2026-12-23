@@ -11,7 +11,7 @@ use sqlx::PgPool;
 use student_service::app::build_router;
 use tower::ServiceExt;
 use uuid::Uuid;
-use wiremock::matchers::{method, path};
+use wiremock::matchers::{any, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 use common::{
@@ -32,6 +32,14 @@ const KEYS: [&str; 11] = [
     "userId",
     "username",
 ];
+
+async fn answer_everything_empty(server: &MockServer) {
+    let empty = json!({ "data": [] });
+    Mock::given(any())
+        .respond_with(ResponseTemplate::new(200).set_body_json(empty))
+        .mount(server)
+        .await;
+}
 
 async fn build_app(
     pool: PgPool,
@@ -145,6 +153,40 @@ async fn options_need_the_permission_or_the_service_token(pool: PgPool) -> TestR
     ] {
         let (status, _) = get(&app, (name, value), "").await?;
         assert_eq!(status, expected, "{name}: {value}");
+    }
+    Ok(())
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn every_page_together_holds_each_student_once(pool: PgPool) -> TestResult {
+    let server = MockServer::start().await;
+    answer_everything_empty(&server).await;
+    sqlx::query(
+        "INSERT INTO students (user_id, nis, nisn, status) \
+         SELECT gen_random_uuid(), 'N' || n, 'S' || n, 'ACTIVE' FROM generate_series(1, 450) n",
+    )
+    .execute(&pool)
+    .await?;
+    let state = build_single_server_state(pool, &server.uri(), Arc::new(MockIdentityPort::new()))?;
+    let app = build_router(state);
+    let service = ("x-provisioning-token", PROVISIONING_TOKEN);
+
+    let mut rounds = Vec::new();
+    for _ in 0..2 {
+        let mut ids = Vec::new();
+        for page in 1..=5 {
+            let (_, body) = get(&app, service, &format!("?page={page}&limit=100")).await?;
+            let rows = body["data"].as_array().cloned().unwrap_or_default();
+            ids.extend(rows.iter().map(|row| row["id"].to_string()));
+        }
+        rounds.push(ids);
+    }
+    assert_eq!(rounds[0].iter().collect::<BTreeSet<_>>().len(), 450);
+    assert_eq!(rounds[0], rounds[1]);
+    for query in ["?limit=1000", "?limit=0", "?page=0"] {
+        let (status, body) = get(&app, service, query).await?;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{query}");
+        assert_eq!(body["code"], "INVALID_PAGINATION", "{query}");
     }
     Ok(())
 }

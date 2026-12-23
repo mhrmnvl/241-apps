@@ -38,7 +38,7 @@ pub(crate) async fn handle_list_teaching_assignments(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = TeachingAssignmentListFilter {
         employee_id: query.employee_id,
         classroom_id: query.classroom_id,
@@ -74,7 +74,7 @@ pub(crate) async fn handle_list_my_teaching_assignments(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = TeachingAssignmentListFilter {
         employee_id: None,
         classroom_id: query.classroom_id,

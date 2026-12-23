@@ -17,10 +17,9 @@ use crate::modules::students::domain::{
     EnrollExistingAccountResultDto, EnrollParentInput, EnrollProfileInput, FamilyStatus,
     MyClassroomDto, ParentContactDto, ParentWithRelationInput, StudentByUserDto, StudentCreatedDto,
     StudentDirectoryItemDto, StudentDto, StudentEnrollmentClassroomDto, StudentEnrollmentItemDto,
-    StudentGradeDto, StudentIdsInput, StudentInternalSearchItemDto, StudentOptionDto,
-    StudentPersonalDataDto, StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentRefDto,
-    StudentSortKey, StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput,
-    UserGender,
+    StudentGradeDto, StudentIdsInput, StudentOptionDto, StudentPersonalDataDto,
+    StudentPersonalDataPartyDto, StudentPublicSummaryDto, StudentRefDto, StudentSortKey,
+    StudentStatus, StudentUserDto, StudentUserProfileDto, UpdateStudentInput, UserGender,
 };
 use crate::modules::students::http::import_export_dto::{
     BulkImportResolveAction, BulkImportRowResultDto, BulkImportRowStatus, BulkImportStudentRowDto,
@@ -54,7 +53,6 @@ use crate::state::StudentState;
         import_export_handlers::handle_import_template,
         import_export_handlers::handle_bulk_import,
         import_export_handlers::handle_resolve_bulk_import,
-        internal_handlers::handle_internal_search,
         internal_handlers::handle_public_summary,
         internal_handlers::handle_directory,
         internal_handlers::handle_by_ids,
@@ -87,7 +85,6 @@ use crate::state::StudentState;
         StudentRefDto,
         StudentDirectoryItemDto,
         StudentByUserDto,
-        StudentInternalSearchItemDto,
         StudentPublicSummaryDto,
         StudentPersonalDataPartyDto,
         ParentContactDto,
@@ -183,10 +180,6 @@ fn public_router() -> Router<StudentState> {
 
 fn internal_router() -> Router<StudentState> {
     Router::new()
-        .route(
-            "/students/internal/search",
-            get(internal_handlers::handle_internal_search),
-        )
         .route(
             "/students/public-summary",
             get(internal_handlers::handle_public_summary),

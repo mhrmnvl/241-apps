@@ -37,7 +37,7 @@ pub(crate) async fn handle_list_subjects(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let res = crud::list_paged(&state, query.search.as_deref(), page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,

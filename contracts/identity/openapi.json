@@ -6725,7 +6725,10 @@
             "required": false,
             "schema": {
               "format": "int64",
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
           {
@@ -6734,7 +6737,10 @@
             "required": false,
             "schema": {
               "format": "int64",
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
           {
@@ -7968,7 +7974,10 @@
             "required": false,
             "schema": {
               "format": "int64",
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
           {
@@ -7977,7 +7986,10 @@
             "required": false,
             "schema": {
               "format": "int64",
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
           {

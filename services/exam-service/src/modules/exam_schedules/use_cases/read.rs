@@ -1,5 +1,6 @@
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::AppError;
+use platform_core::pagination::PaginationParams;
 use uuid::Uuid;
 
 use crate::modules::exam_schedules::domain::ExamScheduleView;
@@ -9,9 +10,6 @@ use crate::modules::exam_schedules::repo::list::ScheduleListFilter;
 use crate::state::ExamState;
 
 use super::{scope_for, scope_target, with_classroom_names};
-
-const DEFAULT_PAGE_LIMIT: i64 = 10;
-const MAX_PAGE_LIMIT: i64 = 1000;
 
 pub(crate) struct PaginatedScheduleViews {
     pub(crate) data: Vec<ExamScheduleView>,
@@ -25,12 +23,11 @@ pub(crate) async fn list_schedules(
     user: &AuthenticatedUser,
     query: ExamScheduleQuery,
 ) -> Result<PaginatedScheduleViews, AppError> {
-    let page = query.page.unwrap_or(1).max(1);
-    let limit = query
-        .limit
-        .unwrap_or(DEFAULT_PAGE_LIMIT)
-        .clamp(1, MAX_PAGE_LIMIT);
-    let offset = (page - 1).saturating_mul(limit);
+    let page = PaginationParams {
+        page: query.page,
+        limit: query.limit,
+    }
+    .validated()?;
 
     let mut scope = scope_for(state, user)?;
     let allowed_pairs = if scope.all_read() {
@@ -49,8 +46,8 @@ pub(crate) async fn list_schedules(
         to: query.to,
         category: query.category,
         allowed_pairs,
-        limit,
-        offset,
+        limit: page.limit,
+        offset: page.offset,
     };
     let (rows, total) = repo::list::find_all(&state.pool, &filter).await?;
     let ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
@@ -72,8 +69,8 @@ pub(crate) async fn list_schedules(
     Ok(PaginatedScheduleViews {
         data,
         total,
-        page,
-        limit,
+        page: page.page,
+        limit: page.limit,
     })
 }
 

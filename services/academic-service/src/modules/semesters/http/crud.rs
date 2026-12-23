@@ -37,7 +37,7 @@ pub(crate) async fn handle_list_semesters(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = SemesterListFilter {
         search: query.search.as_deref(),
         academic_year_id: query.academic_year_id,

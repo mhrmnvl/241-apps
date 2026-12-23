@@ -43,18 +43,6 @@ pub(crate) fn validate_schedule_time(
     }
 }
 
-pub(crate) fn normalize_pagination(
-    page: Option<i64>,
-    limit: Option<i64>,
-    default_limit: i64,
-    max_limit: i64,
-) -> (i64, i64, i64) {
-    let page = page.unwrap_or(1).max(1);
-    let limit = limit.unwrap_or(default_limit).clamp(1, max_limit);
-    let offset = (page - 1).saturating_mul(limit);
-    (page, limit, offset)
-}
-
 pub(crate) fn apply_patch<T>(current: Option<T>, patch: PatchField<T>) -> Option<T> {
     match patch {
         PatchField::Unchanged => current,

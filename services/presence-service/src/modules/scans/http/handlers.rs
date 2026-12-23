@@ -154,7 +154,7 @@ pub(crate) async fn handle_list_scans(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let res = use_cases::list_clock::list_scans(&state, query, page).await?;
     Ok(PaginatedResponse::new(
         res.items, res.total, page.page, page.limit,

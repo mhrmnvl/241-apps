@@ -531,7 +531,7 @@ async fn concurrent_enrollment_create_and_transfer_respect_classroom_capacity_ad
 }
 
 #[sqlx::test(migrations = "./migrations")]
-async fn list_enrollments_clamps_limit_to_100_defaults_to_active_semester_and_formats_display_name(
+async fn list_enrollments_defaults_to_active_semester_and_formats_display_name(
     pool: PgPool,
 ) -> TestResult {
     assert_eq!(
@@ -626,7 +626,7 @@ async fn list_enrollments_clamps_limit_to_100_defaults_to_active_semester_and_fo
     let (status, body) = send_json(
         &app,
         Method::GET,
-        "/student-enrollments?page=1&limit=500",
+        "/student-enrollments?page=1&limit=100",
         Some("read-token"),
         None,
         None,
@@ -647,7 +647,7 @@ async fn list_enrollments_clamps_limit_to_100_defaults_to_active_semester_and_fo
     let (ay_status, ay_body) = send_json(
         &app,
         Method::GET,
-        &format!("/student-enrollments?academicYearId={ay_id}&limit=0"),
+        &format!("/student-enrollments?academicYearId={ay_id}&limit=1"),
         Some("read-token"),
         None,
         None,

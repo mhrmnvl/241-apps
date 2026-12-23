@@ -27,13 +27,9 @@ pub async fn get_religions(
     Query(query): Query<ReferenceListQuery>,
 ) -> Result<PaginatedResponse<ReligionResponseDto>, AppError> {
     assert_permissions(&user, &["religions.read"])?;
+    let page = query.pagination().validated()?;
     let (items, total) = list_religions::execute(&state.pool, &query).await?;
-    Ok(PaginatedResponse::new(
-        items,
-        total,
-        query.normalized_page(),
-        query.normalized_limit(),
-    ))
+    Ok(PaginatedResponse::new(items, total, page.page, page.limit))
 }
 
 #[utoipa::path(
@@ -112,13 +108,9 @@ pub async fn get_blood_types(
     Query(query): Query<ReferenceListQuery>,
 ) -> Result<PaginatedResponse<BloodTypeResponseDto>, AppError> {
     assert_permissions(&user, &["blood-types.read"])?;
+    let page = query.pagination().validated()?;
     let (items, total) = list_blood_types::execute(&state.pool, &query).await?;
-    Ok(PaginatedResponse::new(
-        items,
-        total,
-        query.normalized_page(),
-        query.normalized_limit(),
-    ))
+    Ok(PaginatedResponse::new(items, total, page.page, page.limit))
 }
 
 #[utoipa::path(

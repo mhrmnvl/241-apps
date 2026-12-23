@@ -5,6 +5,7 @@ use jiff::Timestamp;
 use platform_core::access_control::assert_permissions;
 use platform_core::auth::AuthenticatedUser;
 use platform_core::error::{AppError, ErrorEnvelope};
+use platform_core::pagination::PaginationParams;
 use platform_core::provisioning::ProvisioningToken;
 use platform_core::response::{ApiResponse, PaginatedResponse};
 use serde::Deserialize;
@@ -13,7 +14,6 @@ use uuid::Uuid;
 
 use super::domain::{ExamScoreDto, ExamScoreReceiptDto, ReceiveExamScoreInput};
 use super::use_cases::{self, ListExamScoresFilter};
-use crate::shared::pagination::LocalPaginationParams;
 use crate::state::AssessmentState;
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -128,11 +128,11 @@ pub(crate) async fn handle_list_exam_scores(
     Query(query): Query<ExamScoreQuery>,
 ) -> Result<PaginatedResponse<ExamScoreDto>, AppError> {
     assert_permissions(&user, &["exam-scores.read"])?;
-    let page = LocalPaginationParams {
+    let page = PaginationParams {
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListExamScoresFilter {
         semester: query.semester_id,
         grade: query.grade_id,

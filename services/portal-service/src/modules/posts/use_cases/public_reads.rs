@@ -1,12 +1,11 @@
 use jiff::Timestamp;
 use platform_core::error::AppError;
+use platform_core::pagination::PaginationParams;
 use platform_core::response::PaginatedResponse;
 use platform_core::sql::contains_pattern;
 use serde::{Deserialize, Serialize};
 
-use super::super::domain::{
-    AnnouncementScope, PostDetailDto, PostSummaryDto, PublicPostListQuery, normalize_pagination,
-};
+use super::super::domain::{AnnouncementScope, PostDetailDto, PostSummaryDto, PublicPostListQuery};
 use super::super::repo::public_queries::{self, PublicPostFilter};
 use super::super::repo::slugs;
 use super::{hydrate_public_detail, hydrate_summary_list};
@@ -63,7 +62,11 @@ pub(crate) async fn list_public_posts(
     state: &PortalState,
     query: PublicPostListQuery,
 ) -> Result<PaginatedResponse<PostSummaryDto>, AppError> {
-    let (page, limit, offset) = normalize_pagination(query.page, query.limit, 10, 50);
+    let page = PaginationParams {
+        page: query.page,
+        limit: query.limit.or(Some(10)),
+    }
+    .validated()?;
     let category_slug = normalize_opt(query.category_slug.as_deref());
     let tag_slug = normalize_opt(query.tag_slug.as_deref());
     let scope = query.scope.unwrap_or_default();
@@ -71,8 +74,8 @@ pub(crate) async fn list_public_posts(
     let search_pattern = contains_pattern(search_trimmed.as_deref());
     let cache_key = public_list_cache_key(
         query.post_type,
-        page,
-        limit,
+        page.page,
+        page.limit,
         category_slug.as_deref(),
         tag_slug.as_deref(),
         scope,
@@ -93,8 +96,8 @@ pub(crate) async fn list_public_posts(
                 &state.pool,
                 &filter,
                 Timestamp::now(),
-                limit,
-                offset,
+                page.limit,
+                page.offset,
             )
             .await?;
             let data = hydrate_summary_list(state, rows).await?;
@@ -105,8 +108,8 @@ pub(crate) async fn list_public_posts(
     Ok(PaginatedResponse::new(
         page_data.data,
         page_data.total,
-        page,
-        limit,
+        page.page,
+        page.limit,
     ))
 }
 

@@ -370,13 +370,14 @@ async fn internal_applications_filters_limits_and_returns_exact_wire_shape(
     let (st_lim, lim_body) = send_internal(
         &router,
         Method::GET,
-        "/admissions/internal/applications?limit=1",
+        "/admissions/internal/applications?page=2&limit=1",
         Some(PROV_TOKEN),
         None,
     )
     .await?;
-    assert_eq!(st_lim, StatusCode::OK);
-    assert_eq!(lim_body["data"].as_array().ok_or("array")?.len(), 1);
+    let second = &lim_body["data"];
+    assert_eq!((st_lim, second[1].is_null()), (StatusCode::OK, true));
+    assert_ne!(second[0]["id"], empty_q["data"][0]["id"]);
     Ok(())
 }
 
@@ -387,7 +388,7 @@ async fn internal_applications_rejects_invalid_query_parameters(pool: PgPool) ->
         "/admissions/internal/applications?status=BOGUS",
         "/admissions/internal/applications?waveId=invalid-uuid",
         "/admissions/internal/applications?limit=0",
-        "/admissions/internal/applications?limit=1001",
+        "/admissions/internal/applications?limit=101",
         "/admissions/internal/applications?limit=abc",
         "/admissions/internal/applications?limit[]=10",
         "/admissions/internal/applications?limit=10&limit=20",

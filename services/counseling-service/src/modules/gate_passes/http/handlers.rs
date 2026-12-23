@@ -33,7 +33,7 @@ pub(crate) async fn handle_list_gate_passes(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let filter = ListGatePassesFilter {
         student_id: query.student_id,
         classroom_id: query.classroom_id,

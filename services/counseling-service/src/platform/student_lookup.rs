@@ -29,7 +29,7 @@ pub struct StudentSearchRef {
     pub grade_id: Option<Uuid>,
     #[serde(default)]
     pub grade_name: Option<String>,
-    #[serde(default)]
+    #[serde(default, alias = "name")]
     pub full_name: Option<String>,
 }
 
@@ -132,9 +132,9 @@ impl StudentLookupPort for HttpStudentLookup {
             params.push(format!("limit={limit}"));
         }
         let path = if params.is_empty() {
-            "/students/internal/search".to_owned()
+            "/students/options".to_owned()
         } else {
-            format!("/students/internal/search?{}", params.join("&"))
+            format!("/students/options?{}", params.join("&"))
         };
         self.client.get_data(&self.base_url, &path).await
     }

@@ -25,7 +25,8 @@ Endpoints older than these rules keep their shape until the planned contract cle
 
 ## Pagination and Sorting
 
-- Paginated lists accept `page` (>= 1) and `limit` (1..=100).
+- Paginated lists accept `page` (>= 1) and `limit` (1..=100, default 20). `PaginationParams::validated()` is the only place with this rule: a value outside it is a `400 INVALID_PAGINATION`, never a silently shortened list. A service that needs every row calls `ServiceClient::get_all`, a web app calls `fetchAllPages`.
+- Exceptions: `/admissions/internal/payments` takes up to 1,000 rows because the finance queue shows its own notice at 500. The pickers of library and counseling and the blocks of the public site have smaller fixed sizes.
 - `sortBy` is a fixed Rust enum mapped to explicit static SQL columns, never raw user strings.
 - Every sorted query ends with `id ASC` as a deterministic tie-breaker.
 

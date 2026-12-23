@@ -296,7 +296,7 @@ async fn assert_enriched_list_and_search(
     ta_b: Uuid,
 ) -> TestResult {
     let (st_list, body_list) = app
-        .bearer(Method::GET, "/subjects?limit=250", "read", None)
+        .bearer(Method::GET, "/subjects?limit=100", "read", None)
         .await?;
     assert_eq!(st_list, StatusCode::OK);
     assert_eq!(body_list["meta"]["total"], json!(2));

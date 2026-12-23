@@ -36,7 +36,7 @@ pub(crate) async fn handle_list_curricula(
         page: query.page,
         limit: query.limit,
     }
-    .normalize();
+    .validated()?;
     let res = curricula_uc::list_paged(
         &state.pool,
         query.academic_year_id,

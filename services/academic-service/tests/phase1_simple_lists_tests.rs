@@ -226,7 +226,7 @@ async fn assert_filter_and_inactive_exclusion(app: &TestApp, id: Uuid) -> TestRe
     let (list_st, list_body) = app
         .bearer(
             Method::GET,
-            "/educations?search=diploma&isActive=false&limit=500",
+            "/educations?search=diploma&isActive=false&limit=100",
             "edu",
             None,
         )
