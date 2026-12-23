@@ -4,6 +4,8 @@
 
 Local copies are kept for 14 days. Offsite, daily copies are kept for 30 days and monthly copies for 12 months. S3 objects are synced without encryption, so the offsite bucket must be private.
 
+Offsite, every run writes to its own folder, for example `daily/2027-01-03T013000`. A second run on the same day never replaces the first one.
+
 ## Keys
 
 Create the key pair on your own computer, never on the server:
@@ -13,6 +15,36 @@ age-keygen -o key.txt
 ```
 
 Put the `age1...` public key in `BACKUP_AGE_RECIPIENT`. Store `key.txt` offline. Without it no backup can be read.
+
+## Offsite bucket
+
+At Cloudflare R2:
+
+1. Create a private bucket that is used for nothing else.
+2. **Settings**, **Bucket lock rules**: add one rule per prefix below. R2 then refuses to delete or replace these files, also when somebody has the key of the server.
+
+   | Prefix              | Days |
+   | ------------------- | ---- |
+   | `daily/`            | 14   |
+   | `objects-versions/` | 14   |
+   | `monthly/`          | 330  |
+
+   Do not use more days. A copy that was uploaded late is removed after 17 days, a monthly copy after 335, and a refused removal makes the backup fail. `objects/` gets no rule, because the sync replaces files there; the replaced ones go to `objects-versions/`.
+
+3. **Manage API tokens**: create an account token with **Object Read & Write** for this bucket only. The remote in `rclone.conf` needs `no_check_bucket = true`, because such a token may not look at the bucket itself:
+
+   ```ini
+   [offsite]
+   type = s3
+   provider = Cloudflare
+   access_key_id =
+   secret_access_key =
+   endpoint = https://<account id>.r2.cloudflarestorage.com
+   acl = private
+   no_check_bucket = true
+   ```
+
+   `BACKUP_RCLONE_REMOTE` is then `offsite:<bucket>`.
 
 ## Install
 
@@ -48,7 +80,8 @@ journalctl -u 241-apps-backup.service
 Run this once after setup and then every 3 months, on a laptop with `rclone`, `age` and PostgreSQL:
 
 ```bash
-rclone copy <remote>/daily/<YYYY-MM-DD> drill
+rclone lsf <remote>/daily
+rclone copy <remote>/daily/<YYYY-MM-DDThhmmss> drill
 cd drill
 sha256sum -c SHA256SUMS
 age -d -i key.txt -o identity.dump identity.dump.age

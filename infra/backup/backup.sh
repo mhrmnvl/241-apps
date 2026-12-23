@@ -17,6 +17,7 @@ trap 'exit 143' TERM INT HUP
 root="${BACKUP_ROOT:-/var/backups/241-apps}"
 keep="${BACKUP_KEEP_DAYS:-14}"
 day="${BACKUP_DATE:-$(TZ="${TZ:-Asia/Jakarta}" date +%F)}"
+run="${day}T$(TZ="${TZ:-Asia/Jakarta}" date +%H%M%S)"
 recipient="${BACKUP_AGE_RECIPIENT:-}"
 remote="${BACKUP_RCLONE_REMOTE:-}"
 read -ra databases <<<"${BACKUP_DATABASES:-identity academic student hr presence inventory portal admission assessment exam finance correspondence counseling library}"
@@ -42,6 +43,7 @@ fi
 
 target="$root/$day"
 install -d -m 700 "$root" "$target"
+echo "$run" >"$target/.run"
 
 dump() {
   local db="$1" out="$target/$1.dump"
