@@ -216,6 +216,12 @@ export function formatNumber(
   return formatter.format(value)
 }
 
+const CHOICES_FORMATTER = new Intl.ListFormat('id', { type: 'disjunction' })
+
+export function formatChoices(items: string[]): string {
+  return CHOICES_FORMATTER.format(items)
+}
+
 export function formatBytes(value: number | null | undefined): string {
   if (value === null || value === undefined || !(value >= 0)) return EMPTY
   let scaled = value

@@ -1,5 +1,11 @@
 import platform from '../errors/platform.json'
-import { formatDate, formatRupiah, formatTime, type DateValue } from './format'
+import {
+  formatChoices,
+  formatDate,
+  formatRupiah,
+  formatTime,
+  type DateValue,
+} from './format'
 
 export type ErrorSentences = Record<string, string>
 
@@ -10,7 +16,6 @@ export interface Refusal {
 }
 
 const PLACEHOLDER = /\{(\w+)(?::(\w+))?\}/g
-const CHOICES = new Intl.ListFormat('id', { type: 'disjunction' })
 
 const sentences = new Map(Object.entries<string>(platform))
 
@@ -39,7 +44,7 @@ function show(name: string, format: string, value: unknown): string {
   if (Array.isArray(value)) {
     if (value.length === 0) return '-'
     const items = value.map((item) => show(name, format, item))
-    if (format === 'or') return CHOICES.format(items)
+    if (format === 'or') return formatChoices(items)
     return items.join(JOINED_BY_SPACE.has(format) ? ' ' : ', ')
   }
   const text = String(value)
