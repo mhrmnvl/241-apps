@@ -1,0 +1,78 @@
+limit_req_zone $http_cf_connecting_ip zone=mts241_login:10m rate=10r/s;
+
+map $cookie_mts241_tester $mts241_tester {
+    default 0;
+    include /etc/241-apps/nginx/tester*.map;
+}
+
+map $arg_kunci $mts241_tester_link {
+    default 0;
+    include /etc/241-apps/nginx/tester*.map;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name @SERVER_NAMES@;
+    include @CLOUDFLARE_ONLY@;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name @SERVER_NAMES@;
+
+    ssl_certificate     @CERTIFICATE@;
+    ssl_certificate_key @CERTIFICATE_KEY@;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    include @CLOUDFLARE_ONLY@;
+
+    client_max_body_size 11m;
+    proxy_http_version 1.1;
+    proxy_read_timeout 75s;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+
+    set $mts241_closed 0;
+    if (-f /etc/241-apps/maintenance.on) { set $mts241_closed 1; }
+    if ($mts241_tester) { set $mts241_closed 0; }
+    if ($uri ~ ^/pemeliharaan/(masuk|halaman)$) { set $mts241_closed 0; }
+    if ($mts241_closed) { return 503; }
+
+    error_page 503 /pemeliharaan/halaman;
+    error_page 429 @too_many;
+
+    location = /pemeliharaan/halaman {
+        internal;
+        alias /etc/241-apps/nginx/maintenance.html;
+        default_type text/html;
+        add_header Retry-After 3600 always;
+        add_header Cache-Control "no-store" always;
+    }
+
+    location = /pemeliharaan/masuk {
+        if ($mts241_tester_link = 0) { return 404; }
+        add_header Set-Cookie "mts241_tester=$arg_kunci; Domain=@DOMAIN@; Path=/; Max-Age=43200; Secure; HttpOnly; SameSite=Lax" always;
+        add_header Cache-Control "no-store" always;
+        return 302 https://$host/;
+    }
+
+    location ~ ^/auth/(login|native/login|forgot-password|reset-password)$ {
+        limit_req zone=mts241_login burst=100 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8082;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8082;
+    }
+
+    location @too_many {
+        default_type application/json;
+        add_header Retry-After 5 always;
+        return 429 '{"statusCode":429,"code":"TOO_MANY_REQUESTS","message":"Terlalu banyak percobaan. Coba lagi sebentar lagi.","data":null}';
+    }
+}
